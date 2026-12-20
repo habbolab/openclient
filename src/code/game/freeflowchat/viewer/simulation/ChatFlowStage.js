@@ -21,18 +21,18 @@ var ChatFlowStage = class ChatFlowStage {
   _attractionEnabled = true;
   _isScrolling = false;
   _lastViewBottom = 0;
-  constructor(e) {
-    this._component = e;
+  constructor(component) {
+    this._component = component;
     this._component.registerUpdateReceiver(this, 2);
     this.refreshSettings();
   }
   refreshSettings() {
-    let e = this._component?.roomChatSettings;
-    if (e != null)
+    let roomChatSettings = this._component?.roomChatSettings;
+    if (roomChatSettings != null)
       switch (
-        ((this._lineByLineMode = e.mode === RoomChatSettings.CHAT_MODE_LINE_BY_LINE),
+        ((this._lineByLineMode = roomChatSettings.mode === RoomChatSettings.CHAT_MODE_LINE_BY_LINE),
         (this._attractionEnabled = !this._lineByLineMode),
-        e.scrollSpeed)
+        roomChatSettings.scrollSpeed)
       ) {
         case RoomChatSettings.CHAT_SCROLL_SPEED_FAST:
           this._scrollUpTimerDelay = 3e3;
@@ -61,28 +61,31 @@ var ChatFlowStage = class ChatFlowStage {
   get disposed() {
     return this._component == null;
   }
-  insertBubble(e) {
-    let t = this._component;
+  insertBubble(pooledChatBubble) {
+    let component = this._component;
     if (this._lastViewBottom === 0) {
-      this._lastViewBottom = t.chatFlowViewer?.viewBottom ?? 0;
+      this._lastViewBottom = component.chatFlowViewer?.viewBottom ?? 0;
     }
-    let r = t.getRoomCanvasScreenOffset(e.roomId);
-    e.roomPanOffsetX = r != null ? r.x : 0;
+    let roomCanvasScreenOffset = component.getRoomCanvasScreenOffset(pooledChatBubble.roomId);
+    pooledChatBubble.roomPanOffsetX = roomCanvasScreenOffset != null ? roomCanvasScreenOffset.x : 0;
     let a;
-    if (!this._lineByLineMode && e.width < this.MINIMUM_COLLIDER_WIDTH) {
-      a = new ChatBubbleSimulationWithLimitedWideRect(e);
+    if (!this._lineByLineMode && pooledChatBubble.width < this.MINIMUM_COLLIDER_WIDTH) {
+      a = new ChatBubbleSimulationWithLimitedWideRect(pooledChatBubble);
     } else {
-      a = new ChatBubbleSimulationEntity(e, this._lineByLineMode);
+      a = new ChatBubbleSimulationEntity(pooledChatBubble, this._lineByLineMode);
     }
-    let s = new FlashPoint(e.userScreenPos.x - a.visualRect.width / 2, t.chatFlowViewer?.viewBottom ?? 0);
-    if (r != null) {
-      s.x -= r.x;
+    let flashPoint = new FlashPoint(
+      pooledChatBubble.userScreenPos.x - a.visualRect.width / 2,
+      component.chatFlowViewer?.viewBottom ?? 0,
+    );
+    if (roomCanvasScreenOffset != null) {
+      flashPoint.x -= roomCanvasScreenOffset.x;
     }
-    s.y -= e.overlap?.y ?? 0;
-    s.x -= e.overlap?.x ?? 0;
-    a.initializePosition(s.x, s.y);
+    flashPoint.y -= pooledChatBubble.overlap?.y ?? 0;
+    flashPoint.x -= pooledChatBubble.overlap?.x ?? 0;
+    a.initializePosition(flashPoint.x, flashPoint.y);
     if (this._attractionEnabled && !this._lineByLineMode) {
-      for (let f = 0; f < ChatFlowStage.MAX_ITERATIONS / 2; f++) {
+      for (let i = 0; i < ChatFlowStage.MAX_ITERATIONS / 2; i++) {
         let l = 0;
         for (let b of this._bubbles)
           l += this._gravity.getAttraction(
@@ -95,7 +98,7 @@ var ChatFlowStage = class ChatFlowStage {
       }
       let o = a.x;
       let d = null;
-      let c = e.userScreenPos.x - (r?.x ?? 0);
+      let c = pooledChatBubble.userScreenPos.x - (roomCanvasScreenOffset?.x ?? 0);
       if (a.x > c - ChatFlowGravity.INPUT_GRAVITY_USERPOS_MARGIN) {
         o = c - ChatFlowGravity.INPUT_GRAVITY_USERPOS_MARGIN;
         if (a.hasWideRect) {
@@ -114,14 +117,14 @@ var ChatFlowStage = class ChatFlowStage {
         d.wideRectOffset = Math.max(-(d.wideRect.width - d.visualRect.width), d.wideRectOffset);
       }
       a.x = o;
-      s.x = o;
+      flashPoint.x = o;
     }
     this._bubbles.push(a);
-    s.x -= e.overlap?.x ?? 0;
+    flashPoint.x -= pooledChatBubble.overlap?.x ?? 0;
     if (this._lineByLineMode) {
       this._lastMoveUpTime = this._simulationTime;
     }
-    return s;
+    return flashPoint;
   }
   update(e) {
     this._simulationTime += e;
@@ -134,14 +137,14 @@ var ChatFlowStage = class ChatFlowStage {
       this.scrollUp();
       this._lastMoveUpTime = this._simulationTime;
     }
-    for (let t = 0; t < this._bubbles.length; t++) {
-      let r = this._bubbles[t];
+    for (let i = 0; i < this._bubbles.length; i++) {
+      let r = this._bubbles[i];
       r.syncToVisualization();
       if (!r.isSpacer) {
         r.fullHeightCollision = false;
-        if (t > 0 && r.visualizationHasHitMargin) {
+        if (i > 0 && r.visualizationHasHitMargin) {
           r.fullHeightCollision = true;
-          this._bubbles[t - 1].fullHeightCollision = true;
+          this._bubbles[i - 1].fullHeightCollision = true;
         }
       }
     }
@@ -151,33 +154,33 @@ var ChatFlowStage = class ChatFlowStage {
     }
   }
   clear() {
-    let e = this._component;
+    let component = this._component;
     for (let t of this._bubbles) t.readyToRecycle = true;
     this.update(0);
-    e?.chatFlowViewer?.update(0);
+    component?.chatFlowViewer?.update(0);
   }
   resize(e, t) {
-    let r = this._component;
-    if (r?.chatFlowViewer == null) return;
-    let a = r.chatFlowViewer.viewBottom;
-    if (this._lastViewBottom !== a)
-      if (this._lastViewBottom < a) {
-        let s = a - this._lastViewBottom;
+    let component = this._component;
+    if (component?.chatFlowViewer == null) return;
+    let viewBottom = component.chatFlowViewer.viewBottom;
+    if (this._lastViewBottom !== viewBottom)
+      if (this._lastViewBottom < viewBottom) {
+        let s = viewBottom - this._lastViewBottom;
         for (let o of this._bubbles) {
           o.y += s;
           o.syncToVisualization(true);
         }
       } else {
-        let s = this._lastViewBottom - a;
+        let s = this._lastViewBottom - viewBottom;
         for (let o of this._bubbles) {
           o.y -= s;
           o.syncToVisualization(true);
         }
       }
-    this._lastViewBottom = a;
+    this._lastViewBottom = viewBottom;
   }
   simulate() {
-    for (let e = 0; e < ChatFlowStage.MAX_ITERATIONS; e++) {
+    for (let i = 0; i < ChatFlowStage.MAX_ITERATIONS; i++) {
       let t = [];
       for (let r of this._bubbles) {
         r.resetSimulationStep();
@@ -229,8 +232,8 @@ var ChatFlowStage = class ChatFlowStage {
     }
   }
   scrollUp() {
-    let e = this._component;
-    if (e?.chatFlowViewer != null) {
+    let component = this._component;
+    if (component?.chatFlowViewer != null) {
       for (let t of this._bubbles) {
         if (this._attractionEnabled)
           for (let r of this._bubbles)
@@ -240,9 +243,9 @@ var ChatFlowStage = class ChatFlowStage {
         t.y -= ChatFlowStage.MOVE_UP_AMOUNT_PIXELS;
       }
       if (this._lineByLineMode) {
-        let t = e.chatBubbleFactory?.getNewEmptySpace(ChatFlowStage.MOVE_UP_AMOUNT_PIXELS);
-        if (t != null) {
-          this.insertBubble(t);
+        let newEmptySpace = component.chatBubbleFactory?.getNewEmptySpace(ChatFlowStage.MOVE_UP_AMOUNT_PIXELS);
+        if (newEmptySpace != null) {
+          this.insertBubble(newEmptySpace);
           this._bubbles[this._bubbles.length - 1].fullHeightCollision = true;
           this._bubbles[this._bubbles.length - 1].isSpacer = true;
         }
@@ -260,10 +263,10 @@ var ChatFlowStage = class ChatFlowStage {
       }
     if (this._toRemove.length > 0) {
       for (let e of this._toRemove) {
-        let t = this._bubbles.indexOf(e);
+        let index = this._bubbles.indexOf(e);
         e.dispose();
-        if (t >= 0) {
-          this._bubbles.splice(t, 1);
+        if (index >= 0) {
+          this._bubbles.splice(index, 1);
         }
       }
       this._toRemove = [];

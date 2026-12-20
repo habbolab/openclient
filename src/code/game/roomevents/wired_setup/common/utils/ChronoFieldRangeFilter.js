@@ -1,10 +1,10 @@
 var ChronoFieldRangeFilter = class {
-  constructor(e, t, r, a, s = 0) {
-    this._name = e;
-    this._useFilter = t;
-    this._min = r;
-    this._max = a;
-    this._defaultValue = s;
+  constructor(name, useFilter, min, max, defaultValue = 0) {
+    this._name = name;
+    this._useFilter = useFilter;
+    this._min = min;
+    this._max = max;
+    this._defaultValue = defaultValue;
   }
   static {
     __name(this, "ChronoFieldRangeFilter");

@@ -10,10 +10,10 @@ var RoomOccupiedTilesMessageParser = class {
     this._occupiedTiles = [];
     return true;
   }
-  parse(e) {
+  parse(wrapper) {
     this._occupiedTiles = [];
-    let t = e.readInteger();
-    for (let r = 0; r < t; r++) this._occupiedTiles.push({ x: e.readInteger(), y: e.readInteger() });
+    let count = wrapper.readInteger();
+    for (let i = 0; i < count; i++) this._occupiedTiles.push({ x: wrapper.readInteger(), y: wrapper.readInteger() });
     return true;
   }
 };

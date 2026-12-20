@@ -28,8 +28,8 @@ var NamedNumberInputPreset = class extends WiredUIPreset {
   reset() {
     this._numberInput.reset();
   }
-  set onValueChange(e) {
-    this._numberInput.onValueChange = e;
+  set onValueChange(callback) {
+    this._numberInput.onValueChange = callback;
   }
   get nameWidth() {
     return this._textPreset.width;

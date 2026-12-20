@@ -29,29 +29,29 @@ var PlaceFurni = class PlaceFurni extends DefaultActionType {
   get inputMode() {
     return DefaultActionType.INPUTS_TYPE_UI_BUILDER;
   }
-  buildInputs(e, t, r) {
-    let a = e.createUsageInfoSection("${wiredfurni.params.place_furni.usage_info}");
-    let s = new TextParam(TextParam.MODE_MULTILINE);
-    s.textColor = t.softTextColor;
-    this._targetLocationGroup = e.createRadioGroup(
+  buildInputs(presetManager, wiredStyle, wiredUIBuilder) {
+    let usageInfoSection = presetManager.createUsageInfoSection("${wiredfurni.params.place_furni.usage_info}");
+    let textParam = new TextParam(TextParam.MODE_MULTILINE);
+    textParam.textColor = wiredStyle.softTextColor;
+    this._targetLocationGroup = presetManager.createRadioGroup(
       [
         new RadioButtonParam(
           PlaceFurni.TARGET_LOCATION_SOURCE,
           "${wiredfurni.params.place_furni.target_location.0}",
           null,
-          e.createText("${wiredfurni.params.place_furni.target_location.0.info}", s),
+          presetManager.createText("${wiredfurni.params.place_furni.target_location.0.info}", textParam),
         ),
         new RadioButtonParam(PlaceFurni.TARGET_LOCATION_CUSTOM, "${wiredfurni.params.place_furni.target_location.1}"),
       ],
       this.onTargetLocationChange,
     );
     this._targetLocationGroup.selected = PlaceFurni.TARGET_LOCATION_SOURCE;
-    let o = e.createSection(
+    let section = presetManager.createSection(
       "${wiredfurni.params.place_furni.target_location}",
       this._targetLocationGroup,
       SectionParam.EXPANDED,
     );
-    this._targetAltitudeGroup = e.createRadioGroup(
+    this._targetAltitudeGroup = presetManager.createRadioGroup(
       [
         new RadioButtonParam(PlaceFurni.TARGET_ALTITUDE_ON_TOP, "${wiredfurni.params.place_furni.target_altitude.0}"),
         new RadioButtonParam(PlaceFurni.TARGET_ALTITUDE_SOURCE, "${wiredfurni.params.place_furni.target_altitude.1}"),
@@ -60,59 +60,76 @@ var PlaceFurni = class PlaceFurni extends DefaultActionType {
       this.onTargetAltitudeChange,
     );
     this._targetAltitudeGroup.selected = PlaceFurni.TARGET_ALTITUDE_ON_TOP;
-    let d = e.createSection(
+    let section2 = presetManager.createSection(
       "${wiredfurni.params.place_furni.target_altitude}",
       this._targetAltitudeGroup,
       SectionParam.EXPANDED,
     );
-    this._offsetXInput = e.createNumberInput(new NumberInputParam(0, PlaceFurni.OFFSET_MIN, PlaceFurni.OFFSET_MAX));
-    this._offsetYInput = e.createNumberInput(new NumberInputParam(0, PlaceFurni.OFFSET_MIN, PlaceFurni.OFFSET_MAX));
-    this._offsetAltitudeInput = e.createNumberInput(new NumberInputParam(0, -8e3, 8e3));
-    this._offsetCheckboxes = e.createCheckboxGroup([
+    this._offsetXInput = presetManager.createNumberInput(
+      new NumberInputParam(0, PlaceFurni.OFFSET_MIN, PlaceFurni.OFFSET_MAX),
+    );
+    this._offsetYInput = presetManager.createNumberInput(
+      new NumberInputParam(0, PlaceFurni.OFFSET_MIN, PlaceFurni.OFFSET_MAX),
+    );
+    this._offsetAltitudeInput = presetManager.createNumberInput(new NumberInputParam(0, -8e3, 8e3));
+    this._offsetCheckboxes = presetManager.createCheckboxGroup([
       new CheckboxOptionParam("${wiredfurni.params.place_furni.offsets.x}", 0, this._offsetXInput),
       new CheckboxOptionParam("${wiredfurni.params.place_furni.offsets.y}", 1, this._offsetYInput),
       new CheckboxOptionParam("${wiredfurni.params.place_furni.offsets.altitude}", 2, this._offsetAltitudeInput),
     ]);
-    let c = e.createSection("${wiredfurni.params.place_furni.offsets}", this._offsetCheckboxes, SectionParam.COLLAPSED);
-    this._spawnVariableSection = e.createChooseVariableSection(
+    let section3 = presetManager.createSection(
+      "${wiredfurni.params.place_furni.offsets}",
+      this._offsetCheckboxes,
+      SectionParam.COLLAPSED,
+    );
+    this._spawnVariableSection = presetManager.createChooseVariableSection(
       -1,
       null,
       PlaceFurni.filterSpawnVariable,
       this.onSpawnVariableSelected,
     );
-    this._spawnValueSection = e.createValueOrVariableSection(
+    this._spawnValueSection = presetManager.createValueOrVariableSection(
       1,
       this.mergedSourceOptions(1),
       "${wiredfurni.params.place_furni.spawn_with_value}",
       -2147483648,
       2147483647,
     );
-    let f = e.createSimpleListView(true, [this._spawnVariableSection, this._spawnValueSection]);
-    this._spawnWithVariable = e.createCheckboxGroup(
-      [new CheckboxOptionParam("${wiredfurni.params.place_furni.spawn_with_variable}", 0, null, f)],
+    let simpleListView = presetManager.createSimpleListView(true, [
+      this._spawnVariableSection,
+      this._spawnValueSection,
+    ]);
+    this._spawnWithVariable = presetManager.createCheckboxGroup(
+      [new CheckboxOptionParam("${wiredfurni.params.place_furni.spawn_with_variable}", 0, null, simpleListView)],
       this.onSpawnWithVariableChanged,
     );
-    this._spawnWithVariableSection = e.createSection(
+    this._spawnWithVariableSection = presetManager.createSection(
       "${wiredfurni.params.place_furni.spawn_with_variable}",
       this._spawnWithVariable,
       SectionParam.COLLAPSED,
     );
-    r.addElements(a, o, d, c, this._spawnWithVariableSection);
+    wiredUIBuilder.addElements(usageInfoSection, section, section2, section3, this._spawnWithVariableSection);
     this.updateCustomReferenceSourceState();
     this.updateSpawnValueState();
   }
-  onEditStart(e) {
-    this._isUserSource = e.getBoolean(0);
-    this._targetLocationGroup.selected = e.getInt(1);
-    this._targetAltitudeGroup.selected = e.getInt(2);
-    this.updateOffsetField(this._offsetXInput, this._offsetCheckboxes, 0, e.getInt(3));
-    this.updateOffsetField(this._offsetYInput, this._offsetCheckboxes, 1, e.getInt(4));
-    this.updateOffsetField(this._offsetAltitudeInput, this._offsetCheckboxes, 2, e.getInt(5));
-    let t = e.variableIds.length > 0 ? e.variableIds[0] : WiredVariable.NO_VARIABLE_ID;
-    let r = e.variableIds.length > 1 ? e.variableIds[1] : WiredVariable.NO_VARIABLE_ID;
-    this._spawnVariableSection.init(e.wiredContext.roomVariablesList, t, WiredVariableTarget.FURNI);
-    this._spawnValueSection.init(e.wiredContext.roomVariablesList, r, e.getInt(9), e.getInt(7), e.getInt(8));
-    this._spawnWithVariable.get(0).selected = e.getBoolean(6);
+  onEditStart(triggerable) {
+    this._isUserSource = triggerable.getBoolean(0);
+    this._targetLocationGroup.selected = triggerable.getInt(1);
+    this._targetAltitudeGroup.selected = triggerable.getInt(2);
+    this.updateOffsetField(this._offsetXInput, this._offsetCheckboxes, 0, triggerable.getInt(3));
+    this.updateOffsetField(this._offsetYInput, this._offsetCheckboxes, 1, triggerable.getInt(4));
+    this.updateOffsetField(this._offsetAltitudeInput, this._offsetCheckboxes, 2, triggerable.getInt(5));
+    let t = triggerable.variableIds.length > 0 ? triggerable.variableIds[0] : WiredVariable.NO_VARIABLE_ID;
+    let r = triggerable.variableIds.length > 1 ? triggerable.variableIds[1] : WiredVariable.NO_VARIABLE_ID;
+    this._spawnVariableSection.init(triggerable.wiredContext.roomVariablesList, t, WiredVariableTarget.FURNI);
+    this._spawnValueSection.init(
+      triggerable.wiredContext.roomVariablesList,
+      r,
+      triggerable.getInt(9),
+      triggerable.getInt(7),
+      triggerable.getInt(8),
+    );
+    this._spawnWithVariable.get(0).selected = triggerable.getBoolean(6);
     this.updateCustomReferenceSourceState();
     this.updateSpawnValueState();
     this._spawnWithVariableSection.updateDisabledState();
@@ -220,10 +237,10 @@ var PlaceFurni = class PlaceFurni extends DefaultActionType {
     this.roomEvents.wiredCtrl.updateSourceContainer(WiredInputSourcePicker.MERGED_SOURCE, 0);
   }
   updateSpawnValueState() {
-    let e = this._spawnVariableSection.selected;
-    let t = e != null && e.hasValue;
-    let r = this._spawnWithVariable.get(0).selected;
-    this._spawnValueSection.disabled = !r || !t;
+    let selected = this._spawnVariableSection.selected;
+    let t = selected != null && selected.hasValue;
+    let selected2 = this._spawnWithVariable.get(0).selected;
+    this._spawnValueSection.disabled = !selected2 || !t;
     this.roomEvents.wiredCtrl.updateSourceContainer(WiredInputSourcePicker.MERGED_SOURCE, 1);
   }
   requiresCustomReferenceSource() {
@@ -232,18 +249,18 @@ var PlaceFurni = class PlaceFurni extends DefaultActionType {
       this._targetAltitudeGroup.selected === PlaceFurni.TARGET_ALTITUDE_CUSTOM
     );
   }
-  readOffsetValue(e, t) {
-    return this._offsetCheckboxes.get(e).selected ? t.value : 0;
+  readOffsetValue(e, numberInputPreset) {
+    return this._offsetCheckboxes.get(e).selected ? numberInputPreset.value : 0;
   }
-  updateOffsetField(e, t, r, a) {
-    e.value = a;
-    t.get(r).selected = a !== 0;
+  updateOffsetField(numberInputPreset, checkboxGroupPreset, r, a) {
+    numberInputPreset.value = a;
+    checkboxGroupPreset.get(r).selected = a !== 0;
   }
-  static filterSpawnVariable(e) {
+  static filterSpawnVariable(wiredVariable) {
     return (
-      e.variableTarget === WiredVariableTarget.FURNI &&
-      e.canCreateAndDelete &&
-      e.variableType === WiredVariableType.VARIABLE_TYPE_CUSTOM
+      wiredVariable.variableTarget === WiredVariableTarget.FURNI &&
+      wiredVariable.canCreateAndDelete &&
+      wiredVariable.variableType === WiredVariableType.VARIABLE_TYPE_CUSTOM
     );
   }
 };

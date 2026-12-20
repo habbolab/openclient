@@ -3,8 +3,8 @@ async function ensureWindowFontsLoaded() {
   windowFontsLoadPromise = loadWindowFonts();
   try {
     await windowFontsLoadPromise;
-  } catch (i) {
-    throw ((windowFontsLoadPromise = null), i);
+  } catch (error) {
+    throw ((windowFontsLoadPromise = null), error);
   }
 }
 __name(ensureWindowFontsLoaded, "ensureWindowFontsLoaded");

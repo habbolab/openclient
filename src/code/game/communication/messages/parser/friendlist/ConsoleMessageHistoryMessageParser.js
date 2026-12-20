@@ -13,11 +13,11 @@ var ConsoleMessageHistoryMessageParser = class {
   flush() {
     return true;
   }
-  parse(e) {
-    this._chatId = e.readInteger();
+  parse(wrapper) {
+    this._chatId = wrapper.readInteger();
     this._historyFragment = [];
-    let t = e.readInteger();
-    for (let r = 0; r < t; r++) this._historyFragment.push(new MessageHistoryEntry(e));
+    let count = wrapper.readInteger();
+    for (let i = 0; i < count; i++) this._historyFragment.push(new MessageHistoryEntry(wrapper));
     return true;
   }
 };

@@ -2,9 +2,9 @@ var RelinkTeleportMessageComposer = class {
   static {
     __name(this, "RelinkTeleportMessageComposer");
   }
-  constructor(e, t) {
-    this._claimedSourceId = e;
-    this._targetId = t;
+  constructor(claimedSourceId, targetId) {
+    this._claimedSourceId = claimedSourceId;
+    this._targetId = targetId;
   }
   getMessageArray() {
     return [this._claimedSourceId, this._targetId];

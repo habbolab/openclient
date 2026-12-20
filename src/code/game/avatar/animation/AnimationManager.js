@@ -4,9 +4,9 @@ var AnimationManager = class {
   }
   _animations = new Map();
   constructor() {}
-  registerAnimation(e, t) {
-    let r = getXmlAttribute(t, "name");
-    this._animations.set(r, new AvatarAnimation(e, t));
+  registerAnimation(avatarStructure, t) {
+    let xmlAttribute = getXmlAttribute(t, "name");
+    this._animations.set(xmlAttribute, new AvatarAnimation(avatarStructure, t));
     return true;
   }
   getAnimation(e) {

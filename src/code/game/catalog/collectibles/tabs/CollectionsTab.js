@@ -1,17 +1,17 @@
 var CollectionsTab = class CollectionsTab {
-  constructor(e, t) {
-    this._collectiblesView = e;
-    this._collectiblesController = t;
+  constructor(collectiblesView, collectiblesController) {
+    this._collectiblesView = collectiblesView;
+    this._collectiblesController = collectiblesController;
     this._previewWidgetWindow = this._collectiblesView.window.findChildByName("collectionsContainer");
     this._navigationList = this._previewWidgetWindow?.findChildByName("navigationList");
     this._navigationItemTemplate =
       this._navigationList?.removeListItem(this._navigationList.getListItemByName("item_template")) ?? null;
-    let r = this._previewWidgetWindow?.findChildByName("itemgrid_collection");
-    this._gridItemTemplate = r?.getGridItemAt(0);
-    r?.removeGridItems();
-    let a = this._previewWidgetWindow?.findChildByName("product_info_list");
-    this._productInfoEntryTemplate = a?.getListItemAt(0);
-    a?.removeListItems();
+    let childByName = this._previewWidgetWindow?.findChildByName("itemgrid_collection");
+    this._gridItemTemplate = childByName?.getGridItemAt(0);
+    childByName?.removeGridItems();
+    let childByName2 = this._previewWidgetWindow?.findChildByName("product_info_list");
+    this._productInfoEntryTemplate = childByName2?.getListItemAt(0);
+    childByName2?.removeListItems();
     this.setReady(false);
     this.addMessageEvents();
     if (this._collectiblesView.walletAddresses != null) {
@@ -65,12 +65,12 @@ var CollectionsTab = class CollectionsTab {
   get productInfoEntryTemplate() {
     return this._productInfoEntryTemplate;
   }
-  onWalletsAddressesUpdated(e) {
-    this.initializeWallets(e);
+  onWalletsAddressesUpdated(event) {
+    this.initializeWallets(event);
   }
   set activeWallet(e) {
-    let t = this._collectiblesView.walletAddresses ?? [];
-    let r = e != null ? t.indexOf(e) : -1;
+    let walletAddresses = this._collectiblesView.walletAddresses ?? [];
+    let r = e != null ? walletAddresses.indexOf(e) : -1;
     if (!(r === -1 && e != null)) {
       this._ignoreWalletSelectionEvents = true;
       if (this.walletSelection != null) {
@@ -85,11 +85,11 @@ var CollectionsTab = class CollectionsTab {
       this.requestCollections(e);
     }
   }
-  activateCollection(e) {
-    if (this._activeNavigationNode !== e) {
+  activateCollection(activeNavigationNode) {
+    if (this._activeNavigationNode !== activeNavigationNode) {
       this._activeNavigationNode?.deactivate();
       this._collectionView?.dispose();
-      this._activeNavigationNode = e;
+      this._activeNavigationNode = activeNavigationNode;
       if (this.collectionContainer != null) {
         this._collectionView = new CollectionView(
           this,
@@ -144,16 +144,16 @@ var CollectionsTab = class CollectionsTab {
     for (let e of this._messageEvents) this._collectiblesController.addMessageEvent(e);
   }
   initializeWallets(e) {
-    let t = this.walletSelection;
-    if (t != null) {
+    let walletSelection = this.walletSelection;
+    if (walletSelection != null) {
       if (e == null || e.length === 0) {
-        t.color = 13421772;
-        t.disable();
+        walletSelection.color = 13421772;
+        walletSelection.disable();
         return;
       }
-      t.color = 16777215;
-      t.enable();
-      t.populate(
+      walletSelection.color = 16777215;
+      walletSelection.enable();
+      walletSelection.populate(
         e.map((r) => (r === this._collectiblesView.stardustWallet ? CollectiblesView.STARDUST_WALLET_DISPLAY_NAME : r)),
       );
     }
@@ -181,11 +181,11 @@ var CollectionsTab = class CollectionsTab {
       }
     }
     for (let t of e) {
-      let r = new CollectionsNavigationNodeRenderer(this, t);
-      if (r.window != null) {
-        this._navigationList?.addListItem(r.window);
+      let collectionsNavigationNodeRenderer = new CollectionsNavigationNodeRenderer(this, t);
+      if (collectionsNavigationNodeRenderer.window != null) {
+        this._navigationList?.addListItem(collectionsNavigationNodeRenderer.window);
       }
-      this._renderableItems.push(r);
+      this._renderableItems.push(collectionsNavigationNodeRenderer);
     }
     this.filterSearchResults();
   }
@@ -271,9 +271,9 @@ var CollectionsTab = class CollectionsTab {
       (this.sendClaimNotification(t.success ?? false), this._collectiblesView.activeWallet !== t.walletAddress)
     )
       return;
-    let r = this.getCollectionById(t.collectionId ?? "");
-    if (r != null) {
-      r.claimBonusFinished(t.success ?? false);
+    let collectionById = this.getCollectionById(t.collectionId ?? "");
+    if (collectionById != null) {
+      collectionById.claimBonusFinished(t.success ?? false);
       if (this._collectionView?.nftCollection.collectionId === t.collectionId) {
         this._collectionView?.claimingFinished(true, t.success ?? false);
       }
@@ -286,9 +286,9 @@ var CollectionsTab = class CollectionsTab {
       (this.sendClaimNotification(t.success ?? false), this._collectiblesView.activeWallet !== t.walletAddress)
     )
       return;
-    let r = this.getCollectionById(t.collectionId ?? "");
-    if (r != null) {
-      r.claimRewardFinished(t.success ?? false);
+    let collectionById = this.getCollectionById(t.collectionId ?? "");
+    if (collectionById != null) {
+      collectionById.claimRewardFinished(t.success ?? false);
       if (this._collectionView?.nftCollection.collectionId === t.collectionId) {
         this._collectionView?.claimingFinished(false, t.success ?? false);
       }
@@ -298,14 +298,14 @@ var CollectionsTab = class CollectionsTab {
     for (let t of this._renderableItems) if (t.nftCollection.collectionId === e) return t.nftCollection;
     return null;
   }
-  setReady(e) {
+  setReady(isReady) {
     if (this.loadedContainer != null) {
-      this.loadedContainer.visible = e;
+      this.loadedContainer.visible = isReady;
     }
     if (this.loadingContainer != null) {
-      this.loadingContainer.visible = !e;
+      this.loadingContainer.visible = !isReady;
     }
-    this._isReady = e;
+    this._isReady = isReady;
   }
   requestCollections(e) {
     this.clearNavigationList();

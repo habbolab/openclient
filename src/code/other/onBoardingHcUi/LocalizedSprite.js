@@ -4,8 +4,8 @@ var LocalizedSprite = class LocalizedSprite extends FlashSprite {
   }
   static _localizationManager = null;
   _localized = false;
-  static set localizationManager(e) {
-    LocalizedSprite._localizationManager = e;
+  static set localizationManager(coreLocalizationManager) {
+    LocalizedSprite._localizationManager = coreLocalizationManager;
   }
   static get localizationManager() {
     return LocalizedSprite._localizationManager;
@@ -18,15 +18,15 @@ var LocalizedSprite = class LocalizedSprite extends FlashSprite {
   }
   removeOldLocalization(e) {
     if (!this._localized) return;
-    let t = LocalizedSprite.localizationManager;
-    t?.removeListener(e.slice(2, e.indexOf("}")), this);
+    let localizationManager = LocalizedSprite.localizationManager;
+    localizationManager?.removeListener(e.slice(2, e.indexOf("}")), this);
     this._localized = false;
   }
   checkLocalization(e) {
-    let t = LocalizedSprite.localizationManager;
-    if (t != null && e !== "" && e.startsWith("${")) {
+    let localizationManager = LocalizedSprite.localizationManager;
+    if (localizationManager != null && e !== "" && e.startsWith("${")) {
       this._localized = true;
-      t.registerListener(e.slice(2, e.indexOf("}")), this);
+      localizationManager.registerListener(e.slice(2, e.indexOf("}")), this);
     }
   }
   getLocalizationKey() {

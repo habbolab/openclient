@@ -6,8 +6,8 @@ var RoomEventMessageParser = class {
   flush() {
     return true;
   }
-  parse(e) {
-    this._data = new RoomEventData(e);
+  parse(wrapper) {
+    this._data = new RoomEventData(wrapper);
     return true;
   }
   get data() {

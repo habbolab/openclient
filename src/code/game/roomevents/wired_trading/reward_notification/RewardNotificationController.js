@@ -9,35 +9,35 @@ var RewardNotificationController = class RewardNotificationController extends Co
   _openRewardViews = null;
   _presetManager = null;
   _previewerDisposed = false;
-  constructor(e, t, r = 0, a = null) {
-    super(t, r, a);
-    this._roomEvents = e;
+  constructor(roomEvents, t, r = 0, assetLibraryCollection = null) {
+    super(t, r, assetLibraryCollection);
+    this._roomEvents = roomEvents;
     this._messageEvents = [];
-    this._messageEvents.push(new WiredTransactionSuccessMessageEvent((s) => this.onTransactionSuccess(s)));
+    this._messageEvents.push(new WiredTransactionSuccessMessageEvent((event) => this.onTransactionSuccess(event)));
     for (let s of this._messageEvents) this.addMessageEvent(s);
     this._rewardContentsById = new HabboMap();
     this._openRewardViews = [];
-    this._presetManager = new UbuntuPresetManager(e);
+    this._presetManager = new UbuntuPresetManager(roomEvents);
   }
   get dependencies() {
     return super.dependencies.concat([
       new ComponentDependency(
         new IIDHabboCommunicationManager(),
-        (e) => {
-          this._communicationManager = e;
+        (communicationManager) => {
+          this._communicationManager = communicationManager;
         },
         true,
       ),
-      new ComponentDependency(new IIDHabboWindowManager(), (e) => {
-        this._windowManager = e;
+      new ComponentDependency(new IIDHabboWindowManager(), (windowManager) => {
+        this._windowManager = windowManager;
       }),
-      new ComponentDependency(new IIDHabboLocalizationManager(), (e) => {
-        this._localizationManager = e;
+      new ComponentDependency(new IIDHabboLocalizationManager(), (localizationManager) => {
+        this._localizationManager = localizationManager;
       }),
       new ComponentDependency(
         new IIDRoomEngine(),
-        (e) => {
-          this._roomEngine = e;
+        (roomEngine) => {
+          this._roomEngine = roomEngine;
         },
         false,
         [{ type: RoomEngineEvent.ROOM_DISPOSED, callback: __name((e) => this.roomEventHandler(e), "callback") }],
@@ -58,11 +58,11 @@ var RewardNotificationController = class RewardNotificationController extends Co
     }
   }
   onTransactionSuccess = __name((e) => {
-    let t = e.getParser().contents;
-    if (!(t == null || t.rewardContents == null)) {
-      this._rewardContentsById.add(t.internalId, t);
-      if (t.openByDefault) {
-        this.openRewardView(t.internalId);
+    let contents = e.getParser().contents;
+    if (!(contents == null || contents.rewardContents == null)) {
+      this._rewardContentsById.add(contents.internalId, contents);
+      if (contents.openByDefault) {
+        this.openRewardView(contents.internalId);
       }
     }
   }, "onTransactionSuccess");
@@ -75,8 +75,8 @@ var RewardNotificationController = class RewardNotificationController extends Co
       }
     for (; this._openRewardViews.length >= RewardNotificationController.MAX_OPEN_REWARD_NOTIFICATIONS;)
       this.closeRewardView(this._openRewardViews[0]);
-    let t = this._rewardContentsById.getValue(e);
-    let r = new RewardNotificationView(this, this._presetManager);
+    let value = this._rewardContentsById.getValue(e);
+    let rewardNotificationView = new RewardNotificationView(this, this._presetManager);
     let a = 0;
     let s = 0;
     let o = 0;
@@ -95,28 +95,28 @@ var RewardNotificationController = class RewardNotificationController extends Co
         s = -25 * c;
       }
     }
-    r.show(t, a, s, o);
-    this._openRewardViews.push(r);
+    rewardNotificationView.show(value, a, s, o);
+    this._openRewardViews.push(rewardNotificationView);
   }
-  closeRewardView(e) {
-    let t = this._openRewardViews.indexOf(e);
-    if (t !== -1) {
-      this._openRewardViews.splice(t, 1);
+  closeRewardView(rewardNotificationView) {
+    let index = this._openRewardViews.indexOf(rewardNotificationView);
+    if (index !== -1) {
+      this._openRewardViews.splice(index, 1);
     }
-    e.dispose();
+    rewardNotificationView.dispose();
   }
   roomEventHandler = __name((e) => {
     if (e.type === RoomEngineEvent.ROOM_DISPOSED) {
-      let t = this._openRewardViews;
+      let openRewardViews = this._openRewardViews;
       this._openRewardViews = [];
-      for (let r of t) r.dispose();
+      for (let r of openRewardViews) r.dispose();
     }
   }, "roomEventHandler");
-  addMessageEvent(e) {
-    this._communicationManager?.addHabboConnectionMessageEvent(e);
+  addMessageEvent(messageEvent) {
+    this._communicationManager?.addHabboConnectionMessageEvent(messageEvent);
   }
-  removeMessageEvent(e) {
-    this._communicationManager?.removeHabboConnectionMessageEvent(e);
+  removeMessageEvent(messageEvent) {
+    this._communicationManager?.removeHabboConnectionMessageEvent(messageEvent);
   }
   dispose() {
     if (!this._previewerDisposed) {

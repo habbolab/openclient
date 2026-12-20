@@ -20,10 +20,10 @@ var StaticBitmapWrapperController = class extends BitmapDataController {
   get assetUri() {
     return this._assetUri;
   }
-  set assetUri(e) {
-    if (this._assetUri !== e) {
-      this._assetUri = e;
-      if (e == null || e.length <= 0) {
+  set assetUri(assetUri) {
+    if (this._assetUri !== assetUri) {
+      this._assetUri = assetUri;
+      if (assetUri == null || assetUri.length <= 0) {
         if (this._bitmapDataOwned) {
           this._bitmapData?.dispose();
         }
@@ -35,27 +35,27 @@ var StaticBitmapWrapperController = class extends BitmapDataController {
       this._context.getResourceManager().retrieveAsset(this._assetUri, this);
     }
   }
-  receiveAsset(e, t) {
+  receiveAsset(soundAsset, t) {
     if (
       this._disposed ||
       !this._context.getResourceManager().isSameAsset(this._assetUri, t) ||
-      !(e instanceof BitmapDataAsset)
+      !(soundAsset instanceof BitmapDataAsset)
     )
       return;
-    let r = e;
-    let a = r.content;
-    if (a instanceof BitmapData) {
-      if (this._bitmapData !== a) {
+    let r = soundAsset;
+    let content = r.content;
+    if (content instanceof BitmapData) {
+      if (this._bitmapData !== content) {
         if (this._bitmapDataOwned) {
           this._bitmapData?.dispose();
         }
         this._bitmapDataOwned = false;
-        let s = r.rectangle;
-        if (a.width === s.width && a.height === s.height) {
-          this._bitmapData = a;
+        let rectangle = r.rectangle;
+        if (content.width === rectangle.width && content.height === rectangle.height) {
+          this._bitmapData = content;
         } else {
-          this._bitmapData = new BitmapData(s.width, s.height);
-          this._bitmapData.copyPixels(a, s, new FlashPoint(0, 0));
+          this._bitmapData = new BitmapData(rectangle.width, rectangle.height);
+          this._bitmapData.copyPixels(content, rectangle, new FlashPoint(0, 0));
           this._bitmapDataOwned = true;
         }
         this._context.invalidate(this, null, WindowRedrawFlag.REDRAW);

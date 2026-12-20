@@ -3,24 +3,25 @@ var NewUserHelpView = class extends AvatarContextInfoButtonView {
     __name(this, "NewUserHelpView");
   }
   _caption = "";
-  constructor(e) {
-    super(e);
-    this._caption = e.localization?.getLocalization("room.enter.infostand.caption", "") ?? "";
-    this._fadeStartDelay = e.configuration?.getInteger("room.enter.infostand.fade.start.delay", 5e3) ?? 5e3;
+  constructor(avatarInfoWidget) {
+    super(avatarInfoWidget);
+    this._caption = avatarInfoWidget.localization?.getLocalization("room.enter.infostand.caption", "") ?? "";
+    this._fadeStartDelay =
+      avatarInfoWidget.configuration?.getInteger("room.enter.infostand.fade.start.delay", 5e3) ?? 5e3;
   }
-  static setup(e, t, r, a, s) {
-    AvatarContextInfoButtonView.setup(e, t, r, a, s, false);
+  static setup(avatarContextInfoButtonView, t, r, a, s) {
+    AvatarContextInfoButtonView.setup(avatarContextInfoButtonView, t, r, a, s, false);
   }
   updateWindow() {
-    let e = this.widget;
-    if (!(e?.assets == null || e.windowManager == null)) {
+    let widget = this.widget;
+    if (!(widget?.assets == null || widget.windowManager == null)) {
       if (this._window == null) {
-        let t = e.assets.getAssetByName("new_user_help")?.content ?? null;
-        this._window = t != null ? e.windowManager.buildFromXML(t, 0) : null;
+        let content = widget.assets.getAssetByName("new_user_help")?.content ?? null;
+        this._window = content != null ? widget.windowManager.buildFromXML(content, 0) : null;
         if (this._window == null) return;
-        let r = this._window.findChildByName("help");
-        if (r != null) {
-          r.caption = this._caption;
+        let childByName = this._window.findChildByName("help");
+        if (childByName != null) {
+          childByName.caption = this._caption;
         }
         this._window.invalidate();
       }

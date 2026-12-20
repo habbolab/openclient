@@ -26,85 +26,85 @@ var HabboFreeFlowChat = class HabboFreeFlowChat extends Component {
   _chatScrollSpeed = RoomChatSettings.CHAT_SCROLL_SPEED_NORMAL;
   _roomFloodSensitivity = RoomChatSettings.FLOOD_FILTER_NORMAL;
   _roomChangeInserted = false;
-  constructor(e, t = 0, r = null) {
-    super(e, t, r);
+  constructor(e, t = 0, assetLibraryCollection = null) {
+    super(e, t, assetLibraryCollection);
     this.refreshEffectiveChatSettings();
   }
   get dependencies() {
     return super.dependencies.concat([
       new ComponentDependency(
         new IIDSessionDataManager(),
-        (e) => {
-          this._sessionDataManager = e;
+        (sessionDataManager) => {
+          this._sessionDataManager = sessionDataManager;
         },
         false,
       ),
       new ComponentDependency(
         new IIDAvatarRenderManager(),
-        (e) => {
-          this._avatarRenderManager = e;
+        (avatarRenderManager) => {
+          this._avatarRenderManager = avatarRenderManager;
         },
         false,
       ),
-      new ComponentDependency(new IIDHabboRoomSessionManager(), (e) => {
-        this._roomSessionManager = e;
+      new ComponentDependency(new IIDHabboRoomSessionManager(), (roomSessionManager) => {
+        this._roomSessionManager = roomSessionManager;
       }),
       new ComponentDependency(
         new IIDRoomEngine(),
-        (e) => {
-          this._roomEngine = e;
+        (roomEngine) => {
+          this._roomEngine = roomEngine;
         },
         false,
       ),
-      new ComponentDependency(new IIDHabboCommunicationManager(), (e) => {
-        this._communication = e;
+      new ComponentDependency(new IIDHabboCommunicationManager(), (communication) => {
+        this._communication = communication;
       }),
       new ComponentDependency(
         new IIDHabboNavigator(),
-        (e) => {
-          this._navigator = e;
+        (navigator) => {
+          this._navigator = navigator;
         },
         false,
       ),
       new ComponentDependency(
         new IIDHabboModeration(),
-        (e) => {
-          this._moderation = e;
+        (moderation) => {
+          this._moderation = moderation;
         },
         false,
       ),
       new ComponentDependency(
         new IIDHabboRoomUI(),
-        (e) => {
-          this._roomUI = e;
+        (roomUI) => {
+          this._roomUI = roomUI;
         },
         false,
       ),
       new ComponentDependency(
         new IIDHabboGameManager(),
-        (e) => {
-          this._gameManager = e;
+        (gameManager) => {
+          this._gameManager = gameManager;
         },
         false,
       ),
       new ComponentDependency(
         new IIDHabboLocalizationManager(),
-        (e) => {
-          this._localizationManager = e;
+        (localizationManager) => {
+          this._localizationManager = localizationManager;
         },
         false,
       ),
       new ComponentDependency(
         new IIDHabboToolbar(),
-        (e) => {
-          this._toolbar = e;
+        (toolbar) => {
+          this._toolbar = toolbar;
         },
         false,
       ),
       new ComponentDependency(
         new IIDHabboWindowManager(),
-        (e) => {
-          this._windowManager = e;
+        (windowManager) => {
+          this._windowManager = windowManager;
         },
         false,
       ),
@@ -112,15 +112,19 @@ var HabboFreeFlowChat = class HabboFreeFlowChat extends Component {
   }
   initComponent() {
     this._communication?.addHabboConnectionMessageEvent(
-      new PerkAllowancesMessageEvent((e) => this.onPerkAllowances(e)),
-    );
-    this._communication?.addHabboConnectionMessageEvent(new RoomEntryInfoMessageEvent((e) => this.onRoomEnter(e)));
-    this._communication?.addHabboConnectionMessageEvent(new GetGuestRoomResultEvent((e) => this.onGuestRoomData(e)));
-    this._communication?.addHabboConnectionMessageEvent(
-      new RoomChatSettingsMessageEvent((e) => this.onRoomChatSettings(e)),
+      new PerkAllowancesMessageEvent((event) => this.onPerkAllowances(event)),
     );
     this._communication?.addHabboConnectionMessageEvent(
-      new AccountPreferencesEvent((e) => this.onAccountPreferences(e)),
+      new RoomEntryInfoMessageEvent((event) => this.onRoomEnter(event)),
+    );
+    this._communication?.addHabboConnectionMessageEvent(
+      new GetGuestRoomResultEvent((event) => this.onGuestRoomData(event)),
+    );
+    this._communication?.addHabboConnectionMessageEvent(
+      new RoomChatSettingsMessageEvent((event) => this.onRoomChatSettings(event)),
+    );
+    this._communication?.addHabboConnectionMessageEvent(
+      new AccountPreferencesEvent((event) => this.onAccountPreferences(event)),
     );
   }
   dispose() {
@@ -194,17 +198,17 @@ var HabboFreeFlowChat = class HabboFreeFlowChat extends Component {
       this._r6576904ef9d719 = this._re93eb79cf7c244;
     }
   }
-  set _ra51b2bee6cd62b(e) {
-    this._r0c086518dec6c7 = e;
-    let t = this._chatFlowViewer?.rootDisplayObject;
-    if (t != null) {
-      t.visible = e;
+  set _ra51b2bee6cd62b(r0c086518dec6c7) {
+    this._r0c086518dec6c7 = r0c086518dec6c7;
+    let rootDisplayObject = this._chatFlowViewer?.rootDisplayObject;
+    if (rootDisplayObject != null) {
+      rootDisplayObject.visible = r0c086518dec6c7;
     }
   }
-  set _r6576904ef9d719(e) {
-    this._re93eb79cf7c244 = e;
+  set _r6576904ef9d719(re93eb79cf7c244) {
+    this._re93eb79cf7c244 = re93eb79cf7c244;
     if (this._chatHistoryPulldown != null) {
-      this._chatHistoryPulldown.enabled = e;
+      this._chatHistoryPulldown.enabled = re93eb79cf7c244;
     }
   }
   roomLeft() {
@@ -223,55 +227,56 @@ var HabboFreeFlowChat = class HabboFreeFlowChat extends Component {
     this._chatBubbleFactory?.clearImageCaches();
     this._isInRoom = false;
   }
-  fixHtml(e, t) {
-    if (!t.allowHTML) {
-      e.text = e.text.replace(/</g, "&lt;").replace(/>/g, "&gt;");
-      e.text = e.text.replace(/&#[0-9]+;/g, "");
-      e.text = e.text.replace(/&#x[0-9]+;/g, "");
+  fixHtml(chatItem, chatStyle) {
+    if (!chatStyle.allowHTML) {
+      chatItem.text = chatItem.text.replace(/</g, "&lt;").replace(/>/g, "&gt;");
+      chatItem.text = chatItem.text.replace(/&#[0-9]+;/g, "");
+      chatItem.text = chatItem.text.replace(/&#x[0-9]+;/g, "");
     }
-    let r = t.textFormat?.color != null ? Number(t.textFormat.color) : 0;
-    e.tableTabMarkupEnabled = t.isNotification && ChatMarkup.hasTableTabMarkup(e.text);
-    if (t.isNotification) {
-      e.text = ChatMarkup.applyToElements(e.text, r, e.tableTabMarkupEnabled);
+    let r = chatStyle.textFormat?.color != null ? Number(chatStyle.textFormat.color) : 0;
+    chatItem.tableTabMarkupEnabled = chatStyle.isNotification && ChatMarkup.hasTableTabMarkup(chatItem.text);
+    if (chatStyle.isNotification) {
+      chatItem.text = ChatMarkup.applyToElements(chatItem.text, r, chatItem.tableTabMarkupEnabled);
     }
-    e.text = ChatMarkup.applyColourToChat(e.text, r);
+    chatItem.text = ChatMarkup.applyColourToChat(chatItem.text, r);
   }
-  insertChat(e) {
+  insertChat(chatItem) {
     if (!this._perkAllowancesReceived || this._chatHistoryBuffer == null || this._chatFlowStage == null) return;
-    let t = this.chatStyleLibrary?.getStyle(e.style);
-    if (t == null) return;
-    this.fixHtml(e, t);
-    this._chatHistoryBuffer.insertChat(e);
+    let style = this.chatStyleLibrary?.getStyle(chatItem.style);
+    if (style == null) return;
+    this.fixHtml(chatItem, style);
+    this._chatHistoryBuffer.insertChat(chatItem);
     let r;
     try {
-      r = this._chatBubbleFactory?.getNewChatBubble(e) ?? null;
-    } catch (s) {
-      if ((typeof s == "object" && s != null && "errorID" in s ? Number(s.errorID) : -1) === 2015) return;
-      throw s;
+      r = this._chatBubbleFactory?.getNewChatBubble(chatItem) ?? null;
+    } catch (error) {
+      if ((typeof error == "object" && error != null && "errorID" in error ? Number(error.errorID) : -1) === 2015)
+        return;
+      throw error;
     }
     let a = this._chatFlowStage.insertBubble(r);
     this._chatFlowViewer?.insertBubble(r, a);
   }
-  getScreenPointFromRoomLocation(e, t) {
-    let r = this._chatFlowViewer?.rootDisplayObject?.stage ?? null;
-    if (this._roomEngine == null || this._chatFlowViewer == null || r == null) return HabboFreeFlowChat.ZERO_POINT;
+  getScreenPointFromRoomLocation(e, vector3d) {
+    let stage = this._chatFlowViewer?.rootDisplayObject?.stage ?? null;
+    if (this._roomEngine == null || this._chatFlowViewer == null || stage == null) return HabboFreeFlowChat.ZERO_POINT;
     let a = (this.flags & 1) !== 0 ? 1 : -1;
-    let s = this._roomEngine.getRoomCanvasGeometry(e, a);
+    let roomCanvasGeometry = this._roomEngine.getRoomCanvasGeometry(e, a);
     let o = this._roomEngine.getRoomCanvasScale(e, a);
     if (this._roomEngine.getRoomCanvasIsFlipped(e, a)) {
       o = -o;
     }
-    let d = (r.stageWidth * o) / 2;
-    let c = (r.stageHeight * o) / 2;
-    if (s != null && t != null) {
-      let f = s.getScreenPoint(t);
-      if (f != null) {
-        d += f.x * o;
-        c += f.y * o;
-        let l = this._roomEngine.getRoomCanvasScreenOffset(e, a);
-        if (l != null) {
-          d += l.x;
-          c += l.y;
+    let d = (stage.stageWidth * o) / 2;
+    let c = (stage.stageHeight * o) / 2;
+    if (roomCanvasGeometry != null && vector3d != null) {
+      let screenPoint = roomCanvasGeometry.getScreenPoint(vector3d);
+      if (screenPoint != null) {
+        d += screenPoint.x * o;
+        c += screenPoint.y * o;
+        let roomCanvasScreenOffset = this._roomEngine.getRoomCanvasScreenOffset(e, a);
+        if (roomCanvasScreenOffset != null) {
+          d += roomCanvasScreenOffset.x;
+          c += roomCanvasScreenOffset.y;
         }
       }
     }
@@ -297,8 +302,8 @@ var HabboFreeFlowChat = class HabboFreeFlowChat extends Component {
       this._roomEngine.mouseEventsDisabledLeftToX = e;
     }
   }
-  selectAvatarWithChatItem(e) {
-    this.selectAvatar(e.roomId, e.userId);
+  selectAvatarWithChatItem(chatItem) {
+    this.selectAvatar(chatItem.roomId, chatItem.userId);
   }
   selectAvatar(e, t) {
     if (this._roomUI == null || t < 0) return;
@@ -310,12 +315,12 @@ var HabboFreeFlowChat = class HabboFreeFlowChat extends Component {
       ),
     );
     this._roomEngine?.selectAvatar(e, t);
-    let a = this._roomSessionManager?.getSession(e) ?? null;
-    let s = a?.userDataManager.getUserDataByIndex(t) ?? null;
-    if (a != null && s != null) {
-      let o = a.userDataManager.getUserDataByIndex(t);
-      if (o != null && this._moderation != null) {
-        this._moderation.userSelected(s.webID, o.name);
+    let session = this._roomSessionManager?.getSession(e) ?? null;
+    let userDataByIndex = session?.userDataManager.getUserDataByIndex(t) ?? null;
+    if (session != null && userDataByIndex != null) {
+      let userDataByIndex2 = session.userDataManager.getUserDataByIndex(t);
+      if (userDataByIndex2 != null && this._moderation != null) {
+        this._moderation.userSelected(userDataByIndex.webID, userDataByIndex2.name);
       }
     }
   }
@@ -327,8 +332,8 @@ var HabboFreeFlowChat = class HabboFreeFlowChat extends Component {
       ? this._roomChatSettings.mode === RoomChatSettings.CHAT_MODE_LINE_BY_LINE
       : false;
   }
-  clickHasToPropagate(e) {
-    return this._roomUI?.mouseEventPositionHasContextMenu(e) ?? false;
+  clickHasToPropagate(mouseEvent) {
+    return this._roomUI?.mouseEventPositionHasContextMenu(mouseEvent) ?? false;
   }
   get chatStyleLibrary() {
     return this._chatBubbleFactory?.chatStyleLibrary ?? null;
@@ -342,8 +347,8 @@ var HabboFreeFlowChat = class HabboFreeFlowChat extends Component {
   get preferedChatStyle() {
     return this._preferedChatStyle;
   }
-  set preferedChatStyle(e) {
-    this._preferedChatStyle = e;
+  set preferedChatStyle(preferedChatStyle) {
+    this._preferedChatStyle = preferedChatStyle;
     this._communication?.connection.send(
       new SetChatStylePreferenceComposer(this._preferedChatStyle, this._chatFontSizeMode),
     );
@@ -375,14 +380,18 @@ var HabboFreeFlowChat = class HabboFreeFlowChat extends Component {
   set chatScrollSpeed(e) {
     this.updateChatPreferences(this._chatMode, this._chatBubbleWidth, e);
   }
-  updateChatPreferences(e, t, r) {
-    e = this.sanitizeChatMode(e);
-    t = this.sanitizeChatBubbleWidth(t);
-    r = this.sanitizeChatScrollSpeed(r);
-    !(this._chatMode === e && this._chatBubbleWidth === t && this._chatScrollSpeed === r) &&
-      ((this._chatMode = e),
-      (this._chatBubbleWidth = t),
-      (this._chatScrollSpeed = r),
+  updateChatPreferences(chatMode, chatBubbleWidth, chatScrollSpeed) {
+    chatMode = this.sanitizeChatMode(chatMode);
+    chatBubbleWidth = this.sanitizeChatBubbleWidth(chatBubbleWidth);
+    chatScrollSpeed = this.sanitizeChatScrollSpeed(chatScrollSpeed);
+    !(
+      this._chatMode === chatMode &&
+      this._chatBubbleWidth === chatBubbleWidth &&
+      this._chatScrollSpeed === chatScrollSpeed
+    ) &&
+      ((this._chatMode = chatMode),
+      (this._chatBubbleWidth = chatBubbleWidth),
+      (this._chatScrollSpeed = chatScrollSpeed),
       this.refreshEffectiveChatSettings(),
       this.refreshChatSettings(),
       this.sendChatPreferences());
@@ -475,30 +484,30 @@ var HabboFreeFlowChat = class HabboFreeFlowChat extends Component {
     }
   }
   isNotificationStyle(e) {
-    let t = this.chatStyleLibrary?.getStyle(e);
-    return t != null && t.isNotification;
+    let style = this.chatStyleLibrary?.getStyle(e);
+    return style != null && style.isNotification;
   }
   get toolbar() {
     return this._toolbar;
   }
   createPreviewBitmap(e, t) {
-    let r = this.chatStyleLibrary?.getStyle(t);
-    if (r == null) return null;
-    let a = new RoomSessionChatEvent(
+    let style = this.chatStyleLibrary?.getStyle(t);
+    if (style == null) return null;
+    let roomSessionChatEvent = new RoomSessionChatEvent(
       RoomSessionChatEvent.ROOM_SESSION_CHAT_EVENT,
       null,
       -1,
       "",
       RoomSessionChatEvent.CHAT_TYPE_SPEAK,
     );
-    let s = new ChatItem(a, getTimer(), null, 0, null, null, null, e);
-    return this.renderPreviewBubble(s, r, e, null, (o, d) => o.drawToBitmap(d));
+    let chatItem = new ChatItem(roomSessionChatEvent, getTimer(), null, 0, null, null, null, e);
+    return this.renderPreviewBubble(chatItem, style, e, null, (o, d) => o.drawToBitmap(d));
   }
-  createNamePreviewBitmap(e, t, r, a) {
+  createNamePreviewBitmap(e, t, width, a) {
     let s = a == null ? null : this._roomSessionManager?.getSession(a);
-    let o = this._chatBubbleFactory?.chatStyleLibrary?.getStyle(t);
-    if ((a != null && s == null) || !(o instanceof ChatStyle) || !this._chatBubbleFactory) return null;
-    let d = new RoomSessionChatEvent(
+    let style = this._chatBubbleFactory?.chatStyleLibrary?.getStyle(t);
+    if ((a != null && s == null) || !(style instanceof ChatStyle) || !this._chatBubbleFactory) return null;
+    let roomSessionChatEvent = new RoomSessionChatEvent(
       RoomSessionChatEvent.ROOM_SESSION_CHAT_EVENT,
       s ?? null,
       s?.ownUserRoomId ?? 0,
@@ -508,27 +517,36 @@ var HabboFreeFlowChat = class HabboFreeFlowChat extends Component {
     );
     let c =
       s == null
-        ? new ChatItem(d, getTimer(), null, 0, null, null, this._sessionDataManager?.figure || null, e)
-        : new ChatItem(d, getTimer());
+        ? new ChatItem(
+            roomSessionChatEvent,
+            getTimer(),
+            null,
+            0,
+            null,
+            null,
+            this._sessionDataManager?.figure || null,
+            e,
+          )
+        : new ChatItem(roomSessionChatEvent, getTimer());
     let f = e.replaceAll("&", "&amp;").replaceAll("<", "&lt;").replaceAll(">", "&gt;");
-    let l = this._chatBubbleFactory.getNewChatBubble(c, true, { senderName: f, width: r });
+    let newChatBubble = this._chatBubbleFactory.getNewChatBubble(c, true, { senderName: f, width });
     let b = null;
     try {
-      l.repositionPointer(l.width >> 1);
-      b = new BitmapData(l.width, l.height, true, 0);
-      l.visible = true;
-      b.draw(l);
+      newChatBubble.repositionPointer(newChatBubble.width >> 1);
+      b = new BitmapData(newChatBubble.width, newChatBubble.height, true, 0);
+      newChatBubble.visible = true;
+      b.draw(newChatBubble);
       return b;
-    } catch (_) {
-      throw (b?.dispose(), _);
+    } catch (error) {
+      throw (b?.dispose(), error);
     } finally {
-      l.dispose();
+      newChatBubble.dispose();
     }
   }
   createChatMessagePreviewBitmap(e, t, r, a, s) {
-    let o = this.chatStyleLibrary?.getStyle(r);
-    if (o == null) return null;
-    let d = new RoomSessionChatEvent(
+    let style = this.chatStyleLibrary?.getStyle(r);
+    if (style == null) return null;
+    let roomSessionChatEvent = new RoomSessionChatEvent(
       RoomSessionChatEvent.ROOM_SESSION_CHAT_EVENT,
       null,
       -1,
@@ -540,28 +558,28 @@ var HabboFreeFlowChat = class HabboFreeFlowChat extends Component {
       s,
       t == null,
     );
-    let c = new ChatItem(d, getTimer(), null, 0, null, null, null, t);
-    this.fixHtml(c, o);
-    return this.renderPreviewBubble(c, o, t, o.iconImage, (f, l) => {
+    let chatItem = new ChatItem(roomSessionChatEvent, getTimer(), null, 0, null, null, null, t);
+    this.fixHtml(chatItem, style);
+    return this.renderPreviewBubble(chatItem, style, t, style.iconImage, (f, l) => {
       f.visible = true;
       l.draw(f);
     });
   }
   renderPreviewBubble(e, t, r, a, s) {
-    let o = new FreeFlowPooledChatBubble(this);
-    o.chatItem = e;
-    o.face = a;
-    o.style = t;
+    let freeFlowPooledChatBubble = new FreeFlowPooledChatBubble(this);
+    freeFlowPooledChatBubble.chatItem = e;
+    freeFlowPooledChatBubble.face = a;
+    freeFlowPooledChatBubble.style = t;
     let d = null;
     try {
-      o.recreate(r, 0, false);
-      d = new BitmapData(o.width, o.height, true, 0);
-      s(o, d);
+      freeFlowPooledChatBubble.recreate(r, 0, false);
+      d = new BitmapData(freeFlowPooledChatBubble.width, freeFlowPooledChatBubble.height, true, 0);
+      s(freeFlowPooledChatBubble, d);
       return d;
-    } catch (c) {
-      throw (d?.dispose(), c);
+    } catch (error) {
+      throw (d?.dispose(), error);
     } finally {
-      o.dispose();
+      freeFlowPooledChatBubble.dispose();
     }
   }
   recycleChatBubble(e) {
@@ -572,9 +590,9 @@ var HabboFreeFlowChat = class HabboFreeFlowChat extends Component {
     this.context.createLinkEvent(e);
   }
   onPerkAllowances = __name((e) => {
-    let t = this._perkAllowancesReceived;
+    let perkAllowancesReceived = this._perkAllowancesReceived;
     this._perkAllowancesReceived = true;
-    if (!t && this._perkAllowancesReceived) {
+    if (!perkAllowancesReceived && this._perkAllowancesReceived) {
       this._chatBubbleFactory = new ChatBubbleFactory(this);
       this._chatEventHandler = new ChatEventHandler(this);
       this._roomSessionEventHandler = new RoomSessionEventHandler(this);
@@ -583,7 +601,7 @@ var HabboFreeFlowChat = class HabboFreeFlowChat extends Component {
         this.roomEntered();
       }
     } else {
-      if (t && !this._perkAllowancesReceived) {
+      if (perkAllowancesReceived && !this._perkAllowancesReceived) {
         this._chatBubbleFactory?.dispose();
         this._chatBubbleFactory = null;
         this._chatEventHandler?.dispose();
@@ -597,13 +615,13 @@ var HabboFreeFlowChat = class HabboFreeFlowChat extends Component {
     }
   }, "onPerkAllowances");
   onGuestRoomData = __name((e) => {
-    let t = e.getParser();
+    let parser = e.getParser();
     if (this._chatHistoryBuffer != null && !this._roomChangeInserted) {
-      this._chatHistoryBuffer.insertRoomChange(t.data);
+      this._chatHistoryBuffer.insertRoomChange(parser.data);
     }
     this._roomChangeInserted = true;
-    if (t.chatSettings != null) {
-      this._roomFloodSensitivity = t.chatSettings.floodSensitivity;
+    if (parser.chatSettings != null) {
+      this._roomFloodSensitivity = parser.chatSettings.floodSensitivity;
       this.refreshEffectiveChatSettings();
     }
     this._chatFlowStage?.refreshSettings();
@@ -613,20 +631,21 @@ var HabboFreeFlowChat = class HabboFreeFlowChat extends Component {
     this.clear();
   }, "onRoomEnter");
   onRoomChatSettings = __name((e) => {
-    let t = e.getParser().chatSettings;
-    this._roomFloodSensitivity = t != null ? t.floodSensitivity : RoomChatSettings.FLOOD_FILTER_NORMAL;
+    let chatSettings = e.getParser().chatSettings;
+    this._roomFloodSensitivity =
+      chatSettings != null ? chatSettings.floodSensitivity : RoomChatSettings.FLOOD_FILTER_NORMAL;
     this.refreshEffectiveChatSettings();
     if (this._isInRoom && this._chatFlowStage != null) {
       this._chatFlowStage.refreshSettings();
     }
   }, "onRoomChatSettings");
   onAccountPreferences = __name((e) => {
-    let t = e.getParser();
-    this._preferedChatStyle = t.preferedChatStyle;
-    this._chatFontSizeMode = this.clampChatFontSizeMode(t.wiredUiStyle);
-    this._chatMode = this.sanitizeChatMode(t.chatMode);
-    this._chatBubbleWidth = this.sanitizeChatBubbleWidth(t.chatBubbleWidth);
-    this._chatScrollSpeed = this.sanitizeChatScrollSpeed(t.chatScrollSpeed);
+    let parser = e.getParser();
+    this._preferedChatStyle = parser.preferedChatStyle;
+    this._chatFontSizeMode = this.clampChatFontSizeMode(parser.wiredUiStyle);
+    this._chatMode = this.sanitizeChatMode(parser.chatMode);
+    this._chatBubbleWidth = this.sanitizeChatBubbleWidth(parser.chatBubbleWidth);
+    this._chatScrollSpeed = this.sanitizeChatScrollSpeed(parser.chatScrollSpeed);
     this.refreshEffectiveChatSettings();
     if (this._isInRoom && this._chatFlowStage != null) {
       this._chatFlowStage.refreshSettings();

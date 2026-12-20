@@ -23,34 +23,34 @@ var WebApiLoginProvider = class WebApiLoginProvider extends EventDispatcher {
   _ssoToken = "";
   _roomSession = null;
   _captchaView = null;
-  constructor(e) {
+  constructor(loginView) {
     super();
-    this._loginView = e;
+    this._loginView = loginView;
   }
   get disposed() {
     return false;
   }
-  init(e) {
-    this._communication = e;
-    let t = this.getProperty(HabboProperty.WEB_API);
-    if (t != null) {
-      this._communication.createHabboWebApiSession(this, t);
+  init(communication) {
+    this._communication = communication;
+    let property = this.getProperty(HabboProperty.WEB_API);
+    if (property != null) {
+      this._communication.createHabboWebApiSession(this, property);
     }
     this._roomSession = this.createHabboWebApiSession();
     this.initHabboWebApiSession();
   }
-  loginWithCredentials(e, t, r = 0) {
-    this._name = e;
-    this._password = t;
-    this._loginMethod = r;
+  loginWithCredentials(name, password, loginMethod = 0) {
+    this._name = name;
+    this._password = password;
+    this._loginMethod = loginMethod;
     if (this._roomSession != null) {
-      this._roomSession.login(e, t);
+      this._roomSession.login(name, password);
     }
   }
-  loginWithCredentialsWeb(e) {
-    this._selectedAvatarUniqueId = e;
+  loginWithCredentialsWeb(selectedAvatarUniqueId) {
+    this._selectedAvatarUniqueId = selectedAvatarUniqueId;
     if (this._roomSession != null) {
-      this._roomSession.selectAvatar(e);
+      this._roomSession.selectAvatar(selectedAvatarUniqueId);
     }
   }
   habboWebApiError(e, t, r, a, s = false) {
@@ -61,12 +61,12 @@ var WebApiLoginProvider = class WebApiLoginProvider extends EventDispatcher {
     if (r === WebApiLoginProvider.ERROR_TYPE_IO_ERROR) {
       c = true;
     }
-    let f = this._communication?.getHabboWebApiSession() ?? null;
+    let habboWebApiSession = this._communication?.getHabboWebApiSession() ?? null;
     switch (e) {
       case HabboWebApiMethod.SSO_TOKEN:
-        if (this._autoLogin && f != null) {
+        if (this._autoLogin && habboWebApiSession != null) {
           c = true;
-          f.login(this._name, this._password);
+          habboWebApiSession.login(this._name, this._password);
         }
       case HabboWebApiMethod.HELLO:
         this._loginView?.showLoginScreen();
@@ -102,10 +102,10 @@ var WebApiLoginProvider = class WebApiLoginProvider extends EventDispatcher {
         }
         break;
       case HabboWebApiMethod.SELECT_AVATAR:
-        if (f != null) {
+        if (habboWebApiSession != null) {
           this._loginView?.showAccountError(o);
           this._loginView?.showLoadingScreen();
-          f.avatars();
+          habboWebApiSession.avatars();
         } else {
           this._loginView?.showInvalidLoginError(o);
         }
@@ -122,26 +122,26 @@ var WebApiLoginProvider = class WebApiLoginProvider extends EventDispatcher {
       this._autoLogin = false;
     }
   }
-  onUserList(e) {
+  onUserList(event) {
     if (this._autoLogin) {
       let t = CommunicationUtils.readSOLString(CommunicationUtils.SOL_PROPERTY_CHARACTER_UNIQUE_ID);
-      if (!this.userExists(e, t)) {
-        this._loginView?.populateCharacterList(e);
+      if (!this.userExists(event, t)) {
+        this._loginView?.populateCharacterList(event);
       }
-    } else this._loginView?.populateCharacterList(e);
+    } else this._loginView?.populateCharacterList(event);
   }
   habboWebApiResponse(e, t) {
-    let r = this._communication?.getHabboWebApiSession() ?? null;
-    if (r == null) return;
+    let habboWebApiSession = this._communication?.getHabboWebApiSession() ?? null;
+    if (habboWebApiSession == null) return;
     let a = this.asPlainObject(t);
     let s = "";
     if (a?.force instanceof Array) {
-      let o = a.force;
-      if (o.includes("TOS")) {
+      let force = a.force;
+      if (force.includes("TOS")) {
         this._loginView?.showTOS();
         return;
       }
-      if (o.includes("EMAIL") || o.includes("PASSWORD")) {
+      if (force.includes("EMAIL") || force.includes("PASSWORD")) {
         this._loginView?.showInvalidLoginError({ errors: [HabboWebApiError.ACCOUNT_ISSUE] });
         return;
       }
@@ -151,14 +151,14 @@ var WebApiLoginProvider = class WebApiLoginProvider extends EventDispatcher {
         this._pocketSessionMode;
         WebApiLoginProvider.POCKET_MODE_LOGIN_AND_REGISTER;
         if (this._autoLogin) {
-          r.ssoToken();
+          habboWebApiSession.ssoToken();
         } else {
           this._loginView?.environmentReady();
         }
         break;
       case HabboWebApiMethod.SELECT_AVATAR:
         if (this._pocketSessionMode !== WebApiLoginProvider.POCKET_MODE_SSO_TOKEN_RECEIVED) {
-          r.ssoToken();
+          habboWebApiSession.ssoToken();
         }
         break;
       case HabboWebApiMethod.LOGIN:
@@ -179,7 +179,7 @@ var WebApiLoginProvider = class WebApiLoginProvider extends EventDispatcher {
               CommunicationUtils.SOL_PROPERTY_CHARACTER_UNIQUE_ID,
               o[0]?.uniqueId ?? "",
             );
-            r.selectAvatar(o[0]?.uniqueId ?? "");
+            habboWebApiSession.selectAvatar(o[0]?.uniqueId ?? "");
           } else {
             if (!this._autoLogin) {
               this._loginView?.populateCharacterList(o);
@@ -226,18 +226,18 @@ var WebApiLoginProvider = class WebApiLoginProvider extends EventDispatcher {
     this.removeCaptchaView();
     this._loginView?.showCaptchaError();
   }
-  handleCaptchaResult(e) {
+  handleCaptchaResult(event) {
     this.removeCaptchaView();
     this._loginView?.captchaReady();
     if (this._pendingLoginError != null) {
       this._loginView?.showInvalidLoginError(this._pendingLoginError);
       this._pendingLoginError = null;
     }
-    if (e == null || this._roomSession == null) {
+    if (event == null || this._roomSession == null) {
       this._loginView?.showCaptchaError();
       return;
     }
-    this._roomSession.setCaptchaToken(e);
+    this._roomSession.setCaptchaToken(event);
   }
   getProperty(e, t = null) {
     return this._loginView?.getProperty(e, t ?? void 0) ?? "";

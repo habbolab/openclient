@@ -9,11 +9,11 @@ var CraftableProductsMessageParser = class {
     this._usableInventoryFurniClasses = [];
     return true;
   }
-  parse(e) {
-    let t = e.readInteger();
-    for (let r = 0; r < t; r++) this._recipeProductItems.push(new FurnitureProductItem(e));
-    t = e.readInteger();
-    for (let r = 0; r < t; r++) this._usableInventoryFurniClasses.push(e.readString());
+  parse(wrapper) {
+    let count = wrapper.readInteger();
+    for (let i = 0; i < count; i++) this._recipeProductItems.push(new FurnitureProductItem(wrapper));
+    count = wrapper.readInteger();
+    for (let i = 0; i < count; i++) this._usableInventoryFurniClasses.push(wrapper.readString());
     return true;
   }
   get recipeProductItems() {

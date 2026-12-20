@@ -19,10 +19,10 @@ var TripleDESKey = class TripleDESKey extends DESKey {
     let t = e.toUint8Array();
     if (t.length >= 24) return t.slice(0, 24);
     if (t.length >= 16) {
-      let r = new Uint8Array(24);
-      r.set(t.slice(0, 16), 0);
-      r.set(t.slice(0, 8), 16);
-      return r;
+      let uint8Array = new Uint8Array(24);
+      uint8Array.set(t.slice(0, 16), 0);
+      uint8Array.set(t.slice(0, 8), 16);
+      return uint8Array;
     }
     return DESKey.fitKeyBytes(e, 24);
   }

@@ -10,11 +10,11 @@ var MarketPlaceOfferSummaryData = class {
   _furniType;
   _price;
   _image = null;
-  constructor(e, t, r, a) {
-    this._offerId = e;
-    this._furniId = t;
-    this._furniType = r;
-    this._price = a;
+  constructor(offerId, furniId, furniType, price) {
+    this._offerId = offerId;
+    this._furniId = furniId;
+    this._furniType = furniType;
+    this._price = price;
   }
   get offerId() {
     return this._offerId;
@@ -31,7 +31,7 @@ var MarketPlaceOfferSummaryData = class {
   get image() {
     return this._image;
   }
-  set image(e) {
-    this._image = e;
+  set image(image) {
+    this._image = image;
   }
 };

@@ -28,13 +28,13 @@ var ObjectRemoveMessageParser = class {
     this._byInvisibleFurniManager = false;
     return true;
   }
-  parse(e) {
-    return e
-      ? ((this._id = Number(e.readString()) | 0),
-        (this._isExpired = e.readBoolean()),
-        (this._pickerId = e.readInteger()),
-        (this._delay = e.readInteger()),
-        (this._byInvisibleFurniManager = e.readBoolean()),
+  parse(wrapper) {
+    return wrapper
+      ? ((this._id = Number(wrapper.readString()) | 0),
+        (this._isExpired = wrapper.readBoolean()),
+        (this._pickerId = wrapper.readInteger()),
+        (this._delay = wrapper.readInteger()),
+        (this._byInvisibleFurniManager = wrapper.readBoolean()),
         true)
       : false;
   }

@@ -1,11 +1,12 @@
 function getLoaderUiBitmapData(i) {
   let e = loaderUiBitmapCache.get(i);
   if (e != null) return e.clone();
-  let t = getLoaderUiAssetLibrary();
-  if (t == null) throw new Error(`HabboLoaderUI asset library is not loaded. Tried to resolve "${i}".`);
-  let a = t.getAssetByName(i)?.content;
-  if (a == null) throw new Error(`HabboLoaderUI asset "${i}" is missing from the preloaded asset library.`);
-  let s = decodeLoaderUiAssetContent(a);
+  let loaderUiAssetLibrary = getLoaderUiAssetLibrary();
+  if (loaderUiAssetLibrary == null)
+    throw new Error(`HabboLoaderUI asset library is not loaded. Tried to resolve "${i}".`);
+  let content = loaderUiAssetLibrary.getAssetByName(i)?.content;
+  if (content == null) throw new Error(`HabboLoaderUI asset "${i}" is missing from the preloaded asset library.`);
+  let s = decodeLoaderUiAssetContent(content);
   loaderUiBitmapCache.set(i, s);
   return s.clone();
 }

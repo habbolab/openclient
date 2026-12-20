@@ -5,7 +5,7 @@ var ColorData = class ColorData {
   static DEFAULT_COLOR = 16777215;
   _colors = [];
   constructor(e) {
-    for (let t = 0; t < e; t++) this._colors.push(ColorData.DEFAULT_COLOR);
+    for (let i = 0; i < e; i++) this._colors.push(ColorData.DEFAULT_COLOR);
   }
   dispose() {
     this._colors = null;

@@ -9,10 +9,10 @@ var RoomWidgetRoomObjectMessage = class extends RoomWidgetMessage {
   static SELECT_OBJECT = "RWROM_SELECT_OBJECT";
   _id;
   _category;
-  constructor(e, t, r) {
+  constructor(e, t, category) {
     super(e);
     this._id = t;
-    this._category = r;
+    this._category = category;
   }
   get id() {
     return this._id;

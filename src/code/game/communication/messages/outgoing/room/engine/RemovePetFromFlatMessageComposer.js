@@ -2,8 +2,8 @@ var RemovePetFromFlatMessageComposer = class {
   static {
     __name(this, "RemovePetFromFlatMessageComposer");
   }
-  constructor(e) {
-    this._petId = e;
+  constructor(petId) {
+    this._petId = petId;
   }
   getMessageArray() {
     return [this._petId];

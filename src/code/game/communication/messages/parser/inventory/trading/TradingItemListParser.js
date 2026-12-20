@@ -45,22 +45,24 @@ var TradingItemListParser = class {
     this._secondUserNumCredits = 0;
     return true;
   }
-  parse(e) {
-    this._firstUserID = e.readInteger();
+  parse(wrapper) {
+    this._firstUserID = wrapper.readInteger();
     this._firstUserItemArray = [];
-    return !this.parseItemData(e, this._firstUserItemArray) ||
-      ((this._firstUserNumItems = e.readInteger()),
-      (this._firstUserNumCredits = e.readInteger()),
-      (this._secondUserID = e.readInteger()),
+    return !this.parseItemData(wrapper, this._firstUserItemArray) ||
+      ((this._firstUserNumItems = wrapper.readInteger()),
+      (this._firstUserNumCredits = wrapper.readInteger()),
+      (this._secondUserID = wrapper.readInteger()),
       (this._secondUserItemArray = []),
-      !this.parseItemData(e, this._secondUserItemArray))
+      !this.parseItemData(wrapper, this._secondUserItemArray))
       ? false
-      : ((this._secondUserNumItems = e.readInteger()), (this._secondUserNumCredits = e.readInteger()), true);
+      : ((this._secondUserNumItems = wrapper.readInteger()),
+        (this._secondUserNumCredits = wrapper.readInteger()),
+        true);
   }
-  parseItemData(e, t) {
-    let r = e.readInteger();
+  parseItemData(wrapper, t) {
+    let r = wrapper.readInteger();
     for (; r > 0;) {
-      t.push(new ItemDataStructure(e));
+      t.push(new ItemDataStructure(wrapper));
       r--;
     }
     return true;

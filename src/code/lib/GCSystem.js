@@ -9,13 +9,13 @@ var initGCSystem = __esm(() => {
     static {
       __name(this, "_GCSystem");
     }
-    constructor(e) {
+    constructor(renderer) {
       this._managedResources = [];
       this._managedResourceHashes = [];
       this._managedCollections = [];
       this._ready = false;
       this._running = false;
-      this._renderer = e;
+      this._renderer = renderer;
     }
     init(e) {
       e = { ...GCSystem.defaultOptions, ...e };
@@ -71,78 +71,78 @@ var initGCSystem = __esm(() => {
       e.gcTick = t;
       for (let r of e.renderGroupChildren) this._updateInstructionGCTick(r, t);
     }
-    addCollection(e, t, r) {
-      this._managedCollections.push({ context: e, collection: t, type: r });
+    addCollection(context, collection, type) {
+      this._managedCollections.push({ context, collection, type });
     }
-    addResource(e, t) {
+    addResource(e, type) {
       if (e._gcLastUsed !== -1) {
         e._gcLastUsed = this.now;
         e._onTouch?.(this.now);
         return;
       }
-      let r = this._managedResources.length;
-      e._gcData = { index: r, type: t };
+      let length = this._managedResources.length;
+      e._gcData = { index: length, type };
       e._gcLastUsed = this.now;
       e._onTouch?.(this.now);
       e.once("unload", this.removeResource, this);
       this._managedResources.push(e);
     }
     removeResource(e) {
-      let t = e._gcData;
-      if (!t) return;
-      let r = t.index;
+      let gcData = e._gcData;
+      if (!gcData) return;
+      let index = gcData.index;
       let a = this._managedResources.length - 1;
-      if (this._running) this._managedResources[r] = null;
+      if (this._running) this._managedResources[index] = null;
       else {
-        if (r !== a) {
+        if (index !== a) {
           let s = this._managedResources[a];
-          this._managedResources[r] = s;
-          s._gcData.index = r;
+          this._managedResources[index] = s;
+          s._gcData.index = index;
         }
         this._managedResources.length--;
       }
       e._gcData = null;
       e._gcLastUsed = -1;
     }
-    addResourceHash(e, t, r, a = 0) {
-      this._managedResourceHashes.push({ context: e, hash: t, type: r, priority: a });
+    addResourceHash(context, hash, type, priority = 0) {
+      this._managedResourceHashes.push({ context, hash, type, priority });
       this._managedResourceHashes.sort((s, o) => s.priority - o.priority);
     }
     run() {
       if (this._running) return;
       let e = performance.now();
-      let t = this._managedResourceHashes;
-      let r = this._managedResources;
+      let managedResourceHashes = this._managedResourceHashes;
+      let managedResources = this._managedResources;
       this._running = true;
       try {
-        for (let s of t) this.runOnHash(s, e);
-        let a = r.length;
-        for (let s = 0; s < a; s++) {
-          let o = r[s];
+        for (let s of managedResourceHashes) this.runOnHash(s, e);
+        let length = managedResources.length;
+        for (let i = 0; i < length; i++) {
+          let o = managedResources[i];
           if (o) {
             this.runOnResource(o, e);
           }
         }
       } finally {
         let a = 0;
-        for (let s = 0; s < r.length; s++) {
-          let o = r[s];
+        for (let i = 0; i < managedResources.length; i++) {
+          let o = managedResources[i];
           if (o) {
-            if (a !== s) {
-              r[a] = o;
+            if (a !== i) {
+              managedResources[a] = o;
               o._gcData.index = a;
             }
             a++;
           }
         }
-        r.length = a;
+        managedResources.length = a;
         this._running = false;
       }
     }
     updateRenderableGCTick(e, t) {
-      let r = e.renderGroup ?? e.parentRenderGroup;
-      let a = r?.instructionSet?.gcTick ?? -1;
-      if ((r?.gcTick ?? 0) === a) {
+      let renderGroup = e.renderGroup ?? e.parentRenderGroup;
+      let gcTick = renderGroup?.instructionSet?.gcTick ?? -1;
+      if ((renderGroup?.gcTick ?? 0) === gcTick) {
         e._gcLastUsed = t;
         e._onTouch?.(t);
       }
@@ -192,9 +192,9 @@ var initGCSystem = __esm(() => {
         if (!(t - l._gcLastUsed < this.maxUnusedTime) && l.autoGarbageCollect) {
           if (s === "renderable") {
             let _ = l;
-            let u = _.renderGroup ?? _.parentRenderGroup;
-            if (u) {
-              u.structureDidChange = true;
+            let renderGroup = _.renderGroup ?? _.parentRenderGroup;
+            if (renderGroup) {
+              renderGroup.structureDidChange = true;
             }
           }
           l.unload();

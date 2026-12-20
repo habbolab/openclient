@@ -14,18 +14,18 @@ var HabboToolbar = class extends Component {
   _settingsExtension = null;
   _videoOfferExtension = null;
   _offerExtension = null;
-  constructor(e, t = 0, r = null) {
-    super(e, t, r);
-    e.attachComponent(new HabboPhoneNumber(e, 0, r), [new IIDHabboPhoneNumber()]);
-    e.attachComponent(new HabboNuxDialogs(e, 0, r), [new IIDHabboNuxDialogs()]);
-    e.attachComponent(new HabboCampaigns(e, 0, r), [new IIDHabboCampaigns()]);
+  constructor(e, t = 0, assetLibraryCollection = null) {
+    super(e, t, assetLibraryCollection);
+    e.attachComponent(new HabboPhoneNumber(e, 0, assetLibraryCollection), [new IIDHabboPhoneNumber()]);
+    e.attachComponent(new HabboNuxDialogs(e, 0, assetLibraryCollection), [new IIDHabboNuxDialogs()]);
+    e.attachComponent(new HabboCampaigns(e, 0, assetLibraryCollection), [new IIDHabboCampaigns()]);
   }
   get dependencies() {
     return super.dependencies.concat([
       new ComponentDependency(
         new IIDHabboGroupsManager(),
-        (e) => {
-          this._offerGroups = e;
+        (offerGroups) => {
+          this._offerGroups = offerGroups;
           if (this._offerGroups) {
             this._r438bd078d28591(this._offerGroups._ra190b485157f6d);
           }
@@ -44,8 +44,8 @@ var HabboToolbar = class extends Component {
       ),
       new ComponentDependency(
         new IIDRoomEngine(),
-        (e) => {
-          this._roomEngine = e;
+        (roomEngine) => {
+          this._roomEngine = roomEngine;
         },
         false,
         [
@@ -58,20 +58,20 @@ var HabboToolbar = class extends Component {
           },
         ],
       ),
-      new ComponentDependency(new IIDHabboCommunicationManager(), (e) => {
-        this._communicationManager = e;
+      new ComponentDependency(new IIDHabboCommunicationManager(), (communicationManager) => {
+        this._communicationManager = communicationManager;
       }),
       new ComponentDependency(
         new IIDHabboWindowManager(),
-        (e) => {
-          this._windowManager = e;
+        (windowManager) => {
+          this._windowManager = windowManager;
         },
         true,
       ),
       new ComponentDependency(
         new IIDHabboCatalog(),
-        (e) => {
-          this._catalog = e;
+        (catalog) => {
+          this._catalog = catalog;
         },
         true,
         [
@@ -87,13 +87,13 @@ var HabboToolbar = class extends Component {
           },
         ],
       ),
-      new ComponentDependency(new IIDHabboLocalizationManager(), (e) => {
-        this._localization = e;
+      new ComponentDependency(new IIDHabboLocalizationManager(), (localization) => {
+        this._localization = localization;
       }),
       new ComponentDependency(
         new IIDHabboInventory(),
-        (e) => {
-          this._inventory = e;
+        (inventory) => {
+          this._inventory = inventory;
         },
         false,
         [
@@ -107,41 +107,41 @@ var HabboToolbar = class extends Component {
           },
         ],
       ),
-      new ComponentDependency(new IIDHabboSoundManager(), (e) => {
-        this._soundManager = e;
+      new ComponentDependency(new IIDHabboSoundManager(), (soundManager) => {
+        this._soundManager = soundManager;
       }),
       new ComponentDependency(
         new IIDSessionDataManager(),
-        (e) => {
-          this._sessionDataManager = e;
+        (sessionDataManager) => {
+          this._sessionDataManager = sessionDataManager;
         },
         true,
         [{ type: PerksUpdatedEvent.PERKS_UPDATED, callback: __name((...e) => this.onPerksUpdated(...e), "callback") }],
       ),
       new ComponentDependency(
         new IIDHabboHelp(),
-        (e) => {
-          this._habboHelp = e;
+        (habboHelp) => {
+          this._habboHelp = habboHelp;
         },
         false,
       ),
-      new ComponentDependency(new IIDHabboFreeFlowChat(), (e) => {
-        this._freeFlowChat = e;
+      new ComponentDependency(new IIDHabboFreeFlowChat(), (freeFlowChat) => {
+        this._freeFlowChat = freeFlowChat;
       }),
       new ComponentDependency(
         new IIDHabboRoomUI(),
-        (e) => {
-          this._roomUI = e;
+        (roomUI) => {
+          this._roomUI = roomUI;
         },
         false,
       ),
-      new ComponentDependency(new IIDAvatarRenderManager(), (e) => {
-        this._avatarRenderManager = e;
+      new ComponentDependency(new IIDAvatarRenderManager(), (avatarRenderManager) => {
+        this._avatarRenderManager = avatarRenderManager;
       }),
       new ComponentDependency(
         new IIDHabboQuestEngine(),
-        (e) => {
-          this._questEngine = e;
+        (questEngine) => {
+          this._questEngine = questEngine;
         },
         false,
         [
@@ -161,8 +161,8 @@ var HabboToolbar = class extends Component {
       ),
       new ComponentDependency(
         new IIDHabboMessenger(),
-        (e) => {
-          this._messenger = e;
+        (messenger) => {
+          this._messenger = messenger;
         },
         false,
         [
@@ -183,16 +183,16 @@ var HabboToolbar = class extends Component {
           callback: __name((...e) => this._r309203853f316d(...e), "callback"),
         },
       ]),
-      new ComponentDependency(new IIDHabboNavigator(), (e) => {
-        this._navigator = e;
+      new ComponentDependency(new IIDHabboNavigator(), (navigator) => {
+        this._navigator = navigator;
       }),
-      new ComponentDependency(new IIDHabboNewNavigator(), (e) => {
-        this._habboNewNavigator = e;
+      new ComponentDependency(new IIDHabboNewNavigator(), (habboNewNavigator) => {
+        this._habboNewNavigator = habboNewNavigator;
       }),
       new ComponentDependency(
         new IIDHabboUserDefinedRoomEvents(),
-        (e) => {
-          this._roomEvents = e;
+        (roomEvents) => {
+          this._roomEvents = roomEvents;
         },
         false,
         [
@@ -209,11 +209,11 @@ var HabboToolbar = class extends Component {
     this._userRightsListener ??= (t) => {
       this.onUserRights(t);
     };
-    this.onShowClientPromo ??= (t) => {
-      this.showClientPromo(t);
+    this.onShowClientPromo ??= (event) => {
+      this.showClientPromo(event);
     };
-    this.onShowOwnRoomPromo ??= (t) => {
-      this.showOwnRoomPromo(t);
+    this.onShowOwnRoomPromo ??= (event) => {
+      this.showOwnRoomPromo(event);
     };
     this._removeDimmerListener ??= (t) => {
       this.onRemoveDimmer(t);
@@ -230,8 +230,8 @@ var HabboToolbar = class extends Component {
     }
     this.initRoomEnterEffect();
     this._extensionView = new ExtensionView(this._windowManager, this);
-    let e = this.getProperty("new.user.wing");
-    if (e !== "") {
+    let property = this.getProperty("new.user.wing");
+    if (property !== "") {
       let t = this.getInteger("new.user.promo.delay", 10) * 1e3;
       if (t > 0 && this._clientPromoTimer == null) {
         this._clientPromoTimer = new Timer(t, 1);
@@ -239,10 +239,10 @@ var HabboToolbar = class extends Component {
         this._clientPromoTimer.start();
       }
       if (
-        e === NewUserPromoTypeEnum.SOCIAL ||
-        e === NewUserPromoTypeEnum.QUEST ||
-        e === NewUserPromoTypeEnum.GROUP ||
-        e === NewUserPromoTypeEnum.GAME
+        property === NewUserPromoTypeEnum.SOCIAL ||
+        property === NewUserPromoTypeEnum.QUEST ||
+        property === NewUserPromoTypeEnum.GROUP ||
+        property === NewUserPromoTypeEnum.GAME
       ) {
         let r = this.getInteger("new.user.promo.room.delay", 180) * 1e3;
         if (r > 0 && this._ownRoomPromoTimer == null) {
@@ -379,8 +379,8 @@ var HabboToolbar = class extends Component {
   getToolbarState() {
     return this._view?.getToolbarState() ?? "";
   }
-  setIconBitmap(e, t) {
-    this._view?.setIconBitmap(e, t);
+  setIconBitmap(e, bitmapData) {
+    this._view?.setIconBitmap(e, bitmapData);
   }
   getRect() {
     return this._view != null ? this._view.window.rectangle : new FlashRectangle();
@@ -390,19 +390,19 @@ var HabboToolbar = class extends Component {
   }
   toggleWindowVisibility(e) {
     let t = HabboToolbarIconEnum[e];
-    let r = new HabboToolbarEvent(
+    let habboToolbarEvent = new HabboToolbarEvent(
       t === HabboToolbarIconEnum.CAMERA ? HabboToolbarEvent.CAMERA_TOGGLE : HabboToolbarEvent.TOOLBAR_CLICK,
     );
-    r.iconId = t;
-    r.iconName = t === HabboToolbarIconEnum.CAMERA ? HabboToolbarEvent.CAMERA_LAUNCH_ORIGIN_TOOLBAR : e;
-    this.events.dispatchEvent?.(r);
+    habboToolbarEvent.iconId = t;
+    habboToolbarEvent.iconName = t === HabboToolbarIconEnum.CAMERA ? HabboToolbarEvent.CAMERA_LAUNCH_ORIGIN_TOOLBAR : e;
+    this.events.dispatchEvent?.(habboToolbarEvent);
     if (this._connection != null) {
       this._connection.send(new EventLogMessageComposer("Toolbar", e, "client.toolbar.clicked"));
     }
   }
-  set onDuty(e) {
+  set onDuty(event) {
     if (this._view != null) {
-      this._view.onDuty = e;
+      this._view.onDuty = event;
     }
   }
   get toolbarAreaWidth() {
@@ -417,12 +417,14 @@ var HabboToolbar = class extends Component {
       this._extensionView?.refreshItemWindow();
     }
   }
-  createTransitionToIcon(e, t, r, a) {
-    return this._view != null && !this._view.disposed ? this._view.animateToIcon(e, t, r, a) : (t?.dispose(), null);
+  createTransitionToIcon(e, bitmapData, r, a) {
+    return this._view != null && !this._view.disposed
+      ? this._view.animateToIcon(e, bitmapData, r, a)
+      : (bitmapData?.dispose(), null);
   }
   createAndAttachDimmerWindow(e) {
     if (!RoomEnterEffect.isRunning()) return;
-    let t = this.windowManager.createWindow(
+    let window = this.windowManager.createWindow(
       ToolbarDisplayExtensionIds.TOOLBAR_DIMMER,
       "",
       0,
@@ -432,19 +434,19 @@ var HabboToolbar = class extends Component {
       null,
       0,
     );
-    if (t != null) {
-      t.color = 0;
-      t.blend = 0.3;
-      e.addChild(t);
+    if (window != null) {
+      window.color = 0;
+      window.blend = 0.3;
+      e.addChild(window);
       e.invalidate();
     }
   }
   removeDimmer(e) {
-    let t = e.findChildByName("toolbar_dimmer");
-    if (t != null) {
-      e.removeChild(t);
+    let childByName = e.findChildByName("toolbar_dimmer");
+    if (childByName != null) {
+      e.removeChild(childByName);
       e.invalidate();
-      this.windowManager.destroy(t);
+      this.windowManager.destroy(childByName);
     }
   }
   reboot() {
@@ -476,12 +478,12 @@ var HabboToolbar = class extends Component {
   }, "onUserRights");
   showClientPromo = __name((e) => {
     this.destroyClientPromoTimer();
-    let t = this.getProperty("new.user.wing");
+    let property = this.getProperty("new.user.wing");
     let r = "";
     let a = "";
     let s = WelcomeScreenAlignmentEnum.LEFT;
     let o = null;
-    switch (t) {
+    switch (property) {
       case NewUserPromoTypeEnum.SOCIAL:
         r = "new.user.promo.social";
         a = HabboToolbarIconEnum.NAVIGATOR;
@@ -520,14 +522,14 @@ var HabboToolbar = class extends Component {
   }, "showOwnRoomPromo");
   initRoomEnterEffect() {
     if (this.isNewIdentity() && this.getBoolean("room.enter.effect.enabled")) {
-      let e = this.getInteger("room.enter.effect.delay", 4e3);
-      let t = this.getInteger("room.enter.effect.duration", 2e3);
-      RoomEnterEffect.init(e, t);
+      let integer = this.getInteger("room.enter.effect.delay", 4e3);
+      let integer2 = this.getInteger("room.enter.effect.duration", 2e3);
+      RoomEnterEffect.init(integer, integer2);
       if (this._view != null) {
         this.createAndAttachDimmerWindow(this._view.window);
       }
       if (this._removeDimmerTimer == null) {
-        this._removeDimmerTimer = new Timer(e + t, 1);
+        this._removeDimmerTimer = new Timer(integer + integer2, 1);
         this._removeDimmerTimer.addEventListener(TimerEvent.TIMER_COMPLETE, this._removeDimmerListener);
         this._removeDimmerTimer.start();
       }
@@ -567,10 +569,10 @@ var HabboToolbar = class extends Component {
       this._view.setUnseenItemCount(HabboToolbarIconEnum.PROGRESSION, this._view.unseenProgMenuCount);
     }
   }, "onUnseenDailyTasksCountUpdate");
-  onUnseenRewardTrackRewardsCountUpdate(e) {
+  onUnseenRewardTrackRewardsCountUpdate(unseenRewardTrackRewardsCountUpdateEvent) {
     if (this._view != null) {
-      this._view.unseenRewardTrackRewardsCount = e.count;
-      this._view.progmenu.unseenRewardTrackRewardsCounts = e.trackCounts;
+      this._view.unseenRewardTrackRewardsCount = unseenRewardTrackRewardsCountUpdateEvent.count;
+      this._view.progmenu.unseenRewardTrackRewardsCounts = unseenRewardTrackRewardsCountUpdateEvent.trackCounts;
       this._view.setUnseenItemCount(HabboToolbarIconEnum.PROGRESSION, this._view.unseenProgMenuCount);
     }
   }
@@ -629,33 +631,33 @@ var HabboToolbar = class extends Component {
       this._localization == null
     )
       return;
-    let e = this.getSeasonalCurrencyTypes();
+    let seasonalCurrencyTypes = this.getSeasonalCurrencyTypes();
     this._seasonalCurrencyIndicators = [];
-    for (let t = 0; t < e.length; t++) {
-      let r = e[t];
-      let a = new SeasonalCurrencyIndicator(
+    for (let i = 0; i < seasonalCurrencyTypes.length; i++) {
+      let r = seasonalCurrencyTypes[i];
+      let seasonalCurrencyIndicator = new SeasonalCurrencyIndicator(
         this,
         this._windowManager,
         this.assets,
         this._catalog,
         this._localization,
         r,
-        ExtensionFixedSlotsEnum.SLOT_SEASONAL_CURRENCY + t,
+        ExtensionFixedSlotsEnum.SLOT_SEASONAL_CURRENCY + i,
       );
-      let s = new PurseEvent(
+      let purseEvent = new PurseEvent(
         PurseEvent.ACTIVITY_POINT_BALANCE,
         this._catalog.getPurse().getActivityPointsForType(r),
         r,
       );
-      a.onBalance(s);
-      this._seasonalCurrencyIndicators.push(a);
+      seasonalCurrencyIndicator.onBalance(purseEvent);
+      this._seasonalCurrencyIndicators.push(seasonalCurrencyIndicator);
     }
   }
   getSeasonalCurrencyTypes() {
     let e = [];
-    let t = this.getProperty("seasonalcurrencyindicator.active");
-    if (t == null || t === "") return e;
-    let r = t.split(",");
+    let property = this.getProperty("seasonalcurrencyindicator.active");
+    if (property == null || property === "") return e;
+    let r = property.split(",");
     for (let a of r) {
       let s = a.replace(/^\s+|\s+$/g, "");
       if (s === "") continue;

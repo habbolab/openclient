@@ -11,11 +11,11 @@ var HabbiconControllerEvent = class HabbiconControllerEvent extends FlashEvent {
   habbiconId;
   collectionId;
   roomIndex;
-  constructor(e, t = 0, r = 0, a = 0) {
+  constructor(e, habbiconId = 0, collectionId = 0, roomIndex = 0) {
     super(e);
-    this.habbiconId = t;
-    this.collectionId = r;
-    this.roomIndex = a;
+    this.habbiconId = habbiconId;
+    this.collectionId = collectionId;
+    this.roomIndex = roomIndex;
   }
   clone() {
     return new HabbiconControllerEvent(this.type, this.habbiconId, this.collectionId, this.roomIndex);

@@ -28,8 +28,10 @@ function prepareAir32NativeFont(i, e) {
   let t = i?.glyphs instanceof Map ? i : prepareAir32NativeProfile(i);
   if (!e || !Number.isSafeInteger(e.emSquare) || !Array.isArray(e.glyphs) || !Array.isArray(e.kerning))
     throw new TypeError("swfFont must contain DefineFont3 emSquare, glyphs, and kerning");
-  let r = new Map(e.glyphs.map((s) => [s.code, { ...s, advance: s.advance == null ? s.advance : s.advance & 65535 }]));
-  let a = new Map(e.kerning.map((s) => [`${s.leftCode},${s.rightCode}`, s.adjustment]));
-  return { profile: t, swfFont: e, swfGlyphs: r, kerning: a };
+  let map = new Map(
+    e.glyphs.map((s) => [s.code, { ...s, advance: s.advance == null ? s.advance : s.advance & 65535 }]),
+  );
+  let map2 = new Map(e.kerning.map((s) => [`${s.leftCode},${s.rightCode}`, s.adjustment]));
+  return { profile: t, swfFont: e, swfGlyphs: map, kerning: map2 };
 }
 __name(prepareAir32NativeFont, "prepareAir32NativeFont");

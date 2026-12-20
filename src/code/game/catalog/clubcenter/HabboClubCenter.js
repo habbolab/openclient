@@ -13,57 +13,57 @@ var HabboClubCenter = class HabboClubCenter extends Component {
   _badgeId = null;
   _giftsAvailable = 0;
   _badgeFragments = null;
-  constructor(e, t = 0, r = null) {
-    super(e, t, r);
+  constructor(e, t = 0, assetLibraryCollection = null) {
+    super(e, t, assetLibraryCollection);
   }
   get dependencies() {
     return [
       new ComponentDependency(
         new IIDHabboCommunicationManager(),
-        (e) => {
-          this._communicationManager = e;
+        (communicationManager) => {
+          this._communicationManager = communicationManager;
         },
         true,
       ),
       new ComponentDependency(
         new IIDSessionDataManager(),
-        (e) => {
-          this._sessionDataManager = e;
+        (sessionDataManager) => {
+          this._sessionDataManager = sessionDataManager;
         },
         false,
       ),
       new ComponentDependency(
         new IIDAvatarRenderManager(),
-        (e) => {
-          this._avatarRenderManager = e;
+        (avatarRenderManager) => {
+          this._avatarRenderManager = avatarRenderManager;
         },
         false,
       ),
       new ComponentDependency(
         new IIDHabboWindowManager(),
-        (e) => {
-          this._windowManager = e;
+        (windowManager) => {
+          this._windowManager = windowManager;
         },
         false,
       ),
       new ComponentDependency(
         new IIDHabboLocalizationManager(),
-        (e) => {
-          this._localizationManager = e;
+        (localizationManager) => {
+          this._localizationManager = localizationManager;
         },
         false,
       ),
       new ComponentDependency(
         new IIDHabboCatalog(),
-        (e) => {
-          this._catalog = e;
+        (catalog) => {
+          this._catalog = catalog;
         },
         false,
       ),
       new ComponentDependency(
         new IIDHabboToolbar(),
-        (e) => {
-          this._toolbar = e;
+        (toolbar) => {
+          this._toolbar = toolbar;
         },
         false,
       ),
@@ -71,9 +71,9 @@ var HabboClubCenter = class HabboClubCenter extends Component {
   }
   initComponent() {
     this._messageEvents = [];
-    this.addMessageEvent(new ClubGiftInfoEvent((e) => this.onClubGiftInfo(e)));
-    this.addMessageEvent(new ScrSendKickbackInfoMessageEvent((e) => this.onKickbackInfoMessageEvent(e)));
-    this.addMessageEvent(new BadgesEvent((e) => this.onBadges(e)));
+    this.addMessageEvent(new ClubGiftInfoEvent((event) => this.onClubGiftInfo(event)));
+    this.addMessageEvent(new ScrSendKickbackInfoMessageEvent((event) => this.onKickbackInfoMessageEvent(event)));
+    this.addMessageEvent(new BadgesEvent((event) => this.onBadges(event)));
     this.context.addLinkEventTracker(this);
     if (this.getBoolean("offers.enabled") && this.getBoolean("offers.habboclub.enabled")) {
       this._offerCenter = this.catalog?.getOfferCenter(this) ?? null;
@@ -113,10 +113,10 @@ var HabboClubCenter = class HabboClubCenter extends Component {
     return this.context.displayObjectContainer_?.stage ?? null;
   }
   resolveClubStatus() {
-    let e = this.getPurse();
-    return (e?.clubDays ?? 0) > 0
+    let purse = this.getPurse();
+    return (purse?.clubDays ?? 0) > 0
       ? ClubStatus.ACTIVE
-      : (e?.pastClubDays ?? 0) > 0 || (e?.pastVipDays ?? 0) > 0
+      : (purse?.pastClubDays ?? 0) > 0 || (purse?.pastVipDays ?? 0) > 0
         ? ClubStatus.EXPIRED
         : ClubStatus.NONE;
   }
@@ -148,18 +148,21 @@ var HabboClubCenter = class HabboClubCenter extends Component {
     this.context.createLinkEvent(e);
   }
   isKickbackEnabled() {
-    let e = this.getProperty("hccenter.activity.enabled");
-    return e === "" ? true : e === "1" || e === "true";
+    let property = this.getProperty("hccenter.activity.enabled");
+    return property === "" ? true : property === "1" || property === "true";
   }
   getOffers() {
     this._catalog?.getHabboClubOffers(ClubOfferRequestSourceEnum.SOURCE_QUICK_BUY_VIP_DIALOG);
   }
   indicateRewards() {}
-  indicateVideoAvailable(e) {
+  indicateVideoAvailable(videoAvailablePending) {
     if (this._view != null) {
-      this._view.setVideoOfferButtonVisibility(e, this._offerCenter != null && !this._offerCenter.showingVideo);
+      this._view.setVideoOfferButtonVisibility(
+        videoAvailablePending,
+        this._offerCenter != null && !this._offerCenter.showingVideo,
+      );
     } else {
-      this._videoAvailablePending = e;
+      this._videoAvailablePending = videoAvailablePending;
     }
   }
   removeView() {
@@ -189,9 +192,9 @@ var HabboClubCenter = class HabboClubCenter extends Component {
       this.indicateVideoAvailable(true);
     }
   }
-  addMessageEvent(e) {
+  addMessageEvent(messageEvent) {
     if (this._communicationManager != null) {
-      this._messageEvents.push(this._communicationManager.addHabboConnectionMessageEvent(e));
+      this._messageEvents.push(this._communicationManager.addHabboConnectionMessageEvent(messageEvent));
     }
   }
   onKickbackInfoMessageEvent = __name((e) => {
@@ -204,9 +207,9 @@ var HabboClubCenter = class HabboClubCenter extends Component {
     }
   }, "onKickbackInfoMessageEvent");
   onClubGiftInfo = __name((e) => {
-    let t = e.getParser();
-    if (t != null) {
-      this._giftsAvailable = t.giftsAvailable;
+    let parser = e.getParser();
+    if (parser != null) {
+      this._giftsAvailable = parser.giftsAvailable;
       this.populate();
     }
   }, "onClubGiftInfo");
@@ -222,11 +225,11 @@ var HabboClubCenter = class HabboClubCenter extends Component {
     if (this._badgeFragments == null) {
       this._badgeFragments = new Array(t.totalFragments).fill(null);
     }
-    let r = new HabboMap();
+    let habboMap = new HabboMap();
     if (t.currentFragment != null) {
-      r.concatenate(t.currentFragment);
+      habboMap.concatenate(t.currentFragment);
     }
-    let a = this.addMessageFragment(r, t.totalFragments, t.fragmentNo, this._badgeFragments);
+    let a = this.addMessageFragment(habboMap, t.totalFragments, t.fragmentNo, this._badgeFragments);
     if (a != null) {
       this._badgeFragments = null;
       this._badgeId = BadgeResolver.resolveClubBadgeId(a.getKeys());
@@ -271,16 +274,16 @@ var HabboClubCenter = class HabboClubCenter extends Component {
   getPurse() {
     return this.catalog?.getPurse() ?? null;
   }
-  addMessageFragment(e, t, r, a) {
-    if (t === 1) return e;
-    a[r] = e;
+  addMessageFragment(map, t, r, a) {
+    if (t === 1) return map;
+    a[r] = map;
     for (let o of a) if (o == null) return null;
-    let s = new HabboMap();
+    let habboMap = new HabboMap();
     for (let o of a)
       if (o != null) {
-        s.concatenate(o);
+        habboMap.concatenate(o);
         o.dispose();
       }
-    return s;
+    return habboMap;
   }
 };

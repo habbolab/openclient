@@ -29,21 +29,21 @@ var FurnitureParticleSystemParticle = class {
   get age() {
     return this._age;
   }
-  init(e, t, r, a, s, o, d, c = false, f = null, l = false) {
+  init(e, t, r, vector3D, s, o, lifeTime, isEmitter = false, frameAssets = null, fade = false) {
     this._x = e;
     this._y = t;
     this._z = r;
-    this._direction = new Vector3d(a.x, a.y, a.z);
+    this._direction = new Vector3d(vector3D.x, vector3D.y, vector3D.z);
     this._direction.mul(s);
     this._lastX = this._x - this._direction.x * o;
     this._lastY = this._y - this._direction.y * o;
     this._lastZ = this._z - this._direction.z * o;
     this._age = 0;
     this._hasMoved = false;
-    this._lifeTime = d;
-    this._isEmitter = c;
-    this._frameAssets = f;
-    this._fade = l;
+    this._lifeTime = lifeTime;
+    this._isEmitter = isEmitter;
+    this._frameAssets = frameAssets;
+    this._fade = fade;
     this._alphaMultiplier = 1;
     this._fadeTime = 0.5 + Math.random() * 0.5;
   }
@@ -93,23 +93,23 @@ var FurnitureParticleSystemParticle = class {
   get lastX() {
     return this._lastX;
   }
-  set lastX(e) {
+  set lastX(lastX) {
     this._hasMoved = true;
-    this._lastX = e;
+    this._lastX = lastX;
   }
   get lastY() {
     return this._lastY;
   }
-  set lastY(e) {
+  set lastY(lastY) {
     this._hasMoved = true;
-    this._lastY = e;
+    this._lastY = lastY;
   }
   get lastZ() {
     return this._lastZ;
   }
-  set lastZ(e) {
+  set lastZ(lastZ) {
     this._hasMoved = true;
-    this._lastZ = e;
+    this._lastZ = lastZ;
   }
   get hasMoved() {
     return this._hasMoved;
@@ -117,21 +117,21 @@ var FurnitureParticleSystemParticle = class {
   toString() {
     return [this._x, this._y, this._z].toString();
   }
-  copy(e, t) {
-    this._x = e._x * t;
-    this._y = e._y * t;
-    this._z = e._z * t;
-    this._lastX = e._lastX * t;
-    this._lastY = e._lastY * t;
-    this._lastZ = e._lastZ * t;
-    this._hasMoved = e.hasMoved;
-    this._direction = e._direction;
-    this._age = e._age;
-    this._lifeTime = e._lifeTime;
-    this._isEmitter = e._isEmitter;
-    this._fade = e._fade;
-    this._fadeTime = e._fadeTime;
-    this._alphaMultiplier = e._alphaMultiplier;
-    this._frameAssets = e._frameAssets;
+  copy(furnitureParticleSystemParticle, t) {
+    this._x = furnitureParticleSystemParticle._x * t;
+    this._y = furnitureParticleSystemParticle._y * t;
+    this._z = furnitureParticleSystemParticle._z * t;
+    this._lastX = furnitureParticleSystemParticle._lastX * t;
+    this._lastY = furnitureParticleSystemParticle._lastY * t;
+    this._lastZ = furnitureParticleSystemParticle._lastZ * t;
+    this._hasMoved = furnitureParticleSystemParticle.hasMoved;
+    this._direction = furnitureParticleSystemParticle._direction;
+    this._age = furnitureParticleSystemParticle._age;
+    this._lifeTime = furnitureParticleSystemParticle._lifeTime;
+    this._isEmitter = furnitureParticleSystemParticle._isEmitter;
+    this._fade = furnitureParticleSystemParticle._fade;
+    this._fadeTime = furnitureParticleSystemParticle._fadeTime;
+    this._alphaMultiplier = furnitureParticleSystemParticle._alphaMultiplier;
+    this._frameAssets = furnitureParticleSystemParticle._frameAssets;
   }
 };

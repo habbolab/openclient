@@ -7,8 +7,8 @@ var CitizenshipVipDiscountPromoExtension = class {
   _expanded = true;
   _originalHeight = 216;
   _expirationTimer = null;
-  constructor(e) {
-    this._toolbar = e;
+  constructor(toolbar) {
+    this._toolbar = toolbar;
   }
   dispose() {
     if (this._toolbar != null) {
@@ -17,16 +17,16 @@ var CitizenshipVipDiscountPromoExtension = class {
       this._toolbar = null;
     }
   }
-  onClubChanged(e) {
+  onClubChanged(inventoryHabboClubEvent) {
     if (this._toolbar != null)
       if (this._toolbar.inventory?.citizenshipVipIsExpiring && this._view == null && this.isExtensionEnabled()) {
         this._view = this.createWindow();
         if (this._expirationTimer != null) {
           this.destroyExpirationTimer();
         }
-        let t = this._toolbar.inventory.clubMinutesUntilExpiration;
-        if (t < 1440 && t > 0) {
-          this._expirationTimer = new Timer(t * 60 * 1e3, 1);
+        let clubMinutesUntilExpiration = this._toolbar.inventory.clubMinutesUntilExpiration;
+        if (clubMinutesUntilExpiration < 1440 && clubMinutesUntilExpiration > 0) {
+          this._expirationTimer = new Timer(clubMinutesUntilExpiration * 60 * 1e3, 1);
           this._expirationTimer.addEventListener(TimerEvent.TIMER_COMPLETE, this.onExtendOfferExpire);
           this._expirationTimer.start();
         }
@@ -48,8 +48,8 @@ var CitizenshipVipDiscountPromoExtension = class {
   }
   createWindow() {
     if (this._toolbar == null) throw new Error("Toolbar is not available.");
-    let e = this._toolbar.assets.getAssetByName("vip_discount_promotion_v2_xml");
-    let t = this._toolbar.windowManager.buildFromXML(e?.content, 1);
+    let assetByName = this._toolbar.assets.getAssetByName("vip_discount_promotion_v2_xml");
+    let t = this._toolbar.windowManager.buildFromXML(assetByName?.content, 1);
     if (t == null) throw new Error("Failed to construct citizenship VIP discount promo from XML.");
     t.findChildByName("extend_button")?.addEventListener(WindowMouseEvent.CLICK, this.onButtonClicked);
     t.findChildByName("minimize_region")?.addEventListener(WindowMouseEvent.CLICK, this.onMinMax);

@@ -2,8 +2,8 @@ var ObjectRemoveConfirmMessageEvent = class extends CoreMessageEvent {
   static {
     __name(this, "ObjectRemoveConfirmMessageEvent");
   }
-  constructor(e) {
-    super(e, ObjectRemoveConfirmMessageParser);
+  constructor(callback) {
+    super(callback, ObjectRemoveConfirmMessageParser);
   }
   getParser() {
     return this._parser;

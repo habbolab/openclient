@@ -9,30 +9,30 @@ var CrackableStuffData = class CrackableStuffData extends StuffDataBase {
   _state = "";
   _hits = 0;
   _target = 0;
-  initializeFromIncomingMessage(e) {
-    this._state = e.readString();
-    this._hits = e.readInteger();
-    this._target = e.readInteger();
-    super.initializeFromIncomingMessage(e);
+  initializeFromIncomingMessage(wrapper) {
+    this._state = wrapper.readString();
+    this._hits = wrapper.readInteger();
+    this._target = wrapper.readInteger();
+    super.initializeFromIncomingMessage(wrapper);
   }
-  writeRoomObjectModel(e) {
-    super.writeRoomObjectModel(e);
-    e.setNumber(RoomObjectVariableEnum.FURNITURE_DATA_FORMAT, CrackableStuffData.FORMAT_KEY);
-    e.setString(CrackableStuffData.INTERNAL_STATE_KEY, this._state);
-    e.setNumber(CrackableStuffData.INTERNAL_HIT_KEY, this._hits);
-    e.setNumber(CrackableStuffData.INTERNAL_TARGET_KEY, this._target);
+  writeRoomObjectModel(roomObjectModelController) {
+    super.writeRoomObjectModel(roomObjectModelController);
+    roomObjectModelController.setNumber(RoomObjectVariableEnum.FURNITURE_DATA_FORMAT, CrackableStuffData.FORMAT_KEY);
+    roomObjectModelController.setString(CrackableStuffData.INTERNAL_STATE_KEY, this._state);
+    roomObjectModelController.setNumber(CrackableStuffData.INTERNAL_HIT_KEY, this._hits);
+    roomObjectModelController.setNumber(CrackableStuffData.INTERNAL_TARGET_KEY, this._target);
   }
-  initializeFromRoomObjectModel(e) {
-    super.initializeFromRoomObjectModel(e);
-    this._state = e.getString(CrackableStuffData.INTERNAL_STATE_KEY);
-    this._hits = e.getNumber(CrackableStuffData.INTERNAL_HIT_KEY);
-    this._target = e.getNumber(CrackableStuffData.INTERNAL_TARGET_KEY);
+  initializeFromRoomObjectModel(roomObjectModel) {
+    super.initializeFromRoomObjectModel(roomObjectModel);
+    this._state = roomObjectModel.getString(CrackableStuffData.INTERNAL_STATE_KEY);
+    this._hits = roomObjectModel.getNumber(CrackableStuffData.INTERNAL_HIT_KEY);
+    this._target = roomObjectModel.getNumber(CrackableStuffData.INTERNAL_TARGET_KEY);
   }
   getLegacyString() {
     return this._state;
   }
-  setString(e) {
-    this._state = e;
+  setString(state) {
+    this._state = state;
   }
   get hits() {
     return this._hits;
@@ -40,7 +40,7 @@ var CrackableStuffData = class CrackableStuffData extends StuffDataBase {
   get target() {
     return this._target;
   }
-  compare(e) {
+  compare(stuffData) {
     return true;
   }
 };

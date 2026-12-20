@@ -5,9 +5,9 @@ var RecolorableNumberDisplayColorPrebake = class {
   numbersLayer;
   _layers;
   _numbersPrebakesByRgb = {};
-  constructor(e) {
-    this._layers = e;
-    this.numbersLayer = e.numbers;
+  constructor(layers) {
+    this._layers = layers;
+    this.numbersLayer = layers.numbers;
   }
   getOrCreateNumbersPrebake(e) {
     let t = e & 16777215;
@@ -23,19 +23,19 @@ var RecolorableNumberDisplayColorPrebake = class {
     this.numbersLayer = null;
   }
   createNumbersPrebake(e) {
-    let t = this._layers;
-    let r = t.numbers;
-    let a = new BitmapData(r.width, r.height, true, 0);
-    a.lock();
+    let layers = this._layers;
+    let numbers = layers.numbers;
+    let bitmapData = new BitmapData(numbers.width, numbers.height, true, 0);
+    bitmapData.lock();
     try {
-      let s = new VariableFxBitmapComposer(a);
-      s.clear(0);
-      s.drawSourceRegion(
-        r,
+      let variableFxBitmapComposer = new VariableFxBitmapComposer(bitmapData);
+      variableFxBitmapComposer.clear(0);
+      variableFxBitmapComposer.drawSourceRegion(
+        numbers,
         0,
         0,
-        r.width,
-        r.height,
+        numbers.width,
+        numbers.height,
         0,
         0,
         BlendMode.NORMAL,
@@ -43,17 +43,17 @@ var RecolorableNumberDisplayColorPrebake = class {
         null,
         this.createBaseColorTransformFromRgb(e),
       );
-      this.drawOptionalPrebakeLayer(s, t.numberLines, BlendMode.NORMAL);
-      this.drawOptionalPrebakeLayer(s, t.darkening, BlendMode.MULTIPLY);
-      this.drawOptionalPrebakeLayer(s, t.lighting, BlendMode.ADD);
+      this.drawOptionalPrebakeLayer(variableFxBitmapComposer, layers.numberLines, BlendMode.NORMAL);
+      this.drawOptionalPrebakeLayer(variableFxBitmapComposer, layers.darkening, BlendMode.MULTIPLY);
+      this.drawOptionalPrebakeLayer(variableFxBitmapComposer, layers.lighting, BlendMode.ADD);
     } finally {
-      a.unlock();
+      bitmapData.unlock();
     }
-    return a;
+    return bitmapData;
   }
-  drawOptionalPrebakeLayer(e, t, r) {
-    if (t != null) {
-      e.drawLayer(t, 0, 0, r, 255);
+  drawOptionalPrebakeLayer(variableFxBitmapComposer, bitmapData, r) {
+    if (bitmapData != null) {
+      variableFxBitmapComposer.drawLayer(bitmapData, 0, 0, r, 255);
     }
   }
   createBaseColorTransformFromRgb(e) {

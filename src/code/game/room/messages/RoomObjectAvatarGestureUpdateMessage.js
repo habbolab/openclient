@@ -1,7 +1,7 @@
 var RoomObjectAvatarGestureUpdateMessage = class extends RoomObjectUpdateStateMessage {
-  constructor(t) {
+  constructor(gesture) {
     super();
-    this._gesture = t;
+    this._gesture = gesture;
   }
   static {
     __name(this, "RoomObjectAvatarGestureUpdateMessage");

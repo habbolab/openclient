@@ -6,8 +6,8 @@ var TileCursorVisualization = class extends AnimatedFurnitureVisualization {
   get tileHeight() {
     return this._tileHeight;
   }
-  set tileHeight(e) {
-    this._tileHeight = e;
+  set tileHeight(tileHeight) {
+    this._tileHeight = tileHeight;
   }
   getSpriteYOffset(e, t, r) {
     return r === 1

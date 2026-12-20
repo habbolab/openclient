@@ -27,24 +27,24 @@ var initGpuMeshAdapter = __esm(() => {
       });
     }
     execute(e, t) {
-      let r = e.renderer;
+      let renderer = e.renderer;
       let a = t._shader;
       if (!a) {
         a = this._shader;
-        a.groups[2] = r.texture.getTextureBindGroup(t.texture);
+        a.groups[2] = renderer.texture.getTextureBindGroup(t.texture);
       } else if (!a.gpuProgram) {
         warn("Mesh shader has no gpuProgram", t.shader);
         return;
       }
-      let s = a.gpuProgram;
-      if (s.autoAssignGlobalUniforms) {
-        a.groups[0] = r.globalUniforms.bindGroup;
+      let gpuProgram = a.gpuProgram;
+      if (gpuProgram.autoAssignGlobalUniforms) {
+        a.groups[0] = renderer.globalUniforms.bindGroup;
       }
-      if (s.autoAssignLocalUniforms) {
-        let o = e.localUniforms;
-        a.groups[1] = r.renderPipes.uniformBatch.getUniformBindGroup(o, true);
+      if (gpuProgram.autoAssignLocalUniforms) {
+        let localUniforms = e.localUniforms;
+        a.groups[1] = renderer.renderPipes.uniformBatch.getUniformBindGroup(localUniforms, true);
       }
-      r.encoder.draw({ geometry: t._geometry, shader: a, state: t.state });
+      renderer.encoder.draw({ geometry: t._geometry, shader: a, state: t.state });
     }
     destroy() {
       this._shader.destroy();

@@ -4,9 +4,9 @@ var WiredValidationParameter = class {
   }
   _key;
   _value;
-  constructor(e) {
-    this._key = e.readString();
-    this._value = e.readString();
+  constructor(wrapper) {
+    this._key = wrapper.readString();
+    this._value = wrapper.readString();
   }
   get key() {
     return this._key;

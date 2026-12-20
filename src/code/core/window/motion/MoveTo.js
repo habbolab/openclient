@@ -8,10 +8,10 @@ var MoveTo = class extends Interval {
   _moveToY;
   _deltaX = 0;
   _deltaY = 0;
-  constructor(e, t, r, a) {
-    super(e, t);
-    this._moveToX = r;
-    this._moveToY = a;
+  constructor(windowModel, t, moveToX, moveToY) {
+    super(windowModel, t);
+    this._moveToX = moveToX;
+    this._moveToY = moveToY;
   }
   start() {
     super.start();

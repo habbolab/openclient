@@ -1,8 +1,8 @@
 var BadgeImageManager = class BadgeImageManager {
-  constructor(e, t, r) {
-    this._assets = e;
-    this._events = t;
-    this._configuration = r;
+  constructor(assets, events, configuration) {
+    this._assets = assets;
+    this._events = events;
+    this._configuration = configuration;
     if (this._assets == null) {
       this._assets = new AssetLibrary("badge_images");
     }
@@ -32,17 +32,19 @@ var BadgeImageManager = class BadgeImageManager {
     return this.getBadgeImage(e, t, false, true);
   }
   getBadgeImageWithInfo(e) {
-    let t = this.getBadgeImageInternal(e);
-    return t != null ? new BadgeInfo(t, false) : new BadgeInfo(this.getPlaceholder(), true);
+    let badgeImageInternal = this.getBadgeImageInternal(e);
+    return badgeImageInternal != null
+      ? new BadgeInfo(badgeImageInternal, false)
+      : new BadgeInfo(this.getPlaceholder(), true);
   }
   getBadgeImageAssetName(e, t = BadgeImageManager.TYPE_NORMAL, r = false) {
     let a = `${BadgeImageManager.ASSET_NAME_PREFIX}${e}${r ? BadgeImageManager.SMALL_BADGE_SUFFIX : ""}`;
     return this._assets?.hasAsset(a) ? a : (this.getBadgeImageInternal(e, t, r), null);
   }
   getSmallScaleBadgeAssetName(e, t = BadgeImageManager.TYPE_NORMAL) {
-    let r = this.getBadgeImageAssetName(e, t, true);
+    let badgeImageAssetName = this.getBadgeImageAssetName(e, t, true);
     return (
-      r ??
+      badgeImageAssetName ??
       (this.createSmallBadgeBitmap(`${BadgeImageManager.ASSET_NAME_PREFIX}${e}`, e),
       this.getBadgeImageAssetName(e, t, true))
     );
@@ -74,33 +76,36 @@ var BadgeImageManager = class BadgeImageManager {
     return null;
   }
   getPlaceholder() {
-    let e = this._assets?.getAssetByName("loading_icon")?.content;
-    return e instanceof BitmapData
-      ? e.clone()
-      : e instanceof BitmapDataAsset && e.content instanceof BitmapData
-        ? e.content.clone()
+    let content = this._assets?.getAssetByName("loading_icon")?.content;
+    return content instanceof BitmapData
+      ? content.clone()
+      : content instanceof BitmapDataAsset && content.content instanceof BitmapData
+        ? content.content.clone()
         : new BitmapData(1, 1, true, 0);
   }
   onBadgeImageReady = __name((e) => {
-    let t = e.target;
-    let r = t?.assetName ?? "";
-    let s = t?.assetLoader?.content?.bitmapData ?? null;
-    if (t == null || s == null || r.length === 0) return;
-    let o = r.replace(BadgeImageManager.ASSET_NAME_PREFIX, "");
-    this._events?.dispatchEvent?.(new BadgeImageReadyEvent(o, s.clone()));
+    let target = e.target;
+    let assetName = target?.assetName ?? "";
+    let bitmapData = target?.assetLoader?.content?.bitmapData ?? null;
+    if (target == null || bitmapData == null || assetName.length === 0) return;
+    let o = assetName.replace(BadgeImageManager.ASSET_NAME_PREFIX, "");
+    this._events?.dispatchEvent?.(new BadgeImageReadyEvent(o, bitmapData.clone()));
   }, "onBadgeImageReady");
   createSmallBadgeBitmap(e, t) {
     let r = this.renderSmallScaleBadgeBitmap(e);
     if (r == null || this._assets == null) return;
-    let a = new BitmapDataAsset(this._assets.getAssetTypeDeclarationByClass(BitmapDataAsset));
-    this._assets.setAsset(`${BadgeImageManager.ASSET_NAME_PREFIX}${t}${BadgeImageManager.SMALL_BADGE_SUFFIX}`, a);
-    a.setUnknownContent(r);
+    let bitmapDataAsset = new BitmapDataAsset(this._assets.getAssetTypeDeclarationByClass(BitmapDataAsset));
+    this._assets.setAsset(
+      `${BadgeImageManager.ASSET_NAME_PREFIX}${t}${BadgeImageManager.SMALL_BADGE_SUFFIX}`,
+      bitmapDataAsset,
+    );
+    bitmapDataAsset.setUnknownContent(r);
   }
   renderSmallScaleBadgeBitmap(e) {
-    let r = this._assets?.getAssetByName(e)?.content;
-    if (r == null) return null;
-    let a = new BitmapData(r.width / 2, r.height / 2, true, 0);
-    a.draw(r, new FlashMatrix(0.5, 0, 0, 0.5), null, null, null, true);
-    return a;
+    let content = this._assets?.getAssetByName(e)?.content;
+    if (content == null) return null;
+    let bitmapData = new BitmapData(content.width / 2, content.height / 2, true, 0);
+    bitmapData.draw(content, new FlashMatrix(0.5, 0, 0, 0.5), null, null, null, true);
+    return bitmapData;
   }
 };

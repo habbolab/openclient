@@ -3,8 +3,8 @@ var MuteAllInRoomParser = class {
     __name(this, "MuteAllInRoomParser");
   }
   _allMuted = false;
-  parse(e) {
-    this._allMuted = e.readBoolean();
+  parse(wrapper) {
+    this._allMuted = wrapper.readBoolean();
     return true;
   }
   get allMuted() {

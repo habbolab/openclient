@@ -9,19 +9,19 @@ var FurnitureLabelsAndRegionsUpdateMessageParser = class {
     this._removedIds = [];
     return true;
   }
-  parse(e) {
-    let t = e.readInteger();
+  parse(wrapper) {
+    let t = wrapper.readInteger();
     if (t < 0) return false;
     this._addedOrUpdated = [];
     this._removedIds = [];
-    for (let a = 0; a < t; a++) {
-      let s = FurnitureLabelEntryParser.parse(e);
+    for (let i = 0; i < t; i++) {
+      let s = FurnitureLabelEntryParser.parse(wrapper);
       if (s == null) return false;
       this._addedOrUpdated.push(s);
     }
-    let r = e.readInteger();
+    let r = wrapper.readInteger();
     if (r < 0) return false;
-    for (let a = 0; a < r; a++) this._removedIds.push(e.readInteger());
+    for (let i = 0; i < r; i++) this._removedIds.push(wrapper.readInteger());
     return true;
   }
   get addedOrUpdated() {

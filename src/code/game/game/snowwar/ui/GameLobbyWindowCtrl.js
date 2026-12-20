@@ -1,9 +1,9 @@
 var GameLobbyWindowCtrl = class {
-  constructor(e, t, r, a) {
-    this._mainView = e;
-    this._levelName = t;
-    this._numberOfTeams = r;
-    this._maxPlayerCount = a;
+  constructor(mainView, levelName, numberOfTeams, maxPlayerCount) {
+    this._mainView = mainView;
+    this._levelName = levelName;
+    this._numberOfTeams = numberOfTeams;
+    this._maxPlayerCount = maxPlayerCount;
   }
   static {
     __name(this, "GameLobbyWindowCtrl");
@@ -16,8 +16,8 @@ var GameLobbyWindowCtrl = class {
   _previewerDisposed = false;
   _lobbyPlayerMap = new HabboMap();
   _loadingAnimations = new HabboMap();
-  onClose(e) {
-    if (e) {
+  onClose(event) {
+    if (event) {
       this._gameEngine.communication?.connection?.send(new Game2LeaveGameMessageComposer());
     }
     this.disposeCountdownTimer();
@@ -40,19 +40,19 @@ var GameLobbyWindowCtrl = class {
     this._lobbyPlayerMap.remove(e);
     this.updateDialog(true);
   }
-  playerJoined(e) {
-    if (e != null) {
-      this._lobbyPlayerMap.add(e.userId, e);
-      this.updateDialog(true, e.figure);
+  playerJoined(gameLobbyPlayerData) {
+    if (gameLobbyPlayerData != null) {
+      this._lobbyPlayerMap.add(gameLobbyPlayerData.userId, gameLobbyPlayerData);
+      this.updateDialog(true, gameLobbyPlayerData.figure);
     }
   }
   clearPlayerList() {
     this._lobbyPlayerMap.reset();
   }
-  startCountdown(e) {
+  startCountdown(counter) {
     this.disposeCountdownTimer();
-    this._counter = e;
-    this._countDownTimer = new Timer(1e3, e);
+    this._counter = counter;
+    this._countDownTimer = new Timer(1e3, counter);
     this._countDownTimer.addEventListener(TimerEvent.TIMER, this.onTick);
     this._countDownTimer.start();
     this.updateDialog(false);
@@ -78,32 +78,32 @@ var GameLobbyWindowCtrl = class {
   get levelName() {
     return this._levelName;
   }
-  set levelName(e) {
-    this._levelName = e;
+  set levelName(levelName) {
+    this._levelName = levelName;
   }
   get teamCount() {
     return this._numberOfTeams;
   }
-  set teamCount(e) {
-    this._numberOfTeams = e;
+  set teamCount(numberOfTeams) {
+    this._numberOfTeams = numberOfTeams;
   }
   get maxNumberOfPlayers() {
     return this._maxNumberOfPlayers;
   }
-  set maxNumberOfPlayers(e) {
-    this._maxNumberOfPlayers = e;
+  set maxNumberOfPlayers(maxNumberOfPlayers) {
+    this._maxNumberOfPlayers = maxNumberOfPlayers;
   }
   get numberOfTeams() {
     return this._maxPlayerCount;
   }
-  set numberOfTeams(e) {
-    this._maxPlayerCount = e;
+  set numberOfTeams(maxPlayerCount) {
+    this._maxPlayerCount = maxPlayerCount;
   }
-  set numberOfPlayers(e) {
-    this._numberOfPlayers = e;
+  set numberOfPlayers(numberOfPlayers) {
+    this._numberOfPlayers = numberOfPlayers;
   }
-  set counter(e) {
-    this._counter = e;
+  set counter(counter) {
+    this._counter = counter;
   }
   get _gameEngine() {
     return this._mainView.gameEngine;
@@ -112,15 +112,15 @@ var GameLobbyWindowCtrl = class {
     this._modalDialog = this._mainView.rootWindow?.findChildByName("snowwar_lobby_cont");
     if (this._modalDialog == null) return;
     this._modalDialog.center();
-    let e = this._modalDialog.findChildByName("cancel_link_region");
-    if (e != null) {
-      e.procedure = this.onCancel;
+    let childByName = this._modalDialog.findChildByName("cancel_link_region");
+    if (childByName != null) {
+      childByName.procedure = this.onCancel;
     }
-    let t = this._modalDialog.findChildByName("players_grid");
-    let r = SnowWarWindowUtils.createWindow("snowwar_lobby_player");
-    if (t != null && r != null) {
-      for (let a = 0; a < this._maxPlayerCount; a++) t.addGridItem(r.clone());
-      r.dispose();
+    let childByName2 = this._modalDialog.findChildByName("players_grid");
+    let window = SnowWarWindowUtils.createWindow("snowwar_lobby_player");
+    if (childByName2 != null && window != null) {
+      for (let i = 0; i < this._maxPlayerCount; i++) childByName2.addGridItem(window.clone());
+      window.dispose();
     }
     this._modalDialog.visible = false;
   }
@@ -134,32 +134,32 @@ var GameLobbyWindowCtrl = class {
   }
   updateDialog(e, t = null) {
     if (this._modalDialog == null) return;
-    let r = this._modalDialog.findChildByName("wait_text");
-    let a = this._modalDialog.findChildByName("wait_text_stroke");
-    let s = this._gameEngine.localization;
-    if (r == null || a == null || s == null) return;
+    let childByName = this._modalDialog.findChildByName("wait_text");
+    let childByName2 = this._modalDialog.findChildByName("wait_text_stroke");
+    let localization = this._gameEngine.localization;
+    if (childByName == null || childByName2 == null || localization == null) return;
     let o;
     let d;
     if (this._counter >= 0) {
       o = "snowwar.lobby_game_start_countdown";
-      s.registerParameter(o, "seconds", String(this._counter));
+      localization.registerParameter(o, "seconds", String(this._counter));
       d = `${o} %seconds% ${this._counter}`;
     } else {
       if (this._numberOfPlayers >= 0) {
         o = "snowwar.lobby_arena_queue_position";
-        s.registerParameter(o, "position", String(this._numberOfPlayers));
+        localization.registerParameter(o, "position", String(this._numberOfPlayers));
         d = `${o} %position% ${this._numberOfPlayers}`;
       } else {
         o = "snowwar.lobby_waiting_for_more_players";
         d = o;
       }
     }
-    let c = s.getLocalization(o);
-    r.caption = c || d;
-    a.caption = c || d;
+    let localization2 = localization.getLocalization(o);
+    childByName.caption = localization2 || d;
+    childByName2.caption = localization2 || d;
     if (!e) return;
-    let f = this._modalDialog.findChildByName("players_grid");
-    if (f == null) return;
+    let childByName3 = this._modalDialog.findChildByName("players_grid");
+    if (childByName3 == null) return;
     let l = 0;
     for (let b of this._lobbyPlayerMap.getValues()) {
       let _ = null;
@@ -168,32 +168,38 @@ var GameLobbyWindowCtrl = class {
       }
       if (_ != null) {
         _.setDirection(AvatarSetType.HEAD, 2);
-        let u = _.getCroppedImage(AvatarSetType.HEAD);
-        let p = f.getGridItemAt(l);
+        let croppedImage = _.getCroppedImage(AvatarSetType.HEAD);
+        let p = childByName3.getGridItemAt(l);
         if (p != null) {
           p.toolTipCaption = b.name;
           p.mouseThreshold = 0;
-          let m = p.findChildByName("image");
+          let childByName = p.findChildByName("image");
           if (
-            m != null &&
-            (this._loadingAnimations.remove(m)?.dispose(),
-            m.bitmap?.dispose(),
-            (m.bitmap = new BitmapData(m.width, m.height, true, 0)),
-            u != null)
+            childByName != null &&
+            (this._loadingAnimations.remove(childByName)?.dispose(),
+            childByName.bitmap?.dispose(),
+            (childByName.bitmap = new BitmapData(childByName.width, childByName.height, true, 0)),
+            croppedImage != null)
           ) {
-            let w = new FlashPoint((m.width - u.width) / 2, (m.height - u.height) / 2);
-            m.bitmap.copyPixels(u, u.rect, w);
+            let flashPoint = new FlashPoint(
+              (childByName.width - croppedImage.width) / 2,
+              (childByName.height - croppedImage.height) / 2,
+            );
+            childByName.bitmap.copyPixels(croppedImage, croppedImage.rect, flashPoint);
           }
         }
-        u?.dispose();
+        croppedImage?.dispose();
         _.dispose();
       }
       l++;
     }
     for (; l < this._maxPlayerCount; l++) {
-      let _ = f.getGridItemAt(l)?.findChildByName("image");
-      if (_ != null && !this._loadingAnimations.hasKey(_) && this._gameEngine.assets != null) {
-        this._loadingAnimations.add(_, new SnowWarAnimatedWindowElement(this._gameEngine.assets, _, "load_", 8));
+      let childByName = childByName3.getGridItemAt(l)?.findChildByName("image");
+      if (childByName != null && !this._loadingAnimations.hasKey(childByName) && this._gameEngine.assets != null) {
+        this._loadingAnimations.add(
+          childByName,
+          new SnowWarAnimatedWindowElement(this._gameEngine.assets, childByName, "load_", 8),
+        );
       }
     }
   }

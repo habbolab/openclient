@@ -9,14 +9,14 @@ var FlatCategory = class {
   _automaticCategoryKey;
   _globalCategoryKey;
   _staffOnly;
-  constructor(e) {
-    this._nodeId = e.readInteger();
-    this._nodeName = e.readString();
-    this._visible = e.readBoolean();
-    this._automatic = e.readBoolean();
-    this._automaticCategoryKey = e.readString();
-    this._globalCategoryKey = e.readString();
-    this._staffOnly = e.readBoolean();
+  constructor(wrapper) {
+    this._nodeId = wrapper.readInteger();
+    this._nodeName = wrapper.readString();
+    this._visible = wrapper.readBoolean();
+    this._automatic = wrapper.readBoolean();
+    this._automaticCategoryKey = wrapper.readString();
+    this._globalCategoryKey = wrapper.readString();
+    this._staffOnly = wrapper.readBoolean();
   }
   get nodeId() {
     return this._nodeId;

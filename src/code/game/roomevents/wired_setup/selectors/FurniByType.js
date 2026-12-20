@@ -9,13 +9,13 @@ var FurniByType = class extends DefaultSelectorType {
   get inputMode() {
     return DefaultSelectorType.INPUTS_TYPE_UI_BUILDER;
   }
-  buildInputs(e, t, r) {
-    this._stateCheckbox = e.createCheckboxGroup([new CheckboxOptionParam(this.l("state_match"), 0)]);
-    let a = e.createSection(this.l("select_options"), this._stateCheckbox);
-    r.addElements(a);
+  buildInputs(presetManager, wiredStyle, wiredUIBuilder) {
+    this._stateCheckbox = presetManager.createCheckboxGroup([new CheckboxOptionParam(this.l("state_match"), 0)]);
+    let section = presetManager.createSection(this.l("select_options"), this._stateCheckbox);
+    wiredUIBuilder.addElements(section);
   }
-  onEditStart(e) {
-    this._stateCheckbox.get(0).selected = e.getBoolean(0);
+  onEditStart(triggerable) {
+    this._stateCheckbox.get(0).selected = triggerable.getBoolean(0);
   }
   readIntParamsFromForm() {
     return [this._stateCheckbox.get(0).selected ? 1 : 0];

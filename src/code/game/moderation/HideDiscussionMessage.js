@@ -1,11 +1,11 @@
 var HideDiscussionMessage = class {
-  constructor(e, t, r, a, s, o) {
-    this._main = e;
-    this._popup = t;
-    this._groupId = a;
-    this._threadId = s;
-    this._messageId = o;
-    r.procedure = this.onClick;
+  constructor(main, popup, windowModel, groupId, threadId, messageId) {
+    this._main = main;
+    this._popup = popup;
+    this._groupId = groupId;
+    this._threadId = threadId;
+    this._messageId = messageId;
+    windowModel.procedure = this.onClick;
   }
   static {
     __name(this, "HideDiscussionMessage");

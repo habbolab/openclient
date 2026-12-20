@@ -4,8 +4,8 @@ var RoomWidgetMessage = class {
   }
   static WIDGET_MESSAGE_TEST = "RWM_MESSAGE_TEST";
   _type;
-  constructor(e) {
-    this._type = e;
+  constructor(type) {
+    this._type = type;
   }
   get type() {
     return this._type;

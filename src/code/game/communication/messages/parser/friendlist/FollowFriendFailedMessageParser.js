@@ -9,8 +9,8 @@ var FollowFriendFailedMessageParser = class {
   flush() {
     return true;
   }
-  parse(e) {
-    this._errorCode = e.readInteger();
+  parse(wrapper) {
+    this._errorCode = wrapper.readInteger();
     return true;
   }
 };

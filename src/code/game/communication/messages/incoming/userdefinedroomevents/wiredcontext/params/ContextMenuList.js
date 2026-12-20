@@ -5,12 +5,12 @@ var ContextMenuList = class {
   ids = [];
   _re6c450a244fa1d = [];
   _r8885aa9c66cfa0 = [];
-  constructor(e) {
-    let t = e.readInteger();
-    for (let r = 0; r < t; r++) {
-      this.ids.push(e.readInteger());
-      this._re6c450a244fa1d.push(e.readString());
-      this._r8885aa9c66cfa0.push(e.readBoolean());
+  constructor(wrapper) {
+    let count = wrapper.readInteger();
+    for (let i = 0; i < count; i++) {
+      this.ids.push(wrapper.readInteger());
+      this._re6c450a244fa1d.push(wrapper.readString());
+      this._r8885aa9c66cfa0.push(wrapper.readBoolean());
     }
   }
 };

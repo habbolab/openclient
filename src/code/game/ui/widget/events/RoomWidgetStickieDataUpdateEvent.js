@@ -1,11 +1,11 @@
 var RoomWidgetStickieDataUpdateEvent = class extends RoomWidgetUpdateEvent {
-  constructor(t, r, a, s, o, d, c = false, f = false) {
+  constructor(t, objectId, objectType, text, colorHex, controller, c = false, f = false) {
     super(t, c, f);
-    this.objectId = r;
-    this.objectType = a;
-    this.text = s;
-    this.colorHex = o;
-    this.controller = d;
+    this.objectId = objectId;
+    this.objectType = objectType;
+    this.text = text;
+    this.colorHex = colorHex;
+    this.controller = controller;
   }
   static {
     __name(this, "RoomWidgetStickieDataUpdateEvent");

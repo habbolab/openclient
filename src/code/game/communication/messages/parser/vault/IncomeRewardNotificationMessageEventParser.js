@@ -3,8 +3,8 @@ var IncomeRewardNotificationMessageEventParser = class {
     __name(this, "IncomeRewardNotificationMessageEventParser");
   }
   _rewardCategory = 0;
-  parse(e) {
-    this._rewardCategory = e.readByte();
+  parse(wrapper) {
+    this._rewardCategory = wrapper.readByte();
     return true;
   }
   flush() {

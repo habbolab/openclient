@@ -13,11 +13,11 @@ var Game2StageStillLoadingMessageParser = class {
   flush() {
     return false;
   }
-  parse(e) {
-    this._percentage = e.readInteger();
+  parse(wrapper) {
+    this._percentage = wrapper.readInteger();
     this._finishedPlayers = [];
-    let t = e.readInteger();
-    for (let r = 0; r < t; r++) this._finishedPlayers.push(e.readInteger());
+    let count = wrapper.readInteger();
+    for (let i = 0; i < count; i++) this._finishedPlayers.push(wrapper.readInteger());
     return true;
   }
 };

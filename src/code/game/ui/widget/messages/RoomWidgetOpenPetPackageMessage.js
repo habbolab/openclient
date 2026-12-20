@@ -1,8 +1,8 @@
 var RoomWidgetOpenPetPackageMessage = class extends RoomWidgetMessage {
-  constructor(t, r, a) {
+  constructor(t, objectId, name) {
     super(t);
-    this.objectId = r;
-    this.name = a;
+    this.objectId = objectId;
+    this.name = name;
   }
   static {
     __name(this, "RoomWidgetOpenPetPackageMessage");

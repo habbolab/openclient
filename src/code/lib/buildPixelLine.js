@@ -13,7 +13,7 @@ function buildPixelLine(i, e, t, r) {
     l.push(i[u * 2]);
     l.push(i[u * 2 + 1]);
   }
-  for (let u = 0; u < b - 1; u++) r.push(_ + u, _ + u + 1);
+  for (let i = 0; i < b - 1; i++) r.push(_ + i, _ + i + 1);
   if (f) {
     r.push(_ + b - 1, _);
   }

@@ -9,14 +9,14 @@ var WiredFurniMoveMessageData = class {
   _rotation;
   _overshootingDistance;
   _curveStrength;
-  constructor(e, t, r, a, s, o, d) {
-    this._furniId = e;
-    this._source = t;
-    this._target = r;
-    this._animationTime = a;
-    this._rotation = s;
-    this._overshootingDistance = o;
-    this._curveStrength = d;
+  constructor(furniId, source, target, animationTime, rotation, overshootingDistance, curveStrength) {
+    this._furniId = furniId;
+    this._source = source;
+    this._target = target;
+    this._animationTime = animationTime;
+    this._rotation = rotation;
+    this._overshootingDistance = overshootingDistance;
+    this._curveStrength = curveStrength;
   }
   get furniId() {
     return this._furniId;

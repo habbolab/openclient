@@ -4,10 +4,10 @@ var NavigatorCache = class NavigatorCache {
   }
   static EXPIRATION_TIME = 4 * 1e3;
   _entriesByKey = new globalThis.Map();
-  put(e, t) {
+  put(e, searchResultContainer) {
     this.removeExpiredEntries();
-    let r = getTimer();
-    this._entriesByKey.set(e, new NavigatorCacheEntry(e, t, r, this.expiresAt(r)));
+    let timer = getTimer();
+    this._entriesByKey.set(e, new NavigatorCacheEntry(e, searchResultContainer, timer, this.expiresAt(timer)));
   }
   getEntry(e) {
     let t = this._entriesByKey.get(e) ?? null;
@@ -17,9 +17,9 @@ var NavigatorCache = class NavigatorCache {
     this._entriesByKey.delete(e);
   }
   removeExpiredEntries() {
-    let e = getTimer();
+    let timer = getTimer();
     for (let [t, r] of this._entriesByKey.entries())
-      if (r == null || r.hasExpired(e)) {
+      if (r == null || r.hasExpired(timer)) {
         this._entriesByKey.delete(t);
       }
   }

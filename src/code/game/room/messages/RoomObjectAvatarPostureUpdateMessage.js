@@ -1,8 +1,8 @@
 var RoomObjectAvatarPostureUpdateMessage = class extends RoomObjectUpdateStateMessage {
-  constructor(t, r = "") {
+  constructor(postureType, parameter = "") {
     super();
-    this._postureType = t;
-    this._parameter = r;
+    this._postureType = postureType;
+    this._parameter = parameter;
   }
   static {
     __name(this, "RoomObjectAvatarPostureUpdateMessage");

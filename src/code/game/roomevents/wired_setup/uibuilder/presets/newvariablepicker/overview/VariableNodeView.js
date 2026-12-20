@@ -1,11 +1,11 @@
 var VariableNodeView = class VariableNodeView {
-  constructor(e, t, r, a) {
-    this._variableNode = e;
-    this._picker = t;
-    this._parent = r;
+  constructor(variableNode, picker, parent, a) {
+    this._variableNode = variableNode;
+    this._picker = picker;
+    this._parent = parent;
     this._i_ = a;
-    let s = this._picker.roomEvents.wiredCtrl.wiredStyle;
-    this._window = this._picker.roomEvents.variablePickerHelper.acquireNodeView(s);
+    let wiredStyle = this._picker.roomEvents.wiredCtrl.wiredStyle;
+    this._window = this._picker.roomEvents.variablePickerHelper.acquireNodeView(wiredStyle);
     this._nodeSelectable = this._variableNode.canBeSelected(this._picker);
     this._nodeDisabled = this._variableNode.isDisabled(this._picker);
     this.icon.visible = this._variableNode.childrenCount > 0;
@@ -15,14 +15,14 @@ var VariableNodeView = class VariableNodeView {
     this.icon.blend = this._nodeDisabled ? 0.55 : 1;
     this._window.addEventListener(WindowMouseEvent.CLICK, this.onClick);
     this._window.addEventListener(WindowMouseEvent.OVER, this.onOver);
-    let o = this._picker.roomEvents.localization;
+    let localization = this._picker.roomEvents.localization;
     if (this._nodeDisabled) {
-      this._window.toolTipCaption = o.getLocalization("wiredfurni.variable_picker.tooltip_disabled");
+      this._window.toolTipCaption = localization.getLocalization("wiredfurni.variable_picker.tooltip_disabled");
     } else {
       if (this._nodeSelectable) {
         this._window.toolTipCaption = "";
       } else {
-        this._window.toolTipCaption = o.getLocalization("wiredfurni.variable_picker.tooltip_not_selectable");
+        this._window.toolTipCaption = localization.getLocalization("wiredfurni.variable_picker.tooltip_not_selectable");
       }
     }
     this.updateColoring();
@@ -48,9 +48,9 @@ var VariableNodeView = class VariableNodeView {
   get disposed() {
     return this._disposed;
   }
-  set hover(e) {
-    if (this._hovered !== e) {
-      this._hovered = e;
+  set hover(hovered) {
+    if (this._hovered !== hovered) {
+      this._hovered = hovered;
       this.updateColoring();
       if (this.variableNode.childrenCount > 0) {
         if (this._hovered) {
@@ -100,22 +100,22 @@ var VariableNodeView = class VariableNodeView {
   }, "onOver");
   initSublist() {
     this._childListView = new VariableNodeListView(this._picker, this.variableNode.children, this._window.width);
-    let e = this._childListView.window;
-    let t = this._picker.expandedView.window;
-    t.addChild(e);
-    let r = new FlashPoint();
-    this.window.getGlobalPosition(r);
-    let a = new FlashPoint();
-    t.getGlobalPosition(a);
-    e.x = r.x - a.x + this._window.width + this._parent.scrollbarWidth;
-    e.y = r.y - a.y;
-    let s = e.desktop;
-    let o = new FlashRectangle();
-    e.getGlobalRectangle(o);
-    if (o.bottom > s.bottom) {
-      e.offset(0, s.bottom - o.bottom);
-      if (e.y < 0) {
-        e.y = 0;
+    let window = this._childListView.window;
+    let window2 = this._picker.expandedView.window;
+    window2.addChild(window);
+    let flashPoint = new FlashPoint();
+    this.window.getGlobalPosition(flashPoint);
+    let flashPoint2 = new FlashPoint();
+    window2.getGlobalPosition(flashPoint2);
+    window.x = flashPoint.x - flashPoint2.x + this._window.width + this._parent.scrollbarWidth;
+    window.y = flashPoint.y - flashPoint2.y;
+    let desktop = window.desktop;
+    let flashRectangle = new FlashRectangle();
+    window.getGlobalRectangle(flashRectangle);
+    if (flashRectangle.bottom > desktop.bottom) {
+      window.offset(0, desktop.bottom - flashRectangle.bottom);
+      if (window.y < 0) {
+        window.y = 0;
       }
     }
   }

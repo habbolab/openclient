@@ -1,19 +1,34 @@
 var WiredConfigurationCache = class {
-  constructor(e, t, r, a, s, o, d, c, f, l, b, _, u, p) {
-    this._frame = e;
-    this._headerPreset = t;
-    this._selectorOptionsPreset = r;
-    this._furniPicksSectionPreset = a;
-    this._delayPreset = s;
-    this._advancedSettingsWrapperPreset = o;
-    this._conditionQuantifierOptions = d;
-    this._inputSourceClaimOwners = c;
-    this._formValidationSources = f;
-    this._inputSourceControls = l;
-    this._advancedInputSourceSections = b;
-    this._inputSourceTopologySignature = _;
-    this._footerPreset = u;
-    this._initialWidth = p;
+  constructor(
+    frame,
+    headerPreset,
+    selectorOptionsPreset,
+    furniPicksSectionPreset,
+    delayPreset,
+    advancedSettingsWrapperPreset,
+    conditionQuantifierOptions,
+    inputSourceClaimOwners,
+    formValidationSources,
+    inputSourceControls,
+    advancedInputSourceSections,
+    inputSourceTopologySignature,
+    footerPreset,
+    initialWidth,
+  ) {
+    this._frame = frame;
+    this._headerPreset = headerPreset;
+    this._selectorOptionsPreset = selectorOptionsPreset;
+    this._furniPicksSectionPreset = furniPicksSectionPreset;
+    this._delayPreset = delayPreset;
+    this._advancedSettingsWrapperPreset = advancedSettingsWrapperPreset;
+    this._conditionQuantifierOptions = conditionQuantifierOptions;
+    this._inputSourceClaimOwners = inputSourceClaimOwners;
+    this._formValidationSources = formValidationSources;
+    this._inputSourceControls = inputSourceControls;
+    this._advancedInputSourceSections = advancedInputSourceSections;
+    this._inputSourceTopologySignature = inputSourceTopologySignature;
+    this._footerPreset = footerPreset;
+    this._initialWidth = initialWidth;
   }
   static {
     __name(this, "WiredConfigurationCache");

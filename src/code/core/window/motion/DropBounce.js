@@ -4,9 +4,9 @@ var DropBounce = class extends Interval {
   }
   _height;
   _offset = 0;
-  constructor(e, t, r) {
-    super(e, t);
-    this._height = r;
+  constructor(windowModel, t, height) {
+    super(windowModel, t);
+    this._height = height;
   }
   start() {
     super.start();

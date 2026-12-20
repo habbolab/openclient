@@ -7,11 +7,11 @@ var HotLooksModel = class HotLooksModel extends CategoryBaseModel {
   static MAXIMUM_HOT_LOOKS = 20;
   _hotLooks = new Map();
   _hotLooksMessageEvent = null;
-  constructor(e) {
-    super(e);
+  constructor(avatarEditor) {
+    super(avatarEditor);
     this._hotLooks.set(FigureData.MALE, []);
     this._hotLooks.set(FigureData.FEMALE, []);
-    this.requestHotLooks(e);
+    this.requestHotLooks(avatarEditor);
   }
   dispose() {
     if (this._hotLooksMessageEvent != null) {
@@ -44,14 +44,14 @@ var HotLooksModel = class HotLooksModel extends CategoryBaseModel {
     this._view.init();
     this._isInitialized = true;
   }
-  requestHotLooks(e) {
-    let t = e.manager.communication;
-    if (t == null) return;
+  requestHotLooks(avatarEditor) {
+    let communication = avatarEditor.manager.communication;
+    if (communication == null) return;
     this._hotLooksMessageEvent = new HotLooksMessageEvent(this.onHotLooksMessageEvent);
-    t.addHabboConnectionMessageEvent(this._hotLooksMessageEvent);
-    let r = new GetHotLooksMessageComposer(HotLooksModel.MAXIMUM_HOT_LOOKS);
-    t.connection?.send(r);
-    r.dispose();
+    communication.addHabboConnectionMessageEvent(this._hotLooksMessageEvent);
+    let getHotLooksMessageComposer = new GetHotLooksMessageComposer(HotLooksModel.MAXIMUM_HOT_LOOKS);
+    communication.connection?.send(getHotLooksMessageComposer);
+    getHotLooksMessageComposer.dispose();
   }
   onHotLooksMessageEvent = __name((e) => {
     for (let t of this._hotLooks.values()) {
@@ -61,8 +61,8 @@ var HotLooksModel = class HotLooksModel extends CategoryBaseModel {
     for (let t of e.getParser().hotLooks) this.onHotLooksMessage(t);
     this._view?.update();
   }, "onHotLooksMessageEvent");
-  onHotLooksMessage(e) {
-    let t = this._hotLooks.get(e.gender.toUpperCase());
-    t?.push(new Outfit(this.controller, e.figureString, e.gender));
+  onHotLooksMessage(hotLooksMessageEvent) {
+    let t = this._hotLooks.get(hotLooksMessageEvent.gender.toUpperCase());
+    t?.push(new Outfit(this.controller, hotLooksMessageEvent.figureString, hotLooksMessageEvent.gender));
   }
 };

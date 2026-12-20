@@ -1,11 +1,14 @@
 var WiredLinkConnectionsView = class {
-  constructor(e, t) {
-    this._controller = e;
-    this._windowManager = t;
-    this._window = t.buildFromXML(xmlFactory(e.assets.getAssetByName("wired_link_connections_view_xml").content), 1);
+  constructor(controller, windowManager) {
+    this._controller = controller;
+    this._windowManager = windowManager;
+    this._window = windowManager.buildFromXML(
+      xmlFactory(controller.assets.getAssetByName("wired_link_connections_view_xml").content),
+      1,
+    );
     this._window.procedure = this.onWindowEvent;
     this.nameInput.addEventListener(WindowKeyboardEvent.WINDOW_EVENT_KEY_DOWN, this.onNameKeyDown);
-    this._linkTableView = new TableView(t, this.tableContainer, true);
+    this._linkTableView = new TableView(windowManager, this.tableContainer, true);
     this._linkTableView.initialize(
       [
         new TableColumn("room", "${wiredlink.column.room}", 0.28, "left"),
@@ -29,9 +32,9 @@ var WiredLinkConnectionsView = class {
   _networkName = "";
   _deleteConfirmDialog = null;
   _disposed = false;
-  showLoading(e, t) {
+  showLoading(networkId, t) {
     this.closeDeleteDialog();
-    this._networkId = e;
+    this._networkId = networkId;
     this.nameInput.text = t;
     this.updateName(t);
     this._linkTableView.clear();
@@ -50,16 +53,16 @@ var WiredLinkConnectionsView = class {
     this.statusText.text = `\${wiredlink.error.${e | 0}}`;
     this.statusText.textColor = 11351092;
   }
-  updateName(e) {
+  updateName(networkName) {
     if (this.nameInput.text === this._networkName) {
-      this.nameInput.text = e;
+      this.nameInput.text = networkName;
     }
-    this._networkName = e;
+    this._networkName = networkName;
     this._window.caption = this._controller.localizationManager.getLocalizationWithParams(
       "wiredlink.connections.title",
       "",
       "name",
-      e,
+      networkName,
     );
   }
   networkRenamed(e) {

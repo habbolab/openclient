@@ -38,18 +38,19 @@ var FurnitureMannequinVisualization = class FurnitureMannequinVisualization exte
       FurnitureMannequinVisualization._customPlaceholders.clear();
     }
   }
-  initialize(e) {
-    this._avatarFurnitureData = e instanceof AvatarFurnitureVisualizationData ? e : null;
-    return super.initialize(e);
+  initialize(roomObjectVisualizationData) {
+    this._avatarFurnitureData =
+      roomObjectVisualizationData instanceof AvatarFurnitureVisualizationData ? roomObjectVisualizationData : null;
+    return super.initialize(roomObjectVisualizationData);
   }
   getSpriteList() {
-    let e = this._avatarFurnitureData?.getAvatar(this._figure, this._mannequinScale, this._gender, this) ?? null;
-    if (e == null) return super.getSpriteList();
+    let avatar = this._avatarFurnitureData?.getAvatar(this._figure, this._mannequinScale, this._gender, this) ?? null;
+    if (avatar == null) return super.getSpriteList();
     try {
-      e.setDirection(AvatarSetType.FULL, this.direction);
-      return e.getServerRenderData();
+      avatar.setDirection(AvatarSetType.FULL, this.direction);
+      return avatar.getServerRenderData();
     } finally {
-      e.dispose();
+      avatar.dispose();
     }
   }
   avatarImageReady(e) {
@@ -57,10 +58,10 @@ var FurnitureMannequinVisualization = class FurnitureMannequinVisualization exte
       this.addAvatarAsset(true);
     }
   }
-  updateObject(e, t) {
-    let r = super.updateObject(e, t);
-    if (r && this._mannequinScale !== e) {
-      this._mannequinScale = e;
+  updateObject(mannequinScale, t) {
+    let r = super.updateObject(mannequinScale, t);
+    if (r && this._mannequinScale !== mannequinScale) {
+      this._mannequinScale = mannequinScale;
       this.addAvatarAsset();
     }
     return r;
@@ -68,12 +69,12 @@ var FurnitureMannequinVisualization = class FurnitureMannequinVisualization exte
   updateModel(e) {
     let t = super.updateModel(e);
     if (t) {
-      let r = this.object?.getModel();
-      if (r != null) {
-        let a = r.getString(RoomObjectVariableEnum.FURNITURE_MANNEQUIN_FIGURE);
-        if (a != null && a.length > 0) {
-          this._gender = r.getString(RoomObjectVariableEnum.FURNITURE_MANNEQUIN_GENDER);
-          this._figure = `${a}.${FurnitureMannequinVisualization.PLACEHOLDER_HEAD_FIGURE}`;
+      let model = this.object?.getModel();
+      if (model != null) {
+        let string = model.getString(RoomObjectVariableEnum.FURNITURE_MANNEQUIN_FIGURE);
+        if (string != null && string.length > 0) {
+          this._gender = model.getString(RoomObjectVariableEnum.FURNITURE_MANNEQUIN_GENDER);
+          this._figure = `${string}.${FurnitureMannequinVisualization.PLACEHOLDER_HEAD_FIGURE}`;
           this.addAvatarAsset();
         }
       }
@@ -83,9 +84,9 @@ var FurnitureMannequinVisualization = class FurnitureMannequinVisualization exte
     return t;
   }
   getSpriteAssetName(e, t) {
-    let r = this.getSpriteTag(e, this.direction, t);
+    let spriteTag = this.getSpriteTag(e, this.direction, t);
     return this._figure != null &&
-      r === FurnitureMannequinVisualization.AVATAR_IMAGE_SPRITE_TAG &&
+      spriteTag === FurnitureMannequinVisualization.AVATAR_IMAGE_SPRITE_TAG &&
       this.isAvatarAssetReady()
       ? (this.getAvatarAssetName() ?? "")
       : super.getSpriteAssetName(e, t);
@@ -104,38 +105,38 @@ var FurnitureMannequinVisualization = class FurnitureMannequinVisualization exte
   }
   addAvatarAsset(e = false) {
     if (this._avatarFurnitureData == null || this._figure == null || (this.isAvatarAssetReady() && !e)) return;
-    let t = this._avatarFurnitureData.getAvatar(this._figure, this._mannequinScale, this._gender, this);
-    if (t == null) return;
-    if (t.isPlaceholder()) {
-      t.dispose();
-      let s = this.getCustomPlaceholder(this._mannequinScale);
-      s.setDirection(AvatarSetType.FULL, this.direction);
-      let o = s.getImage(AvatarSetType.FULL, true);
-      if (o != null) {
-        this.assetCollection?.addAsset(this.getAvatarAssetName() ?? "", o, true);
+    let avatar = this._avatarFurnitureData.getAvatar(this._figure, this._mannequinScale, this._gender, this);
+    if (avatar == null) return;
+    if (avatar.isPlaceholder()) {
+      avatar.dispose();
+      let customPlaceholder = this.getCustomPlaceholder(this._mannequinScale);
+      customPlaceholder.setDirection(AvatarSetType.FULL, this.direction);
+      let image = customPlaceholder.getImage(AvatarSetType.FULL, true);
+      if (image != null) {
+        this.assetCollection?.addAsset(this.getAvatarAssetName() ?? "", image, true);
       }
       this._needsUpdate = true;
       return;
     }
-    t.setDirection(AvatarSetType.FULL, this.direction);
+    avatar.setDirection(AvatarSetType.FULL, this.direction);
     if (this._dynamicAssetName != null && this.assetCollection != null) {
       this.clearDynamicSpriteAssets();
       this.assetCollection.disposeAsset(this._dynamicAssetName);
     }
-    let r = this.getAvatarAssetName();
-    let a = t.getImage(AvatarSetType.FULL, true);
-    if (r != null && a != null) {
-      this.assetCollection?.addAsset(r, a, true);
-      this._dynamicAssetName = r;
+    let avatarAssetName = this.getAvatarAssetName();
+    let image = avatar.getImage(AvatarSetType.FULL, true);
+    if (avatarAssetName != null && image != null) {
+      this.assetCollection?.addAsset(avatarAssetName, image, true);
+      this._dynamicAssetName = avatarAssetName;
       this._needsUpdate = true;
     }
-    t.dispose();
+    avatar.dispose();
   }
   clearDynamicSpriteAssets() {
-    for (let e = 0; e < this.spriteCount; e++) {
-      let t = this.getSprite(e);
-      if (t != null && t.assetName === this._dynamicAssetName) {
-        t.asset = null;
+    for (let i = 0; i < this.spriteCount; i++) {
+      let sprite = this.getSprite(i);
+      if (sprite != null && sprite.assetName === this._dynamicAssetName) {
+        sprite.asset = null;
       }
     }
   }
@@ -154,9 +155,9 @@ var FurnitureMannequinVisualization = class FurnitureMannequinVisualization exte
     return this._figure != null && this.getAsset(this.getAvatarAssetName() ?? "") != null;
   }
   getAvatarAssetName() {
-    let e = this.object;
-    return e == null || this._figure == null
+    let object = this.object;
+    return object == null || this._figure == null
       ? null
-      : `mannequin_${this._figure}_${this._mannequinScale}_${this.direction}_${e.getId()}`;
+      : `mannequin_${this._figure}_${this._mannequinScale}_${this.direction}_${object.getId()}`;
   }
 };

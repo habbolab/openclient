@@ -14,10 +14,10 @@ var CantConnectMessageParser = class CantConnectMessageParser {
     this._parameter = "";
     return true;
   }
-  parse(e) {
-    this._reason = e.readInteger();
+  parse(wrapper) {
+    this._reason = wrapper.readInteger();
     if (this._reason === CantConnectMessageParser.REASON_QUEUE_ERROR) {
-      this._parameter = e.readString();
+      this._parameter = wrapper.readString();
     } else {
       this._parameter = "";
     }

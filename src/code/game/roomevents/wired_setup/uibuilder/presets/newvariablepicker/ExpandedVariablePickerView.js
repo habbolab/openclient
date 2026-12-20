@@ -1,7 +1,7 @@
 var ExpandedVariablePickerView = class {
-  constructor(e, t) {
-    this._picker = e;
-    this._window = t;
+  constructor(picker, window) {
+    this._picker = picker;
+    this._window = window;
     this._tabButtonTemplate = this.buttonList.removeListItemAt(0);
     this._overviewTemplate = this.contentBox.removeChild(this.contentBox.getChildByName("variable_overview_template"));
     this.contentBox.removeChild(this.contentBox.getChildByName("node_template"));
@@ -16,9 +16,9 @@ var ExpandedVariablePickerView = class {
         o += 1;
         a -= 1;
       }
-      let d = new TabButtonView(this, s, r + o);
-      this._tabButtons.push(d);
-      this.buttonList.addListItem(d.window);
+      let tabButtonView = new TabButtonView(this, s, r + o);
+      this._tabButtons.push(tabButtonView);
+      this.buttonList.addListItem(tabButtonView.window);
     }
   }
   static {
@@ -66,8 +66,8 @@ var ExpandedVariablePickerView = class {
     for (let t of this._tabButtons) if (t.tabConfig.tabId === e) return t;
     return null;
   }
-  selectTab(e, t = false) {
-    if (this._selectedTab === e) {
+  selectTab(selectedTab, t = false) {
+    if (this._selectedTab === selectedTab) {
       if (t && this._selectedTab != null) {
         this.loadTab(this._selectedTab.tabConfig);
       }
@@ -77,20 +77,20 @@ var ExpandedVariablePickerView = class {
       this._selectedTab.active = false;
       this._selectedTab = null;
     }
-    if (e != null) {
-      this._selectedTab = e;
+    if (selectedTab != null) {
+      this._selectedTab = selectedTab;
       this._selectedTab.active = true;
       this.loadTab(this._selectedTab.tabConfig);
     }
     this._picker.inputField.focus();
   }
-  loadTab(e) {
+  loadTab(tabButtonConfig) {
     if (this._activeItemsView != null) {
       this.contentBox.removeChild(this._activeItemsView.window);
       this._activeItemsView.dispose();
       this._activeItemsView = null;
     }
-    let t = e.filteredVariables();
+    let t = tabButtonConfig.filteredVariables();
     if (t.childrenCount === 0) {
       this.emptyContainer.visible = true;
       this.contentBox.height = this.emptyContainer.height;

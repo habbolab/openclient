@@ -1,12 +1,22 @@
 var RoomSessionUserFigureUpdateEvent = class RoomSessionUserFigureUpdateEvent extends RoomSessionEvent {
-  constructor(t, r, a, s, o, d, c = -1, f = false, l = false) {
-    super(RoomSessionUserFigureUpdateEvent.USER_FIGURE, t, f, l);
-    this._userId = r;
-    this._figure = a;
-    this._gender = s;
-    this._customInfo = o;
-    this._achievementScore = d;
-    this._badgesRank = c;
+  constructor(
+    roomSession,
+    userId,
+    figure,
+    gender,
+    customInfo,
+    achievementScore,
+    badgesRank = -1,
+    f = false,
+    l = false,
+  ) {
+    super(RoomSessionUserFigureUpdateEvent.USER_FIGURE, roomSession, f, l);
+    this._userId = userId;
+    this._figure = figure;
+    this._gender = gender;
+    this._customInfo = customInfo;
+    this._achievementScore = achievementScore;
+    this._badgesRank = badgesRank;
   }
   static {
     __name(this, "RoomSessionUserFigureUpdateEvent");

@@ -1,6 +1,6 @@
 var CraftingWidgetHandler = class {
-  constructor(e) {
-    this._roomDesktop = e;
+  constructor(roomDesktop) {
+    this._roomDesktop = roomDesktop;
   }
   static {
     __name(this, "CraftingWidgetHandler");
@@ -25,12 +25,12 @@ var CraftingWidgetHandler = class {
   get roomDesktop() {
     return this._roomDesktop;
   }
-  set roomDesktop(e) {
-    this._roomDesktop = e;
+  set roomDesktop(roomDesktop) {
+    this._roomDesktop = roomDesktop;
   }
-  set container(e) {
+  set container(container) {
     this.removeMessageEvents();
-    this._container = e;
+    this._container = container;
     this.addMessageEvents();
     this._container?.inventory?.events?.addEventListener?.(
       HabboInventoryFurniListParsedEvent.FURNI_LIST_PARSED,
@@ -40,8 +40,8 @@ var CraftingWidgetHandler = class {
   get container() {
     return this._container;
   }
-  set widget(e) {
-    this._widget = e;
+  set widget(widget) {
+    this._widget = widget;
   }
   dispose() {
     if (!this._disposed) {
@@ -96,28 +96,28 @@ var CraftingWidgetHandler = class {
     this._container?.connection?.send(new GetCraftableProductsComposer(this._craftingFurniId));
   }
   onCraftableProductsMessage = __name((e) => {
-    let r = e.getParser();
+    let parser = e.getParser();
     this._waitingForCraftableProducts = false;
     if (this._widget != null) {
-      if (!r.hasData()) {
+      if (!parser.hasData()) {
         this._widget.hide();
         return;
       }
       this._widget.showWidget();
       this._widget.showCraftingCategories(
-        r.recipeProductItems,
-        r.usableInventoryFurniClasses,
+        parser.recipeProductItems,
+        parser.usableInventoryFurniClasses,
         this._container?.roomEngine ?? null,
         this._container?.sessionDataManager ?? null,
       );
       this._inventoryDirty = false;
     }
   }, "onCraftableProductsMessage");
-  getCraftingRecipe(e, t) {
-    if (!(this._container?.sessionDataManager == null || e == null)) {
+  getCraftingRecipe(craftingRecipeCode, t) {
+    if (!(this._container?.sessionDataManager == null || craftingRecipeCode == null)) {
       this._craftingRecipeProductData = t != null ? this._container.sessionDataManager.getProductData(t) : null;
-      this._craftingRecipeCode = e;
-      this._container.connection?.send(new GetCraftingRecipeComposer(e));
+      this._craftingRecipeCode = craftingRecipeCode;
+      this._container.connection?.send(new GetCraftingRecipeComposer(craftingRecipeCode));
     }
   }
   onCraftingRecipeMessage = __name((e) => {
@@ -128,8 +128,8 @@ var CraftingWidgetHandler = class {
     this._container?.connection?.send(new GetCraftingRecipesAvailableComposer(this._craftingFurniId, e));
   }
   onCraftingRecipesAvailableMessage = __name((e) => {
-    let r = e.getParser();
-    this._widget?.infoCtrl?.craftingSecretRecipesAvailable(r.count, r.recipeComplete);
+    let parser = e.getParser();
+    this._widget?.infoCtrl?.craftingSecretRecipesAvailable(parser.count, parser.recipeComplete);
   }, "onCraftingRecipesAvailableMessage");
   doCraftingWithRecipe() {
     if (!(this._craftingRecipeProductData == null || this._craftingRecipeCode == null)) {
@@ -140,14 +140,14 @@ var CraftingWidgetHandler = class {
   }
   doCraftingWithMixer() {
     this._widget?.infoCtrl?.setState(CraftingInfoStateEnum.STATE_WORKING);
-    let e = this._widget?.getSelectedIngredients() ?? [];
+    let selectedIngredients = this._widget?.getSelectedIngredients() ?? [];
     this.registerForFurniListInvalidate();
-    this._container?.connection?.send(new CraftSecretComposer(this._craftingFurniId, e));
+    this._container?.connection?.send(new CraftSecretComposer(this._craftingFurniId, selectedIngredients));
   }
   onCraftingResultMessage = __name((e) => {
-    let r = e.getParser();
+    let parser = e.getParser();
     this._craftingInProgress = false;
-    if (!r.success) {
+    if (!parser.success) {
       this._widget?.clearMixerItems();
       this._inventoryDirty = false;
       this.removeInventoryUpdateEvent();
@@ -155,11 +155,12 @@ var CraftingWidgetHandler = class {
       return;
     }
     this._widget?.clearMixerItems();
-    let a = r.productData;
-    if (a == null) return;
-    let s = this._container?.sessionDataManager?.getFloorItemDataByName(a.furnitureClassName) ?? null;
-    if (s != null) {
-      this._widget?.setInfoState(CraftingInfoStateEnum.STATE_CRAFTING_RESULT_OK, s);
+    let productData = parser.productData;
+    if (productData == null) return;
+    let floorItemDataByName =
+      this._container?.sessionDataManager?.getFloorItemDataByName(productData.furnitureClassName) ?? null;
+    if (floorItemDataByName != null) {
+      this._widget?.setInfoState(CraftingInfoStateEnum.STATE_CRAFTING_RESULT_OK, floorItemDataByName);
     }
   }, "onCraftingResultMessage");
   registerForFurniListInvalidate() {
@@ -183,22 +184,22 @@ var CraftingWidgetHandler = class {
   getWidgetMessages() {
     return [];
   }
-  processWidgetMessage(e) {
+  processWidgetMessage(roomWidgetMessage) {
     return null;
   }
   getProcessedEvents() {
     return [RoomEngineToWidgetEvent.REQUEST_OPEN_WIDGET, RoomEngineToWidgetEvent.REQUEST_CLOSE_WIDGET];
   }
-  processEvent(e) {
+  processEvent(event) {
     if (this._container?.roomEngine == null || this._widget == null) return;
-    let t = e;
+    let t = event;
     if (t == null) return;
-    let r = this._container.roomEngine.getRoomObject(t.roomId, t.objectId, t.category);
-    switch (e.type) {
+    let roomObject = this._container.roomEngine.getRoomObject(t.roomId, t.objectId, t.category);
+    switch (event.type) {
       case RoomEngineToWidgetEvent.REQUEST_OPEN_WIDGET:
         if (this._widget.window != null) return;
-        if (r != null) {
-          this._craftingFurniId = r.getId();
+        if (roomObject != null) {
+          this._craftingFurniId = roomObject.getId();
           this.initializeData();
         }
         break;
@@ -209,20 +210,20 @@ var CraftingWidgetHandler = class {
     }
   }
   get isOwner() {
-    let e = this._container?.roomEngine?.activeRoomId ?? 0;
-    let t =
+    let activeRoomId = this._container?.roomEngine?.activeRoomId ?? 0;
+    let roomObject =
       this._container?.roomEngine?.getRoomObject(
-        e,
+        activeRoomId,
         this._craftingFurniId,
         RoomObjectCategoryEnum.OBJECT_CATEGORY_FURNITURE,
       ) ?? null;
-    return t != null && !!this._container?.isOwnerOfFurniture(t);
+    return roomObject != null && !!this._container?.isOwnerOfFurniture(roomObject);
   }
   get craftingInProgress() {
     return this._craftingInProgress;
   }
-  set craftingInProgress(e) {
-    this._craftingInProgress = e;
+  set craftingInProgress(craftingInProgress) {
+    this._craftingInProgress = craftingInProgress;
   }
   get inventoryDirty() {
     return this._inventoryDirty;

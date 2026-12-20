@@ -1,12 +1,12 @@
 var ClipboardWiredEntry = class {
-  constructor(e, t, r, a, s, o, d) {
-    this._intParams = e;
-    this._stringParam = t;
-    this._variableIds = r;
-    this._stuffIds = a;
-    this._stuffIds2 = s;
-    this._furniSourceTypes = o;
-    this._userSourceTypes = d;
+  constructor(intParams, stringParam, variableIds, stuffIds, stuffIds2, furniSourceTypes, userSourceTypes) {
+    this._intParams = intParams;
+    this._stringParam = stringParam;
+    this._variableIds = variableIds;
+    this._stuffIds = stuffIds;
+    this._stuffIds2 = stuffIds2;
+    this._furniSourceTypes = furniSourceTypes;
+    this._userSourceTypes = userSourceTypes;
   }
   static {
     __name(this, "ClipboardWiredEntry");
@@ -39,25 +39,25 @@ var ClipboardWiredEntry = class {
   get delayInPulses() {
     return this._delayInPulses;
   }
-  set delayInPulses(e) {
-    this._delayInPulses = e;
+  set delayInPulses(delayInPulses) {
+    this._delayInPulses = delayInPulses;
   }
   get quantifierCode() {
     return this._quantifierCode;
   }
-  set quantifierCode(e) {
-    this._quantifierCode = e;
+  set quantifierCode(quantifierCode) {
+    this._quantifierCode = quantifierCode;
   }
   get isFilter() {
     return this._isFilter;
   }
-  set isFilter(e) {
-    this._isFilter = e;
+  set isFilter(isFilter) {
+    this._isFilter = isFilter;
   }
   get isInvert() {
     return this._isInvert;
   }
-  set isInvert(e) {
-    this._isInvert = e;
+  set isInvert(isInvert) {
+    this._isInvert = isInvert;
   }
 };

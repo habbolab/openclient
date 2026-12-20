@@ -20,20 +20,20 @@ var WiredTransactionInfo = class {
   _userName;
   _withdrawCoinsCount;
   _withdrawFurniCount;
-  constructor(e) {
-    this._transactionId = e.readLong();
-    this._flatId = e.readInteger();
-    this._transactionType = e.readInteger();
-    this._transactionDefinitionInfo = e.readString();
-    this._userId = e.readInteger();
-    this._userName = e.readString();
-    this._timestamp = e.readLong();
-    this._readableTimestamp = e.readString();
-    this._chestCount = e.readInteger();
-    this._withdrawFurniCount = e.readInteger();
-    this._depositFurniCount = e.readInteger();
-    this._withdrawCoinsCount = e.readInteger();
-    this._depositCoinsCount = e.readInteger();
+  constructor(wrapper) {
+    this._transactionId = wrapper.readLong();
+    this._flatId = wrapper.readInteger();
+    this._transactionType = wrapper.readInteger();
+    this._transactionDefinitionInfo = wrapper.readString();
+    this._userId = wrapper.readInteger();
+    this._userName = wrapper.readString();
+    this._timestamp = wrapper.readLong();
+    this._readableTimestamp = wrapper.readString();
+    this._chestCount = wrapper.readInteger();
+    this._withdrawFurniCount = wrapper.readInteger();
+    this._depositFurniCount = wrapper.readInteger();
+    this._withdrawCoinsCount = wrapper.readInteger();
+    this._depositCoinsCount = wrapper.readInteger();
   }
   get transactionId() {
     return this._transactionId;

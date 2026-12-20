@@ -1,7 +1,7 @@
 var RecycleRewardDisplayWrapper = class {
-  constructor(e, t) {
-    this._productType = e;
-    this._productClassId = t;
+  constructor(productType, productClassId) {
+    this._productType = productType;
+    this._productClassId = productClassId;
   }
   static {
     __name(this, "RecycleRewardDisplayWrapper");

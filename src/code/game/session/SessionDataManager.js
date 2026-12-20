@@ -50,22 +50,22 @@ var SessionDataManager = class SessionDataManager extends Component {
   _ra9a9dd6772375b = null;
   _r08df004ff3dba8 = null;
   _re3ec09798c2359 = { current: null };
-  constructor(e, t = 0, r = null) {
-    super(e, t, r);
+  constructor(e, t = 0, assetLibraryCollection = null) {
+    super(e, t, assetLibraryCollection);
   }
   get dependencies() {
     return super.dependencies.concat([
       new ComponentDependency(
         new IIDHabboWindowManager(),
-        (e) => {
-          this._windowManager = e;
+        (windowManager) => {
+          this._windowManager = windowManager;
         },
         false,
       ),
       new ComponentDependency(
         new IIDHabboCommunicationManager(),
-        (e) => {
-          this._communication = e;
+        (communication) => {
+          this._communication = communication;
         },
         (this.flags & SessionDataManager.SETUP_WITHOUT_COMMUNICATION) === 0,
       ),
@@ -74,23 +74,23 @@ var SessionDataManager = class SessionDataManager extends Component {
       ]),
       new ComponentDependency(
         new IIDHabboLocalizationManager(),
-        (e) => {
-          this._localization = e;
+        (localization) => {
+          this._localization = localization;
         },
         true,
         [{ type: HabboLocalizationEventType.LANGUAGE_CHANGED, callback: this._r39afaf846fce13.bind(this) }],
       ),
       new ComponentDependency(
         new IIDHabboRoomSessionManager(),
-        (e) => {
-          this._roomSessionManager = e;
+        (roomSessionManager) => {
+          this._roomSessionManager = roomSessionManager;
         },
         false,
       ),
       new ComponentDependency(
         new IIDHabboNotifications(),
-        (e) => {
-          this._notifications = e;
+        (notifications) => {
+          this._notifications = notifications;
         },
         false,
       ),
@@ -218,8 +218,8 @@ var SessionDataManager = class SessionDataManager extends Component {
   get gender() {
     return this._gender;
   }
-  set newFurniDataHash(e) {
-    this._newFurniDataHash = e;
+  set newFurniDataHash(newFurniDataHash) {
+    this._newFurniDataHash = newFurniDataHash;
   }
   get nameChangeAllowed() {
     return this._nameChangeAllowed;
@@ -275,9 +275,9 @@ var SessionDataManager = class SessionDataManager extends Component {
   get keyboardLayout() {
     return this._r45bfdf35620222;
   }
-  set keyboardLayout(e) {
-    if (e !== this._r45bfdf35620222) {
-      this._r45bfdf35620222 = e;
+  set keyboardLayout(r45bfdf35620222) {
+    if (r45bfdf35620222 !== this._r45bfdf35620222) {
+      this._r45bfdf35620222 = r45bfdf35620222;
       this.events.dispatchEvent?.(new SessionDataPreferencesEvent(this._uiFlags));
     }
   }
@@ -290,8 +290,8 @@ var SessionDataManager = class SessionDataManager extends Component {
   hasSecurity(e) {
     return this._securityLevel >= e;
   }
-  setRoomCameraFollowDisabled(e) {
-    this._isRoomCameraFollowDisabled = e;
+  setRoomCameraFollowDisabled(isRoomCameraFollowDisabled) {
+    this._isRoomCameraFollowDisabled = isRoomCameraFollowDisabled;
   }
   setFriendBarState(e) {
     this.setUIFlag(UiFlagsEnum.FRIEND_BAR_OPEN, e);
@@ -444,28 +444,33 @@ var SessionDataManager = class SessionDataManager extends Component {
     this.confirmSpecialCommand(e, "${room.confirm.eject_all}", t);
   }
   ejectPets(e) {
-    let t = this._roomSessionManager?.getSession(e) ?? null;
-    if (t != null && (t.isRoomOwner || this.isAnyRoomController)) {
+    let session = this._roomSessionManager?.getSession(e) ?? null;
+    if (session != null && (session.isRoomOwner || this.isAnyRoomController)) {
       this.sendSpecialCommandMessage(":ejectpets");
     }
   }
-  loadProductData(e = null) {
+  loadProductData(unknownIHabboSessionProduct1 = null) {
     return this._productsReady
       ? true
-      : (e != null && !this._productDataListeners.includes(e) && this._productDataListeners.push(e), false);
+      : (unknownIHabboSessionProduct1 != null &&
+          !this._productDataListeners.includes(unknownIHabboSessionProduct1) &&
+          this._productDataListeners.push(unknownIHabboSessionProduct1),
+        false);
   }
-  getFurniData(e) {
+  getFurniData(unknownIHabboSessionFurniture1) {
     return this._floorItems.length === 0
-      ? (this._furniDataListeners.includes(e) || this._furniDataListeners.push(e), null)
+      ? (this._furniDataListeners.includes(unknownIHabboSessionFurniture1) ||
+          this._furniDataListeners.push(unknownIHabboSessionFurniture1),
+        null)
       : this._floorItems.getValues().concat(this._wallItems.getValues());
   }
-  addProductsReadyEventListener(e) {
+  addProductsReadyEventListener(unknownIHabboSessionProduct1) {
     if (this._productsReady) {
-      e.productDataReady();
+      unknownIHabboSessionProduct1.productDataReady();
       return;
     }
-    if (!this._productDataListeners.includes(e)) {
-      this._productDataListeners.push(e);
+    if (!this._productDataListeners.includes(unknownIHabboSessionProduct1)) {
+      this._productDataListeners.push(unknownIHabboSessionProduct1);
     }
   }
   isPerkAllowed(e) {
@@ -480,30 +485,30 @@ var SessionDataManager = class SessionDataManager extends Component {
   pickAllBuilderFurniture(e) {
     this.confirmSpecialCommand(e, "${room.confirm.pick_all_bc}", ":pickallbc");
   }
-  removeFurniDataListener(e) {
-    let t = this._furniDataListeners.indexOf(e);
-    if (t >= 0) {
-      this._furniDataListeners.splice(t, 1);
+  removeFurniDataListener(unknownIHabboSessionFurniture1) {
+    let index = this._furniDataListeners.indexOf(unknownIHabboSessionFurniture1);
+    if (index >= 0) {
+      this._furniDataListeners.splice(index, 1);
     }
   }
-  hasNftChatStyle(e) {
-    return this._nftChatStyles.includes(e);
+  hasNftChatStyle(nftChatStyle) {
+    return this._nftChatStyles.includes(nftChatStyle);
   }
-  hasPurchasableChatStyle(e) {
-    return this._purchasableChatStyles.includes(e);
+  hasPurchasableChatStyle(purchasableChatStyle) {
+    return this._purchasableChatStyles.includes(purchasableChatStyle);
   }
   getXmlWindow(e) {
     try {
-      let r = this.assets.getAssetByName(e);
-      return this._windowManager?.buildFromXML(xmlFactory(String(r?.content ?? ""))) ?? null;
+      let assetByName = this.assets.getAssetByName(e);
+      return this._windowManager?.buildFromXML(xmlFactory(String(assetByName?.content ?? ""))) ?? null;
     } catch {
       return null;
     }
   }
-  send(e) {
-    this._communication?.connection.send(e);
+  send(messageComposer) {
+    this._communication?.connection.send(messageComposer);
   }
-  onConfigurationCompleted(e) {
+  onConfigurationCompleted(event) {
     this._products = {};
     this._floorItems = new HabboMap();
     this._wallItems = new HabboMap();
@@ -526,18 +531,18 @@ var SessionDataManager = class SessionDataManager extends Component {
     let e = this.onClientFocusLost.bind(this);
     let t = this.onClientFocusGained.bind(this);
     let r = this.onDocumentVisibilityChange.bind(this);
-    let a = this.context.events;
+    let events = this.context.events;
     let s = __name(() => {
       if (this._focusLost) {
         this.send(new ClientFocusLostMessageComposer());
       }
     }, "_i813461a0b59dc2");
-    a?.addEventListener?.(HabboCommunicationEvent.HANDSHAKED, s);
+    events?.addEventListener?.(HabboCommunicationEvent.HANDSHAKED, s);
     window.addEventListener("blur", e);
     window.addEventListener("focus", t);
     globalThis.document?.addEventListener("visibilitychange", r);
     this._focusListenersAdded = () => {
-      a?.removeEventListener?.(HabboCommunicationEvent.HANDSHAKED, s);
+      events?.removeEventListener?.(HabboCommunicationEvent.HANDSHAKED, s);
       window.removeEventListener("blur", e);
       window.removeEventListener("focus", t);
       globalThis.document?.removeEventListener("visibilitychange", r);
@@ -607,26 +612,30 @@ var SessionDataManager = class SessionDataManager extends Component {
     this._productDataParser.addEventListener(ProductDataParser.READY, this.productsReadyListener);
   }
   resolveFurniDataUrl() {
-    let e = this._localization?.getGameDataResources() ?? null;
-    let t = e?.getFurniDataUrl() ?? "";
-    let r = this._newFurniDataHash ?? e?.getFurniDataHash() ?? "";
-    return t.length > 0 && r.length > 0 ? `${t}/${r}` : this.getProperty("furnidata.load.url");
+    let gameDataResources = this._localization?.getGameDataResources() ?? null;
+    let furniDataUrl = gameDataResources?.getFurniDataUrl() ?? "";
+    let newFurniDataHash = this._newFurniDataHash ?? gameDataResources?.getFurniDataHash() ?? "";
+    return furniDataUrl.length > 0 && newFurniDataHash.length > 0
+      ? `${furniDataUrl}/${newFurniDataHash}`
+      : this.getProperty("furnidata.load.url");
   }
   resolveProductDataUrl() {
-    let e = this._localization?.getGameDataResources() ?? null;
-    let t = e?.getProductDataUrl() ?? "";
-    let r = e?.getProductDataHash() ?? "";
-    return t.length > 0 && r.length > 0 ? `${t}/${r}` : this.getProperty("productdata.load.url");
+    let gameDataResources = this._localization?.getGameDataResources() ?? null;
+    let productDataUrl = gameDataResources?.getProductDataUrl() ?? "";
+    let productDataHash = gameDataResources?.getProductDataHash() ?? "";
+    return productDataUrl.length > 0 && productDataHash.length > 0
+      ? `${productDataUrl}/${productDataHash}`
+      : this.getProperty("productdata.load.url");
   }
   get furnitureReadyListener() {
-    this._furnitureReadyListener ??= (e) => this.onFurnitureReady(e);
+    this._furnitureReadyListener ??= (event) => this.onFurnitureReady(event);
     return this._furnitureReadyListener;
   }
   get productsReadyListener() {
-    this._productsReadyListener ??= (e) => this.onProductsReady(e);
+    this._productsReadyListener ??= (event) => this.onProductsReady(event);
     return this._productsReadyListener;
   }
-  onFurnitureReady(e) {
+  onFurnitureReady(event) {
     this._pendingFurnitureDataParser?.removeEventListener(FurnitureDataParser.READY, this.furnitureReadyListener);
     this._furnitureDataParser?.dispose();
     this._furnitureDataParser = this._pendingFurnitureDataParser;
@@ -641,8 +650,8 @@ var SessionDataManager = class SessionDataManager extends Component {
   }
   _r39afaf846fce13() {
     let e = this._localization?._r199f2e8da05a52();
-    let t = this._localization?.getActiveLocalizationDefinition()?.languageCode;
-    let r = e == null ? null : `${t}/${e.getExternalTextsUrl()}/${e.getExternalTextsHash()}`;
+    let languageCode = this._localization?.getActiveLocalizationDefinition()?.languageCode;
+    let r = e == null ? null : `${languageCode}/${e.getExternalTextsUrl()}/${e.getExternalTextsHash()}`;
     let a = r !== this._r08df004ff3dba8;
     this._r08df004ff3dba8 = r;
     let s = this._rdc644d135e5082();
@@ -651,17 +660,21 @@ var SessionDataManager = class SessionDataManager extends Component {
     }
   }
   _rdc644d135e5082() {
-    let e = this._localization;
-    let t = e?._r199f2e8da05a52();
-    let r = t?.getFurniDataUrl() ?? "";
-    let a = t?.getFurniDataHash() ?? "";
-    let s = this._newFurniDataHash ?? e?.getGameDataResources()?.getFurniDataHash();
-    let o = r && a && a !== s ? `${r}/${a}` : null;
+    let localization = this._localization;
+    let t = localization?._r199f2e8da05a52();
+    let furniDataUrl = t?.getFurniDataUrl() ?? "";
+    let furniDataHash = t?.getFurniDataHash() ?? "";
+    let newFurniDataHash = this._newFurniDataHash ?? localization?.getGameDataResources()?.getFurniDataHash();
+    let o =
+      furniDataUrl && furniDataHash && furniDataHash !== newFurniDataHash ? `${furniDataUrl}/${furniDataHash}` : null;
     if (o === this._ra9a9dd6772375b?.url) return false;
     this._ra9a9dd6772375b?.controller.abort();
     this._ra9a9dd6772375b = null;
     if (o == null) {
-      let f = a && a === s ? e?.getActiveLocalizationDefinition()?.languageCode : void 0;
+      let f =
+        furniDataHash && furniDataHash === newFurniDataHash
+          ? localization?.getActiveLocalizationDefinition()?.languageCode
+          : void 0;
       return this._r08e88f0800219d(null, f);
     }
     let d = this._r7a7c367183ecf9.get(o);
@@ -696,15 +709,15 @@ var SessionDataManager = class SessionDataManager extends Component {
     return false;
   }
   _r08e88f0800219d(e, t = e == null ? void 0 : this._localization?.getActiveLocalizationDefinition()?.languageCode) {
-    let r = this._re3ec09798c2359;
-    let a = r.current;
-    let s = (r.language === "tr") != (t === "tr");
-    r.current = e;
-    r.language = t;
+    let re3ec09798c2359 = this._re3ec09798c2359;
+    let current = re3ec09798c2359.current;
+    let s = (re3ec09798c2359.language === "tr") != (t === "tr");
+    re3ec09798c2359.current = e;
+    re3ec09798c2359.language = t;
     let o = s;
-    if (a !== e) {
-      let d = this._ra75ee4030e2cfc(this._floorItems, "roomItem", a?.floor);
-      let c = this._ra75ee4030e2cfc(this._wallItems, "wallItem", a?.wall);
+    if (current !== e) {
+      let d = this._ra75ee4030e2cfc(this._floorItems, "roomItem", current?.floor);
+      let c = this._ra75ee4030e2cfc(this._wallItems, "wallItem", current?.wall);
       o ||= d || c;
     }
     if (o) {
@@ -717,30 +730,30 @@ var SessionDataManager = class SessionDataManager extends Component {
     for (let s of e.getValues()) {
       let o = r?.get(s.fullName);
       let d = o ?? s._r7a595823f57f08;
-      let c = s.localizedName;
-      if (c !== d) {
-        this._localization?.updateLocalization(`${t}.name.${s.id}`, c);
+      let localizedName = s.localizedName;
+      if (localizedName !== d) {
+        this._localization?.updateLocalization(`${t}.name.${s.id}`, localizedName);
         a = true;
       }
       a ||= (o == null) != (s._r3852e66cb6df46 == null);
     }
     return a;
   }
-  onUserRights(e) {
-    let t = e;
+  onUserRights(messageEvent) {
+    let t = messageEvent;
     this._clubLevel = t.clubLevel !== HabboClubLevelEnum.NO_CLUB ? HabboClubLevelEnum.VIP : HabboClubLevelEnum.NO_CLUB;
     this._securityLevel = t.securityLevel;
     this._topSecurityLevel = Math.max(this._topSecurityLevel, t.securityLevel);
     this._isAmbassador = t.isAmbassador;
   }
-  onNoobnessLevelEvent(e) {
-    this._noobnessLevel = e.noobnessLevel;
+  onNoobnessLevelEvent(noobnessLevelMessageEvent) {
+    this._noobnessLevel = noobnessLevelMessageEvent.noobnessLevel;
     if (this._noobnessLevel !== NoobnessLevelEnum.OLD_IDENTITY) {
       this.context.configuration?.setProperty("new.identity", "1");
     }
   }
-  onUserObject(e) {
-    let t = ClassUtils.getParserAs(e, UserObjectMessageParser);
+  onUserObject(messageEvent) {
+    let t = ClassUtils.getParserAs(messageEvent, UserObjectMessageParser);
     if (t != null) {
       this._id = t.id;
       this._name = t.name;
@@ -757,21 +770,21 @@ var SessionDataManager = class SessionDataManager extends Component {
       this.updateDocumentTitle(this._name);
     }
   }
-  onUserChange(e) {
-    let t = e;
+  onUserChange(messageEvent) {
+    let t = messageEvent;
     if (t.id === -1) {
       this._figure = t.figure;
       this._gender = t.sex;
     }
   }
-  onFigureUpdate(e) {
-    let t = e;
+  onFigureUpdate(messageEvent) {
+    let t = messageEvent;
     this._figure = t.figure;
     this._gender = t.gender;
     HabboWebTools.updateFigure(this._figure);
   }
-  onNftChatStyles(e) {
-    let t = ClassUtils.getParserAs(e, UserNftChatStylesMessageParser);
+  onNftChatStyles(messageEvent) {
+    let t = ClassUtils.getParserAs(messageEvent, UserNftChatStylesMessageParser);
     if (t != null) {
       this._nftChatStyles = [...(t.chatStyleIds ?? [])];
       // patch 018-chat-style-menu-refresh
@@ -779,25 +792,25 @@ var SessionDataManager = class SessionDataManager extends Component {
       // end patch 018-chat-style-menu-refresh
     }
   }
-  onPurchasableChatStyles(e) {
-    let t = ClassUtils.getParserAs(e, UserPurchasableChatStylesMessageParser);
+  onPurchasableChatStyles(messageEvent) {
+    let t = ClassUtils.getParserAs(messageEvent, UserPurchasableChatStylesMessageParser);
     if (t != null) {
       this._purchasableChatStyles = [...(t.chatStyleIds ?? [])];
     }
   }
-  onPurchasableChatStyleChanged(e) {
-    let t = ClassUtils.getParserAs(e, UserPurchasableChatStyleChangedMessageParser);
+  onPurchasableChatStyleChanged(messageEvent) {
+    let t = ClassUtils.getParserAs(messageEvent, UserPurchasableChatStyleChangedMessageParser);
     if (t == null) return;
-    let r = t.styleId;
-    if (!this._purchasableChatStyles.includes(r)) {
-      this._purchasableChatStyles.push(r);
+    let styleId = t.styleId;
+    if (!this._purchasableChatStyles.includes(styleId)) {
+      this._purchasableChatStyles.push(styleId);
     }
     // patch 018-chat-style-menu-refresh
     this.events.dispatchEvent?.(new SessionDataToWidgetEvent(SessionDataToWidgetEvent.PURCHASABLE_STYLES_UPDATED));
     // end patch 018-chat-style-menu-refresh
   }
-  onUserNameChange(e) {
-    let t = ClassUtils.getParserAs(e, UserNameChangedMessageParser);
+  onUserNameChange(messageEvent) {
+    let t = ClassUtils.getParserAs(messageEvent, UserNameChangedMessageParser);
     if (t != null) {
       if (t.webId === this._id) {
         this._name = t.newName;
@@ -805,8 +818,8 @@ var SessionDataManager = class SessionDataManager extends Component {
       this.events.dispatchEvent?.(new UserNameUpdateEvent(t.newName));
     }
   }
-  onChangeUserNameResult(e) {
-    let t = ClassUtils.getParserAs(e, ChangeUserNameResultMessageParser);
+  onChangeUserNameResult(changeUserNameResultMessageEvent) {
+    let t = ClassUtils.getParserAs(changeUserNameResultMessageEvent, ChangeUserNameResultMessageParser);
     if (t != null && t.resultCode === ChangeUserNameResultMessageEvent.NAME_OK) {
       this._name = t.name;
       this.updateDocumentTitle(this._name);
@@ -820,16 +833,16 @@ var SessionDataManager = class SessionDataManager extends Component {
     t = t.replace("en", "com");
     document.title = `Habbo ${t.toUpperCase()} | ${e}`;
   }
-  onMysteryBoxKeys(e) {
-    let t = ClassUtils.getParserAs(e, MysteryBoxKeysMessageParser);
+  onMysteryBoxKeys(mysteryBoxKeysMessageEvent) {
+    let t = ClassUtils.getParserAs(mysteryBoxKeysMessageEvent, MysteryBoxKeysMessageParser);
     if (t != null) {
       this._mysteryBoxColor = t.boxColor ?? "";
       this._mysteryKeyColor = t.keyColor ?? "";
       this.events.dispatchEvent?.(new MysteryBoxKeysUpdateEvent(this._mysteryBoxColor, this._mysteryKeyColor));
     }
   }
-  onAccountPreferences(e) {
-    let t = ClassUtils.getParserAs(e, AccountPreferencesParser);
+  onAccountPreferences(accountPreferencesEvent) {
+    let t = ClassUtils.getParserAs(accountPreferencesEvent, AccountPreferencesParser);
     if (t != null) {
       this._isRoomCameraFollowDisabled = t.roomCameraFollowDisabled;
       this._r45bfdf35620222 = t.keyboardLayout;
@@ -837,20 +850,20 @@ var SessionDataManager = class SessionDataManager extends Component {
       this.events.dispatchEvent?.(new SessionDataPreferencesEvent(this._uiFlags));
     }
   }
-  onInClientLink(e) {
-    let t = e.link;
-    if (typeof t == "string" && t.length > 0) {
-      this.context.createLinkEvent?.(t);
+  onInClientLink(inClientLinkMessageEvent) {
+    let link = inClientLinkMessageEvent.link;
+    if (typeof link == "string" && link.length > 0) {
+      this.context.createLinkEvent?.(link);
     }
   }
-  onEmailStatus(e) {
-    let t = ClassUtils.getParserAs(e, EmailStatusParser);
+  onEmailStatus(emailStatusResultEvent) {
+    let t = ClassUtils.getParserAs(emailStatusResultEvent, EmailStatusParser);
     if (t != null) {
       this._isEmailVerified = t.isVerified;
     }
   }
-  onAvailabilityStatus(e) {
-    let t = ClassUtils.getParserAs(e, AvailabilityStatusMessageParser);
+  onAvailabilityStatus(messageEvent) {
+    let t = ClassUtils.getParserAs(messageEvent, AvailabilityStatusMessageParser);
     if (t != null) {
       this._systemOpen = t.isOpen;
       this._systemShutDown = t.onShutDown;
@@ -859,16 +872,19 @@ var SessionDataManager = class SessionDataManager extends Component {
       }
     }
   }
-  onPetRespectFailed(e) {
+  onPetRespectFailed(petRespectFailedEvent) {
     this._petRespectLeft += 1;
   }
-  onAccountSafetyLockStatusChanged(e) {
-    let t = ClassUtils.getParserAs(e, AccountSafetyLockStatusChangeMessageParser);
+  onAccountSafetyLockStatusChanged(accountSafetyLockStatusChangeMessageEvent) {
+    let t = ClassUtils.getParserAs(
+      accountSafetyLockStatusChangeMessageEvent,
+      AccountSafetyLockStatusChangeMessageParser,
+    );
     if (t != null) {
       this._accountSafetyLocked = t.status === AccountSafetyLockStatusChangeMessageParser.SAFETY_LOCK_STATUS_LOCKED;
     }
   }
-  onProductsReady(e) {
+  onProductsReady(event) {
     this._productDataParser?.removeEventListener(ProductDataParser.READY, this.productsReadyListener);
     this._productsReady = true;
     for (let t of this._productDataListeners)
@@ -877,8 +893,8 @@ var SessionDataManager = class SessionDataManager extends Component {
       }
     this._productDataListeners = [];
   }
-  onRoomReady(e) {
-    let t = ClassUtils.getParserAs(e, RoomReadyMessageParser);
+  onRoomReady(messageEvent) {
+    let t = ClassUtils.getParserAs(messageEvent, RoomReadyMessageParser);
     if (t != null && t != null) {
       HabboWebTools.roomVisited(t.roomId);
     }
@@ -898,11 +914,13 @@ var SessionDataManager = class SessionDataManager extends Component {
     this._communication?.connection.send(new SetUIFlagsMessageComposer(this._uiFlags));
   }
   confirmSpecialCommand(e, t, r) {
-    let a = this._roomSessionManager?.getSession(e) ?? null;
+    let session = this._roomSessionManager?.getSession(e) ?? null;
     if (!(
-      a == null ||
+      session == null ||
       this._windowManager == null ||
-      (!a.isRoomOwner && !this.isAnyRoomController && a.roomControllerLevel < RoomControllerLevelEnum.ROOM_CONTROLLER)
+      (!session.isRoomOwner &&
+        !this.isAnyRoomController &&
+        session.roomControllerLevel < RoomControllerLevelEnum.ROOM_CONTROLLER)
     )) {
       this._windowManager.confirm("${generic.alert.title}", t, 0, (s, o) => {
         s.dispose();

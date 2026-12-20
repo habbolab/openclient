@@ -10,17 +10,17 @@ var FurnitureCounterClockVisualization = class FurnitureCounterClockVisualizatio
     return 0;
   }
   getFrameNumber(e, t) {
-    let r = this.getSpriteTag(e, this.direction, t);
-    let a = super.animationId;
-    switch (r) {
+    let spriteTag = this.getSpriteTag(e, this.direction, t);
+    let animationId = super.animationId;
+    switch (spriteTag) {
       case FurnitureCounterClockVisualization.SECONDS_SPRITE_TAG:
-        return (a % 60) % 10;
+        return (animationId % 60) % 10;
       case FurnitureCounterClockVisualization.TEN_SECONDS_SPRITE_TAG:
-        return Math.trunc((a % 60) / 10);
+        return Math.trunc((animationId % 60) / 10);
       case FurnitureCounterClockVisualization.MINUTES_SPRITE_TAG:
-        return Math.trunc(a / 60) % 10;
+        return Math.trunc(animationId / 60) % 10;
       case FurnitureCounterClockVisualization.TEN_MINUTES_SPRITE_TAG:
-        return Math.trunc(Math.trunc(a / 60) / 10) % 10;
+        return Math.trunc(Math.trunc(animationId / 60) / 10) % 10;
       default:
         return super.getFrameNumber(e, t);
     }

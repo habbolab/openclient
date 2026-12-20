@@ -7,12 +7,12 @@ var initGpuMsaaRestore = __esm(() => {
     static {
       __name(this, "GpuMsaaRestore");
     }
-    constructor(e) {
+    constructor(renderer) {
       this._pipelines = Object.create(null);
       this._modules = Object.create(null);
       this._bindGroups = new WeakMap();
-      this._renderer = e;
-      this._device = e.gpu.device;
+      this._renderer = renderer;
+      this._device = renderer.gpu.device;
       this._layout = this._device.createBindGroupLayout({
         entries: [{ binding: 0, visibility: GPUShaderStage.FRAGMENT, texture: { sampleType: "unfilterable-float" } }],
       });
@@ -20,36 +20,39 @@ var initGpuMsaaRestore = __esm(() => {
     }
     copy(e, t, r, a) {
       var s;
-      let o = this._renderer.renderTarget.getGpuRenderTarget(t);
-      let d = t.colorAttachments[r].texture;
-      (s = o.msaaBackTextures)[r] ??
+      let gpuRenderTarget = this._renderer.renderTarget.getGpuRenderTarget(t);
+      let texture = t.colorAttachments[r].texture;
+      (s = gpuRenderTarget.msaaBackTextures)[r] ??
         (s[r] = new TextureSourceRef({
           label: "msaa-back-texture",
-          width: d.width,
-          height: d.height,
-          resolution: d._resolution,
-          format: o.msaaTextures[r].format,
+          width: texture.width,
+          height: texture.height,
+          resolution: texture._resolution,
+          format: gpuRenderTarget.msaaTextures[r].format,
           autoGenerateMipmaps: false,
           autoGarbageCollect: true,
         }));
-      let c = this._renderer.texture.getGpuSource(o.msaaBackTextures[r]);
+      let gpuSource = this._renderer.texture.getGpuSource(gpuRenderTarget.msaaBackTextures[r]);
       e.copyTextureToTexture(
         { texture: a },
-        { texture: c },
-        { width: Math.min(a.width, c.width), height: Math.min(a.height, c.height) },
+        { texture: gpuSource },
+        { width: Math.min(a.width, gpuSource.width), height: Math.min(a.height, gpuSource.height) },
       );
     }
     draw(e, t, r) {
       var a;
-      let s = this._renderer.renderTarget.getGpuRenderTarget(t);
-      let o = this._renderer.texture.getGpuSource(s.msaaBackTextures[r]);
+      let gpuRenderTarget = this._renderer.renderTarget.getGpuRenderTarget(t);
+      let gpuSource = this._renderer.texture.getGpuSource(gpuRenderTarget.msaaBackTextures[r]);
       let d = t.depthStencilAttachment?.texture.format ?? "";
       for (let l of t.colorAttachments) d += `|${l.texture.format}`;
       let c = (a = this._pipelines)[d] ?? (a[d] = []);
-      let f = this._bindGroups.get(o);
+      let f = this._bindGroups.get(gpuSource);
       if (!f) {
-        f = this._device.createBindGroup({ layout: this._layout, entries: [{ binding: 0, resource: o.createView() }] });
-        this._bindGroups.set(o, f);
+        f = this._device.createBindGroup({
+          layout: this._layout,
+          entries: [{ binding: 0, resource: gpuSource.createView() }],
+        });
+        this._bindGroups.set(gpuSource, f);
       }
       e.setPipeline(c[r] ?? (c[r] = this._createPipeline(t, r)));
       e.setBindGroup(0, f);
@@ -79,11 +82,11 @@ var initGpuMsaaRestore = __esm(() => {
       return this._modules[e];
     }
     _createPipeline(e, t) {
-      let r = e.depthStencilAttachment?.texture.format;
+      let format = e.depthStencilAttachment?.texture.format;
       let a;
-      if (r) {
-        a = { format: r };
-        if (r.includes("depth")) {
+      if (format) {
+        a = { format };
+        if (format.includes("depth")) {
           a.depthWriteEnabled = false;
           a.depthCompare = "always";
         }

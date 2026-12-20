@@ -8,8 +8,8 @@ var TextualButtonPreset = class extends WiredUIPreset {
   constructor(e, t, r) {
     super(e, t, r);
   }
-  setupPreset(e, t) {
-    this._messageListener = t;
+  setupPreset(e, messageListener) {
+    this._messageListener = messageListener;
     this._container = this._presetManager.createLayout("growing_container_view");
     this._textPreset = this._presetManager.createText(e, new TextParam(TextParam.MODE_STRETCH, false, 0, true));
     this._container.addChild(this._textPreset.window);

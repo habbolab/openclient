@@ -1,9 +1,9 @@
 var RoomWidgetStickieSendUpdateMessage = class extends RoomWidgetMessage {
-  constructor(t, r, a = "", s = "") {
+  constructor(t, objectId, text = "", colorHex = "") {
     super(t);
-    this.objectId = r;
-    this.text = a;
-    this.colorHex = s;
+    this.objectId = objectId;
+    this.text = text;
+    this.colorHex = colorHex;
   }
   static {
     __name(this, "RoomWidgetStickieSendUpdateMessage");

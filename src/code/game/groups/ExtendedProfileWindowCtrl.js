@@ -18,9 +18,9 @@ var ExtendedProfileWindowCtrl = class ExtendedProfileWindowCtrl {
   _badgeDetails = null;
   _relationshipStatusInfo = new HabboMap();
   _relationshipUpdateExpected = false;
-  constructor(e) {
-    this._manager = e;
-    this._groupDetailsCtrl = new GroupDetailsCtrl(e, false);
+  constructor(manager) {
+    this._manager = manager;
+    this._groupDetailsCtrl = new GroupDetailsCtrl(manager, false);
   }
   dispose() {
     this._manager = null;
@@ -40,15 +40,15 @@ var ExtendedProfileWindowCtrl = class ExtendedProfileWindowCtrl {
   get linkPattern() {
     return "profile/";
   }
-  onProfileChanged(e) {
-    if (this._data != null && this._data.userId === e && (this._window?.visible ?? false)) {
-      this._manager?.send(new GetExtendedProfileMessageComposer(e));
+  onProfileChanged(event) {
+    if (this._data != null && this._data.userId === event && (this._window?.visible ?? false)) {
+      this._manager?.send(new GetExtendedProfileMessageComposer(event));
       this._profileRefreshPending = true;
     }
   }
-  onProfile(e) {
-    let t = this._data != null && this._data.userId === e.userId && (this._window?.visible ?? false);
-    this._data = e;
+  onProfile(data) {
+    let t = this._data != null && this._data.userId === data.userId && (this._window?.visible ?? false);
+    this._data = data;
     let r = this.getSelectedGroup();
     if (r == null) {
       if (this._data.guilds.length > 0) {
@@ -70,19 +70,19 @@ var ExtendedProfileWindowCtrl = class ExtendedProfileWindowCtrl {
     }
     this._profileRefreshPending = false;
   }
-  onGroupDetails(e) {
-    if (this._selectedGroupId !== e.groupId || this._window == null) return;
-    let t = this._window.findChildByName("group_cont");
-    if (t != null) {
-      for (; t.numChildren > 0;) t.removeChildAt(0);
-      this._groupDetailsCtrl?.onGroupDetails(t, e);
-      t.invalidate?.();
+  onGroupDetails(groupDetailsData) {
+    if (this._selectedGroupId !== groupDetailsData.groupId || this._window == null) return;
+    let childByName = this._window.findChildByName("group_cont");
+    if (childByName != null) {
+      for (; childByName.numChildren > 0;) childByName.removeChildAt(0);
+      this._groupDetailsCtrl?.onGroupDetails(childByName, groupDetailsData);
+      childByName.invalidate?.();
     }
   }
-  onRelationshipStatusInfo(e, t) {
-    if (!(this._data == null || !this._relationshipUpdateExpected || t == null)) {
+  onRelationshipStatusInfo(e, map) {
+    if (!(this._data == null || !this._relationshipUpdateExpected || map == null)) {
       this._relationshipStatusInfo.dispose();
-      this._relationshipStatusInfo = t.clone();
+      this._relationshipStatusInfo = map.clone();
       this.refreshRelationships();
       this.relationshipUpdateExpected = false;
     }
@@ -90,13 +90,13 @@ var ExtendedProfileWindowCtrl = class ExtendedProfileWindowCtrl {
   onUserBadges(e, t) {
     if (this._data == null || !this._badgeUpdateExpected || this._window == null || this._data.userId !== e) return;
     let r = t ?? [];
-    let a = this._playGlowOnNextBadgeUpdate;
+    let playGlowOnNextBadgeUpdate = this._playGlowOnNextBadgeUpdate;
     this._playGlowOnNextBadgeUpdate = true;
     this.clearSelectedBadges();
     for (let s of r)
       if (!(s == null || s.slotIndex < 0 || s.slotIndex > 4)) {
         this._badgesBySlot[s.slotIndex] = s;
-        this.setSelectedBadge(s.slotIndex, s, a);
+        this.setSelectedBadge(s.slotIndex, s, playGlowOnNextBadgeUpdate);
       }
     this.badgeUpdateExpected = false;
   }
@@ -126,14 +126,14 @@ var ExtendedProfileWindowCtrl = class ExtendedProfileWindowCtrl {
   get badgeUpdateExpected() {
     return this._badgeUpdateExpected;
   }
-  set badgeUpdateExpected(e) {
-    this._badgeUpdateExpected = e;
+  set badgeUpdateExpected(badgeUpdateExpected) {
+    this._badgeUpdateExpected = badgeUpdateExpected;
   }
   get relationshipUpdateExpected() {
     return this._relationshipUpdateExpected;
   }
-  set relationshipUpdateExpected(e) {
-    this._relationshipUpdateExpected = e;
+  set relationshipUpdateExpected(relationshipUpdateExpected) {
+    this._relationshipUpdateExpected = relationshipUpdateExpected;
   }
   prepareWindow() {
     if (this._window != null || this._manager == null) return;
@@ -142,9 +142,9 @@ var ExtendedProfileWindowCtrl = class ExtendedProfileWindowCtrl {
     }
     if (this._noGroupsWindow == null) {
       this._noGroupsWindow = this._manager.getXmlWindow("no_groups");
-      let t = this._noGroupsWindow?.findChildByName("view_groups_button") ?? null;
-      if (t != null) {
-        t.procedure = this.onViewGroups;
+      let childByName = this._noGroupsWindow?.findChildByName("view_groups_button") ?? null;
+      if (childByName != null) {
+        childByName.procedure = this.onViewGroups;
       }
     }
     this._window = this._manager.getXmlWindow("new_extended_profile");
@@ -154,10 +154,13 @@ var ExtendedProfileWindowCtrl = class ExtendedProfileWindowCtrl {
     this._window.findChildByName("rooms_button").procedure = this.onRooms;
     this._groupsList = this._window.findChildByName("groups_list");
     this._window.center();
-    let e = this._window.findChildByName("change_own_name");
-    if (e != null) {
-      e.caption = this._manager.localization.getLocalization("help.tutorial.button.changename", "Change Name");
-      e.procedure = (t) => {
+    let childByName = this._window.findChildByName("change_own_name");
+    if (childByName != null) {
+      childByName.caption = this._manager.localization.getLocalization(
+        "help.tutorial.button.changename",
+        "Change Name",
+      );
+      childByName.procedure = (t) => {
         if (
           t instanceof WindowEvent &&
           t.type === WindowMouseEvent.CLICK &&
@@ -172,10 +175,10 @@ var ExtendedProfileWindowCtrl = class ExtendedProfileWindowCtrl {
     this._window.findChildByName("badgeCountRegion").procedure = this.onBadgeCountClicked;
     this._window.findChildByName("user_activity_points").visible = this._manager.isActivityDisplayEnabled;
     this._window.findChildByName("block_button").procedure = this.onBlock;
-    for (let t = 0; t < 5; t++) {
-      let r = this._window.findChildByName(`badge_${t}`);
-      r?.addEventListener(WindowMouseEvent.OVER, this.showBadgeInfo);
-      r?.addEventListener(WindowMouseEvent.OUT, this.hideBadgeInfo);
+    for (let i = 0; i < 5; i++) {
+      let childByName = this._window.findChildByName(`badge_${i}`);
+      childByName?.addEventListener(WindowMouseEvent.OVER, this.showBadgeInfo);
+      childByName?.addEventListener(WindowMouseEvent.OUT, this.hideBadgeInfo);
     }
     for (let t of RelationshipStatusEnum.displayableStatuses)
       this._window.findChildByName(`${RelationshipStatusEnum.statusAsString(t)}_friend_name_link_region`).procedure =
@@ -204,11 +207,11 @@ var ExtendedProfileWindowCtrl = class ExtendedProfileWindowCtrl {
   clearSelectedBadges() {
     if (this._window != null) {
       this._badgesBySlot = [];
-      for (let e = 0; e < 5; e++) {
-        let t = this.getBadgeWidget(e);
-        if (t != null) {
-          t.type = BadgeImageTypeEnum.NORMAL;
-          t.badgeId = "";
+      for (let i = 0; i < 5; i++) {
+        let badgeWidget = this.getBadgeWidget(i);
+        if (badgeWidget != null) {
+          badgeWidget.type = BadgeImageTypeEnum.NORMAL;
+          badgeWidget.badgeId = "";
         }
       }
     }
@@ -237,11 +240,11 @@ var ExtendedProfileWindowCtrl = class ExtendedProfileWindowCtrl {
       r.findChildByName("make_favourite").procedure = this.onMakeFavourite;
       r.findChildByName("make_favourite").visible = !t.favourite && e;
       r.findChildByName("make_favourite").id = t.groupId;
-      let a = r.findChildByName("group_pic_bitmap")?.widget;
-      if (a != null) {
-        a.type = BadgeImageTypeEnum.GROUP;
-        a.badgeId = t.badgeCode;
-        a.groupId = t.groupId;
+      let widget = r.findChildByName("group_pic_bitmap")?.widget;
+      if (widget != null) {
+        widget.type = BadgeImageTypeEnum.GROUP;
+        widget.badgeId = t.badgeCode;
+        widget.groupId = t.groupId;
       }
       this._groupsList.addListItem(r);
     }
@@ -252,10 +255,10 @@ var ExtendedProfileWindowCtrl = class ExtendedProfileWindowCtrl {
       String(this._data.guilds.length),
     );
     if (this._data.guilds.length < 1 && this._noGroupsWindow != null) {
-      let t = this._window.findChildByName("group_cont");
-      if (t != null) {
-        for (; t.numChildren > 0;) t.removeChildAt(0);
-        t.addChild(this._noGroupsWindow);
+      let childByName = this._window.findChildByName("group_cont");
+      if (childByName != null) {
+        for (; childByName.numChildren > 0;) childByName.removeChildAt(0);
+        childByName.addChild(this._noGroupsWindow);
       }
       this._noGroupsWindow.findChildByName("no_groups_caption").caption = this._manager.localization.getLocalization(
         e ? "extendedprofile.nogroups.me" : "extendedprofile.nogroups.user",
@@ -265,8 +268,8 @@ var ExtendedProfileWindowCtrl = class ExtendedProfileWindowCtrl {
   }
   refreshGroupListSelection() {
     if (this._groupsList != null)
-      for (let e = 0; e < this._groupsList.numListItems; e++) {
-        let t = this._groupsList.getListItemAt(e);
+      for (let i = 0; i < this._groupsList.numListItems; i++) {
+        let t = this._groupsList.getListItemAt(i);
         if (t != null) {
           t.findChildByName("bg_selected_bitmap").visible = this._selectedGroupId === t.id;
           t.findChildByName("bg_unselected_bitmap").visible = this._selectedGroupId !== t.id;
@@ -277,9 +280,9 @@ var ExtendedProfileWindowCtrl = class ExtendedProfileWindowCtrl {
     if (this._data == null || this._window == null || this._manager == null) return;
     let e = this._data.userId === this._manager.avatarId;
     let t = this._data._isHidden && !e;
-    let r = this._data.isFriend || e;
+    let isFriend = this._data.isFriend || e;
     this._window.findChildByName("motto_txt").caption = this._data.motto;
-    this._window.findChildByName("status_txt").visible = r;
+    this._window.findChildByName("status_txt").visible = isFriend;
     this._window.findChildByName("friend_request_sent_txt").visible = this._data.isFriendRequestSent;
     this._window.findChildByName("online_icon").visible =
       this._data.onlineStatus === ExtendedProfileData.ONLINE_STATUS_ONLINE;
@@ -315,24 +318,24 @@ var ExtendedProfileWindowCtrl = class ExtendedProfileWindowCtrl {
       !this._data.isFriendRequestSent &&
       !e &&
       (this._manager.friendlist?.canBeAskedForAFriend(this._data.userId) ?? false);
-    this._window.findChildByName("ok_icon").visible = r;
-    this._window.findChildByName("status_txt").visible = r;
+    this._window.findChildByName("ok_icon").visible = isFriend;
+    this._window.findChildByName("status_txt").visible = isFriend;
     this._window.findChildByName("status_txt").caption = this._manager.localization.getLocalization(
       this._data.isFriend ? "extendedprofile.friend" : "extendedprofile.me",
     );
     this._window.findChildByName("change_own_attributes").visible = e;
     this._window.findChildByName("levelValue").caption = String(this._data._accountLevel);
     this._window.findChildByName("badgeCount").caption = String(this._data._totalBadges);
-    let a = this._window.findChildByName("badgeRank");
-    if (a != null) {
-      a.visible = this._data.totalBadgesRank >= 0;
-      if (a.visible) {
-        a.caption = `(#${this._data.totalBadgesRank})`;
+    let childByName = this._window.findChildByName("badgeRank");
+    if (childByName != null) {
+      childByName.visible = this._data.totalBadgesRank >= 0;
+      if (childByName.visible) {
+        childByName.caption = `(#${this._data.totalBadgesRank})`;
       }
     }
-    let s = this._window.findChildByName("starGemCount");
-    if (s != null) {
-      s.caption = String(this._data._starGemCount);
+    let childByName2 = this._window.findChildByName("starGemCount");
+    if (childByName2 != null) {
+      childByName2.caption = String(this._data._starGemCount);
     }
     this._window.findChildByName("blocked_container").visible =
       this._manager.sessionDataManager?.isBlocked(this._data.userId) ?? false;
@@ -346,68 +349,71 @@ var ExtendedProfileWindowCtrl = class ExtendedProfileWindowCtrl {
   }
   setRelationshipDetails(e) {
     if (this._window == null || this._manager == null) return;
-    let t = this._relationshipStatusInfo.getValue(e) ?? null;
+    let value = this._relationshipStatusInfo.getValue(e) ?? null;
     let r = RelationshipStatusEnum.statusAsString(e);
-    let a = this._window.findChildByName(`${r}_txt`);
-    let s = this._window.findChildByName(`${r}_friend_name_link_text`);
-    let o = this._window.findChildByName(`${r}_head`);
-    if (t != null && t.friendCount > 0) {
-      if (s != null) {
-        s.caption = t.randomFriendName;
+    let childByName = this._window.findChildByName(`${r}_txt`);
+    let childByName2 = this._window.findChildByName(`${r}_friend_name_link_text`);
+    let childByName3 = this._window.findChildByName(`${r}_head`);
+    if (value != null && value.friendCount > 0) {
+      if (childByName2 != null) {
+        childByName2.caption = value.randomFriendName;
       }
-      if (o != null) {
-        o.visible = true;
-        o.widget.figure = t.randomFriendFigure;
+      if (childByName3 != null) {
+        childByName3.visible = true;
+        childByName3.widget.figure = value.randomFriendFigure;
       }
-      if (t.friendCount > 1) {
-        if (a != null) {
-          a.visible = true;
-          a.invalidate?.();
-          a.caption = this._manager.localization.getLocalizationWithParams(
+      if (value.friendCount > 1) {
+        if (childByName != null) {
+          childByName.visible = true;
+          childByName.invalidate?.();
+          childByName.caption = this._manager.localization.getLocalizationWithParams(
             `extendedprofile.relstatus.others.${r}`,
             "",
             "count",
-            String(t.friendCount - 1),
+            String(value.friendCount - 1),
           );
         }
       } else {
-        if (a != null) {
-          a.visible = false;
+        if (childByName != null) {
+          childByName.visible = false;
         }
       }
       return;
     }
-    if (o != null) {
-      o.visible = false;
+    if (childByName3 != null) {
+      childByName3.visible = false;
     }
-    if (s != null) {
-      s.caption = "${extendedprofile.add.friends}";
+    if (childByName2 != null) {
+      childByName2.caption = "${extendedprofile.add.friends}";
     }
-    if (a != null) {
-      a.caption = "${extendedprofile.no.friends.in.this.category}";
-      a.visible = true;
+    if (childByName != null) {
+      childByName.caption = "${extendedprofile.no.friends.in.this.category}";
+      childByName.visible = true;
     }
   }
   refreshAvatarImage() {
     if (this._window == null || this._data == null) return;
-    let e = this._window.findChildByName("avatar_image")?.widget;
-    if (e != null) {
-      e.figure = this._data.figure;
+    let widget = this._window.findChildByName("avatar_image")?.widget;
+    if (widget != null) {
+      widget.figure = this._data.figure;
     }
   }
   isUncommonBadgeRarityEnabled() {
     return this._manager?.getBoolean("badge_rarity.uncommon") ?? false;
   }
-  setSelectedBadge(e, t, r) {
-    let a = this.getBadgeWidget(e);
-    if (a != null) {
-      a.type = BadgeImageTypeEnum.NORMAL;
-      a.badgeId = t.badgeCode;
-      a.glowColor = BadgeRarity.isStandaloneTier(t.badgeRarityId, this.isUncommonBadgeRarityEnabled())
-        ? BadgeRarity.getGlowColor(t.badgeRarityId, this.isUncommonBadgeRarityEnabled())
+  setSelectedBadge(e, selectedBadgeData, r) {
+    let badgeWidget = this.getBadgeWidget(e);
+    if (badgeWidget != null) {
+      badgeWidget.type = BadgeImageTypeEnum.NORMAL;
+      badgeWidget.badgeId = selectedBadgeData.badgeCode;
+      badgeWidget.glowColor = BadgeRarity.isStandaloneTier(
+        selectedBadgeData.badgeRarityId,
+        this.isUncommonBadgeRarityEnabled(),
+      )
+        ? BadgeRarity.getGlowColor(selectedBadgeData.badgeRarityId, this.isUncommonBadgeRarityEnabled())
         : -1;
-      if (r && a.glowColor >= 0) {
-        a.playGlow(a.glowColor);
+      if (r && badgeWidget.glowColor >= 0) {
+        badgeWidget.playGlow(badgeWidget.glowColor);
       }
     }
   }
@@ -418,23 +424,23 @@ var ExtendedProfileWindowCtrl = class ExtendedProfileWindowCtrl {
     )
       throw new Error("Failed to construct extended profile badge details window from XML!");
   }
-  populateBadgeDetails(e, t, r) {
+  populateBadgeDetails(e, t, selectedBadgeData) {
     this.createBadgeDetails();
-    let a = this._badgeDetails?.findChildByName("details_list");
-    let s = this._badgeDetails?.findChildByName("name");
-    let o = this._badgeDetails?.findChildByName("description");
+    let childByName = this._badgeDetails?.findChildByName("details_list");
+    let childByName2 = this._badgeDetails?.findChildByName("name");
+    let childByName3 = this._badgeDetails?.findChildByName("description");
     let d = this._badgeDetails?.findChildByName("rarity_tag");
     let c = this._badgeDetails?.findChildByName("rarity_border");
     let f = this._badgeDetails?.findChildByName("rarity");
     let l = this._badgeDetails?.findChildByName("owner_count");
-    if (s != null) {
-      s.text = e;
+    if (childByName2 != null) {
+      childByName2.text = e;
     }
-    if (o != null) {
-      o.visible = t !== "";
-      o.text = t;
+    if (childByName3 != null) {
+      childByName3.visible = t !== "";
+      childByName3.text = t;
     }
-    let b = r != null;
+    let b = selectedBadgeData != null;
     if (d != null) {
       d.visible = b;
     }
@@ -444,7 +450,7 @@ var ExtendedProfileWindowCtrl = class ExtendedProfileWindowCtrl {
     if (f != null) {
       f.text = "";
     }
-    if (b && r != null) {
+    if (b && selectedBadgeData != null) {
       if (f != null) {
         f.textColor = 16777215;
         f.text =
@@ -453,7 +459,7 @@ var ExtendedProfileWindowCtrl = class ExtendedProfileWindowCtrl {
             "",
             "rarity",
             this._manager?.localization.getLocalization(
-              BadgeRarity.getLabelLocalizationKey(r.badgeRarityId, this.isUncommonBadgeRarityEnabled()),
+              BadgeRarity.getLabelLocalizationKey(selectedBadgeData.badgeRarityId, this.isUncommonBadgeRarityEnabled()),
             ) ?? "",
           ) ?? "";
       }
@@ -461,26 +467,29 @@ var ExtendedProfileWindowCtrl = class ExtendedProfileWindowCtrl {
         c.text = f.text;
       }
       if (d != null) {
-        d.color = BadgeRarity.getWhiteBackgroundTagColor(r.badgeRarityId, this.isUncommonBadgeRarityEnabled());
+        d.color = BadgeRarity.getWhiteBackgroundTagColor(
+          selectedBadgeData.badgeRarityId,
+          this.isUncommonBadgeRarityEnabled(),
+        );
       }
     }
-    let _ = r != null && BadgeLeaderboardUtil.shouldShowOwnerCount(r.ownerCount);
+    let _ = selectedBadgeData != null && BadgeLeaderboardUtil.shouldShowOwnerCount(selectedBadgeData.ownerCount);
     if (l != null) {
       l.visible = _;
       l.text = "";
-      if (_ && r != null) {
+      if (_ && selectedBadgeData != null) {
         l.text =
           this._manager?.localization.getLocalizationWithParams(
             "badge.owner_count",
             "",
             "count",
-            BadgeLeaderboardUtil.formatOwnerCount(r.ownerCount),
+            BadgeLeaderboardUtil.formatOwnerCount(selectedBadgeData.ownerCount),
           ) ?? "";
       }
     }
-    if (a != null && this._badgeDetails != null) {
-      a.arrangeListItems();
-      this._badgeDetails.height = a.y + a.height + 6;
+    if (childByName != null && this._badgeDetails != null) {
+      childByName.arrangeListItems();
+      this._badgeDetails.height = childByName.y + childByName.height + 6;
     }
   }
   disposeBadgeDetails() {
@@ -488,7 +497,7 @@ var ExtendedProfileWindowCtrl = class ExtendedProfileWindowCtrl {
     this._badgeDetails = null;
   }
   clearBadgeGlowEffects() {
-    for (let e = 0; e < 5; e++) this.getBadgeWidget(e)?.clearGlow();
+    for (let i = 0; i < 5; i++) this.getBadgeWidget(i)?.clearGlow();
   }
   getBadgeWidget(e) {
     return this._window == null ? null : (this._window.findChildByName(`badge_${e}`)?.widget ?? null);
@@ -536,12 +545,12 @@ var ExtendedProfileWindowCtrl = class ExtendedProfileWindowCtrl {
   }, "onConfirmUnblock");
   onRelationshipLink = __name((e, t) => {
     if (e.type !== WindowMouseEvent.CLICK || t.name == null) return;
-    let r = t.name.indexOf("_");
-    if (r < 0) return;
-    let a = t.name.substring(0, r);
-    let s = this._relationshipStatusInfo.getValue(RelationshipStatusEnum.stringAsStatus(a)) ?? null;
-    if (s?.randomFriendId != null && s.randomFriendId > 0) {
-      this._manager?.showExtendedProfile(s.randomFriendId);
+    let index = t.name.indexOf("_");
+    if (index < 0) return;
+    let a = t.name.substring(0, index);
+    let value = this._relationshipStatusInfo.getValue(RelationshipStatusEnum.stringAsStatus(a)) ?? null;
+    if (value?.randomFriendId != null && value.randomFriendId > 0) {
+      this._manager?.showExtendedProfile(value.randomFriendId);
       return;
     }
     this._manager?.windowManager.alert(
@@ -627,9 +636,9 @@ var ExtendedProfileWindowCtrl = class ExtendedProfileWindowCtrl {
     if (t < 0 || t > 4) return;
     let r = this._badgesBySlot[t] ?? null;
     if (r == null) return;
-    let a = e.window.widget;
-    if (a != null && a.glowColor >= 0) {
-      a.playGlow(a.glowColor);
+    let widget = e.window.widget;
+    if (widget != null && widget.glowColor >= 0) {
+      widget.playGlow(widget.glowColor);
     }
     this.populateBadgeDetails(
       this._manager?.localization.getBadgeName(r.badgeCode) ?? "",
@@ -640,11 +649,11 @@ var ExtendedProfileWindowCtrl = class ExtendedProfileWindowCtrl {
       this._badgeDetails.desktop.addChild(this._badgeDetails);
     }
     this._badgeDetails?.activate();
-    let s = new FlashRectangle();
-    e.window.getGlobalRectangle(s);
+    let flashRectangle = new FlashRectangle();
+    e.window.getGlobalRectangle(flashRectangle);
     if (this._badgeDetails != null) {
-      this._badgeDetails.x = s.left + s.width;
-      this._badgeDetails.y = s.top + (s.height - this._badgeDetails.height) / 2;
+      this._badgeDetails.x = flashRectangle.left + flashRectangle.width;
+      this._badgeDetails.y = flashRectangle.top + (flashRectangle.height - this._badgeDetails.height) / 2;
     }
   }, "showBadgeInfo");
   hideBadgeInfo = __name((e) => {

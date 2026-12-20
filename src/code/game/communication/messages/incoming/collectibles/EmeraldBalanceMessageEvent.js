@@ -2,8 +2,8 @@ var EmeraldBalanceMessageEvent = class extends CoreMessageEvent {
   static {
     __name(this, "EmeraldBalanceMessageEvent");
   }
-  constructor(e) {
-    super(e, EmeraldBalanceMessageEventParser);
+  constructor(callback) {
+    super(callback, EmeraldBalanceMessageEventParser);
   }
   getParser() {
     return this._parser;

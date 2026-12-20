@@ -7,8 +7,8 @@ var WiredOpenContractMessageParser = class {
     this._contractId = 0;
     return true;
   }
-  parse(e) {
-    this._contractId = e.readInteger();
+  parse(wrapper) {
+    this._contractId = wrapper.readInteger();
     return true;
   }
   get contractId() {

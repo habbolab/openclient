@@ -1,7 +1,7 @@
 var ProgressIndicatorWidget = class ProgressIndicatorWidget {
-  constructor(e, t) {
-    this._widgetWindow = e;
-    this._windowManager = t;
+  constructor(widgetWindow, windowManager) {
+    this._widgetWindow = widgetWindow;
+    this._windowManager = windowManager;
     this._widgetRoot = this._windowManager?.buildFromXML(
       this._windowManager.assets.getAssetByName("progress_indicator_xml")?.content,
     );
@@ -89,8 +89,8 @@ var ProgressIndicatorWidget = class ProgressIndicatorWidget {
   get style() {
     return this._style;
   }
-  set style(e) {
-    this._style = e;
+  set style(style) {
+    this._style = style;
     this.refresh();
   }
   get size() {
@@ -118,30 +118,30 @@ var ProgressIndicatorWidget = class ProgressIndicatorWidget {
   get mode() {
     return this._mode;
   }
-  set mode(e) {
-    this._mode = e;
+  set mode(mode) {
+    this._mode = mode;
     this.refresh();
   }
   refresh() {
     if (this._widgetRoot != null)
-      for (let e = 0; e < this.size; e++) {
-        let t = this._widgetRoot.getListItemAt(e);
+      for (let i = 0; i < this.size; i++) {
+        let t = this._widgetRoot.getListItemAt(i);
         if (t == null) continue;
         let r = false;
         switch (this._mode) {
           case ProgressIndicatorMode.POSITION:
-            r = e + 1 === this._position;
+            r = i + 1 === this._position;
             break;
           case ProgressIndicatorMode.PROGRESS:
-            r = e < this._position;
+            r = i < this._position;
             break;
         }
         t.assetUri = `progress_disk_${this._style}${r ? "_on" : "_off"}`;
-        let a = t.bitmapData;
-        if (a != null) {
-          t.width = a.width;
-          t.height = a.height;
-          this._widgetRoot.height = a.height;
+        let bitmapData = t.bitmapData;
+        if (bitmapData != null) {
+          t.width = bitmapData.width;
+          t.height = bitmapData.height;
+          this._widgetRoot.height = bitmapData.height;
         }
       }
   }

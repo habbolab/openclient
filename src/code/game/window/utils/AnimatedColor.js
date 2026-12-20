@@ -13,19 +13,19 @@ var AnimatedColor = class {
   get value() {
     return this._value;
   }
-  snapTo(e, t) {
+  snapTo(e, startTimeMs) {
     let r = this.normalizeColor(e);
     this._source = r;
-    this._startTimeMs = t;
+    this._startTimeMs = startTimeMs;
     this._target = r;
     this._value = r;
   }
-  setTarget(e, t) {
+  setTarget(e, startTimeMs) {
     let r = this.normalizeColor(e);
     if (r !== this._target) {
-      this.update(t);
+      this.update(startTimeMs);
       this._source = this._value;
-      this._startTimeMs = t;
+      this._startTimeMs = startTimeMs;
       this._target = r;
     }
   }
@@ -33,10 +33,10 @@ var AnimatedColor = class {
     return this._value !== this._target;
   }
   update(e) {
-    let t = this._value;
+    let value = this._value;
     if (this._durationMs === 0 || e >= this._startTimeMs + this._durationMs) {
       this._value = this._target;
-      return t !== this._value;
+      return value !== this._value;
     }
     let r = Math.max(0, (e - this._startTimeMs) / this._durationMs);
     this._value = this.fromRgb(
@@ -44,7 +44,7 @@ var AnimatedColor = class {
       this.interpolateChannel((this._source >> 8) & 255, (this._target >> 8) & 255, r),
       this.interpolateChannel(this._source & 255, this._target & 255, r),
     );
-    return t !== this._value;
+    return value !== this._value;
   }
   fromRgb(e, t, r) {
     return (e << 16) | (t << 8) | r;

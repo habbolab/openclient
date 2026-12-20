@@ -3,8 +3,8 @@ var RoomSettingsSavedMessageParser = class {
     __name(this, "RoomSettingsSavedMessageParser");
   }
   _roomId = 0;
-  parse(e) {
-    this._roomId = e.readInteger();
+  parse(wrapper) {
+    this._roomId = wrapper.readInteger();
     return true;
   }
   flush() {

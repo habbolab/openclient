@@ -13,15 +13,22 @@ var GiveVariable = class GiveVariable extends DefaultActionType {
   get inputMode() {
     return DefaultActionType.INPUTS_TYPE_UI_BUILDER;
   }
-  buildInputs(e, t, r) {
-    let a = new SourceTypeSelectorParam(this.mergedSourceOptions(0), this.createSourceTypeListener(0));
-    this._picker = e.createVariablePicker(GiveVariable.variableSelectionFilter, this.onVariableSelected);
-    this._overrideVariable = e.createCheckboxOption(
+  buildInputs(presetManager, wiredStyle, wiredUIBuilder) {
+    let sourceTypeSelectorParam = new SourceTypeSelectorParam(
+      this.mergedSourceOptions(0),
+      this.createSourceTypeListener(0),
+    );
+    this._picker = presetManager.createVariablePicker(GiveVariable.variableSelectionFilter, this.onVariableSelected);
+    this._overrideVariable = presetManager.createCheckboxOption(
       new CheckboxOptionParam(this.l("variables.value_settings.override_existing")),
     );
-    let s = e.createSimpleListView(true, [this._picker, this._overrideVariable]);
-    this._section1 = e.createSection(this.l("variables.variable_selection"), s, new SectionParam(a));
-    this._initialValue = e.createValueOrVariableSection(
+    let simpleListView = presetManager.createSimpleListView(true, [this._picker, this._overrideVariable]);
+    this._section1 = presetManager.createSection(
+      this.l("variables.variable_selection"),
+      simpleListView,
+      new SectionParam(sourceTypeSelectorParam),
+    );
+    this._initialValue = presetManager.createValueOrVariableSection(
       1,
       this.mergedSourceOptions(1),
       this.l("variables.value_settings.initial_value"),
@@ -29,31 +36,31 @@ var GiveVariable = class GiveVariable extends DefaultActionType {
       2147483647,
       true,
     );
-    r.addElements(this._section1, this._initialValue);
+    wiredUIBuilder.addElements(this._section1, this._initialValue);
   }
-  onEditStart(e) {
-    let t = e.intParams;
-    let r = e.variableIds[0] ?? WiredVariable.NO_VARIABLE_ID;
-    let a = e.variableIds[1] ?? null;
-    this._variableTarget = t[0] ?? 0;
-    let s = t[2] ?? 0;
-    let o = (t[3] ?? 0) !== 0;
-    let d = t[4] ?? 0;
-    let c = t[5] ?? 0;
-    let f = t[6] !== 0;
-    this._picker.init(e.wiredContext.roomVariablesList, r, this._variableTarget);
+  onEditStart(triggerable) {
+    let intParams = triggerable.intParams;
+    let r = triggerable.variableIds[0] ?? WiredVariable.NO_VARIABLE_ID;
+    let a = triggerable.variableIds[1] ?? null;
+    this._variableTarget = intParams[0] ?? 0;
+    let s = intParams[2] ?? 0;
+    let o = (intParams[3] ?? 0) !== 0;
+    let d = intParams[4] ?? 0;
+    let c = intParams[5] ?? 0;
+    let f = intParams[6] !== 0;
+    this._picker.init(triggerable.wiredContext.roomVariablesList, r, this._variableTarget);
     if (d === ValueOrVariableSection.OPTION_LITERAL) {
       a = WiredVariable.NO_VARIABLE_ID;
     } else {
       s = 0;
     }
-    let l = this._picker.selected;
-    if (l == null || !l.canWriteValue) {
+    let selected = this._picker.selected;
+    if (selected == null || !selected.canWriteValue) {
       s = 0;
     }
-    this.onVariableSelected(l);
+    this.onVariableSelected(selected);
     this._overrideVariable.selected = o;
-    this._initialValue.init(e.wiredContext.roomVariablesList, a, c, d, s, this._variableTarget, f);
+    this._initialValue.init(triggerable.wiredContext.roomVariablesList, a, c, d, s, this._variableTarget, f);
   }
   onEditInitialized() {
     this._section1.getSourceTypeSelector().select(this._variableTarget);
@@ -93,14 +100,14 @@ var GiveVariable = class GiveVariable extends DefaultActionType {
       [1, 1],
     ];
   }
-  setMergedType(e, t) {
-    t |= 0;
+  setMergedType(e, variableTarget) {
+    variableTarget |= 0;
     if ((e | 0) === 0) {
-      this._variableTarget = t;
-      this._picker.variableTarget = t;
-      this._initialValue.primaryTarget = t;
+      this._variableTarget = variableTarget;
+      this._picker.variableTarget = variableTarget;
+      this._initialValue.primaryTarget = variableTarget;
     } else {
-      this._initialValue.target = t;
+      this._initialValue.target = variableTarget;
     }
   }
   getCustomSourcesForMergedType(e) {
@@ -127,8 +134,8 @@ var GiveVariable = class GiveVariable extends DefaultActionType {
   get forceHidePickFurniInstructions() {
     return true;
   }
-  static variableSelectionFilter(e) {
-    return e.canCreateAndDelete;
+  static variableSelectionFilter(wiredVariable) {
+    return wiredVariable.canCreateAndDelete;
   }
   onVariableSelected = __name((e) => {
     this._initialValue.disabled = e == null || !e.hasValue;

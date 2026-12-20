@@ -9,9 +9,9 @@ var UserPurchasableChatStyleChangedMessageParser = class {
     this._styleId = 0;
     return true;
   }
-  parse(e) {
-    this._added = e.readBoolean();
-    this._styleId = e.readInteger();
+  parse(wrapper) {
+    this._added = wrapper.readBoolean();
+    this._styleId = wrapper.readInteger();
     return true;
   }
   get added() {

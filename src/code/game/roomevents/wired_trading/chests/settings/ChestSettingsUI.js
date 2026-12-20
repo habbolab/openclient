@@ -1,75 +1,83 @@
 var ChestSettingsUI = class extends AbstractUbuntuWiredUI {
-  constructor(t, r) {
-    super(t.roomEvents, r);
-    this._chestController = t;
-    this._updateSuccessEvent = new ChestPreferencesUpdateSuccessMessageEvent((k) => this.onUpdateSuccess(k));
+  constructor(chestController, presetManager) {
+    super(chestController.roomEvents, presetManager);
+    this._chestController = chestController;
+    this._updateSuccessEvent = new ChestPreferencesUpdateSuccessMessageEvent((event) => this.onUpdateSuccess(event));
     this._chestController.addMessageEvent(this._updateSuccessEvent);
-    let a = r.wiredStyle;
+    let wiredStyle = presetManager.wiredStyle;
     let s = [
       new CheckboxOptionParam("${wiredchests.settings.access.open}"),
       new CheckboxOptionParam("${wiredchests.settings.access.donate}"),
     ];
-    this._accessCheckboxes = r.createCheckboxGroup(s);
-    let o = r.createBorderSection("${wiredchests.settings.access}", this._accessCheckboxes);
-    this._chestName = r.createTextInput(new TextInputParam("", 30));
-    this._chestDesc = r.createTextArea(new TextAreaParam(64, -1, 4, -1, 200, "", null, null, true, true));
-    let d = r.createSection("${wiredchests.settings.info.name}", this._chestName);
-    d.splitterVisible = false;
-    let c = r.createSection("${wiredchests.settings.info.desc}", this._chestDesc);
-    let f = r.createSimpleListView(true, [d, c]);
-    f.spacing = a.sectionSpacing;
-    let l = r.createBorderSection("${wiredchests.settings.info}", f);
+    this._accessCheckboxes = presetManager.createCheckboxGroup(s);
+    let borderSection = presetManager.createBorderSection("${wiredchests.settings.access}", this._accessCheckboxes);
+    this._chestName = presetManager.createTextInput(new TextInputParam("", 30));
+    this._chestDesc = presetManager.createTextArea(new TextAreaParam(64, -1, 4, -1, 200, "", null, null, true, true));
+    let section = presetManager.createSection("${wiredchests.settings.info.name}", this._chestName);
+    section.splitterVisible = false;
+    let section2 = presetManager.createSection("${wiredchests.settings.info.desc}", this._chestDesc);
+    let simpleListView = presetManager.createSimpleListView(true, [section, section2]);
+    simpleListView.spacing = wiredStyle.sectionSpacing;
+    let borderSection2 = presetManager.createBorderSection("${wiredchests.settings.info}", simpleListView);
     let b = [0, 1, 2, 3].map((k) => new ExpandableDropdownOption(k, `\${wiredchests.settings.appearance.state.${k}}`));
     let _ = [0, 1, 2, 3, 4, 5, 6, 7].map(
       (k) => new ExpandableDropdownOption(k, `\${wiredchests.settings.appearance.preview.${k}}`),
     );
     let u = [1, 2, 3, 4].map((k) => new ExpandableDropdownOption(k, String(k)));
-    this._chestState = r.createDropdown(new DropdownParam("${wiredchests.settings.appearance.state}", b));
-    let p = r.createSection("${wiredchests.settings.appearance.state}", this._chestState);
-    p.splitterVisible = false;
-    this._openStateDropdown = r.createDropdown(
-      new DropdownParam("${wiredchests.settings.appearance.preview}", _, (k) => this.onChangePreviewItems(k)),
+    this._chestState = presetManager.createDropdown(new DropdownParam("${wiredchests.settings.appearance.state}", b));
+    let section3 = presetManager.createSection("${wiredchests.settings.appearance.state}", this._chestState);
+    section3.splitterVisible = false;
+    this._openStateDropdown = presetManager.createDropdown(
+      new DropdownParam("${wiredchests.settings.appearance.preview}", _, (event) => this.onChangePreviewItems(event)),
     );
-    this._previewSection = r.createSection(
+    this._previewSection = presetManager.createSection(
       "${wiredchests.settings.appearance.preview}",
-      r.createSimpleListView(true, [
+      presetManager.createSimpleListView(true, [
         this._openStateDropdown,
-        r.createText("${wiredchests.settings.appearance.preview.note}").halfBlend(),
+        presetManager.createText("${wiredchests.settings.appearance.preview.note}").halfBlend(),
       ]),
     );
-    this._amountPreviewDropdown = r.createDropdown(
+    this._amountPreviewDropdown = presetManager.createDropdown(
       new DropdownParam("${wiredchests.settings.appearance.preview_amount}", u),
     );
-    this._previewAmountSection = r.createSection(
+    this._previewAmountSection = presetManager.createSection(
       "${wiredchests.settings.appearance.preview_amount}",
       this._amountPreviewDropdown,
     );
-    let m = r.createSimpleListView(true, [p, this._previewSection, this._previewAmountSection]);
-    m.spacing = a.sectionSpacing;
-    let v = r.createBorderSection("${wiredchests.settings.appearance}", m);
-    let w = r.createSimpleListView(
+    let simpleListView2 = presetManager.createSimpleListView(true, [
+      section3,
+      this._previewSection,
+      this._previewAmountSection,
+    ]);
+    simpleListView2.spacing = wiredStyle.sectionSpacing;
+    let borderSection3 = presetManager.createBorderSection("${wiredchests.settings.appearance}", simpleListView2);
+    let simpleListView3 = presetManager.createSimpleListView(
       false,
       [
-        r.createBitmapWrapperPreset("${image.library.url}catalogue/icon_80.png"),
-        r.createText("${wiredchests.settings.wired.upgrade}", new TextParam(TextParam.MODE_STRETCH)),
+        presetManager.createBitmapWrapperPreset("${image.library.url}catalogue/icon_80.png"),
+        presetManager.createText("${wiredchests.settings.wired.upgrade}", new TextParam(TextParam.MODE_STRETCH)),
       ],
       true,
     );
-    this._upgradeButton = r.createContainerButtonPreset(w.alignCenter(), this.onClickUpgrade, false);
-    this._wiredEnabledIcon = r.createBitmapWrapperPreset("icon_checkmark_small");
-    this._wiredRow = r.createSimpleListView(false, [this._upgradeButton, this._wiredEnabledIcon], true);
-    let I = r.createBorderSection("${wiredchests.settings.wired}", this._wiredRow);
+    this._upgradeButton = presetManager.createContainerButtonPreset(
+      simpleListView3.alignCenter(),
+      this.onClickUpgrade,
+      false,
+    );
+    this._wiredEnabledIcon = presetManager.createBitmapWrapperPreset("icon_checkmark_small");
+    this._wiredRow = presetManager.createSimpleListView(false, [this._upgradeButton, this._wiredEnabledIcon], true);
+    let I = presetManager.createBorderSection("${wiredchests.settings.wired}", this._wiredRow);
     let C = 420;
     let W = Capabilities.screenResolutionY / 2.4;
-    let T = new ListScrollParams(false, C, W, true);
-    this.framePreset = r.createFramePreset(
-      [o, l, v, I, this.footerPreset],
+    let listScrollParams = new ListScrollParams(false, C, W, true);
+    this.framePreset = presetManager.createFramePreset(
+      [borderSection, borderSection2, borderSection3, I, this.footerPreset],
       this.onCloseClicked,
       null,
       -1,
       false,
       false,
-      T,
+      listScrollParams,
     );
     this.framePreset.resizeToWidth(300);
   }
@@ -93,8 +101,11 @@ var ChestSettingsUI = class extends AbstractUbuntuWiredUI {
   _chestId = -1;
   _chestItemType = 0;
   _isRookieChest = false;
-  onUpdateSuccess(t) {
-    if (t.getParser().chestId === this._chestId && !t.getParser().isNotificationPreferences) {
+  onUpdateSuccess(chestPreferencesUpdateSuccessMessageEvent) {
+    if (
+      chestPreferencesUpdateSuccessMessageEvent.getParser().chestId === this._chestId &&
+      !chestPreferencesUpdateSuccessMessageEvent.getParser().isNotificationPreferences
+    ) {
       this.hideFrame();
     }
   }
@@ -114,40 +125,40 @@ var ChestSettingsUI = class extends AbstractUbuntuWiredUI {
     this._wiredEnabledIcon.visible = true;
     this.onSaveClicked();
   }
-  onChangePreviewItems(t) {
-    this._previewAmountSection.disabled = t.id === 0;
+  onChangePreviewItems(expandableDropdownOption) {
+    this._previewAmountSection.disabled = expandableDropdownOption.id === 0;
   }
-  set chestType(t) {
-    this._chestType = t;
+  set chestType(chestType) {
+    this._chestType = chestType;
     this._previewSection.visible = this._chestType === WiredChestType.TYPE_FURNI;
     this._previewAmountSection.visible = this._chestType === WiredChestType.TYPE_FURNI;
-    let r = this.localization.getLocalization(
-      `wiredchests.${t === WiredChestType.TYPE_FURNI ? "furni" : "coin"}_chest`,
+    let localization = this.localization.getLocalization(
+      `wiredchests.${chestType === WiredChestType.TYPE_FURNI ? "furni" : "coin"}_chest`,
     );
     this.framePreset.title = this.localization.getLocalizationWithParams(
       "wiredchests.settings.title",
       "",
       "chest_type",
-      r,
+      localization,
     );
   }
-  onEdit(t, r, a, s, o) {
-    this.chestType = r;
-    this._chestId = t;
-    this._chestItemType = a;
-    this._isRookieChest = s;
-    this._accessCheckboxes.get(0).selected = o.getValue(WiredChestWrapperView.EVERYONE_CAN_OPEN_KEY) === "1";
-    this._accessCheckboxes.get(1).selected = o.getValue(WiredChestWrapperView.EVERYONE_CAN_DONATE_KEY) === "1";
-    this._chestName.text = o.getValue(WiredChestWrapperView.CHEST_NAME_KEY) ?? "";
-    this._chestDesc.text = o.getValue(WiredChestWrapperView.CHEST_DESC_KEY) ?? "";
-    this._chestState.selectedId = Number(o.getValue(WiredChestWrapperView.STATE_CONTROL_MODE) ?? 0);
-    let d = o.getValue(WiredChestWrapperView.IS_WIRED_ENABLED) === "1";
+  onEdit(chestId, chestType, chestItemType, isRookieChest, map) {
+    this.chestType = chestType;
+    this._chestId = chestId;
+    this._chestItemType = chestItemType;
+    this._isRookieChest = isRookieChest;
+    this._accessCheckboxes.get(0).selected = map.getValue(WiredChestWrapperView.EVERYONE_CAN_OPEN_KEY) === "1";
+    this._accessCheckboxes.get(1).selected = map.getValue(WiredChestWrapperView.EVERYONE_CAN_DONATE_KEY) === "1";
+    this._chestName.text = map.getValue(WiredChestWrapperView.CHEST_NAME_KEY) ?? "";
+    this._chestDesc.text = map.getValue(WiredChestWrapperView.CHEST_DESC_KEY) ?? "";
+    this._chestState.selectedId = Number(map.getValue(WiredChestWrapperView.STATE_CONTROL_MODE) ?? 0);
+    let d = map.getValue(WiredChestWrapperView.IS_WIRED_ENABLED) === "1";
     this._upgradeButton.disabled = d;
     this._wiredEnabledIcon.visible = d;
-    if (r === WiredChestType.TYPE_FURNI) {
-      let c = Number(o.getValue(WiredChestWrapperView.PREVIEW_MODE_KEY) ?? 0);
+    if (chestType === WiredChestType.TYPE_FURNI) {
+      let c = Number(map.getValue(WiredChestWrapperView.PREVIEW_MODE_KEY) ?? 0);
       this._openStateDropdown.selectedId = c;
-      this._amountPreviewDropdown.selectedId = Number(o.getValue(WiredChestWrapperView.PREVIEW_AMOUNT_KEY) ?? 0);
+      this._amountPreviewDropdown.selectedId = Number(map.getValue(WiredChestWrapperView.PREVIEW_AMOUNT_KEY) ?? 0);
       this._previewAmountSection.disabled = c === 0;
     }
     this.showFrame();

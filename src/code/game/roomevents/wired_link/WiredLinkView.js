@@ -1,10 +1,13 @@
 var WiredLinkView = class {
-  constructor(e, t) {
-    this._controller = e;
-    this._windowManager = t;
-    this._window = t.buildFromXML(xmlFactory(e.assets.getAssetByName("wired_link_view_xml").content), 1);
+  constructor(controller, windowManager) {
+    this._controller = controller;
+    this._windowManager = windowManager;
+    this._window = windowManager.buildFromXML(
+      xmlFactory(controller.assets.getAssetByName("wired_link_view_xml").content),
+      1,
+    );
     this._window.procedure = this.onWindowEvent;
-    this._linkTableView = new TableView(t, this.tableContainer, true);
+    this._linkTableView = new TableView(windowManager, this.tableContainer, true);
     this._linkTableView.initialize(
       [
         new TableColumn("name", "${wiredlink.column.name}", 0.44, "left"),
@@ -52,19 +55,23 @@ var WiredLinkView = class {
       this.receiveCheckbox.unselect();
     }
   }
-  tableObject(e) {
-    return new WiredLinkNetworkTableObject(this._controller, e, e.id === this._controller.selectedNetworkId);
+  tableObject(wiredLinkNetwork) {
+    return new WiredLinkNetworkTableObject(
+      this._controller,
+      wiredLinkNetwork,
+      wiredLinkNetwork.id === this._controller.selectedNetworkId,
+    );
   }
   updateNetworkRows(e, t) {
-    for (let r = this._objects.length - 1; r >= 0; r--)
-      if (this._objects[r].identifier === e) {
-        this._objects.splice(r, 1);
+    for (let i = this._objects.length - 1; i >= 0; i--)
+      if (this._objects[i].identifier === e) {
+        this._objects.splice(i, 1);
       }
     for (let r of t) {
       let a = false;
-      for (let s = 0; s < this._objects.length; s++)
-        if (this._objects[s].identifier === r.id) {
-          this._objects[s] = this.tableObject(r);
+      for (let i = 0; i < this._objects.length; i++)
+        if (this._objects[i].identifier === r.id) {
+          this._objects[i] = this.tableObject(r);
           a = true;
           break;
         }
@@ -140,11 +147,16 @@ var WiredLinkView = class {
     this.statusText.visible = e.length > 0;
   }
   updateConnectionText() {
-    let e = this._controller.getNetwork(this._controller.selectedNetworkId);
+    let network = this._controller.getNetwork(this._controller.selectedNetworkId);
     this.selectedText.text =
-      e == null
+      network == null
         ? "${wiredlink.selected.none}"
-        : this._controller.localizationManager.getLocalizationWithParams("wiredlink.selected", "", "name", e.name);
+        : this._controller.localizationManager.getLocalizationWithParams(
+            "wiredlink.selected",
+            "",
+            "name",
+            network.name,
+          );
   }
   onReceiveLocalChanged = __name((...e) => {
     if (this.receiveCheckbox.isSelected !== this._controller.receiveLocal) {

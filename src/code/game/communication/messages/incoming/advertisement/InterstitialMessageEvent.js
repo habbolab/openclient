@@ -2,8 +2,8 @@ var InterstitialMessageEvent = class extends CoreMessageEvent {
   static {
     __name(this, "InterstitialMessageEvent");
   }
-  constructor(e) {
-    super(e, InterstitialMessageParser);
+  constructor(callback) {
+    super(callback, InterstitialMessageParser);
   }
   getParser() {
     return this._parser;

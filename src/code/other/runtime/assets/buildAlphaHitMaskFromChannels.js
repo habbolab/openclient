@@ -1,6 +1,6 @@
 function buildAlphaHitMaskFromChannels(i, e, t, r) {
   let a = t * r;
-  let s = new Uint32Array(Math.ceil(a / 32));
+  let uint32Array = new Uint32Array(Math.ceil(a / 32));
   let o = i instanceof Uint16Array ? 32768 : 128;
   let d = 0;
   for (let c = 0; c < a; c++) {
@@ -11,10 +11,10 @@ function buildAlphaHitMaskFromChannels(i, e, t, r) {
     if (Number(f) >= o) {
       let l = c % 32;
       let b = (c / 32) | 0;
-      s[b] |= 1 << l;
+      uint32Array[b] |= 1 << l;
     }
     d += e;
   }
-  return s;
+  return uint32Array;
 }
 __name(buildAlphaHitMaskFromChannels, "buildAlphaHitMaskFromChannels");

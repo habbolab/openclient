@@ -13,9 +13,9 @@ var YoutubeControlVideoMessageParser = class {
   flush() {
     return true;
   }
-  parse(e) {
-    this._furniId = e.readInteger();
-    this._commandId = e.readInteger();
+  parse(wrapper) {
+    this._furniId = wrapper.readInteger();
+    this._commandId = wrapper.readInteger();
     return true;
   }
 };

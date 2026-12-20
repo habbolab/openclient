@@ -2,8 +2,8 @@ var AmbassadorAlertMessageComposer = class {
   static {
     __name(this, "AmbassadorAlertMessageComposer");
   }
-  constructor(e) {
-    this._userId = e;
+  constructor(userId) {
+    this._userId = userId;
   }
   getMessageArray() {
     return [this._userId];

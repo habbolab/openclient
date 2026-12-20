@@ -19,14 +19,14 @@ var ObjectDataUpdateMessageParser = class {
     this._data = new LegacyStuffData();
     return true;
   }
-  parse(e) {
-    if (!e) return false;
-    this._id = Number.parseInt(e.readString(), 10);
-    this._data = ObjectDataParser.parseStuffData(e);
+  parse(wrapper) {
+    if (!wrapper) return false;
+    this._id = Number.parseInt(wrapper.readString(), 10);
+    this._data = ObjectDataParser.parseStuffData(wrapper);
     this._state = 0;
-    let t = this._data.getLegacyString();
-    if (!Number.isNaN(Number.parseFloat(t))) {
-      this._state = Number.parseInt(t, 10);
+    let legacyString = this._data.getLegacyString();
+    if (!Number.isNaN(Number.parseFloat(legacyString))) {
+      this._state = Number.parseInt(legacyString, 10);
     }
     return true;
   }

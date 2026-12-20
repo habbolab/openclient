@@ -4,8 +4,8 @@ var FriendCategoryData = class {
   }
   id;
   name;
-  constructor(e) {
-    this.id = e.readInteger();
-    this.name = e.readString();
+  constructor(wrapper) {
+    this.id = wrapper.readInteger();
+    this.name = wrapper.readString();
   }
 };

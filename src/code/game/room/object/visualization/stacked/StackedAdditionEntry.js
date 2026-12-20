@@ -1,13 +1,13 @@
 var StackedAdditionEntry = class {
-  constructor(e, t, r = 0, a = 0, s = "", o = 0) {
-    this.addition = e;
-    this.layer = t;
+  constructor(addition, layer, r = 0, configId = 0, variableId = "", stackOrder = 0) {
+    this.addition = addition;
+    this.layer = layer;
     this.createdAt = r;
-    this.configId = a;
-    this.variableId = s;
-    this.stackOrder = o;
+    this.configId = configId;
+    this.variableId = variableId;
+    this.stackOrder = stackOrder;
     this.stackOrder |= 0;
-    this.variableId = s ?? "";
+    this.variableId = variableId ?? "";
   }
   static {
     __name(this, "StackedAdditionEntry");
@@ -17,18 +17,18 @@ var StackedAdditionEntry = class {
   contributesToLayout = true;
   _initialized = false;
   _targetY = 0;
-  setTarget(e, t) {
+  setTarget(targetY, t) {
     if (!this._initialized) {
-      this.y.snapTo(e, t);
-      this._targetY = e;
+      this.y.snapTo(targetY, t);
+      this._targetY = targetY;
       this._initialized = true;
       return true;
     }
-    if (this._targetY === e) return false;
-    let r = this.y.value;
-    this._targetY = e;
-    this.y.setTarget(e, t);
-    return this.y.value !== r;
+    if (this._targetY === targetY) return false;
+    let value = this.y.value;
+    this._targetY = targetY;
+    this.y.setTarget(targetY, t);
+    return this.y.value !== value;
   }
   needsAnimationTick(e) {
     return this._initialized && this.y.needsUpdate(e, 1);

@@ -15,9 +15,9 @@ var RenamePetResultParser = class {
     this._success = false;
     return true;
   }
-  parse(e) {
-    this._petId = e.readInteger();
-    this._success = e.readBoolean();
+  parse(wrapper) {
+    this._petId = wrapper.readInteger();
+    this._success = wrapper.readBoolean();
     return true;
   }
 };

@@ -1,12 +1,12 @@
 var VariableFxRendererContext = class {
-  constructor(e, t, r, a, s, o, d = null) {
-    this.assetProvider = e;
-    this.config = t;
-    this.status = r;
-    this.effectiveMinValue = a;
-    this.effectiveMaxValue = s;
-    this.progress = o;
-    this.rendererRegistry = d;
+  constructor(assetProvider, config, status, effectiveMinValue, effectiveMaxValue, progress, rendererRegistry = null) {
+    this.assetProvider = assetProvider;
+    this.config = config;
+    this.status = status;
+    this.effectiveMinValue = effectiveMinValue;
+    this.effectiveMaxValue = effectiveMaxValue;
+    this.progress = progress;
+    this.rendererRegistry = rendererRegistry;
   }
   static {
     __name(this, "VariableFxRendererContext");

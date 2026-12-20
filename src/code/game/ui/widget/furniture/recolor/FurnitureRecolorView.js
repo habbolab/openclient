@@ -1,12 +1,12 @@
 var FurnitureRecolorView = class {
-  constructor(e) {
-    this._controller = e;
-    this._window = e.windowManager.buildFromXML(
-      xmlFactory(String(e.assets.getAssetByName("furniture_recolor_xml").content)),
+  constructor(controller) {
+    this._controller = controller;
+    this._window = controller.windowManager.buildFromXML(
+      xmlFactory(String(controller.assets.getAssetByName("furniture_recolor_xml").content)),
       1,
     );
-    this._preview = new FurnitureRecolorPreviewView(this.previewContainer, e.roomEngine);
-    this._originalPreview = new FurnitureRecolorPreviewView(this.originalPreviewContainer, e.roomEngine);
+    this._preview = new FurnitureRecolorPreviewView(this.previewContainer, controller.roomEngine);
+    this._originalPreview = new FurnitureRecolorPreviewView(this.originalPreviewContainer, controller.roomEngine);
     this._colorItemTemplate = this.defaultColors.removeGridItemAt(0);
     this._defaultPalette = new FurnitureRecolorPaletteView(
       this.defaultColors,
@@ -29,12 +29,12 @@ var FurnitureRecolorView = class {
   _defaultPalette;
   _roomPalette;
   _disposed = false;
-  open(e, t, r) {
+  open(roomObject, t, r) {
     this._defaultPalette.setColors(this._controller.allowedColors);
     this.updateRoomColors(r);
     this.roomColors.scrollV = 0;
-    this._originalPreview.open(e, t);
-    this._preview.open(e, t);
+    this._originalPreview.open(roomObject, t);
+    this._preview.open(roomObject, t);
     this.onPaletteColor(t);
     this.scopeMenu.selection = 0;
     this._window.visible = true;

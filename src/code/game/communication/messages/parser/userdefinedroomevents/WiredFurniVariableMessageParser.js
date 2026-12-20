@@ -7,8 +7,8 @@ var WiredFurniVariableMessageParser = class {
     this._def = null;
     return true;
   }
-  parse(e) {
-    this._def = new VariableDefinition(e);
+  parse(wrapper) {
+    this._def = new VariableDefinition(wrapper);
     return true;
   }
   get def() {

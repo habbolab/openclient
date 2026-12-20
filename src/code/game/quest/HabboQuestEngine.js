@@ -31,8 +31,8 @@ var HabboQuestEngine = class HabboQuestEngine extends Component {
   _rewardTrack;
   _achievementsResolutionController;
   _seasonalCalendarWindow;
-  constructor(e, t = 0, r = null) {
-    super(e, t, r);
+  constructor(e, t = 0, assetLibraryCollection = null) {
+    super(e, t, assetLibraryCollection);
     this._seasonalCalendarWindow = new MainWindow(this);
     this._questController = new QuestController(this, this._seasonalCalendarWindow);
     this._achievementController = new AchievementController(this);
@@ -51,9 +51,9 @@ var HabboQuestEngine = class HabboQuestEngine extends Component {
     this.queueInterface(new IIDRoomEngine(), this.onRoomEngineReady);
     this.queueInterface(new IIDHabboTracking(), this.onTrackingReady);
     this.queueInterface(new IIDHabboUserDefinedRoomEvents(), this.onWiredReady);
-    this._dailyTasksController = new DailyTasksController(this, e, 0, r);
+    this._dailyTasksController = new DailyTasksController(this, e, 0, assetLibraryCollection);
     e?.attachComponent(this._dailyTasksController, [new IIDDailyTasks()]);
-    this._rewardTrack = new RewardTrackController(this, e, 0, r);
+    this._rewardTrack = new RewardTrackController(this, e, 0, assetLibraryCollection);
     e?.attachComponent(this._rewardTrack, [new IIDRewardTrackController()]);
     e?.addLinkEventTracker?.(this);
     this.registerUpdateReceiver(this, HabboQuestEngine.UPDATE_PRIORITY);
@@ -178,24 +178,24 @@ var HabboQuestEngine = class HabboQuestEngine extends Component {
   get navigator() {
     return this._navigator;
   }
-  openCatalog(e) {
-    let t = e.catalogPageName;
-    if (t !== "") {
-      this._catalog?.openCatalogPage(t);
+  openCatalog(questMessageData) {
+    let catalogPageName = questMessageData.catalogPageName;
+    if (catalogPageName !== "") {
+      this._catalog?.openCatalogPage(catalogPageName);
     } else {
       this._catalog?.openCatalogPage("");
     }
   }
-  openNavigator(e) {
-    let r = this.hasLocalizedValue(`${e.getQuestLocalizationKey()}.searchtag`)
-      ? `${e.getQuestLocalizationKey()}.searchtag`
-      : `${e.getCampaignLocalizationKey()}.searchtag`;
-    let a = this._localization?.getLocalization(r) ?? "";
-    this._navigator?.legacyNavigator?.performTagSearch(a);
+  openNavigator(questMessageData) {
+    let r = this.hasLocalizedValue(`${questMessageData.getQuestLocalizationKey()}.searchtag`)
+      ? `${questMessageData.getQuestLocalizationKey()}.searchtag`
+      : `${questMessageData.getCampaignLocalizationKey()}.searchtag`;
+    let localization = this._localization?.getLocalization(r) ?? "";
+    this._navigator?.legacyNavigator?.performTagSearch(localization);
   }
   hasQuestRoomsIds() {
-    let e = this.getQuestRoomIds();
-    return e != null && e !== "";
+    let questRoomIds = this.getQuestRoomIds();
+    return questRoomIds != null && questRoomIds !== "";
   }
   goToQuestRooms() {
     if (!this.hasQuestRoomsIds()) return;
@@ -222,170 +222,178 @@ var HabboQuestEngine = class HabboQuestEngine extends Component {
   reenableRoomCompetitionWindow() {
     this._roomCompetitionController.dontShowAgain = false;
   }
-  send(e) {
-    this._communication?.connection.send(e);
+  send(messageComposer) {
+    this._communication?.connection.send(messageComposer);
   }
   get rewardTrack() {
     return this._rewardTrack;
   }
-  onCommunicationComponentInit = __name((e = null, t = null) => {
-    this._communication = t;
+  onCommunicationComponentInit = __name((e = null, communication = null) => {
+    this._communication = communication;
     this._incomingMessages = new QuestIncomingMessages(this);
   }, "onCommunicationComponentInit");
-  onWindowManagerReady = __name((e = null, t = null) => {
-    this._windowManager = t;
+  onWindowManagerReady = __name((e = null, windowManager = null) => {
+    this._windowManager = windowManager;
   }, "onWindowManagerReady");
-  onLocalizationManagerReady = __name((e = null, t = null) => {
-    this._localization = t;
+  onLocalizationManagerReady = __name((e = null, localization = null) => {
+    this._localization = localization;
   }, "onLocalizationManagerReady");
-  onConfigurationReady = __name((e = null, t = null) => {
-    if (t != null) {
-      this._configuration = t;
+  onConfigurationReady = __name((e = null, configuration = null) => {
+    if (configuration != null) {
+      this._configuration = configuration;
     }
   }, "onConfigurationReady");
-  onCatalogReady = __name((e = null, t = null) => {
+  onCatalogReady = __name((e = null, catalog = null) => {
     if (!this.disposed) {
-      this._catalog = t;
+      this._catalog = catalog;
     }
   }, "onCatalogReady");
-  onNotificationsReady = __name((e = null, t = null) => {
+  onNotificationsReady = __name((e = null, notifications = null) => {
     if (!this.disposed) {
-      this._notifications = t;
+      this._notifications = notifications;
     }
   }, "onNotificationsReady");
-  onSessionDataManagerReady = __name((e = null, t = null) => {
+  onSessionDataManagerReady = __name((e = null, sessionDataManager = null) => {
     if (!this.disposed) {
-      this._sessionDataManager = t;
+      this._sessionDataManager = sessionDataManager;
       this._sessionDataManager?.events.addEventListener?.(BadgeImageReadyEvent.BADGE_READY, this.onBadgeImageReady);
     }
   }, "onSessionDataManagerReady");
-  onHabboHelpReady = __name((e = null, t = null) => {
+  onHabboHelpReady = __name((e = null, habboHelp = null) => {
     if (!this.disposed) {
-      this._habboHelp = t;
+      this._habboHelp = habboHelp;
     }
   }, "onHabboHelpReady");
-  onHabboNavigatorReady = __name((e = null, t = null) => {
+  onHabboNavigatorReady = __name((e = null, navigator = null) => {
     if (!this.disposed) {
-      this._navigator = t;
+      this._navigator = navigator;
     }
   }, "onHabboNavigatorReady");
-  onRoomEngineReady = __name((e = null, t = null) => {
+  onRoomEngineReady = __name((e = null, roomEngine = null) => {
     if (!this.disposed) {
-      this._roomEngine = t;
+      this._roomEngine = roomEngine;
     }
   }, "onRoomEngineReady");
-  onTrackingReady = __name((e = null, t = null) => {
+  onTrackingReady = __name((e = null, tracking = null) => {
     if (!this.disposed) {
-      this._tracking = t;
+      this._tracking = tracking;
     }
   }, "onTrackingReady");
-  onWiredReady = __name((e = null, t = null) => {
+  onWiredReady = __name((e = null, wired = null) => {
     if (!this.disposed) {
-      this._wired = t;
+      this._wired = wired;
     }
   }, "onWiredReady");
-  onToolbarReady = __name((e = null, t = null) => {
-    this._toolbar = t;
+  onToolbarReady = __name((e = null, toolbar = null) => {
+    this._toolbar = toolbar;
     this._toolbar?.events.addEventListener?.(HabboToolbarEvent.TOOLBAR_CLICK, this.onHabboToolbarEvent);
   }, "onToolbarReady");
-  getQuestRowTitle(e) {
-    let t = e.waitPeriodSeconds < 1 ? `${e.getQuestLocalizationKey()}.name` : "quests.list.questdelayed";
+  getQuestRowTitle(questMessageData) {
+    let t =
+      questMessageData.waitPeriodSeconds < 1
+        ? `${questMessageData.getQuestLocalizationKey()}.name`
+        : "quests.list.questdelayed";
     return this._localization?.getLocalization(t, t) ?? t;
   }
-  getQuestName(e) {
-    let t = `${e.getQuestLocalizationKey()}.name`;
+  getQuestName(questMessageData) {
+    let t = `${questMessageData.getQuestLocalizationKey()}.name`;
     return this._localization?.getLocalization(t, t) ?? t;
   }
-  getQuestDesc(e) {
-    let t = `${e.getQuestLocalizationKey()}.desc`;
+  getQuestDesc(questMessageData) {
+    let t = `${questMessageData.getQuestLocalizationKey()}.desc`;
     return this._localization?.getLocalization(t, t) ?? t;
   }
-  getQuestHint(e) {
-    let t = `${e.getQuestLocalizationKey()}.hint`;
+  getQuestHint(questMessageData) {
+    let t = `${questMessageData.getQuestLocalizationKey()}.hint`;
     return this._localization?.getLocalization(t, t) ?? t;
   }
   getCampaignNameByCode(e) {
     let t = `${e}.name`;
     return this._localization?.getLocalization(t, t) ?? t;
   }
-  getCampaignName(e) {
-    return this.getCampaignNameByCode(e.getCampaignLocalizationKey());
+  getCampaignName(questMessageData) {
+    return this.getCampaignNameByCode(questMessageData.getCampaignLocalizationKey());
   }
   getAchievementCategoryName(e) {
     let t = `quests.${e}.name`;
     return this._localization?.getLocalization(t, t) ?? t;
   }
-  setupQuestImage(e, t) {
-    let r = e.findChildByName("quest_pic_bitmap");
+  setupQuestImage(e, questMessageData) {
+    let childByName = e.findChildByName("quest_pic_bitmap");
     let a =
-      t.waitPeriodSeconds > 0
+      questMessageData.waitPeriodSeconds > 0
         ? "quest_timer_questionmark"
-        : `${t.campaignCode}_${t.localizationCode}${t.imageVersion}${this.isQuestWithPrompts(t) ? "_a" : ""}`.toLowerCase();
-    if (r != null) {
-      r.assetUri = `\${image.library.questing.url}${a}.png`;
+        : `${questMessageData.campaignCode}_${questMessageData.localizationCode}${questMessageData.imageVersion}${this.isQuestWithPrompts(questMessageData) ? "_a" : ""}`.toLowerCase();
+    if (childByName != null) {
+      childByName.assetUri = `\${image.library.questing.url}${a}.png`;
     }
   }
-  setupPromptFrameImage(e, t, r) {
-    let a = e.findChildByName(`prompt_pic_${r}`);
-    if (a != null) {
-      a.assetUri = `\${image.library.questing.url}${`${t.campaignCode}_${t.localizationCode}${t.imageVersion}_${r}`.toLowerCase()}.png`;
+  setupPromptFrameImage(e, questMessageData, r) {
+    let childByName = e.findChildByName(`prompt_pic_${r}`);
+    if (childByName != null) {
+      childByName.assetUri = `\${image.library.questing.url}${`${questMessageData.campaignCode}_${questMessageData.localizationCode}${questMessageData.imageVersion}_${r}`.toLowerCase()}.png`;
     }
   }
   setupRewardImage(e, t) {
-    let r = e.findChildByName("currency_icon");
-    if (r != null) {
-      r.style = ActivityPointTypeEnum.getIconStyleFor(t, this, true);
+    let childByName = e.findChildByName("currency_icon");
+    if (childByName != null) {
+      childByName.style = ActivityPointTypeEnum.getIconStyleFor(t, this, true);
     }
   }
-  setupCampaignImage(e, t, r) {
-    let a = e.findChildByName("campaign_pic_bitmap");
-    if (a == null) return;
+  setupCampaignImage(e, questMessageData, r) {
+    let childByName = e.findChildByName("campaign_pic_bitmap");
+    if (childByName == null) return;
     if (!r) {
-      a.visible = false;
+      childByName.visible = false;
       return;
     }
-    a.visible = true;
-    let s = t.campaignCode;
-    if (this.isSeasonalQuest(t)) {
+    childByName.visible = true;
+    let s = questMessageData.campaignCode;
+    if (this.isSeasonalQuest(questMessageData)) {
       s = `${this.getSeasonalCampaignCodePrefix()}_campaign_icon`;
     }
-    a.assetUri = `\${image.library.questing.url}${s}.png`;
+    childByName.assetUri = `\${image.library.questing.url}${s}.png`;
   }
-  setupAchievementCategoryImage(e, t, r) {
-    let a = e.findChildByName("category_pic_bitmap");
-    if (a != null) {
-      a.assetUri = "";
-      a.assetUri = `\${image.library.questing.url}${r ? `ach_category_${t.code}` : `achicon_${t.code}`}.png`;
+  setupAchievementCategoryImage(e, achievementCategory, r) {
+    let childByName = e.findChildByName("category_pic_bitmap");
+    if (childByName != null) {
+      childByName.assetUri = "";
+      childByName.assetUri = `\${image.library.questing.url}${r ? `ach_category_${achievementCategory.code}` : `achicon_${achievementCategory.code}`}.png`;
     }
   }
-  isQuestWithPrompts(e) {
-    return HabboQuestEngine.QUESTS_WITH_PROMPTS.includes(e.localizationCode);
+  isQuestWithPrompts(questMessageData) {
+    return HabboQuestEngine.QUESTS_WITH_PROMPTS.includes(questMessageData.localizationCode);
   }
   refreshReward(e, t, r, a) {
     e = !(r < 0 || a < 1) && e;
-    let s = t.findChildByName("reward_caption_txt");
-    let o = t.findChildByName("reward_amount_txt");
-    let d = t.findChildByName("currency_icon");
-    if (o) {
-      o.visible = e;
+    let childByName = t.findChildByName("reward_caption_txt");
+    let childByName2 = t.findChildByName("reward_amount_txt");
+    let childByName3 = t.findChildByName("currency_icon");
+    if (childByName2) {
+      childByName2.visible = e;
     }
-    if (s) {
-      s.visible = e;
+    if (childByName) {
+      childByName.visible = e;
     }
-    if (d) {
-      d.visible = e;
+    if (childByName3) {
+      childByName3.visible = e;
     }
-    !(!e || o == null || s == null) &&
-      ((o.caption = `${a}`),
-      HabboQuestEngine.moveChildrenToRow(t, ["reward_caption_txt", "reward_amount_txt", "currency_icon"], s.x, 3),
+    !(!e || childByName2 == null || childByName == null) &&
+      ((childByName2.caption = `${a}`),
+      HabboQuestEngine.moveChildrenToRow(
+        t,
+        ["reward_caption_txt", "reward_amount_txt", "currency_icon"],
+        childByName.x,
+        3,
+      ),
       this.setupRewardImage(t, r));
   }
   static moveChildrenToRow(e, t, r, a) {
     for (let s of t) {
-      let o = e.getChildByName(s);
-      if (o != null && o.visible) {
-        o.x = r;
-        r += o.width + a;
+      let childByName = e.getChildByName(s);
+      if (childByName != null && childByName.visible) {
+        childByName.x = r;
+        r += childByName.width + a;
       }
     }
   }
@@ -400,31 +408,31 @@ var HabboQuestEngine = class HabboQuestEngine extends Component {
       this._twinkleImages = new TwinkleImages(this);
     }
     let t = HabboQuestEngine.TWINKLE_ANIMATION_START_TIME;
-    let r = new QuestAnimation(e.findChildByName("twinkle_bitmap"));
-    for (let a = 0; a < HabboQuestEngine.TWINKLE_ANIMATION_OBJECT_COUNT; a++) {
-      r.addObject(new Twinkle(this._twinkleImages, t));
+    let questAnimation = new QuestAnimation(e.findChildByName("twinkle_bitmap"));
+    for (let i = 0; i < HabboQuestEngine.TWINKLE_ANIMATION_OBJECT_COUNT; i++) {
+      questAnimation.addObject(new Twinkle(this._twinkleImages, t));
       t += HabboQuestEngine.DELAY_BETWEEN_TWINKLE_STARTS;
     }
-    return r;
+    return questAnimation;
   }
   get currentlyInRoom() {
     return this._currentlyInRoom;
   }
-  set currentlyInRoom(e) {
-    this._currentlyInRoom = e;
+  set currentlyInRoom(currentlyInRoom) {
+    this._currentlyInRoom = currentlyInRoom;
   }
   isSeasonalCalendarEnabled() {
     return this._configuration?.getBoolean("seasonalQuestCalendar.enabled") ?? false;
   }
-  isSeasonalQuest(e) {
-    let t = this.getSeasonalCampaignCodePrefix();
-    return t !== "" && e.campaignCode.indexOf(t) === 0;
+  isSeasonalQuest(questMessageData) {
+    let seasonalCampaignCodePrefix = this.getSeasonalCampaignCodePrefix();
+    return seasonalCampaignCodePrefix !== "" && questMessageData.campaignCode.indexOf(seasonalCampaignCodePrefix) === 0;
   }
   getSeasonalCampaignCodePrefix() {
     return this.getProperty("seasonalQuestCalendar.campaignPrefix");
   }
-  setIsFirstLoginOfDay(e) {
-    this._isFirstLoginOfDay = e;
+  setIsFirstLoginOfDay(isFirstLoginOfDay) {
+    this._isFirstLoginOfDay = isFirstLoginOfDay;
   }
   get isFirstLoginOfDay() {
     return this._isFirstLoginOfDay;
@@ -468,8 +476,8 @@ var HabboQuestEngine = class HabboQuestEngine extends Component {
   }
   getXmlWindow(e, t = 1) {
     try {
-      let a = this.assets.getAssetByName(e);
-      return a != null ? (this._windowManager?.buildFromXML(a.content, t) ?? null) : null;
+      let assetByName = this.assets.getAssetByName(e);
+      return assetByName != null ? (this._windowManager?.buildFromXML(assetByName.content, t) ?? null) : null;
     } catch {
       return null;
     }

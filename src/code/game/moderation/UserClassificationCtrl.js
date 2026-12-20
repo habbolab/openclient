@@ -1,7 +1,7 @@
 var UserClassificationCtrl = class UserClassificationCtrl {
-  constructor(e, t) {
-    this._main = e;
-    this._classificationRequestId = t;
+  constructor(main, classificationRequestId) {
+    this._main = main;
+    this._classificationRequestId = classificationRequestId;
   }
   static {
     __name(this, "UserClassificationCtrl");
@@ -31,9 +31,9 @@ var UserClassificationCtrl = class UserClassificationCtrl {
     }
     this._frame?.findChildByTag("close")?.addEventListener(WindowMouseEvent.CLICK, this.onClose);
   }
-  onUserClassification(e, t) {
+  onUserClassification(e, classifications) {
     if (!(e !== this._classificationRequestId || this._disposed)) {
-      this._classifications = t;
+      this._classifications = classifications;
       if (this._frame != null) {
         this._frame.caption = "";
       }
@@ -80,42 +80,42 @@ var UserClassificationCtrl = class UserClassificationCtrl {
       e = !e;
     }
   }
-  populateRoomRow(e, t) {
-    let r = this.getRoomRowWindow();
+  populateRoomRow(userClassificationData, t) {
+    let roomRowWindow = this.getRoomRowWindow();
     let a = t ? 4288861930 : 4294967295;
-    r.color = a;
-    let s = r.findChildByName("user_name_txt");
-    if (s != null) {
-      s.caption = e.username;
-      s.color = a;
+    roomRowWindow.color = a;
+    let childByName = roomRowWindow.findChildByName("user_name_txt");
+    if (childByName != null) {
+      childByName.caption = userClassificationData.username;
+      childByName.color = a;
     }
-    let o = r.findChildByName("visit_room_txt");
-    if (o != null) {
-      o.color = a;
+    let childByName2 = roomRowWindow.findChildByName("visit_room_txt");
+    if (childByName2 != null) {
+      childByName2.color = a;
     }
-    let d = r.findChildByName("user_classification_txt");
-    if (d != null) {
-      d.text = e.classType;
+    let childByName3 = roomRowWindow.findChildByName("user_classification_txt");
+    if (childByName3 != null) {
+      childByName3.text = userClassificationData.classType;
     }
-    if (d != null && o != null && !this._main.isModerator) {
-      d.visible = false;
-      o.visible = false;
+    if (childByName3 != null && childByName2 != null && !this._main.isModerator) {
+      childByName3.visible = false;
+      childByName2.visible = false;
     }
-    this.addClassificationRowToList(r, this._list);
+    this.addClassificationRowToList(roomRowWindow, this._list);
     if (this._main.isModerator) {
-      if (s != null) {
-        new OpenUserInfo(this._frame, this._main, s, e.userId);
+      if (childByName != null) {
+        new OpenUserInfo(this._frame, this._main, childByName, userClassificationData.userId);
       }
-      if (o != null) {
-        o.procedure = (c, f) => {
-          this._main.connection?.send(new VisitUserMessageComposer(e.username));
+      if (childByName2 != null) {
+        childByName2.procedure = (c, f) => {
+          this._main.connection?.send(new VisitUserMessageComposer(userClassificationData.username));
           f?.removeEventListener?.(WindowMouseEvent.CLICK, null);
         };
       }
     }
   }
-  addClassificationRowToList(e, t) {
-    t?.addListItem(e);
+  addClassificationRowToList(e, itemListWindow) {
+    itemListWindow?.addListItem(e);
     this._classificationRowWindows.push(e);
   }
   getRoomRowWindow() {
@@ -128,13 +128,13 @@ var UserClassificationCtrl = class UserClassificationCtrl {
       UserClassificationCtrl.CLASSIFICATION_ROW_POOL.length < UserClassificationCtrl.CLASSIFICATION_ROW_POOL_MAX_SIZE &&
       this._row != null
     ) {
-      let t = e.findChildByName("user_name_txt");
-      let r = e.findChildByName("visit_room_txt");
-      if (t != null) {
-        t.procedure = null;
+      let childByName = e.findChildByName("user_name_txt");
+      let childByName2 = e.findChildByName("visit_room_txt");
+      if (childByName != null) {
+        childByName.procedure = null;
       }
-      if (r != null) {
-        r.procedure = null;
+      if (childByName2 != null) {
+        childByName2.procedure = null;
       }
       e.width = this._row.width;
       e.height = this._row.height;
@@ -155,17 +155,17 @@ var UserClassificationCtrl = class UserClassificationCtrl {
     }
   }, "onWindow");
   onResizeTimer = __name(() => {
-    let t = this._list?.parent?.getChildByName("scroller") ?? null;
+    let childByName = this._list?.parent?.getChildByName("scroller") ?? null;
     let r = (this._list?.scrollableRegion.height ?? 0) > (this._list?.height ?? 0);
     let a = 17;
-    if (t?.visible ?? false) {
+    if (childByName?.visible ?? false) {
       if (!r && this._list != null) {
-        t.visible = false;
+        childByName.visible = false;
         this._list.width += a;
       }
     } else {
-      if (r && this._list != null && t != null) {
-        t.visible = true;
+      if (r && this._list != null && childByName != null) {
+        childByName.visible = true;
         this._list.width -= a;
       }
     }

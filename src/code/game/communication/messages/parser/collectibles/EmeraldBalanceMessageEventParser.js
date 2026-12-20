@@ -10,8 +10,8 @@ var EmeraldBalanceMessageEventParser = class {
     this._emeraldBalance = 0;
     return true;
   }
-  parse(e) {
-    this._emeraldBalance = e.readInteger();
+  parse(wrapper) {
+    this._emeraldBalance = wrapper.readInteger();
     return true;
   }
 };

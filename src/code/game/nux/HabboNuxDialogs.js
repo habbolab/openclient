@@ -6,38 +6,38 @@ var HabboNuxDialogs = class extends Component {
   _nuxGiftSelectionView = null;
   _noobRoomOfferView = null;
   _popupDelayTimer = null;
-  constructor(e, t = 0, r = null) {
-    super(e, t, r);
+  constructor(e, t = 0, assetLibraryCollection = null) {
+    super(e, t, assetLibraryCollection);
   }
   get dependencies() {
-    let e = __name((t) => this.onRoomSessionEvent(t), "onRoomSessionEventCallback");
+    let e = __name((event) => this.onRoomSessionEvent(event), "onRoomSessionEventCallback");
     return super.dependencies.concat([
       new ComponentDependency(
         new IIDHabboCommunicationManager(),
-        (t) => {
-          this._communicationManager = t;
+        (communicationManager) => {
+          this._communicationManager = communicationManager;
         },
         true,
       ),
-      new ComponentDependency(new IIDHabboWindowManager(), (t) => {
-        this._windowManager = t;
+      new ComponentDependency(new IIDHabboWindowManager(), (windowManager) => {
+        this._windowManager = windowManager;
       }),
-      new ComponentDependency(new IIDHabboNavigator(), (t) => {
-        this._navigator = t;
+      new ComponentDependency(new IIDHabboNavigator(), (navigator) => {
+        this._navigator = navigator;
       }),
-      new ComponentDependency(new IIDHabboLocalizationManager(), (t) => {
-        this._localizationManager = t;
+      new ComponentDependency(new IIDHabboLocalizationManager(), (localizationManager) => {
+        this._localizationManager = localizationManager;
       }),
-      new ComponentDependency(new IIDHabboCatalog(), (t) => {
-        this._catalog = t;
+      new ComponentDependency(new IIDHabboCatalog(), (catalog) => {
+        this._catalog = catalog;
       }),
-      new ComponentDependency(new IIDSessionDataManager(), (t) => {
-        this._sessionDataManager = t;
+      new ComponentDependency(new IIDSessionDataManager(), (sessionDataManager) => {
+        this._sessionDataManager = sessionDataManager;
       }),
       new ComponentDependency(
         new IIDHabboRoomSessionManager(),
-        (t) => {
-          this._roomSessionManager = t;
+        (roomSessionManager) => {
+          this._roomSessionManager = roomSessionManager;
         },
         false,
         [
@@ -49,10 +49,13 @@ var HabboNuxDialogs = class extends Component {
   }
   initComponent() {
     let e = __name(
-      (r) => this.onNewUserExperienceNotCompleteMessage(r),
+      (event) => this.onNewUserExperienceNotCompleteMessage(event),
       "onNewUserExperienceNotCompleteMessageCallback",
     );
-    let t = __name((r) => this.onNewUserExperienceGiftOfferMessage(r), "onNewUserExperienceGiftOfferMessageCallback");
+    let t = __name(
+      (event) => this.onNewUserExperienceGiftOfferMessage(event),
+      "onNewUserExperienceGiftOfferMessageCallback",
+    );
     this._connection = this._communicationManager?.connection ?? null;
     if (this._connection != null) {
       this._connection.addMessageEvent(new NewUserExperienceNotCompleteEvent(e));
@@ -104,9 +107,9 @@ var HabboNuxDialogs = class extends Component {
       this.onNeverAgainConfirmClose,
     );
   }
-  onSendGetGifts(e) {
+  onSendGetGifts(event) {
     this.destroyGiftSelectionView();
-    this._connection?.send(new NewUserExperienceGetGiftsMessageComposer(e));
+    this._connection?.send(new NewUserExperienceGetGiftsMessageComposer(event));
   }
   get windowManager() {
     if (this._windowManager == null) throw new Error("Window manager is not available.");

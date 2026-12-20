@@ -13,31 +13,31 @@ var VariableLeaderboardRowData = class VariableLeaderboardRowData {
   _level;
   _textConnectionAvailable;
   _textConnection;
-  constructor(e, t, r, a, s, o, d, c, f, l, b) {
+  constructor(e, t, username, figure, rawValue, o, d, c, level, l, textConnection) {
     this._rank = e | 0;
     this._userId = t | 0;
-    this._username = r;
-    this._figure = a;
-    this._rawValue = s;
+    this._username = username;
+    this._figure = figure;
+    this._rawValue = rawValue;
     this._creationTime = Number(o);
     this._lastUpdateTime = Number(d);
     this._levelAvailable = !!c;
-    this._level = f;
+    this._level = level;
     this._textConnectionAvailable = !!l;
-    this._textConnection = b;
+    this._textConnection = textConnection;
   }
-  static fromMessage(e) {
-    let t = e.readInteger();
-    let r = e.readInteger();
-    let a = e.readString();
-    let s = e.readString();
-    let o = e.readString();
-    let d = e.readLong();
-    let c = e.readLong();
-    let f = e.readBoolean();
-    let l = f ? e.readString() : null;
-    let b = e.readBoolean();
-    let _ = b ? e.readString() : null;
+  static fromMessage(wrapper) {
+    let t = wrapper.readInteger();
+    let r = wrapper.readInteger();
+    let a = wrapper.readString();
+    let s = wrapper.readString();
+    let o = wrapper.readString();
+    let d = wrapper.readLong();
+    let c = wrapper.readLong();
+    let f = wrapper.readBoolean();
+    let l = f ? wrapper.readString() : null;
+    let b = wrapper.readBoolean();
+    let _ = b ? wrapper.readString() : null;
     return new VariableLeaderboardRowData(t, r, a, s, o, d, c, f, l, b, _);
   }
   get rank() {

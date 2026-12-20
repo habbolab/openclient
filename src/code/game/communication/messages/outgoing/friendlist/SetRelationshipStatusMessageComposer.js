@@ -4,9 +4,9 @@ var SetRelationshipStatusMessageComposer = class {
   }
   _friendId;
   _newRelationshipStatus;
-  constructor(e, t) {
-    this._friendId = e;
-    this._newRelationshipStatus = t;
+  constructor(friendId, newRelationshipStatus) {
+    this._friendId = friendId;
+    this._newRelationshipStatus = newRelationshipStatus;
   }
   dispose() {}
   getMessageArray() {

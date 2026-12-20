@@ -35,26 +35,26 @@ var SmoothScroller = class SmoothScroller {
     this.applyCurrentPosition(e);
   }, "updateScrolling");
   constructor(
-    e,
-    t,
-    r,
-    a = SmoothScroller.DEFAULT_MAX_DURATION_MS,
+    getPosition,
+    setPosition,
+    getMaxScroll,
+    duration = SmoothScroller.DEFAULT_MAX_DURATION_MS,
     s = 60,
-    o = true,
-    d = null,
-    c = Number.NaN,
-    f = true,
+    usesNormalizedPosition = true,
+    onComplete = null,
+    scrollStep = Number.NaN,
+    clampEnabled = true,
   ) {
-    if (!Number.isNaN(c)) {
-      this._scrollStep = c;
+    if (!Number.isNaN(scrollStep)) {
+      this._scrollStep = scrollStep;
     }
-    this.duration = a;
-    this._usesNormalizedPosition = o;
-    this._clampEnabled = f;
-    this._onComplete = d;
-    this._getPosition = e;
-    this._setPosition = t;
-    this._getMaxScroll = r;
+    this.duration = duration;
+    this._usesNormalizedPosition = usesNormalizedPosition;
+    this._clampEnabled = clampEnabled;
+    this._onComplete = onComplete;
+    this._getPosition = getPosition;
+    this._setPosition = setPosition;
+    this._getMaxScroll = getMaxScroll;
     let l = 1e3 / s;
     this._frameIntervalMs = l;
     this._updateTimer = new Timer(l);
@@ -74,12 +74,12 @@ var SmoothScroller = class SmoothScroller {
   get duration() {
     return this._maxDurationMs;
   }
-  set duration(e) {
-    if (!Number.isFinite(e) || e <= 0) {
-      e = SmoothScroller.DEFAULT_MAX_DURATION_MS;
+  set duration(maxDurationMs) {
+    if (!Number.isFinite(maxDurationMs) || maxDurationMs <= 0) {
+      maxDurationMs = SmoothScroller.DEFAULT_MAX_DURATION_MS;
     }
-    this._maxDurationMs = e;
-    this._inverseDeltaMinDurationMs = e * SmoothScroller.INVERSE_DELTA_MIN_DURATION_SCALE;
+    this._maxDurationMs = maxDurationMs;
+    this._inverseDeltaMinDurationMs = maxDurationMs * SmoothScroller.INVERSE_DELTA_MIN_DURATION_SCALE;
   }
   get isScrolling() {
     return this._updateTimer != null && this._updateTimer.running;
@@ -95,27 +95,27 @@ var SmoothScroller = class SmoothScroller {
   }
   scrollBySteps(e) {
     if (!Number.isFinite(e) || e === 0) return false;
-    let t = this.getMaxScroll();
-    if (this._usesNormalizedPosition && (!Number.isFinite(t) || t <= 0)) {
+    let maxScroll = this.getMaxScroll();
+    if (this._usesNormalizedPosition && (!Number.isFinite(maxScroll) || maxScroll <= 0)) {
       this.stop();
       return false;
     }
-    let r = this.wheelDeltaToScrollDelta(e, t);
+    let r = this.wheelDeltaToScrollDelta(e, maxScroll);
     if (!Number.isFinite(r) || r === 0) return false;
-    let a = getTimer();
-    let s = this.getPosition();
-    let o = this.clampPosition((this.isScrolling ? this._targetValue : s) + r);
-    return Math.abs(o - s) < SmoothScroller.EPSILON &&
+    let timer = getTimer();
+    let position = this.getPosition();
+    let o = this.clampPosition((this.isScrolling ? this._targetValue : position) + r);
+    return Math.abs(o - position) < SmoothScroller.EPSILON &&
       (!this.isScrolling || Math.abs(o - this._targetValue) < SmoothScroller.EPSILON)
-      ? o !== s
+      ? o !== position
         ? (this.setPosition(o), this.stop(), true)
         : (this.stop(), false)
-      : (this.isScrolling ? this.updateTarget(a, o) : this.startAnimation(a, s, o),
+      : (this.isScrolling ? this.updateTarget(timer, o) : this.startAnimation(timer, position, o),
         this._scrollEndTime <= this._scrollStartTime
           ? (this.complete(), false)
           : (this._updateTimer?.reset(),
             this._updateTimer?.start(),
-            this.applyPositionAt(a + this._frameIntervalMs),
+            this.applyPositionAt(timer + this._frameIntervalMs),
             true));
   }
   stop() {
@@ -129,59 +129,59 @@ var SmoothScroller = class SmoothScroller {
   }
   stopInternal(e) {
     if (this._updateTimer == null) return;
-    let t = this._updateTimer.running;
+    let running = this._updateTimer.running;
     this._updateTimer.reset();
     this._scrollStartTime = 0;
     this._scrollEndTime = 0;
     this._initialValue = 0;
     this._targetValue = 0;
     this._curveControlY1 = 0;
-    if (e && t) {
+    if (e && running) {
       this._onComplete?.();
     }
   }
-  startAnimation(e, t, r) {
+  startAnimation(scrollStartTime, t, r) {
     this._initialValue = this.clampPosition(t);
     this._targetValue = this.clampPosition(r);
     this._curveControlY1 = 0;
-    this._scrollStartTime = e;
-    this._scrollEndTime = e + this.getInverseDeltaDurationMs(this._targetValue - this._initialValue);
+    this._scrollStartTime = scrollStartTime;
+    this._scrollEndTime = scrollStartTime + this.getInverseDeltaDurationMs(this._targetValue - this._initialValue);
   }
-  updateTarget(e, t) {
-    t = this.clampPosition(t);
-    if (Math.abs(this._targetValue - t) < SmoothScroller.EPSILON) {
-      this._targetValue = t;
+  updateTarget(e, targetValue) {
+    targetValue = this.clampPosition(targetValue);
+    if (Math.abs(this._targetValue - targetValue) < SmoothScroller.EPSILON) {
+      this._targetValue = targetValue;
       return;
     }
     let r = this.getValueAt(e);
-    let a = t - r;
+    let a = targetValue - r;
     if (Math.abs(a) < SmoothScroller.EPSILON) {
       this._initialValue = r;
-      this._targetValue = t;
+      this._targetValue = targetValue;
       this._scrollStartTime = e;
       this._scrollEndTime = e;
       return;
     }
     if (this._scrollEndTime - this._scrollStartTime <= SmoothScroller.EPSILON) {
-      this.startAnimation(e, r, t);
+      this.startAnimation(e, r, targetValue);
       return;
     }
     let s = this.calculateVelocity(e);
-    let o = this.getBoundedDurationMs(a, s);
-    if (!Number.isFinite(o) || o < SmoothScroller.EPSILON) {
+    let boundedDurationMs = this.getBoundedDurationMs(a, s);
+    if (!Number.isFinite(boundedDurationMs) || boundedDurationMs < SmoothScroller.EPSILON) {
       this._initialValue = r;
-      this._targetValue = t;
+      this._targetValue = targetValue;
       this._scrollStartTime = e;
       this._scrollEndTime = e;
       return;
     }
-    let d = s * (o / a);
+    let d = s * (boundedDurationMs / a);
     d = SmoothScroller.clamp(d, -SmoothScroller.MAX_SLOPE, SmoothScroller.MAX_SLOPE);
     this._curveControlY1 = d * SmoothScroller.CURVE_X1;
     this._initialValue = r;
-    this._targetValue = t;
+    this._targetValue = targetValue;
     this._scrollStartTime = e;
-    this._scrollEndTime = e + o;
+    this._scrollEndTime = e + boundedDurationMs;
   }
   applyCurrentPosition(e) {
     this.applyPositionAt(getTimer());
@@ -206,9 +206,9 @@ var SmoothScroller = class SmoothScroller {
     return SmoothScroller.clamp(r, this._inverseDeltaMinDurationMs, this._maxDurationMs);
   }
   getBoundedDurationMs(e, t) {
-    let r = this.getInverseDeltaDurationMs(e);
-    let a = this.getVelocityBasedDurationBoundMs(e, t);
-    return Math.min(r, a);
+    let inverseDeltaDurationMs = this.getInverseDeltaDurationMs(e);
+    let velocityBasedDurationBoundMs = this.getVelocityBasedDurationBoundMs(e, t);
+    return Math.min(inverseDeltaDurationMs, velocityBasedDurationBoundMs);
   }
   getVelocityBasedDurationBoundMs(e, t) {
     if (Math.abs(e) < SmoothScroller.EPSILON) return 0;
@@ -221,14 +221,14 @@ var SmoothScroller = class SmoothScroller {
     if (t <= SmoothScroller.EPSILON || e >= this._scrollEndTime) return this._targetValue;
     if (e <= this._scrollStartTime) return this._initialValue;
     let r = (e - this._scrollStartTime) / t;
-    let a = SmoothScroller.getBezierValue(
+    let bezierValue = SmoothScroller.getBezierValue(
       r,
       SmoothScroller.CURVE_X1,
       this._curveControlY1,
       SmoothScroller.CURVE_X2,
       SmoothScroller.CURVE_Y2,
     );
-    return this._initialValue + (this._targetValue - this._initialValue) * a;
+    return this._initialValue + (this._targetValue - this._initialValue) * bezierValue;
   }
   calculateVelocity(e) {
     let t = this._scrollEndTime - this._scrollStartTime;
@@ -256,13 +256,13 @@ var SmoothScroller = class SmoothScroller {
   }
   clampPosition(e) {
     if (!this._clampEnabled || !Number.isFinite(e)) return e;
-    let t = this.getMaxPosition();
-    return Number.isFinite(t) ? SmoothScroller.clamp(e, 0, t) : e;
+    let maxPosition = this.getMaxPosition();
+    return Number.isFinite(maxPosition) ? SmoothScroller.clamp(e, 0, maxPosition) : e;
   }
   getMaxPosition() {
     if (this._usesNormalizedPosition) return 1;
-    let e = this.getMaxScroll();
-    return !Number.isFinite(e) || e < 0 ? Number.NaN : e;
+    let maxScroll = this.getMaxScroll();
+    return !Number.isFinite(maxScroll) || maxScroll < 0 ? Number.NaN : maxScroll;
   }
   static getBezierValue(e, t, r, a, s) {
     e = SmoothScroller.clamp(e, 0, 1);
@@ -277,7 +277,7 @@ var SmoothScroller = class SmoothScroller {
   }
   static solveCurveTForX(e, t, r) {
     let a = e;
-    for (let d = 0; d < SmoothScroller.NEWTON_ITERATIONS; d++) {
+    for (let i = 0; i < SmoothScroller.NEWTON_ITERATIONS; i++) {
       let c = SmoothScroller.sampleCurve(a, t, r) - e;
       if (Math.abs(c) < SmoothScroller.EPSILON) return a;
       let f = SmoothScroller.sampleCurveDerivative(a, t, r);
@@ -287,7 +287,7 @@ var SmoothScroller = class SmoothScroller {
     let s = 0;
     let o = 1;
     a = e;
-    for (let d = 0; d < SmoothScroller.BINARY_SEARCH_ITERATIONS; d++) {
+    for (let i = 0; i < SmoothScroller.BINARY_SEARCH_ITERATIONS; i++) {
       let c = SmoothScroller.sampleCurve(a, t, r);
       if (Math.abs(c - e) < SmoothScroller.EPSILON) return a;
       if (c > e) {

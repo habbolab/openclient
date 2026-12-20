@@ -29,17 +29,17 @@ var SongDataEntry = class extends PlayListEntry {
   get diskId() {
     return this._diskId;
   }
-  set soundObject(e) {
-    this._soundObject = e;
+  set soundObject(soundObject) {
+    this._soundObject = soundObject;
   }
-  set songData(e) {
-    this._songData = e;
+  set songData(songData) {
+    this._songData = songData;
   }
-  set diskId(e) {
-    this._diskId = e;
+  set diskId(diskId) {
+    this._diskId = diskId;
   }
-  constructor(e, t, r, a, s) {
+  constructor(e, t, r, a, soundObject) {
     super(e, t, r, a);
-    this._soundObject = s;
+    this._soundObject = soundObject;
   }
 };

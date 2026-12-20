@@ -3,8 +3,8 @@ var GetFaqCategoryMessageComposer = class {
     __name(this, "GetFaqCategoryMessageComposer");
   }
   _categoryId;
-  constructor(e) {
-    this._categoryId = e;
+  constructor(categoryId) {
+    this._categoryId = categoryId;
   }
   getMessageArray() {
     return [this._categoryId];

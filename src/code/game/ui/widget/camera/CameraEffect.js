@@ -1,11 +1,11 @@
 var CameraEffect = class CameraEffect {
-  constructor(e, t, r, a, s = 0) {
-    this.name = e;
-    this.type = t;
-    this.matrixArray = r;
-    this.blendmode = a;
-    this.achievementLevel = s;
-    this.description = CameraEffect._localizations?.getLocalization(`camera.effect.name.${e}`, e) ?? e;
+  constructor(name, type, matrixArray, blendmode, achievementLevel = 0) {
+    this.name = name;
+    this.type = type;
+    this.matrixArray = matrixArray;
+    this.blendmode = blendmode;
+    this.achievementLevel = achievementLevel;
+    this.description = CameraEffect._localizations?.getLocalization(`camera.effect.name.${name}`, name) ?? name;
   }
   static {
     __name(this, "CameraEffect");
@@ -46,11 +46,11 @@ var CameraEffect = class CameraEffect {
   usesEffectStrength() {
     return this.type !== CameraEffect.TYPE_FRAME;
   }
-  static getEffects(e, t) {
+  static getEffects(e, localizationManager) {
     if (CameraEffect._effects == null) {
       CameraEffect._availableEffectNames = [];
       if (e != null) for (let r of e.split(",")) CameraEffect._availableEffectNames.push(StringUtil.trim(r));
-      CameraEffect._localizations = t;
+      CameraEffect._localizations = localizationManager;
       CameraEffect.initEffects();
     }
     return CameraEffect._effects;
@@ -224,30 +224,30 @@ var CameraEffect = class CameraEffect {
     if (e || this.matrixArray == null) return new FlashColorMatrixFilter(this.matrixArray ?? void 0);
     let t = [];
     let r = [1, 0, 0, 0, 0, 0, 1, 0, 0, 0, 0, 0, 1, 0, 0, 0, 0, 0, 1, 0];
-    for (let a = 0; a < this.matrixArray.length; a += 1)
-      t.push(this.matrixArray[a] * this.getEffectStrength() + r[a] * (1 - this.getEffectStrength()));
+    for (let i = 0; i < this.matrixArray.length; i += 1)
+      t.push(this.matrixArray[i] * this.getEffectStrength() + r[i] * (1 - this.getEffectStrength()));
     return new FlashColorMatrixFilter(t);
   }
   setChosen(e) {
     this.isOn = e;
     if (this.button != null) {
       this.setSelectionHighlight(this.isOn);
-      let t = this.button.findChildByName("remove_effect_button");
-      if (t != null) {
-        t.visible = this.isOn;
+      let childByName = this.button.findChildByName("remove_effect_button");
+      if (childByName != null) {
+        childByName.visible = this.isOn;
       }
       if (!this.allowsOnlyOneInstance()) {
-        let r = this.button.findChildByName("active_indicator");
-        if (r != null) {
-          r.visible = this.isOn;
+        let childByName = this.button.findChildByName("active_indicator");
+        if (childByName != null) {
+          childByName.visible = this.isOn;
         }
       }
     }
   }
   setSelectionHighlight(e) {
-    let t = this.button?.findChildByName("selected_indicator");
-    if (t != null) {
-      t.visible = e;
+    let childByName = this.button?.findChildByName("selected_indicator");
+    if (childByName != null) {
+      childByName.visible = e;
     }
   }
   turnOffHighlight() {

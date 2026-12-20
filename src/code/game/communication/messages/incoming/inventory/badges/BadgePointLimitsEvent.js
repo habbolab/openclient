@@ -2,8 +2,8 @@ var BadgePointLimitsEvent = class extends CoreMessageEvent {
   static {
     __name(this, "BadgePointLimitsEvent");
   }
-  constructor(e) {
-    super(e, BadgePointLimitsParser);
+  constructor(callback) {
+    super(callback, BadgePointLimitsParser);
   }
   getParser() {
     return this._parser;

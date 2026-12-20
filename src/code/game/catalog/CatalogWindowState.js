@@ -1,6 +1,6 @@
 var CatalogWindowState = class {
-  constructor(e) {
-    this.catalogType = e;
+  constructor(catalogType) {
+    this.catalogType = catalogType;
     this._requestedPage = new RequestedPage();
   }
   static {

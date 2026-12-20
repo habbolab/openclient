@@ -27,8 +27,8 @@ var requireEde = __commonJS((uVi, xbt) => {
   __name(Fyt, "EDEState");
   function EI(i) {
     Ibt.call(this, i);
-    var e = new Fyt(this.type, this.options.key);
-    this._edeState = e;
+    var fyt = new Fyt(this.type, this.options.key);
+    this._edeState = fyt;
   }
   __name(EI, "EDE");
   Oyt(EI, Ibt);
@@ -37,10 +37,10 @@ var requireEde = __commonJS((uVi, xbt) => {
     return new EI(e);
   }, "create");
   EI.prototype._update = __name(function (e, t, r, a) {
-    var s = this._edeState;
-    s.ciphers[0]._update(e, t, r, a);
-    s.ciphers[1]._update(r, a, r, a);
-    s.ciphers[2]._update(r, a, r, a);
+    var edeState = this._edeState;
+    edeState.ciphers[0]._update(e, t, r, a);
+    edeState.ciphers[1]._update(r, a, r, a);
+    edeState.ciphers[2]._update(r, a, r, a);
   }, "_update");
   EI.prototype._pad = T7.prototype._pad;
   EI.prototype._unpad = T7.prototype._unpad;

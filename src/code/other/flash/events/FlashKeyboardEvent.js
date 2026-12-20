@@ -3,24 +3,24 @@ var FlashKeyboardEvent = class extends FlashEvent {
     t = "",
     r = false,
     a = false,
-    s = 0,
-    o = 0,
-    d = 0,
-    c = false,
-    f = false,
-    l = false,
-    b = false,
-    _ = false,
+    charCode = 0,
+    keyCode = 0,
+    keyLocation = 0,
+    ctrlKey = false,
+    altKey = false,
+    shiftKey = false,
+    commandKey = false,
+    shortcutModifierKey = false,
   ) {
     super(t, r, a);
-    this.charCode = s;
-    this.keyCode = o;
-    this.keyLocation = d;
-    this.ctrlKey = c;
-    this.altKey = f;
-    this.shiftKey = l;
-    this.commandKey = b;
-    this.shortcutModifierKey = _;
+    this.charCode = charCode;
+    this.keyCode = keyCode;
+    this.keyLocation = keyLocation;
+    this.ctrlKey = ctrlKey;
+    this.altKey = altKey;
+    this.shiftKey = shiftKey;
+    this.commandKey = commandKey;
+    this.shortcutModifierKey = shortcutModifierKey;
   }
   static {
     __name(this, "FlashKeyboardEvent");

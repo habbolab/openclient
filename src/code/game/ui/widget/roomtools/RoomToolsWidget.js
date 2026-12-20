@@ -11,19 +11,19 @@ var RoomToolsWidget = class RoomToolsWidget extends RoomWidgetBase {
   _desktop;
   _freeFlowChat;
   _roomButtonTimer = null;
-  constructor(e, t, r, a, s) {
+  constructor(e, t, r, desktop, freeFlowChat) {
     super(e, t, r, e.containerRef?.localization ?? null);
-    this._desktop = a;
-    this._freeFlowChat = s;
+    this._desktop = desktop;
+    this._freeFlowChat = freeFlowChat;
     this._roomInfoCtrl = new RoomToolsInfoCtrl(this, t, r);
     this._toolbarView = new RoomToolsToolbarCtrl(this, t, r);
     this.handler.widget = this;
     this._toolbarView.updateRoomHistoryButtons();
     this._toolbarView.setChatHistoryButton(this._freeFlowChat != null);
-    let o = this.handler.containerRef?.config?.getProperty("camera.launch.ui.position") ?? "";
+    let property = this.handler.containerRef?.config?.getProperty("camera.launch.ui.position") ?? "";
     this._toolbarView.setCameraButton(
       this.handler.containerRef?.sessionDataManager?.isPerkAllowed("CAMERA") === true &&
-        (o.trim() === "" || o === "room-menu"),
+        (property.trim() === "" || property === "room-menu"),
     );
     this._toolbarView.setLikeButton(this.handler.canRate);
     this._toolbarView.setAchievementsButton(
@@ -33,8 +33,10 @@ var RoomToolsWidget = class RoomToolsWidget extends RoomWidgetBase {
       WiredAchievementsUpdatedEvent.WIRED_ACHIEVEMENTS_UPDATED,
       this.onAchievementsUpdated,
     );
-    let d = this.handler.containerRef?.sessionDataManager;
-    this._toolbarView.setCollapsed(d?.isNoob === true || !((d?.uiFlags ?? 0) & UiFlagsEnum.ROOM_TOOLS_OPEN));
+    let sessionDataManager = this.handler.containerRef?.sessionDataManager;
+    this._toolbarView.setCollapsed(
+      sessionDataManager?.isNoob === true || !((sessionDataManager?.uiFlags ?? 0) & UiFlagsEnum.ROOM_TOOLS_OPEN),
+    );
     this._rcd3705bdcee63e = this.handler.containerRef?.roomEngine?._rcd3705bdcee63e ?? false;
   }
   dispose() {
@@ -63,9 +65,9 @@ var RoomToolsWidget = class RoomToolsWidget extends RoomWidgetBase {
     }
     super.release();
   }
-  reuse(e) {
-    super.reuse(e);
-    this._desktop = e;
+  reuse(desktop) {
+    super.reuse(desktop);
+    this._desktop = desktop;
     this._rcd3705bdcee63e = this.handler.containerRef?.roomEngine?._rcd3705bdcee63e ?? false;
   }
   get handler() {
@@ -80,16 +82,17 @@ var RoomToolsWidget = class RoomToolsWidget extends RoomWidgetBase {
   get currentRoomName() {
     return this._currentRoomName;
   }
-  updateRoomData(e) {
-    RoomToolsWidget.ROOM_VISIT_HISTORY.updateRoomName(e.flatId, e.roomName);
+  updateRoomData(guestRoomData) {
+    RoomToolsWidget.ROOM_VISIT_HISTORY.updateRoomName(guestRoomData.flatId, guestRoomData.roomName);
   }
-  storeRoomData(e) {
-    RoomToolsWidget.ROOM_VISIT_HISTORY.onRoomEntered(e.flatId, e.roomName);
+  storeRoomData(guestRoomData) {
+    RoomToolsWidget.ROOM_VISIT_HISTORY.onRoomEntered(guestRoomData.flatId, guestRoomData.roomName);
     this._toolbarView?.setLikeButton(this.handler.canRate);
   }
-  showRoomInfo(e, t, r, a) {
-    this._currentRoomName = t;
-    !(this.isRoomEnterInfoEnabled || !this._r1dd1a30bcbefe5()) && this._roomInfoCtrl?.showRoomInfo(e, t, r, a);
+  showRoomInfo(e, currentRoomName, r, a) {
+    this._currentRoomName = currentRoomName;
+    !(this.isRoomEnterInfoEnabled || !this._r1dd1a30bcbefe5()) &&
+      this._roomInfoCtrl?.showRoomInfo(e, currentRoomName, r, a);
   }
   enterNewRoom(e) {
     if (!(this._toolbarView == null || this._roomInfoCtrl == null)) {
@@ -107,15 +110,15 @@ var RoomToolsWidget = class RoomToolsWidget extends RoomWidgetBase {
   get _rcd3705bdcee63e() {
     return this.isRoomEnterInfoEnabled;
   }
-  set _rcd3705bdcee63e(e) {
-    this.isRoomEnterInfoEnabled = e;
-    if (e) {
+  set _rcd3705bdcee63e(isRoomEnterInfoEnabled) {
+    this.isRoomEnterInfoEnabled = isRoomEnterInfoEnabled;
+    if (isRoomEnterInfoEnabled) {
       this._toolbarView?.setCollapsed(true);
       this._toolbarView?.release();
       this._roomInfoCtrl?.hide();
     }
     if (this._toolbarView != null) {
-      this._toolbarView.visible = !e;
+      this._toolbarView.visible = !isRoomEnterInfoEnabled;
     }
   }
   getIconLocation(e) {
@@ -161,16 +164,16 @@ var RoomToolsWidget = class RoomToolsWidget extends RoomWidgetBase {
     this._toolbarView?.setAchievementsButton(e.achievements.length > 0);
   }, "onAchievementsUpdated");
   roomButtonTimerEventHandler = __name((e) => {
-    let t = e.target;
-    t?.stop();
-    t?.removeEventListener(TimerEvent.TIMER, this.roomButtonTimerEventHandler);
+    let target = e.target;
+    target?.stop();
+    target?.removeEventListener(TimerEvent.TIMER, this.roomButtonTimerEventHandler);
     this._toolbarView?.updateRoomHistoryButtons();
   }, "roomButtonTimerEventHandler");
   _r1dd1a30bcbefe5() {
-    let e = this.handler.containerRef?.config ?? null;
+    let config = this.handler.containerRef?.config ?? null;
     return (
-      e?.propertyExists(RoomToolsWidget.ROOM_ENTER_INFO_ENABLED_KEY) === true &&
-      e.getBoolean(RoomToolsWidget.ROOM_ENTER_INFO_ENABLED_KEY)
+      config?.propertyExists(RoomToolsWidget.ROOM_ENTER_INFO_ENABLED_KEY) === true &&
+      config.getBoolean(RoomToolsWidget.ROOM_ENTER_INFO_ENABLED_KEY)
     );
   }
 };

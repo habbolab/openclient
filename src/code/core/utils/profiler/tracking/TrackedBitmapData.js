@@ -19,7 +19,7 @@ var TrackedBitmapData = class TrackedBitmapData extends BitmapData {
   static get allocatedByteCount() {
     return this._allocatedByteCount;
   }
-  constructor(e, t, r, a = true, s = 4294967295) {
+  constructor(owner, t, r, a = true, s = 4294967295) {
     let o = t;
     let d = r;
     if (o * d > TrackedBitmapData.MAX_PIXELS) {
@@ -32,7 +32,7 @@ var TrackedBitmapData = class TrackedBitmapData extends BitmapData {
     super(o, d, a, s);
     TrackedBitmapData._numInstances += 1;
     TrackedBitmapData._allocatedByteCount += o * d * 4;
-    this._owner = e;
+    this._owner = owner;
   }
   dispose() {
     if (!this._bitmapDisposed) {
@@ -45,8 +45,8 @@ var TrackedBitmapData = class TrackedBitmapData extends BitmapData {
   }
   clone() {
     if (this._bitmapDisposed) return null;
-    let e = new TrackedBitmapData(this._owner, this.width, this.height, this.transparent);
-    e.copyPixels(this, this.rect, TrackedBitmapData.ZERO_POINT);
-    return e;
+    let trackedBitmapData = new TrackedBitmapData(this._owner, this.width, this.height, this.transparent);
+    trackedBitmapData.copyPixels(this, this.rect, TrackedBitmapData.ZERO_POINT);
+    return trackedBitmapData;
   }
 };

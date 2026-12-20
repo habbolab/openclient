@@ -1,10 +1,10 @@
 var WiredUIBuilder = class {
-  constructor(e, t, r, a, s = false) {
-    this._presetManager = e;
-    this.onClosed = t;
-    this._holderKey = r;
-    this._code = a;
-    this._resizeEnabled = s;
+  constructor(presetManager, onClosed, holderKey, code, resizeEnabled = false) {
+    this._presetManager = presetManager;
+    this.onClosed = onClosed;
+    this._holderKey = holderKey;
+    this._code = code;
+    this._resizeEnabled = resizeEnabled;
     this._collectedElements = [];
   }
   static {

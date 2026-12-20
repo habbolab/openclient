@@ -12,8 +12,8 @@ var AvatarSet = class AvatarSet {
     this._isMain = getXmlBooleanAttribute(e, "main");
     this._bodyParts = [];
     for (let r of getXmlChildren(e, "avatarset")) {
-      let a = new AvatarSet(r);
-      this._avatarSets.set(getXmlAttribute(r, "id"), a);
+      let avatarSet = new AvatarSet(r);
+      this._avatarSets.set(getXmlAttribute(r, "id"), avatarSet);
     }
     for (let r of getXmlChildren(e, "bodypart")) this._bodyParts.push(getXmlAttribute(r, "id"));
     let t = this._bodyParts.slice();
@@ -23,8 +23,8 @@ var AvatarSet = class AvatarSet {
   findAvatarSet(e) {
     if (e === this._id) return this;
     for (let t of this._avatarSets.values()) {
-      let r = t.findAvatarSet(e);
-      if (r != null) return r;
+      let avatarSet = t.findAvatarSet(e);
+      if (avatarSet != null) return avatarSet;
     }
     return null;
   }

@@ -3,8 +3,8 @@ var AvatarExpressionMessageComposer = class {
     __name(this, "AvatarExpressionMessageComposer");
   }
   _typeCode;
-  constructor(e) {
-    this._typeCode = e;
+  constructor(typeCode) {
+    this._typeCode = typeCode;
   }
   getMessageArray() {
     return [this._typeCode];

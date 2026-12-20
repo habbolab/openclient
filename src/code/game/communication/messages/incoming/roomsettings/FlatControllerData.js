@@ -5,9 +5,9 @@ var FlatControllerData = class {
   _userId;
   _userName;
   _selected = false;
-  constructor(e) {
-    this._userId = e.readInteger();
-    this._userName = e.readString();
+  constructor(wrapper) {
+    this._userId = wrapper.readInteger();
+    this._userName = wrapper.readString();
   }
   get userId() {
     return this._userId;
@@ -18,7 +18,7 @@ var FlatControllerData = class {
   get selected() {
     return this._selected;
   }
-  set selected(e) {
-    this._selected = e;
+  set selected(selected) {
+    this._selected = selected;
   }
 };

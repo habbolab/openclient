@@ -52,8 +52,8 @@ var WindowParser = class WindowParser {
   get disposed() {
     return this._disposed;
   }
-  constructor(e) {
-    this._context = e;
+  constructor(context) {
+    this._context = context;
     this._typeCodesByName = {};
     this._typeNamesByCode = {};
     TypeCodeTable.fillTables(this._typeCodesByName, this._typeNamesByCode);
@@ -73,7 +73,7 @@ var WindowParser = class WindowParser {
       this._disposed = true;
     }
   }
-  parseAndConstruct(e, t, r) {
+  parseAndConstruct(e, windowModel, map) {
     let a = e.toDomElement();
     if (a == null) return null;
     let s = null;
@@ -84,10 +84,10 @@ var WindowParser = class WindowParser {
         let _ = b != null ? this.firstChildElement(b) : null;
         let u = _ != null ? new XMLList(this.childElements(_).map((p) => new XML(p))) : xmlFactory().children();
         if (u.length() > 0) {
-          if (r == null) {
-            r = new HabboMap();
+          if (map == null) {
+            map = new HabboMap();
           }
-          XMLVariableParser.parseVariableList(u, r);
+          XMLVariableParser.parseVariableList(u, map);
         }
       }
       let c = this.firstChildByTag(o, WindowParser.FILTERS);
@@ -100,8 +100,8 @@ var WindowParser = class WindowParser {
             b.push(u);
           }
         }
-        if (t != null) {
-          t.filters = b;
+        if (windowModel != null) {
+          windowModel.filters = b;
         }
       }
       let l = this.childrenByTag(o, WindowParser.WINDOW);
@@ -112,25 +112,25 @@ var WindowParser = class WindowParser {
           o = l[0] ?? o;
           break;
         default:
-          for (let b of l) s = this.parseSingleWindowEntity(b, t, r);
+          for (let b of l) s = this.parseSingleWindowEntity(b, windowModel, map);
           return s;
       }
     }
     if (getXmlNodeName(o) === WindowParser.WINDOW) {
       let d = this.childElements(o);
       if (d.length > 1) {
-        for (let c of d) s = this.parseSingleWindowEntity(c, t, r);
+        for (let c of d) s = this.parseSingleWindowEntity(c, windowModel, map);
         return s;
       }
       o = d[0] ?? o;
     }
-    return this.parseSingleWindowEntity(o, t, r);
+    return this.parseSingleWindowEntity(o, windowModel, map);
   }
   parseSingleWindowXml(e, t, r) {
     let a = e.toDomElement();
     return a == null ? null : this.parseSingleWindowEntity(a, t, r);
   }
-  parseSingleWindowEntity(e, t, r) {
+  parseSingleWindowEntity(e, windowController, map) {
     if (this._context == null) return null;
     let a = WindowParser.EMPTY;
     let s = true;
@@ -139,34 +139,37 @@ var WindowParser = class WindowParser {
     let c = 1;
     let f = false;
     let l = 10;
-    let b = t != null ? t.style : 0;
+    let b = windowController != null ? windowController.style : 0;
     let _ = "";
     let u = 0;
     let p = WindowParser.EMPTY;
     let m = 0;
     let v = this._typeCodesByName[getXmlNodeName(e)] ?? 0;
-    let w = unescape(String(this.parseAttribute(e, WindowParser.NAME, r, WindowParser.EMPTY)));
-    b = Number(this.parseAttribute(e, WindowParser.STYLE, r, b));
-    _ = String(this.parseAttribute(e, WindowParser.DYNAMIC_STYLE, r, WindowParser.EMPTY));
-    u = Number(this.parseAttribute(e, WindowParser.PARAMS, r, u));
-    p = unescape(String(this.parseAttribute(e, WindowParser.TAGS, r, p)));
-    let I = new FlashRectangle();
-    I.x = Number(this.parseAttribute(e, WindowParser.X, r, WindowParser.ZERO));
-    I.y = Number(this.parseAttribute(e, WindowParser.Y, r, WindowParser.ZERO));
-    I.width = Number(this.parseAttribute(e, WindowParser.WIDTH, r, WindowParser.ZERO));
-    I.height = Number(this.parseAttribute(e, WindowParser.HEIGHT, r, WindowParser.ZERO));
-    s = this.parseAttribute(e, WindowParser.VISIBLE, r, String(s)) === WindowParser.TRUE;
-    m = Number(this.parseAttribute(e, WindowParser.ID, r, String(m)));
+    let w = unescape(String(this.parseAttribute(e, WindowParser.NAME, map, WindowParser.EMPTY)));
+    b = Number(this.parseAttribute(e, WindowParser.STYLE, map, b));
+    _ = String(this.parseAttribute(e, WindowParser.DYNAMIC_STYLE, map, WindowParser.EMPTY));
+    u = Number(this.parseAttribute(e, WindowParser.PARAMS, map, u));
+    p = unescape(String(this.parseAttribute(e, WindowParser.TAGS, map, p)));
+    let flashRectangle = new FlashRectangle();
+    flashRectangle.x = Number(this.parseAttribute(e, WindowParser.X, map, WindowParser.ZERO));
+    flashRectangle.y = Number(this.parseAttribute(e, WindowParser.Y, map, WindowParser.ZERO));
+    flashRectangle.width = Number(this.parseAttribute(e, WindowParser.WIDTH, map, WindowParser.ZERO));
+    flashRectangle.height = Number(this.parseAttribute(e, WindowParser.HEIGHT, map, WindowParser.ZERO));
+    s = this.parseAttribute(e, WindowParser.VISIBLE, map, String(s)) === WindowParser.TRUE;
+    m = Number(this.parseAttribute(e, WindowParser.ID, map, String(m)));
     let C = this.firstChildByTag(e, WindowParser.PARAMS);
     let W = C != null ? this.childElements(C) : [];
     for (let te of W) {
-      let J = String(this.parseAttribute(te, WindowParser.NAME, r, WindowParser.EMPTY));
+      let J = String(this.parseAttribute(te, WindowParser.NAME, map, WindowParser.EMPTY));
       let ce = this._paramCodesByName[J];
       if (ce != null) u |= ce;
       else throw new Error(`Unknown window parameter "${te.getAttribute(WindowParser.NAME) ?? WindowParser.EMPTY}"!`);
     }
-    a = (u & WindowParam.WINDOW_PARAM_INHERIT_CAPTION) !== 0 ? (t?.caption ?? WindowParser.EMPTY) : WindowParser.EMPTY;
-    a = unescape(String(this.parseAttribute(e, WindowParser.CAPTION, r, a)));
+    a =
+      (u & WindowParam.WINDOW_PARAM_INHERIT_CAPTION) !== 0
+        ? (windowController?.caption ?? WindowParser.EMPTY)
+        : WindowParser.EMPTY;
+    a = unescape(String(this.parseAttribute(e, WindowParser.CAPTION, map, a)));
     let T = null;
     if (p !== WindowParser.EMPTY) {
       T = p.split(WindowParser.COMMA).map((te) => WindowParser.trimWhiteSpace(te ?? WindowParser.EMPTY));
@@ -178,9 +181,9 @@ var WindowParser = class WindowParser {
       v,
       b,
       u,
-      I,
+      flashRectangle,
       null,
-      isIterableWindow(t) ? null : t,
+      isIterableWindow(windowController) ? null : windowController,
       m,
       this.parsePropertyArray(k),
       _,
@@ -188,23 +191,23 @@ var WindowParser = class WindowParser {
     );
     if (S == null) return null;
     if (this.hasAttribute(e, WindowParser.WIDTH_MIN)) {
-      S.limits.minWidth = Number(this.parseAttribute(e, WindowParser.WIDTH_MIN, r, S.limits.minWidth));
+      S.limits.minWidth = Number(this.parseAttribute(e, WindowParser.WIDTH_MIN, map, S.limits.minWidth));
     }
     if (this.hasAttribute(e, WindowParser.WIDTH_MAX)) {
-      S.limits.maxWidth = Number(this.parseAttribute(e, WindowParser.WIDTH_MAX, r, S.limits.maxWidth));
+      S.limits.maxWidth = Number(this.parseAttribute(e, WindowParser.WIDTH_MAX, map, S.limits.maxWidth));
     }
     if (this.hasAttribute(e, WindowParser.HEIGHT_MIN)) {
-      S.limits.minHeight = Number(this.parseAttribute(e, WindowParser.HEIGHT_MIN, r, S.limits.minHeight));
+      S.limits.minHeight = Number(this.parseAttribute(e, WindowParser.HEIGHT_MIN, map, S.limits.minHeight));
     }
     if (this.hasAttribute(e, WindowParser.HEIGHT_MAX)) {
-      S.limits.maxHeight = Number(this.parseAttribute(e, WindowParser.HEIGHT_MAX, r, S.limits.maxHeight));
+      S.limits.maxHeight = Number(this.parseAttribute(e, WindowParser.HEIGHT_MAX, map, S.limits.maxHeight));
     }
     S.limits.limit();
-    f = this.parseAttribute(e, WindowParser.BACKGROUND, r, String(S.background)) === WindowParser.TRUE;
-    c = Number(this.parseAttribute(e, WindowParser.BLEND, r, String(S.blend)));
-    o = this.parseAttribute(e, WindowParser.CLIPPING, r, String(S.clipping)) === WindowParser.TRUE;
-    d = String(this.parseAttribute(e, WindowParser.COLOR, r, String(S.color)));
-    l = Number(this.parseAttribute(e, WindowParser.THRESHOLD, r, String(S.mouseThreshold)));
+    f = this.parseAttribute(e, WindowParser.BACKGROUND, map, String(S.background)) === WindowParser.TRUE;
+    c = Number(this.parseAttribute(e, WindowParser.BLEND, map, String(S.blend)));
+    o = this.parseAttribute(e, WindowParser.CLIPPING, map, String(S.clipping)) === WindowParser.TRUE;
+    d = String(this.parseAttribute(e, WindowParser.COLOR, map, String(S.color)));
+    l = Number(this.parseAttribute(e, WindowParser.THRESHOLD, map, String(S.mouseThreshold)));
     if (S.caption !== a) {
       S.caption = a;
     }
@@ -239,31 +242,36 @@ var WindowParser = class WindowParser {
       }
       S.filters = te;
     }
-    if (t != null && isIterableWindow(t)) {
-      if (S.x !== I.x || S.y !== I.y || S.width !== I.width || S.height !== I.height) {
+    if (windowController != null && isIterableWindow(windowController)) {
+      if (
+        S.x !== flashRectangle.x ||
+        S.y !== flashRectangle.y ||
+        S.width !== flashRectangle.width ||
+        S.height !== flashRectangle.height
+      ) {
         if (
           (u & WindowParam.WINDOW_PARAM_RELATIVE_HORIZONTAL_SCALE_MASK) ===
           WindowParam.WINDOW_PARAM_RELATIVE_HORIZONTAL_SCALE_CENTER
         ) {
-          S.x = I.x;
+          S.x = flashRectangle.x;
         }
         if (
           (u & WindowParam.WINDOW_PARAM_RELATIVE_VERTICAL_SCALE_MASK) ===
           WindowParam.WINDOW_PARAM_RELATIVE_VERTICAL_SCALE_CENTER
         ) {
-          S.y = I.y;
+          S.y = flashRectangle.y;
         }
       }
       let te = null;
       try {
-        te = t.iterator;
+        te = windowController.iterator;
       } catch {
         te = null;
       }
       if (te != null) {
         writeWindowProperty(te, te.length, S);
       } else {
-        t.addChild(S);
+        windowController.addChild(S);
       }
     }
     let Y = this.firstChildByTag(e, WindowParser.CHILDREN);
@@ -272,7 +280,7 @@ var WindowParser = class WindowParser {
       if (isAutoRearrangeWindow(S)) {
         S.setAutoRearrange(false);
       }
-      for (let J of te) this.parseSingleWindowEntity(J, S, r);
+      for (let J of te) this.parseSingleWindowEntity(J, S, map);
     }
     if (isAutoRearrangeWindow(S)) {
       S.setAutoRearrange(true);
@@ -282,15 +290,15 @@ var WindowParser = class WindowParser {
   hasAttribute(e, t) {
     return e instanceof Element ? this.cachedAttribute(e, t) != null : e.attribute(t).length() > 0;
   }
-  parseAttribute(e, t, r, a) {
+  parseAttribute(e, t, map, a) {
     let s =
       e instanceof Element ? this.cachedAttribute(e, t) : e.attribute(t).length() > 0 ? String(e.attribute(t)) : null;
     if (s == null) return a;
     let o = s;
-    if (r != null && o.charAt(0) === WindowParser.VAR) {
-      let d = r.getProperty(o.slice(1));
-      if (d == null) throw new Error(`Shared variable not defined: "${s}"!`);
-      o = String(d);
+    if (map != null && o.charAt(0) === WindowParser.VAR) {
+      let property = map.getProperty(o.slice(1));
+      if (property == null) throw new Error(`Shared variable not defined: "${s}"!`);
+      o = String(property);
     }
     return o;
   }
@@ -302,51 +310,55 @@ var WindowParser = class WindowParser {
     this._propertyArrayCache.set(e, r);
     return r.slice();
   }
-  windowToXMLString(e) {
-    if (e.dynamicStyle.length < 3) {
-      e.dynamicStyle = "";
+  windowToXMLString(windowModel) {
+    if (windowModel.dynamicStyle.length < 3) {
+      windowModel.dynamicStyle = "";
     }
-    if (e.dynamicStyle !== "") {
-      e.setParamFlag(WindowParam.WINDOW_PARAM_USE_PARENT_GRAPHIC_CONTEXT, false);
+    if (windowModel.dynamicStyle !== "") {
+      windowModel.setParamFlag(WindowParam.WINDOW_PARAM_USE_PARENT_GRAPHIC_CONTEXT, false);
     }
-    let t = this._typeNamesByCode[e.type] ?? WindowParser.EMPTY;
-    let r = e.limits;
-    let a = e;
+    let t = this._typeNamesByCode[windowModel.type] ?? WindowParser.EMPTY;
+    let limits = windowModel.limits;
+    let a = windowModel;
     let s =
-      `<${t} x="${e.x}" y="${e.y}" width="${e.width}" height="${e.height}" params="${e.param}" style="${e.style}"` +
-      (e.dynamicStyle !== WindowParser.EMPTY ? ` dynamic_style="${e.dynamicStyle}"` : WindowParser.EMPTY) +
-      (e.name !== WindowParser.EMPTY ? ` name="${escape(e.name)}"` : WindowParser.EMPTY) +
-      (e.caption !== WindowParser.EMPTY ? ` caption="${escape(e.caption)}"` : WindowParser.EMPTY) +
-      (e.id !== 0 ? ` id="${e.id}"` : WindowParser.EMPTY) +
-      (e.color !== 16777215 ? ` color="0x${e.alpha.toString(16)}${e.color.toString(16)}"` : WindowParser.EMPTY) +
-      (e.blend !== 1 ? ` blend="${e.blend}"` : WindowParser.EMPTY) +
-      (e.visible !== true ? ` visible="${e.visible}"` : WindowParser.EMPTY) +
-      (e.clipping !== true ? ` clipping="${e.clipping}"` : WindowParser.EMPTY) +
-      (e.background !== false ? ` background="${e.background}"` : WindowParser.EMPTY) +
-      (e.mouseThreshold !== 10 ? ` treshold="${e.mouseThreshold}"` : WindowParser.EMPTY) +
-      (e.tags.length > 0 ? ` tags="${escape(e.tags.toString())}"` : WindowParser.EMPTY) +
-      (r.minWidth > Number.MIN_SAFE_INTEGER ? ` width_min="${r.minWidth}"` : WindowParser.EMPTY) +
-      (r.maxWidth < Number.MAX_SAFE_INTEGER ? ` width_max="${r.maxWidth}"` : WindowParser.EMPTY) +
-      (r.minHeight > Number.MIN_SAFE_INTEGER ? ` height_min="${r.minHeight}"` : WindowParser.EMPTY) +
-      (r.maxHeight < Number.MAX_SAFE_INTEGER ? ` height_max="${r.maxHeight}"` : WindowParser.EMPTY) +
+      `<${t} x="${windowModel.x}" y="${windowModel.y}" width="${windowModel.width}" height="${windowModel.height}" params="${windowModel.param}" style="${windowModel.style}"` +
+      (windowModel.dynamicStyle !== WindowParser.EMPTY
+        ? ` dynamic_style="${windowModel.dynamicStyle}"`
+        : WindowParser.EMPTY) +
+      (windowModel.name !== WindowParser.EMPTY ? ` name="${escape(windowModel.name)}"` : WindowParser.EMPTY) +
+      (windowModel.caption !== WindowParser.EMPTY ? ` caption="${escape(windowModel.caption)}"` : WindowParser.EMPTY) +
+      (windowModel.id !== 0 ? ` id="${windowModel.id}"` : WindowParser.EMPTY) +
+      (windowModel.color !== 16777215
+        ? ` color="0x${windowModel.alpha.toString(16)}${windowModel.color.toString(16)}"`
+        : WindowParser.EMPTY) +
+      (windowModel.blend !== 1 ? ` blend="${windowModel.blend}"` : WindowParser.EMPTY) +
+      (windowModel.visible !== true ? ` visible="${windowModel.visible}"` : WindowParser.EMPTY) +
+      (windowModel.clipping !== true ? ` clipping="${windowModel.clipping}"` : WindowParser.EMPTY) +
+      (windowModel.background !== false ? ` background="${windowModel.background}"` : WindowParser.EMPTY) +
+      (windowModel.mouseThreshold !== 10 ? ` treshold="${windowModel.mouseThreshold}"` : WindowParser.EMPTY) +
+      (windowModel.tags.length > 0 ? ` tags="${escape(windowModel.tags.toString())}"` : WindowParser.EMPTY) +
+      (limits.minWidth > Number.MIN_SAFE_INTEGER ? ` width_min="${limits.minWidth}"` : WindowParser.EMPTY) +
+      (limits.maxWidth < Number.MAX_SAFE_INTEGER ? ` width_max="${limits.maxWidth}"` : WindowParser.EMPTY) +
+      (limits.minHeight > Number.MIN_SAFE_INTEGER ? ` height_min="${limits.minHeight}"` : WindowParser.EMPTY) +
+      (limits.maxHeight < Number.MAX_SAFE_INTEGER ? ` height_max="${limits.maxHeight}"` : WindowParser.EMPTY) +
       ">\r";
-    if (e.filters && e.filters.length > 0) {
+    if (windowModel.filters && windowModel.filters.length > 0) {
       s += "	<filters>\r";
-      for (let c of e.filters) s += `		${this.filterToXmlString(c)}\r`;
+      for (let c of windowModel.filters) s += `		${this.filterToXmlString(c)}\r`;
       s += "	</filters>\r";
     }
     let o = WindowParser.EMPTY;
     if (isIterableWindow(a)) {
-      let c = a.iterator;
-      for (let f = 0; f < c.length; f++) {
-        let l = readWindowProperty(c, f);
+      let iterator = a.iterator;
+      for (let i = 0; i < iterator.length; i++) {
+        let l = readWindowProperty(iterator, i);
         if (l != null && l.tags.indexOf(WindowParser.ELEMENT_TAG_EXCLUDE) === -1) {
           o += this.windowToXMLString(l);
         }
       }
     } else
-      for (let c = 0; c < a.numChildren; c++) {
-        let f = a.getChildAt(c);
+      for (let i = 0; i < a.numChildren; i++) {
+        let f = a.getChildAt(i);
         if (f != null && f.tags.indexOf(WindowParser.ELEMENT_TAG_EXCLUDE) === -1) {
           o += this.windowToXMLString(f);
         }
@@ -354,11 +366,11 @@ var WindowParser = class WindowParser {
     if (o.length > 0) {
       s += `	<children>\r${o}	</children>\r`;
     }
-    let d = e.properties;
-    if (d != null && d.length > 0) {
+    let properties = windowModel.properties;
+    if (properties != null && properties.length > 0) {
       let c = "	<variables>\r";
       let f = false;
-      for (let l of d)
+      for (let l of properties)
         if (l.valid) {
           c += `		${l.toXMLString()}\r`;
           f = true;
@@ -423,24 +435,24 @@ var WindowParser = class WindowParser {
       this._attributeCache.set(e, r);
     }
     if (r.has(t)) return r.get(t) ?? null;
-    let a = e.getAttribute(t);
-    r.set(t, a);
-    return a;
+    let attribute = e.getAttribute(t);
+    r.set(t, attribute);
+    return attribute;
   }
-  filterToXmlString(e) {
-    if (e instanceof FlashDropShadowFilter) {
+  filterToXmlString(bitmapFilter) {
+    if (bitmapFilter instanceof FlashDropShadowFilter) {
       let t = "<DropShadowFilter";
-      t += e.distance !== 0 ? ` distance="${e.distance}"` : "";
-      t += e.angle !== 45 ? ` angle="${e.angle}"` : "";
-      t += e.color !== 0 ? ` color="${e.color}"` : "";
-      t += e.alpha !== 1 ? ` alpha="${e.alpha}"` : "";
-      t += e.blurX !== 0 ? ` blurX="${e.blurX}"` : "";
-      t += e.blurY !== 0 ? ` blurY="${e.blurY}"` : "";
-      t += e.strength !== 1 ? ` strength="${e.strength}"` : "";
-      t += e.quality !== 1 ? ` quality="${e.quality}"` : "";
-      t += e.inner !== false ? ` inner="${e.inner}"` : "";
-      t += e.knockout !== false ? ` knockout="${e.knockout}"` : "";
-      t += e.hideObject !== false ? ` hideObject="${e.hideObject}"` : "";
+      t += bitmapFilter.distance !== 0 ? ` distance="${bitmapFilter.distance}"` : "";
+      t += bitmapFilter.angle !== 45 ? ` angle="${bitmapFilter.angle}"` : "";
+      t += bitmapFilter.color !== 0 ? ` color="${bitmapFilter.color}"` : "";
+      t += bitmapFilter.alpha !== 1 ? ` alpha="${bitmapFilter.alpha}"` : "";
+      t += bitmapFilter.blurX !== 0 ? ` blurX="${bitmapFilter.blurX}"` : "";
+      t += bitmapFilter.blurY !== 0 ? ` blurY="${bitmapFilter.blurY}"` : "";
+      t += bitmapFilter.strength !== 1 ? ` strength="${bitmapFilter.strength}"` : "";
+      t += bitmapFilter.quality !== 1 ? ` quality="${bitmapFilter.quality}"` : "";
+      t += bitmapFilter.inner !== false ? ` inner="${bitmapFilter.inner}"` : "";
+      t += bitmapFilter.knockout !== false ? ` knockout="${bitmapFilter.knockout}"` : "";
+      t += bitmapFilter.hideObject !== false ? ` hideObject="${bitmapFilter.hideObject}"` : "";
       t += " />";
       return t;
     }

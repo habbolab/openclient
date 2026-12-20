@@ -31,18 +31,18 @@ var initViewContainer = __esm(() => {
       this._roundPixels = e ? 1 : 0;
     }
     containsPoint(e) {
-      let t = this.bounds;
+      let bounds = this.bounds;
       let { x: r, y: a } = e;
-      return r >= t.minX && r <= t.maxX && a >= t.minY && a <= t.maxY;
+      return r >= bounds.minX && r <= bounds.maxX && a >= bounds.minY && a <= bounds.maxY;
     }
     onViewUpdate() {
       this._didViewChangeTick++;
       this._boundsDirty = true;
       if (this.didViewUpdate) return;
       this.didViewUpdate = true;
-      let e = this.renderGroup || this.parentRenderGroup;
-      if (e) {
-        e.onChildViewUpdate(this);
+      let renderGroup = this.renderGroup || this.parentRenderGroup;
+      if (renderGroup) {
+        renderGroup.onChildViewUpdate(this);
       }
     }
     unload() {
@@ -64,9 +64,9 @@ var initViewContainer = __esm(() => {
         o.addRenderable(this, e);
       }
       this.didViewUpdate = false;
-      let d = this.children;
-      let c = d.length;
-      for (let f = 0; f < c; f++) d[f].collectRenderables(e, t, r);
+      let children = this.children;
+      let length = children.length;
+      for (let i = 0; i < length; i++) children[i].collectRenderables(e, t, r);
       a.blendMode.popBlendMode(e);
     }
   };

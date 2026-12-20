@@ -9,8 +9,8 @@ function getCacheableAssets(i, e, t) {
   if (!t) {
     let a = path.dirname(i[0]);
     e.linkedSheets.forEach((s, o) => {
-      let d = getCacheableAssets([`${a}/${e.data.meta.related_multi_packs[o]}`], s, true);
-      Object.assign(r, d);
+      let cacheableAssets = getCacheableAssets([`${a}/${e.data.meta.related_multi_packs[o]}`], s, true);
+      Object.assign(r, cacheableAssets);
     });
   }
   return r;
@@ -73,37 +73,37 @@ var ___Qe = __esm(() => {
         return path.extname(e.src).toLowerCase() === ".json" && !!i.frames;
       },
       async parse(i, e, t) {
-        let { texture: r, imageFilename: a, textureOptions: s, cachePrefix: o } = e?.data ?? {};
+        let { texture: data, imageFilename: data2, textureOptions: data3, cachePrefix: o } = e?.data ?? {};
         let d = path.dirname(e.src);
         if (d && d.lastIndexOf("/") !== d.length - 1) {
           d += "/";
         }
         let c;
-        if (r instanceof Texture) c = r;
+        if (data instanceof Texture) c = data;
         else {
-          let b = copySearchParams(d + (a ?? i.meta.image), e.src);
-          c = (await t.load([{ src: b, data: s }]))[b];
+          let b = copySearchParams(d + (data2 ?? i.meta.image), e.src);
+          c = (await t.load([{ src: b, data: data3 }]))[b];
         }
-        let f = new SpritesheetExport({ texture: c.source, data: i, cachePrefix: o });
-        await f.parse();
-        let l = i?.meta?.related_multi_packs;
-        if (Array.isArray(l)) {
+        let spritesheetExport = new SpritesheetExport({ texture: c.source, data: i, cachePrefix: o });
+        await spritesheetExport.parse();
+        let related_multi_packs = i?.meta?.related_multi_packs;
+        if (Array.isArray(related_multi_packs)) {
           let b = [];
-          for (let u of l) {
+          for (let u of related_multi_packs) {
             if (typeof u != "string") continue;
             let p = d + u;
             if (!e.data?.ignoreMultiPack) {
               p = copySearchParams(p, e.src);
-              b.push(t.load({ src: p, data: { textureOptions: s, ignoreMultiPack: true } }));
+              b.push(t.load({ src: p, data: { textureOptions: data3, ignoreMultiPack: true } }));
             }
           }
           let _ = await Promise.all(b);
-          f.linkedSheets = _;
+          spritesheetExport.linkedSheets = _;
           _.forEach((u) => {
-            u.linkedSheets = [f].concat(f.linkedSheets.filter((p) => p !== u));
+            u.linkedSheets = [spritesheetExport].concat(spritesheetExport.linkedSheets.filter((p) => p !== u));
           });
         }
-        return f;
+        return spritesheetExport;
       },
       async unload(i, e, t) {
         await t.unload(i.textureSource._sourceOrigin);

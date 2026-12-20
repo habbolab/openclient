@@ -11,10 +11,10 @@ var TreasureHuntFailMessageParser = class {
     this._requiredLevelPaying = 0;
     return true;
   }
-  parse(e) {
-    this._huntId = e.readString();
-    this._requiredLevel = e.readInteger();
-    this._requiredLevelPaying = e.readInteger();
+  parse(wrapper) {
+    this._huntId = wrapper.readString();
+    this._requiredLevel = wrapper.readInteger();
+    this._requiredLevelPaying = wrapper.readInteger();
     return true;
   }
   get huntId() {

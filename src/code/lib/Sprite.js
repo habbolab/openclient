@@ -45,19 +45,19 @@ var initSprite = __esm(() => {
     static from(e, t = false) {
       return e instanceof Texture ? new Sprite(e) : new Sprite(Texture.from(e, t));
     }
-    set texture(e) {
-      if (!e) {
-        e = Texture.EMPTY;
+    set texture(texture) {
+      if (!texture) {
+        texture = Texture.EMPTY;
       }
-      let t = this._texture;
-      if (t !== e) {
-        if (t && t.dynamic) {
-          t.off("update", this.onViewUpdate, this);
+      let texture2 = this._texture;
+      if (texture2 !== texture) {
+        if (texture2 && texture2.dynamic) {
+          texture2.off("update", this.onViewUpdate, this);
         }
-        if (e.dynamic) {
-          e.on("update", this.onViewUpdate, this);
+        if (texture.dynamic) {
+          texture.on("update", this.onViewUpdate, this);
         }
-        this._texture = e;
+        this._texture = texture;
         if (this._width) {
           this._setWidth(this._width, this._texture.orig.width);
         }
@@ -79,14 +79,14 @@ var initSprite = __esm(() => {
       return this.visualBounds;
     }
     updateBounds() {
-      let e = this._anchor;
-      let t = this._texture;
-      let r = this._bounds;
-      let { width: a, height: s } = t.orig;
-      r.minX = -e._x * a;
-      r.maxX = r.minX + a;
-      r.minY = -e._y * s;
-      r.maxY = r.minY + s;
+      let anchor = this._anchor;
+      let texture = this._texture;
+      let bounds = this._bounds;
+      let { width: orig, height: orig2 } = texture.orig;
+      bounds.minX = -anchor._x * orig;
+      bounds.maxX = bounds.minX + orig;
+      bounds.minY = -anchor._y * orig2;
+      bounds.maxY = bounds.minY + orig2;
     }
     destroy(e = false) {
       super.destroy(e);
@@ -112,16 +112,16 @@ var initSprite = __esm(() => {
     get width() {
       return Math.abs(this.scale.x) * this._texture.orig.width;
     }
-    set width(e) {
-      this._setWidth(e, this._texture.orig.width);
-      this._width = e;
+    set width(width) {
+      this._setWidth(width, this._texture.orig.width);
+      this._width = width;
     }
     get height() {
       return Math.abs(this.scale.y) * this._texture.orig.height;
     }
-    set height(e) {
-      this._setHeight(e, this._texture.orig.height);
-      this._height = e;
+    set height(height) {
+      this._setHeight(height, this._texture.orig.height);
+      this._height = height;
     }
     getSize(e) {
       if (!e) {

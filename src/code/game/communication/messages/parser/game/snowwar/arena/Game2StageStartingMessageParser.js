@@ -9,11 +9,11 @@ var Game2StageStartingMessageParser = class {
   flush() {
     return true;
   }
-  parse(e) {
-    this._gameType = e.readInteger();
-    this._roomType = e.readString();
-    this._countDown = e.readInteger();
-    this._gameObjects = new GameObjectsData(e);
+  parse(wrapper) {
+    this._gameType = wrapper.readInteger();
+    this._roomType = wrapper.readString();
+    this._countDown = wrapper.readInteger();
+    this._gameObjects = new GameObjectsData(wrapper);
     return true;
   }
   get gameObjects() {

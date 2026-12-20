@@ -1,6 +1,6 @@
 var RoomSessionWordQuizEvent = class extends RoomSessionEvent {
-  constructor(t, r, a = -1) {
-    super(t, r);
+  constructor(t, roomSession, a = -1) {
+    super(t, roomSession);
     this._id = a;
   }
   static {
@@ -23,49 +23,49 @@ var RoomSessionWordQuizEvent = class extends RoomSessionEvent {
   get pollType() {
     return this._pollType;
   }
-  set pollType(t) {
-    this._pollType = t;
+  set pollType(pollType) {
+    this._pollType = pollType;
   }
   get pollId() {
     return this._pollId;
   }
-  set pollId(t) {
-    this._pollId = t;
+  set pollId(pollId) {
+    this._pollId = pollId;
   }
   get questionId() {
     return this._questionId;
   }
-  set questionId(t) {
-    this._questionId = t;
+  set questionId(questionId) {
+    this._questionId = questionId;
   }
   get duration() {
     return this._duration;
   }
-  set duration(t) {
-    this._duration = t;
+  set duration(duration) {
+    this._duration = duration;
   }
   get question() {
     return this._question;
   }
-  set question(t) {
-    this._question = t;
+  set question(question) {
+    this._question = question;
   }
   get userId() {
     return this._userId;
   }
-  set userId(t) {
-    this._userId = t;
+  set userId(userId) {
+    this._userId = userId;
   }
   get value() {
     return this._value;
   }
-  set value(t) {
-    this._value = t;
+  set value(value) {
+    this._value = value;
   }
   get answerCounts() {
     return this._answerCounts;
   }
-  set answerCounts(t) {
-    this._answerCounts = t;
+  set answerCounts(answerCounts) {
+    this._answerCounts = answerCounts;
   }
 };

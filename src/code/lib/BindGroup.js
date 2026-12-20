@@ -49,31 +49,31 @@ var initBindGroup = __esm(() => {
       return this.resources[e];
     }
     _touch(e) {
-      let t = this.resources;
-      let r = this._resourceKeys;
-      for (let a = 0; a < r.length; a++) {
-        let s = t[r[a]];
+      let resources = this.resources;
+      let resourceKeys = this._resourceKeys;
+      for (let i = 0; i < resourceKeys.length; i++) {
+        let s = resources[resourceKeys[i]];
         if (s) {
           s._gcLastUsed = e;
         }
       }
     }
     destroy() {
-      let e = this.resources;
-      for (let t in e) e[t]?.off?.("change", this.onResourceChange, this);
+      let resources = this.resources;
+      for (let t in resources) resources[t]?.off?.("change", this.onResourceChange, this);
       this.resources = null;
       this._resourceKeysValue = null;
     }
-    onResourceChange(e) {
+    onResourceChange(event) {
       this._dirty = true;
-      if (e.destroyed) {
-        let t = this.resources;
-        for (let r in t)
-          if (t[r] === e) {
-            t[r] = null;
+      if (event.destroyed) {
+        let resources = this.resources;
+        for (let r in resources)
+          if (resources[r] === event) {
+            resources[r] = null;
           }
         warn(
-          `[BindGroup] a '${e._resourceType}' was destroyed while still bound to a shader. Remove it from the shader before destroying it.`,
+          `[BindGroup] a '${event._resourceType}' was destroyed while still bound to a shader. Remove it from the shader before destroying it.`,
         );
       }
     }

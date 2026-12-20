@@ -7,8 +7,8 @@ var GenericEventQueue = class {
   _eventArray = [];
   _index = 0;
   _end = true;
-  constructor(e) {
-    this._eventDispatcher = e;
+  constructor(eventDispatcher) {
+    this._eventDispatcher = eventDispatcher;
   }
   get length() {
     return this._eventArray.length;
@@ -54,7 +54,7 @@ var GenericEventQueue = class {
     this._eventArray.splice(0, this._eventArray.length);
     this._index = 0;
   }
-  eventListener(e) {
-    this._eventArray.push(e);
+  eventListener(event) {
+    this._eventArray.push(event);
   }
 };

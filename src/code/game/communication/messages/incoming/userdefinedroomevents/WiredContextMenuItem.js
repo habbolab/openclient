@@ -1,8 +1,8 @@
 var WiredContextMenuItem = class {
-  constructor(e, t, r) {
+  constructor(e, name, enabled) {
     this.id = e;
-    this.name = t;
-    this.enabled = r;
+    this.name = name;
+    this.enabled = enabled;
   }
   static {
     __name(this, "WiredContextMenuItem");

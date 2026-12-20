@@ -1,7 +1,7 @@
 var PetPreviewCatalogWidget = class PetPreviewCatalogWidget extends CatalogWidget {
-  constructor(t, r) {
+  constructor(t, catalog) {
     super(t);
-    this._catalog = r;
+    this._catalog = catalog;
   }
   static {
     __name(this, "PetPreviewCatalogWidget");
@@ -42,11 +42,11 @@ var PetPreviewCatalogWidget = class PetPreviewCatalogWidget extends CatalogWidge
     if (this._teaserImage != null) {
       this._teaserImagePosition = new FlashPoint(this._teaserImage.x, this._teaserImage.y);
     }
-    let t = this.page?.viewer.catalog;
-    let r = t?.assets.getAssetByName("gridItem");
-    this._gridItemLayout = r?.content ?? null;
-    let a =
-      t?.roomEngine?.getPetImage(
+    let catalog = this.page?.viewer.catalog;
+    let assetByName = catalog?.assets.getAssetByName("gridItem");
+    this._gridItemLayout = assetByName?.content ?? null;
+    let petImage =
+      catalog?.roomEngine?.getPetImage(
         PetPreviewCatalogWidget.DEFAULT_PET_TYPE,
         PetPreviewCatalogWidget.PALETTE_ID,
         PetPreviewCatalogWidget.COLOR,
@@ -56,24 +56,24 @@ var PetPreviewCatalogWidget = class PetPreviewCatalogWidget extends CatalogWidge
         true,
         0,
       ) ?? null;
-    if (a != null) {
-      this.setPreviewImage(a.data, true, new FlashPoint(0, 0));
-      this._previewCallbackId = a.id;
+    if (petImage != null) {
+      this.setPreviewImage(petImage.data, true, new FlashPoint(0, 0));
+      this._previewCallbackId = petImage.id;
     }
     this.events?.addEventListener?.(CatalogWidgetEventEnum.SELECT_PRODUCT, this.onPreviewProduct);
     return true;
   }
-  imageReady(t, r) {
+  imageReady(t, bitmapData) {
     if (!(this.disposed || this.page?.offers == null)) {
       if (this._previewCallbackId === t) {
-        this.setPreviewImage(r, true);
+        this.setPreviewImage(bitmapData, true);
         this._previewCallbackId = 0;
         return;
       }
       for (let a of this.page.offers) {
         let s = a;
         if (s.previewCallbackId === t) {
-          this.setPreviewImage(r, true);
+          this.setPreviewImage(bitmapData, true);
           s.previewCallbackId = 0;
           break;
         }
@@ -82,10 +82,10 @@ var PetPreviewCatalogWidget = class PetPreviewCatalogWidget extends CatalogWidge
   }
   imageFailed(t) {}
   onPreviewProduct = __name((t) => {
-    let r = t.offer;
-    let a = this.page?.viewer.catalog.getProductData(r.localizationId);
-    let s = a != null ? `\${${a.name}}` : `\${${r.localizationId}}`;
-    let o = a != null ? `\${${a.description}}` : `\${${r.localizationId}}`;
+    let offer = t.offer;
+    let productData = this.page?.viewer.catalog.getProductData(offer.localizationId);
+    let s = productData != null ? `\${${productData.name}}` : `\${${offer.localizationId}}`;
+    let o = productData != null ? `\${${productData.description}}` : `\${${offer.localizationId}}`;
     if (this._productName != null) {
       this._productName.caption = s;
     }
@@ -96,7 +96,7 @@ var PetPreviewCatalogWidget = class PetPreviewCatalogWidget extends CatalogWidge
     }
     if (this._catalog != null && this._window != null) {
       this._priceOnProductWindow = this._catalog.utils.showPriceOnProduct(
-        r,
+        offer,
         this._window,
         this._priceOnProductWindow,
         this._teaserImage,
@@ -106,44 +106,45 @@ var PetPreviewCatalogWidget = class PetPreviewCatalogWidget extends CatalogWidge
       );
     }
     let d = null;
-    let c = new FlashPoint(0, 0);
-    if (ProductImageConfiguration.hasProductImage(r.localizationId)) {
-      d = this.getProductImageAsset(ProductImageConfiguration.PRODUCT_IMAGES[r.localizationId]);
+    let flashPoint = new FlashPoint(0, 0);
+    if (ProductImageConfiguration.hasProductImage(offer.localizationId)) {
+      d = this.getProductImageAsset(ProductImageConfiguration.PRODUCT_IMAGES[offer.localizationId]);
     } else {
-      d = this.getOfferPreview(r);
+      d = this.getOfferPreview(offer);
     }
-    this.setPreviewImage(d, true, c);
+    this.setPreviewImage(d, true, flashPoint);
     this._window?.invalidate();
   }, "onPreviewProduct");
   getOfferPreview(t) {
-    let r = this.page?.viewer.catalog?.roomEngine ?? null;
-    let a = t.product;
-    let s = a?.furnitureData;
-    if (a == null || s == null || s.customParams == null || r == null) return null;
-    let d = s.customParams.split(" ");
+    let roomEngine = this.page?.viewer.catalog?.roomEngine ?? null;
+    let product = t.product;
+    let furnitureData = product?.furnitureData;
+    if (product == null || furnitureData == null || furnitureData.customParams == null || roomEngine == null)
+      return null;
+    let d = furnitureData.customParams.split(" ");
     if (d.length < 1) return null;
     let c = parseInt(d[0] ?? "0", 10);
     let f = null;
-    switch (s.category) {
+    switch (furnitureData.category) {
       case FurniCategory.PET_SHAMPOO: {
         if (d.length < 2) break;
         let l = d[1] ?? "";
-        let b = r.getPetColorsByTag(c, l);
+        let petColorsByTag = roomEngine.getPetColorsByTag(c, l);
         let _ = -1;
-        for (let p of b)
+        for (let p of petColorsByTag)
           if (p.breed === PetPreviewCatalogWidget.DEFAULT_BREED) {
             _ = parseInt(p.id, 10);
             break;
           }
         let u = [];
         if (c === PetTypeEnum.HORSE) {
-          let p = r.getPetDefaultPalette(c, "hair");
-          let m = r.getPetDefaultPalette(c, "tail");
-          let v = p != null ? parseInt(p.id, 10) : -1;
-          let w = m != null ? parseInt(m.id, 10) : -1;
+          let petDefaultPalette = roomEngine.getPetDefaultPalette(c, "hair");
+          let petDefaultPalette2 = roomEngine.getPetDefaultPalette(c, "tail");
+          let v = petDefaultPalette != null ? parseInt(petDefaultPalette.id, 10) : -1;
+          let w = petDefaultPalette2 != null ? parseInt(petDefaultPalette2.id, 10) : -1;
           u = [new PetCustomPart(2, -1, v), new PetCustomPart(3, -1, w)];
         }
-        f = r.getPetImage(c, _, PetPreviewCatalogWidget.COLOR, new Vector3d(90, 0, 0), 64, this, true, 0, u);
+        f = roomEngine.getPetImage(c, _, PetPreviewCatalogWidget.COLOR, new Vector3d(90, 0, 0), 64, this, true, 0, u);
         break;
       }
       case FurniCategory.PET_CUSTOM_PART: {
@@ -152,9 +153,9 @@ var PetPreviewCatalogWidget = class PetPreviewCatalogWidget extends CatalogWidge
         let b = (d[2] ?? "").split(",");
         let _ = (d[3] ?? "").split(",");
         let u = [];
-        for (let p = 0; p < l.length; p++)
-          u.push(new PetCustomPart(parseInt(l[p] ?? "-1", 10), parseInt(b[p] ?? "-1", 10), parseInt(_[p] ?? "-1", 10)));
-        f = r.getPetImage(
+        for (let i = 0; i < l.length; i++)
+          u.push(new PetCustomPart(parseInt(l[i] ?? "-1", 10), parseInt(b[i] ?? "-1", 10), parseInt(_[i] ?? "-1", 10)));
+        f = roomEngine.getPetImage(
           c,
           PetPreviewCatalogWidget.PALETTE_ID,
           PetPreviewCatalogWidget.COLOR,
@@ -172,15 +173,15 @@ var PetPreviewCatalogWidget = class PetPreviewCatalogWidget extends CatalogWidge
         let l = (d[1] ?? "").split(",");
         let b = (d[2] ?? "").split(",");
         let _ = [];
-        for (let u = 0; u < l.length; u++)
+        for (let i = 0; i < l.length; i++)
           _.push(
             new PetCustomPart(
-              parseInt(l[u] ?? "-1", 10),
+              parseInt(l[i] ?? "-1", 10),
               PetPreviewCatalogWidget.DEFAULT_PART_ID,
-              parseInt(b[u] ?? "-1", 10),
+              parseInt(b[i] ?? "-1", 10),
             ),
           );
-        f = r.getPetImage(
+        f = roomEngine.getPetImage(
           c,
           PetPreviewCatalogWidget.PALETTE_ID,
           PetPreviewCatalogWidget.COLOR,
@@ -196,7 +197,7 @@ var PetPreviewCatalogWidget = class PetPreviewCatalogWidget extends CatalogWidge
       case FurniCategory.PET_SADDLE: {
         if (d.length < 4) break;
         let l = [new PetCustomPart(parseInt(d[1] ?? "-1", 10), parseInt(d[2] ?? "-1", 10), parseInt(d[3] ?? "-1", 10))];
-        f = r.getPetImage(
+        f = roomEngine.getPetImage(
           c,
           PetPreviewCatalogWidget.PALETTE_ID,
           PetPreviewCatalogWidget.COLOR,
@@ -215,12 +216,12 @@ var PetPreviewCatalogWidget = class PetPreviewCatalogWidget extends CatalogWidge
   getProductImageAsset(t) {
     return this.page?.viewer.catalog?.assets.getAssetByName(t)?.content ?? null;
   }
-  setPreviewImage(t, r, a = null) {
+  setPreviewImage(bitmapData, r, a = null) {
     if (this._teaserImage == null || this.window?.disposed) {
-      t?.dispose();
+      bitmapData?.dispose();
       return;
     }
-    let s = t;
+    let s = bitmapData;
     let o = r;
     if (s == null) {
       s = new BitmapData(1, 1);
@@ -230,8 +231,8 @@ var PetPreviewCatalogWidget = class PetPreviewCatalogWidget extends CatalogWidge
       this._teaserImage.bitmap = new BitmapData(this._teaserImage.width, this._teaserImage.height, true, 16777215);
     }
     this._teaserImage.bitmap.fillRect(this._teaserImage.bitmap.rect, 16777215);
-    let d = new FlashPoint((this._teaserImage.width - s.width) / 2, (this._teaserImage.height - s.height) / 2);
-    this._teaserImage.bitmap.copyPixels(s, s.rect, d, null, null, true);
+    let flashPoint = new FlashPoint((this._teaserImage.width - s.width) / 2, (this._teaserImage.height - s.height) / 2);
+    this._teaserImage.bitmap.copyPixels(s, s.rect, flashPoint, null, null, true);
     this._teaserImage.invalidate();
     this._teaserImage.x = this._teaserImagePosition.x;
     this._teaserImage.y = this._teaserImagePosition.y;

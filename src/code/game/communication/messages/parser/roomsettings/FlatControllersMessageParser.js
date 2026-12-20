@@ -4,10 +4,10 @@ var FlatControllersMessageParser = class {
   }
   _roomId = 0;
   _controllers = [];
-  parse(e) {
-    this._roomId = e.readInteger();
-    let t = e.readInteger();
-    for (let r = 0; r < t; r++) this._controllers.push(new FlatControllerData(e));
+  parse(wrapper) {
+    this._roomId = wrapper.readInteger();
+    let count = wrapper.readInteger();
+    for (let i = 0; i < count; i++) this._controllers.push(new FlatControllerData(wrapper));
     return true;
   }
   flush() {

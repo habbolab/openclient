@@ -12,11 +12,11 @@ var WiredChestController = class WiredChestController extends Component {
   _requestedChestId = 0;
   _activeChestId = 0;
   _messageEvents;
-  constructor(e, r, t = 0, i = null) {
-    super(r, t, i);
-    this._roomEvents = e;
+  constructor(roomEvents, r, t = 0, assetLibraryCollection = null) {
+    super(r, t, assetLibraryCollection);
+    this._roomEvents = roomEvents;
     this._status = WiredChestController.STATUS_CLOSED;
-    this._messageEvents = [new OpenChestMessageEvent((s) => this.onOpenChest(s))];
+    this._messageEvents = [new OpenChestMessageEvent((event) => this.onOpenChest(event))];
     for (let s of this._messageEvents) this.addMessageEvent(s);
     this._subControllers = [new FurniChestSubController(this), new CoinChestSubController(this)];
   }
@@ -24,27 +24,27 @@ var WiredChestController = class WiredChestController extends Component {
     return super.dependencies.concat([
       new ComponentDependency(
         new IIDHabboCommunicationManager(),
-        (e) => {
-          this._communicationManager = e;
+        (communicationManager) => {
+          this._communicationManager = communicationManager;
         },
         true,
       ),
-      new ComponentDependency(new IIDSessionDataManager(), (e) => {
-        this._sessionDataManager = e;
+      new ComponentDependency(new IIDSessionDataManager(), (sessionDataManager) => {
+        this._sessionDataManager = sessionDataManager;
       }),
       new ComponentDependency(new IIDHabboWindowManager(), (e) => {
         this.setWindowManager(e);
       }),
-      new ComponentDependency(new IIDHabboLocalizationManager(), (e) => {
-        this._localizationManager = e;
+      new ComponentDependency(new IIDHabboLocalizationManager(), (localizationManager) => {
+        this._localizationManager = localizationManager;
       }),
-      new ComponentDependency(new IIDHabboCatalog(), (e) => {
-        this._catalog = e;
+      new ComponentDependency(new IIDHabboCatalog(), (catalog) => {
+        this._catalog = catalog;
       }),
       new ComponentDependency(
         new IIDRoomEngine(),
-        (e) => {
-          this._roomEngine = e;
+        (roomEngine) => {
+          this._roomEngine = roomEngine;
         },
         false,
         [
@@ -64,21 +64,21 @@ var WiredChestController = class WiredChestController extends Component {
       ]),
     ]);
   }
-  setWindowManager(e) {
-    this._windowManager = e;
-    if (e != null) {
-      this._chestWrapperView = new WiredChestWrapperView(this, e);
+  setWindowManager(windowManager) {
+    this._windowManager = windowManager;
+    if (windowManager != null) {
+      this._chestWrapperView = new WiredChestWrapperView(this, windowManager);
     }
   }
-  onOpenChest(e) {
-    let r = ClassUtils.getParserAs(e, OpenChestMessageParser);
+  onOpenChest(openChestMessageEvent) {
+    let r = ClassUtils.getParserAs(openChestMessageEvent, OpenChestMessageParser);
     if (r != null) {
       this.open(r.chestId);
     }
   }
-  open(e) {
-    this._requestedChestId = e;
-    this._communicationManager.connection?.send(new OpenChestAndGetContentsMessageComposer(e));
+  open(requestedChestId) {
+    this._requestedChestId = requestedChestId;
+    this._communicationManager.connection?.send(new OpenChestAndGetContentsMessageComposer(requestedChestId));
   }
   close() {
     this._chestWrapperView.hide();
@@ -93,28 +93,29 @@ var WiredChestController = class WiredChestController extends Component {
     this._activeChestId = 0;
     this._status = WiredChestController.STATUS_CLOSED;
   }
-  setOpeningStatus(e) {
+  setOpeningStatus(activeChestId) {
     this._requestedChestId = 0;
-    this._activeChestId = e;
+    this._activeChestId = activeChestId;
     this._status = WiredChestController.STATUS_OPENING;
   }
-  setOpenStatus(e, r) {
+  setOpenStatus(activeChestId, coinChestSubController) {
     this._requestedChestId = 0;
-    this._activeChestId = e;
+    this._activeChestId = activeChestId;
     this._status = WiredChestController.STATUS_OPEN;
-    let t = this._roomEngine.getRoomObject(
+    let roomObject = this._roomEngine.getRoomObject(
       this._roomEngine.activeRoomId,
       this._activeChestId,
       RoomObjectCategoryEnum.OBJECT_CATEGORY_FURNITURE,
     );
-    if (t == null || t.getModel() == null) {
+    if (roomObject == null || roomObject.getModel() == null) {
       this._chestWrapperView.hide();
       return;
     }
     let s =
-      t.getModel().getNumber(RoomObjectVariableEnum.FURNITURE_OWNER_ID) === this._roomEvents.sessionDataManager.userId;
-    let o = this._roomEvents.roomSession.isRoomOwner;
-    this._chestWrapperView.show(r, t, this._activeChestId, s, o);
+      roomObject.getModel().getNumber(RoomObjectVariableEnum.FURNITURE_OWNER_ID) ===
+      this._roomEvents.sessionDataManager.userId;
+    let isRoomOwner = this._roomEvents.roomSession.isRoomOwner;
+    this._chestWrapperView.show(coinChestSubController, roomObject, this._activeChestId, s, isRoomOwner);
   }
   get status() {
     return this._status;
@@ -150,11 +151,11 @@ var WiredChestController = class WiredChestController extends Component {
   get requestedChestId() {
     return this._requestedChestId;
   }
-  addMessageEvent(e) {
-    this._communicationManager?.addHabboConnectionMessageEvent(e);
+  addMessageEvent(messageEvent) {
+    this._communicationManager?.addHabboConnectionMessageEvent(messageEvent);
   }
-  removeMessageEvent(e) {
-    this._communicationManager?.removeHabboConnectionMessageEvent(e);
+  removeMessageEvent(messageEvent) {
+    this._communicationManager?.removeHabboConnectionMessageEvent(messageEvent);
   }
   roomEventHandler = __name((e) => {
     if (e.type === RoomEngineEvent.ROOM_DISPOSED) {
@@ -179,8 +180,8 @@ var WiredChestController = class WiredChestController extends Component {
     for (let r of this._subControllers) if (r.type === e) return r;
     return null;
   }
-  send(e) {
-    this._communicationManager.connection?.send(e);
+  send(messageComposer) {
+    this._communicationManager.connection?.send(messageComposer);
   }
   get communicationManager() {
     return this._communicationManager;

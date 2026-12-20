@@ -1,7 +1,7 @@
 var RoomWidgetOpenInventoryMessage = class RoomWidgetOpenInventoryMessage extends RoomWidgetMessage {
-  constructor(t) {
+  constructor(inventoryType) {
     super(RoomWidgetOpenInventoryMessage.WIDGET_MESSAGE_OPEN_INVENTORY);
-    this.inventoryType = t;
+    this.inventoryType = inventoryType;
   }
   static {
     __name(this, "RoomWidgetOpenInventoryMessage");

@@ -7,15 +7,15 @@ var PerkAllowancesMessageParser = class {
     this._perks = null;
     return true;
   }
-  parse(e) {
+  parse(wrapper) {
     this._perks = [];
-    let t = e.readInteger();
-    for (let r = 0; r < t; r++) {
-      let a = new Perk();
-      a.code = e.readString();
-      a.errorMessage = e.readString();
-      a.isAllowed = e.readBoolean();
-      this._perks.push(a);
+    let count = wrapper.readInteger();
+    for (let i = 0; i < count; i++) {
+      let perk = new Perk();
+      perk.code = wrapper.readString();
+      perk.errorMessage = wrapper.readString();
+      perk.isAllowed = wrapper.readBoolean();
+      this._perks.push(perk);
     }
     return true;
   }
@@ -23,8 +23,8 @@ var PerkAllowancesMessageParser = class {
     return this._perks ?? [];
   }
   isPerkAllowed(e) {
-    let t = this.getPerk(e);
-    return t != null && t.isAllowed;
+    let perk = this.getPerk(e);
+    return perk != null && perk.isAllowed;
   }
   getPerk(e) {
     for (let t of this._perks ?? []) if (t.code === e) return t;

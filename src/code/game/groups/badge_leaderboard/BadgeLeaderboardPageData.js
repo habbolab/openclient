@@ -1,11 +1,11 @@
 var BadgeLeaderboardPageData = class {
-  constructor(e, t, r, a, s, o) {
-    this._type = e;
-    this._rarity = t;
-    this._page = r;
-    this._totalEntries = a;
-    this._entries = s;
-    this._ownEntry = o;
+  constructor(type, rarity, page, totalEntries, entries, ownEntry) {
+    this._type = type;
+    this._rarity = rarity;
+    this._page = page;
+    this._totalEntries = totalEntries;
+    this._entries = entries;
+    this._ownEntry = ownEntry;
   }
   static {
     __name(this, "BadgeLeaderboardPageData");

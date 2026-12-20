@@ -1,16 +1,22 @@
 var ClubBuyItem = class {
-  constructor(e, t) {
-    this._offer = e;
-    this._page = t;
-    let r = this.catalog;
-    let a = this.getAssetXML(this._offer.vip ? "club_buy_vip_item" : "club_buy_hc_item");
-    if (r == null || a == null || ((this._window = r.windowManager.buildFromXML(a)), this._window == null)) return;
-    let s = r.localization;
-    s?.registerParameter("catalog.club.item.header", "months", String(this._offer.months));
+  constructor(offer, page) {
+    this._offer = offer;
+    this._page = page;
+    let catalog = this.catalog;
+    let assetXML = this.getAssetXML(this._offer.vip ? "club_buy_vip_item" : "club_buy_hc_item");
+    if (
+      catalog == null ||
+      assetXML == null ||
+      ((this._window = catalog.windowManager.buildFromXML(assetXML)), this._window == null)
+    )
+      return;
+    let localization = catalog.localization;
+    localization?.registerParameter("catalog.club.item.header", "months", String(this._offer.months));
     this._window.findChildByName("item_header").caption =
-      s?.getLocalizationRaw("catalog.club.item.header")?.value ?? "";
-    s?.registerParameter("catalog.club.price", "price", String(this._offer.priceCredits));
-    this._window.findChildByName("item_price").caption = s?.getLocalizationRaw("catalog.club.price")?.value ?? "";
+      localization?.getLocalizationRaw("catalog.club.item.header")?.value ?? "";
+    localization?.registerParameter("catalog.club.price", "price", String(this._offer.priceCredits));
+    this._window.findChildByName("item_price").caption =
+      localization?.getLocalizationRaw("catalog.club.price")?.value ?? "";
     this._window.findChildByName("item_buy")?.addEventListener(WindowMouseEvent.CLICK, this.onBuy);
   }
   static {
@@ -28,8 +34,8 @@ var ClubBuyItem = class {
     return this._page.viewer.catalog;
   }
   onBuy = __name(() => {
-    let e = this.catalog;
-    e?.showPurchaseConfirmation(this._offer, this._page.pageId, "", 1, null);
+    let catalog = this.catalog;
+    catalog?.showPurchaseConfirmation(this._offer, this._page.pageId, "", 1, null);
   }, "onBuy");
   getAssetXML(e) {
     return this.catalog?.assets.getAssetByName(e)?.content ?? null;

@@ -30,17 +30,17 @@ __name(calcCFFSubroutineBias, "calcCFFSubroutineBias");
 function parseCFFIndex(i, e, t) {
   var r = [];
   var a = [];
-  var s = opentypeParse.getCard16(i, e);
+  var card16 = opentypeParse.getCard16(i, e);
   var o;
   var d;
-  if (s !== 0) {
-    var c = opentypeParse.getByte(i, e + 2);
-    o = e + (s + 1) * c + 2;
-    for (var f = e + 3, l = 0; l < s + 1; l += 1) {
-      r.push(opentypeParse.getOffset(i, f, c));
-      f += c;
+  if (card16 !== 0) {
+    var byte = opentypeParse.getByte(i, e + 2);
+    o = e + (card16 + 1) * byte + 2;
+    for (var f = e + 3, l = 0; l < card16 + 1; l += 1) {
+      r.push(opentypeParse.getOffset(i, f, byte));
+      f += byte;
     }
-    d = o + r[s];
+    d = o + r[card16];
   } else d = e + 2;
   for (var b = 0; b < r.length - 1; b += 1) {
     var _ = opentypeParse.getBytes(i, o + r[b], o + r[b + 1]);
@@ -54,27 +54,27 @@ function parseCFFIndex(i, e, t) {
 __name(parseCFFIndex, "parseCFFIndex");
 function parseCFFIndexLowMemory(i, e) {
   var t = [];
-  var r = opentypeParse.getCard16(i, e);
+  var card16 = opentypeParse.getCard16(i, e);
   var a;
   var s;
-  if (r !== 0) {
-    var o = opentypeParse.getByte(i, e + 2);
-    a = e + (r + 1) * o + 2;
-    for (var d = e + 3, c = 0; c < r + 1; c += 1) {
-      t.push(opentypeParse.getOffset(i, d, o));
-      d += o;
+  if (card16 !== 0) {
+    var byte = opentypeParse.getByte(i, e + 2);
+    a = e + (card16 + 1) * byte + 2;
+    for (var d = e + 3, c = 0; c < card16 + 1; c += 1) {
+      t.push(opentypeParse.getOffset(i, d, byte));
+      d += byte;
     }
-    s = a + t[r];
+    s = a + t[card16];
   } else s = e + 2;
   return { offsets: t, startOffset: e, endOffset: s };
 }
 __name(parseCFFIndexLowMemory, "parseCFFIndexLowMemory");
 function getCffIndexObject(i, e, t, r, a) {
-  var s = opentypeParse.getCard16(t, r);
+  var card16 = opentypeParse.getCard16(t, r);
   var o = 0;
-  if (s !== 0) {
-    var d = opentypeParse.getByte(t, r + 2);
-    o = r + (s + 1) * d + 2;
+  if (card16 !== 0) {
+    var byte = opentypeParse.getByte(t, r + 2);
+    o = r + (card16 + 1) * byte + 2;
   }
   var c = opentypeParse.getBytes(t, o + e[i], o + e[i + 1]);
   if (a) {

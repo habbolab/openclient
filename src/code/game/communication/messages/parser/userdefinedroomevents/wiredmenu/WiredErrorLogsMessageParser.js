@@ -7,10 +7,10 @@ var WiredErrorLogsMessageParser = class {
     this._errors = null;
     return true;
   }
-  parse(e) {
+  parse(wrapper) {
     this._errors = [];
-    let t = e.readInteger();
-    for (let r = 0; r < t; r += 1) this._errors.push(new WiredErrorData(e));
+    let count = wrapper.readInteger();
+    for (let i = 0; i < count; i += 1) this._errors.push(new WiredErrorData(wrapper));
     return true;
   }
   get errors() {

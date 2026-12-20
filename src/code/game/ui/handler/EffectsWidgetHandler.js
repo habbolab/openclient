@@ -11,17 +11,17 @@ var EffectsWidgetHandler = class {
   get type() {
     return RoomWidgetEnum.EFFECTS;
   }
-  set widget(e) {
-    this._widget = e;
+  set widget(widget) {
+    this._widget = widget;
   }
-  set container(e) {
+  set container(container) {
     if (this._container?.inventory != null) {
       this._container.inventory.events.removeEventListener?.(
         HabboInventoryEffectsEvent.EFFECTS_CHANGED,
         this.onEffectsChanged,
       );
     }
-    this._container = e;
+    this._container = container;
     if (this._container?.inventory != null) {
       this._container.inventory.events.addEventListener?.(
         HabboInventoryEffectsEvent.EFFECTS_CHANGED,
@@ -48,15 +48,15 @@ var EffectsWidgetHandler = class {
   getProcessedEvents() {
     return [];
   }
-  processWidgetMessage(e) {
-    if (e == null) return null;
-    switch (e.type) {
+  processWidgetMessage(roomWidgetMessage) {
+    if (roomWidgetMessage == null) return null;
+    switch (roomWidgetMessage.type) {
       case RoomWidgetRequestWidgetMessage.REQUEST_EFFECTS:
         this._widget?.open();
         break;
     }
     return null;
   }
-  processEvent(e) {}
+  processEvent(event) {}
   update() {}
 };

@@ -11,8 +11,8 @@ var GuideTicketCreationResultMessageParser = class GuideTicketCreationResultMess
     this._result = -1;
     return true;
   }
-  parse(e) {
-    this._result = e.readInteger();
+  parse(wrapper) {
+    this._result = wrapper.readInteger();
     return true;
   }
   get localizationCode() {

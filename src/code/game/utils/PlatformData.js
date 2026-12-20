@@ -26,8 +26,8 @@ var PlatformData = class PlatformData {
       PlatformData._initialized = true;
     }
   }
-  static set nativeApplicationProxy(e) {
-    PlatformData._nativeApplicationProxy = e;
+  static set nativeApplicationProxy(nativeApplicationProxy) {
+    PlatformData._nativeApplicationProxy = nativeApplicationProxy;
   }
   static get nativeApplicationProxy() {
     return PlatformData._nativeApplicationProxy;

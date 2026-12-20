@@ -1,14 +1,25 @@
 var WiredUIEditableField = class {
-  constructor(e, t, r, a, s, o, d, c, f, l) {
-    this._presets = t;
-    this._parent = r;
-    this._target = a;
-    this._r89c707ffd9ff84 = s;
-    this._maxLength = o;
-    this._r377612fc9dc732 = d;
-    this._r66278a62574d08 = c;
-    this._r7f2d88aac1c0c2 = f;
-    this._r71a1a3348c36b2 = l;
+  constructor(
+    e,
+    presets,
+    parent,
+    target,
+    r89c707ffd9ff84,
+    maxLength,
+    r377612fc9dc732,
+    r66278a62574d08,
+    r7f2d88aac1c0c2,
+    r71a1a3348c36b2,
+  ) {
+    this._presets = presets;
+    this._parent = parent;
+    this._target = target;
+    this._r89c707ffd9ff84 = r89c707ffd9ff84;
+    this._maxLength = maxLength;
+    this._r377612fc9dc732 = r377612fc9dc732;
+    this._r66278a62574d08 = r66278a62574d08;
+    this._r7f2d88aac1c0c2 = r7f2d88aac1c0c2;
+    this._r71a1a3348c36b2 = r71a1a3348c36b2;
     this._region = e.windowManager.createWindow(
       "edit_" + this._target.name,
       "",
@@ -54,19 +65,19 @@ var WiredUIEditableField = class {
   get inputField() {
     return this._input.window.findChildByName("field");
   }
-  update(e, t) {
-    this._value = e;
+  update(value, t) {
+    this._value = value;
     this._region.visible = t && !this._editing;
     if (!t) {
       this._hovered = false;
     }
-    let r = new FlashPoint();
-    let a = new FlashPoint();
-    this._target.getGlobalPosition(r);
-    this._parent.getGlobalPosition(a);
+    let flashPoint = new FlashPoint();
+    let flashPoint2 = new FlashPoint();
+    this._target.getGlobalPosition(flashPoint);
+    this._parent.getGlobalPosition(flashPoint2);
     this._region.rectangle = new FlashRectangle(
-      r.x - a.x,
-      r.y - a.y,
+      flashPoint.x - flashPoint2.x,
+      flashPoint.y - flashPoint2.y,
       this._target.width,
       Math.max(22, this._target.height),
     );
@@ -162,33 +173,33 @@ var WiredUIEditableField = class {
     }
   }, "onWheel");
   _ra0ece57ad19ce6() {
-    let e = this._input.window;
-    let t = this.inputField;
-    let r = t.parent;
-    e.setParamFlag(WindowParam.WINDOW_PARAM_RESIZE_TO_ACCOMMODATE_CHILDREN, false);
-    t.setParamFlag(WindowParam.WINDOW_PARAM_RELATIVE_SCALE_CENTER, false);
-    e.addChild(t);
-    r.visible = false;
-    t.textStyle = this.buttonLabel.textStyle;
-    t.autoSize = "none";
-    t.margins.left = t.margins.right = t.margins.top = t.margins.bottom = 0;
-    let a = t.defaultTextFormat;
-    a.align = "center";
-    t.defaultTextFormat = a;
+    let window = this._input.window;
+    let inputField = this.inputField;
+    let parent = inputField.parent;
+    window.setParamFlag(WindowParam.WINDOW_PARAM_RESIZE_TO_ACCOMMODATE_CHILDREN, false);
+    inputField.setParamFlag(WindowParam.WINDOW_PARAM_RELATIVE_SCALE_CENTER, false);
+    window.addChild(inputField);
+    parent.visible = false;
+    inputField.textStyle = this.buttonLabel.textStyle;
+    inputField.autoSize = "none";
+    inputField.margins.left = inputField.margins.right = inputField.margins.top = inputField.margins.bottom = 0;
+    let defaultTextFormat = inputField.defaultTextFormat;
+    defaultTextFormat.align = "center";
+    inputField.defaultTextFormat = defaultTextFormat;
     this._r1fca310b3f3615 = this._presets.createLayout("container_view");
     this._r1fca310b3f3615.background = true;
     this._r1fca310b3f3615.color = (4278190080 | this._presets.wiredStyle.frameColor) >>> 0;
-    e.addChild(this._r1fca310b3f3615);
+    window.addChild(this._r1fca310b3f3615);
   }
   _rbb5effd84a2cb1() {
     if (this._r2fce97c03bfe7a) {
       this._input.window.rectangle = this._region.rectangle;
-      let e = this.inputField;
-      e.rectangle = new FlashRectangle(
+      let inputField = this.inputField;
+      inputField.rectangle = new FlashRectangle(
         8,
-        Math.floor((this._region.height - e.height) / 2),
+        Math.floor((this._region.height - inputField.height) / 2),
         this._region.width - 16,
-        e.height,
+        inputField.height,
       );
       this._r1fca310b3f3615.rectangle = new FlashRectangle(8, this._region.height - 5, this._region.width - 16, 1);
     } else {
@@ -205,29 +216,29 @@ var WiredUIEditableField = class {
   }
   get _r3e8d41f9a28291() {
     if (!this._r91abebc10b2b33) return this._region.width;
-    let e = this.inputField;
-    let t = e.parent.width - e.width + e.margins.left + e.margins.right + 4;
-    let r = Math.max(this._region.width, Math.ceil(e.textWidth) + t);
+    let inputField = this.inputField;
+    let t = inputField.parent.width - inputField.width + inputField.margins.left + inputField.margins.right + 4;
+    let r = Math.max(this._region.width, Math.ceil(inputField.textWidth) + t);
     let a = this._parent.width - 8;
     let s = this._target.tags.includes("_TITLE") ? this._parent.findChildByTag("close") : null;
     if (s) {
-      let o = new FlashPoint();
-      let d = new FlashPoint();
-      s.getGlobalPosition(o);
-      this._parent.getGlobalPosition(d);
-      a = Math.min(a, o.x - d.x - 6);
+      let flashPoint = new FlashPoint();
+      let flashPoint2 = new FlashPoint();
+      s.getGlobalPosition(flashPoint);
+      this._parent.getGlobalPosition(flashPoint2);
+      a = Math.min(a, flashPoint.x - flashPoint2.x - 6);
     }
     return Math.min(r, a - this._region.x);
   }
   _ra4e4da3dce171d(e) {
     return this._editing && this._input.window.windowIsChild(e);
   }
-  set editable(e) {
-    this._editable = e;
-    this._region.interactiveCursorDisabled = !e;
-    this._region.toolTipCaption = e ? "${wired.ui.editor.edit}" : "";
+  set editable(editable) {
+    this._editable = editable;
+    this._region.interactiveCursorDisabled = !editable;
+    this._region.toolTipCaption = editable ? "${wired.ui.editor.edit}" : "";
     if (this._input) {
-      WindowUtils.disableSection(this._input.window, !e);
+      WindowUtils.disableSection(this._input.window, !editable);
     }
   }
   dispose() {

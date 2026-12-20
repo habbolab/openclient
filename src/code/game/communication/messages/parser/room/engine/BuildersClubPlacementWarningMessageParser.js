@@ -39,15 +39,17 @@ var BuildersClubPlacementWarningMessageParser = class BuildersClubPlacementWarni
   flush() {
     return true;
   }
-  parse(e) {
-    return e
-      ? ((this._typeCode = e.readInteger()),
-        (this._pageId = e.readInteger()),
-        (this._offerId = e.readInteger()),
-        (this._extraParam = e.readString()),
+  parse(wrapper) {
+    return wrapper
+      ? ((this._typeCode = wrapper.readInteger()),
+        (this._pageId = wrapper.readInteger()),
+        (this._offerId = wrapper.readInteger()),
+        (this._extraParam = wrapper.readString()),
         this._typeCode === BuildersClubPlacementWarningMessageParser.PLACEMENT_TYPE_FLOOR
-          ? ((this._x = e.readInteger()), (this._y = e.readInteger()), (this._direction = e.readInteger()))
-          : (this._wallLocation = e.readString()),
+          ? ((this._x = wrapper.readInteger()),
+            (this._y = wrapper.readInteger()),
+            (this._direction = wrapper.readInteger()))
+          : (this._wallLocation = wrapper.readString()),
         true)
       : false;
   }

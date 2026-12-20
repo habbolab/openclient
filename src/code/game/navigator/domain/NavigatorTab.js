@@ -1,10 +1,10 @@
 var NavigatorTab = class {
-  constructor(e, t, r, a, s = 1) {
-    this._navigator = e;
+  constructor(navigator, t, defaultSearchType, tabPageDecorator, searchMsg = 1) {
+    this._navigator = navigator;
     this._id = t;
-    this._defaultSearchType = r;
-    this._tabPageDecorator = a;
-    this._searchMsg = s;
+    this._defaultSearchType = defaultSearchType;
+    this._tabPageDecorator = tabPageDecorator;
+    this._searchMsg = searchMsg;
   }
   static {
     __name(this, "Tab");
@@ -17,8 +17,8 @@ var NavigatorTab = class {
     }
     this._navigator.mainViewCtrl?.startSearch(this._id, this._defaultSearchType, "-1", this._searchMsg);
   }
-  set selected(e) {
-    this._selected = e;
+  set selected(selected) {
+    this._selected = selected;
   }
   get id() {
     return this._id;
@@ -38,7 +38,7 @@ var NavigatorTab = class {
   get button() {
     return this._button;
   }
-  set button(e) {
-    this._button = e;
+  set button(button) {
+    this._button = button;
   }
 };

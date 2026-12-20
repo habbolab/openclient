@@ -11,7 +11,7 @@ var initFilterEffect = __esm(() => {
       this.priority = 1;
     }
     destroy() {
-      for (let e = 0; e < this.filters.length; e++) this.filters[e].destroy();
+      for (let i = 0; i < this.filters.length; i++) this.filters[i].destroy();
       this.filters = null;
       this.filterArea = null;
     }

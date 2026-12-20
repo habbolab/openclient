@@ -4,9 +4,9 @@ var SessionDataPreferencesEvent = class SessionDataPreferencesEvent extends Flas
   }
   static UPDATED = "APUE_UPDATED";
   _uiFlags;
-  constructor(e, t = false, r = false) {
+  constructor(uiFlags, t = false, r = false) {
     super(SessionDataPreferencesEvent.UPDATED, t, r);
-    this._uiFlags = e;
+    this._uiFlags = uiFlags;
   }
   get uiFlags() {
     return this._uiFlags;

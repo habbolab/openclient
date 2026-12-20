@@ -5,8 +5,8 @@ var DoorbellWidget = class DoorbellWidget extends RoomWidgetBase {
   static MAX_USERS_ON_DOORBELL_LIST = 50;
   _users = [];
   _view;
-  constructor(e, t, r, a) {
-    super(e, t, r, a);
+  constructor(roomWidgetHandler, windowManagerComponent, assetLibraryCollection, localizationManager) {
+    super(roomWidgetHandler, windowManagerComponent, assetLibraryCollection, localizationManager);
     this._view = new DoorbellView(this);
   }
   get mainWindow() {
@@ -23,19 +23,19 @@ var DoorbellWidget = class DoorbellWidget extends RoomWidgetBase {
       super.dispose();
     }
   }
-  registerUpdateEvents(e) {
-    if (e != null) {
-      e.addEventListener?.(RoomWidgetDoorbellEvent.RINGING, this.onDoorbellRinging);
-      e.addEventListener?.(RoomWidgetDoorbellEvent.REJECTED, this.onDoorbellHandled);
-      e.addEventListener?.(RoomWidgetDoorbellEvent.ACCEPTED, this.onDoorbellHandled);
-      super.registerUpdateEvents(e);
+  registerUpdateEvents(eventDispatcher) {
+    if (eventDispatcher != null) {
+      eventDispatcher.addEventListener?.(RoomWidgetDoorbellEvent.RINGING, this.onDoorbellRinging);
+      eventDispatcher.addEventListener?.(RoomWidgetDoorbellEvent.REJECTED, this.onDoorbellHandled);
+      eventDispatcher.addEventListener?.(RoomWidgetDoorbellEvent.ACCEPTED, this.onDoorbellHandled);
+      super.registerUpdateEvents(eventDispatcher);
     }
   }
-  unregisterUpdateEvents(e) {
-    if (e != null) {
-      e.removeEventListener?.(RoomWidgetDoorbellEvent.RINGING, this.onDoorbellRinging);
-      e.removeEventListener?.(RoomWidgetDoorbellEvent.REJECTED, this.onDoorbellHandled);
-      e.removeEventListener?.(RoomWidgetDoorbellEvent.ACCEPTED, this.onDoorbellHandled);
+  unregisterUpdateEvents(eventDispatcher) {
+    if (eventDispatcher != null) {
+      eventDispatcher.removeEventListener?.(RoomWidgetDoorbellEvent.RINGING, this.onDoorbellRinging);
+      eventDispatcher.removeEventListener?.(RoomWidgetDoorbellEvent.REJECTED, this.onDoorbellHandled);
+      eventDispatcher.removeEventListener?.(RoomWidgetDoorbellEvent.ACCEPTED, this.onDoorbellHandled);
     }
   }
   addUser(e) {
@@ -48,10 +48,10 @@ var DoorbellWidget = class DoorbellWidget extends RoomWidgetBase {
       this._view?.update();
     }
   }
-  removeUser(e) {
-    let t = this._users.indexOf(e);
-    if (t !== -1) {
-      this._users.splice(t, 1);
+  removeUser(user) {
+    let index = this._users.indexOf(user);
+    if (index !== -1) {
+      this._users.splice(index, 1);
       this._view?.update();
     }
   }

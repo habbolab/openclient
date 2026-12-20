@@ -2,66 +2,66 @@ var RoomAdListCtrl = class extends GuestRoomListCtrl {
   static {
     __name(this, "RoomAdListCtrl");
   }
-  constructor(e, t, r) {
-    super(e, t, r);
+  constructor(navigator, t, r) {
+    super(navigator, t, r);
   }
   getListEntry(e) {
-    let t = this.navigator?.getXmlWindow("grs_room_ads_details_phase_one");
-    if (t == null) throw new Error("Failed to build room ad entry");
-    t.background = true;
-    t.id = e;
-    t.addEventListener(WindowMouseEvent.MOVE, this.onRowMouseMove);
-    t.addEventListener(WindowMouseEvent.OVER, this.onRowMouseOver);
-    t.addEventListener(WindowMouseEvent.OUT, this.onRowMouseOut);
-    t.addEventListener(WindowMouseEvent.CLICK, this.onRowMouseClick);
-    t.setParamFlag(HabboWindowParam.INPUT_EVENT_PROCESSOR, true);
-    t.setParamFlag(HabboWindowParam.RELATIVE_HORIZONTAL_SCALE_STRECH, true);
-    t.color = this.getBgColor(e);
-    return t;
+    let xmlWindow = this.navigator?.getXmlWindow("grs_room_ads_details_phase_one");
+    if (xmlWindow == null) throw new Error("Failed to build room ad entry");
+    xmlWindow.background = true;
+    xmlWindow.id = e;
+    xmlWindow.addEventListener(WindowMouseEvent.MOVE, this.onRowMouseMove);
+    xmlWindow.addEventListener(WindowMouseEvent.OVER, this.onRowMouseOver);
+    xmlWindow.addEventListener(WindowMouseEvent.OUT, this.onRowMouseOut);
+    xmlWindow.addEventListener(WindowMouseEvent.CLICK, this.onRowMouseClick);
+    xmlWindow.setParamFlag(HabboWindowParam.INPUT_EVENT_PROCESSOR, true);
+    xmlWindow.setParamFlag(HabboWindowParam.RELATIVE_HORIZONTAL_SCALE_STRECH, true);
+    xmlWindow.color = this.getBgColor(e);
+    return xmlWindow;
   }
-  refreshEntryDetails(e, t) {
+  refreshEntryDetails(e, guestRoomData) {
     e.visible = true;
-    let r = e.getChildByName("adname");
-    if (r != null) {
-      r.visible = true;
-      NavigatorUtil.cutTextToWidth(r, t.roomAdName, e.width);
+    let childByName = e.getChildByName("adname");
+    if (childByName != null) {
+      childByName.visible = true;
+      NavigatorUtil.cutTextToWidth(childByName, guestRoomData.roomAdName, e.width);
     }
     this.navigator?.refreshButton(
       e,
       "doormode_doorbell_small",
-      t.doorMode === RoomSettingsFlatInfo.DOORMODE_CLOSED,
+      guestRoomData.doorMode === RoomSettingsFlatInfo.DOORMODE_CLOSED,
       null,
       0,
     );
     this.navigator?.refreshButton(
       e,
       "doormode_password_small",
-      t.doorMode === RoomSettingsFlatInfo.DOORMODE_PASSWORD,
+      guestRoomData.doorMode === RoomSettingsFlatInfo.DOORMODE_PASSWORD,
       null,
       0,
     );
     this.navigator?.refreshButton(
       e,
       "doormode_invisible_small",
-      t.doorMode === RoomSettingsFlatInfo.DOORMODE_INVISIBLE,
+      guestRoomData.doorMode === RoomSettingsFlatInfo.DOORMODE_INVISIBLE,
       null,
       0,
     );
     this._userCountRenderer.refreshUserCount(
-      t.maxUserCount,
+      guestRoomData.maxUserCount,
       e,
-      t.userCount,
+      guestRoomData.userCount,
       "${navigator.usercounttooltip.users}",
       308,
       2,
     );
   }
-  onMouseClick(e) {
-    let t = e.target;
-    let r = t == null ? null : this.getRooms()[t.id];
+  onMouseClick(windowEvent) {
+    let target = windowEvent.target;
+    let r = target == null ? null : this.getRooms()[target.id];
     if (r != null) {
       this.navigator?.send(new RoomAdEventTabAdClickedComposer(r.flatId, r.roomAdName, r.roomAdExpiresInMin));
     }
-    super.onMouseClick(e);
+    super.onMouseClick(windowEvent);
   }
 };

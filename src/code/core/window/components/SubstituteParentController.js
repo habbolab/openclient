@@ -14,19 +14,19 @@ var SubstituteParentController = class extends WindowController {
   setupGraphicsContext() {
     return null;
   }
-  addChild(e) {
-    this._children.push(e);
-    return e;
+  addChild(windowModel) {
+    this._children.push(windowModel);
+    return windowModel;
   }
-  addChildAt(e, t) {
-    let r = e;
-    let a = r.parent;
-    if (a !== null) {
-      a.removeChild(r);
+  addChildAt(windowModel, t) {
+    let r = windowModel;
+    let parent = r.parent;
+    if (parent !== null) {
+      parent.removeChild(r);
     }
-    this._children.splice(t, 0, e);
+    this._children.splice(t, 0, windowModel);
     r.parent = this;
-    return e;
+    return windowModel;
   }
   getChildAt(e) {
     return this._children && e < this._children.length ? this._children[e] : null;
@@ -47,21 +47,21 @@ var SubstituteParentController = class extends WindowController {
     if (this._children) {
       for (let t of this._children) if (t.name === e) return t;
       for (let t of this._children) {
-        let r = t.findChildByName(e);
-        if (r) return r;
+        let childByName = t.findChildByName(e);
+        if (childByName) return childByName;
       }
     }
     return null;
   }
-  removeChild(e) {
-    let t = this._children.indexOf(e);
-    return t > -1 ? (this._children.splice(t, 1), (e.parent = null), e) : null;
+  removeChild(windowModel) {
+    let index = this._children.indexOf(windowModel);
+    return index > -1 ? (this._children.splice(index, 1), (windowModel.parent = null), windowModel) : null;
   }
-  setChildIndex(e, t) {
-    let r = this._children.indexOf(e);
-    if (r > -1 && t !== r) {
-      this._children.splice(r, 1);
-      this._children.splice(t, 0, e);
+  setChildIndex(windowModel, t) {
+    let index = this._children.indexOf(windowModel);
+    if (index > -1 && t !== index) {
+      this._children.splice(index, 1);
+      this._children.splice(t, 0, windowModel);
     }
   }
   swapChildren(e, t) {

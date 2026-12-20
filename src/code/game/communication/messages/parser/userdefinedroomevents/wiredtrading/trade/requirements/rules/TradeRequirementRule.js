@@ -3,13 +3,13 @@ var TradeRequirementRule = class TradeRequirementRule {
     __name(this, "TradeRequirementRule");
   }
   _nodes;
-  constructor(e) {
-    this._nodes = e;
+  constructor(nodes) {
+    this._nodes = nodes;
   }
-  static readFromMessage(e) {
+  static readFromMessage(wrapper) {
     let t = [];
-    let r = e.readInteger();
-    for (let a = 0; a < r; a += 1) t.push(TradeRequirementNode.readFromMessage(e));
+    let count = wrapper.readInteger();
+    for (let i = 0; i < count; i += 1) t.push(TradeRequirementNode.readFromMessage(wrapper));
     return new TradeRequirementRule(t);
   }
   get nodes() {

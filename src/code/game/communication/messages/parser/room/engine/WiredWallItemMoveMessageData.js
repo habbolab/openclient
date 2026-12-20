@@ -13,18 +13,30 @@ var WiredWallItemMoveMessageData = class {
   _newOffsetX;
   _newOffsetY;
   _animationTime;
-  constructor(e, t, r, a, s, o, d, c, f, l, b) {
-    this._itemId = e;
-    this._isDirectionRight = t;
-    this._oldWallX = r;
-    this._oldWallY = a;
-    this._oldOffsetX = s;
-    this._oldOffsetY = o;
-    this._newWallX = d;
-    this._newWallY = c;
-    this._newOffsetX = f;
-    this._newOffsetY = l;
-    this._animationTime = b;
+  constructor(
+    itemId,
+    isDirectionRight,
+    oldWallX,
+    oldWallY,
+    oldOffsetX,
+    oldOffsetY,
+    newWallX,
+    newWallY,
+    newOffsetX,
+    newOffsetY,
+    animationTime,
+  ) {
+    this._itemId = itemId;
+    this._isDirectionRight = isDirectionRight;
+    this._oldWallX = oldWallX;
+    this._oldWallY = oldWallY;
+    this._oldOffsetX = oldOffsetX;
+    this._oldOffsetY = oldOffsetY;
+    this._newWallX = newWallX;
+    this._newWallY = newWallY;
+    this._newOffsetX = newOffsetX;
+    this._newOffsetY = newOffsetY;
+    this._animationTime = animationTime;
   }
   get itemId() {
     return this._itemId;

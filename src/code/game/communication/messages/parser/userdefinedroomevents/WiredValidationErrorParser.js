@@ -9,11 +9,11 @@ var WiredValidationErrorParser = class {
     this._parameters = null;
     return true;
   }
-  parse(e) {
-    this._localizationKey = e.readString();
+  parse(wrapper) {
+    this._localizationKey = wrapper.readString();
     this._parameters = [];
-    let t = e.readInteger();
-    for (let r = 0; r < t; r++) this._parameters.push(new WiredValidationParameter(e));
+    let count = wrapper.readInteger();
+    for (let i = 0; i < count; i++) this._parameters.push(new WiredValidationParameter(wrapper));
     return true;
   }
   get localizationKey() {

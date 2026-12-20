@@ -2,8 +2,8 @@ var NewNavigatorPreferencesEvent = class extends CoreMessageEvent {
   static {
     __name(this, "NewNavigatorPreferencesEvent");
   }
-  constructor(e) {
-    super(e, NewNavigatorPreferencesParser);
+  constructor(callback) {
+    super(callback, NewNavigatorPreferencesParser);
   }
   getParser() {
     return this._parser;

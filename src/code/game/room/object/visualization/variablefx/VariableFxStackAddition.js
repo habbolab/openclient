@@ -1,10 +1,10 @@
 var VariableFxStackAddition = class VariableFxStackAddition {
-  constructor(e, t, r, a, s) {
-    this._configId = e;
-    this._variableId = t;
-    this._manager = r;
-    this._assetProvider = a;
-    this._rendererRegistry = s;
+  constructor(configId, variableId, manager, assetProvider, rendererRegistry) {
+    this._configId = configId;
+    this._variableId = variableId;
+    this._manager = manager;
+    this._assetProvider = assetProvider;
+    this._rendererRegistry = rendererRegistry;
     this._id = VariableFxStackAddition._nextId++;
   }
   static {
@@ -57,9 +57,9 @@ var VariableFxStackAddition = class VariableFxStackAddition {
   get isPartOfStack() {
     return this._isPartOfStack;
   }
-  set isPartOfStack(e) {
-    if (this._isPartOfStack !== e) {
-      this._isPartOfStack = e;
+  set isPartOfStack(isPartOfStack) {
+    if (this._isPartOfStack !== isPartOfStack) {
+      this._isPartOfStack = isPartOfStack;
       this._spriteApplied = false;
     }
   }
@@ -69,25 +69,37 @@ var VariableFxStackAddition = class VariableFxStackAddition {
   get invisible() {
     return this._invisible;
   }
-  show(e, t) {
+  show(variableFxStatusModelEntry, t) {
     let r = false;
     if (this._manager == null) return false;
-    let a = this._manager.getConfig(this._configId);
-    if (a == null) return this.hide(t);
-    this._createdAt = e.createdAt;
-    let s = this._manager.getConfigUpdateId(this._configId);
-    let o = e.isInitialize || e.invisible;
-    let d = new VariableFxStatusData(e.value, e.overrideMinValue, e.overrideMaxValue, e.extra.clone(), o);
-    if (this._visualizer == null || this._configUpdateId !== s) {
+    let config = this._manager.getConfig(this._configId);
+    if (config == null) return this.hide(t);
+    this._createdAt = variableFxStatusModelEntry.createdAt;
+    let configUpdateId = this._manager.getConfigUpdateId(this._configId);
+    let isInitialize = variableFxStatusModelEntry.isInitialize || variableFxStatusModelEntry.invisible;
+    let variableFxStatusData = new VariableFxStatusData(
+      variableFxStatusModelEntry.value,
+      variableFxStatusModelEntry.overrideMinValue,
+      variableFxStatusModelEntry.overrideMaxValue,
+      variableFxStatusModelEntry.extra.clone(),
+      isInitialize,
+    );
+    if (this._visualizer == null || this._configUpdateId !== configUpdateId) {
       this.disposeVisualizer();
-      this._visualizer = new VariableFxVisualizer(a, d, t, this._assetProvider, this._rendererRegistry);
-      this._configUpdateId = s;
-      this._statusUpdateId = e.updateId;
+      this._visualizer = new VariableFxVisualizer(
+        config,
+        variableFxStatusData,
+        t,
+        this._assetProvider,
+        this._rendererRegistry,
+      );
+      this._configUpdateId = configUpdateId;
+      this._statusUpdateId = variableFxStatusModelEntry.updateId;
       r = true;
     } else {
-      if (this._statusUpdateId !== e.updateId) {
-        this._visualizer.updateData(d, t);
-        this._statusUpdateId = e.updateId;
+      if (this._statusUpdateId !== variableFxStatusModelEntry.updateId) {
+        this._visualizer.updateData(variableFxStatusData, t);
+        this._statusUpdateId = variableFxStatusModelEntry.updateId;
         r = true;
       }
     }
@@ -95,7 +107,7 @@ var VariableFxStackAddition = class VariableFxStackAddition {
       r = true;
     }
     this._isFinished = false;
-    return e.invisible
+    return variableFxStatusModelEntry.invisible
       ? this.startInvisibleFade(t) || r
       : ((this._invisible || !this._showing) && (r = true),
         (this._invisible = false),
@@ -113,19 +125,19 @@ var VariableFxStackAddition = class VariableFxStackAddition {
         this._alpha === 0 && ((t = t || !this._isFinished), this.finishHidden()),
         t);
   }
-  update(e, t) {
-    let r = getTimer();
-    this.updateFade(r);
-    this.updateVisualizer(r);
-    this.applyToSprite(e);
+  update(roomObjectSprite, t) {
+    let timer = getTimer();
+    this.updateFade(timer);
+    this.updateVisualizer(timer);
+    this.applyToSprite(roomObjectSprite);
   }
-  animate(e) {
-    let t = getTimer();
-    let r = this.updateFade(t);
-    if (this.updateVisualizer(t)) {
+  animate(roomObjectSprite) {
+    let timer = getTimer();
+    let r = this.updateFade(timer);
+    if (this.updateVisualizer(timer)) {
       r = true;
     }
-    return !r && this._spriteApplied ? false : (this.applyToSprite(e), true);
+    return !r && this._spriteApplied ? false : (this.applyToSprite(roomObjectSprite), true);
   }
   dispose() {
     this.disposeVisualizer();
@@ -133,14 +145,14 @@ var VariableFxStackAddition = class VariableFxStackAddition {
     this._assetProvider = null;
     this._rendererRegistry = null;
   }
-  startFade(e, t, r) {
-    let a = this.updateFade(r);
-    return this._fadeTargetAlpha === e
+  startFade(fadeTargetAlpha, fadeDurationMs, fadeStartTime) {
+    let a = this.updateFade(fadeStartTime);
+    return this._fadeTargetAlpha === fadeTargetAlpha
       ? a
-      : ((this._fadeStartTime = r),
+      : ((this._fadeStartTime = fadeStartTime),
         (this._fadeStartAlpha = this._alpha),
-        (this._fadeTargetAlpha = e),
-        (this._fadeDurationMs = t),
+        (this._fadeTargetAlpha = fadeTargetAlpha),
+        (this._fadeDurationMs = fadeDurationMs),
         true);
   }
   updateFade(e) {
@@ -162,30 +174,30 @@ var VariableFxStackAddition = class VariableFxStackAddition {
         ? this._visualizer.update(e)
         : false;
   }
-  applyToSprite(e) {
-    if (e == null) {
+  applyToSprite(roomObjectSprite) {
+    if (roomObjectSprite == null) {
       this._spriteApplied = false;
       return;
     }
     if (this._visualizer == null || this._alpha <= 0) {
-      e.alpha = 0;
-      e.visible = false;
+      roomObjectSprite.alpha = 0;
+      roomObjectSprite.visible = false;
       this._spriteApplied = true;
       return;
     }
-    let t = this._visualizer.frame;
-    if (t == null || t.bitmapData == null) {
-      e.alpha = 0;
-      e.visible = false;
+    let frame = this._visualizer.frame;
+    if (frame == null || frame.bitmapData == null) {
+      roomObjectSprite.alpha = 0;
+      roomObjectSprite.visible = false;
       this._spriteApplied = true;
       return;
     }
-    e.asset = t.bitmapData;
-    e.offsetX = -Math.trunc(t.bitmapData.width / 2) + t.anchorX;
-    e.offsetY = this._isPartOfStack ? t.anchorY : -t.bitmapData.height + t.anchorY;
-    e.relativeDepth = VariableFxStackAddition.DEFAULT_RELATIVE_DEPTH;
-    e.alpha = this._alpha;
-    e.visible = true;
+    roomObjectSprite.asset = frame.bitmapData;
+    roomObjectSprite.offsetX = -Math.trunc(frame.bitmapData.width / 2) + frame.anchorX;
+    roomObjectSprite.offsetY = this._isPartOfStack ? frame.anchorY : -frame.bitmapData.height + frame.anchorY;
+    roomObjectSprite.relativeDepth = VariableFxStackAddition.DEFAULT_RELATIVE_DEPTH;
+    roomObjectSprite.alpha = this._alpha;
+    roomObjectSprite.visible = true;
     this._spriteApplied = true;
   }
   disposeVisualizer() {

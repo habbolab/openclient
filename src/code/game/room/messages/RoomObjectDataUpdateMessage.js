@@ -1,9 +1,9 @@
 var RoomObjectDataUpdateMessage = class extends RoomObjectUpdateMessage {
-  constructor(t, r, a = Number.NaN) {
+  constructor(state, data, extra = Number.NaN) {
     super(null, null);
-    this._state = t;
-    this._data = r;
-    this._extra = a;
+    this._state = state;
+    this._data = data;
+    this._extra = extra;
   }
   static {
     __name(this, "RoomObjectDataUpdateMessage");

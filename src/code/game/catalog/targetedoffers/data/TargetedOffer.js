@@ -5,8 +5,8 @@ var TargetedOffer = class TargetedOffer extends TargetedOfferData {
   static EXPIRATION_MARGIN_SECONDS = 10;
   _page = null;
   _previewCallbackId = 0;
-  constructor(e = null) {
-    super(e);
+  constructor(targetedOfferData = null) {
+    super(targetedOfferData);
   }
   get offerId() {
     return 0;
@@ -14,8 +14,8 @@ var TargetedOffer = class TargetedOffer extends TargetedOfferData {
   get page() {
     return this._page;
   }
-  set page(e) {
-    this._page = e;
+  set page(page) {
+    this._page = page;
   }
   get priceType() {
     return this.priceInCredits > 0 && this.priceInActivityPoints > 0
@@ -53,8 +53,8 @@ var TargetedOffer = class TargetedOffer extends TargetedOfferData {
   get previewCallbackId() {
     return this._previewCallbackId;
   }
-  set previewCallbackId(e) {
-    this._previewCallbackId = e;
+  set previewCallbackId(previewCallbackId) {
+    this._previewCallbackId = previewCallbackId;
   }
   get clubLevel() {
     return 0;
@@ -87,25 +87,25 @@ var TargetedOffer = class TargetedOffer extends TargetedOfferData {
     let e = (this.expirationTime - getTimer()) / 1e3 - TargetedOffer.EXPIRATION_MARGIN_SECONDS;
     return Math.max(0, Math.floor(e));
   }
-  checkPurseBalance(e, t) {
+  checkPurseBalance(purse, t) {
     return !(
-      e == null ||
-      e.credits < this.priceInCredits * t ||
-      e.getActivityPointsForType(this.activityPointType) < this.priceInActivityPoints * t
+      purse == null ||
+      purse.credits < this.priceInCredits * t ||
+      purse.getActivityPointsForType(this.activityPointType) < this.priceInActivityPoints * t
     );
   }
-  getLocalizedSubProductNames(e) {
+  getLocalizedSubProductNames(catalog) {
     let t = [];
     for (let r of this.subProductCodes) {
-      let a = e.getProductData(r);
-      t.push(a?.name ?? r);
+      let productData = catalog.getProductData(r);
+      t.push(productData?.name ?? r);
     }
     return t;
   }
   dispose() {}
   clone() {
-    let e = new TargetedOffer(this);
-    e.page = this.page;
-    return e;
+    let targetedOffer = new TargetedOffer(this);
+    targetedOffer.page = this.page;
+    return targetedOffer;
   }
 };

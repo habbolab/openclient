@@ -2,8 +2,8 @@ var NftStorePurchaseMessageEvent = class extends CoreMessageEvent {
   static {
     __name(this, "NftStorePurchaseMessageEvent");
   }
-  constructor(e) {
-    super(e, NftStorePurchaseMessageEventParser);
+  constructor(callback) {
+    super(callback, NftStorePurchaseMessageEventParser);
   }
   getParser() {
     return this._parser;

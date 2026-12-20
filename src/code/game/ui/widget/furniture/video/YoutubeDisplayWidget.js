@@ -15,7 +15,7 @@ var YoutubeDisplayWidget = class extends VideoDisplayWidgetBase {
   get ownHandler() {
     return this._widgetHandler;
   }
-  show(e, t) {
-    this.showDisplayWindow(e, `Furniture id: ${e.getId()}`);
+  show(roomObject, t) {
+    this.showDisplayWindow(roomObject, `Furniture id: ${roomObject.getId()}`);
   }
 };

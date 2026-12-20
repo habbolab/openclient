@@ -1,24 +1,24 @@
 var ModerationMessageHandler = class {
-  constructor(e) {
-    this._moderationManager = e;
-    let t = this._moderationManager.connection;
-    t?.addMessageEvent(new IssueInfoMessageEvent(this.onIssueInfo));
-    t?.addMessageEvent(new ModeratorInitMessageEvent(this.onModeratorInit));
-    t?.addMessageEvent(new ModeratorToolPreferencesEvent(this.onModeratorToolPreferences));
-    t?.addMessageEvent(new IssuePickFailedMessageEvent(this.onIssuePickFailed));
-    t?.addMessageEvent(new IssueDeletedMessageEvent(this.onIssueDeleted));
-    t?.addMessageEvent(new ModeratorUserInfoEvent(this.onUserInfo));
-    t?.addMessageEvent(new ModeratorRoomInfoEvent(this.onRoomInfo));
-    t?.addMessageEvent(new CfhChatlogEvent(this.onCfhChatlog));
-    t?.addMessageEvent(new UserChatlogEvent(this.onUserChatlog));
-    t?.addMessageEvent(new RoomChatlogEvent(this.onRoomChatlog));
-    t?.addMessageEvent(new RoomVisitsEvent(this.onRoomVisits));
-    t?.addMessageEvent(new RoomEntryInfoMessageEvent(this.onRoomEnter));
-    t?.addMessageEvent(new CloseConnectionMessageEvent(this.onRoomExit));
-    t?.addMessageEvent(new ModeratorActionResultMessageEvent(this.onModeratorActionResult));
-    t?.addMessageEvent(new UserClassificationMessageEvent(this.onRoomUserClassification));
-    t?.addMessageEvent(new CfhSanctionMessageEvent(this.onSanctions));
-    t?.addMessageEvent(new CfhTopicsInitMessageEvent(this.onCfhTopics));
+  constructor(moderationManager) {
+    this._moderationManager = moderationManager;
+    let connection = this._moderationManager.connection;
+    connection?.addMessageEvent(new IssueInfoMessageEvent(this.onIssueInfo));
+    connection?.addMessageEvent(new ModeratorInitMessageEvent(this.onModeratorInit));
+    connection?.addMessageEvent(new ModeratorToolPreferencesEvent(this.onModeratorToolPreferences));
+    connection?.addMessageEvent(new IssuePickFailedMessageEvent(this.onIssuePickFailed));
+    connection?.addMessageEvent(new IssueDeletedMessageEvent(this.onIssueDeleted));
+    connection?.addMessageEvent(new ModeratorUserInfoEvent(this.onUserInfo));
+    connection?.addMessageEvent(new ModeratorRoomInfoEvent(this.onRoomInfo));
+    connection?.addMessageEvent(new CfhChatlogEvent(this.onCfhChatlog));
+    connection?.addMessageEvent(new UserChatlogEvent(this.onUserChatlog));
+    connection?.addMessageEvent(new RoomChatlogEvent(this.onRoomChatlog));
+    connection?.addMessageEvent(new RoomVisitsEvent(this.onRoomVisits));
+    connection?.addMessageEvent(new RoomEntryInfoMessageEvent(this.onRoomEnter));
+    connection?.addMessageEvent(new CloseConnectionMessageEvent(this.onRoomExit));
+    connection?.addMessageEvent(new ModeratorActionResultMessageEvent(this.onModeratorActionResult));
+    connection?.addMessageEvent(new UserClassificationMessageEvent(this.onRoomUserClassification));
+    connection?.addMessageEvent(new CfhSanctionMessageEvent(this.onSanctions));
+    connection?.addMessageEvent(new CfhTopicsInitMessageEvent(this.onCfhTopics));
   }
   static {
     __name(this, "ModerationMessageHandler");
@@ -29,62 +29,67 @@ var ModerationMessageHandler = class {
   _chatlogListeners = [];
   _roomInfoListeners = [];
   _roomEnterListeners = [];
-  addUserInfoListener(e) {
-    this._userInfoListeners.push(e);
+  addUserInfoListener(userInfoCtrl) {
+    this._userInfoListeners.push(userInfoCtrl);
   }
-  removeUserInfoListener(e) {
-    this._userInfoListeners = this._userInfoListeners.filter((t) => t !== e);
+  removeUserInfoListener(userInfoCtrl) {
+    this._userInfoListeners = this._userInfoListeners.filter((t) => t !== userInfoCtrl);
   }
-  addRoomInfoListener(e) {
-    this._roomInfoListeners.push(e);
+  addRoomInfoListener(roomToolCtrl) {
+    this._roomInfoListeners.push(roomToolCtrl);
   }
-  removeRoomInfoListener(e) {
-    this._roomInfoListeners = this._roomInfoListeners.filter((t) => t !== e);
+  removeRoomInfoListener(roomToolCtrl) {
+    this._roomInfoListeners = this._roomInfoListeners.filter((t) => t !== roomToolCtrl);
   }
-  addRoomEnterListener(e) {
-    this._roomEnterListeners.push(e);
+  addRoomEnterListener(roomToolCtrl) {
+    this._roomEnterListeners.push(roomToolCtrl);
   }
-  removeRoomEnterListener(e) {
-    this._roomEnterListeners = this._roomEnterListeners.filter((t) => t !== e);
+  removeRoomEnterListener(roomToolCtrl) {
+    this._roomEnterListeners = this._roomEnterListeners.filter((t) => t !== roomToolCtrl);
   }
-  addRoomVisitsListener(e) {
-    this._roomVisitsListeners.push(e);
+  addRoomVisitsListener(roomVisitsCtrl) {
+    this._roomVisitsListeners.push(roomVisitsCtrl);
   }
-  removeRoomVisitsListener(e) {
-    this._roomVisitsListeners = this._roomVisitsListeners.filter((t) => t !== e);
+  removeRoomVisitsListener(roomVisitsCtrl) {
+    this._roomVisitsListeners = this._roomVisitsListeners.filter((t) => t !== roomVisitsCtrl);
   }
-  addChatlogListener(e) {
-    this._chatlogListeners.push(e);
+  addChatlogListener(chatlogCtrl) {
+    this._chatlogListeners.push(chatlogCtrl);
   }
-  removeChatlogListener(e) {
-    this._chatlogListeners = this._chatlogListeners.filter((t) => t !== e);
+  removeChatlogListener(chatlogCtrl) {
+    this._chatlogListeners = this._chatlogListeners.filter((t) => t !== chatlogCtrl);
   }
-  addUserClassificationListener(e) {
-    this._userClassificationListeners.push(e);
+  addUserClassificationListener(userClassificationCtrl) {
+    this._userClassificationListeners.push(userClassificationCtrl);
   }
-  removeUserClassificationListener(e) {
-    this._userClassificationListeners = this._userClassificationListeners.filter((t) => t !== e);
+  removeUserClassificationListener(userClassificationCtrl) {
+    this._userClassificationListeners = this._userClassificationListeners.filter((t) => t !== userClassificationCtrl);
   }
   onIssueInfo = __name((e) => {
-    let r = e.getParser()?.issueData ?? null;
-    if (r != null) {
-      this._moderationManager.issueManager.playSound(r);
-      this._moderationManager.issueManager.updateIssue(r);
+    let issueData = e.getParser()?.issueData ?? null;
+    if (issueData != null) {
+      this._moderationManager.issueManager.playSound(issueData);
+      this._moderationManager.issueManager.updateIssue(issueData);
     }
   }, "onIssueInfo");
   onModeratorInit = __name((e) => {
-    let r = e.getParser()?.data;
-    if (r != null) {
-      for (let a of r.issues ?? []) this._moderationManager.issueManager.updateIssue(a);
+    let data = e.getParser()?.data;
+    if (data != null) {
+      for (let a of data.issues ?? []) this._moderationManager.issueManager.updateIssue(a);
       this._moderationManager.issueManager.updateIssueBrowser();
-      this._moderationManager.initMsg = r;
+      this._moderationManager.initMsg = data;
       this._moderationManager.startPanel.show();
     }
   }, "onModeratorInit");
   onModeratorToolPreferences = __name((e) => {
-    let t = e.getParser();
-    if (t != null) {
-      this._moderationManager.issueManager.setToolPreferences(t.windowX, t.windowY, t.windowWidth, t.windowHeight);
+    let parser = e.getParser();
+    if (parser != null) {
+      this._moderationManager.issueManager.setToolPreferences(
+        parser.windowX,
+        parser.windowY,
+        parser.windowWidth,
+        parser.windowHeight,
+      );
     }
   }, "onModeratorToolPreferences");
   onIssuePickFailed = __name((e) => {
@@ -117,15 +122,15 @@ var ModerationMessageHandler = class {
     let t = ClassUtils.getParserAs(e, CfhChatlogMessageParser);
     if (t == null || t.data == null) return;
     let r = [t.data.chatRecord];
-    let a = new Map();
-    a.set(t.data.callerUserId, 0);
-    a.set(t.data.reportedUserId, 1);
+    let map = new Map();
+    map.set(t.data.callerUserId, 0);
+    map.set(t.data.reportedUserId, 1);
     this.onChatlog(
       `Call For Help Evidence #${t.data.chatRecordId}`,
       WindowTracker.TYPE_CFHCHATLOG,
       t.data.callId,
       r,
-      a,
+      map,
     );
   }, "onCfhChatlog");
   onRoomChatlog = __name((e) => {
@@ -143,9 +148,15 @@ var ModerationMessageHandler = class {
   onUserChatlog = __name((e) => {
     let t = ClassUtils.getParserAs(e, UserChatlogMessageParser);
     if (t == null || t.data == null) return;
-    let r = new Map();
-    r.set(t.data.userId, 0);
-    this.onChatlog(`User Chatlog: ${t.data.userName}`, WindowTracker.TYPE_USERCHATLOG, t.data.userId, t.data.rooms, r);
+    let map = new Map();
+    map.set(t.data.userId, 0);
+    this.onChatlog(
+      `User Chatlog: ${t.data.userName}`,
+      WindowTracker.TYPE_USERCHATLOG,
+      t.data.userId,
+      t.data.rooms,
+      map,
+    );
   }, "onUserChatlog");
   onChatlog(e, t, r, a, s) {
     let o = this._chatlogListeners.concat();
@@ -158,11 +169,14 @@ var ModerationMessageHandler = class {
   onRoomUserClassification = __name((e) => {
     let t = ClassUtils.getParserAs(e, UserClassificationMessageParser);
     if (t == null) return;
-    let r = t.classifiedUsernameMap;
-    let a = t.classifiedUserTypeMap;
-    if (r == null || a == null) return;
+    let classifiedUsernameMap = t.classifiedUsernameMap;
+    let classifiedUserTypeMap = t.classifiedUserTypeMap;
+    if (classifiedUsernameMap == null || classifiedUserTypeMap == null) return;
     let s = [];
-    for (let c of r.getKeys()) s.push(new UserClassificationData(c, r.getValue(c) ?? "", a.getValue(c) ?? ""));
+    for (let c of classifiedUsernameMap.getKeys())
+      s.push(
+        new UserClassificationData(c, classifiedUsernameMap.getValue(c) ?? "", classifiedUserTypeMap.getValue(c) ?? ""),
+      );
     let o = 1;
     new UserClassificationCtrl(this._moderationManager, o).show();
     for (let c of this._userClassificationListeners.concat()) c.onUserClassification(o, s);

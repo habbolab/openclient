@@ -4,8 +4,8 @@ var NuxOfferOldUserView = class {
   }
   _frame = null;
   _component;
-  constructor(e) {
-    this._component = e;
+  constructor(component) {
+    this._component = component;
     this.show();
   }
   dispose() {
@@ -18,18 +18,18 @@ var NuxOfferOldUserView = class {
   }
   show() {
     if (this._frame != null) return;
-    let e = this._component?.assets.getAssetByName("nux_offer_old_user_xml");
-    this._frame = this._component?.windowManager.buildFromXML(e?.content);
+    let assetByName = this._component?.assets.getAssetByName("nux_offer_old_user_xml");
+    this._frame = this._component?.windowManager.buildFromXML(assetByName?.content);
     if (this._frame == null) throw new Error("Failed to construct window from XML!");
     this._frame.center();
-    let t = this._frame.findChildByTag("close");
-    let r = this._frame.findChildByName("btnSkip");
-    let a = this._frame.findChildByName("btnGo");
-    if (t != null) {
-      t.visible = false;
+    let childByTag = this._frame.findChildByTag("close");
+    let childByName = this._frame.findChildByName("btnSkip");
+    let childByName2 = this._frame.findChildByName("btnGo");
+    if (childByTag != null) {
+      childByTag.visible = false;
     }
-    r?.addEventListener(WindowMouseEvent.CLICK, this.onReject);
-    a?.addEventListener(WindowMouseEvent.CLICK, this.onVerify);
+    childByName?.addEventListener(WindowMouseEvent.CLICK, this.onReject);
+    childByName2?.addEventListener(WindowMouseEvent.CLICK, this.onVerify);
   }
   onClose = __name((e) => {
     this.hide();

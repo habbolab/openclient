@@ -10,27 +10,27 @@ var FramerateTracker = class {
   get frameRate() {
     return Math.round(1e3 / this._averageUpdateInterval);
   }
-  constructor(e) {
-    this._habboTracking = e;
+  constructor(habboTracking) {
+    this._habboTracking = habboTracking;
   }
-  trackUpdate(e, t) {
+  trackUpdate(averageUpdateInterval, lastReport) {
     this._renderedFrameCount++;
     if (this._renderedFrameCount === 1) {
-      this._averageUpdateInterval = e;
-      this._lastReport = t;
+      this._averageUpdateInterval = averageUpdateInterval;
+      this._lastReport = lastReport;
     } else {
       let r = Number(this._renderedFrameCount);
-      this._averageUpdateInterval = (this._averageUpdateInterval * (r - 1)) / r + Number(e) / r;
+      this._averageUpdateInterval = (this._averageUpdateInterval * (r - 1)) / r + Number(averageUpdateInterval) / r;
     }
     if (
-      t - this._lastReport >=
+      lastReport - this._lastReport >=
       this._habboTracking.getInteger("tracking.framerate.reportInterval.seconds", 300) * 1e3
     ) {
       this._renderedFrameCount = 0;
       if (this._reportedEventCount < this._habboTracking.getInteger("tracking.framerate.maximumEvents", 5)) {
         this._habboTracking.trackGoogle("performance", "averageFramerate", this.frameRate);
         this._reportedEventCount++;
-        this._lastReport = t;
+        this._lastReport = lastReport;
       }
     }
   }

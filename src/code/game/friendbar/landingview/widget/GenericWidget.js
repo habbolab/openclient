@@ -1,6 +1,6 @@
 var GenericWidget = class GenericWidget {
-  constructor(e) {
-    this._landingView = e;
+  constructor(landingView) {
+    this._landingView = landingView;
   }
   static {
     __name(this, "GenericWidget");
@@ -9,14 +9,14 @@ var GenericWidget = class GenericWidget {
   _slot = 0;
   _configurationCode = "";
   _elements = new HabboMap();
-  set slot(e) {
-    this._slot = e;
+  set slot(slot) {
+    this._slot = slot;
   }
   get configurationCode() {
     return this._configurationCode;
   }
-  set configurationCode(e) {
-    this._configurationCode = e;
+  set configurationCode(configurationCode) {
+    this._configurationCode = configurationCode;
   }
   get container() {
     return this._container;
@@ -46,8 +46,8 @@ var GenericWidget = class GenericWidget {
   refresh() {
     for (let e of this._elements.getValues()) e.refresh();
   }
-  set settings(e) {
-    WidgetContainerLayout.applyCommonWidgetSettings(this._container, e);
+  set settings(commonWidgetSettings) {
+    WidgetContainerLayout.applyCommonWidgetSettings(this._container, commonWidgetSettings);
   }
   disable() {
     for (let e of this._elements.getValues())
@@ -57,15 +57,15 @@ var GenericWidget = class GenericWidget {
   }
   configureContentColumn() {
     if (this._landingView == null || this._container == null) return;
-    let e = GenericWidget.getConf(this._landingView, this._slot, this._configurationCode, "conf");
-    if (e == null || e === "") return;
-    let t = this._container.findChildByName("content_container");
-    if (t != null)
-      for (let r of e.split(";")) {
+    let conf = GenericWidget.getConf(this._landingView, this._slot, this._configurationCode, "conf");
+    if (conf == null || conf === "") return;
+    let childByName = this._container.findChildByName("content_container");
+    if (childByName != null)
+      for (let r of conf.split(";")) {
         let a = r.split(",");
         let s = a[0] ?? "";
-        let o = GenericWidgetElementType.createHandler(s);
-        let d = o != null && "layoutName" in o ? o.layoutName : `element_${s}`;
+        let handler = GenericWidgetElementType.createHandler(s);
+        let d = handler != null && "layoutName" in handler ? handler.layoutName : `element_${s}`;
         let c = null;
         try {
           c = this._landingView.getXmlWindow(d);
@@ -73,65 +73,65 @@ var GenericWidget = class GenericWidget {
           return;
         }
         if (c == null) return;
-        if (o != null) {
-          o.initialize(this._landingView, c, a, this);
-          this._elements.add(s, o);
+        if (handler != null) {
+          handler.initialize(this._landingView, c, a, this);
+          this._elements.add(s, handler);
         }
-        if (o != null && "isFloating" in o && o.isFloating(GenericWidget.isWideSlot(this._slot))) {
-          if (o instanceof TitleElementHandler) {
+        if (handler != null && "isFloating" in handler && handler.isFloating(GenericWidget.isWideSlot(this._slot))) {
+          if (handler instanceof TitleElementHandler) {
             c.width = GenericWidget.isWideSlot(this._slot)
               ? this._landingView.dynamicLayoutLeftPaneWidth
               : this._landingView.dynamicLayoutRightPaneWidth;
           }
           this._container.addChild(c);
         } else {
-          t.addListItem(c);
+          childByName.addListItem(c);
         }
       }
   }
-  static configureLayout(e, t, r, a) {
-    let s = this.getConf(e, t, r, "layout");
-    let o = a.findChildByName("bitmap");
-    let d = a.findChildByName("content_container");
-    if (d != null) {
-      d.x = this.isWideSlot(t) ? DynamicLayoutManager.CONTENT_AREA_START_X : 0;
-      a.width = this.isWideSlot(t) ? e.dynamicLayoutLeftPaneWidth : e.dynamicLayoutRightPaneWidth;
-      for (let c of s.split(";")) {
+  static configureLayout(landingView, t, r, a) {
+    let conf = this.getConf(landingView, t, r, "layout");
+    let childByName = a.findChildByName("bitmap");
+    let childByName2 = a.findChildByName("content_container");
+    if (childByName2 != null) {
+      childByName2.x = this.isWideSlot(t) ? DynamicLayoutManager.CONTENT_AREA_START_X : 0;
+      a.width = this.isWideSlot(t) ? landingView.dynamicLayoutLeftPaneWidth : landingView.dynamicLayoutRightPaneWidth;
+      for (let c of conf.split(";")) {
         let [f, l] = c.split(",");
         switch (f) {
           case "bitmap.uri":
-            if (o != null) {
-              o.assetUri = l;
+            if (childByName != null) {
+              childByName.assetUri = l;
             }
             break;
           case "bitmap.width":
-            if (o != null) {
-              o.width = Number.parseInt(l);
+            if (childByName != null) {
+              childByName.width = Number.parseInt(l);
             }
             break;
           case "bitmap.height":
-            if (o != null) {
-              o.height = Number.parseInt(l);
+            if (childByName != null) {
+              childByName.height = Number.parseInt(l);
             }
             break;
           case "bitmap.x":
-            if (o != null) {
-              o.x = Number.parseInt(l);
+            if (childByName != null) {
+              childByName.x = Number.parseInt(l);
             }
             break;
           case "bitmap.y":
-            if (o != null) {
-              o.y = Number.parseInt(l);
+            if (childByName != null) {
+              childByName.y = Number.parseInt(l);
             }
             break;
           case "content.x":
-            d.x = Number.parseInt(l);
+            childByName2.x = Number.parseInt(l);
             break;
           case "content.y":
-            d.y = Number.parseInt(l);
+            childByName2.y = Number.parseInt(l);
             break;
           case "content.width":
-            d.width = Number.parseInt(l);
+            childByName2.width = Number.parseInt(l);
             break;
           case "container.height":
             a.height = Math.max(Number.parseInt(l), a.height);
@@ -140,9 +140,9 @@ var GenericWidget = class GenericWidget {
       }
     }
   }
-  static getConf(e, t, r, a) {
+  static getConf(landingView, t, r, a) {
     let s = r != null && r !== "" ? `landing.view.${r}.${a}` : `landing.view.dynamic.slot.${t}.${a}`;
-    return e.getProperty(s);
+    return landingView.getProperty(s);
   }
   static isWideSlot(e) {
     return e !== 3 && e !== 5;

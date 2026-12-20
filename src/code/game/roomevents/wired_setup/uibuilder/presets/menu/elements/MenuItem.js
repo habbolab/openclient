@@ -1,10 +1,10 @@
 var MenuItem = class {
-  constructor(e, t, r = "", a = false, s = null) {
-    this._name = e;
-    this._onClick = t;
-    this._tooltip = r;
-    this._hasCheckbox = a;
-    this._selectedChange = s;
+  constructor(name, onClick, tooltip = "", hasCheckbox = false, selectedChange = null) {
+    this._name = name;
+    this._onClick = onClick;
+    this._tooltip = tooltip;
+    this._hasCheckbox = hasCheckbox;
+    this._selectedChange = selectedChange;
   }
   static {
     __name(this, "MenuItem");

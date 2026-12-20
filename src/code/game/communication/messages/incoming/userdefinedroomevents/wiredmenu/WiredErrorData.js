@@ -7,12 +7,12 @@ var WiredErrorData = class {
   _errorName;
   _msSinceLastOccurrence;
   _throwCount;
-  constructor(e) {
-    this._errorId = e.readInteger();
-    this._errorName = e.readString();
-    this._category = e.readString();
-    this._throwCount = e.readInteger();
-    this._msSinceLastOccurrence = e.readLong();
+  constructor(wrapper) {
+    this._errorId = wrapper.readInteger();
+    this._errorName = wrapper.readString();
+    this._category = wrapper.readString();
+    this._throwCount = wrapper.readInteger();
+    this._msSinceLastOccurrence = wrapper.readLong();
   }
   get errorId() {
     return this._errorId;

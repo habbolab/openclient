@@ -1,6 +1,6 @@
 var URLRequest = class {
-  constructor(e = "") {
-    this.url = e;
+  constructor(url = "") {
+    this.url = url;
   }
   static {
     __name(this, "URLRequest");

@@ -39,17 +39,17 @@ var GraphicContext = class GraphicContext extends FlashSprite {
   get parent() {
     return super.parent;
   }
-  set parent(e) {
-    super.parent = e;
+  set parent(displayObjectContainer) {
+    super.parent = displayObjectContainer;
   }
   get blend() {
     return this.alpha;
   }
-  set blend(e) {
-    if (this.alpha !== e && this._dropShadowFilter != null) {
+  set blend(alpha) {
+    if (this.alpha !== alpha && this._dropShadowFilter != null) {
       this._dropShadowDirty = true;
     }
-    this.alpha = e;
+    this.alpha = alpha;
   }
   get mouse() {
     return super.mouseEnabled;
@@ -69,41 +69,41 @@ var GraphicContext = class GraphicContext extends FlashSprite {
   get filters() {
     return this._contextFilters;
   }
-  set filters(e) {
-    this._contextFilters = e;
-    let t = e.find((s) => s instanceof FlashDropShadowFilter && !s.inner && !isPlainDropShadow(s));
-    let r = e.filter((s) => s !== t);
+  set filters(contextFilters) {
+    this._contextFilters = contextFilters;
+    let t = contextFilters.find((s) => s instanceof FlashDropShadowFilter && !s.inner && !isPlainDropShadow(s));
+    let r = contextFilters.filter((s) => s !== t);
     this._dropShadowFilter = t ?? null;
     this._dropShadowDirty = true;
-    let a = this._displayObject;
-    if (a != null) {
-      a.filters = [];
+    let displayObject = this._displayObject;
+    if (displayObject != null) {
+      displayObject.filters = [];
     }
     if (this._dropShadowFilter == null) {
       super.filters = [];
-      if (a != null) {
-        a.filters = e;
+      if (displayObject != null) {
+        displayObject.filters = contextFilters;
       }
       this.disposeDropShadowBitmap();
       return;
     }
     super.filters = [];
-    if (a != null) {
-      a.filters = r;
+    if (displayObject != null) {
+      displayObject.filters = r;
     }
   }
   get liveResizeApproximation() {
     return this._liveResizeApproximation;
   }
-  set liveResizeActive(e) {
-    this._isLiveResizing = e;
+  set liveResizeActive(isLiveResizing) {
+    this._isLiveResizing = isLiveResizing;
   }
-  constructor(e, t, r) {
+  constructor(name, t, r) {
     switch (
       (super(),
       (GraphicContext._counter += 1),
       (this._rectangle = r?.clone() ?? new FlashRectangle()),
-      (this.name = e),
+      (this.name = name),
       (this.mouseEnabled = false),
       (this.doubleClickEnabled = false),
       (this.x = this._rectangle.x),
@@ -116,11 +116,11 @@ var GraphicContext = class GraphicContext extends FlashSprite {
         this.allocateDrawBuffer(this._rectangle.width, this._rectangle.height);
         break;
       case GraphicContext.GC_TYPE_TEXTFIELD: {
-        let s = new TextField();
-        s.width = this._rectangle.width;
-        s.height = this._rectangle.height;
-        s.type = TextFieldType.INPUT;
-        this.setDisplayObject(s);
+        let textField = new TextField();
+        textField.width = this._rectangle.width;
+        textField.height = this._rectangle.height;
+        textField.type = TextFieldType.INPUT;
+        this.setDisplayObject(textField);
         break;
       }
       case GraphicContext.GC_TYPE_SHAPE:
@@ -138,8 +138,8 @@ var GraphicContext = class GraphicContext extends FlashSprite {
       default:
         throw new Error(`Unsupported graphic context type: ${t}!`);
     }
-    let a = this.getPixiContainer();
-    a.containsPoint = ({ x: s, y: o }) =>
+    let pixiContainer = this.getPixiContainer();
+    pixiContainer.containsPoint = ({ x: s, y: o }) =>
       this._displayObject != null &&
       !(this._displayObject instanceof FlashSprite) &&
       s >= 0 &&
@@ -180,13 +180,13 @@ var GraphicContext = class GraphicContext extends FlashSprite {
   setDrawRegion(e, t, r) {
     if (e.width < 1 || e.height < 1) return null;
     let a = __name((u) => `${u}:${this.name}`, "withNameSuffix");
-    let s = this.getDisplayObject();
+    let displayObject = this.getDisplayObject();
     let o = !this.rectanglesMatch(this._rectangle, e);
     let d = this._rectangle.width !== e.width || this._rectangle.height !== e.height;
     let c = !this.rectanglesMatch(this._maskRectangle, r);
     let f = this._hasDrawBuffer && t;
     let l = this._hasDrawBuffer && t && !this.drawBufferMatchesSize(e.width, e.height);
-    let b = l && this.shouldApproximateLiveResize(e, s);
+    let b = l && this.shouldApproximateLiveResize(e, displayObject);
     if (!o && !c && !f) {
       recordResizeProfileSample(
         "GraphicContext.setDrawRegion.noop",
@@ -233,26 +233,26 @@ var GraphicContext = class GraphicContext extends FlashSprite {
         a("GraphicContext.setDrawRegion.applyRect"),
       );
     }
-    if (this._hasDrawBuffer && s instanceof Bitmap && d) {
-      this.setBitmapDisplaySize(s, e.width, e.height);
+    if (this._hasDrawBuffer && displayObject instanceof Bitmap && d) {
+      this.setBitmapDisplaySize(displayObject, e.width, e.height);
     }
     if (c) {
       measureResizeProfile(
         "GraphicContext.setDrawRegion.updateMask",
         () => {
-          if (s instanceof TextField && s.isSurfaceRendered()) {
+          if (displayObject instanceof TextField && displayObject.isSurfaceRendered()) {
             if (this._mask != null) {
               super.removeChild(this._mask);
               this._mask.graphics.clear();
               this._mask = null;
             }
-            s.setVisibleClipRect(r != null ? r.clone() : null);
-            s.mask = null;
+            displayObject.setVisibleClipRect(r != null ? r.clone() : null);
+            displayObject.mask = null;
             this._maskRectangle = r?.clone() ?? null;
           } else {
-            if (r != null && s != null) {
-              if (s instanceof TextField) {
-                s.setVisibleClipRect(null);
+            if (r != null && displayObject != null) {
+              if (displayObject instanceof TextField) {
+                displayObject.setVisibleClipRect(null);
               }
               if (this._mask == null) {
                 this._mask = new Shape();
@@ -263,19 +263,19 @@ var GraphicContext = class GraphicContext extends FlashSprite {
               this._mask.graphics.beginFill(255);
               this._mask.graphics.drawRect(r.x, r.y, r.width, r.height);
               this._mask.graphics.endFill();
-              s.mask = this._mask;
+              displayObject.mask = this._mask;
               this._maskRectangle = r.clone();
             } else {
               if (this._mask != null) {
                 super.removeChild(this._mask);
                 this._mask.graphics.clear();
-                if (s != null) {
-                  s.mask = null;
+                if (displayObject != null) {
+                  displayObject.mask = null;
                 }
                 this._mask = null;
               }
-              if (s instanceof TextField) {
-                s.setVisibleClipRect(null);
+              if (displayObject instanceof TextField) {
+                displayObject.setVisibleClipRect(null);
               }
               this._maskRectangle = null;
             }
@@ -294,46 +294,46 @@ var GraphicContext = class GraphicContext extends FlashSprite {
   getDisplayObject() {
     return this._displayObject;
   }
-  setDisplayObject(e) {
-    let t = this._displayObject;
-    if (t != null) {
-      if (super.contains(t)) {
-        super.removeChild(t);
+  setDisplayObject(displayObject) {
+    let displayObject2 = this._displayObject;
+    if (displayObject2 != null) {
+      if (super.contains(displayObject2)) {
+        super.removeChild(displayObject2);
       }
-      t.filters = [];
+      displayObject2.filters = [];
     }
-    this._displayObject = e;
+    this._displayObject = displayObject;
     let r = this._dropShadowBitmap != null ? 1 : 0;
-    super.addChildAt(e, r);
-    if (e instanceof TextField && e.isSurfaceRendered()) {
-      e.setVisibleClipRect(this._maskRectangle);
-      e.mask = null;
+    super.addChildAt(displayObject, r);
+    if (displayObject instanceof TextField && displayObject.isSurfaceRendered()) {
+      displayObject.setVisibleClipRect(this._maskRectangle);
+      displayObject.mask = null;
     } else {
-      if (e instanceof TextField) {
-        e.setVisibleClipRect(null);
+      if (displayObject instanceof TextField) {
+        displayObject.setVisibleClipRect(null);
       }
-      e.mask = this._mask;
+      displayObject.mask = this._mask;
     }
-    e.filters =
+    displayObject.filters =
       this._dropShadowFilter == null
         ? this._contextFilters
         : this._contextFilters.filter((a) => a !== this._dropShadowFilter);
     this._dropShadowDirty = true;
-    return t;
+    return displayObject2;
   }
   getAbsoluteMousePosition(e) {
     e.x = this.stage?.mouseX ?? 0;
     e.y = this.stage?.mouseY ?? 0;
   }
   getRelativeMousePosition(e) {
-    let t = this.getDisplayObject();
-    e.x = t?.mouseX ?? 0;
-    e.y = t?.mouseY ?? 0;
+    let displayObject = this.getDisplayObject();
+    e.x = displayObject?.mouseX ?? 0;
+    e.y = displayObject?.mouseY ?? 0;
   }
   fetchDrawBuffer() {
     if (!this._hasDrawBuffer) return null;
-    let e = this.getDisplayObject();
-    return e instanceof Bitmap ? e.bitmapData : null;
+    let displayObject = this.getDisplayObject();
+    return displayObject instanceof Bitmap ? displayObject.bitmapData : null;
   }
   showRedrawRegion(e) {
     this.graphics.clear();
@@ -349,11 +349,11 @@ var GraphicContext = class GraphicContext extends FlashSprite {
       "GraphicContext.allocateDrawBuffer",
       () => {
         if (!this._hasDrawBuffer) return null;
-        let r = this.getDisplayObject();
-        if (!(r instanceof Bitmap)) return null;
-        let a = r.bitmapData;
+        let displayObject = this.getDisplayObject();
+        if (!(displayObject instanceof Bitmap)) return null;
+        let a = displayObject.bitmapData;
         if (a != null && (a.width !== e || a.height !== t)) {
-          r.bitmapData = null;
+          displayObject.bitmapData = null;
           GraphicContext._allocatedDrawBufferBytes -= a.width * a.height * 4;
           a.dispose();
           a = null;
@@ -361,7 +361,7 @@ var GraphicContext = class GraphicContext extends FlashSprite {
         if (a == null && e > 0 && t > 0) {
           a = new TrackedBitmapData(this, e, t, this._useAlpha, 16777215);
           GraphicContext._allocatedDrawBufferBytes += a.width * a.height * 4;
-          r.bitmapData = a;
+          displayObject.bitmapData = a;
           recordResizeProfileSample(
             "GraphicContext.allocateDrawBuffer.bytes",
             a.width * a.height * 4,
@@ -370,7 +370,7 @@ var GraphicContext = class GraphicContext extends FlashSprite {
           );
         }
         if (a != null) {
-          this.setBitmapDisplaySize(r, e, t);
+          this.setBitmapDisplaySize(displayObject, e, t);
         }
         this._liveResizeApproximation = false;
         return a;
@@ -381,18 +381,23 @@ var GraphicContext = class GraphicContext extends FlashSprite {
   }
   releaseDrawBuffer() {
     if (!this._hasDrawBuffer) return;
-    let e = this.getDisplayObject();
-    if (e instanceof Bitmap && e.bitmapData != null) {
-      let t = e.bitmapData;
-      e.bitmapData = null;
-      GraphicContext._allocatedDrawBufferBytes -= t.width * t.height * 4;
-      t.dispose();
+    let displayObject = this.getDisplayObject();
+    if (displayObject instanceof Bitmap && displayObject.bitmapData != null) {
+      let bitmapData = displayObject.bitmapData;
+      displayObject.bitmapData = null;
+      GraphicContext._allocatedDrawBufferBytes -= bitmapData.width * bitmapData.height * 4;
+      bitmapData.dispose();
     }
     this._liveResizeApproximation = false;
   }
   drawBufferMatchesSize(e, t) {
-    let r = this.getDisplayObject();
-    return r instanceof Bitmap && r.bitmapData != null && r.bitmapData.width === e && r.bitmapData.height === t;
+    let displayObject = this.getDisplayObject();
+    return (
+      displayObject instanceof Bitmap &&
+      displayObject.bitmapData != null &&
+      displayObject.bitmapData.width === e &&
+      displayObject.bitmapData.height === t
+    );
   }
   rectanglesMatch(e, t) {
     return e == null || t == null
@@ -431,15 +436,15 @@ var GraphicContext = class GraphicContext extends FlashSprite {
   get numChildContexts() {
     return this._childContainer?.numChildren ?? 0;
   }
-  addChildContext(e) {
-    let t = this.setupChildContainer().addChild(e);
+  addChildContext(graphicContext) {
+    let t = this.setupChildContainer().addChild(graphicContext);
     if (this._dropShadowFilter != null) {
       this._dropShadowDirty = true;
     }
     return t;
   }
-  addChildContextAt(e, t) {
-    let r = this.setupChildContainer().addChildAt(e, t);
+  addChildContextAt(graphicContext, t) {
+    let r = this.setupChildContainer().addChildAt(graphicContext, t);
     if (this._dropShadowFilter != null) {
       this._dropShadowDirty = true;
     }
@@ -451,11 +456,11 @@ var GraphicContext = class GraphicContext extends FlashSprite {
   getChildContextByName(e) {
     return this.setupChildContainer().getChildByName(e);
   }
-  getChildContextIndex(e) {
-    return this.setupChildContainer().getChildIndex(e);
+  getChildContextIndex(graphicContext) {
+    return this.setupChildContainer().getChildIndex(graphicContext);
   }
-  removeChildContext(e) {
-    let t = this.setupChildContainer().removeChild(e);
+  removeChildContext(graphicContext) {
+    let t = this.setupChildContainer().removeChild(graphicContext);
     if (this._dropShadowFilter != null) {
       this._dropShadowDirty = true;
     }
@@ -465,8 +470,8 @@ var GraphicContext = class GraphicContext extends FlashSprite {
     let t = this.setupChildContainer().getChildAt(e);
     return t == null ? null : this.removeChildContext(t);
   }
-  setChildContextIndex(e, t) {
-    let r = e;
+  setChildContextIndex(graphicContext, t) {
+    let r = graphicContext;
     if (r == null) throw new Error("Provided child must implement IGraphicContext!");
     this.setupChildContainer().setChildIndex(r, t);
     if (this._dropShadowFilter != null) {
@@ -497,19 +502,19 @@ var GraphicContext = class GraphicContext extends FlashSprite {
       }
       return;
     }
-    let e = getApplicationRenderer();
-    if (e == null) return;
+    let applicationRenderer = getApplicationRenderer();
+    if (applicationRenderer == null) return;
     let t = this.ensureDropShadowBitmap();
     if (t == null) return;
     t.visible = false;
     let r = null;
-    let a = this.fetchDrawBuffer();
-    if (a instanceof BitmapData) {
-      r = a.getSyncedSurfaceCanvas();
+    let drawBuffer = this.fetchDrawBuffer();
+    if (drawBuffer instanceof BitmapData) {
+      r = drawBuffer.getSyncedSurfaceCanvas();
     }
     if (r == null)
       try {
-        r = extractRendererCanvas(e, {
+        r = extractRendererCanvas(applicationRenderer, {
           target: this.getPixiContainer(),
           resolution: 1,
           antialias: false,
@@ -524,32 +529,32 @@ var GraphicContext = class GraphicContext extends FlashSprite {
       t.visible = false;
       return;
     }
-    let o = getGraphicContextCanvas2d(s);
+    let graphicContextCanvas2d = getGraphicContextCanvas2d(s);
     let d = Math.max(1, Math.ceil(s.width || 1));
     let c = Math.max(1, Math.ceil(s.height || 1));
-    let f = o?.getImageData(0, 0, d, c) ?? null;
-    if (f == null) {
+    let imageData = graphicContextCanvas2d?.getImageData(0, 0, d, c) ?? null;
+    if (imageData == null) {
       t.visible = false;
       return;
     }
-    let l = BitmapData.fromRgbaBytes(d, c, f.data);
-    let b = t.bitmapData;
+    let l = BitmapData.fromRgbaBytes(d, c, imageData.data);
+    let bitmapData = t.bitmapData;
     t.bitmapData = l;
     t.x = -this._dropShadowOffsetX;
     t.y = -this._dropShadowOffsetY;
     t.visible = true;
     this._dropShadowDirty = false;
-    b?.dispose();
+    bitmapData?.dispose();
   }
   ensureDropShadowBitmap() {
     if (this._dropShadowBitmap != null) return this._dropShadowBitmap;
-    let e = new Bitmap();
-    e.name = `${this.name} - Drop Shadow`;
-    e.mouseEnabled = false;
-    e.doubleClickEnabled = false;
-    e.visible = false;
-    this._dropShadowBitmap = e;
-    super.addChildAt(e, 0);
+    let bitmap = new Bitmap();
+    bitmap.name = `${this.name} - Drop Shadow`;
+    bitmap.mouseEnabled = false;
+    bitmap.doubleClickEnabled = false;
+    bitmap.visible = false;
+    this._dropShadowBitmap = bitmap;
+    super.addChildAt(bitmap, 0);
     return this._dropShadowBitmap;
   }
   hideDropShadowBitmap() {
@@ -559,12 +564,12 @@ var GraphicContext = class GraphicContext extends FlashSprite {
   }
   disposeDropShadowBitmap() {
     if (this._dropShadowBitmap == null) return;
-    let e = this._dropShadowBitmap.bitmapData;
+    let bitmapData = this._dropShadowBitmap.bitmapData;
     if (super.contains(this._dropShadowBitmap)) {
       super.removeChild(this._dropShadowBitmap);
     }
     this._dropShadowBitmap.bitmapData = null;
-    e?.dispose();
+    bitmapData?.dispose();
     this._dropShadowBitmap = null;
     this._dropShadowOffsetX = 0;
     this._dropShadowOffsetY = 0;
@@ -582,21 +587,21 @@ var GraphicContext = class GraphicContext extends FlashSprite {
     let b = Math.ceil(d * 2 + Math.max(0, -f));
     let _ = Math.ceil(d * 2 + Math.max(0, c));
     let u = Math.ceil(d * 2 + Math.max(0, f));
-    let p = createGraphicContextCanvas(r + l + _, a + b + u);
-    let m = getGraphicContextCanvas2d(p);
-    if (p == null || m == null) return null;
+    let graphicContextCanvas = createGraphicContextCanvas(r + l + _, a + b + u);
+    let graphicContextCanvas2d = getGraphicContextCanvas2d(graphicContextCanvas);
+    if (graphicContextCanvas == null || graphicContextCanvas2d == null) return null;
     let v = l;
     let w = b;
-    m.clearRect(0, 0, p.width, p.height);
-    m.save();
-    m.shadowColor = graphicContextRgbaColor(t.color, t.alpha);
-    m.shadowBlur = d;
-    m.shadowOffsetX = c;
-    m.shadowOffsetY = f;
-    for (let I = 0; I < s; I++) m.drawImage(e, v, w);
-    m.restore();
+    graphicContextCanvas2d.clearRect(0, 0, graphicContextCanvas.width, graphicContextCanvas.height);
+    graphicContextCanvas2d.save();
+    graphicContextCanvas2d.shadowColor = graphicContextRgbaColor(t.color, t.alpha);
+    graphicContextCanvas2d.shadowBlur = d;
+    graphicContextCanvas2d.shadowOffsetX = c;
+    graphicContextCanvas2d.shadowOffsetY = f;
+    for (let i = 0; i < s; i++) graphicContextCanvas2d.drawImage(e, v, w);
+    graphicContextCanvas2d.restore();
     this._dropShadowOffsetX = l;
     this._dropShadowOffsetY = b;
-    return p;
+    return graphicContextCanvas;
   }
 };

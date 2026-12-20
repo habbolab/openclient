@@ -2,8 +2,8 @@ var SelectInitialRoomEvent = class extends CoreMessageEvent {
   static {
     __name(this, "SelectInitialRoomEvent");
   }
-  constructor(e) {
-    super(e, SelectInitialRoomMessageParser);
+  constructor(callback) {
+    super(callback, SelectInitialRoomMessageParser);
   }
   getParser() {
     return this._parser;

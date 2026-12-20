@@ -1,8 +1,8 @@
 var IssueBrowser = class IssueBrowser {
-  constructor(e, t, r) {
-    this._issueManager = e;
-    this._windowManager = t;
-    this._assets = r;
+  constructor(issueManager, windowManager, assets) {
+    this._issueManager = issueManager;
+    this._windowManager = windowManager;
+    this._assets = assets;
   }
   static {
     __name(this, "IssueBrowser");
@@ -38,21 +38,23 @@ var IssueBrowser = class IssueBrowser {
     }
   }
   createWindow(e) {
-    let t = this._assets.getAssetByName(e);
-    return t == null || t.content == null ? null : this._windowManager.buildFromXML(t.content);
+    let assetByName = this._assets.getAssetByName(e);
+    return assetByName == null || assetByName.content == null
+      ? null
+      : this._windowManager.buildFromXML(assetByName.content);
   }
   createMainFrame() {
     if (this._window == null) {
       this._window = this.createWindow("issue_browser_xml");
       if (this._window == null) return;
-      let t = this._window.desktop;
-      this._window.x = t.width / 2 - this._window.width / 2;
-      this._window.y = t.height / 2 - this._window.height / 2;
+      let desktop = this._window.desktop;
+      this._window.x = desktop.width / 2 - this._window.width / 2;
+      this._window.y = desktop.height / 2 - this._window.height / 2;
       this._window.findChildByTag("close")?.addEventListener(WindowMouseEvent.CLICK, this.onClose);
       this._window.findChildByName("auto_pick")?.addEventListener(WindowMouseEvent.CLICK, this.onAutoPick);
       this._tabContext = this._window.findChildByName("tab_context");
-      for (let s = 0; s < (this._tabContext?.numTabItems ?? 0); s++)
-        this._tabContext?.getTabItemAt(s)?.addEventListener(WindowEvent.WINDOW_EVENT_SELECTED, this.onTabSelected);
+      for (let i = 0; i < (this._tabContext?.numTabItems ?? 0); i++)
+        this._tabContext?.getTabItemAt(i)?.addEventListener(WindowEvent.WINDOW_EVENT_SELECTED, this.onTabSelected);
       this._myIssuesView = new MyIssuesView(
         this._issueManager,
         this,
@@ -71,19 +73,19 @@ var IssueBrowser = class IssueBrowser {
     }
     this._tabContext = this._window.findChildByName("tab_context");
     if (this._tabContext == null || this._tabContext.container == null || this._tabContext.selector == null) return;
-    let e = this._tabContext.selector.getSelectableByName(IssueBrowser.OPEN_ISSUES);
-    if (e) {
-      this._tabContext.selector.setSelected(e);
+    let selectableByName = this._tabContext.selector.getSelectableByName(IssueBrowser.OPEN_ISSUES);
+    if (selectableByName) {
+      this._tabContext.selector.setSelected(selectableByName);
     }
     this.selectView(IssueBrowser.OPEN_ISSUES);
   }
   selectView(e) {
-    let t = this.getView(e);
-    if (this._activeIssueView !== t) {
+    let view = this.getView(e);
+    if (this._activeIssueView !== view) {
       if (this._activeIssueView != null) {
         this._activeIssueView.visible = false;
       }
-      this._activeIssueView = t;
+      this._activeIssueView = view;
       !(this._activeIssueView == null || this._tabContext?.container == null) &&
         ((this._activeIssueView.view.width = this._tabContext.container.width),
         (this._activeIssueView.view.height = this._tabContext.container.height),

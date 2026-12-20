@@ -3,7 +3,7 @@ function layoutNormalText(i, e, t, r = true) {
   if (!Number.isSafeInteger(t) || t <= 0)
     throw new RangeError("the exact native layout currently requires integer size");
   if (typeof r != "boolean") throw new TypeError("useKerning must be boolean");
-  let { emSquare: a } = i.swfFont;
+  let { emSquare: swfFont } = i.swfFont;
   let s = 0;
   let o = 0;
   let d = [];
@@ -29,50 +29,54 @@ function layoutNormalText(i, e, t, r = true) {
     let p = _ * t;
     assertSafeRun(u);
     assertSafeRun(p);
-    s += Math.floor(u / a);
+    s += Math.floor(u / swfFont);
     o += p;
     assertSafeRun(s);
     assertSafeRun(o);
   }
   let c = s / 20;
-  return { placements: d, rawTextWidth: o / a, textWidth: c, fieldWidth: c + 4 };
+  return { placements: d, rawTextWidth: o / swfFont, textWidth: c, fieldWidth: c + 4 };
 }
 __name(layoutNormalText, "layoutNormalText");
 function resolveOptions(i) {
-  let e = i.antiAliasType ?? defaultNormalTextOptions.antiAliasType;
-  let t = i.gridFitType ?? defaultNormalTextOptions.gridFitType;
-  if (!(e === "normal" ? t === "none" || t === "pixel" || t === "subpixel" : e === "advanced" && t === "pixel"))
+  let antiAliasType = i.antiAliasType ?? defaultNormalTextOptions.antiAliasType;
+  let gridFitType = i.gridFitType ?? defaultNormalTextOptions.gridFitType;
+  if (
+    !(antiAliasType === "normal"
+      ? gridFitType === "none" || gridFitType === "pixel" || gridFitType === "subpixel"
+      : antiAliasType === "advanced" && gridFitType === "pixel")
+  )
     throw new RangeError(
-      `unsupported AIR mode ${e} + ${t}; the native path supports advanced + pixel and line-only normal text`,
+      `unsupported AIR mode ${antiAliasType} + ${gridFitType}; the native path supports advanced + pixel and line-only normal text`,
     );
   let s = finiteNumber(i.letterSpacing ?? 0, "letterSpacing");
-  if (e === "normal" && s !== 0) throw new RangeError("native letterSpacing requires advanced text");
-  let o = i.size;
-  if (!Number.isFinite(o)) throw new TypeError("configuration.size is required");
-  let d = i.renderingPipeline ?? defaultNormalTextOptions.renderingPipeline;
-  if (d !== "direct" && d !== "habbo-retained")
+  if (antiAliasType === "normal" && s !== 0) throw new RangeError("native letterSpacing requires advanced text");
+  let size = i.size;
+  if (!Number.isFinite(size)) throw new TypeError("configuration.size is required");
+  let renderingPipeline = i.renderingPipeline ?? defaultNormalTextOptions.renderingPipeline;
+  if (renderingPipeline !== "direct" && renderingPipeline !== "habbo-retained")
     throw new RangeError("renderingPipeline must be direct or habbo-retained");
-  let c = i.stageQuality ?? defaultNormalTextOptions.stageQuality;
-  if (c !== "high" && c !== "low") throw new RangeError("stageQuality must be high or low");
-  let f = i.fontStyle ?? "normal";
-  if (f !== "normal" && f !== "italic") throw new RangeError("fontStyle must be normal or italic");
-  let l = i.kerning ?? defaultNormalTextOptions.kerning;
-  if (typeof l != "boolean") throw new TypeError("kerning must be boolean");
-  let b = i.textAlign ?? "left";
-  if (!["left", "center", "right"].includes(b)) throw new RangeError("textAlign must be left, center or right");
-  let _ = i.padding ?? defaultNormalTextOptions.padding;
-  if (!Number.isSafeInteger(_) || _ < 0) throw new RangeError("padding must be a non-negative integer");
+  let stageQuality = i.stageQuality ?? defaultNormalTextOptions.stageQuality;
+  if (stageQuality !== "high" && stageQuality !== "low") throw new RangeError("stageQuality must be high or low");
+  let fontStyle = i.fontStyle ?? "normal";
+  if (fontStyle !== "normal" && fontStyle !== "italic") throw new RangeError("fontStyle must be normal or italic");
+  let kerning = i.kerning ?? defaultNormalTextOptions.kerning;
+  if (typeof kerning != "boolean") throw new TypeError("kerning must be boolean");
+  let textAlign = i.textAlign ?? "left";
+  if (!["left", "center", "right"].includes(textAlign)) throw new RangeError("textAlign must be left, center or right");
+  let padding = i.padding ?? defaultNormalTextOptions.padding;
+  if (!Number.isSafeInteger(padding) || padding < 0) throw new RangeError("padding must be a non-negative integer");
   let u = normalizeTextColor(i.color ?? defaultNormalTextOptions.color, i.alpha);
-  let p = i.colorTransform;
+  let colorTransform = i.colorTransform;
   let m;
   let v;
-  if (p) {
+  if (colorTransform) {
     let T = __name((k) => Math.max(0, Math.min(255, Math.trunc(k))), "clamp");
     v = [
-      T(u[0] * p.redMultiplier + p.redOffset),
-      T(u[1] * p.greenMultiplier + p.greenOffset),
-      T(u[2] * p.blueMultiplier + p.blueOffset),
-      T(u[3] * p.alphaMultiplier + p.alphaOffset),
+      T(u[0] * colorTransform.redMultiplier + colorTransform.redOffset),
+      T(u[1] * colorTransform.greenMultiplier + colorTransform.greenOffset),
+      T(u[2] * colorTransform.blueMultiplier + colorTransform.blueOffset),
+      T(u[3] * colorTransform.alphaMultiplier + colorTransform.alphaOffset),
     ];
     m = [...v];
     m[3] = quantizeAir32AlphaMultiplier(v[3] / 255);
@@ -80,27 +84,28 @@ function resolveOptions(i) {
   if ((i.backgroundAlpha ?? 1) !== 1)
     throw new RangeError("native translucent backgrounds require an AIR grayscale alpha-mask plane");
   let w = normalizeOpaqueColor(i.background ?? defaultNormalTextOptions.background, "background");
-  let I = i.textDecoration ?? null;
-  if (I !== null && I !== "underline") throw new RangeError("textDecoration must be underline or null");
-  let C = I === "underline";
+  let textDecoration = i.textDecoration ?? null;
+  if (textDecoration !== null && textDecoration !== "underline")
+    throw new RangeError("textDecoration must be underline or null");
+  let C = textDecoration === "underline";
   let W = resolveHabboEtching(i.etchingColor, i.etchingPosition);
-  if ((C || W) && d !== "habbo-retained")
+  if ((C || W) && renderingPipeline !== "habbo-retained")
     throw new RangeError("textDecoration and etching require renderingPipeline=habbo-retained");
-  if ((C || W) && e !== "advanced")
+  if ((C || W) && antiAliasType !== "advanced")
     throw new RangeError("Habbo skin effects are currently exact for ADVANCED text only");
   return {
-    antiAliasType: e,
-    gridFitType: t,
+    antiAliasType,
+    gridFitType,
     thickness: finiteNumber(i.thickness ?? 0, "thickness"),
     sharpness: finiteNumber(i.sharpness ?? 0, "sharpness"),
-    kerning: l,
-    textAlign: b,
+    kerning,
+    textAlign,
     letterSpacing: s,
-    stageQuality: c,
-    fontStyle: f,
-    renderingPipeline: d,
-    size: o,
-    padding: _,
+    stageQuality,
+    fontStyle,
+    renderingPipeline,
+    size,
+    padding,
     color: u,
     background: w,
     transformedGlyphColor: m,
@@ -151,13 +156,13 @@ function resolveLineMetrics(i, e, t = false, r = "high") {
 }
 __name(resolveLineMetrics, "resolveLineMetrics");
 function rasterizeNormalRun(i, e, t, r, a, s) {
-  let o = new Uint16Array(a * s);
+  let uint16Array = new Uint16Array(a * s);
   let d = r.padding + t.baseline;
   for (let c of e.placements) {
     if (!c.hasInk) continue;
     let f = requireNativeGlyph(i, c.codepoint);
     rasterizeAir32NormalImp1(f.imp1, {
-      sampleMasks: o,
+      sampleMasks: uint16Array,
       width: a,
       height: s,
       originX: r.padding + 2 + c.maskPenX,
@@ -166,17 +171,17 @@ function rasterizeNormalRun(i, e, t, r, a, s) {
       emSquare: i.swfFont.emSquare,
     });
   }
-  return o;
+  return uint16Array;
 }
 __name(rasterizeNormalRun, "rasterizeNormalRun");
 function rasterizeLowNormalRun(i, e, t, r, a, s) {
-  let o = new Uint8Array(a * s);
+  let uint8Array = new Uint8Array(a * s);
   let d = r.padding + t.baseline;
   for (let c of e.placements) {
     if (!c.hasInk) continue;
     let f = requireNativeGlyph(i, c.codepoint);
     rasterizeAirLowNormalImp1(f.imp1, {
-      coverage: o,
+      coverage: uint8Array,
       width: a,
       height: s,
       originX: r.padding + 2 + roundTiesEven(c.penX),
@@ -185,7 +190,7 @@ function rasterizeLowNormalRun(i, e, t, r, a, s) {
       emSquare: i.swfFont.emSquare,
     });
   }
-  return o;
+  return uint8Array;
 }
 __name(rasterizeLowNormalRun, "rasterizeLowNormalRun");
 function compositeNormalCoverage(i, e, t) {
@@ -195,7 +200,7 @@ function compositeNormalCoverage(i, e, t) {
     if (a === 0) continue;
     let s = normalSampleCountToDensity(normalSampleMaskCount(a));
     let o = r * 4;
-    for (let d = 0; d < 3; d++) e[o + d] = blendNormalOpaqueComponent(e[o + d], t[d], s);
+    for (let j = 0; j < 3; j++) e[o + j] = blendNormalOpaqueComponent(e[o + j], t[j], s);
   }
 }
 __name(compositeNormalCoverage, "compositeNormalCoverage");
@@ -295,15 +300,15 @@ function prepareRetainedOccurrence(i, e, t, r, a) {
 }
 __name(prepareRetainedOccurrence, "prepareRetainedOccurrence");
 function rasterizeOccurrence(i, e, t) {
-  let r = Math.fround;
+  let fround = Math.fround;
   return {
     ...rasterizeAir32Imp1(i.imp1, {
       width: e.width,
       height: e.height,
       rowStride: e.rowStride,
       matrix: e.matrix,
-      outsideCutoff: r(t.outside),
-      insideCutoff: r(t.inside),
+      outsideCutoff: fround(t.outside),
+      insideCutoff: fround(t.inside),
       useColorReduction: true,
       colorReductionAmount: 0.5,
     }),
@@ -324,12 +329,12 @@ function rasterizeRetainedOccurrence(i, e, t) {
     outsideCutoff: r,
     insideCutoff: a,
   });
-  let d = new Uint8Array(o.values.length);
-  for (let c = 0; c < d.length; c++) {
-    let f = o.values[c];
-    d[c] = f < r ? 0 : f >= a || r === a ? 255 : Math.trunc((255 * (f - r)) / (a - r));
+  let uint8Array = new Uint8Array(o.values.length);
+  for (let i = 0; i < uint8Array.length; i++) {
+    let f = o.values[i];
+    uint8Array[i] = f < r ? 0 : f >= a || r === a ? 255 : Math.trunc((255 * (f - r)) / (a - r));
   }
-  return { width: e.width, height: e.height, coverage: d, originX: e.originX, originY: e.originY };
+  return { width: e.width, height: e.height, coverage: uint8Array, originX: e.originX, originY: e.originY };
 }
 __name(rasterizeRetainedOccurrence, "rasterizeRetainedOccurrence");
 function renderAdvancedRetainedPass(i, e, t, r, a, s, o, d, c, f, l, b) {
@@ -347,19 +352,19 @@ function renderAdvancedRetainedPass(i, e, t, r, a, s, o, d, c, f, l, b) {
   }
   for (let u of e.placements) {
     if (!u.hasInk) continue;
-    let p = r.rasterCache;
-    let m = p
+    let rasterCache = r.rasterCache;
+    let m = rasterCache
       ? JSON.stringify([u.codepoint, t.size, t.baseline, r.padding, u.maskPenX, r.textAlign, d.outside, d.inside])
       : null;
-    let v = p?.entries.get(m);
+    let v = rasterCache?.entries.get(m);
     if (v) {
-      p.entries.delete(m);
-      p.entries.set(m, v);
+      rasterCache.entries.delete(m);
+      rasterCache.entries.set(m, v);
     } else {
       let w = requireNativeGlyph(i, u.codepoint);
       let I = prepareRetainedOccurrence(w, u, t, r.padding, r.textAlign);
-      let C = p ? glyphCoverageCache.get(i) : null;
-      if (p && !C) {
+      let C = rasterCache ? glyphCoverageCache.get(i) : null;
+      if (rasterCache && !C) {
         C = { entries: new Map(), bytes: 0 };
         glyphCoverageCache.set(i, C);
       }
@@ -373,20 +378,20 @@ function renderAdvancedRetainedPass(i, e, t, r, a, s, o, d, c, f, l, b) {
         T = { width: k.width, height: k.height, coverage: k.coverage };
         if (C && T.coverage.byteLength <= 512 * 1024)
           for (C.entries.set(W, T), C.bytes += T.coverage.byteLength; C.entries.size > 4096 || C.bytes > 512 * 1024;) {
-            let [S, V] = C.entries.entries().next().value;
-            C.entries.delete(S);
-            C.bytes -= V.coverage.byteLength;
+            let [value, value2] = C.entries.entries().next().value;
+            C.entries.delete(value);
+            C.bytes -= value2.coverage.byteLength;
           }
       }
       v = { ...T, originX: I.setup.originX, originY: I.setup.originY };
-      if (p && v.coverage.byteLength <= maxCoverageCacheBytes)
+      if (rasterCache && v.coverage.byteLength <= maxCoverageCacheBytes)
         for (
-          p.entries.set(m, v), p.bytes += v.coverage.byteLength;
-          p.entries.size > maxCoverageCacheEntries || p.bytes > maxCoverageCacheBytes;
+          rasterCache.entries.set(m, v), rasterCache.bytes += v.coverage.byteLength;
+          rasterCache.entries.size > maxCoverageCacheEntries || rasterCache.bytes > maxCoverageCacheBytes;
         ) {
-          let [k, S] = p.entries.entries().next().value;
-          p.entries.delete(k);
-          p.bytes -= S.coverage.byteLength;
+          let [value, value2] = rasterCache.entries.entries().next().value;
+          rasterCache.entries.delete(value);
+          rasterCache.bytes -= value2.coverage.byteLength;
         }
     }
     compositeRetainedNativeGlyph(v, o, a, s, v.originX + f, v.originY + l, _);
@@ -435,14 +440,14 @@ function compositeNativeGlyph(i, e, t, r, a, s, o) {
     let l = s + f;
     if (l < 0 || l >= r) continue;
     let b = i.height - 1 - f;
-    for (let _ = 0; _ < i.width; _++) {
-      let u = a + _;
+    for (let j = 0; j < i.width; j++) {
+      let u = a + j;
       if (u < 0 || u >= t) continue;
-      let p = b * i.rowStride + _ * 4;
+      let p = b * i.rowStride + j * 4;
       let m = [i.pixels[p + 2], i.pixels[p + 1], i.pixels[p]];
       if ((m[0] | m[1] | m[2]) === 0) continue;
       let v = (l * t + u) * 4;
-      for (let w = 0; w < 3; w++) e[v + w] = blendAir32Component(e[v + w], d[w], c, m[w]);
+      for (let k = 0; k < 3; k++) e[v + k] = blendAir32Component(e[v + k], d[k], c, m[k]);
     }
   }
 }

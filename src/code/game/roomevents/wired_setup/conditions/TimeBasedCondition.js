@@ -6,15 +6,15 @@ var TimeBasedCondition = class extends DefaultConditionType {
   _timezoneDropdown = null;
   _timezoneSection = null;
   _timezoneValues = null;
-  onEditStart(e) {
-    let t = e.stringParam === "" ? this._lastTimezone : e.stringParam;
+  onEditStart(triggerable) {
+    let t = triggerable.stringParam === "" ? this._lastTimezone : triggerable.stringParam;
     this.updateTimezoneOptions(t);
   }
-  createTimezoneSection(e) {
-    this._timezoneDropdown = e.createDropdown(
+  createTimezoneSection(presetManager) {
+    this._timezoneDropdown = presetManager.createDropdown(
       new DropdownParam(this.loc("wiredfurni.tooltip.timezone"), this.buildTimezoneOptions(this._lastTimezone)),
     );
-    this._timezoneSection = e.createSection(this.l("time.timezone_selection"), this._timezoneDropdown);
+    this._timezoneSection = presetManager.createSection(this.l("time.timezone_selection"), this._timezoneDropdown);
     this._timezoneSection.visible = this._timezoneValues != null && this._timezoneValues.length > 1;
     return this._timezoneSection;
   }
@@ -31,15 +31,15 @@ var TimeBasedCondition = class extends DefaultConditionType {
     }
   }
   buildTimezoneOptions(e) {
-    let t = this.getTimezones(e);
-    this._timezoneValues = t;
+    let timezones = this.getTimezones(e);
+    this._timezoneValues = timezones;
     let r = [];
-    for (let a = 0; a < t.length; a += 1) r.push(new ExpandableDropdownOption(a, t[a]));
+    for (let i = 0; i < timezones.length; i += 1) r.push(new ExpandableDropdownOption(i, timezones[i]));
     return r;
   }
   getTimezones(e) {
-    let t = this.roomEvents.roomEngine;
-    let r = t == null ? null : t.getProperty("wired.timezones");
+    let roomEngine = this.roomEvents.roomEngine;
+    let r = roomEngine == null ? null : roomEngine.getProperty("wired.timezones");
     let a = r == null || r === "" ? ["UTC"] : r.split(",");
     let s = [];
     if (e !== "") {
@@ -53,9 +53,9 @@ var TimeBasedCondition = class extends DefaultConditionType {
   }
   readStringParamFromForm() {
     if (this._timezoneDropdown == null || this._timezoneValues == null) return "";
-    let e = this._timezoneDropdown.selectedId;
-    if (e < 0 || e >= this._timezoneValues.length) return "";
-    let t = this._timezoneValues[e];
+    let selectedId = this._timezoneDropdown.selectedId;
+    if (selectedId < 0 || selectedId >= this._timezoneValues.length) return "";
+    let t = this._timezoneValues[selectedId];
     this._lastTimezone = t;
     return t;
   }

@@ -5,12 +5,12 @@ var CategoriesWithVisitorCountData = class {
   _categoryToCurrentUserCountMap = new HabboMap();
   _categoryToMaxUserCountMap = new HabboMap();
   _disposed = false;
-  constructor(e) {
-    let t = e.readInteger();
-    for (let r = 0; r < t; r++) {
-      let a = e.readInteger();
-      let s = e.readInteger();
-      let o = e.readInteger();
+  constructor(wrapper) {
+    let count = wrapper.readInteger();
+    for (let i = 0; i < count; i++) {
+      let a = wrapper.readInteger();
+      let s = wrapper.readInteger();
+      let o = wrapper.readInteger();
       this._categoryToCurrentUserCountMap.add(a, s);
       this._categoryToMaxUserCountMap.add(a, o);
     }

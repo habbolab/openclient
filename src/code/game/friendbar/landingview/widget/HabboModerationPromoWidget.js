@@ -1,6 +1,6 @@
 var HabboModerationPromoWidget = class {
-  constructor(e) {
-    this._landingView = e;
+  constructor(landingView) {
+    this._landingView = landingView;
   }
   static {
     __name(this, "HabboModerationPromoWidget");

@@ -1,9 +1,9 @@
 var JukeboxPlayListController = class JukeboxPlayListController {
-  constructor(e, t, r, a) {
-    this._soundManager = e;
-    this._musicController = t;
-    this._events = r;
-    this._connection = a;
+  constructor(soundManager, musicController, events, connection) {
+    this._soundManager = soundManager;
+    this._musicController = musicController;
+    this._events = events;
+    this._connection = connection;
     this._messageEvents = [
       new NowPlayingMessageEvent(JukeboxPlayListController.wrapMessageListener(this.onNowPlayingMessage)),
       new JukeboxSongDisksMessageEvent(JukeboxPlayListController.wrapMessageListener(this.onJukeboxSongDisksMessage)),
@@ -126,18 +126,18 @@ var JukeboxPlayListController = class JukeboxPlayListController {
     let r = ClassUtils.getParserAs(t, JukeboxSongDisksMessageParser);
     if (r != null) {
       this._entries = [];
-      for (let a = 0; a < r.songDisks.length; a++) {
-        let s = r.songDisks.getWithIndex(a) ?? -1;
-        let o = r.songDisks.getKey(a) ?? -1;
-        let d = this._musicController?.getSongInfo(s);
+      for (let i = 0; i < r.songDisks.length; i++) {
+        let withIndex = r.songDisks.getWithIndex(i) ?? -1;
+        let key = r.songDisks.getKey(i) ?? -1;
+        let d = this._musicController?.getSongInfo(withIndex);
         if (d == null) {
-          d = new SongDataEntry(s, -1, "", "", null);
-          if (!this._missingSongInfo.includes(s)) {
-            this._missingSongInfo.push(s);
-            this._musicController?.requestSongInfoWithoutSamples(s);
+          d = new SongDataEntry(withIndex, -1, "", "", null);
+          if (!this._missingSongInfo.includes(withIndex)) {
+            this._missingSongInfo.push(withIndex);
+            this._musicController?.requestSongInfoWithoutSamples(withIndex);
           }
         }
-        d.diskId = o;
+        d.diskId = key;
         this._entries.push(d);
       }
       if (this._missingSongInfo.length === 0) {
@@ -149,21 +149,21 @@ var JukeboxPlayListController = class JukeboxPlayListController {
     this._events?.dispatchEvent?.(new PlayListStatusEvent(PlayListStatusEvent.PLAY_LIST_FULL));
   }, "onJukeboxPlayListFullMessage");
   onSongInfoReceivedEvent = __name((e) => {
-    for (let r = 0; r < this.length; r++) {
-      let a = this._entries[r];
+    for (let i = 0; i < this.length; i++) {
+      let a = this._entries[i];
       if (a?.id === e.id) {
-        let s = a.diskId;
-        let o = this._musicController?.getSongInfo(e.id);
-        if (o != null) {
-          o.diskId = s;
-          this._entries[r] = o;
+        let diskId = a.diskId;
+        let songInfo = this._musicController?.getSongInfo(e.id);
+        if (songInfo != null) {
+          songInfo.diskId = diskId;
+          this._entries[i] = songInfo;
         }
         break;
       }
     }
-    let t = this._missingSongInfo.indexOf(e.id);
-    if (t >= 0) {
-      this._missingSongInfo.splice(t, 1);
+    let index = this._missingSongInfo.indexOf(e.id);
+    if (index >= 0) {
+      this._missingSongInfo.splice(index, 1);
     }
     if (this._missingSongInfo.length === 0) {
       this._events?.dispatchEvent?.(new PlayListStatusEvent(PlayListStatusEvent.PLAY_LIST_UPDATED));

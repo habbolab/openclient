@@ -10,8 +10,8 @@ var QuestMessageParser = class {
     this._quest = null;
     return true;
   }
-  parse(e) {
-    this._quest = new QuestMessageData(e);
+  parse(wrapper) {
+    this._quest = new QuestMessageData(wrapper);
     return true;
   }
 };

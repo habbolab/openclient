@@ -62,8 +62,16 @@ var RoomVisualization = class RoomVisualization extends RoomObjectSpriteVisualiz
   }
   get boundingRectangle() {
     if (this._boundingRectangle == null) {
-      let e = super.boundingRectangle;
-      this._boundingRectangle = e != null ? new FlashRectangle(e.x, e.y, e.width, e.height) : new FlashRectangle();
+      let boundingRectangle = super.boundingRectangle;
+      this._boundingRectangle =
+        boundingRectangle != null
+          ? new FlashRectangle(
+              boundingRectangle.x,
+              boundingRectangle.y,
+              boundingRectangle.width,
+              boundingRectangle.height,
+            )
+          : new FlashRectangle();
     }
     return new FlashRectangle(
       this._boundingRectangle.x,
@@ -98,63 +106,68 @@ var RoomVisualization = class RoomVisualization extends RoomObjectSpriteVisualiz
     this._roomVisualizationData?.clearCache();
     this._roomVisualizationData = null;
   }
-  initialize(e) {
+  initialize(roomVisualizationData) {
     this.reset();
-    return e instanceof RoomVisualizationData
-      ? ((this._roomVisualizationData = e),
+    return roomVisualizationData instanceof RoomVisualizationData
+      ? ((this._roomVisualizationData = roomVisualizationData),
         this._roomVisualizationData.initializeAssetCollection(this.assetCollection),
         true)
       : false;
   }
-  update(e, t, r, a) {
-    let s = this.object;
-    if (s == null || e == null) return;
-    let o = this.updateGeometry(e);
-    let d = s.getModel();
-    if (d == null) return;
+  update(roomGeometry, lastUpdateTime, r, a) {
+    let object = this.object;
+    if (object == null || roomGeometry == null) return;
+    let o = this.updateGeometry(roomGeometry);
+    let model = object.getModel();
+    if (model == null) return;
     let c = false;
-    if (this.updatePlaneThicknesses(d)) {
+    if (this.updatePlaneThicknesses(model)) {
       c = true;
     }
-    if (this.updateFloorHoles(d)) {
+    if (this.updateFloorHoles(model)) {
       c = true;
     }
     this.initializeRoomPlanes();
-    c = this.updateMasksAndColors(d);
-    if (!(t < this._lastUpdateTime + this._textureUpdateInterval && !o && !c)) {
-      if (this.updatePlaneTexturesAndVisibilities(d)) {
+    c = this.updateMasksAndColors(model);
+    if (!(lastUpdateTime < this._lastUpdateTime + this._textureUpdateInterval && !o && !c)) {
+      if (this.updatePlaneTexturesAndVisibilities(model)) {
         c = true;
       }
-      if (this.updatePlanes(e, o, t)) {
+      if (this.updatePlanes(roomGeometry, o, lastUpdateTime)) {
         c = true;
       }
       if (c) {
-        for (let f = 0; f < this._visiblePlanes.length; f++) {
-          let l = this._visiblePlaneSpriteNumbers[f] ?? -1;
-          let b = this.getSprite(l);
-          let _ = this._visiblePlanes[f] ?? null;
-          if (b == null || _ == null || _.type === RoomPlane.TYPE_LANDSCAPE) continue;
+        for (let i = 0; i < this._visiblePlanes.length; i++) {
+          let l = this._visiblePlaneSpriteNumbers[i] ?? -1;
+          let sprite = this.getSprite(l);
+          let _ = this._visiblePlanes[i] ?? null;
+          if (sprite == null || _ == null || _.type === RoomPlane.TYPE_LANDSCAPE) continue;
           let u = _.color >>> 0;
           let p = ((u & 255) * this._backgroundBlue) / 255;
           let m = (((u >> 8) & 255) * this._backgroundGreen) / 255;
           let v = (((u >> 16) & 255) * this._backgroundRed) / 255;
           u = ((((u >>> 24) & 255) << 24) | ((v & 255) << 16) | ((m & 255) << 8) | (p & 255)) >>> 0;
-          b.color = u;
+          sprite.color = u;
         }
         this.increaseUpdateId();
       }
-      this._modelUpdateId = d.getUpdateID();
-      this._lastUpdateTime = t;
+      this._modelUpdateId = model.getUpdateID();
+      this._lastUpdateTime = lastUpdateTime;
     }
   }
-  initializeHighlightArea(e, t, r, a, s) {
+  initializeHighlightArea(highlightAreaX, highlightAreaY, highlightAreaWidth, highlightAreaHeight, highlightFilter) {
     this.clearHighlightArea();
-    this._highlightAreaX = e;
-    this._highlightAreaY = t;
-    this._highlightAreaWidth = r;
-    this._highlightAreaHeight = a;
-    this._highlightFilter = s;
-    this._roomPlaneParser?.initializeHighlightArea(e, t, r, a);
+    this._highlightAreaX = highlightAreaX;
+    this._highlightAreaY = highlightAreaY;
+    this._highlightAreaWidth = highlightAreaWidth;
+    this._highlightAreaHeight = highlightAreaHeight;
+    this._highlightFilter = highlightFilter;
+    this._roomPlaneParser?.initializeHighlightArea(
+      highlightAreaX,
+      highlightAreaY,
+      highlightAreaWidth,
+      highlightAreaHeight,
+    );
     this.createPlanesAndSprites(this._planes.length);
     this.clearVisiblePlanes();
     this.reset();
@@ -166,11 +179,11 @@ var RoomVisualization = class RoomVisualization extends RoomObjectSpriteVisualiz
     this._highlightAreaHeight = 0;
     let e = this._roomPlaneParser?.clearHighlightArea() ?? 0;
     let t = 0;
-    let r = this._roomPlaneParser?.planeCount ?? 0;
-    for (let a = r; a < r + e; a++)
-      if ((this._planeIndexByParserIndex.get(a) ?? -1) !== -1) {
+    let planeCount = this._roomPlaneParser?.planeCount ?? 0;
+    for (let i = planeCount; i < planeCount + e; i++)
+      if ((this._planeIndexByParserIndex.get(i) ?? -1) !== -1) {
         t++;
-        this._planeIndexByParserIndex.set(a, -1);
+        this._planeIndexByParserIndex.set(i, -1);
       }
     if (t > 0) {
       this._planes = this._planes.slice(0, this._planes.length - t);
@@ -190,35 +203,35 @@ var RoomVisualization = class RoomVisualization extends RoomObjectSpriteVisualiz
     this._boundingRectangle = null;
   }
   defineSprites(e = 0) {
-    let t = this._planes.length;
-    this.createSprites(t);
-    for (let r = e; r < t; r++) {
-      let a = this._planes[r] ?? null;
-      let s = this.getSprite(r);
-      if (!(s == null || a == null || a.leftSide == null || a.rightSide == null)) {
+    let length = this._planes.length;
+    this.createSprites(length);
+    for (let i = e; i < length; i++) {
+      let a = this._planes[i] ?? null;
+      let sprite = this.getSprite(i);
+      if (!(sprite == null || a == null || a.leftSide == null || a.rightSide == null)) {
         if (a.type === RoomPlane.TYPE_WALL && (a.leftSide.length < 1 || a.rightSide.length < 1)) {
-          s.alphaTolerance = AlphaTolerance.MATCH_NOTHING;
+          sprite.alphaTolerance = AlphaTolerance.MATCH_NOTHING;
         } else {
-          s.alphaTolerance = AlphaTolerance.MATCH_OPAQUE_PIXELS;
+          sprite.alphaTolerance = AlphaTolerance.MATCH_OPAQUE_PIXELS;
         }
         if (a.type === RoomPlane.TYPE_WALL) {
-          s.tag = `plane.wall@${r + 1}`;
+          sprite.tag = `plane.wall@${i + 1}`;
         } else {
           if (a.type === RoomPlane.TYPE_FLOOR) {
-            s.tag = `plane.floor@${r + 1}`;
+            sprite.tag = `plane.floor@${i + 1}`;
           } else {
-            s.tag = `plane@${r + 1}`;
+            sprite.tag = `plane@${i + 1}`;
           }
         }
-        s.spriteType = RoomObjectSpriteType.ROOM_PLANE;
-        if (this._roomPlaneParser?.isPlaneTemporaryHighlighter(r)) {
-          s.filters = this._highlightFilter.length > 0 ? this._highlightFilter : null;
-          s.skipMouseHandling = true;
+        sprite.spriteType = RoomObjectSpriteType.ROOM_PLANE;
+        if (this._roomPlaneParser?.isPlaneTemporaryHighlighter(i)) {
+          sprite.filters = this._highlightFilter.length > 0 ? this._highlightFilter : null;
+          sprite.skipMouseHandling = true;
           a.extraDepth = -100;
           a.isHighlighter = true;
         } else {
-          s.filters = null;
-          s.skipMouseHandling = false;
+          sprite.filters = null;
+          sprite.skipMouseHandling = false;
           a.extraDepth = 0;
           a.isHighlighter = false;
         }
@@ -227,18 +240,18 @@ var RoomVisualization = class RoomVisualization extends RoomObjectSpriteVisualiz
   }
   initializeRoomPlanes() {
     if (this._planesInitialized) return;
-    let e = this.object;
-    let t = e?.getModel();
-    if (e == null || t == null || this._roomPlaneParser == null) return;
+    let object = this.object;
+    let model = object?.getModel();
+    if (object == null || model == null || this._roomPlaneParser == null) return;
     if (!Number.isNaN(this._floorThicknessMultiplier)) {
       this._roomPlaneParser.floorThicknessMultiplier = this._floorThicknessMultiplier;
     }
     if (!Number.isNaN(this._wallThicknessMultiplier)) {
       this._roomPlaneParser.wallThicknessMultiplier = this._wallThicknessMultiplier;
     }
-    let r = t.getString(RoomObjectVariableEnum.ROOM_PLANE_XML);
+    let string = model.getString(RoomObjectVariableEnum.ROOM_PLANE_XML);
     this._roomPlaneParser.clearHighlightArea();
-    if (this._roomPlaneParser.initializeFromXML(xmlFactory(r))) {
+    if (this._roomPlaneParser.initializeFromXML(xmlFactory(string))) {
       this._roomPlaneParser.initializeHighlightArea(
         this._highlightAreaX,
         this._highlightAreaY,
@@ -248,32 +261,32 @@ var RoomVisualization = class RoomVisualization extends RoomObjectSpriteVisualiz
       this.createPlanesAndSprites();
     }
   }
-  updatePlaneTextureTypes(e, t, r) {
-    if (e !== this._floorTextureType) {
-      this._floorTextureType = e;
+  updatePlaneTextureTypes(floorTextureType, wallTextureType, landscapeTextureType) {
+    if (floorTextureType !== this._floorTextureType) {
+      this._floorTextureType = floorTextureType;
     } else {
-      e = null;
+      floorTextureType = null;
     }
-    if (t !== this._wallTextureType) {
-      this._wallTextureType = t;
+    if (wallTextureType !== this._wallTextureType) {
+      this._wallTextureType = wallTextureType;
     } else {
-      t = null;
+      wallTextureType = null;
     }
-    if (r !== this._landscapeTextureType) {
-      this._landscapeTextureType = r;
+    if (landscapeTextureType !== this._landscapeTextureType) {
+      this._landscapeTextureType = landscapeTextureType;
     } else {
-      r = null;
+      landscapeTextureType = null;
     }
-    if (e == null && t == null && r == null) return false;
+    if (floorTextureType == null && wallTextureType == null && landscapeTextureType == null) return false;
     for (let a of this._planes)
-      if (a.type === RoomPlane.TYPE_FLOOR && e != null) {
-        a.id = e;
+      if (a.type === RoomPlane.TYPE_FLOOR && floorTextureType != null) {
+        a.id = floorTextureType;
       } else {
-        if (a.type === RoomPlane.TYPE_WALL && t != null) {
-          a.id = t;
+        if (a.type === RoomPlane.TYPE_WALL && wallTextureType != null) {
+          a.id = wallTextureType;
         } else {
-          if (a.type === RoomPlane.TYPE_LANDSCAPE && r != null) {
-            a.id = r;
+          if (a.type === RoomPlane.TYPE_LANDSCAPE && landscapeTextureType != null) {
+            a.id = landscapeTextureType;
           }
         }
       }
@@ -285,22 +298,22 @@ var RoomVisualization = class RoomVisualization extends RoomObjectSpriteVisualiz
     let t = [];
     let r = [];
     let a = false;
-    for (let s = 0; s < this._planes.length; s++) {
-      let o = this._planes[s];
+    for (let i = 0; i < this._planes.length; i++) {
+      let o = this._planes[i];
       if (o != null) {
         o.resetBitmapMasks();
         if (o.type === RoomPlane.TYPE_LANDSCAPE) {
-          t.push(s);
+          t.push(i);
         }
       }
     }
-    for (let s = 0; s < this._bitmapMaskParser.maskCount; s++) {
-      let o = this._bitmapMaskParser.getMaskType(s);
-      let d = this._bitmapMaskParser.getMaskLocation(s);
-      let c = this._bitmapMaskParser.getMaskCategory(s);
-      if (!(o == null || d == null))
-        for (let f = 0; f < this._planes.length; f++) {
-          let l = this._planes[f];
+    for (let i = 0; i < this._bitmapMaskParser.maskCount; i++) {
+      let maskType = this._bitmapMaskParser.getMaskType(i);
+      let maskLocation = this._bitmapMaskParser.getMaskLocation(i);
+      let maskCategory = this._bitmapMaskParser.getMaskCategory(i);
+      if (!(maskType == null || maskLocation == null))
+        for (let j = 0; j < this._planes.length; j++) {
+          let l = this._planes[j];
           if (
             l == null ||
             (l.type !== RoomPlane.TYPE_WALL && l.type !== RoomPlane.TYPE_LANDSCAPE) ||
@@ -308,7 +321,7 @@ var RoomVisualization = class RoomVisualization extends RoomObjectSpriteVisualiz
             l.normal == null
           )
             continue;
-          let b = Vector3d.dif(d, l.location);
+          let b = Vector3d.dif(maskLocation, l.location);
           if (
             b == null ||
             Math.abs(Vector3d.scalarProjection(b, l.normal)) >= 0.01 ||
@@ -320,16 +333,16 @@ var RoomVisualization = class RoomVisualization extends RoomObjectSpriteVisualiz
           let p = Vector3d.scalarProjection(b, l.rightSide);
           if (
             l.type === RoomPlane.TYPE_WALL ||
-            (l.type === RoomPlane.TYPE_LANDSCAPE && c === RoomPlaneBitmapMaskData.MASK_CATEGORY_HOLE)
+            (l.type === RoomPlane.TYPE_LANDSCAPE && maskCategory === RoomPlaneBitmapMaskData.MASK_CATEGORY_HOLE)
           ) {
-            l.addBitmapMask(o, u, p);
+            l.addBitmapMask(maskType, u, p);
           } else {
             if (l.type === RoomPlane.TYPE_LANDSCAPE) {
               if (!l.canBeVisible) {
                 a = true;
               }
               l.canBeVisible = true;
-              r.push(f);
+              r.push(j);
             }
           }
         }
@@ -347,8 +360,8 @@ var RoomVisualization = class RoomVisualization extends RoomObjectSpriteVisualiz
       this._visiblePlaneSpriteNumbers = [];
     }
   }
-  updatePlanes(e, t, r) {
-    if (this.object == null || e == null) return false;
+  updatePlanes(roomGeometry, t, r) {
+    if (this.object == null || roomGeometry == null) return false;
     this._assetNameVersion++;
     if (t) {
       this._visiblePlanes = [];
@@ -357,17 +370,17 @@ var RoomVisualization = class RoomVisualization extends RoomObjectSpriteVisualiz
     let a = this._visiblePlanes.length === 0 ? this._planes : this._visiblePlanes;
     let s = this._visiblePlanes.length > 0;
     let o = false;
-    for (let d = 0; d < a.length; d++) {
-      let c = d;
+    for (let i = 0; i < a.length; i++) {
+      let c = i;
       if (s) {
-        c = this._visiblePlaneSpriteNumbers[d] ?? d;
+        c = this._visiblePlaneSpriteNumbers[i] ?? i;
       }
-      let f = this.getSprite(c);
-      if (f == null) continue;
-      let l = a[d] ?? null;
+      let sprite = this.getSprite(c);
+      if (sprite == null) continue;
+      let l = a[i] ?? null;
       if (l != null) {
-        f.planeId = l.uniqueId;
-        if (l.update(e, r)) {
+        sprite.planeId = l.uniqueId;
+        if (l.update(roomGeometry, r)) {
           if (l.visible) {
             let _ = l.relativeDepth + this.floorRelativeDepth + Number(c) / 1e3;
             if (l.type !== RoomPlane.TYPE_FLOOR) {
@@ -376,23 +389,23 @@ var RoomVisualization = class RoomVisualization extends RoomObjectSpriteVisualiz
                 _ += RoomVisualization.ROOM_DEPTH_OFFSET * 0.5;
               }
             }
-            this.updateSprite(f, l, `plane ${c} ${e.scale}`, _);
+            this.updateSprite(sprite, l, `plane ${c} ${roomGeometry.scale}`, _);
           }
           o = true;
         }
         let b = l.visible && (this._planeTypeVisibilities[l.type] ?? false);
-        if (f.visible !== b) {
-          f.visible = b;
+        if (sprite.visible !== b) {
+          sprite.visible = b;
           o = true;
         }
-        if (f.visible && !s) {
+        if (sprite.visible && !s) {
           this._visiblePlanes.push(l);
-          this._visiblePlaneSpriteNumbers.push(d);
+          this._visiblePlaneSpriteNumbers.push(i);
         }
       } else {
-        f.planeId = 0;
-        if (f.visible) {
-          f.visible = false;
+        sprite.planeId = 0;
+        if (sprite.visible) {
+          sprite.visible = false;
           o = true;
         }
       }
@@ -411,14 +424,14 @@ var RoomVisualization = class RoomVisualization extends RoomObjectSpriteVisualiz
     this.reset();
   }
   clearPlaneSprites() {
-    for (let e = 0; e < this.spriteCount; e++) {
-      let t = this.getSprite(e);
-      if (!(t == null || t.spriteType !== RoomObjectSpriteType.ROOM_PLANE)) {
-        t.asset = null;
-        t.nativeTexture = null;
-        t.visible = false;
-        t.planeId = 0;
-        t.assetName = "";
+    for (let i = 0; i < this.spriteCount; i++) {
+      let sprite = this.getSprite(i);
+      if (!(sprite == null || sprite.spriteType !== RoomObjectSpriteType.ROOM_PLANE)) {
+        sprite.asset = null;
+        sprite.nativeTexture = null;
+        sprite.visible = false;
+        sprite.planeId = 0;
+        sprite.assetName = "";
       }
     }
     this.increaseUpdateId();
@@ -428,39 +441,59 @@ var RoomVisualization = class RoomVisualization extends RoomObjectSpriteVisualiz
     this._visiblePlaneSpriteNumbers = [];
   }
   createPlanesAndSprites(e = 0) {
-    let t = this.getLandscapeWidth();
-    let r = this.getLandscapeHeight();
+    let landscapeWidth = this.getLandscapeWidth();
+    let landscapeHeight = this.getLandscapeHeight();
     let a = 0;
-    let s = this.object;
-    let o = s?.getModel();
-    if (s == null || o == null || this._roomPlaneParser == null || this._roomVisualizationData == null) return;
-    let d = o.getNumber(RoomObjectVariableEnum.ROOM_RANDOM_SEED) | 0;
-    for (let c = e; c < this._roomPlaneParser.planeCount; c++) {
-      this._planeIndexByParserIndex.set(c, -1);
-      let f = this._roomPlaneParser.getPlaneLocation(c);
-      let l = this._roomPlaneParser.getPlaneLeftSide(c);
-      let b = this._roomPlaneParser.getPlaneRightSide(c);
-      let _ = this._roomPlaneParser.getPlaneSecondaryNormals(c);
-      let u = this._roomPlaneParser.getPlaneType(c);
-      if (f == null || l == null || b == null) return;
-      let p = Vector3d.crossProduct(l, b);
+    let object = this.object;
+    let model = object?.getModel();
+    if (object == null || model == null || this._roomPlaneParser == null || this._roomVisualizationData == null) return;
+    let d = model.getNumber(RoomObjectVariableEnum.ROOM_RANDOM_SEED) | 0;
+    for (let i = e; i < this._roomPlaneParser.planeCount; i++) {
+      this._planeIndexByParserIndex.set(i, -1);
+      let planeLocation = this._roomPlaneParser.getPlaneLocation(i);
+      let planeLeftSide = this._roomPlaneParser.getPlaneLeftSide(i);
+      let planeRightSide = this._roomPlaneParser.getPlaneRightSide(i);
+      let planeSecondaryNormals = this._roomPlaneParser.getPlaneSecondaryNormals(i);
+      let planeType = this._roomPlaneParser.getPlaneType(i);
+      if (planeLocation == null || planeLeftSide == null || planeRightSide == null) return;
+      let p = Vector3d.crossProduct(planeLeftSide, planeRightSide);
       d = (d * 7613 + 517) | 0;
       let m = null;
-      if (u === RoomPlaneData.PLANE_FLOOR) {
-        let v = f.x + l.x + 0.5;
-        let w = f.y + b.y + 0.5;
+      if (planeType === RoomPlaneData.PLANE_FLOOR) {
+        let v = planeLocation.x + planeLeftSide.x + 0.5;
+        let w = planeLocation.y + planeRightSide.y + 0.5;
         let I = Math.trunc(v) - v;
         let C = Math.trunc(w) - w;
-        m = new RoomPlane(s.getLocation(), f, l, b, RoomPlane.TYPE_FLOOR, true, _, d, -I, -C);
+        m = new RoomPlane(
+          object.getLocation(),
+          planeLocation,
+          planeLeftSide,
+          planeRightSide,
+          RoomPlane.TYPE_FLOOR,
+          true,
+          planeSecondaryNormals,
+          d,
+          -I,
+          -C,
+        );
         if ((p?.z ?? 0) !== 0) {
           m.color = RoomVisualization.FLOOR_COLOR;
         } else {
           m.color = (p?.x ?? 0) !== 0 ? RoomVisualization.FLOOR_COLOR_RIGHT : RoomVisualization.FLOOR_COLOR_LEFT;
         }
         m.rasterizer = this._roomVisualizationData.floorRasterizer;
-      } else if (u === RoomPlaneData.PLANE_WALL) {
-        m = new RoomPlane(s.getLocation(), f, l, b, RoomPlane.TYPE_WALL, true, _, d);
-        if (l.length < 1 || b.length < 1) {
+      } else if (planeType === RoomPlaneData.PLANE_WALL) {
+        m = new RoomPlane(
+          object.getLocation(),
+          planeLocation,
+          planeLeftSide,
+          planeRightSide,
+          RoomPlane.TYPE_WALL,
+          true,
+          planeSecondaryNormals,
+          d,
+        );
+        if (planeLeftSide.length < 1 || planeRightSide.length < 1) {
           m.hasTexture = false;
         }
         if ((p?.x ?? 0) === 0 && (p?.y ?? 0) === 0) {
@@ -478,8 +511,21 @@ var RoomVisualization = class RoomVisualization extends RoomObjectSpriteVisualiz
         }
         m.rasterizer = this._roomVisualizationData.wallRasterizer;
       } else {
-        if (u === RoomPlaneData.PLANE_LANDSCAPE) {
-          m = new RoomPlane(s.getLocation(), f, l, b, RoomPlane.TYPE_LANDSCAPE, true, _, d, a, 0, t, r);
+        if (planeType === RoomPlaneData.PLANE_LANDSCAPE) {
+          m = new RoomPlane(
+            object.getLocation(),
+            planeLocation,
+            planeLeftSide,
+            planeRightSide,
+            RoomPlane.TYPE_LANDSCAPE,
+            true,
+            planeSecondaryNormals,
+            d,
+            a,
+            0,
+            landscapeWidth,
+            landscapeHeight,
+          );
           if ((p?.y ?? 0) > 0) {
             m.color = RoomVisualization.LANDSCAPE_COLOR_TOP;
           } else {
@@ -490,11 +536,20 @@ var RoomVisualization = class RoomVisualization extends RoomObjectSpriteVisualiz
             }
           }
           m.rasterizer = this._roomVisualizationData.landscapeRasterizer;
-          a += l.length;
+          a += planeLeftSide.length;
         } else {
-          if (u === RoomPlaneData.PLANE_BILLBOARD) {
-            m = new RoomPlane(s.getLocation(), f, l, b, RoomPlane.TYPE_WALL, true, _, d);
-            if (l.length < 1 || b.length < 1) {
+          if (planeType === RoomPlaneData.PLANE_BILLBOARD) {
+            m = new RoomPlane(
+              object.getLocation(),
+              planeLocation,
+              planeLeftSide,
+              planeRightSide,
+              RoomPlane.TYPE_WALL,
+              true,
+              planeSecondaryNormals,
+              d,
+            );
+            if (planeLeftSide.length < 1 || planeRightSide.length < 1) {
               m.hasTexture = false;
             }
             if ((p?.x ?? 0) === 0 && (p?.y ?? 0) === 0) {
@@ -517,14 +572,14 @@ var RoomVisualization = class RoomVisualization extends RoomObjectSpriteVisualiz
       if (m != null) {
         m.maskManager = this._roomVisualizationData.maskManager;
         m.textureCache = this._planeTextureCache;
-        for (let v = 0; v < this._roomPlaneParser.getPlaneMaskCount(c); v++)
+        for (let j = 0; j < this._roomPlaneParser.getPlaneMaskCount(i); j++)
           m.addRectangleMask(
-            this._roomPlaneParser.getPlaneMaskLeftSideLoc(c, v),
-            this._roomPlaneParser.getPlaneMaskRightSideLoc(c, v),
-            this._roomPlaneParser.getPlaneMaskLeftSideLength(c, v),
-            this._roomPlaneParser.getPlaneMaskRightSideLength(c, v),
+            this._roomPlaneParser.getPlaneMaskLeftSideLoc(i, j),
+            this._roomPlaneParser.getPlaneMaskRightSideLoc(i, j),
+            this._roomPlaneParser.getPlaneMaskLeftSideLength(i, j),
+            this._roomPlaneParser.getPlaneMaskRightSideLength(i, j),
           );
-        this._planeIndexByParserIndex.set(c, this._planes.length);
+        this._planeIndexByParserIndex.set(i, this._planes.length);
         this._planes.push(m);
       }
     }
@@ -534,20 +589,20 @@ var RoomVisualization = class RoomVisualization extends RoomObjectSpriteVisualiz
   getLandscapeWidth() {
     let e = 0;
     if (this._roomPlaneParser == null) return e;
-    for (let t = 0; t < this._roomPlaneParser.planeCount; t++)
-      if (this._roomPlaneParser.getPlaneType(t) === RoomPlaneData.PLANE_LANDSCAPE) {
-        e += this._roomPlaneParser.getPlaneLeftSide(t)?.length ?? 0;
+    for (let i = 0; i < this._roomPlaneParser.planeCount; i++)
+      if (this._roomPlaneParser.getPlaneType(i) === RoomPlaneData.PLANE_LANDSCAPE) {
+        e += this._roomPlaneParser.getPlaneLeftSide(i)?.length ?? 0;
       }
     return e;
   }
   getLandscapeHeight() {
     let e = 0;
     if (this._roomPlaneParser == null) return e;
-    for (let t = 0; t < this._roomPlaneParser.planeCount; t++) {
-      if (this._roomPlaneParser.getPlaneType(t) !== RoomPlaneData.PLANE_LANDSCAPE) continue;
-      let r = this._roomPlaneParser.getPlaneRightSide(t)?.length ?? 0;
-      if (r > e) {
-        e = r;
+    for (let i = 0; i < this._roomPlaneParser.planeCount; i++) {
+      if (this._roomPlaneParser.getPlaneType(i) !== RoomPlaneData.PLANE_LANDSCAPE) continue;
+      let length = this._roomPlaneParser.getPlaneRightSide(i)?.length ?? 0;
+      if (length > e) {
+        e = length;
       }
     }
     if (e > 5) {
@@ -555,38 +610,38 @@ var RoomVisualization = class RoomVisualization extends RoomObjectSpriteVisualiz
     }
     return e;
   }
-  updateGeometry(e) {
+  updateGeometry(roomGeometry) {
     let t = false;
-    if (e.updateId !== this._geometryUpdateId) {
-      this._geometryUpdateId = e.updateId;
+    if (roomGeometry.updateId !== this._geometryUpdateId) {
+      this._geometryUpdateId = roomGeometry.updateId;
       this._boundingRectangle = null;
-      let r = e.direction;
+      let direction = roomGeometry.direction;
       if (
-        r != null &&
-        (r.x !== this._directionX ||
-          r.y !== this._directionY ||
-          r.z !== this._directionZ ||
-          e.scale !== this._geometryScale)
+        direction != null &&
+        (direction.x !== this._directionX ||
+          direction.y !== this._directionY ||
+          direction.z !== this._directionZ ||
+          roomGeometry.scale !== this._geometryScale)
       ) {
-        this._directionX = r.x;
-        this._directionY = r.y;
-        this._directionZ = r.z;
-        this._geometryScale = e.scale;
+        this._directionX = direction.x;
+        this._directionY = direction.y;
+        this._directionZ = direction.z;
+        this._geometryScale = roomGeometry.scale;
         t = true;
       }
     }
     return t;
   }
-  updateMasksAndColors(e) {
+  updateMasksAndColors(roomObjectModel) {
     let t = false;
-    if (this._modelUpdateId !== e.getUpdateID()) {
-      let r = e.getString(RoomObjectVariableEnum.ROOM_PLANE_MASK_XML);
-      if (r !== this._planeMaskXml) {
-        this.updatePlaneMasks(r);
-        this._planeMaskXml = r;
+    if (this._modelUpdateId !== roomObjectModel.getUpdateID()) {
+      let string = roomObjectModel.getString(RoomObjectVariableEnum.ROOM_PLANE_MASK_XML);
+      if (string !== this._planeMaskXml) {
+        this.updatePlaneMasks(string);
+        this._planeMaskXml = string;
         t = true;
       }
-      let a = e.getNumber(RoomObjectVariableEnum.ROOM_BACKGROUND_COLOR) >>> 0;
+      let a = roomObjectModel.getNumber(RoomObjectVariableEnum.ROOM_BACKGROUND_COLOR) >>> 0;
       if (a !== this._backgroundColor) {
         this._backgroundColor = a;
         this._backgroundBlue = this._backgroundColor & 255;
@@ -597,43 +652,43 @@ var RoomVisualization = class RoomVisualization extends RoomObjectSpriteVisualiz
     }
     return t;
   }
-  updatePlaneTexturesAndVisibilities(e) {
-    return this._modelUpdateId !== e.getUpdateID()
+  updatePlaneTexturesAndVisibilities(roomObjectModel) {
+    return this._modelUpdateId !== roomObjectModel.getUpdateID()
       ? (this.updatePlaneTextureTypes(
-          e.getString(RoomObjectVariableEnum.ROOM_FLOOR_TYPE),
-          e.getString(RoomObjectVariableEnum.ROOM_WALL_TYPE),
-          e.getString(RoomObjectVariableEnum.ROOM_LANDSCAPE_TYPE),
+          roomObjectModel.getString(RoomObjectVariableEnum.ROOM_FLOOR_TYPE),
+          roomObjectModel.getString(RoomObjectVariableEnum.ROOM_WALL_TYPE),
+          roomObjectModel.getString(RoomObjectVariableEnum.ROOM_LANDSCAPE_TYPE),
         ),
         this.updatePlaneTypeVisibilities(
-          !!e.getNumber(RoomObjectVariableEnum.ROOM_FLOOR_VISIBILITY),
-          !!e.getNumber(RoomObjectVariableEnum.ROOM_WALL_VISIBILITY),
-          !!e.getNumber(RoomObjectVariableEnum.ROOM_LANDSCAPE_VISIBILITY),
+          !!roomObjectModel.getNumber(RoomObjectVariableEnum.ROOM_FLOOR_VISIBILITY),
+          !!roomObjectModel.getNumber(RoomObjectVariableEnum.ROOM_WALL_VISIBILITY),
+          !!roomObjectModel.getNumber(RoomObjectVariableEnum.ROOM_LANDSCAPE_VISIBILITY),
         ),
         true)
       : false;
   }
-  updatePlaneThicknesses(e) {
-    if (this._modelUpdateId !== e.getUpdateID()) {
-      let t = e.getNumber(RoomObjectVariableEnum.ROOM_FLOOR_THICKNESS_MULTIPLIER);
-      let r = e.getNumber(RoomObjectVariableEnum.ROOM_WALL_THICKNESS_MULTIPLIER);
+  updatePlaneThicknesses(roomObjectModel) {
+    if (this._modelUpdateId !== roomObjectModel.getUpdateID()) {
+      let number = roomObjectModel.getNumber(RoomObjectVariableEnum.ROOM_FLOOR_THICKNESS_MULTIPLIER);
+      let number2 = roomObjectModel.getNumber(RoomObjectVariableEnum.ROOM_WALL_THICKNESS_MULTIPLIER);
       if (
-        !Number.isNaN(t) &&
-        !Number.isNaN(r) &&
-        (t !== this._floorThicknessMultiplier || r !== this._wallThicknessMultiplier)
+        !Number.isNaN(number) &&
+        !Number.isNaN(number2) &&
+        (number !== this._floorThicknessMultiplier || number2 !== this._wallThicknessMultiplier)
       ) {
-        this._floorThicknessMultiplier = t;
-        this._wallThicknessMultiplier = r;
+        this._floorThicknessMultiplier = number;
+        this._wallThicknessMultiplier = number2;
         this.resetRoomPlanes();
         return true;
       }
     }
     return false;
   }
-  updateFloorHoles(e) {
-    if (this._modelUpdateId !== e.getUpdateID()) {
-      let t = e.getNumber(RoomObjectVariableEnum.ROOM_FLOOR_HOLE_UPDATE_TIME);
-      if (!Number.isNaN(t) && t !== this._floorHoleUpdateTime) {
-        this._floorHoleUpdateTime = t;
+  updateFloorHoles(roomObjectModel) {
+    if (this._modelUpdateId !== roomObjectModel.getUpdateID()) {
+      let number = roomObjectModel.getNumber(RoomObjectVariableEnum.ROOM_FLOOR_HOLE_UPDATE_TIME);
+      if (!Number.isNaN(number) && number !== this._floorHoleUpdateTime) {
+        this._floorHoleUpdateTime = number;
         this.resetRoomPlanes();
         return true;
       }
@@ -653,14 +708,14 @@ var RoomVisualization = class RoomVisualization extends RoomObjectSpriteVisualiz
       this._visiblePlaneSpriteNumbers = [];
     }
   }
-  updateSprite(e, t, r, a) {
-    let s = t.offset;
-    e.offsetX = -s.x;
-    e.offsetY = -s.y;
-    e.relativeDepth = a;
-    e.color = t.color;
-    e.asset = null;
-    e.nativeTexture = t.nativeTexture;
-    e.assetName = `${r}_${this._assetNameVersion}`;
+  updateSprite(roomObjectSprite, roomPlane, r, a) {
+    let offset = roomPlane.offset;
+    roomObjectSprite.offsetX = -offset.x;
+    roomObjectSprite.offsetY = -offset.y;
+    roomObjectSprite.relativeDepth = a;
+    roomObjectSprite.color = roomPlane.color;
+    roomObjectSprite.asset = null;
+    roomObjectSprite.nativeTexture = roomPlane.nativeTexture;
+    roomObjectSprite.assetName = `${r}_${this._assetNameVersion}`;
   }
 };

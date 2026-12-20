@@ -27,11 +27,11 @@ var HabboAvatarEditor = class HabboAvatarEditor {
   _fallbackGender = FigureData.MALE;
   _savedFigure = HabboAvatarEditor.DEFAULT_MALE_FIGURE;
   _savedGender = FigureData.MALE;
-  constructor(e, t, r = false) {
-    this._instanceId = e;
-    this._manager = t;
+  constructor(instanceId, manager, supportsSellableFurni = false) {
+    this._instanceId = instanceId;
+    this._manager = manager;
     this._figureSetData = this._manager.avatarRenderManager_.getFigureData();
-    this._supportsSellableFurni = r;
+    this._supportsSellableFurni = supportsSellableFurni;
   }
   dispose() {
     if (this._nftWardrobeSelectionMessageEvent != null) {
@@ -48,48 +48,48 @@ var HabboAvatarEditor = class HabboAvatarEditor {
     this._figures.clear();
     this._figureSaver = null;
   }
-  openWindow(e, t = null, r = false, a = null, s = AvatarEditorFigureCategory.GENERIC) {
-    this._figureSaver = e;
-    this._isSideContentEnabled = r;
+  openWindow(figureSaver, t = null, isSideContentEnabled = false, a = null, s = AvatarEditorFigureCategory.GENERIC) {
+    this._figureSaver = figureSaver;
+    this._isSideContentEnabled = isSideContentEnabled;
     this.init(t);
     this.selectDefaultCategory(t, s);
     return this._view?.getFrame(t, a) ?? null;
   }
-  embedToContext(e = null, t = null, r = null, a = false) {
-    this._figureSaver = t;
-    this._isSideContentEnabled = a;
+  embedToContext(e = null, figureSaver = null, r = null, isSideContentEnabled = false) {
+    this._figureSaver = figureSaver;
+    this._isSideContentEnabled = isSideContentEnabled;
     this.init(r);
     this._view?.embedToContext(e, r);
     this.selectDefaultCategory(r);
     return true;
   }
-  loadAvatarInEditor(e, t, r = 0) {
-    switch (t) {
+  loadAvatarInEditor(figureString, gender, clubMemberLevel = 0) {
+    switch (gender) {
       case FigureData.MALE:
       case "m":
       case "M":
-        t = FigureData.MALE;
+        gender = FigureData.MALE;
         break;
       case FigureData.FEMALE:
       case "f":
       case "F":
-        t = FigureData.FEMALE;
+        gender = FigureData.FEMALE;
         break;
       default:
-        t = FigureData.MALE;
+        gender = FigureData.MALE;
         break;
     }
-    this.clubMemberLevel = r;
+    this.clubMemberLevel = clubMemberLevel;
     let a = false;
-    let s = this._figures.get(t) ?? null;
+    let s = this._figures.get(gender) ?? null;
     if (s != null) {
-      s.loadAvatarData(e, t);
-      if (t !== this._gender) {
-        this.gender = t;
+      s.loadAvatarData(figureString, gender);
+      if (gender !== this._gender) {
+        this.gender = gender;
         a = true;
       }
-      if (this._figureString !== e) {
-        this._figureString = e;
+      if (this._figureString !== figureString) {
+        this._figureString = figureString;
         a = true;
       }
       if (this._categories != null && a) for (let o of this._categories.getValues()) o.reset();
@@ -134,10 +134,10 @@ var HabboAvatarEditor = class HabboAvatarEditor {
     return this._instanceId;
   }
   saveCurrentSelection() {
-    let e = this.figureData.getFigureString();
-    let t = this.figureData.gender;
+    let figureString = this.figureData.getFigureString();
+    let gender = this.figureData.gender;
     if (this._figureSaver != null) {
-      this._figureSaver.saveFigure(e, t);
+      this._figureSaver.saveFigure(figureString, gender);
     } else {
       if (this._manager.communication != null) {
         if (this._setNftOutfit != null) {
@@ -145,13 +145,13 @@ var HabboAvatarEditor = class HabboAvatarEditor {
           this.sendGetSelectedNftWardrobeOutfitMessage();
           this._setNftOutfit = null;
         } else {
-          this._manager.communication.connection?.send(new UpdateFigureDataMessageComposer(e, t));
+          this._manager.communication.connection?.send(new UpdateFigureDataMessageComposer(figureString, gender));
         }
       }
       if (this.hasNftOutfit()) {
         this._currentTokenId = null;
       }
-      this._manager.events.dispatchEvent?.(new AvatarUpdateEvent(e));
+      this._manager.events.dispatchEvent?.(new AvatarUpdateEvent(figureString));
       if (this._effectTypeChanged) {
         if (this.figureData.avatarEffectType !== -1) {
           this._manager.inventory?.setEffectSelected(this.figureData.avatarEffectType);
@@ -166,24 +166,24 @@ var HabboAvatarEditor = class HabboAvatarEditor {
     if (e == null || t == null) return null;
     let r = [];
     let a = [];
-    for (let p = 0; p < HabboAvatarEditor.MAX_COLOR_LAYERS; p++) a.push([]);
-    let s = this.getFigureSetType(t);
-    if (s == null) return null;
-    let o = this.getPalette(s.paletteID);
-    if (o == null) return null;
-    let d = this.figureData.getColourIds(t) ?? [];
-    let c = new Array(d.length).fill(null);
+    for (let i = 0; i < HabboAvatarEditor.MAX_COLOR_LAYERS; i++) a.push([]);
+    let figureSetType = this.getFigureSetType(t);
+    if (figureSetType == null) return null;
+    let palette = this.getPalette(figureSetType.paletteID);
+    if (palette == null) return null;
+    let colourIds = this.figureData.getColourIds(t) ?? [];
+    let c = new Array(colourIds.length).fill(null);
     let f = this.showClubItemsDimmedConfiguration();
-    for (let p of o.colors.values())
+    for (let p of palette.colors.values())
       if (p.isSelectable && (f || this.clubMemberLevel >= p.clubLevel)) {
-        for (let m = 0; m < HabboAvatarEditor.MAX_COLOR_LAYERS; m++) {
+        for (let i = 0; i < HabboAvatarEditor.MAX_COLOR_LAYERS; i++) {
           let v = this.clubMemberLevel < p.clubLevel;
-          a[m].push(new AvatarEditorGridColorItem(AvatarEditorView.COLOUR_WINDOW.clone(), e, p, v));
+          a[i].push(new AvatarEditorGridColorItem(AvatarEditorView.COLOUR_WINDOW.clone(), e, p, v));
         }
         if (t !== AvatarFigurePartType.HEAD)
-          for (let m = 0; m < d.length; m++)
-            if (p.id === d[m]) {
-              c[m] = p;
+          for (let i = 0; i < colourIds.length; i++)
+            if (p.id === colourIds[i]) {
+              c[i] = p;
             }
       }
     if (
@@ -196,20 +196,24 @@ var HabboAvatarEditor = class HabboAvatarEditor {
         null;
       let v = AvatarEditorView.THUMB_WINDOW.clone();
       v.name = "REMOVE_ITEM";
-      let w = new AvatarEditorGridPartItem(v, e, null, null, false);
-      w.iconImage = m;
-      r.push(w);
+      let avatarEditorGridPartItem = new AvatarEditorGridPartItem(v, e, null, null, false);
+      avatarEditorGridPartItem.iconImage = m;
+      r.push(avatarEditorGridPartItem);
     }
     let _ = t !== AvatarFigurePartType.HEAD;
-    let u = s.partSets;
-    for (let p = u.length - 1; p >= 0; p--) {
-      let m = u.getWithIndex(p);
-      if (m == null) continue;
-      let v = m.gender === FigureData.UNISEX || m.gender === this.gender;
-      if (m.isSelectable && v && (f || this.clubMemberLevel >= m.clubLevel)) {
-        let w = this.clubMemberLevel < m.clubLevel;
-        if (!m.isSellable || this._manager.inventory?.hasFigureSetIdInInventory(m.id) || this.isDevelopmentEditor()) {
-          r.push(new AvatarEditorGridPartItem(AvatarEditorView.THUMB_WINDOW.clone(), e, m, c, _, w));
+    let partSets = figureSetType.partSets;
+    for (let i = partSets.length - 1; i >= 0; i--) {
+      let withIndex = partSets.getWithIndex(i);
+      if (withIndex == null) continue;
+      let v = withIndex.gender === FigureData.UNISEX || withIndex.gender === this.gender;
+      if (withIndex.isSelectable && v && (f || this.clubMemberLevel >= withIndex.clubLevel)) {
+        let w = this.clubMemberLevel < withIndex.clubLevel;
+        if (
+          !withIndex.isSellable ||
+          this._manager.inventory?.hasFigureSetIdInInventory(withIndex.id) ||
+          this.isDevelopmentEditor()
+        ) {
+          r.push(new AvatarEditorGridPartItem(AvatarEditorView.THUMB_WINDOW.clone(), e, withIndex, c, _, w));
         }
       }
     }
@@ -218,9 +222,9 @@ var HabboAvatarEditor = class HabboAvatarEditor {
       let m = this._manager.windowManager.assets.getAssetByName("camera_zoom_in")?.content?.clone() ?? null;
       let v = AvatarEditorView.THUMB_WINDOW.clone();
       v.name = "GET_MORE";
-      let w = new AvatarEditorGridPartItem(v, e, null, null, false);
-      w.iconImage = m;
-      r.push(w);
+      let avatarEditorGridPartItem = new AvatarEditorGridPartItem(v, e, null, null, false);
+      avatarEditorGridPartItem.iconImage = m;
+      r.push(avatarEditorGridPartItem);
     }
     for (let p of a) p.sort(this.orderPaletteByClub);
     return new CategoryData(r, a);
@@ -243,17 +247,17 @@ var HabboAvatarEditor = class HabboAvatarEditor {
     this.figureData.updateView();
   }
   getDefaultColour(e) {
-    let t = this.getFigureSetType(e);
-    let r = t != null ? this.getPalette(t.paletteID) : null;
+    let figureSetType = this.getFigureSetType(e);
+    let r = figureSetType != null ? this.getPalette(figureSetType.paletteID) : null;
     for (let a of r?.colors.values() ?? []) if (a.isSelectable && this.clubMemberLevel >= a.clubLevel) return a.id;
     return -1;
   }
   get gender() {
     return this._gender;
   }
-  set gender(e) {
-    if (this._gender !== e) {
-      this._gender = e;
+  set gender(gender) {
+    if (this._gender !== gender) {
+      this._gender = gender;
       for (let t of this._categories?.getValues() ?? []) t.reset();
       this._view?.update();
     }
@@ -264,8 +268,8 @@ var HabboAvatarEditor = class HabboAvatarEditor {
   get effects() {
     return this._isInitialized ? this._categories?.getValue(AvatarEditorFigureCategory.EFFECTS) : null;
   }
-  set clubMemberLevel(e) {
-    this._clubMemberLevel = e;
+  set clubMemberLevel(clubMemberLevel) {
+    this._clubMemberLevel = clubMemberLevel;
   }
   get clubMemberLevel() {
     return this._clubMemberLevel || this._manager.sessionData?.clubLevel || 0;
@@ -289,8 +293,8 @@ var HabboAvatarEditor = class HabboAvatarEditor {
     this.figureData.updateView();
     this._effectTypeChanged = true;
   }
-  setNftOutfit(e) {
-    this._setNftOutfit = e;
+  setNftOutfit(setNftOutfit) {
+    this._setNftOutfit = setNftOutfit;
     this._savedFigure = this.figureData.getFigureString();
     this._savedGender = this.figureData.gender;
   }
@@ -303,13 +307,13 @@ var HabboAvatarEditor = class HabboAvatarEditor {
       return;
     }
     if (this._currentTokenId != null) {
-      let t =
+      let nftAvatarByTokenId =
         this._categories
           ?.getValue(AvatarEditorFigureCategory.NFT_FIGURES)
           ?.getNftAvatarByTokenId(this._currentTokenId) ?? null;
-      if (t != null) {
-        this.setNftOutfit(t);
-        this.loadAvatarInEditor(t.figure, t.gender, this._clubMemberLevel);
+      if (nftAvatarByTokenId != null) {
+        this.setNftOutfit(nftAvatarByTokenId);
+        this.loadAvatarInEditor(nftAvatarByTokenId.figure, nftAvatarByTokenId.gender, this._clubMemberLevel);
       }
     }
   }
@@ -389,23 +393,39 @@ var HabboAvatarEditor = class HabboAvatarEditor {
     return this._categories?.getValues() ?? [];
   }
   orderByClubAsc = __name((e, t) => {
-    let r = e.partSet?.clubLevel ?? -1;
-    let a = t.partSet?.clubLevel ?? -1;
-    let s = e.partSet?.isSellable ?? false;
-    let o = t.partSet?.isSellable ?? false;
-    return s && !o ? 1 : (o && !s) || r < a ? -1 : r > a ? 1 : (e.partSet?.id ?? -1) - (t.partSet?.id ?? -1);
+    let clubLevel = e.partSet?.clubLevel ?? -1;
+    let clubLevel2 = t.partSet?.clubLevel ?? -1;
+    let isSellable = e.partSet?.isSellable ?? false;
+    let isSellable2 = t.partSet?.isSellable ?? false;
+    return isSellable && !isSellable2
+      ? 1
+      : (isSellable2 && !isSellable) || clubLevel < clubLevel2
+        ? -1
+        : clubLevel > clubLevel2
+          ? 1
+          : (e.partSet?.id ?? -1) - (t.partSet?.id ?? -1);
   }, "orderByClubAsc");
   orderByClubDesc = __name((e, t) => {
-    let r = e.partSet?.clubLevel ?? Number.MAX_SAFE_INTEGER;
-    let a = t.partSet?.clubLevel ?? Number.MAX_SAFE_INTEGER;
-    let s = e.partSet?.isSellable ?? false;
-    let o = t.partSet?.isSellable ?? false;
-    return s && !o ? 1 : (o && !s) || r > a ? -1 : r < a ? 1 : (t.partSet?.id ?? -1) - (e.partSet?.id ?? -1);
+    let clubLevel = e.partSet?.clubLevel ?? Number.MAX_SAFE_INTEGER;
+    let clubLevel2 = t.partSet?.clubLevel ?? Number.MAX_SAFE_INTEGER;
+    let isSellable = e.partSet?.isSellable ?? false;
+    let isSellable2 = t.partSet?.isSellable ?? false;
+    return isSellable && !isSellable2
+      ? 1
+      : (isSellable2 && !isSellable) || clubLevel > clubLevel2
+        ? -1
+        : clubLevel < clubLevel2
+          ? 1
+          : (t.partSet?.id ?? -1) - (e.partSet?.id ?? -1);
   }, "orderByClubDesc");
   orderPaletteByClub = __name((e, t) => {
-    let r = e.partColor?.clubLevel ?? -1;
-    let a = t.partColor?.clubLevel ?? -1;
-    return r < a ? -1 : r > a ? 1 : (e.partColor?.index ?? -1) - (t.partColor?.index ?? -1);
+    let clubLevel = e.partColor?.clubLevel ?? -1;
+    let clubLevel2 = t.partColor?.clubLevel ?? -1;
+    return clubLevel < clubLevel2
+      ? -1
+      : clubLevel > clubLevel2
+        ? 1
+        : (e.partColor?.index ?? -1) - (t.partColor?.index ?? -1);
   }, "orderPaletteByClub");
   get showClubItemsFirst() {
     return this._manager.getBoolean("avatareditor.show.clubitems.first");

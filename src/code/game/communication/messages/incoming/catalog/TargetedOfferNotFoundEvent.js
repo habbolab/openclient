@@ -2,8 +2,8 @@ var TargetedOfferNotFoundEvent = class extends CoreMessageEvent {
   static {
     __name(this, "TargetedOfferNotFoundEvent");
   }
-  constructor(e) {
-    super(e, TargetedOfferNotFoundParser);
+  constructor(callback) {
+    super(callback, TargetedOfferNotFoundParser);
   }
   getParser() {
     return this._parser;

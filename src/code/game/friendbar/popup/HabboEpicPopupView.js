@@ -3,13 +3,13 @@ var HabboEpicPopupView = class extends AbstractView {
     __name(this, "HabboEpicPopupView");
   }
   _activeFrame = null;
-  constructor(e, t, r) {
-    super(e, t, r);
+  constructor(e, t, assetLibraryCollection) {
+    super(e, t, assetLibraryCollection);
   }
   get dependencies() {
     return super.dependencies.concat([
-      new ComponentDependency(new IIDHabboCommunicationManager(), (e) => {
-        this._communicationManager = e;
+      new ComponentDependency(new IIDHabboCommunicationManager(), (communicationManager) => {
+        this._communicationManager = communicationManager;
       }),
     ]);
   }
@@ -27,12 +27,12 @@ var HabboEpicPopupView = class extends AbstractView {
   }
   showPopup(e) {
     this._activeFrame?.dispose();
-    let t = this.assets.getAssetByName("epic_popup_frame_xml")?.content;
-    let r = t != null ? this._windowManager?.buildFromXML(t) : null;
+    let content = this.assets.getAssetByName("epic_popup_frame_xml")?.content;
+    let r = content != null ? this._windowManager?.buildFromXML(content) : null;
     if (r == null) return;
-    let a = r.findChildByName("content_static_bitmap");
-    if (a != null) {
-      a.assetUri = e;
+    let childByName = r.findChildByName("content_static_bitmap");
+    if (childByName != null) {
+      childByName.assetUri = e;
     }
     r.procedure = (s, o) => {
       this.windowProc(s, o);
@@ -40,12 +40,12 @@ var HabboEpicPopupView = class extends AbstractView {
     r.center();
     this._activeFrame = r;
   }
-  onEpicPopupMessageEvent(e) {
-    this.showPopup(e.getParser().imageUri);
+  onEpicPopupMessageEvent(epicPopupMessageEvent) {
+    this.showPopup(epicPopupMessageEvent.getParser().imageUri);
   }
-  windowProc(e, t) {
-    if (!(this._activeFrame == null || e.type !== WindowMouseEvent.CLICK))
-      switch (t.name) {
+  windowProc(windowEvent, windowModel) {
+    if (!(this._activeFrame == null || windowEvent.type !== WindowMouseEvent.CLICK))
+      switch (windowModel.name) {
         case "close_button":
         case "header_button_close":
           this._activeFrame.dispose();

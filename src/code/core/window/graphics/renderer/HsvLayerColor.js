@@ -2,16 +2,16 @@ var HsvLayerColor = class {
   static {
     __name(this, "HsvLayerColor");
   }
-  static configureTransform(e, t, r) {
+  static configureTransform(colorTransform, t, r) {
     let a = this.deriveColor(t, r);
-    e.redMultiplier = ((a & 16711680) >> 16) / 255;
-    e.greenMultiplier = ((a & 65280) >> 8) / 255;
-    e.blueMultiplier = (a & 255) / 255;
-    e.alphaMultiplier = 1;
-    e.redOffset = 0;
-    e.greenOffset = 0;
-    e.blueOffset = 0;
-    e.alphaOffset = 0;
+    colorTransform.redMultiplier = ((a & 16711680) >> 16) / 255;
+    colorTransform.greenMultiplier = ((a & 65280) >> 8) / 255;
+    colorTransform.blueMultiplier = (a & 255) / 255;
+    colorTransform.alphaMultiplier = 1;
+    colorTransform.redOffset = 0;
+    colorTransform.greenOffset = 0;
+    colorTransform.blueOffset = 0;
+    colorTransform.alphaOffset = 0;
   }
   static deriveColor(e, t) {
     if (Number.isNaN(t)) {

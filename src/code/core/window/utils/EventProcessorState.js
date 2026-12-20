@@ -9,13 +9,13 @@ var EventProcessorState = class {
   lastMouseDownTarget;
   clickAwayTarget;
   eventTrackers;
-  constructor(e, t, r, a, s, o, d) {
-    this.renderer = e;
-    this.desktop = t;
-    this.hoverWindow = r;
-    this.lastClickTarget = a;
-    this.lastMouseDownTarget = s;
-    this.clickAwayTarget = o;
-    this.eventTrackers = d;
+  constructor(renderer, desktop, hoverWindow, lastClickTarget, lastMouseDownTarget, clickAwayTarget, eventTrackers) {
+    this.renderer = renderer;
+    this.desktop = desktop;
+    this.hoverWindow = hoverWindow;
+    this.lastClickTarget = lastClickTarget;
+    this.lastMouseDownTarget = lastMouseDownTarget;
+    this.clickAwayTarget = clickAwayTarget;
+    this.eventTrackers = eventTrackers;
   }
 };

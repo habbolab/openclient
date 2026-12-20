@@ -20,28 +20,28 @@ var UserClicksContextMenu = class extends DefaultTriggerConf {
   get headerSourceType() {
     return this._type;
   }
-  set sourceType(e) {
-    this._type = e;
+  set sourceType(type) {
+    this._type = type;
     this.refreshOptions(this.readStringParamFromForm());
   }
   buildInputs(e, t, r) {
     this._selection = e.createDropdown(new DropdownParam("${wiredfurni.context_menu.choose}"));
     r.addElements(e.createSection("${wiredfurni.context_menu.id}", this._selection));
   }
-  onEditStart(e) {
-    this._type = e.getInt(0);
-    this._options = e.wiredContext._userVariableInfo;
-    this.refreshOptions(e.stringParam);
+  onEditStart(event) {
+    this._type = event.getInt(0);
+    this._options = event.wiredContext._userVariableInfo;
+    this.refreshOptions(event.stringParam);
   }
   refreshOptions(e) {
     let t = [new ExpandableDropdownOption(-1, "${wiredfurni.context_menu.unconfigured}")];
     let r = -1;
     if (this._options != null)
-      for (let a = 0; a < this._options.ids.length; a++)
-        if (this._options._r8885aa9c66cfa0[a] === (this._type === 1)) {
-          t.push(new ExpandableDropdownOption(this._options.ids[a], this._options._re6c450a244fa1d[a]));
-          if (this._options._re6c450a244fa1d[a] === e) {
-            r = this._options.ids[a];
+      for (let i = 0; i < this._options.ids.length; i++)
+        if (this._options._r8885aa9c66cfa0[i] === (this._type === 1)) {
+          t.push(new ExpandableDropdownOption(this._options.ids[i], this._options._re6c450a244fa1d[i]));
+          if (this._options._re6c450a244fa1d[i] === e) {
+            r = this._options.ids[i];
           }
         }
     this._selection.reinit(t, r);

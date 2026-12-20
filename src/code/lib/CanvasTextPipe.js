@@ -2,12 +2,12 @@ var CanvasTextPipe = class {
   static {
     __name(this, "CanvasTextPipe");
   }
-  constructor(e) {
-    this._renderer = e;
-    e.runners.resolutionChange.add(this);
-    e.runners.contextChange.add(this);
+  constructor(renderer) {
+    this._renderer = renderer;
+    renderer.runners.resolutionChange.add(this);
+    renderer.runners.contextChange.add(this);
     this._managedTexts = new GCManagedHash({
-      renderer: e,
+      renderer,
       type: "renderable",
       onUnload: this.onTextUnload.bind(this),
       name: "canvasText",
@@ -26,8 +26,8 @@ var CanvasTextPipe = class {
   }
   validateRenderable(e) {
     let t = this._getGpuText(e);
-    let r = e.styleKey;
-    return t.currentKey !== r ? true : e._didTextUpdate;
+    let styleKey = e.styleKey;
+    return t.currentKey !== styleKey ? true : e._didTextUpdate;
   }
   addRenderable(e, t) {
     let r = this._getGpuText(e);
@@ -58,25 +58,25 @@ var CanvasTextPipe = class {
     return e._gpuData[this._renderer.uid] || this.initGpuText(e);
   }
   initGpuText(e) {
-    let t = new BatchableText();
-    t.currentKey = "--";
-    t.renderable = e;
-    t.transform = e.groupTransform;
-    t.bounds = { minX: 0, maxX: 1, minY: 0, maxY: 0 };
-    t.roundPixels = this._renderer._roundPixels | e._roundPixels;
-    e._gpuData[this._renderer.uid] = t;
+    let batchableText = new BatchableText();
+    batchableText.currentKey = "--";
+    batchableText.renderable = e;
+    batchableText.transform = e.groupTransform;
+    batchableText.bounds = { minX: 0, maxX: 1, minY: 0, maxY: 0 };
+    batchableText.roundPixels = this._renderer._roundPixels | e._roundPixels;
+    e._gpuData[this._renderer.uid] = batchableText;
     this._managedTexts.add(e);
-    return t;
+    return batchableText;
   }
-  onTextUnload(e) {
-    let t = e._gpuData[this._renderer.uid];
+  onTextUnload(event) {
+    let t = event._gpuData[this._renderer.uid];
     if (!t) return;
-    let { canvasText: r } = this._renderer;
-    if (r.getReferenceCount(t.currentKey) > 0) {
-      r.decreaseReferenceCount(t.currentKey);
+    let { canvasText: renderer } = this._renderer;
+    if (renderer.getReferenceCount(t.currentKey) > 0) {
+      renderer.decreaseReferenceCount(t.currentKey);
     } else {
       if (t.texture) {
-        r.returnTexture(t.texture);
+        renderer.returnTexture(t.texture);
       }
     }
   }

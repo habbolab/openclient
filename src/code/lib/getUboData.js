@@ -1,12 +1,16 @@
 function getUboData(i, e) {
   if (!e.ACTIVE_UNIFORM_BLOCKS) return {};
   let t = {};
-  let r = e.getProgramParameter(i, e.ACTIVE_UNIFORM_BLOCKS);
-  for (let a = 0; a < r; a++) {
-    let s = e.getActiveUniformBlockName(i, a);
-    let o = e.getUniformBlockIndex(i, s);
-    let d = e.getActiveUniformBlockParameter(i, a, e.UNIFORM_BLOCK_DATA_SIZE);
-    t[s] = { name: s, index: o, size: d };
+  let programParameter = e.getProgramParameter(i, e.ACTIVE_UNIFORM_BLOCKS);
+  for (let a = 0; a < programParameter; a++) {
+    let activeUniformBlockName = e.getActiveUniformBlockName(i, a);
+    let uniformBlockIndex = e.getUniformBlockIndex(i, activeUniformBlockName);
+    let activeUniformBlockParameter = e.getActiveUniformBlockParameter(i, a, e.UNIFORM_BLOCK_DATA_SIZE);
+    t[activeUniformBlockName] = {
+      name: activeUniformBlockName,
+      index: uniformBlockIndex,
+      size: activeUniformBlockParameter,
+    };
   }
   return t;
 }

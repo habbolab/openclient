@@ -6,13 +6,13 @@ function decodeInterlaceNull(i) {
   let { data: e, width: t, height: r, channels: a, depth: s } = i;
   let o = Math.ceil(s / 8) * a;
   let d = Math.ceil((s / 8) * a * t);
-  let c = new Uint8Array(r * d);
+  let uint8Array = new Uint8Array(r * d);
   let f = emptyRow;
   let l = 0;
   let b;
   let _;
-  for (let u = 0; u < r; u++) {
-    switch (((b = e.subarray(l + 1, l + 1 + d)), (_ = c.subarray(u * d, (u + 1) * d)), e[l])) {
+  for (let i = 0; i < r; i++) {
+    switch (((b = e.subarray(l + 1, l + 1 + d)), (_ = uint8Array.subarray(i * d, (i + 1) * d)), e[l])) {
       case 0:
         unfilterNone(b, _, d);
         break;
@@ -35,10 +35,10 @@ function decodeInterlaceNull(i) {
     l += d + 1;
   }
   if (s === 16) {
-    let u = new Uint16Array(c.buffer);
-    if (pngIsLittleEndian) for (let p = 0; p < u.length; p++) u[p] = swapBytes16(u[p]);
-    return u;
-  } else return c;
+    let uint16Array = new Uint16Array(uint8Array.buffer);
+    if (pngIsLittleEndian) for (let i = 0; i < uint16Array.length; i++) uint16Array[i] = swapBytes16(uint16Array[i]);
+    return uint16Array;
+  } else return uint8Array;
 }
 __name(decodeInterlaceNull, "decodeInterlaceNull");
 function swapBytes16(i) {

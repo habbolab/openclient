@@ -7,12 +7,18 @@ var AbstractSpecialItem = class {
   _itemKey;
   _name;
   _description;
-  constructor(e, t, r, a) {
-    this._index = e;
-    this._setKey = t;
-    this._itemKey = r;
-    this._name = a.localizationManager?.getLocalization(`special_items.${t}.body.${r}.title`, "") ?? "";
-    this._description = a.localizationManager?.getLocalization(`special_items.${t}.body.${r}.desc`, "") ?? "";
+  constructor(index, setKey, itemKey, specialItemsController) {
+    this._index = index;
+    this._setKey = setKey;
+    this._itemKey = itemKey;
+    this._name =
+      specialItemsController.localizationManager?.getLocalization(
+        `special_items.${setKey}.body.${itemKey}.title`,
+        "",
+      ) ?? "";
+    this._description =
+      specialItemsController.localizationManager?.getLocalization(`special_items.${setKey}.body.${itemKey}.desc`, "") ??
+      "";
   }
   get index() {
     return this._index;

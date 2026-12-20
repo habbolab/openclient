@@ -18,13 +18,13 @@ var ColorTransitioner = class {
     this._targetColor = e;
     this._targetLight = t;
   }
-  startTransition(e, t, r, a = 1500) {
+  startTransition(targetColor, targetLight, colorChangedTime, colorTransitionLength = 1500) {
     this._originalColor = this._color;
     this._startLight = this._light;
-    this._targetColor = e;
-    this._targetLight = t;
-    this._colorChangedTime = r;
-    this._colorTransitionLength = a;
+    this._targetColor = targetColor;
+    this._targetLight = targetLight;
+    this._colorChangedTime = colorChangedTime;
+    this._colorTransitionLength = colorTransitionLength;
   }
   updateColor(e) {
     if (!this._colorChangedTime) return false;

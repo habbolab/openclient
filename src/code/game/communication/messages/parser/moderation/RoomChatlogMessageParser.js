@@ -9,8 +9,8 @@ var RoomChatlogMessageParser = class {
   flush() {
     return true;
   }
-  parse(e) {
-    this._data = new ChatRecordData(e);
+  parse(wrapper) {
+    this._data = new ChatRecordData(wrapper);
     return true;
   }
 };

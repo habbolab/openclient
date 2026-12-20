@@ -77,25 +77,25 @@ var uboSingleFunctionsWGSL = {
     e[t + 10] = a[8];
   }, "mat3x3<f32>"),
   "mat4x4<f32>": __name((i, e, t, r, a) => {
-    for (let s = 0; s < 16; s++) e[t + s] = a[s];
+    for (let i = 0; i < 16; i++) e[t + i] = a[i];
   }, "mat4x4<f32>"),
   "mat3x2<f32>": __name((i, e, t, r, a) => {
-    for (let s = 0; s < 6; s++) e[t + ((s / 3) | 0) * 4 + (s % 3)] = a[s];
+    for (let i = 0; i < 6; i++) e[t + ((i / 3) | 0) * 4 + (i % 3)] = a[i];
   }, "mat3x2<f32>"),
   "mat4x2<f32>": __name((i, e, t, r, a) => {
-    for (let s = 0; s < 8; s++) e[t + ((s / 4) | 0) * 4 + (s % 4)] = a[s];
+    for (let i = 0; i < 8; i++) e[t + ((i / 4) | 0) * 4 + (i % 4)] = a[i];
   }, "mat4x2<f32>"),
   "mat2x3<f32>": __name((i, e, t, r, a) => {
-    for (let s = 0; s < 6; s++) e[t + ((s / 2) | 0) * 4 + (s % 2)] = a[s];
+    for (let i = 0; i < 6; i++) e[t + ((i / 2) | 0) * 4 + (i % 2)] = a[i];
   }, "mat2x3<f32>"),
   "mat4x3<f32>": __name((i, e, t, r, a) => {
-    for (let s = 0; s < 12; s++) e[t + ((s / 4) | 0) * 4 + (s % 4)] = a[s];
+    for (let i = 0; i < 12; i++) e[t + ((i / 4) | 0) * 4 + (i % 4)] = a[i];
   }, "mat4x3<f32>"),
   "mat2x4<f32>": __name((i, e, t, r, a) => {
-    for (let s = 0; s < 8; s++) e[t + ((s / 2) | 0) * 4 + (s % 2)] = a[s];
+    for (let i = 0; i < 8; i++) e[t + ((i / 2) | 0) * 4 + (i % 2)] = a[i];
   }, "mat2x4<f32>"),
   "mat3x4<f32>": __name((i, e, t, r, a) => {
-    for (let s = 0; s < 12; s++) e[t + ((s / 3) | 0) * 4 + (s % 3)] = a[s];
+    for (let i = 0; i < 12; i++) e[t + ((i / 3) | 0) * 4 + (i % 3)] = a[i];
   }, "mat3x4<f32>"),
 };
 var uboSingleFunctionsSTD40 = {
@@ -138,25 +138,25 @@ var uboSingleFunctionsSTD40 = {
     e[t + 10] = a[8];
   }, "mat3x3<f32>"),
   "mat4x4<f32>": __name((i, e, t, r, a) => {
-    for (let s = 0; s < 16; s++) e[t + s] = a[s];
+    for (let i = 0; i < 16; i++) e[t + i] = a[i];
   }, "mat4x4<f32>"),
   "mat3x2<f32>": __name((i, e, t, r, a) => {
-    for (let s = 0; s < 6; s++) e[t + ((s / 3) | 0) * 4 + (s % 3)] = a[s];
+    for (let i = 0; i < 6; i++) e[t + ((i / 3) | 0) * 4 + (i % 3)] = a[i];
   }, "mat3x2<f32>"),
   "mat4x2<f32>": __name((i, e, t, r, a) => {
-    for (let s = 0; s < 8; s++) e[t + ((s / 4) | 0) * 4 + (s % 4)] = a[s];
+    for (let i = 0; i < 8; i++) e[t + ((i / 4) | 0) * 4 + (i % 4)] = a[i];
   }, "mat4x2<f32>"),
   "mat2x3<f32>": __name((i, e, t, r, a) => {
-    for (let s = 0; s < 6; s++) e[t + ((s / 2) | 0) * 4 + (s % 2)] = a[s];
+    for (let i = 0; i < 6; i++) e[t + ((i / 2) | 0) * 4 + (i % 2)] = a[i];
   }, "mat2x3<f32>"),
   "mat4x3<f32>": __name((i, e, t, r, a) => {
-    for (let s = 0; s < 12; s++) e[t + ((s / 4) | 0) * 4 + (s % 4)] = a[s];
+    for (let i = 0; i < 12; i++) e[t + ((i / 4) | 0) * 4 + (i % 4)] = a[i];
   }, "mat4x3<f32>"),
   "mat2x4<f32>": __name((i, e, t, r, a) => {
-    for (let s = 0; s < 8; s++) e[t + ((s / 2) | 0) * 4 + (s % 2)] = a[s];
+    for (let i = 0; i < 8; i++) e[t + ((i / 2) | 0) * 4 + (i % 2)] = a[i];
   }, "mat2x4<f32>"),
   "mat3x4<f32>": __name((i, e, t, r, a) => {
-    for (let s = 0; s < 12; s++) e[t + ((s / 3) | 0) * 4 + (s % 3)] = a[s];
+    for (let i = 0; i < 12; i++) e[t + ((i / 3) | 0) * 4 + (i % 3)] = a[i];
   }, "mat3x4<f32>"),
 };
 function generateUboSyncPolyfillSTD40(i) {
@@ -166,8 +166,8 @@ function generateUboSyncPolyfillSTD40(i) {
     let a = (4 - (r % 4)) % 4;
     return (s, o, d, c, f) => {
       let l = 0;
-      for (let b = 0; b < e.data.size * t; b++) {
-        for (let _ = 0; _ < r; _++) o[d++] = f[l++];
+      for (let i = 0; i < e.data.size * t; i++) {
+        for (let j = 0; j < r; j++) o[d++] = f[l++];
         d += a;
       }
     };
@@ -180,8 +180,8 @@ function generateUboSyncPolyfillWGSL(i) {
     let a = (Math.max(t, r) - t) / 4;
     return (s, o, d, c, f) => {
       let l = 0;
-      for (let b = 0; b < e.data.size; b++) {
-        for (let _ = 0; _ < t / 4; _++) o[d++] = f[l++];
+      for (let i = 0; i < e.data.size; i++) {
+        for (let j = 0; j < t / 4; j++) o[d++] = f[l++];
         d += a;
       }
     };
@@ -192,22 +192,22 @@ function generateUboSyncPolyfill(i, e, t) {
   let r = {};
   for (let a in i) {
     let s = i[a];
-    let o = s.data;
+    let data = s.data;
     let d = false;
-    r[o.name] = { offset: s.offset / 4, func: null };
-    for (let c = 0; c < uniformParsers.length; c++) {
-      let f = uniformParsers[c];
-      if (o.type === f.type && f.test(o)) {
-        r[o.name].func = uboParserFunctions[c];
+    r[data.name] = { offset: s.offset / 4, func: null };
+    for (let i = 0; i < uniformParsers.length; i++) {
+      let f = uniformParsers[i];
+      if (data.type === f.type && f.test(data)) {
+        r[data.name].func = uboParserFunctions[i];
         d = true;
         break;
       }
     }
     if (!d) {
-      if (o.size === 1) {
-        r[o.name].func = e[o.type];
+      if (data.size === 1) {
+        r[data.name].func = e[data.type];
       } else {
-        r[o.name].func = t(s);
+        r[data.name].func = t(s);
       }
     }
   }

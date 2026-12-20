@@ -6,9 +6,9 @@ var NativeApplicationProxy = class NativeApplicationProxy extends EventDispatche
   static isSuspended = false;
   _browserListenersAttached = false;
   #applicationBridge;
-  constructor(e = null) {
+  constructor(applicationBridge = null) {
     super();
-    this.#applicationBridge = e;
+    this.#applicationBridge = applicationBridge;
     this.#applicationBridge?.initializeBridge?.();
     this.#applicationBridge?.addEventListener?.("activate", this.onApplicationActivate);
     this.#applicationBridge?.addEventListener?.("deactivate", this.onApplicationDeactivate);

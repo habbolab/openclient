@@ -4,9 +4,9 @@ var BadgeAndPointLimit = class {
   }
   _badgeId;
   _limit;
-  constructor(e, t) {
-    this._badgeId = `ACH_${e}${t.readInteger()}`;
-    this._limit = t.readInteger();
+  constructor(e, wrapper) {
+    this._badgeId = `ACH_${e}${wrapper.readInteger()}`;
+    this._limit = wrapper.readInteger();
   }
   get badgeId() {
     return this._badgeId;

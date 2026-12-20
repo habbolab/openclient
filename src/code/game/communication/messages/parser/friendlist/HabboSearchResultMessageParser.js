@@ -15,11 +15,11 @@ var HabboSearchResultMessageParser = class {
     this._others_ = [];
     return true;
   }
-  parse(e) {
-    let t = e.readInteger();
-    for (let a = 0; a < t; a++) this._friends.push(new HabboSearchResultData(e));
-    let r = e.readInteger();
-    for (let a = 0; a < r; a++) this._others_.push(new HabboSearchResultData(e));
+  parse(wrapper) {
+    let count = wrapper.readInteger();
+    for (let i = 0; i < count; i++) this._friends.push(new HabboSearchResultData(wrapper));
+    let count2 = wrapper.readInteger();
+    for (let i = 0; i < count2; i++) this._others_.push(new HabboSearchResultData(wrapper));
     return true;
   }
 };

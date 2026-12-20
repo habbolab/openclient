@@ -1,11 +1,11 @@
 var ProgressBar = class ProgressBar {
-  constructor(e, t, r, a, s, o, d = false) {
-    this._questEngine = e;
-    this._window = t;
-    this._progressBarWidth = r;
-    this._progressKey = a;
-    this._hasFrame = s;
-    this._showAsPercentage = d;
+  constructor(questEngine, window, progressBarWidth, progressKey, hasFrame, o, showAsPercentage = false) {
+    this._questEngine = questEngine;
+    this._window = window;
+    this._progressBarWidth = progressBarWidth;
+    this._progressKey = progressKey;
+    this._hasFrame = hasFrame;
+    this._showAsPercentage = showAsPercentage;
     let c = this._window.findChildByName("progress_bar_cont");
     if (c == null && this._questEngine != null) {
       c = this._questEngine.getXmlWindow("ProgressBar");
@@ -29,13 +29,13 @@ var ProgressBar = class ProgressBar {
   _startProgressWidth = 0;
   _currentProgressWidth = 0;
   _update = false;
-  refresh(e, t, r, a) {
-    let s = r !== this._progressItemId || t !== this._maxAmount;
-    this._maxAmount = t;
-    this._currentAmount = e;
+  refresh(currentAmount, maxAmount, progressItemId, scoreAtStartOfLevel) {
+    let s = progressItemId !== this._progressItemId || maxAmount !== this._maxAmount;
+    this._maxAmount = maxAmount;
+    this._currentAmount = currentAmount;
     this._startProgressWidth = this._currentProgressWidth;
-    this._progressItemId = r;
-    this._scoreAtStartOfLevel = a;
+    this._progressItemId = progressItemId;
+    this._scoreAtStartOfLevel = scoreAtStartOfLevel;
     if (s) {
       this._currentProgressWidth = this.getProgressWidth(this._currentAmount);
     }
@@ -43,50 +43,51 @@ var ProgressBar = class ProgressBar {
     this.updateView();
   }
   set visible(e) {
-    let t = this._window.findChildByName("progress_bar_cont");
-    if (t != null) {
-      t.visible = e;
+    let childByName = this._window.findChildByName("progress_bar_cont");
+    if (childByName != null) {
+      childByName.visible = e;
     }
   }
   updateView(e = 0) {
     if (!this._update || this._questEngine == null) return;
-    let t = this._window.findChildByName("bar_a_bkg");
-    let r = this._window.findChildByName("bar_a_c");
-    let a = this._window.findChildByName("bar_a_r");
+    let childByName = this._window.findChildByName("bar_a_bkg");
+    let childByName2 = this._window.findChildByName("bar_a_c");
+    let childByName3 = this._window.findChildByName("bar_a_r");
     let s = this._window.findChildByName("bar_l");
     let o = this._window.findChildByName("bar_c");
     let d = this._window.findChildByName("bar_r");
-    if (t == null || r == null || a == null || s == null || o == null || d == null) return;
+    if (childByName == null || childByName2 == null || childByName3 == null || s == null || o == null || d == null)
+      return;
     s.visible = this._hasFrame;
     o.visible = this._hasFrame;
     d.visible = this._hasFrame;
     if (this._hasFrame) {
       o.width = this._progressBarWidth;
-      d.x = this._progressBarWidth + r.x;
+      d.x = this._progressBarWidth + childByName2.x;
     }
-    let c = this.getProgressWidth(this._currentAmount);
-    if (this._currentProgressWidth !== c) {
+    let progressWidth = this.getProgressWidth(this._currentAmount);
+    if (this._currentProgressWidth !== progressWidth) {
       let _ = e / 32;
-      let u = c - this._currentProgressWidth;
+      let u = progressWidth - this._currentProgressWidth;
       let p = Math.max(1, _ * Math.round(Math.sqrt(Math.abs(u))));
-      if (this._currentProgressWidth < c) {
-        this._currentProgressWidth = Math.min(c, this._currentProgressWidth + p);
+      if (this._currentProgressWidth < progressWidth) {
+        this._currentProgressWidth = Math.min(progressWidth, this._currentProgressWidth + p);
       } else {
-        this._currentProgressWidth = Math.max(c, this._currentProgressWidth - p);
+        this._currentProgressWidth = Math.max(progressWidth, this._currentProgressWidth - p);
       }
     }
     let f = this._currentProgressWidth >= 0;
-    t.visible = f;
-    r.visible = f;
-    a.visible = f;
+    childByName.visible = f;
+    childByName2.visible = f;
+    childByName3.visible = f;
     if (f) {
-      let _ = c - this._startProgressWidth;
-      r.blend = _ === 0 ? 1 : 1 - (c - this._currentProgressWidth) / _;
-      r.width = this._currentProgressWidth;
-      a.x = this._currentProgressWidth + r.x;
-      t.width = a.right - r.left;
+      let _ = progressWidth - this._startProgressWidth;
+      childByName2.blend = _ === 0 ? 1 : 1 - (progressWidth - this._currentProgressWidth) / _;
+      childByName2.width = this._currentProgressWidth;
+      childByName3.x = this._currentProgressWidth + childByName2.x;
+      childByName.width = childByName3.right - childByName2.left;
     }
-    this._update = this._currentProgressWidth !== c;
+    this._update = this._currentProgressWidth !== progressWidth;
     let l = this._window.findChildByName("progress_txt");
     if (l == null) return;
     let b = this._update
@@ -111,7 +112,7 @@ var ProgressBar = class ProgressBar {
       );
     }
     l.caption = this._questEngine.localization.getLocalization(this._progressKey, this._progressKey);
-    l.x = ProgressBar.PROGRESS_TEXT_X_OFFSET + r.x + (this._progressBarWidth - l.width) / 2;
+    l.x = ProgressBar.PROGRESS_TEXT_X_OFFSET + childByName2.x + (this._progressBarWidth - l.width) / 2;
   }
   dispose() {
     this._questEngine = null;

@@ -175,7 +175,7 @@ var initMatrix = __esm(() => {
       let r = this.b;
       let a = this.c;
       let s = this.d;
-      let o = e.pivot;
+      let pivot = e.pivot;
       let d = -Math.atan2(-a, s);
       let c = Math.atan2(r, t);
       let f = Math.abs(d + c);
@@ -196,8 +196,8 @@ var initMatrix = __esm(() => {
       }
       e.scale.x = l;
       e.scale.y = Math.sqrt(a * a + s * s);
-      e.position.x = this.tx + (o.x * t + o.y * a);
-      e.position.y = this.ty + (o.x * r + o.y * s);
+      e.position.x = this.tx + (pivot.x * t + pivot.y * a);
+      e.position.y = this.ty + (pivot.x * r + pivot.y * s);
       return e;
     }
     invert() {
@@ -228,14 +228,14 @@ var initMatrix = __esm(() => {
       return this;
     }
     clone() {
-      let e = new Matrix();
-      e.a = this.a;
-      e.b = this.b;
-      e.c = this.c;
-      e.d = this.d;
-      e.tx = this.tx;
-      e.ty = this.ty;
-      return e;
+      let matrix = new Matrix();
+      matrix.a = this.a;
+      matrix.b = this.b;
+      matrix.c = this.c;
+      matrix.d = this.d;
+      matrix.tx = this.tx;
+      matrix.ty = this.ty;
+      return matrix;
     }
     copyTo(e) {
       e.a = this.a;

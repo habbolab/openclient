@@ -8,8 +8,8 @@ var GroupRoomInfoCtrl = class GroupRoomInfoCtrl {
   _expanded = true;
   _group = null;
   _expectedGroupId = 0;
-  constructor(e) {
-    this._manager = e;
+  constructor(manager) {
+    this._manager = manager;
   }
   dispose() {
     if (this.toolbarAttachAllowed()) {
@@ -22,27 +22,27 @@ var GroupRoomInfoCtrl = class GroupRoomInfoCtrl {
   get disposed() {
     return this._manager == null;
   }
-  onRoomInfo(e) {
+  onRoomInfo(guestRoomData) {
     if (this._manager?.groupRoomInfoEnabled) {
-      if (e.habboGroupId > 0) {
-        this._expectedGroupId = e.habboGroupId;
-        this._manager.send(new GetHabboGroupDetailsMessageComposer(e.habboGroupId, false));
+      if (guestRoomData.habboGroupId > 0) {
+        this._expectedGroupId = guestRoomData.habboGroupId;
+        this._manager.send(new GetHabboGroupDetailsMessageComposer(guestRoomData.habboGroupId, false));
       } else {
         this._expectedGroupId = 0;
         this.close();
       }
     }
   }
-  onGroupDeactivated(e) {
-    if (e === this._group?.groupId || e === this._expectedGroupId) {
+  onGroupDeactivated(event) {
+    if (event === this._group?.groupId || event === this._expectedGroupId) {
       this.expectedGroupId = 0;
       this.close();
     }
   }
-  onGroupDetails(e) {
-    if (this._manager?.groupRoomInfoEnabled && e.groupId === this._expectedGroupId) {
+  onGroupDetails(group) {
+    if (this._manager?.groupRoomInfoEnabled && group.groupId === this._expectedGroupId) {
       this._expanded = true;
-      this._group = e;
+      this._group = group;
       this.refresh();
     }
   }
@@ -59,34 +59,34 @@ var GroupRoomInfoCtrl = class GroupRoomInfoCtrl {
       this._group = null;
     }
   }
-  set expectedGroupId(e) {
-    this._expectedGroupId = e;
+  set expectedGroupId(expectedGroupId) {
+    this._expectedGroupId = expectedGroupId;
   }
   refresh() {
     if (this._group == null || !this._group.isGuild || (this.prepareWindow(), this._window == null)) return;
     this._window.findChildByName("bg_expanded").visible = this._expanded;
     this._window.findChildByName("bg_contracted").visible = !this._expanded;
     this._window.findChildByName("group_name_txt").visible = this._expanded;
-    let e = this._window.findChildByName("join_button");
-    if (e != null) {
-      e.visible = this._expanded && this._group.joiningAllowed;
-      e.enable();
+    let childByName = this._window.findChildByName("join_button");
+    if (childByName != null) {
+      childByName.visible = this._expanded && this._group.joiningAllowed;
+      childByName.enable();
     }
-    let t = this._window.findChildByName("request_membership_button");
-    if (t != null) {
-      t.visible = this._expanded && this._group.requestMembershipAllowed;
+    let childByName2 = this._window.findChildByName("request_membership_button");
+    if (childByName2 != null) {
+      childByName2.visible = this._expanded && this._group.requestMembershipAllowed;
     }
-    let r = this._window.findChildByName("manage_button");
-    if (r != null) {
-      r.visible = this._expanded && this._group.isOwner;
+    let childByName3 = this._window.findChildByName("manage_button");
+    if (childByName3 != null) {
+      childByName3.visible = this._expanded && this._group.isOwner;
     }
     this._window.findChildByName("group_logo").visible = this._expanded;
     this._window.findChildByName("group_name_txt").caption = this._group.groupName;
     this._window.findChildByName("info_region").visible = this._expanded;
-    let a = this._window.findChildByName("group_logo")?.widget;
-    if (a != null) {
-      a.badgeId = this._group.badgeCode;
-      a.groupId = this._group.groupId;
+    let widget = this._window.findChildByName("group_logo")?.widget;
+    if (widget != null) {
+      widget.badgeId = this._group.badgeCode;
+      widget.groupId = this._group.groupId;
     }
     this._window.x = 0;
     this._window.y = 0;

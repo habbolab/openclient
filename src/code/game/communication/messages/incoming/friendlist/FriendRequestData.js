@@ -6,10 +6,10 @@ var FriendRequestData = class {
   requesterName;
   requesterUserId;
   figureString;
-  constructor(e) {
-    this.requestId = e.readInteger();
-    this.requesterName = e.readString();
-    this.figureString = e.readString();
+  constructor(wrapper) {
+    this.requestId = wrapper.readInteger();
+    this.requesterName = wrapper.readString();
+    this.figureString = wrapper.readString();
     this.requesterUserId = this.requestId;
   }
 };

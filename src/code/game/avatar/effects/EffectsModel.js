@@ -5,8 +5,8 @@ var EffectsModel = class extends CategoryBaseModel {
   static GRIDTYPE_EFFECTS = "effects";
   _selectedIndex = new Map();
   _effectsParamView = null;
-  constructor(e) {
-    super(e);
+  constructor(avatarEditor) {
+    super(avatarEditor);
   }
   dispose() {
     this._effectsParamView?.dispose();
@@ -28,16 +28,16 @@ var EffectsModel = class extends CategoryBaseModel {
   selectPart(e, t) {
     let r = null;
     this.setSelectionVisual(e, this._selectedIndex.get(e) ?? -1, false);
-    let a = this.controller.figureData.avatarEffectType;
-    if (t === -1 && a !== -1) {
-      t = this._view.getGridIndex(a);
+    let avatarEffectType = this.controller.figureData.avatarEffectType;
+    if (t === -1 && avatarEffectType !== -1) {
+      t = this._view.getGridIndex(avatarEffectType);
       for (let s of this.effects)
-        if (s.type === a) {
+        if (s.type === avatarEffectType) {
           r = s;
           r.isSelected = true;
           break;
         }
-    } else if ((t === -1 && a === -1) || t === 0) {
+    } else if ((t === -1 && avatarEffectType === -1) || t === 0) {
       t = 0;
       this.controller.setAvatarEffectType(-1);
       this._effectsParamView?.updateView(null);

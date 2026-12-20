@@ -7,7 +7,7 @@ var initFederatedEvent = __esm(() => {
     static {
       __name(this, "FederatedEvent");
     }
-    constructor(e) {
+    constructor(manager) {
       this.bubbles = true;
       this.cancelBubble = true;
       this.cancelable = false;
@@ -22,7 +22,7 @@ var initFederatedEvent = __esm(() => {
       this.CAPTURING_PHASE = 1;
       this.AT_TARGET = 2;
       this.BUBBLING_PHASE = 3;
-      this.manager = e;
+      this.manager = manager;
     }
     get layerX() {
       return this.layer.x;

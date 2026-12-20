@@ -98,10 +98,10 @@ var VariableFxColorType = class {
         return this.color(this.NOT_APPLICABLE, 16777215, false);
     }
   }
-  static resolvePaintColor(e, t = null) {
+  static resolvePaintColor(e, map = null) {
     let r = this.resolve(e);
-    let a = this.parseExtraBoolean(this.readExtra(t, "metallic"));
-    let s = this.parseExtraColor(this.readExtra(t, "color"));
+    let a = this.parseExtraBoolean(this.readExtra(map, "metallic"));
+    let s = this.parseExtraColor(this.readExtra(map, "color"));
     return { typeName: r.typeName, rgb: s ?? r.rgb, isMetallic: a ?? r.isMetallic };
   }
   static resolveTargetPaintColor(e, t = null, r = 0, a = null) {
@@ -132,25 +132,25 @@ var VariableFxColorType = class {
   static parseRgbColor(e) {
     return this.parseExtraColor(e);
   }
-  static color(e, t, r) {
-    return { typeName: e, rgb: t & 16777215, isMetallic: r };
+  static color(typeName, t, isMetallic) {
+    return { typeName, rgb: t & 16777215, isMetallic };
   }
   static resolveDynamicRedToGreenBand(e) {
     let t = isFinite(e) ? Math.max(0, Math.min(1, e)) : 0;
     let r = t < 1 / 3 ? 0 : t < 2 / 3 ? 1 : 2;
     return { index: r, rgb: this.DYNAMIC_RED_TO_GREEN_BAND_RGBS[r] };
   }
-  static resolveDynamicLevellingRgb(e) {
-    let t = this.parseExtraNumber(this.readExtra(e, "max_level"));
+  static resolveDynamicLevellingRgb(map) {
+    let t = this.parseExtraNumber(this.readExtra(map, "max_level"));
     let r = t == null ? 0 : t | 0;
-    let a = String(this.readExtra(e, "is_maxed")).toLowerCase() === "true";
+    let a = String(this.readExtra(map, "is_maxed")).toLowerCase() === "true";
     if (r <= 1)
       return this.rgbFromHsv(
         a ? this.DYNAMIC_LEVELLING_END_HUE : this.DYNAMIC_LEVELLING_START_HUE,
         this.DYNAMIC_LEVELLING_SATURATION,
         this.DYNAMIC_LEVELLING_VALUE,
       );
-    let s = this.parseExtraNumber(this.readExtra(e, "current_level"));
+    let s = this.parseExtraNumber(this.readExtra(map, "current_level"));
     let o = Math.max(0, Math.min(1, ((s == null ? 0 : s | 0) - 1) / (r - 1)));
     let d = this.DYNAMIC_LEVELLING_START_HUE + (this.DYNAMIC_LEVELLING_END_HUE - this.DYNAMIC_LEVELLING_START_HUE) * o;
     return this.rgbFromHsv(d, this.DYNAMIC_LEVELLING_SATURATION, this.DYNAMIC_LEVELLING_VALUE);
@@ -201,7 +201,7 @@ var VariableFxColorType = class {
       .replace(/^0x/i, "");
     return /^[0-9a-f]{6}$/i.test(t) ? parseInt(t, 16) & 16777215 : null;
   }
-  static readExtra(e, t) {
-    return e == null || e.getValue(t) == null ? null : String(e.getValue(t)).replace(/^\s+|\s+$/g, "");
+  static readExtra(map, t) {
+    return map == null || map.getValue(t) == null ? null : String(map.getValue(t)).replace(/^\s+|\s+$/g, "");
   }
 };

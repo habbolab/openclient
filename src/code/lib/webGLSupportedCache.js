@@ -11,9 +11,9 @@ function isWebGLSupported(i) {
         let r = DOMAdapter.get().createCanvas().getContext("webgl", e);
         let a = !!r?.getContextAttributes()?.stencil;
         if (r) {
-          let s = r.getExtension("WEBGL_lose_context");
-          if (s) {
-            s.loseContext();
+          let extension = r.getExtension("WEBGL_lose_context");
+          if (extension) {
+            extension.loseContext();
           }
         }
         r = null;

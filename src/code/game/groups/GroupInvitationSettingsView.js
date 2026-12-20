@@ -1,7 +1,7 @@
 var GroupInvitationSettingsView = class {
-  constructor(e) {
-    this._controller = e;
-    this._window = e.createFrame("group_invitation_settings");
+  constructor(controller) {
+    this._controller = controller;
+    this._window = controller.createFrame("group_invitation_settings");
     this.closeButton.addEventListener(WindowMouseEvent.CLICK, this.onClose);
     this.mode.addEventListener(WindowEvent.WINDOW_EVENT_SELECTED, this.onModeChanged);
     this._window.center();
@@ -24,14 +24,14 @@ var GroupInvitationSettingsView = class {
     this._updating = false;
     this._window.visible = false;
   }
-  _r37fe89f03964c1(e) {
-    this._pendingRequest = e;
-    WindowUtils.disableSection(this.mode, e || this._rca72be8e37c03b < 0);
+  _r37fe89f03964c1(pendingRequest) {
+    this._pendingRequest = pendingRequest;
+    WindowUtils.disableSection(this.mode, pendingRequest || this._rca72be8e37c03b < 0);
   }
-  _r5b727feb4a44b0(e, t) {
+  _r5b727feb4a44b0(e, rca72be8e37c03b) {
     this._updating = true;
     if (e === 0) {
-      this._rca72be8e37c03b = t;
+      this._rca72be8e37c03b = rca72be8e37c03b;
     }
     this.mode.selection = this._rca72be8e37c03b;
     this._updating = false;

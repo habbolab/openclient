@@ -68,55 +68,55 @@ var RoomCamera = class RoomCamera {
   get isMoving() {
     return this._targetLoc != null && this._currentLoc != null;
   }
-  set targetId(e) {
-    this._targetId = e;
+  set targetId(targetId) {
+    this._targetId = targetId;
   }
-  set targetCategory(e) {
-    this._targetCategory = e;
+  set targetCategory(targetCategory) {
+    this._targetCategory = targetCategory;
   }
-  set targetObjectLoc(e) {
-    this._targetObjectLoc.assign(e);
+  set targetObjectLoc(vector3d) {
+    this._targetObjectLoc.assign(vector3d);
   }
-  set limitedLocationX(e) {
-    this._limitedLocationX = e;
+  set limitedLocationX(limitedLocationX) {
+    this._limitedLocationX = limitedLocationX;
   }
-  set limitedLocationY(e) {
-    this._limitedLocationY = e;
+  set limitedLocationY(limitedLocationY) {
+    this._limitedLocationY = limitedLocationY;
   }
-  set centeredLocX(e) {
-    this._centeredLocX = e;
+  set centeredLocX(centeredLocX) {
+    this._centeredLocX = centeredLocX;
   }
-  set centeredLocY(e) {
-    this._centeredLocY = e;
+  set centeredLocY(centeredLocY) {
+    this._centeredLocY = centeredLocY;
   }
-  set screenWd(e) {
-    this._screenWd = e;
+  set screenWd(screenWd) {
+    this._screenWd = screenWd;
   }
-  set screenHt(e) {
-    this._screenHt = e;
+  set screenHt(screenHt) {
+    this._screenHt = screenHt;
   }
-  set roomWd(e) {
-    this._roomWd = e;
+  set roomWd(roomWd) {
+    this._roomWd = roomWd;
   }
-  set roomHt(e) {
-    this._roomHt = e;
+  set roomHt(roomHt) {
+    this._roomHt = roomHt;
   }
-  set geometryUpdateId(e) {
-    this._geometryUpdateId = e;
+  set geometryUpdateId(geometryUpdateId) {
+    this._geometryUpdateId = geometryUpdateId;
   }
-  set scale(e) {
-    if (this._scale !== e) {
-      this._scale = e;
+  set scale(scale) {
+    if (this._scale !== scale) {
+      this._scale = scale;
       this._scaleChanged = true;
     }
   }
-  set target(e) {
+  set target(vector3d) {
     if (this._targetLoc == null) {
       this._targetLoc = new Vector3d();
     }
     if (
-      (this._targetLoc.x !== e.x || this._targetLoc.y !== e.y || this._targetLoc.z !== e.z) &&
-      (this._targetLoc.assign(e), this._currentLoc != null)
+      (this._targetLoc.x !== vector3d.x || this._targetLoc.y !== vector3d.y || this._targetLoc.z !== vector3d.z) &&
+      (this._targetLoc.assign(vector3d), this._currentLoc != null)
     ) {
       let t = Vector3d.dif(this._targetLoc, this._currentLoc);
       this._moveDistance = t?.length ?? 0;
@@ -127,17 +127,17 @@ var RoomCamera = class RoomCamera {
     this._targetLoc = null;
     this._currentLoc = null;
   }
-  initializeLocation(e) {
+  initializeLocation(vector3d) {
     if (this._currentLoc == null) {
       this._currentLoc = new Vector3d();
-      this._currentLoc.assign(e);
+      this._currentLoc.assign(vector3d);
     }
   }
-  resetLocation(e) {
+  resetLocation(vector3d) {
     if (this._currentLoc == null) {
       this._currentLoc = new Vector3d();
     }
-    this._currentLoc.assign(e);
+    this._currentLoc.assign(vector3d);
   }
   update(e, t) {
     if (this._followDuration > 0 && this._targetLoc != null && this._currentLoc != null) {
@@ -181,7 +181,7 @@ var RoomCamera = class RoomCamera {
   reset() {
     this._geometryUpdateId = -1;
   }
-  activateFollowing(e) {
-    this._followDuration = e;
+  activateFollowing(followDuration) {
+    this._followDuration = followDuration;
   }
 };

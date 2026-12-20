@@ -1,6 +1,6 @@
 var RoomContentLoader = class RoomContentLoader {
-  constructor(e) {
-    this._baseUrl = e;
+  constructor(baseUrl) {
+    this._baseUrl = baseUrl;
   }
   static {
     __name(this, "RoomContentLoader");
@@ -78,33 +78,33 @@ var RoomContentLoader = class RoomContentLoader {
   get isReady() {
     return this._state === RoomContentLoader.STATE_READY;
   }
-  set sessionDataManager(e) {
-    this._sessionDataManager = e;
+  set sessionDataManager(sessionDataManager) {
+    this._sessionDataManager = sessionDataManager;
     if (this._waitingForSessionDataManager) {
       this._waitingForSessionDataManager = false;
       this.initFurnitureData();
     }
   }
-  set visualizationFactory(e) {
-    this._visualizationFactory = e;
+  set visualizationFactory(visualizationFactory) {
+    this._visualizationFactory = visualizationFactory;
   }
-  set iconAssets(e) {
-    this._iconAssets = e;
+  set iconAssets(iconAssets) {
+    this._iconAssets = iconAssets;
   }
-  set iconListener(e) {
-    this._iconListener = e;
+  set iconListener(iconListener) {
+    this._iconListener = iconListener;
   }
-  initialize(e, t) {
-    this._stateEvents = e;
-    this._dynamicDownloadUrl = t.getProperty("flash.dynamic.download.url");
-    this._dynamicDownloadNameTemplate = t.getProperty("flash.dynamic.download.name.template");
-    this._iconDownloadNameTemplate = t.getProperty("flash.dynamic.icon.download.name.template");
-    this._petDownloadUrl = t.getProperty("pet.dynamic.download.url");
-    this._petDownloadNameTemplate = t.getProperty("pet.dynamic.download.name.template");
-    this._configuration = t;
+  initialize(stateEvents, configuration) {
+    this._stateEvents = stateEvents;
+    this._dynamicDownloadUrl = configuration.getProperty("flash.dynamic.download.url");
+    this._dynamicDownloadNameTemplate = configuration.getProperty("flash.dynamic.download.name.template");
+    this._iconDownloadNameTemplate = configuration.getProperty("flash.dynamic.icon.download.name.template");
+    this._petDownloadUrl = configuration.getProperty("pet.dynamic.download.url");
+    this._petDownloadNameTemplate = configuration.getProperty("pet.dynamic.download.name.template");
+    this._configuration = configuration;
     this._state = RoomContentLoader.STATE_INITIALIZING;
     this.initFurnitureData();
-    this.initPetData(t);
+    this.initPetData(configuration);
   }
   dispose() {
     if (!this._previewerDisposed) {
@@ -152,19 +152,19 @@ var RoomContentLoader = class RoomContentLoader {
       this._waitingForSessionDataManager = true;
       return;
     }
-    let e = this._sessionDataManager.getFurniData(this);
-    if (e != null) {
+    let furniData = this._sessionDataManager.getFurniData(this);
+    if (furniData != null) {
       this._sessionDataManager.removeFurniDataListener(this);
-      this.populateFurniData(e);
+      this.populateFurniData(furniData);
       this._furniDataPopulated = true;
       this.parseIgnoredFurniTypes();
       this.continueInitilization();
     }
   }
   parseIgnoredFurniTypes() {
-    let e = this._configuration?.getProperty("gpu.ignored_furni") ?? "";
-    if (e) {
-      this._ignoredFurniTypes = e.split(",").map((t) => StringUtil.trim(t));
+    let property = this._configuration?.getProperty("gpu.ignored_furni") ?? "";
+    if (property) {
+      this._ignoredFurniTypes = property.split(",").map((t) => StringUtil.trim(t));
     }
   }
   isIgnoredFurniType(e) {
@@ -204,8 +204,8 @@ var RoomContentLoader = class RoomContentLoader {
           }
         }
       }
-      let o = this._furniRevisions.getValue(s) ?? 0;
-      if (t.revision > o) {
+      let value = this._furniRevisions.getValue(s) ?? 0;
+      if (t.revision > value) {
         this._furniRevisions.remove(s);
         this._furniRevisions.add(s, t.revision);
       }
@@ -264,9 +264,9 @@ var RoomContentLoader = class RoomContentLoader {
     return [...RoomContentLoader.PLACE_HOLDER_TYPES];
   }
   getActiveObjectType(e) {
-    let t = this._activeObjectTypes.getValue(e) ?? null;
-    t == null;
-    return this.getObjectType(t);
+    let value = this._activeObjectTypes.getValue(e) ?? null;
+    value == null;
+    return this.getObjectType(value);
   }
   getActiveObjectTypeId(e) {
     return this._activeObjectTypeIds.getValue(e) ?? -1;
@@ -291,23 +291,23 @@ var RoomContentLoader = class RoomContentLoader {
     return (this._petColors.getValue(e) ?? null)?.getValue(String(t)) ?? null;
   }
   getPetColorsByTag(e, t) {
-    let r = this._petColors.getValue(e) ?? null;
+    let value = this._petColors.getValue(e) ?? null;
     let a = [];
-    if (r != null)
-      for (let s of r.getValues())
+    if (value != null)
+      for (let s of value.getValues())
         if (s.tag === t) {
           a.push(s);
         }
     return a;
   }
   getPetLayerIdForTag(e, t, r = 64) {
-    let s = (this._petLayers.getValue(e) ?? null)?.getValue(String(r)) ?? null;
-    return s == null ? -1 : (s.get(t) ?? -1);
+    let value = (this._petLayers.getValue(e) ?? null)?.getValue(String(r)) ?? null;
+    return value == null ? -1 : (value.get(t) ?? -1);
   }
   getPetDefaultPalette(e, t) {
-    let r = this._petColors.getValue(e) ?? null;
-    if (r == null) return null;
-    for (let a of r.getValues()) if (a.layerTags.includes(t) && a.isMaster) return a;
+    let value = this._petColors.getValue(e) ?? null;
+    if (value == null) return null;
+    for (let a of value.getValues()) if (a.layerTags.includes(t) && a.isMaster) return a;
     return null;
   }
   getActiveObjectColorIndex(e) {
@@ -321,13 +321,13 @@ var RoomContentLoader = class RoomContentLoader {
   }
   getObjectType(e) {
     if (e == null) return null;
-    let t = e.indexOf("*");
-    return t >= 0 ? e.substring(0, t) : e;
+    let index = e.indexOf("*");
+    return index >= 0 ? e.substring(0, index) : e;
   }
   getObjectColorIndex(e) {
     if (e == null) return -1;
-    let t = e.indexOf("*");
-    return t >= 0 ? Number.parseInt(e.substring(t + 1), 10) : 0;
+    let index = e.indexOf("*");
+    return index >= 0 ? Number.parseInt(e.substring(index + 1), 10) : 0;
   }
   getContentType(e) {
     return e;
@@ -341,15 +341,15 @@ var RoomContentLoader = class RoomContentLoader {
     );
   }
   getObjectRevision(e) {
-    let t = this.getObjectCategory(e);
-    return t === RoomObjectCategoryEnum.OBJECT_CATEGORY_FURNITURE ||
-      t === RoomObjectCategoryEnum.OBJECT_CATEGORY_WALLITEM
+    let objectCategory = this.getObjectCategory(e);
+    return objectCategory === RoomObjectCategoryEnum.OBJECT_CATEGORY_FURNITURE ||
+      objectCategory === RoomObjectCategoryEnum.OBJECT_CATEGORY_WALLITEM
       ? (e.indexOf("poster") === 0 && (e = "poster"), this._furniRevisions.getValue(e) ?? 0)
       : 0;
   }
   getObjectContentURLs(e, t = null, r = false) {
-    let a = this.getContentType(e);
-    switch (a) {
+    let contentType = this.getContentType(e);
+    switch (contentType) {
       case RoomContentLoader.PLACE_HOLDER:
         return [this.resolveLocalOrAssetBaseUrl("PlaceHolderFurniture.swf")];
       case RoomContentLoader.PLACE_HOLDER_WALL_ITEM:
@@ -363,24 +363,24 @@ var RoomContentLoader = class RoomContentLoader {
       case RoomContentLoader.SELECTION_ARROW:
         return [this.resolveLocalOrAssetBaseUrl("SelectionArrow.swf")];
       default: {
-        let s = this.getObjectCategory(a);
+        let objectCategory = this.getObjectCategory(contentType);
         if (
-          s === RoomObjectCategoryEnum.OBJECT_CATEGORY_FURNITURE ||
-          s === RoomObjectCategoryEnum.OBJECT_CATEGORY_WALLITEM
+          objectCategory === RoomObjectCategoryEnum.OBJECT_CATEGORY_FURNITURE ||
+          objectCategory === RoomObjectCategoryEnum.OBJECT_CATEGORY_WALLITEM
         ) {
-          let o = this.getRoomObjectAlias(a);
+          let roomObjectAlias = this.getRoomObjectAlias(contentType);
           let d = r ? this._iconDownloadNameTemplate : this._dynamicDownloadNameTemplate;
-          d = d.replace(/%typeid%/, o);
-          d = d.replace(/%revision%/, String(this.getObjectRevision(a)));
+          d = d.replace(/%typeid%/, roomObjectAlias);
+          d = d.replace(/%revision%/, String(this.getObjectRevision(contentType)));
           if (r) {
             let c = t != null && t !== "" && this._activeObjectTypeIds.hasKey(`${e}*${t}`);
             d = d.replace(/%param%/, c ? `_${t}` : "");
           }
           return [`${this._dynamicDownloadUrl}${d}`];
         }
-        if (s === RoomObjectCategoryEnum.OBJECT_CATEGORY_USER) {
+        if (objectCategory === RoomObjectCategoryEnum.OBJECT_CATEGORY_USER) {
           let o = `${this._petDownloadUrl}${this._petDownloadNameTemplate}`;
-          o = o.replace(/%type%/, a);
+          o = o.replace(/%type%/, contentType);
           return [o];
         }
         return [];
@@ -390,39 +390,47 @@ var RoomContentLoader = class RoomContentLoader {
   resolveLocalOrAssetBaseUrl(e) {
     return this.fileProxy?.localFileExists(e) ? this.fileProxy.localFilePath(e) : `${this._petDownloadUrl}${e}`;
   }
-  insertObjectContent(e, t, r) {
-    if (r == null) return false;
-    let a = this.getAssetLibraryType(r);
-    if (a == null) return false;
+  insertObjectContent(e, t, assetLibraryCollection) {
+    if (assetLibraryCollection == null) return false;
+    let assetLibraryType = this.getAssetLibraryType(assetLibraryCollection);
+    if (assetLibraryType == null) return false;
     switch (t) {
       case RoomObjectCategoryEnum.OBJECT_CATEGORY_FURNITURE:
-        this._activeObjectTypes.setProperty(e, a);
-        this._activeObjectTypeIds.add(a, e);
+        this._activeObjectTypes.setProperty(e, assetLibraryType);
+        this._activeObjectTypeIds.add(assetLibraryType, e);
         break;
       case RoomObjectCategoryEnum.OBJECT_CATEGORY_WALLITEM:
-        this._wallItemTypes.setProperty(e, a);
+        this._wallItemTypes.setProperty(e, assetLibraryType);
         break;
       default:
         throw new Error(`Registering content library for unsupported category ${t}!`);
     }
-    let s = this.addAssetLibraryCollection(a, null);
-    if (s == null || (s.addAssetLibrary(r), !this.initializeGraphicAssetCollection(a, r))) return false;
+    let s = this.addAssetLibraryCollection(assetLibraryType, null);
+    if (
+      s == null ||
+      (s.addAssetLibrary(assetLibraryCollection),
+      !this.initializeGraphicAssetCollection(assetLibraryType, assetLibraryCollection))
+    )
+      return false;
     switch (t) {
       case RoomObjectCategoryEnum.OBJECT_CATEGORY_FURNITURE:
-        if (this._activeObjects[a] == null) {
-          this._activeObjects[a] = true;
+        if (this._activeObjects[assetLibraryType] == null) {
+          this._activeObjects[assetLibraryType] = true;
         }
         break;
       case RoomObjectCategoryEnum.OBJECT_CATEGORY_WALLITEM:
-        if (this._wallItems[a] == null) {
-          this._wallItems[a] = true;
+        if (this._wallItems[assetLibraryType] == null) {
+          this._wallItems[assetLibraryType] = true;
         }
         break;
       default:
         throw new Error(`Registering content library for unsupported category ${t}!`);
     }
-    let o = new RoomContentLoadedEvent(RoomContentLoadedEvent.CONTENT_LOAD_SUCCESS, a);
-    this.getAssetLibraryEventDispatcher(a, true)?.dispatchEvent?.(o);
+    let roomContentLoadedEvent = new RoomContentLoadedEvent(
+      RoomContentLoadedEvent.CONTENT_LOAD_SUCCESS,
+      assetLibraryType,
+    );
+    this.getAssetLibraryEventDispatcher(assetLibraryType, true)?.dispatchEvent?.(roomContentLoadedEvent);
     return true;
   }
   getObjectUrl(e, t) {
@@ -434,7 +442,7 @@ var RoomContentLoader = class RoomContentLoader {
     let a = r != null ? this.getObjectContentURLs(r, t, true) : this.getObjectContentURLs(e, t, true);
     return a.length > 0 ? a[0] : null;
   }
-  loadThumbnailContent(e, t, r, a) {
+  loadThumbnailContent(e, t, r, eventDispatcher) {
     let s = null;
     if (t.includes(",")) {
       s = t;
@@ -443,13 +451,13 @@ var RoomContentLoader = class RoomContentLoader {
     let o = s != null ? this.getObjectContentURLs(s, r, true) : this.getObjectContentURLs(t, r, true);
     if (this._iconAssets == null || o.length === 0) return false;
     for (let d of o) {
-      let c = this._iconAssets.loadAssetFromFile([t, r].join("_"), new URLRequest(d), "image/png", e);
-      c.addEventListener?.(AssetLoaderEvent.ASSET_LOADER_EVENT_COMPLETE, this.onContentLoaded);
-      c.addEventListener?.(AssetLoaderEvent.ASSET_LOADER_EVENT_ERROR, this.onContentLoaded);
+      let assetFromFile = this._iconAssets.loadAssetFromFile([t, r].join("_"), new URLRequest(d), "image/png", e);
+      assetFromFile.addEventListener?.(AssetLoaderEvent.ASSET_LOADER_EVENT_COMPLETE, this.onContentLoaded);
+      assetFromFile.addEventListener?.(AssetLoaderEvent.ASSET_LOADER_EVENT_ERROR, this.onContentLoaded);
     }
     return true;
   }
-  loadObjectContent(e, t) {
+  loadObjectContent(e, eventDispatcher) {
     if (e == null || e === "") return false;
     let r = null;
     if (e.includes(",")) {
@@ -457,16 +465,16 @@ var RoomContentLoader = class RoomContentLoader {
       e = r.split(",")[0];
     }
     if (this.getAssetLibrary(e) != null || this.getAssetLibraryEventDispatcher(e) != null) return false;
-    let a = this.addAssetLibraryCollection(e, t);
+    let a = this.addAssetLibraryCollection(e, eventDispatcher);
     if (a == null || this.isIgnoredFurniType(e)) return false;
     let s = r != null ? this.getObjectContentURLs(r) : this.getObjectContentURLs(e);
     if (s.length === 0) return false;
     a.addEventListener?.(AssetLibrary.ASSET_LIBRARY_LOADED, this.onContentLoaded);
     for (let o of s) {
-      let d = new LibraryLoader();
-      a.loadFromFile(d, true);
-      d.addEventListener?.(LibraryLoaderEvent.LIBRARY_LOADER_EVENT_ERROR, this.onContentLoadError);
-      d.load(new URLRequest(o));
+      let libraryLoader = new LibraryLoader();
+      a.loadFromFile(libraryLoader, true);
+      libraryLoader.addEventListener?.(LibraryLoaderEvent.LIBRARY_LOADER_EVENT_ERROR, this.onContentLoadError);
+      libraryLoader.load(new URLRequest(o));
     }
     return true;
   }
@@ -474,8 +482,8 @@ var RoomContentLoader = class RoomContentLoader {
     let t = e instanceof FlashEvent ? e.target : null;
     if (t != null)
       for (let r of this.getPlaceHolderTypes()) {
-        let a = this.getObjectContentURLs(r);
-        if (a.length > 0 && t.url != null && t.url.indexOf(a[0]) === 0) {
+        let objectContentURLs = this.getObjectContentURLs(r);
+        if (objectContentURLs.length > 0 && t.url != null && t.url.indexOf(objectContentURLs[0]) === 0) {
           Core.crash(`Failed to load asset: ${t.url}`, Core.ERROR_CATEGORY_DOWNLOAD_CRITICAL_ASSET);
           return;
         }
@@ -484,82 +492,88 @@ var RoomContentLoader = class RoomContentLoader {
   onContentLoaded = __name((e) => {
     if (this.disposed || !(e instanceof FlashEvent)) return;
     if (e.target instanceof AssetLoaderStruct) {
-      let { assetLoader: r, assetName: a } = e.target;
-      let s = r.id;
+      let { assetLoader: target, assetName: target2 } = e.target;
+      let s = target.id;
       if (e.type === AssetLoaderEvent.ASSET_LOADER_EVENT_ERROR) {
-        queueMicrotask(() => this._iconListener?.iconLoaded(s, a, false));
+        queueMicrotask(() => this._iconListener?.iconLoaded(s, target2, false));
       } else {
-        this._iconListener?.iconLoaded(s, a, true);
+        this._iconListener?.iconLoaded(s, target2, true);
       }
       return;
     }
-    let t = e.target;
-    if (t != null) {
-      this.processLoadedLibrary(t);
+    let target = e.target;
+    if (target != null) {
+      this.processLoadedLibrary(target);
     }
   }, "onContentLoaded");
-  processLoadedLibrary(e) {
+  processLoadedLibrary(assetLibraryCollection) {
     let t = false;
-    let r = this.getAssetLibraryType(e);
+    let r = this.getAssetLibraryType(assetLibraryCollection);
     r = r != null ? this.getRoomObjectOriginalName(r) : null;
     if (r != null) {
-      t = this.initializeGraphicAssetCollection(r, e);
+      t = this.initializeGraphicAssetCollection(r, assetLibraryCollection);
     }
     if (t && r != null && this._pets[r] != null) {
       this.extractPetDataFromLoadedContent(r);
     }
-    let a = new RoomContentLoadedEvent(
+    let roomContentLoadedEvent = new RoomContentLoadedEvent(
       t ? RoomContentLoadedEvent.CONTENT_LOAD_SUCCESS : RoomContentLoadedEvent.CONTENT_LOAD_FAILURE,
       r ?? "",
     );
-    this.getAssetLibraryEventDispatcher(r ?? "", true)?.dispatchEvent?.(a);
+    this.getAssetLibraryEventDispatcher(r ?? "", true)?.dispatchEvent?.(roomContentLoadedEvent);
   }
   extractPetDataFromLoadedContent(e) {
     let t = this._pets[e];
-    let r = this.getGraphicAssetCollection(e);
-    if (r != null) {
-      let o = new HabboMap();
-      for (let d of r.getPaletteNames()) {
-        let c = r.getPaletteColors(d);
-        if (c == null || c.length < 2) continue;
-        let f = r.getPaletteXML(d);
-        let l = Number.parseInt(this.getXmlAttributeOrNull(f, "breed") ?? "0", 10);
-        let b = Number.parseInt(this.getXmlAttributeOrNull(f, "colortag") ?? "-1", 10);
-        let _ = this.getXmlAttributeOrNull(f, "tags");
-        let u = _ != null && _ !== "" ? _.split(",") : [];
-        let p = this.getXmlAttributeOrNull(f, "master") === "true";
-        o.add(d, new PetColorResult(c[0], c[1], l, b, d, p, u));
+    let graphicAssetCollection = this.getGraphicAssetCollection(e);
+    if (graphicAssetCollection != null) {
+      let habboMap = new HabboMap();
+      for (let d of graphicAssetCollection.getPaletteNames()) {
+        let paletteColors = graphicAssetCollection.getPaletteColors(d);
+        if (paletteColors == null || paletteColors.length < 2) continue;
+        let paletteXML = graphicAssetCollection.getPaletteXML(d);
+        let l = Number.parseInt(this.getXmlAttributeOrNull(paletteXML, "breed") ?? "0", 10);
+        let b = Number.parseInt(this.getXmlAttributeOrNull(paletteXML, "colortag") ?? "-1", 10);
+        let xmlAttributeOrNull = this.getXmlAttributeOrNull(paletteXML, "tags");
+        let u = xmlAttributeOrNull != null && xmlAttributeOrNull !== "" ? xmlAttributeOrNull.split(",") : [];
+        let p = this.getXmlAttributeOrNull(paletteXML, "master") === "true";
+        habboMap.add(d, new PetColorResult(paletteColors[0], paletteColors[1], l, b, d, p, u));
       }
-      this._petColors.add(t, o);
+      this._petColors.add(t, habboMap);
     }
     let a = this.xmlToDomElement(this.getVisualizationXML(e));
     if (a == null) return;
-    let s = new HabboMap();
+    let habboMap = new HabboMap();
     for (let o of this.getChildElementsByTag(a, "visualization")) {
-      let d = new Map();
-      let c = this.getFirstChildElementByTag(o, "layers");
-      if (c != null)
-        for (let f of this.getChildElementsByTag(c, "layer")) {
-          let l = f.getAttribute("tag");
-          if (l) {
-            d.set(l, Number.parseInt(f.getAttribute("id") ?? "-1", 10));
+      let map = new Map();
+      let firstChildElementByTag = this.getFirstChildElementByTag(o, "layers");
+      if (firstChildElementByTag != null)
+        for (let f of this.getChildElementsByTag(firstChildElementByTag, "layer")) {
+          let attribute = f.getAttribute("tag");
+          if (attribute) {
+            map.set(attribute, Number.parseInt(f.getAttribute("id") ?? "-1", 10));
           }
         }
-      s.add(o.getAttribute("size") ?? "", d);
+      habboMap.add(o.getAttribute("size") ?? "", map);
     }
-    this._petLayers.add(t, s);
+    this._petLayers.add(t, habboMap);
   }
-  initializeGraphicAssetCollection(e, t) {
-    if (e == null || t == null) return false;
-    let r = this.createGraphicAssetCollection(e, t);
-    return r == null ? false : r.define(this.getAssetXML(e)) ? true : (this.disposeGraphicAssetCollection(e), false);
+  initializeGraphicAssetCollection(e, assetLibraryCollection) {
+    if (e == null || assetLibraryCollection == null) return false;
+    let graphicAssetCollection = this.createGraphicAssetCollection(e, assetLibraryCollection);
+    return graphicAssetCollection == null
+      ? false
+      : graphicAssetCollection.define(this.getAssetXML(e))
+        ? true
+        : (this.disposeGraphicAssetCollection(e), false);
   }
   extractObjectContent(e, t) {
-    let r = this.getAssetLibrary(e);
-    return r == null
+    let assetLibrary = this.getAssetLibrary(e);
+    return assetLibrary == null
       ? false
       : (this._additionalObjectTypeLibraries.add(t, e),
-        this.initializeGraphicAssetCollection(t, r) ? true : (this._additionalObjectTypeLibraries.remove(t), false));
+        this.initializeGraphicAssetCollection(t, assetLibrary)
+          ? true
+          : (this._additionalObjectTypeLibraries.remove(t), false));
   }
   getAssetLibraryName(e) {
     return `${RoomContentLoader.ASSET_LIBRARY_NAME_PREFIX}${e}`;
@@ -569,41 +583,41 @@ var RoomContentLoader = class RoomContentLoader {
     t = this.getRoomObjectOriginalName(t);
     let r = this._libraries.getValue(this.getAssetLibraryName(t)) ?? null;
     if (r == null) {
-      let a = this._additionalObjectTypeLibraries.getValue(t) ?? null;
-      if (a != null) {
-        t = this.getContentType(a);
+      let value = this._additionalObjectTypeLibraries.getValue(t) ?? null;
+      if (value != null) {
+        t = this.getContentType(value);
         r = this._libraries.getValue(this.getAssetLibraryName(t)) ?? null;
       }
     }
     return r;
   }
-  addAssetLibraryCollection(e, t) {
-    let r = this.getContentType(e);
-    let a = this.getAssetLibrary(e);
-    if (a != null) return a;
-    let s = this.getAssetLibraryName(r);
-    let o = new AssetLibraryCollection(s);
-    this._libraries.add(s, o);
-    if (t != null && this.getAssetLibraryEventDispatcher(e) == null) {
-      this._events.add(r, t);
+  addAssetLibraryCollection(e, eventDispatcher) {
+    let contentType = this.getContentType(e);
+    let assetLibrary = this.getAssetLibrary(e);
+    if (assetLibrary != null) return assetLibrary;
+    let assetLibraryName = this.getAssetLibraryName(contentType);
+    let assetLibraryCollection = new AssetLibraryCollection(assetLibraryName);
+    this._libraries.add(assetLibraryName, assetLibraryCollection);
+    if (eventDispatcher != null && this.getAssetLibraryEventDispatcher(e) == null) {
+      this._events.add(contentType, eventDispatcher);
     }
-    return o;
+    return assetLibraryCollection;
   }
   getAssetLibraryEventDispatcher(e, t = false) {
-    let r = this.getContentType(e);
-    return t ? (this._events.remove(r) ?? null) : (this._events.getValue(r) ?? null);
+    let contentType = this.getContentType(e);
+    return t ? (this._events.remove(contentType) ?? null) : (this._events.getValue(contentType) ?? null);
   }
-  getIconAssetType(e) {
-    if (e == null) return null;
-    let t = e.assetName.split("_");
+  getIconAssetType(assetLoaderStruct) {
+    if (assetLoaderStruct == null) return null;
+    let t = assetLoaderStruct.assetName.split("_");
     let r = Number.parseInt(t.pop() ?? "0", 10);
     let a = t.join("_");
     return r > 0 ? `${a}*${r}` : a;
   }
-  getAssetLibraryType(e) {
-    if (e == null) return null;
-    let t = e.getAssetByName("index");
-    return this.getXmlAttributeOrNull(this.asXmlOrNull(t?.content), "type");
+  getAssetLibraryType(assetLibraryCollection) {
+    if (assetLibraryCollection == null) return null;
+    let assetByName = assetLibraryCollection.getAssetByName("index");
+    return this.getXmlAttributeOrNull(this.asXmlOrNull(assetByName?.content), "type");
   }
   getVisualizationType(e) {
     return this.getXmlAttributeOrNull(this.getIndexXML(e), "visualization") ?? "";
@@ -630,39 +644,39 @@ var RoomContentLoader = class RoomContentLoader {
     return this.getXML(e, "_logic");
   }
   getXML(e, t) {
-    let r = this.getAssetLibrary(e);
-    if (r == null) return null;
-    let a = this.getContentType(e);
-    let s = this.getRoomObjectAlias(a);
-    let o = r.getAssetByName(`${s}${t}`);
-    return this.asXmlOrNull(o?.content);
+    let assetLibrary = this.getAssetLibrary(e);
+    if (assetLibrary == null) return null;
+    let contentType = this.getContentType(e);
+    let roomObjectAlias = this.getRoomObjectAlias(contentType);
+    let assetByName = assetLibrary.getAssetByName(`${roomObjectAlias}${t}`);
+    return this.asXmlOrNull(assetByName?.content);
   }
   hasXML(e, t) {
-    let r = this.getAssetLibrary(e);
-    if (r == null) return false;
-    let a = this.getContentType(e);
-    let s = this.getRoomObjectAlias(a);
-    return r.hasAsset(`${s}${t}`);
+    let assetLibrary = this.getAssetLibrary(e);
+    if (assetLibrary == null) return false;
+    let contentType = this.getContentType(e);
+    let roomObjectAlias = this.getRoomObjectAlias(contentType);
+    return assetLibrary.hasAsset(`${roomObjectAlias}${t}`);
   }
-  addGraphicAsset(e, t, r, a, s = true) {
-    return this.getGraphicAssetCollection(e)?.addAsset(t, r, a, 0, 0, false, false) ?? false;
+  addGraphicAsset(e, t, bitmapData, a, s = true) {
+    return this.getGraphicAssetCollection(e)?.addAsset(t, bitmapData, a, 0, 0, false, false) ?? false;
   }
-  createGraphicAssetCollection(e, t) {
-    let r = this.getGraphicAssetCollection(e);
-    if (r != null) return r;
+  createGraphicAssetCollection(e, assetLibraryCollection) {
+    let graphicAssetCollection = this.getGraphicAssetCollection(e);
+    if (graphicAssetCollection != null) return graphicAssetCollection;
     if (this._visualizationFactory == null) return null;
-    let a = this._visualizationFactory.createGraphicAssetCollection();
-    if (a != null) {
-      a.assetLibrary = t;
-      this._graphicAssetCollections.add(e, a);
+    let graphicAssetCollection2 = this._visualizationFactory.createGraphicAssetCollection();
+    if (graphicAssetCollection2 != null) {
+      graphicAssetCollection2.assetLibrary = assetLibraryCollection;
+      this._graphicAssetCollections.add(e, graphicAssetCollection2);
     }
-    return a;
+    return graphicAssetCollection2;
   }
   getGraphicAssetCollection(e) {
     return this._graphicAssetCollections.getValue(this.getContentType(e)) ?? null;
   }
-  roomObjectCreated(e, t) {
-    e?.getModelController()?.setString(RoomObjectVariableEnum.OBJECT_ROOM_ID, t, true);
+  roomObjectCreated(roomObject, t) {
+    roomObject?.getModelController()?.setString(RoomObjectVariableEnum.OBJECT_ROOM_ID, t, true);
   }
   disposeGraphicAssetCollection(e) {
     let t = this._graphicAssetCollections.remove(this.getContentType(e)) ?? null;
@@ -676,47 +690,49 @@ var RoomContentLoader = class RoomContentLoader {
     this._activeObjectTypes.add(e, t);
   }
   compressAssets() {
-    let e = this.getPlaceHolderTypes();
-    for (let t = this._graphicAssetCollections.length - 1; t >= 0; t--) {
-      let r = this._graphicAssetCollections.getKey(t);
-      if (r == null || e.includes(r)) continue;
-      let a = this._libraries.getValue(this.getAssetLibraryName(r)) ?? null;
-      if (a != null)
-        for (let s = 0; s < a.numAssets; s++) {
-          let o = a.getAssetByIndex(s);
-          o != null;
+    let placeHolderTypes = this.getPlaceHolderTypes();
+    for (let i = this._graphicAssetCollections.length - 1; i >= 0; i--) {
+      let key = this._graphicAssetCollections.getKey(i);
+      if (key == null || placeHolderTypes.includes(key)) continue;
+      let value = this._libraries.getValue(this.getAssetLibraryName(key)) ?? null;
+      if (value != null)
+        for (let j = 0; j < value.numAssets; j++) {
+          let assetByIndex = value.getAssetByIndex(j);
+          assetByIndex != null;
         }
     }
     this._lastAssetCompressionTime = getTimer();
   }
   purge() {
     if (this._previewerDisposed) return;
-    let e = getTimer();
-    for (let t = this._graphicAssetCollections.length - 1; t >= 0; t--) {
-      let r = this._graphicAssetCollections.getKey(t);
-      if (r == null || RoomContentLoader.PLACE_HOLDER_TYPES.includes(r)) continue;
-      let a = this._graphicAssetCollections.getValue(r) ?? null;
+    let timer = getTimer();
+    for (let i = this._graphicAssetCollections.length - 1; i >= 0; i--) {
+      let key = this._graphicAssetCollections.getKey(i);
+      if (key == null || RoomContentLoader.PLACE_HOLDER_TYPES.includes(key)) continue;
+      let value = this._graphicAssetCollections.getValue(key) ?? null;
       if (
-        a != null &&
-        a.getReferenceCount() < 1 &&
-        e - a.getLastReferenceTimeStamp() >= RoomContentLoader.UNUSED_CONTENT_PURGE_DELAY_MS
+        value != null &&
+        value.getReferenceCount() < 1 &&
+        timer - value.getLastReferenceTimeStamp() >= RoomContentLoader.UNUSED_CONTENT_PURGE_DELAY_MS
       ) {
-        this._graphicAssetCollections.remove(r);
-        a.dispose();
-        let s = this.getAssetLibraryName(r);
-        let o = this._libraries.getValue(s) ?? null;
-        if (o != null) {
-          this._libraries.remove(s);
-          o.dispose();
+        this._graphicAssetCollections.remove(key);
+        value.dispose();
+        let assetLibraryName = this.getAssetLibraryName(key);
+        let value2 = this._libraries.getValue(assetLibraryName) ?? null;
+        if (value2 != null) {
+          this._libraries.remove(assetLibraryName);
+          value2.dispose();
         }
       }
     }
   }
   getIndexXML(e) {
-    let t = this.getAssetLibrary(e);
-    return t == null
+    let assetLibrary = this.getAssetLibrary(e);
+    return assetLibrary == null
       ? null
-      : this.asXmlOrNull(t.getAssetByName(`${e}_index`)?.content ?? t.getAssetByName("index")?.content);
+      : this.asXmlOrNull(
+          assetLibrary.getAssetByName(`${e}_index`)?.content ?? assetLibrary.getAssetByName("index")?.content,
+        );
   }
   asXmlOrNull(e) {
     return e instanceof xmlFactory ? e : null;

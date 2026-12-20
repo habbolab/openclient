@@ -47,9 +47,9 @@ var initTextureStyle = __esm(() => {
     get addressMode() {
       return this.addressModeU;
     }
-    set wrapMode(e) {
+    set wrapMode(addressMode) {
       deprecation(v8_0_0, "TextureStyle.wrapMode is now TextureStyle.addressMode");
-      this.addressMode = e;
+      this.addressMode = addressMode;
     }
     get wrapMode() {
       return this.addressMode;

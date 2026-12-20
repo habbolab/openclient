@@ -7,9 +7,9 @@ var GuideSessionMessageMessageParser = class {
   flush() {
     return true;
   }
-  parse(e) {
-    this._chatMessage = e.readString();
-    this._senderId = e.readInteger();
+  parse(wrapper) {
+    this._chatMessage = wrapper.readString();
+    this._senderId = wrapper.readInteger();
     return true;
   }
   get chatMessage() {

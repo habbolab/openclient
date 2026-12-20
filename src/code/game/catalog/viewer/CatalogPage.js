@@ -1,12 +1,12 @@
 var CatalogPage = class CatalogPage {
-  constructor(e, t, r, a, s, o, d, c = -1) {
-    this._viewer = e;
-    this._pageId = t;
-    this._layoutCode = r;
-    this._localization = a;
-    this._offers = s;
-    this._catalog = o;
-    this._acceptSeasonCurrencyAsCredits = d;
+  constructor(viewer, pageId, layoutCode, localization, offers, catalog, acceptSeasonCurrencyAsCredits, c = -1) {
+    this._viewer = viewer;
+    this._pageId = pageId;
+    this._layoutCode = layoutCode;
+    this._localization = localization;
+    this._offers = offers;
+    this._catalog = catalog;
+    this._acceptSeasonCurrencyAsCredits = acceptSeasonCurrencyAsCredits;
     for (let f of this._offers) f.page = this;
     this._mode = c === -1 ? CatalogPage.MODE_NORMAL : c;
     this.init();
@@ -54,8 +54,8 @@ var CatalogPage = class CatalogPage {
   get allowDragging() {
     return this._layoutCode !== "sold_ltd_items";
   }
-  set searchPageId(e) {
-    this._searchPageId = e;
+  set searchPageId(searchPageId) {
+    this._searchPageId = searchPageId;
   }
   get mode() {
     return this._mode;
@@ -84,9 +84,9 @@ var CatalogPage = class CatalogPage {
           this._rd1c34ed2930966(t);
         }
     if (this._window?.findChildByName(CatalogWidgetEnum.TROPHY) != null) {
-      let t = this._window.findChildByName("input_text");
-      t?.focus();
-      t?.activate();
+      let childByName = this._window.findChildByName("input_text");
+      childByName?.focus();
+      childByName?.activate();
     }
   }
   dispose() {
@@ -113,12 +113,12 @@ var CatalogPage = class CatalogPage {
   closed() {
     for (let e of this._widgets) e.closed();
   }
-  dispatchWidgetEvent(e) {
-    return this._widgetEvents.dispatchEvent(e);
+  dispatchWidgetEvent(event) {
+    return this._widgetEvents.dispatchEvent(event);
   }
-  replaceOffers(e, t = false) {
+  replaceOffers(offers, t = false) {
     if (t) for (let r of this._offers) r.dispose();
-    this._offers = e;
+    this._offers = offers;
   }
   updateLimitedItemsLeft(e, t) {
     for (let r of this._offers)
@@ -129,23 +129,25 @@ var CatalogPage = class CatalogPage {
       }
   }
   createWindow(e) {
-    let t = this._viewer.catalog;
+    let catalog = this._viewer.catalog;
     if (e === "frontpage4") {
       e = "frontpage_featured";
     }
     let r = `${CatalogPage.LAYOUT_MAGIC_PREFIX}${e}`;
     if (this._viewer.viewerTags.indexOf("UBUNTU") > -1) {
-      if (!t.assets.hasAsset(r)) {
+      if (!catalog.assets.hasAsset(r)) {
         r = `old_${r}`;
       }
     } else {
       r = `old_${r}`;
     }
-    let a = t.assets.getAssetByName(r) ?? null;
-    if (!(a instanceof XmlAsset)) return false;
-    let s = a.content;
-    return s instanceof xmlFactory
-      ? ((this._layout = s), (this._window = t.windowManager.buildFromXML(this._layout)), this._window != null)
+    let assetByName = catalog.assets.getAssetByName(r) ?? null;
+    if (!(assetByName instanceof XmlAsset)) return false;
+    let content = assetByName.content;
+    return content instanceof xmlFactory
+      ? ((this._layout = content),
+        (this._window = catalog.windowManager.buildFromXML(this._layout)),
+        this._window != null)
       : false;
   }
   createWidgets() {
@@ -154,8 +156,8 @@ var CatalogPage = class CatalogPage {
   }
   createWidgetsRecursion(e) {
     if (e != null)
-      for (let t = 0; t < e.numChildren; t++) {
-        let r = e.getChildAt(t);
+      for (let i = 0; i < e.numChildren; i++) {
+        let r = e.getChildAt(i);
         if (r != null) {
           this.createWidget(r);
           this.createWidgetsRecursion(r);
@@ -334,16 +336,16 @@ var CatalogPage = class CatalogPage {
   initializeWidgets() {
     let e = [];
     if (this._layoutCode === "default_3x3_color_grouping") {
-      let t = this._window.findChildByName(CatalogWidgetEnum.ITEM_GRID);
+      let childByName = this._window.findChildByName(CatalogWidgetEnum.ITEM_GRID);
       let r = 3;
-      t.height = 64 - r;
-      let a = this._window.findChildByName(CatalogWidgetEnum.COLOUR_GRID);
-      a.visible = true;
-      a.width = 360;
-      a.x = t.x;
-      a.y = t.y + t.height + r;
-      a.height = 91;
-      this._widgets.push(new ColourGridCatalogWidget(a));
+      childByName.height = 64 - r;
+      let childByName2 = this._window.findChildByName(CatalogWidgetEnum.COLOUR_GRID);
+      childByName2.visible = true;
+      childByName2.width = 360;
+      childByName2.x = childByName.x;
+      childByName2.y = childByName.y + childByName.height + r;
+      childByName2.height = 91;
+      this._widgets.push(new ColourGridCatalogWidget(childByName2));
     }
     for (let t of this._widgets) {
       t.page = this;
@@ -358,11 +360,11 @@ var CatalogPage = class CatalogPage {
   }
   initializeLocalizations() {
     if (this._window == null) return;
-    let e = new LocalizationCatalogWidget(this._window, this._catalog);
-    this._widgets.push(e);
-    e.page = this;
-    e.events = this._widgetEvents;
-    e.init();
+    let localizationCatalogWidget = new LocalizationCatalogWidget(this._window, this._catalog);
+    this._widgets.push(localizationCatalogWidget);
+    localizationCatalogWidget.page = this;
+    localizationCatalogWidget.events = this._widgetEvents;
+    localizationCatalogWidget.init();
   }
   removeWidgets(e) {
     if (!(e.length === 0 || this._window == null)) {
@@ -381,9 +383,9 @@ var CatalogPage = class CatalogPage {
           this._window.removeChild(t.window);
           t.window.dispose();
         }
-        let r = this._widgets.indexOf(t);
-        if (r >= 0) {
-          this._widgets.splice(r, 1);
+        let index = this._widgets.indexOf(t);
+        if (index >= 0) {
+          this._widgets.splice(index, 1);
         }
         t.dispose();
       }

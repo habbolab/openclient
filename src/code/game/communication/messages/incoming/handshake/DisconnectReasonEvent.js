@@ -56,8 +56,8 @@ var DisconnectReasonEvent = class DisconnectReasonEvent extends CoreMessageEvent
   static VERSION_CHECK_URL = 23;
   static WRITE_CLOSED_CHANNEL = 116;
   static _reasonNames = null;
-  constructor(e) {
-    super(e, DisconnectReasonParser);
+  constructor(callback) {
+    super(callback, DisconnectReasonParser);
   }
   get reason() {
     return this._parser.reason;

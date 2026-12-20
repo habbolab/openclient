@@ -5,27 +5,27 @@ var PollChoice = class {
   _value;
   _choiceText;
   _choiceType;
-  constructor(e, t, r) {
-    this._value = e;
-    this._choiceText = t;
-    this._choiceType = r;
+  constructor(value, choiceText, choiceType) {
+    this._value = value;
+    this._choiceText = choiceText;
+    this._choiceType = choiceType;
   }
   get value() {
     return this._value;
   }
-  set value(e) {
-    this._value = e;
+  set value(value) {
+    this._value = value;
   }
   get choiceText() {
     return this._choiceText;
   }
-  set choiceText(e) {
-    this._choiceText = e;
+  set choiceText(choiceText) {
+    this._choiceText = choiceText;
   }
   get choiceType() {
     return this._choiceType;
   }
-  set choiceType(e) {
-    this._choiceType = e;
+  set choiceType(choiceType) {
+    this._choiceType = choiceType;
   }
 };

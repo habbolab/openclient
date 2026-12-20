@@ -1,6 +1,6 @@
 var RenderableTradeNftItem = class {
-  constructor(e) {
-    this._item = e;
+  constructor(item) {
+    this._item = item;
   }
   static {
     __name(this, "RenderableTradeNftItem");

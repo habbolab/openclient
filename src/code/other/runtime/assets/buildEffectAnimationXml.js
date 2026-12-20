@@ -3,13 +3,13 @@ function buildEffectAnimationXml(i) {
   if (e == null) return null;
   let [t, r] = e;
   let a = [];
-  let s = r.name ?? t;
-  let o = r.desc ?? t;
-  if (s !== "") {
-    a.push(`name="${escapeXmlAttribute(s)}"`);
+  let name = r.name ?? t;
+  let desc = r.desc ?? t;
+  if (name !== "") {
+    a.push(`name="${escapeXmlAttribute(name)}"`);
   }
-  if (o !== "") {
-    a.push(`desc="${escapeXmlAttribute(o)}"`);
+  if (desc !== "") {
+    a.push(`desc="${escapeXmlAttribute(desc)}"`);
   }
   if (r.resetOnToggle === true) {
     a.push('resetOnToggle="true"');

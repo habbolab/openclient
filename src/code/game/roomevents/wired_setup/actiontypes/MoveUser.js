@@ -10,37 +10,37 @@ var MoveUser = class extends DefaultActionType {
   get inputMode() {
     return DefaultActionType.INPUTS_TYPE_UI_BUILDER;
   }
-  buildInputs(e, t, r) {
+  buildInputs(presetManager, wiredStyle, wiredUIBuilder) {
     let s = [new RadioButtonParam(-1, this.l("movefurni.0"), null, null, true)];
-    for (let l = 0; l < 8; l += 1) {
-      let b = new RadioButtonParam(l, "");
-      b.iconAssetName = `move_${l}`;
-      s.push(b);
+    for (let i = 0; i < 8; i += 1) {
+      let radioButtonParam = new RadioButtonParam(i, "");
+      radioButtonParam.iconAssetName = `move_${i}`;
+      s.push(radioButtonParam);
     }
-    this._moveGroup = e.createRadioGroup(s, null, 4);
+    this._moveGroup = presetManager.createRadioGroup(s, null, 4);
     this._moveGroup.selected = -1;
     let d = [new RadioButtonParam(-1, this.l("rotatefurni.0"), null, null, true)];
-    for (let l = 0; l < 8; l += 1) {
-      let b = new RadioButtonParam(l, "");
-      b.iconAssetName = `move_${l}`;
-      d.push(b);
+    for (let i = 0; i < 8; i += 1) {
+      let radioButtonParam = new RadioButtonParam(i, "");
+      radioButtonParam.iconAssetName = `move_${i}`;
+      d.push(radioButtonParam);
     }
-    let c = new RadioButtonParam(9, "");
-    c.iconAssetName = "rotate_cw";
-    d.push(c);
-    let f = new RadioButtonParam(10, "");
-    f.iconAssetName = "rotate_ccw";
-    d.push(f);
-    this._rotateGroup = e.createRadioGroup(d, null, 4);
+    let radioButtonParam = new RadioButtonParam(9, "");
+    radioButtonParam.iconAssetName = "rotate_cw";
+    d.push(radioButtonParam);
+    let radioButtonParam2 = new RadioButtonParam(10, "");
+    radioButtonParam2.iconAssetName = "rotate_ccw";
+    d.push(radioButtonParam2);
+    this._rotateGroup = presetManager.createRadioGroup(d, null, 4);
     this._rotateGroup.selected = -1;
-    r.addElements(
-      e.createSection(this.l("moveuser"), this._moveGroup),
-      e.createSection(this.l("rotateuser"), this._rotateGroup),
+    wiredUIBuilder.addElements(
+      presetManager.createSection(this.l("moveuser"), this._moveGroup),
+      presetManager.createSection(this.l("rotateuser"), this._rotateGroup),
     );
   }
-  onEditStart(e) {
-    this._moveGroup.selected = e.intParams[0] ?? -1;
-    this._rotateGroup.selected = e.intParams[1] ?? -1;
+  onEditStart(triggerable) {
+    this._moveGroup.selected = triggerable.intParams[0] ?? -1;
+    this._rotateGroup.selected = triggerable.intParams[1] ?? -1;
   }
   readIntParamsFromForm() {
     return [this._moveGroup.selected, this._rotateGroup.selected];

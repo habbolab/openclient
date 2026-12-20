@@ -7,8 +7,8 @@ var CollapseExpandSectionButtonPreset = class extends WiredUIPreset {
   constructor(e, t, r) {
     super(e, t, r);
   }
-  setupPreset(e, t) {
-    this._callback = e;
+  setupPreset(callback, t) {
+    this._callback = callback;
     this._region = this._presetWiredStyle.createExpandCollapseSectionRegion();
     this.upArrow.visible = t;
     this.downArrow.visible = !t;

@@ -23,7 +23,7 @@ var PngBitmapDataDecoder = class {
   writeNativePixels(e, t, r) {
     let a = Math.min(e.length, Math.floor(r.length / Math.max(1, t)));
     let s = 0;
-    for (let o = 0; o < a; o++) {
+    for (let i = 0; i < a; i++) {
       let d = r[s] ?? 0;
       let c = d;
       let f = d;
@@ -45,40 +45,40 @@ var PngBitmapDataDecoder = class {
           }
           break;
       }
-      e[o] = (((b & 255) << 24) | ((l & 255) << 16) | ((f & 255) << 8) | (c & 255)) >>> 0;
+      e[i] = (((b & 255) << 24) | ((l & 255) << 16) | ((f & 255) << 8) | (c & 255)) >>> 0;
       s += t;
     }
   }
   expandPackedGrayscale(e, t, r, a) {
-    let s = new Uint8Array(t * r);
+    let uint8Array = new Uint8Array(t * r);
     let o = (1 << a) - 1;
     let d = Math.floor(8 / a);
     let c = 0;
     let f = 0;
-    for (let l = 0; l < r; l++) {
+    for (let i = 0; i < r; i++) {
       let b = 0;
       for (; b < t;) {
         let _ = e[c++] ?? 0;
         for (let u = 0; u < d && b < t; u++) {
           let p = 8 - (u + 1) * a;
           let m = (_ >> p) & o;
-          s[f++] = Math.round((m / o) * 255);
+          uint8Array[f++] = Math.round((m / o) * 255);
           b++;
         }
       }
     }
-    return s;
+    return uint8Array;
   }
   addGrayscaleKeyAlpha(e, t) {
-    let r = new Uint8Array(e.length * 2);
+    let uint8Array = new Uint8Array(e.length * 2);
     let a = 0;
     let s = 0;
     for (; a < e.length;) {
       let o = e[a++] ?? 0;
-      r[s++] = o;
-      r[s++] = o === t ? 0 : 255;
+      uint8Array[s++] = o;
+      uint8Array[s++] = o === t ? 0 : 255;
     }
-    return r;
+    return uint8Array;
   }
   applyTransparencyKey(e, t, r) {
     if (t === 1) {

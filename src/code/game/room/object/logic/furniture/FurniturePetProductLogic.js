@@ -5,17 +5,17 @@ var FurniturePetProductLogic = class extends FurnitureLogic {
   getEventTypes() {
     return this.getAllEventTypes(super.getEventTypes(), [RoomObjectWidgetRequestEvent.PET_PRODUCT_MENU]);
   }
-  mouseEvent(e, t) {
-    if (!(e == null || t == null || this.object == null)) {
-      if (e.type === FlashMouseEvent.DOUBLE_CLICK) {
+  mouseEvent(roomSpriteMouseEvent, roomGeometry) {
+    if (!(roomSpriteMouseEvent == null || roomGeometry == null || this.object == null)) {
+      if (roomSpriteMouseEvent.type === FlashMouseEvent.DOUBLE_CLICK) {
         this.useObject();
         return;
       }
-      super.mouseEvent(e, t);
+      super.mouseEvent(roomSpriteMouseEvent, roomGeometry);
     }
   }
-  processUpdateMessage(e) {
-    super.processUpdateMessage(e);
+  processUpdateMessage(roomObjectUpdateMessage) {
+    super.processUpdateMessage(roomObjectUpdateMessage);
     if (
       this.object != null &&
       this.object.getModelController().getNumber(RoomObjectVariableEnum.FURNITURE_REAL_ROOM_OBJECT) === 1

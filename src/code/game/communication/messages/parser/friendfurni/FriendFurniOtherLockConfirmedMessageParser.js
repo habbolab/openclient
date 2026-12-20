@@ -10,8 +10,8 @@ var FriendFurniOtherLockConfirmedMessageParser = class {
     this._stuffId = -1;
     return true;
   }
-  parse(e) {
-    this._stuffId = e.readInteger();
+  parse(wrapper) {
+    this._stuffId = wrapper.readInteger();
     return true;
   }
 };

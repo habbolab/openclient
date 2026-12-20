@@ -16,7 +16,7 @@ var DisplayObjectWrapperController = class extends WindowController {
   getDisplayObject() {
     return this.getGraphicContext(true).getDisplayObject();
   }
-  setDisplayObject(e) {
-    this.getGraphicContext(true).setDisplayObject(e);
+  setDisplayObject(displayObject) {
+    this.getGraphicContext(true).setDisplayObject(displayObject);
   }
 };

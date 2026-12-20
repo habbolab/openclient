@@ -4,9 +4,9 @@ var CraftingRecipesAvailableMessageParser = class {
   }
   _recipeComplete = false;
   _count = 0;
-  parse(e) {
-    this._count = e.readInteger();
-    this._recipeComplete = e.readBoolean();
+  parse(wrapper) {
+    this._count = wrapper.readInteger();
+    this._recipeComplete = wrapper.readBoolean();
     return true;
   }
   flush() {

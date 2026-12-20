@@ -3,8 +3,8 @@ var PetImageUtility = class {
     __name(this, "PetImageUtility");
   }
   _roomEngine;
-  constructor(e) {
-    this._roomEngine = e;
+  constructor(roomEngine) {
+    this._roomEngine = roomEngine;
   }
   dispose() {
     this._roomEngine = null;

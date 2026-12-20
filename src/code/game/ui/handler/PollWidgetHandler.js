@@ -10,8 +10,8 @@ var PollWidgetHandler = class {
   get type() {
     return RoomWidgetEnum.POLL;
   }
-  set container(e) {
-    this._container = e;
+  set container(container) {
+    this._container = container;
   }
   dispose() {
     this._disposed = true;
@@ -20,10 +20,10 @@ var PollWidgetHandler = class {
   getWidgetMessages() {
     return [RoomWidgetPollMessage.ANSWER, RoomWidgetPollMessage.REJECT, RoomWidgetPollMessage.START];
   }
-  processWidgetMessage(e) {
-    let t = e instanceof RoomWidgetPollMessage ? e : null;
+  processWidgetMessage(roomWidgetMessage) {
+    let t = roomWidgetMessage instanceof RoomWidgetPollMessage ? roomWidgetMessage : null;
     if (t == null || this._container?.roomSession == null) return null;
-    switch (e.type) {
+    switch (roomWidgetMessage.type) {
       case RoomWidgetPollMessage.START:
         this._container.roomSession.sendPollStartMessage(t.id);
         break;
@@ -39,12 +39,12 @@ var PollWidgetHandler = class {
   getProcessedEvents() {
     return [RoomSessionPollEvent.OFFER, RoomSessionPollEvent.ERROR, RoomSessionPollEvent.CONTENT];
   }
-  processEvent(e) {
+  processEvent(event) {
     if (this._container?.events == null) return;
-    let t = e;
+    let t = event;
     if (t == null) return;
     let r = null;
-    switch (e.type) {
+    switch (event.type) {
       case RoomSessionPollEvent.OFFER:
         r = new RoomWidgetPollUpdateEvent(t.id, RoomWidgetPollUpdateEvent.OFFER);
         r.summary = t.summary;

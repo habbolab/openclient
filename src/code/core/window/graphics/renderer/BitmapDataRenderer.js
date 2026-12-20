@@ -13,16 +13,16 @@ var BitmapDataRenderer = class BitmapDataRenderer extends SkinRenderer {
   constructor(e) {
     super(e);
   }
-  draw(e, t, r, a, s) {
-    let o = e;
-    let d = o.bitmapData;
-    let c = d;
+  draw(windowModel, bitmapData, r, a, s) {
+    let o = windowModel;
+    let bitmapData2 = o.bitmapData;
+    let c = bitmapData2;
     let f = null;
     let l = null;
     if (c == null) return;
-    let b = ((e.color & 16711680) >> 16) / 255;
-    let _ = ((e.color & 65280) >> 8) / 255;
-    let u = (e.color & 255) / 255;
+    let b = ((windowModel.color & 16711680) >> 16) / 255;
+    let _ = ((windowModel.color & 65280) >> 8) / 255;
+    let u = (windowModel.color & 255) / 255;
     BitmapDataRenderer.ETCHING_COLOR_TRANSFORM.alphaMultiplier = ((o.etchingColor >> 24) & 255) / 255;
     BitmapDataRenderer.ETCHING_COLOR_TRANSFORM.redOffset = (o.etchingColor >> 16) & 255;
     BitmapDataRenderer.ETCHING_COLOR_TRANSFORM.greenOffset = (o.etchingColor >> 8) & 255;
@@ -62,8 +62,8 @@ var BitmapDataRenderer = class BitmapDataRenderer extends SkinRenderer {
       BitmapDataRenderer.COLOR_TRANSFORM.greenOffset = 0;
       BitmapDataRenderer.COLOR_TRANSFORM.blueOffset = 0;
       BitmapDataRenderer.COLOR_TRANSFORM.alphaOffset = 0;
-      if (e.dynamicStyleColor != null) {
-        BitmapDataRenderer.COLOR_TRANSFORM.concat(e.dynamicStyleColor);
+      if (windowModel.dynamicStyleColor != null) {
+        BitmapDataRenderer.COLOR_TRANSFORM.concat(windowModel.dynamicStyleColor);
       }
       if (
         BitmapDataRenderer.COLOR_TRANSFORM.redMultiplier !== 1 ||
@@ -84,21 +84,21 @@ var BitmapDataRenderer = class BitmapDataRenderer extends SkinRenderer {
       let V = c.width / 2;
       let z = c.height / 2;
       f = new BitmapData(c.width, c.height, true, 0);
-      let X = new FlashMatrix();
-      X.translate(-V, -z);
-      X.rotate((o.rotation / 180) * Math.PI);
-      X.translate(V, z);
-      f.draw(c, X);
+      let flashMatrix = new FlashMatrix();
+      flashMatrix.translate(-V, -z);
+      flashMatrix.rotate((o.rotation / 180) * Math.PI);
+      flashMatrix.translate(V, z);
+      f.draw(c, flashMatrix);
       c = f;
     }
     let p = o.zoomX < 0 !== o.flipX;
     let m = o.zoomY < 0 !== o.flipY;
-    let v = (o.stretchedX ? e.width : c.width) * o.zoomX;
-    let w = (o.stretchedY ? e.height : c.height) * o.zoomY;
+    let v = (o.stretchedX ? windowModel.width : c.width) * o.zoomX;
+    let w = (o.stretchedY ? windowModel.height : c.height) * o.zoomY;
     let I = Math.abs(v);
     let C = Math.abs(w);
-    let W = o.wrapX ? Math.floor(e.width / I) + 2 : 1;
-    let T = o.wrapY ? Math.floor(e.height / C) + 2 : 1;
+    let W = o.wrapX ? Math.floor(windowModel.width / I) + 2 : 1;
+    let T = o.wrapY ? Math.floor(windowModel.height / C) + 2 : 1;
     switch (
       ((BitmapDataRenderer.MATRIX.a = (I / c.width) * (p ? -1 : 1)),
       (BitmapDataRenderer.MATRIX.d = (C / c.height) * (m ? -1 : 1)),
@@ -112,12 +112,12 @@ var BitmapDataRenderer = class BitmapDataRenderer extends SkinRenderer {
       case PivotPoint.TOP_CENTER:
       case PivotPoint.CENTER:
       case PivotPoint.BOTTOM_CENTER:
-        BitmapDataRenderer.MATRIX.tx = Math.trunc((e.width - I) / 2) + (p ? I : 0);
+        BitmapDataRenderer.MATRIX.tx = Math.trunc((windowModel.width - I) / 2) + (p ? I : 0);
         break;
       case PivotPoint.TOP_RIGHT:
       case PivotPoint.CENTER_RIGHT:
       case PivotPoint.BOTTOM_RIGHT:
-        BitmapDataRenderer.MATRIX.tx = p ? e.width : e.width - I;
+        BitmapDataRenderer.MATRIX.tx = p ? windowModel.width : windowModel.width - I;
         break;
     }
     let k = BitmapDataRenderer.MATRIX.tx;
@@ -131,35 +131,35 @@ var BitmapDataRenderer = class BitmapDataRenderer extends SkinRenderer {
       case PivotPoint.CENTER_LEFT:
       case PivotPoint.CENTER:
       case PivotPoint.CENTER_RIGHT:
-        BitmapDataRenderer.MATRIX.ty = Math.trunc((e.height - C) / 2) + (m ? C : 0);
+        BitmapDataRenderer.MATRIX.ty = Math.trunc((windowModel.height - C) / 2) + (m ? C : 0);
         break;
       case PivotPoint.BOTTOM_LEFT:
       case PivotPoint.BOTTOM_CENTER:
       case PivotPoint.BOTTOM_RIGHT:
-        BitmapDataRenderer.MATRIX.ty = m ? e.height : e.height - C;
+        BitmapDataRenderer.MATRIX.ty = m ? windowModel.height : windowModel.height - C;
         break;
     }
     let S = BitmapDataRenderer.MATRIX.ty;
     for (; o.wrapY && S > 0;) S -= C;
-    t.lock();
+    bitmapData.lock();
     BitmapDataRenderer.MATRIX.ty = S;
-    for (let V = 0; V < T; V++) {
+    for (let i = 0; i < T; i++) {
       BitmapDataRenderer.MATRIX.tx = k;
-      for (let z = 0; z < W; z++) {
+      for (let j = 0; j < W; j++) {
         if (BitmapDataRenderer.ETCHING_COLOR_TRANSFORM.alphaMultiplier >= 0.001) {
           BitmapDataRenderer.MATRIX.tx += o.etchingPoint.x;
           BitmapDataRenderer.MATRIX.ty += o.etchingPoint.y;
-          t.draw(c, BitmapDataRenderer.MATRIX, BitmapDataRenderer.ETCHING_COLOR_TRANSFORM, null, null, false);
+          bitmapData.draw(c, BitmapDataRenderer.MATRIX, BitmapDataRenderer.ETCHING_COLOR_TRANSFORM, null, null, false);
           BitmapDataRenderer.MATRIX.tx -= o.etchingPoint.x;
           BitmapDataRenderer.MATRIX.ty -= o.etchingPoint.y;
         }
-        t.draw(c, BitmapDataRenderer.MATRIX, null, null, null, false);
+        bitmapData.draw(c, BitmapDataRenderer.MATRIX, null, null, null, false);
         BitmapDataRenderer.MATRIX.tx += I;
       }
       BitmapDataRenderer.MATRIX.ty += C;
     }
-    t.unlock();
-    if (l != null && l !== d && l !== f) {
+    bitmapData.unlock();
+    if (l != null && l !== bitmapData2 && l !== f) {
       l.dispose();
     }
     f?.dispose();

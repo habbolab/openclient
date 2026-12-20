@@ -6,13 +6,13 @@ var DerSet = class extends Sequence {
     super(e, t);
   }
   toString() {
-    let e = DER.indent;
+    let indent = DER.indent;
     DER.indent += "    ";
     let t = this.join(`
 `);
-    DER.indent = e;
+    DER.indent = indent;
     return `${DER.indent}Set[${this.typeValue}][${this.lengthValue}][
 ${t}
-${e}]`;
+${indent}]`;
   }
 };

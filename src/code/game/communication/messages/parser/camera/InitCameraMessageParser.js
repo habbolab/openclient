@@ -20,11 +20,11 @@ var InitCameraMessageParser = class {
     this._publishDucketPrice = 0;
     return true;
   }
-  parse(e) {
-    this._creditPrice = e.readInteger();
-    this._ducketPrice = e.readInteger();
-    if (e.bytesAvailable > 0) {
-      this._publishDucketPrice = e.readInteger();
+  parse(wrapper) {
+    this._creditPrice = wrapper.readInteger();
+    this._ducketPrice = wrapper.readInteger();
+    if (wrapper.bytesAvailable > 0) {
+      this._publishDucketPrice = wrapper.readInteger();
     }
     return true;
   }

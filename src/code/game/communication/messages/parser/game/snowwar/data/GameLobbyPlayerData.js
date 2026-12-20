@@ -1,6 +1,6 @@
 var gameLobbyPlayerDataDefineProperty = Object.defineProperty;
 var gameLobbyPlayerDataSetName = __name(
-  (i, e) => gameLobbyPlayerDataDefineProperty(i, "name", { value: e, configurable: true }),
+  (i, value) => gameLobbyPlayerDataDefineProperty(i, "name", { value, configurable: true }),
   "__name",
 );
 var GameLobbyPlayerData = class {
@@ -11,14 +11,14 @@ var GameLobbyPlayerData = class {
     gameLobbyPlayerDataSetName(this, "GameLobbyPlayerData");
   }
   static comparePlayersByTotalScore = gameLobbyPlayerDataSetName((e, t) => {
-    let r = e.totalScore;
-    let a = t.totalScore;
-    return r < a ? 1 : r === a ? 0 : -1;
+    let totalScore = e.totalScore;
+    let totalScore2 = t.totalScore;
+    return totalScore < totalScore2 ? 1 : totalScore === totalScore2 ? 0 : -1;
   }, "comparePlayersByTotalScore");
   static comparePlayersBySkillLevel = gameLobbyPlayerDataSetName((e, t) => {
-    let r = e.skillLevel;
-    let a = t.skillLevel;
-    return r < a ? 1 : r === a ? 0 : -1;
+    let skillLevel = e.skillLevel;
+    let skillLevel2 = t.skillLevel;
+    return skillLevel < skillLevel2 ? 1 : skillLevel === skillLevel2 ? 0 : -1;
   }, "comparePlayersBySkillLevel");
   _userId;
   _name;
@@ -28,15 +28,15 @@ var GameLobbyPlayerData = class {
   _skillLevel;
   _totalScore;
   _scoreToNextLevel;
-  constructor(e) {
-    this._userId = e.readInteger();
-    this._name = e.readString();
-    this._figure = e.readString();
-    this._gender = e.readString();
-    this._teamId = e.readInteger();
-    this._skillLevel = e.readInteger();
-    this._totalScore = e.readInteger();
-    this._scoreToNextLevel = e.readInteger();
+  constructor(wrapper) {
+    this._userId = wrapper.readInteger();
+    this._name = wrapper.readString();
+    this._figure = wrapper.readString();
+    this._gender = wrapper.readString();
+    this._teamId = wrapper.readInteger();
+    this._skillLevel = wrapper.readInteger();
+    this._totalScore = wrapper.readInteger();
+    this._scoreToNextLevel = wrapper.readInteger();
   }
   get userId() {
     return this._userId;

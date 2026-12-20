@@ -1,19 +1,34 @@
 var VariableFxConfigUpdateData = class {
-  constructor(e, t, r, a, s, o, d, c, f, l, b, _, u, p) {
-    this.configId = e;
-    this.isUserFx = t;
-    this.showMode = r;
-    this.showOnChangeMask = a;
-    this.showOnMouseHover = s;
-    this.showDuration = o;
-    this.categoryId = d;
-    this.variableFxStyleId = c;
-    this.colorId = f;
-    this.widthId = l;
-    this.rendererId = b;
-    this.defaultMinValue = _;
-    this.defaultMaxValue = u;
-    this.extra = p ?? new HabboMap();
+  constructor(
+    configId,
+    isUserFx,
+    showMode,
+    showOnChangeMask,
+    showOnMouseHover,
+    showDuration,
+    categoryId,
+    variableFxStyleId,
+    colorId,
+    widthId,
+    rendererId,
+    defaultMinValue,
+    defaultMaxValue,
+    map,
+  ) {
+    this.configId = configId;
+    this.isUserFx = isUserFx;
+    this.showMode = showMode;
+    this.showOnChangeMask = showOnChangeMask;
+    this.showOnMouseHover = showOnMouseHover;
+    this.showDuration = showDuration;
+    this.categoryId = categoryId;
+    this.variableFxStyleId = variableFxStyleId;
+    this.colorId = colorId;
+    this.widthId = widthId;
+    this.rendererId = rendererId;
+    this.defaultMinValue = defaultMinValue;
+    this.defaultMaxValue = defaultMaxValue;
+    this.extra = map ?? new HabboMap();
   }
   static {
     __name(this, "VariableFxConfigUpdateData");

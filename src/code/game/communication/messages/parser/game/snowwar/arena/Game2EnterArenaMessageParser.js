@@ -17,19 +17,21 @@ var Game2EnterArenaMessageParser = class {
     this._players = [];
     return true;
   }
-  parse(e) {
-    this._gameType = e.readInteger();
-    this._fieldType = e.readInteger();
-    this._numberOfTeams = e.readInteger();
-    let t = e.readInteger();
-    for (let r = 0; r < t; r++) {
-      let a = new Game2PlayerData();
-      a.parse(e);
-      this._players.push(a);
+  parse(wrapper) {
+    this._gameType = wrapper.readInteger();
+    this._fieldType = wrapper.readInteger();
+    this._numberOfTeams = wrapper.readInteger();
+    let count = wrapper.readInteger();
+    for (let i = 0; i < count; i++) {
+      let game2PlayerData = new Game2PlayerData();
+      game2PlayerData.parse(wrapper);
+      this._players.push(game2PlayerData);
     }
-    this._gameLevel = new GameLevelData(e);
+    this._gameLevel = new GameLevelData(wrapper);
     this._mode =
-      e.bytesAvailable > 0 ? parseSnowStormMode(e.readInteger()) : snowStormModeFromTeamCount(this._numberOfTeams);
+      wrapper.bytesAvailable > 0
+        ? parseSnowStormMode(wrapper.readInteger())
+        : snowStormModeFromTeamCount(this._numberOfTeams);
     return true;
   }
   get gameType() {

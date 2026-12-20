@@ -7,12 +7,12 @@ var GameRewardWinnerEntry = class {
   _gender;
   _rank;
   _score;
-  constructor(e) {
-    this._name = e.readString();
-    this._figure = e.readString();
-    this._gender = e.readString();
-    this._rank = e.readInteger();
-    this._score = e.readInteger();
+  constructor(wrapper) {
+    this._name = wrapper.readString();
+    this._figure = wrapper.readString();
+    this._gender = wrapper.readString();
+    this._rank = wrapper.readInteger();
+    this._score = wrapper.readInteger();
   }
   get name() {
     return this._name;

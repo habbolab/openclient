@@ -9,21 +9,21 @@ var MovePhysics = class extends DefaultAddonType {
   get inputMode() {
     return DefaultAddonType.INPUTS_TYPE_UI_BUILDER;
   }
-  buildInputs(e, t, r) {
-    this._options = e.createCheckboxGroup([
+  buildInputs(presetManager, wiredStyle, wiredUIBuilder) {
+    this._options = presetManager.createCheckboxGroup([
       new CheckboxOptionParam(this.l("movephysics.keep_altitude"), 0),
       new CheckboxOptionParam(this.l("movephysics.move_through_furni"), 1),
       new CheckboxOptionParam(this.l("movephysics.move_through_users"), 2),
       new CheckboxOptionParam(this.l("movephysics.block_by_furni"), 3),
     ]);
-    let a = e.createSection(this.l("select_options"), this._options);
-    r.addElements(a);
+    let section = presetManager.createSection(this.l("select_options"), this._options);
+    wiredUIBuilder.addElements(section);
   }
-  onEditStart(e) {
-    this._options.get(0).selected = e.getBoolean(0);
-    this._options.get(1).selected = e.getBoolean(1);
-    this._options.get(2).selected = e.getBoolean(2);
-    this._options.get(3).selected = e.getBoolean(3);
+  onEditStart(triggerable) {
+    this._options.get(0).selected = triggerable.getBoolean(0);
+    this._options.get(1).selected = triggerable.getBoolean(1);
+    this._options.get(2).selected = triggerable.getBoolean(2);
+    this._options.get(3).selected = triggerable.getBoolean(3);
   }
   readIntParamsFromForm() {
     return [

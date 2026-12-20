@@ -16,29 +16,29 @@ var LegacyWallGeometry = class LegacyWallGeometry {
   get scale() {
     return this._scale;
   }
-  set scale(e) {
-    this._scale = e;
+  set scale(scale) {
+    this._scale = scale;
   }
   dispose() {
     this.reset();
     this._previewerDisposed = true;
   }
-  initialize(e, t, r) {
-    if (e <= this._width && t <= this._height) {
-      this._width = e;
-      this._height = t;
-      this._floorHeight = r;
+  initialize(width, height, floorHeight) {
+    if (width <= this._width && height <= this._height) {
+      this._width = width;
+      this._height = height;
+      this._floorHeight = floorHeight;
       return;
     }
     this.reset();
-    for (let a = 0; a < t; a++) {
+    for (let i = 0; i < height; i++) {
       let s = [];
-      for (let o = 0; o < e; o++) s.push(0);
+      for (let j = 0; j < width; j++) s.push(0);
       this._heightMap.push(s);
     }
-    this._width = e;
-    this._height = t;
-    this._floorHeight = r;
+    this._width = width;
+    this._height = height;
+    this._floorHeight = floorHeight;
   }
   reset() {
     this._heightMap = [];
@@ -107,8 +107,8 @@ var LegacyWallGeometry = class LegacyWallGeometry {
     }
     return this.getLocation(c, f, l, b, r);
   }
-  getOldLocation(e, t) {
-    if (e == null) return null;
+  getOldLocation(vector3d, t) {
+    if (vector3d == null) return null;
     let r = 0;
     let a = 0;
     let s = 0;
@@ -116,26 +116,26 @@ var LegacyWallGeometry = class LegacyWallGeometry {
     let d = "";
     let c = 0;
     if (t === 90) {
-      r = Math.floor(e.x - 0.5);
-      a = Math.floor(e.y + 0.5);
+      r = Math.floor(vector3d.x - 0.5);
+      a = Math.floor(vector3d.y + 0.5);
       c = this.getTileHeight(r, a);
-      s = this._scale / 2 - (e.y - a + 0.5) * (this._scale / 2);
-      o = (c - e.z) * (this._scale / 2) + (this._scale / 2 - s) / 2;
+      s = this._scale / 2 - (vector3d.y - a + 0.5) * (this._scale / 2);
+      o = (c - vector3d.z) * (this._scale / 2) + (this._scale / 2 - s) / 2;
       d = LegacyWallGeometry.DIRECTION_LEFT;
     } else if (t === 180) {
-      r = Math.floor(e.x + 0.5);
-      a = Math.floor(e.y - 0.5);
+      r = Math.floor(vector3d.x + 0.5);
+      a = Math.floor(vector3d.y - 0.5);
       c = this.getTileHeight(r, a);
-      s = (e.x + 0.5 - r) * (this._scale / 2);
-      o = (c - e.z) * (this._scale / 2) + s / 2;
+      s = (vector3d.x + 0.5 - r) * (this._scale / 2);
+      o = (c - vector3d.z) * (this._scale / 2) + s / 2;
       d = LegacyWallGeometry.DIRECTION_RIGHT;
     } else return null;
     return [r, a, s, o, d];
   }
-  getOldLocationString(e, t) {
-    let r = this.getOldLocation(e, t);
-    if (r == null) return null;
-    let [a, s, o, d, c] = r;
+  getOldLocationString(vector3d, t) {
+    let oldLocation = this.getOldLocation(vector3d, t);
+    if (oldLocation == null) return null;
+    let [a, s, o, d, c] = oldLocation;
     return `:w=${Math.trunc(a)},${Math.trunc(s)} l=${Math.trunc(o)},${Math.trunc(d)} ${c}`;
   }
   getDirection(e) {

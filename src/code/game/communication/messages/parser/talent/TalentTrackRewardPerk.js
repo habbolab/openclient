@@ -3,8 +3,8 @@ var TalentTrackRewardPerk = class {
     __name(this, "TalentTrackRewardPerk");
   }
   _perkId;
-  constructor(e) {
-    this._perkId = e.readString();
+  constructor(wrapper) {
+    this._perkId = wrapper.readString();
   }
   get perkId() {
     return this._perkId;

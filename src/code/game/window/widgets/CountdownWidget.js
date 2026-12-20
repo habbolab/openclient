@@ -1,7 +1,7 @@
 var CountdownWidget = class CountdownWidget {
-  constructor(e, t) {
-    this._widgetWindow = e;
-    this._windowManager = t;
+  constructor(widgetWindow, windowManager) {
+    this._widgetWindow = widgetWindow;
+    this._windowManager = windowManager;
     this._widgetRoot = this._windowManager?.buildFromXML(
       this._windowManager.assets.getAssetByName("clock_base_xml")?.content,
     );
@@ -100,31 +100,31 @@ var CountdownWidget = class CountdownWidget {
   }
   set colorStyle(e) {
     this._colorStyle = Math.trunc(e);
-    let t = this._widgetRoot?.numListItems ?? 0;
-    for (let r = 0; r < t; r++) {
-      let s = this._widgetRoot?.getListItemAt(r)?.getChildByName("unit");
-      if (s == null) continue;
-      let o = s.textColor;
-      let d = s.etchingColor;
+    let numListItems = this._widgetRoot?.numListItems ?? 0;
+    for (let i = 0; i < numListItems; i++) {
+      let childByName = this._widgetRoot?.getListItemAt(i)?.getChildByName("unit");
+      if (childByName == null) continue;
+      let o = childByName.textColor;
+      let d = childByName.etchingColor;
       if (this._colorStyle >= 0 && this._colorStyle < CountdownWidget.COLOR_STYLES_VALUES.length) {
         o = CountdownWidget.COLOR_STYLES_VALUES[this._colorStyle];
         d = CountdownWidget.COLOR_STYLES_ETCHING_VALUES[this._colorStyle];
       }
-      s.textColor = o;
-      s.etchingColor = d;
+      childByName.textColor = o;
+      childByName.etchingColor = d;
     }
   }
   get running() {
     return this._running;
   }
-  set running(e) {
-    if (this._running && !e) {
+  set running(running) {
+    if (this._running && !running) {
       this._startSeconds = this.seconds;
     }
-    if (!this._running && e) {
+    if (!this._running && running) {
       this._startTime = getTimer();
     }
-    this._running = e;
+    this._running = running;
   }
   get digits() {
     return ((this._widgetRoot?.numListItems ?? 0) + 1) / 2;
@@ -138,8 +138,8 @@ var CountdownWidget = class CountdownWidget {
       this._countdownWidgetSeparatorTemplate == null
     )) {
       this._widgetRoot.removeListItems();
-      for (let r = 0; r < t; r++) {
-        if (r !== 0) {
+      for (let i = 0; i < t; i++) {
+        if (i !== 0) {
           this._widgetRoot.addListItem(this._countdownWidgetSeparatorTemplate.clone());
         }
         this._widgetRoot.addListItem(this._counterTemplate.clone());
@@ -158,25 +158,25 @@ var CountdownWidget = class CountdownWidget {
     this.updateTime();
   }
   updateTime(e = false) {
-    let t = this.seconds;
-    if (t === this._displayedTime && !e) return;
-    let r = this.digits;
-    let a = CountdownWidget.getMaxUnitIndex(r, t);
-    for (let s = 0; s < r; s++) {
-      let o = a + s;
-      let d = this._widgetRoot?.getListItemAt(s * 2);
+    let seconds = this.seconds;
+    if (seconds === this._displayedTime && !e) return;
+    let digits = this.digits;
+    let maxUnitIndex = CountdownWidget.getMaxUnitIndex(digits, seconds);
+    for (let i = 0; i < digits; i++) {
+      let o = maxUnitIndex + i;
+      let d = this._widgetRoot?.getListItemAt(i * 2);
       if (d == null) continue;
-      let c = Math.trunc(t / CountdownWidget.UNIT_SECONDS[o]) % CountdownWidget.UNIT_MAX_VALUES[o];
-      let f = d.getChildByName("value");
-      let l = d.getChildByName("unit");
-      if (f != null) {
-        f.caption = `${c < 10 ? "0" : ""}${c}`;
+      let c = Math.trunc(seconds / CountdownWidget.UNIT_SECONDS[o]) % CountdownWidget.UNIT_MAX_VALUES[o];
+      let childByName = d.getChildByName("value");
+      let childByName2 = d.getChildByName("unit");
+      if (childByName != null) {
+        childByName.caption = `${c < 10 ? "0" : ""}${c}`;
       }
-      if (l != null) {
-        l.caption = `\${${CountdownWidget.UNIT_KEY_PREFIX}${CountdownWidget.UNIT_KEYS[o]}}`;
+      if (childByName2 != null) {
+        childByName2.caption = `\${${CountdownWidget.UNIT_KEY_PREFIX}${CountdownWidget.UNIT_KEYS[o]}}`;
       }
     }
-    this._displayedTime = t;
+    this._displayedTime = seconds;
   }
   static getMaxUnitIndex(e, t) {
     let r = 0;

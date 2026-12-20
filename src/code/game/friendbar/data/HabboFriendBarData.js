@@ -20,36 +20,36 @@ var HabboFriendBarData = class HabboFriendBarData extends Component {
   _friendsById = new HabboMap();
   _friendRequests = [];
   _lastMessageSenderId = 0;
-  constructor(e, t = 0, r = null) {
-    super(e, t, r);
+  constructor(e, t = 0, assetLibraryCollection = null) {
+    super(e, t, assetLibraryCollection);
   }
   get dependencies() {
     return super.dependencies.concat([
       new ComponentDependency(new IIDHabboConfigurationManager(), null, false),
-      new ComponentDependency(new IIDHabboCommunicationManager(), (e) => {
-        this._habboCommunicationManager = e;
+      new ComponentDependency(new IIDHabboCommunicationManager(), (habboCommunicationManager) => {
+        this._habboCommunicationManager = habboCommunicationManager;
       }),
-      new ComponentDependency(new IIDHabboFriendList(), (e) => {
-        this._habboFriendListComponent = e;
+      new ComponentDependency(new IIDHabboFriendList(), (habboFriendListComponent) => {
+        this._habboFriendListComponent = habboFriendListComponent;
       }),
-      new ComponentDependency(new IIDHabboMessenger(), (e) => {
-        this._habboMessengerComponent = e;
+      new ComponentDependency(new IIDHabboMessenger(), (habboMessengerComponent) => {
+        this._habboMessengerComponent = habboMessengerComponent;
       }),
-      new ComponentDependency(new IIDHabboTracking(), (e) => {
-        this._tracking = e;
+      new ComponentDependency(new IIDHabboTracking(), (tracking) => {
+        this._tracking = tracking;
       }),
     ]);
   }
   initComponent() {
-    let e = __name((l) => this.onMessengerInitialized(l), "onMessengerInitializedCallback");
-    let t = __name((l) => this.onFriendsListFragment(l), "onFriendsListFragmentCallback");
-    let r = __name((l) => this.onFriendListUpdate(l), "onFriendListUpdateCallback");
-    let a = __name((l) => this.onFindFriendProcessResult(l), "onFindFriendProcessResultCallback");
-    let s = __name((l) => this.onNewFriendRequest(l), "onNewFriendRequestCallback");
-    let o = __name((l) => this.onFriendRequestList(l), "onFriendRequestListCallback");
-    let d = __name((l) => this.onNewConsoleMessage(l), "onNewConsoleMessageCallback");
-    let c = __name((l) => this.onRoomInvite(l), "onRoomInviteCallback");
-    let f = __name((l) => this.onFriendNotification(l), "onFriendNotificationCallback");
+    let e = __name((event) => this.onMessengerInitialized(event), "onMessengerInitializedCallback");
+    let t = __name((event) => this.onFriendsListFragment(event), "onFriendsListFragmentCallback");
+    let r = __name((event) => this.onFriendListUpdate(event), "onFriendListUpdateCallback");
+    let a = __name((event) => this.onFindFriendProcessResult(event), "onFindFriendProcessResultCallback");
+    let s = __name((event) => this.onNewFriendRequest(event), "onNewFriendRequestCallback");
+    let o = __name((event) => this.onFriendRequestList(event), "onFriendRequestListCallback");
+    let d = __name((event) => this.onNewConsoleMessage(event), "onNewConsoleMessageCallback");
+    let c = __name((event) => this.onRoomInvite(event), "onRoomInviteCallback");
+    let f = __name((event) => this.onFriendNotification(event), "onFriendNotificationCallback");
     this._habboCommunicationManager?.addHabboConnectionMessageEvent(new MessengerInitEvent(e));
     this._habboCommunicationManager?.addHabboConnectionMessageEvent(new FriendListFragmentMessageEvent(t));
     this._habboCommunicationManager?.addHabboConnectionMessageEvent(new FriendListUpdateEvent(r));
@@ -59,7 +59,7 @@ var HabboFriendBarData = class HabboFriendBarData extends Component {
     this._habboCommunicationManager?.addHabboConnectionMessageEvent(new NewConsoleMessageEvent(d));
     this._habboCommunicationManager?.addHabboConnectionMessageEvent(new RoomInviteEvent(c));
     this._habboCommunicationManager?.addHabboConnectionMessageEvent(new FriendNotificationEvent(f));
-    this.onFriendRequestEvent = (l) => this.onFriendRequestRemoved(l);
+    this.onFriendRequestEvent = (event) => this.onFriendRequestRemoved(event);
     this._habboFriendListComponent?.events.addEventListener?.(FriendRequestEvent.ACCEPTED, this.onFriendRequestEvent);
     this._habboFriendListComponent?.events.addEventListener?.(FriendRequestEvent.DECLINED, this.onFriendRequestEvent);
   }
@@ -91,11 +91,11 @@ var HabboFriendBarData = class HabboFriendBarData extends Component {
   getFriendRequestByName(e) {
     return this._friendEntries.find((t) => t.name === e) ?? null;
   }
-  setFriendAt(e, t) {
-    let r = e;
-    let a = this._friendEntries.indexOf(r);
-    if (a > -1 && a !== t) {
-      this._friendEntries.splice(a, 1);
+  setFriendAt(friendEntity, t) {
+    let r = friendEntity;
+    let index = this._friendEntries.indexOf(r);
+    if (index > -1 && index !== t) {
+      this._friendEntries.splice(index, 1);
       this._friendEntries.splice(t, 0, r);
       this.events.dispatchEvent?.(new FriendBarUpdateEvent());
     }
@@ -190,9 +190,9 @@ var HabboFriendBarData = class HabboFriendBarData extends Component {
           this._habboFriendListComponent.openFriendList();
         }
       } else {
-        let e = this._habboFriendListComponent.mainWindow;
-        if (e != null && WindowToggle.isHiddenByOtherWindows(e)) {
-          e.activate();
+        let mainWindow = this._habboFriendListComponent.mainWindow;
+        if (mainWindow != null && WindowToggle.isHiddenByOtherWindows(mainWindow)) {
+          mainWindow.activate();
           return;
         }
         this._habboFriendListComponent.close();
@@ -241,9 +241,9 @@ var HabboFriendBarData = class HabboFriendBarData extends Component {
     return this.getBoolean("friendbar.requests.enabled");
   }
   removeFriendRequest(e) {
-    let t = this._friendRequests.findIndex((r) => r.id === e);
-    if (t >= 0) {
-      this._friendRequests.splice(t, 1);
+    let index = this._friendRequests.findIndex((r) => r.id === e);
+    if (index >= 0) {
+      this._friendRequests.splice(index, 1);
       this.events.dispatchEvent?.(new FriendRequestUpdateEvent());
     }
   }
@@ -261,7 +261,7 @@ var HabboFriendBarData = class HabboFriendBarData extends Component {
   buildFriendList(e) {
     for (let t of e)
       if (t.online || HabboFriendBarData.SHOW_OFFLINE_FRIENDS) {
-        let r = new FriendEntity(
+        let friendEntity = new FriendEntity(
           t.id,
           t.name,
           t.realName,
@@ -273,8 +273,8 @@ var HabboFriendBarData = class HabboFriendBarData extends Component {
           t.categoryId,
           t.lastAccess,
         );
-        this._friendEntries.push(r);
-        this._friendsById.add(r.id, r);
+        this._friendEntries.push(friendEntity);
+        this._friendsById.add(friendEntity.id, friendEntity);
       }
     this._friendEntries = HabboFriendBarData.SHOW_OFFLINE_FRIENDS
       ? this.sortOnlineFirst(this._friendEntries)
@@ -298,27 +298,27 @@ var HabboFriendBarData = class HabboFriendBarData extends Component {
   }
   makeNotification(e, t, r, a, s, o = true) {
     if (!this.showFriendNotifications) return;
-    let d = this.getFriendByID(Number.parseInt(e, 10));
-    if (d == null) return;
-    let c = d.notifications.find((l) => l.typeCode === t);
+    let friendByID = this.getFriendByID(Number.parseInt(e, 10));
+    if (friendByID == null) return;
+    let c = friendByID.notifications.find((l) => l.typeCode === t);
     let f = c != null;
     if (c != null) {
       c.message = r ?? "";
       c.viewOnce = a;
     } else {
       c = new FriendNotification(t, r ?? "", a);
-      d.notifications.push(c);
+      friendByID.notifications.push(c);
     }
     !(f && !o) &&
-      (this.events.dispatchEvent?.(new NotificationEvent(d.id, c)),
-      s && this.setFriendAt(d, 0),
-      d.logEventId < 0 && (d.logEventId = d.getNextLogEventId()),
+      (this.events.dispatchEvent?.(new NotificationEvent(friendByID.id, c)),
+      s && this.setFriendAt(friendByID, 0),
+      friendByID.logEventId < 0 && (friendByID.logEventId = friendByID.getNextLogEventId()),
       this._tracking?.trackEventLog(
         "FriendBar",
         FriendNotification.typeCodeToString(t),
         "notified",
         "",
-        d.logEventId > 0 ? d.logEventId : 0,
+        friendByID.logEventId > 0 ? friendByID.logEventId : 0,
       ));
   }
   onMessengerInitialized = __name((e) => {
@@ -336,18 +336,18 @@ var HabboFriendBarData = class HabboFriendBarData extends Component {
   onFriendListUpdate = __name((e) => {
     let t = ClassUtils.getParserAs(e, FriendListUpdateMessageParser);
     if (t == null) return;
-    let r = t.removedFriendIds;
-    let a = t.updatedFriends;
-    let s = t.addedFriends;
-    for (let o of r) {
-      let d = this._friendsById.getValue(o) ?? null;
-      if (d != null) {
+    let removedFriendIds = t.removedFriendIds;
+    let updatedFriends = t.updatedFriends;
+    let addedFriends = t.addedFriends;
+    for (let o of removedFriendIds) {
+      let value = this._friendsById.getValue(o) ?? null;
+      if (value != null) {
         this._friendsById.remove(o);
-        this._friendEntries.splice(this._friendEntries.indexOf(d), 1);
+        this._friendEntries.splice(this._friendEntries.indexOf(value), 1);
         this._habboMessengerComponent?.closeConversation(o);
       }
     }
-    for (let o of a) {
+    for (let o of updatedFriends) {
       let d = this._friendsById.getValue(o.id) ?? null;
       if (d != null) {
         if (o.online || HabboFriendBarData.SHOW_OFFLINE_FRIENDS) {
@@ -383,9 +383,9 @@ var HabboFriendBarData = class HabboFriendBarData extends Component {
         }
       }
     }
-    for (let o of s) {
+    for (let o of addedFriends) {
       if ((o.online || HabboFriendBarData.SHOW_OFFLINE_FRIENDS) && this._friendsById.getValue(o.id) == null) {
-        let d = new FriendEntity(
+        let friendEntity = new FriendEntity(
           o.id,
           o.name,
           o.realName,
@@ -397,12 +397,12 @@ var HabboFriendBarData = class HabboFriendBarData extends Component {
           o.categoryId,
           o.lastAccess,
         );
-        this._friendEntries.push(d);
-        this._friendsById.add(d.id, d);
+        this._friendEntries.push(friendEntity);
+        this._friendsById.add(friendEntity.id, friendEntity);
       }
       this.removeFriendRequest(o.id);
     }
-    if (s.length > 0 || a.length > 0) {
+    if (addedFriends.length > 0 || updatedFriends.length > 0) {
       this._friendEntries = HabboFriendBarData.SHOW_OFFLINE_FRIENDS
         ? this.sortOnlineFirst(this._friendEntries)
         : this.sortByName(this._friendEntries);
@@ -416,16 +416,16 @@ var HabboFriendBarData = class HabboFriendBarData extends Component {
     if (!this.showFriendRequests) return;
     let t = ClassUtils.getParserAs(e, NewFriendRequestMessageParser);
     if (t?.req == null) return;
-    let r = t.req;
-    this._friendRequests.push(new FriendRequest(r.requestId, r.requesterName, r.figureString));
+    let req = t.req;
+    this._friendRequests.push(new FriendRequest(req.requestId, req.requesterName, req.figureString));
     this.events.dispatchEvent?.(new FriendRequestUpdateEvent());
   }, "onNewFriendRequest");
   onFriendRequestList = __name((e) => {
     if (!this.showFriendRequests) return;
     let t = ClassUtils.getParserAs(e, FriendRequestsMessageParser);
     if (t == null) return;
-    let r = t.reqs;
-    for (let a of r) this._friendRequests.push(new FriendRequest(a.requestId, a.requesterName, a.figureString));
+    let reqs = t.reqs;
+    for (let a of reqs) this._friendRequests.push(new FriendRequest(a.requestId, a.requesterName, a.figureString));
     this.events.dispatchEvent?.(new FriendRequestUpdateEvent());
   }, "onFriendRequestList");
   onFriendRequestRemoved = __name((e) => {

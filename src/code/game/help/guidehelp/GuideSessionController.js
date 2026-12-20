@@ -1,14 +1,14 @@
 var GuideSessionController = class GuideSessionController {
-  constructor(e) {
-    this._guideHelp = e;
-    let t = this._guideHelp?.habboHelp;
-    this._handleHelpRequests = t?.getBoolean("guidetool.handle.help_requests") ?? false;
-    this._handleChatReviews = t?.getBoolean("guidetool.handle.chat_reviews") ?? false;
-    this._handleTourRequests = t?.getBoolean("guidetool.handle.tour_requests") ?? false;
-    this._chatMsgTemplate = t?.getXmlWindow("chat_msg");
-    this._chatMsgNotificationTemplate = t?.getXmlWindow("chat_msg_notification");
-    this._chatMsgReminderTemplate = t?.getXmlWindow("chat_msg_reminder");
-    t?.context?.displayObjectContainer_?.stage?.addEventListener(
+  constructor(guideHelp) {
+    this._guideHelp = guideHelp;
+    let habboHelp = this._guideHelp?.habboHelp;
+    this._handleHelpRequests = habboHelp?.getBoolean("guidetool.handle.help_requests") ?? false;
+    this._handleChatReviews = habboHelp?.getBoolean("guidetool.handle.chat_reviews") ?? false;
+    this._handleTourRequests = habboHelp?.getBoolean("guidetool.handle.tour_requests") ?? false;
+    this._chatMsgTemplate = habboHelp?.getXmlWindow("chat_msg");
+    this._chatMsgNotificationTemplate = habboHelp?.getXmlWindow("chat_msg_notification");
+    this._chatMsgReminderTemplate = habboHelp?.getXmlWindow("chat_msg_reminder");
+    habboHelp?.context?.displayObjectContainer_?.stage?.addEventListener(
       FlashMouseEvent.MOUSE_MOVE,
       this.onStageMouseMoveWhileDragging,
     );
@@ -18,50 +18,52 @@ var GuideSessionController = class GuideSessionController {
     );
     this._lastActivityTime = getTimer();
     this._idleCheckTimer = setInterval(this.onIdleCheckTimer, 5e3);
-    t?.communicationManager?.addHabboConnectionMessageEvent(
+    habboHelp?.communicationManager?.addHabboConnectionMessageEvent(
       new GuideSessionAttachedMessageEvent(this.onGuideSessionAttached),
     );
-    t?.communicationManager?.addHabboConnectionMessageEvent(
+    habboHelp?.communicationManager?.addHabboConnectionMessageEvent(
       new GuideSessionDetachedMessageEvent(this.onGuideSessionDetached),
     );
-    t?.communicationManager?.addHabboConnectionMessageEvent(
+    habboHelp?.communicationManager?.addHabboConnectionMessageEvent(
       new GuideSessionStartedMessageEvent(this.onGuideSessionStarted),
     );
-    t?.communicationManager?.addHabboConnectionMessageEvent(
+    habboHelp?.communicationManager?.addHabboConnectionMessageEvent(
       new GuideSessionEndedMessageEvent(this.onGuideSessionEnded),
     );
-    t?.communicationManager?.addHabboConnectionMessageEvent(
+    habboHelp?.communicationManager?.addHabboConnectionMessageEvent(
       new GuideSessionErrorMessageEvent(this.onGuideSessionError),
     );
-    t?.communicationManager?.addHabboConnectionMessageEvent(
+    habboHelp?.communicationManager?.addHabboConnectionMessageEvent(
       new GuideSessionMessageMessageEvent(this.onGuideSessionMessage),
     );
-    t?.communicationManager?.addHabboConnectionMessageEvent(
+    habboHelp?.communicationManager?.addHabboConnectionMessageEvent(
       new GuideSessionRequesterRoomMessageEvent(this.onGuideSessionRequesterRoom),
     );
-    t?.communicationManager?.addHabboConnectionMessageEvent(
+    habboHelp?.communicationManager?.addHabboConnectionMessageEvent(
       new GuideSessionInvitedToGuideRoomMessageEvent(this.onGuideSessionInvitedToGuideRoom),
     );
-    t?.communicationManager?.addHabboConnectionMessageEvent(
+    habboHelp?.communicationManager?.addHabboConnectionMessageEvent(
       new GuideSessionPartnerIsTypingMessageEvent(this.onGuideSessionPartnerIsTyping),
     );
-    t?.communicationManager?.addHabboConnectionMessageEvent(
+    habboHelp?.communicationManager?.addHabboConnectionMessageEvent(
       new GuideOnDutyStatusMessageEvent(this.onGuideOnDutyStatus),
     );
-    t?.communicationManager?.addHabboConnectionMessageEvent(new PerkAllowancesMessageEvent(this.onPerkAllowances));
-    t?.communicationManager?.addHabboConnectionMessageEvent(
+    habboHelp?.communicationManager?.addHabboConnectionMessageEvent(
+      new PerkAllowancesMessageEvent(this.onPerkAllowances),
+    );
+    habboHelp?.communicationManager?.addHabboConnectionMessageEvent(
       new ChatReviewSessionOfferedToGuideMessageEvent(this.onChatReviewSessionOfferedToGuide),
     );
-    t?.communicationManager?.addHabboConnectionMessageEvent(
+    habboHelp?.communicationManager?.addHabboConnectionMessageEvent(
       new ChatReviewSessionStartedMessageEvent(this.onChatReviewSessionStarted),
     );
-    t?.communicationManager?.addHabboConnectionMessageEvent(
+    habboHelp?.communicationManager?.addHabboConnectionMessageEvent(
       new ChatReviewSessionVotingStatusMessageEvent(this.onChatReviewSessionVotingStatus),
     );
-    t?.communicationManager?.addHabboConnectionMessageEvent(
+    habboHelp?.communicationManager?.addHabboConnectionMessageEvent(
       new ChatReviewSessionResultsMessageEvent(this.onChatReviewSessionResults),
     );
-    t?.communicationManager?.addHabboConnectionMessageEvent(
+    habboHelp?.communicationManager?.addHabboConnectionMessageEvent(
       new ChatReviewSessionDetachedMessageEvent(this.onChatReviewSessionDetached),
     );
   }
@@ -137,16 +139,16 @@ var GuideSessionController = class GuideSessionController {
     return this._disposed;
   }
   createHelpRequest(e) {
-    let t = this._guideHelp?.habboHelp;
-    if (!(t == null || this._sessionData.isActiveSession())) {
+    let habboHelp = this._guideHelp?.habboHelp;
+    if (!(habboHelp == null || this._sessionData.isActiveSession())) {
       if (e === GuideTicketType.NEW_USER_TOUR || e === GuideTicketType.USER_TOUR) {
         this._sessionData.role = GuideSessionData.ROLE_USER;
         this._sessionData.activeWindow = GuideSessionStateEnum.USER_CREATE;
         this._sessionData.requestType = e;
-        t.sendMessage(
+        habboHelp.sendMessage(
           new GuideSessionCreateMessageComposer(
             e,
-            t.localization?.getLocalization("guide.help.request.tour.description") ?? "",
+            habboHelp.localization?.getLocalization("guide.help.request.tour.description") ?? "",
           ),
         );
         return;
@@ -165,61 +167,69 @@ var GuideSessionController = class GuideSessionController {
     );
   }
   openReportWindow() {
-    let e = this._guideHelp?.habboHelp;
-    if (this._reportWindow != null || this._window == null || e == null) return;
-    let t = e.windowManager?.getDesktop(0);
-    this._reportWindow = e.getXmlWindow("report_window");
+    let habboHelp = this._guideHelp?.habboHelp;
+    if (this._reportWindow != null || this._window == null || habboHelp == null) return;
+    let desktop = habboHelp.windowManager?.getDesktop(0);
+    this._reportWindow = habboHelp.getXmlWindow("report_window");
     if (this._reportWindow == null) return;
     this._reportWindow.procedure = this.onReportWindowEvent;
     this._reportWindow.x = Math.max(
       0,
       Math.min(
-        (t?.width ?? this._reportWindow.width) - this._reportWindow.width,
+        (desktop?.width ?? this._reportWindow.width) - this._reportWindow.width,
         this._window.x + this._window.width + 10,
       ),
     );
     this._reportWindow.y = Math.max(0, this._window.y);
-    let r = this.getInputWidget(this._reportWindow);
-    if (r != null) {
-      r.submitHandler = this;
+    let inputWidget = this.getInputWidget(this._reportWindow);
+    if (inputWidget != null) {
+      inputWidget.submitHandler = this;
     }
   }
-  onInput(e, t) {
+  onInput(widgetWindowController, t) {
     if (t.length === 0) return;
     this._guideHelp?.habboHelp.sendMessage(new GuideSessionMessageMessageComposer(t));
-    let r = e.widget;
-    if (r != null) {
-      r.message = "";
+    let widget = widgetWindowController.widget;
+    if (widget != null) {
+      widget.message = "";
     }
     this.resetTypingTimer();
   }
   onGuideOnDutyStatus = __name((e) => {
     let t = ClassUtils.getParserAs(e, GuideOnDutyStatusMessageParser);
     if (t == null) return;
-    let r = this._guideHelp?.habboHelp;
+    let habboHelp = this._guideHelp?.habboHelp;
     this._onDuty = t.onDuty;
-    r?.localization?.registerParameter("guide.help.guide.tool.guidesonduty", "amount", `${t.guidesOnDuty}`);
-    r?.localization?.registerParameter("guide.help.guide.tool.helpersonduty", "amount", `${t.helpersOnDuty}`);
-    r?.localization?.registerParameter("guide.help.guide.tool.guardiansonduty", "amount", `${t.guardiansOnDuty}`);
+    habboHelp?.localization?.registerParameter("guide.help.guide.tool.guidesonduty", "amount", `${t.guidesOnDuty}`);
+    habboHelp?.localization?.registerParameter("guide.help.guide.tool.helpersonduty", "amount", `${t.helpersOnDuty}`);
+    habboHelp?.localization?.registerParameter(
+      "guide.help.guide.tool.guardiansonduty",
+      "amount",
+      `${t.guardiansOnDuty}`,
+    );
     this.setStateGuideTool();
   }, "onGuideOnDutyStatus");
   onGuideSessionAttached = __name((e) => {
     if (this._disposed) return;
-    let t = e.getParser();
-    if (t != null) {
-      if (t.asGuide) {
+    let parser = e.getParser();
+    if (parser != null) {
+      if (parser.asGuide) {
         if (this._sessionData.isActiveGuideSession()) {
           this.setStateError();
           return;
         }
-        this.setStateGuideAccept(t.helpRequestType, t.helpRequestDescription, t.roleSpecificWaitTime);
+        this.setStateGuideAccept(parser.helpRequestType, parser.helpRequestDescription, parser.roleSpecificWaitTime);
         return;
       }
       if (!this._sessionData.isActiveUserSession()) {
         this.setStateError();
         return;
       }
-      this.setStateUserPendingRequest(t.helpRequestType, t.helpRequestDescription, t.roleSpecificWaitTime);
+      this.setStateUserPendingRequest(
+        parser.helpRequestType,
+        parser.helpRequestDescription,
+        parser.roleSpecificWaitTime,
+      );
     }
   }, "onGuideSessionAttached");
   onGuideSessionStarted = __name((e) => {
@@ -243,10 +253,10 @@ var GuideSessionController = class GuideSessionController {
   onGuideSessionDetached = __name(() => {
     if (!this._disposed) {
       if (this._resubmitRequested) {
-        let e = this._sessionData.requestType;
-        let t = this._sessionData.requestDescription;
+        let requestType = this._sessionData.requestType;
+        let requestDescription = this._sessionData.requestDescription;
         this.resetSessionData();
-        this.setStateUserCreateRequest(e, t);
+        this.setStateUserCreateRequest(requestType, requestDescription);
         return;
       }
       if (
@@ -314,9 +324,9 @@ var GuideSessionController = class GuideSessionController {
     if (this._disposed || !this._sessionData.isOnGoingSession()) return;
     let t = ClassUtils.getParserAs(e, GuideSessionRequesterRoomMessageParser);
     if (t == null) return;
-    let r = t.getRequesterRoomId();
-    if (r > 0) {
-      this._guideHelp?.habboHelp.roomSessionManager?.gotoRoom(r);
+    let requesterRoomId = t.getRequesterRoomId();
+    if (requesterRoomId > 0) {
+      this._guideHelp?.habboHelp.roomSessionManager?.gotoRoom(requesterRoomId);
       return;
     }
     this.addChatMessage(
@@ -333,13 +343,13 @@ var GuideSessionController = class GuideSessionController {
   }, "onGuideSessionRequesterRoom");
   onGuideSessionInvitedToGuideRoom = __name((e) => {
     if (this._disposed || this._window == null || !this._sessionData.isOnGoingSession()) return;
-    let t = e.parser;
-    let r = t.getRoomName();
-    let a = t.getRoomId();
+    let parser = e.parser;
+    let roomName = parser.getRoomName();
+    let roomId = parser.getRoomId();
     if (this._sessionData.isActiveGuideSession()) {
       this.addSystemMessage(
         GuideSessionController.SYSTEM_MSG_CHAT,
-        a > 0
+        roomId > 0
           ? (this._guideHelp?.habboHelp.localization?.getLocalizationWithParams(
               "guide.help.request.guide.ongoing.error.invite.success",
               "",
@@ -353,7 +363,7 @@ var GuideSessionController = class GuideSessionController {
       );
       return;
     }
-    if (a > 0) {
+    if (roomId > 0) {
       this.addChatMessage(
         this._sessionData.guideId,
         this._sessionData.guideName,
@@ -364,11 +374,11 @@ var GuideSessionController = class GuideSessionController {
           "name",
           this._sessionData.guideName,
           "roomname",
-          r,
+          roomName,
         ) ?? "",
         true,
         GuideSessionController.CHAT_MSG_INVITE,
-        a,
+        roomId,
       );
     }
   }, "onGuideSessionInvitedToGuideRoom");
@@ -429,15 +439,15 @@ var GuideSessionController = class GuideSessionController {
       this.setCheckBoxValue("handle_guide_tickets", this._handleTourRequests),
       !(this._guideHelp?.habboHelp.sessionDataManager?.isPerkAllowed(PerkEnum.JUDGE_CHAT_REVIEWS) ?? true))
     ) {
-      let t = this._window?.findChildByName("list")?.getListItemByName("handle_selection_container");
-      let r = t?.findChildByName("handle_guardian_tickets");
-      let a = t?.findChildByName("selection_separator");
-      r?.dispose();
-      if (a != null) {
-        a.y -= 17;
+      let listItemByName = this._window?.findChildByName("list")?.getListItemByName("handle_selection_container");
+      let childByName = listItemByName?.findChildByName("handle_guardian_tickets");
+      let childByName2 = listItemByName?.findChildByName("selection_separator");
+      childByName?.dispose();
+      if (childByName2 != null) {
+        childByName2.y -= 17;
       }
-      if (t != null) {
-        t.height -= 17;
+      if (listItemByName != null) {
+        listItemByName.height -= 17;
       }
     }
   }
@@ -447,10 +457,11 @@ var GuideSessionController = class GuideSessionController {
     this._sessionData.activeWindow = GuideSessionStateEnum.USER_CREATE;
     this._sessionData.requestType = e;
     this.openWindow(this.onUserCreateEvent, true);
-    let r = this.getInputWidget();
-    if (r != null) {
-      r.maxChars = this._guideHelp?.habboHelp.getInteger("guide.help.request.max.description.length", 255) ?? 255;
-      r.message = t;
+    let inputWidget = this.getInputWidget();
+    if (inputWidget != null) {
+      inputWidget.maxChars =
+        this._guideHelp?.habboHelp.getInteger("guide.help.request.max.description.length", 255) ?? 255;
+      inputWidget.message = t;
     }
   }
   setStateUserPendingRequest(e, t, r) {
@@ -512,17 +523,18 @@ var GuideSessionController = class GuideSessionController {
         ) ?? "";
     }
     this.setCaption("guide_name_link", this._sessionData.guideName);
-    let e = this.getInputWidget();
-    if (e != null) {
-      e.submitHandler = this;
-      e.emptyMessage =
+    let inputWidget = this.getInputWidget();
+    if (inputWidget != null) {
+      inputWidget.submitHandler = this;
+      inputWidget.emptyMessage =
         this._guideHelp?.habboHelp.localization?.getLocalizationWithParams(
           "guide.help.request.user.ongoing.input.help",
           "",
           "name",
           this._sessionData.guideName,
         ) ?? "";
-      e.maxChars = this._guideHelp?.habboHelp.getInteger("guide.help.request.max.chat.message.length", 150) ?? 150;
+      inputWidget.maxChars =
+        this._guideHelp?.habboHelp.getInteger("guide.help.request.max.chat.message.length", 150) ?? 150;
     }
   }
   setStateGuideAccept(e, t, r) {
@@ -534,35 +546,35 @@ var GuideSessionController = class GuideSessionController {
       this.openWindow(this.onGuideAcceptEvent, false);
       this._guideHelp?.habboHelp.soundManager?.playSound(HabboSoundTypesEnum.SOUND_GUIDE_REQUEST);
       if (e === GuideTicketType.USER_TOUR || e === GuideTicketType.NEW_USER_TOUR) {
-        let a = this._window?.findChildByName("frank_greeting");
-        let s = this._window?.findChildByName("request_title");
-        let o = this._window?.findChildByName("request_type");
+        let childByName = this._window?.findChildByName("frank_greeting");
+        let childByName2 = this._window?.findChildByName("request_title");
+        let childByName3 = this._window?.findChildByName("request_type");
         let d = this._window?.findChildByName("request_description_wrapper");
         let c = this._window?.findChildByName("request_description");
         let f = this._window?.findChildByName("itemlist");
         let l = this._window?.findChildByName("border");
         let b = this._window?.findChildByName("skip_link");
-        if (a != null) {
-          a.visible = true;
+        if (childByName != null) {
+          childByName.visible = true;
         }
-        if (s != null) {
-          s.caption = "${guide.help.request.guide.accept.tour_request.title}";
+        if (childByName2 != null) {
+          childByName2.caption = "${guide.help.request.guide.accept.tour_request.title}";
         }
-        o?.dispose();
+        childByName3?.dispose();
         if (f != null && d != null && c != null) {
           f.addListItemAt(c, f.getListItemIndex(d));
           f.removeListItem(d);
-          c.x = s?.x ?? c.x;
+          c.x = childByName2?.x ?? c.x;
           c.margins.top = 10;
           c.caption = t;
-          let _ = f.height;
-          let u = b?.bottom ?? _;
-          f.height = u;
+          let height = f.height;
+          let bottom = b?.bottom ?? height;
+          f.height = bottom;
           if (l != null) {
-            l.height += u - _;
+            l.height += bottom - height;
           }
           if (this._window != null) {
-            this._window.height += u - _ + 40;
+            this._window.height += bottom - height + 40;
           }
         }
       } else {
@@ -593,31 +605,32 @@ var GuideSessionController = class GuideSessionController {
           this._sessionData.userName,
         ) ?? "";
     }
-    let e = this.getInputWidget();
-    if (e != null) {
-      e.submitHandler = this;
-      e.emptyMessage =
+    let inputWidget = this.getInputWidget();
+    if (inputWidget != null) {
+      inputWidget.submitHandler = this;
+      inputWidget.emptyMessage =
         this._guideHelp?.habboHelp.localization?.getLocalizationWithParams(
           "guide.help.request.guide.ongoing.input.empty",
           "",
           "name",
           this._sessionData.userName,
         ) ?? "";
-      e.maxChars = this._guideHelp?.habboHelp.getInteger("guide.help.request.max.chat.message.length", 150) ?? 150;
+      inputWidget.maxChars =
+        this._guideHelp?.habboHelp.getInteger("guide.help.request.max.chat.message.length", 150) ?? 150;
     }
     if (
       this._sessionData.requestType === GuideTicketType.USER_TOUR ||
       this._sessionData.requestType === GuideTicketType.NEW_USER_TOUR
     ) {
       let t = "${guide.help.request.join.room.title}";
-      let r =
+      let localizationWithParams =
         this._guideHelp?.habboHelp.localization?.getLocalizationWithParams(
           "guide.help.request.join.room.summary",
           "",
           "name",
           this._sessionData.userName,
         ) ?? "";
-      this._guideHelp?.habboHelp.windowManager?.confirm(t, r, 0, (a, s) => {
+      this._guideHelp?.habboHelp.windowManager?.confirm(t, localizationWithParams, 0, (a, s) => {
         a.dispose();
         if (s.type === WindowEvent.WINDOW_EVENT_OK) {
           this._guideHelp?.habboHelp.sendMessage(new GuideSessionGetRequesterRoomMessageComposer());
@@ -670,9 +683,9 @@ var GuideSessionController = class GuideSessionController {
         this._sessionData.userName,
       ) ?? "",
     );
-    let t = this._window?.findChildByName("requester_avatar")?.widget;
-    if (t != null) {
-      t.figure = this._sessionData.userFigure;
+    let widget = this._window?.findChildByName("requester_avatar")?.widget;
+    if (widget != null) {
+      widget.figure = this._sessionData.userFigure;
     }
   }
   setStateGuardianChatReviewAccept(e) {
@@ -705,9 +718,9 @@ var GuideSessionController = class GuideSessionController {
       "result_text",
       `${GuideSessionController.STATUS_KEY_PREFIX}${GuideSessionController.RESULT_KEYS[a]}}`,
     );
-    let s = this._window?.findChildByName("result_image");
-    if (s != null) {
-      s.assetUri = `${GuideSessionController.STATUS_ICON_PREFIX}${GuideSessionController.STATUS_KEYS[a]}`;
+    let childByName = this._window?.findChildByName("result_image");
+    if (childByName != null) {
+      childByName.assetUri = `${GuideSessionController.STATUS_ICON_PREFIX}${GuideSessionController.STATUS_KEYS[a]}`;
     }
     this.showOwnVote(t);
     this.showStatus(this._window?.findChildByName("results"), r);
@@ -759,19 +772,19 @@ var GuideSessionController = class GuideSessionController {
           break;
         case "helper_group_link":
           if (e.type === WindowMouseEvent.CLICK) {
-            let r = this._guideHelp?.habboHelp.getInteger("guide.help.alpha.groupid", 0) ?? 0;
-            if (r > 0) {
-              this._guideHelp?.habboHelp.sendMessage(new GetHabboGroupDetailsMessageComposer(r, true));
+            let integer = this._guideHelp?.habboHelp.getInteger("guide.help.alpha.groupid", 0) ?? 0;
+            if (integer > 0) {
+              this._guideHelp?.habboHelp.sendMessage(new GetHabboGroupDetailsMessageComposer(integer, true));
               this._guideHelp?.habboHelp.trackGoogle("guideHelp", `${this._window.name}_groupProfile`);
             }
           }
           break;
         case "guide_forum_link":
           if (e.type === WindowMouseEvent.CLICK) {
-            let r = this._guideHelp?.habboHelp.getInteger("guide.help.alpha.groupid", 0) ?? 0;
-            if (r > 0) {
+            let integer = this._guideHelp?.habboHelp.getInteger("guide.help.alpha.groupid", 0) ?? 0;
+            if (integer > 0) {
               let a = this._guideHelp?.habboHelp.getProperty("group.homepage.url") ?? "";
-              a = a.replace("%groupid%", `${r}`);
+              a = a.replace("%groupid%", `${integer}`);
               HabboWebTools.openWebPage(a, "habboMain");
               this._guideHelp?.habboHelp.trackGoogle("guideHelp", `${this._window.name}_groupForum`);
             }
@@ -826,33 +839,33 @@ var GuideSessionController = class GuideSessionController {
       }
   }, "onGuideToolEvent");
   onUserCreateEvent = __name((e, t) => {
-    let r = this._guideHelp?.habboHelp;
+    let habboHelp = this._guideHelp?.habboHelp;
     if (!(
       this.disposed ||
       this._window == null ||
       this._window.name !== GuideSessionStateEnum.USER_CREATE ||
       e.type !== WindowMouseEvent.CLICK ||
-      r == null
+      habboHelp == null
     ))
       switch (t.name) {
         case "create_button": {
           let a = StringUtil.trim(this.getInputWidget()?.message ?? "");
-          if (a.length < r.getInteger("guide.help.request.min.description.length", 15)) {
-            let s = this._window.findChildByName("create_error");
-            if (s != null) {
-              s.visible = true;
+          if (a.length < habboHelp.getInteger("guide.help.request.min.description.length", 15)) {
+            let childByName = this._window.findChildByName("create_error");
+            if (childByName != null) {
+              childByName.visible = true;
             }
             this._window.findChildByName("list")?.arrangeListItems();
             return;
           }
-          r.sendMessage(new GuideSessionCreateMessageComposer(this._sessionData.requestType, a));
-          r.trackGoogle("guideHelp", `${this._window.name}_clickCreate`);
+          habboHelp.sendMessage(new GuideSessionCreateMessageComposer(this._sessionData.requestType, a));
+          habboHelp.trackGoogle("guideHelp", `${this._window.name}_clickCreate`);
           this.closeWindow();
           break;
         }
         case "header_button_close":
         case "cancel_link":
-          r.trackGoogle("guideHelp", `${this._window.name}_clickCancel`);
+          habboHelp.trackGoogle("guideHelp", `${this._window.name}_clickCancel`);
           this.setStateClosed(true);
           break;
       }
@@ -878,55 +891,55 @@ var GuideSessionController = class GuideSessionController {
       }
   }, "onGuideAcceptEvent");
   onGuideOngoingEvent = __name((e, t) => {
-    let r = this._guideHelp?.habboHelp;
+    let habboHelp = this._guideHelp?.habboHelp;
     if (!(
       this.disposed ||
       e.type !== WindowMouseEvent.CLICK ||
       this._window == null ||
       this._window.name !== GuideSessionStateEnum.GUIDE_ONGOING ||
-      r == null
+      habboHelp == null
     ))
       switch (t.name) {
         case "visit_button":
-          r.sendMessage(new GuideSessionGetRequesterRoomMessageComposer());
-          r.trackGoogle("guideHelp", `${this._window.name}_clickVisit`);
+          habboHelp.sendMessage(new GuideSessionGetRequesterRoomMessageComposer());
+          habboHelp.trackGoogle("guideHelp", `${this._window.name}_clickVisit`);
           break;
         case "invite_button":
-          r.sendMessage(new GuideSessionInviteRequesterMessageComposer());
-          r.trackGoogle("guideHelp", `${this._window.name}_clickInvite`);
+          habboHelp.sendMessage(new GuideSessionInviteRequesterMessageComposer());
+          habboHelp.trackGoogle("guideHelp", `${this._window.name}_clickInvite`);
           break;
         case "report_link":
           this.tryOpeningReportWindow();
-          r.trackGoogle("guideHelp", `${this._window.name}_clickReport`);
+          habboHelp.trackGoogle("guideHelp", `${this._window.name}_clickReport`);
           break;
         case "close_link":
-          r.sendMessage(new GuideSessionResolvedMessageComposer());
-          r.trackGoogle("guideHelp", `${this._window.name}_clickClose`);
+          habboHelp.sendMessage(new GuideSessionResolvedMessageComposer());
+          habboHelp.trackGoogle("guideHelp", `${this._window.name}_clickClose`);
           this.closeWindow();
           break;
       }
   }, "onGuideOngoingEvent");
   onUserOngoingEvent = __name((e, t) => {
-    let r = this._guideHelp?.habboHelp;
+    let habboHelp = this._guideHelp?.habboHelp;
     if (!(
       this.disposed ||
       e.type !== WindowMouseEvent.CLICK ||
       this._window == null ||
       this._window.name !== GuideSessionStateEnum.USER_ONGOING ||
-      r == null
+      habboHelp == null
     ))
       switch (t.name) {
         case "guide_name_link":
-          r.sendMessage(new GetExtendedProfileMessageComposer(this._sessionData.guideId));
-          r.trackGoogle("guideHelp", `${this._window.name}_clickProfile`);
+          habboHelp.sendMessage(new GetExtendedProfileMessageComposer(this._sessionData.guideId));
+          habboHelp.trackGoogle("guideHelp", `${this._window.name}_clickProfile`);
           break;
         case "report_guide_link":
           this.tryOpeningReportWindow();
-          r.trackGoogle("guideHelp", `${this._window.name}_clickReport`);
+          habboHelp.trackGoogle("guideHelp", `${this._window.name}_clickReport`);
           break;
         case "close_link":
-          r.sendMessage(new GuideSessionResolvedMessageComposer());
-          r.trackGoogle("guideHelp", `${this._window.name}_clickClose`);
+          habboHelp.sendMessage(new GuideSessionResolvedMessageComposer());
+          habboHelp.trackGoogle("guideHelp", `${this._window.name}_clickClose`);
           this.closeWindow();
           break;
       }
@@ -1165,45 +1178,47 @@ var GuideSessionController = class GuideSessionController {
     }
   }, "onGuardianChatReviewResultsEvent");
   onReportWindowEvent = __name((e, t) => {
-    let r = this._guideHelp?.habboHelp;
-    if (!(e.type !== WindowMouseEvent.CLICK || this._reportWindow == null || r == null))
+    let habboHelp = this._guideHelp?.habboHelp;
+    if (!(e.type !== WindowMouseEvent.CLICK || this._reportWindow == null || habboHelp == null))
       switch (t.name) {
         case "header_button_close":
         case "cancel_link":
-          r.trackGoogle("guideHelp", `${this._reportWindow.name}_clickClose`);
+          habboHelp.trackGoogle("guideHelp", `${this._reportWindow.name}_clickClose`);
           this.closeReportWindow();
           break;
         case "submit_button": {
-          let s = this.getInputWidget(this._reportWindow)?.message ?? "";
-          if (s.length === 0) {
-            let o = this._reportWindow.findChildByName("report_error");
-            if (o != null) {
-              o.visible = true;
+          let message = this.getInputWidget(this._reportWindow)?.message ?? "";
+          if (message.length === 0) {
+            let childByName = this._reportWindow.findChildByName("report_error");
+            if (childByName != null) {
+              childByName.visible = true;
             }
             this._reportWindow.findChildByName("list")?.arrangeListItems();
             return;
           }
-          r.sendMessage(new GuideSessionReportMessageComposer(s));
-          r.trackGoogle("guideHelp", `${this._reportWindow.name}_clickReport`);
+          habboHelp.sendMessage(new GuideSessionReportMessageComposer(message));
+          habboHelp.trackGoogle("guideHelp", `${this._reportWindow.name}_clickReport`);
           this.closeReportWindow();
           this.closeWindow();
           break;
         }
       }
   }, "onReportWindowEvent");
-  openWindow(e, t) {
-    let r = this._guideHelp?.habboHelp;
+  openWindow(callback, t) {
+    let habboHelp = this._guideHelp?.habboHelp;
     if (
       this._disposed ||
-      r == null ||
-      (this.closeWindow(), (this._window = r.getXmlWindow(this._sessionData.activeWindow)), this._window == null)
+      habboHelp == null ||
+      (this.closeWindow(),
+      (this._window = habboHelp.getXmlWindow(this._sessionData.activeWindow)),
+      this._window == null)
     )
       return;
     this._window.position = new FlashPoint(this._savedWindowPosition.x, this._savedWindowPosition.y);
-    this._window.procedure = e;
-    let a = this._window.findChildByName("header_button_close");
-    if (a != null) {
-      a.visible = t;
+    this._window.procedure = callback;
+    let childByName = this._window.findChildByName("header_button_close");
+    if (childByName != null) {
+      childByName.visible = t;
     }
     this.resetTypingTimer();
   }
@@ -1223,38 +1238,38 @@ var GuideSessionController = class GuideSessionController {
     this._reportWindow = null;
   }
   setCountdown(e) {
-    let t = this._window?.findChildByName("countdown")?.widget;
-    if (t != null && e >= 0) {
-      t.seconds = e;
-      t.running = true;
+    let widget = this._window?.findChildByName("countdown")?.widget;
+    if (widget != null && e >= 0) {
+      widget.seconds = e;
+      widget.running = true;
     }
   }
   setCaption(e, t) {
-    let r = this._window?.findChildByName(e);
-    if (r != null) {
-      r.caption = t;
+    let childByName = this._window?.findChildByName(e);
+    if (childByName != null) {
+      childByName.caption = t;
     }
   }
   setOnDutyStatus(e) {
-    let t = this._window?.findChildByName("guide_tool_duty");
+    let childByName = this._window?.findChildByName("guide_tool_duty");
     this.setOnDuty(e);
-    if (t != null) {
-      t.isSelected = e;
-      t.caption =
+    if (childByName != null) {
+      childByName.isSelected = e;
+      childByName.caption =
         this._guideHelp?.habboHelp.localization?.getLocalization(
           e ? "guide.help.guide.tool.duty.on" : "guide.help.guide.tool.duty.off",
           "",
         ) ?? "";
     }
-    let r = this._window?.findChildByName("disabled_screen");
-    if (r != null) {
-      r.visible = e;
+    let childByName2 = this._window?.findChildByName("disabled_screen");
+    if (childByName2 != null) {
+      childByName2.visible = e;
     }
   }
   setCheckBoxValue(e, t) {
-    let r = this._window?.findChildByName(e);
-    if (r != null) {
-      r.isSelected = t;
+    let childByName = this._window?.findChildByName(e);
+    if (childByName != null) {
+      childByName.isSelected = t;
     }
   }
   getRequestTypeCaption(e) {
@@ -1267,10 +1282,10 @@ var GuideSessionController = class GuideSessionController {
     this.addChatMessageItem(e, t, r, a, s, o, d);
   }
   addChatMessageItem(e, t, r, a, s, o, d = null) {
-    let c = this.getLastChatListItem();
+    let lastChatListItem = this.getLastChatListItem();
     let f = null;
-    if (c != null && c.name === `chat_msg_${GuideSessionController.CHAT_MSG_DEFAULT}`) {
-      f = c.widget;
+    if (lastChatListItem != null && lastChatListItem.name === `chat_msg_${GuideSessionController.CHAT_MSG_DEFAULT}`) {
+      f = lastChatListItem.widget;
     }
     if (f != null && f.userId === e && o === GuideSessionController.CHAT_MSG_DEFAULT) {
       f.appendMessage(a);
@@ -1278,23 +1293,23 @@ var GuideSessionController = class GuideSessionController {
       return;
     }
     let l = this._chatMsgTemplate?.clone();
-    let b = l?.widget;
-    if (!(l == null || b == null)) {
+    let widget = l?.widget;
+    if (!(l == null || widget == null)) {
       l.name = `chat_msg_${o}`;
-      b.figure = r;
-      b.flipped = s;
-      b.userName = t;
-      b.userId = e;
-      b.appendMessage(a);
+      widget.figure = r;
+      widget.flipped = s;
+      widget.userName = t;
+      widget.userId = e;
+      widget.appendMessage(a);
       if (o === GuideSessionController.CHAT_MSG_INVITE) {
-        let _ = (l.rootWindow ?? l).findChildByName("message_region");
-        if (_ != null) {
-          _.procedure = this.onChatMessageEvent;
-          _.setParamFlag(WindowParam.WINDOW_PARAM_INPUT_EVENT_PROCESSOR, true);
-          _.id = Number(d ?? 0);
-          let u = _.findChildByName("message");
-          if (u != null) {
-            u.underline = true;
+        let childByName = (l.rootWindow ?? l).findChildByName("message_region");
+        if (childByName != null) {
+          childByName.procedure = this.onChatMessageEvent;
+          childByName.setParamFlag(WindowParam.WINDOW_PARAM_INPUT_EVENT_PROCESSOR, true);
+          childByName.id = Number(d ?? 0);
+          let childByName2 = childByName.findChildByName("message");
+          if (childByName2 != null) {
+            childByName2.underline = true;
           }
         }
       }
@@ -1306,18 +1321,18 @@ var GuideSessionController = class GuideSessionController {
       switch (e) {
         case GuideSessionController.SYSTEM_MSG_NOTIFICATION: {
           let r = this._chatMsgNotificationTemplate?.clone();
-          let a = r?.findChildByName("content");
-          if (r != null && a != null) {
-            a.caption = t;
+          let childByName = r?.findChildByName("content");
+          if (r != null && childByName != null) {
+            childByName.caption = t;
             this.addItemAndUpdateChatList(r);
           }
           break;
         }
         case GuideSessionController.SYSTEM_MSG_REMINDER: {
           let r = this._chatMsgReminderTemplate?.clone();
-          let a = r?.findChildByName("content");
-          if (r != null && a != null) {
-            a.caption = t;
+          let childByName = r?.findChildByName("content");
+          if (r != null && childByName != null) {
+            childByName.caption = t;
             this.addItemAndUpdateChatList(r);
           }
           break;
@@ -1343,17 +1358,17 @@ var GuideSessionController = class GuideSessionController {
   }
   getLastChatListItem() {
     if (this._window == null || this._window.disposed) return null;
-    let e = this.getChatList();
-    return e == null || e.numListItems <= 1 ? null : e.getListItemAt(e.numListItems - 2);
+    let chatList = this.getChatList();
+    return chatList == null || chatList.numListItems <= 1 ? null : chatList.getListItemAt(chatList.numListItems - 2);
   }
-  addItemAndUpdateChatList(e) {
-    let t = this.getChatList();
-    if (t != null) {
-      if (e != null) {
-        t.addListItemAt(e, Math.max(0, t.numListItems - 1));
+  addItemAndUpdateChatList(windowModel) {
+    let chatList = this.getChatList();
+    if (chatList != null) {
+      if (windowModel != null) {
+        chatList.addListItemAt(windowModel, Math.max(0, chatList.numListItems - 1));
       }
-      t.arrangeListItems();
-      t.scrollV = 1;
+      chatList.arrangeListItems();
+      chatList.scrollV = 1;
       this.resetTypingTimer();
     }
   }
@@ -1393,13 +1408,13 @@ var GuideSessionController = class GuideSessionController {
         this._window.name !== GuideSessionStateEnum.GUIDE_ONGOING)
     )
       return;
-    let e = this.messageLength;
-    let t = this._lastMessageTypedLength !== e;
+    let messageLength = this.messageLength;
+    let t = this._lastMessageTypedLength !== messageLength;
     if (this._lastTypingInfo !== t) {
       this._guideHelp?.habboHelp.sendMessage(new GuideSessionIsTypingMessageComposer(t));
       this._lastTypingInfo = t;
     }
-    this._lastMessageTypedLength = e;
+    this._lastMessageTypedLength = messageLength;
   }, "onTypingTimer");
   displayPartnerIsTypingMessage(e) {
     if (
@@ -1409,15 +1424,15 @@ var GuideSessionController = class GuideSessionController {
         this._window.name !== GuideSessionStateEnum.GUIDE_ONGOING)
     )
       return;
-    let t = this.getChatList();
-    let r = t?.getListItemAt((t?.numListItems ?? 1) - 1) ?? null;
+    let chatList = this.getChatList();
+    let r = chatList?.getListItemAt((chatList?.numListItems ?? 1) - 1) ?? null;
     if (r != null) {
       r.blend = e ? 1 : 0;
     }
   }
   setStateGuardianChatReviewVote(e) {
-    let t = this._window?.findChildByName("chatlog");
-    if (t == null) return;
+    let childByName = this._window?.findChildByName("chatlog");
+    if (childByName == null) return;
     let r = e.substring(0, e.indexOf(";")).match(/\d+/g) ?? [];
     let a =
       r.length > 5
@@ -1428,11 +1443,11 @@ var GuideSessionController = class GuideSessionController {
       "incident_time",
       `(${FriendlyTime.getFriendlyTime(this._guideHelp?.habboHelp.localization, s, ".ago")})`,
     );
-    let o = this._window?.findChildByName("reported_user_template");
-    let d = t.getListItemByName("other_user_template");
-    let c = this._window?.findChildByName("separator_template");
-    if (o == null || d == null || c == null) return;
-    t.removeListItems();
+    let childByName2 = this._window?.findChildByName("reported_user_template");
+    let listItemByName = childByName.getListItemByName("other_user_template");
+    let childByName3 = this._window?.findChildByName("separator_template");
+    if (childByName2 == null || listItemByName == null || childByName3 == null) return;
+    childByName.removeListItems();
     let f = -1;
     let l = null;
     for (let b of e.split("\r")) {
@@ -1442,15 +1457,15 @@ var GuideSessionController = class GuideSessionController {
       let u = Number(_[1]);
       let p = String(_[2]).replace("<", "&lt;").replace(">", "&gt;");
       if (u === f && l != null) {
-        let I = l.findChildByName("message");
-        if (I != null) {
-          I.caption += `
+        let childByName = l.findChildByName("message");
+        if (childByName != null) {
+          childByName.caption += `
 ${p}`;
         }
         continue;
       }
       let m = u === 0;
-      l = m ? o.clone() : d.clone();
+      l = m ? childByName2.clone() : listItemByName.clone();
       let v = m
         ? (this._guideHelp?.habboHelp.localization?.getLocalization("guide.bully.request.guide.vote.perpetrator", "") ??
           "")
@@ -1460,11 +1475,11 @@ ${p}`;
             "id",
             `${u}`,
           ) ?? "");
-      let w = l.findChildByName("message");
-      if (w != null) {
-        w.caption = `<b>${v}:</b> ${p}`;
+      let childByName3 = l.findChildByName("message");
+      if (childByName3 != null) {
+        childByName3.caption = `<b>${v}:</b> ${p}`;
       }
-      t.addListItem(l);
+      childByName.addListItem(l);
       f = u;
     }
   }
@@ -1474,42 +1489,42 @@ ${p}`;
       "vote_text",
       `${GuideSessionController.STATUS_KEY_PREFIX}${GuideSessionController.STATUS_KEYS[t]}}`,
     );
-    let r = this._window?.findChildByName("vote_image");
-    if (r != null) {
-      r.assetUri = `${GuideSessionController.STATUS_ICON_PREFIX}${GuideSessionController.STATUS_KEYS[t]}`;
+    let childByName = this._window?.findChildByName("vote_image");
+    if (childByName != null) {
+      childByName.assetUri = `${GuideSessionController.STATUS_ICON_PREFIX}${GuideSessionController.STATUS_KEYS[t]}`;
     }
   }
-  showStatus(e, t) {
-    if (e == null || e.numListItems === 0) return;
-    let r = e.getListItemAt(0);
+  showStatus(itemListWindow, t) {
+    if (itemListWindow == null || itemListWindow.numListItems === 0) return;
+    let r = itemListWindow.getListItemAt(0);
     if (r == null) return;
     let a = null;
-    for (; e.numListItems < t.length + 1;) {
+    for (; itemListWindow.numListItems < t.length + 1;) {
       a = r.clone();
-      e.addListItem(a);
+      itemListWindow.addListItem(a);
     }
     a?.findChildByName("vote_separator")?.dispose();
-    for (let s = 0; s < t.length; s++) {
-      let o = e.getListItemAt(s + 1);
-      let d = o?.findChildByName("vote_text");
-      let c = o?.findChildByName("vote_image");
-      let f = t[s];
-      if (d != null) {
-        d.caption = `${GuideSessionController.STATUS_KEY_PREFIX}${GuideSessionController.STATUS_KEYS[f]}}`;
+    for (let i = 0; i < t.length; i++) {
+      let o = itemListWindow.getListItemAt(i + 1);
+      let childByName = o?.findChildByName("vote_text");
+      let childByName2 = o?.findChildByName("vote_image");
+      let f = t[i];
+      if (childByName != null) {
+        childByName.caption = `${GuideSessionController.STATUS_KEY_PREFIX}${GuideSessionController.STATUS_KEYS[f]}}`;
       }
-      this.stopWaitingAnimation(c);
-      if (c != null)
+      this.stopWaitingAnimation(childByName2);
+      if (childByName2 != null)
         switch (f) {
           case ChatReviewSessionVotingStatusMessageParser.AWAITING_VOTE:
           case ChatReviewSessionVotingStatusMessageParser.FINDING_NEW_VOTER:
             this.startWaitingAnimation(
-              c,
+              childByName2,
               `${GuideSessionController.STATUS_ICON_PREFIX}${GuideSessionController.STATUS_KEYS[f]}`,
               2,
             );
             break;
           default:
-            c.assetUri = `${GuideSessionController.STATUS_ICON_PREFIX}${GuideSessionController.STATUS_KEYS[f]}`;
+            childByName2.assetUri = `${GuideSessionController.STATUS_ICON_PREFIX}${GuideSessionController.STATUS_KEYS[f]}`;
             break;
         }
     }
@@ -1528,10 +1543,10 @@ ${p}`;
         return ChatReviewSessionVotingStatusMessageParser.AWAITING_VOTE;
     }
   }
-  setOnDuty(e) {
-    this._onDuty = e;
+  setOnDuty(onDuty) {
+    this._onDuty = onDuty;
     if (this._guideHelp?.habboHelp.toolbar != null) {
-      this._guideHelp.habboHelp.toolbar.onDuty = e;
+      this._guideHelp.habboHelp.toolbar.onDuty = onDuty;
     }
   }
   tryOpeningReportWindow() {
@@ -1542,19 +1557,19 @@ ${p}`;
     this._waitingAnimations = this._waitingAnimations.filter((e) => e.window != null && !e.window.disposed);
     for (let e of this._waitingAnimations) this.setAnimationFrame(e);
   }, "onWaitingAnimationTimer");
-  startWaitingAnimation(e, t, r) {
-    if (this._window == null || e == null) return;
-    let a = new GuideHelpAnimationData(e, t, r);
-    this.setAnimationFrame(a);
-    this._waitingAnimations.push(a);
+  startWaitingAnimation(staticBitmapWrapperWindow, t, r) {
+    if (this._window == null || staticBitmapWrapperWindow == null) return;
+    let guideHelpAnimationData = new GuideHelpAnimationData(staticBitmapWrapperWindow, t, r);
+    this.setAnimationFrame(guideHelpAnimationData);
+    this._waitingAnimations.push(guideHelpAnimationData);
   }
-  setAnimationFrame(e) {
-    let t = this._waitingAnimationFrame % e.frameCount;
-    e.window.assetUri = `${e.asset}_${t + 1}`;
+  setAnimationFrame(animationData) {
+    let t = this._waitingAnimationFrame % animationData.frameCount;
+    animationData.window.assetUri = `${animationData.asset}_${t + 1}`;
   }
-  stopWaitingAnimation(e) {
-    if (e != null) {
-      this._waitingAnimations = this._waitingAnimations.filter((t) => t.window !== e);
+  stopWaitingAnimation(staticBitmapWrapperWindow) {
+    if (staticBitmapWrapperWindow != null) {
+      this._waitingAnimations = this._waitingAnimations.filter((t) => t.window !== staticBitmapWrapperWindow);
     }
   }
   onStageMouseMoveWhileDragging = __name(() => {

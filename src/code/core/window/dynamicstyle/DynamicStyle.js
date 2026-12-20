@@ -14,8 +14,8 @@ var DynamicStyle = class DynamicStyle {
   pressedSyles = {};
   disabledStyles = { colorTransform: [1, 1, 1, 0.5, 0, 0, 0, 0] };
   childDynamicStyles = new Map();
-  constructor(e = "") {
-    this.name = e;
+  constructor(name = "") {
+    this.name = name;
   }
   getStyleByWindowState(e) {
     switch (e) {
@@ -34,34 +34,34 @@ var DynamicStyle = class DynamicStyle {
   getChildDynamicStyleByKey(e) {
     return this.childDynamicStyles.get(e) ?? new DynamicStyle();
   }
-  getChildStyle(e) {
-    for (let t of e.tags) if (t.charAt(0) === "#") return this.getChildDynamicStyleByKey(t);
+  getChildStyle(windowController) {
+    for (let t of windowController.tags) if (t.charAt(0) === "#") return this.getChildDynamicStyleByKey(t);
     return null;
   }
   getColorValue(e) {
-    let t = this.getStyleByWindowState(e).colorTransform;
-    if (!t) return null;
+    let colorTransform = this.getStyleByWindowState(e).colorTransform;
+    if (!colorTransform) return null;
     let r = "";
-    for (let a = 0; a < 3; a++) {
-      let s = t[a] * 255 + t[a + 4];
+    for (let i = 0; i < 3; i++) {
+      let s = colorTransform[i] * 255 + colorTransform[i + 4];
       r += Number(Math.min(255, s)).toString(16);
     }
     return parseInt(r, 16);
   }
   getColorTransform(e) {
-    let t = this.getStyleByWindowState(e);
-    let r = t.colorTransform;
-    if (!r) return new ColorTransform();
-    let a = t.tint ?? [255, 255, 255];
+    let styleByWindowState = this.getStyleByWindowState(e);
+    let colorTransform = styleByWindowState.colorTransform;
+    if (!colorTransform) return new ColorTransform();
+    let tint = styleByWindowState.tint ?? [255, 255, 255];
     return new ColorTransform(
-      (r[0] * a[0]) / 255,
-      (r[1] * a[1]) / 255,
-      (r[2] * a[2]) / 255,
-      r[3],
-      r[4],
-      r[5],
-      r[6],
-      r[7],
+      (colorTransform[0] * tint[0]) / 255,
+      (colorTransform[1] * tint[1]) / 255,
+      (colorTransform[2] * tint[2]) / 255,
+      colorTransform[3],
+      colorTransform[4],
+      colorTransform[5],
+      colorTransform[6],
+      colorTransform[7],
     );
   }
 };

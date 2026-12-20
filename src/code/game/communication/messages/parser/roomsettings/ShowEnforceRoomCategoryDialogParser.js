@@ -6,8 +6,8 @@ var ShowEnforceRoomCategoryDialogParser = class {
   flush() {
     return true;
   }
-  parse(e) {
-    this._selectionType = e.readInteger();
+  parse(wrapper) {
+    this._selectionType = wrapper.readInteger();
     return true;
   }
   get selectionType() {

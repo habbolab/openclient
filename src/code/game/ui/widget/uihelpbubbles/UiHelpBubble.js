@@ -1,10 +1,10 @@
 var UiHelpBubble = class {
-  constructor(e, t, r) {
-    this._widget = e;
-    this._id = t.name;
-    this._bubbleText = t.text;
-    this._hasNextBubble = r;
-    this._isModal = t.modal;
+  constructor(widget, helpBubbleItem, hasNextBubble) {
+    this._widget = widget;
+    this._id = helpBubbleItem.name;
+    this._bubbleText = helpBubbleItem.text;
+    this._hasNextBubble = hasNextBubble;
+    this._isModal = helpBubbleItem.modal;
     this.createWindow();
   }
   static {
@@ -43,10 +43,10 @@ var UiHelpBubble = class {
   }
   setModal(e) {
     if (this._bitmap_3 == null || this._modal == null || e == null) return;
-    let t = new BitmapData(this._modal.width, this._modal.height, true, 4292870144);
-    let r = new BitmapData(e.width, e.height, true, 16777215);
-    t.copyPixels(r, r.rect, new FlashPoint(e.x, e.y));
-    this._bitmap_3.bitmap = t;
+    let bitmapData = new BitmapData(this._modal.width, this._modal.height, true, 4292870144);
+    let bitmapData2 = new BitmapData(e.width, e.height, true, 16777215);
+    bitmapData.copyPixels(bitmapData2, bitmapData2.rect, new FlashPoint(e.x, e.y));
+    this._bitmap_3.bitmap = bitmapData;
     this._bitmap_3.invalidate();
   }
   setPosition(e) {
@@ -61,16 +61,16 @@ var UiHelpBubble = class {
       this._bubble.pointerOffset = t - 8;
     }
   }
-  setCallback(e) {
+  setCallback(callbackWindow) {
     if (this._iconListener != null) return;
-    this._callbackWindow = e;
+    this._callbackWindow = callbackWindow;
     let t = this._hasNextBubble ? this.onNext : this.onProceed;
     this._iconListener = t;
     this._callbackWindow.addEventListener(WindowMouseEvent.CLICK, t);
   }
-  onLastBubble(e) {
+  onLastBubble(lastBubbleWindow) {
     if (this._iconListener != null) return;
-    this._lastBubbleWindow = e;
+    this._lastBubbleWindow = lastBubbleWindow;
     let t = this._hasNextBubble ? this.onNext : this.onProceed;
     this._iconListener = t;
     this._lastBubbleWindow.addEventListener(WindowMouseEvent.CLICK, t);
@@ -81,18 +81,18 @@ var UiHelpBubble = class {
   getName() {
     return this._id;
   }
-  addMouseClickListener(e, t) {
-    if (e != null) {
-      e.setParamFlag(HabboWindowParam.INPUT_EVENT_PROCESSOR, true);
-      e.addEventListener(WindowMouseEvent.CLICK, t);
+  addMouseClickListener(windowModel, callback) {
+    if (windowModel != null) {
+      windowModel.setParamFlag(HabboWindowParam.INPUT_EVENT_PROCESSOR, true);
+      windowModel.addEventListener(WindowMouseEvent.CLICK, callback);
     }
   }
   createWindow() {
     if (this._widget?.assets == null || this._widget.windowManager == null) return;
     if (this._isModal) {
-      let r = this._widget.assets.getAssetByName("ui_help_modal")?.content;
-      if (r != null) {
-        this._modal = this._widget.windowManager.buildFromXML(r, 3);
+      let content = this._widget.assets.getAssetByName("ui_help_modal")?.content;
+      if (content != null) {
+        this._modal = this._widget.windowManager.buildFromXML(content, 3);
       }
     }
     if (this._modal != null) {
@@ -101,17 +101,18 @@ var UiHelpBubble = class {
       this._bitmap_3 = this._modal.findChildByName("bitmap");
       this.addMouseClickListener(this._bitmap_3, this.onActivateBubble);
     }
-    let e = this._widget.assets.getAssetByName("ui_help_bubble")?.content;
-    if (e == null || ((this._window = this._widget.windowManager.buildFromXML(e, 3)), this._window == null)) return;
+    let content = this._widget.assets.getAssetByName("ui_help_bubble")?.content;
+    if (content == null || ((this._window = this._widget.windowManager.buildFromXML(content, 3)), this._window == null))
+      return;
     this._helpBubbleBtnOk = this._window.findChildByName("help_bubble_btn_ok");
     this._bubble = this._window.findChildByName("bubble");
-    let t = this._window.findChildByName("help_bubble_text");
-    if (t != null) {
-      t.text = this._bubbleText;
-      let r = t.textHeight;
-      this._window.height = r + 90;
+    let childByName = this._window.findChildByName("help_bubble_text");
+    if (childByName != null) {
+      childByName.text = this._bubbleText;
+      let textHeight = childByName.textHeight;
+      this._window.height = textHeight + 90;
       if (this._helpBubbleBtnOk != null) {
-        this._helpBubbleBtnOk.y = r + 30;
+        this._helpBubbleBtnOk.y = textHeight + 30;
       }
     }
     if (this._hasNextBubble) {

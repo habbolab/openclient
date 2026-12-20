@@ -7,26 +7,26 @@ var WiredTransactionDetails = class {
   _isIncompleteData;
   _transactionInfo;
   _withdrawnFurnis;
-  constructor(e) {
-    this._transactionInfo = new WiredTransactionInfo(e);
+  constructor(wrapper) {
+    this._transactionInfo = new WiredTransactionInfo(wrapper);
     this._chestIds = [];
     this._depositedFurnis = new HabboMap();
     this._withdrawnFurnis = new HabboMap();
-    let t = e.readInteger();
-    for (let r = 0; r < t; r++) this._chestIds.push(e.readInteger());
-    t = e.readInteger();
-    for (let r = 0; r < t; r++) {
-      let a = ChestItemType.readFromMessage(e);
-      let s = e.readInteger();
+    let count = wrapper.readInteger();
+    for (let i = 0; i < count; i++) this._chestIds.push(wrapper.readInteger());
+    count = wrapper.readInteger();
+    for (let i = 0; i < count; i++) {
+      let a = ChestItemType.readFromMessage(wrapper);
+      let s = wrapper.readInteger();
       this._depositedFurnis.add(a, s);
     }
-    t = e.readInteger();
-    for (let r = 0; r < t; r++) {
-      let a = ChestItemType.readFromMessage(e);
-      let s = e.readInteger();
+    count = wrapper.readInteger();
+    for (let i = 0; i < count; i++) {
+      let a = ChestItemType.readFromMessage(wrapper);
+      let s = wrapper.readInteger();
       this._withdrawnFurnis.add(a, s);
     }
-    this._isIncompleteData = e.readBoolean();
+    this._isIncompleteData = wrapper.readBoolean();
   }
   get transactionInfo() {
     return this._transactionInfo;

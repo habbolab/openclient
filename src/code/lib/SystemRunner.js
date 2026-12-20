@@ -6,13 +6,13 @@ var initSystemRunner = __esm(() => {
     static {
       __name(this, "SystemRunner");
     }
-    constructor(e) {
+    constructor(name) {
       this.items = [];
-      this._name = e;
+      this._name = name;
     }
     emit(e, t, r, a, s, o, d, c) {
       let { name: f, items: l } = this;
-      for (let b = 0, _ = l.length; b < _; b++) l[b][f](e, t, r, a, s, o, d, c);
+      for (let i = 0, length = l.length; i < length; i++) l[i][f](e, t, r, a, s, o, d, c);
       return this;
     }
     add(e) {
@@ -22,15 +22,15 @@ var initSystemRunner = __esm(() => {
       }
       return this;
     }
-    remove(e) {
-      let t = this.items.indexOf(e);
-      if (t !== -1) {
-        this.items.splice(t, 1);
+    remove(item) {
+      let index = this.items.indexOf(item);
+      if (index !== -1) {
+        this.items.splice(index, 1);
       }
       return this;
     }
-    contains(e) {
-      return this.items.indexOf(e) !== -1;
+    contains(item) {
+      return this.items.indexOf(item) !== -1;
     }
     removeAll() {
       this.items.length = 0;

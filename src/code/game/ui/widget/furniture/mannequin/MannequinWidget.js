@@ -41,8 +41,8 @@ var MannequinWidget = class MannequinWidget extends RoomWidgetBase {
   _mannequinClubLevel = 0;
   _savedOutfitName = "";
   _nameState = -1;
-  constructor(e, t, r = null, a = null) {
-    super(e, t, r, a);
+  constructor(roomWidgetHandler, windowManagerComponent, assetLibraryCollection = null, localizationManager = null) {
+    super(roomWidgetHandler, windowManagerComponent, assetLibraryCollection, localizationManager);
     this.handler.widget = this;
   }
   get handler() {
@@ -55,21 +55,32 @@ var MannequinWidget = class MannequinWidget extends RoomWidgetBase {
       super.dispose();
     }
   }
-  open(e, t, r, a) {
-    this._furniId = e;
-    this._mannequinFigure = t;
-    this._mannequinGender = r;
-    this._savedOutfitName = a;
-    let s = this.handler.container?.roomSession;
-    let o = this.handler.container?.sessionDataManager;
-    let d = this.handler.container?.avatarRenderManager_;
-    let c = d?.createFigureContainer(t);
-    let f =
-      (s?.isRoomOwner ?? false) ||
-      (s?.roomControllerLevel ?? 0) >= RoomControllerLevelEnum.ROOM_CONTROLLER ||
-      (o?.isAnyRoomController ?? false);
-    this._mannequinClubLevel = d?.resolveClubLevel(c, r, MannequinWidget.MANNEQUIN_CLOTHING_PART_TYPES) ?? 0;
-    let l = this.resolveFirstWindowContent(f, o?.gender ?? "", o?.clubLevel ?? 0, r, this._mannequinClubLevel);
+  open(furniId, mannequinFigure, mannequinGender, savedOutfitName) {
+    this._furniId = furniId;
+    this._mannequinFigure = mannequinFigure;
+    this._mannequinGender = mannequinGender;
+    this._savedOutfitName = savedOutfitName;
+    let roomSession = this.handler.container?.roomSession;
+    let sessionDataManager = this.handler.container?.sessionDataManager;
+    let avatarRenderManager_ = this.handler.container?.avatarRenderManager_;
+    let figureContainer = avatarRenderManager_?.createFigureContainer(mannequinFigure);
+    let isRoomOwner =
+      (roomSession?.isRoomOwner ?? false) ||
+      (roomSession?.roomControllerLevel ?? 0) >= RoomControllerLevelEnum.ROOM_CONTROLLER ||
+      (sessionDataManager?.isAnyRoomController ?? false);
+    this._mannequinClubLevel =
+      avatarRenderManager_?.resolveClubLevel(
+        figureContainer,
+        mannequinGender,
+        MannequinWidget.MANNEQUIN_CLOTHING_PART_TYPES,
+      ) ?? 0;
+    let l = this.resolveFirstWindowContent(
+      isRoomOwner,
+      sessionDataManager?.gender ?? "",
+      sessionDataManager?.clubLevel ?? 0,
+      mannequinGender,
+      this._mannequinClubLevel,
+    );
     this.setWindowContent(l);
     let b = this._savedOutfitName !== "" ? MannequinWidget.NAME_STATE_SAVED : MannequinWidget.NAME_STATE_HINT;
     this.setOutfitNameState(b);
@@ -87,9 +98,9 @@ var MannequinWidget = class MannequinWidget extends RoomWidgetBase {
           : MannequinWidget.CONTENT_PEER_MAIN;
   }
   setWindowContent(e) {
-    let t = this.handler.container?.sessionDataManager;
-    let r = this.handler.container?.avatarRenderManager_;
-    let a = t?.figure ?? "";
+    let sessionDataManager = this.handler.container?.sessionDataManager;
+    let avatarRenderManager_ = this.handler.container?.avatarRenderManager_;
+    let figure = sessionDataManager?.figure ?? "";
     let s = this._savedOutfitName !== "" ? MannequinWidget.NAME_STATE_SAVED : MannequinWidget.NAME_STATE_HINT;
     if (this._window == null) {
       this._window = this.windowManager?.buildFromXML(
@@ -98,13 +109,13 @@ var MannequinWidget = class MannequinWidget extends RoomWidgetBase {
       this.addClickListener(MannequinWidget.ELEM_CLOSE_BUTTON);
       this._window?.center();
     }
-    let d = this._window?.content;
-    if (d == null) return;
-    if (d.numChildren > 0) {
-      d.removeChildAt(0);
+    let content = this._window?.content;
+    if (content == null) return;
+    if (content.numChildren > 0) {
+      content.removeChildAt(0);
     }
-    let c = this.createWindow(e);
-    d.addChild(c);
+    let window = this.createWindow(e);
+    content.addChild(window);
     let f = null;
     let l = null;
     switch (e) {
@@ -113,7 +124,7 @@ var MannequinWidget = class MannequinWidget extends RoomWidgetBase {
         this.addClickListener(MannequinWidget.ELEM_WEAR_BUTTON);
         this.addTextFieldListener(MannequinWidget.ELEM_OUTFIT_NAME_SET);
         this.addClickListener(MannequinWidget.ELEM_OUTFIT_NAME_SET);
-        l = r?.createFigureContainer(this._mannequinFigure) ?? null;
+        l = avatarRenderManager_?.createFigureContainer(this._mannequinFigure) ?? null;
         this.transformAsMannequinFigure(l);
         f = this.createAvatarImage(l?.getFigureString() ?? "");
         this.updateClubLevelView(this._mannequinClubLevel);
@@ -123,30 +134,34 @@ var MannequinWidget = class MannequinWidget extends RoomWidgetBase {
       case MannequinWidget.CONTENT_CONTROLLER_UPDATE:
         this.addClickListener(MannequinWidget.ELEM_SAVE_BUTTON);
         this.addClickListener(MannequinWidget.ELEM_BACK_REGION);
-        l = r?.createFigureContainer(a) ?? null;
+        l = avatarRenderManager_?.createFigureContainer(figure) ?? null;
         this.transformAsMannequinFigure(l);
         f = this.createAvatarImage(l?.getFigureString() ?? "");
         this.updateClubLevelView(
-          r?.resolveClubLevel(l, t?.gender ?? "", MannequinWidget.MANNEQUIN_CLOTHING_PART_TYPES) ?? 0,
+          avatarRenderManager_?.resolveClubLevel(
+            l,
+            sessionDataManager?.gender ?? "",
+            MannequinWidget.MANNEQUIN_CLOTHING_PART_TYPES,
+          ) ?? 0,
         );
         this.setOutfitNameState(s);
         break;
       case MannequinWidget.CONTENT_PEER_MAIN:
         this.addClickListener(MannequinWidget.ELEM_WEAR_BUTTON);
-        l = this.applyMannequinOutfit(a, this._mannequinFigure);
+        l = this.applyMannequinOutfit(figure, this._mannequinFigure);
         f = this.createAvatarImage(l?.getFigureString() ?? "");
         this.updateClubLevelView(this._mannequinClubLevel);
         this.setOutfitNameState(s);
         break;
       case MannequinWidget.CONTENT_NO_CLUB:
         this.addClickListener(MannequinWidget.ELEM_GET_CLUB_BUTTON);
-        l = this.applyMannequinOutfit(a, this._mannequinFigure);
+        l = this.applyMannequinOutfit(figure, this._mannequinFigure);
         f = this.createAvatarImage(l?.getFigureString() ?? "");
         this.updateClubLevelView(this._mannequinClubLevel);
         break;
       case MannequinWidget.CONTENT_WRONG_GENDER:
         this.addClickListener(MannequinWidget.ELEM_OK_BUTTON);
-        l = r?.createFigureContainer(this._mannequinFigure) ?? null;
+        l = avatarRenderManager_?.createFigureContainer(this._mannequinFigure) ?? null;
         this.transformAsMannequinFigure(l);
         f = this.createAvatarImage(l?.getFigureString() ?? "");
         this.updateClubLevelView(this._mannequinClubLevel);
@@ -154,7 +169,7 @@ var MannequinWidget = class MannequinWidget extends RoomWidgetBase {
       default:
         throw new Error(`Invalid type for mannequin widget content apply: ${e}`);
     }
-    this.updatePreviewImage(c, f);
+    this.updatePreviewImage(window, f);
   }
   createWindow(e) {
     let t = null;
@@ -179,68 +194,76 @@ var MannequinWidget = class MannequinWidget extends RoomWidgetBase {
     }
     return this.handler.container?.windowManager?.buildFromXML(t?.content);
   }
-  transformAsMannequinFigure(e) {
-    for (let t of e?.getPartTypeIds() ?? [])
+  transformAsMannequinFigure(avatarFigureContainer) {
+    for (let t of avatarFigureContainer?.getPartTypeIds() ?? [])
       if (MannequinWidget.MANNEQUIN_CLOTHING_PART_TYPES.indexOf(t) === -1) {
-        e?.removePart(t);
+        avatarFigureContainer?.removePart(t);
       }
-    e?.updatePart(
+    avatarFigureContainer?.updatePart(
       MannequinWidget.MANNEQUIN_FIGURE[0],
       MannequinWidget.MANNEQUIN_FIGURE[1],
       MannequinWidget.MANNEQUIN_FIGURE[2],
     );
   }
   createAvatarImage(e) {
-    let t = this.handler.container?.avatarRenderManager_?.createAvatarImage(e, AvatarScaleType.LARGE);
-    let r = t?.getCroppedImage(AvatarSetType.FULL) ?? null;
-    t?.dispose();
-    return r;
+    let avatarImage = this.handler.container?.avatarRenderManager_?.createAvatarImage(e, AvatarScaleType.LARGE);
+    let croppedImage = avatarImage?.getCroppedImage(AvatarSetType.FULL) ?? null;
+    avatarImage?.dispose();
+    return croppedImage;
   }
   applyMannequinOutfit(e, t) {
-    let r = this.handler.container?.avatarRenderManager_;
-    let a = r?.createFigureContainer(e) ?? null;
-    let s = r?.createFigureContainer(t) ?? null;
-    for (let o of MannequinWidget.MANNEQUIN_CLOTHING_PART_TYPES) a?.removePart(o);
-    for (let o of s?.getPartTypeIds() ?? []) a?.updatePart(o, s?.getPartSetId(o) ?? 0, s?.getPartColorIds(o) ?? []);
-    return a;
+    let avatarRenderManager_ = this.handler.container?.avatarRenderManager_;
+    let figureContainer = avatarRenderManager_?.createFigureContainer(e) ?? null;
+    let figureContainer2 = avatarRenderManager_?.createFigureContainer(t) ?? null;
+    for (let o of MannequinWidget.MANNEQUIN_CLOTHING_PART_TYPES) figureContainer?.removePart(o);
+    for (let o of figureContainer2?.getPartTypeIds() ?? [])
+      figureContainer?.updatePart(
+        o,
+        figureContainer2?.getPartSetId(o) ?? 0,
+        figureContainer2?.getPartColorIds(o) ?? [],
+      );
+    return figureContainer;
   }
   updateClubLevelView(e) {
-    let t = this._window?.findChildByName("club_icon");
-    if (t != null)
+    let childByName = this._window?.findChildByName("club_icon");
+    if (childByName != null)
       switch (e) {
         case HabboClubLevelEnum.NO_CLUB:
-          t.visible = false;
+          childByName.visible = false;
           break;
         case HabboClubLevelEnum.CLUB:
-          t.style = MannequinWidget.ICON_STYLE_CLUB;
-          t.visible = true;
+          childByName.style = MannequinWidget.ICON_STYLE_CLUB;
+          childByName.visible = true;
           break;
         case HabboClubLevelEnum.VIP:
-          t.style = MannequinWidget.ICON_STYLE_VIP;
-          t.visible = true;
+          childByName.style = MannequinWidget.ICON_STYLE_VIP;
+          childByName.visible = true;
           break;
       }
   }
-  updatePreviewImage(e, t) {
-    if (e == null || t == null) return;
-    let r = e.findChildByName("preview_image");
-    if (r == null) return;
-    if (r.bitmap == null) {
-      r.bitmap = new BitmapData(r.width, r.height);
+  updatePreviewImage(e, bitmapData) {
+    if (e == null || bitmapData == null) return;
+    let childByName = e.findChildByName("preview_image");
+    if (childByName == null) return;
+    if (childByName.bitmap == null) {
+      childByName.bitmap = new BitmapData(childByName.width, childByName.height);
     }
-    let s = this.assets?.getAssetByName("mannequin_preview_bg_png")?.content;
-    if (s != null) {
-      r.bitmap.copyPixels(s, s.rect, new FlashPoint(0, 0));
+    let content = this.assets?.getAssetByName("mannequin_preview_bg_png")?.content;
+    if (content != null) {
+      childByName.bitmap.copyPixels(content, content.rect, new FlashPoint(0, 0));
     }
-    let o = new FlashPoint((r.width - t.width) / 2, (r.height - t.height) / 2);
-    r.bitmap.copyPixels(t, t.rect, o, null, null, true);
+    let flashPoint = new FlashPoint(
+      (childByName.width - bitmapData.width) / 2,
+      (childByName.height - bitmapData.height) / 2,
+    );
+    childByName.bitmap.copyPixels(bitmapData, bitmapData.rect, flashPoint, null, null, true);
   }
   updateDecorations() {
-    let e = this._window?.findChildByName("write_deco");
-    if (e != null) {
-      let t = this._assets?.getAssetByName("small_pen");
-      e.bitmap = t?.content;
-      e.disposesBitmap = false;
+    let childByName = this._window?.findChildByName("write_deco");
+    if (childByName != null) {
+      let assetByName = this._assets?.getAssetByName("small_pen");
+      childByName.bitmap = assetByName?.content;
+      childByName.disposesBitmap = false;
     }
   }
   close() {
@@ -248,54 +271,56 @@ var MannequinWidget = class MannequinWidget extends RoomWidgetBase {
       this._window.visible = false;
     }
   }
-  setOutfitNameState(e) {
-    this._nameState = e;
-    let t = this._window?.findChildByName(MannequinWidget.ELEM_OUTFIT_NAME_SET);
-    if (t != null)
-      switch (e) {
+  setOutfitNameState(nameState) {
+    this._nameState = nameState;
+    let childByName = this._window?.findChildByName(MannequinWidget.ELEM_OUTFIT_NAME_SET);
+    if (childByName != null)
+      switch (nameState) {
         case MannequinWidget.NAME_STATE_HINT:
-          t.text = this.handler.container?.localization?.getLocalization("mannequin.widget.set_name_hint") ?? "";
-          t.textColor = MannequinWidget.NAME_TEXT_COLOR_HINT;
-          t.italic = true;
+          childByName.text =
+            this.handler.container?.localization?.getLocalization("mannequin.widget.set_name_hint") ?? "";
+          childByName.textColor = MannequinWidget.NAME_TEXT_COLOR_HINT;
+          childByName.italic = true;
           break;
         case MannequinWidget.NAME_STATE_WRITING:
-          t.textColor = MannequinWidget.NAME_TEXT_COLOR_WRITING;
-          t.italic = false;
+          childByName.textColor = MannequinWidget.NAME_TEXT_COLOR_WRITING;
+          childByName.italic = false;
           break;
         case MannequinWidget.NAME_STATE_SAVED:
-          t.text = this._savedOutfitName;
-          t.textColor = MannequinWidget.NAME_TEXT_COLOR_SAVED;
-          t.italic = false;
+          childByName.text = this._savedOutfitName;
+          childByName.textColor = MannequinWidget.NAME_TEXT_COLOR_SAVED;
+          childByName.italic = false;
           break;
         default:
-          t.text = this.handler.container?.localization?.getLocalization("mannequin.widget.set_name_hint") ?? "";
-          t.textColor = MannequinWidget.NAME_TEXT_COLOR_HINT;
+          childByName.text =
+            this.handler.container?.localization?.getLocalization("mannequin.widget.set_name_hint") ?? "";
+          childByName.textColor = MannequinWidget.NAME_TEXT_COLOR_HINT;
           break;
       }
-    let r = this._window?.findChildByName(MannequinWidget.ELEM_OUTFIT_NAME_SHOW);
-    if (r != null && this._savedOutfitName !== "") {
-      r.text = `'${this._savedOutfitName}'`;
+    let childByName2 = this._window?.findChildByName(MannequinWidget.ELEM_OUTFIT_NAME_SHOW);
+    if (childByName2 != null && this._savedOutfitName !== "") {
+      childByName2.text = `'${this._savedOutfitName}'`;
     }
   }
   clearNameField() {
-    let e = this._window?.findChildByName(MannequinWidget.ELEM_OUTFIT_NAME_SET);
-    if (e != null) {
-      e.text = "";
+    let childByName = this._window?.findChildByName(MannequinWidget.ELEM_OUTFIT_NAME_SET);
+    if (childByName != null) {
+      childByName.text = "";
     }
   }
   saveOutfit() {
     this.handler.container?.connection?.send(new SetMannequinFigureComposer(this._furniId));
   }
   saveOutfitName() {
-    let e = this.getNameFromView();
-    this.handler.container?.connection?.send(new SetMannequinNameComposer(this._furniId, e));
-    this._savedOutfitName = e;
+    let nameFromView = this.getNameFromView();
+    this.handler.container?.connection?.send(new SetMannequinNameComposer(this._furniId, nameFromView));
+    this._savedOutfitName = nameFromView;
     this.setOutfitNameState(MannequinWidget.NAME_STATE_SAVED);
   }
   getNameFromView() {
-    let e = this._window?.findChildByName(MannequinWidget.ELEM_OUTFIT_NAME_SET)?.text ?? "";
-    let t = this.handler.container?.localization?.getLocalization("mannequin.widget.set_name_hint") ?? "";
-    return e === t ? "" : e;
+    let text = this._window?.findChildByName(MannequinWidget.ELEM_OUTFIT_NAME_SET)?.text ?? "";
+    let localization = this.handler.container?.localization?.getLocalization("mannequin.widget.set_name_hint") ?? "";
+    return text === localization ? "" : text;
   }
   addClickListener(e) {
     this._window?.findChildByName(e)?.addEventListener(WindowMouseEvent.CLICK, this.onMouseClick);
@@ -313,7 +338,7 @@ var MannequinWidget = class MannequinWidget extends RoomWidgetBase {
     }
   }, "onKeyTyped");
   onMouseClick = __name((e) => {
-    let t = this.handler.container?.sessionDataManager;
+    let sessionDataManager = this.handler.container?.sessionDataManager;
     switch (e.target?.name) {
       case MannequinWidget.ELEM_CLOSE_BUTTON:
       case MannequinWidget.ELEM_CANCEL:
@@ -325,10 +350,10 @@ var MannequinWidget = class MannequinWidget extends RoomWidgetBase {
         this.close();
         break;
       case MannequinWidget.ELEM_WEAR_BUTTON:
-        if ((t?.clubLevel ?? 0) < this._mannequinClubLevel) {
+        if ((sessionDataManager?.clubLevel ?? 0) < this._mannequinClubLevel) {
           this.setWindowContent(MannequinWidget.CONTENT_NO_CLUB);
         } else {
-          if ((t?.gender ?? "").toLowerCase() !== this._mannequinGender.toLowerCase()) {
+          if ((sessionDataManager?.gender ?? "").toLowerCase() !== this._mannequinGender.toLowerCase()) {
             this.setWindowContent(MannequinWidget.CONTENT_WRONG_GENDER);
           } else {
             this.handler.container?.connection?.send(new UseFurnitureMessageComposer(this._furniId));

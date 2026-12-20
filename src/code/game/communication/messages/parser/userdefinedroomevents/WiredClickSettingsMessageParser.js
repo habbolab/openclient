@@ -9,9 +9,9 @@ var WiredClickSettingsMessageParser = class {
     this._furniOption = 0;
     return true;
   }
-  parse(e) {
-    this._userOption = e.readInteger();
-    this._furniOption = e.readInteger();
+  parse(wrapper) {
+    this._userOption = wrapper.readInteger();
+    this._furniOption = wrapper.readInteger();
     return true;
   }
   get userOption() {

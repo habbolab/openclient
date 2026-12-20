@@ -16,8 +16,8 @@ var FurnitureWindowLogic = class extends FurnitureMultiStateLogic {
     )
       return;
     let a = r;
-    let s = this.object.getModelController();
-    s.setNumber(RoomObjectVariableEnum.FURNITURE_USES_PLANE_MASK, 1, true);
-    s.setString(RoomObjectVariableEnum.FURNITURE_PLANE_MASK_TYPE, String(a.attribute("type")), true);
+    let modelController = this.object.getModelController();
+    modelController.setNumber(RoomObjectVariableEnum.FURNITURE_USES_PLANE_MASK, 1, true);
+    modelController.setString(RoomObjectVariableEnum.FURNITURE_PLANE_MASK_TYPE, String(a.attribute("type")), true);
   }
 };

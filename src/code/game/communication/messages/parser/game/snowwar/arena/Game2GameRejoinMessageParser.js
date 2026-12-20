@@ -6,8 +6,8 @@ var Game2GameRejoinMessageParser = class {
   flush() {
     return false;
   }
-  parse(e) {
-    this._roomBeforeGame = e.readInteger();
+  parse(wrapper) {
+    this._roomBeforeGame = wrapper.readInteger();
     return true;
   }
   get roomBeforeGame() {

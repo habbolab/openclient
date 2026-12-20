@@ -2,8 +2,8 @@ var BadgesEvent = class extends CoreMessageEvent {
   static {
     __name(this, "BadgesEvent");
   }
-  constructor(e) {
-    super(e, BadgesParser);
+  constructor(callback) {
+    super(callback, BadgesParser);
   }
   getParser() {
     return this._parser;

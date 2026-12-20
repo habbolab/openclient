@@ -4,9 +4,9 @@ var AvatarEditorMessageHandler = class {
   }
   _communication;
   _controller;
-  constructor(e, t) {
-    this._controller = e;
-    this._communication = t;
+  constructor(controller, communication) {
+    this._controller = controller;
+    this._communication = communication;
     this._communication.addHabboConnectionMessageEvent(new WardrobeMessageEvent(this.onWardrobe));
     this._communication.addHabboConnectionMessageEvent(new UserRightsMessageEvent(this.onUserRights));
     this._communication.addHabboConnectionMessageEvent(new AvatarEffectAddedMessageEvent(this.onAvatarEffectAdded));
@@ -24,31 +24,31 @@ var AvatarEditorMessageHandler = class {
     this._communication = null;
     this._controller = null;
   }
-  saveWardrobeOutfit(e, t) {
+  saveWardrobeOutfit(e, outfit) {
     if (this._communication == null) return;
-    let r = new SaveWardrobeOutfitMessageComposer(e, t.figure, t.gender);
-    this._communication.connection?.send(r);
-    r.dispose();
+    let saveWardrobeOutfitMessageComposer = new SaveWardrobeOutfitMessageComposer(e, outfit.figure, outfit.gender);
+    this._communication.connection?.send(saveWardrobeOutfitMessageComposer);
+    saveWardrobeOutfitMessageComposer.dispose();
   }
   checkName(e) {
     this._communication?.connection?.send(new CheckUserNameMessageComposer(e));
   }
   getWardrobe() {
     if (this._communication == null) return;
-    let e = new GetWardrobeMessageComposer();
-    this._communication.connection?.send(e);
-    e.dispose();
+    let getWardrobeMessageComposer = new GetWardrobeMessageComposer();
+    this._communication.connection?.send(getWardrobeMessageComposer);
+    getWardrobeMessageComposer.dispose();
   }
   onCheckUserNameResult = __name((e) => {
-    let t = this._controller?.getEditor(AvatarEditorInstanceId.OWN_AVATAR_EDITOR) ?? null;
-    let r = t?.view.avatarEditorNameChangeView ?? null;
-    if (t == null || r == null) return;
+    let editor = this._controller?.getEditor(AvatarEditorInstanceId.OWN_AVATAR_EDITOR) ?? null;
+    let avatarEditorNameChangeView = editor?.view.avatarEditorNameChangeView ?? null;
+    if (editor == null || avatarEditorNameChangeView == null) return;
     let a = ClassUtils.getParserAs(e, CheckUserNameResultMessageParser);
     if (a != null) {
       if (a.resultCode === ChangeUserNameResultMessageEvent.NAME_OK) {
-        r.checkedName = a.name;
+        avatarEditorNameChangeView.checkedName = a.name;
       } else {
-        r.setNameNotAvailableView(a.resultCode, a.name, a.nameSuggestions ?? []);
+        avatarEditorNameChangeView.setNameNotAvailableView(a.resultCode, a.name, a.nameSuggestions ?? []);
       }
     }
   }, "onCheckUserNameResult");
@@ -59,48 +59,48 @@ var AvatarEditorMessageHandler = class {
     );
   }, "onWardrobe");
   onUserRights = __name((e) => {
-    let t = this._controller?.getEditor(AvatarEditorInstanceId.OWN_AVATAR_EDITOR) ?? null;
-    if (t != null) {
-      t.clubMemberLevel =
+    let editor = this._controller?.getEditor(AvatarEditorInstanceId.OWN_AVATAR_EDITOR) ?? null;
+    if (editor != null) {
+      editor.clubMemberLevel =
         e.clubLevel !== HabboClubLevelEnum.NO_CLUB ? HabboClubLevelEnum.VIP : HabboClubLevelEnum.NO_CLUB;
-      t.update();
+      editor.update();
     }
   }, "onUserRights");
   onAvatarEffectAdded = __name((e) => {
     this._controller?.getEditor(AvatarEditorInstanceId.OWN_AVATAR_EDITOR)?.effects?.reset();
   }, "onAvatarEffectAdded");
   onAvatarEffectActivated = __name((e) => {
-    let t = this._controller?.getEditor(AvatarEditorInstanceId.OWN_AVATAR_EDITOR) ?? null;
-    if (t != null) {
-      t.effects?.reset();
-      t.figureData.avatarEffectType = e.getParser().type;
-      t.figureData.updateView();
+    let editor = this._controller?.getEditor(AvatarEditorInstanceId.OWN_AVATAR_EDITOR) ?? null;
+    if (editor != null) {
+      editor.effects?.reset();
+      editor.figureData.avatarEffectType = e.getParser().type;
+      editor.figureData.updateView();
     }
   }, "onAvatarEffectActivated");
   onAvatarEffectExpired = __name((e) => {
-    let t = this._controller?.getEditor(AvatarEditorInstanceId.OWN_AVATAR_EDITOR) ?? null;
-    if (t != null) {
-      t.effects?.reset();
-      let r = e.getParser().type;
-      if (t.figureData.avatarEffectType === r) {
-        t.figureData.avatarEffectType = -1;
-        t.figureData.updateView();
+    let editor = this._controller?.getEditor(AvatarEditorInstanceId.OWN_AVATAR_EDITOR) ?? null;
+    if (editor != null) {
+      editor.effects?.reset();
+      let type = e.getParser().type;
+      if (editor.figureData.avatarEffectType === type) {
+        editor.figureData.avatarEffectType = -1;
+        editor.figureData.updateView();
       }
     }
   }, "onAvatarEffectExpired");
   onRoomAvatarEffects = __name((e) => {
-    let t = this._controller?.getEditor(AvatarEditorInstanceId.OWN_AVATAR_EDITOR) ?? null;
-    let r = this._controller?.roomDesktop?.roomSession?.ownUserRoomId ?? -1;
-    if (t != null && r === e.getParser().userId) {
-      t.figureData.avatarEffectType = e.getParser().effectId;
-      t.figureData.updateView();
+    let editor = this._controller?.getEditor(AvatarEditorInstanceId.OWN_AVATAR_EDITOR) ?? null;
+    let ownUserRoomId = this._controller?.roomDesktop?.roomSession?.ownUserRoomId ?? -1;
+    if (editor != null && ownUserRoomId === e.getParser().userId) {
+      editor.figureData.avatarEffectType = e.getParser().effectId;
+      editor.figureData.updateView();
     }
   }, "onRoomAvatarEffects");
   onAvatarEffectSelected = __name((e) => {
-    let t = this._controller?.getEditor(AvatarEditorInstanceId.OWN_AVATAR_EDITOR) ?? null;
-    if (t != null) {
-      t.figureData.avatarEffectType = e.getParser().type;
-      t.figureData.updateView();
+    let editor = this._controller?.getEditor(AvatarEditorInstanceId.OWN_AVATAR_EDITOR) ?? null;
+    if (editor != null) {
+      editor.figureData.avatarEffectType = e.getParser().type;
+      editor.figureData.updateView();
     }
   }, "onAvatarEffectSelected");
 };

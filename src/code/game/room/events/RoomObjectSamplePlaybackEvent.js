@@ -1,8 +1,8 @@
 var RoomObjectSamplePlaybackEvent = class extends RoomObjectFurnitureActionEvent {
-  constructor(t, r, a, s = 1, o = false, d = false) {
-    super(t, r, o, d);
-    this._sampleId = a;
-    this._pitch = s;
+  constructor(t, roomObject, sampleId, pitch = 1, o = false, d = false) {
+    super(t, roomObject, o, d);
+    this._sampleId = sampleId;
+    this._pitch = pitch;
   }
   static {
     __name(this, "RoomObjectSamplePlaybackEvent");

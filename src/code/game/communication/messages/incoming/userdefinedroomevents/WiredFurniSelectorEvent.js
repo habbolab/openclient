@@ -2,8 +2,8 @@ var WiredFurniSelectorEvent = class extends CoreMessageEvent {
   static {
     __name(this, "WiredFurniSelectorEvent");
   }
-  constructor(e) {
-    super(e, WiredFurniSelectorMessageParser);
+  constructor(callback) {
+    super(callback, WiredFurniSelectorMessageParser);
   }
   getParser() {
     return this._parser;

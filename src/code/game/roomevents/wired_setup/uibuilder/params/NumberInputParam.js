@@ -1,13 +1,22 @@
 var NumberInputParam = class {
-  constructor(e, t, r, a = 45, s = 0, o = false, d = false, c = null) {
-    this._initialValue = e;
-    this._min = t;
-    this._max = r;
-    this._width = a;
-    this._precision = s;
-    this._endsWithFive = o;
-    this._nonDecimalNotations = d;
-    this._tooltip = c;
+  constructor(
+    initialValue,
+    min,
+    max,
+    width = 45,
+    precision = 0,
+    endsWithFive = false,
+    nonDecimalNotations = false,
+    tooltip = null,
+  ) {
+    this._initialValue = initialValue;
+    this._min = min;
+    this._max = max;
+    this._width = width;
+    this._precision = precision;
+    this._endsWithFive = endsWithFive;
+    this._nonDecimalNotations = nonDecimalNotations;
+    this._tooltip = tooltip;
   }
   static {
     __name(this, "NumberInputParam");

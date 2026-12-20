@@ -9,41 +9,41 @@ var MeshGeometry = class MeshGeometry extends Geometry {
       t = { positions: t, uvs: e[1], indices: e[2] };
     }
     t = { ...MeshGeometry.defaultOptions, ...t };
-    let r = t.positions || new Float32Array([0, 0, 1, 0, 1, 1, 0, 1]);
+    let positions = t.positions || new Float32Array([0, 0, 1, 0, 1, 1, 0, 1]);
     let a = t.uvs;
     if (!a) {
       if (t.positions) {
-        a = new Float32Array(r.length);
+        a = new Float32Array(positions.length);
       } else {
         a = new Float32Array([0, 0, 1, 0, 1, 1, 0, 1]);
       }
     }
-    let s = t.indices || new Uint32Array([0, 1, 2, 0, 2, 3]);
-    let o = t.shrinkBuffersToFit;
-    let d = new PixiBuffer({
-      data: r,
+    let indices = t.indices || new Uint32Array([0, 1, 2, 0, 2, 3]);
+    let shrinkBuffersToFit = t.shrinkBuffersToFit;
+    let pixiBuffer = new PixiBuffer({
+      data: positions,
       label: "attribute-mesh-positions",
-      shrinkToFit: o,
+      shrinkToFit: shrinkBuffersToFit,
       usage: BufferUsage.VERTEX | BufferUsage.COPY_DST,
     });
-    let c = new PixiBuffer({
+    let pixiBuffer2 = new PixiBuffer({
       data: a,
       label: "attribute-mesh-uvs",
-      shrinkToFit: o,
+      shrinkToFit: shrinkBuffersToFit,
       usage: BufferUsage.VERTEX | BufferUsage.COPY_DST,
     });
-    let f = new PixiBuffer({
-      data: s,
+    let pixiBuffer3 = new PixiBuffer({
+      data: indices,
       label: "index-mesh-buffer",
-      shrinkToFit: o,
+      shrinkToFit: shrinkBuffersToFit,
       usage: BufferUsage.INDEX | BufferUsage.COPY_DST,
     });
     super({
       attributes: {
-        aPosition: { buffer: d, format: "float32x2", stride: 8, offset: 0 },
-        aUV: { buffer: c, format: "float32x2", stride: 8, offset: 0 },
+        aPosition: { buffer: pixiBuffer, format: "float32x2", stride: 8, offset: 0 },
+        aUV: { buffer: pixiBuffer2, format: "float32x2", stride: 8, offset: 0 },
       },
-      indexBuffer: f,
+      indexBuffer: pixiBuffer3,
       topology: t.topology,
     });
     this.batchMode = "auto";

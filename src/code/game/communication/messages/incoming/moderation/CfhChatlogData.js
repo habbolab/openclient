@@ -7,11 +7,11 @@ var CfhChatlogData = class {
   reportedUserId;
   chatRecordId;
   chatRecord;
-  constructor(e) {
-    this.callId = e.readInteger();
-    this.callerUserId = e.readInteger();
-    this.reportedUserId = e.readInteger();
-    this.chatRecordId = e.readInteger();
-    this.chatRecord = new ChatRecordData(e);
+  constructor(wrapper) {
+    this.callId = wrapper.readInteger();
+    this.callerUserId = wrapper.readInteger();
+    this.reportedUserId = wrapper.readInteger();
+    this.chatRecordId = wrapper.readInteger();
+    this.chatRecord = new ChatRecordData(wrapper);
   }
 };

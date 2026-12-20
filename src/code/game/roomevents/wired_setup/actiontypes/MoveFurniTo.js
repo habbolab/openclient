@@ -10,15 +10,15 @@ var MoveFurniTo = class extends DefaultActionType {
   get inputMode() {
     return DefaultActionType.INPUTS_TYPE_UI_BUILDER;
   }
-  buildInputs(e, t, r) {
-    this._directionGroup = e.createRadioGroup([
+  buildInputs(presetManager, wiredStyle, wiredUIBuilder) {
+    this._directionGroup = presetManager.createRadioGroup([
       new RadioButtonParam(0, this.l("movefurni.0")),
       new RadioButtonParam(2, this.l("movefurni.2")),
       new RadioButtonParam(4, this.l("movefurni.4")),
       new RadioButtonParam(6, this.l("movefurni.6")),
     ]);
     this._directionGroup.selected = 0;
-    this._slider = e.createSliderSection(
+    this._slider = presetManager.createSliderSection(
       "wiredfurni.params.emptytiles",
       "tiles",
       SliderSection.CONVERTER_ECHO,
@@ -27,11 +27,11 @@ var MoveFurniTo = class extends DefaultActionType {
       1,
     );
     this._slider.value = 1;
-    r.addElements(e.createSection(this.l("movefurni"), this._directionGroup), this._slider);
+    wiredUIBuilder.addElements(presetManager.createSection(this.l("movefurni"), this._directionGroup), this._slider);
   }
-  onEditStart(e) {
-    this._directionGroup.selected = e.intParams[0] ?? 0;
-    this._slider.value = e.intParams[1] ?? 1;
+  onEditStart(triggerable) {
+    this._directionGroup.selected = triggerable.intParams[0] ?? 0;
+    this._slider.value = triggerable.intParams[1] ?? 1;
   }
   readIntParamsFromForm() {
     return [this._directionGroup.selected, this._slider.value];

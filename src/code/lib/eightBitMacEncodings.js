@@ -58,11 +58,11 @@ var getMacEncodingTable = __name(function (i) {
   }
 }, "getMacEncodingTable");
 opentypeEncode.MACSTRING = function (i, e) {
-  var t = getMacEncodingTable(e);
-  if (t !== void 0) {
+  var macEncodingTable = getMacEncodingTable(e);
+  if (macEncodingTable !== void 0) {
     for (var r = [], a = 0; a < i.length; a++) {
       var s = i.charCodeAt(a);
-      if (s >= 128 && ((s = t[s]), s === void 0)) return;
+      if (s >= 128 && ((s = macEncodingTable[s]), s === void 0)) return;
       r[a] = s;
     }
     return r;
@@ -77,7 +77,7 @@ function isByteEncodable(i) {
 }
 __name(isByteEncodable, "isByteEncodable");
 function encodeVarDeltaRunAsZeroes(i, e, t) {
-  for (var r = 0, a = i.length; e < a && r < 64 && i[e] === 0;) {
+  for (var r = 0, length = i.length; e < length && r < 64 && i[e] === 0;) {
     ++e;
     ++r;
   }
@@ -86,9 +86,9 @@ function encodeVarDeltaRunAsZeroes(i, e, t) {
 }
 __name(encodeVarDeltaRunAsZeroes, "encodeVarDeltaRunAsZeroes");
 function encodeVarDeltaRunAsBytes(i, e, t) {
-  for (var r = 0, a = i.length, s = e; s < a && r < 64;) {
+  for (var r = 0, length = i.length, s = e; s < length && r < 64;) {
     var o = i[s];
-    if (!isByteEncodable(o) || (o === 0 && s + 1 < a && i[s + 1] === 0)) break;
+    if (!isByteEncodable(o) || (o === 0 && s + 1 < length && i[s + 1] === 0)) break;
     ++s;
     ++r;
   }
@@ -98,9 +98,9 @@ function encodeVarDeltaRunAsBytes(i, e, t) {
 }
 __name(encodeVarDeltaRunAsBytes, "encodeVarDeltaRunAsBytes");
 function encodeVarDeltaRunAsWords(i, e, t) {
-  for (var r = 0, a = i.length, s = e; s < a && r < 64;) {
+  for (var r = 0, length = i.length, s = e; s < length && r < 64;) {
     var o = i[s];
-    if (o === 0 || (isByteEncodable(o) && s + 1 < a && isByteEncodable(i[s + 1]))) break;
+    if (o === 0 || (isByteEncodable(o) && s + 1 < length && isByteEncodable(i[s + 1]))) break;
     ++s;
     ++r;
   }
@@ -152,7 +152,7 @@ opentypeSizeOf.INDEX = function (i) {
   return opentypeEncode.INDEX(i).length;
 };
 opentypeEncode.DICT = function (i) {
-  for (var e = [], t = Object.keys(i), r = t.length, a = 0; a < r; a += 1) {
+  for (var e = [], t = Object.keys(i), length = t.length, a = 0; a < length; a += 1) {
     var s = parseInt(t[a], 0);
     var o = i[s];
     e = e.concat(opentypeEncode.OPERAND(o.value, o.type));

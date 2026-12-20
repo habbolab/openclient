@@ -14,14 +14,14 @@ var SliderSection = class extends AbstractSectionPreset {
   constructor(e, t, r) {
     super(e, t, r);
   }
-  setupPreset(e, t, r, a = 0, s = 1, o = 0, d = true, c = null, f = null) {
-    this._converter = r;
-    this._localizationKey = e;
-    this._parameterName = t;
+  setupPreset(localizationKey, parameterName, converter, a = 0, s = 1, o = 0, d = true, c = null, f = null) {
+    this._converter = converter;
+    this._localizationKey = localizationKey;
+    this._parameterName = parameterName;
     this._sliderPreset = this._presetManager.createSliderPreset(a, s, o);
     if (d && (!c || c.headerOptionLeft == null)) {
       this._sliderValueInput = this._presetManager.createNumberInput(
-        new NumberInputParam(0, a, s, 40, r.precision, r.endsWithFive),
+        new NumberInputParam(0, a, s, 40, converter.precision, converter.endsWithFive),
       );
       this._sliderValueInput.onValueChange = this.onTextValueChange;
       if (c == null) {
@@ -32,12 +32,12 @@ var SliderSection = class extends AbstractSectionPreset {
     }
     let l = this._sliderPreset;
     if (f != null) {
-      let b = new TextParam(TextParam.MODE_MULTILINE);
-      b.textColor = this._presetWiredStyle.warningTextColor;
-      this._warningText = this._presetManager.createText(f, b);
+      let textParam = new TextParam(TextParam.MODE_MULTILINE);
+      textParam.textColor = this._presetWiredStyle.warningTextColor;
+      this._warningText = this._presetManager.createText(f, textParam);
       l = this._presetManager.createSimpleListView(true, [this._sliderPreset, this._warningText]);
     }
-    this.initializeSection(this._roomEvents.localization.getLocalization(e, e), l, c);
+    this.initializeSection(this._roomEvents.localization.getLocalization(localizationKey, localizationKey), l, c);
     if (!d) {
       this.updateName();
     }
@@ -86,8 +86,8 @@ var SliderSection = class extends AbstractSectionPreset {
     this.updateName();
     this._ignoreListeners = false;
   }
-  addEventListener(e, t) {
-    this._sliderPreset.addEventListener(e, t);
+  addEventListener(e, callback) {
+    this._sliderPreset.addEventListener(e, callback);
   }
   dispose() {
     if (!this.disposed) {

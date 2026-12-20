@@ -5,7 +5,7 @@ var FillSkinRenderer = class extends SkinRenderer {
   constructor(e) {
     super(e);
   }
-  draw(e, t, r, a, s) {
-    t.fillRect(r, e.color);
+  draw(windowModel, bitmapData, r, a, s) {
+    bitmapData.fillRect(r, windowModel.color);
   }
 };

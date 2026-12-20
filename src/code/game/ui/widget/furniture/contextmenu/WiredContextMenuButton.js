@@ -31,10 +31,10 @@ var WiredContextMenuButton = class WiredContextMenuButton {
   static _r75a476729c5627(e) {
     return this.POOL.pop() ?? new WiredContextMenuButton(e);
   }
-  initialize(e, t, r, a) {
+  initialize(e, t, enabled, callback) {
     this._id = e;
-    this._enabled = r;
-    this._callback = a;
+    this._enabled = enabled;
+    this._callback = callback;
     this._label.autoSize = TextFieldAutoSize.NONE;
     this._label.wordWrap = false;
     this._label.text = t;
@@ -42,10 +42,10 @@ var WiredContextMenuButton = class WiredContextMenuButton {
     this._label.wordWrap = true;
     this._label.autoSize = TextFieldAutoSize.CENTER;
     this._label.text = t;
-    this._label.textColor = r ? 16777215 : 9150640;
+    this._label.textColor = enabled ? 16777215 : 9150640;
     this.resizeToWidth(this.window.width);
     this._button.color = 4281286990;
-    WindowUtils.disableSection(this._button, !r, 1);
+    WindowUtils.disableSection(this._button, !enabled, 1);
     this.window.visible = true;
   }
   resizeToWidth(e) {

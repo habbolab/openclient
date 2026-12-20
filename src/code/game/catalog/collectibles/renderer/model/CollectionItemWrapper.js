@@ -1,6 +1,6 @@
 var CollectionItemWrapper = class {
-  constructor(e) {
-    this._collectionItem = e;
+  constructor(collectionItem) {
+    this._collectionItem = collectionItem;
   }
   static {
     __name(this, "CollectionItemWrapper");

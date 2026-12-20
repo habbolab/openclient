@@ -14,8 +14,8 @@ var FurnitureLabelWidgetHandler = class {
   get container() {
     return this._container;
   }
-  set container(e) {
-    if (this._container !== e) {
+  set container(container) {
+    if (this._container !== container) {
       if (this._container != null) {
         this._container.wiredMenu?.events?.removeEventListener(
           WiredMenuEvent.PERMISSIONS_CHANGED,
@@ -23,7 +23,7 @@ var FurnitureLabelWidgetHandler = class {
         );
         this._container.removeUpdateListener(this);
       }
-      this._container = e;
+      this._container = container;
       if (this._container != null) {
         this._container.addUpdateListener(this);
         this._container.wiredMenu?.events?.addEventListener(
@@ -34,8 +34,8 @@ var FurnitureLabelWidgetHandler = class {
       this._widget?.permissionsChanged(this.canRead, this.canModify);
     }
   }
-  set widget(e) {
-    this._widget = e;
+  set widget(widget) {
+    this._widget = widget;
     this._widget?.permissionsChanged(this.canRead, this.canModify);
   }
   get canRead() {
@@ -57,13 +57,13 @@ var FurnitureLabelWidgetHandler = class {
   getWidgetMessages() {
     return null;
   }
-  processWidgetMessage(e) {
+  processWidgetMessage(roomWidgetMessage) {
     return null;
   }
   getProcessedEvents() {
     return null;
   }
-  processEvent(e) {}
+  processEvent(event) {}
   update() {
     this._widget?.updatePositions();
   }

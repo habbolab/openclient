@@ -2,8 +2,8 @@ var CameraStorageUrlMessageEvent = class extends CoreMessageEvent {
   static {
     __name(this, "CameraStorageUrlMessageEvent");
   }
-  constructor(e) {
-    super(e, CameraStorageUrlMessageParser);
+  constructor(callback) {
+    super(callback, CameraStorageUrlMessageParser);
   }
   getParser() {
     return this._parser;

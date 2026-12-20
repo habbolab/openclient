@@ -12,8 +12,8 @@ var FurnitureEcotronBoxWidgetHandler = class {
   get type() {
     return RoomWidgetEnum.FURNI_ECOTRONBOX_WIDGET;
   }
-  set container(e) {
-    this._container = e;
+  set container(container) {
+    this._container = container;
   }
   dispose() {
     this._previewerDisposed = true;
@@ -25,35 +25,35 @@ var FurnitureEcotronBoxWidgetHandler = class {
       RoomWidgetEcotronBoxOpenMessage.OPEN_ECOTRONBOX,
     ];
   }
-  processWidgetMessage(e) {
-    switch (e.type) {
+  processWidgetMessage(roomWidgetMessage) {
+    switch (roomWidgetMessage.type) {
       case RoomWidgetFurniToWidgetMessage.WIDGET_MESSAGE_REQUEST_ECOTRONBOX_WIDGET: {
-        if (!(e instanceof RoomWidgetFurniToWidgetMessage)) break;
-        let t = e;
-        let a = this._container?.roomEngine?.getRoomObject(t.roomId, t.id, t.category)?.getModel();
-        if (a == null) return null;
+        if (!(roomWidgetMessage instanceof RoomWidgetFurniToWidgetMessage)) break;
+        let t = roomWidgetMessage;
+        let model = this._container?.roomEngine?.getRoomObject(t.roomId, t.id, t.category)?.getModel();
+        if (model == null) return null;
         this._objectId = t.id;
-        let s = a.getString(RoomObjectVariableEnum.FURNITURE_DATA);
-        if (s == null) return null;
-        let o = a.getNumber(RoomObjectVariableEnum.FURNITURE_TYPE_ID);
-        let c = this._container?.sessionDataManager?.getFloorItemData(o)?.className ?? "";
-        let f =
+        let string = model.getString(RoomObjectVariableEnum.FURNITURE_DATA);
+        if (string == null) return null;
+        let number = model.getNumber(RoomObjectVariableEnum.FURNITURE_TYPE_ID);
+        let className = this._container?.sessionDataManager?.getFloorItemData(number)?.className ?? "";
+        let isRoomOwner =
           (this._container?.roomSession?.isRoomOwner ?? false) ||
           (this._container?.sessionDataManager?.isAnyRoomController ?? false);
         this._container?.events?.dispatchEvent?.(
           new RoomWidgetEcotronBoxDataUpdateEvent(
             RoomWidgetEcotronBoxDataUpdateEvent.UPDATE_PACKAGEINFO,
             t.id,
-            s,
-            c,
-            f,
+            string,
+            className,
+            isRoomOwner,
           ),
         );
         break;
       }
       case RoomWidgetEcotronBoxOpenMessage.OPEN_ECOTRONBOX: {
-        if (!(e instanceof RoomWidgetEcotronBoxOpenMessage)) break;
-        let t = e;
+        if (!(roomWidgetMessage instanceof RoomWidgetEcotronBoxOpenMessage)) break;
+        let t = roomWidgetMessage;
         if (t.objectId !== this._objectId) return null;
         this._container?.roomSession?.sendPresentOpenMessage(t.objectId);
         break;
@@ -61,7 +61,7 @@ var FurnitureEcotronBoxWidgetHandler = class {
     }
     return null;
   }
-  imageReady(e, t) {
+  imageReady(e, bitmapData) {
     if (!this.disposed) {
       this._container?.events?.dispatchEvent?.(
         new RoomWidgetEcotronBoxDataUpdateEvent(
@@ -70,7 +70,7 @@ var FurnitureEcotronBoxWidgetHandler = class {
           this._name,
           "",
           false,
-          t,
+          bitmapData,
         ),
       );
     }
@@ -79,9 +79,9 @@ var FurnitureEcotronBoxWidgetHandler = class {
   getProcessedEvents() {
     return [RoomSessionPresentEvent.ROOM_SESSION_PRESENT_OPENED];
   }
-  processEvent(e) {
-    if (e.type !== RoomSessionPresentEvent.ROOM_SESSION_PRESENT_OPENED || this._container?.events == null) return;
-    let t = e;
+  processEvent(event) {
+    if (event.type !== RoomSessionPresentEvent.ROOM_SESSION_PRESENT_OPENED || this._container?.events == null) return;
+    let t = event;
     let r = null;
     let a = null;
     this._name = "";

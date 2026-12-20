@@ -10,8 +10,8 @@ var LoadingBarWidgetHandler = class {
   get type() {
     return RoomWidgetEnum.LOADINGBAR;
   }
-  set container(e) {
-    this._container = e;
+  set container(container) {
+    this._container = container;
   }
   dispose() {
     this._disposed = true;
@@ -20,17 +20,17 @@ var LoadingBarWidgetHandler = class {
   getWidgetMessages() {
     return [];
   }
-  processWidgetMessage(e) {
+  processWidgetMessage(roomWidgetMessage) {
     return null;
   }
   getProcessedEvents() {
     return [RoomWidgetLoadingBarUpdateEvent.SHOW, RoomWidgetLoadingBarUpdateEvent.HIDE];
   }
-  processEvent(e) {
-    switch (e.type) {
+  processEvent(event) {
+    switch (event.type) {
       case RoomWidgetLoadingBarUpdateEvent.SHOW:
       case RoomWidgetLoadingBarUpdateEvent.HIDE:
-        this._container?.events?.dispatchEvent?.(e);
+        this._container?.events?.dispatchEvent?.(event);
         break;
     }
   }

@@ -10,8 +10,8 @@ var MeMenuWidgetHandler = class {
   _messenger = null;
   _widget = null;
   constructor() {}
-  set widget(e) {
-    this._widget = e;
+  set widget(widget) {
+    this._widget = widget;
   }
   get disposed() {
     return this._previewerDisposed;
@@ -19,7 +19,7 @@ var MeMenuWidgetHandler = class {
   get type() {
     return RoomWidgetEnum.ME_MENU_WIDGET;
   }
-  set container(e) {
+  set container(container) {
     if (this._container != null) {
       this._inventory?.events.removeEventListener?.(
         HabboInventoryEffectsEvent.EFFECTS_CHANGED,
@@ -45,7 +45,7 @@ var MeMenuWidgetHandler = class {
       );
       this._messenger?.events.removeEventListener?.(MiniMailMessageEvent.UNREAD, this.onMiniMailUnreadCount);
     }
-    this._container = e;
+    this._container = container;
     if (this._container != null) {
       this._inventory = this._container.inventory;
       this._inventory?.events.addEventListener?.(
@@ -116,62 +116,62 @@ var MeMenuWidgetHandler = class {
       RoomWidgetRequestWidgetMessage.REQUEST_EFFECTS,
     ];
   }
-  processWidgetMessage(e) {
-    if (e == null) return null;
-    switch (e.type) {
+  processWidgetMessage(roomWidgetMessage) {
+    if (roomWidgetMessage == null) return null;
+    switch (roomWidgetMessage.type) {
       case RoomWidgetRequestWidgetMessage.REQUEST_ME_MENU: {
         if (this._container?.toolbar?.events != null) {
-          let t = new HabboToolbarEvent(HabboToolbarEvent.TOOLBAR_CLICK);
-          t.iconId = HabboToolbarIconEnum.MEMENU;
-          this._container.toolbar.events.dispatchEvent?.(t);
+          let habboToolbarEvent = new HabboToolbarEvent(HabboToolbarEvent.TOOLBAR_CLICK);
+          habboToolbarEvent.iconId = HabboToolbarIconEnum.MEMENU;
+          this._container.toolbar.events.dispatchEvent?.(habboToolbarEvent);
         }
         break;
       }
       case RoomWidgetAvatarExpressionMessage.WIDGET_MESSAGE_AVATAR_EXPRESSION: {
-        if (!(e instanceof RoomWidgetAvatarExpressionMessage)) break;
-        let t = e;
+        if (!(roomWidgetMessage instanceof RoomWidgetAvatarExpressionMessage)) break;
+        let t = roomWidgetMessage;
         this._container?.roomSession?.sendAvatarExpressionMessage(t.animation.ordinal);
         break;
       }
       case RoomWidgetDanceMessage.WIDGET_MESSAGE_DANCE: {
-        if (!(e instanceof RoomWidgetDanceMessage)) break;
-        let t = e;
+        if (!(roomWidgetMessage instanceof RoomWidgetDanceMessage)) break;
+        let t = roomWidgetMessage;
         this._container?.roomSession?.sendDanceMessage(t.style);
         break;
       }
       case RoomWidgetChangePostureMessage.WIDGET_MESSAGE_CHANGE_POSTURE: {
-        if (!(e instanceof RoomWidgetChangePostureMessage)) break;
-        let t = e;
+        if (!(roomWidgetMessage instanceof RoomWidgetChangePostureMessage)) break;
+        let t = roomWidgetMessage;
         this._container?.roomSession?.sendChangePostureMessage(t.posture);
         break;
       }
       case RoomWidgetGetEffectsMessage.WIDGET_MESSAGE_GET_EFFECTS: {
-        let t = this._inventory?.getAvatarEffects() ?? [];
-        this._container?.events?.dispatchEvent?.(new RoomWidgetUpdateEffectsUpdateEvent(t));
+        let avatarEffects = this._inventory?.getAvatarEffects() ?? [];
+        this._container?.events?.dispatchEvent?.(new RoomWidgetUpdateEffectsUpdateEvent(avatarEffects));
         break;
       }
       case RoomWidgetSelectEffectMessage.WIDGET_MESSAGE_SELECT_EFFECT: {
-        if (!(e instanceof RoomWidgetSelectEffectMessage)) break;
-        let t = e;
+        if (!(roomWidgetMessage instanceof RoomWidgetSelectEffectMessage)) break;
+        let t = roomWidgetMessage;
         this._inventory?.setEffectSelected(t.effectType);
         break;
       }
       case RoomWidgetSelectEffectMessage.WIDGET_MESSAGE_UNSELECT_EFFECT: {
-        if (!(e instanceof RoomWidgetSelectEffectMessage)) break;
-        let t = e;
+        if (!(roomWidgetMessage instanceof RoomWidgetSelectEffectMessage)) break;
+        let t = roomWidgetMessage;
         this._inventory?.setEffectDeselected(t.effectType);
         break;
       }
       case RoomWidgetOpenCatalogMessage.WIDGET_MESSAGE_OPEN_CATALOG: {
-        if (!(e instanceof RoomWidgetOpenCatalogMessage)) break;
-        if (e.pageKey === RoomWidgetOpenCatalogMessage.CATALOG_CLUB) {
+        if (!(roomWidgetMessage instanceof RoomWidgetOpenCatalogMessage)) break;
+        if (roomWidgetMessage.pageKey === RoomWidgetOpenCatalogMessage.CATALOG_CLUB) {
           this._catalog?.openClubCenter();
         }
         break;
       }
       case RoomWidgetOpenInventoryMessage.WIDGET_MESSAGE_OPEN_INVENTORY: {
-        if (!(e instanceof RoomWidgetOpenInventoryMessage)) break;
-        switch (e.inventoryType) {
+        if (!(roomWidgetMessage instanceof RoomWidgetOpenInventoryMessage)) break;
+        switch (roomWidgetMessage.inventoryType) {
           case RoomWidgetOpenInventoryMessage.INVENTORY_EFFECTS:
             this._catalog?.openCatalogPage(CatalogPageName.CATALOG_PAGE_SPECIAL_EFFECTS);
             break;
@@ -201,28 +201,28 @@ var MeMenuWidgetHandler = class {
       case RoomWidgetMeMenuMessage.WIDGET_MESSAGE_ME_MENU_OPENED: {
         if (this._container?.events == null) return null;
         if (this._inventory != null) {
-          let r = this._container.sessionDataManager?.hasClub ?? false;
+          let hasClub = this._container.sessionDataManager?.hasClub ?? false;
           this._container.events.dispatchEvent?.(
             new RoomWidgetHabboClubUpdateEvent(
               this._inventory.clubDays,
               this._inventory.clubPeriods,
               this._inventory.clubPastPeriods,
-              r,
+              hasClub,
               this._inventory.clubLevel,
             ),
           );
         }
-        let t = this._catalog?.getPurse();
-        if (t != null) {
+        let purse = this._catalog?.getPurse();
+        if (purse != null) {
           this._container.events.dispatchEvent?.(
-            new RoomWidgetPurseUpdateEvent(RoomWidgetPurseUpdateEvent.CREDIT_BALANCE, t.credits),
+            new RoomWidgetPurseUpdateEvent(RoomWidgetPurseUpdateEvent.CREDIT_BALANCE, purse.credits),
           );
         }
         if (this._container.roomSession?.userDataManager != null && this._container.roomEngine != null) {
-          let r = this._container.sessionDataManager?.userId ?? -1;
-          let a = this._container.roomSession.userDataManager.getUserData(r);
-          if (a == null) return null;
-          this._container.roomEngine.selectAvatar(0, a.roomObjectId);
+          let userId = this._container.sessionDataManager?.userId ?? -1;
+          let userData = this._container.roomSession.userDataManager.getUserData(userId);
+          if (userData == null) return null;
+          this._container.roomEngine.selectAvatar(0, userData.roomObjectId);
         }
         break;
       }
@@ -245,8 +245,8 @@ var MeMenuWidgetHandler = class {
         );
         break;
       case RoomWidgetStoreSettingsMessage.STORE_SOUND_SETTING: {
-        if (!(e instanceof RoomWidgetStoreSettingsMessage)) break;
-        let t = e;
+        if (!(roomWidgetMessage instanceof RoomWidgetStoreSettingsMessage)) break;
+        let t = roomWidgetMessage;
         if (this._container?.soundManager != null) {
           this._container.soundManager.traxVolume = t.traxVolume;
           this._container.soundManager._r9d1c425126fae4 = t._r9d1c425126fae4;
@@ -265,8 +265,8 @@ var MeMenuWidgetHandler = class {
         break;
       }
       case RoomWidgetStoreSettingsMessage.PREVIEW_SOUND_SETTING: {
-        if (!(e instanceof RoomWidgetStoreSettingsMessage)) break;
-        let t = e;
+        if (!(roomWidgetMessage instanceof RoomWidgetStoreSettingsMessage)) break;
+        let t = roomWidgetMessage;
         this._container?.soundManager?.previewVolume(t.genericVolume, t.furniVolume, t.traxVolume, t._r9d1c425126fae4);
         this._container?.events?.dispatchEvent?.(
           new RoomWidgetSettingsUpdateEvent(
@@ -292,7 +292,7 @@ var MeMenuWidgetHandler = class {
   getProcessedEvents() {
     return [];
   }
-  processEvent(e) {}
+  processEvent(event) {}
   update() {}
   onHabboToolbarEvent = __name((e) => {
     if (!(this.disposed || this._container?.events == null) && e.type === HabboToolbarEvent.TOOLBAR_CLICK)
@@ -302,18 +302,18 @@ var MeMenuWidgetHandler = class {
       }
   }, "onHabboToolbarEvent");
   onAvatarEffectsChanged = __name((e = null) => {
-    let t = this._inventory?.getAvatarEffects() ?? [];
-    this._container?.events?.dispatchEvent?.(new RoomWidgetUpdateEffectsUpdateEvent(t));
+    let avatarEffects = this._inventory?.getAvatarEffects() ?? [];
+    this._container?.events?.dispatchEvent?.(new RoomWidgetUpdateEffectsUpdateEvent(avatarEffects));
   }, "onAvatarEffectsChanged");
   onHabboClubSubscriptionChanged = __name((e = null) => {
     if (this._inventory != null) {
-      let t = this._container?.sessionDataManager?.hasClub ?? false;
+      let hasClub = this._container?.sessionDataManager?.hasClub ?? false;
       this._container?.events?.dispatchEvent?.(
         new RoomWidgetHabboClubUpdateEvent(
           this._inventory.clubDays,
           this._inventory.clubPeriods,
           this._inventory.clubPastPeriods,
-          t,
+          hasClub,
           this._inventory.clubLevel,
         ),
       );

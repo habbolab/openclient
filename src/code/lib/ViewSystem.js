@@ -27,8 +27,8 @@ var initViewSystem = __esm(() => {
     set resolution(e) {
       this.texture.source.resize(this.texture.source.width, this.texture.source.height, e);
     }
-    constructor(e) {
-      this._renderer = e;
+    constructor(renderer) {
+      this._renderer = renderer;
     }
     init(e) {
       e = { ...ViewSystem.defaultOptions, ...e };
@@ -62,10 +62,10 @@ var initViewSystem = __esm(() => {
       this.texture.destroy();
     }
     _updateScreenSize() {
-      let { pixelWidth: e, pixelHeight: t } = this.texture.source;
-      let r = this._renderer.uid;
-      TexturePool.setScreenSize(r, e, t);
-      CanvasPool.setScreenSize(r, e, t);
+      let { pixelWidth: source, pixelHeight: source2 } = this.texture.source;
+      let uid = this._renderer.uid;
+      TexturePool.setScreenSize(uid, source, source2);
+      CanvasPool.setScreenSize(uid, source, source2);
     }
   };
   ViewSystem.extension = {

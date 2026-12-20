@@ -6,9 +6,9 @@ var SoundAsset = class SoundAsset {
   _content = null;
   _decl;
   _url;
-  constructor(e, t = null) {
-    this._decl = e;
-    this._url = t;
+  constructor(decl, url = null) {
+    this._decl = decl;
+    this._url = url;
   }
   get url() {
     return this._url;
@@ -30,32 +30,32 @@ var SoundAsset = class SoundAsset {
       this._disposed = true;
     }
   }
-  setUnknownContent(e) {
-    if (e instanceof ByteArray) {
-      this._content = new Sound(e);
+  setUnknownContent(content) {
+    if (content instanceof ByteArray) {
+      this._content = new Sound(content);
       return;
     }
-    if (e instanceof ArrayBuffer) {
-      this._content = new Sound(e);
+    if (content instanceof ArrayBuffer) {
+      this._content = new Sound(content);
       return;
     }
-    if (typeof e == "function") {
-      this._content = new e();
+    if (typeof content == "function") {
+      this._content = new content();
       return;
     }
-    if (e instanceof Sound) {
-      this._content = e;
+    if (content instanceof Sound) {
+      this._content = content;
       return;
     }
-    if (e instanceof SoundAsset) {
-      this._content = e._content;
+    if (content instanceof SoundAsset) {
+      this._content = content._content;
       return;
     }
-    this._content = e;
+    this._content = content;
   }
-  setFromOtherAsset(e) {
-    if (e instanceof SoundAsset) {
-      this._content = e._content;
+  setFromOtherAsset(soundAsset) {
+    if (soundAsset instanceof SoundAsset) {
+      this._content = soundAsset._content;
     }
   }
   setParamsDesc(e) {}

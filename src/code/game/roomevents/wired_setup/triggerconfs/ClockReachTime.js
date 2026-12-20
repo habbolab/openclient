@@ -8,16 +8,16 @@ var ClockReachTime = class extends DefaultTriggerConf {
     return TriggerConfCodes.CLOCK_REACH_TIME;
   }
   readIntParamsFromForm() {
-    let e = this._sliderSeconds.value;
-    let t = Math.floor(e / 2);
-    let r = e % 2;
+    let value = this._sliderSeconds.value;
+    let t = Math.floor(value / 2);
+    let r = value % 2;
     return [t, this._sliderMinutes.value, r];
   }
   get inputMode() {
     return DefaultTriggerConf.INPUTS_TYPE_UI_BUILDER;
   }
-  buildInputs(e, t, r) {
-    this._sliderSeconds = e.createSliderSection(
+  buildInputs(presetManager, wiredStyle, wiredUIBuilder) {
+    this._sliderSeconds = presetManager.createSliderSection(
       "wiredfurni.params.clock_seconds_elapsed",
       "seconds",
       new SliderValuePulses(),
@@ -26,7 +26,7 @@ var ClockReachTime = class extends DefaultTriggerConf {
       1,
       false,
     );
-    this._sliderMinutes = e.createSliderSection(
+    this._sliderMinutes = presetManager.createSliderSection(
       "wiredfurni.params.clock_minutes_elapsed",
       "minutes",
       new SliderValueInteger(),
@@ -35,12 +35,12 @@ var ClockReachTime = class extends DefaultTriggerConf {
       1,
       false,
     );
-    r.addElements(this._sliderMinutes, this._sliderSeconds);
+    wiredUIBuilder.addElements(this._sliderMinutes, this._sliderSeconds);
   }
-  onEditStart(e) {
-    let t = e.intParams[0];
-    let r = e.intParams[1];
-    let a = e.intParams[2];
+  onEditStart(triggerable) {
+    let t = triggerable.intParams[0];
+    let r = triggerable.intParams[1];
+    let a = triggerable.intParams[2];
     this._sliderSeconds.value = t * 2 + a;
     this._sliderMinutes.value = r;
   }

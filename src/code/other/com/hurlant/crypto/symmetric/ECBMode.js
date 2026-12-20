@@ -4,14 +4,14 @@ var ECBMode = class {
   }
   _key;
   _padding;
-  constructor(e, t = null) {
-    this._key = e;
-    if (t == null) {
-      t = new PKCS5(e.getBlockSize());
+  constructor(key, padding = null) {
+    this._key = key;
+    if (padding == null) {
+      padding = new PKCS5(key.getBlockSize());
     } else {
-      t.setBlockSize(e.getBlockSize());
+      padding.setBlockSize(key.getBlockSize());
     }
-    this._padding = t;
+    this._padding = padding;
   }
   getBlockSize() {
     return this._key?.getBlockSize() ?? 0;
@@ -19,30 +19,31 @@ var ECBMode = class {
   encrypt(e) {
     this._padding?.pad(e);
     e.position = 0;
-    let t = this._key?.getBlockSize() ?? 0;
-    let r = new ByteArray();
-    for (let a = 0; a < e.length; a += t) {
-      let s = sliceByteArray(e, a, t);
+    let blockSize = this._key?.getBlockSize() ?? 0;
+    let byteArray = new ByteArray();
+    for (let i = 0; i < e.length; i += blockSize) {
+      let s = sliceByteArray(e, i, blockSize);
       this._key?.encrypt(s);
-      r.writeBytes(s);
+      byteArray.writeBytes(s);
     }
     e.clear();
-    e.writeBytes(r);
+    e.writeBytes(byteArray);
     e.position = 0;
   }
   decrypt(e) {
     e.position = 0;
-    let t = this._key?.getBlockSize() ?? 0;
-    if (t <= 0 || e.length % t !== 0) throw new Error(`ECB mode cipher length must be a multiple of blocksize ${t}`);
-    let r = new ByteArray();
-    for (let a = 0; a < e.length; a += t) {
-      let s = sliceByteArray(e, a, t);
+    let blockSize = this._key?.getBlockSize() ?? 0;
+    if (blockSize <= 0 || e.length % blockSize !== 0)
+      throw new Error(`ECB mode cipher length must be a multiple of blocksize ${blockSize}`);
+    let byteArray = new ByteArray();
+    for (let i = 0; i < e.length; i += blockSize) {
+      let s = sliceByteArray(e, i, blockSize);
       this._key?.decrypt(s);
-      r.writeBytes(s);
+      byteArray.writeBytes(s);
     }
-    this._padding?.unpad(r);
+    this._padding?.unpad(byteArray);
     e.clear();
-    e.writeBytes(r);
+    e.writeBytes(byteArray);
     e.position = 0;
   }
   dispose() {

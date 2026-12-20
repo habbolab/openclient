@@ -1,7 +1,7 @@
 var MusicInventoryStatusView = class MusicInventoryStatusView {
-  constructor(e, t) {
-    this._widget = e;
-    this._container = t;
+  constructor(widget, container) {
+    this._widget = widget;
+    this._container = container;
     this.createWindows();
     this.hide();
   }
@@ -26,14 +26,14 @@ var MusicInventoryStatusView = class MusicInventoryStatusView {
   hide() {
     this._container.visible = false;
   }
-  selectView(e) {
+  selectView(currentView) {
     if (this._container.numChildren > 0) {
       this._container.removeChildAt(0);
     }
-    let t = this._windows.getValue(e) ?? null;
-    if (t != null) {
-      this._container.addChildAt(t, 0);
-      this._currentView = e;
+    let value = this._windows.getValue(currentView) ?? null;
+    if (value != null) {
+      this._container.addChildAt(value, 0);
+      this._currentView = currentView;
     }
   }
   set songName(e) {
@@ -46,16 +46,16 @@ var MusicInventoryStatusView = class MusicInventoryStatusView {
       this._previewPlayAuthorName.text = e;
     }
   }
-  setPreviewPlayingBackgroundImage(e, t = true) {
-    this.blitBackgroundImage(MusicInventoryStatusView.PREVIEW_PLAYING, "preview_play_background_image", e);
-    if (t && e != null) {
-      e.dispose();
+  setPreviewPlayingBackgroundImage(bitmapData, t = true) {
+    this.blitBackgroundImage(MusicInventoryStatusView.PREVIEW_PLAYING, "preview_play_background_image", bitmapData);
+    if (t && bitmapData != null) {
+      bitmapData.dispose();
     }
   }
-  setGetMoreMusicBackgroundImage(e, t = true) {
-    this.blitBackgroundImage(MusicInventoryStatusView.BUY_MORE, "get_more_music_background_image", e);
-    if (t && e != null) {
-      e.dispose();
+  setGetMoreMusicBackgroundImage(bitmapData, t = true) {
+    this.blitBackgroundImage(MusicInventoryStatusView.BUY_MORE, "get_more_music_background_image", bitmapData);
+    if (t && bitmapData != null) {
+      bitmapData.dispose();
     }
   }
   createWindows() {
@@ -87,17 +87,17 @@ var MusicInventoryStatusView = class MusicInventoryStatusView {
       );
     }
   }
-  blitBackgroundImage(e, t, r) {
-    let s = (this._windows.getValue(e) ?? null)?.getChildByName(t);
-    if (s == null || r == null) return;
-    let o = new BitmapData(s.width, s.height, false, 4294967295);
-    o.copyPixels(r, r.rect, new FlashPoint(0, 0));
-    s.bitmap = o;
+  blitBackgroundImage(e, t, bitmapData) {
+    let childByName = (this._windows.getValue(e) ?? null)?.getChildByName(t);
+    if (childByName == null || bitmapData == null) return;
+    let bitmapData2 = new BitmapData(childByName.width, childByName.height, false, 4294967295);
+    bitmapData2.copyPixels(bitmapData, bitmapData.rect, new FlashPoint(0, 0));
+    childByName.bitmap = bitmapData2;
   }
-  assignAssetByNameToElement(e, t) {
-    let a = this._widget.assets?.getAssetByName(e)?.content;
-    if (t != null && a != null) {
-      t.bitmap = a.clone();
+  assignAssetByNameToElement(e, bitmapWrapperController) {
+    let content = this._widget.assets?.getAssetByName(e)?.content;
+    if (bitmapWrapperController != null && content != null) {
+      bitmapWrapperController.bitmap = content.clone();
     }
   }
   onOpenCatalogButtonClicked = __name((e) => {

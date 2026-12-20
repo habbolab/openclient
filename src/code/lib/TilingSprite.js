@@ -56,9 +56,9 @@ var TilingSprite = class TilingSprite extends ViewContainer {
     deprecation(v8_0_0, "uvRespectAnchor is deprecated, please use applyAnchorToTexture instead");
     return this.applyAnchorToTexture;
   }
-  set uvRespectAnchor(e) {
+  set uvRespectAnchor(applyAnchorToTexture) {
     deprecation(v8_0_0, "uvRespectAnchor is deprecated, please use applyAnchorToTexture instead");
-    this.applyAnchorToTexture = e;
+    this.applyAnchorToTexture = applyAnchorToTexture;
   }
   get clampMargin() {
     return this._texture.textureMatrix.clampMargin;
@@ -101,46 +101,46 @@ var TilingSprite = class TilingSprite extends ViewContainer {
   get tileTransform() {
     return this._tileTransform;
   }
-  set texture(e) {
-    if (!e) {
-      e = Texture.EMPTY;
+  set texture(texture) {
+    if (!texture) {
+      texture = Texture.EMPTY;
     }
-    let t = this._texture;
-    if (t !== e) {
-      if (t && t.dynamic) {
-        t.off("update", this.onViewUpdate, this);
+    let texture2 = this._texture;
+    if (texture2 !== texture) {
+      if (texture2 && texture2.dynamic) {
+        texture2.off("update", this.onViewUpdate, this);
       }
-      if (e.dynamic) {
-        e.on("update", this.onViewUpdate, this);
+      if (texture.dynamic) {
+        texture.on("update", this.onViewUpdate, this);
       }
-      this._texture = e;
+      this._texture = texture;
       this.onViewUpdate();
     }
   }
   get texture() {
     return this._texture;
   }
-  set width(e) {
-    this._width = e;
+  set width(width) {
+    this._width = width;
     this.onViewUpdate();
   }
   get width() {
     return this._width;
   }
-  set height(e) {
-    this._height = e;
+  set height(height) {
+    this._height = height;
     this.onViewUpdate();
   }
   get height() {
     return this._height;
   }
-  setSize(e, t) {
-    if (typeof e == "object") {
-      t = e.height ?? e.width;
-      e = e.width;
+  setSize(width, t) {
+    if (typeof width == "object") {
+      t = width.height ?? width.width;
+      width = width.width;
     }
-    this._width = e;
-    this._height = t ?? e;
+    this._width = width;
+    this._height = t ?? width;
     this.onViewUpdate();
   }
   getSize(e) {
@@ -152,21 +152,21 @@ var TilingSprite = class TilingSprite extends ViewContainer {
     return e;
   }
   updateBounds() {
-    let e = this._bounds;
-    let t = this._anchor;
-    let r = this._width;
-    let a = this._height;
-    e.minX = -t._x * r;
-    e.maxX = e.minX + r;
-    e.minY = -t._y * a;
-    e.maxY = e.minY + a;
+    let bounds = this._bounds;
+    let anchor = this._anchor;
+    let width = this._width;
+    let height = this._height;
+    bounds.minX = -anchor._x * width;
+    bounds.maxX = bounds.minX + width;
+    bounds.minY = -anchor._y * height;
+    bounds.maxY = bounds.minY + height;
   }
   containsPoint(e) {
-    let t = this._width;
-    let r = this._height;
-    let a = -t * this._anchor._x;
+    let width = this._width;
+    let height = this._height;
+    let a = -width * this._anchor._x;
     let s = 0;
-    return e.x >= a && e.x <= a + t && ((s = -r * this._anchor._y), e.y >= s && e.y <= s + r);
+    return e.x >= a && e.x <= a + width && ((s = -height * this._anchor._y), e.y >= s && e.y <= s + height);
   }
   destroy(e = false) {
     super.destroy(e);

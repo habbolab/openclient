@@ -6,8 +6,8 @@ var Game2UserLeftGameMessageParser = class {
   flush() {
     return false;
   }
-  parse(e) {
-    this._userId = e.readInteger();
+  parse(wrapper) {
+    this._userId = wrapper.readInteger();
     return true;
   }
   get userId() {

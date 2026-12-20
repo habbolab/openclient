@@ -9,16 +9,18 @@ var IconController = class extends WindowController {
     super.style = e;
   }
   fitToSize() {
-    let e = this.context;
-    if (e === null) return;
-    let t = e.getWindowFactory().getRendererByTypeAndStyle(WindowType.WINDOW_TYPE_ICON, this.style);
-    if (!(t instanceof BitmapSkinRenderer)) return;
-    let r = t.getLayoutByState(this.state);
-    if (r === null) return;
-    let a = r.width;
-    let s = r.height;
-    if (a !== this._modelWidth || s !== this._modelHeight) {
-      this.setRectangle(this._x, this._y, a, s);
+    let context = this.context;
+    if (context === null) return;
+    let rendererByTypeAndStyle = context
+      .getWindowFactory()
+      .getRendererByTypeAndStyle(WindowType.WINDOW_TYPE_ICON, this.style);
+    if (!(rendererByTypeAndStyle instanceof BitmapSkinRenderer)) return;
+    let layoutByState = rendererByTypeAndStyle.getLayoutByState(this.state);
+    if (layoutByState === null) return;
+    let width = layoutByState.width;
+    let height = layoutByState.height;
+    if (width !== this._modelWidth || height !== this._modelHeight) {
+      this.setRectangle(this._x, this._y, width, height);
     }
   }
 };

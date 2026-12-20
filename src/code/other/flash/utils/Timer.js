@@ -1,8 +1,8 @@
 var Timer = class extends EventDispatcher {
-  constructor(t, r = 0) {
+  constructor(delay, repeatCount = 0) {
     super();
-    this.delay = t;
-    this.repeatCount = r;
+    this.delay = delay;
+    this.repeatCount = repeatCount;
   }
   static {
     __name(this, "Timer");

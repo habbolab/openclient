@@ -7,8 +7,8 @@ var CameraStorageUrlMessageParser = class {
     this.url = "";
     return true;
   }
-  parse(e) {
-    this.url = e.readString();
+  parse(wrapper) {
+    this.url = wrapper.readString();
     return true;
   }
 };

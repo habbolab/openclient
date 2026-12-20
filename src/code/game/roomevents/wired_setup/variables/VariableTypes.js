@@ -22,7 +22,7 @@ var VariableTypes = class {
   getKey() {
     return "variable";
   }
-  acceptTriggerable(e) {
-    return e instanceof VariableDefinition;
+  acceptTriggerable(triggerable) {
+    return triggerable instanceof VariableDefinition;
   }
 };

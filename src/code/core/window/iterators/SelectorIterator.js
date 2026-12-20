@@ -3,9 +3,9 @@ var SelectorIterator = class extends FlashProxy {
     __name(this, "SelectorIterator");
   }
   _iteratedWindow;
-  constructor(e) {
+  constructor(iteratedWindow) {
     super();
-    this._iteratedWindow = e;
+    this._iteratedWindow = iteratedWindow;
   }
   get length() {
     return this._iteratedWindow.numSelectables;
@@ -19,22 +19,22 @@ var SelectorIterator = class extends FlashProxy {
   setProperty(e, t) {
     let r = t;
     if (r) {
-      let d = this._iteratedWindow.getSelectableIndex(r);
-      if (d === e) return;
-      if (d > -1) {
+      let selectableIndex = this._iteratedWindow.getSelectableIndex(r);
+      if (selectableIndex === e) return;
+      if (selectableIndex > -1) {
         this._iteratedWindow.removeSelectable(r);
       }
       this._iteratedWindow.addSelectableAt(r, Number(e));
       return;
     }
     let a = t;
-    let s = this._iteratedWindow;
-    let o = s.getChildIndex(a);
-    if (o !== e) {
-      if (o > -1) {
-        s.removeChild(a);
+    let iteratedWindow = this._iteratedWindow;
+    let childIndex = iteratedWindow.getChildIndex(a);
+    if (childIndex !== e) {
+      if (childIndex > -1) {
+        iteratedWindow.removeChild(a);
       }
-      s.addChildAt(a, Number(e));
+      iteratedWindow.addChildAt(a, Number(e));
     }
   }
   nextNameIndex(e) {

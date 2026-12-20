@@ -8,8 +8,8 @@ var initGlLimitsSystem = __esm(() => {
     static {
       __name(this, "GlLimitsSystem");
     }
-    constructor(e) {
-      this._renderer = e;
+    constructor(renderer) {
+      this._renderer = renderer;
     }
     contextChange() {
       let e = this._renderer.gl;

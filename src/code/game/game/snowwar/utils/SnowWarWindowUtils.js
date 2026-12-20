@@ -41,15 +41,15 @@ var SnowWarWindowUtils = class SnowWarWindowUtils {
       return;
     }
     if ("setDisplayObject" in e) {
-      let f = new Bitmap();
-      f.bitmapData = t;
-      e.setDisplayObject(f);
+      let bitmap = new Bitmap();
+      bitmap.bitmapData = t;
+      e.setDisplayObject(bitmap);
     }
   }
   static createWindow(e, t = 2) {
-    let r = SnowWarWindowUtils._assets?.getAssetByName(e)?.content;
-    if (r == null || SnowWarWindowUtils._windowManager == null) return null;
-    let a = SnowWarWindowUtils._windowManager.buildFromXML(r, t);
+    let content = SnowWarWindowUtils._assets?.getAssetByName(e)?.content;
+    if (content == null || SnowWarWindowUtils._windowManager == null) return null;
+    let a = SnowWarWindowUtils._windowManager.buildFromXML(content, t);
     if (a == null) return null;
     let s = [];
     if ("groupChildrenWithTag" in a) {
@@ -66,13 +66,13 @@ var SnowWarWindowUtils = class SnowWarWindowUtils {
     return a;
   }
   static hideElement(e, t) {
-    let r = e.findChildByName(t);
-    if (r != null) {
-      r.visible = false;
+    let childByName = e.findChildByName(t);
+    if (childByName != null) {
+      childByName.visible = false;
     }
-    let a = e.findChildByName(`${t}_stroke`);
-    if (a != null) {
-      a.visible = false;
+    let childByName2 = e.findChildByName(`${t}_stroke`);
+    if (childByName2 != null) {
+      childByName2.visible = false;
     }
   }
   static colorStrokes(e, t) {
@@ -90,13 +90,13 @@ var SnowWarWindowUtils = class SnowWarWindowUtils {
       }
   }
   static showElement(e, t) {
-    let r = e.findChildByName(t);
-    if (r != null) {
-      r.visible = true;
+    let childByName = e.findChildByName(t);
+    if (childByName != null) {
+      childByName.visible = true;
     }
-    let a = e.findChildByName(`${t}_stroke`);
-    if (a != null) {
-      a.visible = true;
+    let childByName2 = e.findChildByName(`${t}_stroke`);
+    if (childByName2 != null) {
+      childByName2.visible = true;
     }
   }
   static setDefaultElementImage(e, t) {
@@ -106,10 +106,14 @@ var SnowWarWindowUtils = class SnowWarWindowUtils {
     if (t) {
       a = a.replace("_on", "");
     }
-    let s = SnowWarWindowUtils._assets.getAssetByName(a)?.content;
-    if (s != null) {
+    let content = SnowWarWindowUtils._assets.getAssetByName(a)?.content;
+    if (content != null) {
       e.bitmap = new BitmapData(e.width, e.height, true, 0);
-      e.bitmap.copyPixels(s, s.rect, new FlashPoint((e.width - s.width) / 2, (e.height - s.height) / 2));
+      e.bitmap.copyPixels(
+        content,
+        content.rect,
+        new FlashPoint((e.width - content.width) / 2, (e.height - content.height) / 2),
+      );
     }
   }
 };

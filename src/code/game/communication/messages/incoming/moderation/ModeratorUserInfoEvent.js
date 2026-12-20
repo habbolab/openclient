@@ -2,8 +2,8 @@ var ModeratorUserInfoEvent = class extends CoreMessageEvent {
   static {
     __name(this, "ModeratorUserInfoEvent");
   }
-  constructor(e) {
-    super(e, ModeratorUserInfoMessageParser);
+  constructor(callback) {
+    super(callback, ModeratorUserInfoMessageParser);
   }
   getParser() {
     return this._parser;

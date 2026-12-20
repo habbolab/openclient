@@ -71,11 +71,11 @@ var TextFieldController = class TextFieldController extends TextController {
   get editable() {
     return this._editable;
   }
-  set editable(e) {
-    if (!this._editable && e && this.getParamFlag(WindowParam.WINDOW_PARAM_USE_PARENT_GRAPHIC_CONTEXT))
+  set editable(editable) {
+    if (!this._editable && editable && this.getParamFlag(WindowParam.WINDOW_PARAM_USE_PARENT_GRAPHIC_CONTEXT))
       throw new Error("Editable text field needs its own graphics context");
-    this._editable = e;
-    this._field.type = e && this.isEnabled() ? TextFieldType.INPUT : TextFieldType.DYNAMIC;
+    this._editable = editable;
+    this._field.type = editable && this.isEnabled() ? TextFieldType.INPUT : TextFieldType.DYNAMIC;
   }
   get autoSize() {
     return super.autoSize;
@@ -126,26 +126,26 @@ var TextFieldController = class TextFieldController extends TextController {
   get toolTipDelay() {
     return this._toolTipDelay ?? 0;
   }
-  set toolTipDelay(e) {
-    this._toolTipDelay = e;
+  set toolTipDelay(toolTipDelay) {
+    this._toolTipDelay = toolTipDelay;
   }
   get toolTipIsDynamic() {
     return this._toolTipIsDynamic ?? false;
   }
-  set toolTipIsDynamic(e) {
-    this._toolTipIsDynamic = e;
+  set toolTipIsDynamic(toolTipIsDynamic) {
+    this._toolTipIsDynamic = toolTipIsDynamic;
   }
   get interactiveCursorDisabled() {
     return this._interactiveCursorDisabled ?? false;
   }
-  set interactiveCursorDisabled(e) {
-    this._interactiveCursorDisabled = e;
+  set interactiveCursorDisabled(interactiveCursorDisabled) {
+    this._interactiveCursorDisabled = interactiveCursorDisabled;
   }
   get displayRaw() {
     return this._displayRaw;
   }
-  set displayRaw(e) {
-    this._displayRaw = e;
+  set displayRaw(displayRaw) {
+    this._displayRaw = displayRaw;
   }
   get selectionBeginIndex() {
     return this._field.selectionBeginIndex;
@@ -154,9 +154,9 @@ var TextFieldController = class TextFieldController extends TextController {
     return this._field.selectionEndIndex;
   }
   ensureCaretVisible() {
-    let e = this._field.caretIndex;
-    if (e < 0) return;
-    let t = e === this._field.length ? this._field.numLines : this._field.getLineIndexOfChar(e) + 1;
+    let caretIndex = this._field.caretIndex;
+    if (caretIndex < 0) return;
+    let t = caretIndex === this._field.length ? this._field.numLines : this._field.getLineIndexOfChar(caretIndex) + 1;
     if (t < this._field.scrollV) {
       this._field.scrollV = t;
     } else {
@@ -182,7 +182,7 @@ var TextFieldController = class TextFieldController extends TextController {
         ? MouseCursorType.IBEAM
         : MouseCursorType.DEFAULT;
   }
-  showToolTip(e) {
+  showToolTip(toolTipWindow) {
     throw new Error("Unimplemented method!");
   }
   hideToolTip() {
@@ -192,9 +192,9 @@ var TextFieldController = class TextFieldController extends TextController {
     super.autoSize = e;
     this.refreshAutoSize();
   }
-  set background(e) {
-    this._field.background = e;
-    this._background = e;
+  set background(background) {
+    this._field.background = background;
+    this._background = background;
     this._fillColor = this._background ? this._fillColor | this._alphaColor : this._fillColor & 16777215;
   }
   setSelection(e, t) {
@@ -243,22 +243,22 @@ var TextFieldController = class TextFieldController extends TextController {
     }
     return super.unfocus();
   }
-  update(e, t) {
-    let r = super.update(e, t);
-    switch (t.type) {
+  update(windowController, windowEvent) {
+    let r = super.update(windowController, windowEvent);
+    switch (windowEvent.type) {
       case WindowEvent.WINDOW_EVENT_ACTIVATED:
       case WindowMouseEvent.DOWN:
         this.focus();
         break;
       case WindowEvent.WINDOW_EVENT_RESIZED:
-        if (e === this) {
+        if (windowController === this) {
           this._field.width = this.width;
           this._field.height = this.height;
         }
         break;
     }
-    if (e === this) {
-      InteractiveController.processInteractiveWindowEvents(this, t);
+    if (windowController === this) {
+      InteractiveController.processInteractiveWindowEvents(this, windowEvent);
     }
     return r;
   }
@@ -268,18 +268,18 @@ var TextFieldController = class TextFieldController extends TextController {
       (this._modelWidth !== this._field.width || this._modelHeight !== this._field.height)
     ) {
       let e = this._field.localToGlobal(new FlashPoint(this._field.x, this._field.y));
-      let t = new FlashPoint();
-      this.getGlobalPosition(t);
-      let r = new FlashPoint(e.x - t.x, e.y - t.y);
-      this.setRectangle(this._x + r.x, this._y + r.y, this._field.width, this._field.height);
+      let flashPoint = new FlashPoint();
+      this.getGlobalPosition(flashPoint);
+      let flashPoint2 = new FlashPoint(e.x - flashPoint.x, e.y - flashPoint.y);
+      this.setRectangle(this._x + flashPoint2.x, this._y + flashPoint2.y, this._field.width, this._field.height);
     }
   }
   allowsAutoSizeRefresh() {
     return true;
   }
-  set filters(e) {
+  set filters(filters) {
     this._filtersChanged = true;
-    this._filters = e;
+    this._filters = filters;
     this.updateFilters();
   }
   get filters() {
@@ -321,18 +321,18 @@ var TextFieldController = class TextFieldController extends TextController {
     super.localization = this._displayRaw ? this._caption : e;
   }
   getWordAt(e, t) {
-    let r = this.getCharIndexAtPoint(e, t);
-    let a = this._field.text;
-    let s = TextFieldController.getWordPositions(a);
+    let charIndexAtPoint = this.getCharIndexAtPoint(e, t);
+    let text = this._field.text;
+    let wordPositions = TextFieldController.getWordPositions(text);
     let o = "";
-    for (let d = 0; d < s.length; d++) {
-      let c = s[d];
-      let f = a.length;
-      if (d + 1 < s.length) {
-        f = s[d + 1] - 1;
+    for (let i = 0; i < wordPositions.length; i++) {
+      let c = wordPositions[i];
+      let f = text.length;
+      if (i + 1 < wordPositions.length) {
+        f = wordPositions[i + 1] - 1;
       }
-      if (r >= c && r <= f) {
-        o = a.substring(c, f);
+      if (charIndexAtPoint >= c && charIndexAtPoint <= f) {
+        o = text.substring(c, f);
         break;
       }
     }
@@ -376,8 +376,8 @@ var TextFieldController = class TextFieldController extends TextController {
   static getWordPositions(e) {
     let t = [0];
     let r;
-    let a = new RegExp(TextFieldController._WORD_DELIMS);
-    for (; (r = a.exec(e)) != null;)
+    let regExp = new RegExp(TextFieldController._WORD_DELIMS);
+    for (; (r = regExp.exec(e)) != null;)
       if (r.index < e.length) {
         t.push(r.index + 1);
       }
@@ -401,13 +401,13 @@ var TextFieldController = class TextFieldController extends TextController {
   hasTooManyLines(e) {
     let t = false;
     if (this.multiline && this.maxLines > 0 && ((t = this.numLines > this.maxLines), e != null)) {
-      let r = this._field.text;
-      let a = this._field.caretIndex;
-      this._field.text = r.substring(0, a) + e + r.substring(a, r.length);
+      let text = this._field.text;
+      let caretIndex = this._field.caretIndex;
+      this._field.text = text.substring(0, caretIndex) + e + text.substring(caretIndex, text.length);
       if (this.numLines > this.maxLines) {
         t = true;
       }
-      this._field.text = r;
+      this._field.text = text;
     }
     return t;
   }
@@ -424,10 +424,10 @@ var TextFieldController = class TextFieldController extends TextController {
       if (this.disposed) return;
       for (let r of this._context?.inputEventTrackers ?? []) r.eventReceived(t, this);
       t.recycle();
-    } catch (t) {
+    } catch (error) {
       this._context.handleError(
         WindowContext.ERROR_DURING_EVENT_HANDLING,
-        t instanceof Error ? t : new Error(String(t)),
+        error instanceof Error ? error : new Error(String(error)),
       );
     }
   }, "onKeyDownEvent");
@@ -439,10 +439,10 @@ var TextFieldController = class TextFieldController extends TextController {
       if (this.disposed) return;
       for (let r of this._context?.inputEventTrackers ?? []) r.eventReceived(t, this);
       t.recycle();
-    } catch (t) {
+    } catch (error) {
       this._context.handleError(
         WindowContext.ERROR_DURING_EVENT_HANDLING,
-        t instanceof Error ? t : new Error(String(t)),
+        error instanceof Error ? error : new Error(String(error)),
       );
     }
   }, "onKeyUpEvent");
@@ -453,10 +453,10 @@ var TextFieldController = class TextFieldController extends TextController {
       let t = WindowEvent.allocate(WindowEvent.WINDOW_EVENT_CHANGE, this, null);
       this.update(this, t);
       t.recycle();
-    } catch (t) {
+    } catch (error) {
       this._context.handleError(
         WindowContext.ERROR_DURING_EVENT_HANDLING,
-        t instanceof Error ? t : new Error(String(t)),
+        error instanceof Error ? error : new Error(String(error)),
       );
     }
   }, "onChangeEvent");
@@ -471,10 +471,10 @@ var TextFieldController = class TextFieldController extends TextController {
           this.unfocus();
         }
       }
-    } catch (t) {
+    } catch (error) {
       this._context.handleError(
         WindowContext.ERROR_DURING_EVENT_HANDLING,
-        t instanceof Error ? t : new Error(String(t)),
+        error instanceof Error ? error : new Error(String(error)),
       );
     }
   }, "onFocusEvent");
@@ -488,10 +488,10 @@ var TextFieldController = class TextFieldController extends TextController {
       if (this.getStateFlag(WindowState.WINDOW_STATE_FOCUSED)) {
         this.unfocus();
       }
-    } catch (t) {
+    } catch (error) {
       this._context.handleError(
         WindowContext.ERROR_DURING_EVENT_HANDLING,
-        t instanceof Error ? t : new Error(String(t)),
+        error instanceof Error ? error : new Error(String(error)),
       );
     }
   }, "onRemovedEvent");

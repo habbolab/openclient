@@ -1,6 +1,6 @@
 var HabboWayController = class HabboWayController {
-  constructor(e) {
-    this._habboHelp = e;
+  constructor(habboHelp) {
+    this._habboHelp = habboHelp;
   }
   static {
     __name(this, "HabboWayController");
@@ -59,8 +59,8 @@ var HabboWayController = class HabboWayController {
           break;
       }
   }, "onWindowEvent");
-  setCurrentPage(e) {
-    this._currentPage = e;
+  setCurrentPage(currentPage) {
+    this._currentPage = currentPage;
     if (this._window != null) {
       if (this._currentPage < this.finalPage) {
         this._window.findChildByName("previous_button").visible = this._currentPage !== HabboWayController.FIRST_PAGE;

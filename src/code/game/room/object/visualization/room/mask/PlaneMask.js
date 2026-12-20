@@ -16,14 +16,14 @@ var PlaneMask = class {
   }
   createMaskVisualization(e) {
     if (this._maskVisualizations.getValue(String(e)) != null) return null;
-    let t = new PlaneMaskVisualization();
-    this._maskVisualizations.add(String(e), t);
+    let planeMaskVisualization = new PlaneMaskVisualization();
+    this._maskVisualizations.add(String(e), planeMaskVisualization);
     this._sizes.push(e);
     this._sizes.sort((r, a) => r - a);
-    return t;
+    return planeMaskVisualization;
   }
-  getGraphicAsset(e, t) {
-    return this.getMaskVisualization(e)?.getAsset(t) ?? null;
+  getGraphicAsset(e, vector3d) {
+    return this.getMaskVisualization(e)?.getAsset(vector3d) ?? null;
   }
   getAssetName(e) {
     return this._assetNames.getValue(String(e));
@@ -31,26 +31,28 @@ var PlaneMask = class {
   setAssetName(e, t) {
     this._assetNames.add(String(e), t);
   }
-  getMaskVisualization(e) {
-    if (e === this._lastSize) return this._lastMaskVisualization;
-    let t = this.getSizeIndex(e);
+  getMaskVisualization(lastSize) {
+    if (lastSize === this._lastSize) return this._lastMaskVisualization;
+    let sizeIndex = this.getSizeIndex(lastSize);
     this._lastMaskVisualization =
-      t < this._sizes.length ? (this._maskVisualizations.getValue(String(this._sizes[t])) ?? null) : null;
-    this._lastSize = e;
+      sizeIndex < this._sizes.length
+        ? (this._maskVisualizations.getValue(String(this._sizes[sizeIndex])) ?? null)
+        : null;
+    this._lastSize = lastSize;
     return this._lastMaskVisualization;
   }
   getSizeIndex(e) {
     let t = 0;
-    for (let r = 1; r < this._sizes.length; r++) {
-      let a = this._sizes[r] ?? 0;
-      let s = this._sizes[r - 1] ?? 0;
+    for (let i = 1; i < this._sizes.length; i++) {
+      let a = this._sizes[i] ?? 0;
+      let s = this._sizes[i - 1] ?? 0;
       if (a > e) {
         if (a - e < e - s) {
-          t = r;
+          t = i;
         }
         break;
       }
-      t = r;
+      t = i;
     }
     return t;
   }

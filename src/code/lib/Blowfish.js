@@ -13,27 +13,27 @@ var Blowfish = class {
   static get TYPE() {
     return BlowfishType;
   }
-  constructor(e, t = BlowfishMode.ECB, r = BlowfishPadding.PKCS5) {
+  constructor(e, mode = BlowfishMode.ECB, padding = BlowfishPadding.PKCS5) {
     if (!blowfishIsStringOrBuffer(e)) throw new Error("Key should be a string or an ArrayBuffer / Buffer");
     if (e.length < 1 || e.byteLength < 1) throw new Error("Key should not be empty");
-    if (!blowfishHasValue(BlowfishMode, t)) throw new Error("Unsupported mode");
-    if (!blowfishHasValue(BlowfishPadding, r)) throw new Error("Unsupported padding");
-    this.mode = t;
-    this.padding = r;
+    if (!blowfishHasValue(BlowfishMode, mode)) throw new Error("Unsupported mode");
+    if (!blowfishHasValue(BlowfishPadding, padding)) throw new Error("Unsupported padding");
+    this.mode = mode;
+    this.padding = padding;
     this.iv = null;
     let a = (function () {
       let d = { p: [], s: [[], [], [], []] };
       let c = 0;
-      for (let f = 0; f < 18; f++) {
+      for (let i = 0; i < 18; i++) {
         let l = blowfishInitBoxesHex.substring(c, c + 8);
         c += 8;
         d.p.push(+`0x${l}`);
       }
-      for (let f = 0; f < 4; f++)
-        for (let l = 0; l < 256; l++) {
+      for (let i = 0; i < 4; i++)
+        for (let j = 0; j < 256; j++) {
           let b = blowfishInitBoxesHex.substring(c, c + 8);
           c += 8;
-          d.s[f].push(+`0x${b}`);
+          d.s[i].push(+`0x${b}`);
         }
       return d;
     })();
@@ -42,7 +42,7 @@ var Blowfish = class {
     e = (function (d) {
       if (d.length >= 72) return d;
       let c = [];
-      for (; c.length < 72;) for (let f = 0; f < d.length; f++) c.push(d[f]);
+      for (; c.length < 72;) for (let j = 0; j < d.length; j++) c.push(d[j]);
       return new Uint8Array(c);
     })(blowfishToUint8Array(e));
     for (let d = 0, c = 0; d < 18; d++, c += 4) {
@@ -51,16 +51,16 @@ var Blowfish = class {
     }
     let s = 0;
     let o = 0;
-    for (let d = 0; d < 18; d += 2) {
+    for (let i = 0; i < 18; i += 2) {
       [s, o] = this._encryptBlock(s, o);
-      this.p[d] = s;
-      this.p[d + 1] = o;
+      this.p[i] = s;
+      this.p[i + 1] = o;
     }
-    for (let d = 0; d < 4; d++)
-      for (let c = 0; c < 256; c += 2) {
+    for (let i = 0; i < 4; i++)
+      for (let j = 0; j < 256; j += 2) {
         [s, o] = this._encryptBlock(s, o);
-        this.s[d][c] = s;
-        this.s[d][c + 1] = o;
+        this.s[i][j] = s;
+        this.s[i][j + 1] = o;
       }
   }
   setIv(e) {
@@ -74,7 +74,7 @@ var Blowfish = class {
     e = (function (t, r) {
       let a = 8 - (t.length % 8);
       if (a === 8 && t.length > 0 && r !== BlowfishPadding.PKCS5) return t;
-      let s = new Uint8Array(t.length + a);
+      let uint8Array = new Uint8Array(t.length + a);
       let o = [];
       let d = a;
       let c = 0;
@@ -97,9 +97,9 @@ var Blowfish = class {
         o.push(c);
         d--;
       }
-      s.set(t);
-      s.set(o, t.length);
-      return s;
+      uint8Array.set(t);
+      uint8Array.set(o, t.length);
+      return uint8Array;
     })(blowfishToUint8Array(e), this.padding);
     return this.mode === BlowfishMode.ECB
       ? this._encodeECB(e)
@@ -170,8 +170,8 @@ var Blowfish = class {
     }
   }
   _encryptBlock(e, t) {
-    for (let r = 0; r < 16; r++) {
-      e = xorUint32(e, this.p[r]);
+    for (let i = 0; i < 16; i++) {
+      e = xorUint32(e, this.p[i]);
       t = xorUint32(t, this._f(e));
       [e, t] = [t, e];
     }
@@ -180,8 +180,8 @@ var Blowfish = class {
     return [(e = xorUint32(e, this.p[17])), t];
   }
   _decryptBlock(e, t) {
-    for (let r = 17; r > 1; r--) {
-      e = xorUint32(e, this.p[r]);
+    for (let i = 17; i > 1; i--) {
+      e = xorUint32(e, this.p[i]);
       t = xorUint32(t, this._f(e));
       [e, t] = [t, e];
     }
@@ -199,58 +199,58 @@ var Blowfish = class {
     return addUint32(o, this.s[3][s]);
   }
   _encodeECB(e) {
-    let t = new Uint8Array(e.length);
-    for (let r = 0; r < e.length; r += 8) {
-      let a = packUint32(e[r], e[r + 1], e[r + 2], e[r + 3]);
-      let s = packUint32(e[r + 4], e[r + 5], e[r + 6], e[r + 7]);
+    let uint8Array = new Uint8Array(e.length);
+    for (let i = 0; i < e.length; i += 8) {
+      let a = packUint32(e[i], e[i + 1], e[i + 2], e[i + 3]);
+      let s = packUint32(e[i + 4], e[i + 5], e[i + 6], e[i + 7]);
       [a, s] = this._encryptBlock(a, s);
-      t.set(unpackUint32(a), r);
-      t.set(unpackUint32(s), r + 4);
+      uint8Array.set(unpackUint32(a), i);
+      uint8Array.set(unpackUint32(s), i + 4);
     }
-    return t;
+    return uint8Array;
   }
   _encodeCBC(e) {
-    let t = new Uint8Array(e.length);
+    let uint8Array = new Uint8Array(e.length);
     let r = packUint32(this.iv[0], this.iv[1], this.iv[2], this.iv[3]);
     let a = packUint32(this.iv[4], this.iv[5], this.iv[6], this.iv[7]);
-    for (let s = 0; s < e.length; s += 8) {
-      let o = packUint32(e[s], e[s + 1], e[s + 2], e[s + 3]);
-      let d = packUint32(e[s + 4], e[s + 5], e[s + 6], e[s + 7]);
+    for (let i = 0; i < e.length; i += 8) {
+      let o = packUint32(e[i], e[i + 1], e[i + 2], e[i + 3]);
+      let d = packUint32(e[i + 4], e[i + 5], e[i + 6], e[i + 7]);
       [o, d] = [xorUint32(r, o), xorUint32(a, d)];
       [o, d] = this._encryptBlock(o, d);
       [r, a] = [o, d];
-      t.set(unpackUint32(o), s);
-      t.set(unpackUint32(d), s + 4);
+      uint8Array.set(unpackUint32(o), i);
+      uint8Array.set(unpackUint32(d), i + 4);
     }
-    return t;
+    return uint8Array;
   }
   _decodeECB(e) {
-    let t = new Uint8Array(e.length);
-    for (let r = 0; r < e.length; r += 8) {
-      let a = packUint32(e[r], e[r + 1], e[r + 2], e[r + 3]);
-      let s = packUint32(e[r + 4], e[r + 5], e[r + 6], e[r + 7]);
+    let uint8Array = new Uint8Array(e.length);
+    for (let i = 0; i < e.length; i += 8) {
+      let a = packUint32(e[i], e[i + 1], e[i + 2], e[i + 3]);
+      let s = packUint32(e[i + 4], e[i + 5], e[i + 6], e[i + 7]);
       [a, s] = this._decryptBlock(a, s);
-      t.set(unpackUint32(a), r);
-      t.set(unpackUint32(s), r + 4);
+      uint8Array.set(unpackUint32(a), i);
+      uint8Array.set(unpackUint32(s), i + 4);
     }
-    return t;
+    return uint8Array;
   }
   _decodeCBC(e) {
-    let t = new Uint8Array(e.length);
+    let uint8Array = new Uint8Array(e.length);
     let r;
     let a;
     let s = packUint32(this.iv[0], this.iv[1], this.iv[2], this.iv[3]);
     let o = packUint32(this.iv[4], this.iv[5], this.iv[6], this.iv[7]);
-    for (let d = 0; d < e.length; d += 8) {
-      let c = packUint32(e[d], e[d + 1], e[d + 2], e[d + 3]);
-      let f = packUint32(e[d + 4], e[d + 5], e[d + 6], e[d + 7]);
+    for (let i = 0; i < e.length; i += 8) {
+      let c = packUint32(e[i], e[i + 1], e[i + 2], e[i + 3]);
+      let f = packUint32(e[i + 4], e[i + 5], e[i + 6], e[i + 7]);
       [r, a] = [c, f];
       [c, f] = this._decryptBlock(c, f);
       [c, f] = [xorUint32(s, c), xorUint32(o, f)];
       [s, o] = [r, a];
-      t.set(unpackUint32(c), d);
-      t.set(unpackUint32(f), d + 4);
+      uint8Array.set(unpackUint32(c), i);
+      uint8Array.set(unpackUint32(f), i + 4);
     }
-    return t;
+    return uint8Array;
   }
 };

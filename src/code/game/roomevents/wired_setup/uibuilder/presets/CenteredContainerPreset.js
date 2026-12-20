@@ -9,12 +9,12 @@ var CenteredContainerPreset = class extends WiredUIPreset {
   constructor(e, t, r) {
     super(e, t, r);
   }
-  setupPreset(e, t, r = null) {
+  setupPreset(child, topBottomMargin, r = null) {
     this._window = r ?? this._presetManager.createLayout("container_view");
-    this._window.addChild(e.window);
-    this._child = e;
-    this._child.window.y = t;
-    this._topBottomMargin = t;
+    this._window.addChild(child.window);
+    this._child = child;
+    this._child.window.y = topBottomMargin;
+    this._topBottomMargin = topBottomMargin;
     this._child.window.addEventListener(WindowEvent.WINDOW_EVENT_RESIZED, this.onResizeListener);
     if (!this._child.hasStaticWidth()) throw new Error("CenteredContainerPreset only works with static with children");
   }

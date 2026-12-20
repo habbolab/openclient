@@ -9,13 +9,13 @@ var RequestedPage = class RequestedPage {
   _requestId = 0;
   _requestedOfferId = -1;
   _requestName = "";
-  set requestById(e) {
+  set requestById(requestId) {
     this._requestType = RequestedPage.REQUEST_TYPE_ID;
-    this._requestId = e;
+    this._requestId = requestId;
   }
-  set requestByName(e) {
+  set requestByName(requestName) {
     this._requestType = RequestedPage.REQUEST_TYPE_NAME;
-    this._requestName = e;
+    this._requestName = requestName;
   }
   resetRequest() {
     this._requestType = RequestedPage.REQUEST_TYPE_NONE;
@@ -30,8 +30,8 @@ var RequestedPage = class RequestedPage {
   get requestedOfferId() {
     return this._requestedOfferId;
   }
-  set requestedOfferId(e) {
-    this._requestedOfferId = e;
+  set requestedOfferId(requestedOfferId) {
+    this._requestedOfferId = requestedOfferId;
   }
   get requestName() {
     return this._requestName;

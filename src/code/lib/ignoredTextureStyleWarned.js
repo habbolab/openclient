@@ -1,8 +1,8 @@
 var ignoredTextureStyleWarned = false;
 function warnIgnoredTextureStyle(i) {
   if (ignoredTextureStyleWarned) return;
-  let e = new PixiTextureStyle({ scaleMode: i.scaleMode });
-  if (i._resourceId !== e._resourceId) {
+  let pixiTextureStyle = new PixiTextureStyle({ scaleMode: i.scaleMode });
+  if (i._resourceId !== pixiTextureStyle._resourceId) {
     ignoredTextureStyleWarned = true;
     warn("Text textureStyle: only scaleMode is applied to a text texture, the other fields are ignored");
   }

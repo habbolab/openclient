@@ -22,7 +22,7 @@ var FakeContext = class {
   get root() {
     return null;
   }
-  error(e, t, r = -1, a = null) {
+  error(e, t, r = -1, error = null) {
     return false;
   }
   getLastErrorMessage() {
@@ -39,12 +39,12 @@ var FakeContext = class {
   get displayObjectContainer_() {
     return null;
   }
-  loadFromFile(e, t) {
+  loadFromFile(urlRequest, loaderContext) {
     return null;
   }
-  attachComponent(e, t) {}
-  detachComponent(e) {}
-  prepareComponent(e, t = 0, r = null) {
+  attachComponent(component, t) {}
+  detachComponent(component) {}
+  prepareComponent(e, t = 0, applicationDomain = null) {
     return null;
   }
   prepareAssetLibrary(e, t) {
@@ -55,7 +55,7 @@ var FakeContext = class {
   toXMLString(e = 0) {
     return "";
   }
-  queueInterface(e, t = null) {
+  queueInterface(e, callback = null) {
     return null;
   }
   release(e) {
@@ -72,15 +72,15 @@ var FakeContext = class {
   get disposed() {
     return this._disposed;
   }
-  injectDependencies(e) {}
+  injectDependencies(component) {}
   get configuration() {
     return this._configuration;
   }
-  set configuration(e) {
-    this._configuration = e;
+  set configuration(configuration) {
+    this._configuration = configuration;
   }
-  addLinkEventTracker(e) {}
-  removeLinkEventTracker(e) {}
+  addLinkEventTracker(linkEventTracker) {}
+  removeLinkEventTracker(linkEventTracker) {}
   createLinkEvent(e) {}
   get linkEventTrackers() {
     return [];
@@ -89,7 +89,7 @@ var FakeContext = class {
   purge() {}
   hibernate(e, t = 1) {}
   resume() {}
-  readConfigDocument(e, t = null) {}
+  readConfigDocument(e, eventDispatcher = null) {}
   writeDictionaryToProxy(e, t) {
     return false;
   }

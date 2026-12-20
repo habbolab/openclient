@@ -1,13 +1,13 @@
 var RoomEngineDimmerStateEvent = class RoomEngineDimmerStateEvent extends RoomEngineEvent {
-  constructor(t, r, a, s, o, d, c, f = false, l = false, b = false) {
+  constructor(t, objectId, state, presetId, effectId, color, brightness, dimmerLighting = false, l = false, b = false) {
     super(RoomEngineDimmerStateEvent.DIMMER_STATE, t, l, b);
-    this._objectId = r;
-    this._state = a;
-    this._presetId = s;
-    this._effectId = o;
-    this._color = d;
-    this._brightness = c;
-    this.dimmerLighting = f;
+    this._objectId = objectId;
+    this._state = state;
+    this._presetId = presetId;
+    this._effectId = effectId;
+    this._color = color;
+    this._brightness = brightness;
+    this.dimmerLighting = dimmerLighting;
   }
   static {
     __name(this, "RoomEngineDimmerStateEvent");

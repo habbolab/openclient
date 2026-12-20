@@ -4,9 +4,9 @@ var PrizeMessageSubProduct = class {
   }
   _productItemType;
   _productItemTypeId;
-  constructor(e) {
-    this._productItemType = e.readString();
-    this._productItemTypeId = e.readInteger();
+  constructor(wrapper) {
+    this._productItemType = wrapper.readString();
+    this._productItemTypeId = wrapper.readInteger();
   }
   get productItemType() {
     return this._productItemType;

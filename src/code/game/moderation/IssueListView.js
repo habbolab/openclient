@@ -1,8 +1,8 @@
 var IssueListView = class {
-  constructor(e, t, r) {
-    this._issueManager = e;
-    this._assets = t;
-    this._list = r;
+  constructor(issueManager, assets, list) {
+    this._issueManager = issueManager;
+    this._assets = assets;
+    this._list = list;
     this._listItemTemplate = this._list.getListItemAt(0);
     this._list.removeListItems();
     this._issueListLimit = this._issueManager.issueListLimit;
@@ -22,58 +22,63 @@ var IssueListView = class {
         ? o.highestPriority - d.highestPriority
         : o.issueAgeInMilliseconds - d.issueAgeInMilliseconds,
     );
-    let t = this._list.numListItems;
+    let numListItems = this._list.numListItems;
     let r = e.length;
     if (r > this._issueListLimit) {
       r = this._issueListLimit;
     }
-    if (t < r) for (let o = 0; o < r - t; o++) this._list.addListItem(this._listItemTemplate.clone());
-    else if (t > r) for (let o = 0; o < t - r; o++) this._list.removeListItemAt(0)?.dispose();
+    if (numListItems < r)
+      for (let i = 0; i < r - numListItems; i++) this._list.addListItem(this._listItemTemplate.clone());
+    else if (numListItems > r) for (let i = 0; i < numListItems - r; i++) this._list.removeListItemAt(0)?.dispose();
     let a = 1;
-    let s = getTimer();
+    let timer = getTimer();
     for (let o of e) {
       if (a > this._issueListLimit) break;
       let d = this._list.getListItemAt(a - 1);
-      let c = o.getHighestPriorityIssue();
-      if (d == null || c == null) return;
+      let highestPriorityIssue = o.getHighestPriorityIssue();
+      if (d == null || highestPriorityIssue == null) return;
       d.width = this._list.width;
       d.color = a++ % 2 ? 4289914618 : 4294967295;
       this.setCaption(d, "score", `${o.highestPriority}`);
-      this.setCaption(d, "source", IssueCategoryNames.getSourceName(c.categoryId));
-      this.setCaption(d, "category", IssueCategoryNames.getCategoryName(c.reportedCategoryId));
-      this.setCaption(d, "target_name", c.reportedUserId !== 0 ? (c.reportedUserName ?? "") : "");
-      this.setCaption(d, "time", o.getOpenTime(s));
+      this.setCaption(d, "source", IssueCategoryNames.getSourceName(highestPriorityIssue.categoryId));
+      this.setCaption(d, "category", IssueCategoryNames.getCategoryName(highestPriorityIssue.reportedCategoryId));
+      this.setCaption(
+        d,
+        "target_name",
+        highestPriorityIssue.reportedUserId !== 0 ? (highestPriorityIssue.reportedUserName ?? "") : "",
+      );
+      this.setCaption(d, "time", o.getOpenTime(timer));
       this.setCaption(d, "msgs", `${o.getMessageCount()}`);
       this.setCaption(d, "picker", o.pickerName);
-      this.setTargetIcon(d, c);
+      this.setTargetIcon(d, highestPriorityIssue);
       this.bindButton(d, "pick_button", o.id, this.onPick);
       this.bindButton(d, "handle_button", o.id, this.onHandle);
       this.bindButton(d, "release_button", o.id, this.onRelease);
     }
   }
   setCaption(e, t, r) {
-    let a = e.findChildByName(t);
-    if (a) {
-      a.caption = r;
+    let childByName = e.findChildByName(t);
+    if (childByName) {
+      childByName.caption = r;
     }
   }
   setTargetIcon(e, t) {
-    let r = e.findChildByName("target_icon");
-    if (r == null) return;
+    let childByName = e.findChildByName("target_icon");
+    if (childByName == null) return;
     let a = t.reportedUserId ? "user_icon_png" : "room_icon_png";
-    let o = this._assets.getAssetByName(a)?.content;
-    if (o != null && typeof o.clone == "function") {
-      r.bitmap = o.clone();
+    let content = this._assets.getAssetByName(a)?.content;
+    if (content != null && typeof content.clone == "function") {
+      childByName.bitmap = content.clone();
     } else {
-      r.bitmap = null;
+      childByName.bitmap = null;
     }
   }
   bindButton(e, t, r, a) {
-    let s = e.findChildByName(t);
-    if (s != null) {
-      s.id = r;
-      s.removeEventListener(WindowMouseEvent.CLICK, a);
-      s.addEventListener(WindowMouseEvent.CLICK, a);
+    let childByName = e.findChildByName(t);
+    if (childByName != null) {
+      childByName.id = r;
+      childByName.removeEventListener(WindowMouseEvent.CLICK, a);
+      childByName.addEventListener(WindowMouseEvent.CLICK, a);
     }
   }
   onPick = __name((e) => {

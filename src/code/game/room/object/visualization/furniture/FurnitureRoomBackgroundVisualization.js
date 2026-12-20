@@ -4,9 +4,9 @@ var FurnitureRoomBackgroundVisualization = class extends FurnitureRoomBrandingVi
   }
   _directionalOffsetsBySize = new Map();
   _useScaleAsSize = false;
-  set useScaleAsSize(e) {
-    if (this._useScaleAsSize !== e) {
-      this._useScaleAsSize = e;
+  set useScaleAsSize(useScaleAsSize) {
+    if (this._useScaleAsSize !== useScaleAsSize) {
+      this._useScaleAsSize = useScaleAsSize;
       this._visualizationScale = -1;
     }
   }
@@ -14,16 +14,16 @@ var FurnitureRoomBackgroundVisualization = class extends FurnitureRoomBrandingVi
     super.dispose();
     this._directionalOffsetsBySize.clear();
   }
-  getAdClickUrl(e) {
+  getAdClickUrl(roomObjectModel) {
     return null;
   }
-  imageReady(e, t) {
-    super.imageReady(e, t);
-    if (e == null) return;
+  imageReady(bitmapData, t) {
+    super.imageReady(bitmapData, t);
+    if (bitmapData == null) return;
     this._directionalOffsetsBySize.clear();
     let r = 64;
-    let a = e.width;
-    let s = e.height;
+    let a = bitmapData.width;
+    let s = bitmapData.height;
     this.addDirectionalOffsets(r, s, a);
     r = 32;
     a /= 2;
@@ -49,13 +49,13 @@ var FurnitureRoomBackgroundVisualization = class extends FurnitureRoomBrandingVi
     return false;
   }
   addDirectionalOffsets(e, t, r) {
-    let a = new DirectionalOffsetData();
-    a.setOffset(1, 0, -t);
-    a.setOffset(3, 0, 0);
-    a.setOffset(5, -r, 0);
-    a.setOffset(7, -r, -t);
-    a.setOffset(4, -r / 2, -t / 2);
-    this._directionalOffsetsBySize.set(e, a);
+    let directionalOffsetData = new DirectionalOffsetData();
+    directionalOffsetData.setOffset(1, 0, -t);
+    directionalOffsetData.setOffset(3, 0, 0);
+    directionalOffsetData.setOffset(5, -r, 0);
+    directionalOffsetData.setOffset(7, -r, -t);
+    directionalOffsetData.setOffset(4, -r / 2, -t / 2);
+    this._directionalOffsetsBySize.set(e, directionalOffsetData);
   }
   getScaledOffset(e, t) {
     return (e * t) / RoomGeometry.SCALE_ZOOMED_IN;

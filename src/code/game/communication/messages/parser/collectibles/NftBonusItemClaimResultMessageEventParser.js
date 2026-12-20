@@ -17,10 +17,10 @@ var NftBonusItemClaimResultMessageEventParser = class {
   flush() {
     return true;
   }
-  parse(e) {
-    this._collectionId = e.readString();
-    this._walletAddress = e.readString();
-    this._success = e.readBoolean();
+  parse(wrapper) {
+    this._collectionId = wrapper.readString();
+    this._walletAddress = wrapper.readString();
+    this._success = wrapper.readBoolean();
     return true;
   }
 };

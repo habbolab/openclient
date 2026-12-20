@@ -45,17 +45,17 @@ var FurnitureFireworksVisualization = class extends AnimatedFurnitureVisualizati
       : super.getSpriteYOffset(e, t, r);
   }
   readDefinition() {
-    let e = this.object?.getModel()?.getString(RoomObjectVariableEnum.FURNITURE_FIREWORKS_DATA) ?? "";
-    if (e.length === 0) return false;
-    let t = xmlFactory(e);
+    let string = this.object?.getModel()?.getString(RoomObjectVariableEnum.FURNITURE_FIREWORKS_DATA) ?? "";
+    if (string.length === 0) return false;
+    let t = xmlFactory(string);
     for (let r of t.child("particlesystem").toArray()) {
       let a = r;
       let s = String(a.attribute("size"));
       if (s.length === 0) continue;
       let o = Number.parseInt(s, 10);
-      let d = new FurnitureParticleSystem(this);
-      d.parseData(a);
-      this._particleSystems.set(o, d);
+      let furnitureParticleSystem = new FurnitureParticleSystem(this);
+      furnitureParticleSystem.parseData(a);
+      this._particleSystems.set(o, furnitureParticleSystem);
     }
     return this._particleSystems.size > 0;
   }

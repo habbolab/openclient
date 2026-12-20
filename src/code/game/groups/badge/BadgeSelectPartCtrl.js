@@ -10,15 +10,15 @@ var BadgeSelectPartCtrl = class {
   _selectedItem = null;
   _selectedPartMarker = null;
   _disposed = false;
-  constructor(e, t) {
-    this._manager = e;
-    this._parentCtrl = t;
+  constructor(manager, parentCtrl) {
+    this._manager = manager;
+    this._parentCtrl = parentCtrl;
   }
   get layerOptions() {
     return this._layerOptions;
   }
-  set layerOptions(e) {
-    this._layerOptions = e;
+  set layerOptions(layerOptions) {
+    this._layerOptions = layerOptions;
   }
   get disposed() {
     return this._disposed;
@@ -82,69 +82,69 @@ var BadgeSelectPartCtrl = class {
       this._layerOptions.layerIndex_ === BadgeLayerCtrl.BASE_LAYER_INDEX ? this._basePartItems : this._layerPartItems;
     for (let t of e ?? []) this._parentCtrl.partSelectGrid.addGridItem(this.createGridItem(t));
   }
-  onBaseImageLoaded(e) {
+  onBaseImageLoaded(badgeEditorPartItem) {
     if (
       this._layerOptions?.layerIndex_ === BadgeLayerCtrl.BASE_LAYER_INDEX &&
       this._parentCtrl?.partSelectContainer?.visible
     ) {
-      let t = this._parentCtrl.partSelectGrid?.getGridItemAt(e.partIndex);
+      let t = this._parentCtrl.partSelectGrid?.getGridItemAt(badgeEditorPartItem.partIndex);
       if (t != null) {
-        this.setGridItemImage(t, e);
+        this.setGridItemImage(t, badgeEditorPartItem);
       }
     }
   }
-  onLayerImageLoaded(e) {
+  onLayerImageLoaded(badgeEditorPartItem) {
     if (
       this._layerOptions != null &&
       this._layerOptions.layerIndex_ !== BadgeLayerCtrl.BASE_LAYER_INDEX &&
       this._parentCtrl?.partSelectContainer?.visible
     ) {
-      let t = this._parentCtrl.partSelectGrid?.getGridItemAt(e.partIndex + 1);
+      let t = this._parentCtrl.partSelectGrid?.getGridItemAt(badgeEditorPartItem.partIndex + 1);
       if (t != null) {
-        this.setGridItemImage(t, e);
+        this.setGridItemImage(t, badgeEditorPartItem);
       }
     }
   }
-  getPartItemImage(e) {
-    if (e == null || e.partIndex < 0) return null;
-    if (e.layerIndex_ === BadgeLayerCtrl.BASE_LAYER_INDEX) {
-      if (this._basePartItems != null && e.partIndex < this._basePartItems.length)
-        return this._basePartItems[e.partIndex].getComposite(e);
-    } else if (this._layerPartItems != null && e.partIndex + 1 < this._layerPartItems.length)
-      return this._layerPartItems[e.partIndex + 1].getComposite(e);
+  getPartItemImage(badgeLayerOptions) {
+    if (badgeLayerOptions == null || badgeLayerOptions.partIndex < 0) return null;
+    if (badgeLayerOptions.layerIndex_ === BadgeLayerCtrl.BASE_LAYER_INDEX) {
+      if (this._basePartItems != null && badgeLayerOptions.partIndex < this._basePartItems.length)
+        return this._basePartItems[badgeLayerOptions.partIndex].getComposite(badgeLayerOptions);
+    } else if (this._layerPartItems != null && badgeLayerOptions.partIndex + 1 < this._layerPartItems.length)
+      return this._layerPartItems[badgeLayerOptions.partIndex + 1].getComposite(badgeLayerOptions);
     return null;
   }
-  createGridItem(e) {
-    let t = this._manager?.getXmlWindow("badge_part_item");
-    if (t == null) throw new Error("Failed to create badge part item window.");
-    t.procedure = (r, a) => {
+  createGridItem(badgeEditorPartItem) {
+    let xmlWindow = this._manager?.getXmlWindow("badge_part_item");
+    if (xmlWindow == null) throw new Error("Failed to create badge part item window.");
+    xmlWindow.procedure = (r, a) => {
       this.onPartMouseEvent(r, a);
     };
-    this.setGridItemImage(t, e);
-    return t;
+    this.setGridItemImage(xmlWindow, badgeEditorPartItem);
+    return xmlWindow;
   }
-  setGridItemImage(e, t) {
-    let r = this._layerOptions != null ? t.getComposite(this._layerOptions) : null;
+  setGridItemImage(e, badgeEditorPartItem) {
+    let r = this._layerOptions != null ? badgeEditorPartItem.getComposite(this._layerOptions) : null;
     if (r != null) {
-      let s = e.findChildByName("part");
-      if (s != null) {
-        s.bitmap = new BitmapData(r.width, r.height);
-        s.bitmap.copyPixels(r, r.rect, new FlashPoint());
+      let childByName = e.findChildByName("part");
+      if (childByName != null) {
+        childByName.bitmap = new BitmapData(r.width, r.height);
+        childByName.bitmap.copyPixels(r, r.rect, new FlashPoint());
       }
     }
-    let a = e.findChildByName("selected");
-    if (a != null && this._manager != null) {
-      a.bitmap = this._manager.getButtonImage("badge_part_picker");
-      if (this._layerOptions != null && t.partIndex === this._layerOptions.partIndex) {
-        a.visible = true;
-        this._selectedPartMarker = a;
+    let childByName = e.findChildByName("selected");
+    if (childByName != null && this._manager != null) {
+      childByName.bitmap = this._manager.getButtonImage("badge_part_picker");
+      if (this._layerOptions != null && badgeEditorPartItem.partIndex === this._layerOptions.partIndex) {
+        childByName.visible = true;
+        this._selectedPartMarker = childByName;
       } else {
-        a.visible = false;
+        childByName.visible = false;
       }
     }
   }
-  onPartMouseEvent(e, t) {
-    if (e.type === WindowMouseEvent.OVER && this._selectedItem !== t) {
+  onPartMouseEvent(windowEvent, selectedItem) {
+    if (windowEvent.type === WindowMouseEvent.OVER && this._selectedItem !== selectedItem) {
       let r;
       if (this._selectedItem != null) {
         r = this._selectedItem.findChildByName("background");
@@ -152,7 +152,7 @@ var BadgeSelectPartCtrl = class {
           r.color = 15329761;
         }
       }
-      this._selectedItem = t;
+      this._selectedItem = selectedItem;
       if (this._selectedItem != null) {
         r = this._selectedItem.findChildByName("background");
         if (r != null) {
@@ -164,11 +164,11 @@ var BadgeSelectPartCtrl = class {
         this._parentCtrl?.onPartHover(this);
       }
     }
-    if (e.type === WindowMouseEvent.CLICK) {
+    if (windowEvent.type === WindowMouseEvent.CLICK) {
       if (this._selectedPartMarker != null) {
         this._selectedPartMarker.visible = false;
       }
-      let r = t;
+      let r = selectedItem;
       if (r != null) {
         this._selectedPartMarker = r.findChildByName("selected");
         if (this._selectedPartMarker != null) {

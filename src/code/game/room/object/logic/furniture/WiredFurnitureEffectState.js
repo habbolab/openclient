@@ -28,18 +28,18 @@ var WiredFurnitureEffectState = class WiredFurnitureEffectState {
   _publishedHighlightType = -1;
   _publishedHighlightStrength = NaN;
   _publishedHighlightColor = -1;
-  setTransparency(e, t, r, a, s, o) {
+  setTransparency(e, t, transparencyEasingMode, a, transparencyChangeTime, roomObjectModelController) {
     e |= 0;
-    r |= 0;
-    s |= 0;
+    transparencyEasingMode |= 0;
+    transparencyChangeTime |= 0;
     if (this._hasTransparency && this._transparencyTransitionActive) {
-      this.updateTransparency(s, o);
+      this.updateTransparency(transparencyChangeTime, roomObjectModelController);
     }
     this._hasTransparency = true;
     this._targetTransparency = WiredFurnitureEffectState.clampPercentage(e);
     this._allowClickThrough = !!t;
-    this._transparencyEasingMode = r;
-    o.setObject(
+    this._transparencyEasingMode = transparencyEasingMode;
+    roomObjectModelController.setObject(
       RoomObjectVariableEnum.FURNITURE_WIRED_TRANSPARENCY_DATA,
       new WiredFurnitureTransparencyData(
         this._targetTransparency,
@@ -47,19 +47,23 @@ var WiredFurnitureEffectState = class WiredFurnitureEffectState {
         this._transparencyEasingMode,
       ),
     );
-    if (a || r === FurniTransparencyEasingMode.INSTANT || this._currentTransparency === this._targetTransparency) {
+    if (
+      a ||
+      transparencyEasingMode === FurniTransparencyEasingMode.INSTANT ||
+      this._currentTransparency === this._targetTransparency
+    ) {
       this._currentTransparency = this._targetTransparency;
       this._transparencyTransitionActive = false;
     } else {
       this._startTransparency = this._currentTransparency;
-      this._transparencyChangeTime = s;
+      this._transparencyChangeTime = transparencyChangeTime;
       this._transparencyTransitionActive = true;
     }
-    this.publishTransparency(o);
-    this.publishClickThrough(o);
+    this.publishTransparency(roomObjectModelController);
+    this.publishClickThrough(roomObjectModelController);
   }
-  setHighlight(e, t, r, a, s, o, d, c) {
-    e |= 0;
+  setHighlight(highlightType, t, r, a, s, o, d, roomObjectModelController) {
+    highlightType |= 0;
     t |= 0;
     r |= 0;
     a |= 0;
@@ -67,7 +71,7 @@ var WiredFurnitureEffectState = class WiredFurnitureEffectState {
     d |= 0;
     if (this._hasHighlight) {
       if (this._highlightTransitionActive) {
-        this.updateHighlightStrength(d, c);
+        this.updateHighlightStrength(d, roomObjectModelController);
       } else {
         this._currentHighlightStrength = this.calculateHighlightStrength(d);
       }
@@ -76,7 +80,7 @@ var WiredFurnitureEffectState = class WiredFurnitureEffectState {
       this._highlightAnimationStartTime = d;
     }
     this._hasHighlight = true;
-    this._highlightType = e;
+    this._highlightType = highlightType;
     this._targetHighlightStrength = WiredFurnitureEffectState.clampPercentage(t);
     this._highlightColor = r & 16777215;
     this._highlightAnimationMode = Math.max(
@@ -87,7 +91,7 @@ var WiredFurnitureEffectState = class WiredFurnitureEffectState {
       this._highlightAnimationMode === FurniHighlightAnimationMode.STEADY
         ? Math.max(FurniTransparencyEasingMode.INSTANT, Math.min(s, FurniTransparencyEasingMode.EASE_IN_OUT))
         : FurniTransparencyEasingMode.INSTANT;
-    c.setObject(
+    roomObjectModelController.setObject(
       RoomObjectVariableEnum.FURNITURE_WIRED_HIGHLIGHT_DATA,
       new WiredFurnitureHighlightData(
         this._highlightType,
@@ -114,21 +118,21 @@ var WiredFurnitureEffectState = class WiredFurnitureEffectState {
         this._highlightTransitionActive = true;
       }
     }
-    this.publishHighlightType(c);
-    this.publishHighlightColor(c);
-    this.publishHighlightStrength(this.calculateHighlightStrength(d), c);
+    this.publishHighlightType(roomObjectModelController);
+    this.publishHighlightColor(roomObjectModelController);
+    this.publishHighlightStrength(this.calculateHighlightStrength(d), roomObjectModelController);
   }
-  update(e, t) {
+  update(e, roomObjectModelController) {
     e |= 0;
     if (this._hasTransparency && this._transparencyTransitionActive) {
-      this.updateTransparency(e, t);
+      this.updateTransparency(e, roomObjectModelController);
     }
     if (this._hasHighlight) {
       if (this._highlightTransitionActive) {
-        this.updateHighlightStrength(e, t);
+        this.updateHighlightStrength(e, roomObjectModelController);
       } else {
         if (this._targetHighlightStrength > 0 && this._highlightAnimationMode !== FurniHighlightAnimationMode.STEADY) {
-          this.publishHighlightStrength(this.calculateHighlightStrength(e), t);
+          this.publishHighlightStrength(this.calculateHighlightStrength(e), roomObjectModelController);
         }
       }
     }
@@ -139,7 +143,7 @@ var WiredFurnitureEffectState = class WiredFurnitureEffectState {
     this._hasHighlight = false;
     this._highlightTransitionActive = false;
   }
-  updateTransparency(e, t) {
+  updateTransparency(e, roomObjectModelController) {
     let r = (e - this._transparencyChangeTime) | 0;
     if (r < 0) {
       r = 0;
@@ -151,9 +155,9 @@ var WiredFurnitureEffectState = class WiredFurnitureEffectState {
       this._currentTransparency = this._targetTransparency;
       this._transparencyTransitionActive = false;
     }
-    this.publishTransparency(t);
+    this.publishTransparency(roomObjectModelController);
   }
-  updateHighlightStrength(e, t) {
+  updateHighlightStrength(e, roomObjectModelController) {
     let r = (e - this._highlightChangeTime) | 0;
     if (r < 0) {
       r = 0;
@@ -166,7 +170,7 @@ var WiredFurnitureEffectState = class WiredFurnitureEffectState {
       this._currentHighlightStrength = this._targetHighlightStrength;
       this._highlightTransitionActive = false;
     }
-    this.publishHighlightStrength(this._currentHighlightStrength, t);
+    this.publishHighlightStrength(this._currentHighlightStrength, roomObjectModelController);
   }
   calculateHighlightStrength(e) {
     let t = (e - this._highlightAnimationStartTime) | 0;
@@ -180,35 +184,41 @@ var WiredFurnitureEffectState = class WiredFurnitureEffectState {
         return this._currentHighlightStrength;
     }
   }
-  publishTransparency(e) {
+  publishTransparency(roomObjectModelController) {
     if (this._publishedTransparency !== this._currentTransparency) {
       this._publishedTransparency = this._currentTransparency;
-      e.setNumber(RoomObjectVariableEnum.FURNITURE_WIRED_TRANSPARENCY, this._currentTransparency);
+      roomObjectModelController.setNumber(
+        RoomObjectVariableEnum.FURNITURE_WIRED_TRANSPARENCY,
+        this._currentTransparency,
+      );
     }
   }
-  publishClickThrough(e) {
+  publishClickThrough(roomObjectModelController) {
     let t = this._allowClickThrough ? 1 : 0;
     if (this._publishedClickThrough !== t) {
       this._publishedClickThrough = t;
-      e.setNumber(RoomObjectVariableEnum.FURNITURE_WIRED_CLICK_THROUGH, t);
+      roomObjectModelController.setNumber(RoomObjectVariableEnum.FURNITURE_WIRED_CLICK_THROUGH, t);
     }
   }
-  publishHighlightType(e) {
+  publishHighlightType(roomObjectModelController) {
     if (this._publishedHighlightType !== this._highlightType) {
       this._publishedHighlightType = this._highlightType;
-      e.setNumber(RoomObjectVariableEnum.FURNITURE_WIRED_HIGHLIGHT_TYPE, this._highlightType);
+      roomObjectModelController.setNumber(RoomObjectVariableEnum.FURNITURE_WIRED_HIGHLIGHT_TYPE, this._highlightType);
     }
   }
-  publishHighlightStrength(e, t) {
-    if (this._publishedHighlightStrength !== e) {
-      this._publishedHighlightStrength = e;
-      t.setNumber(RoomObjectVariableEnum.FURNITURE_WIRED_HIGHLIGHT_STRENGTH, e);
+  publishHighlightStrength(publishedHighlightStrength, roomObjectModelController) {
+    if (this._publishedHighlightStrength !== publishedHighlightStrength) {
+      this._publishedHighlightStrength = publishedHighlightStrength;
+      roomObjectModelController.setNumber(
+        RoomObjectVariableEnum.FURNITURE_WIRED_HIGHLIGHT_STRENGTH,
+        publishedHighlightStrength,
+      );
     }
   }
-  publishHighlightColor(e) {
+  publishHighlightColor(roomObjectModelController) {
     if (this._publishedHighlightColor !== this._highlightColor) {
       this._publishedHighlightColor = this._highlightColor;
-      e.setNumber(RoomObjectVariableEnum.FURNITURE_WIRED_HIGHLIGHT_COLOR, this._highlightColor);
+      roomObjectModelController.setNumber(RoomObjectVariableEnum.FURNITURE_WIRED_HIGHLIGHT_COLOR, this._highlightColor);
     }
   }
   static ease(e, t) {

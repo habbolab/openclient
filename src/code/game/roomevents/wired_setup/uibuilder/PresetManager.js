@@ -1,6 +1,6 @@
 var PresetManager = class {
-  constructor(e) {
-    this._roomEvents = e;
+  constructor(roomEvents) {
+    this._roomEvents = roomEvents;
   }
   static {
     __name(this, "PresetManager");
@@ -80,38 +80,38 @@ var PresetManager = class {
   createHorizontalSectionListPreset(e) {
     return this.createPreset(HorizontalSectionListPreset, e);
   }
-  createPaddedContainerPreset(e, t, r, a, s, o = null, d = false) {
-    return this.createPreset(PaddedContainerPreset, e, t, r, a, s, o, d);
+  createPaddedContainerPreset(wiredUIPreset, t, r, a, s, o = null, d = false) {
+    return this.createPreset(PaddedContainerPreset, wiredUIPreset, t, r, a, s, o, d);
   }
-  createContainerButtonPreset(e, t, r = true) {
-    return this.createPreset(ContainerButtonPreset, e, t, r);
+  createContainerButtonPreset(wiredUIPreset, callback, r = true) {
+    return this.createPreset(ContainerButtonPreset, wiredUIPreset, callback, r);
   }
-  createSurroundingBorderContainerPreset(e, t, r, a, s) {
-    return this.createPaddedContainerPreset(e, t, r, a, s, this.wiredStyle.createSurroundingBorder());
+  createSurroundingBorderContainerPreset(wiredUIPreset, t, r, a, s) {
+    return this.createPaddedContainerPreset(wiredUIPreset, t, r, a, s, this.wiredStyle.createSurroundingBorder());
   }
-  createCenteredContainerPreset(e, t, r = null) {
-    return this.createPreset(CenteredContainerPreset, e, t, r);
+  createCenteredContainerPreset(wiredUIPreset, t, r = null) {
+    return this.createPreset(CenteredContainerPreset, wiredUIPreset, t, r);
   }
-  createText(e, t = TextParam.DEFAULT) {
-    return this.createPreset(TextPreset, e, t);
+  createText(e, textParam = TextParam.DEFAULT) {
+    return this.createPreset(TextPreset, e, textParam);
   }
-  createHtml(e, t) {
-    return this.createPreset(HtmlPreset, e, t);
+  createHtml(e, htmlTextParam) {
+    return this.createPreset(HtmlPreset, e, htmlTextParam);
   }
-  createTextInput(e) {
-    return this.createPreset(TextInputPreset, e);
+  createTextInput(textInputParam) {
+    return this.createPreset(TextInputPreset, textInputParam);
   }
-  createNumberInput(e) {
-    return this.createPreset(NumberInputPreset, e);
+  createNumberInput(numberInputParam) {
+    return this.createPreset(NumberInputPreset, numberInputParam);
   }
-  createDropdown(e) {
-    return this.createPreset(DropdownPreset, e);
+  createDropdown(dropdownParam) {
+    return this.createPreset(DropdownPreset, dropdownParam);
   }
   createHierarchicalDropdownPreset(e = null) {
     return this.createPreset(HierarchicalDropdownPreset, e);
   }
-  createMiniIconDropdownPreset(e, t, r) {
-    return this.createPreset(MiniIconDropdownPreset, e, t, r);
+  createMiniIconDropdownPreset(dropdownParam, t, r) {
+    return this.createPreset(MiniIconDropdownPreset, dropdownParam, t, r);
   }
   createActionDelaySection() {
     return this.createPreset(ActionDelaySection);
@@ -119,23 +119,23 @@ var PresetManager = class {
   createInputSourceControlPreset(e, t, r = false) {
     return this.createPreset(InputSourceControlPreset, e, t, r);
   }
-  createValueOrVariableInput(e, t = -1) {
-    return this.createPreset(ValueOrVariableInputPreset, e, t);
+  createValueOrVariableInput(callback, t = -1) {
+    return this.createPreset(ValueOrVariableInputPreset, callback, t);
   }
-  createValueOrVariablePopup(e, t, r, a, s = null, o = false, d = null) {
-    return this.createPreset(ValueOrVariablePopupPreset, e, t, r, a, s, o, d);
+  createValueOrVariablePopup(windowModel, t, r, a, s = null, o = false, d = null) {
+    return this.createPreset(ValueOrVariablePopupPreset, windowModel, t, r, a, s, o, d);
   }
   createVariablePicker(e = null, t = null) {
     return this.createPreset(VariablePickerPreset, e, t);
   }
-  createNamedNumberInput(e, t, r = false) {
-    return this.createPreset(NamedNumberInputPreset, e, t, r);
+  createNamedNumberInput(numberInputParam, t, r = false) {
+    return this.createPreset(NamedNumberInputPreset, numberInputParam, t, r);
   }
-  createNamedTextInput(e, t, r = false) {
-    return this.createPreset(NamedTextInputPreset, e, t, r);
+  createNamedTextInput(textInputParam, t, r = false) {
+    return this.createPreset(NamedTextInputPreset, textInputParam, t, r);
   }
-  createNamedDropdown(e, t, r = false) {
-    return this.createPreset(NamedDropdownPreset, e, t, r);
+  createNamedDropdown(dropdownParam, t, r = false) {
+    return this.createPreset(NamedDropdownPreset, dropdownParam, t, r);
   }
   createTextArea(e, t = null) {
     return this.createPreset(TextAreaPreset, e, t);
@@ -149,17 +149,17 @@ var PresetManager = class {
   createChronoMaskFilter(e, t = 1) {
     return this.createPreset(ChronoMaskFilterPreset, e, t);
   }
-  createScrollList(e, t, r = false) {
-    return this.createPreset(ScrollListPreset, e, t, r);
+  createScrollList(e, listScrollParams, r = false) {
+    return this.createPreset(ScrollListPreset, e, listScrollParams, r);
   }
-  createButton(e, t, r = 0) {
-    return this.createPreset(ButtonPreset, e, t, r);
+  createButton(e, callback, r = 0) {
+    return this.createPreset(ButtonPreset, e, callback, r);
   }
   createButtonRow(e) {
     return this.createPreset(ButtonRowPreset, e);
   }
-  createAssetButtonPreset(e, t, r) {
-    return this.createPreset(AssetButtonPreset, e, t, r);
+  createAssetButtonPreset(e, t, callback) {
+    return this.createPreset(AssetButtonPreset, e, t, callback);
   }
   createAssetButtonRow(e) {
     return this.createPreset(AssetButtonRowPreset, e);
@@ -173,40 +173,40 @@ var PresetManager = class {
   createAvatarImagePreset() {
     return this.createPreset(AvatarImagePreset);
   }
-  createIconButtonPreset(e, t) {
-    return this.createPreset(IconButtonPreset, e, t);
+  createIconButtonPreset(e, callback) {
+    return this.createPreset(IconButtonPreset, e, callback);
   }
-  createMiniAssetIconButtonPreset(e, t, r) {
+  createMiniAssetIconButtonPreset(e, t, callback) {
     return this.wiredStyle.isVolter
-      ? this.createPreset(VolterMiniAssetIconButtonPreset, e, t, r)
-      : this.createPreset(PressedButtonMiniAssetIconButtonPreset, e, t, r);
+      ? this.createPreset(VolterMiniAssetIconButtonPreset, e, t, callback)
+      : this.createPreset(PressedButtonMiniAssetIconButtonPreset, e, t, callback);
   }
   createBitmapViewPreset(e = false) {
     return this.createPreset(BitmapViewPreset, e);
   }
-  createFloorDrawingPreset(e) {
-    return this.createPreset(FloorDrawingPreset, e);
+  createFloorDrawingPreset(callback) {
+    return this.createPreset(FloorDrawingPreset, callback);
   }
-  createFloorEditorPreset(e, t) {
-    return this.createPreset(FloorEditorPreset, e, t);
+  createFloorEditorPreset(assetButtonRowPreset, floorDrawingPreset) {
+    return this.createPreset(FloorEditorPreset, assetButtonRowPreset, floorDrawingPreset);
   }
   createLevelXpPreview(e) {
     return this.createPreset(LevelXpPreviewPreset, e);
   }
-  createVariableFxVisualizationSettingsPreset(e) {
-    return this.createPreset(VariableFxVisualizationSettingsPreset, e);
+  createVariableFxVisualizationSettingsPreset(variableFxEditorStateListener) {
+    return this.createPreset(VariableFxVisualizationSettingsPreset, variableFxEditorStateListener);
   }
-  createVariableFxValueRangePreset(e) {
-    return this.createPreset(VariableFxValueRangePreset, e);
+  createVariableFxValueRangePreset(variableFxEditorStateListener) {
+    return this.createPreset(VariableFxValueRangePreset, variableFxEditorStateListener);
   }
-  createVariableFxVisibilitySettingsPreset(e) {
-    return this.createPreset(VariableFxVisibilitySettingsPreset, e);
+  createVariableFxVisibilitySettingsPreset(variableFxEditorStateListener) {
+    return this.createPreset(VariableFxVisibilitySettingsPreset, variableFxEditorStateListener);
   }
-  createVariableFxAdvancedRangePreset(e) {
-    return this.createPreset(VariableFxAdvancedRangePreset, e);
+  createVariableFxAdvancedRangePreset(variableFxEditorStateListener) {
+    return this.createPreset(VariableFxAdvancedRangePreset, variableFxEditorStateListener);
   }
-  createVariableFxAudienceVariablePopup(e) {
-    return this.createPreset(VariableFxAudienceVariablePopup, e);
+  createVariableFxAudienceVariablePopup(callback) {
+    return this.createPreset(VariableFxAudienceVariablePopup, callback);
   }
   createVariableFxPreview() {
     return this.createPreset(VariableFxPreviewPreset);
@@ -214,44 +214,45 @@ var PresetManager = class {
   createVariableFxPreviewPreset(e, t) {
     return this.createPreset(VariableFxPreviewBlockPreset, e, t);
   }
-  createVariableFxVariableOverrideRowPreset(e, t) {
-    return this.createPreset(VariableFxVariableOverrideRowPreset, e, t);
+  createVariableFxVariableOverrideRowPreset(e, callback) {
+    return this.createPreset(VariableFxVariableOverrideRowPreset, e, callback);
   }
   createSubVariableCreator(e, t) {
     return this.createPreset(SubVariableCreatorPreset, e, t);
   }
-  createTextualButtonPreset(e, t) {
-    return this.createPreset(TextualButtonPreset, e, t);
+  createTextualButtonPreset(e, callback) {
+    return this.createPreset(TextualButtonPreset, e, callback);
   }
-  createHeaderPreset(e, t, r, a, s, o, d, c = null) {
-    if (this.wiredStyle.isVolter) return this.createPreset(VolterHeaderPreset, e, t, r, a, s, o, d, c);
+  createHeaderPreset(e, t, r, a, s, o, d, sourceTypeSelectorParam = null) {
+    if (this.wiredStyle.isVolter)
+      return this.createPreset(VolterHeaderPreset, e, t, r, a, s, o, d, sourceTypeSelectorParam);
     if (this.wiredStyle.name === IlluminaWiredStyle.NAME)
-      return this.createPreset(IlluminaHeaderPreset, e, t, r, a, s, o, d, c);
+      return this.createPreset(IlluminaHeaderPreset, e, t, r, a, s, o, d, sourceTypeSelectorParam);
     throw new Error("Header preset for unsupported style");
   }
-  createRadioButton(e, t = false) {
-    return this.createPreset(RadioButtonPreset, e, t);
+  createRadioButton(radioButtonParam, t = false) {
+    return this.createPreset(RadioButtonPreset, radioButtonParam, t);
   }
-  createRadioGroup(e, t = null, r = 1) {
-    return this.createPreset(RadioGroupPreset, e, t, r);
+  createRadioGroup(e, callback = null, r = 1) {
+    return this.createPreset(RadioGroupPreset, e, callback, r);
   }
-  createCheckboxOption(e, t = false) {
-    return this.createPreset(CheckboxOptionPreset, e, t);
+  createCheckboxOption(checkboxOptionParam, t = false) {
+    return this.createPreset(CheckboxOptionPreset, checkboxOptionParam, t);
   }
-  createCheckboxGroup(e, t = null, r = 1) {
-    return this.createPreset(CheckboxGroupPreset, e, t, r);
+  createCheckboxGroup(e, callback = null, r = 1) {
+    return this.createPreset(CheckboxGroupPreset, e, callback, r);
   }
-  createSection(e, t, r = null) {
-    return this.createPreset(SectionPreset, e, t, r);
+  createSection(e, wiredUIPreset, sectionParam = null) {
+    return this.createPreset(SectionPreset, e, wiredUIPreset, sectionParam);
   }
-  createBorderSection(e, t, r = null) {
-    return this.createPreset(BorderSection, e, t, r);
+  createBorderSection(e, wiredUIPreset, sectionParam = null) {
+    return this.createPreset(BorderSection, e, wiredUIPreset, sectionParam);
   }
-  createSourceTypeSelector(e) {
-    return this.createPreset(SourceTypeSelectorPreset, e);
+  createSourceTypeSelector(sourceTypeSelectorParam) {
+    return this.createPreset(SourceTypeSelectorPreset, sourceTypeSelectorParam);
   }
-  createCollapseExpandSectionButton(e = null, t = true) {
-    return this.createPreset(CollapseExpandSectionButtonPreset, e, t);
+  createCollapseExpandSectionButton(callback = null, t = true) {
+    return this.createPreset(CollapseExpandSectionButtonPreset, callback, t);
   }
   createBitmapWrapperPreset(e) {
     return this.createPreset(StaticBitmapAssetWrapperPreset, e);
@@ -268,19 +269,19 @@ var PresetManager = class {
   createSliderPreset(e = 0, t = 1, r = 0) {
     return this.createPreset(SliderPreset, e, t, r);
   }
-  createSliderSection(e, t, r, a = 0, s = 1, o = 0, d = true, c = null, f = null) {
-    return this.createPreset(SliderSection, e, t, r, a, s, o, d, c, f);
+  createSliderSection(e, t, r, a = 0, s = 1, o = 0, d = true, sectionParam = null, f = null) {
+    return this.createPreset(SliderSection, e, t, r, a, s, o, d, sectionParam, f);
   }
   createFooterPreset(e, t) {
     return this.createPreset(FooterPreset, e, t);
   }
-  createFramePreset(e, t, r = null, a = -1, s = false, o = false, d = null) {
+  createFramePreset(e, callback, r = null, a = -1, s = false, o = false, listScrollParams = null) {
     return this.wiredStyle.useInnerBorder
-      ? this.createPreset(InnerBorderFramePreset, e, t, r, a, s)
-      : this.createPreset(FramePreset, e, t, r, a, s, o, d);
+      ? this.createPreset(InnerBorderFramePreset, e, callback, r, a, s)
+      : this.createPreset(FramePreset, e, callback, r, a, s, o, listScrollParams);
   }
-  createValueOrVariableSection(e, t, r, a, s, o = false, d = -1, c = null) {
-    return this.createPreset(ValueOrVariableSection, e, t, r, a, s, o, d, c);
+  createValueOrVariableSection(e, t, r, a, s, o = false, d = -1, callback = null) {
+    return this.createPreset(ValueOrVariableSection, e, t, r, a, s, o, d, callback);
   }
   createChooseVariableSection(e = -1, t = null, r = null, a = null, s = null) {
     return this.createPreset(ChooseVariableSection, e, t, r, a, s);
@@ -288,11 +289,11 @@ var PresetManager = class {
   createPlaceholderNameSection(e, t) {
     return this.createPreset(PlaceholderNameSection, e, t);
   }
-  createInputSourceSection(e, t, r = null, a = false) {
-    return this.createPreset(InputSourceSection, e, t, r, a);
+  createInputSourceSection(e, inputSourceControlPreset, r = null, a = false) {
+    return this.createPreset(InputSourceSection, e, inputSourceControlPreset, r, a);
   }
-  createMenuPreset(e, t) {
-    return this.createPreset(MenuPreset, e, t);
+  createMenuPreset(e, windowModel) {
+    return this.createPreset(MenuPreset, e, windowModel);
   }
   createAdvancedSettingsWrapperPreset(e, t) {
     return this.createPreset(AdvancedSettingsWrapperPreset, e, t);
@@ -312,23 +313,23 @@ var PresetManager = class {
   createChestItemIconPreviewerPreset() {
     return this.createPreset(ChestItemIconPreviewerPreset);
   }
-  createClickableBitmapViewPreset(e) {
-    return this.createPreset(ClickableBitmapViewPreset, e);
+  createClickableBitmapViewPreset(callback) {
+    return this.createPreset(ClickableBitmapViewPreset, callback);
   }
-  createColorPalette(e, t = null) {
-    return this.createPreset(ColorPalettePreset, e, t);
+  createColorPalette(e, callback = null) {
+    return this.createPreset(ColorPalettePreset, e, callback);
   }
-  createVariableLeaderboardColumnRowPreset(e, t) {
-    return this.createPreset(VariableLeaderboardColumnRowPreset, e, t);
+  createVariableLeaderboardColumnRowPreset(e, callback) {
+    return this.createPreset(VariableLeaderboardColumnRowPreset, e, callback);
   }
-  createVariableLeaderboardColumnsPreset(e) {
-    return this.createPreset(VariableLeaderboardColumnsPreset, e);
+  createVariableLeaderboardColumnsPreset(callback) {
+    return this.createPreset(VariableLeaderboardColumnsPreset, callback);
   }
   createVariableLeaderboardLocationPreset() {
     return this.createPreset(VariableLeaderboardLocationPreset);
   }
-  createVariableLeaderboardMultiVariablePreset(e) {
-    return this.createPreset(VariableLeaderboardMultiVariablePreset, e);
+  createVariableLeaderboardMultiVariablePreset(callback) {
+    return this.createPreset(VariableLeaderboardMultiVariablePreset, callback);
   }
   createMessageEditor(e, t, r, a, s, o = null) {
     return this.createPreset(MessageEditorPreset, e, t, r, a, s, o);
@@ -348,14 +349,14 @@ var PresetManager = class {
   createLinkDataframeSend(e) {
     return this.createPreset(LinkDataframeSendPreset, e);
   }
-  createLinkDataframeSendRow(e, t, r) {
-    return this.createPreset(LinkDataframeSendRowPreset, e, t, r);
+  createLinkDataframeSendRow(e, callback, r) {
+    return this.createPreset(LinkDataframeSendRowPreset, e, callback, r);
   }
   createLinkDataframeReceive() {
     return this.createPreset(LinkDataframeReceivePreset);
   }
-  createLinkDataframeReceiveRow(e, t) {
-    return this.createPreset(LinkDataframeReceiveRowPreset, e, t);
+  createLinkDataframeReceiveRow(e, callback) {
+    return this.createPreset(LinkDataframeReceiveRowPreset, e, callback);
   }
   createItemTypeSelectionPreset() {
     return this.createPreset(ItemTypeSelectionPreset);
@@ -363,17 +364,17 @@ var PresetManager = class {
   createItemTypeSelectionSection() {
     return this.createPreset(ItemTypeSelectionSection);
   }
-  createNodeOverviewPreset(e, t = null) {
-    return this.createPreset(NodeOverviewPreset, e, t);
+  createNodeOverviewPreset(e, callback = null) {
+    return this.createPreset(NodeOverviewPreset, e, callback);
   }
   get wiredStyle() {
     return this._roomEvents.wiredCtrl.wiredStyle;
   }
   createLayout(e) {
     if (this._presetTemplates.hasKey(e)) return this._presetTemplates.getValue(e).clone();
-    let t = this._roomEvents.getXmlWindow(e);
-    if (t == null) throw new Error(`Missing wired layout: ${e}`);
-    this._presetTemplates.add(e, t);
-    return t.clone();
+    let xmlWindow = this._roomEvents.getXmlWindow(e);
+    if (xmlWindow == null) throw new Error(`Missing wired layout: ${e}`);
+    this._presetTemplates.add(e, xmlWindow);
+    return xmlWindow.clone();
   }
 };

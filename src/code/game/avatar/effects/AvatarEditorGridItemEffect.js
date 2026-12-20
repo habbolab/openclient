@@ -6,23 +6,23 @@ var AvatarEditorGridItemEffect = class {
   _bGCOLOR;
   _isSelected = false;
   _effectData;
-  constructor(e, t, r) {
-    let a = r.getAssetByName("avatar_editor_effect_griditem_xml");
-    this._window = t.buildFromXML(a.content);
+  constructor(effectData, windowManagerComponent, assetLibraryCollection) {
+    let assetByName = assetLibraryCollection.getAssetByName("avatar_editor_effect_griditem_xml");
+    this._window = windowManagerComponent.buildFromXML(assetByName.content);
     this._bGCOLOR = this._window.findChildByTag("BG_COLOR");
-    this._effectData = e;
-    if (e != null) {
-      this.bitmap = e.icon;
-      this.amount = e.amountInInventory;
-      if (e.isPermanent) {
-        this.setSecondsLeft(e.duration, e.duration);
+    this._effectData = effectData;
+    if (effectData != null) {
+      this.bitmap = effectData.icon;
+      this.amount = effectData.amountInInventory;
+      if (effectData.isPermanent) {
+        this.setSecondsLeft(effectData.duration, effectData.duration);
       } else {
-        if (e.isActive) {
-          this.setSecondsLeft(e.secondsLeft, e.duration);
+        if (effectData.isActive) {
+          this.setSecondsLeft(effectData.secondsLeft, effectData.duration);
         }
       }
     } else {
-      this.bitmap = t.assets.getAssetByName("avatar_editor_generic_remove_selection")?.content;
+      this.bitmap = windowManagerComponent.assets.getAssetByName("avatar_editor_generic_remove_selection")?.content;
       this.amount = 1;
     }
     this.selected = false;
@@ -35,38 +35,38 @@ var AvatarEditorGridItemEffect = class {
   get window() {
     return this._window;
   }
-  set selected(e) {
-    this._isSelected = e;
+  set selected(isSelected) {
+    this._isSelected = isSelected;
     if (this._bGCOLOR != null) {
       this._bGCOLOR.visible = this._isSelected;
       this._bGCOLOR.blend = 1;
     }
   }
-  set bitmap(e) {
-    let t = this._window.findChildByName("bitmap");
-    if (t != null) {
-      t.bitmap = e;
+  set bitmap(bitmapData) {
+    let childByName = this._window.findChildByName("bitmap");
+    if (childByName != null) {
+      childByName.bitmap = bitmapData;
     }
   }
   set amount(e) {
-    let t = this._window.findChildByName("effect_amount_bg1");
-    let r = this._window.findChildByName("effect_amount");
-    if (t != null) {
-      t.visible = e > 1;
+    let childByName = this._window.findChildByName("effect_amount_bg1");
+    let childByName2 = this._window.findChildByName("effect_amount");
+    if (childByName != null) {
+      childByName.visible = e > 1;
     }
-    if (r != null) {
-      r.text = e.toString();
+    if (childByName2 != null) {
+      childByName2.text = e.toString();
     }
   }
   setSecondsLeft(e, t) {
-    let r = this._window.findChildByName("duration_container");
-    let a = this._window.findChildByName("progress_bar");
-    if (r == null || a == null) return;
-    r.visible = true;
-    let s = new BitmapData(a.width, a.height, false, 0);
-    let o = new FlashRectangle(0, 0, Math.trunc(s.width * (Number(e) / t)), s.height);
-    s.fillRect(o, 2146080);
-    a.bitmap = s;
+    let childByName = this._window.findChildByName("duration_container");
+    let childByName2 = this._window.findChildByName("progress_bar");
+    if (childByName == null || childByName2 == null) return;
+    childByName.visible = true;
+    let bitmapData = new BitmapData(childByName2.width, childByName2.height, false, 0);
+    let flashRectangle = new FlashRectangle(0, 0, Math.trunc(bitmapData.width * (Number(e) / t)), bitmapData.height);
+    bitmapData.fillRect(flashRectangle, 2146080);
+    childByName2.bitmap = bitmapData;
   }
   onMouseOut = __name((e) => {
     if (!this._isSelected && this._bGCOLOR != null) {

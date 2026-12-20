@@ -1,9 +1,9 @@
 var InstantMessageRegistryItem = class {
-  constructor(e, t, r, a) {
-    this.index = e;
-    this.userId = t;
-    this.userName = r;
-    this.text = a;
+  constructor(index, userId, userName, text) {
+    this.index = index;
+    this.userId = userId;
+    this.userName = userName;
+    this.text = text;
     this._chatTime = new Date();
   }
   static {

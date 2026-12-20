@@ -72,7 +72,9 @@ var createBoxBlurFilter = class extends FilterExport {
     let r = (e - 1) / 2;
     let a = Math.ceil(r) - 1;
     let s = Math.floor((r - a) * 255) / 255;
-    let o = new UniformGroupExport({ uBlur: { value: [t ? 1 : 0, t ? 0 : 1, e, s], type: "vec4<f32>" } });
+    let uniformGroupExport = new UniformGroupExport({
+      uBlur: { value: [t ? 1 : 0, t ? 0 : 1, e, s], type: "vec4<f32>" },
+    });
     super({
       glProgram: GlProgramExport.from({
         vertex: filterVertexSource,
@@ -84,12 +86,12 @@ var createBoxBlurFilter = class extends FilterExport {
         vertex: { source: boxBlurWgslSource, entryPoint: "mainVertex" },
         fragment: { source: boxBlurWgslSource, entryPoint: "mainFragment" },
       }),
-      resources: { blurUniforms: o },
+      resources: { blurUniforms: uniformGroupExport },
       padding: 0,
       resolution: 1,
       antialias: "off",
     });
-    this._uniforms = o;
+    this._uniforms = uniformGroupExport;
   }
   destroy(e = false) {
     if (!this._destroyed) {

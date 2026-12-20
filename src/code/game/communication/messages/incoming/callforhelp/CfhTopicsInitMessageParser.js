@@ -11,11 +11,11 @@ var CfhTopicsInitMessageParser = class {
     this.callForHelpCategories = null;
     return true;
   }
-  parse(e) {
+  parse(wrapper) {
     this._disposed = false;
     this.callForHelpCategories = [];
-    let t = e.readInteger();
-    for (let r = 0; r < t; r++) this.callForHelpCategories.push(new CallForHelpCategoryData(e));
+    let count = wrapper.readInteger();
+    for (let i = 0; i < count; i++) this.callForHelpCategories.push(new CallForHelpCategoryData(wrapper));
     return true;
   }
 };

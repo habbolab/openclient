@@ -1,6 +1,6 @@
 var OfferController = class {
-  constructor(e) {
-    this._catalog = e;
+  constructor(catalog) {
+    this._catalog = catalog;
     this._catalog?.connection?.addMessageEvent(new TargetedOfferEvent(this.onTargetedOffer));
     this._catalog?.connection?.addMessageEvent(new TargetedOfferNotFoundEvent(this.onTargetedOfferNotFound));
     this._catalog?.events.addEventListener?.(PurseUpdateEvent.CATALOG_PURSE_UPDATE, this.onPurseUpdate);
@@ -35,66 +35,70 @@ var OfferController = class {
   productDataReady() {
     this._catalog?.connection?.send(new GetNextTargetedOfferComposer());
   }
-  onHabboMallOffer(e) {
-    if (e.trackingState !== TargetedOfferTrackingState.REJECTED)
-      switch (e.trackingState) {
+  onHabboMallOffer(mallOffer) {
+    if (mallOffer.trackingState !== TargetedOfferTrackingState.REJECTED)
+      switch (mallOffer.trackingState) {
         case 0:
         case TargetedOfferTrackingState.PREVIEWED:
         case TargetedOfferTrackingState.SELECTED:
-          this.maximizeMallOffer(e);
+          this.maximizeMallOffer(mallOffer);
           break;
         default:
-          this.minimizeMallOffer(e);
+          this.minimizeMallOffer(mallOffer);
           break;
       }
   }
-  maximizeMallOffer(e) {
+  maximizeMallOffer(mallOffer) {
     if (this._mallOfferDialogView == null) {
       this.destroyView();
-      this._mallOfferDialogView = new MallOfferDialogView(this, e);
+      this._mallOfferDialogView = new MallOfferDialogView(this, mallOffer);
       this._catalog?.connection?.send(
-        new ShopTargetedOfferViewedComposer(e.targetedOfferId, TargetedOfferTrackingState.PREVIEWED),
+        new ShopTargetedOfferViewedComposer(mallOffer.targetedOfferId, TargetedOfferTrackingState.PREVIEWED),
       );
     }
   }
-  minimizeMallOffer(e, t = false) {
+  minimizeMallOffer(mallOffer, t = false) {
     this.destroyView();
-    this._extension = new MallOfferMinimizedView(this, e);
+    this._extension = new MallOfferMinimizedView(this, mallOffer);
   }
-  onHabboMallOfferOpened(e) {
+  onHabboMallOfferOpened(mallOffer) {
     this._catalog?.connection?.send(
-      new ShopTargetedOfferViewedComposer(e.targetedOfferId, TargetedOfferTrackingState.OFFER_OPENED),
+      new ShopTargetedOfferViewedComposer(mallOffer.targetedOfferId, TargetedOfferTrackingState.OFFER_OPENED),
     );
     this._catalog?.openCreditsHabblet();
-    this.minimizeMallOffer(e);
+    this.minimizeMallOffer(mallOffer);
   }
-  onHabboMallOfferClosed(e) {
+  onHabboMallOfferClosed(mallOffer) {
     this._catalog?.connection?.send(
-      new ShopTargetedOfferViewedComposer(e.targetedOfferId, TargetedOfferTrackingState.MINIMIZED),
+      new ShopTargetedOfferViewedComposer(mallOffer.targetedOfferId, TargetedOfferTrackingState.MINIMIZED),
     );
-    this.minimizeMallOffer(e);
+    this.minimizeMallOffer(mallOffer);
   }
-  minimizeOffer(e) {
+  minimizeOffer(targetedOffer) {
     this.destroyView();
-    this._extension = new TargetedOfferMinimizedView(this, e);
-    this._catalog?.connection?.send(new SetTargetedOfferStateComposer(e.id, TargetedOfferTrackingState.MINIMIZED));
+    this._extension = new TargetedOfferMinimizedView(this, targetedOffer);
+    this._catalog?.connection?.send(
+      new SetTargetedOfferStateComposer(targetedOffer.id, TargetedOfferTrackingState.MINIMIZED),
+    );
   }
-  maximizeOffer(e) {
-    if (this._offerDialog != null || (this.destroyView(), e.isExpired())) return;
-    let t = this.getLayoutOverride(e);
-    this._offerDialog = new TargetedOfferDialogView(this, e);
-    if (t.length > 0 && this._catalog?.assets.hasAsset(t)) {
-      this._offerDialog.buildWindow(t);
+  maximizeOffer(targetedOffer) {
+    if (this._offerDialog != null || (this.destroyView(), targetedOffer.isExpired())) return;
+    let layoutOverride = this.getLayoutOverride(targetedOffer);
+    this._offerDialog = new TargetedOfferDialogView(this, targetedOffer);
+    if (layoutOverride.length > 0 && this._catalog?.assets.hasAsset(layoutOverride)) {
+      this._offerDialog.buildWindow(layoutOverride);
     } else {
       this._offerDialog.buildWindow("targeted_offer_dialog_xml");
     }
-    this._catalog?.connection?.send(new SetTargetedOfferStateComposer(e.id, TargetedOfferTrackingState.OFFER_OPENED));
+    this._catalog?.connection?.send(
+      new SetTargetedOfferStateComposer(targetedOffer.id, TargetedOfferTrackingState.OFFER_OPENED),
+    );
   }
-  purchaseTargetedOffer(e, t) {
-    this._catalog?.connection?.send(new PurchaseTargetedOfferComposer(e.id, t));
-    e.purchased(t);
-    if (e.purchaseLimit > 0) {
-      this.minimizeOffer(e);
+  purchaseTargetedOffer(targetedOffer, t) {
+    this._catalog?.connection?.send(new PurchaseTargetedOfferComposer(targetedOffer.id, t));
+    targetedOffer.purchased(t);
+    if (targetedOffer.purchaseLimit > 0) {
+      this.minimizeOffer(targetedOffer);
     } else {
       this.destroyView();
     }
@@ -102,21 +106,21 @@ var OfferController = class {
   sendLogEvent(e, t = "") {
     this._catalog?.connection?.send(new EventLogMessageComposer("TargetedOffers", "FLASH.UNKNOWN", e, t));
   }
-  purchaseCredits(e) {
-    this.sendLogEvent(TargetedOfferLogEventEnum.TARGETED_OFFER_OPEN_CREDITS_PAGE_CLICKED, e.identifier);
+  purchaseCredits(targetedOffer) {
+    this.sendLogEvent(TargetedOfferLogEventEnum.TARGETED_OFFER_OPEN_CREDITS_PAGE_CLICKED, targetedOffer.identifier);
     this._catalog?.openCreditsHabblet();
   }
-  attachExtension(e) {
+  attachExtension(windowModel) {
     this._catalog?.toolbar?.extensionView?.attachExtension(
       ToolbarDisplayExtensionIds.TARGETED_OFFER,
-      e,
+      windowModel,
       ExtensionFixedSlotsEnum.SLOT_TARGETED_OFFER,
     );
   }
-  showConfirmation(e, t) {
+  showConfirmation(targetedOffer, t) {
     if (this._confirmWindow == null) {
       this.destroyView();
-      this._confirmWindow = new TargetedOfferPurchaseConfirmationView(this, e, t);
+      this._confirmWindow = new TargetedOfferPurchaseConfirmationView(this, targetedOffer, t);
     }
   }
   destroyView() {
@@ -151,7 +155,7 @@ var OfferController = class {
   onPurseUpdate = __name(() => {
     this._offerDialog?.updateButtonStates();
   }, "onPurseUpdate");
-  getLayoutOverride(e) {
-    return this._catalog?.getProperty(`targeted.offer.override.layout.${e.id}`) ?? "";
+  getLayoutOverride(targetedOffer) {
+    return this._catalog?.getProperty(`targeted.offer.override.layout.${targetedOffer.id}`) ?? "";
   }
 };

@@ -9,17 +9,17 @@ var initBuildRectangle = __esm(() => {
       let t = i;
       let r = t.x;
       let a = t.y;
-      let s = t.width;
-      let o = t.height;
-      return s > 0 && o > 0
+      let width = t.width;
+      let height = t.height;
+      return width > 0 && height > 0
         ? ((e[0] = r),
           (e[1] = a),
-          (e[2] = r + s),
+          (e[2] = r + width),
           (e[3] = a),
-          (e[4] = r + s),
-          (e[5] = a + o),
+          (e[4] = r + width),
+          (e[5] = a + height),
           (e[6] = r),
-          (e[7] = a + o),
+          (e[7] = a + height),
           true)
         : false;
     },

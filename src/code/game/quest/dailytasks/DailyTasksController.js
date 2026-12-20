@@ -1,7 +1,7 @@
 var DailyTasksController = class DailyTasksController extends Component {
-  constructor(t, r, a = 0, s = null) {
-    super(r, a, s);
-    this._questEngine = t;
+  constructor(questEngine, r, a = 0, assetLibraryCollection = null) {
+    super(r, a, assetLibraryCollection);
+    this._questEngine = questEngine;
     this._tasks = [];
     this._messageEvents = [
       new DailyTasksActiveListMessageEvent(this.onActiveDailyTasks),
@@ -24,16 +24,16 @@ var DailyTasksController = class DailyTasksController extends Component {
     return super.dependencies.concat([
       new ComponentDependency(
         new IIDHabboCommunicationManager(),
-        (t) => {
-          this._communicationManager = t;
+        (communicationManager) => {
+          this._communicationManager = communicationManager;
         },
         true,
       ),
-      new ComponentDependency(new IIDHabboWindowManager(), (t) => {
-        this._windowManager = t;
+      new ComponentDependency(new IIDHabboWindowManager(), (windowManager) => {
+        this._windowManager = windowManager;
       }),
-      new ComponentDependency(new IIDHabboLocalizationManager(), (t) => {
-        this._localizationManager = t;
+      new ComponentDependency(new IIDHabboLocalizationManager(), (localizationManager) => {
+        this._localizationManager = localizationManager;
       }),
     ]);
   }
@@ -78,14 +78,14 @@ var DailyTasksController = class DailyTasksController extends Component {
   update(t) {
     this._view?.update(t);
   }
-  send(t) {
-    this._communicationManager?.connection.send(t);
+  send(messageComposer) {
+    this._communicationManager?.connection.send(messageComposer);
   }
-  addMessageEvent(t) {
-    return this._communicationManager?.addHabboConnectionMessageEvent(t) ?? t;
+  addMessageEvent(messageEvent) {
+    return this._communicationManager?.addHabboConnectionMessageEvent(messageEvent) ?? messageEvent;
   }
-  removeMessageEvent(t) {
-    this._communicationManager?.removeHabboConnectionMessageEvent(t);
+  removeMessageEvent(messageEvent) {
+    this._communicationManager?.removeHabboConnectionMessageEvent(messageEvent);
   }
   get localizationManager() {
     return this._localizationManager;
@@ -138,13 +138,13 @@ var DailyTasksController = class DailyTasksController extends Component {
     this._expiredTasks = [];
     this._view?.tasksCleared();
   }
-  addTask(t) {
-    if (this.getTaskById(t.taskId) == null) {
-      if (t.secondsLeft < 0 && t.status === DailyTaskInfo.STATUS_COMPLETED) {
-        this._expiredTasks.push(t);
+  addTask(dailyTaskInfo) {
+    if (this.getTaskById(dailyTaskInfo.taskId) == null) {
+      if (dailyTaskInfo.secondsLeft < 0 && dailyTaskInfo.status === DailyTaskInfo.STATUS_COMPLETED) {
+        this._expiredTasks.push(dailyTaskInfo);
       }
-      this._tasks.push(t);
-      this._view?.taskAdded(t);
+      this._tasks.push(dailyTaskInfo);
+      this._view?.taskAdded(dailyTaskInfo);
     }
   }
   updateUnseenTasks() {
@@ -193,15 +193,15 @@ var DailyTasksController = class DailyTasksController extends Component {
   onTaskUpdated = __name((t) => {
     let r = ClassUtils.getParserAs(t, DailyTasksTaskUpdateMessageParser);
     if (r == null) return;
-    let a = this.getTaskById(r.taskId);
-    if (a == null) this.requestTasks();
+    let taskById = this.getTaskById(r.taskId);
+    if (taskById == null) this.requestTasks();
     else {
-      let s = a.status;
-      a.repeats = r.repeats;
-      a.status = r.status;
-      this._view?.taskUpdated(a.taskId);
-      if (s !== a.status) {
-        if (a.status === DailyTaskInfo.STATUS_COMPLETED) {
+      let status = taskById.status;
+      taskById.repeats = r.repeats;
+      taskById.status = r.status;
+      this._view?.taskUpdated(taskById.taskId);
+      if (status !== taskById.status) {
+        if (taskById.status === DailyTaskInfo.STATUS_COMPLETED) {
           this._questEngine.notifications?.addItem(
             this._localizationManager?.getLocalization("dailytasks.completed.caption") ??
               "dailytasks.completed.caption",
@@ -210,7 +210,7 @@ var DailyTasksController = class DailyTasksController extends Component {
             "dailytasks/open",
           );
         } else {
-          if (a.status === DailyTaskInfo.STATUS_CLAIMED) {
+          if (taskById.status === DailyTaskInfo.STATUS_CLAIMED) {
             this._questEngine.notifications?.addItem(
               this._localizationManager?.getLocalization("dailytasks.claimed.caption") ?? "dailytasks.claimed.caption",
               NotificationType.INFO,

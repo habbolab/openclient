@@ -10,8 +10,8 @@ var ConversionPointWidgetHandler = class {
   get type() {
     return RoomWidgetEnum.CONVERSION_TRACKING;
   }
-  set container(e) {
-    this._container = e;
+  set container(container) {
+    this._container = container;
   }
   dispose() {
     this._previewerDisposed = true;
@@ -20,10 +20,10 @@ var ConversionPointWidgetHandler = class {
   getWidgetMessages() {
     return [RoomWidgetConversionPointMessage.CONVERSION_POINT];
   }
-  processWidgetMessage(e) {
-    switch (e.type) {
+  processWidgetMessage(roomWidgetMessage) {
+    switch (roomWidgetMessage.type) {
       case RoomWidgetConversionPointMessage.CONVERSION_POINT: {
-        let t = e instanceof RoomWidgetConversionPointMessage ? e : null;
+        let t = roomWidgetMessage instanceof RoomWidgetConversionPointMessage ? roomWidgetMessage : null;
         if (t == null) return null;
         this._container?.roomSession?.sendConversionPoint(t.category, t.pointType, t.action, t.extraString, t.extraInt);
         break;
@@ -34,6 +34,6 @@ var ConversionPointWidgetHandler = class {
   getProcessedEvents() {
     return [];
   }
-  processEvent(e) {}
+  processEvent(event) {}
   update() {}
 };

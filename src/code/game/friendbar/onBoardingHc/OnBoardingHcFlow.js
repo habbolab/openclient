@@ -1,9 +1,9 @@
 var OnBoardingHcFlow = class OnBoardingHcFlow extends FlashSprite {
-  constructor(t, r, a) {
+  constructor(avatarRenderManager, localizationManager, communicationManager) {
     super();
-    this._avatarRenderManager = t;
-    this._localizationManager = r;
-    this._communicationManager = a;
+    this._avatarRenderManager = avatarRenderManager;
+    this._localizationManager = localizationManager;
+    this._communicationManager = communicationManager;
   }
   static {
     __name(this, "OnBoardingHcFlow");
@@ -58,10 +58,10 @@ var OnBoardingHcFlow = class OnBoardingHcFlow extends FlashSprite {
     this.addChild(this._background);
     this.habbo_logo_png = new FlashSprite();
     this.addChild(this.habbo_logo_png);
-    let r = createOnboardingBitmap("logo_new_png");
-    r.x = 40;
-    r.y = 40;
-    this.habbo_logo_png.addChild(r);
+    let onboardingBitmap = createOnboardingBitmap("logo_new_png");
+    onboardingBitmap.x = 40;
+    onboardingBitmap.y = 40;
+    this.habbo_logo_png.addChild(onboardingBitmap);
     this._mainSprite = new FlashSprite();
     this.addChild(this._mainSprite);
     this._mainSprite.y = OnBoardingHcFlow.LOGO_AREA_HEIGHT;
@@ -124,8 +124,8 @@ var OnBoardingHcFlow = class OnBoardingHcFlow extends FlashSprite {
       this._previewerDisposed = true;
     }
   }
-  setHcVisibility(t) {
-    this._showHcItems = t;
+  setHcVisibility(showHcItems) {
+    this._showHcItems = showHcItems;
   }
   getLocalization(t, r = null) {
     return this._localizationManager == null ? (r ?? t) : this._localizationManager.getLocalization(t, r ?? t);
@@ -134,17 +134,17 @@ var OnBoardingHcFlow = class OnBoardingHcFlow extends FlashSprite {
     return this._localizationManager == null ? (r ?? "") : this._localizationManager.getProperty(t) || r || "";
   }
   showErrorMessage(t) {
-    let r = LoaderUI.createTextField(t, 9, 16777215, true);
-    let a = LoaderUI.createBalloon(r.width + 30, r.height + 17, -1, true, 11411485);
-    LoaderUI.addEtching(r);
+    let textField = LoaderUI.createTextField(t, 9, 16777215, true);
+    let balloon = LoaderUI.createBalloon(textField.width + 30, textField.height + 17, -1, true, 11411485);
+    LoaderUI.addEtching(textField);
     if (this._errorBalloon != null && this._mainSprite?.contains(this._errorBalloon)) {
       this._mainSprite.removeChild(this._errorBalloon);
     }
     this._errorBalloon = new FlashSprite();
-    this._errorBalloon.addChild(a);
-    this._errorBalloon.addChild(r);
-    r.x = 15;
-    r.y = 14;
+    this._errorBalloon.addChild(balloon);
+    this._errorBalloon.addChild(textField);
+    textField.x = 15;
+    textField.y = 14;
     this._errorBalloon.x = 766;
     this._errorBalloon.y = 577;
     this._errorBalloon.filters = [new GlowFilter(0, 0.24, 6, 6)];
@@ -157,8 +157,8 @@ var OnBoardingHcFlow = class OnBoardingHcFlow extends FlashSprite {
     }
     this.dispatchEvent(new FlashEvent(OnBoardingHcFlow.NEW_USER_FLOW_FINISHED_EVENT));
   }
-  setHcMembership(t) {
-    this._hcMember = t;
+  setHcMembership(hcMember) {
+    this._hcMember = hcMember;
   }
   submitName() {
     if (this._dialogFrame != null && this._nameChangeContainer?.visible) {
@@ -168,16 +168,16 @@ var OnBoardingHcFlow = class OnBoardingHcFlow extends FlashSprite {
     this.nameChangeCompleted();
     this.editorFinished();
   }
-  setNameGender(t, r) {
-    this._selectedName = t;
-    this._isFemale = r;
+  setNameGender(selectedName, isFemale) {
+    this._selectedName = selectedName;
+    this._isFemale = isFemale;
   }
-  setIsFemale(t) {
-    this._isFemale = t;
+  setIsFemale(isFemale) {
+    this._isFemale = isFemale;
   }
-  nameChangeCompleted(t = true) {
-    this._nameChangeCompleted = t;
-    this._avatarEditor?.nameChangeCompleted(t);
+  nameChangeCompleted(nameChangeCompleted = true) {
+    this._nameChangeCompleted = nameChangeCompleted;
+    this._avatarEditor?.nameChangeCompleted(nameChangeCompleted);
   }
   showHideButtons(t) {
     this._avatarEditor?.showHideButtons(t);
@@ -217,7 +217,7 @@ var OnBoardingHcFlow = class OnBoardingHcFlow extends FlashSprite {
       this._roomPickerContainer.x = 0;
     }
     if (this.habbo_logo_png != null && this._headerTextField == null) {
-      let r = LoaderUI.createTextField(
+      let textField = LoaderUI.createTextField(
         "intro",
         40,
         LoaderUI.HITCH_TEXT_HIGHLIGHT_COLOUR,
@@ -227,13 +227,13 @@ var OnBoardingHcFlow = class OnBoardingHcFlow extends FlashSprite {
         false,
         TextFormatAlign.LEFT,
       );
-      r.x = 185;
-      r.y = 45;
-      r.width = 500;
-      r.multiline = false;
-      r.thickness = 50;
-      this.habbo_logo_png.addChild(r);
-      this._headerTextField = r;
+      textField.x = 185;
+      textField.y = 45;
+      textField.width = 500;
+      textField.multiline = false;
+      textField.thickness = 50;
+      this.habbo_logo_png.addChild(textField);
+      this._headerTextField = textField;
     }
     if (this._mainSprite == null) return;
     let t = this._mainSprite.width + 20;

@@ -7,9 +7,9 @@ var WindowWrapperPreset = class extends WiredUIPreset {
   constructor(e, t, r) {
     super(e, t, r);
   }
-  setupPreset(e, t) {
-    this._window = e;
-    this._staticWidth = t;
+  setupPreset(window, staticWidth) {
+    this._window = window;
+    this._staticWidth = staticWidth;
   }
   get window() {
     return this._window;

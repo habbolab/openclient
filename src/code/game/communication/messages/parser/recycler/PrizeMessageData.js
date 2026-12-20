@@ -7,13 +7,13 @@ var PrizeMessageData = class {
   _subProducts = [];
   _productItemType = "";
   _productItemTypeId = 0;
-  constructor(e) {
-    this._productCode = e.readString();
-    this._subProductCount = e.readInteger();
+  constructor(wrapper) {
+    this._productCode = wrapper.readString();
+    this._subProductCount = wrapper.readInteger();
     if (!this.isDeal) {
-      this._productItemType = e.readString();
-      this._productItemTypeId = e.readInteger();
-    } else for (let t = 0; t < this._subProductCount; t++) this._subProducts.push(new PrizeMessageSubProduct(e));
+      this._productItemType = wrapper.readString();
+      this._productItemTypeId = wrapper.readInteger();
+    } else for (let i = 0; i < this._subProductCount; i++) this._subProducts.push(new PrizeMessageSubProduct(wrapper));
   }
   get productItemType() {
     return this._productItemType;

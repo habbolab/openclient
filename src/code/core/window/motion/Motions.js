@@ -9,7 +9,7 @@ var Motions = class Motions {
   static _IS_UPDATING = false;
   static _TIMER = __name((...e) => {
     Motions._IS_UPDATING = true;
-    let t = getTimer();
+    let timer = getTimer();
     let r = Motions._QUEUED_MOTIONS.pop();
     for (; r;) {
       Motions._RUNNING_MOTIONS.push(r);
@@ -17,9 +17,9 @@ var Motions = class Motions {
       r = Motions._QUEUED_MOTIONS.pop();
     }
     for (r = Motions._REMOVED_MOTIONS.pop(); r;) {
-      let a = Motions._RUNNING_MOTIONS.indexOf(r);
-      if (a >= 0) {
-        Motions._RUNNING_MOTIONS.splice(a, 1);
+      let index = Motions._RUNNING_MOTIONS.indexOf(r);
+      if (index >= 0) {
+        Motions._RUNNING_MOTIONS.splice(index, 1);
       }
       if (r.running) {
         r.stop();
@@ -28,7 +28,7 @@ var Motions = class Motions {
     }
     for (let a of [...Motions._RUNNING_MOTIONS])
       if (a.running) {
-        a.tick(t);
+        a.tick(timer);
         if (a.complete) {
           Motions.removeMotion(a);
         }
@@ -40,29 +40,29 @@ var Motions = class Motions {
     }
     Motions._IS_UPDATING = false;
   }, "_TIMER");
-  static runMotion(e) {
-    if (Motions._RUNNING_MOTIONS.indexOf(e) === -1 && Motions._QUEUED_MOTIONS.indexOf(e) === -1) {
+  static runMotion(motion) {
+    if (Motions._RUNNING_MOTIONS.indexOf(motion) === -1 && Motions._QUEUED_MOTIONS.indexOf(motion) === -1) {
       if (Motions._IS_UPDATING) {
-        Motions._QUEUED_MOTIONS.push(e);
+        Motions._QUEUED_MOTIONS.push(motion);
       } else {
-        Motions._RUNNING_MOTIONS.push(e);
-        e.start();
+        Motions._RUNNING_MOTIONS.push(motion);
+        motion.start();
       }
       Motions.startMotionTimer();
     }
-    return e;
+    return motion;
   }
-  static removeMotion(e) {
-    let t = Motions._RUNNING_MOTIONS.indexOf(e);
+  static removeMotion(motion) {
+    let t = Motions._RUNNING_MOTIONS.indexOf(motion);
     if (t > -1) {
       if (Motions._IS_UPDATING) {
-        if (Motions._REMOVED_MOTIONS.indexOf(e) === -1) {
-          Motions._REMOVED_MOTIONS.push(e);
+        if (Motions._REMOVED_MOTIONS.indexOf(motion) === -1) {
+          Motions._REMOVED_MOTIONS.push(motion);
         }
       } else {
         Motions._RUNNING_MOTIONS.splice(t, 1);
-        if (e.running) {
-          e.stop();
+        if (motion.running) {
+          motion.stop();
         }
         if (Motions._RUNNING_MOTIONS.length === 0) {
           Motions.stopMotionTimer();
@@ -70,7 +70,7 @@ var Motions = class Motions {
       }
       return;
     }
-    t = Motions._QUEUED_MOTIONS.indexOf(e);
+    t = Motions._QUEUED_MOTIONS.indexOf(motion);
     if (t > -1) {
       Motions._QUEUED_MOTIONS.splice(t, 1);
     }
@@ -80,14 +80,14 @@ var Motions = class Motions {
     for (let t of Motions._QUEUED_MOTIONS) if (t.tag === e) return t;
     return null;
   }
-  static getMotionByTarget(e) {
-    for (let t of Motions._RUNNING_MOTIONS) if (t.target === e) return t;
-    for (let t of Motions._QUEUED_MOTIONS) if (t.target === e) return t;
+  static getMotionByTarget(windowModel) {
+    for (let t of Motions._RUNNING_MOTIONS) if (t.target === windowModel) return t;
+    for (let t of Motions._QUEUED_MOTIONS) if (t.target === windowModel) return t;
     return null;
   }
-  static getMotionByTagAndTarget(e, t) {
-    for (let r of Motions._RUNNING_MOTIONS) if (r.tag === e && r.target === t) return r;
-    for (let r of Motions._QUEUED_MOTIONS) if (r.tag === e && r.target === t) return r;
+  static getMotionByTagAndTarget(e, windowModel) {
+    for (let r of Motions._RUNNING_MOTIONS) if (r.tag === e && r.target === windowModel) return r;
+    for (let r of Motions._QUEUED_MOTIONS) if (r.tag === e && r.target === windowModel) return r;
     return null;
   }
   static get isRunning() {
@@ -96,17 +96,17 @@ var Motions = class Motions {
   static get isUpdating() {
     return Motions._IS_UPDATING;
   }
-  getNumRunningMotions(e) {
+  getNumRunningMotions(windowModel) {
     let t = 0;
     for (let r of Motions._RUNNING_MOTIONS)
-      if (r.target === e) {
+      if (r.target === windowModel) {
         t++;
       }
     return t;
   }
   static getFrameDelay() {
-    let e = Core.instance?.displayObjectContainer_?.stage?.frameRate ?? 60;
-    return 1e3 / (e > 0 ? e : 60);
+    let frameRate = Core.instance?.displayObjectContainer_?.stage?.frameRate ?? 60;
+    return 1e3 / (frameRate > 0 ? frameRate : 60);
   }
   static ensureTimer() {
     if (!Motions._timer) {

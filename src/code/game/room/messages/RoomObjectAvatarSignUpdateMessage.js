@@ -1,7 +1,7 @@
 var RoomObjectAvatarSignUpdateMessage = class extends RoomObjectUpdateStateMessage {
-  constructor(t) {
+  constructor(signType) {
     super();
-    this._signType = t;
+    this._signType = signType;
   }
   static {
     __name(this, "RoomObjectAvatarSignUpdateMessage");

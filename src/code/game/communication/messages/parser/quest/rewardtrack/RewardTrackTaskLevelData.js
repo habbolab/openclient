@@ -5,10 +5,10 @@ var RewardTrackTaskLevelData = class {
   _requiredCount;
   _pointsReward;
   _premium;
-  constructor(e) {
-    this._requiredCount = e.readInteger();
-    this._pointsReward = e.readInteger();
-    this._premium = e.readBoolean();
+  constructor(wrapper) {
+    this._requiredCount = wrapper.readInteger();
+    this._pointsReward = wrapper.readInteger();
+    this._premium = wrapper.readBoolean();
   }
   get requiredCount() {
     return this._requiredCount;

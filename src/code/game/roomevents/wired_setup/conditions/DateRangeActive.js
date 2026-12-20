@@ -11,13 +11,13 @@ var DateRangeActive = class DateRangeActive extends DefaultConditionType {
   get inputMode() {
     return DefaultConditionType.INPUTS_TYPE_UI_BUILDER;
   }
-  buildInputs(e, t, r) {
+  buildInputs(presetManager, wiredStyle, wiredUIBuilder) {
     let a = "YYYY/MM/DD HH:MM";
-    this._startDateInput = e.createTextInput(new TextInputParam("", 1e3, null, -1, null, true, a));
-    this._endDateInput = e.createTextInput(new TextInputParam("", 1e3, null, -1, null, true, a));
-    r.addElements(
-      e.createSection(this.l("startdate"), this._startDateInput),
-      e.createSection(this.l("enddate"), this._endDateInput),
+    this._startDateInput = presetManager.createTextInput(new TextInputParam("", 1e3, null, -1, null, true, a));
+    this._endDateInput = presetManager.createTextInput(new TextInputParam("", 1e3, null, -1, null, true, a));
+    wiredUIBuilder.addElements(
+      presetManager.createSection(this.l("startdate"), this._startDateInput),
+      presetManager.createSection(this.l("enddate"), this._endDateInput),
     );
   }
   readIntParamsFromForm() {
@@ -32,14 +32,14 @@ var DateRangeActive = class DateRangeActive extends DefaultConditionType {
     }
     return e;
   }
-  onEditStart(e) {
-    if (e.intParams.length > 0) {
-      let t = new Date(e.intParams[0] * 1e3);
-      this._startDateInput.text = DateRangeActive.formatDate(t);
+  onEditStart(triggerable) {
+    if (triggerable.intParams.length > 0) {
+      let date = new Date(triggerable.intParams[0] * 1e3);
+      this._startDateInput.text = DateRangeActive.formatDate(date);
     } else this._startDateInput.text = "";
-    if (e.intParams.length > 1) {
-      let t = new Date(e.intParams[1] * 1e3);
-      this._endDateInput.text = DateRangeActive.formatDate(t);
+    if (triggerable.intParams.length > 1) {
+      let date = new Date(triggerable.intParams[1] * 1e3);
+      this._endDateInput.text = DateRangeActive.formatDate(date);
     } else this._endDateInput.text = "";
   }
   static parseDate(e) {

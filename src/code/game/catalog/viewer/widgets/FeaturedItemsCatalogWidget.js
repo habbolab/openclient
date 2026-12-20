@@ -1,7 +1,7 @@
 var FeaturedItemsCatalogWidget = class extends CatalogWidget {
-  constructor(t, r) {
+  constructor(t, catalog) {
     super(t);
-    this._catalog = r;
+    this._catalog = catalog;
   }
   static {
     __name(this, "FeaturedItemsCatalogWidget");
@@ -23,16 +23,16 @@ var FeaturedItemsCatalogWidget = class extends CatalogWidget {
     this._widgetItemList = this.window?.findChildByName("itemlist_featured");
     this._template = this._widgetItemList?.getListItemByName("featured_item_template");
     this._widgetItemList?.removeListItems();
-    let t = this._catalog?.frontPageItems ?? [];
-    if (t.length === 0) return true;
-    let r = this.window?.findChildByName("firstitem");
-    if (r != null) {
-      this.populateItem(t[0], r, 0);
+    let frontPageItems = this._catalog?.frontPageItems ?? [];
+    if (frontPageItems.length === 0) return true;
+    let childByName = this.window?.findChildByName("firstitem");
+    if (childByName != null) {
+      this.populateItem(frontPageItems[0], childByName, 0);
     }
-    for (let a = 1; a < Math.min(4, t.length); a++) {
-      let s = this.createItemFromTemplate(t[a], a);
-      if (s != null) {
-        this._widgetItemList?.addListItem(s);
+    for (let i = 1; i < Math.min(4, frontPageItems.length); i++) {
+      let itemFromTemplate = this.createItemFromTemplate(frontPageItems[i], i);
+      if (itemFromTemplate != null) {
+        this._widgetItemList?.addListItem(itemFromTemplate);
       }
     }
     return true;
@@ -41,20 +41,20 @@ var FeaturedItemsCatalogWidget = class extends CatalogWidget {
     return this._template != null ? this.populateItem(t, this._template.clone(), r) : null;
   }
   populateItem(t, r, a) {
-    let s = r.findChildByName("item_title");
-    if (s != null) {
-      s.caption = t.itemName;
+    let childByName = r.findChildByName("item_title");
+    if (childByName != null) {
+      childByName.caption = t.itemName;
     }
     if (t._itemPromoImage !== "") {
-      let d = r.findChildByName("item_image");
-      if (d != null) {
-        let c = this._catalog?.getProperty("image.library.url") ?? "";
-        d.assetUri = `${c}${t._itemPromoImage}`;
+      let childByName = r.findChildByName("item_image");
+      if (childByName != null) {
+        let property = this._catalog?.getProperty("image.library.url") ?? "";
+        childByName.assetUri = `${property}${t._itemPromoImage}`;
       }
     }
-    let o = r.getChildByName("event_catcher_region") ?? r;
-    o.id = a;
-    o.procedure = this.eventProc;
+    let childByName2 = r.getChildByName("event_catcher_region") ?? r;
+    childByName2.id = a;
+    childByName2.procedure = this.eventProc;
     return r;
   }
   eventProc = __name((t, r) => {

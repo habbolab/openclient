@@ -4,15 +4,15 @@ var ItemTypeSelectionSection = class extends AbstractSectionPreset {
   }
   _itemTypeSelectionPreset;
   _previewer;
-  constructor(e, t, r) {
-    super(e, t, r);
+  constructor(userDefinedRoomEvents, presetManager, wiredStyle) {
+    super(userDefinedRoomEvents, presetManager, wiredStyle);
   }
   setupPreset() {
     this._itemTypeSelectionPreset = this._presetManager.createItemTypeSelectionPreset();
     this._previewer = this._presetManager.createChestItemIconPreviewerPreset();
-    let e = new SectionParam();
-    e.addHeaderOption(this._previewer.floatVertically());
-    this.initializeSection("${wiredcontracts.element.itemtype.selection}", this._itemTypeSelectionPreset, e);
+    let sectionParam = new SectionParam();
+    sectionParam.addHeaderOption(this._previewer.floatVertically());
+    this.initializeSection("${wiredcontracts.element.itemtype.selection}", this._itemTypeSelectionPreset, sectionParam);
     this._itemTypeSelectionPreset.addListener(this.onItemTypeSelected);
   }
   onItemTypeSelected = __name((e) => {
@@ -27,8 +27,8 @@ var ItemTypeSelectionSection = class extends AbstractSectionPreset {
   resetInteractions() {
     this._itemTypeSelectionPreset.resetInteractions();
   }
-  set selectedItem(e) {
-    this._itemTypeSelectionPreset.selectedItem = e;
+  set selectedItem(chestItemType) {
+    this._itemTypeSelectionPreset.selectedItem = chestItemType;
   }
   dispose() {
     if (!this.disposed) {

@@ -10,9 +10,9 @@ var CommunityGoalEarnedPrizesMessageParser = class {
     this._prizes = [];
     return true;
   }
-  parse(e) {
-    let t = e.readInteger();
-    for (let r = 0; r < t; r++) this._prizes.push(new PrizeData(e));
+  parse(wrapper) {
+    let count = wrapper.readInteger();
+    for (let i = 0; i < count; i++) this._prizes.push(new PrizeData(wrapper));
     return true;
   }
 };

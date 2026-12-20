@@ -8,34 +8,38 @@ var FigureDataView = class {
   _model;
   _figureString = "";
   _previewerDisposed = false;
-  constructor(e) {
-    this._model = e;
-    this._widget = e.avatarEditor.view.getFigureContainer().widget;
+  constructor(model) {
+    this._model = model;
+    this._widget = model.avatarEditor.view.getFigureContainer().widget;
     this._roomPreviewer = this._widget?.roomPreviewer ?? null;
     this._roomPreviewer?.updateRoomWallsAndFloorVisibility(false, false);
   }
-  update(e, t = 0, r = 4) {
-    this._figureString = e;
+  update(figureString, t = 0, r = 4) {
+    this._figureString = figureString;
     if (this._roomPreviewer?.isRoomEngineReady) {
-      this._roomPreviewer.addAvatarIntoRoom(e, t);
+      this._roomPreviewer.addAvatarIntoRoom(figureString, t);
       this._roomPreviewer.updateAvatarDirectionAndLocation(r, r);
       this._roomPreviewer.updatePreviewRoomView(true);
       this._roomPreviewer.updateRoomEngine();
       return;
     }
-    let a =
-      this._model?.avatarEditor.manager.avatarRenderManager_.createAvatarImage(e, AvatarScaleType.LARGE, null, this) ??
-      null;
-    this._widget?.showPreview(a?.getCroppedImage(AvatarSetType.FULL) ?? null);
-    a?.dispose();
+    let avatarImage =
+      this._model?.avatarEditor.manager.avatarRenderManager_.createAvatarImage(
+        figureString,
+        AvatarScaleType.LARGE,
+        null,
+        this,
+      ) ?? null;
+    this._widget?.showPreview(avatarImage?.getCroppedImage(AvatarSetType.FULL) ?? null);
+    avatarImage?.dispose();
   }
   avatarImageReady(e) {
     if (e !== this._figureString) return;
-    let t =
+    let avatarImage =
       this._model?.avatarEditor.manager.avatarRenderManager_.createAvatarImage(e, AvatarScaleType.LARGE, null, this) ??
       null;
-    this._widget?.showPreview(t?.getCroppedImage(AvatarSetType.FULL) ?? null);
-    t?.dispose();
+    this._widget?.showPreview(avatarImage?.getCroppedImage(AvatarSetType.FULL) ?? null);
+    avatarImage?.dispose();
   }
   dispose() {
     this._previewerDisposed = true;

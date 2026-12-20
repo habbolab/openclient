@@ -13,9 +13,9 @@ var HumanGetsSnowballsFromMachineEventData = class extends SnowWarGameEventData 
   constructor(e) {
     super(e);
   }
-  parse(e) {
-    this._humanGameObjectId = e.readInteger();
-    this._snowBallMachineReference = e.readInteger();
+  parse(wrapper) {
+    this._humanGameObjectId = wrapper.readInteger();
+    this._snowBallMachineReference = wrapper.readInteger();
   }
 };
 SnowWarGameEventData.register(

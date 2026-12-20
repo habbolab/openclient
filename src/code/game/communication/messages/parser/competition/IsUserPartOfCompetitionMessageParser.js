@@ -7,9 +7,9 @@ var IsUserPartOfCompetitionMessageParser = class {
   flush() {
     return true;
   }
-  parse(e) {
-    this._isPartOf = e.readBoolean();
-    this._targetId = e.readInteger();
+  parse(wrapper) {
+    this._isPartOf = wrapper.readBoolean();
+    this._targetId = wrapper.readInteger();
     return true;
   }
   get isPartOf() {

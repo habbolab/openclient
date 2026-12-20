@@ -7,8 +7,8 @@ var WiredRoomStatsMessageParser = class {
     this._roomStats = null;
     return true;
   }
-  parse(e) {
-    this._roomStats = new WiredRoomStatsData(e);
+  parse(wrapper) {
+    this._roomStats = new WiredRoomStatsData(wrapper);
     return true;
   }
   get roomStats() {

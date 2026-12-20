@@ -2,10 +2,10 @@ function createGlUploadCubeTextureResource(i) {
   return {
     id: "cube",
     upload(e, t, r, a) {
-      let s = e.faces;
+      let faces = e.faces;
       for (let o = 0; o < glCubeFaceOrder.length; o++) {
         let d = glCubeFaceOrder[o];
-        let c = s[d];
+        let c = faces[d];
         if (!c.resource) continue;
         (i[c.uploadMethodId] || i.image).upload(
           c,

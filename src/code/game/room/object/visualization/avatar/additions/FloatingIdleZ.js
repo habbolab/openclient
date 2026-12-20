@@ -1,7 +1,7 @@
 var FloatingIdleZ = class FloatingIdleZ {
-  constructor(e, t) {
+  constructor(e, avatar) {
     this.id = e;
-    this._avatar = t;
+    this._avatar = avatar;
   }
   static {
     __name(this, "FloatingIdleZ");
@@ -23,8 +23,8 @@ var FloatingIdleZ = class FloatingIdleZ {
     this._avatar = null;
     this._asset = null;
   }
-  animate(e) {
-    if (e == null || this._avatar == null) return false;
+  animate(roomObjectSprite) {
+    if (roomObjectSprite == null || this._avatar == null) return false;
     if (
       this._state === FloatingIdleZ.STATE_DELAY &&
       getTimer() - this._startTime >= FloatingIdleZ.DELAY_BEFORE_ANIMATION
@@ -43,26 +43,26 @@ var FloatingIdleZ = class FloatingIdleZ {
       this._startTime = getTimer();
       this._asset = this._avatar.getAvatarRendererAsset(this.getAssetNameForFrame(1));
     }
-    let t = this._asset?.nativeTexture ?? null;
-    if (t != null) {
-      e.asset = null;
-      e.nativeTexture = t;
-      e.alpha = 255;
-      e.visible = true;
+    let nativeTexture = this._asset?.nativeTexture ?? null;
+    if (nativeTexture != null) {
+      roomObjectSprite.asset = null;
+      roomObjectSprite.nativeTexture = nativeTexture;
+      roomObjectSprite.alpha = 255;
+      roomObjectSprite.visible = true;
     } else {
-      e.visible = false;
+      roomObjectSprite.visible = false;
     }
     return false;
   }
-  update(e, t) {
-    if (e == null || this._avatar == null) return;
-    this._scale = t;
+  update(roomObjectSprite, scale) {
+    if (roomObjectSprite == null || this._avatar == null) return;
+    this._scale = scale;
     this._asset = this._avatar.getAvatarRendererAsset(
       this.getAssetNameForFrame(this._state === FloatingIdleZ.STATE_FRAME_A ? 1 : 2),
     );
     let r = 0;
     let a = 64;
-    if (t < 48) {
+    if (scale < 48) {
       r = this.isFacingRight() ? 10 : -16;
       this._offsetY = -38;
       a = 32;
@@ -77,17 +77,17 @@ var FloatingIdleZ = class FloatingIdleZ {
         this._offsetY += a - 0.3 * a;
       }
     }
-    let s = this._asset?.nativeTexture ?? null;
-    if (s == null) {
-      e.visible = false;
+    let nativeTexture = this._asset?.nativeTexture ?? null;
+    if (nativeTexture == null) {
+      roomObjectSprite.visible = false;
       return;
     }
-    e.asset = null;
-    e.nativeTexture = s;
-    e.offsetX = r;
-    e.offsetY = this._offsetY;
-    e.relativeDepth = -0.02;
-    e.alpha = 0;
+    roomObjectSprite.asset = null;
+    roomObjectSprite.nativeTexture = nativeTexture;
+    roomObjectSprite.offsetX = r;
+    roomObjectSprite.offsetY = this._offsetY;
+    roomObjectSprite.relativeDepth = -0.02;
+    roomObjectSprite.alpha = 0;
   }
   isFacingRight() {
     return this._avatar == null

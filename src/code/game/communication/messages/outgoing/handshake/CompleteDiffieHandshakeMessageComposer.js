@@ -3,9 +3,9 @@ var CompleteDiffieHandshakeMessageComposer = class extends IPreEncryptionMessage
     __name(this, "CompleteDiffieHandshakeMessageComposer");
   }
   _publicKey;
-  constructor(e) {
+  constructor(publicKey) {
     super();
-    this._publicKey = e;
+    this._publicKey = publicKey;
   }
   dispose() {}
   getMessageArray() {

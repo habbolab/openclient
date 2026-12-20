@@ -24,10 +24,10 @@ var TextStyleManager = class {
   static getStyleWithIndex(e) {
     return this._textStyles.getWithIndex(e);
   }
-  static setStyle(e, t) {
+  static setStyle(e, textStyle) {
     let r = !this._textStyles.hasKey(e);
-    t.name = e;
-    this._textStyles.setProperty(e, t);
+    textStyle.name = e;
+    this._textStyles.setProperty(e, textStyle);
     if (r) {
       this._styleSheetNames.push(e);
       this._eventDispatcher.dispatchEvent?.(new FlashEvent(FlashEvent.ADDED));
@@ -37,21 +37,21 @@ var TextStyleManager = class {
   }
   static setStyles(e, t = false) {
     if (t) {
-      let a = this._textStyles.getValue(this.REGULAR) ?? null;
-      let s = this._textStyles.getValue(this.ITALIC) ?? null;
-      let o = this._textStyles.getValue(this.BOLD) ?? null;
+      let value = this._textStyles.getValue(this.REGULAR) ?? null;
+      let value2 = this._textStyles.getValue(this.ITALIC) ?? null;
+      let value3 = this._textStyles.getValue(this.BOLD) ?? null;
       this._textStyles.reset();
-      if (a != null) {
-        this._textStyles.setProperty(this.REGULAR, a);
+      if (value != null) {
+        this._textStyles.setProperty(this.REGULAR, value);
       }
-      if (s != null) {
-        this._textStyles.setProperty(this.ITALIC, s);
+      if (value2 != null) {
+        this._textStyles.setProperty(this.ITALIC, value2);
       }
-      if (o != null) {
-        this._textStyles.setProperty(this.BOLD, o);
+      if (value3 != null) {
+        this._textStyles.setProperty(this.BOLD, value3);
       }
     }
-    let r = this._textStyles.length;
+    let length = this._textStyles.length;
     for (let a of e) {
       this._textStyles.setProperty(a.name, a);
       if (this._styleSheetNames.indexOf(a.name) === -1) {
@@ -59,25 +59,25 @@ var TextStyleManager = class {
       }
     }
     this._eventDispatcher.dispatchEvent?.(new FlashEvent(FlashEvent.CHANGE));
-    if (this._textStyles.length !== r) {
+    if (this._textStyles.length !== length) {
       this._eventDispatcher.dispatchEvent?.(new FlashEvent(FlashEvent.ADDED));
     }
   }
   static findMatchingTextStyle(e) {
     let t = this.parseCSS(e)[0] ?? null;
     if (t != null) {
-      let r = this._textStyles.getValue(t.name) ?? null;
-      if (r != null && r.equals(t)) return r;
+      let value = this._textStyles.getValue(t.name) ?? null;
+      if (value != null && value.equals(t)) return value;
     }
     return null;
   }
   static enumerateStyles() {
     let e = [];
-    let t = this._textStyles.length;
-    for (let r = 0; r < t; r++) {
-      let a = this._textStyles.getWithIndex(r);
-      if (a != null) {
-        e.push(a);
+    let length = this._textStyles.length;
+    for (let i = 0; i < length; i++) {
+      let withIndex = this._textStyles.getWithIndex(i);
+      if (withIndex != null) {
+        e.push(withIndex);
       }
     }
     return e;
@@ -89,30 +89,30 @@ var TextStyleManager = class {
     return this._styleSheetNames;
   }
   static parseCSS(e) {
-    let t = new FlashStyleSheet();
-    t.parseCSS(e);
+    let flashStyleSheet = new FlashStyleSheet();
+    flashStyleSheet.parseCSS(e);
     let r = this.parseStyleNamesFromCSS(e);
     let a = [];
     for (let s of r) {
-      let o = t.getStyle(s);
-      let d = new TextStyle();
-      d.name = s;
-      d.color = o?.color ? Number(String(o.color).replace("#", "0x")) : null;
-      d.fontFamily = o?.fontFamily ? String(o.fontFamily) : "";
-      d.fontSize = o?.fontSize ? parseInt(String(o.fontSize), 10) : null;
-      d.fontStyle = o?.fontStyle ? String(o.fontStyle) : null;
-      d.fontWeight = o?.fontWeight ? String(o.fontWeight) : null;
-      d.kerning = o?.kerning ? o.kerning === "true" : null;
-      d.leading = o?.leading ? parseInt(String(o.leading), 10) : null;
-      d.letterSpacing = o?.letterSpacing ? parseInt(String(o.letterSpacing), 10) : null;
-      d.textDecoration = o?.textDecoration ? String(o.textDecoration) : null;
-      d.textIndent = o?.textIndent ? parseInt(String(o.textIndent), 10) : null;
-      d.antiAliasType = o?.antiAliasType ? String(o.antiAliasType) : null;
-      d.sharpness = o?.sharpness ? parseInt(String(o.sharpness), 10) : null;
-      d.thickness = o?.thickness ? parseInt(String(o.thickness), 10) : null;
-      d.etchingColor = o?.etchingColor ? Number(String(o.etchingColor).replace("#", "0x")) : null;
-      d.etchingPosition = o?.etchingPosition ? String(o.etchingPosition) : null;
-      a.push(d);
+      let style = flashStyleSheet.getStyle(s);
+      let textStyle = new TextStyle();
+      textStyle.name = s;
+      textStyle.color = style?.color ? Number(String(style.color).replace("#", "0x")) : null;
+      textStyle.fontFamily = style?.fontFamily ? String(style.fontFamily) : "";
+      textStyle.fontSize = style?.fontSize ? parseInt(String(style.fontSize), 10) : null;
+      textStyle.fontStyle = style?.fontStyle ? String(style.fontStyle) : null;
+      textStyle.fontWeight = style?.fontWeight ? String(style.fontWeight) : null;
+      textStyle.kerning = style?.kerning ? style.kerning === "true" : null;
+      textStyle.leading = style?.leading ? parseInt(String(style.leading), 10) : null;
+      textStyle.letterSpacing = style?.letterSpacing ? parseInt(String(style.letterSpacing), 10) : null;
+      textStyle.textDecoration = style?.textDecoration ? String(style.textDecoration) : null;
+      textStyle.textIndent = style?.textIndent ? parseInt(String(style.textIndent), 10) : null;
+      textStyle.antiAliasType = style?.antiAliasType ? String(style.antiAliasType) : null;
+      textStyle.sharpness = style?.sharpness ? parseInt(String(style.sharpness), 10) : null;
+      textStyle.thickness = style?.thickness ? parseInt(String(style.thickness), 10) : null;
+      textStyle.etchingColor = style?.etchingColor ? Number(String(style.etchingColor).replace("#", "0x")) : null;
+      textStyle.etchingPosition = style?.etchingPosition ? String(style.etchingPosition) : null;
+      a.push(textStyle);
     }
     return a;
   }

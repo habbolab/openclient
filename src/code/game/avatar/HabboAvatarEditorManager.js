@@ -7,56 +7,56 @@ var HabboAvatarEditorManager = class HabboAvatarEditorManager extends Component 
   static SETUP_WITHOUT_COMMUNICATION = 3;
   static GENERIC = AvatarEditorFigureCategory.GENERIC;
   _editors = new Map();
-  constructor(e, t = 0, r = null) {
-    super(e, t, r);
+  constructor(e, t = 0, assetLibraryCollection = null) {
+    super(e, t, assetLibraryCollection);
   }
   get dependencies() {
     return super.dependencies.concat([
-      new ComponentDependency(new IIDHabboWindowManager(), (e) => {
-        this._windowManager = e;
+      new ComponentDependency(new IIDHabboWindowManager(), (windowManager) => {
+        this._windowManager = windowManager;
       }),
       new ComponentDependency(
         new IIDHabboCommunicationManager(),
-        (e) => {
-          this._communication = e;
+        (communication) => {
+          this._communication = communication;
         },
         (this.flags & HabboAvatarEditorManager.SETUP_WITHOUT_COMMUNICATION) === 0,
       ),
       new ComponentDependency(
         new IIDAvatarRenderManager(),
-        (e) => {
-          this._avatarRenderManager = e;
+        (avatarRenderManager) => {
+          this._avatarRenderManager = avatarRenderManager;
         },
         true,
         [{ type: AvatarRenderEvent.AVATAR_RENDER_READY, callback: this.onAvatarRendererReady.bind(this) }],
       ),
       new ComponentDependency(
         new IIDHabboInventory(),
-        (e) => {
-          this._inventory = e;
+        (inventory) => {
+          this._inventory = inventory;
         },
         (this.flags & HabboAvatarEditorManager.SETUP_WITHOUT_INVENTORY) === 0,
       ),
-      new ComponentDependency(new IIDCoreLocalizationManager(), (e) => {
-        this._localization = e;
+      new ComponentDependency(new IIDCoreLocalizationManager(), (localization) => {
+        this._localization = localization;
       }),
       new ComponentDependency(new IIDHabboConfigurationManager(), null, true, [
         { type: FlashEvent.COMPLETE, callback: this.onConfigurationComplete.bind(this) },
       ]),
       new ComponentDependency(
         new IIDHabboCatalog(),
-        (e) => {
-          this._catalog = e;
+        (catalog) => {
+          this._catalog = catalog;
         },
         (this.flags & HabboAvatarEditorManager.SETUP_WITHOUT_CATALOG) === 0,
       ),
-      new ComponentDependency(new IIDSessionDataManager(), (e) => {
-        this._sessionData = e;
+      new ComponentDependency(new IIDSessionDataManager(), (sessionData) => {
+        this._sessionData = sessionData;
       }),
       new ComponentDependency(
         new IIDHabboRoomUI(),
-        (e) => {
-          this._roomUI = e;
+        (roomUI) => {
+          this._roomUI = roomUI;
         },
         false,
       ),
@@ -87,19 +87,19 @@ var HabboAvatarEditorManager = class HabboAvatarEditorManager extends Component 
     this._roomUI = null;
     super.dispose();
   }
-  openEditor(e, t, r = null, a = false, s = null, o = HabboAvatarEditorManager.GENERIC) {
+  openEditor(e, unknownIHabboAvatar2, r = null, a = false, s = null, o = HabboAvatarEditorManager.GENERIC) {
     let d = this._editors.get(e) ?? null;
     if (d == null) {
       d = new HabboAvatarEditor(e, this);
       this._editors.set(e, d);
     }
-    return d.openWindow(t, r, a, s, o ?? HabboAvatarEditorManager.GENERIC);
+    return d.openWindow(unknownIHabboAvatar2, r, a, s, o ?? HabboAvatarEditorManager.GENERIC);
   }
-  embedEditorToContext(e, t, r = null, a = null, s = false, o = false) {
+  embedEditorToContext(e, t, unknownIHabboAvatar2 = null, a = null, s = false, o = false) {
     this._editors.get(e)?.dispose();
-    let d = new HabboAvatarEditor(e, this, o);
-    this._editors.set(e, d);
-    d.embedToContext(t, r, a, s);
+    let habboAvatarEditor = new HabboAvatarEditor(e, this, o);
+    this._editors.set(e, habboAvatarEditor);
+    habboAvatarEditor.embedToContext(t, unknownIHabboAvatar2, a, s);
     return true;
   }
   loadAvatarInEditor(e, t, r, a = 0) {
@@ -192,8 +192,8 @@ var HabboAvatarEditorManager = class HabboAvatarEditorManager extends Component 
           break;
       }
   }
-  onConfigurationComplete(e) {}
-  onAvatarRendererReady(e) {
+  onConfigurationComplete(event) {}
+  onAvatarRendererReady(event) {
     this.events.dispatchEvent?.(new FlashEvent(AvatarEditorEvent.AVATAR_EDITOR_READY));
   }
 };

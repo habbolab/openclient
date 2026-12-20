@@ -1,13 +1,13 @@
 var RoomWidgetDimmerSavePresetMessage = class RoomWidgetDimmerSavePresetMessage extends RoomWidgetMessage {
-  constructor(t, r, a, s, o, d, c = false) {
+  constructor(presetNumber, effectTypeId, color, brightness, apply, objectId, dimmerLighting = false) {
     super(RoomWidgetDimmerSavePresetMessage.WIDGET_MESSAGE_SAVE_DIMMER_PRESET);
-    this.dimmerLighting = c;
-    this._presetNumber = t;
-    this._effectTypeId = r;
-    this._color = a;
-    this._brightness = s;
-    this._apply = o;
-    this._objectId = d;
+    this.dimmerLighting = dimmerLighting;
+    this._presetNumber = presetNumber;
+    this._effectTypeId = effectTypeId;
+    this._color = color;
+    this._brightness = brightness;
+    this._apply = apply;
+    this._objectId = objectId;
   }
   static {
     __name(this, "RoomWidgetDimmerSavePresetMessage");

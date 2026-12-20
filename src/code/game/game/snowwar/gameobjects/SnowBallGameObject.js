@@ -40,27 +40,31 @@ var SnowBallGameObject = class SnowBallGameObject extends SnowWarGameObject {
     this._throwingHuman = null;
     this._parabolaOffset = 0;
   }
-  initializeFromData(e, t) {
-    this._location3D.changeLocation(e.locationX3D, e.locationY3D, e.locationZ3D);
-    this._movementDirection360.setIntValue(e.movementDirection360);
-    this._trajectory = e.trajectory;
-    this._planarVelocity = e.planarVelocity;
-    this._timeToLive = e.timeToLive;
-    this._throwingHuman = t;
-    this._parabolaOffset = e.parabolaOffset;
+  initializeFromData(snowballGameObjectData, throwingHuman) {
+    this._location3D.changeLocation(
+      snowballGameObjectData.locationX3D,
+      snowballGameObjectData.locationY3D,
+      snowballGameObjectData.locationZ3D,
+    );
+    this._movementDirection360.setIntValue(snowballGameObjectData.movementDirection360);
+    this._trajectory = snowballGameObjectData.trajectory;
+    this._planarVelocity = snowballGameObjectData.planarVelocity;
+    this._timeToLive = snowballGameObjectData.timeToLive;
+    this._throwingHuman = throwingHuman;
+    this._parabolaOffset = snowballGameObjectData.parabolaOffset;
     this._active = true;
   }
-  initialize(e, t, r, a, s, o, d) {
+  initialize(e, t, r, trajectory, s, o, throwingHuman) {
     this._active = true;
     this._location3D.changeLocation(e, t, r);
-    this._trajectory = a;
+    this._trajectory = trajectory;
     let c = s - e;
     let f = o - t;
     c = JavaMathUtil.javaDiv(c / 200);
     f = JavaMathUtil.javaDiv(f / 200);
     this._movementDirection360.setIntValue(Direction360.getAngleFromComponents(c, f));
     let l = SquareRoot.fast_sqrt(c * c + f * f) * 200;
-    this.initializeTrajectory(a, l);
+    this.initializeTrajectory(trajectory, l);
     if (this._trajectory === SnowBallGameObject.TRAJECTORY_QUICK_THROW) {
       this._timeToLive = Math.trunc(SnowBallGameObject.QUICK_THROW_MAX_RANGE / SnowBallGameObject.THROW_VELOCITY);
       this._planarVelocity = SnowBallGameObject.THROW_VELOCITY;
@@ -78,10 +82,10 @@ var SnowBallGameObject = class SnowBallGameObject extends SnowWarGameObject {
       }
     }
     this._parabolaOffset = JavaMathUtil.javaDiv(this._timeToLive / 2);
-    this._throwingHuman = d;
+    this._throwingHuman = throwingHuman;
   }
-  initializeTrajectory(e, t) {
-    if (e === SnowBallGameObject.TRAJECTORY_DEFAULT) {
+  initializeTrajectory(trajectory, t) {
+    if (trajectory === SnowBallGameObject.TRAJECTORY_DEFAULT) {
       if (t <= SnowBallGameObject.DEFAULT_THROW_TO_LOB_CUTOFF_RANGE) {
         this._trajectory = SnowBallGameObject.TRAJECTORY_QUICK_THROW;
       } else {
@@ -92,7 +96,7 @@ var SnowBallGameObject = class SnowBallGameObject extends SnowWarGameObject {
         }
       }
     } else {
-      this._trajectory = e;
+      this._trajectory = trajectory;
     }
   }
   get numberOfVariables() {
@@ -138,8 +142,8 @@ var SnowBallGameObject = class SnowBallGameObject extends SnowWarGameObject {
   get location3D() {
     return this._location3D;
   }
-  subturn(e) {
-    let t = e;
+  subturn(synchronizedGameStage) {
+    let t = synchronizedGameStage;
     if (!this._active) return;
     this._timeToLive--;
     if (this._trajectory === SnowBallGameObject.TRAJECTORY_QUICK_THROW) {
@@ -165,21 +169,21 @@ var SnowBallGameObject = class SnowBallGameObject extends SnowWarGameObject {
       t.putGameObjectOnDeleteList(this);
     }
   }
-  testCollisions(e, t) {
+  testCollisions(snowWarGameStage, tile) {
     let r = false;
-    if (t != null && ((r = this.testCollision(e, t)), !r)) {
+    if (tile != null && ((r = this.testCollision(snowWarGameStage, tile)), !r)) {
       let a = this._movementDirection360.direction8Value() ?? Direction8.SE;
-      r = this.testCollision(e, t.getTileInDirection(a));
+      r = this.testCollision(snowWarGameStage, tile.getTileInDirection(a));
       if (!r) {
-        r = this.testCollision(e, t.getTileInDirection(a.rotateDirection45Degrees(false)));
+        r = this.testCollision(snowWarGameStage, tile.getTileInDirection(a.rotateDirection45Degrees(false)));
         if (!r) {
-          r = this.testCollision(e, t.getTileInDirection(a.rotateDirection45Degrees(true)));
+          r = this.testCollision(snowWarGameStage, tile.getTileInDirection(a.rotateDirection45Degrees(true)));
         }
       }
     }
     if (!r) {
       let a = null;
-      for (let s of e.getGameObjects())
+      for (let s of snowWarGameStage.getGameObjects())
         if (
           s instanceof HumanGameObject &&
           s.isActive &&
@@ -189,17 +193,17 @@ var SnowBallGameObject = class SnowBallGameObject extends SnowWarGameObject {
           a = s;
         }
       if (a != null) {
-        a.onSnowBallHit(e, this);
+        a.onSnowBallHit(snowWarGameStage, this);
         r = true;
       }
     }
     return r;
   }
-  testCollision(e, t) {
-    if (t != null) {
-      let r = t.gameObject;
-      if (r != null && r.testSnowBallCollision(this)) {
-        r.onSnowBallHit(e, this);
+  testCollision(snowWarGameStage, tile) {
+    if (tile != null) {
+      let gameObject = tile.gameObject;
+      if (gameObject != null && gameObject.testSnowBallCollision(this)) {
+        gameObject.onSnowBallHit(snowWarGameStage, this);
         return true;
       }
     }
@@ -219,7 +223,7 @@ var SnowBallGameObject = class SnowBallGameObject extends SnowWarGameObject {
     }
     this._location3D.changeLocation(r, a, o);
   }
-  onSnowBallHit(e, t) {}
+  onSnowBallHit(snowWarGameStage, snowBallGameObject) {}
   toString() {
     return ` location=(${String(this._location3D.x)},${String(this._location3D.y)},${String(this._location3D.z)}) dir=${this._movementDirection360.toString()} paraOffs=${String(this._parabolaOffset)} ttl=${String(this._timeToLive)}`;
   }

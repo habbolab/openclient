@@ -96,9 +96,9 @@ function generateGpuLayoutGroups({ groups: i }) {
       }
     }
   }
-  for (let t = 0; t < e.length; t++)
-    if (!e[t]) {
-      e[t] = [];
+  for (let i = 0; i < e.length; i++)
+    if (!e[i]) {
+      e[i] = [];
     }
   return e;
 }

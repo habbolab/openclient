@@ -22,12 +22,12 @@ var HumanGameObjectData = class HumanGameObjectData extends SnowWarGameObjectDat
   constructor(e, t) {
     super(e, t);
   }
-  parse(e) {
-    this.parseVariables(e, HumanGameObjectData.NUMBER_OF_VARIABLES);
-    this._name = e.readString();
-    this._mission = e.readString();
-    this._figure = e.readString();
-    this._sex = e.readString();
+  parse(wrapper) {
+    this.parseVariables(wrapper, HumanGameObjectData.NUMBER_OF_VARIABLES);
+    this._name = wrapper.readString();
+    this._mission = wrapper.readString();
+    this._figure = wrapper.readString();
+    this._sex = wrapper.readString();
   }
   get currentLocationX() {
     return this.getVariable(2);

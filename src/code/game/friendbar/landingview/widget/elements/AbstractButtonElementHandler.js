@@ -20,11 +20,11 @@ var AbstractButtonElementHandler = class {
     this._landingView = null;
     this._window = null;
   }
-  initialize(e, t, r, a) {
-    this._landingView = e;
-    this._window = t;
-    t.procedure = this.onButton;
-    t.caption = "${" + (r[1] ?? "") + "}";
+  initialize(landingView, window, r, genericWidget) {
+    this._landingView = landingView;
+    this._window = window;
+    window.procedure = this.onButton;
+    window.caption = "${" + (r[1] ?? "") + "}";
   }
   refresh() {}
   onClick() {}

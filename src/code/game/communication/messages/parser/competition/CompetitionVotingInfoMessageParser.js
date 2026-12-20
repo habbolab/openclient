@@ -9,11 +9,11 @@ var CompetitionVotingInfoMessageParser = class {
   flush() {
     return true;
   }
-  parse(e) {
-    this._goalId = e.readInteger();
-    this._goalCode = e.readString();
-    this._resultCode = e.readInteger();
-    this._votesRemaining = e.readInteger();
+  parse(wrapper) {
+    this._goalId = wrapper.readInteger();
+    this._goalCode = wrapper.readString();
+    this._resultCode = wrapper.readInteger();
+    this._votesRemaining = wrapper.readInteger();
     return true;
   }
   get goalId() {

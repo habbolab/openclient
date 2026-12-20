@@ -49,8 +49,8 @@ var initFederatedContainer = __esm(() => {
     get eventMode() {
       return this._internalEventMode ?? EventSystemExport.defaultEventMode;
     },
-    set eventMode(i) {
-      this._internalEventMode = i;
+    set eventMode(internalEventMode) {
+      this._internalEventMode = internalEventMode;
     },
     isInteractive() {
       return this.eventMode === "static" || this.eventMode === "dynamic";

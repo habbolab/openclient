@@ -4,9 +4,9 @@ var CatalogFurniPurchaseEvent = class CatalogFurniPurchaseEvent extends FlashEve
   }
   static CATALOG_FURNI_PURCHASE = "CATALOG_FURNI_PURCHASE";
   _localizationId;
-  constructor(e, t = false, r = false) {
+  constructor(localizationId, t = false, r = false) {
     super(CatalogFurniPurchaseEvent.CATALOG_FURNI_PURCHASE, t, r);
-    this._localizationId = e;
+    this._localizationId = localizationId;
   }
   get localizationId() {
     return this._localizationId;

@@ -2,8 +2,8 @@ var AssignRightsMessageComposer = class {
   static {
     __name(this, "AssignRightsMessageComposer");
   }
-  constructor(e) {
-    this._userId = e;
+  constructor(userId) {
+    this._userId = userId;
   }
   getMessageArray() {
     return [this._userId];

@@ -3,8 +3,8 @@ function copyAndReleaseCanvas(i) {
   let t = false;
   try {
     e = createCanvasSurface(i.width, i.height);
-    let r = getCanvasContext2d(e);
-    return r == null ? null : (r.drawImage(i, 0, 0), (t = true), e);
+    let canvasContext2d = getCanvasContext2d(e);
+    return canvasContext2d == null ? null : (canvasContext2d.drawImage(i, 0, 0), (t = true), e);
   } finally {
     try {
       i.getContext("webgpu")?.unconfigure();

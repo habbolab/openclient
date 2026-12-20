@@ -1,7 +1,7 @@
 var SoldLtdItemsCatalogWidget = class extends CatalogWidget {
-  constructor(t, r) {
+  constructor(t, catalog) {
     super(t);
-    this._catalog = r;
+    this._catalog = catalog;
   }
   static {
     __name(this, "SoldLtdItemsCatalogWidget");
@@ -22,8 +22,8 @@ var SoldLtdItemsCatalogWidget = class extends CatalogWidget {
   onPreviewProduct = __name((t) => {
     if (t.offer?.product == null) return;
     if (this.page?.mode === CatalogPage.MODE_SEARCH) {
-      let a = this._catalog?.currentCatalogNavigator?.getNodesByOfferId(t.offer.offerId) ?? [];
-      for (let s of a)
+      let nodesByOfferId = this._catalog?.currentCatalogNavigator?.getNodesByOfferId(t.offer.offerId) ?? [];
+      for (let s of nodesByOfferId)
         if (s.pageName.indexOf(CatalogPageName.CATALOG_PAGE_SOLD_RARES) > -1) {
           if (this.window != null) {
             this.window.visible = true;

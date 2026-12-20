@@ -1,9 +1,9 @@
 var BotsModel = class {
-  constructor(e, t, r, a, s, o) {
-    this._controller = e;
-    this._communication = r;
-    this._assets = a;
-    this._roomEngine = s;
+  constructor(controller, t, communication, assets, roomEngine, o) {
+    this._controller = controller;
+    this._communication = communication;
+    this._assets = assets;
+    this._roomEngine = roomEngine;
     this._roomEngine?.events.addEventListener?.(RoomEngineObjectEvent.PLACED, this.onObjectPlaced);
     this._view = new BotsView(this, t, this._assets, this._roomEngine, o);
   }
@@ -76,26 +76,26 @@ var BotsModel = class {
   requestInventory() {
     this._communication?.connection.send(new GetBotInventoryComposer());
   }
-  addItem(e) {
-    if (this._items.add(e.id, e)) {
-      this._view?.addItem(e);
+  addItem(botData) {
+    if (this._items.add(botData.id, botData)) {
+      this._view?.addItem(botData);
     }
     this._view?.updateState();
   }
-  updateItems(e) {
-    let t = e.getKeys();
-    let r = this._items.getKeys();
-    for (let a of r)
-      if (!t.includes(a)) {
+  updateItems(map) {
+    let keys = map.getKeys();
+    let keys2 = this._items.getKeys();
+    for (let a of keys2)
+      if (!keys.includes(a)) {
         this._items.remove(a);
         this._view?.removeItem(a);
       }
-    for (let a of t)
-      if (!r.includes(a)) {
-        let s = e.getValue(a);
-        if (s != null) {
-          this._items.add(a, s);
-          this._view?.addItem(s);
+    for (let a of keys)
+      if (!keys2.includes(a)) {
+        let value = map.getValue(a);
+        if (value != null) {
+          this._items.add(a, value);
+          this._view?.addItem(value);
         }
       }
   }
@@ -105,23 +105,23 @@ var BotsModel = class {
     this._view?.updateState();
   }
   placeItemToRoom(e, t = false) {
-    let r = this.getItemById(e);
-    if (r == null || !this._controller?.roomSession?.areBotsAllowed) return false;
+    let itemById = this.getItemById(e);
+    if (itemById == null || !this._controller?.roomSession?.areBotsAllowed) return false;
     if (this._controller.roomSession.isRoomOwner) {
-      let a = r.id * -1;
+      let a = itemById.id * -1;
       this._isPlacing =
         this._roomEngine?.initializeRoomObjectInsert(
           RoomObjectPlacementSource.INVENTORY,
           a,
           RoomObjectCategoryEnum.OBJECT_CATEGORY_USER,
           RoomObjectTypeEnum.OBJECT_TYPE_RENTABLE_BOT,
-          r.figure,
+          itemById.figure,
         ) ?? false;
       this._controller.closeView();
       return this._isPlacing;
     }
     if (!t) {
-      this._communication?.connection.send(new PlaceBotMessageComposer(r.id, 0, 0));
+      this._communication?.connection.send(new PlaceBotMessageComposer(itemById.id, 0, 0));
     }
     return true;
   }

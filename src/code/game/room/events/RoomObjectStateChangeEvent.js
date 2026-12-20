@@ -1,7 +1,7 @@
 var RoomObjectStateChangeEvent = class extends RoomObjectEvent {
-  constructor(t, r, a = 0, s = false, o = false) {
-    super(t, r, s, o);
-    this._param = a;
+  constructor(t, roomObject, param = 0, s = false, o = false) {
+    super(t, roomObject, s, o);
+    this._param = param;
   }
   static {
     __name(this, "RoomObjectStateChangeEvent");

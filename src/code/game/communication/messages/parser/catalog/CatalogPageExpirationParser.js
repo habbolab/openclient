@@ -9,11 +9,11 @@ var CatalogPageExpirationParser = class {
   flush() {
     return true;
   }
-  parse(e) {
-    this.pageId = e.readInteger();
-    this.pageName = e.readString();
-    this.secondsToExpiry = e.readInteger();
-    this.image = e.readString();
+  parse(wrapper) {
+    this.pageId = wrapper.readInteger();
+    this.pageName = wrapper.readString();
+    this.secondsToExpiry = wrapper.readInteger();
+    this.image = wrapper.readString();
     return true;
   }
 };

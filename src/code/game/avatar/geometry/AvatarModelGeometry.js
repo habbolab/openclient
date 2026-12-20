@@ -13,41 +13,41 @@ var AvatarModelGeometry = class {
   constructor(e) {
     this._transformation = new Matrix4x4();
     this._avatarSet = new AvatarSet(getFirstXmlChild(e, "avatarset"));
-    let t = getFirstXmlChild(e, "camera");
-    if (t != null) {
-      this._camera.x = Number.parseFloat(getFirstXmlChild(t, "x")?.textContent ?? "0");
-      this._camera.y = Number.parseFloat(getFirstXmlChild(t, "y")?.textContent ?? "0");
-      this._camera.z = Number.parseFloat(getFirstXmlChild(t, "z")?.textContent ?? "10");
+    let firstXmlChild = getFirstXmlChild(e, "camera");
+    if (firstXmlChild != null) {
+      this._camera.x = Number.parseFloat(getFirstXmlChild(firstXmlChild, "x")?.textContent ?? "0");
+      this._camera.y = Number.parseFloat(getFirstXmlChild(firstXmlChild, "y")?.textContent ?? "0");
+      this._camera.z = Number.parseFloat(getFirstXmlChild(firstXmlChild, "z")?.textContent ?? "10");
     }
     for (let r of getXmlChildren(e, "canvas")) {
-      let a = getXmlAttribute(r, "scale");
-      let s = new Map();
+      let xmlAttribute = getXmlAttribute(r, "scale");
+      let map = new Map();
       for (let o of getXmlChildren(r, "geometry")) {
-        let d = new AvatarCanvas(o, a);
-        s.set(getXmlAttribute(o, "id"), d);
+        let avatarCanvas = new AvatarCanvas(o, xmlAttribute);
+        map.set(getXmlAttribute(o, "id"), avatarCanvas);
       }
-      this._canvases.set(a, s);
+      this._canvases.set(xmlAttribute, map);
     }
     for (let r of getXmlChildren(e, "type")) {
-      let a = new Map();
-      let s = new Map();
+      let map = new Map();
+      let map2 = new Map();
       for (let d of getXmlChildren(r, "bodypart")) {
-        let c = new GeometryBodyPart(d);
-        let f = getXmlAttribute(d, "id");
-        a.set(f, c);
-        let l = getXmlAttribute(d, "order-before");
-        if (l !== "") {
-          this._bodyPartOrderBefore.set(f, l);
+        let geometryBodyPart = new GeometryBodyPart(d);
+        let xmlAttribute = getXmlAttribute(d, "id");
+        map.set(xmlAttribute, geometryBodyPart);
+        let xmlAttribute2 = getXmlAttribute(d, "order-before");
+        if (xmlAttribute2 !== "") {
+          this._bodyPartOrderBefore.set(xmlAttribute, xmlAttribute2);
         }
-        let b = getXmlAttribute(d, "order-after");
-        if (b !== "") {
-          this._bodyPartOrderAfter.set(f, b);
+        let xmlAttribute3 = getXmlAttribute(d, "order-after");
+        if (xmlAttribute3 !== "") {
+          this._bodyPartOrderAfter.set(xmlAttribute, xmlAttribute3);
         }
-        for (let _ of c.getPartIds(null)) s.set(_, c);
+        for (let _ of geometryBodyPart.getPartIds(null)) map2.set(_, geometryBodyPart);
       }
-      let o = getXmlAttribute(r, "id");
-      this._geometryTypes.set(o, a);
-      this._itemIdToBodyPartMap.set(o, s);
+      let xmlAttribute = getXmlAttribute(r, "id");
+      this._geometryTypes.set(xmlAttribute, map);
+      this._itemIdToBodyPartMap.set(xmlAttribute, map2);
     }
   }
   removeDynamicItems(e) {
@@ -85,31 +85,31 @@ var AvatarModelGeometry = class {
     return r;
   }
   placeBodyPartBefore(e, t, r) {
-    let a = e.indexOf(t);
-    if (a === -1) return;
-    e.splice(a, 1);
-    let s = e.indexOf(r);
-    if (s !== -1) {
-      e.splice(s, 0, t);
+    let index = e.indexOf(t);
+    if (index === -1) return;
+    e.splice(index, 1);
+    let index2 = e.indexOf(r);
+    if (index2 !== -1) {
+      e.splice(index2, 0, t);
     }
   }
   placeBodyPartAfter(e, t, r) {
-    let a = e.indexOf(t);
-    if (a === -1) return;
-    e.splice(a, 1);
-    let s = e.indexOf(r);
-    if (s !== -1) {
-      e.splice(s + 1, 0, t);
+    let index = e.indexOf(t);
+    if (index === -1) return;
+    e.splice(index, 1);
+    let index2 = e.indexOf(r);
+    if (index2 !== -1) {
+      e.splice(index2 + 1, 0, t);
     }
   }
   getBodyPartsAtAngle(e, t, r) {
     if (r == null) return [];
-    let a = this.getBodyPartsOfType(r);
-    let s = this.getBodyPartsInAvatarSet(a, e);
+    let bodyPartsOfType = this.getBodyPartsOfType(r);
+    let bodyPartsInAvatarSet = this.getBodyPartsInAvatarSet(bodyPartsOfType, e);
     let o = [];
     let d = [];
     this._transformation = Matrix4x4.getYRotationMatrix(t);
-    for (let c of s) {
+    for (let c of bodyPartsInAvatarSet) {
       c.applyTransform(this._transformation);
       o.push([c.getDistance(this._camera), c]);
     }
@@ -120,10 +120,10 @@ var AvatarModelGeometry = class {
     return d;
   }
   getParts(e, t, r, a, s) {
-    let o = this.getBodyPart(e, t);
-    return o == null
+    let bodyPart = this.getBodyPart(e, t);
+    return bodyPart == null
       ? []
       : ((this._transformation = Matrix4x4.getYRotationMatrix(r)),
-        o.getParts(this._transformation, this._camera, a, s));
+        bodyPart.getParts(this._transformation, this._camera, a, s));
   }
 };

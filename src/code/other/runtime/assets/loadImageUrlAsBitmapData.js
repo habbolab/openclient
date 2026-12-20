@@ -2,16 +2,20 @@ async function loadImageUrlAsBitmapData(i) {
   if (typeof fetch == "function" && typeof createImageBitmap == "function") {
     let e = await fetch(i);
     if (!e.ok) throw new Error(`IOError: HTTP ${e.status}`);
-    let t = await createImageBitmap(await e.blob());
+    let imageBitmap = await createImageBitmap(await e.blob());
     try {
-      return drawImageSourceToBitmapData(t, t.width, t.height);
+      return drawImageSourceToBitmapData(imageBitmap, imageBitmap.width, imageBitmap.height);
     } finally {
-      t.close();
+      imageBitmap.close();
     }
   }
   if (typeof Image < "u" && typeof document < "u") {
-    let e = await loadHtmlImage(i);
-    return drawImageSourceToBitmapData(e, e.naturalWidth || e.width, e.naturalHeight || e.height);
+    let htmlImage = await loadHtmlImage(i);
+    return drawImageSourceToBitmapData(
+      htmlImage,
+      htmlImage.naturalWidth || htmlImage.width,
+      htmlImage.naturalHeight || htmlImage.height,
+    );
   }
   return null;
 }

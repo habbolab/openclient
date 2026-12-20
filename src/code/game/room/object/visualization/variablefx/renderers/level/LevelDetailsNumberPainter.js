@@ -20,20 +20,20 @@ var LevelDetailsNumberPainter = class LevelDetailsNumberPainter {
   };
   _numbers;
   _textBitmapCache = {};
-  constructor(e) {
-    this._numbers = e;
+  constructor(numbers) {
+    this._numbers = numbers;
   }
   createRenderPlan(e, t, r) {
     let a = Math.max(0, r | 0);
-    let s = this.createPlan("full:" + e + "/" + t, [e, "/", t]);
-    if (s.width <= a) return s;
-    let o = this.createPlan("current:" + e, [e]);
-    return o.width <= a ? o : this.createTruncatedCurrentPlan(e, a);
+    let plan = this.createPlan("full:" + e + "/" + t, [e, "/", t]);
+    if (plan.width <= a) return plan;
+    let plan2 = this.createPlan("current:" + e, [e]);
+    return plan2.width <= a ? plan2 : this.createTruncatedCurrentPlan(e, a);
   }
-  draw(e, t, r, a) {
+  draw(variableFxBitmapComposer, t, r, a) {
     let s = r;
     for (let o of t.parts) {
-      e.drawLayer(this.getTextBitmap(o.text), s, a, BlendMode.NORMAL, 255);
+      variableFxBitmapComposer.drawLayer(this.getTextBitmap(o.text), s, a, BlendMode.NORMAL, 255);
       s += (o.width | 0) + LevelDetailsNumberPainter.GLYPH_SPACING_X;
     }
   }
@@ -42,21 +42,21 @@ var LevelDetailsNumberPainter = class LevelDetailsNumberPainter {
     this._textBitmapCache = {};
   }
   createTruncatedCurrentPlan(e, t) {
-    for (let a = e.length; a > 0; a--) {
-      let s = e.substr(0, a);
-      let o = this.createPlan("truncated:" + s + "...", [s, "..."]);
-      if (o.width <= t) return o;
+    for (let i = e.length; i > 0; i--) {
+      let s = e.substr(0, i);
+      let plan = this.createPlan("truncated:" + s + "...", [s, "..."]);
+      if (plan.width <= t) return plan;
     }
-    let r = this.createPlan("truncated:...", ["..."]);
-    return r.width <= t ? r : { key: "empty", parts: [], width: 0 };
+    let plan = this.createPlan("truncated:...", ["..."]);
+    return plan.width <= t ? plan : { key: "empty", parts: [], width: 0 };
   }
-  createPlan(e, t) {
+  createPlan(key, t) {
     let r = [];
     for (let a of t)
       if (a.length > 0) {
         r.push({ text: a, width: this.measureText(a) });
       }
-    return { key: e, parts: r, width: this.measureParts(r) };
+    return { key, parts: r, width: this.measureParts(r) };
   }
   measureParts(e) {
     let t = 0;
@@ -80,19 +80,19 @@ var LevelDetailsNumberPainter = class LevelDetailsNumberPainter {
     t = new BitmapData(Math.max(1, this.measureText(e)), LevelDetailsNumberPainter.GLYPH_HEIGHT, true, 0);
     t.lock();
     try {
-      let r = new VariableFxBitmapComposer(t);
-      r.clear(0);
-      this.drawTextGlyphs(r, e, 0, 0);
+      let variableFxBitmapComposer = new VariableFxBitmapComposer(t);
+      variableFxBitmapComposer.clear(0);
+      this.drawTextGlyphs(variableFxBitmapComposer, e, 0, 0);
     } finally {
       t.unlock();
     }
     this._textBitmapCache[e] = t;
     return t;
   }
-  drawTextGlyphs(e, t, r, a) {
+  drawTextGlyphs(variableFxBitmapComposer, t, r, a) {
     let s = r;
     for (let o of this.resolveGlyphs(t)) {
-      e.drawLayer(
+      variableFxBitmapComposer.drawLayer(
         this._numbers,
         s - (o.sourceX | 0),
         a,

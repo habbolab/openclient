@@ -21,11 +21,11 @@ var FavouriteMembershipUpdateMessageParser = class {
   flush() {
     return true;
   }
-  parse(e) {
-    this._roomIndex = e.readInteger();
-    this._habboGroupId = e.readInteger();
-    this._status = e.readInteger();
-    this._habboGroupName = e.readString();
+  parse(wrapper) {
+    this._roomIndex = wrapper.readInteger();
+    this._habboGroupId = wrapper.readInteger();
+    this._status = wrapper.readInteger();
+    this._habboGroupName = wrapper.readString();
     return true;
   }
 };

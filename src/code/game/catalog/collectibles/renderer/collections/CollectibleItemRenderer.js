@@ -1,7 +1,7 @@
 var CollectibleItemRenderer = class extends AbstractCollectibleItemRenderer {
-  constructor(t, r, a, s) {
-    super(t, new CollectionItemWrapper(r), a);
-    this._collectionView = s;
+  constructor(collectiblesController, collectibleItem, a, collectionView) {
+    super(collectiblesController, new CollectionItemWrapper(collectibleItem), a);
+    this._collectionView = collectionView;
     this.refreshVisuals();
   }
   static {
@@ -21,7 +21,7 @@ var CollectibleItemRenderer = class extends AbstractCollectibleItemRenderer {
   get item() {
     return this.renderableItem.collectionItem;
   }
-  onClick(t) {
+  onClick(windowMouseEvent) {
     this._collectionView.selectItem(this);
   }
   get borderOutline() {

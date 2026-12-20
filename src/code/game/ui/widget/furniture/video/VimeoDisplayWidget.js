@@ -2,8 +2,8 @@ var VimeoDisplayWidget = class extends VideoDisplayWidgetBase {
   static {
     __name(this, "VimeoDisplayWidget");
   }
-  constructor(e, t, r, a) {
-    super(e, t, r, a);
+  constructor(roomWidgetHandler, windowManagerComponent, assetLibraryCollection, localizationManager) {
+    super(roomWidgetHandler, windowManagerComponent, assetLibraryCollection, localizationManager);
     this.ownHandler.widget = this;
   }
   get assetName() {
@@ -15,7 +15,7 @@ var VimeoDisplayWidget = class extends VideoDisplayWidgetBase {
   get ownHandler() {
     return this._widgetHandler;
   }
-  show(e, t, r) {
-    this.showDisplayWindow(e, r > 0 ? String(r) : "No configured video id");
+  show(roomObject, t, r) {
+    this.showDisplayWindow(roomObject, r > 0 ? String(r) : "No configured video id");
   }
 };

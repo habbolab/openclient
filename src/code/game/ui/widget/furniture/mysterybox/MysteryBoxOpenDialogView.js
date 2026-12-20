@@ -1,14 +1,14 @@
 var MysteryBoxOpenDialogView = class {
-  constructor(e) {
-    this._widget = e;
+  constructor(widget) {
+    this._widget = widget;
     this._showMysteryBoxWaitEvent = new ShowMysteryBoxWaitMessageEvent(this.onShowMysteryBoxWait);
     this._cancelMysteryBoxWaitEvent = new CancelMysteryBoxWaitMessageEvent(this.onCancelMysteryBoxWait);
     this._gotMysteryBoxPrizeEvent = new GotMysteryBoxPrizeMessageEvent(this.onGotMysteryBoxPrize);
-    let t = this.connection;
-    if (t != null) {
-      t.addMessageEvent(this._showMysteryBoxWaitEvent);
-      t.addMessageEvent(this._cancelMysteryBoxWaitEvent);
-      t.addMessageEvent(this._gotMysteryBoxPrizeEvent);
+    let connection = this.connection;
+    if (connection != null) {
+      connection.addMessageEvent(this._showMysteryBoxWaitEvent);
+      connection.addMessageEvent(this._cancelMysteryBoxWaitEvent);
+      connection.addMessageEvent(this._gotMysteryBoxPrizeEvent);
     }
   }
   static {
@@ -28,16 +28,16 @@ var MysteryBoxOpenDialogView = class {
   dispose() {
     if (this._disposed) return;
     this.closeWindow();
-    let e = this.connection;
-    if (e != null) {
+    let connection = this.connection;
+    if (connection != null) {
       if (this._showMysteryBoxWaitEvent != null) {
-        e.removeMessageEvent(this._showMysteryBoxWaitEvent);
+        connection.removeMessageEvent(this._showMysteryBoxWaitEvent);
       }
       if (this._cancelMysteryBoxWaitEvent != null) {
-        e.removeMessageEvent(this._cancelMysteryBoxWaitEvent);
+        connection.removeMessageEvent(this._cancelMysteryBoxWaitEvent);
       }
       if (this._gotMysteryBoxPrizeEvent != null) {
-        e.removeMessageEvent(this._gotMysteryBoxPrizeEvent);
+        connection.removeMessageEvent(this._gotMysteryBoxPrizeEvent);
       }
     }
     this._showMysteryBoxWaitEvent = null;
@@ -47,16 +47,16 @@ var MysteryBoxOpenDialogView = class {
     this._widget = null;
     this._disposed = true;
   }
-  startOpenFlow(e) {
-    this._object = e;
-    if (e != null) {
-      this.connection?.send(new UseFurnitureMessageComposer(e.getId()));
+  startOpenFlow(object) {
+    this._object = object;
+    if (object != null) {
+      this.connection?.send(new UseFurnitureMessageComposer(object.getId()));
     }
   }
-  imageReady(e, t) {
+  imageReady(e, rewardBitmap) {
     if (e === this._pendingImageId) {
       this._pendingImageId = -1;
-      this.rewardBitmap = t;
+      this.rewardBitmap = rewardBitmap;
     }
   }
   imageFailed(e) {}
@@ -74,10 +74,10 @@ var MysteryBoxOpenDialogView = class {
   }, "onGotMysteryBoxPrize");
   showWaitWindow() {
     this.closeWindow();
-    let e = this._widget?.assets?.getAssetByName("mystery_box_open_dialog")?.content;
+    let content = this._widget?.assets?.getAssetByName("mystery_box_open_dialog")?.content;
     if (
-      e == null ||
-      ((this._modalDialog = this._widget?.handler.container?.windowManager?.buildModalDialogFromXML(e) ?? null),
+      content == null ||
+      ((this._modalDialog = this._widget?.handler.container?.windowManager?.buildModalDialogFromXML(content) ?? null),
       (this._window = this._modalDialog?.rootWindow),
       this._window == null)
     )
@@ -93,8 +93,8 @@ var MysteryBoxOpenDialogView = class {
     this._window.findChildByName("reward_overlay").assetUri = t ? "mysterybox_box_overlay" : "mysterybox_key_overlay";
     this._window.findChildByName("needed_base").assetUri = t ? "mysterybox_key_base" : "mysterybox_box_base";
     this._window.findChildByName("needed_overlay").assetUri = t ? "mysterybox_key_overlay" : "mysterybox_box_overlay";
-    let a = this._widget?.handler.container?.sessionDataManager ?? null;
-    let s = t ? (a?.mysteryBoxColor ?? "") : (a?.mysteryKeyColor ?? "");
+    let sessionDataManager = this._widget?.handler.container?.sessionDataManager ?? null;
+    let s = t ? (sessionDataManager?.mysteryBoxColor ?? "") : (sessionDataManager?.mysteryKeyColor ?? "");
     if (s === "") return;
     let o = MysteryBoxToolbarExtension.KEY_COLORS.get(s.toLowerCase()) ?? 0;
     this._window.findChildByName("reward_base").color = o;
@@ -118,10 +118,10 @@ var MysteryBoxOpenDialogView = class {
   }, "waitWindowProcedure");
   showRewardWindow(e, t) {
     this.closeWindow();
-    let r = this._widget?.assets?.getAssetByName("mystery_box_reward")?.content;
+    let content = this._widget?.assets?.getAssetByName("mystery_box_reward")?.content;
     if (
-      r == null ||
-      ((this._modalDialog = this._widget?.handler.container?.windowManager?.buildModalDialogFromXML(r) ?? null),
+      content == null ||
+      ((this._modalDialog = this._widget?.handler.container?.windowManager?.buildModalDialogFromXML(content) ?? null),
       (this._window = this._modalDialog?.rootWindow),
       this._window == null)
     )
@@ -155,15 +155,15 @@ var MysteryBoxOpenDialogView = class {
       this._pendingImageId = a.id;
     }
   }
-  set rewardBitmap(e) {
-    if (this._window == null || this._window.disposed || e == null) return;
-    let t = this._window.findChildByName("reward_image");
-    let r = this._window.findChildByName("bitmap_container");
-    if (t != null && r != null) {
-      t.bitmap = e;
-      r.width = e.width;
-      r.height = e.height;
-      r.width++;
+  set rewardBitmap(bitmapData) {
+    if (this._window == null || this._window.disposed || bitmapData == null) return;
+    let childByName = this._window.findChildByName("reward_image");
+    let childByName2 = this._window.findChildByName("bitmap_container");
+    if (childByName != null && childByName2 != null) {
+      childByName.bitmap = bitmapData;
+      childByName2.width = bitmapData.width;
+      childByName2.height = bitmapData.height;
+      childByName2.width++;
     }
   }
   rewardWindowProcedure = __name((e, t) => {

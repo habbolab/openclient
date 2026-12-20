@@ -6,8 +6,8 @@ var GuideSessionRequesterRoomMessageParser = class {
   flush() {
     return true;
   }
-  parse(e) {
-    this._requesterRoomId = e.readInteger();
+  parse(wrapper) {
+    this._requesterRoomId = wrapper.readInteger();
     return true;
   }
   getRequesterRoomId() {

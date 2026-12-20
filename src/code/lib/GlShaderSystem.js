@@ -11,11 +11,11 @@ var initGlShaderSystem = __esm(() => {
     static {
       __name(this, "GlShaderSystem");
     }
-    constructor(e) {
+    constructor(renderer) {
       this._activeProgram = null;
       this._programDataHash = Object.create(null);
       this._shaderSyncFunctions = Object.create(null);
-      this._renderer = e;
+      this._renderer = renderer;
     }
     contextChange(e) {
       this._gl = e;
@@ -39,44 +39,44 @@ var initGlShaderSystem = __esm(() => {
       this._renderer.uniformGroup.updateUniformGroup(e, this._activeProgram, defaultSyncData);
     }
     bindUniformBlock(e, t, r = 0) {
-      let a = this._renderer.buffer;
+      let buffer = this._renderer.buffer;
       let s = this._getProgramData(this._activeProgram);
-      let o = e._bufferResource;
-      if (!o) {
+      let bufferResource = e._bufferResource;
+      if (!bufferResource) {
         this._renderer.ubo.updateUniformGroup(e);
       }
-      let d = e.buffer;
-      let c = a.updateBuffer(d);
-      let f = a.freeLocationForBufferBase(c);
-      if (o) {
+      let buffer2 = e.buffer;
+      let c = buffer.updateBuffer(buffer2);
+      let f = buffer.freeLocationForBufferBase(c);
+      if (bufferResource) {
         let { offset: b, size: _ } = e;
-        if (b === 0 && _ === d.data.byteLength) {
-          a.bindBufferBase(c, f);
+        if (b === 0 && _ === buffer2.data.byteLength) {
+          buffer.bindBufferBase(c, f);
         } else {
-          a.bindBufferRange(c, f, b);
+          buffer.bindBufferRange(c, f, b);
         }
-      } else if (a.getLastBindBaseLocation(c) !== f) {
-        a.bindBufferBase(c, f);
+      } else if (buffer.getLastBindBaseLocation(c) !== f) {
+        buffer.bindBufferBase(c, f);
       }
-      let l = this._activeProgram._uniformBlockData[t].index;
+      let index = this._activeProgram._uniformBlockData[t].index;
       if (s.uniformBlockBindings[r] !== f) {
         s.uniformBlockBindings[r] = f;
-        this._renderer.gl.uniformBlockBinding(s.program, l, f);
+        this._renderer.gl.uniformBlockBinding(s.program, index, f);
       }
     }
-    _setProgram(e) {
-      if (this._activeProgram === e) return;
-      this._activeProgram = e;
-      let t = this._getProgramData(e);
+    _setProgram(activeProgram) {
+      if (this._activeProgram === activeProgram) return;
+      this._activeProgram = activeProgram;
+      let t = this._getProgramData(activeProgram);
       this._gl.useProgram(t.program);
     }
     _getProgramData(e) {
       return this._programDataHash[e._key] || this._createProgramData(e);
     }
     _createProgramData(e) {
-      let t = e._key;
-      this._programDataHash[t] = generateProgram(this._gl, e);
-      return this._programDataHash[t];
+      let key = e._key;
+      this._programDataHash[key] = generateProgram(this._gl, e);
+      return this._programDataHash[key];
     }
     destroy() {
       for (let e of Object.keys(this._programDataHash)) this._programDataHash[e].destroy();

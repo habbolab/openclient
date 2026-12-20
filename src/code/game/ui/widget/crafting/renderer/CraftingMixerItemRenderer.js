@@ -3,8 +3,8 @@ var CraftingMixerItemRenderer = class extends FurniThumbnailRendererBase {
     __name(this, "CraftingMixerItemRenderer");
   }
   _inventoryId = 0;
-  constructor(e, t, r) {
-    super(e, t, r);
+  constructor(craftingFurnitureItem, t, craftingWidget) {
+    super(craftingFurnitureItem, t, craftingWidget);
   }
   onTriggered() {
     if (!(this._widget == null || this._widget.craftingInProgress || this._widget.inventoryDirty)) {
@@ -29,8 +29,8 @@ var CraftingMixerItemRenderer = class extends FurniThumbnailRendererBase {
   get inventoryId() {
     return this._inventoryId;
   }
-  set inventoryId(e) {
-    this._inventoryId = e;
+  set inventoryId(inventoryId) {
+    this._inventoryId = inventoryId;
     this.updateItemCount();
   }
 };

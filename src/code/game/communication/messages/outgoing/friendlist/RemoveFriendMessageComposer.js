@@ -6,8 +6,8 @@ var RemoveFriendMessageComposer = class {
   get disposed() {
     return false;
   }
-  addRemovedFriend(e) {
-    this._removedFriends.push(e);
+  addRemovedFriend(removedFriend) {
+    this._removedFriends.push(removedFriend);
   }
   dispose() {
     this._removedFriends = [];

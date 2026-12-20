@@ -6,8 +6,8 @@ var PurchaseOKMessageParser = class {
   flush() {
     return true;
   }
-  parse(e) {
-    this.offer = new PurchaseOKMessageOfferData(e);
+  parse(wrapper) {
+    this.offer = new PurchaseOKMessageOfferData(wrapper);
     return true;
   }
 };

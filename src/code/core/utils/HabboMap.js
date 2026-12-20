@@ -74,18 +74,18 @@ var HabboMap = class HabboMap extends FlashProxy {
   }
   replace(e, t) {
     if (this._dictionary.get(e) == null) return false;
-    let r = this._keys.indexOf(e);
+    let index = this._keys.indexOf(e);
     this._dictionary.set(e, t);
-    this._array[r] = t;
+    this._array[index] = t;
     return true;
   }
   remove(e) {
     let t = this._dictionary.get(e) ?? null;
     if (t == null) return null;
-    let r = this._keys.indexOf(e);
-    if (r >= 0) {
-      this._array.splice(r, 1);
-      this._keys.splice(r, 1);
+    let index = this._keys.indexOf(e);
+    if (index >= 0) {
+      this._array.splice(index, 1);
+      this._keys.splice(index, 1);
       this._length--;
     }
     this._dictionary.delete(e);
@@ -122,22 +122,22 @@ var HabboMap = class HabboMap extends FlashProxy {
     for (let t of e.getKeys()) this.add(t, e.getValue(t));
   }
   clone() {
-    let e = new HabboMap();
-    e.concatenate(this);
-    return e;
+    let habboMap = new HabboMap();
+    habboMap.concatenate(this);
+    return habboMap;
   }
   getProperty(e) {
     return this._dictionary.get(e);
   }
   setProperty(e, t) {
     this._dictionary.set(e, t);
-    let r = this._keys.indexOf(e);
-    if (r === -1) {
+    let index = this._keys.indexOf(e);
+    if (index === -1) {
       this._array[this._length] = t;
       this._keys[this._length] = e;
       this._length++;
     } else {
-      this._array.splice(r, 1, t);
+      this._array.splice(index, 1, t);
     }
   }
   nextNameIndex(e) {

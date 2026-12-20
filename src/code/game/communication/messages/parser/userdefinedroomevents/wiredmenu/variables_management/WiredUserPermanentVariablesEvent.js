@@ -2,8 +2,8 @@ var WiredUserPermanentVariablesEvent = class extends CoreMessageEvent {
   static {
     __name(this, "WiredUserPermanentVariablesEvent");
   }
-  constructor(e) {
-    super(e, WiredUserPermanentVariablesMessageParser);
+  constructor(callback) {
+    super(callback, WiredUserPermanentVariablesMessageParser);
   }
   getParser() {
     return this._parser;

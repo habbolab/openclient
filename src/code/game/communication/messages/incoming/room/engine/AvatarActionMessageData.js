@@ -4,9 +4,9 @@ var AvatarActionMessageData = class {
   }
   _actionType;
   _actionParameter;
-  constructor(e, t) {
-    this._actionType = e;
-    this._actionParameter = t;
+  constructor(actionType, actionParameter) {
+    this._actionType = actionType;
+    this._actionParameter = actionParameter;
   }
   get actionType() {
     return this._actionType;

@@ -1,7 +1,7 @@
 var ClubGiftConfirmationDialog = class {
-  constructor(e, t) {
-    this._controller = e;
-    this._offer = t;
+  constructor(controller, offer) {
+    this._controller = controller;
+    this._offer = offer;
     this.showConfirmation();
   }
   static {
@@ -23,13 +23,13 @@ var ClubGiftConfirmationDialog = class {
       return;
     this._view.procedure = this.windowEventHandler;
     this._view.center();
-    let e = this._view.findChildByName("item_name");
-    if (e != null) {
-      e.text = this.getProductName();
+    let childByName = this._view.findChildByName("item_name");
+    if (childByName != null) {
+      childByName.text = this.getProductName();
     }
-    let t = this._view.findChildByName("image_border");
-    if (!(t == null || this._offer.productContainer == null)) {
-      this._offer.productContainer.view = t;
+    let childByName2 = this._view.findChildByName("image_border");
+    if (!(childByName2 == null || this._offer.productContainer == null)) {
+      this._offer.productContainer.view = childByName2;
       this._offer.productContainer.initProductIcon(this._controller.roomEngine);
     }
   }
@@ -53,7 +53,9 @@ var ClubGiftConfirmationDialog = class {
       }
   }, "windowEventHandler");
   createWindow(e) {
-    let r = this._controller?.assets?.getAssetByName(e)?.content ?? null;
-    return this._controller?.windowManager == null || r == null ? null : this._controller.windowManager.buildFromXML(r);
+    let content = this._controller?.assets?.getAssetByName(e)?.content ?? null;
+    return this._controller?.windowManager == null || content == null
+      ? null
+      : this._controller.windowManager.buildFromXML(content);
   }
 };

@@ -7,8 +7,8 @@ var MessageTextMessageParser = class {
     this._messageText = "";
     return true;
   }
-  parse(e) {
-    this._messageText = e.readString();
+  parse(wrapper) {
+    this._messageText = wrapper.readString();
     return true;
   }
   get messageText() {

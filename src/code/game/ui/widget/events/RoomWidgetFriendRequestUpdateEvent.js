@@ -1,9 +1,9 @@
 var RoomWidgetFriendRequestUpdateEvent = class extends RoomWidgetUpdateEvent {
-  constructor(t, r, a = 0, s = null, o = false, d = false) {
+  constructor(t, requestId, userId = 0, userName = null, o = false, d = false) {
     super(t, o, d);
-    this.requestId = r;
-    this.userId = a;
-    this.userName = s;
+    this.requestId = requestId;
+    this.userId = userId;
+    this.userName = userName;
   }
   static {
     __name(this, "RoomWidgetFriendRequestUpdateEvent");

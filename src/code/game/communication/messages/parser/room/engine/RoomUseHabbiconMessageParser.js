@@ -15,9 +15,9 @@ var RoomUseHabbiconMessageParser = class {
     this._habbiconId = 0;
     return true;
   }
-  parse(e) {
-    this._roomIndex = e.readInteger();
-    this._habbiconId = e.readInteger();
+  parse(wrapper) {
+    this._roomIndex = wrapper.readInteger();
+    this._habbiconId = wrapper.readInteger();
     return true;
   }
 };

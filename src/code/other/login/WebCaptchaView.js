@@ -1,7 +1,7 @@
 var WebCaptchaView = class WebCaptchaView extends FlashSprite {
-  constructor(t) {
+  constructor(controller) {
     super();
-    this._controller = t;
+    this._controller = controller;
     this.addEventListener(FlashEvent.ADDED_TO_STAGE, this.onAddedToStage);
   }
   static {
@@ -58,12 +58,12 @@ var WebCaptchaView = class WebCaptchaView extends FlashSprite {
     }, 250);
   }, "onAddedToStage");
   resolveToken() {
-    let t = this._captchaFrame;
-    if (t == null) return null;
+    let captchaFrame = this._captchaFrame;
+    if (captchaFrame == null) return null;
     try {
-      let r = t.contentWindow?.location?.href ?? "";
-      let a = r.indexOf(WebCaptchaView.TOKEN_KEY);
-      return a < 0 ? null : r.substring(a + WebCaptchaView.TOKEN_KEY.length);
+      let href = captchaFrame.contentWindow?.location?.href ?? "";
+      let index = href.indexOf(WebCaptchaView.TOKEN_KEY);
+      return index < 0 ? null : href.substring(index + WebCaptchaView.TOKEN_KEY.length);
     } catch {
       return null;
     }

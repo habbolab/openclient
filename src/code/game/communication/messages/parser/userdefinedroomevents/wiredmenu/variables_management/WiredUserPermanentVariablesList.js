@@ -11,30 +11,30 @@ var WiredUserPermanentVariablesList = class {
   _ownerName;
   _variableIds;
   _variableStorage;
-  constructor(e) {
-    this._entityType = e.readInteger();
-    this._entityId = e.readInteger();
-    this._entityName = e.readString();
-    this._entityFigure = e.readString();
+  constructor(wrapper) {
+    this._entityType = wrapper.readInteger();
+    this._entityId = wrapper.readInteger();
+    this._entityName = wrapper.readString();
+    this._entityFigure = wrapper.readString();
     let t = 0;
     let r = "";
     let a = "";
     if (this._entityType !== RoomObjectTypeEnum.OBJECT_TYPE_USER) {
-      t = e.readInteger();
-      r = e.readString();
-      a = e.readString();
+      t = wrapper.readInteger();
+      r = wrapper.readString();
+      a = wrapper.readString();
     }
     this._ownerId = t;
     this._ownerName = r;
     this._ownerFigure = a;
     this._variableStorage = [];
     this._variableIds = new Map();
-    let s = e.readInteger();
-    for (let o = 0; o < s; o++) {
-      let d = new WiredVariableStorageParameter(e, true);
-      this._variableStorage.push(d);
-      if (d.variableId !== null) {
-        this._variableIds.set(d.variableId, true);
+    let count = wrapper.readInteger();
+    for (let i = 0; i < count; i++) {
+      let wiredVariableStorageParameter = new WiredVariableStorageParameter(wrapper, true);
+      this._variableStorage.push(wiredVariableStorageParameter);
+      if (wiredVariableStorageParameter.variableId !== null) {
+        this._variableIds.set(wiredVariableStorageParameter.variableId, true);
       }
     }
   }

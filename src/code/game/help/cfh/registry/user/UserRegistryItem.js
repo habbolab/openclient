@@ -1,10 +1,10 @@
 var UserRegistryItem = class {
-  constructor(e, t, r, a, s) {
-    this.userId = e;
-    this.userName = t;
-    this.figure = r;
-    this.roomId = a;
-    this.roomName = s;
+  constructor(userId, userName, figure, roomId, roomName) {
+    this.userId = userId;
+    this.userName = userName;
+    this.figure = figure;
+    this.roomId = roomId;
+    this.roomName = roomName;
   }
   static {
     __name(this, "UserRegistryItem");

@@ -2,8 +2,8 @@ var PeerUsersClassificationMessageComposer = class {
   static {
     __name(this, "PeerUsersClassificationMessageComposer");
   }
-  constructor(e) {
-    this._classificationData = e;
+  constructor(classificationData) {
+    this._classificationData = classificationData;
   }
   getMessageArray() {
     return [this._classificationData];

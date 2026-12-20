@@ -16,13 +16,13 @@ var TalentTrackTask = class TalentTrackTask {
   _state;
   _currentScore;
   _totalScore;
-  constructor(e) {
-    this._achievementId = e.readInteger();
-    this._requiredLevel = e.readInteger();
-    this._badgeCode = e.readString();
-    this._state = e.readInteger();
-    this._currentScore = e.readInteger();
-    this._totalScore = e.readInteger();
+  constructor(wrapper) {
+    this._achievementId = wrapper.readInteger();
+    this._requiredLevel = wrapper.readInteger();
+    this._badgeCode = wrapper.readString();
+    this._state = wrapper.readInteger();
+    this._currentScore = wrapper.readInteger();
+    this._totalScore = wrapper.readInteger();
   }
   get state() {
     return this._state;

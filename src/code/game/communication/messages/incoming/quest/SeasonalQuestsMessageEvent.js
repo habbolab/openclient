@@ -2,8 +2,8 @@ var SeasonalQuestsMessageEvent = class extends CoreMessageEvent {
   static {
     __name(this, "SeasonalQuestsMessageEvent");
   }
-  constructor(e) {
-    super(e, SeasonalQuestsMessageParser);
+  constructor(callback) {
+    super(callback, SeasonalQuestsMessageParser);
   }
   getParser() {
     return this._parser;

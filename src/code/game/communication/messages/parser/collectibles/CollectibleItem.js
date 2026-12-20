@@ -5,10 +5,10 @@ var CollectibleItem = class extends CollectibleBaseItem {
   get amount() {
     return this._amount;
   }
-  constructor(e) {
-    super(e);
+  constructor(wrapper) {
+    super(wrapper);
   }
-  readAdditionalParams(e) {
-    this._amount = e.readInteger();
+  readAdditionalParams(wrapper) {
+    this._amount = wrapper.readInteger();
   }
 };

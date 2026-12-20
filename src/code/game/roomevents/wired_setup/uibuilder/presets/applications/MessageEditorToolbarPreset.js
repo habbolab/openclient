@@ -14,19 +14,19 @@ var MessageEditorToolbarPreset = class MessageEditorToolbarPreset extends WiredU
   constructor(e, t, r) {
     super(e, t, r);
   }
-  setupPreset(e, t, r, a, s) {
-    this._onTagRequested = e;
-    this._onColorRequested = t;
-    this._onAlignRequested = r;
-    this._onPlaceholderSelected = a;
-    this._onDropdownOpenChanged = s;
+  setupPreset(onTagRequested, onColorRequested, onAlignRequested, onPlaceholderSelected, onDropdownOpenChanged) {
+    this._onTagRequested = onTagRequested;
+    this._onColorRequested = onColorRequested;
+    this._onAlignRequested = onAlignRequested;
+    this._onPlaceholderSelected = onPlaceholderSelected;
+    this._onDropdownOpenChanged = onDropdownOpenChanged;
     this._container = this._presetWiredStyle.createMessageEditorToolbar();
     this._container.enableLookupCache();
     this._placeholderDropdown = this._presetManager.createDropdown(
       new DropdownParam(
         "",
         [],
-        (d) => this.onPlaceholderOptionSelected(d),
+        (event) => this.onPlaceholderOptionSelected(event),
         "",
         MessageEditorToolbarPreset.REFERENCE_DROPDOWN_WIDTH,
       ),
@@ -44,9 +44,9 @@ var MessageEditorToolbarPreset = class MessageEditorToolbarPreset extends WiredU
     this.alignButton.caption = "${wiredfurni.params.message_editor.align}";
     this.alignButton.toolTipCaption = "${wiredfurni.params.message_editor.align.tooltip}";
     this.placeholderButton.caption = "${wiredfurni.params.message_editor.add_placeholder}";
-    let o = this.counter.defaultTextFormat;
-    o.align = TextFormatAlign.RIGHT;
-    this.counter.defaultTextFormat = o;
+    let defaultTextFormat = this.counter.defaultTextFormat;
+    defaultTextFormat.align = TextFormatAlign.RIGHT;
+    this.counter.defaultTextFormat = defaultTextFormat;
     this.layoutControls(this._container.width);
     this.boldButton.addEventListener(WindowMouseEvent.CLICK, this.onBoldClicked);
     this.italicButton.addEventListener(WindowMouseEvent.CLICK, this.onItalicClicked);
@@ -115,8 +115,8 @@ var MessageEditorToolbarPreset = class MessageEditorToolbarPreset extends WiredU
   onDropdownCollapsed = __name((...e) => {
     this._onDropdownOpenChanged(false);
   }, "onDropdownCollapsed");
-  onPlaceholderOptionSelected(e) {
-    this._onPlaceholderSelected(e.displayString);
+  onPlaceholderOptionSelected(expandableDropdownOption) {
+    this._onPlaceholderSelected(expandableDropdownOption.displayString);
     this._placeholderDropdown.selectedId = -1;
   }
   resizeToWidth(e) {

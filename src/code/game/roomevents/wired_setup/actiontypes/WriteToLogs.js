@@ -18,25 +18,31 @@ var WriteToLogs = class extends DefaultActionType {
   readStringParamFromForm() {
     return this._logMessageInput.text;
   }
-  onEditStart(e) {
-    this._logLevelDropdown.selectedId = e.getInt(0);
-    this._logMessageInput.text = e.stringParam;
+  onEditStart(triggerable) {
+    this._logLevelDropdown.selectedId = triggerable.getInt(0);
+    this._logMessageInput.text = triggerable.stringParam;
   }
   get inputMode() {
     return DefaultActionType.INPUTS_TYPE_UI_BUILDER;
   }
-  buildInputs(e, t, r) {
+  buildInputs(presetManager, wiredStyle, wiredUIBuilder) {
     let a = [];
     a.push(new ExpandableDropdownOption(0, "${wiredfurni.params.write_to_logs.log_level.0}"));
     a.push(new ExpandableDropdownOption(1, "${wiredfurni.params.write_to_logs.log_level.1}"));
     a.push(new ExpandableDropdownOption(2, "${wiredfurni.params.write_to_logs.log_level.2}"));
     a.push(new ExpandableDropdownOption(3, "${wiredfurni.params.write_to_logs.log_level.3}"));
-    this._logLevelDropdown = e.createDropdown(
+    this._logLevelDropdown = presetManager.createDropdown(
       new DropdownParam("${wiredfurni.params.write_to_logs.log_level.title}", a),
     );
-    this._section1 = e.createSection("${wiredfurni.params.write_to_logs.log_level.title}", this._logLevelDropdown);
-    this._logMessageInput = e.createTextInput(new TextInputParam("", 400));
-    this._section2 = e.createSection("${wiredfurni.params.write_to_logs.log_message.title}", this._logMessageInput);
-    r.addElements(this._section1, this._section2);
+    this._section1 = presetManager.createSection(
+      "${wiredfurni.params.write_to_logs.log_level.title}",
+      this._logLevelDropdown,
+    );
+    this._logMessageInput = presetManager.createTextInput(new TextInputParam("", 400));
+    this._section2 = presetManager.createSection(
+      "${wiredfurni.params.write_to_logs.log_message.title}",
+      this._logMessageInput,
+    );
+    wiredUIBuilder.addElements(this._section1, this._section2);
   }
 };

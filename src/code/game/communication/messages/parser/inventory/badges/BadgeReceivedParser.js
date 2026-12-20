@@ -9,11 +9,11 @@ var BadgeReceivedParser = class {
   flush() {
     return true;
   }
-  parse(e) {
-    this._badgeId = e.readInteger();
-    this._badgeCode = e.readString();
-    this._ownerCount = e.readInteger();
-    this._badgeRarityId = e.readInteger();
+  parse(wrapper) {
+    this._badgeId = wrapper.readInteger();
+    this._badgeCode = wrapper.readString();
+    this._ownerCount = wrapper.readInteger();
+    this._badgeRarityId = wrapper.readInteger();
     return true;
   }
   get badgeId() {

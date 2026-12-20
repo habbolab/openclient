@@ -5,8 +5,8 @@ var CameraSlotData = class {
   image = null;
   isEmpty = false;
   _date = null;
-  setDate(e) {
-    this._date = e;
+  setDate(date) {
+    this._date = date;
   }
   get dateString() {
     return this._date == null

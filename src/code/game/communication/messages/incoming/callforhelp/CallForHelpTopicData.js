@@ -5,9 +5,9 @@ var CallForHelpTopicData = class {
   name;
   id;
   consequence;
-  constructor(e) {
-    this.name = e.readString();
-    this.id = e.readInteger();
-    this.consequence = e.readString();
+  constructor(wrapper) {
+    this.name = wrapper.readString();
+    this.id = wrapper.readInteger();
+    this.consequence = wrapper.readString();
   }
 };

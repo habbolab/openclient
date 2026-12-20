@@ -8,13 +8,13 @@ var RoomWidgetConversionPointMessage = class extends RoomWidgetMessage {
   _action;
   _extraString;
   _extraInt;
-  constructor(e, t, r, a, s = "", o = 0) {
+  constructor(e, category, pointType, action, extraString = "", extraInt = 0) {
     super(e);
-    this._category = t;
-    this._pointType = r;
-    this._action = a;
-    this._extraString = s;
-    this._extraInt = o;
+    this._category = category;
+    this._pointType = pointType;
+    this._action = action;
+    this._extraString = extraString;
+    this._extraInt = extraInt;
   }
   get category() {
     return this._category;

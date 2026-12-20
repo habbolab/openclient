@@ -12,9 +12,9 @@ var requireDesCipher = __commonJS((fVi, vbt) => {
   __name(Ryt, "DESState");
   function P4(i) {
     gbt.call(this, i);
-    var e = new Ryt();
-    this._desState = e;
-    this.deriveKeys(e, i.key);
+    var ryt = new Ryt();
+    this._desState = ryt;
+    this.deriveKeys(ryt, i.key);
   }
   __name(P4, "DES");
   Tyt(P4, gbt);
@@ -31,44 +31,44 @@ var requireDesCipher = __commonJS((fVi, vbt) => {
     mc.pc1(r, a, e.tmp, 0);
     r = e.tmp[0];
     a = e.tmp[1];
-    for (var s = 0; s < e.keys.length; s += 2) {
-      var o = kyt[s >>> 1];
+    for (var i = 0; i < e.keys.length; i += 2) {
+      var o = kyt[i >>> 1];
       r = mc.r28shl(r, o);
       a = mc.r28shl(a, o);
-      mc.pc2(r, a, e.keys, s);
+      mc.pc2(r, a, e.keys, i);
     }
   }, "deriveKeys");
   P4.prototype._update = __name(function (e, t, r, a) {
-    var s = this._desState;
+    var desState = this._desState;
     var o = mc.readUInt32BE(e, t);
     var d = mc.readUInt32BE(e, t + 4);
-    mc.ip(o, d, s.tmp, 0);
-    o = s.tmp[0];
-    d = s.tmp[1];
+    mc.ip(o, d, desState.tmp, 0);
+    o = desState.tmp[0];
+    d = desState.tmp[1];
     if (this.type === "encrypt") {
-      this._encrypt(s, o, d, s.tmp, 0);
+      this._encrypt(desState, o, d, desState.tmp, 0);
     } else {
-      this._decrypt(s, o, d, s.tmp, 0);
+      this._decrypt(desState, o, d, desState.tmp, 0);
     }
-    o = s.tmp[0];
-    d = s.tmp[1];
+    o = desState.tmp[0];
+    d = desState.tmp[1];
     mc.writeUInt32BE(r, o, a);
     mc.writeUInt32BE(r, d, a + 4);
   }, "_update");
   P4.prototype._pad = __name(function (e, t) {
     if (this.padding === false) return false;
-    for (var r = e.length - t, a = t; a < e.length; a++) e[a] = r;
+    for (var r = e.length - t, i = t; i < e.length; i++) e[i] = r;
     return true;
   }, "_pad");
   P4.prototype._unpad = __name(function (e) {
     if (this.padding === false) return e;
-    for (var t = e[e.length - 1], r = e.length - t; r < e.length; r++) mbt.equal(e[r], t);
+    for (var t = e[e.length - 1], i = e.length - t; i < e.length; i++) mbt.equal(e[i], t);
     return e.slice(0, e.length - t);
   }, "_unpad");
   P4.prototype._encrypt = __name(function (e, t, r, a, s) {
-    for (var o = t, d = r, c = 0; c < e.keys.length; c += 2) {
-      var f = e.keys[c];
-      var l = e.keys[c + 1];
+    for (var o = t, d = r, i = 0; i < e.keys.length; i += 2) {
+      var f = e.keys[i];
+      var l = e.keys[i + 1];
       mc.expand(d, e.tmp, 0);
       f ^= e.tmp[0];
       l ^= e.tmp[1];
@@ -81,9 +81,9 @@ var requireDesCipher = __commonJS((fVi, vbt) => {
     mc.rip(d, o, a, s);
   }, "_encrypt");
   P4.prototype._decrypt = __name(function (e, t, r, a, s) {
-    for (var o = r, d = t, c = e.keys.length - 2; c >= 0; c -= 2) {
-      var f = e.keys[c];
-      var l = e.keys[c + 1];
+    for (var o = r, d = t, i = e.keys.length - 2; i >= 0; i -= 2) {
+      var f = e.keys[i];
+      var l = e.keys[i + 1];
       mc.expand(o, e.tmp, 0);
       f ^= e.tmp[0];
       l ^= e.tmp[1];

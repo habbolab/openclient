@@ -2,8 +2,8 @@ var ChatReviewSessionStartedMessageEvent = class extends CoreMessageEvent {
   static {
     __name(this, "ChatReviewSessionStartedMessageEvent");
   }
-  constructor(e) {
-    super(e, ChatReviewSessionStartedMessageParser);
+  constructor(callback) {
+    super(callback, ChatReviewSessionStartedMessageParser);
   }
   getParser() {
     return this._parser;

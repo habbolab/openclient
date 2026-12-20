@@ -7,10 +7,10 @@ var IdentityAccountsMessageParser = class {
     this._accounts = null;
     return true;
   }
-  parse(e) {
+  parse(wrapper) {
     this._accounts = new Map();
-    let t = e.readInteger();
-    for (let r = 0; r < t; r++) this._accounts.set(e.readInteger(), e.readString());
+    let count = wrapper.readInteger();
+    for (let i = 0; i < count; i++) this._accounts.set(wrapper.readInteger(), wrapper.readString());
     return true;
   }
   get accounts() {

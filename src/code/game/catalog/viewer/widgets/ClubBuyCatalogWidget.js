@@ -20,10 +20,10 @@ var ClubBuyCatalogWidget = class extends CatalogWidget {
     if (!super.init()) return false;
     this._offers = [];
     this.attachWidgetView(CatalogWidgetEnum.CLUB_BUY);
-    let e = this.catalog;
-    return e == null
+    let catalog = this.catalog;
+    return catalog == null
       ? false
-      : ((this._controller = e.getClubBuyController()),
+      : ((this._controller = catalog.getClubBuyController()),
         this._controller.registerVisualization(this),
         this._controller.requestOffers(ClubOfferRequestSourceEnum.SOURCE_CATALOG_BUY_CLUB_PAGE),
         true);
@@ -34,14 +34,14 @@ var ClubBuyCatalogWidget = class extends CatalogWidget {
   }
   initClubType(e) {
     if (this.disposed) return;
-    let t = this.catalog;
-    if (t != null) {
-      let r = t.localization;
-      let a = t.getPurse();
-      if (a != null && r != null) {
-        let s = (a.clubPeriods ?? 0) * 31 + (a.clubDays ?? 0);
-        r.registerParameter("catalog.club.buy.remaining.hc", "days", String(s));
-        r.registerParameter("catalog.club.buy.remaining.vip", "days", String(s));
+    let catalog = this.catalog;
+    if (catalog != null) {
+      let localization = catalog.localization;
+      let purse = catalog.getPurse();
+      if (purse != null && localization != null) {
+        let s = (purse.clubPeriods ?? 0) * 31 + (purse.clubDays ?? 0);
+        localization.registerParameter("catalog.club.buy.remaining.hc", "days", String(s));
+        localization.registerParameter("catalog.club.buy.remaining.vip", "days", String(s));
       }
     }
     try {
@@ -70,20 +70,23 @@ var ClubBuyCatalogWidget = class extends CatalogWidget {
     }
     this.initLinks();
   }
-  showOffer(e) {
+  showOffer(clubBuyOfferData) {
     if (this.disposed) return;
-    e.page = this.page;
+    clubBuyOfferData.page = this.page;
     let t;
     try {
-      t = new ClubBuyItem(e, this.page);
+      t = new ClubBuyItem(clubBuyOfferData, this.page);
     } catch {
-      ErrorReportStorage.addDebugData("ClubBuyCatalogWidget", `showOffer - new ClubBuyItem(${String(e)}) crashed!`);
+      ErrorReportStorage.addDebugData(
+        "ClubBuyCatalogWidget",
+        `showOffer - new ClubBuyItem(${String(clubBuyOfferData)}) crashed!`,
+      );
       return;
     }
-    let r = e.vip ? "item_list_vip" : "item_list_hc";
-    let a = this._window?.findChildByName(r);
-    if (a != null && t.window != null) {
-      a.addListItem(t.window);
+    let r = clubBuyOfferData.vip ? "item_list_vip" : "item_list_hc";
+    let childByName = this._window?.findChildByName(r);
+    if (childByName != null && t.window != null) {
+      childByName.addListItem(t.window);
     }
     this._offers.push(t);
   }
@@ -91,18 +94,18 @@ var ClubBuyCatalogWidget = class extends CatalogWidget {
     return this.page?.viewer.catalog;
   }
   initLinks() {
-    let e = this._window?.findChildByName("club_link");
-    if (e != null) {
-      e.setParamFlag(WindowParam.WINDOW_PARAM_INPUT_EVENT_PROCESSOR);
-      e.mouseThreshold = 0;
-      e.addEventListener(WindowMouseEvent.CLICK, this.onClickLink);
+    let childByName = this._window?.findChildByName("club_link");
+    if (childByName != null) {
+      childByName.setParamFlag(WindowParam.WINDOW_PARAM_INPUT_EVENT_PROCESSOR);
+      childByName.mouseThreshold = 0;
+      childByName.addEventListener(WindowMouseEvent.CLICK, this.onClickLink);
     }
   }
   onClickLink = __name((e) => {
     switch (e?.target?.name ?? "") {
       case "club_link": {
-        let a = this.catalog?.getProperty("link.format.club", null) ?? "";
-        this.openExternalLink(a);
+        let property = this.catalog?.getProperty("link.format.club", null) ?? "";
+        this.openExternalLink(property);
         break;
       }
       default:
@@ -124,12 +127,12 @@ var ClubBuyCatalogWidget = class extends CatalogWidget {
     (e[0] ?? null)?.dispose();
   }, "onExternalLink");
   showClubInfo() {
-    let e = this._window?.findChildByName("item_list_hc");
-    let t = this.getAssetXML("club_buy_info_item");
-    if (e == null || t == null || this.page == null) return;
-    let r = this.catalog?.windowManager.buildFromXML(t) ?? null;
+    let childByName = this._window?.findChildByName("item_list_hc");
+    let assetXML = this.getAssetXML("club_buy_info_item");
+    if (childByName == null || assetXML == null || this.page == null) return;
+    let r = this.catalog?.windowManager.buildFromXML(assetXML) ?? null;
     if (r != null) {
-      e.addListItem(r);
+      childByName.addListItem(r);
     }
   }
 };

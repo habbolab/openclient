@@ -1,9 +1,25 @@
 var RoomObjectWallMouseEvent = class extends RoomObjectMouseEvent {
-  constructor(t, r, a, s, o, d, c, f, l, b = false, _ = false, u = false, p = false, m = false, v = false) {
-    super(t, r, a, b, _, u, p, m, v);
+  constructor(
+    t,
+    roomObject,
+    a,
+    s,
+    o,
+    d,
+    c,
+    f,
+    direction,
+    b = false,
+    _ = false,
+    u = false,
+    p = false,
+    m = false,
+    v = false,
+  ) {
+    super(t, roomObject, a, b, _, u, p, m, v);
     this._x = c;
     this._y = f;
-    this._direction = l;
+    this._direction = direction;
     this._wallLocationVector = new Vector3d();
     this._wallLocationVector.assign(s);
     this._wallWidth = new Vector3d();

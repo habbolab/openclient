@@ -6,33 +6,33 @@ var AvatarActionManager = class {
   _actions = new Map();
   _defaultAction = null;
   _defaultLayActionDefinition = null;
-  constructor(e, t) {
-    this._assets = e;
+  constructor(assets, t) {
+    this._assets = assets;
     this.updateActions(t);
   }
   updateActions(e) {
-    let t = getXmlChildren(e, "action");
-    for (let r of t) {
-      let a = getXmlAttribute(r, "state");
-      if (a !== "") {
-        this._actions.set(a, new AvatarActionDefinition(r));
+    let xmlChildren = getXmlChildren(e, "action");
+    for (let r of xmlChildren) {
+      let xmlAttribute = getXmlAttribute(r, "state");
+      if (xmlAttribute !== "") {
+        this._actions.set(xmlAttribute, new AvatarActionDefinition(r));
       }
     }
     this.parseActionOffsets();
   }
   parseActionOffsets() {
     for (let e of this._actions.values()) {
-      let t = e.state;
-      if (!this._assets.hasAsset(`action_offset_${t}`)) continue;
-      let r = this._assets.getAssetByName(`action_offset_${t}`)?.content;
-      if (r != null)
-        for (let a of getXmlChildren(r, "offset")) {
-          let s = getXmlAttribute(a, "size");
-          let o = getXmlIntAttribute(a, "direction");
-          let d = getXmlIntAttribute(a, "x");
-          let c = getXmlIntAttribute(a, "y");
+      let state = e.state;
+      if (!this._assets.hasAsset(`action_offset_${state}`)) continue;
+      let content = this._assets.getAssetByName(`action_offset_${state}`)?.content;
+      if (content != null)
+        for (let a of getXmlChildren(content, "offset")) {
+          let xmlAttribute = getXmlAttribute(a, "size");
+          let xmlIntAttribute = getXmlIntAttribute(a, "direction");
+          let xmlIntAttribute2 = getXmlIntAttribute(a, "x");
+          let xmlIntAttribute3 = getXmlIntAttribute(a, "y");
           let f = Number.parseFloat(getXmlAttribute(a, "z", "0"));
-          e.setOffsets(s, o, [d, c, Number.isNaN(f) ? 0 : f]);
+          e.setOffsets(xmlAttribute, xmlIntAttribute, [xmlIntAttribute2, xmlIntAttribute3, Number.isNaN(f) ? 0 : f]);
         }
     }
   }
@@ -54,10 +54,10 @@ var AvatarActionManager = class {
   }
   getDefaultLayAction() {
     if (this._defaultLayActionDefinition != null) return this._defaultLayActionDefinition;
-    let e = this.getDefaultAction();
-    return e == null
+    let defaultAction = this.getDefaultAction();
+    return defaultAction == null
       ? null
-      : ((this._defaultLayActionDefinition = e.copy()),
+      : ((this._defaultLayActionDefinition = defaultAction.copy()),
         this._defaultLayActionDefinition.setGeometryType("swhorizontal"),
         this._defaultLayActionDefinition.setState("lay"),
         this._defaultLayActionDefinition.setAssetPartDefinition("lay"),
@@ -84,9 +84,9 @@ var AvatarActionManager = class {
       }
     }
     r.sort((a, s) => {
-      let o = a.definition?.precedence ?? 0;
-      let d = s.definition?.precedence ?? 0;
-      return o < d ? 1 : o > d ? -1 : 0;
+      let precedence = a.definition?.precedence ?? 0;
+      let precedence2 = s.definition?.precedence ?? 0;
+      return precedence < precedence2 ? 1 : precedence > precedence2 ? -1 : 0;
     });
     return r;
   }

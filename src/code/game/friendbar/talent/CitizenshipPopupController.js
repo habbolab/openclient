@@ -7,8 +7,8 @@ var CitizenshipPopupController = class {
   _disposed = false;
   _roomEntryInfoMessageEvent;
   _citizenshipPopupShown = false;
-  constructor(e) {
-    this._habboTalent = e;
+  constructor(habboTalent) {
+    this._habboTalent = habboTalent;
     this._roomEntryInfoMessageEvent = new RoomEntryInfoMessageEvent(this.onRoomEnter.bind(this));
     this._habboTalent.communicationManager?.addHabboConnectionMessageEvent(this._roomEntryInfoMessageEvent);
   }
@@ -26,17 +26,17 @@ var CitizenshipPopupController = class {
   show() {
     this.hide();
     this._modalDialog = this._habboTalent?.getModalXmlWindow("citizenship_welcome") ?? null;
-    let e = this._modalDialog?.rootWindow;
-    if (e == null) return;
-    e.procedure = (r, a) => {
+    let rootWindow = this._modalDialog?.rootWindow;
+    if (rootWindow == null) return;
+    rootWindow.procedure = (r, a) => {
       this.onWindowEvent(r, a);
     };
-    let t = e.findChildByName("header_button_close");
-    if (t != null) {
-      t.visible = false;
+    let childByName = rootWindow.findChildByName("header_button_close");
+    if (childByName != null) {
+      childByName.visible = false;
     }
   }
-  onRoomEnter(e) {
+  onRoomEnter(messageEvent) {
     if (
       this._habboTalent?.newIdentity &&
       !this._citizenshipPopupShown &&
@@ -66,9 +66,9 @@ var CitizenshipPopupController = class {
       this._modalDialog = null;
     }
   }
-  onWindowEvent(e, t) {
-    if (!(this._modalDialog == null || this._modalDialog.disposed || e.type !== WindowMouseEvent.CLICK))
-      switch (t.name) {
+  onWindowEvent(windowEvent, windowModel) {
+    if (!(this._modalDialog == null || this._modalDialog.disposed || windowEvent.type !== WindowMouseEvent.CLICK))
+      switch (windowModel.name) {
         case "postpone_citizenship":
           this.hide();
           break;

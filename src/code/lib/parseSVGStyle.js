@@ -1,18 +1,18 @@
 function parseSVGStyle(i, e) {
-  let t = i.getAttribute("style");
+  let attribute = i.getAttribute("style");
   let r = {};
   let a = {};
   let s = { strokeStyle: r, fillStyle: a, useFill: false, useStroke: false };
   for (let o in styleAttributes) {
-    let d = i.getAttribute(o);
-    if (d) {
-      parseAttribute(e, s, o, d.trim());
+    let attribute = i.getAttribute(o);
+    if (attribute) {
+      parseAttribute(e, s, o, attribute.trim());
     }
   }
-  if (t) {
-    let o = t.split(";");
-    for (let d = 0; d < o.length; d++) {
-      let c = o[d].trim();
+  if (attribute) {
+    let o = attribute.split(";");
+    for (let i = 0; i < o.length; i++) {
+      let c = o[i].trim();
       let [f, l] = c.split(":");
       if (styleAttributes[f]) {
         parseAttribute(e, s, f, l.trim());

@@ -1,10 +1,10 @@
 var CollectiblesModel = class {
-  constructor(e, t, r, a, s, o) {
-    this._controller = e;
-    this._communication = t;
-    this._assets = r;
-    this._roomEngine = a;
-    this._catalog = s;
+  constructor(controller, communication, assets, roomEngine, catalog, o) {
+    this._controller = controller;
+    this._communication = communication;
+    this._assets = assets;
+    this._roomEngine = roomEngine;
+    this._catalog = catalog;
     this._assets;
     this._roomEngine;
     this._catalog;
@@ -57,24 +57,24 @@ var CollectiblesModel = class {
     this.controller.setInventoryCategoryInit(InventoryCategory.COLLECTIBLES, false);
     this._view?.updateState();
   }
-  initCollectibles(e) {
-    let t = e.getKeys();
-    let r = this._items.getKeys();
+  initCollectibles(map) {
+    let keys = map.getKeys();
+    let keys2 = this._items.getKeys();
     let a = [];
     let s = [];
-    for (let o of r)
-      if (!t.includes(o)) {
+    for (let o of keys2)
+      if (!keys.includes(o)) {
         let d = this._items.remove(o);
         if (d != null) {
           a.push(d);
         }
       }
-    for (let o of t)
-      if (!r.includes(o)) {
-        let d = e.getValue(o);
-        if (d != null) {
-          this._items.add(o, d);
-          s.push(d);
+    for (let o of keys)
+      if (!keys2.includes(o)) {
+        let value = map.getValue(o);
+        if (value != null) {
+          this._items.add(o, value);
+          s.push(value);
         }
       }
     this._view?.initCollectibles(s, a);
@@ -83,33 +83,33 @@ var CollectiblesModel = class {
       this.setListInitialized();
     }
   }
-  requestAddTrading(e, t) {
-    if (e == null || t < 1 || t > e.unlockedAssetCount) return;
-    let r = e.pop(t);
+  requestAddTrading(collectibleGroupedItem, t) {
+    if (collectibleGroupedItem == null || t < 1 || t > collectibleGroupedItem.unlockedAssetCount) return;
+    let r = collectibleGroupedItem.pop(t);
     if (r.length > 0) {
       this.controller.tradingModel?.requestAddNftsToTrading(r);
     }
   }
   updateItemLocks() {
     this._view?.unlockAll();
-    let e = this.controller.tradingModel;
-    if (!(e == null || !e.running)) {
-      for (let t of e.ownUserNftItems.getValues()) {
-        let r = this._view?.findGroupedItem(t.item, false) ?? null;
-        if (r != null) for (let a of t.assetIds) r.lockAsset(a);
+    let tradingModel = this.controller.tradingModel;
+    if (!(tradingModel == null || !tradingModel.running)) {
+      for (let t of tradingModel.ownUserNftItems.getValues()) {
+        let groupedItem = this._view?.findGroupedItem(t.item, false) ?? null;
+        if (groupedItem != null) for (let a of t.assetIds) groupedItem.lockAsset(a);
       }
       this._view?.updatePreview();
     }
   }
-  setSelected(e) {
-    if (e !== this._selected) {
+  setSelected(selected) {
+    if (selected !== this._selected) {
       if (this._selected != null) {
         this._selected.isSelected = false;
         this._selected = null;
       }
-      if (e != null) {
-        e.isSelected = true;
-        this._selected = e;
+      if (selected != null) {
+        selected.isSelected = true;
+        this._selected = selected;
       }
       this._view?.updatePreview();
     }
@@ -153,8 +153,8 @@ var CollectiblesModel = class {
   }
   updateView() {}
   getGroupedItemById(e) {
-    let t = this._items.getValue(e) ?? null;
-    return t == null ? null : (this._view?.findGroupedItem(t) ?? null);
+    let value = this._items.getValue(e) ?? null;
+    return value == null ? null : (this._view?.findGroupedItem(value) ?? null);
   }
   resetUnseenItems() {
     this._controller?.unseenItemTracker.resetCategory(UnseenItemCategoryEnum.COLLECTIBLES);

@@ -1,6 +1,6 @@
 var ToolbarHoverCtrl = class ToolbarHoverCtrl {
-  constructor(e) {
-    this._navigator = e;
+  constructor(navigator) {
+    this._navigator = navigator;
     this._window = this._navigator?.getXmlWindow("toolbar_hover");
     this._list = this._window?.findChildByName(ToolbarHoverCtrl.ITEM_LIST);
     this._simpleItemBase = this._list?.getListItemByTag(ToolbarHoverCtrl.SIMPLE_ITEM_TAG);
@@ -66,15 +66,15 @@ var ToolbarHoverCtrl = class ToolbarHoverCtrl {
       }
     }
   }
-  addSimpleItem(e, t, r) {
+  addSimpleItem(e, t, callback) {
     if (this._list == null || this._simpleItemBase == null) return;
     let a = this._simpleItemBase.clone();
     a.name = e;
-    let s = a.getChildByName("text");
-    if (s != null) {
-      s.text = t;
+    let childByName = a.getChildByName("text");
+    if (childByName != null) {
+      childByName.text = t;
     }
-    a.addEventListener(WindowMouseEvent.CLICK, r);
+    a.addEventListener(WindowMouseEvent.CLICK, callback);
     a.addEventListener(WindowMouseEvent.OVER, this.setItemBgHoverState);
     a.addEventListener(WindowMouseEvent.OUT, this.setItemBgHoverState);
     this._list.addListItem(a);
@@ -100,9 +100,9 @@ var ToolbarHoverCtrl = class ToolbarHoverCtrl {
     this.hideForced();
   }, "onNavigatorClick");
   onHomeClick = __name(() => {
-    let e = this._navigator?.data.homeRoomId ?? -1;
-    if (e > -1) {
-      this._navigator?.goToPrivateRoom(e);
+    let homeRoomId = this._navigator?.data.homeRoomId ?? -1;
+    if (homeRoomId > -1) {
+      this._navigator?.goToPrivateRoom(homeRoomId);
       this.hideForced();
     }
   }, "onHomeClick");
@@ -127,10 +127,10 @@ var ToolbarHoverCtrl = class ToolbarHoverCtrl {
   }, "onHideTimeout");
   setItemBgHoverState = __name((...e) => {
     let t = e[0];
-    let a = t.target?.findChildByName("background");
-    if (a != null) {
+    let childByName = t.target?.findChildByName("background");
+    if (childByName != null) {
       let s = t.type === WindowMouseEvent.OVER;
-      a.color = s ? ToolbarHoverCtrl.ITEM_BG_COLOR_OVER : ToolbarHoverCtrl.ITEM_BG_COLOR_OUT;
+      childByName.color = s ? ToolbarHoverCtrl.ITEM_BG_COLOR_OVER : ToolbarHoverCtrl.ITEM_BG_COLOR_OUT;
       this.onHoverOutWindow(t);
     }
   }, "setItemBgHoverState");

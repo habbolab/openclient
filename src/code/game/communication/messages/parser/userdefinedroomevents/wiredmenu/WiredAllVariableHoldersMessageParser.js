@@ -7,9 +7,9 @@ var WiredAllVariableHoldersMessageParser = class {
     this._variableInfoAndHolders = null;
     return true;
   }
-  parse(e) {
-    e.readInteger();
-    this._variableInfoAndHolders = new VariableInfoAndHolders(e);
+  parse(wrapper) {
+    wrapper.readInteger();
+    this._variableInfoAndHolders = new VariableInfoAndHolders(wrapper);
     return true;
   }
   get variableInfoAndHolders() {

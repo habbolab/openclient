@@ -4,8 +4,8 @@ var CommandConfiguration = class {
   }
   _allCommandIds;
   _enabledCommands = new Map();
-  constructor(e, t) {
-    this._allCommandIds = e;
+  constructor(allCommandIds, t) {
+    this._allCommandIds = allCommandIds;
     for (let r of t) this._enabledCommands.set(r, true);
   }
   get allCommandIds() {

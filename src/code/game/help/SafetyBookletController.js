@@ -1,6 +1,6 @@
 var SafetyBookletController = class SafetyBookletController {
-  constructor(e) {
-    this._habboHelp = e;
+  constructor(habboHelp) {
+    this._habboHelp = habboHelp;
   }
   static {
     __name(this, "SafetyBookletController");
@@ -64,8 +64,8 @@ var SafetyBookletController = class SafetyBookletController {
           break;
       }
   }, "onWindowEvent");
-  setCurrentPage(e) {
-    this._currentPage = e;
+  setCurrentPage(currentPage) {
+    this._currentPage = currentPage;
     if (this._window != null) {
       this._window.findChildByName("safety.quiz.explanation").visible = !(this._habboHelp?.safetyQuizDisabled ?? false);
       if (this._currentPage < SafetyBookletController.LAST_PAGE) {

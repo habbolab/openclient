@@ -17,8 +17,8 @@ var RoomMessageHandler = class RoomMessageHandler {
   _currentRoomId = 0;
   _guideId = -1;
   _guideRequesterId = -1;
-  constructor(e) {
-    this._roomCreator = e;
+  constructor(roomCreator) {
+    this._roomCreator = roomCreator;
     this._roomPlaneParser = new RoomPlaneParser();
   }
   wrapMessageHandler(e) {
@@ -33,11 +33,11 @@ var RoomMessageHandler = class RoomMessageHandler {
     this._roomPlaneParser = null;
     this._latestEntryTileEvent = null;
   }
-  setCurrentRoom(e) {
+  setCurrentRoom(currentRoomId) {
     if (this._currentRoomId !== 0) {
       this._roomCreator?.disposeRoom(this._currentRoomId);
     }
-    this._currentRoomId = e;
+    this._currentRoomId = currentRoomId;
     this._latestEntryTileEvent = null;
   }
   resetCurrentRoom() {
@@ -47,538 +47,648 @@ var RoomMessageHandler = class RoomMessageHandler {
   getRoomId(e) {
     return this._currentRoomId;
   }
-  set connection(e) {
-    if (!(this._connection != null || e == null)) {
-      this._connection = e;
-      e.addMessageEvent(new UserObjectEvent(this.wrapMessageHandler(this.onOwnUserEvent.bind(this))));
-      e.addMessageEvent(new RoomReadyMessageEvent(this.wrapMessageHandler(this.onRoomReady.bind(this))));
-      e.addMessageEvent(new RoomPropertyMessageEvent(this.wrapMessageHandler(this.onRoomProperty.bind(this))));
-      e.addMessageEvent(new RoomEntryTileMessageEvent(this.wrapMessageHandler(this.onEntryTileData.bind(this))));
-      e.addMessageEvent(new FloorHeightMapMessageEvent(this.wrapMessageHandler(this.onFloorHeightMap.bind(this))));
-      e.addMessageEvent(new HeightMapMessageEvent(this.wrapMessageHandler(this.onHeightMap.bind(this))));
-      e.addMessageEvent(new HeightMapUpdateMessageEvent(this.wrapMessageHandler(this.onHeightMapUpdate.bind(this))));
-      e.addMessageEvent(
+  set connection(connection) {
+    if (!(this._connection != null || connection == null)) {
+      this._connection = connection;
+      connection.addMessageEvent(new UserObjectEvent(this.wrapMessageHandler(this.onOwnUserEvent.bind(this))));
+      connection.addMessageEvent(new RoomReadyMessageEvent(this.wrapMessageHandler(this.onRoomReady.bind(this))));
+      connection.addMessageEvent(new RoomPropertyMessageEvent(this.wrapMessageHandler(this.onRoomProperty.bind(this))));
+      connection.addMessageEvent(
+        new RoomEntryTileMessageEvent(this.wrapMessageHandler(this.onEntryTileData.bind(this))),
+      );
+      connection.addMessageEvent(
+        new FloorHeightMapMessageEvent(this.wrapMessageHandler(this.onFloorHeightMap.bind(this))),
+      );
+      connection.addMessageEvent(new HeightMapMessageEvent(this.wrapMessageHandler(this.onHeightMap.bind(this))));
+      connection.addMessageEvent(
+        new HeightMapUpdateMessageEvent(this.wrapMessageHandler(this.onHeightMapUpdate.bind(this))),
+      );
+      connection.addMessageEvent(
         new RoomVisualizationSettingsEvent(this.wrapMessageHandler(this.onRoomVisualizationSettings.bind(this))),
       );
-      e.addMessageEvent(new FurnitureAliasesMessageEvent(this.wrapMessageHandler(this.onFurnitureAliases.bind(this))));
-      e.addMessageEvent(new AreaHideMessageEvent(this.wrapMessageHandler(this.onAreaHide.bind(this))));
-      e.addMessageEvent(new ObjectsMessageEvent(this.wrapMessageHandler(this.onObjects.bind(this))));
-      e.addMessageEvent(new ObjectAddMessageEvent(this.wrapMessageHandler(this.onObjectAdd.bind(this))));
-      e.addMessageEvent(new ObjectUpdateMessageEvent(this.wrapMessageHandler(this.onObjectUpdate.bind(this))));
-      e.addMessageEvent(new ObjectDataUpdateMessageEvent(this.wrapMessageHandler(this.onObjectDataUpdate.bind(this))));
-      e.addMessageEvent(
+      connection.addMessageEvent(
+        new FurnitureAliasesMessageEvent(this.wrapMessageHandler(this.onFurnitureAliases.bind(this))),
+      );
+      connection.addMessageEvent(new AreaHideMessageEvent(this.wrapMessageHandler(this.onAreaHide.bind(this))));
+      connection.addMessageEvent(new ObjectsMessageEvent(this.wrapMessageHandler(this.onObjects.bind(this))));
+      connection.addMessageEvent(new ObjectAddMessageEvent(this.wrapMessageHandler(this.onObjectAdd.bind(this))));
+      connection.addMessageEvent(new ObjectUpdateMessageEvent(this.wrapMessageHandler(this.onObjectUpdate.bind(this))));
+      connection.addMessageEvent(
+        new ObjectDataUpdateMessageEvent(this.wrapMessageHandler(this.onObjectDataUpdate.bind(this))),
+      );
+      connection.addMessageEvent(
         new ObjectsDataUpdateMessageEvent(this.wrapMessageHandler(this.onObjectsDataUpdate.bind(this))),
       );
-      e.addMessageEvent(
+      connection.addMessageEvent(
         new FurniRecolorUpdateMessageEvent(this.wrapMessageHandler(this.onFurniRecolorUpdate.bind(this))),
       );
-      e.addMessageEvent(new ObjectRemoveMessageEvent(this.wrapMessageHandler(this.onObjectRemove.bind(this))));
-      e.addMessageEvent(
+      connection.addMessageEvent(new ObjectRemoveMessageEvent(this.wrapMessageHandler(this.onObjectRemove.bind(this))));
+      connection.addMessageEvent(
         new ObjectRemoveMultipleMessageEvent(this.wrapMessageHandler(this.onObjectRemoveMultiple.bind(this))),
       );
-      e.addMessageEvent(new ItemsMessageEvent(this.wrapMessageHandler(this.onItems.bind(this))));
-      e.addMessageEvent(new ItemAddMessageEvent(this.wrapMessageHandler(this.onItemAdd.bind(this))));
-      e.addMessageEvent(new ItemRemoveMessageEvent(this.wrapMessageHandler(this.onItemRemove.bind(this))));
-      e.addMessageEvent(
+      connection.addMessageEvent(new ItemsMessageEvent(this.wrapMessageHandler(this.onItems.bind(this))));
+      connection.addMessageEvent(new ItemAddMessageEvent(this.wrapMessageHandler(this.onItemAdd.bind(this))));
+      connection.addMessageEvent(new ItemRemoveMessageEvent(this.wrapMessageHandler(this.onItemRemove.bind(this))));
+      connection.addMessageEvent(
         new ItemRemoveMultipleMessageEvent(this.wrapMessageHandler(this.onItemRemoveMultiple.bind(this))),
       );
-      e.addMessageEvent(new ItemUpdateMessageEvent(this.wrapMessageHandler(this.onItemUpdate.bind(this))));
-      e.addMessageEvent(new ItemStateUpdateMessageEvent(this.wrapMessageHandler(this.onItemStateUpdate.bind(this))));
-      e.addMessageEvent(new ItemsStateUpdateMessageEvent(this.wrapMessageHandler(this.onItemsStateUpdate.bind(this))));
-      e.addMessageEvent(new ItemDataUpdateMessageEvent(this.wrapMessageHandler(this.onItemDataUpdate.bind(this))));
-      e.addMessageEvent(new UsersMessageEvent(this.wrapMessageHandler(this.onUsers.bind(this))));
-      e.addMessageEvent(new UserUpdateMessageEvent(this.wrapMessageHandler(this.onUserUpdate.bind(this))));
-      e.addMessageEvent(new UserRemoveMessageEvent(this.wrapMessageHandler(this.onUserRemove.bind(this))));
-      e.addMessageEvent(new UserChangeMessageEvent(this.wrapMessageHandler(this.onUserChange.bind(this))));
-      e.addMessageEvent(new ExpressionMessageEvent(this.wrapMessageHandler(this.onExpression.bind(this))));
-      e.addMessageEvent(new DanceMessageEvent(this.wrapMessageHandler(this.onDance.bind(this))));
-      e.addMessageEvent(new AvatarEffectMessageEvent(this.wrapMessageHandler(this.onAvatarEffect.bind(this))));
-      e.addMessageEvent(new SleepMessageEvent(this.wrapMessageHandler(this.onAvatarSleep.bind(this))));
-      e.addMessageEvent(new CarryObjectMessageEvent(this.wrapMessageHandler(this.onCarryObject.bind(this))));
-      e.addMessageEvent(new UseObjectMessageEvent(this.wrapMessageHandler(this.onUseObject.bind(this))));
-      e.addMessageEvent(new PetFigureUpdateEvent(this.wrapMessageHandler(this.onPetFigureUpdate.bind(this))));
-      e.addMessageEvent(new SlideObjectBundleMessageEvent(this.wrapMessageHandler(this.onSlideUpdate.bind(this))));
-      e.addMessageEvent(new WiredMovementsMessageEvent(this.wrapMessageHandler(this.onWiredMovements.bind(this))));
-      e.addMessageEvent(
+      connection.addMessageEvent(new ItemUpdateMessageEvent(this.wrapMessageHandler(this.onItemUpdate.bind(this))));
+      connection.addMessageEvent(
+        new ItemStateUpdateMessageEvent(this.wrapMessageHandler(this.onItemStateUpdate.bind(this))),
+      );
+      connection.addMessageEvent(
+        new ItemsStateUpdateMessageEvent(this.wrapMessageHandler(this.onItemsStateUpdate.bind(this))),
+      );
+      connection.addMessageEvent(
+        new ItemDataUpdateMessageEvent(this.wrapMessageHandler(this.onItemDataUpdate.bind(this))),
+      );
+      connection.addMessageEvent(new UsersMessageEvent(this.wrapMessageHandler(this.onUsers.bind(this))));
+      connection.addMessageEvent(new UserUpdateMessageEvent(this.wrapMessageHandler(this.onUserUpdate.bind(this))));
+      connection.addMessageEvent(new UserRemoveMessageEvent(this.wrapMessageHandler(this.onUserRemove.bind(this))));
+      connection.addMessageEvent(new UserChangeMessageEvent(this.wrapMessageHandler(this.onUserChange.bind(this))));
+      connection.addMessageEvent(new ExpressionMessageEvent(this.wrapMessageHandler(this.onExpression.bind(this))));
+      connection.addMessageEvent(new DanceMessageEvent(this.wrapMessageHandler(this.onDance.bind(this))));
+      connection.addMessageEvent(new AvatarEffectMessageEvent(this.wrapMessageHandler(this.onAvatarEffect.bind(this))));
+      connection.addMessageEvent(new SleepMessageEvent(this.wrapMessageHandler(this.onAvatarSleep.bind(this))));
+      connection.addMessageEvent(new CarryObjectMessageEvent(this.wrapMessageHandler(this.onCarryObject.bind(this))));
+      connection.addMessageEvent(new UseObjectMessageEvent(this.wrapMessageHandler(this.onUseObject.bind(this))));
+      connection.addMessageEvent(new PetFigureUpdateEvent(this.wrapMessageHandler(this.onPetFigureUpdate.bind(this))));
+      connection.addMessageEvent(
+        new SlideObjectBundleMessageEvent(this.wrapMessageHandler(this.onSlideUpdate.bind(this))),
+      );
+      connection.addMessageEvent(
+        new WiredMovementsMessageEvent(this.wrapMessageHandler(this.onWiredMovements.bind(this))),
+      );
+      connection.addMessageEvent(
         new VariableFxConfigsMessageEvent(this.wrapMessageHandler(this.onVariableFxConfigs.bind(this))),
       );
-      e.addMessageEvent(
+      connection.addMessageEvent(
         new VariableFxConfigsRemovedMessageEvent(this.wrapMessageHandler(this.onVariableFxConfigsRemoved.bind(this))),
       );
-      e.addMessageEvent(new VariableFxStatusMessageEvent(this.wrapMessageHandler(this.onVariableFxStatus.bind(this))));
-      e.addMessageEvent(
+      connection.addMessageEvent(
+        new VariableFxStatusMessageEvent(this.wrapMessageHandler(this.onVariableFxStatus.bind(this))),
+      );
+      connection.addMessageEvent(
         new VariableFxStatusRemovedMessageEvent(this.wrapMessageHandler(this.onVariableFxStatusRemoved.bind(this))),
       );
-      e.addMessageEvent(
+      connection.addMessageEvent(
         new WiredFurniTransparencyMessageEvent(this.wrapMessageHandler(this.onWiredFurniTransparency.bind(this))),
       );
-      e.addMessageEvent(
+      connection.addMessageEvent(
         new WiredUserTransparencyMessageEvent(this.wrapMessageHandler(this.onWiredUserTransparency.bind(this))),
       );
-      e.addMessageEvent(
+      connection.addMessageEvent(
         new WiredFurniHighlightMessageEvent(this.wrapMessageHandler(this.onWiredFurniHighlight.bind(this))),
       );
-      e.addMessageEvent(
+      connection.addMessageEvent(
         new WiredUserHighlightMessageEvent(this.wrapMessageHandler(this.onWiredUserHighlight.bind(this))),
       );
-      e.addMessageEvent(
+      connection.addMessageEvent(
         new WiredFurniVisualizationStateMessageEvent(
           this.wrapMessageHandler(this.onWiredFurniVisualizationState.bind(this)),
         ),
       );
-      e.addMessageEvent(
+      connection.addMessageEvent(
         new WiredUserVisualizationStateMessageEvent(
           this.wrapMessageHandler(this.onWiredUserVisualizationState.bind(this)),
         ),
       );
-      e.addMessageEvent(
+      connection.addMessageEvent(
         new FurnitureLabelsAndRegionsMessageEvent(this.wrapMessageHandler(this.onFurnitureLabelsAndRegions.bind(this))),
       );
-      e.addMessageEvent(
+      connection.addMessageEvent(
         new FurnitureLabelsAndRegionsUpdateMessageEvent(
           this.wrapMessageHandler(this.onFurnitureLabelsAndRegionsUpdate.bind(this)),
         ),
       );
-      e.addMessageEvent(new ChatMessageEvent(this.wrapMessageHandler(this.onChat.bind(this))));
-      e.addMessageEvent(new WhisperMessageEvent(this.wrapMessageHandler(this.onChat.bind(this))));
-      e.addMessageEvent(new ShoutMessageEvent(this.wrapMessageHandler(this.onChat.bind(this))));
-      e.addMessageEvent(new UserTypingMessageEvent(this.wrapMessageHandler(this.onTypingStatus.bind(this))));
-      e.addMessageEvent(new PetExperienceEvent(this.wrapMessageHandler(this.onPetExperience.bind(this))));
-      e.addMessageEvent(new DiceValueMessageEvent(this.wrapMessageHandler(this.onDiceValue.bind(this))));
-      e.addMessageEvent(new OneWayDoorStatusMessageEvent(this.wrapMessageHandler(this.onOneWayDoorStatus.bind(this))));
-      e.addMessageEvent(new YouArePlayingGameMessageEvent(this.wrapMessageHandler(this.onPlayingGame.bind(this))));
-      e.addMessageEvent(
+      connection.addMessageEvent(new ChatMessageEvent(this.wrapMessageHandler(this.onChat.bind(this))));
+      connection.addMessageEvent(new WhisperMessageEvent(this.wrapMessageHandler(this.onChat.bind(this))));
+      connection.addMessageEvent(new ShoutMessageEvent(this.wrapMessageHandler(this.onChat.bind(this))));
+      connection.addMessageEvent(new UserTypingMessageEvent(this.wrapMessageHandler(this.onTypingStatus.bind(this))));
+      connection.addMessageEvent(new PetExperienceEvent(this.wrapMessageHandler(this.onPetExperience.bind(this))));
+      connection.addMessageEvent(new DiceValueMessageEvent(this.wrapMessageHandler(this.onDiceValue.bind(this))));
+      connection.addMessageEvent(
+        new OneWayDoorStatusMessageEvent(this.wrapMessageHandler(this.onOneWayDoorStatus.bind(this))),
+      );
+      connection.addMessageEvent(
+        new YouArePlayingGameMessageEvent(this.wrapMessageHandler(this.onPlayingGame.bind(this))),
+      );
+      connection.addMessageEvent(
         new YouAreNotSpectatorMessageEvent(this.wrapMessageHandler(this.onYouAreNotSpectator.bind(this))),
       );
-      e.addMessageEvent(
+      connection.addMessageEvent(
         new ConfigurationItemStatesMessageEvent(this.wrapMessageHandler(this.onConfigurationItemStates.bind(this))),
       );
-      e.addMessageEvent(
+      connection.addMessageEvent(
         new GamePlayerValueMessageEvent(this.wrapMessageHandler(this.onGamePlayerNumberValue.bind(this))),
       );
-      e.addMessageEvent(new IgnoreResultMessageEvent(this.wrapMessageHandler(this.onIgnoreResult.bind(this))));
-      e.addMessageEvent(
+      connection.addMessageEvent(new IgnoreResultMessageEvent(this.wrapMessageHandler(this.onIgnoreResult.bind(this))));
+      connection.addMessageEvent(
         new GuideSessionStartedMessageEvent(this.wrapMessageHandler(this.onGuideSessionStarted.bind(this))),
       );
-      e.addMessageEvent(
+      connection.addMessageEvent(
         new GuideSessionEndedMessageEvent(this.wrapMessageHandler(this.onGuideSessionEnded.bind(this))),
       );
-      e.addMessageEvent(
+      connection.addMessageEvent(
         new GuideSessionErrorMessageEvent(this.wrapMessageHandler(this.onGuideSessionError.bind(this))),
       );
-      e.addMessageEvent(new SpecialRoomEffectMessageEvent(this.wrapMessageHandler(this.onSpecialRoomEvent.bind(this))));
-      e.addMessageEvent(
+      connection.addMessageEvent(
+        new SpecialRoomEffectMessageEvent(this.wrapMessageHandler(this.onSpecialRoomEvent.bind(this))),
+      );
+      connection.addMessageEvent(
         new BuildersClubPlacementWarningMessageEvent(this.wrapMessageHandler(this.onBCPlacementWarning.bind(this))),
       );
-      e.addMessageEvent(
+      connection.addMessageEvent(
         new ObjectRemoveConfirmMessageEvent(this.wrapMessageHandler(this.onObjectRemoveConfirm.bind(this))),
       );
-      e.addMessageEvent(new BlockUserUpdateMessageEvent(this.wrapMessageHandler(this.onBlockUserUpdate.bind(this))));
+      connection.addMessageEvent(
+        new BlockUserUpdateMessageEvent(this.wrapMessageHandler(this.onBlockUserUpdate.bind(this))),
+      );
     }
   }
-  onObjectRemoveConfirm(e) {
-    if (!(e instanceof ObjectRemoveConfirmMessageEvent)) return;
-    let t = e.getParser();
-    let r = new PickupObjectMessageComposer(t.id, t.category, true);
-    this._roomCreator?.windowManager?.confirm("${" + t.confirmTitle + "}", "${" + t.confirmBody + "}", 0, (a, s) => {
-      a.dispose();
-      if (s.type === WindowEvent.WINDOW_EVENT_OK) {
-        e.connection?.send(r);
-      }
-    });
+  onObjectRemoveConfirm(messageEvent) {
+    if (!(messageEvent instanceof ObjectRemoveConfirmMessageEvent)) return;
+    let parser = messageEvent.getParser();
+    let pickupObjectMessageComposer = new PickupObjectMessageComposer(parser.id, parser.category, true);
+    this._roomCreator?.windowManager?.confirm(
+      "${" + parser.confirmTitle + "}",
+      "${" + parser.confirmBody + "}",
+      0,
+      (a, s) => {
+        a.dispose();
+        if (s.type === WindowEvent.WINDOW_EVENT_OK) {
+          messageEvent.connection?.send(pickupObjectMessageComposer);
+        }
+      },
+    );
   }
-  onBCPlacementWarning(e) {
-    if (!(e instanceof BuildersClubPlacementWarningMessageEvent)) return;
-    let t = e.getParser();
-    if (t == null) return;
+  onBCPlacementWarning(messageEvent) {
+    if (!(messageEvent instanceof BuildersClubPlacementWarningMessageEvent)) return;
+    let parser = messageEvent.getParser();
+    if (parser == null) return;
     let r =
-      t.typeCode === BuildersClubPlacementWarningMessageParser.PLACEMENT_TYPE_FLOOR
-        ? new BuildersClubPlaceRoomItemMessageComposer(t.pageId, t.offerId, t.extraParam, t.x, t.y, t.direction, true)
-        : new BuildersClubPlaceWallItemMessageComposer(t.pageId, t.offerId, t.extraParam, t.wallLocation, true);
+      parser.typeCode === BuildersClubPlacementWarningMessageParser.PLACEMENT_TYPE_FLOOR
+        ? new BuildersClubPlaceRoomItemMessageComposer(
+            parser.pageId,
+            parser.offerId,
+            parser.extraParam,
+            parser.x,
+            parser.y,
+            parser.direction,
+            true,
+          )
+        : new BuildersClubPlaceWallItemMessageComposer(
+            parser.pageId,
+            parser.offerId,
+            parser.extraParam,
+            parser.wallLocation,
+            true,
+          );
     this._roomCreator?.windowManager?.confirm("${generic.alert.title}", "${room.confirm.hide_room}", 0, (a, s) => {
       a.dispose();
       if (s.type === WindowEvent.WINDOW_EVENT_OK) {
-        e.connection?.send(r);
+        messageEvent.connection?.send(r);
       }
     });
   }
-  onOwnUserEvent(e) {
-    if (e instanceof UserObjectEvent) {
-      this._sessionUserId = e.getParser().id;
+  onOwnUserEvent(messageEvent) {
+    if (messageEvent instanceof UserObjectEvent) {
+      this._sessionUserId = messageEvent.getParser().id;
     }
   }
-  onRoomReady(e) {
-    if (!(e instanceof RoomReadyMessageEvent)) return;
-    let t = e.getParser();
-    if (this._currentRoomId !== t.roomId || this._roomCreator?.getRoom(t.roomId) != null) {
-      this.setCurrentRoom(t.roomId);
+  onRoomReady(messageEvent) {
+    if (!(messageEvent instanceof RoomReadyMessageEvent)) return;
+    let parser = messageEvent.getParser();
+    if (this._currentRoomId !== parser.roomId || this._roomCreator?.getRoom(parser.roomId) != null) {
+      this.setCurrentRoom(parser.roomId);
     }
-    this._roomCreator?.setWorldType(t.roomId, t.roomType);
+    this._roomCreator?.setWorldType(parser.roomId, parser.roomType);
   }
-  onFurnitureAliases(e) {
-    if (!(e instanceof FurnitureAliasesMessageEvent)) return;
-    let t = e.getParser();
-    for (let r = 0; r < t.aliasCount; r++) {
-      let a = t.getName(r);
-      let s = t.getAlias(r);
-      if (a != null && s != null) {
-        this._roomCreator?.setRoomObjectAlias(a, s);
+  onFurnitureAliases(messageEvent) {
+    if (!(messageEvent instanceof FurnitureAliasesMessageEvent)) return;
+    let parser = messageEvent.getParser();
+    for (let i = 0; i < parser.aliasCount; i++) {
+      let name = parser.getName(i);
+      let alias = parser.getAlias(i);
+      if (name != null && alias != null) {
+        this._roomCreator?.setRoomObjectAlias(name, alias);
       }
     }
   }
-  onHeightMap(e) {
-    if (!(e instanceof HeightMapMessageEvent) || this._roomCreator == null) return;
-    let t = e.getParser();
-    let r = new FurniStackingHeightMap(t.width, t.height);
-    let a = this._roomCreator.configuration?.getInteger("room.stacking_blocked_mask_bit", 14) ?? 14;
-    t.stackingBlockedMaskBit = a;
-    for (let s = 0; s < t.height; s++)
-      for (let o = 0; o < t.width; o++) {
-        r.setTileHeight(o, s, t.getTileHeight(o, s));
-        r.setStackingBlocked(o, s, t.getStackingBlocked(o, s));
-        r.setIsRoomTile(o, s, t.isRoomTile(o, s));
+  onHeightMap(messageEvent) {
+    if (!(messageEvent instanceof HeightMapMessageEvent) || this._roomCreator == null) return;
+    let parser = messageEvent.getParser();
+    let furniStackingHeightMap = new FurniStackingHeightMap(parser.width, parser.height);
+    let integer = this._roomCreator.configuration?.getInteger("room.stacking_blocked_mask_bit", 14) ?? 14;
+    parser.stackingBlockedMaskBit = integer;
+    for (let i = 0; i < parser.height; i++)
+      for (let j = 0; j < parser.width; j++) {
+        furniStackingHeightMap.setTileHeight(j, i, parser.getTileHeight(j, i));
+        furniStackingHeightMap.setStackingBlocked(j, i, parser.getStackingBlocked(j, i));
+        furniStackingHeightMap.setIsRoomTile(j, i, parser.isRoomTile(j, i));
       }
-    this._roomCreator.setFurniStackingHeightMap(this._currentRoomId, r);
+    this._roomCreator.setFurniStackingHeightMap(this._currentRoomId, furniStackingHeightMap);
   }
-  onHeightMapUpdate(e) {
-    if (!(e instanceof HeightMapUpdateMessageEvent) || this._roomCreator == null) return;
-    let t = e.getParser();
-    let r = this._roomCreator.getFurniStackingHeightMap(this._currentRoomId);
-    if (r == null) return;
-    let a = this._roomCreator.configuration?.getInteger("room.stacking_blocked_mask_bit", 14) ?? 14;
-    for (t.stackingBlockedMaskBit = a; t.next();) {
-      r.setTileHeight(t.x, t.y, t.tileHeight);
-      r.setStackingBlocked(t.x, t.y, t.isStackingBlocked);
-      r.setIsRoomTile(t.x, t.y, t.isRoomTile);
+  onHeightMapUpdate(messageEvent) {
+    if (!(messageEvent instanceof HeightMapUpdateMessageEvent) || this._roomCreator == null) return;
+    let parser = messageEvent.getParser();
+    let furniStackingHeightMap = this._roomCreator.getFurniStackingHeightMap(this._currentRoomId);
+    if (furniStackingHeightMap == null) return;
+    let integer = this._roomCreator.configuration?.getInteger("room.stacking_blocked_mask_bit", 14) ?? 14;
+    for (parser.stackingBlockedMaskBit = integer; parser.next();) {
+      furniStackingHeightMap.setTileHeight(parser.x, parser.y, parser.tileHeight);
+      furniStackingHeightMap.setStackingBlocked(parser.x, parser.y, parser.isStackingBlocked);
+      furniStackingHeightMap.setIsRoomTile(parser.x, parser.y, parser.isRoomTile);
     }
     this._roomCreator.refreshTileObjectMap(this._currentRoomId, "RoomMessageHandler.onHeightMapUpdate()");
   }
-  onRoomVisualizationSettings(e) {
-    if (!(e instanceof RoomVisualizationSettingsEvent)) return;
-    let t = e.getParser();
-    this._roomCreator?.updateObjectRoomVisibilities(this._currentRoomId, !t.wallsHidden, true);
+  onRoomVisualizationSettings(messageEvent) {
+    if (!(messageEvent instanceof RoomVisualizationSettingsEvent)) return;
+    let parser = messageEvent.getParser();
+    this._roomCreator?.updateObjectRoomVisibilities(this._currentRoomId, !parser.wallsHidden, true);
     this._roomCreator?.updateObjectRoomPlaneThicknesses(
       this._currentRoomId,
-      t.wallThicknessMultiplier,
-      t.floorThicknessMultiplier,
+      parser.wallThicknessMultiplier,
+      parser.floorThicknessMultiplier,
     );
   }
-  onAreaHide(e) {
-    if (!(e instanceof AreaHideMessageEvent)) return;
-    let t = e.getParser().areaHideMessageData;
-    if (t != null) {
+  onAreaHide(messageEvent) {
+    if (!(messageEvent instanceof AreaHideMessageEvent)) return;
+    let areaHideMessageData = messageEvent.getParser().areaHideMessageData;
+    if (areaHideMessageData != null) {
       this._roomCreator?.updateAreaHide(
         this._currentRoomId,
-        t.furniId,
-        t.on,
-        t.rootX,
-        t.rootY,
-        t.width,
-        t.length,
-        t.invert,
+        areaHideMessageData.furniId,
+        areaHideMessageData.on,
+        areaHideMessageData.rootX,
+        areaHideMessageData.rootY,
+        areaHideMessageData.width,
+        areaHideMessageData.length,
+        areaHideMessageData.invert,
       );
     }
   }
-  onRoomProperty(e) {
-    if (!(e instanceof RoomPropertyMessageEvent)) return;
-    let t = e.getParser();
-    this._roomCreator?.updateObjectRoom(this._currentRoomId, t.floorType, t.wallType, t.landscapeType);
+  onRoomProperty(messageEvent) {
+    if (!(messageEvent instanceof RoomPropertyMessageEvent)) return;
+    let parser = messageEvent.getParser();
+    this._roomCreator?.updateObjectRoom(this._currentRoomId, parser.floorType, parser.wallType, parser.landscapeType);
   }
-  onEntryTileData(e) {
-    if (e instanceof RoomEntryTileMessageEvent) {
-      this._latestEntryTileEvent = e;
+  onEntryTileData(latestEntryTileEvent) {
+    if (latestEntryTileEvent instanceof RoomEntryTileMessageEvent) {
+      this._latestEntryTileEvent = latestEntryTileEvent;
     }
   }
-  onFloorHeightMap(e) {
-    if (!(e instanceof FloorHeightMapMessageEvent) || this._roomCreator == null || this._roomPlaneParser == null)
+  onFloorHeightMap(messageEvent) {
+    if (
+      !(messageEvent instanceof FloorHeightMapMessageEvent) ||
+      this._roomCreator == null ||
+      this._roomPlaneParser == null
+    )
       return;
-    let t = e.getParser();
-    let r = this._roomCreator.getLegacyGeometry(this._currentRoomId);
-    if (r == null) return;
+    let parser = messageEvent.getParser();
+    let legacyGeometry = this._roomCreator.getLegacyGeometry(this._currentRoomId);
+    if (legacyGeometry == null) return;
     this._roomPlaneParser.reset();
-    this._roomPlaneParser.initializeTileMap(t.width, t.height);
+    this._roomPlaneParser.initializeTileMap(parser.width, parser.height);
     let a = -1;
     let s = -1;
     let o = 0;
     let d = 0;
-    let c = this._latestEntryTileEvent?.getParser() ?? null;
+    let parser2 = this._latestEntryTileEvent?.getParser() ?? null;
     if (this._roomCreator.getFurniStackingHeightMap(this._currentRoomId) == null) return;
-    for (let u = 0; u < t.height; u++)
-      for (let p = 0; p < t.width; p++) {
-        let m = t.getTileHeight(p, u);
+    for (let i = 0; i < parser.height; i++)
+      for (let j = 0; j < parser.width; j++) {
+        let tileHeight = parser.getTileHeight(j, i);
         if (
-          ((u > 0 && u < t.height - 1) || (p > 0 && p < t.width - 1)) &&
-          m !== RoomPlaneParser.TILE_BLOCKED &&
-          (c == null || (p === c.x && u === c.y))
+          ((i > 0 && i < parser.height - 1) || (j > 0 && j < parser.width - 1)) &&
+          tileHeight !== RoomPlaneParser.TILE_BLOCKED &&
+          (parser2 == null || (j === parser2.x && i === parser2.y))
         ) {
           if (
-            t.getTileHeight(p, u - 1) === RoomPlaneParser.TILE_BLOCKED &&
-            t.getTileHeight(p - 1, u) === RoomPlaneParser.TILE_BLOCKED &&
-            t.getTileHeight(p, u + 1) === RoomPlaneParser.TILE_BLOCKED
+            parser.getTileHeight(j, i - 1) === RoomPlaneParser.TILE_BLOCKED &&
+            parser.getTileHeight(j - 1, i) === RoomPlaneParser.TILE_BLOCKED &&
+            parser.getTileHeight(j, i + 1) === RoomPlaneParser.TILE_BLOCKED
           ) {
-            a = p + 0.5;
-            s = u;
-            o = m;
+            a = j + 0.5;
+            s = i;
+            o = tileHeight;
             d = 90;
           }
           if (
-            t.getTileHeight(p, u - 1) === RoomPlaneParser.TILE_BLOCKED &&
-            t.getTileHeight(p - 1, u) === RoomPlaneParser.TILE_BLOCKED &&
-            t.getTileHeight(p + 1, u) === RoomPlaneParser.TILE_BLOCKED
+            parser.getTileHeight(j, i - 1) === RoomPlaneParser.TILE_BLOCKED &&
+            parser.getTileHeight(j - 1, i) === RoomPlaneParser.TILE_BLOCKED &&
+            parser.getTileHeight(j + 1, i) === RoomPlaneParser.TILE_BLOCKED
           ) {
-            a = p;
-            s = u + 0.5;
-            o = m;
+            a = j;
+            s = i + 0.5;
+            o = tileHeight;
             d = 180;
           }
         }
-        this._roomPlaneParser.setTileHeight(p, u, m);
+        this._roomPlaneParser.setTileHeight(j, i, tileHeight);
       }
     this._roomPlaneParser.setTileHeight(Math.floor(a), Math.floor(s), o);
-    this._roomPlaneParser.initializeFromTileData(t.fixedWallsHeight);
+    this._roomPlaneParser.initializeFromTileData(parser.fixedWallsHeight);
     this._roomPlaneParser.setTileHeight(Math.floor(a), Math.floor(s), o + this._roomPlaneParser.wallHeight);
-    r.scale = t.scale;
-    r.initialize(t.width, t.height, this._roomPlaneParser.floorHeight);
-    for (let u = t.height - 1; u >= 0; u--)
-      for (let p = t.width - 1; p >= 0; p--) r.setTileHeight(p, u, this._roomPlaneParser.getTileHeight(p, u));
-    let l = this._roomPlaneParser.getXML();
-    let b = createXmlElement("doors");
-    b.appendChildElement("door", { x: a, y: s, z: o, dir: d });
-    l.appendChild(b);
-    let _ = new Vector3d(t.cameraInitX, t.cameraInitY, t.cameraInitZ);
-    this._roomCreator.initializeRoom(this._currentRoomId, l, _, t.areaHideData);
+    legacyGeometry.scale = parser.scale;
+    legacyGeometry.initialize(parser.width, parser.height, this._roomPlaneParser.floorHeight);
+    for (let i = parser.height - 1; i >= 0; i--)
+      for (let j = parser.width - 1; j >= 0; j--)
+        legacyGeometry.setTileHeight(j, i, this._roomPlaneParser.getTileHeight(j, i));
+    let xml = this._roomPlaneParser.getXML();
+    let xmlElement = createXmlElement("doors");
+    xmlElement.appendChildElement("door", { x: a, y: s, z: o, dir: d });
+    xml.appendChild(xmlElement);
+    let vector3d = new Vector3d(parser.cameraInitX, parser.cameraInitY, parser.cameraInitZ);
+    this._roomCreator.initializeRoom(this._currentRoomId, xml, vector3d, parser.areaHideData);
   }
-  onObjects(e) {
-    if (!(e instanceof ObjectsMessageEvent)) return;
-    let t = e.getParser();
-    for (let r = 0; r < t.getObjectCount(); r++) this.addActiveObject(this._currentRoomId, t.getObject(r));
+  onObjects(messageEvent) {
+    if (!(messageEvent instanceof ObjectsMessageEvent)) return;
+    let parser = messageEvent.getParser();
+    for (let i = 0; i < parser.getObjectCount(); i++) this.addActiveObject(this._currentRoomId, parser.getObject(i));
   }
-  onObjectAdd(e) {
-    if (e instanceof ObjectAddMessageEvent) {
-      this.addActiveObject(this._currentRoomId, e.getParser().data);
+  onObjectAdd(messageEvent) {
+    if (messageEvent instanceof ObjectAddMessageEvent) {
+      this.addActiveObject(this._currentRoomId, messageEvent.getParser().data);
     }
   }
-  onObjectUpdate(e) {
-    if (!(e instanceof ObjectUpdateMessageEvent) || this._roomCreator == null) return;
-    let t = e.getParser().data;
-    if (t == null) return;
-    let r = new Vector3d(t.x, t.y, t.z);
-    let a = new Vector3d(t.dir);
-    this._roomCreator.updateObjectFurniture(this._currentRoomId, t.id, r, a, t.state, t.data, t.extra);
-    this._roomCreator.updateObjectFurnitureHeight(this._currentRoomId, t.id, t.sizeZ);
-    this._roomCreator.updateObjectFurnitureExpiryTime(this._currentRoomId, t.id, t.expiryTime);
+  onObjectUpdate(messageEvent) {
+    if (!(messageEvent instanceof ObjectUpdateMessageEvent) || this._roomCreator == null) return;
+    let data = messageEvent.getParser().data;
+    if (data == null) return;
+    let vector3d = new Vector3d(data.x, data.y, data.z);
+    let vector3d2 = new Vector3d(data.dir);
+    this._roomCreator.updateObjectFurniture(
+      this._currentRoomId,
+      data.id,
+      vector3d,
+      vector3d2,
+      data.state,
+      data.data,
+      data.extra,
+    );
+    this._roomCreator.updateObjectFurnitureHeight(this._currentRoomId, data.id, data.sizeZ);
+    this._roomCreator.updateObjectFurnitureExpiryTime(this._currentRoomId, data.id, data.expiryTime);
   }
-  onObjectDataUpdate(e) {
-    if (!(e instanceof ObjectDataUpdateMessageEvent) || this._roomCreator == null) return;
-    let t = e.getParser();
-    this._roomCreator.updateObjectFurniture(this._currentRoomId, t.id, null, null, t.state, t.data);
+  onObjectDataUpdate(messageEvent) {
+    if (!(messageEvent instanceof ObjectDataUpdateMessageEvent) || this._roomCreator == null) return;
+    let parser = messageEvent.getParser();
+    this._roomCreator.updateObjectFurniture(this._currentRoomId, parser.id, null, null, parser.state, parser.data);
   }
-  onObjectsDataUpdate(e) {
-    if (!(e instanceof ObjectsDataUpdateMessageEvent) || this._roomCreator == null) return;
-    let t = e.getParser();
-    for (let r = 0; r < t.objectCount; r++) {
-      let a = t.getObjectData(r);
-      if (a != null) {
-        this._roomCreator.updateObjectFurniture(this._currentRoomId, a.id, null, null, a.state, a.data);
+  onObjectsDataUpdate(messageEvent) {
+    if (!(messageEvent instanceof ObjectsDataUpdateMessageEvent) || this._roomCreator == null) return;
+    let parser = messageEvent.getParser();
+    for (let i = 0; i < parser.objectCount; i++) {
+      let objectData = parser.getObjectData(i);
+      if (objectData != null) {
+        this._roomCreator.updateObjectFurniture(
+          this._currentRoomId,
+          objectData.id,
+          null,
+          null,
+          objectData.state,
+          objectData.data,
+        );
       }
     }
   }
-  onFurniRecolorUpdate(e) {
+  onFurniRecolorUpdate(furniRecolorUpdateMessageEvent) {
     if (this._roomCreator != null)
-      for (let t of e.getParser().updates)
+      for (let t of furniRecolorUpdateMessageEvent.getParser().updates)
         this._roomCreator.updateFurnitureColor(this._currentRoomId, t.furniIds, t.red, t.green, t.blue);
   }
-  onObjectRemove(e) {
-    if (!(e instanceof ObjectRemoveMessageEvent) || this._roomCreator == null) return;
-    let t = e.getParser();
-    let r = this._currentRoomId;
-    let a = t.id;
-    let s = t.delay;
-    let o = t.isExpired ? -1 : t.pickerId;
-    let d = t.byInvisibleFurniManager;
-    if (s > 0) {
+  onObjectRemove(messageEvent) {
+    if (!(messageEvent instanceof ObjectRemoveMessageEvent) || this._roomCreator == null) return;
+    let parser = messageEvent.getParser();
+    let currentRoomId = this._currentRoomId;
+    let a = parser.id;
+    let delay = parser.delay;
+    let o = parser.isExpired ? -1 : parser.pickerId;
+    let byInvisibleFurniManager = parser.byInvisibleFurniManager;
+    if (delay > 0) {
       setTimeout(() => {
-        this._roomCreator.disposeObjectFurniture(r, a, o, true, d);
-      }, s);
+        this._roomCreator.disposeObjectFurniture(currentRoomId, a, o, true, byInvisibleFurniManager);
+      }, delay);
     } else {
-      this._roomCreator.disposeObjectFurniture(r, a, o, true, d);
+      this._roomCreator.disposeObjectFurniture(currentRoomId, a, o, true, byInvisibleFurniManager);
     }
   }
-  onObjectRemoveMultiple(e) {
-    if (!(e instanceof ObjectRemoveMultipleMessageEvent) || this._roomCreator == null) return;
-    let t = e.getParser();
-    for (let r of t.ids)
-      this._roomCreator.disposeObjectFurniture(this._currentRoomId, r, t.pickerId, false, t.byInvisibleFurniManager);
+  onObjectRemoveMultiple(messageEvent) {
+    if (!(messageEvent instanceof ObjectRemoveMultipleMessageEvent) || this._roomCreator == null) return;
+    let parser = messageEvent.getParser();
+    for (let r of parser.ids)
+      this._roomCreator.disposeObjectFurniture(
+        this._currentRoomId,
+        r,
+        parser.pickerId,
+        false,
+        parser.byInvisibleFurniManager,
+      );
     this._roomCreator.refreshTileObjectMap(this._currentRoomId, "RoomEngine.onObjectRemoveMultiple()");
   }
-  addActiveObject(e, t) {
-    if (t == null || this._roomCreator == null) return;
-    let r = new Vector3d(t.x, t.y, t.z);
-    let a = new Vector3d(t.dir);
-    if (t.staticClass != null) {
-      this._roomCreator.addObjectFurnitureByName(e, t.id, t.staticClass, r, a, t.state, t.data, t.extra);
+  addActiveObject(e, objectMessageData) {
+    if (objectMessageData == null || this._roomCreator == null) return;
+    let vector3d = new Vector3d(objectMessageData.x, objectMessageData.y, objectMessageData.z);
+    let vector3d2 = new Vector3d(objectMessageData.dir);
+    if (objectMessageData.staticClass != null) {
+      this._roomCreator.addObjectFurnitureByName(
+        e,
+        objectMessageData.id,
+        objectMessageData.staticClass,
+        vector3d,
+        vector3d2,
+        objectMessageData.state,
+        objectMessageData.data,
+        objectMessageData.extra,
+      );
     } else {
       this._roomCreator.addObjectFurniture(
         e,
-        t.id,
-        t.type,
-        r,
-        a,
-        t.state,
-        t.data,
-        t.extra,
-        t.expiryTime,
-        t.usagePolicy,
-        t.ownerId,
-        t.ownerName,
+        objectMessageData.id,
+        objectMessageData.type,
+        vector3d,
+        vector3d2,
+        objectMessageData.state,
+        objectMessageData.data,
+        objectMessageData.extra,
+        objectMessageData.expiryTime,
+        objectMessageData.usagePolicy,
+        objectMessageData.ownerId,
+        objectMessageData.ownerName,
         true,
         true,
-        t.sizeZ,
+        objectMessageData.sizeZ,
       );
     }
   }
-  onItems(e) {
-    if (!(e instanceof ItemsMessageEvent)) return;
-    let t = e.getParser();
-    for (let r = 0; r < t.getItemCount(); r++) this.addWallItem(this._currentRoomId, t.getItem(r));
+  onItems(messageEvent) {
+    if (!(messageEvent instanceof ItemsMessageEvent)) return;
+    let parser = messageEvent.getParser();
+    for (let i = 0; i < parser.getItemCount(); i++) this.addWallItem(this._currentRoomId, parser.getItem(i));
   }
-  onItemAdd(e) {
-    if (e instanceof ItemAddMessageEvent) {
-      this.addWallItem(this._currentRoomId, e.getParser().data);
+  onItemAdd(messageEvent) {
+    if (messageEvent instanceof ItemAddMessageEvent) {
+      this.addWallItem(this._currentRoomId, messageEvent.getParser().data);
     }
   }
-  onItemRemove(e) {
-    if (!(e instanceof ItemRemoveMessageEvent)) return;
-    let t = e.getParser();
-    this._roomCreator?.disposeObjectWallItem(this._currentRoomId, t.itemId, t.pickerId, t.byInvisibleFurniManager);
+  onItemRemove(messageEvent) {
+    if (!(messageEvent instanceof ItemRemoveMessageEvent)) return;
+    let parser = messageEvent.getParser();
+    this._roomCreator?.disposeObjectWallItem(
+      this._currentRoomId,
+      parser.itemId,
+      parser.pickerId,
+      parser.byInvisibleFurniManager,
+    );
   }
-  onItemRemoveMultiple(e) {
-    if (!(e instanceof ItemRemoveMultipleMessageEvent)) return;
-    let t = e.getParser();
-    for (let r of t.itemIds)
-      this._roomCreator?.disposeObjectWallItem(this._currentRoomId, r, t.pickerId, t.byInvisibleFurniManager);
+  onItemRemoveMultiple(messageEvent) {
+    if (!(messageEvent instanceof ItemRemoveMultipleMessageEvent)) return;
+    let parser = messageEvent.getParser();
+    for (let r of parser.itemIds)
+      this._roomCreator?.disposeObjectWallItem(this._currentRoomId, r, parser.pickerId, parser.byInvisibleFurniManager);
   }
-  onItemUpdate(e) {
-    if (!(e instanceof ItemUpdateMessageEvent) || this._roomCreator == null) return;
-    let t = e.getParser();
-    let r = this._roomCreator.getLegacyGeometry(this._currentRoomId);
-    if (r == null) return;
-    let a = t.data;
-    if (a == null) return;
-    let s = r.getLocation(a.wallX, a.wallY, a.localX, a.localY, a.dir);
-    let o = new Vector3d(r.getDirection(a.dir));
-    this._roomCreator.updateObjectWallItem(this._currentRoomId, a.id, s, o, a.state, a.data);
-    this._roomCreator.updateObjectWallItemExpiryTime(this._currentRoomId, a.id, a.secondsToExpiration);
+  onItemUpdate(messageEvent) {
+    if (!(messageEvent instanceof ItemUpdateMessageEvent) || this._roomCreator == null) return;
+    let parser = messageEvent.getParser();
+    let legacyGeometry = this._roomCreator.getLegacyGeometry(this._currentRoomId);
+    if (legacyGeometry == null) return;
+    let data = parser.data;
+    if (data == null) return;
+    let location = legacyGeometry.getLocation(data.wallX, data.wallY, data.localX, data.localY, data.dir);
+    let vector3d = new Vector3d(legacyGeometry.getDirection(data.dir));
+    this._roomCreator.updateObjectWallItem(this._currentRoomId, data.id, location, vector3d, data.state, data.data);
+    this._roomCreator.updateObjectWallItemExpiryTime(this._currentRoomId, data.id, data.secondsToExpiration);
   }
-  onItemStateUpdate(e) {
-    if (!(e instanceof ItemStateUpdateMessageEvent)) return;
-    let t = e.getParser();
-    this._roomCreator?.updateObjectWallItemState(this._currentRoomId, t.id, t.state, t.itemData);
+  onItemStateUpdate(messageEvent) {
+    if (!(messageEvent instanceof ItemStateUpdateMessageEvent)) return;
+    let parser = messageEvent.getParser();
+    this._roomCreator?.updateObjectWallItemState(this._currentRoomId, parser.id, parser.state, parser.itemData);
   }
-  onItemsStateUpdate(e) {
-    if (!(e instanceof ItemsStateUpdateMessageEvent)) return;
-    let t = e.getParser();
-    for (let r = 0; r < t.itemCount; r++) {
-      let a = t.getItemData(r);
-      if (a != null) {
-        this._roomCreator?.updateObjectWallItemState(this._currentRoomId, a.id, a.state, a.itemData);
+  onItemsStateUpdate(messageEvent) {
+    if (!(messageEvent instanceof ItemsStateUpdateMessageEvent)) return;
+    let parser = messageEvent.getParser();
+    for (let i = 0; i < parser.itemCount; i++) {
+      let itemData = parser.getItemData(i);
+      if (itemData != null) {
+        this._roomCreator?.updateObjectWallItemState(
+          this._currentRoomId,
+          itemData.id,
+          itemData.state,
+          itemData.itemData,
+        );
       }
     }
   }
-  onItemDataUpdate(e) {
-    if (!(e instanceof ItemDataUpdateMessageEvent)) return;
-    let t = e.getParser();
-    this._roomCreator?.updateObjectWallItemData(this._currentRoomId, t.id, t.itemData);
+  onItemDataUpdate(messageEvent) {
+    if (!(messageEvent instanceof ItemDataUpdateMessageEvent)) return;
+    let parser = messageEvent.getParser();
+    this._roomCreator?.updateObjectWallItemData(this._currentRoomId, parser.id, parser.itemData);
   }
-  addWallItem(e, t) {
-    if (t == null || this._roomCreator == null) return;
-    let r = this._roomCreator.getLegacyGeometry(e);
-    if (r == null) return;
-    let a = t.isOldFormat
-      ? r.getLocationOldFormat(t.y, t.z, t.dir)
-      : r.getLocation(t.wallX, t.wallY, t.localX, t.localY, t.dir);
-    let s = new Vector3d(r.getDirection(t.dir));
+  addWallItem(e, itemMessageData) {
+    if (itemMessageData == null || this._roomCreator == null) return;
+    let legacyGeometry = this._roomCreator.getLegacyGeometry(e);
+    if (legacyGeometry == null) return;
+    let a = itemMessageData.isOldFormat
+      ? legacyGeometry.getLocationOldFormat(itemMessageData.y, itemMessageData.z, itemMessageData.dir)
+      : legacyGeometry.getLocation(
+          itemMessageData.wallX,
+          itemMessageData.wallY,
+          itemMessageData.localX,
+          itemMessageData.localY,
+          itemMessageData.dir,
+        );
+    let vector3d = new Vector3d(legacyGeometry.getDirection(itemMessageData.dir));
     this._roomCreator.addObjectWallItem(
       e,
-      t.id,
-      t.type,
+      itemMessageData.id,
+      itemMessageData.type,
       a,
-      s,
-      t.state,
-      t.data,
-      t.usagePolicy,
-      t.ownerId,
-      t.ownerName,
-      t.secondsToExpiration,
+      vector3d,
+      itemMessageData.state,
+      itemMessageData.data,
+      itemMessageData.usagePolicy,
+      itemMessageData.ownerId,
+      itemMessageData.ownerName,
+      itemMessageData.secondsToExpiration,
     );
   }
-  onUsers(e) {
-    if (!(e instanceof UsersMessageEvent) || this._roomCreator == null) return;
-    let t = e.getParser();
-    for (let r = 0; r < t.getUserCount(); r++) {
-      let a = t.getUser(r);
-      if (a == null) continue;
-      let s = new Vector3d(a.x, a.y, a.z);
-      let o = new Vector3d(a.dir);
-      let d = a.userType;
-      this._roomCreator.addObjectUser(this._currentRoomId, a.roomIndex, s, o, a.dir, d, a.figure);
-      if (a.webID === this._sessionUserId) {
-        this._roomCreator.setOwnUserId(this._currentRoomId, a.roomIndex);
-        this._roomCreator.updateObjectUserOwnUserAvatar(this._currentRoomId, a.roomIndex);
+  onUsers(messageEvent) {
+    if (!(messageEvent instanceof UsersMessageEvent) || this._roomCreator == null) return;
+    let parser = messageEvent.getParser();
+    for (let i = 0; i < parser.getUserCount(); i++) {
+      let user = parser.getUser(i);
+      if (user == null) continue;
+      let vector3d = new Vector3d(user.x, user.y, user.z);
+      let vector3d2 = new Vector3d(user.dir);
+      let userType = user.userType;
+      this._roomCreator.addObjectUser(
+        this._currentRoomId,
+        user.roomIndex,
+        vector3d,
+        vector3d2,
+        user.dir,
+        userType,
+        user.figure,
+      );
+      if (user.webID === this._sessionUserId) {
+        this._roomCreator.setOwnUserId(this._currentRoomId, user.roomIndex);
+        this._roomCreator.updateObjectUserOwnUserAvatar(this._currentRoomId, user.roomIndex);
       }
       this._roomCreator.updateObjectUserFigure(
         this._currentRoomId,
-        a.roomIndex,
-        a.figure,
-        a.sex,
-        a.subType,
-        a.isRiding,
+        user.roomIndex,
+        user.figure,
+        user.sex,
+        user.subType,
+        user.isRiding,
       );
       if (
-        RoomObjectUserTypes.getName(d) === RoomObjectUserTypes.PET &&
-        this._roomCreator.getPetTypeId(a.figure) === PetTypeEnum.MONSTERPLANT
+        RoomObjectUserTypes.getName(userType) === RoomObjectUserTypes.PET &&
+        this._roomCreator.getPetTypeId(user.figure) === PetTypeEnum.MONSTERPLANT
       ) {
-        this._roomCreator.updateObjectUserPosture(this._currentRoomId, a.roomIndex, a.petPosture);
+        this._roomCreator.updateObjectUserPosture(this._currentRoomId, user.roomIndex, user.petPosture);
       }
       if (this._roomCreator.configuration?.getBoolean("avatar.ignored.bubble.enabled")) {
         this._roomCreator.updateObjectUserAction(
           this._currentRoomId,
-          a.roomIndex,
+          user.roomIndex,
           RoomObjectVariableEnum.AVATAR_IS_MUTED,
-          Number(this._roomCreator.sessionDataManager?.isIgnored(a.webID) ?? false),
+          Number(this._roomCreator.sessionDataManager?.isIgnored(user.webID) ?? false),
         );
       }
     }
     this.updateGuideMarker();
   }
-  onUserUpdate(e) {
-    if (!(e instanceof UserUpdateMessageEvent) || this._roomCreator == null) return;
-    let t = e.getParser();
-    let r = this._roomCreator.getRoom(this._currentRoomId);
-    if (r == null) return;
-    let a = r.getNumber(RoomVariableEnum.ROOM_Z_SCALE);
-    for (let s = 0; s < t.userUpdateCount; s++) {
-      let o = t.getUserUpdateData(s);
-      if (o == null) continue;
-      let d = o.localZ;
-      if (a !== 0) {
-        d /= a;
+  onUserUpdate(messageEvent) {
+    if (!(messageEvent instanceof UserUpdateMessageEvent) || this._roomCreator == null) return;
+    let parser = messageEvent.getParser();
+    let room = this._roomCreator.getRoom(this._currentRoomId);
+    if (room == null) return;
+    let number = room.getNumber(RoomVariableEnum.ROOM_Z_SCALE);
+    for (let i = 0; i < parser.userUpdateCount; i++) {
+      let userUpdateData = parser.getUserUpdateData(i);
+      if (userUpdateData == null) continue;
+      let d = userUpdateData.localZ;
+      if (number !== 0) {
+        d /= number;
       }
-      let c = new Vector3d(o.x, o.y, o.z + d);
-      let f = new Vector3d(o.dir);
-      let l = o.isMoving ? new Vector3d(o.targetX, o.targetY, o.targetZ) : null;
+      let vector3d = new Vector3d(userUpdateData.x, userUpdateData.y, userUpdateData.z + d);
+      let vector3d2 = new Vector3d(userUpdateData.dir);
+      let l = userUpdateData.isMoving
+        ? new Vector3d(userUpdateData.targetX, userUpdateData.targetY, userUpdateData.targetZ)
+        : null;
       this._roomCreator.updateObjectUser(
         this._currentRoomId,
-        o.id,
-        c,
+        userUpdateData.id,
+        vector3d,
         l,
-        o.canStandUp,
+        userUpdateData.canStandUp,
         d,
-        f,
-        o.dirHead,
+        vector3d2,
+        userUpdateData.dirHead,
         Number.NaN,
-        o.skipPositionUpdate,
-        o.isMoving ? o.jumpingPower : 0,
+        userUpdateData.skipPositionUpdate,
+        userUpdateData.isMoving ? userUpdateData.jumpingPower : 0,
       );
       let b = true;
       let _ = false;
@@ -586,29 +696,29 @@ var RoomMessageHandler = class RoomMessageHandler {
       let p = "";
       let m = false;
       let v = false;
-      this._roomCreator.updateObjectUserFlatControl(this._currentRoomId, o.id, null);
-      let w = o.actions.length;
-      for (let I of o.actions)
+      this._roomCreator.updateObjectUserFlatControl(this._currentRoomId, userUpdateData.id, null);
+      let length = userUpdateData.actions.length;
+      for (let I of userUpdateData.actions)
         switch (I.actionType) {
           case "flatctrl":
-            this._roomCreator.updateObjectUserFlatControl(this._currentRoomId, o.id, I.actionParameter);
+            this._roomCreator.updateObjectUserFlatControl(this._currentRoomId, userUpdateData.id, I.actionParameter);
             break;
           case "sign":
-            if (w === 1) {
+            if (length === 1) {
               b = false;
             }
             this._roomCreator.updateObjectUserAction(
               this._currentRoomId,
-              o.id,
+              userUpdateData.id,
               RoomObjectVariableEnum.AVATAR_SIGN,
               Number.parseInt(I.actionParameter, 10),
             );
             break;
           case "gst":
-            if (w === 1) {
+            if (length === 1) {
               b = false;
             }
-            this._roomCreator.updateObjectPetGesture(this._currentRoomId, o.id, I.actionParameter);
+            this._roomCreator.updateObjectPetGesture(this._currentRoomId, userUpdateData.id, I.actionParameter);
             break;
           case "wav":
           case "mv":
@@ -638,12 +748,12 @@ var RoomMessageHandler = class RoomMessageHandler {
         u = "float";
       }
       if (_) {
-        this._roomCreator.updateObjectUserPosture(this._currentRoomId, o.id, u, p);
+        this._roomCreator.updateObjectUserPosture(this._currentRoomId, userUpdateData.id, u, p);
       } else {
         if (b) {
           this._roomCreator.updateObjectUserPosture(
             this._currentRoomId,
-            o.id,
+            userUpdateData.id,
             RoomObjectVariableEnum.AVATAR_POSTURE_DEFAULT,
             "",
           );
@@ -652,277 +762,321 @@ var RoomMessageHandler = class RoomMessageHandler {
     }
     this.updateGuideMarker();
   }
-  onUserRemove(e) {
-    if (!(!(e instanceof UserRemoveMessageEvent) || this._roomCreator == null)) {
-      this._roomCreator.disposeObjectUser(this._currentRoomId, e.getParser().id);
+  onUserRemove(messageEvent) {
+    if (!(!(messageEvent instanceof UserRemoveMessageEvent) || this._roomCreator == null)) {
+      this._roomCreator.disposeObjectUser(this._currentRoomId, messageEvent.getParser().id);
       this.updateGuideMarker();
     }
   }
-  onUserChange(e) {
-    if (e instanceof UserChangeMessageEvent) {
-      this._roomCreator?.updateObjectUserFigure(this._currentRoomId, e.id, e.figure, e.sex);
+  onUserChange(messageEvent) {
+    if (messageEvent instanceof UserChangeMessageEvent) {
+      this._roomCreator?.updateObjectUserFigure(
+        this._currentRoomId,
+        messageEvent.id,
+        messageEvent.figure,
+        messageEvent.sex,
+      );
     }
   }
-  onPetFigureUpdate(e) {
-    if (!(e instanceof PetFigureUpdateEvent)) return;
-    let t = e.getParser();
-    let r = t.figureData?.figureString ?? "";
-    this._roomCreator?.updateObjectUserFigure(this._currentRoomId, t.roomIndex, r, "", "", t.isRiding);
+  onPetFigureUpdate(messageEvent) {
+    if (!(messageEvent instanceof PetFigureUpdateEvent)) return;
+    let parser = messageEvent.getParser();
+    let figureString = parser.figureData?.figureString ?? "";
+    this._roomCreator?.updateObjectUserFigure(
+      this._currentRoomId,
+      parser.roomIndex,
+      figureString,
+      "",
+      "",
+      parser.isRiding,
+    );
   }
-  onExpression(e) {
-    if (!(e instanceof ExpressionMessageEvent)) return;
-    let t = e.getParser();
+  onExpression(messageEvent) {
+    if (!(messageEvent instanceof ExpressionMessageEvent)) return;
+    let parser = messageEvent.getParser();
     this._roomCreator?.updateObjectUserAction(
       this._currentRoomId,
-      t.userId,
+      parser.userId,
       RoomObjectVariableEnum.AVATAR_EXPRESSION,
-      t.expressionType,
+      parser.expressionType,
     );
   }
-  onDance(e) {
-    if (!(e instanceof DanceMessageEvent)) return;
-    let t = e.getParser();
+  onDance(messageEvent) {
+    if (!(messageEvent instanceof DanceMessageEvent)) return;
+    let parser = messageEvent.getParser();
     this._roomCreator?.updateObjectUserAction(
       this._currentRoomId,
-      t.userId,
+      parser.userId,
       RoomObjectVariableEnum.AVATAR_DANCE,
-      t.danceStyle,
+      parser.danceStyle,
     );
   }
-  onAvatarEffect(e) {
-    if (!(e instanceof AvatarEffectMessageEvent)) return;
-    let t = e.getParser();
-    this._roomCreator?.updateObjectUserEffect(this._currentRoomId, t.userId, t.effectId, t.delayMilliSeconds);
+  onAvatarEffect(messageEvent) {
+    if (!(messageEvent instanceof AvatarEffectMessageEvent)) return;
+    let parser = messageEvent.getParser();
+    this._roomCreator?.updateObjectUserEffect(
+      this._currentRoomId,
+      parser.userId,
+      parser.effectId,
+      parser.delayMilliSeconds,
+    );
   }
-  onAvatarSleep(e) {
-    if (!(e instanceof SleepMessageEvent)) return;
-    let t = e.getParser();
+  onAvatarSleep(messageEvent) {
+    if (!(messageEvent instanceof SleepMessageEvent)) return;
+    let parser = messageEvent.getParser();
     this._roomCreator?.updateObjectUserAction(
       this._currentRoomId,
-      t.userId,
+      parser.userId,
       RoomObjectVariableEnum.AVATAR_SLEEP,
-      t.sleeping ? 1 : 0,
+      parser.sleeping ? 1 : 0,
     );
   }
-  onCarryObject(e) {
-    if (!(e instanceof CarryObjectMessageEvent)) return;
-    let t = e.getParser();
+  onCarryObject(messageEvent) {
+    if (!(messageEvent instanceof CarryObjectMessageEvent)) return;
+    let parser = messageEvent.getParser();
     this._roomCreator?.updateObjectUserAction(
       this._currentRoomId,
-      t.userId,
+      parser.userId,
       RoomObjectVariableEnum.AVATAR_CARRY_OBJECT,
-      t.itemType,
+      parser.itemType,
     );
   }
-  onUseObject(e) {
-    if (!(e instanceof UseObjectMessageEvent)) return;
-    let t = e.getParser();
+  onUseObject(messageEvent) {
+    if (!(messageEvent instanceof UseObjectMessageEvent)) return;
+    let parser = messageEvent.getParser();
     this._roomCreator?.updateObjectUserAction(
       this._currentRoomId,
-      t.userId,
+      parser.userId,
       RoomObjectVariableEnum.AVATAR_USE_OBJECT,
-      t.itemType,
+      parser.itemType,
     );
   }
-  onSlideUpdate(e) {
-    if (!(e instanceof SlideObjectBundleMessageEvent) || this._roomCreator == null) return;
-    let t = e.getParser();
-    this._roomCreator.updateObjectFurniture(this._currentRoomId, t.id, null, null, 1, null);
-    this._roomCreator.updateObjectFurniture(this._currentRoomId, t.id, null, null, 2, null);
-    for (let r of t.objectList)
+  onSlideUpdate(messageEvent) {
+    if (!(messageEvent instanceof SlideObjectBundleMessageEvent) || this._roomCreator == null) return;
+    let parser = messageEvent.getParser();
+    this._roomCreator.updateObjectFurniture(this._currentRoomId, parser.id, null, null, 1, null);
+    this._roomCreator.updateObjectFurniture(this._currentRoomId, parser.id, null, null, 2, null);
+    for (let r of parser.objectList)
       if (r != null) {
         this._roomCreator.updateObjectFurnitureLocation(this._currentRoomId, r.id, r.loc, null, r.target);
       }
-    if (t.avatar != null) {
-      this._roomCreator.updateObjectUser(this._currentRoomId, t.avatar.id, t.avatar.loc, t.avatar.target);
-      this.setUserMovePosture(t.avatar.id, t.avatar.moveType);
+    if (parser.avatar != null) {
+      this._roomCreator.updateObjectUser(
+        this._currentRoomId,
+        parser.avatar.id,
+        parser.avatar.loc,
+        parser.avatar.target,
+      );
+      this.setUserMovePosture(parser.avatar.id, parser.avatar.moveType);
     }
   }
-  onWiredMovements(e) {
-    if (this._roomCreator == null || !(e instanceof WiredMovementsMessageEvent)) return;
-    let t = e.getParser();
-    for (let r of t.userMoves) this.onWiredUserMove(r);
-    for (let r of t.furniMoves) this.onWiredFurniMove(r);
-    for (let r of t.wallItemMoves) this.onWiredWallItemMove(r);
-    for (let r of t.userDirectionUpdates) this.onUserDirectionUpdate(r);
+  onWiredMovements(messageEvent) {
+    if (this._roomCreator == null || !(messageEvent instanceof WiredMovementsMessageEvent)) return;
+    let parser = messageEvent.getParser();
+    for (let r of parser.userMoves) this.onWiredUserMove(r);
+    for (let r of parser.furniMoves) this.onWiredFurniMove(r);
+    for (let r of parser.wallItemMoves) this.onWiredWallItemMove(r);
+    for (let r of parser.userDirectionUpdates) this.onUserDirectionUpdate(r);
   }
-  onVariableFxConfigs(e) {
+  onVariableFxConfigs(messageEvent) {
     if (this._roomCreator == null) return;
-    let t = e.getParser();
-    this._roomCreator.updateVariableFxConfigs(this._currentRoomId, t.configs);
+    let parser = messageEvent.getParser();
+    this._roomCreator.updateVariableFxConfigs(this._currentRoomId, parser.configs);
   }
-  onVariableFxConfigsRemoved(e) {
+  onVariableFxConfigsRemoved(messageEvent) {
     if (this._roomCreator == null) return;
-    let t = e.getParser();
-    this._roomCreator.removeVariableFxConfigs(this._currentRoomId, t.configIds);
+    let parser = messageEvent.getParser();
+    this._roomCreator.removeVariableFxConfigs(this._currentRoomId, parser.configIds);
   }
-  onVariableFxStatus(e) {
+  onVariableFxStatus(messageEvent) {
     if (this._roomCreator == null) return;
-    let t = e.getParser();
-    this._roomCreator.updateVariableFxStatuses(this._currentRoomId, t.statuses);
+    let parser = messageEvent.getParser();
+    this._roomCreator.updateVariableFxStatuses(this._currentRoomId, parser.statuses);
   }
-  onVariableFxStatusRemoved(e) {
+  onVariableFxStatusRemoved(messageEvent) {
     if (this._roomCreator == null) return;
-    let t = e.getParser();
-    this._roomCreator.removeVariableFxStatuses(this._currentRoomId, t.statuses);
+    let parser = messageEvent.getParser();
+    this._roomCreator.removeVariableFxStatuses(this._currentRoomId, parser.statuses);
   }
-  onWiredFurniTransparency(e) {
+  onWiredFurniTransparency(messageEvent) {
     if (this._roomCreator == null) return;
-    let t = e.getParser();
+    let parser = messageEvent.getParser();
     this._roomCreator.updateWiredFurniTransparency(
       this._currentRoomId,
-      t.furniIds,
-      t.transparency,
-      t.allowClickThrough,
-      t.easingMode,
+      parser.furniIds,
+      parser.transparency,
+      parser.allowClickThrough,
+      parser.easingMode,
     );
   }
-  onWiredFurniHighlight(e) {
+  onWiredFurniHighlight(messageEvent) {
     if (this._roomCreator == null) return;
-    let t = e.getParser();
+    let parser = messageEvent.getParser();
     this._roomCreator.updateWiredFurniHighlight(
       this._currentRoomId,
-      t.furniIds,
-      t.highlightType,
-      t.strength,
-      t.color,
-      t.animationMode,
-      t.easingMode,
+      parser.furniIds,
+      parser.highlightType,
+      parser.strength,
+      parser.color,
+      parser.animationMode,
+      parser.easingMode,
     );
   }
-  onWiredFurniVisualizationState(e) {
+  onWiredFurniVisualizationState(messageEvent) {
     if (this._roomCreator == null) return;
-    let t = e.getParser();
-    this._roomCreator.initializeWiredFurniVisualizationStates(this._currentRoomId, t.transparencies, t.highlights);
+    let parser = messageEvent.getParser();
+    this._roomCreator.initializeWiredFurniVisualizationStates(
+      this._currentRoomId,
+      parser.transparencies,
+      parser.highlights,
+    );
   }
-  onWiredUserTransparency(e) {
+  onWiredUserTransparency(messageEvent) {
     if (this._roomCreator == null) return;
-    let t = e.getParser();
+    let parser = messageEvent.getParser();
     this._roomCreator.updateWiredUserTransparency(
       this._currentRoomId,
-      t.roomIndices,
-      t.transparency,
-      t.allowClickThrough,
-      t.easingMode,
+      parser.roomIndices,
+      parser.transparency,
+      parser.allowClickThrough,
+      parser.easingMode,
     );
   }
-  onWiredUserHighlight(e) {
+  onWiredUserHighlight(messageEvent) {
     if (this._roomCreator == null) return;
-    let t = e.getParser();
+    let parser = messageEvent.getParser();
     this._roomCreator.updateWiredUserHighlight(
       this._currentRoomId,
-      t.roomIndices,
-      t.highlightType,
-      t.strength,
-      t.color,
-      t.animationMode,
-      t.easingMode,
+      parser.roomIndices,
+      parser.highlightType,
+      parser.strength,
+      parser.color,
+      parser.animationMode,
+      parser.easingMode,
     );
   }
-  onWiredUserVisualizationState(e) {
+  onWiredUserVisualizationState(messageEvent) {
     if (this._roomCreator == null) return;
-    let t = e.getParser();
-    this._roomCreator.initializeWiredUserVisualizationStates(this._currentRoomId, t.transparencies, t.highlights);
+    let parser = messageEvent.getParser();
+    this._roomCreator.initializeWiredUserVisualizationStates(
+      this._currentRoomId,
+      parser.transparencies,
+      parser.highlights,
+    );
   }
-  onFurnitureLabelsAndRegions(e) {
+  onFurnitureLabelsAndRegions(messageEvent) {
     if (this._roomCreator != null) {
-      this._roomCreator.replaceFurnitureLabelsAndRegions(this._currentRoomId, e.getParser().entries);
+      this._roomCreator.replaceFurnitureLabelsAndRegions(this._currentRoomId, messageEvent.getParser().entries);
     }
   }
-  onFurnitureLabelsAndRegionsUpdate(e) {
+  onFurnitureLabelsAndRegionsUpdate(messageEvent) {
     if (this._roomCreator == null) return;
-    let t = e.getParser();
-    this._roomCreator.updateFurnitureLabelsAndRegions(this._currentRoomId, t.addedOrUpdated, t.removedIds);
+    let parser = messageEvent.getParser();
+    this._roomCreator.updateFurnitureLabelsAndRegions(this._currentRoomId, parser.addedOrUpdated, parser.removedIds);
   }
-  onWiredFurniMove(e) {
-    let t = new Vector3d((e.rotation % 8) * 45);
+  onWiredFurniMove(wiredFurniMoveMessageData) {
+    let vector3d = new Vector3d((wiredFurniMoveMessageData.rotation % 8) * 45);
     this._roomCreator?.updateObjectFurnitureLocation(
       this._currentRoomId,
-      e.furniId,
-      this.roundLocation(e.source),
-      t,
-      this.roundLocation(e.target),
-      e.animationTime,
-      e.overshootingDistance,
-      e.curveStrength,
+      wiredFurniMoveMessageData.furniId,
+      this.roundLocation(wiredFurniMoveMessageData.source),
+      vector3d,
+      this.roundLocation(wiredFurniMoveMessageData.target),
+      wiredFurniMoveMessageData.animationTime,
+      wiredFurniMoveMessageData.overshootingDistance,
+      wiredFurniMoveMessageData.curveStrength,
     );
   }
-  roundLocation(e) {
-    let t = this._roomCreator?.getRoomGeometry(this._currentRoomId);
-    if (t == null) return e;
-    let r = t.getScreenPosition(e);
-    if (r == null) return e;
-    let a = new Vector3d(e.x, e.y, e.z + 0.01);
-    let s = t.getScreenPosition(a);
-    if (s == null) return e;
-    let o = r.y;
-    let d = (o - s.y) * 100;
+  roundLocation(vector3d) {
+    let roomGeometry = this._roomCreator?.getRoomGeometry(this._currentRoomId);
+    if (roomGeometry == null) return vector3d;
+    let screenPosition = roomGeometry.getScreenPosition(vector3d);
+    if (screenPosition == null) return vector3d;
+    let vector3d2 = new Vector3d(vector3d.x, vector3d.y, vector3d.z + 0.01);
+    let screenPosition2 = roomGeometry.getScreenPosition(vector3d2);
+    if (screenPosition2 == null) return vector3d;
+    let o = screenPosition.y;
+    let d = (o - screenPosition2.y) * 100;
     let c = o - Math.round(o);
-    let f = e.z + c / d;
-    return new Vector3d(e.x, e.y, f);
+    let f = vector3d.z + c / d;
+    return new Vector3d(vector3d.x, vector3d.y, f);
   }
-  onWiredWallItemMove(e) {
-    let t = this._roomCreator?.getLegacyGeometry(this._currentRoomId);
-    if (t == null) return;
-    let r = e.isDirectionRight ? LegacyWallGeometry.DIRECTION_RIGHT : LegacyWallGeometry.DIRECTION_LEFT;
-    let a = t.getLocation(e.oldWallX, e.oldWallY, e.oldOffsetX, e.oldOffsetY, r);
-    let s = t.getLocation(e.newWallX, e.newWallY, e.newOffsetX, e.newOffsetY, r);
+  onWiredWallItemMove(wiredWallItemMoveMessageData) {
+    let legacyGeometry = this._roomCreator?.getLegacyGeometry(this._currentRoomId);
+    if (legacyGeometry == null) return;
+    let r = wiredWallItemMoveMessageData.isDirectionRight
+      ? LegacyWallGeometry.DIRECTION_RIGHT
+      : LegacyWallGeometry.DIRECTION_LEFT;
+    let location = legacyGeometry.getLocation(
+      wiredWallItemMoveMessageData.oldWallX,
+      wiredWallItemMoveMessageData.oldWallY,
+      wiredWallItemMoveMessageData.oldOffsetX,
+      wiredWallItemMoveMessageData.oldOffsetY,
+      r,
+    );
+    let location2 = legacyGeometry.getLocation(
+      wiredWallItemMoveMessageData.newWallX,
+      wiredWallItemMoveMessageData.newWallY,
+      wiredWallItemMoveMessageData.newOffsetX,
+      wiredWallItemMoveMessageData.newOffsetY,
+      r,
+    );
     this._roomCreator?.updateObjectWallItemLocation(
       this._currentRoomId,
-      e.itemId,
-      this.roundLocation(a),
-      this.roundLocation(s),
-      e.animationTime,
+      wiredWallItemMoveMessageData.itemId,
+      this.roundLocation(location),
+      this.roundLocation(location2),
+      wiredWallItemMoveMessageData.animationTime,
     );
   }
-  onWiredUserMove(e) {
+  onWiredUserMove(wiredUserMoveMessageData) {
     let t = false;
-    if (e.moveType === SlideObjectMessageData.MOVE_TYPE_SLIDE) {
+    if (wiredUserMoveMessageData.moveType === SlideObjectMessageData.MOVE_TYPE_SLIDE) {
       t =
         ((
           this._roomCreator
             ?.getRoom(this._currentRoomId)
-            ?.getObject(e.userIndex, RoomObjectCategoryEnum.OBJECT_CATEGORY_USER) ?? null
+            ?.getObject(wiredUserMoveMessageData.userIndex, RoomObjectCategoryEnum.OBJECT_CATEGORY_USER) ?? null
         )
           ?.getModel()
           ?.getNumber(RoomObjectVariableEnum.AVATAR_CAN_STAND_UP) ?? 0) > 0;
     }
-    let r = new Vector3d((e.bodyDirection % 8) * 45);
-    let a = (e.headDirection % 8) * 45;
+    let vector3d = new Vector3d((wiredUserMoveMessageData.bodyDirection % 8) * 45);
+    let a = (wiredUserMoveMessageData.headDirection % 8) * 45;
     this._roomCreator?.updateObjectUser(
       this._currentRoomId,
-      e.userIndex,
-      this.roundLocation(e.source),
-      this.roundLocation(e.target),
+      wiredUserMoveMessageData.userIndex,
+      this.roundLocation(wiredUserMoveMessageData.source),
+      this.roundLocation(wiredUserMoveMessageData.target),
       t,
       0,
-      r,
+      vector3d,
       a,
-      e.animationTime,
+      wiredUserMoveMessageData.animationTime,
       false,
-      e.jumpPower,
+      wiredUserMoveMessageData.jumpPower,
     );
-    this.setUserMovePosture(e.userIndex, e.moveType);
+    this.setUserMovePosture(wiredUserMoveMessageData.userIndex, wiredUserMoveMessageData.moveType);
   }
-  onUserDirectionUpdate(e) {
-    let t = new Vector3d((e.bodyDirection % 8) * 45);
-    let r = (e.bodyDirection % 8) * 45;
-    this._roomCreator?.updateObjectUserDir(this._currentRoomId, e.userIndex, t, r);
+  onUserDirectionUpdate(userDirectionUpdateMessageData) {
+    let vector3d = new Vector3d((userDirectionUpdateMessageData.bodyDirection % 8) * 45);
+    let r = (userDirectionUpdateMessageData.bodyDirection % 8) * 45;
+    this._roomCreator?.updateObjectUserDir(this._currentRoomId, userDirectionUpdateMessageData.userIndex, vector3d, r);
   }
   setUserMovePosture(e, t) {
-    let a =
+    let object =
       this._roomCreator?.getRoom(this._currentRoomId)?.getObject(e, RoomObjectCategoryEnum.OBJECT_CATEGORY_USER) ??
       null;
-    if (a == null || a.getType() === RoomObjectUserTypes.MONSTERPLANT) return;
-    let s = a.getModel();
+    if (object == null || object.getType() === RoomObjectUserTypes.MONSTERPLANT) return;
+    let model = object.getModel();
     let o = null;
     switch (t) {
       case SlideObjectMessageData.MOVE_TYPE_MOVE:
         o = "mv";
         break;
       case SlideObjectMessageData.MOVE_TYPE_SLIDE: {
-        let d = s?.getString(RoomObjectVariableEnum.AVATAR_POSTURE) ?? "";
-        o = d === "mv" ? "std" : d;
+        let string = model?.getString(RoomObjectVariableEnum.AVATAR_POSTURE) ?? "";
+        o = string === "mv" ? "std" : string;
         break;
       }
     }
@@ -936,16 +1090,16 @@ var RoomMessageHandler = class RoomMessageHandler {
       (e >= RoomMessageHandler.NOTIFICATION_RANGE_START && e < RoomMessageHandler.NOTIFICATION_STYLE_END)
     );
   }
-  onChat(e) {
+  onChat(messageEvent) {
     if (this._roomCreator == null) return;
     let t = null;
-    let r = this._roomCreator.roomSessionManager?.getSession(this._currentRoomId) ?? null;
-    if (e instanceof ChatMessageEvent) t = e.getParser();
-    else if (e instanceof WhisperMessageEvent) {
-      t = e.getParser();
-      if (t != null && r != null && t.userId === r.ownUserRoomId) return;
-    } else if (e instanceof ShoutMessageEvent) {
-      t = e.getParser();
+    let session = this._roomCreator.roomSessionManager?.getSession(this._currentRoomId) ?? null;
+    if (messageEvent instanceof ChatMessageEvent) t = messageEvent.getParser();
+    else if (messageEvent instanceof WhisperMessageEvent) {
+      t = messageEvent.getParser();
+      if (t != null && session != null && t.userId === session.ownUserRoomId) return;
+    } else if (messageEvent instanceof ShoutMessageEvent) {
+      t = messageEvent.getParser();
     }
     if (!(t == null || t.userId < 0 || this.styleIsNotification(t.styleId))) {
       this._roomCreator.updateObjectUserGesture(this._currentRoomId, t.userId, t.gesture);
@@ -957,80 +1111,99 @@ var RoomMessageHandler = class RoomMessageHandler {
       );
     }
   }
-  onTypingStatus(e) {
-    if (!(e instanceof UserTypingMessageEvent)) return;
-    let t = e.getParser();
+  onTypingStatus(messageEvent) {
+    if (!(messageEvent instanceof UserTypingMessageEvent)) return;
+    let parser = messageEvent.getParser();
     this._roomCreator?.updateObjectUserAction(
       this._currentRoomId,
-      t.userId,
+      parser.userId,
       RoomObjectVariableEnum.AVATAR_IS_TYPING,
-      t.isTyping ? 1 : 0,
+      parser.isTyping ? 1 : 0,
     );
   }
-  onPetExperience(e) {
-    let t = e.getParser();
+  onPetExperience(petExperienceEvent) {
+    let parser = petExperienceEvent.getParser();
     this._roomCreator?.updateObjectUserAction(
       this._currentRoomId,
-      t.petRoomIndex,
+      parser.petRoomIndex,
       RoomObjectVariableEnum.AVATAR_GAINED_EXPERIENCE,
-      t.gainedExperience,
+      parser.gainedExperience,
     );
   }
-  onDiceValue(e) {
-    if (!(e instanceof DiceValueMessageEvent) || this._roomCreator == null) return;
-    let t = e.getParser();
-    this._roomCreator.updateObjectFurniture(this._currentRoomId, t.id, null, null, t.value, new LegacyStuffData());
+  onDiceValue(messageEvent) {
+    if (!(messageEvent instanceof DiceValueMessageEvent) || this._roomCreator == null) return;
+    let parser = messageEvent.getParser();
+    this._roomCreator.updateObjectFurniture(
+      this._currentRoomId,
+      parser.id,
+      null,
+      null,
+      parser.value,
+      new LegacyStuffData(),
+    );
   }
-  onOneWayDoorStatus(e) {
-    if (!(e instanceof OneWayDoorStatusMessageEvent) || this._roomCreator == null) return;
-    let t = e.getParser();
-    this._roomCreator.updateObjectFurniture(this._currentRoomId, t.id, null, null, t.status, new LegacyStuffData());
+  onOneWayDoorStatus(messageEvent) {
+    if (!(messageEvent instanceof OneWayDoorStatusMessageEvent) || this._roomCreator == null) return;
+    let parser = messageEvent.getParser();
+    this._roomCreator.updateObjectFurniture(
+      this._currentRoomId,
+      parser.id,
+      null,
+      null,
+      parser.status,
+      new LegacyStuffData(),
+    );
   }
-  onPlayingGame(e) {
-    this._roomCreator?.setIsPlayingGame(this._currentRoomId, e.getParser().isPlaying);
+  onPlayingGame(youArePlayingGameMessageEvent) {
+    this._roomCreator?.setIsPlayingGame(this._currentRoomId, youArePlayingGameMessageEvent.getParser().isPlaying);
   }
-  onYouAreNotSpectator(e) {
-    if (e.getParser().flatId !== this._currentRoomId) return;
-    let r = this._roomCreator?.roomSessionManager?.getSession(this._currentRoomId) ?? null;
-    if (!(r == null || !r.isSpectatorMode)) {
-      r.isSpectatorMode = false;
+  onYouAreNotSpectator(youAreNotSpectatorMessageEvent) {
+    if (youAreNotSpectatorMessageEvent.getParser().flatId !== this._currentRoomId) return;
+    let session = this._roomCreator?.roomSessionManager?.getSession(this._currentRoomId) ?? null;
+    if (!(session == null || !session.isSpectatorMode)) {
+      session.isSpectatorMode = false;
       this._roomCreator?.leaveSpectate();
     }
   }
-  onConfigurationItemStates(e) {
-    let t = e.getParser();
-    let r = this._roomCreator?.roomSessionManager?.getSession(this._currentRoomId);
-    if (r != null) {
-      r.isHanditemControlBlocked = t.isHanditemControlBlocked;
+  onConfigurationItemStates(configurationItemStatesMessageEvent) {
+    let parser = configurationItemStatesMessageEvent.getParser();
+    let session = this._roomCreator?.roomSessionManager?.getSession(this._currentRoomId);
+    if (session != null) {
+      session.isHanditemControlBlocked = parser.isHanditemControlBlocked;
     }
-    this._roomCreator?.setHanditemControlBlocked(this._currentRoomId, t._rb0d6635af85979);
-    this._roomCreator?.setChooserDisabled(this._currentRoomId, t.chooserDisabled);
-    this._roomCreator?.setFreeFurniMovementsMode(this._currentRoomId, t.invisibleFurni);
-    this._roomCreator?.setInvisibleFurni(this._currentRoomId, t._r66d4e54c93dc5e);
+    this._roomCreator?.setHanditemControlBlocked(this._currentRoomId, parser._rb0d6635af85979);
+    this._roomCreator?.setChooserDisabled(this._currentRoomId, parser.chooserDisabled);
+    this._roomCreator?.setFreeFurniMovementsMode(this._currentRoomId, parser.invisibleFurni);
+    this._roomCreator?.setInvisibleFurni(this._currentRoomId, parser._r66d4e54c93dc5e);
   }
-  onGamePlayerNumberValue(e) {
-    if (!(e instanceof GamePlayerValueMessageEvent)) return;
-    let t = e.getParser();
-    let r = this.getRoomId(0);
-    this._roomCreator?.updateObjectUserAction(r, t.userId, RoomObjectVariableEnum.AVATAR_NUMBER_VALUE, t.value);
+  onGamePlayerNumberValue(messageEvent) {
+    if (!(messageEvent instanceof GamePlayerValueMessageEvent)) return;
+    let parser = messageEvent.getParser();
+    let roomId = this.getRoomId(0);
+    this._roomCreator?.updateObjectUserAction(
+      roomId,
+      parser.userId,
+      RoomObjectVariableEnum.AVATAR_NUMBER_VALUE,
+      parser.value,
+    );
   }
-  onIgnoreResult(e) {
+  onIgnoreResult(messageEvent) {
     if (
-      !(e instanceof IgnoreResultMessageEvent) ||
+      !(messageEvent instanceof IgnoreResultMessageEvent) ||
       !this._roomCreator?.configuration?.getBoolean("avatar.ignored.bubble.enabled")
     )
       return;
-    let r =
+    let userData =
       (this._roomCreator.roomSessionManager?.getSession(this._currentRoomId) ?? null)?.userDataManager?.getUserData(
-        e.userId,
+        messageEvent.userId,
       ) ?? null;
-    if (r != null)
-      switch (e.result) {
+    if (userData != null)
+      switch (messageEvent.result) {
         case 1:
         case 2:
           this._roomCreator.updateObjectUserAction(
             this._currentRoomId,
-            r.roomObjectId,
+            userData.roomObjectId,
             RoomObjectVariableEnum.AVATAR_IS_MUTED,
             1,
           );
@@ -1038,29 +1211,29 @@ var RoomMessageHandler = class RoomMessageHandler {
         case 3:
           this._roomCreator.updateObjectUserAction(
             this._currentRoomId,
-            r.roomObjectId,
+            userData.roomObjectId,
             RoomObjectVariableEnum.AVATAR_IS_MUTED,
             0,
           );
           break;
       }
   }
-  onGuideSessionStarted(e) {
-    if (!(e instanceof GuideSessionStartedMessageEvent)) return;
-    let t = e.getParser();
-    this._guideId = t.guideUserId;
-    this._guideRequesterId = t.requesterUserId;
+  onGuideSessionStarted(messageEvent) {
+    if (!(messageEvent instanceof GuideSessionStartedMessageEvent)) return;
+    let parser = messageEvent.getParser();
+    this._guideId = parser.guideUserId;
+    this._guideRequesterId = parser.requesterUserId;
     this.updateGuideMarker();
   }
-  onGuideSessionEnded(e) {
+  onGuideSessionEnded(messageEvent) {
     this.removeGuideMarker();
   }
-  onGuideSessionError(e) {
+  onGuideSessionError(messageEvent) {
     this.removeGuideMarker();
   }
-  onSpecialRoomEvent(e) {
-    if (!(e instanceof SpecialRoomEffectMessageEvent) || this._roomCreator == null) return;
-    switch (e.getParser().effectId) {
+  onSpecialRoomEvent(messageEvent) {
+    if (!(messageEvent instanceof SpecialRoomEffectMessageEvent) || this._roomCreator == null) return;
+    switch (messageEvent.getParser().effectId) {
       case RoomMessageHandler.EFFECT_ROOM_ROTATE:
         RoomRotatingEffect.init(250, 5e3);
         RoomRotatingEffect.turnVisualizationOn();
@@ -1077,25 +1250,25 @@ var RoomMessageHandler = class RoomMessageHandler {
       case RoomMessageHandler.EFFECT_ROOM_DISCO: {
         let r = 0;
         let a = [29371, 16731195, 16764980, 10092288, 29371, 16731195, 16764980, 10092288, 0];
-        let s = new Timer(1e3, a.length + 1);
-        s.addEventListener(TimerEvent.TIMER, () => {
+        let timer = new Timer(1e3, a.length + 1);
+        timer.addEventListener(TimerEvent.TIMER, () => {
           let o = a[r++];
           this._roomCreator?.updateObjectRoomColor(this._currentRoomId, o, 176, r === a.length);
         });
-        s.start();
+        timer.start();
         break;
       }
     }
   }
   updateGuideMarker() {
-    let e = this._roomCreator?.sessionDataManager?.userId ?? -1;
+    let userId = this._roomCreator?.sessionDataManager?.userId ?? -1;
     this.setUserGuideStatus(
       this._guideId,
-      this._guideRequesterId === e ? AvatarGuideStatus.GUIDE : AvatarGuideStatus.NONE,
+      this._guideRequesterId === userId ? AvatarGuideStatus.GUIDE : AvatarGuideStatus.NONE,
     );
     this.setUserGuideStatus(
       this._guideRequesterId,
-      this._guideId === e ? AvatarGuideStatus.REQUESTER : AvatarGuideStatus.NONE,
+      this._guideId === userId ? AvatarGuideStatus.REQUESTER : AvatarGuideStatus.NONE,
     );
   }
   removeGuideMarker() {
@@ -1105,30 +1278,30 @@ var RoomMessageHandler = class RoomMessageHandler {
     this._guideRequesterId = -1;
   }
   setUserGuideStatus(e, t) {
-    let a =
+    let userDataByType =
       (
         this._roomCreator?.roomSessionManager?.getSession(this._currentRoomId) ?? null
       )?.userDataManager?.getUserDataByType(e, RoomObjectTypeEnum.OBJECT_TYPE_USER) ?? null;
-    if (a != null) {
+    if (userDataByType != null) {
       this._roomCreator?.updateObjectUserAction(
         this._currentRoomId,
-        a.roomObjectId,
+        userDataByType.roomObjectId,
         RoomObjectVariableEnum.AVATAR_GUIDE_STATUS,
         t,
       );
     }
   }
-  onBlockUserUpdate(e) {
-    if (!(e instanceof BlockUserUpdateMessageEvent)) return;
-    let r =
+  onBlockUserUpdate(messageEvent) {
+    if (!(messageEvent instanceof BlockUserUpdateMessageEvent)) return;
+    let userData =
       (this._roomCreator?.roomSessionManager?.getSession(this._currentRoomId) ?? null)?.userDataManager?.getUserData(
-        e.userId,
+        messageEvent.userId,
       ) ?? null;
-    if (r != null) {
+    if (userData != null) {
       this._roomCreator?.updateObjectUserBlocked(
         this._currentRoomId,
-        r.roomObjectId,
-        e.result === BlockUserUpdateMessageEvent.BLOCKED,
+        userData.roomObjectId,
+        messageEvent.result === BlockUserUpdateMessageEvent.BLOCKED,
       );
     }
   }

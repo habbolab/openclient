@@ -24,28 +24,28 @@ var FurnitureItem = class {
   _slotId;
   _isRented;
   _flatId;
-  constructor(e) {
-    this._id = e.itemId;
-    this._type = e.itemTypeId;
-    this._ref = e.roomItemId;
-    this._category = e.category;
-    this._groupable = e.isGroupable && !e.isRented;
-    this._tradeable = e.isTradeable;
-    this._recyclable = e.isRecyclable;
-    this._sellable = e.isSellable;
-    this._stuffData = e.stuffData;
-    this._extra = e.extra;
-    this._secondsToExpiration = e.secondsToExpiration;
-    this._expirationTimeStamp = e.expirationTimeStamp;
-    this._hasRentPeriodStarted = e.hasRentPeriodStarted;
-    this._creationDay = e.creationDay;
-    this._creationMonth = e.creationMonth;
-    this._creationYear = e.creationYear;
-    this._slotId = e.slotId;
-    this._songId = e.songId;
-    this._flatId = e.flatId;
-    this._isRented = e.isRented;
-    this._isWallItem = e.isWallItem;
+  constructor(furniData) {
+    this._id = furniData.itemId;
+    this._type = furniData.itemTypeId;
+    this._ref = furniData.roomItemId;
+    this._category = furniData.category;
+    this._groupable = furniData.isGroupable && !furniData.isRented;
+    this._tradeable = furniData.isTradeable;
+    this._recyclable = furniData.isRecyclable;
+    this._sellable = furniData.isSellable;
+    this._stuffData = furniData.stuffData;
+    this._extra = furniData.extra;
+    this._secondsToExpiration = furniData.secondsToExpiration;
+    this._expirationTimeStamp = furniData.expirationTimeStamp;
+    this._hasRentPeriodStarted = furniData.hasRentPeriodStarted;
+    this._creationDay = furniData.creationDay;
+    this._creationMonth = furniData.creationMonth;
+    this._creationYear = furniData.creationYear;
+    this._slotId = furniData.slotId;
+    this._songId = furniData.songId;
+    this._flatId = furniData.flatId;
+    this._isRented = furniData.isRented;
+    this._isWallItem = furniData.isWallItem;
   }
   get isRented() {
     return this._isRented;
@@ -65,8 +65,8 @@ var FurnitureItem = class {
   get stuffData() {
     return this._stuffData;
   }
-  set stuffData(e) {
-    this._stuffData = e;
+  set stuffData(stuffData) {
+    this._stuffData = stuffData;
   }
   get extra() {
     return this._extra;
@@ -110,8 +110,8 @@ var FurnitureItem = class {
   get locked() {
     return this._locked;
   }
-  set locked(e) {
-    this._locked = e;
+  set locked(locked) {
+    this._locked = locked;
   }
   get flatId() {
     return this._flatId;
@@ -125,26 +125,26 @@ var FurnitureItem = class {
   get expirationTimeStamp() {
     return this._expirationTimeStamp;
   }
-  update(e) {
-    this._type = e.itemTypeId;
-    this._ref = e.roomItemId;
-    this._category = e.category;
-    this._groupable = e.isGroupable && !e.isRented;
-    this._tradeable = e.isTradeable;
-    this._recyclable = e.isRecyclable;
-    this._sellable = e.isSellable;
-    this._stuffData = e.stuffData;
-    this._extra = e.extra;
-    this._secondsToExpiration = e.secondsToExpiration;
-    this._expirationTimeStamp = e.expirationTimeStamp;
-    this._hasRentPeriodStarted = e.hasRentPeriodStarted;
-    this._creationDay = e.creationDay;
-    this._creationMonth = e.creationMonth;
-    this._creationYear = e.creationYear;
-    this._slotId = e.slotId;
-    this._songId = e.songId;
-    this._flatId = e.flatId;
-    this._isRented = e.isRented;
-    this._isWallItem = e.isWallItem;
+  update(furniData) {
+    this._type = furniData.itemTypeId;
+    this._ref = furniData.roomItemId;
+    this._category = furniData.category;
+    this._groupable = furniData.isGroupable && !furniData.isRented;
+    this._tradeable = furniData.isTradeable;
+    this._recyclable = furniData.isRecyclable;
+    this._sellable = furniData.isSellable;
+    this._stuffData = furniData.stuffData;
+    this._extra = furniData.extra;
+    this._secondsToExpiration = furniData.secondsToExpiration;
+    this._expirationTimeStamp = furniData.expirationTimeStamp;
+    this._hasRentPeriodStarted = furniData.hasRentPeriodStarted;
+    this._creationDay = furniData.creationDay;
+    this._creationMonth = furniData.creationMonth;
+    this._creationYear = furniData.creationYear;
+    this._slotId = furniData.slotId;
+    this._songId = furniData.songId;
+    this._flatId = furniData.flatId;
+    this._isRented = furniData.isRented;
+    this._isWallItem = furniData.isWallItem;
   }
 };

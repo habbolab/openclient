@@ -1,10 +1,10 @@
 var HumanThrowsSnowballAtPositionEvent = class extends SnowWarGameEvent {
-  constructor(t, r, a, s) {
+  constructor(human, targetX, targetY, trajectory) {
     super();
-    this._human = t;
-    this._targetX = r;
-    this._targetY = a;
-    this._trajectory = s;
+    this._human = human;
+    this._targetX = targetX;
+    this._targetY = targetY;
+    this._trajectory = trajectory;
   }
   static {
     __name(this, "HumanThrowsSnowballAtPositionEvent");
@@ -13,7 +13,7 @@ var HumanThrowsSnowballAtPositionEvent = class extends SnowWarGameEvent {
     super.dispose();
     this._human = null;
   }
-  apply(t) {
+  apply(synchronizedGameStage) {
     if (this._human != null) {
       this._human.throwSnowball(this._targetX, this._targetY);
       this._human.startThrowTimer();

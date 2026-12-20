@@ -5,10 +5,10 @@ var RoomVisitsData = class {
   userId;
   userName;
   rooms = [];
-  constructor(e) {
-    this.userId = e.readInteger();
-    this.userName = e.readString();
-    let t = e.readInteger();
-    for (let r = 0; r < t; r++) this.rooms.push(new RoomVisitData(e));
+  constructor(wrapper) {
+    this.userId = wrapper.readInteger();
+    this.userName = wrapper.readString();
+    let count = wrapper.readInteger();
+    for (let i = 0; i < count; i++) this.rooms.push(new RoomVisitData(wrapper));
   }
 };

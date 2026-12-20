@@ -17,9 +17,9 @@ function collectLocalBounds(i, e, t, r, a) {
   } else {
     if (!i.visible || !i.measurable) return;
     i.updateLocalTransform();
-    let c = i.localTransform;
+    let localTransform = i.localTransform;
     s = matrixPool.get();
-    s.appendFrom(c, t);
+    s.appendFrom(localTransform, t);
   }
   let o = e;
   let d = !!i.effects.length;
@@ -32,8 +32,8 @@ function collectLocalBounds(i, e, t, r, a) {
       e.matrix = s;
       e.addBounds(i.bounds);
     }
-    let c = i.children;
-    for (let f = 0; f < c.length; f++) collectLocalBounds(c[f], e, s, r, false);
+    let children = i.children;
+    for (let i = 0; i < children.length; i++) collectLocalBounds(children[i], e, s, r, false);
   }
   if (d) {
     for (let c = 0; c < i.effects.length; c++) i.effects[c].addLocalBounds?.(e, r);

@@ -16,13 +16,13 @@ var GuildSettingsCtrl = class GuildSettingsCtrl {
   _rbTypePrivate = null;
   _cbMemberRights = null;
   prepare(e) {
-    let t = e.findChildByName("step_cont_5");
-    if (t != null) {
-      this._guildSelector = t.findChildByName("group_type_selector");
-      this._rbTypeRegular = t.findChildByName("rb_type_regular");
-      this._rbTypeExclusive = t.findChildByName("rb_type_exclusive");
-      this._rbTypePrivate = t.findChildByName("rb_type_private");
-      this._cbMemberRights = t.findChildByName("cb_member_rights");
+    let childByName = e.findChildByName("step_cont_5");
+    if (childByName != null) {
+      this._guildSelector = childByName.findChildByName("group_type_selector");
+      this._rbTypeRegular = childByName.findChildByName("rb_type_regular");
+      this._rbTypeExclusive = childByName.findChildByName("rb_type_exclusive");
+      this._rbTypePrivate = childByName.findChildByName("rb_type_private");
+      this._cbMemberRights = childByName.findChildByName("cb_member_rights");
       if (this._rbTypeRegular != null) {
         this._rbTypeRegular.procedure = this.onRegularGuildType;
       }
@@ -37,8 +37,8 @@ var GuildSettingsCtrl = class GuildSettingsCtrl {
       }
     }
   }
-  refresh(e) {
-    switch (((this._data = new GuildSettingsData(e)), this._data.guildType)) {
+  refresh(guildEditData) {
+    switch (((this._data = new GuildSettingsData(guildEditData)), this._data.guildType)) {
       case GuildSettingsCtrl.TYPE_REGULAR:
         if (this._guildSelector != null && this._rbTypeRegular != null) {
           this._guildSelector.setSelected(this._rbTypeRegular);

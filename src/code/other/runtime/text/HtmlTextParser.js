@@ -19,7 +19,7 @@ var HtmlTextParser = class HtmlTextParser {
         if (u == null) continue;
         let p = u[1] === "/";
         let m = u[2].toLowerCase();
-        let v = t?.getStyle(m);
+        let style = t?.getStyle(m);
         let w = u[3] ?? "";
         let I = /\bclass\s*=\s*['"]([^'"]+)['"]/i.exec(w);
         let C = [m];
@@ -55,10 +55,10 @@ var HtmlTextParser = class HtmlTextParser {
         }
         if (!p && m === "br") {
           f = true;
-          let k = o.length;
+          let length = o.length;
           o += `
 `;
-          d.push(HtmlTextParser.createLineBreakRun(c, k));
+          d.push(HtmlTextParser.createLineBreakRun(c, length));
           continue;
         }
         if (!p && m === "p") {
@@ -69,27 +69,27 @@ var HtmlTextParser = class HtmlTextParser {
           continue;
         }
         if (p) {
-          for (let k = r.length - 1; k >= 0; k--)
-            if (r[k].tag === m) {
-              if (r[k].breaksLineOnClose) {
-                let S = o.length;
+          for (let i = r.length - 1; i >= 0; i--)
+            if (r[i].tag === m) {
+              if (r[i].breaksLineOnClose) {
+                let length = o.length;
                 o += `
 `;
-                d.push(HtmlTextParser.createLineBreakRun(c, S));
+                d.push(HtmlTextParser.createLineBreakRun(c, length));
               }
-              c = { ...r[k].state };
-              r.splice(k, 1);
+              c = { ...r[i].state };
+              r.splice(i, 1);
               break;
             }
           continue;
         }
-        if (W != null || v != null || m === "span" || m === "h1" || m === "h2" || m === "h3") {
+        if (W != null || style != null || m === "span" || m === "h1" || m === "h2" || m === "h3") {
           f = true;
         }
         let T =
-          v != null &&
+          style != null &&
           !["a", "b", "i", "u", "font", "span", "textformat"].includes(m) &&
-          v.display?.toLowerCase() !== "inline";
+          style.display?.toLowerCase() !== "inline";
         switch ((r.push({ tag: m, state: { ...c }, breaksLineOnClose: T }), m)) {
           case "b":
           case "strong":
@@ -128,12 +128,12 @@ var HtmlTextParser = class HtmlTextParser {
       }
       let b = HtmlTextParser.decodeHtmlEntities(l);
       if (b.length === 0) continue;
-      let _ = o.length;
+      let length = o.length;
       o += b;
       d.push({
         text: b,
-        start: _,
-        end: _ + b.length,
+        start: length,
+        end: length + b.length,
         bold: c.bold,
         italic: c.italic,
         underline: c.underline,
@@ -143,7 +143,7 @@ var HtmlTextParser = class HtmlTextParser {
         selectors: [...c.selectors],
       });
       if (c.href != null) {
-        a.push({ start: _, end: _ + b.length, href: c.href });
+        a.push({ start: length, end: length + b.length, href: c.href });
       }
     }
     return { text: o, linkRanges: a, runs: d, hasFormatting: f, images: s };

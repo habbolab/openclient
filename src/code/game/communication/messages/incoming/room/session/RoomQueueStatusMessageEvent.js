@@ -2,8 +2,8 @@ var RoomQueueStatusMessageEvent = class extends CoreMessageEvent {
   static {
     __name(this, "RoomQueueStatusMessageEvent");
   }
-  constructor(e) {
-    super(e, RoomQueueStatusMessageParser);
+  constructor(callback) {
+    super(callback, RoomQueueStatusMessageParser);
   }
   getParser() {
     return this._parser;

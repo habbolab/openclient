@@ -7,10 +7,10 @@ function calculatePathArea(i) {
   let t = e.map(Number);
   let r = [];
   let a = [];
-  for (let l = 0; l < t.length; l += 2)
-    if (l + 1 < t.length) {
-      r.push(t[l]);
-      a.push(t[l + 1]);
+  for (let i = 0; i < t.length; i += 2)
+    if (i + 1 < t.length) {
+      r.push(t[i]);
+      a.push(t[i + 1]);
     }
   if (r.length === 0 || a.length === 0) return 0;
   let s = Math.min(...r);
@@ -20,8 +20,8 @@ function calculatePathArea(i) {
   return (o - s) * (c - d);
 }
 function appendSVGPath(i, e) {
-  let t = new GraphicsPath(i, false);
-  for (let r of t.instructions) e.instructions.push(r);
+  let graphicsPath = new GraphicsPath(i, false);
+  for (let r of graphicsPath.instructions) e.instructions.push(r);
 }
 var initExtractSubpaths = __esm(() => {
   "use strict";

@@ -31,12 +31,12 @@ var RecolorableFurnitureCatalogWidget = class RecolorableFurnitureCatalogWidget 
   }, "onPaletteColor");
   onOfferSelected = __name((e) => {
     this._offer = e.offer;
-    let t = this._offer.product;
+    let product = this._offer.product;
     this._colors =
-      t != null && t.furnitureData != null
+      product != null && product.furnitureData != null
         ? RecolorableFurniturePalette.getColors(
             this.page.viewer.catalog.context.configuration,
-            t.furnitureData.className,
+            product.furnitureData.className,
           )
         : [];
     this._paletteEvents.dispatchEvent(
@@ -50,33 +50,33 @@ var RecolorableFurnitureCatalogWidget = class RecolorableFurnitureCatalogWidget 
   }, "onOfferSelected");
   applyColor(e) {
     this._color = e >>> 0;
-    for (let r = 0; r < this.paletteGrid.numGridItems; r++) {
-      let a = this.paletteGrid.getGridItemAt(r);
-      a.findChildByName("chosen").visible = this._colors[r] === this._color;
+    for (let i = 0; i < this.paletteGrid.numGridItems; i++) {
+      let a = this.paletteGrid.getGridItemAt(i);
+      a.findChildByName("chosen").visible = this._colors[i] === this._color;
     }
     let t = [(this._color >> 16) & 255, (this._color >> 8) & 255, this._color & 255].join(",");
     for (let r of this.page.offers) {
-      let a = r.product;
-      if (a == null || a.furnitureData == null) continue;
-      let s = RecolorableFurniturePalette.getColors(
+      let product = r.product;
+      if (product == null || product.furnitureData == null) continue;
+      let colors = RecolorableFurniturePalette.getColors(
         this.page.viewer.catalog.context.configuration,
-        a.furnitureData.className,
+        product.furnitureData.className,
       );
-      if (s.length > 0) {
-        let o = s.indexOf(this._color) >= 0 ? this._color : s[0];
-        a.extraParam = [(o >> 16) & 255, (o >> 8) & 255, o & 255].join(",");
+      if (colors.length > 0) {
+        let o = colors.indexOf(this._color) >= 0 ? this._color : colors[0];
+        product.extraParam = [(o >> 16) & 255, (o >> 8) & 255, o & 255].join(",");
       }
     }
     this.events.dispatchEvent(new SetRoomPreviewerStuffDataEvent(RecolorableFurnitureCatalogWidget.createStuffData(t)));
   }
   static createStuffData(e) {
     let t = e.split(",");
-    let r = new HabboMap();
-    r.add("state", "0");
-    r.add("r", t[0]);
-    r.add("g", t[1]);
-    r.add("b", t[2]);
-    return new MapStuffData(r);
+    let habboMap = new HabboMap();
+    habboMap.add("state", "0");
+    habboMap.add("r", t[0]);
+    habboMap.add("g", t[1]);
+    habboMap.add("b", t[2]);
+    return new MapStuffData(habboMap);
   }
   dispose() {
     if (!this.disposed) {

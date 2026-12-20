@@ -15,7 +15,9 @@ var UserTypingMessageParser = class {
     this._isTyping = false;
     return true;
   }
-  parse(e) {
-    return e ? ((this._userId = e.readInteger()), (this._isTyping = e.readInteger() === 1), true) : false;
+  parse(wrapper) {
+    return wrapper
+      ? ((this._userId = wrapper.readInteger()), (this._isTyping = wrapper.readInteger() === 1), true)
+      : false;
   }
 };

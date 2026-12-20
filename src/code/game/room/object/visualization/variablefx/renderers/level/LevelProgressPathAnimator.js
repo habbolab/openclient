@@ -17,12 +17,12 @@ var LevelProgressPathAnimator = class LevelProgressPathAnimator {
   get target() {
     return this._target;
   }
-  snapTo(e, t) {
-    this._target = LevelProgressPathSample.normalize(e);
+  snapTo(levelProgressPathSample, t) {
+    this._target = LevelProgressPathSample.normalize(levelProgressPathSample);
     this._path.snapTo(LevelProgressPathAnimator.resolveLevelProgressPath(this._target), t);
   }
-  setTarget(e, t) {
-    this._target = LevelProgressPathSample.normalize(e);
+  setTarget(levelProgressPathSample, t) {
+    this._target = LevelProgressPathSample.normalize(levelProgressPathSample);
     this._path.setTarget(LevelProgressPathAnimator.resolveLevelProgressPath(this._target), t);
   }
   needsUpdate(e, t) {
@@ -37,8 +37,8 @@ var LevelProgressPathAnimator = class LevelProgressPathAnimator {
   static resolveLevelProgressSampleProgress(e, t, r, a, s) {
     return s && Number.isFinite(t) && Number.isFinite(r) && Number.isFinite(a) && r === a && t >= a ? 1 : e;
   }
-  static resolveLevelProgressPathDisplay(e, t) {
-    let r = LevelProgressPathSample.normalize(t);
+  static resolveLevelProgressPathDisplay(e, levelProgressPathSample) {
+    let r = LevelProgressPathSample.normalize(levelProgressPathSample);
     let a = this.resolveLevelProgressPath(r);
     if (Math.abs(e - a) <= this.PROGRESS_EPSILON) return { level: r.level, progress: r.progress };
     let s = Number.isFinite(e) ? Math.max(0, e) : 0;
@@ -50,8 +50,8 @@ var LevelProgressPathAnimator = class LevelProgressPathAnimator {
         ? { level: o + 1, progress: 0 }
         : { level: o, progress: d };
   }
-  static resolveLevelProgressPath(e) {
-    let t = LevelProgressPathSample.normalize(e);
+  static resolveLevelProgressPath(levelProgressPathSample) {
+    let t = LevelProgressPathSample.normalize(levelProgressPathSample);
     return t.isMaxed && t.progress >= 1 ? t.level : t.level + t.progress;
   }
 };

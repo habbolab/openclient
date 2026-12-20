@@ -2,8 +2,8 @@ var WiredEnvironmentMessageEvent = class extends CoreMessageEvent {
   static {
     __name(this, "WiredEnvironmentMessageEvent");
   }
-  constructor(e) {
-    super(e, WiredEnvironmentMessageParser);
+  constructor(callback) {
+    super(callback, WiredEnvironmentMessageParser);
   }
   getParser() {
     return this._parser;

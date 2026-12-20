@@ -1,16 +1,16 @@
 function drawTextureToRenderTexture(i, e, t, r, a = 1, s = 1) {
-  let o = getApplicationRenderer();
-  if (o == null) return false;
+  let applicationRenderer = getApplicationRenderer();
+  if (applicationRenderer == null) return false;
   forceNearestScaleMode(i);
   forceNearestScaleMode(e);
-  let d = new Sprite(e);
-  d.position.set(t, r);
-  d.scale.set(a, s);
+  let sprite = new Sprite(e);
+  sprite.position.set(t, r);
+  sprite.scale.set(a, s);
   try {
-    o.render({ container: d, target: i, clear: false });
+    applicationRenderer.render({ container: sprite, target: i, clear: false });
     return true;
   } finally {
-    d.destroy();
+    sprite.destroy();
   }
 }
 __name(drawTextureToRenderTexture, "drawTextureToRenderTexture");

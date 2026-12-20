@@ -1,9 +1,9 @@
 var RoomObjectTileMouseEvent = class extends RoomObjectMouseEvent {
-  constructor(t, r, a, s, o, d, c = false, f = false, l = false, b = false, _ = false, u = false) {
-    super(t, r, a, c, f, l, b, _, u);
-    this._tileX = s;
-    this._tileY = o;
-    this._tileZ = d;
+  constructor(t, roomObject, a, tileX, tileY, tileZ, c = false, f = false, l = false, b = false, _ = false, u = false) {
+    super(t, roomObject, a, c, f, l, b, _, u);
+    this._tileX = tileX;
+    this._tileY = tileY;
+    this._tileZ = tileZ;
   }
   static {
     __name(this, "RoomObjectTileMouseEvent");

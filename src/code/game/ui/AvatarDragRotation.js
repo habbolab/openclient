@@ -1,9 +1,9 @@
 var AvatarDragRotation = class AvatarDragRotation {
-  constructor(e, t, r, a) {
-    this._mixStartPosition = e;
-    this._dragRotationStartTime = t;
-    this._startDirection = r;
-    this._startHeadDirection = a;
+  constructor(mixStartPosition, dragRotationStartTime, startDirection, startHeadDirection) {
+    this._mixStartPosition = mixStartPosition;
+    this._dragRotationStartTime = dragRotationStartTime;
+    this._startDirection = startDirection;
+    this._startHeadDirection = startHeadDirection;
   }
   static {
     __name(this, "AvatarDragRotation");
@@ -20,11 +20,11 @@ var AvatarDragRotation = class AvatarDragRotation {
   get cancelled() {
     return this._isDefaultPrevented;
   }
-  move(e, t) {
+  move(anchor, t) {
     if (this._anchor == null) {
       if (
         !(
-          Math.hypot(e.x - this._mixStartPosition.x, e.y - this._mixStartPosition.y) >=
+          Math.hypot(anchor.x - this._mixStartPosition.x, anchor.y - this._mixStartPosition.y) >=
           AvatarDragRotation.DRAG_THRESHOLD
         )
       )
@@ -33,10 +33,10 @@ var AvatarDragRotation = class AvatarDragRotation {
         this._isDefaultPrevented = true;
         return null;
       }
-      this._anchor = e;
+      this._anchor = anchor;
     }
-    let r = e.x - this._anchor.x;
-    let a = e.y - this._anchor.y;
+    let r = anchor.x - this._anchor.x;
+    let a = anchor.y - this._anchor.y;
     let s = Math.hypot(r, a) * (r < 0 ? -1 : 1);
     let o = Math.floor(s / AvatarDragRotation.PIXELS_PER_DIRECTION_STEP);
     this._direction = (((Math.round(this._startDirection / 45) + o) % 8) + 8) % 8;

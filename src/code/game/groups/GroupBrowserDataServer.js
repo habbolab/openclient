@@ -1,6 +1,6 @@
 var GroupBrowserDataServer = class GroupBrowserDataServer {
-  constructor(e) {
-    this._r96451f97e724c3 = e;
+  constructor(r96451f97e724c3) {
+    this._r96451f97e724c3 = r96451f97e724c3;
   }
   static {
     __name(this, "GroupBrowserDataServer");
@@ -21,53 +21,54 @@ var GroupBrowserDataServer = class GroupBrowserDataServer {
   _chunkStates = new Map();
   _requests = new Map();
   _r39d4d59f7c3b52 = new Set();
-  requestPage(e, t, r, a, s) {
-    if (e !== this._r3a04dac2dd688d || t !== this._query) {
+  requestPage(r3a04dac2dd688d, query, r, rae61fc3f2e767a, onError) {
+    if (r3a04dac2dd688d !== this._r3a04dac2dd688d || query !== this._query) {
       this.invalidate();
-      this._r3a04dac2dd688d = e;
-      this._query = t;
+      this._r3a04dac2dd688d = r3a04dac2dd688d;
+      this._query = query;
     }
     this._page = Math.max(0, r);
-    this._rae61fc3f2e767a = a;
-    this._onError = s;
-    let o = this._r5523d94431c8a5;
-    let d = this._chunkStates.get(o);
+    this._rae61fc3f2e767a = rae61fc3f2e767a;
+    this._onError = onError;
+    let r5523d94431c8a5 = this._r5523d94431c8a5;
+    let d = this._chunkStates.get(r5523d94431c8a5);
     if (d) {
       this.deliver(d);
     }
     if (!d || this.isStale(d)) {
-      this.synchronizeChunk(o);
+      this.synchronizeChunk(r5523d94431c8a5);
     }
     this._rc2a987324f3f81();
   }
-  onResult(e) {
-    let t = this._requests.get(e.requestId);
+  onResult(event) {
+    let t = this._requests.get(event.requestId);
     if (
       this._disposed ||
       t == null ||
-      (this._requests.delete(e.requestId),
+      (this._requests.delete(event.requestId),
       this._r39d4d59f7c3b52.delete(t),
-      e._r29479b22697430 !== this._r3a04dac2dd688d || e.normalizedQuery?.toLowerCase() !== this._query.toLowerCase())
+      event._r29479b22697430 !== this._r3a04dac2dd688d ||
+        event.normalizedQuery?.toLowerCase() !== this._query.toLowerCase())
     )
       return;
-    if (e.resultCode !== 0) {
+    if (event.resultCode !== 0) {
       if (t === this._r5523d94431c8a5) {
-        this._onError?.(e.resultCode);
+        this._onError?.(event.resultCode);
       }
       return;
     }
-    if (e.pageSize !== GroupBrowserDataServer.CHUNK_SIZE || !e.entries) return;
-    if (this._r8455a8b05fce49 !== e._r64bc5e13ca9876) {
+    if (event.pageSize !== GroupBrowserDataServer.CHUNK_SIZE || !event.entries) return;
+    if (this._r8455a8b05fce49 !== event._r64bc5e13ca9876) {
       this._chunkStates.clear();
     }
-    this._r8455a8b05fce49 = e._r64bc5e13ca9876;
-    let r = { entries: e.entries.slice(), _r54cce3d7ba985e: getTimer() };
-    this._chunkStates.set(e.pageIndex, r);
+    this._r8455a8b05fce49 = event._r64bc5e13ca9876;
+    let r = { entries: event.entries.slice(), _r54cce3d7ba985e: getTimer() };
+    this._chunkStates.set(event.pageIndex, r);
     this._page = Math.min(
       this._page,
       Math.max(0, Math.ceil(this._r8455a8b05fce49 / GroupBrowserDataServer.PAGE_SIZE) - 1),
     );
-    if (e.pageIndex === this._r5523d94431c8a5) {
+    if (event.pageIndex === this._r5523d94431c8a5) {
       this.deliver(r);
     } else {
       if (!this._chunkStates.has(this._r5523d94431c8a5)) {

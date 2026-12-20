@@ -3,7 +3,7 @@ var SnowWarGameEvent = class {
     __name(this, "SnowWarGameEvent");
   }
   _previewerDisposed = false;
-  apply(e) {}
+  apply(synchronizedGameStage) {}
   dispose() {
     this._previewerDisposed = true;
   }

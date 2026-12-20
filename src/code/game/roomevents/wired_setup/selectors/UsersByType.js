@@ -9,18 +9,18 @@ var UsersByType = class extends DefaultSelectorType {
   get inputMode() {
     return DefaultSelectorType.INPUTS_TYPE_UI_BUILDER;
   }
-  buildInputs(e, t, r) {
-    this._userTypeGroup = e.createRadioGroup([
+  buildInputs(presetManager, wiredStyle, wiredUIBuilder) {
+    this._userTypeGroup = presetManager.createRadioGroup([
       new RadioButtonParam(1, this.l("usertype.1")),
       new RadioButtonParam(2, this.l("usertype.2")),
       new RadioButtonParam(4, this.l("usertype.4")),
     ]);
     this._userTypeGroup.selected = 1;
-    let a = e.createSection(this.l("usertype"), this._userTypeGroup);
-    r.addElements(a);
+    let section = presetManager.createSection(this.l("usertype"), this._userTypeGroup);
+    wiredUIBuilder.addElements(section);
   }
-  onEditStart(e) {
-    this._userTypeGroup.selected = e.intParams[0];
+  onEditStart(triggerable) {
+    this._userTypeGroup.selected = triggerable.intParams[0];
   }
   readIntParamsFromForm() {
     return [this._userTypeGroup.selected];

@@ -12,43 +12,43 @@ var GenericNotificationItemData = class {
   get title() {
     return this._title;
   }
-  set title(e) {
-    this._title = e;
+  set title(title) {
+    this._title = title;
   }
   get timeStamp() {
     return this._timeStamp;
   }
-  set timeStamp(e) {
-    this._timeStamp = e;
+  set timeStamp(timeStamp) {
+    this._timeStamp = timeStamp;
   }
   get description() {
     return this._description;
   }
-  set description(e) {
-    this._description = e;
+  set description(description) {
+    this._description = description;
   }
   get decorationImage() {
     return this._decorationImage;
   }
-  set decorationImage(e) {
-    this._decorationImage = e;
+  set decorationImage(decorationImage) {
+    this._decorationImage = decorationImage;
   }
   get iconImage() {
     return this._iconImage;
   }
-  set iconImage(e) {
-    this._iconImage = e;
+  set iconImage(iconImage) {
+    this._iconImage = iconImage;
   }
   get buttonAction() {
     return this._buttonAction;
   }
-  set buttonAction(e) {
-    this._buttonAction = e;
+  set buttonAction(buttonAction) {
+    this._buttonAction = buttonAction;
   }
   get buttonCaption() {
     return this._buttonCaption;
   }
-  set buttonCaption(e) {
-    this._buttonCaption = e;
+  set buttonCaption(buttonCaption) {
+    this._buttonCaption = buttonCaption;
   }
 };

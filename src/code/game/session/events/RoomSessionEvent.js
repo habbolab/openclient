@@ -1,8 +1,8 @@
 var RoomSessionEvent = class extends FlashEvent {
-  constructor(t, r, a = true, s = false, o = false) {
+  constructor(t, roomSession, openLandingPage = true, s = false, o = false) {
     super(t, s, o);
-    this._roomSession = r;
-    this._openLandingPage = a;
+    this._roomSession = roomSession;
+    this._openLandingPage = openLandingPage;
   }
   static {
     __name(this, "RoomSessionEvent");

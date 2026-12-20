@@ -4,22 +4,22 @@ var InterpolateLevelUpper = class InterpolateLevelUpper extends AbstractLevelUpC
   }
   xpToLevel;
   _maxedProgressInfo;
-  constructor(e) {
+  constructor(map) {
     super();
-    this.xpToLevel = InterpolateLevelUpper.generateTree(e);
+    this.xpToLevel = InterpolateLevelUpper.generateTree(map);
     this._maxedProgressInfo = this.findProgressInfoForMax();
   }
   xpForLevel(e) {
     if (e <= 1) return 0;
     let t = 0;
     for (let r of this.xpToLevel.getKeys()) {
-      let a = this.xpToLevel.getValue(r);
-      if (a === e) return r;
-      if (a > e) {
-        let s = this.getLowerEntryKey(r);
-        let o = s == null ? 1 : this.xpToLevel.getValue(s);
-        let d = s ?? 0;
-        let c = a - o;
+      let value = this.xpToLevel.getValue(r);
+      if (value === e) return r;
+      if (value > e) {
+        let lowerEntryKey = this.getLowerEntryKey(r);
+        let o = lowerEntryKey == null ? 1 : this.xpToLevel.getValue(lowerEntryKey);
+        let d = lowerEntryKey ?? 0;
+        let c = value - o;
         let l = (r - d) / c;
         let b = e - o;
         return d + ((l * b) | 0);
@@ -38,21 +38,21 @@ var InterpolateLevelUpper = class InterpolateLevelUpper extends AbstractLevelUpC
     return this.findProgressInfo(e).currentLevel | 0;
   }
   totalXpRequired(e) {
-    let t = this.findProgressInfo(e);
-    return t.nextLevelXp - t.currentLevelXp;
+    let progressInfo = this.findProgressInfo(e);
+    return progressInfo.nextLevelXp - progressInfo.currentLevelXp;
   }
   progress(e) {
-    let t = this.findProgressInfo(e);
-    return t.currentXp - t.currentLevelXp;
+    let progressInfo = this.findProgressInfo(e);
+    return progressInfo.currentXp - progressInfo.currentLevelXp;
   }
   progressPercentage(e) {
-    let t = this.findProgressInfo(e);
-    let r = t.nextLevelXp - t.currentLevelXp;
-    return (((t.currentXp - t.currentLevelXp) / r) * 100) | 0;
+    let progressInfo = this.findProgressInfo(e);
+    let r = progressInfo.nextLevelXp - progressInfo.currentLevelXp;
+    return (((progressInfo.currentXp - progressInfo.currentLevelXp) / r) * 100) | 0;
   }
   xpRemaining(e) {
-    let t = this.findProgressInfo(e);
-    return t.nextLevelXp - t.currentXp;
+    let progressInfo = this.findProgressInfo(e);
+    return progressInfo.nextLevelXp - progressInfo.currentXp;
   }
   isMaxed(e) {
     return this.findProgressInfo(e).isMaxed;
@@ -102,13 +102,13 @@ var InterpolateLevelUpper = class InterpolateLevelUpper extends AbstractLevelUpC
     }
     return new LevelUpProgressInfo(u, m, p, e, v, false);
   }
-  static generateTree(e) {
-    let t = new HabboMap();
-    for (let r of e.getKeys()) {
-      let a = e.getValue(r);
-      t.add(a, r);
+  static generateTree(map) {
+    let habboMap = new HabboMap();
+    for (let r of map.getKeys()) {
+      let value = map.getValue(r);
+      habboMap.add(value, r);
     }
-    return t;
+    return habboMap;
   }
   getLowerEntryKey(e) {
     let t = null;
@@ -144,13 +144,13 @@ var InterpolateLevelUpper = class InterpolateLevelUpper extends AbstractLevelUpC
   }
 };
 var LevelUpProgressInfo = class {
-  constructor(e, t, r, a, s, o) {
-    this.currentLevel = e;
-    this.nextLevel = t;
-    this.currentLevelXp = r;
-    this.currentXp = a;
-    this.nextLevelXp = s;
-    this.isMaxed = o;
+  constructor(currentLevel, nextLevel, currentLevelXp, currentXp, nextLevelXp, isMaxed) {
+    this.currentLevel = currentLevel;
+    this.nextLevel = nextLevel;
+    this.currentLevelXp = currentLevelXp;
+    this.currentXp = currentXp;
+    this.nextLevelXp = nextLevelXp;
+    this.isMaxed = isMaxed;
   }
   static {
     __name(this, "LevelUpProgressInfo");

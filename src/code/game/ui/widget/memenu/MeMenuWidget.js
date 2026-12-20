@@ -23,14 +23,14 @@ var MeMenuWidget = class MeMenuWidget extends RoomWidgetBase {
   _isGameMode = false;
   _config;
   _userId = 0;
-  constructor(e, t, r, a, s) {
-    super(e, t, r, a);
-    this._config = s;
+  constructor(roomWidgetHandler, windowManagerComponent, assetLibraryCollection, localizationManager, config) {
+    super(roomWidgetHandler, windowManagerComponent, assetLibraryCollection, localizationManager);
+    this._config = config;
     if (ExternalInterface.available) {
-      this._isMinimailEnabled = s?.getBoolean("client.minimail.embed.enabled") ?? false;
+      this._isMinimailEnabled = config?.getBoolean("client.minimail.embed.enabled") ?? false;
     }
-    if (e) {
-      e.widget = this;
+    if (roomWidgetHandler) {
+      roomWidgetHandler.widget = this;
     }
     this.changeView(MeMenuWidget.MAIN_VIEW);
     this.hide();
@@ -78,8 +78,8 @@ var MeMenuWidget = class MeMenuWidget extends RoomWidgetBase {
   get isAvatarDancing() {
     return this._isAvatarDancing;
   }
-  set isAvatarDancing(e) {
-    this._isAvatarDancing = e;
+  set isAvatarDancing(isAvatarDancing) {
+    this._isAvatarDancing = isAvatarDancing;
   }
   get userId() {
     return this._userId;
@@ -109,10 +109,10 @@ var MeMenuWidget = class MeMenuWidget extends RoomWidgetBase {
       this._currentView?.dispose();
       this._currentView = t;
       this._currentView.init(this, e);
-      let r = this.mainContainer;
-      if (r != null && this._currentView.window != null) {
-        for (; r.numChildren > 0;) r.removeChildAt(0);
-        r.addChildAt(this._currentView.window, 0);
+      let mainContainer = this.mainContainer;
+      if (mainContainer != null && this._currentView.window != null) {
+        for (; mainContainer.numChildren > 0;) mainContainer.removeChildAt(0);
+        mainContainer.addChildAt(this._currentView.window, 0);
       }
       if (this._mainWindow != null) {
         this._mainWindow.visible = true;
@@ -124,74 +124,86 @@ var MeMenuWidget = class MeMenuWidget extends RoomWidgetBase {
   updateSize() {
     if (this._currentView?.window == null || this._mainWindow == null) return;
     let e = 5;
-    let t = this._currentView.window;
-    let r = this.mainContainer;
-    if (r != null)
+    let window = this._currentView.window;
+    let mainContainer = this.mainContainer;
+    if (mainContainer != null)
       if (
-        ((t.position = new FlashPoint(e, e)),
-        (r.width = t.width + e * 2),
-        (r.height = t.height + e * 2),
+        ((window.position = new FlashPoint(e, e)),
+        (mainContainer.width = window.width + e * 2),
+        (mainContainer.height = window.height + e * 2),
         (this._config?.getBoolean("simple.memenu.enabled") ?? false) && this.handler.container?.toolbar != null)
       ) {
-        let a = this.handler.container.toolbar.getRect();
-        this._mainWindow.x = a.right + e;
-        this._mainWindow.y = a.bottom - this._mainWindow.height;
+        let rect = this.handler.container.toolbar.getRect();
+        this._mainWindow.x = rect.right + e;
+        this._mainWindow.y = rect.bottom - this._mainWindow.height;
       } else {
         this._mainWindow.x = MeMenuWidget.DEFAULT_VIEW_LOCATION_BOTTOM.x;
-        this._mainWindow.y = MeMenuWidget.DEFAULT_VIEW_LOCATION_BOTTOM.y - r.height;
+        this._mainWindow.y = MeMenuWidget.DEFAULT_VIEW_LOCATION_BOTTOM.y - mainContainer.height;
       }
   }
-  registerUpdateEvents(e) {
-    if (e != null) {
-      e.addEventListener?.(RoomWidgetMiniMailUpdateEvent.NEW_MESSAGE_NOTIFICATION, this.onMiniMailUpdate);
-      e.addEventListener?.(RoomWidgetMiniMailUpdateEvent.UNREAD_MINI_MAIL, this.onMiniMailUpdate);
-      e.addEventListener?.(RoomWidgetWaveUpdateEvent.WAVE_UPDATE, this.onWaveEvent);
-      e.addEventListener?.(RoomWidgetDanceUpdateEvent.UPDATE_DANCE, this.onDanceEvent);
-      e.addEventListener?.(RoomWidgetUpdateEffectsUpdateEvent.UPDATE_EFFECTS, this.onUpdateEffects);
-      e.addEventListener?.(
+  registerUpdateEvents(eventDispatcher) {
+    if (eventDispatcher != null) {
+      eventDispatcher.addEventListener?.(RoomWidgetMiniMailUpdateEvent.NEW_MESSAGE_NOTIFICATION, this.onMiniMailUpdate);
+      eventDispatcher.addEventListener?.(RoomWidgetMiniMailUpdateEvent.UNREAD_MINI_MAIL, this.onMiniMailUpdate);
+      eventDispatcher.addEventListener?.(RoomWidgetWaveUpdateEvent.WAVE_UPDATE, this.onWaveEvent);
+      eventDispatcher.addEventListener?.(RoomWidgetDanceUpdateEvent.UPDATE_DANCE, this.onDanceEvent);
+      eventDispatcher.addEventListener?.(RoomWidgetUpdateEffectsUpdateEvent.UPDATE_EFFECTS, this.onUpdateEffects);
+      eventDispatcher.addEventListener?.(
         RoomWidgetToolbarClickedUpdateEvent.REQUEST_ME_MENU_TOOLBAR_CLICKED_EVENT,
         this.onToolbarClicked,
       );
-      e.addEventListener?.(RoomWidgetAvatarEditorUpdateEvent.AVATAR_EDITOR_CLOSED, this.onAvatarEditorClosed);
-      e.addEventListener?.(RoomWidgetAvatarEditorUpdateEvent.HIDE_AVATAR_EDITOR, this.onHideAvatarEditor);
-      e.addEventListener?.(RoomWidgetRoomObjectUpdateEvent.OBJECT_DESELECTED, this.onAvatarDeselected);
-      e.addEventListener?.(RoomWidgetHabboClubUpdateEvent.HABBO_CLUB, this.onHabboClubEvent);
-      e.addEventListener?.(RoomWidgetUserInfoUpdateEvent.OWN_USER, this.onUserInfo);
-      e.addEventListener?.(RoomWidgetSettingsUpdateEvent.SETTINGS, this.onSettingsUpdate);
-      e.addEventListener?.(RoomWidgetTutorialEvent.AVATAR_EDITOR_TUTORIAL_START, this.onTutorialEvent);
-      e.addEventListener?.(RoomWidgetTutorialEvent.AE_HIGHLIGHT, this.onTutorialEvent);
-      e.addEventListener?.(RoomWidgetPurseUpdateEvent.CREDIT_BALANCE, this.onCreditBalance);
-      e.addEventListener?.(RoomWidgetRoomEngineUpdateEvent.NORMAL_MODE, this.onNormalMode);
-      e.addEventListener?.(RoomWidgetRoomEngineUpdateEvent.GAME_MODE, this.onGameMode);
-      super.registerUpdateEvents(e);
+      eventDispatcher.addEventListener?.(
+        RoomWidgetAvatarEditorUpdateEvent.AVATAR_EDITOR_CLOSED,
+        this.onAvatarEditorClosed,
+      );
+      eventDispatcher.addEventListener?.(RoomWidgetAvatarEditorUpdateEvent.HIDE_AVATAR_EDITOR, this.onHideAvatarEditor);
+      eventDispatcher.addEventListener?.(RoomWidgetRoomObjectUpdateEvent.OBJECT_DESELECTED, this.onAvatarDeselected);
+      eventDispatcher.addEventListener?.(RoomWidgetHabboClubUpdateEvent.HABBO_CLUB, this.onHabboClubEvent);
+      eventDispatcher.addEventListener?.(RoomWidgetUserInfoUpdateEvent.OWN_USER, this.onUserInfo);
+      eventDispatcher.addEventListener?.(RoomWidgetSettingsUpdateEvent.SETTINGS, this.onSettingsUpdate);
+      eventDispatcher.addEventListener?.(RoomWidgetTutorialEvent.AVATAR_EDITOR_TUTORIAL_START, this.onTutorialEvent);
+      eventDispatcher.addEventListener?.(RoomWidgetTutorialEvent.AE_HIGHLIGHT, this.onTutorialEvent);
+      eventDispatcher.addEventListener?.(RoomWidgetPurseUpdateEvent.CREDIT_BALANCE, this.onCreditBalance);
+      eventDispatcher.addEventListener?.(RoomWidgetRoomEngineUpdateEvent.NORMAL_MODE, this.onNormalMode);
+      eventDispatcher.addEventListener?.(RoomWidgetRoomEngineUpdateEvent.GAME_MODE, this.onGameMode);
+      super.registerUpdateEvents(eventDispatcher);
     }
   }
-  unregisterUpdateEvents(e) {
-    if (e != null) {
-      e.removeEventListener?.(RoomWidgetMiniMailUpdateEvent.NEW_MESSAGE_NOTIFICATION, this.onMiniMailUpdate);
-      e.removeEventListener?.(RoomWidgetMiniMailUpdateEvent.UNREAD_MINI_MAIL, this.onMiniMailUpdate);
-      e.removeEventListener?.(RoomWidgetWaveUpdateEvent.WAVE_UPDATE, this.onWaveEvent);
-      e.removeEventListener?.(RoomWidgetDanceUpdateEvent.UPDATE_DANCE, this.onDanceEvent);
-      e.removeEventListener?.(RoomWidgetUpdateEffectsUpdateEvent.UPDATE_EFFECTS, this.onUpdateEffects);
-      e.removeEventListener?.(
+  unregisterUpdateEvents(eventDispatcher) {
+    if (eventDispatcher != null) {
+      eventDispatcher.removeEventListener?.(
+        RoomWidgetMiniMailUpdateEvent.NEW_MESSAGE_NOTIFICATION,
+        this.onMiniMailUpdate,
+      );
+      eventDispatcher.removeEventListener?.(RoomWidgetMiniMailUpdateEvent.UNREAD_MINI_MAIL, this.onMiniMailUpdate);
+      eventDispatcher.removeEventListener?.(RoomWidgetWaveUpdateEvent.WAVE_UPDATE, this.onWaveEvent);
+      eventDispatcher.removeEventListener?.(RoomWidgetDanceUpdateEvent.UPDATE_DANCE, this.onDanceEvent);
+      eventDispatcher.removeEventListener?.(RoomWidgetUpdateEffectsUpdateEvent.UPDATE_EFFECTS, this.onUpdateEffects);
+      eventDispatcher.removeEventListener?.(
         RoomWidgetToolbarClickedUpdateEvent.REQUEST_ME_MENU_TOOLBAR_CLICKED_EVENT,
         this.onToolbarClicked,
       );
-      e.removeEventListener?.(RoomWidgetAvatarEditorUpdateEvent.AVATAR_EDITOR_CLOSED, this.onAvatarEditorClosed);
-      e.removeEventListener?.(RoomWidgetAvatarEditorUpdateEvent.HIDE_AVATAR_EDITOR, this.onHideAvatarEditor);
-      e.removeEventListener?.(RoomWidgetRoomObjectUpdateEvent.OBJECT_DESELECTED, this.onAvatarDeselected);
-      e.removeEventListener?.(RoomWidgetHabboClubUpdateEvent.HABBO_CLUB, this.onHabboClubEvent);
-      e.removeEventListener?.(RoomWidgetUserInfoUpdateEvent.OWN_USER, this.onUserInfo);
-      e.removeEventListener?.(RoomWidgetSettingsUpdateEvent.SETTINGS, this.onSettingsUpdate);
-      e.removeEventListener?.(RoomWidgetTutorialEvent.AVATAR_EDITOR_TUTORIAL_START, this.onTutorialEvent);
-      e.removeEventListener?.(RoomWidgetTutorialEvent.AE_HIGHLIGHT, this.onTutorialEvent);
-      e.removeEventListener?.(RoomWidgetPurseUpdateEvent.CREDIT_BALANCE, this.onCreditBalance);
-      e.removeEventListener?.(RoomWidgetRoomEngineUpdateEvent.NORMAL_MODE, this.onNormalMode);
-      e.removeEventListener?.(RoomWidgetRoomEngineUpdateEvent.GAME_MODE, this.onGameMode);
-      super.unregisterUpdateEvents(e);
+      eventDispatcher.removeEventListener?.(
+        RoomWidgetAvatarEditorUpdateEvent.AVATAR_EDITOR_CLOSED,
+        this.onAvatarEditorClosed,
+      );
+      eventDispatcher.removeEventListener?.(
+        RoomWidgetAvatarEditorUpdateEvent.HIDE_AVATAR_EDITOR,
+        this.onHideAvatarEditor,
+      );
+      eventDispatcher.removeEventListener?.(RoomWidgetRoomObjectUpdateEvent.OBJECT_DESELECTED, this.onAvatarDeselected);
+      eventDispatcher.removeEventListener?.(RoomWidgetHabboClubUpdateEvent.HABBO_CLUB, this.onHabboClubEvent);
+      eventDispatcher.removeEventListener?.(RoomWidgetUserInfoUpdateEvent.OWN_USER, this.onUserInfo);
+      eventDispatcher.removeEventListener?.(RoomWidgetSettingsUpdateEvent.SETTINGS, this.onSettingsUpdate);
+      eventDispatcher.removeEventListener?.(RoomWidgetTutorialEvent.AVATAR_EDITOR_TUTORIAL_START, this.onTutorialEvent);
+      eventDispatcher.removeEventListener?.(RoomWidgetTutorialEvent.AE_HIGHLIGHT, this.onTutorialEvent);
+      eventDispatcher.removeEventListener?.(RoomWidgetPurseUpdateEvent.CREDIT_BALANCE, this.onCreditBalance);
+      eventDispatcher.removeEventListener?.(RoomWidgetRoomEngineUpdateEvent.NORMAL_MODE, this.onNormalMode);
+      eventDispatcher.removeEventListener?.(RoomWidgetRoomEngineUpdateEvent.GAME_MODE, this.onGameMode);
+      super.unregisterUpdateEvents(eventDispatcher);
     }
   }
-  hide(e = null) {
+  hide(roomWidgetRoomObjectUpdateEvent = null) {
     if (this._currentView != null) {
       if (
         this._mainWindow != null &&
@@ -214,9 +226,9 @@ var MeMenuWidget = class MeMenuWidget extends RoomWidgetBase {
   }
   get mainContainer() {
     if (this._mainWindow == null) {
-      let e = this._assets?.getAssetByName("memenu");
-      if (e != null) {
-        this._mainWindow = this.windowManager?.buildFromXML(e.content);
+      let assetByName = this._assets?.getAssetByName("memenu");
+      if (assetByName != null) {
+        this._mainWindow = this.windowManager?.buildFromXML(assetByName.content);
       }
     }
     return this._mainWindow?.findChildByTag("MAIN_CONTENT");
@@ -249,8 +261,8 @@ var MeMenuWidget = class MeMenuWidget extends RoomWidgetBase {
       this._isActive = false;
     } else this._isActive = true;
     if (this._isActive) {
-      let t = new RoomWidgetMeMenuMessage(RoomWidgetMeMenuMessage.WIDGET_MESSAGE_ME_MENU_OPENED);
-      this.messageListener?.processWidgetMessage(t);
+      let roomWidgetMeMenuMessage = new RoomWidgetMeMenuMessage(RoomWidgetMeMenuMessage.WIDGET_MESSAGE_ME_MENU_OPENED);
+      this.messageListener?.processWidgetMessage(roomWidgetMeMenuMessage);
       this.changeView(MeMenuWidget.MAIN_VIEW);
     } else this.hide();
   }, "onToolbarClicked");

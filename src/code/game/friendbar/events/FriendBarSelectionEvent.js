@@ -1,8 +1,8 @@
 var FriendBarSelectionEvent = class FriendBarSelectionEvent extends FlashEvent {
-  constructor(t, r) {
+  constructor(friendId, friendName) {
     super(FriendBarSelectionEvent.FRIEND_SELECTED);
-    this.friendId = t;
-    this._friendName = r;
+    this.friendId = friendId;
+    this._friendName = friendName;
   }
   static {
     __name(this, "FriendBarSelectionEvent");

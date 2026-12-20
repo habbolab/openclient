@@ -3,14 +3,14 @@ var VariableList = class VariableList extends BaseVariableList {
     __name(this, "VariableList");
   }
   _variables;
-  constructor(e) {
+  constructor(variables) {
     super();
-    this._variables = e;
+    this._variables = variables;
   }
-  static createFromMessage(e) {
+  static createFromMessage(wrapper) {
     let t = [];
-    let r = e.readInteger();
-    for (let a = 0; a < r; a++) t.push(new WiredVariable(e));
+    let count = wrapper.readInteger();
+    for (let i = 0; i < count; i++) t.push(new WiredVariable(wrapper));
     return new VariableList(t);
   }
   get variables() {

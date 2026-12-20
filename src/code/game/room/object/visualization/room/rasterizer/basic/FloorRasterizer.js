@@ -3,8 +3,8 @@ var FloorRasterizer = class extends PlaneRasterizer {
     __name(this, "FloorRasterizer");
   }
   isStaticForNormal(e, t, r, a) {
-    let s = this.getPlane(e) ?? this.getPlane(PlaneRasterizer.DEFAULT_TYPE);
-    return s instanceof FloorPlane && s.isStaticForNormal(t, r, a);
+    let plane = this.getPlane(e) ?? this.getPlane(PlaneRasterizer.DEFAULT_TYPE);
+    return plane instanceof FloorPlane && plane.isStaticForNormal(t, r, a);
   }
   initializePlanes() {
     let e = this.data?.child("floors") ?? null;
@@ -12,13 +12,13 @@ var FloorRasterizer = class extends PlaneRasterizer {
       this.parseFloors(e.toArray()[0]);
     }
   }
-  render(e, t, r, a, s, o, d, c = 0, f = 0, l = 0, b = 0, _ = 0) {
+  render(bitmapData, t, r, a, s, vector3d, d, c = 0, f = 0, l = 0, b = 0, _ = 0) {
     let u = this.getPlane(t);
     if (u == null) {
       u = this.getPlane(PlaneRasterizer.DEFAULT_TYPE);
     }
     if (u == null) return null;
-    let p = u.render(e, r, a, s, o, d, c, f);
+    let p = u.render(bitmapData, r, a, s, vector3d, d, c, f);
     return p != null ? new PlaneBitmapData(p, -1) : null;
   }
   parseFloors(e) {
@@ -27,10 +27,10 @@ var FloorRasterizer = class extends PlaneRasterizer {
         let r = t;
         let a = String(r.attribute("id") ?? "");
         if (a.length === 0) continue;
-        let s = new FloorPlane();
-        this.parseVisualizations(s, r.child("visualization").toArray());
-        if (!this.addPlane(a, s)) {
-          s.dispose();
+        let floorPlane = new FloorPlane();
+        this.parseVisualizations(floorPlane, r.child("visualization").toArray());
+        if (!this.addPlane(a, floorPlane)) {
+          floorPlane.dispose();
         }
       }
   }

@@ -1,7 +1,7 @@
 var MintInventoryItemRenderer = class extends AbstractCollectibleItemRenderer {
-  constructor(t, r, a, s, o) {
-    super(t, new MintableItemWrapper(r, o), a);
-    this._mintInventoryListWidget = s;
+  constructor(collectiblesController, collectiblesProductItem, a, mintInventoryListWidget, o) {
+    super(collectiblesController, new MintableItemWrapper(collectiblesProductItem, o), a);
+    this._mintInventoryListWidget = mintInventoryListWidget;
     this.refreshVisuals();
   }
   static {
@@ -18,7 +18,7 @@ var MintInventoryItemRenderer = class extends AbstractCollectibleItemRenderer {
   get item() {
     return this.renderableItem.productItem;
   }
-  onClick(t) {
+  onClick(windowMouseEvent) {
     this._mintInventoryListWidget.selectItem(this);
   }
   completeColoring() {

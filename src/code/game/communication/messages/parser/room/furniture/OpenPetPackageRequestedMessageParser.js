@@ -15,10 +15,10 @@ var OpenPetPackageRequestedMessageParser = class {
     this._figureData = null;
     return true;
   }
-  parse(e) {
-    return e
-      ? ((this._objectId = e.readInteger()),
-        e.bytesAvailable && (this._figureData = new InventoryPetFigureData(e)),
+  parse(wrapper) {
+    return wrapper
+      ? ((this._objectId = wrapper.readInteger()),
+        wrapper.bytesAvailable && (this._figureData = new InventoryPetFigureData(wrapper)),
         true)
       : false;
   }

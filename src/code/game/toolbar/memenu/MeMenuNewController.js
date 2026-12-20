@@ -5,16 +5,16 @@ var MeMenuNewController = class MeMenuNewController extends AbstractSubMenuContr
   static USE_GUIDE_TOOL = "USE_GUIDE_TOOL";
   _iconLoader;
   _settingsMenuView = null;
-  constructor(e, t) {
-    super(e, t, "me_menu_new_view_xml", HabboToolbarIconEnum.MEMENU);
-    if (!e.getBoolean("guides.enabled")) {
+  constructor(toolbar, bottomBarLeft) {
+    super(toolbar, bottomBarLeft, "me_menu_new_view_xml", HabboToolbarIconEnum.MEMENU);
+    if (!toolbar.getBoolean("guides.enabled")) {
       this.setGuideToolVisibility(false);
     }
-    if (!e.getBoolean("classic.collectibles.hub.enabled") || !e.getBoolean("collectibles.hub.enabled")) {
+    if (!toolbar.getBoolean("classic.collectibles.hub.enabled") || !toolbar.getBoolean("collectibles.hub.enabled")) {
       this.setCollectiblesVisibility(false);
     }
     this.setMinimailVisibility(false);
-    this._iconLoader = new MeMenuNewIconLoader(e);
+    this._iconLoader = new MeMenuNewIconLoader(toolbar);
   }
   dispose() {
     if (!this.disposed) {
@@ -40,9 +40,9 @@ var MeMenuNewController = class MeMenuNewController extends AbstractSubMenuContr
     this._settingsMenuView = null;
     if (this.window.visible) {
       if (!this.toolbar.getBoolean("talent.track.enabled")) {
-        let e = this.window.findChildByName("talents");
-        if (e != null) {
-          e.visible = false;
+        let childByName = this.window.findChildByName("talents");
+        if (childByName != null) {
+          childByName.visible = false;
         }
       }
       if (this.toolbar.getBoolean("guides.enabled")) {
@@ -52,8 +52,8 @@ var MeMenuNewController = class MeMenuNewController extends AbstractSubMenuContr
     }
     this.reposition();
   }
-  onSubMenuItemClick(e) {
-    switch (e) {
+  onSubMenuItemClick(event) {
+    switch (event) {
       case "profile":
         this.toolbar.connection?.send(
           new GetExtendedProfileMessageComposer(this.toolbar.sessionDataManager?.userId ?? 0),
@@ -102,22 +102,22 @@ var MeMenuNewController = class MeMenuNewController extends AbstractSubMenuContr
     }
   }, "onToolbarClick");
   setGuideToolVisibility(e) {
-    let t = this.window.findChildByName("guide");
-    if (t == null) return;
-    t.visible = e;
-    let r = this.window.findChildByName("profile");
-    this.window.height = e ? t.bottom + 5 : (r?.bottom ?? this.window.height) + 5;
+    let childByName = this.window.findChildByName("guide");
+    if (childByName == null) return;
+    childByName.visible = e;
+    let childByName2 = this.window.findChildByName("profile");
+    this.window.height = e ? childByName.bottom + 5 : (childByName2?.bottom ?? this.window.height) + 5;
   }
   setCollectiblesVisibility(e) {
-    let t = this.window.findChildByName("collectibles");
-    if (t != null) {
-      t.visible = e;
+    let childByName = this.window.findChildByName("collectibles");
+    if (childByName != null) {
+      childByName.visible = e;
     }
   }
   setMinimailVisibility(e) {
-    let t = this.window.findChildByName("minimail");
-    if (t != null) {
-      t.visible = e;
+    let childByName = this.window.findChildByName("minimail");
+    if (childByName != null) {
+      childByName.visible = e;
     }
   }
 };

@@ -15,8 +15,8 @@ var ScrollBarController = class ScrollBarController extends InteractiveControlle
   _isUpdatingScrollable = false;
   _smoothScroller = null;
   _scrollButtonProcedure = __name((e, t) => this.scrollButtonEventProc(e, t), "_scrollButtonProcedure");
-  _scrollableChangedListener = __name((e) => this.onScrollableChanged(e), "_scrollableChangedListener");
-  _scrollableScrolledListener = __name((e) => this.onScrollableScrolled(e), "_scrollableScrolledListener");
+  _scrollableChangedListener = __name((event) => this.onScrollableChanged(event), "_scrollableChangedListener");
+  _scrollableScrolledListener = __name((event) => this.onScrollableScrolled(event), "_scrollableScrolledListener");
   get scrollH() {
     return this._horizontal ? this._offset : 0;
   }
@@ -36,13 +36,13 @@ var ScrollBarController = class ScrollBarController extends InteractiveControlle
       this.updateLiftSizeAndPosition();
     }
   }
-  set scrollable(e) {
+  set scrollable(scrollable) {
     if (this._scrollable != null && !this._scrollable.disposed) {
       this._scrollable.removeEventListener(WindowEvent.WINDOW_EVENT_RESIZED, this._scrollableChangedListener);
       this._scrollable.removeEventListener(WindowEvent.WINDOW_EVENT_CHANGE, this._scrollableChangedListener);
       this._scrollable.removeEventListener(WindowEvent.WINDOW_EVENT_SCROLL, this._scrollableScrolledListener);
     }
-    this._scrollable = e;
+    this._scrollable = scrollable;
     if (this._scrollable != null && !this._scrollable.disposed) {
       this._scrollable.addEventListener(WindowEvent.WINDOW_EVENT_RESIZED, this._scrollableChangedListener);
       this._scrollable.addEventListener(WindowEvent.WINDOW_EVENT_CHANGE, this._scrollableChangedListener);
@@ -58,14 +58,14 @@ var ScrollBarController = class ScrollBarController extends InteractiveControlle
     return !this._horizontal;
   }
   get properties() {
-    let e = super.properties;
-    let t = this._scrollable?.name ?? this._targetName;
-    if (t == null) {
-      e.push(this.getDefaultProperty(PropertyKeys.SCROLLABLE));
+    let properties = super.properties;
+    let name = this._scrollable?.name ?? this._targetName;
+    if (name == null) {
+      properties.push(this.getDefaultProperty(PropertyKeys.SCROLLABLE));
     } else {
-      e.push(this.createProperty(PropertyKeys.SCROLLABLE, t));
+      properties.push(this.createProperty(PropertyKeys.SCROLLABLE, name));
     }
-    return e;
+    return properties;
   }
   set properties(e) {
     for (let t of e)
@@ -124,17 +124,17 @@ var ScrollBarController = class ScrollBarController extends InteractiveControlle
     }
     return false;
   }
-  setScrollPosition(e, t, r = false) {
+  setScrollPosition(offset, t, r = false) {
     if ((this._scrollable == null || this._scrollable.disposed) && !this.resolveScrollTarget()) return false;
-    if (e < 0) {
-      e = 0;
+    if (offset < 0) {
+      offset = 0;
     }
-    if (e > 1) {
-      e = 1;
+    if (offset > 1) {
+      offset = 1;
     }
     let a = false;
-    let s = e - this._offset;
-    this._offset = e;
+    let s = offset - this._offset;
+    this._offset = offset;
     if (t && this._scrollable != null) {
       if (this._horizontal) {
         a = this._scrollable.scrollH !== this._offset;
@@ -153,11 +153,11 @@ var ScrollBarController = class ScrollBarController extends InteractiveControlle
     }
     return a;
   }
-  update(e, t) {
-    switch (e.name) {
+  update(windowController, windowEvent) {
+    switch (windowController.name) {
       case ScrollBarController.SCROLL_SLIDER_BAR:
-        if (t.type === WindowEvent.WINDOW_EVENT_CHILD_RELOCATED && !this._isUpdatingScrollable) {
-          let a = e;
+        if (windowEvent.type === WindowEvent.WINDOW_EVENT_CHILD_RELOCATED && !this._isUpdatingScrollable) {
+          let a = windowController;
           if (this._horizontal) {
             this.setScrollPosition(a.scrollbarOffsetX, true);
           } else {
@@ -166,8 +166,8 @@ var ScrollBarController = class ScrollBarController extends InteractiveControlle
         }
         break;
     }
-    let r = super.update(e, t);
-    if (t.type === WindowEvent.WINDOW_EVENT_PARENT_ADDED) {
+    let r = super.update(windowController, windowEvent);
+    if (windowEvent.type === WindowEvent.WINDOW_EVENT_PARENT_ADDED) {
       if (this._scrollable != null && this._scrollable.parent?.name === SubstituteParentController.NAME) {
         this.scrollable = null;
       }
@@ -175,12 +175,12 @@ var ScrollBarController = class ScrollBarController extends InteractiveControlle
         this.resolveScrollTarget();
       }
     }
-    if (e === this) {
-      if (t.type === WindowEvent.WINDOW_EVENT_RESIZED) {
+    if (windowController === this) {
+      if (windowEvent.type === WindowEvent.WINDOW_EVENT_RESIZED) {
         this.updateLiftSizeAndPosition();
       } else {
-        if (t.type === WindowMouseEvent.WHEEL) {
-          this.scrollWithWheel(t.delta);
+        if (windowEvent.type === WindowMouseEvent.WHEEL) {
+          this.scrollWithWheel(windowEvent.delta);
           r = true;
         }
       }
@@ -191,25 +191,25 @@ var ScrollBarController = class ScrollBarController extends InteractiveControlle
     if ((this._scrollable == null || this._scrollable.disposed) && (this._disposed || !this.resolveScrollTarget()))
       return;
     let e = 1;
-    let t = this.track;
-    let r = this.lift;
-    if (r !== null && t !== null && this._scrollable != null)
+    let track = this.track;
+    let lift = this.lift;
+    if (lift !== null && track !== null && this._scrollable != null)
       if (this._horizontal) {
         e = this._scrollable.visibleRegion.width / this._scrollable.scrollableRegion.width;
         if (e > 1) {
           e = 1;
         }
-        let a = e * t.width;
-        r.width = a;
-        r.x = Math.round(this._scrollable.scrollH * (t.width - a));
+        let a = e * track.width;
+        lift.width = a;
+        lift.x = Math.round(this._scrollable.scrollH * (track.width - a));
       } else {
         e = this._scrollable.visibleRegion.height / this._scrollable.scrollableRegion.height;
         if (e > 1) {
           e = 1;
         }
-        let a = e * t.height;
-        r.height = a;
-        r.y = Math.round(this._scrollable.scrollV * (t.height - r.height));
+        let a = e * track.height;
+        lift.height = a;
+        lift.y = Math.round(this._scrollable.scrollV * (track.height - lift.height));
       }
     if (e === 1) {
       this.disable();
@@ -217,10 +217,10 @@ var ScrollBarController = class ScrollBarController extends InteractiveControlle
       this.enable();
     }
   }
-  scrollButtonEventProc(e, t) {
+  scrollButtonEventProc(windowEvent, windowModel) {
     let r = false;
-    if (e.type === WindowMouseEvent.DOWN || e.type === WindowTouchEvent.WINDOW_EVENT_TOUCH_TAP) {
-      if (t.name === ScrollBarController.SCROLL_BUTTON_INCREMENT) {
+    if (windowEvent.type === WindowMouseEvent.DOWN || windowEvent.type === WindowTouchEvent.WINDOW_EVENT_TOUCH_TAP) {
+      if (windowModel.name === ScrollBarController.SCROLL_BUTTON_INCREMENT) {
         if (this._scrollable != null) {
           this._isUpdatingScrollable = true;
           if (this._horizontal) {
@@ -230,7 +230,7 @@ var ScrollBarController = class ScrollBarController extends InteractiveControlle
           }
           this._isUpdatingScrollable = false;
         }
-      } else if (t.name === ScrollBarController.SCROLL_BUTTON_DECREMENT) {
+      } else if (windowModel.name === ScrollBarController.SCROLL_BUTTON_DECREMENT) {
         if (this._scrollable != null) {
           this._isUpdatingScrollable = true;
           if (this._horizontal) {
@@ -240,34 +240,34 @@ var ScrollBarController = class ScrollBarController extends InteractiveControlle
           }
           this._isUpdatingScrollable = false;
         }
-      } else if (t.name === ScrollBarController.SCROLL_SLIDER_TRACK && this._scrollable != null) {
+      } else if (windowModel.name === ScrollBarController.SCROLL_SLIDER_TRACK && this._scrollable != null) {
         let a = 0;
         let s = 0;
-        if (e instanceof WindowMouseEvent || e instanceof WindowTouchEvent) {
-          a = e.localX;
-          s = e.localY;
+        if (windowEvent instanceof WindowMouseEvent || windowEvent instanceof WindowTouchEvent) {
+          a = windowEvent.localX;
+          s = windowEvent.localY;
         }
-        let o = t.getChildByName(ScrollBarController.SCROLL_SLIDER_BAR);
-        if (o !== null) {
+        let childByName = windowModel.getChildByName(ScrollBarController.SCROLL_SLIDER_BAR);
+        if (childByName !== null) {
           if (this._horizontal) {
-            if (a < o.x) {
+            if (a < childByName.x) {
               this.scrollH -=
                 (this._scrollable.visibleRegion.width - ScrollBarController.SCROLL_STEP_SIZE) /
                 this._scrollable.maxScrollH;
             } else {
-              if (a > o.right) {
+              if (a > childByName.right) {
                 this.scrollH +=
                   (this._scrollable.visibleRegion.width - ScrollBarController.SCROLL_STEP_SIZE) /
                   this._scrollable.maxScrollH;
               }
             }
           } else {
-            if (s < o.y) {
+            if (s < childByName.y) {
               this.scrollV -=
                 (this._scrollable.visibleRegion.height - ScrollBarController.SCROLL_STEP_SIZE) /
                 this._scrollable.maxScrollV;
             } else {
-              if (s > o.bottom) {
+              if (s > childByName.bottom) {
                 this.scrollV +=
                   (this._scrollable.visibleRegion.height - ScrollBarController.SCROLL_STEP_SIZE) /
                   this._scrollable.maxScrollV;
@@ -278,8 +278,8 @@ var ScrollBarController = class ScrollBarController extends InteractiveControlle
         }
       }
     }
-    if (e.type === WindowMouseEvent.WHEEL) {
-      this.scrollWithWheel(e.delta);
+    if (windowEvent.type === WindowMouseEvent.WHEEL) {
+      this.scrollWithWheel(windowEvent.delta);
       r = true;
     }
     if (r) {
@@ -289,15 +289,15 @@ var ScrollBarController = class ScrollBarController extends InteractiveControlle
   resolveScrollTarget() {
     if (this._scrollable != null && !this._scrollable.disposed) return true;
     if (this._targetName != null) {
-      let e = this.findParentByName(this._targetName);
-      if (isScrollableWindow(e)) {
-        this.scrollable = e;
+      let parentByName = this.findParentByName(this._targetName);
+      if (isScrollableWindow(parentByName)) {
+        this.scrollable = parentByName;
         return true;
       }
       if (isWindowContainer(this._parent) && !isDesktopWindow(this._parent)) {
-        let t = this._parent.findChildByName(this._targetName);
-        if (isScrollableWindow(t)) {
-          this.scrollable = t;
+        let childByName = this._parent.findChildByName(this._targetName);
+        if (isScrollableWindow(childByName)) {
+          this.scrollable = childByName;
           return true;
         }
       }
@@ -307,9 +307,9 @@ var ScrollBarController = class ScrollBarController extends InteractiveControlle
       return true;
     }
     if (isWindowContainer(this._parent) && !isDesktopWindow(this._parent)) {
-      let e = this._parent.numChildren;
-      for (let t = 0; t < e; t++) {
-        let r = this._parent.getChildAt(t);
+      let numChildren = this._parent.numChildren;
+      for (let i = 0; i < numChildren; i++) {
+        let r = this._parent.getChildAt(i);
         if (isScrollableWindow(r)) {
           this.scrollable = r;
           return true;
@@ -318,11 +318,11 @@ var ScrollBarController = class ScrollBarController extends InteractiveControlle
     }
     return false;
   }
-  onScrollableChanged(e) {
+  onScrollableChanged(windowEvent) {
     this.updateLiftSizeAndPosition();
     this.setScrollPosition(this._offset, false);
   }
-  onScrollableScrolled(e) {
+  onScrollableScrolled(windowEvent) {
     if (this._scrollable != null) {
       this.setScrollPosition(this._horizontal ? this._scrollable.scrollH : this._scrollable.scrollV, false);
     }

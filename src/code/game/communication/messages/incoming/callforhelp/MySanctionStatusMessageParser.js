@@ -7,25 +7,25 @@ var MySanctionStatusMessageParser = class {
     this.sanctions = [];
     return true;
   }
-  parse(e) {
+  parse(wrapper) {
     this.sanctions = [];
-    let t = e.readInteger();
-    for (let r = 0; r < t; r++) {
-      let a = new SanctionDTO();
-      a.currentSanction = this.readSanctionType(e);
-      a.sanctionDescription = e.readString();
-      a.isGradualSanction = e.readBoolean();
-      a.probationHoursLeft = e.readInteger();
-      a.nextSanction = this.readSanctionType(e);
-      this.sanctions.push(a);
+    let count = wrapper.readInteger();
+    for (let i = 0; i < count; i++) {
+      let sanctionDTO = new SanctionDTO();
+      sanctionDTO.currentSanction = this.readSanctionType(wrapper);
+      sanctionDTO.sanctionDescription = wrapper.readString();
+      sanctionDTO.isGradualSanction = wrapper.readBoolean();
+      sanctionDTO.probationHoursLeft = wrapper.readInteger();
+      sanctionDTO.nextSanction = this.readSanctionType(wrapper);
+      this.sanctions.push(sanctionDTO);
     }
     return true;
   }
-  readSanctionType(e) {
-    let t = new SanctionType();
-    t.name = e.readString();
-    t.sanctionLengthHours = e.readInteger();
-    t.probationDays = e.readInteger();
-    return t;
+  readSanctionType(wrapper) {
+    let sanctionType = new SanctionType();
+    sanctionType.name = wrapper.readString();
+    sanctionType.sanctionLengthHours = wrapper.readInteger();
+    sanctionType.probationDays = wrapper.readInteger();
+    return sanctionType;
   }
 };

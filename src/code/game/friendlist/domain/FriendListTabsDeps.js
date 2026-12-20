@@ -4,9 +4,9 @@ var FriendListTabsDeps = class {
   }
   _friendList;
   _host;
-  constructor(e, t) {
-    this._friendList = e;
-    this._host = t;
+  constructor(friendList, host) {
+    this._friendList = friendList;
+    this._host = host;
   }
   getFriendList() {
     return this._friendList;

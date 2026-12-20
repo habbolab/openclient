@@ -40,13 +40,13 @@ var bi_flush = __name((i) => {
   }
 }, "bi_flush");
 var gen_bitlen = __name((i, e) => {
-  let t = e.dyn_tree;
-  let r = e.max_code;
-  let a = e.stat_desc.static_tree;
-  let s = e.stat_desc.has_stree;
-  let o = e.stat_desc.extra_bits;
-  let d = e.stat_desc.extra_base;
-  let c = e.stat_desc.max_length;
+  let dyn_tree = e.dyn_tree;
+  let max_code = e.max_code;
+  let static_tree = e.stat_desc.static_tree;
+  let has_stree = e.stat_desc.has_stree;
+  let extra_bits = e.stat_desc.extra_bits;
+  let extra_base = e.stat_desc.extra_base;
+  let max_length = e.stat_desc.max_length;
   let f;
   let l;
   let b;
@@ -55,34 +55,37 @@ var gen_bitlen = __name((i, e) => {
   let p;
   let m = 0;
   for (_ = 0; _ <= TREES_MAX_BITS; _++) i.bl_count[_] = 0;
-  for (t[i.heap[i.heap_max] * 2 + 1] = 0, f = i.heap_max + 1; f < TREES_HEAP_SIZE; f++) {
+  for (dyn_tree[i.heap[i.heap_max] * 2 + 1] = 0, f = i.heap_max + 1; f < TREES_HEAP_SIZE; f++) {
     l = i.heap[f];
-    _ = t[t[l * 2 + 1] * 2 + 1] + 1;
-    if (_ > c) {
-      _ = c;
+    _ = dyn_tree[dyn_tree[l * 2 + 1] * 2 + 1] + 1;
+    if (_ > max_length) {
+      _ = max_length;
       m++;
     }
-    t[l * 2 + 1] = _;
-    !(l > r) &&
+    dyn_tree[l * 2 + 1] = _;
+    !(l > max_code) &&
       (i.bl_count[_]++,
       (u = 0),
-      l >= d && (u = o[l - d]),
-      (p = t[l * 2]),
+      l >= extra_base && (u = extra_bits[l - extra_base]),
+      (p = dyn_tree[l * 2]),
       (i.opt_len += p * (_ + u)),
-      s && (i.static_len += p * (a[l * 2 + 1] + u)));
+      has_stree && (i.static_len += p * (static_tree[l * 2 + 1] + u)));
   }
   if (m !== 0) {
     do {
-      for (_ = c - 1; i.bl_count[_] === 0;) _--;
+      for (_ = max_length - 1; i.bl_count[_] === 0;) _--;
       i.bl_count[_]--;
       i.bl_count[_ + 1] += 2;
-      i.bl_count[c]--;
+      i.bl_count[max_length]--;
       m -= 2;
     } while (m > 0);
-    for (_ = c; _ !== 0; _--)
+    for (_ = max_length; _ !== 0; _--)
       for (l = i.bl_count[_]; l !== 0;) {
         b = i.heap[--f];
-        !(b > r) && (t[b * 2 + 1] !== _ && ((i.opt_len += (_ - t[b * 2 + 1]) * t[b * 2]), (t[b * 2 + 1] = _)), l--);
+        !(b > max_code) &&
+          (dyn_tree[b * 2 + 1] !== _ &&
+            ((i.opt_len += (_ - dyn_tree[b * 2 + 1]) * dyn_tree[b * 2]), (dyn_tree[b * 2 + 1] = _)),
+          l--);
       }
   }
 }, "gen_bitlen");
@@ -217,48 +220,48 @@ var compress_block = __name((i, e, t) => {
   send_code(i, END_BLOCK, e);
 }, "compress_block");
 var build_tree = __name((i, e) => {
-  let t = e.dyn_tree;
-  let r = e.stat_desc.static_tree;
-  let a = e.stat_desc.has_stree;
-  let s = e.stat_desc.elems;
+  let dyn_tree = e.dyn_tree;
+  let static_tree = e.stat_desc.static_tree;
+  let has_stree = e.stat_desc.has_stree;
+  let elems = e.stat_desc.elems;
   let o;
   let d;
   let c = -1;
   let f;
-  for (i.heap_len = 0, i.heap_max = TREES_HEAP_SIZE, o = 0; o < s; o++)
-    if (t[o * 2] !== 0) {
+  for (i.heap_len = 0, i.heap_max = TREES_HEAP_SIZE, o = 0; o < elems; o++)
+    if (dyn_tree[o * 2] !== 0) {
       i.heap[++i.heap_len] = c = o;
       i.depth[o] = 0;
     } else {
-      t[o * 2 + 1] = 0;
+      dyn_tree[o * 2 + 1] = 0;
     }
   for (; i.heap_len < 2;) {
     f = i.heap[++i.heap_len] = c < 2 ? ++c : 0;
-    t[f * 2] = 1;
+    dyn_tree[f * 2] = 1;
     i.depth[f] = 0;
     i.opt_len--;
-    if (a) {
-      i.static_len -= r[f * 2 + 1];
+    if (has_stree) {
+      i.static_len -= static_tree[f * 2 + 1];
     }
   }
-  for (e.max_code = c, o = i.heap_len >> 1; o >= 1; o--) pqdownheap(i, t, o);
-  f = s;
+  for (e.max_code = c, o = i.heap_len >> 1; o >= 1; o--) pqdownheap(i, dyn_tree, o);
+  f = elems;
   do {
     o = i.heap[1];
     i.heap[1] = i.heap[i.heap_len--];
-    pqdownheap(i, t, 1);
+    pqdownheap(i, dyn_tree, 1);
     d = i.heap[1];
     i.heap[--i.heap_max] = o;
     i.heap[--i.heap_max] = d;
-    t[f * 2] = t[o * 2] + t[d * 2];
+    dyn_tree[f * 2] = dyn_tree[o * 2] + dyn_tree[d * 2];
     i.depth[f] = (i.depth[o] >= i.depth[d] ? i.depth[o] : i.depth[d]) + 1;
-    t[o * 2 + 1] = t[d * 2 + 1] = f;
+    dyn_tree[o * 2 + 1] = dyn_tree[d * 2 + 1] = f;
     i.heap[1] = f++;
-    pqdownheap(i, t, 1);
+    pqdownheap(i, dyn_tree, 1);
   } while (i.heap_len >= 2);
   i.heap[--i.heap_max] = i.heap[1];
   gen_bitlen(i, e);
-  gen_codes(t, c, i.bl_count);
+  gen_codes(dyn_tree, c, i.bl_count);
 }, "build_tree");
 var scan_tree = __name((i, e, t) => {
   let r;
@@ -585,37 +588,37 @@ var slide_hash = __name((i) => {
   let e;
   let t;
   let r;
-  let a = i.w_size;
+  let w_size = i.w_size;
   e = i.hash_size;
   r = e;
   do {
     t = i.head[--r];
-    i.head[r] = t >= a ? t - a : 0;
+    i.head[r] = t >= w_size ? t - w_size : 0;
   } while (--e);
-  e = a;
+  e = w_size;
   r = e;
   do {
     t = i.prev[--r];
-    i.prev[r] = t >= a ? t - a : 0;
+    i.prev[r] = t >= w_size ? t - w_size : 0;
   } while (--e);
 }, "slide_hash");
 var HASH_ZLIB = __name((i, e, t) => ((e << i.hash_shift) ^ t) & i.hash_mask, "HASH_ZLIB");
 var HASH = HASH_ZLIB;
 var flushPending = __name((i) => {
-  let e = i.state;
-  let t = e.pending;
+  let state = i.state;
+  let t = state.pending;
   if (t > i.avail_out) {
     t = i.avail_out;
   }
   if (t !== 0) {
-    i.output.set(e.pending_buf.subarray(e.pending_out, e.pending_out + t), i.next_out);
+    i.output.set(state.pending_buf.subarray(state.pending_out, state.pending_out + t), i.next_out);
     i.next_out += t;
-    e.pending_out += t;
+    state.pending_out += t;
     i.total_out += t;
     i.avail_out -= t;
-    e.pending -= t;
-    if (e.pending === 0) {
-      e.pending_out = 0;
+    state.pending -= t;
+    if (state.pending === 0) {
+      state.pending_out = 0;
     }
   }
 }, "flush_pending");
@@ -655,12 +658,12 @@ var longest_match = __name((i, e) => {
   let o = i.prev_length;
   let d = i.nice_match;
   let c = i.strstart > i.w_size - MIN_LOOKAHEAD ? i.strstart - (i.w_size - MIN_LOOKAHEAD) : 0;
-  let f = i.window;
-  let l = i.w_mask;
-  let b = i.prev;
+  let window = i.window;
+  let w_mask = i.w_mask;
+  let prev = i.prev;
   let _ = i.strstart + DEFLATE_MAX_MATCH;
-  let u = f[r + o - 1];
-  let p = f[r + o];
+  let u = window[r + o - 1];
+  let p = window[r + o];
   if (i.prev_length >= i.good_match) {
     t >>= 2;
   }
@@ -668,19 +671,22 @@ var longest_match = __name((i, e) => {
     d = i.lookahead;
   }
   do
-    if (((a = e), !(f[a + o] !== p || f[a + o - 1] !== u || f[a] !== f[r] || f[++a] !== f[r + 1]))) {
+    if (
+      ((a = e),
+      !(window[a + o] !== p || window[a + o - 1] !== u || window[a] !== window[r] || window[++a] !== window[r + 1]))
+    ) {
       r += 2;
       a++;
       do;
       while (
-        f[++r] === f[++a] &&
-        f[++r] === f[++a] &&
-        f[++r] === f[++a] &&
-        f[++r] === f[++a] &&
-        f[++r] === f[++a] &&
-        f[++r] === f[++a] &&
-        f[++r] === f[++a] &&
-        f[++r] === f[++a] &&
+        window[++r] === window[++a] &&
+        window[++r] === window[++a] &&
+        window[++r] === window[++a] &&
+        window[++r] === window[++a] &&
+        window[++r] === window[++a] &&
+        window[++r] === window[++a] &&
+        window[++r] === window[++a] &&
+        window[++r] === window[++a] &&
         r < _
       );
       s = DEFLATE_MAX_MATCH - (_ - r);
@@ -689,30 +695,30 @@ var longest_match = __name((i, e) => {
         i.match_start = e;
         o = s;
         if (s >= d) break;
-        u = f[r + o - 1];
-        p = f[r + o];
+        u = window[r + o - 1];
+        p = window[r + o];
       }
     }
-  while ((e = b[e & l]) > c && --t !== 0);
+  while ((e = prev[e & w_mask]) > c && --t !== 0);
   return o <= i.lookahead ? o : i.lookahead;
 }, "longest_match");
 var fill_window = __name((i) => {
-  let e = i.w_size;
+  let w_size = i.w_size;
   let t;
   let r;
   let a;
   do {
     r = i.window_size - i.lookahead - i.strstart;
-    if (i.strstart >= e + (e - MIN_LOOKAHEAD)) {
-      i.window.set(i.window.subarray(e, e + e - r), 0);
-      i.match_start -= e;
-      i.strstart -= e;
-      i.block_start -= e;
+    if (i.strstart >= w_size + (w_size - MIN_LOOKAHEAD)) {
+      i.window.set(i.window.subarray(w_size, w_size + w_size - r), 0);
+      i.match_start -= w_size;
+      i.strstart -= w_size;
+      i.block_start -= w_size;
       if (i.insert > i.strstart) {
         i.insert = i.strstart;
       }
       slide_hash(i);
-      r += e;
+      r += w_size;
     }
     if (i.strm.avail_in === 0) break;
     t = read_buf(i.strm, i.window, i.strstart + i.lookahead, r);
@@ -958,7 +964,7 @@ var deflate_rle = __name((i, e) => {
   let r;
   let a;
   let s;
-  let o = i.window;
+  let window = i.window;
   for (;;) {
     if (i.lookahead <= DEFLATE_MAX_MATCH) {
       fill_window(i);
@@ -969,19 +975,19 @@ var deflate_rle = __name((i, e) => {
     if (
       i.lookahead >= DEFLATE_MIN_MATCH &&
       i.strstart > 0 &&
-      ((a = i.strstart - 1), (r = o[a]), r === o[++a] && r === o[++a] && r === o[++a])
+      ((a = i.strstart - 1), (r = window[a]), r === window[++a] && r === window[++a] && r === window[++a])
     ) {
       s = i.strstart + DEFLATE_MAX_MATCH;
       do;
       while (
-        r === o[++a] &&
-        r === o[++a] &&
-        r === o[++a] &&
-        r === o[++a] &&
-        r === o[++a] &&
-        r === o[++a] &&
-        r === o[++a] &&
-        r === o[++a] &&
+        r === window[++a] &&
+        r === window[++a] &&
+        r === window[++a] &&
+        r === window[++a] &&
+        r === window[++a] &&
+        r === window[++a] &&
+        r === window[++a] &&
+        r === window[++a] &&
         a < s
       );
       i.match_length = DEFLATE_MAX_MATCH - (s - a);
@@ -1028,11 +1034,11 @@ var deflate_huff = __name((i, e) => {
       ? BS_NEED_MORE
       : BS_BLOCK_DONE;
 }, "deflate_huff");
-function Config(i, e, t, r, a) {
-  this.good_length = i;
-  this.max_lazy = e;
-  this.nice_length = t;
-  this.max_chain = r;
-  this.func = a;
+function Config(good_length, max_lazy, nice_length, max_chain, func) {
+  this.good_length = good_length;
+  this.max_lazy = max_lazy;
+  this.nice_length = nice_length;
+  this.max_chain = max_chain;
+  this.func = func;
 }
 __name(Config, "Config");

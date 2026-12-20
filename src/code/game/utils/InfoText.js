@@ -5,12 +5,12 @@ var InfoText = class {
   _input;
   _includeInfo = false;
   _infoText = "";
-  constructor(e, t = null) {
-    this._input = e;
-    if (t != null) {
+  constructor(input, infoText = null) {
+    this._input = input;
+    if (infoText != null) {
       this._includeInfo = true;
-      this._infoText = t;
-      this._input.text = t;
+      this._infoText = infoText;
+      this._input.text = infoText;
     }
     this._input.addEventListener(WindowEvent.WINDOW_EVENT_FOCUSED, this.onFocus);
   }

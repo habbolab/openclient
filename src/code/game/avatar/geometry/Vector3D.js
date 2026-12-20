@@ -7,21 +7,25 @@ var Vector3D = class Vector3D {
   static {
     __name(this, "Vector3D");
   }
-  dot(e) {
-    return this._x * e.x + this._y * e.y + this._z * e.z;
+  dot(vector3D) {
+    return this._x * vector3D.x + this._y * vector3D.y + this._z * vector3D.z;
   }
-  cross(e) {
-    return new Vector3D(this._y * e.z - this._z * e.y, this._z * e.x - this._x * e.z, this._x * e.y - this._y * e.x);
+  cross(vector3D) {
+    return new Vector3D(
+      this._y * vector3D.z - this._z * vector3D.y,
+      this._z * vector3D.x - this._x * vector3D.z,
+      this._x * vector3D.y - this._y * vector3D.x,
+    );
   }
-  subtract(e) {
-    this._x -= e.x;
-    this._y -= e.y;
-    this._z -= e.z;
+  subtract(vector3D) {
+    this._x -= vector3D.x;
+    this._y -= vector3D.y;
+    this._z -= vector3D.z;
   }
-  add(e) {
-    this._x += e.x;
-    this._y += e.y;
-    this._z += e.z;
+  add(vector3D) {
+    this._x += vector3D.x;
+    this._y += vector3D.y;
+    this._z += vector3D.z;
   }
   normalize() {
     let e = this.length();

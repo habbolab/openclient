@@ -6,9 +6,9 @@ var FriendFurniEngravingView = class FriendFurniEngravingView {
   _widget;
   _window = null;
   _disposed = false;
-  constructor(e, t) {
-    this._widget = e;
-    this._stuffData = t;
+  constructor(widget, stuffData) {
+    this._widget = widget;
+    this._stuffData = stuffData;
   }
   get stuffData() {
     return this._stuffData;
@@ -38,23 +38,23 @@ var FriendFurniEngravingView = class FriendFurniEngravingView {
   }
   avatarImageReady(e) {
     if (e === this.stuffData.getValue(3)) {
-      let t = this.widget.engravingWidgetHandler.container?.avatarRenderManager_?.createAvatarImage(
+      let avatarImage = this.widget.engravingWidgetHandler.container?.avatarRenderManager_?.createAvatarImage(
         this.stuffData.getValue(3),
         AvatarScaleType.LARGE,
         null,
         this,
       );
-      this.setAvatarImage("avatar_left", t?.getCroppedImage(AvatarSetType.FULL) ?? null);
+      this.setAvatarImage("avatar_left", avatarImage?.getCroppedImage(AvatarSetType.FULL) ?? null);
     }
     if (e === this.stuffData.getValue(4)) {
-      let t = this.widget.engravingWidgetHandler.container?.avatarRenderManager_?.createAvatarImage(
+      let avatarImage = this.widget.engravingWidgetHandler.container?.avatarRenderManager_?.createAvatarImage(
         this.stuffData.getValue(4),
         AvatarScaleType.LARGE,
         null,
         this,
       );
-      t?.setDirection(AvatarSetType.FULL, 4);
-      this.setAvatarImage("avatar_right", t?.getCroppedImage(AvatarSetType.FULL) ?? null);
+      avatarImage?.setDirection(AvatarSetType.FULL, 4);
+      this.setAvatarImage("avatar_right", avatarImage?.getCroppedImage(AvatarSetType.FULL) ?? null);
     }
   }
   createWindow() {
@@ -68,30 +68,30 @@ var FriendFurniEngravingView = class FriendFurniEngravingView {
       this._window.findChildByName("name_left").caption = this.stuffData.getValue(1);
       this._window.findChildByName("name_right").caption = this.stuffData.getValue(2);
       this._window.findChildByName("date").caption = this.stuffData.getValue(5);
-      let e = this.widget.engravingWidgetHandler.container?.avatarRenderManager_?.createAvatarImage(
+      let avatarImage = this.widget.engravingWidgetHandler.container?.avatarRenderManager_?.createAvatarImage(
         this.stuffData.getValue(3),
         AvatarScaleType.LARGE,
         null,
         this,
       );
-      let t = this.widget.engravingWidgetHandler.container?.avatarRenderManager_?.createAvatarImage(
+      let avatarImage2 = this.widget.engravingWidgetHandler.container?.avatarRenderManager_?.createAvatarImage(
         this.stuffData.getValue(4),
         AvatarScaleType.LARGE,
         null,
         this,
       );
-      if (e != null && !e.isPlaceholder()) {
-        this.setAvatarImage("avatar_left", e.getCroppedImage(AvatarSetType.FULL));
+      if (avatarImage != null && !avatarImage.isPlaceholder()) {
+        this.setAvatarImage("avatar_left", avatarImage.getCroppedImage(AvatarSetType.FULL));
       }
-      if (t != null && !t.isPlaceholder()) {
-        t.setDirection(AvatarSetType.FULL, 4);
-        this.setAvatarImage("avatar_right", t.getCroppedImage(AvatarSetType.FULL));
+      if (avatarImage2 != null && !avatarImage2.isPlaceholder()) {
+        avatarImage2.setDirection(AvatarSetType.FULL, 4);
+        this.setAvatarImage("avatar_right", avatarImage2.getCroppedImage(AvatarSetType.FULL));
       }
     }
   }
-  setAvatarImage(e, t) {
-    let r = this._window?.findChildByName(e);
-    FriendFurniEngravingView.setElementImage(r, t, 0, 0, 0);
+  setAvatarImage(e, bitmapData) {
+    let childByName = this._window?.findChildByName(e);
+    FriendFurniEngravingView.setElementImage(childByName, bitmapData, 0, 0, 0);
   }
   destroyWindow() {
     this._window?.dispose();
@@ -102,24 +102,24 @@ var FriendFurniEngravingView = class FriendFurniEngravingView {
       this.widget.close(this.widget.stuffId);
     }
   }, "windowProc");
-  static setElementImage(e, t, r = 0, a = 0, s = 0) {
-    if (t == null || e == null || e.disposed) return;
-    let o = r > 0 ? r : e.height;
-    let d = (e.width - t.width) / 2 + a;
-    let c = (o - t.height) / 2 + s;
-    if (e.bitmap !== void 0) {
-      let f = e;
+  static setElementImage(windowModel, bitmapData, r = 0, a = 0, s = 0) {
+    if (bitmapData == null || windowModel == null || windowModel.disposed) return;
+    let o = r > 0 ? r : windowModel.height;
+    let d = (windowModel.width - bitmapData.width) / 2 + a;
+    let c = (o - bitmapData.height) / 2 + s;
+    if (windowModel.bitmap !== void 0) {
+      let f = windowModel;
       if (f.bitmap == null || r > 0) {
-        f.bitmap = new BitmapData(e.width, o, true, 0);
+        f.bitmap = new BitmapData(windowModel.width, o, true, 0);
       }
       f.bitmap.fillRect(f.bitmap.rect, 0);
-      f.bitmap.copyPixels(t, t.rect, new FlashPoint(d, c), null, null, false);
-      e.invalidate();
-    } else if (e.setDisplayObject !== void 0) {
-      let f = e;
-      let l = new Bitmap();
-      l.bitmapData = t;
-      f.setDisplayObject(l);
+      f.bitmap.copyPixels(bitmapData, bitmapData.rect, new FlashPoint(d, c), null, null, false);
+      windowModel.invalidate();
+    } else if (windowModel.setDisplayObject !== void 0) {
+      let f = windowModel;
+      let bitmap = new Bitmap();
+      bitmap.bitmapData = bitmapData;
+      f.setDisplayObject(bitmap);
     }
   }
 };

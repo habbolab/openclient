@@ -3,8 +3,8 @@ var WiredUIInputPaths = class {
     __name(this, "WiredUIInputPaths");
   }
   paths = [];
-  constructor(e) {
-    let t = e.readInteger();
-    for (let r = 0; r < t; r++) this.paths.push(e.readString());
+  constructor(wrapper) {
+    let count = wrapper.readInteger();
+    for (let i = 0; i < count; i++) this.paths.push(wrapper.readString());
   }
 };

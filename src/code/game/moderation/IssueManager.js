@@ -1,6 +1,6 @@
 var IssueManager = class IssueManager {
-  constructor(e) {
-    this._moderationManager = e;
+  constructor(moderationManager) {
+    this._moderationManager = moderationManager;
     this._issueBrowser = new IssueBrowser(this, this._moderationManager.windowManager, this._moderationManager.assets);
     this._scoreUpdateFactor = this._moderationManager.getInteger("chf.score.updatefactor", 60);
     this._issueListLimit = this._moderationManager.getInteger("max.call_for_help.results", 200);
@@ -41,10 +41,10 @@ var IssueManager = class IssueManager {
     this._issueBrowser.show();
   }
   pickBundle(e, t, r = false, a = 0) {
-    let s = this._bundles.getValue(e) ?? null;
-    if (s != null) {
-      this.sendPick(s.getIssueIds(), r, a, t);
-      this._pickedIssueIds = this._pickedIssueIds.concat(s.getIssueIds());
+    let value = this._bundles.getValue(e) ?? null;
+    if (value != null) {
+      this.sendPick(value.getIssueIds(), r, a, t);
+      this._pickedIssueIds = this._pickedIssueIds.concat(value.getIssueIds());
     }
   }
   autoPick(e, t = false, r = 0) {
@@ -58,101 +58,106 @@ var IssueManager = class IssueManager {
     }
   }
   releaseAll() {
-    let e = this._moderationManager.sessionDataManager.userId;
+    let userId = this._moderationManager.sessionDataManager.userId;
     let t = [];
     for (let r of this._bundles.getValues())
-      if (r.state === IssueMessageData.STATE_PICKED && r.pickerUserId === e) {
+      if (r.state === IssueMessageData.STATE_PICKED && r.pickerUserId === userId) {
         t = t.concat(r.getIssueIds());
       }
     this.sendRelease(t);
   }
   releaseBundle(e) {
-    let t = this._bundles.getValue(e) ?? null;
-    if (t != null) {
-      this.sendRelease(t.getIssueIds());
+    let value = this._bundles.getValue(e) ?? null;
+    if (value != null) {
+      this.sendRelease(value.getIssueIds());
     }
   }
-  playSound(e) {
-    if (this._issues.getValue(e.issueId) == null) {
+  playSound(issueMessageData) {
+    if (this._issues.getValue(issueMessageData.issueId) == null) {
       if (!this._issueBrowser.isOpen()) {
         this._moderationManager.soundManager.playSound(HabboSoundTypesEnum.SOUND_CALL_FOR_HELP);
       }
     }
   }
-  updateIssue(e) {
-    this._issues.remove(e.issueId);
-    this._issues.add(e.issueId, e);
-    let t = this.getBundleForIssue(e);
-    if (e.state === IssueMessageData.STATE_CLOSED) {
-      this._issues.remove(e.issueId);
+  updateIssue(issueMessageData) {
+    this._issues.remove(issueMessageData.issueId);
+    this._issues.add(issueMessageData.issueId, issueMessageData);
+    let t = this.getBundleForIssue(issueMessageData);
+    if (issueMessageData.state === IssueMessageData.STATE_CLOSED) {
+      this._issues.remove(issueMessageData.issueId);
       return;
     }
     if (t == null) {
       for (let r of this._bundles.getValues())
-        if (r.matches(e)) {
+        if (r.matches(issueMessageData)) {
           t = r;
-          t.updateIssue(e);
-          this._bundleIdsByIssueId.add(e.issueId, t.id);
+          t.updateIssue(issueMessageData);
+          this._bundleIdsByIssueId.add(issueMessageData.issueId, t.id);
           break;
         }
     }
     if (t == null) {
       let r = this._nextBundleId++;
-      t = new IssueBundle(r, e);
-      this._bundleIdsByIssueId.add(e.issueId, r);
+      t = new IssueBundle(r, issueMessageData);
+      this._bundleIdsByIssueId.add(issueMessageData.issueId, r);
       this._bundles.add(r, t);
     }
-    if (this._pickedIssueIds.includes(e.issueId)) {
+    if (this._pickedIssueIds.includes(issueMessageData.issueId)) {
       this.handleBundle(t.id);
       if (
-        this._moderationManager.sessionDataManager.userId !== e.pickerUserId &&
-        e.state === IssueMessageData.STATE_PICKED
+        this._moderationManager.sessionDataManager.userId !== issueMessageData.pickerUserId &&
+        issueMessageData.state === IssueMessageData.STATE_PICKED
       ) {
         this.unhandleBundle(t.id);
       }
     }
-    if (e.state === IssueMessageData.STATE_OPEN) {
-      let r = this.getBundles(IssueManager.BUNDLE_MY);
+    if (issueMessageData.state === IssueMessageData.STATE_OPEN) {
+      let bundles = this.getBundles(IssueManager.BUNDLE_MY);
       let a = false;
       let s = null;
-      for (let d of r)
-        if (d.matches(e, true)) {
+      for (let d of bundles)
+        if (d.matches(issueMessageData, true)) {
           a = true;
           s = d;
           break;
         }
-      let o = this._releasedIssueIds.indexOf(e.issueId);
-      if (o === -1 && a && s != null) {
-        this.sendPick([e.issueId], false, 0, `matches bundle with issue: ${s.getHighestPriorityIssue()?.issueId ?? 0}`);
+      let index = this._releasedIssueIds.indexOf(issueMessageData.issueId);
+      if (index === -1 && a && s != null) {
+        this.sendPick(
+          [issueMessageData.issueId],
+          false,
+          0,
+          `matches bundle with issue: ${s.getHighestPriorityIssue()?.issueId ?? 0}`,
+        );
       } else {
-        if (o >= 0) {
-          this._releasedIssueIds.splice(o, 1);
+        if (index >= 0) {
+          this._releasedIssueIds.splice(index, 1);
         }
       }
     }
     this.updateHandler(t.id);
     this._issueBrowser.update();
   }
-  updateIssueBrowser(e = null) {
+  updateIssueBrowser(event = null) {
     this._issueBrowser.update();
   }
   removeHandler(e) {
     (this._issueHandlers.remove(e) ?? null)?.dispose();
   }
-  addModActionView(e, t) {
-    this._modActionViews.add(e, t);
+  addModActionView(e, modActionCtrl) {
+    this._modActionViews.add(e, modActionCtrl);
   }
   removeModActionView(e) {
     this._modActionViews.remove(e);
   }
   removeIssue(e) {
-    let t = this._bundleIdsByIssueId.getValue(e) ?? 0;
-    if (t !== 0) {
-      let r = this._bundles.getValue(t) ?? null;
-      if (r != null) {
-        r.removeIssue(e);
-        if (r.getIssueCount() === 0) {
-          this._bundles.remove(r.id);
+    let value = this._bundleIdsByIssueId.getValue(e) ?? 0;
+    if (value !== 0) {
+      let value2 = this._bundles.getValue(value) ?? null;
+      if (value2 != null) {
+        value2.removeIssue(e);
+        if (value2.getIssueCount() === 0) {
+          this._bundles.remove(value2.id);
         }
       }
     }
@@ -161,7 +166,7 @@ var IssueManager = class IssueManager {
   }
   getBundles(e) {
     let t = [];
-    let r = this._moderationManager.sessionDataManager.userId;
+    let userId = this._moderationManager.sessionDataManager.userId;
     for (let a of this._bundles.getValues())
       switch (e) {
         case IssueManager.ISSUE_BUNDLE_OPEN:
@@ -170,24 +175,24 @@ var IssueManager = class IssueManager {
           }
           break;
         case IssueManager.BUNDLE_MY:
-          if (a.state === IssueMessageData.STATE_PICKED && a.pickerUserId === r) {
+          if (a.state === IssueMessageData.STATE_PICKED && a.pickerUserId === userId) {
             t.push(a);
           }
           break;
         case IssueManager.ISSUE_BUNDLE_PICKED:
-          if (a.state === IssueMessageData.STATE_PICKED && a.pickerUserId !== r) {
+          if (a.state === IssueMessageData.STATE_PICKED && a.pickerUserId !== userId) {
             t.push(a);
           }
           break;
       }
     return t;
   }
-  handleBundle(e) {
-    let t = this._bundles.getValue(e) ?? null;
-    if (t == null) return;
-    let r = new IssueHandler(
+  handleBundle(event) {
+    let value = this._bundles.getValue(event) ?? null;
+    if (value == null) return;
+    let issueHandler = new IssueHandler(
       this._moderationManager,
-      t,
+      value,
       this._cfhTopics,
       this._windowX,
       this._windowY,
@@ -195,7 +200,7 @@ var IssueManager = class IssueManager {
       this._windowHeight,
     );
     this._moderationManager.windowTracker.show(
-      r,
+      issueHandler,
       null,
       false,
       false,
@@ -206,47 +211,47 @@ var IssueManager = class IssueManager {
       this._windowWidth,
       this._windowHeight,
     );
-    this.removeHandler(e);
-    this._issueHandlers.add(e, r);
-    this._pickedIssueIds = this._pickedIssueIds.filter((a) => !t.contains(a));
+    this.removeHandler(event);
+    this._issueHandlers.add(event, issueHandler);
+    this._pickedIssueIds = this._pickedIssueIds.filter((a) => !value.contains(a));
   }
   unhandleBundle(e) {
     this._issueHandlers.remove(e)?.dispose();
   }
   closeBundle(e, t) {
-    let r = this._bundles.getValue(e) ?? null;
-    if (r != null) {
-      this.sendClose(r.getIssueIds(), t);
+    let value = this._bundles.getValue(e) ?? null;
+    if (value != null) {
+      this.sendClose(value.getIssueIds(), t);
     }
   }
   closeDefaultAction(e, t) {
-    let r = this._bundles.getValue(e) ?? null;
-    if (r == null) return;
-    let a = r.getHighestPriorityIssue()?.issueId ?? 0;
-    let s = r.getIssueIds().filter((o) => o !== a);
-    this.sendCloseDefaultAction(a, s, t);
+    let value = this._bundles.getValue(e) ?? null;
+    if (value == null) return;
+    let issueId = value.getHighestPriorityIssue()?.issueId ?? 0;
+    let s = value.getIssueIds().filter((o) => o !== issueId);
+    this.sendCloseDefaultAction(issueId, s, t);
   }
   requestSanctionData(e, t) {
-    let a = (this._bundles.getValue(e) ?? null)?.getHighestPriorityIssue() ?? null;
-    if (a != null) {
-      this._moderationManager.connection?.send(new ModToolSanctionComposer(a.issueId, -1, t));
+    let highestPriorityIssue = (this._bundles.getValue(e) ?? null)?.getHighestPriorityIssue() ?? null;
+    if (highestPriorityIssue != null) {
+      this._moderationManager.connection?.send(new ModToolSanctionComposer(highestPriorityIssue.issueId, -1, t));
     }
   }
   requestSanctionDataForAccount(e, t) {
     this._moderationManager.connection?.send(new ModToolSanctionComposer(-1, e, t));
   }
-  updateSanctionData(e, t, r) {
-    let a = `${r.name}${r.avatarOnly ? " (avatar) " : " "}`;
-    if (r.sanctionLengthInHours > 24) {
-      a += `${r.sanctionLengthInHours / 24} days`;
+  updateSanctionData(e, t, cfhSanctionTypeData) {
+    let a = `${cfhSanctionTypeData.name}${cfhSanctionTypeData.avatarOnly ? " (avatar) " : " "}`;
+    if (cfhSanctionTypeData.sanctionLengthInHours > 24) {
+      a += `${cfhSanctionTypeData.sanctionLengthInHours / 24} days`;
     } else {
-      a += `${r.sanctionLengthInHours}h`;
+      a += `${cfhSanctionTypeData.sanctionLengthInHours}h`;
     }
-    if (!StringUtil.isEmpty(r.tradeLockInfo)) {
-      a += ` & ${r.tradeLockInfo}`;
+    if (!StringUtil.isEmpty(cfhSanctionTypeData.tradeLockInfo)) {
+      a += ` & ${cfhSanctionTypeData.tradeLockInfo}`;
     }
-    if (!StringUtil.isEmpty(r.machineBanInfo)) {
-      a += ` & ${r.machineBanInfo}`;
+    if (!StringUtil.isEmpty(cfhSanctionTypeData.machineBanInfo)) {
+      a += ` & ${cfhSanctionTypeData.machineBanInfo}`;
     }
     if (e > 0) {
       for (let s of this._bundles.getValues())
@@ -256,12 +261,12 @@ var IssueManager = class IssueManager {
     } else this._modActionViews.getValue(t)?.showDefaultSanction(t, a);
   }
   autoHandle(e) {
-    let t = this._moderationManager.sessionDataManager.userId;
+    let userId = this._moderationManager.sessionDataManager.userId;
     let r = null;
     for (let a of this._bundles.getValues())
       if (
         a.state === IssueMessageData.STATE_PICKED &&
-        a.pickerUserId === t &&
+        a.pickerUserId === userId &&
         a.id !== e &&
         (r == null || a.highestPriority < r.highestPriority)
       ) {
@@ -276,9 +281,9 @@ var IssueManager = class IssueManager {
   issuePickFailed(e) {
     if (e == null) return false;
     let t = false;
-    let r = this._moderationManager.sessionDataManager.userId;
+    let userId = this._moderationManager.sessionDataManager.userId;
     for (let a of e) {
-      if (a.pickerUserId !== -1 && a.pickerUserId !== r) {
+      if (a.pickerUserId !== -1 && a.pickerUserId !== userId) {
         t = true;
       }
       let s = null;
@@ -294,14 +299,14 @@ var IssueManager = class IssueManager {
     }
     return t;
   }
-  setToolPreferences(e, t, r, a) {
-    this._windowX = e;
-    this._windowY = t;
-    this._windowWidth = r;
-    this._windowHeight = a;
+  setToolPreferences(windowX, windowY, windowWidth, windowHeight) {
+    this._windowX = windowX;
+    this._windowY = windowY;
+    this._windowWidth = windowWidth;
+    this._windowHeight = windowHeight;
   }
-  setCfhTopics(e) {
-    this._cfhTopics = e;
+  setCfhTopics(cfhTopics) {
+    this._cfhTopics = cfhTopics;
   }
   getCfhTopics() {
     return this._cfhTopics;
@@ -318,9 +323,9 @@ var IssueManager = class IssueManager {
     }
   }
   getBundleForIssue(e) {
-    let t = this._bundleIdsByIssueId.getValue(e.issueId) ?? 0;
-    if (t === 0) return null;
-    let r = this._bundles.getValue(t) ?? null;
+    let value = this._bundleIdsByIssueId.getValue(e.issueId) ?? 0;
+    if (value === 0) return null;
+    let r = this._bundles.getValue(value) ?? null;
     return r == null
       ? null
       : r.matches(e)

@@ -1,6 +1,6 @@
 var CfhChatEventHandler = class {
-  constructor(e) {
-    this._component = e;
+  constructor(component) {
+    this._component = component;
     this._component?.roomSessionManager?.events?.addEventListener?.(
       RoomSessionChatEvent.ROOM_SESSION_CHAT_EVENT,
       this.onRoomChat,
@@ -22,19 +22,21 @@ var CfhChatEventHandler = class {
     return this._component == null;
   }
   onRoomChat = __name((e) => {
-    let t = this._component;
-    let a = t?.roomSessionManager?.getSession(e.session.roomId)?.userDataManager?.getUserDataByIndex(e.userId);
-    let s = t?.navigator?.enteredGuestRoomData;
+    let component = this._component;
+    let userDataByIndex = component?.roomSessionManager
+      ?.getSession(e.session.roomId)
+      ?.userDataManager?.getUserDataByIndex(e.userId);
+    let enteredGuestRoomData = component?.navigator?.enteredGuestRoomData;
     if (
-      a == null ||
-      a.type !== RoomObjectTypeEnum.OBJECT_TYPE_USER ||
-      s == null ||
-      t?.sessionDataManager?.isBlocked(a.webID)
+      userDataByIndex == null ||
+      userDataByIndex.type !== RoomObjectTypeEnum.OBJECT_TYPE_USER ||
+      enteredGuestRoomData == null ||
+      component?.sessionDataManager?.isBlocked(userDataByIndex.webID)
     )
       return;
-    let o = s.roomName ?? "Unknown Room";
-    if (t?.freeFlowChat?.chatStyleLibrary?.getStyle(e.style)?.isNotification !== true) {
-      t?.chatRegistry.addItem(e.session.roomId, o, a.webID, a.name, e.text);
+    let roomName = enteredGuestRoomData.roomName ?? "Unknown Room";
+    if (component?.freeFlowChat?.chatStyleLibrary?.getStyle(e.style)?.isNotification !== true) {
+      component?.chatRegistry.addItem(e.session.roomId, roomName, userDataByIndex.webID, userDataByIndex.name, e.text);
     }
   }, "onRoomChat");
 };

@@ -13,17 +13,17 @@ var SendSignal = class extends DefaultActionType {
   get inputMode() {
     return DefaultActionType.INPUTS_TYPE_UI_BUILDER;
   }
-  buildInputs(e, t, r) {
-    this._signalOptions = e.createCheckboxGroup(
+  buildInputs(presetManager, wiredStyle, wiredUIBuilder) {
+    this._signalOptions = presetManager.createCheckboxGroup(
       [new CheckboxOptionParam(this.l("signal.split_furni")), new CheckboxOptionParam(this.l("signal.split_users"))],
       this.onChangeCheckbox,
     );
-    r.addElements(e.createSection(this.l("signal.send_options"), this._signalOptions));
+    wiredUIBuilder.addElements(presetManager.createSection(this.l("signal.send_options"), this._signalOptions));
   }
-  onEditStart(e) {
+  onEditStart(triggerable) {
     this._ignoreCheckboxEvents = true;
-    this._signalOptions.get(0).selected = e.getBoolean(0);
-    this._signalOptions.get(1).selected = e.getBoolean(1);
+    this._signalOptions.get(0).selected = triggerable.getBoolean(0);
+    this._signalOptions.get(1).selected = triggerable.getBoolean(1);
     this._ignoreCheckboxEvents = false;
   }
   readIntParamsFromForm() {

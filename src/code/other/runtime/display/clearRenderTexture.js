@@ -1,12 +1,12 @@
-function clearRenderTexture(i) {
-  let e = getApplicationRenderer();
-  if (e == null) return false;
-  let t = new Sprite(Texture.EMPTY);
+function clearRenderTexture(target) {
+  let applicationRenderer = getApplicationRenderer();
+  if (applicationRenderer == null) return false;
+  let sprite = new Sprite(Texture.EMPTY);
   try {
-    e.render({ container: t, target: i, clear: true });
+    applicationRenderer.render({ container: sprite, target, clear: true });
     return true;
   } finally {
-    t.destroy();
+    sprite.destroy();
   }
 }
 __name(clearRenderTexture, "clearRenderTexture");

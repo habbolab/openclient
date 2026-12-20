@@ -9,9 +9,9 @@ var TradeOpenFailedParser = class {
   flush() {
     return true;
   }
-  parse(e) {
-    this._reason = e.readInteger();
-    this._otherUserName = e.readString();
+  parse(wrapper) {
+    this._reason = wrapper.readInteger();
+    this._otherUserName = wrapper.readString();
     return true;
   }
   get reason() {

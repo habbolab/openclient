@@ -1,13 +1,22 @@
 var TextInputParam = class TextInputParam {
-  constructor(e = "", t = 1e3, r = null, a = -1, s = null, o = true, d = null, c = true) {
-    this._initialText = e;
-    this._maxCharacters = t;
-    this._placeholder = r;
-    this._width = a;
-    this._restrict = s;
-    this._editable = o;
-    this._tooltip = d;
-    this._showCharacterLimit = c;
+  constructor(
+    initialText = "",
+    maxCharacters = 1e3,
+    placeholder = null,
+    width = -1,
+    restrict = null,
+    editable = true,
+    tooltip = null,
+    showCharacterLimit = true,
+  ) {
+    this._initialText = initialText;
+    this._maxCharacters = maxCharacters;
+    this._placeholder = placeholder;
+    this._width = width;
+    this._restrict = restrict;
+    this._editable = editable;
+    this._tooltip = tooltip;
+    this._showCharacterLimit = showCharacterLimit;
   }
   static {
     __name(this, "TextInputParam");

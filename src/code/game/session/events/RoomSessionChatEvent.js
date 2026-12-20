@@ -2,28 +2,28 @@ var RoomSessionChatEvent = class RoomSessionChatEvent extends RoomSessionEvent {
   constructor(
     t,
     r,
-    a,
-    s,
-    o = RoomSessionChatEvent.CHAT_TYPE_SPEAK,
-    d = 0,
-    c = null,
-    f = -1,
-    l = RoomChatSettings.CHAT_BUBBLE_WIDTH_NO_OVERRIDE,
-    b = false,
-    _ = null,
-    u = -1,
+    userId,
+    text,
+    chatType = RoomSessionChatEvent.CHAT_TYPE_SPEAK,
+    style = 0,
+    links = null,
+    extraParam = -1,
+    chatBubbleWidthOverride = RoomChatSettings.CHAT_BUBBLE_WIDTH_NO_OVERRIDE,
+    hideUsername = false,
+    location = null,
+    re501caddaed1ec = -1,
   ) {
     super(t, r, false, false);
-    this._userId = a;
-    this._text = s;
-    this._chatType = o;
-    this._style = d;
-    this._links = c;
-    this._extraParam = f;
-    this._chatBubbleWidthOverride = l;
-    this._hideUsername = b;
-    this._location = _;
-    this._re501caddaed1ec = u;
+    this._userId = userId;
+    this._text = text;
+    this._chatType = chatType;
+    this._style = style;
+    this._links = links;
+    this._extraParam = extraParam;
+    this._chatBubbleWidthOverride = chatBubbleWidthOverride;
+    this._hideUsername = hideUsername;
+    this._location = location;
+    this._re501caddaed1ec = re501caddaed1ec;
   }
   static {
     __name(this, "RoomSessionChatEvent");

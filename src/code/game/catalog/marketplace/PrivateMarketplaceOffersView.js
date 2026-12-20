@@ -1,7 +1,7 @@
 var PrivateMarketplaceOffersView = class PrivateMarketplaceOffersView {
-  constructor(e, t) {
-    this._catalog = e;
-    this._marketplace = t;
+  constructor(catalog, marketplace) {
+    this._catalog = catalog;
+    this._marketplace = marketplace;
   }
   static {
     __name(this, "PrivateMarketplaceOffersView");
@@ -20,8 +20,8 @@ var PrivateMarketplaceOffersView = class PrivateMarketplaceOffersView {
   open(e, t, r) {
     if (this._panel?.parent !== e) {
       this.close();
-      let a = this._catalog.assets.getAssetByName("private_marketplace_offers");
-      let s = a instanceof XmlAsset ? a.content : null;
+      let assetByName = this._catalog.assets.getAssetByName("private_marketplace_offers");
+      let s = assetByName instanceof XmlAsset ? assetByName.content : null;
       let o = s == null ? null : this._catalog.windowManager?.buildFromXML(s);
       if (!(o instanceof ContainerController)) {
         o?.dispose();
@@ -36,26 +36,26 @@ var PrivateMarketplaceOffersView = class PrivateMarketplaceOffersView {
         this.close();
         return false;
       }
-      let d = o.findChildByName("refresh");
-      if (d != null) {
-        d.caption = this.text("generic.refresh", "Refresh");
-        d.addEventListener(WindowMouseEvent.CLICK, () => this.request(this._direction));
+      let childByName = o.findChildByName("refresh");
+      if (childByName != null) {
+        childByName.caption = this.text("generic.refresh", "Refresh");
+        childByName.addEventListener(WindowMouseEvent.CLICK, () => this.request(this._direction));
       }
-      let c = o.findChildByName("recall_all_button");
-      if (c != null) {
-        c.caption = this.text("shop.marketplace.recall.all.button", "Recall all");
-        c.addEventListener(WindowMouseEvent.CLICK, () => this.recallOffer("all", c));
+      let childByName2 = o.findChildByName("recall_all_button");
+      if (childByName2 != null) {
+        childByName2.caption = this.text("shop.marketplace.recall.all.button", "Recall all");
+        childByName2.addEventListener(WindowMouseEvent.CLICK, () => this.recallOffer("all", childByName2));
       }
       this.setupSearch(o);
-      let f = o.findChildByName("price_sort");
-      if (f instanceof DropMenuController) {
-        f.populate([
+      let childByName3 = o.findChildByName("price_sort");
+      if (childByName3 instanceof DropMenuController) {
+        childByName3.populate([
           this.text("shop.marketplace.sort.label", "Sort by:"),
           this.text("shop.marketplace.highest.price", "Most expensive"),
           this.text("shop.marketplace.lowest.price", "Least expensive"),
         ]);
-        f.selection = 0;
-        f.addEventListener(WindowEvent.WINDOW_EVENT_SELECTED, () => this.render());
+        childByName3.selection = 0;
+        childByName3.addEventListener(WindowEvent.WINDOW_EVENT_SELECTED, () => this.render());
       }
     }
     this.request(t);
@@ -66,11 +66,11 @@ var PrivateMarketplaceOffersView = class PrivateMarketplaceOffersView {
     for (let { timeout: e } of this._purchasePending.values()) clearTimeout(e);
     this._purchasePending.clear();
   }
-  setOffers(e, t) {
+  setOffers(e, offers) {
     if (this._panel != null && this._direction === e) {
       clearTimeout(this._loadTimeout);
       this._listLoadFailed = false;
-      this._offers = t;
+      this._offers = offers;
       this.render();
     }
   }
@@ -112,40 +112,40 @@ var PrivateMarketplaceOffersView = class PrivateMarketplaceOffersView {
     }
   }
   setupSearch(e) {
-    let t = e.findChildByName("search_input");
-    let r = e.findChildByName("search_button");
-    let a = e.findChildByName("clear_search");
-    if (!(t instanceof TextFieldController) || r == null || a == null) return;
+    let childByName = e.findChildByName("search_input");
+    let childByName2 = e.findChildByName("search_button");
+    let childByName3 = e.findChildByName("clear_search");
+    if (!(childByName instanceof TextFieldController) || childByName2 == null || childByName3 == null) return;
     let s = __name(() => {
-      this._query = t.text.trim().toLowerCase();
-      a.visible = t.text.length > 0;
+      this._query = childByName.text.trim().toLowerCase();
+      childByName3.visible = childByName.text.length > 0;
       this.render();
     }, "apply");
-    r.caption = this.text("generic.search", "Search");
-    r.addEventListener(WindowMouseEvent.CLICK, s);
-    t.addEventListener(WindowKeyboardEvent.WINDOW_EVENT_KEY_DOWN, (o) => {
+    childByName2.caption = this.text("generic.search", "Search");
+    childByName2.addEventListener(WindowMouseEvent.CLICK, s);
+    childByName.addEventListener(WindowKeyboardEvent.WINDOW_EVENT_KEY_DOWN, (o) => {
       if (o instanceof WindowKeyboardEvent && o.keyCode === Keyboard.ENTER) {
         s();
       }
     });
-    t.addEventListener(WindowEvent.WINDOW_EVENT_CHANGE, () => {
-      a.visible = t.text.length > 0;
-      if (!a.visible && this._query !== "") {
+    childByName.addEventListener(WindowEvent.WINDOW_EVENT_CHANGE, () => {
+      childByName3.visible = childByName.text.length > 0;
+      if (!childByName3.visible && this._query !== "") {
         s();
       }
     });
-    a.addEventListener(WindowMouseEvent.CLICK, () => {
-      t.text = "";
+    childByName3.addEventListener(WindowMouseEvent.CLICK, () => {
+      childByName.text = "";
       s();
     });
   }
-  request(e) {
+  request(direction) {
     clearTimeout(this._loadTimeout);
-    this._direction = e;
+    this._direction = direction;
     this._offers = null;
     let t =
       this._catalog.connection?.send(
-        e === "received"
+        direction === "received"
           ? new GetReceivedPrivateMarketplaceOffersMessageComposer()
           : new GetSentPrivateMarketplaceOffersMessageComposer(),
       ) === true;
@@ -159,19 +159,19 @@ var PrivateMarketplaceOffersView = class PrivateMarketplaceOffersView {
     this.render();
   }
   render() {
-    let e = this.list;
-    let t = this._rowTemplate;
-    if (e == null || t == null || this._panel == null) return;
-    e.destroyListItems();
+    let list = this.list;
+    let rowTemplate = this._rowTemplate;
+    if (list == null || rowTemplate == null || this._panel == null) return;
+    list.destroyListItems();
     let r = this._direction === "sent";
-    let a = this._panel.findChildByName("price_sort");
+    let childByName = this._panel.findChildByName("price_sort");
     let s = this._offers ?? [];
-    if (!r && a instanceof DropMenuController && a.selection > 0) {
-      let d = a.selection === 2;
+    if (!r && childByName instanceof DropMenuController && childByName.selection > 0) {
+      let d = childByName.selection === 2;
       s = [...s].sort((c, f) => (d ? c.price - f.price : f.price - c.price));
     }
     for (let d of s) {
-      let c = new MarketPlaceOfferData(
+      let marketPlaceOfferData = new MarketPlaceOfferData(
         d.offerId,
         d.furniId,
         d.furniType,
@@ -184,25 +184,31 @@ var PrivateMarketplaceOffersView = class PrivateMarketplaceOffersView {
         d.isUsable,
         d.isUsed,
       );
-      let f = this._catalog.localization;
+      let localization = this._catalog.localization;
       let l =
-        this.text(this._marketplace.getNameLocalizationKey(c), "") ||
+        this.text(this._marketplace.getNameLocalizationKey(marketPlaceOfferData), "") ||
         localizeWithParameter(
-          f,
+          localization,
           "catalog.marketplace.private.unknown_furni",
           "Furniture #%id%",
           "id",
           String(d.furniId),
         );
       let b = r ? d.targetAvatarId : d.ownerAvatarId;
-      let _ =
+      let name =
         this._catalog.friendList?.getFriend(b)?.name ??
-        localizeWithParameter(f, "catalog.marketplace.private.unknown_habbo", "Habbo #%id%", "id", String(b));
+        localizeWithParameter(
+          localization,
+          "catalog.marketplace.private.unknown_habbo",
+          "Habbo #%id%",
+          "id",
+          String(b),
+        );
       if (this._query !== "") {
-        let T = this.text(this._marketplace.getDescriptionLocalizationKey(c), "");
-        if (!`${l} ${T} ${_}`.toLowerCase().includes(this._query)) continue;
+        let T = this.text(this._marketplace.getDescriptionLocalizationKey(marketPlaceOfferData), "");
+        if (!`${l} ${T} ${name}`.toLowerCase().includes(this._query)) continue;
       }
-      let u = t.clone();
+      let u = rowTemplate.clone();
       if (!(u instanceof ContainerController)) {
         u.dispose();
         continue;
@@ -211,43 +217,43 @@ var PrivateMarketplaceOffersView = class PrivateMarketplaceOffersView {
         ? this.text("shop.marketplace.offered_to.label", "Offered to:")
         : this.text("shop.marketplace.offered_by.label", "Offered by:");
       this.setCaption(u, "item_name", l);
-      this.setCaption(u, "item_desc", `${p} ${_}`);
+      this.setCaption(u, "item_desc", `${p} ${name}`);
       this.setCaption(
         u,
         "item_price",
         localizeWithParameter(
-          f,
+          localization,
           "catalog.marketplace.offer.price_own_item",
           "Price: %price% Credits",
           "price",
           String(d.price),
         ),
       );
-      let m = u.findChildByName("more_button");
-      if (m != null) {
-        m.visible = false;
+      let childByName = u.findChildByName("more_button");
+      if (childByName != null) {
+        childByName.visible = false;
       }
-      let v = u.findChildByName("offer_count");
-      if (v != null) {
-        v.visible = d.status === PrivateMarketplaceOffersView.OPEN;
-        if (v.visible) {
-          v.caption = formatMarketplaceOfferTimeLeft(d.timeLeftMinutes, this._catalog.localization);
+      let childByName2 = u.findChildByName("offer_count");
+      if (childByName2 != null) {
+        childByName2.visible = d.status === PrivateMarketplaceOffersView.OPEN;
+        if (childByName2.visible) {
+          childByName2.caption = formatMarketplaceOfferTimeLeft(d.timeLeftMinutes, this._catalog.localization);
         }
       }
-      let w = u.findChildByName("item_desc");
-      if (w != null) {
-        w.visible = true;
-        w.y = 19;
+      let childByName3 = u.findChildByName("item_desc");
+      if (childByName3 != null) {
+        childByName3.visible = true;
+        childByName3.y = 19;
       }
       let I = u.findChildByName("item_usage_state");
       if (I != null) {
-        I.y = v?.visible ? v.y + 12 : 42;
+        I.y = childByName2?.visible ? childByName2.y + 12 : 42;
         if (d.isUsable) {
           u.height = Math.max(u.height, I.bottom + 1);
         }
       }
-      updateItemUsageState(u, c, this._catalog.localization);
-      updateMarketplaceItemOverlays(u, c);
+      updateItemUsageState(u, marketPlaceOfferData, this._catalog.localization);
+      updateMarketplaceItemOverlays(u, marketPlaceOfferData);
       let C = u.findChildByName("buy_button");
       if (C != null) {
         C.width = 75;
@@ -260,7 +266,7 @@ var PrivateMarketplaceOffersView = class PrivateMarketplaceOffersView {
             if (r) {
               this.recallOffer(d.offerId, C);
             } else {
-              this.buyPrivateOffer(c, C);
+              this.buyPrivateOffer(marketPlaceOfferData, C);
             }
           });
         } else {
@@ -271,8 +277,8 @@ var PrivateMarketplaceOffersView = class PrivateMarketplaceOffersView {
           C.disable();
         }
       }
-      e.addListItem(u);
-      let W = PooledChatBubble(this._catalog.roomEngine, c, {
+      list.addListItem(u);
+      let W = PooledChatBubble(this._catalog.roomEngine, marketPlaceOfferData, {
         imageReady(T, k) {
           if (!u.disposed) {
             drawMarketplaceItemImage(u, k);
@@ -286,38 +292,38 @@ var PrivateMarketplaceOffersView = class PrivateMarketplaceOffersView {
         W.data.dispose();
       }
     }
-    e.visible = e.numListItems > 0;
-    let o = Math.min(t.width, e.visibleRegion.width);
-    this.layoutToolbar(this._panel, e.numListItems, e.x + o);
-    for (let d = 0; d < e.numListItems; d++) {
-      let c = e.getListItemAt(d);
+    list.visible = list.numListItems > 0;
+    let o = Math.min(rowTemplate.width, list.visibleRegion.width);
+    this.layoutToolbar(this._panel, list.numListItems, list.x + o);
+    for (let i = 0; i < list.numListItems; i++) {
+      let c = list.getListItemAt(i);
       if (c == null) continue;
       c.width = o;
-      let f = c.findChildByName("buy_button");
-      if (f != null) {
+      let childByName = c.findChildByName("buy_button");
+      if (childByName != null) {
         let l = c.findChildByName("image_container")?.x ?? 0;
-        f.x = c.width - f.width - l;
-        f.y = Math.floor((c.height - f.height) / 2);
+        childByName.x = c.width - childByName.width - l;
+        childByName.y = Math.floor((c.height - childByName.height) / 2);
         for (let b of ["item_name", "item_desc", "item_price", "item_usage_state", "offer_count"]) {
-          let _ = c.findChildByName(b);
-          if (_ instanceof TextController) {
-            _.autoSize = "none";
-            _.width = Math.max(0, f.x - _.x - l);
-            _.overflowReplace = "...";
+          let childByName2 = c.findChildByName(b);
+          if (childByName2 instanceof TextController) {
+            childByName2.autoSize = "none";
+            childByName2.width = Math.max(0, childByName.x - childByName2.x - l);
+            childByName2.overflowReplace = "...";
           }
         }
       }
     }
-    e.arrangeListItems();
+    list.arrangeListItems();
   }
   layoutToolbar(e, t, r) {
-    let a = e.findChildByName("refresh");
-    let s = e.findChildByName("search_button");
-    let o = e.findChildByName("search_border");
-    if (a != null && s != null && o != null) {
-      a.x = r - a.width;
-      s.x = a.x - s.width - 6;
-      o.width = s.x - 6;
+    let childByName = e.findChildByName("refresh");
+    let childByName2 = e.findChildByName("search_button");
+    let childByName3 = e.findChildByName("search_border");
+    if (childByName != null && childByName2 != null && childByName3 != null) {
+      childByName.x = r - childByName.width;
+      childByName2.x = childByName.x - childByName2.width - 6;
+      childByName3.width = childByName2.x - 6;
     }
     let d = this._direction === "sent";
     let c = e.findChildByName("recall_all_button");
@@ -465,17 +471,17 @@ var PrivateMarketplaceOffersView = class PrivateMarketplaceOffersView {
     }
   }
   get list() {
-    let e = this._panel?.findChildByName("offers");
-    return e instanceof ScrollableItemListWindow ? e : null;
+    let childByName = this._panel?.findChildByName("offers");
+    return childByName instanceof ScrollableItemListWindow ? childByName : null;
   }
   setCaption(e, t, r) {
-    let a = e.findChildByName(t);
-    if (a != null) {
-      a.caption = r;
+    let childByName = e.findChildByName(t);
+    if (childByName != null) {
+      childByName.caption = r;
     }
   }
   text(e, t) {
-    let r = this._catalog.localization?.getLocalization(e, t);
-    return r && r !== e ? r : t;
+    let localization = this._catalog.localization?.getLocalization(e, t);
+    return localization && localization !== e ? localization : t;
   }
 };

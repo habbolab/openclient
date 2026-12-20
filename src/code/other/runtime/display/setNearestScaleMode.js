@@ -1,9 +1,9 @@
 function setNearestScaleMode(i) {
-  let e = i?.source;
-  if (e != null) {
-    e.scaleMode = "nearest";
-    if (e.style != null) {
-      e.style.scaleMode = "nearest";
+  let source = i?.source;
+  if (source != null) {
+    source.scaleMode = "nearest";
+    if (source.style != null) {
+      source.style.scaleMode = "nearest";
     }
   }
 }

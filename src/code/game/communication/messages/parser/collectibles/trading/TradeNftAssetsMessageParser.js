@@ -15,13 +15,13 @@ var TradeNftAssetsMessageParser = class {
     this._theirItems = null;
     return true;
   }
-  parse(e) {
+  parse(wrapper) {
     this._myItems = [];
-    let t = e.readInteger();
-    for (let r = 0; r < t; r++) this._myItems.push(new TradeNftItem(e));
+    let count = wrapper.readInteger();
+    for (let i = 0; i < count; i++) this._myItems.push(new TradeNftItem(wrapper));
     this._theirItems = [];
-    t = e.readInteger();
-    for (let r = 0; r < t; r++) this._theirItems.push(new TradeNftItem(e));
+    count = wrapper.readInteger();
+    for (let i = 0; i < count; i++) this._theirItems.push(new TradeNftItem(wrapper));
     return true;
   }
 };

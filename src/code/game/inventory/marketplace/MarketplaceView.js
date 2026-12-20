@@ -1,11 +1,11 @@
 var MarketplaceView = class MarketplaceView {
-  constructor(e, t, r, a, s, o) {
-    this._model = e;
-    this._windowManager = t;
-    this._assetSource = r;
-    this._roomEngine = a;
-    this._localization = s;
-    this._inventoryComponent = o;
+  constructor(model, windowManager, assetSource, roomEngine, localization, inventoryComponent) {
+    this._model = model;
+    this._windowManager = windowManager;
+    this._assetSource = assetSource;
+    this._roomEngine = roomEngine;
+    this._localization = localization;
+    this._inventoryComponent = inventoryComponent;
   }
   static {
     __name(this, "MarketplaceView");
@@ -39,9 +39,9 @@ var MarketplaceView = class MarketplaceView {
     this._confirmWindow?.bringToFront();
   }
   _r96d92c9a324430() {
-    let e = this._confirmWindow;
+    let confirmWindow = this._confirmWindow;
     this._confirmWindow = null;
-    e?.dispose();
+    confirmWindow?.dispose();
     this.disposeView();
   }
   _r89fe87adf7598a(e, t) {
@@ -55,19 +55,19 @@ var MarketplaceView = class MarketplaceView {
       this._view.center();
     }
   }
-  showMakeOffer(e, t) {
-    this.showOffer(e, t, "make_marketplace_offer_xml", true);
+  showMakeOffer(furnitureItem, t) {
+    this.showOffer(furnitureItem, t, "make_marketplace_offer_xml", true);
   }
   showMakeNftOffer(e) {
     this.showOffer(e, 1, "make_nft_marketplace_offer_xml", false);
   }
-  showOffer(e, t, r, a) {
+  showOffer(e, t, r, amountEnabled) {
     if (
       e == null ||
       this._localization == null ||
       this._roomEngine == null ||
       this._model == null ||
-      ((this._amountEnabled = a),
+      ((this._amountEnabled = amountEnabled),
       (this._offerPrice = Math.max(1, Math.trunc(t))),
       (this._recipients = []),
       this._amountEnabled &&
@@ -77,14 +77,14 @@ var MarketplaceView = class MarketplaceView {
     )
       return;
     this.showNoCredits();
-    let s = this._view.findChildByName("price_input");
-    if (s != null) {
-      s.restrict = "0-9";
+    let childByName = this._view.findChildByName("price_input");
+    if (childByName != null) {
+      childByName.restrict = "0-9";
     }
-    let o = this._view.findChildByName("amount_input");
-    if (this._amountEnabled && o != null) {
-      o.restrict = "0-9";
-      o.text = "1";
+    let childByName2 = this._view.findChildByName("amount_input");
+    if (this._amountEnabled && childByName2 != null) {
+      childByName2.restrict = "0-9";
+      childByName2.text = "1";
     }
     this.checkPrice();
     this._localization.registerParameter(
@@ -130,47 +130,47 @@ var MarketplaceView = class MarketplaceView {
     this._view.center();
     this.resetPriceStats();
     if (e.stuffData.uniqueSerialNumber > 0) {
-      let b = this._view.findChildByName("unique_item_overlay_widget");
-      if (b?.widget != null) {
-        b.visible = true;
-        let _ = b.widget;
-        _.serialNumber = e.stuffData.uniqueSerialNumber;
-        _.seriesSize = e.stuffData.uniqueSeriesSize;
+      let childByName = this._view.findChildByName("unique_item_overlay_widget");
+      if (childByName?.widget != null) {
+        childByName.visible = true;
+        let widget = childByName.widget;
+        widget.serialNumber = e.stuffData.uniqueSerialNumber;
+        widget.seriesSize = e.stuffData.uniqueSeriesSize;
       }
     }
     if (e.stuffData.rarityLevel >= 0) {
-      let b = this._view.findChildByName("rarity_item_overlay_widget");
-      if (b?.widget != null) {
-        b.visible = true;
-        let _ = b.widget;
-        _.rarityLevel = e.stuffData.rarityLevel;
+      let childByName = this._view.findChildByName("rarity_item_overlay_widget");
+      if (childByName?.widget != null) {
+        childByName.visible = true;
+        let widget = childByName.widget;
+        widget.rarityLevel = e.stuffData.rarityLevel;
       }
     }
   }
   showNoCredits() {
-    let e = this._view?.findChildByName("offer_recipient");
-    let t = this._view?.findChildByName("recipient_search");
-    if (!(e instanceof DropMenuController) || !t || !this._localization) return;
+    let childByName = this._view?.findChildByName("offer_recipient");
+    let childByName2 = this._view?.findChildByName("recipient_search");
+    if (!(childByName instanceof DropMenuController) || !childByName2 || !this._localization) return;
     let r = [...(this._inventoryComponent?.friendList?.getFriends() ?? [])].sort((c, f) =>
       c.name.localeCompare(f.name),
     );
-    let a = this._localization.getLocalization("shop.marketplace.public.offer", "Public offer");
-    let s = this._localization.getLocalization("sellinmarketplace.select_friend", "Select a friend");
-    let o = this._localization.getLocalization("friendlist.search.nofriendsfound", "No friends found");
+    let localization = this._localization.getLocalization("shop.marketplace.public.offer", "Public offer");
+    let localization2 = this._localization.getLocalization("sellinmarketplace.select_friend", "Select a friend");
+    let localization3 = this._localization.getLocalization("friendlist.search.nofriendsfound", "No friends found");
     let d = __name((c) => {
-      let f = this._recipients[e.selection];
-      let l = t.text.trim().toLowerCase();
+      let f = this._recipients[childByName.selection];
+      let l = childByName2.text.trim().toLowerCase();
       let b = r.filter((p) => p.name.toLowerCase().includes(l));
       let _ = b.find((p) => p.name.toLowerCase() === l);
       let u = (_ ? [_, ...b.filter((p) => p.id !== _.id)] : b).slice(0, MarketplaceView.MAX_RECIPIENT_OPTIONS);
       this._recipients = l ? u : [null, ...u];
-      e.caption = this._recipients.length ? s : o;
-      e.populate(this._recipients.map((p) => p?.name ?? a));
-      e.selection = c ? 0 : this._recipients.findIndex((p) => p === f);
+      childByName.caption = this._recipients.length ? localization2 : localization3;
+      childByName.populate(this._recipients.map((p) => p?.name ?? localization));
+      childByName.selection = c ? 0 : this._recipients.findIndex((p) => p === f);
     }, "updateRecipientOptions");
-    e.addEventListener(WindowEvent.WINDOW_EVENT_SELECTED, () => {
-      let c = this._recipients[e.selection];
-      let f = e.caption;
+    childByName.addEventListener(WindowEvent.WINDOW_EVENT_SELECTED, () => {
+      let c = this._recipients[childByName.selection];
+      let f = childByName.caption;
       if (c === null) {
         f = "${inventory.marketplace.make_offer.expiration_info_days}";
       }
@@ -181,7 +181,7 @@ var MarketplaceView = class MarketplaceView {
       this.checkPrice();
     });
     d(true);
-    t.addEventListener(WindowEvent.WINDOW_EVENT_CHANGE, () => d(false));
+    childByName2.addEventListener(WindowEvent.WINDOW_EVENT_CHANGE, () => d(false));
   }
   showNotEnoughCredits(e) {
     this._localization?.registerParameter("inventory.marketplace.no_credits.info", "price", String(e));
@@ -199,20 +199,33 @@ var MarketplaceView = class MarketplaceView {
   showAlert(e, t) {
     this._windowManager?.alert(e, t, 0, (r) => r?.dispose());
   }
-  updateItemStats(e, t) {
-    if (this._view == null || this._localization == null || e == null) return;
-    this._suggestedPrice = e.suggestedPrice;
-    this.updatePriceStatLine("average_price", "inventory.marketplace.make_offer.average_price", e.averagePrice, t);
-    this.updatePriceStatLine("lowest_price", "inventory.marketplace.make_offer.lowest_price", e.lowestCurrentPrice);
-    this.updatePriceStatLine("suggested_price", "inventory.marketplace.make_offer.suggested_price", e.suggestedPrice);
-    let r = this._view.findChildByName("copy_suggested_price_button");
-    if (r != null) {
-      r.visible = e.suggestedPrice > 0;
+  updateItemStats(marketplaceItemStats, t) {
+    if (this._view == null || this._localization == null || marketplaceItemStats == null) return;
+    this._suggestedPrice = marketplaceItemStats.suggestedPrice;
+    this.updatePriceStatLine(
+      "average_price",
+      "inventory.marketplace.make_offer.average_price",
+      marketplaceItemStats.averagePrice,
+      t,
+    );
+    this.updatePriceStatLine(
+      "lowest_price",
+      "inventory.marketplace.make_offer.lowest_price",
+      marketplaceItemStats.lowestCurrentPrice,
+    );
+    this.updatePriceStatLine(
+      "suggested_price",
+      "inventory.marketplace.make_offer.suggested_price",
+      marketplaceItemStats.suggestedPrice,
+    );
+    let childByName = this._view.findChildByName("copy_suggested_price_button");
+    if (childByName != null) {
+      childByName.visible = marketplaceItemStats.suggestedPrice > 0;
     }
   }
-  imageReady(e, t) {
+  imageReady(e, bitmapData) {
     if (this._marketplaceViewPendingImageId === e) {
-      this.setFurniImage(t);
+      this.setFurniImage(bitmapData);
     }
   }
   imageFailed(e) {}
@@ -222,38 +235,38 @@ var MarketplaceView = class MarketplaceView {
       this._view = null;
     }
   }
-  setFurniImage(e) {
-    if (e == null || this._view == null) return;
-    let t = this._view.findChildByName("furni_image");
-    if (t == null) return;
-    let r = new BitmapData(t.width, t.height, true, 0);
-    let a = (r.width - e.width) * 0.5;
-    let s = (r.height - e.height) * 0.5;
-    r.draw(e, new FlashMatrix(1, 0, 0, 1, a, s));
-    t.bitmap = r;
+  setFurniImage(bitmapData) {
+    if (bitmapData == null || this._view == null) return;
+    let childByName = this._view.findChildByName("furni_image");
+    if (childByName == null) return;
+    let bitmapData2 = new BitmapData(childByName.width, childByName.height, true, 0);
+    let a = (bitmapData2.width - bitmapData.width) * 0.5;
+    let s = (bitmapData2.height - bitmapData.height) * 0.5;
+    bitmapData2.draw(bitmapData, new FlashMatrix(1, 0, 0, 1, a, s));
+    childByName.bitmap = bitmapData2;
   }
   setText(e, t) {
-    let r = this._view?.findChildByName(e);
-    if (r != null) {
-      r.text = t;
+    let childByName = this._view?.findChildByName(e);
+    if (childByName != null) {
+      childByName.text = t;
     }
   }
   showConfirmation(e, t, r) {
     if (this._localization == null || this._windowManager == null || this._model == null || this._confirmWindow != null)
       return;
-    let a = this._model.isNftOffer;
+    let isNftOffer = this._model.isNftOffer;
     let s = this.calculateFinalPrice(e);
     let o = "inventory.marketplace.confirm_offer.info";
     let d = s;
     let c;
-    let f = this._localization.getLocalization(
-      a ? "inventory.marketplace.currency.emeralds" : "catalog.marketplace.offer.credits",
+    let localization = this._localization.getLocalization(
+      isNftOffer ? "inventory.marketplace.currency.emeralds" : "catalog.marketplace.offer.credits",
     );
     if (this._amountEnabled && t > 1) {
       o = "inventory.marketplace.confirm_offer.info.multiple";
       d = e;
     }
-    if (a) {
+    if (isNftOffer) {
       o = "inventory.marketplace.confirm_offer.info.emeralds";
     }
     if (t > 1) {
@@ -269,7 +282,7 @@ var MarketplaceView = class MarketplaceView {
         "total",
         String(s * t),
         "currency",
-        f,
+        localization,
       );
     } else {
       c = this._localization.getLocalizationWithParams(
@@ -280,7 +293,7 @@ var MarketplaceView = class MarketplaceView {
         "price",
         String(d),
         "currency",
-        f,
+        localization,
       );
     }
     if (r != null) {
@@ -289,19 +302,19 @@ var MarketplaceView = class MarketplaceView {
 
 ` + this.getOfferedToText(r.name);
     }
-    let l = this._localization.getLocalization(
+    let localization2 = this._localization.getLocalization(
       "inventory.marketplace.confirm_offer.title",
       "inventory.marketplace.confirm_offer.title",
     );
     let b = r?.id ?? null;
-    this._confirmWindow = this._windowManager.confirm(l, c, 0, (_, u) => {
+    this._confirmWindow = this._windowManager.confirm(localization2, c, 0, (_, u) => {
       if (!(_ == null || _ !== this._confirmWindow || this._model == null)) {
         this._confirmWindow = null;
         _.dispose();
         if (u?.type !== WindowEvent.WINDOW_EVENT_OK) {
           this._model.releaseItems();
         } else {
-          if (a) {
+          if (isNftOffer) {
             this._model.makeNftOffer(e);
           } else {
             this._model.makeOffer(e, t, b);
@@ -317,13 +330,13 @@ var MarketplaceView = class MarketplaceView {
     return `${this._localization?.getLocalization("shop.marketplace.offered_to.label", "Offered to:") ?? "Offered to:"} ${e}`;
   }
   createWindow(e) {
-    let r = this._assetSource?.getAssetByName(e)?.content;
-    return r == null ? null : (this._windowManager?.buildFromXML(r) ?? null);
+    let content = this._assetSource?.getAssetByName(e)?.content;
+    return content == null ? null : (this._windowManager?.buildFromXML(content) ?? null);
   }
-  clickHandler(e, t) {
-    if (!(e == null || t == null || this._model == null)) {
-      if (e.type === WindowMouseEvent.CLICK)
-        switch (t.name) {
+  clickHandler(windowEvent, windowModel) {
+    if (!(windowEvent == null || windowModel == null || this._model == null)) {
+      if (windowEvent.type === WindowMouseEvent.CLICK)
+        switch (windowModel.name) {
           case "buy_tokens_button":
             this._model.buyMarketplaceTokens();
             this.disposeView();
@@ -335,13 +348,14 @@ var MarketplaceView = class MarketplaceView {
             this._model.releaseItems();
             break;
           case "make_offer_button": {
-            let r = this._view?.findChildByName("price_input");
-            if (r != null) {
-              let a = Number.parseInt(r.text, 10);
+            let childByName = this._view?.findChildByName("price_input");
+            if (childByName != null) {
+              let a = Number.parseInt(childByName.text, 10);
               let s = this._amountEnabled ? this.parseOfferAmount() : 1;
-              let o = this._view?.findChildByName("offer_recipient");
-              if (o instanceof DropMenuController && o.selection < 0) return;
-              let d = o instanceof DropMenuController ? (this._recipients[o.selection] ?? null) : null;
+              let childByName2 = this._view?.findChildByName("offer_recipient");
+              if (childByName2 instanceof DropMenuController && childByName2.selection < 0) return;
+              let d =
+                childByName2 instanceof DropMenuController ? (this._recipients[childByName2.selection] ?? null) : null;
               this.showConfirmation(a, s, d);
             }
             this.disposeView();
@@ -349,10 +363,10 @@ var MarketplaceView = class MarketplaceView {
           }
           case "copy_suggested_price_button":
             if (this._suggestedPrice > 0) {
-              let r = this._view?.findChildByName("price_input");
-              if (r != null) {
-                r.text = String(this._suggestedPrice);
-                globalThis.navigator?.clipboard?.writeText(r.text).catch(() => {});
+              let childByName = this._view?.findChildByName("price_input");
+              if (childByName != null) {
+                childByName.text = String(this._suggestedPrice);
+                globalThis.navigator?.clipboard?.writeText(childByName.text).catch(() => {});
                 this.checkPrice();
               }
             }
@@ -362,7 +376,10 @@ var MarketplaceView = class MarketplaceView {
             this.openCreditsPage();
             break;
         }
-      if (e.type === WindowEvent.WINDOW_EVENT_CHANGE && (t.name === "price_input" || t.name === "amount_input")) {
+      if (
+        windowEvent.type === WindowEvent.WINDOW_EVENT_CHANGE &&
+        (windowModel.name === "price_input" || windowModel.name === "amount_input")
+      ) {
         this.checkPrice();
       }
     }
@@ -380,44 +397,44 @@ var MarketplaceView = class MarketplaceView {
   }
   checkPrice() {
     if (this._view == null || this._model == null) return;
-    let e = this._view.findChildByName("price_input");
-    if (e == null) return;
-    let t = Number.parseInt(e.text, 10);
+    let childByName = this._view.findChildByName("price_input");
+    if (childByName == null) return;
+    let t = Number.parseInt(childByName.text, 10);
     if (Number.isNaN(t)) {
       t = 0;
     }
     if (t > this._model.offerMaxPrice) {
-      e.text = String(this._model.offerMaxPrice);
+      childByName.text = String(this._model.offerMaxPrice);
       t = this._model.offerMaxPrice;
     }
     if (this._amountEnabled) {
       this.parseOfferAmount();
     }
     let r = this.calculateFinalPrice(t);
-    let a = this._view.findChildByName("make_offer_button");
-    let s = this._view.findChildByName("final_price");
-    if (a == null || s == null) return;
+    let childByName2 = this._view.findChildByName("make_offer_button");
+    let childByName3 = this._view.findChildByName("final_price");
+    if (childByName2 == null || childByName3 == null) return;
     let o = this._model.isNftOffer ? "shop.marketplace.invalid.price.emeralds" : "shop.marketplace.invalid.price";
     if (t < this._model.offerMinPrice) {
       this._localization?.registerParameter(o, "minPrice", String(this._model.offerMinPrice));
       this._localization?.registerParameter(o, "maxPrice", String(this._model.offerMaxPrice));
-      s.text = "${" + o + "}";
-      a.disable();
+      childByName3.text = "${" + o + "}";
+      childByName2.disable();
     } else {
-      s.text = `${this._localization?.getLocalization("sell.in.marketplace.revenue.label", "") ?? ""}: ${r}`;
-      let d = this._view.findChildByName("offer_recipient");
-      if (d instanceof DropMenuController && d.selection < 0) {
-        a.disable();
+      childByName3.text = `${this._localization?.getLocalization("sell.in.marketplace.revenue.label", "") ?? ""}: ${r}`;
+      let childByName = this._view.findChildByName("offer_recipient");
+      if (childByName instanceof DropMenuController && childByName.selection < 0) {
+        childByName2.disable();
       } else {
-        a.enable();
+        childByName2.enable();
       }
     }
   }
   parseOfferAmount() {
     if (this._view == null) return 1;
-    let e = this._view.findChildByName("amount_input");
-    if (e == null) return 1;
-    let t = Number.parseInt(e.text, 10);
+    let childByName = this._view.findChildByName("amount_input");
+    if (childByName == null) return 1;
+    let t = Number.parseInt(childByName.text, 10);
     if (Number.isNaN(t) || t < 1) {
       t = 1;
     } else {
@@ -425,7 +442,7 @@ var MarketplaceView = class MarketplaceView {
         t = this._offerPrice;
       }
     }
-    e.text = String(t);
+    childByName.text = String(t);
     return t;
   }
   resetPriceStats() {
@@ -435,25 +452,25 @@ var MarketplaceView = class MarketplaceView {
     this.setStatVisibility("suggested_price", false);
   }
   updatePriceStatLine(e, t, r, a = -1) {
-    let s = this._view?.findChildByName(e);
-    if (!(s == null || this._localization == null)) {
+    let childByName = this._view?.findChildByName(e);
+    if (!(childByName == null || this._localization == null)) {
       if (r <= 0) {
-        s.visible = false;
-        s.text = "";
+        childByName.visible = false;
+        childByName.text = "";
         return;
       }
       if (a >= 0) {
         this._localization.registerParameter(t, "days", String(a));
       }
       this._localization.registerParameter(t, "price", String(r));
-      s.text = this._localization.getLocalization(t, t);
-      s.visible = true;
+      childByName.text = this._localization.getLocalization(t, t);
+      childByName.visible = true;
     }
   }
   setStatVisibility(e, t) {
-    let r = this._view?.findChildByName(e);
-    if (r != null) {
-      r.visible = t;
+    let childByName = this._view?.findChildByName(e);
+    if (childByName != null) {
+      childByName.visible = t;
     }
   }
 };

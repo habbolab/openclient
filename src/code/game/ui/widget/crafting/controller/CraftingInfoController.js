@@ -1,6 +1,6 @@
 var CraftingInfoController = class CraftingInfoController {
-  constructor(e) {
-    this._widget = e;
+  constructor(widget) {
+    this._widget = widget;
     this._progressBar = new CraftingProgressBarController(this._widget);
   }
   static {
@@ -26,7 +26,7 @@ var CraftingInfoController = class CraftingInfoController {
     if (t.length > 0 && Array.isArray(t[0])) {
       s = t[0];
     }
-    let o = this._widget.handler.container.localization;
+    let localization = this._widget.handler.container.localization;
     let d;
     switch (e) {
       case CraftingInfoStateEnum.DEFAULT_VIEW:
@@ -53,7 +53,7 @@ var CraftingInfoController = class CraftingInfoController {
         this.clearIcon();
         let l = s[0] ?? 0;
         r =
-          o?.getLocalization("crafting.info.mixer.hit.plus.others", "crafting.info.mixer.hit.plus.others") ??
+          localization?.getLocalization("crafting.info.mixer.hit.plus.others", "crafting.info.mixer.hit.plus.others") ??
           "crafting.info.mixer.hit.plus.others";
         r = r.replace("%number%", String(l));
         this.enableButton();
@@ -63,7 +63,7 @@ var CraftingInfoController = class CraftingInfoController {
         this.clearIcon();
         let l = s[0] ?? 0;
         r =
-          o?.getLocalization("crafting.info.mixer.others", "crafting.info.mixer.others") ??
+          localization?.getLocalization("crafting.info.mixer.others", "crafting.info.mixer.others") ??
           "crafting.info.mixer.others";
         r = r.replace("%number%", String(l));
         this.disableButtonWith("${crafting.status.mixer.notavailable}");
@@ -79,7 +79,7 @@ var CraftingInfoController = class CraftingInfoController {
         if (d == null) return;
         this.requestIconFromRoomEngine(d);
         r =
-          o?.getLocalization("crafting.info.product.complete", "crafting.info.product.complete") ??
+          localization?.getLocalization("crafting.info.product.complete", "crafting.info.product.complete") ??
           "crafting.info.product.complete";
         a = d.localizedName;
         this.enableButton();
@@ -89,7 +89,7 @@ var CraftingInfoController = class CraftingInfoController {
         if (d == null) return;
         this.requestIconFromRoomEngine(d);
         r =
-          o?.getLocalization("crafting.info.product.incomplete", "crafting.info.product.incomplete") ??
+          localization?.getLocalization("crafting.info.product.incomplete", "crafting.info.product.incomplete") ??
           "crafting.info.product.incomplete";
         a = d.localizedName;
         this.disableButtonWith("${crafting.status.recipe.incomplete}");
@@ -99,7 +99,7 @@ var CraftingInfoController = class CraftingInfoController {
         if (d == null) return;
         this.requestIconFromRoomEngine(d);
         r =
-          o?.getLocalization("crafting.info.mixer.notininventory", "crafting.info.mixer.notininventory") ??
+          localization?.getLocalization("crafting.info.mixer.notininventory", "crafting.info.mixer.notininventory") ??
           "crafting.info.mixer.notininventory";
         r = r.replace("%product%", d.localizedName);
         break;
@@ -107,7 +107,9 @@ var CraftingInfoController = class CraftingInfoController {
         d = s[0] ?? null;
         if (d == null) return;
         this.requestIconFromRoomEngine(d);
-        r = o?.getLocalization("crafting.info.result.ok", "crafting.info.result.ok") ?? "crafting.info.result.ok";
+        r =
+          localization?.getLocalization("crafting.info.result.ok", "crafting.info.result.ok") ??
+          "crafting.info.result.ok";
         a = d.localizedName;
         this.setButtonVisible(false);
         break;
@@ -117,40 +119,40 @@ var CraftingInfoController = class CraftingInfoController {
         this.setButtonVisible(false);
         break;
     }
-    let c = this.mainWindow?.findChildByName("info_text1");
-    if (c != null) {
-      c.text = r;
+    let childByName = this.mainWindow?.findChildByName("info_text1");
+    if (childByName != null) {
+      childByName.text = r;
     }
-    let f = this.mainWindow?.findChildByName("info_text2");
-    if (f != null) {
-      f.text = a;
+    let childByName2 = this.mainWindow?.findChildByName("info_text2");
+    if (childByName2 != null) {
+      childByName2.text = a;
     }
     false;
   }
   enableButton() {
     this.setButtonVisible(true);
-    let e = this.mainWindow?.findChildByName("btn_craft");
-    if (!(e == null || this._widget == null)) {
+    let childByName = this.mainWindow?.findChildByName("btn_craft");
+    if (!(childByName == null || this._widget == null)) {
       if (this._widget.handler.isOwner) {
-        e.caption = "${crafting.btn.craft}";
-        e.enable();
-        e.procedure = this.onCraftTriggered;
+        childByName.caption = "${crafting.btn.craft}";
+        childByName.enable();
+        childByName.procedure = this.onCraftTriggered;
       } else {
-        e.caption = "${crafting.btn.notowner}";
-        e.disable();
+        childByName.caption = "${crafting.btn.notowner}";
+        childByName.disable();
       }
     }
   }
   disableButtonWith(e) {
     this.setButtonVisible(true);
-    let t = this.mainWindow?.findChildByName("btn_craft");
-    if (!(t == null || this._widget == null)) {
+    let childByName = this.mainWindow?.findChildByName("btn_craft");
+    if (!(childByName == null || this._widget == null)) {
       if (this._widget.handler.isOwner) {
-        t.caption = e;
+        childByName.caption = e;
       } else {
-        t.caption = "${crafting.btn.notowner}";
+        childByName.caption = "${crafting.btn.notowner}";
       }
-      t.disable();
+      childByName.disable();
     }
   }
   craftingSecretRecipesAvailable(e, t) {
@@ -177,10 +179,10 @@ var CraftingInfoController = class CraftingInfoController {
     this.setIconBitmapData();
     this.alignElements(null);
   }
-  requestIconFromRoomEngine(e) {
+  requestIconFromRoomEngine(furnitureData) {
     this.setIconBitmapData();
-    let t = this._widget?.handler.container?.roomEngine;
-    if (t == null) return;
+    let roomEngine = this._widget?.handler.container?.roomEngine;
+    if (roomEngine == null) return;
     let r = {
       imageReady: __name((s, o) => {
         if (this._pendingIconListener !== r) {
@@ -198,12 +200,12 @@ var CraftingInfoController = class CraftingInfoController {
     };
     this._pendingIconListener = r;
     let a = null;
-    switch (e.type) {
+    switch (furnitureData.type) {
       case ProductTypeEnum.PRODUCT_TYPE_STUFF:
-        a = t.getFurnitureIcon(e.id, r);
+        a = roomEngine.getFurnitureIcon(furnitureData.id, r);
         break;
       case ProductTypeEnum.PRODUCT_TYPE_ITEM:
-        a = t.getWallItemIcon(e.id, r);
+        a = roomEngine.getWallItemIcon(furnitureData.id, r);
         break;
     }
     if (this._pendingIconListener !== r) {
@@ -241,18 +243,18 @@ var CraftingInfoController = class CraftingInfoController {
     this._widget?.doCrafting();
   }
   alignElements(e) {
-    let t = this.mainWindow?.findChildByName("furniture_icon");
-    if (t != null && !t.disposed) {
-      t.bitmap = e;
+    let childByName = this.mainWindow?.findChildByName("furniture_icon");
+    if (childByName != null && !childByName.disposed) {
+      childByName.bitmap = e;
       this.onIconUpdated();
     } else {
       e?.dispose();
     }
   }
   setButtonVisible(e) {
-    let t = this.mainWindow?.findChildByName("btn_craft") ?? null;
-    if (t != null) {
-      t.visible = e;
+    let childByName = this.mainWindow?.findChildByName("btn_craft") ?? null;
+    if (childByName != null) {
+      childByName.visible = e;
     }
   }
   get mainWindow() {

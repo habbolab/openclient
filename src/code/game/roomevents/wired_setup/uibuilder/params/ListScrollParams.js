@@ -1,10 +1,10 @@
 var ListScrollParams = class {
-  constructor(e, t, r, a = false, s = false) {
-    this._alwaysShowScrollbar = e;
-    this._minHeight = t;
-    this._maxHeight = r;
-    this._stickyFooter = a;
-    this._stickyHeader = s;
+  constructor(alwaysShowScrollbar, minHeight, maxHeight, stickyFooter = false, stickyHeader = false) {
+    this._alwaysShowScrollbar = alwaysShowScrollbar;
+    this._minHeight = minHeight;
+    this._maxHeight = maxHeight;
+    this._stickyFooter = stickyFooter;
+    this._stickyHeader = stickyHeader;
   }
   static {
     __name(this, "ListScrollParams");

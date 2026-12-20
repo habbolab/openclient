@@ -59,9 +59,9 @@ var CoreProfiler = class CoreProfiler extends Component {
   }
   addProfilerAgentForReceiver(e) {
     if (this._profilerAgentsByReceiver.has(e)) throw new Error("Profiler for receiver already exists!");
-    let t = new ProfilerAgent(e);
-    this._profilerAgentsByReceiver.set(e, t);
-    return t;
+    let profilerAgent = new ProfilerAgent(e);
+    this._profilerAgentsByReceiver.set(e, profilerAgent);
+    return profilerAgent;
   }
   addStartEventListener(e) {
     this.events.addEventListener?.(CoreProfiler.PROFILER_START, e);

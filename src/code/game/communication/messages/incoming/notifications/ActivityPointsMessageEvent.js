@@ -5,7 +5,7 @@ var ActivityPointsMessageEvent = class extends CoreMessageEvent {
   get points() {
     return this._parser.points;
   }
-  constructor(e) {
-    super(e, ActivityPointsMessageParser);
+  constructor(callback) {
+    super(callback, ActivityPointsMessageParser);
   }
 };

@@ -27,12 +27,12 @@ var ContextMenuAddon = class extends DefaultAddonType {
   get headerSourceType() {
     return this._type;
   }
-  set sourceType(e) {
-    this._type = e;
+  set sourceType(type) {
+    this._type = type;
     if (this._editing != null) {
       this._r83cc440d82e6b4();
       this._rfdd85120351f45._r436230a0e20dc1(this._type === 1);
-      for (let t = 0; t < 12; t++) this.roomEventsCtrl.updateSourceContainer(WiredInputSourcePicker.MERGED_SOURCE, t);
+      for (let i = 0; i < 12; i++) this.roomEventsCtrl.updateSourceContainer(WiredInputSourcePicker.MERGED_SOURCE, i);
       this.roomEventsCtrl.resizeFrame();
     }
   }
@@ -61,28 +61,28 @@ var ContextMenuAddon = class extends DefaultAddonType {
       this._enabled,
     );
   }
-  onEditStart(e) {
-    this._editing = e;
-    this._type = e.getInt(0);
-    this._r22f81a05fdf0f0.text = e.getString(0);
-    this._buttonText.text = e.getString(1);
-    this._visible.initialize(e);
-    this._enabled.initialize(e);
-    this._rfdd85120351f45.initialize(e);
+  onEditStart(editing) {
+    this._editing = editing;
+    this._type = editing.getInt(0);
+    this._r22f81a05fdf0f0.text = editing.getString(0);
+    this._buttonText.text = editing.getString(1);
+    this._visible.initialize(editing);
+    this._enabled.initialize(editing);
+    this._rfdd85120351f45.initialize(editing);
     this._r83cc440d82e6b4();
   }
   _r83cc440d82e6b4() {
     if (this._editing != null) {
       this._visible._r47b8971a9a2a3e(this.mergedSourceOptions(0));
       this._enabled._r47b8971a9a2a3e(this.mergedSourceOptions(0));
-      for (let e = 0; e < 12; e++) {
-        let t = this._editing.inputSourcesConf.getAllowedUserSources(e);
-        t.length = 0;
-        t.push(0);
+      for (let i = 0; i < 12; i++) {
+        let allowedUserSources = this._editing.inputSourcesConf.getAllowedUserSources(i);
+        allowedUserSources.length = 0;
+        allowedUserSources.push(0);
         if (this._type === 1) {
-          t.push(11);
+          allowedUserSources.push(11);
         } else {
-          this._editing.userSourceTypes[e] = 0;
+          this._editing.userSourceTypes[i] = 0;
         }
       }
     }
@@ -94,14 +94,14 @@ var ContextMenuAddon = class extends DefaultAddonType {
   }
   readIntParamsFromForm() {
     let e = [this._type];
-    for (let t = 0; t < VariablePredicateListPreset._r3e285c48db3d99; t++)
-      e.push(...this._visible.condition(t).intParams, ...this._enabled.condition(t).intParams);
+    for (let i = 0; i < VariablePredicateListPreset._r3e285c48db3d99; i++)
+      e.push(...this._visible.condition(i).intParams, ...this._enabled.condition(i).intParams);
     return e.concat(this._rfdd85120351f45.intParams);
   }
   readVariableIdsFromForm() {
     let e = [];
-    for (let t = 0; t < VariablePredicateListPreset._r3e285c48db3d99; t++)
-      e.push(...this._visible.condition(t).variableIds, ...this._enabled.condition(t).variableIds);
+    for (let i = 0; i < VariablePredicateListPreset._r3e285c48db3d99; i++)
+      e.push(...this._visible.condition(i).variableIds, ...this._enabled.condition(i).variableIds);
     return e;
   }
   _rf475c0bea84a67(e) {
@@ -124,7 +124,7 @@ var ContextMenuAddon = class extends DefaultAddonType {
   }
   mergedSelections() {
     let e = [];
-    for (let t = 0; t < 12; t++) e.push([t, t]);
+    for (let i = 0; i < 12; i++) e.push([i, i]);
     return e;
   }
   hasCustomTypePicker(e) {

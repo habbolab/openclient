@@ -6,8 +6,8 @@ var CreditBalanceParser = class {
   flush() {
     return true;
   }
-  parse(e) {
-    this._balance = Number.parseInt(e.readString(), 10);
+  parse(wrapper) {
+    this._balance = Number.parseInt(wrapper.readString(), 10);
     return true;
   }
   get balance() {

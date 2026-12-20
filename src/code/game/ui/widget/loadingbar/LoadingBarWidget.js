@@ -4,9 +4,9 @@ var LoadingBarWidget = class extends RoomWidgetBase {
   }
   _window = null;
   _config;
-  constructor(e, t, r, a, s) {
-    super(e, t, r, a);
-    this._config = s;
+  constructor(roomWidgetHandler, windowManagerComponent, assetLibraryCollection, localizationManager, config) {
+    super(roomWidgetHandler, windowManagerComponent, assetLibraryCollection, localizationManager);
+    this._config = config;
   }
   dispose() {
     this._window?.dispose();
@@ -14,18 +14,18 @@ var LoadingBarWidget = class extends RoomWidgetBase {
     this._config = null;
     super.dispose();
   }
-  registerUpdateEvents(e) {
-    if (e != null) {
-      e.addEventListener?.(RoomWidgetLoadingBarUpdateEvent.SHOW, this.onShowLoadingBar);
-      e.addEventListener?.(RoomWidgetLoadingBarUpdateEvent.HIDE, this.onHideLoadingBar);
-      super.registerUpdateEvents(e);
+  registerUpdateEvents(eventDispatcher) {
+    if (eventDispatcher != null) {
+      eventDispatcher.addEventListener?.(RoomWidgetLoadingBarUpdateEvent.SHOW, this.onShowLoadingBar);
+      eventDispatcher.addEventListener?.(RoomWidgetLoadingBarUpdateEvent.HIDE, this.onHideLoadingBar);
+      super.registerUpdateEvents(eventDispatcher);
     }
   }
-  unregisterUpdateEvents(e) {
-    if (e != null) {
-      e.removeEventListener?.(RoomWidgetLoadingBarUpdateEvent.SHOW, this.onShowLoadingBar);
-      e.removeEventListener?.(RoomWidgetLoadingBarUpdateEvent.HIDE, this.onShowLoadingBar);
-      e.removeEventListener?.(RoomWidgetLoadingBarUpdateEvent.HIDE, this.onHideLoadingBar);
+  unregisterUpdateEvents(eventDispatcher) {
+    if (eventDispatcher != null) {
+      eventDispatcher.removeEventListener?.(RoomWidgetLoadingBarUpdateEvent.SHOW, this.onShowLoadingBar);
+      eventDispatcher.removeEventListener?.(RoomWidgetLoadingBarUpdateEvent.HIDE, this.onShowLoadingBar);
+      eventDispatcher.removeEventListener?.(RoomWidgetLoadingBarUpdateEvent.HIDE, this.onHideLoadingBar);
     }
   }
   onShowLoadingBar = __name((e) => {
@@ -42,17 +42,21 @@ var LoadingBarWidget = class extends RoomWidgetBase {
   }, "onHideLoadingBar");
   createWindow() {
     if (this._window != null) return true;
-    let e = this.assets?.getAssetByName("room_loading_bar");
-    if (e == null || ((this._window = this.windowManager?.buildFromXML(e.content)), this._window == null)) return false;
+    let assetByName = this.assets?.getAssetByName("room_loading_bar");
+    if (
+      assetByName == null ||
+      ((this._window = this.windowManager?.buildFromXML(assetByName.content)), this._window == null)
+    )
+      return false;
     this._window.visible = false;
-    let t = this._window.findChildByName("region");
-    t != null;
-    let r = this._window.findChildByName("image");
-    if (r != null) {
-      let a = r.height;
-      this._window.scale(0, -a);
+    let childByName = this._window.findChildByName("region");
+    childByName != null;
+    let childByName2 = this._window.findChildByName("image");
+    if (childByName2 != null) {
+      let height = childByName2.height;
+      this._window.scale(0, -height);
     }
     return true;
   }
-  clickHandler(e) {}
+  clickHandler(event) {}
 };

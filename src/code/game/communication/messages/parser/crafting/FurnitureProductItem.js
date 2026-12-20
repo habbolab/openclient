@@ -5,10 +5,10 @@ var FurnitureProductItem = class {
   _recipeCode;
   _productCode;
   _furnitureClassName;
-  constructor(e) {
-    this._recipeCode = e.readString();
-    this._productCode = e.readString();
-    this._furnitureClassName = e.readString();
+  constructor(wrapper) {
+    this._recipeCode = wrapper.readString();
+    this._productCode = wrapper.readString();
+    this._furnitureClassName = wrapper.readString();
   }
   get recipeCode() {
     return this._recipeCode;

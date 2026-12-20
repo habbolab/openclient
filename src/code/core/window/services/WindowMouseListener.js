@@ -10,17 +10,17 @@ var WindowMouseListener = class extends WindowMouseOperator {
   get areaLimit() {
     return this._areaLimit;
   }
-  set areaLimit(e) {
-    this._areaLimit = e;
+  set areaLimit(areaLimit) {
+    this._areaLimit = areaLimit;
   }
-  constructor(e) {
-    super(e);
+  constructor(displayObject) {
+    super(displayObject);
     this._eventTypes = [];
     this._areaLimit = MouseListenerType.AREA_LIMIT_NONE;
   }
-  end(e) {
+  end(windowModel) {
     this._eventTypes.length = 0;
-    return super.end(e);
+    return super.end(windowModel);
   }
   handler = __name((...e) => {
     let t = e[0];

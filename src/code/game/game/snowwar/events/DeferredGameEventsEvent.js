@@ -1,7 +1,7 @@
 var DeferredGameEventsEvent = class extends SnowWarGameEvent {
-  constructor(t) {
+  constructor(resolve) {
     super();
-    this._resolve = t;
+    this._resolve = resolve;
   }
   static {
     __name(this, "DeferredGameEventsEvent");

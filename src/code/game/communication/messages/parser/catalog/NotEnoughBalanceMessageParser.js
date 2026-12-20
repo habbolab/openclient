@@ -11,11 +11,11 @@ var NotEnoughBalanceMessageParser = class {
     this.activityPointType = 0;
     return true;
   }
-  parse(e) {
-    this.notEnoughCredits = e.readBoolean();
-    this.notEnoughActivityPoints = e.readBoolean();
-    if (e.bytesAvailable) {
-      this.activityPointType = e.readInteger();
+  parse(wrapper) {
+    this.notEnoughCredits = wrapper.readBoolean();
+    this.notEnoughActivityPoints = wrapper.readBoolean();
+    if (wrapper.bytesAvailable) {
+      this.activityPointType = wrapper.readInteger();
     }
     return true;
   }

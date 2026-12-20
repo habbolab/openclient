@@ -6,9 +6,9 @@ var ErrorReportStorage = class {
   static _debugData = new HabboMap();
   static getDebugData() {
     let e = "";
-    for (let t = 0; t < this._debugData.length; t++) {
-      let r = this._debugData.getWithIndex(t) ?? "";
-      e = t === 0 ? r : `${e} ** ${r}`;
+    for (let i = 0; i < this._debugData.length; i++) {
+      let withIndex = this._debugData.getWithIndex(i) ?? "";
+      e = i === 0 ? withIndex : `${e} ** ${withIndex}`;
     }
     return e.length > 400 ? e.slice(e.length - 400) : e;
   }

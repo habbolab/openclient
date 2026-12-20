@@ -7,9 +7,9 @@ var InitDiffieHandshakeParser = class {
   flush() {
     return true;
   }
-  parse(e) {
-    this._encryptedPrime = e.readString();
-    this._encryptedGenerator = e.readString();
+  parse(wrapper) {
+    this._encryptedPrime = wrapper.readString();
+    this._encryptedGenerator = wrapper.readString();
     return true;
   }
   get encryptedPrime() {

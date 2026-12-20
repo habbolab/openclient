@@ -2,8 +2,8 @@ var BotChatterMarkovConfiguration = class BotChatterMarkovConfiguration extends 
   static {
     __name(this, "BotChatterMarkovConfiguration");
   }
-  constructor(e) {
-    super(e);
+  constructor(avatarInfoWidget) {
+    super(avatarInfoWidget);
   }
   get windowAssetName() {
     return "chatter_configuration_xml";
@@ -44,40 +44,40 @@ var BotChatterMarkovConfiguration = class BotChatterMarkovConfiguration extends 
     this._window?.findChildByName("chat_delay_text")?.deactivate();
   }
   set text(e) {
-    let t = this._window?.findChildByName("chat_text");
-    if (t != null) {
-      t.text = e;
-      t.activate();
+    let childByName = this._window?.findChildByName("chat_text");
+    if (childByName != null) {
+      childByName.text = e;
+      childByName.activate();
     }
   }
   get text() {
     return this._window?.findChildByName("chat_text")?.text ?? "";
   }
   set autoChat(e) {
-    let t = this._window?.findChildByName("auto_chat_checkbox");
-    if (t != null) {
-      t.isSelected = e;
-      t.activate();
+    let childByName = this._window?.findChildByName("auto_chat_checkbox");
+    if (childByName != null) {
+      childByName.isSelected = e;
+      childByName.activate();
     }
   }
   get autoChat() {
     return this._window?.findChildByName("auto_chat_checkbox")?.isSelected ?? false;
   }
   set markovEnabled(e) {
-    let t = this._window?.findChildByName("markov_checkbox");
-    if (t != null) {
-      t.isSelected = e;
-      t.activate();
+    let childByName = this._window?.findChildByName("markov_checkbox");
+    if (childByName != null) {
+      childByName.isSelected = e;
+      childByName.activate();
     }
   }
   get markovEnabled() {
     return this._window?.findChildByName("markov_checkbox")?.isSelected ?? false;
   }
   set chatDelay(e) {
-    let t = this._window?.findChildByName("chat_delay_text");
-    if (t != null) {
-      t.text = e.toString();
-      t.activate();
+    let childByName = this._window?.findChildByName("chat_delay_text");
+    if (childByName != null) {
+      childByName.text = e.toString();
+      childByName.activate();
     }
   }
   get chatDelay() {

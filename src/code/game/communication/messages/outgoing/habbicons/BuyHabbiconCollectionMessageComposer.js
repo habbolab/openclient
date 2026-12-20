@@ -2,8 +2,8 @@ var BuyHabbiconCollectionMessageComposer = class {
   static {
     __name(this, "BuyHabbiconCollectionMessageComposer");
   }
-  constructor(e) {
-    this._collectionId = e;
+  constructor(collectionId) {
+    this._collectionId = collectionId;
   }
   getMessageArray() {
     return [this._collectionId];

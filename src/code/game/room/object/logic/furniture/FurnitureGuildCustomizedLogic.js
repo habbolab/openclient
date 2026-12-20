@@ -13,9 +13,9 @@ var FurnitureGuildCustomizedLogic = class FurnitureGuildCustomizedLogic extends 
       RoomObjectWidgetRequestEvent.CLOSE_FURNI_CONTEXT_MENU,
     ]);
   }
-  processUpdateMessage(e) {
-    super.processUpdateMessage(e);
-    let t = e instanceof RoomObjectDataUpdateMessage ? e : null;
+  processUpdateMessage(roomObjectUpdateMessage) {
+    super.processUpdateMessage(roomObjectUpdateMessage);
+    let t = roomObjectUpdateMessage instanceof RoomObjectDataUpdateMessage ? roomObjectUpdateMessage : null;
     let r = t?.data instanceof StringArrayStuffData ? t.data : null;
     if (r != null) {
       this.updateGuildId(r.getValue(FurnitureGuildCustomizedLogic.GUILD_ID_STUFFDATA_KEY));
@@ -25,26 +25,26 @@ var FurnitureGuildCustomizedLogic = class FurnitureGuildCustomizedLogic extends 
         r.getValue(FurnitureGuildCustomizedLogic.COLOR_2_STUFFDATA_KEY),
       );
     }
-    let a = e instanceof RoomObjectGroupBadgeUpdateMessage ? e : null;
+    let a = roomObjectUpdateMessage instanceof RoomObjectGroupBadgeUpdateMessage ? roomObjectUpdateMessage : null;
     if (a != null && a.assetName !== "loading_icon" && this.object != null) {
       this.object
         .getModelController()
         .setString(RoomObjectVariableEnum.FURNITURE_GUILD_CUSTOMIZED_BADGE_ASSET_NAME, a.assetName);
       this.update(getTimer());
     }
-    let s = e instanceof RoomObjectSelectedMessage ? e : null;
+    let s = roomObjectUpdateMessage instanceof RoomObjectSelectedMessage ? roomObjectUpdateMessage : null;
     if (s != null && !s.selected && this.object != null) {
       this.eventDispatcher?.dispatchEvent?.(
         new RoomObjectWidgetRequestEvent(RoomObjectWidgetRequestEvent.CLOSE_FURNI_CONTEXT_MENU, this.object),
       );
     }
   }
-  mouseEvent(e, t) {
-    if (!(e == null || t == null || this.object == null)) {
-      if (e.type === FlashMouseEvent.CLICK) {
+  mouseEvent(roomSpriteMouseEvent, roomGeometry) {
+    if (!(roomSpriteMouseEvent == null || roomGeometry == null || this.object == null)) {
+      if (roomSpriteMouseEvent.type === FlashMouseEvent.CLICK) {
         this.openContextMenu();
       }
-      super.mouseEvent(e, t);
+      super.mouseEvent(roomSpriteMouseEvent, roomGeometry);
     }
   }
   openContextMenu() {

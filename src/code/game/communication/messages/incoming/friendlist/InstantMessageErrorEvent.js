@@ -2,8 +2,8 @@ var InstantMessageErrorEvent = class extends CoreMessageEvent {
   static {
     __name(this, "InstantMessageErrorEvent");
   }
-  constructor(e) {
-    super(e, InstantMessageErrorMessageParser);
+  constructor(callback) {
+    super(callback, InstantMessageErrorMessageParser);
   }
   getParser() {
     return this._parser;

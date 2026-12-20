@@ -24,23 +24,23 @@ var RoomManager = class RoomManager extends Component {
   }
   get dependencies() {
     return super.dependencies.concat([
-      new ComponentDependency(new IIDRoomObjectFactory(), (e) => {
-        this._objectFactory = e;
+      new ComponentDependency(new IIDRoomObjectFactory(), (objectFactory) => {
+        this._objectFactory = objectFactory;
       }),
-      new ComponentDependency(new IIDRoomObjectVisualizationFactory(), (e) => {
-        this._visualizationFactory = e;
+      new ComponentDependency(new IIDRoomObjectVisualizationFactory(), (visualizationFactory) => {
+        this._visualizationFactory = visualizationFactory;
       }),
     ]);
   }
-  set limitContentProcessing(e) {
-    this._limitContentProcessing = e;
+  set limitContentProcessing(limitContentProcessing) {
+    this._limitContentProcessing = limitContentProcessing;
   }
   initComponent() {
     this._state = RoomManager.ROOM_MANAGER_LOADED;
     if (this._pendingInitXml != null) {
-      let e = this._pendingInitXml;
+      let pendingInitXml = this._pendingInitXml;
       this._pendingInitXml = null;
-      this.initialize(e, this._messageListener);
+      this.initialize(pendingInitXml, this._messageListener);
     }
   }
   dispose() {
@@ -65,11 +65,14 @@ var RoomManager = class RoomManager extends Component {
       super.dispose();
     }
   }
-  initialize(e, t) {
+  initialize(pendingInitXml, messageListener) {
     if (this._state === RoomManager.ROOM_MANAGER_LOADING)
-      return this._pendingInitXml != null ? false : ((this._pendingInitXml = e), (this._messageListener = t), true);
-    if (this._state >= RoomManager.ROOM_MANAGER_INITIALIZING || e == null || this._contentLoader == null) return false;
-    this._messageListener = t;
+      return this._pendingInitXml != null
+        ? false
+        : ((this._pendingInitXml = pendingInitXml), (this._messageListener = messageListener), true);
+    if (this._state >= RoomManager.ROOM_MANAGER_INITIALIZING || pendingInitXml == null || this._contentLoader == null)
+      return false;
+    this._messageListener = messageListener;
     for (let r of this._contentLoader.getPlaceHolderTypes())
       if (!this._loadingContentTypes.includes(r)) {
         this._contentLoader.loadObjectContent(r, this.events);
@@ -80,32 +83,33 @@ var RoomManager = class RoomManager extends Component {
   }
   update(e) {
     this.processLoadedContentTypes();
-    for (let t = this._rooms.length - 1; t >= 0; t--) this._rooms.getWithIndex(t)?.update();
+    for (let i = this._rooms.length - 1; i >= 0; i--) this._rooms.getWithIndex(i)?.update();
   }
-  setContentLoader(e) {
+  setContentLoader(contentLoader) {
     this._contentLoader?.dispose();
-    this._contentLoader = e;
+    this._contentLoader = contentLoader;
   }
   addObjectUpdateCategory(e) {
     if (!this._updateCategories.includes(e)) {
       this._updateCategories.push(e);
-      for (let t = this._rooms.length - 1; t >= 0; t--) this._rooms.getWithIndex(t)?.addObjectUpdateCategory(e);
+      for (let i = this._rooms.length - 1; i >= 0; i--) this._rooms.getWithIndex(i)?.addObjectUpdateCategory(e);
     }
   }
   removeObjectUpdateCategory(e) {
-    let t = this._updateCategories.indexOf(e);
-    if (!(t < 0)) {
-      this._updateCategories.splice(t, 1);
-      for (let r = this._rooms.length - 1; r >= 0; r--) this._rooms.getWithIndex(r)?.removeObjectUpdateCategory(e);
+    let index = this._updateCategories.indexOf(e);
+    if (!(index < 0)) {
+      this._updateCategories.splice(index, 1);
+      for (let i = this._rooms.length - 1; i >= 0; i--) this._rooms.getWithIndex(i)?.removeObjectUpdateCategory(e);
     }
   }
   createRoom(e, t) {
     if (this._state < RoomManager.ROOM_MANAGER_INITIALIZED) throw new RoomManagerException();
     if (this._rooms.getValue(e) != null) return null;
-    let r = new RoomInstance(e, this);
-    this._rooms.add(e, r);
-    for (let a = this._updateCategories.length - 1; a >= 0; a--) r.addObjectUpdateCategory(this._updateCategories[a]);
-    return r;
+    let roomInstance = new RoomInstance(e, this);
+    this._rooms.add(e, roomInstance);
+    for (let i = this._updateCategories.length - 1; i >= 0; i--)
+      roomInstance.addObjectUpdateCategory(this._updateCategories[i]);
+    return roomInstance;
   }
   disposeRoom(e) {
     let t = this._rooms.remove(e) ?? null;
@@ -136,8 +140,9 @@ var RoomManager = class RoomManager extends Component {
   }
   createRoomObject(e, t, r, a) {
     if (this._state < RoomManager.ROOM_MANAGER_INITIALIZED) throw new RoomManagerException();
-    let s = this.getRoom(e);
-    if (!(s instanceof RoomInstance) || this._contentLoader == null || this._visualizationFactory == null) return null;
+    let room = this.getRoom(e);
+    if (!(room instanceof RoomInstance) || this._contentLoader == null || this._visualizationFactory == null)
+      return null;
     let o = null;
     let d = null;
     let c = null;
@@ -166,35 +171,39 @@ var RoomManager = class RoomManager extends Component {
       f = this._contentLoader.getVisualizationType(b);
       l = this._contentLoader.getLogicType(b);
     }
-    let m = s.createObjectInternal(t, 1, r, a);
-    if (m == null) return null;
-    let v = this._visualizationFactory.createRoomObjectVisualizationInstance(f, e);
-    if (v == null) {
-      s.disposeObject(t, a);
+    let objectInternal = room.createObjectInternal(t, 1, r, a);
+    if (objectInternal == null) return null;
+    let roomObjectVisualizationInstance = this._visualizationFactory.createRoomObjectVisualizationInstance(f, e);
+    if (roomObjectVisualizationInstance == null) {
+      room.disposeObject(t, a);
       return null;
     }
-    v.assetCollection = o;
-    v.setExternalBaseUrls(
+    roomObjectVisualizationInstance.assetCollection = o;
+    roomObjectVisualizationInstance.setExternalBaseUrls(
       this.context.configuration?.getProperty("stories.image_url_base") ?? "",
       this.context.configuration?.getProperty("extra_data_service_url") ?? "",
       this.context.configuration?.getBoolean("extra_data_batches_enabled") ?? false,
     );
-    let w = this._visualizationFactory.getRoomObjectVisualizationDataInstance(b, f, d);
-    if (!v.initialize(w)) {
-      s.disposeObject(t, a);
+    let roomObjectVisualizationDataInstance = this._visualizationFactory.getRoomObjectVisualizationDataInstance(
+      b,
+      f,
+      d,
+    );
+    if (!roomObjectVisualizationInstance.initialize(roomObjectVisualizationDataInstance)) {
+      room.disposeObject(t, a);
       return null;
     }
-    m.setVisualization(v);
-    let I = this._objectFactory?.createRoomObjectLogic(l, e) ?? null;
-    m.setEventHandler(I);
-    if (I != null && c != null) {
-      I.initialize(c);
+    objectInternal.setVisualization(roomObjectVisualizationInstance);
+    let roomObjectLogic = this._objectFactory?.createRoomObjectLogic(l, e) ?? null;
+    objectInternal.setEventHandler(roomObjectLogic);
+    if (roomObjectLogic != null && c != null) {
+      roomObjectLogic.initialize(c);
     }
     if (!_) {
-      m.setInitialized(true);
+      objectInternal.setInitialized(true);
     }
-    this._contentLoader.roomObjectCreated(m, e);
-    return m;
+    this._contentLoader.roomObjectCreated(objectInternal, e);
+    return objectInternal;
   }
   isContentAvailable() {
     return this._objectFactory?.isContentAvailable() ?? null;
@@ -206,9 +215,9 @@ var RoomManager = class RoomManager extends Component {
         return;
       }
       if (this._contentLoader.getGraphicAssetCollection(e) != null) {
-        let t = this._loadingContentTypes.indexOf(e);
-        if (t >= 0) {
-          this._loadingContentTypes.splice(t, 1);
+        let index = this._loadingContentTypes.indexOf(e);
+        if (index >= 0) {
+          this._loadingContentTypes.splice(index, 1);
         }
         if (this._loadingContentTypes.length === 0) {
           this._state = RoomManager.ROOM_MANAGER_INITIALIZED;
@@ -252,23 +261,23 @@ var RoomManager = class RoomManager extends Component {
   updateObjectContents(e) {
     if (e == null || this._contentLoader == null || this._visualizationFactory == null || this._objectFactory == null)
       return;
-    let t = this._contentLoader.getVisualizationType(e);
-    let r = this._contentLoader.getLogicType(e);
+    let visualizationType = this._contentLoader.getVisualizationType(e);
+    let logicType = this._contentLoader.getLogicType(e);
     let a = null;
     let s = null;
     let o = null;
     let d = null;
-    for (let c = this._rooms.length - 1; c >= 0; c--) {
-      let f = this._rooms.getWithIndex(c) ?? null;
-      let l = this._rooms.getKey(c) ?? "";
-      if (f == null) continue;
-      let b = f.getObjectManagerIds();
+    for (let i = this._rooms.length - 1; i >= 0; i--) {
+      let withIndex = this._rooms.getWithIndex(i) ?? null;
+      let key = this._rooms.getKey(i) ?? "";
+      if (withIndex == null) continue;
+      let objectManagerIds = withIndex.getObjectManagerIds();
       let _ = false;
-      for (let u of b) {
-        let p = f.getObjectCountForType(e, u);
-        for (let m = p - 1; m >= 0; m--) {
-          let v = f.getObjectWithIndexAndType(m, e, u);
-          if (v == null) continue;
+      for (let u of objectManagerIds) {
+        let objectCountForType = withIndex.getObjectCountForType(e, u);
+        for (let j = objectCountForType - 1; j >= 0; j--) {
+          let objectWithIndexAndType = withIndex.getObjectWithIndexAndType(j, e, u);
+          if (objectWithIndexAndType == null) continue;
           if (a == null) {
             s = this._contentLoader.getVisualizationXML(e);
             if (
@@ -278,46 +287,49 @@ var RoomManager = class RoomManager extends Component {
               d == null)
             )
               return;
-            a = this._visualizationFactory.getRoomObjectVisualizationDataInstance(e, t, s);
+            a = this._visualizationFactory.getRoomObjectVisualizationDataInstance(e, visualizationType, s);
           }
-          let w = this._visualizationFactory.createRoomObjectVisualizationInstance(t, l);
-          if (w == null) {
-            f.disposeObject(v.getId(), u);
+          let roomObjectVisualizationInstance = this._visualizationFactory.createRoomObjectVisualizationInstance(
+            visualizationType,
+            key,
+          );
+          if (roomObjectVisualizationInstance == null) {
+            withIndex.disposeObject(objectWithIndexAndType.getId(), u);
             continue;
           }
-          w.assetCollection = d;
-          w.setExternalBaseUrls(
+          roomObjectVisualizationInstance.assetCollection = d;
+          roomObjectVisualizationInstance.setExternalBaseUrls(
             this.context.configuration?.getProperty("stories.image_url_base") ?? "",
             this.context.configuration?.getProperty("extra_data_service_url") ?? "",
             this.context.configuration?.getBoolean("extra_data_batches_enabled") ?? false,
           );
-          if (!w.initialize(a)) {
-            f.disposeObject(v.getId(), u);
+          if (!roomObjectVisualizationInstance.initialize(a)) {
+            withIndex.disposeObject(objectWithIndexAndType.getId(), u);
             continue;
           }
-          v.setVisualization(w);
-          let I = this._objectFactory.createRoomObjectLogic(r, l);
-          v.setEventHandler(I);
-          I?.initialize(o);
-          v.setInitialized(true);
-          this._messageListener?.objectInitialized(l, v.getId(), u);
+          objectWithIndexAndType.setVisualization(roomObjectVisualizationInstance);
+          let roomObjectLogic = this._objectFactory.createRoomObjectLogic(logicType, key);
+          objectWithIndexAndType.setEventHandler(roomObjectLogic);
+          roomObjectLogic?.initialize(o);
+          objectWithIndexAndType.setInitialized(true);
+          this._messageListener?.objectInitialized(key, objectWithIndexAndType.getId(), u);
           _ = true;
         }
       }
-      if (!f.hasUninitializedObjects() && _) {
-        this._messageListener?.objectsInitialized(l);
+      if (!withIndex.hasUninitializedObjects() && _) {
+        this._messageListener?.objectsInitialized(key);
       }
     }
   }
   onContentLoaded = __name((e) => {
     if (this._contentLoader == null) return;
-    let t = e.contentType ?? null;
-    if (t == null) {
+    let contentType = e.contentType ?? null;
+    if (contentType == null) {
       this._messageListener?.contentLoaded(null, false);
       return;
     }
-    if (!this._unprocessedLoadedContentTypes.includes(t)) {
-      this._unprocessedLoadedContentTypes.push(t);
+    if (!this._unprocessedLoadedContentTypes.includes(contentType)) {
+      this._unprocessedLoadedContentTypes.push(contentType);
     }
   }, "onContentLoaded");
 };

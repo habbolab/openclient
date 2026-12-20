@@ -13,5 +13,5 @@ var DropMenuItemController = class extends ButtonController {
   get value() {
     return this;
   }
-  set value(e) {}
+  set value(windowModel) {}
 };

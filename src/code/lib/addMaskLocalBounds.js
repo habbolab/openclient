@@ -2,8 +2,8 @@ function addMaskLocalBounds(i, e, t) {
   let r = boundsPool.get();
   i.measurable = true;
   let a = matrixPool.get().identity();
-  let s = getMatrixRelativeToParent(i, t, a);
-  getLocalBounds(i, r, s);
+  let matrixRelativeToParent = getMatrixRelativeToParent(i, t, a);
+  getLocalBounds(i, r, matrixRelativeToParent);
   i.measurable = false;
   e.addBoundsMask(r);
   matrixPool.return(a);

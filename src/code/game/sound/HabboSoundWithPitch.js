@@ -14,15 +14,15 @@ var HabboSoundWithPitch = class HabboSoundWithPitch extends HabboSoundBase {
   _habboSoundWithPitchElapsedTime = 0;
   _playStartTime = 0;
   _fullVolumeApplied = false;
-  constructor(e, t = 1) {
-    super(e);
-    this._pitch = t;
+  constructor(sound, pitch = 1) {
+    super(sound);
+    this._pitch = pitch;
     this._pitchedSound = new Sound();
     try {
       this.loadSamples();
       this.setPitch(this._pitch);
-    } catch (r) {
-      throw (this.dispose(), r);
+    } catch (error) {
+      throw (this.dispose(), error);
     }
   }
   dispose() {
@@ -44,16 +44,16 @@ var HabboSoundWithPitch = class HabboSoundWithPitch extends HabboSoundBase {
     return true;
   }
   disposeWhenComplete() {
-    let e = this.getSoundChannel();
-    if (e == null || this._pitchedSound?.audioBuffer == null) {
+    let soundChannel = this.getSoundChannel();
+    if (soundChannel == null || this._pitchedSound?.audioBuffer == null) {
       this.dispose();
       return;
     }
     let t = __name(() => {
-      e.removeEventListener(FlashEvent.COMPLETE, t);
+      soundChannel.removeEventListener(FlashEvent.COMPLETE, t);
       this.dispose();
     }, "onComplete");
-    e.addEventListener(FlashEvent.COMPLETE, t);
+    soundChannel.addEventListener(FlashEvent.COMPLETE, t);
   }
   stop() {
     this.getSoundChannel()?.stop();
@@ -82,46 +82,46 @@ var HabboSoundWithPitch = class HabboSoundWithPitch extends HabboSoundBase {
   get disposed() {
     return this._loadedSamples == null;
   }
-  setPitch(e) {
+  setPitch(pitch) {
     if (this._loadedSamples == null || this._pitchedSound == null) return;
-    let t = this._sampleCacheEntry?.pitchBuffers.get(e);
+    let t = this._sampleCacheEntry?.pitchBuffers.get(pitch);
     if (t != null) {
       this._pitchedSound.setAudioBuffer(t.buffer);
       t.consumers++;
       this.releasePitchBuffer();
       this._pitchBufferEntry = t;
-      this._pitch = e;
+      this._pitch = pitch;
       return;
     }
-    let r = new Uint8Array(Math.max(0, Math.floor(this._loadedSamples.length * e)) * 8);
-    let a = new DataView(r.buffer);
-    let s = Math.floor(this._loadedSamples.length * e);
+    let uint8Array = new Uint8Array(Math.max(0, Math.floor(this._loadedSamples.length * pitch)) * 8);
+    let dataView = new DataView(uint8Array.buffer);
+    let s = Math.floor(this._loadedSamples.length * pitch);
     let o = 0;
     let d = 0;
-    for (let l = 0; l < s; l++) {
+    for (let i = 0; i < s; i++) {
       let b = Math.floor(o);
       if (b >= this._loadedSamples.length) break;
       let _ = this._loadedSamples[b] ?? 0;
-      a.setFloat32(d, _, false);
-      a.setFloat32(d + 4, _, false);
+      dataView.setFloat32(d, _, false);
+      dataView.setFloat32(d + 4, _, false);
       d += 8;
-      o += e;
+      o += pitch;
     }
     this._pitchedSound.loadPCMFromByteArray(
-      ByteArray.wrapBytes(r.subarray(0, d)),
+      ByteArray.wrapBytes(uint8Array.subarray(0, d)),
       d / 8,
       "float",
       true,
       this._sampleCacheEntry?.source.sampleRate,
     );
-    let c = this._pitchedSound.audioBuffer;
-    let f = c != null && this._sampleCacheEntry != null ? { buffer: c, consumers: 1 } : null;
+    let audioBuffer = this._pitchedSound.audioBuffer;
+    let f = audioBuffer != null && this._sampleCacheEntry != null ? { buffer: audioBuffer, consumers: 1 } : null;
     if (f != null) {
-      this._sampleCacheEntry?.pitchBuffers.set(e, f);
+      this._sampleCacheEntry?.pitchBuffers.set(pitch, f);
     }
     this.releasePitchBuffer();
     this._pitchBufferEntry = f;
-    this._pitch = e;
+    this._pitch = pitch;
   }
   releasePitchBuffer() {
     if (this._pitchBufferEntry != null && --this._pitchBufferEntry.consumers === 0) {
@@ -130,17 +130,17 @@ var HabboSoundWithPitch = class HabboSoundWithPitch extends HabboSoundBase {
     this._pitchBufferEntry = null;
   }
   loadSamples() {
-    let e = this.getSoundObject()?.audioBuffer;
-    if (e == null) {
+    let audioBuffer = this.getSoundObject()?.audioBuffer;
+    if (audioBuffer == null) {
       this._loadedSamples = new Float32Array(0);
       this._sampleCount = 0;
       return;
     }
-    let t = HabboSoundWithPitch._sampleCache.get(e);
+    let t = HabboSoundWithPitch._sampleCache.get(audioBuffer);
     if (t == null) {
-      let r = e.getChannelData(0).slice();
-      t = { source: e, samples: r, pitchBuffers: new Map(), consumers: 0 };
-      HabboSoundWithPitch._sampleCache.set(e, t);
+      let r = audioBuffer.getChannelData(0).slice();
+      t = { source: audioBuffer, samples: r, pitchBuffers: new Map(), consumers: 0 };
+      HabboSoundWithPitch._sampleCache.set(audioBuffer, t);
     }
     t.consumers++;
     this._sampleCacheEntry = t;

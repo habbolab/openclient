@@ -10,12 +10,12 @@ var initColor = __esm(() => {
     static {
       __name(this, "_Color");
     }
-    constructor(e = 16777215) {
+    constructor(value = 16777215) {
       this._value = null;
       this._components = new Float32Array(4);
       this._components.fill(1);
       this._int = 16777215;
-      this.value = e;
+      this.value = value;
     }
     get red() {
       return this._components[0];
@@ -29,8 +29,8 @@ var initColor = __esm(() => {
     get alpha() {
       return this._components[3];
     }
-    setValue(e) {
-      this.value = e;
+    setValue(value) {
+      this.value = value;
       return this;
     }
     set value(e) {
@@ -72,28 +72,28 @@ var initColor = __esm(() => {
       return e === t;
     }
     toRgba() {
-      let [e, t, r, a] = this._components;
-      return { r: e, g: t, b: r, a };
+      let [components, components2, components3, a] = this._components;
+      return { r: components, g: components2, b: components3, a };
     }
     toRgb() {
-      let [e, t, r] = this._components;
-      return { r: e, g: t, b: r };
+      let [components, components2, components3] = this._components;
+      return { r: components, g: components2, b: components3 };
     }
     toRgbaString() {
       let [e, t, r] = this.toUint8RgbArray();
       return `rgba(${e},${t},${r},${this.alpha})`;
     }
     toUint8RgbArray(e) {
-      let [t, r, a] = this._components;
+      let [components, components2, components3] = this._components;
       if (!this._arrayRgb) {
         this._arrayRgb = [];
       }
       if (!e) {
         e = this._arrayRgb;
       }
-      e[0] = Math.round(t * 255);
-      e[1] = Math.round(r * 255);
-      e[2] = Math.round(a * 255);
+      e[0] = Math.round(components * 255);
+      e[1] = Math.round(components2 * 255);
+      e[2] = Math.round(components3 * 255);
       return e;
     }
     toArray(e) {
@@ -103,10 +103,10 @@ var initColor = __esm(() => {
       if (!e) {
         e = this._arrayRgba;
       }
-      let [t, r, a, s] = this._components;
-      e[0] = t;
-      e[1] = r;
-      e[2] = a;
+      let [components, components2, components3, s] = this._components;
+      e[0] = components;
+      e[1] = components2;
+      e[2] = components3;
       e[3] = s;
       return e;
     }
@@ -117,10 +117,10 @@ var initColor = __esm(() => {
       if (!e) {
         e = this._arrayRgb;
       }
-      let [t, r, a] = this._components;
-      e[0] = t;
-      e[1] = r;
-      e[2] = a;
+      let [components, components2, components3] = this._components;
+      e[0] = components;
+      e[1] = components2;
+      e[2] = components3;
       return e;
     }
     toNumber() {
@@ -131,14 +131,14 @@ var initColor = __esm(() => {
       return (r << 16) + (t << 8) + e;
     }
     toLittleEndianNumber() {
-      let e = this._int;
-      return (e >> 16) + (e & 65280) + ((e & 255) << 16);
+      let int = this._int;
+      return (int >> 16) + (int & 65280) + ((int & 255) << 16);
     }
     multiply(e) {
-      let [t, r, a, s] = Color._temp.setValue(e)._components;
-      this._components[0] *= t;
-      this._components[1] *= r;
-      this._components[2] *= a;
+      let [components, components2, components3, s] = Color._temp.setValue(e)._components;
+      this._components[0] *= components;
+      this._components[1] *= components2;
+      this._components[2] *= components3;
       this._components[3] *= s;
       this._refreshInt();
       this._value = null;
@@ -227,8 +227,8 @@ var initColor = __esm(() => {
     }
     _refreshInt() {
       this._clamp(this._components);
-      let [e, t, r] = this._components;
-      this._int = ((e * 255) << 16) + ((t * 255) << 8) + ((r * 255) | 0);
+      let [components, components2, components3] = this._components;
+      this._int = ((components * 255) << 16) + ((components2 * 255) << 8) + ((components3 * 255) | 0);
     }
     _clamp(e, t = 0, r = 1) {
       return typeof e == "number"

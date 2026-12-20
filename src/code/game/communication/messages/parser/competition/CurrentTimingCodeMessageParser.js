@@ -7,9 +7,9 @@ var CurrentTimingCodeMessageParser = class {
   flush() {
     return true;
   }
-  parse(e) {
-    this._schedulingStr = e.readString();
-    this._code = e.readString();
+  parse(wrapper) {
+    this._schedulingStr = wrapper.readString();
+    this._code = wrapper.readString();
     return true;
   }
   get schedulingStr() {

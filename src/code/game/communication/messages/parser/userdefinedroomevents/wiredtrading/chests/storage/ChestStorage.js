@@ -14,15 +14,15 @@ var ChestStorage = class {
   _specialType;
   _stuffData;
   _extra;
-  constructor(e) {
-    this._inventoryId = e.readInteger();
-    this._lockState = e.readInteger();
-    this._transactionId = e.readLong();
-    this._type = ChestItemType.readFromMessage(e);
-    this._groupable = e.readBoolean();
-    this._specialType = e.readInteger();
-    this._stuffData = ObjectDataParser.parseStuffData(e);
-    this._extra = this._type.isWallItem ? 0 : e.readInteger();
+  constructor(wrapper) {
+    this._inventoryId = wrapper.readInteger();
+    this._lockState = wrapper.readInteger();
+    this._transactionId = wrapper.readLong();
+    this._type = ChestItemType.readFromMessage(wrapper);
+    this._groupable = wrapper.readBoolean();
+    this._specialType = wrapper.readInteger();
+    this._stuffData = ObjectDataParser.parseStuffData(wrapper);
+    this._extra = this._type.isWallItem ? 0 : wrapper.readInteger();
   }
   get inventoryId() {
     return this._inventoryId;

@@ -16,10 +16,10 @@ var HierarchicalDropdownPreset = class extends WiredUIPreset {
     this._dropdown.setOptions(e);
     this.select(this._value);
   }
-  select(e) {
-    this._value = e;
-    this._dropdown.caption = e.length === 0 ? "${wired.ui.input.select}" : e;
-    this._dropdown.select(e);
+  select(value) {
+    this._value = value;
+    this._dropdown.caption = value.length === 0 ? "${wired.ui.input.select}" : value;
+    this._dropdown.select(value);
   }
   get value() {
     return this._value;

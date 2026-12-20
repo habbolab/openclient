@@ -14,13 +14,13 @@ var initRoundedRectangle = __esm(() => {
     static {
       __name(this, "RoundedRectangle");
     }
-    constructor(e = 0, t = 0, r = 0, a = 0, s = 20) {
+    constructor(e = 0, t = 0, width = 0, height = 0, radius = 20) {
       this.type = "roundedRectangle";
       this.x = e;
       this.y = t;
-      this.width = r;
-      this.height = a;
-      this.radius = s;
+      this.width = width;
+      this.height = height;
+      this.radius = radius;
     }
     getBounds(e) {
       if (!e) {

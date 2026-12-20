@@ -10,20 +10,20 @@ var BotFollowAvatar = class extends DefaultBotActionType {
   get inputMode() {
     return DefaultActionType.INPUTS_TYPE_UI_BUILDER;
   }
-  buildInputs(e, t, r) {
-    this._botName = e.createTextInput(
+  buildInputs(presetManager, wiredStyle, wiredUIBuilder) {
+    this._botName = presetManager.createTextInput(
       new TextInputParam("", 32, null, -1, null, true, this.loc("wiredfurni.tooltip.bot.name")),
     );
-    this.previewBubbleWidth = e.createRadioGroup([
+    this.previewBubbleWidth = presetManager.createRadioGroup([
       new RadioButtonParam(1, this.l("start.following")),
       new RadioButtonParam(0, this.l("stop.following")),
     ]);
-    let a = e.createSimpleListView(true, [this._botName, this.previewBubbleWidth]);
-    r.addElements(e.createSection(this.l("bot.name"), a));
+    let simpleListView = presetManager.createSimpleListView(true, [this._botName, this.previewBubbleWidth]);
+    wiredUIBuilder.addElements(presetManager.createSection(this.l("bot.name"), simpleListView));
   }
-  onEditStart(e) {
-    this._botName.text = e.stringParam;
-    this.previewBubbleWidth.selected = e.intParams[0] ?? 0;
+  onEditStart(triggerable) {
+    this._botName.text = triggerable.stringParam;
+    this.previewBubbleWidth.selected = triggerable.intParams[0] ?? 0;
   }
   readStringParamFromForm() {
     return this._botName.text;

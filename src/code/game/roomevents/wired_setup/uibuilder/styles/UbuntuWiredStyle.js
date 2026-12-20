@@ -4,9 +4,9 @@ var UbuntuWiredStyle = class UbuntuWiredStyle extends WiredStyle {
   }
   static NAME = "ubuntu";
   _styleTemplate;
-  constructor(e) {
-    super(e);
-    this._styleTemplate = e.getXmlWindow("wired_style_ubuntu");
+  constructor(userDefinedRoomEvents) {
+    super(userDefinedRoomEvents);
+    this._styleTemplate = userDefinedRoomEvents.getXmlWindow("wired_style_ubuntu");
   }
   get styleTemplate() {
     return this._styleTemplate;

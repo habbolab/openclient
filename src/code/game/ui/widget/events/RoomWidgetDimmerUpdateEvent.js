@@ -14,8 +14,8 @@ var RoomWidgetDimmerUpdateEvent = class extends RoomWidgetUpdateEvent {
   get selectedPresetId() {
     return this._selectedPresetId;
   }
-  set selectedPresetId(e) {
-    this._selectedPresetId = e;
+  set selectedPresetId(selectedPresetId) {
+    this._selectedPresetId = selectedPresetId;
   }
   get presetCount() {
     return this._presets.length;
@@ -26,8 +26,8 @@ var RoomWidgetDimmerUpdateEvent = class extends RoomWidgetUpdateEvent {
   get itemId() {
     return this._itemId;
   }
-  set itemId(e) {
-    this._itemId = e;
+  set itemId(itemId) {
+    this._itemId = itemId;
   }
   get isOn() {
     return this._isOn;
@@ -36,8 +36,8 @@ var RoomWidgetDimmerUpdateEvent = class extends RoomWidgetUpdateEvent {
     this._isOn = e;
   }
   storePreset(e, t, r, a, s = false) {
-    let o = new RoomWidgetDimmerUpdateEventPresetItem(e, t, r, a, s);
-    this._presets[e - 1] = o;
+    let roomWidgetDimmerUpdateEventPresetItem = new RoomWidgetDimmerUpdateEventPresetItem(e, t, r, a, s);
+    this._presets[e - 1] = roomWidgetDimmerUpdateEventPresetItem;
   }
   getPreset(e) {
     return e < 0 || e >= this._presets.length ? null : (this._presets[e] ?? null);

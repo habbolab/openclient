@@ -15,8 +15,8 @@ var WiredMenuErrorMessageParser = class {
     this._errorCode = 0;
     return true;
   }
-  parse(e) {
-    this._errorCode = e.readShort();
+  parse(wrapper) {
+    this._errorCode = wrapper.readShort();
     return true;
   }
   get errorCode() {

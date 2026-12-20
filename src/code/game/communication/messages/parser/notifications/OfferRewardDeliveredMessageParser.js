@@ -25,11 +25,11 @@ var OfferRewardDeliveredMessageParser = class {
     this._description = null;
     return true;
   }
-  parse(e) {
-    this._contentType = e.readString();
-    this._classId = e.readInteger();
-    this._name = e.readString();
-    this._description = e.readString();
+  parse(wrapper) {
+    this._contentType = wrapper.readString();
+    this._classId = wrapper.readInteger();
+    this._name = wrapper.readString();
+    this._description = wrapper.readString();
     return true;
   }
 };

@@ -6,8 +6,8 @@ var BuildersClubFurniCountMessageParser = class {
   flush() {
     return true;
   }
-  parse(e) {
-    this.furniCount = e.readInteger();
+  parse(wrapper) {
+    this.furniCount = wrapper.readInteger();
     return true;
   }
 };

@@ -6,10 +6,10 @@ var initGpuMipmapGenerator = __esm(() => {
     static {
       __name(this, "GpuMipmapGenerator");
     }
-    constructor(e) {
+    constructor(device) {
       this._pipelines = {};
-      this._device = e;
-      this._sampler = e.createSampler({ minFilter: "linear" });
+      this._device = device;
+      this._sampler = device.createSampler({ minFilter: "linear" });
     }
     _getMipmapPipeline(e) {
       let t = this._pipelines[e];
@@ -57,62 +57,62 @@ var initGpuMipmapGenerator = __esm(() => {
       if (e.dimension === "1d") throw new Error("Generating mipmaps for 1d textures is currently unsupported!");
       let t = this._getMipmapPipeline(e.format);
       let r = e;
-      let a = e.depthOrArrayLayers || 1;
+      let depthOrArrayLayers = e.depthOrArrayLayers || 1;
       let s = e.usage & GPUTextureUsage.RENDER_ATTACHMENT;
       if (!s) {
         let c = {
-          size: { width: Math.ceil(e.width / 2), height: Math.ceil(e.height / 2), depthOrArrayLayers: a },
+          size: { width: Math.ceil(e.width / 2), height: Math.ceil(e.height / 2), depthOrArrayLayers },
           format: e.format,
           usage: GPUTextureUsage.TEXTURE_BINDING | GPUTextureUsage.COPY_SRC | GPUTextureUsage.RENDER_ATTACHMENT,
           mipLevelCount: e.mipLevelCount - 1,
         };
         r = this._device.createTexture(c);
       }
-      let o = this._device.createCommandEncoder({});
-      let d = t.getBindGroupLayout(0);
-      for (let c = 0; c < a; ++c) {
+      let commandEncoder = this._device.createCommandEncoder({});
+      let bindGroupLayout = t.getBindGroupLayout(0);
+      for (let i = 0; i < depthOrArrayLayers; ++i) {
         let f = e.createView({
           baseMipLevel: 0,
           mipLevelCount: 1,
           dimension: "2d",
-          baseArrayLayer: c,
+          baseArrayLayer: i,
           arrayLayerCount: 1,
         });
         let l = s ? 1 : 0;
-        for (let b = 1; b < e.mipLevelCount; ++b) {
-          let _ = r.createView({
+        for (let j = 1; j < e.mipLevelCount; ++j) {
+          let view = r.createView({
             baseMipLevel: l++,
             mipLevelCount: 1,
             dimension: "2d",
-            baseArrayLayer: c,
+            baseArrayLayer: i,
             arrayLayerCount: 1,
           });
-          let u = o.beginRenderPass({
-            colorAttachments: [{ view: _, storeOp: "store", loadOp: "clear", clearValue: { r: 0, g: 0, b: 0, a: 0 } }],
+          let u = commandEncoder.beginRenderPass({
+            colorAttachments: [{ view, storeOp: "store", loadOp: "clear", clearValue: { r: 0, g: 0, b: 0, a: 0 } }],
           });
-          let p = this._device.createBindGroup({
-            layout: d,
+          let bindGroup = this._device.createBindGroup({
+            layout: bindGroupLayout,
             entries: [
               { binding: 0, resource: this._sampler },
               { binding: 1, resource: f },
             ],
           });
           u.setPipeline(t);
-          u.setBindGroup(0, p);
+          u.setBindGroup(0, bindGroup);
           u.draw(3, 1, 0, 0);
           u.end();
-          f = _;
+          f = view;
         }
       }
       if (!s) {
-        let c = { width: Math.ceil(e.width / 2), height: Math.ceil(e.height / 2), depthOrArrayLayers: a };
-        for (let f = 1; f < e.mipLevelCount; ++f) {
-          o.copyTextureToTexture({ texture: r, mipLevel: f - 1 }, { texture: e, mipLevel: f }, c);
+        let c = { width: Math.ceil(e.width / 2), height: Math.ceil(e.height / 2), depthOrArrayLayers };
+        for (let i = 1; i < e.mipLevelCount; ++i) {
+          commandEncoder.copyTextureToTexture({ texture: r, mipLevel: i - 1 }, { texture: e, mipLevel: i }, c);
           c.width = Math.ceil(c.width / 2);
           c.height = Math.ceil(c.height / 2);
         }
       }
-      this._device.queue.submit([o.finish()]);
+      this._device.queue.submit([commandEncoder.finish()]);
       if (!s) {
         r.destroy();
       }

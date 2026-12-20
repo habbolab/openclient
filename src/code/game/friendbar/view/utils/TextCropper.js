@@ -21,19 +21,22 @@ var TextCropper = class {
       this._disposed = true;
     }
   }
-  crop(e) {
+  crop(textWindow) {
     if (this._textField == null) return;
-    let t = this._textField.defaultTextFormat;
-    t.font = e.fontFace;
-    t.size = e.fontSize;
-    t.bold = e.bold;
-    t.italic = e.italic;
-    this._textField.setTextFormat(t);
-    this._textField.text = e.getLineText(0);
-    if (this._textField.textWidth > e.width) {
-      let r = this._textField.getCharIndexAtPoint(e.width - this._cropMarginWidth, this._textField.textHeight / 2);
-      if (r >= 0) {
-        e.text = e.text.slice(0, r) + this._tailText;
+    let defaultTextFormat = this._textField.defaultTextFormat;
+    defaultTextFormat.font = textWindow.fontFace;
+    defaultTextFormat.size = textWindow.fontSize;
+    defaultTextFormat.bold = textWindow.bold;
+    defaultTextFormat.italic = textWindow.italic;
+    this._textField.setTextFormat(defaultTextFormat);
+    this._textField.text = textWindow.getLineText(0);
+    if (this._textField.textWidth > textWindow.width) {
+      let charIndexAtPoint = this._textField.getCharIndexAtPoint(
+        textWindow.width - this._cropMarginWidth,
+        this._textField.textHeight / 2,
+      );
+      if (charIndexAtPoint >= 0) {
+        textWindow.text = textWindow.text.slice(0, charIndexAtPoint) + this._tailText;
       }
     }
   }

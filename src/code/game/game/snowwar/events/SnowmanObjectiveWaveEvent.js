@@ -1,17 +1,17 @@
 var SnowmanObjectiveWaveEvent = class extends SnowWarGameEvent {
-  constructor(t, r, a) {
+  constructor(snowmanObjective, currentWave, waveEnemyCount) {
     super();
-    this._snowmanObjective = t;
-    this._currentWave = r;
-    this._waveEnemyCount = a;
+    this._snowmanObjective = snowmanObjective;
+    this._currentWave = currentWave;
+    this._waveEnemyCount = waveEnemyCount;
   }
   static {
     __name(this, "SnowmanObjectiveWaveEvent");
   }
   apply(t) {
-    let r = this._snowmanObjective?.currentWave;
+    let currentWave = this._snowmanObjective?.currentWave;
     this._snowmanObjective?.startWave(this._currentWave, this._waveEnemyCount);
-    if (this._snowmanObjective?.currentWave !== r && t instanceof SnowWarGameStage) {
+    if (this._snowmanObjective?.currentWave !== currentWave && t instanceof SnowWarGameStage) {
       t.removeDefeatedBots();
     }
   }

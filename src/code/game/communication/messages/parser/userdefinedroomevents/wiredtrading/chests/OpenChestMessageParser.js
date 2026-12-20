@@ -7,8 +7,8 @@ var OpenChestMessageParser = class {
     this._chestId = 0;
     return true;
   }
-  parse(e) {
-    this._chestId = e.readInteger();
+  parse(wrapper) {
+    this._chestId = wrapper.readInteger();
     return true;
   }
   get chestId() {

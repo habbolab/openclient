@@ -22,9 +22,9 @@ function encodetEXt(i, e, t) {
 __name(encodetEXt, "encodetEXt");
 function readKeyword(i) {
   for (i.mark(); i.readByte() !== nullSeparator;);
-  let e = i.offset;
+  let offset = i.offset;
   i.reset();
-  let t = latin1Decoder.decode(i.readBytes(e - i.offset - 1));
+  let t = latin1Decoder.decode(i.readBytes(offset - i.offset - 1));
   i.skip(1);
   validateKeyword(t);
   return t;

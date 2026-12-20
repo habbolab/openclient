@@ -9,15 +9,15 @@ var CollectiblesProductItem = class {
   price;
   limitedEdition;
   itemType;
-  constructor(e) {
+  constructor(wrapper) {
     switch (
-      ((this.itemTypeId = e.readInteger()),
-      (this.startTime = e.readInteger()),
-      (this.endTime = e.readInteger()),
-      (this.regionLocked = e.readBoolean()),
-      (this.price = e.readInteger()),
-      (this.limitedEdition = e.readBoolean()),
-      e.readShort())
+      ((this.itemTypeId = wrapper.readInteger()),
+      (this.startTime = wrapper.readInteger()),
+      (this.endTime = wrapper.readInteger()),
+      (this.regionLocked = wrapper.readBoolean()),
+      (this.price = wrapper.readInteger()),
+      (this.limitedEdition = wrapper.readBoolean()),
+      wrapper.readShort())
     ) {
       case 0:
         this.itemType = CatalogPageMessageProductData.PRODUCT_TYPE_STUFF;

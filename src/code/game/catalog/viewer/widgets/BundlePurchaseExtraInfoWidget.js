@@ -1,7 +1,7 @@
 var BundlePurchaseExtraInfoWidget = class BundlePurchaseExtraInfoWidget extends CatalogWidget {
-  constructor(t, r) {
+  constructor(t, catalog) {
     super(t);
-    this._catalog = r;
+    this._catalog = catalog;
   }
   static {
     __name(this, "BundlePurchaseExtraInfoWidget");
@@ -53,17 +53,17 @@ var BundlePurchaseExtraInfoWidget = class BundlePurchaseExtraInfoWidget extends 
     super.dispose();
   }
   createPromoItem() {
-    let t = new ExtraInfoItemData(ExtraInfoItemData.TYPE_PROMO);
-    t.quantity = this._lastSpinnerValue;
-    this._promoItemId = this._extraInfoViewManager?.addItem(t) ?? -1;
+    let extraInfoItemData = new ExtraInfoItemData(ExtraInfoItemData.TYPE_PROMO);
+    extraInfoItemData.quantity = this._lastSpinnerValue;
+    this._promoItemId = this._extraInfoViewManager?.addItem(extraInfoItemData) ?? -1;
   }
   updatePromoItem(t) {
     if (this._promoItemId === -1) return;
-    let r = this._extraInfoViewManager?.getItem(this._promoItemId);
-    let a = r?.data;
-    if (!(r == null || a == null)) {
-      a.quantity = t;
-      r.update(a);
+    let item = this._extraInfoViewManager?.getItem(this._promoItemId);
+    let data = item?.data;
+    if (!(item == null || data == null)) {
+      data.quantity = t;
+      item.update(data);
     }
   }
   removePromoItem() {
@@ -73,27 +73,27 @@ var BundlePurchaseExtraInfoWidget = class BundlePurchaseExtraInfoWidget extends 
     }
   }
   createDiscountValueItem() {
-    let t = new ExtraInfoItemData(ExtraInfoItemData.TYPE_DISCOUNT_VALUE);
-    t.quantity = this._lastSpinnerValue;
-    t.priceActivityPoints = this._offerPriceInActivityPoints;
-    t.activityPointType = this._offerActivityPointType;
-    t.priceCredits = this._offerPriceInCredits;
-    this._discountItemId = this._extraInfoViewManager?.addItem(t) ?? -1;
+    let extraInfoItemData = new ExtraInfoItemData(ExtraInfoItemData.TYPE_DISCOUNT_VALUE);
+    extraInfoItemData.quantity = this._lastSpinnerValue;
+    extraInfoItemData.priceActivityPoints = this._offerPriceInActivityPoints;
+    extraInfoItemData.activityPointType = this._offerActivityPointType;
+    extraInfoItemData.priceCredits = this._offerPriceInCredits;
+    this._discountItemId = this._extraInfoViewManager?.addItem(extraInfoItemData) ?? -1;
     this._catalog.utils.discountShownEventTrack();
   }
   updateDiscountValueItem(t) {
     if (this._discountItemId === -1) return;
-    let r = this._extraInfoViewManager?.getItem(this._discountItemId);
-    let a = r?.data;
-    if (!(r == null || a == null)) {
-      a.quantity = t;
-      a.discountPriceCredits = this._catalog.utils.calculateBundlePrice(true, this._offerPriceInCredits, t);
-      a.discountPriceActivityPoints = this._catalog.utils.calculateBundlePrice(
+    let item = this._extraInfoViewManager?.getItem(this._discountItemId);
+    let data = item?.data;
+    if (!(item == null || data == null)) {
+      data.quantity = t;
+      data.discountPriceCredits = this._catalog.utils.calculateBundlePrice(true, this._offerPriceInCredits, t);
+      data.discountPriceActivityPoints = this._catalog.utils.calculateBundlePrice(
         true,
         this._offerPriceInActivityPoints,
         t,
       );
-      r.update(a);
+      item.update(data);
     }
   }
   removeDiscountValueItem() {
@@ -103,8 +103,8 @@ var BundlePurchaseExtraInfoWidget = class BundlePurchaseExtraInfoWidget extends 
     }
   }
   createBundleInfoItem() {
-    let t = new ExtraInfoItemData(ExtraInfoItemData.TYPE_BUNDLES_INFO_SCREEN);
-    this._bundleInfoItemId = this._extraInfoViewManager?.addItem(t) ?? -1;
+    let extraInfoItemData = new ExtraInfoItemData(ExtraInfoItemData.TYPE_BUNDLES_INFO_SCREEN);
+    this._bundleInfoItemId = this._extraInfoViewManager?.addItem(extraInfoItemData) ?? -1;
     this._catalog.utils.bundlesInfoShownEventTrack();
   }
   removeBundleInfoItem() {

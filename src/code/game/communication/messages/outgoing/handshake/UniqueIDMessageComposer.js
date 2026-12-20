@@ -5,10 +5,10 @@ var UniqueIDMessageComposer = class {
   _machineID;
   _fingerprint;
   _flashVersion;
-  constructor(e, t, r) {
-    this._machineID = e;
-    this._fingerprint = t;
-    this._flashVersion = r;
+  constructor(machineID, fingerprint, flashVersion) {
+    this._machineID = machineID;
+    this._fingerprint = fingerprint;
+    this._flashVersion = flashVersion;
   }
   dispose() {}
   getMessageArray() {

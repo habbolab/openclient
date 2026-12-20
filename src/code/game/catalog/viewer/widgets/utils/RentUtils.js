@@ -2,9 +2,11 @@ var RentUtils = class {
   static {
     __name(this, "RentUtils");
   }
-  static updateBuyCaption(e, t) {
-    if (!(e == null || t == null)) {
-      t.caption = e.isRentOffer ? "${catalog.purchase_confirmation.rent}" : "${catalog.purchase_confirmation.buy}";
+  static updateBuyCaption(unknownIHabboCatalog1, windowModel) {
+    if (!(unknownIHabboCatalog1 == null || windowModel == null)) {
+      windowModel.caption = unknownIHabboCatalog1.isRentOffer
+        ? "${catalog.purchase_confirmation.rent}"
+        : "${catalog.purchase_confirmation.buy}";
     }
   }
 };

@@ -4,9 +4,9 @@ var NewUserExperienceGiftProduct = class {
   }
   _productCode;
   _localizationKey;
-  constructor(e) {
-    this._productCode = e.readString();
-    this._localizationKey = e.readString() || null;
+  constructor(wrapper) {
+    this._productCode = wrapper.readString();
+    this._localizationKey = wrapper.readString() || null;
   }
   get productCode() {
     return this._productCode;

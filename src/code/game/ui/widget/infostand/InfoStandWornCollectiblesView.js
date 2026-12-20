@@ -1,16 +1,16 @@
 var InfoStandWornCollectiblesView = class {
-  constructor(e, t) {
-    this._widget = e;
-    this._border = t;
-    this._nftTrigger = t.findChildByName("nft_trigger");
-    this._ltdTrigger = t.findChildByName("ltd_trigger");
-    this._customFooter = t.findChildByName("collectible_footer");
-    this._portraitBackground = t.findChildByName("portrait_background");
-    this._avatarImageProfileLink = t.findChildByName("avatar_image_profile_link");
+  constructor(widget, border) {
+    this._widget = widget;
+    this._border = border;
+    this._nftTrigger = border.findChildByName("nft_trigger");
+    this._ltdTrigger = border.findChildByName("ltd_trigger");
+    this._customFooter = border.findChildByName("collectible_footer");
+    this._portraitBackground = border.findChildByName("portrait_background");
+    this._avatarImageProfileLink = border.findChildByName("avatar_image_profile_link");
     this._avatarImageDefaultHeight = this._avatarImageProfileLink.height;
     this._nftTriggerDefaultX = this._nftTrigger.x;
-    this.setAsset(t.findChildByName("nft_icon"), "icon_nft_small");
-    this.setAsset(t.findChildByName("ltd_icon"), "icon_ltd");
+    this.setAsset(border.findChildByName("nft_icon"), "icon_nft_small");
+    this.setAsset(border.findChildByName("ltd_icon"), "icon_ltd");
     for (let r of [this._nftTrigger, this._ltdTrigger]) {
       r.addEventListener(WindowMouseEvent.OVER, () => this.open(r));
       r.addEventListener(WindowMouseEvent.OUT, this.onTriggerMouseOut);
@@ -41,12 +41,12 @@ var InfoStandWornCollectiblesView = class {
   _openTrigger = null;
   _pinned = false;
   _hideTimer = null;
-  update(e, t) {
+  update(token, ltdItems) {
     this.close();
-    this._token = e;
-    this._ltdItems = t;
-    this._nftTrigger.visible = e.length > 0;
-    this._ltdTrigger.visible = t.length > 0;
+    this._token = token;
+    this._ltdItems = ltdItems;
+    this._nftTrigger.visible = token.length > 0;
+    this._ltdTrigger.visible = ltdItems.length > 0;
     this._customFooter.visible = this._nftTrigger.visible || this._ltdTrigger.visible;
     this._portraitBackground.height = this._customFooter.visible ? this._customFooter.y : this._customFooter.bottom;
     this._avatarImageProfileLink.height = this._customFooter.visible
@@ -77,8 +77,8 @@ var InfoStandWornCollectiblesView = class {
     }
   }, "onKeyDown");
   onMouseDown = __name((e) => {
-    let t = new FlashPoint(e.stageX, e.stageY);
-    if (!this._cardList?.hitTestGlobalPoint(t) && !this._openTrigger?.hitTestGlobalPoint(t)) {
+    let flashPoint = new FlashPoint(e.stageX, e.stageY);
+    if (!this._cardList?.hitTestGlobalPoint(flashPoint) && !this._openTrigger?.hitTestGlobalPoint(flashPoint)) {
       this.close();
     }
   }, "onMouseDown");
@@ -94,75 +94,83 @@ var InfoStandWornCollectiblesView = class {
       this._hideTimer = setTimeout(() => this.close(), 180);
     }
   }, "onTriggerMouseOut");
-  open(e) {
+  open(openTrigger) {
     this.cancelHideTimer();
-    if (this._openTrigger === e) return;
+    if (this._openTrigger === openTrigger) return;
     this.close();
-    let t = this._widget.assets?.getAssetByName("worn_collectible_cards")?.content;
-    if (t == null) return;
-    let r = this._widget.windowManager?.buildFromXML(t);
+    let content = this._widget.assets?.getAssetByName("worn_collectible_cards")?.content;
+    if (content == null) return;
+    let r = this._widget.windowManager?.buildFromXML(content);
     if (r == null) return;
     let a = r.removeListItemAt(0);
     this._cardList = r;
-    this._openTrigger = e;
-    if (e === this._nftTrigger) {
-      let f = this._widget.localizations?.getLocalization("infostand.text.nft_avatar", "NFT Avatar") ?? "NFT Avatar";
-      this.addCard(r, a, f, "#" + this._token);
+    this._openTrigger = openTrigger;
+    if (openTrigger === this._nftTrigger) {
+      let localization =
+        this._widget.localizations?.getLocalization("infostand.text.nft_avatar", "NFT Avatar") ?? "NFT Avatar";
+      this.addCard(r, a, localization, "#" + this._token);
     } else
       for (let f of this._ltdItems) {
         let l = f.size > 0 ? f.serial + " / " + f.size : String(f.serial);
         this.addCard(r, a, f.name, l, f.furniId);
       }
     a.dispose();
-    let s = r.desktop;
-    r.height = Math.min(r.scrollableRegion.height, s.height);
-    let o = new FlashRectangle();
-    let d = new FlashRectangle();
-    this._border.getGlobalRectangle(o);
-    e.getGlobalRectangle(d);
-    let c = o.left - r.width - 4;
-    r.x = Math.max(0, Math.min(c >= 0 ? c : o.right + 4, s.width - r.width));
-    r.y = Math.max(0, Math.min(Math.round(d.top + (d.height - r.height) / 2), s.height - r.height));
+    let desktop = r.desktop;
+    r.height = Math.min(r.scrollableRegion.height, desktop.height);
+    let flashRectangle = new FlashRectangle();
+    let flashRectangle2 = new FlashRectangle();
+    this._border.getGlobalRectangle(flashRectangle);
+    openTrigger.getGlobalRectangle(flashRectangle2);
+    let c = flashRectangle.left - r.width - 4;
+    r.x = Math.max(0, Math.min(c >= 0 ? c : flashRectangle.right + 4, desktop.width - r.width));
+    r.y = Math.max(
+      0,
+      Math.min(Math.round(flashRectangle2.top + (flashRectangle2.height - r.height) / 2), desktop.height - r.height),
+    );
     r.addEventListener(WindowMouseEvent.OVER, this.cancelHideTimer);
     r.addEventListener(WindowMouseEvent.OUT, this.onTriggerMouseOut);
-    this._displayStage = s.getDisplayObject().stage;
+    this._displayStage = desktop.getDisplayObject().stage;
     this._displayStage?.addEventListener(FlashMouseEvent.MOUSE_DOWN, this.onMouseDown);
     this._displayStage?.addEventListener(FlashKeyboardEvent.KEY_DOWN, this.onKeyDown);
   }
   addCard(e, t, r, a, s) {
     let o = t.clone();
-    let d = o.findChildByName("item_name");
-    let c = o.findChildByName("serial");
-    d.text = r;
-    d.height = Math.ceil(d.textHeight) + 4;
-    c.text = a;
-    c.height = Math.ceil(c.textHeight) + 4;
-    let f = d.height + c.height;
+    let childByName = o.findChildByName("item_name");
+    let childByName2 = o.findChildByName("serial");
+    childByName.text = r;
+    childByName.height = Math.ceil(childByName.textHeight) + 4;
+    childByName2.text = a;
+    childByName2.height = Math.ceil(childByName2.textHeight) + 4;
+    let f = childByName.height + childByName2.height;
     o.height = Math.max(o.height, f + 10);
-    d.y = Math.floor((o.height - f) / 2);
-    c.y = d.bottom;
+    childByName.y = Math.floor((o.height - f) / 2);
+    childByName2.y = childByName.bottom;
     e.addListItem(o);
-    let l = o.findChildByName("icon");
-    l.y = Math.floor((o.height - l.height) / 2);
+    let childByName3 = o.findChildByName("icon");
+    childByName3.y = Math.floor((o.height - childByName3.height) / 2);
     if (s == null) {
-      this.setAsset(l, "icon_nft");
+      this.setAsset(childByName3, "icon_nft");
       return;
     }
-    l.disposesBitmap = true;
+    childByName3.disposesBitmap = true;
     let b = __name((u) => {
-      if (l.disposed) {
+      if (childByName3.disposed) {
         u.dispose();
         return;
       }
-      l.zoomX = l.zoomY = Math.min(1, l.width / u.width, l.height / u.height);
-      l.bitmap = u;
+      childByName3.zoomX = childByName3.zoomY = Math.min(
+        1,
+        childByName3.width / u.width,
+        childByName3.height / u.height,
+      );
+      childByName3.bitmap = u;
     }, "paint");
-    let _ = this._widget.handlerContainer?.roomEngine?.getFurnitureIcon(s, {
+    let furnitureIcon = this._widget.handlerContainer?.roomEngine?.getFurnitureIcon(s, {
       imageReady: __name((u, p) => b(p), "imageReady"),
       imageFailed() {},
     });
-    if (_?.data != null) {
-      b(_.data);
+    if (furnitureIcon?.data != null) {
+      b(furnitureIcon.data);
     }
   }
   setAsset(e, t) {

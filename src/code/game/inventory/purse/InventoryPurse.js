@@ -36,43 +36,43 @@ var InventoryPurse = class {
   get clubHasEverBeenMember() {
     return this._clubHasEverBeenMember;
   }
-  set clubHasEverBeenMember(e) {
+  set clubHasEverBeenMember(clubHasEverBeenMember) {
     this._lastUpdated = getTimer();
-    this._clubHasEverBeenMember = e;
+    this._clubHasEverBeenMember = clubHasEverBeenMember;
   }
   get isVIP() {
     return this._isVIP;
   }
-  set isVIP(e) {
+  set isVIP(isVIP) {
     this._lastUpdated = getTimer();
-    this._isVIP = e;
+    this._isVIP = isVIP;
   }
   get minutesUntilExpiration() {
     let e = Math.floor((getTimer() - this._lastUpdated) / 6e4);
     let t = this._minutesUntilExpiration - e;
     return t > 0 ? t : 0;
   }
-  set minutesUntilExpiration(e) {
+  set minutesUntilExpiration(minutesUntilExpiration) {
     this._lastUpdated = getTimer();
-    this._minutesUntilExpiration = e;
+    this._minutesUntilExpiration = minutesUntilExpiration;
   }
   get clubIsExpiring() {
     return this._isExpiring;
   }
-  set clubIsExpiring(e) {
-    this._isExpiring = e;
+  set clubIsExpiring(isExpiring) {
+    this._isExpiring = isExpiring;
   }
   get citizenshipVipIsExpiring() {
     return this._isCitizenshipVipExpiring;
   }
-  set citizenshipVipIsExpiring(e) {
-    this._isCitizenshipVipExpiring = e;
+  set citizenshipVipIsExpiring(isCitizenshipVipExpiring) {
+    this._isCitizenshipVipExpiring = isCitizenshipVipExpiring;
   }
   get minutesSinceLastModified() {
     return this._minutesSinceLastModified;
   }
-  set minutesSinceLastModified(e) {
+  set minutesSinceLastModified(minutesSinceLastModified) {
     this._lastUpdated = getTimer();
-    this._minutesSinceLastModified = e;
+    this._minutesSinceLastModified = minutesSinceLastModified;
   }
 };

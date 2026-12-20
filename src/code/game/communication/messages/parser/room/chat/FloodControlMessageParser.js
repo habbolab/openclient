@@ -10,7 +10,7 @@ var FloodControlMessageParser = class {
     this._seconds = 0;
     return true;
   }
-  parse(e) {
-    return e ? ((this._seconds = e.readInteger()), true) : false;
+  parse(wrapper) {
+    return wrapper ? ((this._seconds = wrapper.readInteger()), true) : false;
   }
 };

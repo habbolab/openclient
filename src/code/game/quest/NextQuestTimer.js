@@ -1,6 +1,6 @@
 var NextQuestTimer = class NextQuestTimer {
-  constructor(e) {
-    this._questEngine = e;
+  constructor(questEngine) {
+    this._questEngine = questEngine;
   }
   static {
     __name(this, "NextQuestTimer");
@@ -29,21 +29,21 @@ var NextQuestTimer = class NextQuestTimer {
   }
   onRoomExit() {
     if (this._window == null || !this._window.visible) return;
-    let e = this._window.findChildByName("more_info_region");
-    let t = this._window.findChildByName("more_info_txt");
-    if (e != null) {
-      e.visible = false;
+    let childByName = this._window.findChildByName("more_info_region");
+    let childByName2 = this._window.findChildByName("more_info_txt");
+    if (childByName != null) {
+      childByName.visible = false;
     }
-    if (t != null) {
-      t.visible = false;
+    if (childByName2 != null) {
+      childByName2.visible = false;
     }
   }
-  onQuest(e) {
-    if (e.waitPeriodSeconds < 1) {
+  onQuest(quest) {
+    if (quest.waitPeriodSeconds < 1) {
       this.close();
       return;
     }
-    this._quest = e;
+    this._quest = quest;
     this.prepareWindow();
     this.refreshVisibility();
     if (this._window != null) {
@@ -75,59 +75,59 @@ var NextQuestTimer = class NextQuestTimer {
       return;
     this._window.x = 0;
     this._window.y = 0;
-    let e = this._window.findChildByName("more_info_region");
-    let t = this._window.findChildByName("quest_timer_expanded");
-    let r = this._window.findChildByName("quest_timer_contracted");
-    if (e != null) {
-      e.procedure = (...a) => this.onMoreInfo(a[0], a[1]);
+    let childByName = this._window.findChildByName("more_info_region");
+    let childByName2 = this._window.findChildByName("quest_timer_expanded");
+    let childByName3 = this._window.findChildByName("quest_timer_contracted");
+    if (childByName != null) {
+      childByName.procedure = (...a) => this.onMoreInfo(a[0], a[1]);
     }
-    if (t != null) {
-      t.procedure = (...a) => this.onToggleExpanded(a[0], a[1]);
+    if (childByName2 != null) {
+      childByName2.procedure = (...a) => this.onToggleExpanded(a[0], a[1]);
     }
-    if (r != null) {
-      r.procedure = (...a) => this.onToggleExpanded(a[0], a[1]);
+    if (childByName3 != null) {
+      childByName3.procedure = (...a) => this.onToggleExpanded(a[0], a[1]);
     }
   }
   refresh() {
     if (this._questEngine == null || this._quest == null || this._window == null) return;
-    let e = this._quest.waitPeriodSeconds;
-    if (e < 1) {
+    let waitPeriodSeconds = this._quest.waitPeriodSeconds;
+    if (waitPeriodSeconds < 1) {
       this.close();
       this._quest.waitPeriodSeconds = 0;
       this._questEngine.questController.onQuest(this._quest);
       return;
     }
-    let t = FriendlyTime.getFriendlyTime(this._questEngine.localization, e);
+    let friendlyTime = FriendlyTime.getFriendlyTime(this._questEngine.localization, waitPeriodSeconds);
     let r = `${this._quest.getCampaignLocalizationKey()}.delayedmsg`;
-    this._questEngine.localization.registerParameter("quests.nextquesttimer.caption.contracted", "time", t);
-    this._questEngine.localization.registerParameter(r, "time", t);
-    let a = this._window.findChildByName("quest_header_txt");
-    let s = this._window.findChildByName("desc_txt");
-    if (a != null) {
-      a.caption = this._questEngine.localization.getLocalization(
+    this._questEngine.localization.registerParameter("quests.nextquesttimer.caption.contracted", "time", friendlyTime);
+    this._questEngine.localization.registerParameter(r, "time", friendlyTime);
+    let childByName = this._window.findChildByName("quest_header_txt");
+    let childByName2 = this._window.findChildByName("desc_txt");
+    if (childByName != null) {
+      childByName.caption = this._questEngine.localization.getLocalization(
         `quests.nextquesttimer.caption.${this._expanded ? "expanded" : "contracted"}`,
       );
     }
-    if (s != null) {
-      s.caption = this._questEngine.localization.getLocalization(r, r);
+    if (childByName2 != null) {
+      childByName2.caption = this._questEngine.localization.getLocalization(r, r);
     }
   }
   refreshVisibility() {
     if (this._window == null || this._questEngine == null) return;
-    let e = this._window.findChildByName("quest_timer_expanded");
-    let t = this._window.findChildByName("quest_timer_contracted");
-    let r = this._window.findChildByName("more_info_txt");
+    let childByName = this._window.findChildByName("quest_timer_expanded");
+    let childByName2 = this._window.findChildByName("quest_timer_contracted");
+    let childByName3 = this._window.findChildByName("more_info_txt");
     let a = this._window.findChildByName("more_info_region");
     let s = this._window.findChildByName("quest_pic_bitmap");
     let o = this._window.findChildByName("desc_txt");
-    if (e != null) {
-      e.visible = this._expanded;
+    if (childByName != null) {
+      childByName.visible = this._expanded;
     }
-    if (t != null) {
-      t.visible = !this._expanded;
+    if (childByName2 != null) {
+      childByName2.visible = !this._expanded;
     }
-    if (r != null) {
-      r.visible = this._expanded && this._questEngine.currentlyInRoom;
+    if (childByName3 != null) {
+      childByName3.visible = this._expanded && this._questEngine.currentlyInRoom;
     }
     if (a != null) {
       a.visible = this._expanded && this._questEngine.currentlyInRoom;
@@ -140,13 +140,13 @@ var NextQuestTimer = class NextQuestTimer {
     }
     this.refresh();
   }
-  onMoreInfo(e, t) {
-    if (!(e.type !== WindowMouseEvent.CLICK || this._quest == null || this._questEngine == null)) {
+  onMoreInfo(windowEvent, windowModel) {
+    if (!(windowEvent.type !== WindowMouseEvent.CLICK || this._quest == null || this._questEngine == null)) {
       this._questEngine.questController.questDetails.showDetails(this._quest);
     }
   }
-  onToggleExpanded(e, t) {
-    if (e.type === WindowMouseEvent.CLICK) {
+  onToggleExpanded(windowEvent, windowModel) {
+    if (windowEvent.type === WindowMouseEvent.CLICK) {
       this._expanded = !this._expanded;
       this.refreshVisibility();
     }

@@ -9,11 +9,11 @@ var GuideSessionAttachedMessageParser = class {
   flush() {
     return true;
   }
-  parse(e) {
-    this._asGuide = e.readBoolean();
-    this._helpRequestType = e.readInteger();
-    this._helpRequestDescription = e.readString();
-    this._roleSpecificWaitTime = e.readInteger();
+  parse(wrapper) {
+    this._asGuide = wrapper.readBoolean();
+    this._helpRequestType = wrapper.readInteger();
+    this._helpRequestDescription = wrapper.readString();
+    this._roleSpecificWaitTime = wrapper.readInteger();
     return true;
   }
   get asGuide() {

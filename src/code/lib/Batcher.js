@@ -90,7 +90,7 @@ var initBatcher = __esm(() => {
       this.elementStart = 0;
       this.indexSize = 0;
       this.attributeSize = 0;
-      for (let e = 0; e < this.batchIndex; e++) returnBatchToPool(this.batches[e]);
+      for (let i = 0; i < this.batchIndex; i++) returnBatchToPool(this.batches[i]);
       this.batchIndex = 0;
       this._batchIndexStart = 0;
       this._batchIndexSize = 0;
@@ -111,20 +111,32 @@ var initBatcher = __esm(() => {
     }
     updateElement(e) {
       this.dirty = true;
-      let t = this.attributeBuffer;
+      let attributeBuffer = this.attributeBuffer;
       if (e.packAsQuad) {
-        this.packQuadAttributes(e, t.float32View, t.uint32View, e._attributeStart, e._textureId);
+        this.packQuadAttributes(
+          e,
+          attributeBuffer.float32View,
+          attributeBuffer.uint32View,
+          e._attributeStart,
+          e._textureId,
+        );
       } else {
-        this.packAttributes(e, t.float32View, t.uint32View, e._attributeStart, e._textureId);
+        this.packAttributes(
+          e,
+          attributeBuffer.float32View,
+          attributeBuffer.uint32View,
+          e._attributeStart,
+          e._textureId,
+        );
       }
     }
     break(e) {
-      let t = this._elements;
-      if (!t[this.elementStart]) return;
+      let elements = this._elements;
+      if (!elements[this.elementStart]) return;
       let r = getBatchFromPool();
       let a = r.textures;
       a.clear();
-      let s = t[this.elementStart];
+      let s = elements[this.elementStart];
       let o = getAdjustedBlendModeBlend(s.blendMode, s.texture._source);
       let d = s.topology;
       if (this.attributeSize * 4 > this.attributeBuffer.size) {
@@ -133,40 +145,40 @@ var initBatcher = __esm(() => {
       if (this.indexSize > this.indexBuffer.length) {
         this._resizeIndexBuffer(this.indexSize);
       }
-      let c = this.attributeBuffer.float32View;
-      let f = this.attributeBuffer.uint32View;
-      let l = this.indexBuffer;
+      let float32View = this.attributeBuffer.float32View;
+      let uint32View = this.attributeBuffer.uint32View;
+      let indexBuffer = this.indexBuffer;
       let b = this._batchIndexSize;
       let _ = this._batchIndexStart;
       let u = "startBatch";
       let p = [];
-      let m = this.maxTextures;
-      for (let v = this.elementStart; v < this.elementSize; ++v) {
-        let w = t[v];
-        t[v] = null;
-        let C = w.texture._source;
-        let W = getAdjustedBlendModeBlend(w.blendMode, C);
-        let T = o !== W || d !== w.topology;
-        if (C._batchTick === batchTick && !T) {
-          w._textureId = C._textureBindLocation;
+      let maxTextures = this.maxTextures;
+      for (let i = this.elementStart; i < this.elementSize; ++i) {
+        let w = elements[i];
+        elements[i] = null;
+        let source = w.texture._source;
+        let adjustedBlendModeBlend = getAdjustedBlendModeBlend(w.blendMode, source);
+        let T = o !== adjustedBlendModeBlend || d !== w.topology;
+        if (source._batchTick === batchTick && !T) {
+          w._textureId = source._textureBindLocation;
           b += w.indexSize;
           if (w.packAsQuad) {
-            this.packQuadAttributes(w, c, f, w._attributeStart, w._textureId);
-            this.packQuadIndex(l, w._indexStart, w._attributeStart / this.vertexSize);
+            this.packQuadAttributes(w, float32View, uint32View, w._attributeStart, w._textureId);
+            this.packQuadIndex(indexBuffer, w._indexStart, w._attributeStart / this.vertexSize);
           } else {
-            this.packAttributes(w, c, f, w._attributeStart, w._textureId);
-            this.packIndex(w, l, w._indexStart, w._attributeStart / this.vertexSize);
+            this.packAttributes(w, float32View, uint32View, w._attributeStart, w._textureId);
+            this.packIndex(w, indexBuffer, w._indexStart, w._attributeStart / this.vertexSize);
           }
           w._batch = r;
           p.push(w);
           continue;
         }
-        C._batchTick = batchTick;
-        if (a.count >= m || T) {
+        source._batchTick = batchTick;
+        if (a.count >= maxTextures || T) {
           this._finishBatch(r, _, b - _, a, o, d, e, u, p);
           u = "renderBatch";
           _ = b;
-          o = W;
+          o = adjustedBlendModeBlend;
           d = w.topology;
           r = getBatchFromPool();
           a = r.textures;
@@ -174,18 +186,18 @@ var initBatcher = __esm(() => {
           p = [];
           ++batchTick;
         }
-        w._textureId = C._textureBindLocation = a.count;
-        a.ids[C.uid] = a.count;
-        a.textures[a.count++] = C;
+        w._textureId = source._textureBindLocation = a.count;
+        a.ids[source.uid] = a.count;
+        a.textures[a.count++] = source;
         w._batch = r;
         p.push(w);
         b += w.indexSize;
         if (w.packAsQuad) {
-          this.packQuadAttributes(w, c, f, w._attributeStart, w._textureId);
-          this.packQuadIndex(l, w._indexStart, w._attributeStart / this.vertexSize);
+          this.packQuadAttributes(w, float32View, uint32View, w._attributeStart, w._textureId);
+          this.packQuadIndex(indexBuffer, w._indexStart, w._attributeStart / this.vertexSize);
         } else {
-          this.packAttributes(w, c, f, w._attributeStart, w._textureId);
-          this.packIndex(w, l, w._indexStart, w._attributeStart / this.vertexSize);
+          this.packAttributes(w, float32View, uint32View, w._attributeStart, w._textureId);
+          this.packIndex(w, indexBuffer, w._indexStart, w._attributeStart / this.vertexSize);
         }
       }
       if (a.count > 0) {
@@ -227,17 +239,18 @@ var initBatcher = __esm(() => {
     }
     _resizeAttributeBuffer(e) {
       let t = Math.max(e, this.attributeBuffer.size * 2);
-      let r = new ViewableBuffer(t);
-      fastCopy(this.attributeBuffer.rawBinaryData, r.rawBinaryData);
-      this.attributeBuffer = r;
+      let viewableBuffer = new ViewableBuffer(t);
+      fastCopy(this.attributeBuffer.rawBinaryData, viewableBuffer.rawBinaryData);
+      this.attributeBuffer = viewableBuffer;
     }
     _resizeIndexBuffer(e) {
-      let t = this.indexBuffer;
-      let r = Math.max(e, t.length * 1.5);
+      let indexBuffer = this.indexBuffer;
+      let r = Math.max(e, indexBuffer.length * 1.5);
       r += r % 2;
       let a = r > 65535 ? new Uint32Array(r) : new Uint16Array(r);
-      if (a.BYTES_PER_ELEMENT !== t.BYTES_PER_ELEMENT) for (let s = 0; s < t.length; s++) a[s] = t[s];
-      else fastCopy(t.buffer, a.buffer);
+      if (a.BYTES_PER_ELEMENT !== indexBuffer.BYTES_PER_ELEMENT)
+        for (let i = 0; i < indexBuffer.length; i++) a[i] = indexBuffer[i];
+      else fastCopy(indexBuffer.buffer, a.buffer);
       this.indexBuffer = a;
     }
     packQuadIndex(e, t, r) {
@@ -249,15 +262,15 @@ var initBatcher = __esm(() => {
       e[t + 5] = r + 3;
     }
     packIndex(e, t, r, a) {
-      let s = e.indices;
-      let o = e.indexSize;
-      let d = e.indexOffset;
-      let c = e.attributeOffset;
-      for (let f = 0; f < o; f++) t[r++] = a + s[f + d] - c;
+      let indices = e.indices;
+      let indexSize = e.indexSize;
+      let indexOffset = e.indexOffset;
+      let attributeOffset = e.attributeOffset;
+      for (let i = 0; i < indexSize; i++) t[r++] = a + indices[i + indexOffset] - attributeOffset;
     }
     destroy(e = {}) {
       if (this.batches !== null) {
-        for (let t = 0; t < this.batchIndex; t++) returnBatchToPool(this.batches[t]);
+        for (let i = 0; i < this.batchIndex; i++) returnBatchToPool(this.batches[i]);
         this.batches = null;
         this.geometry.destroy(true);
         this.geometry = null;
@@ -265,9 +278,9 @@ var initBatcher = __esm(() => {
           this.shader?.destroy();
           this.shader = null;
         }
-        for (let t = 0; t < this._elements.length; t++)
-          if (this._elements[t]) {
-            this._elements[t]._batch = null;
+        for (let i = 0; i < this._elements.length; i++)
+          if (this._elements[i]) {
+            this._elements[i]._batch = null;
           }
         this._elements = null;
         this.indexBuffer = null;

@@ -20,10 +20,10 @@ var RewardTrackClaimResultMessageParser = class {
     this._resultCode = 0;
     return true;
   }
-  parse(e) {
-    this._trackId = e.readString();
-    this._rewardId = e.readString();
-    this._resultCode = e.readInteger();
+  parse(wrapper) {
+    this._trackId = wrapper.readString();
+    this._rewardId = wrapper.readString();
+    this._resultCode = wrapper.readInteger();
     return true;
   }
   get trackId() {

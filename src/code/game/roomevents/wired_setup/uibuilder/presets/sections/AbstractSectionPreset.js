@@ -3,12 +3,12 @@ var AbstractSectionPreset = class extends WiredUIPreset {
     __name(this, "AbstractSectionPreset");
   }
   _section = null;
-  constructor(e, t, r) {
-    super(e, t, r);
+  constructor(userDefinedRoomEvents, presetManager, wiredStyle) {
+    super(userDefinedRoomEvents, presetManager, wiredStyle);
   }
   setupPreset(...e) {}
-  initializeSection(e, t, r = null) {
-    this._section = this._presetManager.createSection(e, t, r);
+  initializeSection(e, wiredUIPreset, sectionParam = null) {
+    this._section = this._presetManager.createSection(e, wiredUIPreset, sectionParam);
   }
   get window() {
     return this._section.window;

@@ -1,6 +1,6 @@
 var AnimationItem = class {
-  constructor(e, t, r, a, s) {
-    this.texture = s;
+  constructor(e, t, r, a, texture) {
+    this.texture = texture;
     this._startX = Number.isNaN(e) ? 0 : e;
     this._startY = Number.isNaN(t) ? 0 : t;
     this._itemSpeedX = Number.isNaN(r) ? 0 : r;

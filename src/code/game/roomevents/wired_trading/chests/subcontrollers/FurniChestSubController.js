@@ -7,12 +7,12 @@ var FurniChestSubController = class extends AbstractChestSubController {
   constructor(e) {
     super(e);
     this._storages = [];
-    this.addMessageEvent(new ItemsChestContentsUpdatedMessageEvent((t) => this.onItemsUpdated(t)));
-    this.addMessageEvent(new ItemsChestContentsChunkMessageEvent((t) => this.onItemsChunk(t)));
+    this.addMessageEvent(new ItemsChestContentsUpdatedMessageEvent((event) => this.onItemsUpdated(event)));
+    this.addMessageEvent(new ItemsChestContentsChunkMessageEvent((event) => this.onItemsChunk(event)));
     this._view = new FurniChestView(this);
   }
-  onItemsUpdated(e) {
-    let t = ClassUtils.getParserAs(e, ItemsChestContentsUpdatedMessageParser);
+  onItemsUpdated(itemsChestContentsUpdatedMessageEvent) {
+    let t = ClassUtils.getParserAs(itemsChestContentsUpdatedMessageEvent, ItemsChestContentsUpdatedMessageParser);
     if (
       t == null ||
       this.parentController.activeChestId !== t.chestId ||
@@ -41,26 +41,26 @@ var FurniChestSubController = class extends AbstractChestSubController {
     this._storages = a;
     this._view.itemsUpdated(s, o);
   }
-  onItemsChunk(e) {
-    let t = ClassUtils.getParserAs(e, ItemsChestContentsChunkMessageParser);
+  onItemsChunk(itemsChestContentsChunkMessageEvent) {
+    let t = ClassUtils.getParserAs(itemsChestContentsChunkMessageEvent, ItemsChestContentsChunkMessageParser);
     if (t == null) return;
-    let r = t.chestId;
+    let chestId = t.chestId;
     if (t.fragmentNo === 0) {
-      if (this.parentController.requestedChestId !== r) return;
+      if (this.parentController.requestedChestId !== chestId) return;
       this._view.clear();
       this._storages = [];
-      this.parentController.setOpeningStatus(r);
+      this.parentController.setOpeningStatus(chestId);
     }
     for (let a of t.storageChunk ?? []) this._storages.push(a);
     if (t.fragmentNo === t.totalFragments - 1) {
-      this.parentController.setOpenStatus(r, this);
+      this.parentController.setOpenStatus(chestId, this);
       this._view.itemsInitialize(this._storages);
     }
   }
-  withdrawItemsWithType(e, t) {
-    this.parentController.send(new WithdrawItemsFromChestMessageComposer(this.viewingChestId, e, t));
+  withdrawItemsWithType(chestItemType, t) {
+    this.parentController.send(new WithdrawItemsFromChestMessageComposer(this.viewingChestId, chestItemType, t));
   }
-  viewLogsWithType(e) {}
+  viewLogsWithType(chestItemType) {}
   get type() {
     return WiredChestType.TYPE_FURNI;
   }

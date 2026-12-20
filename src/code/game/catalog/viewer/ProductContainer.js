@@ -1,8 +1,8 @@
 var ProductContainer = class ProductContainer extends ProductGridItem {
-  constructor(t, r, a) {
-    super(a);
-    this._offer = t;
-    this._products = r;
+  constructor(offer, products, catalog) {
+    super(catalog);
+    this._offer = offer;
+    this._products = products;
   }
   static {
     __name(this, "ProductContainer");
@@ -41,7 +41,7 @@ var ProductContainer = class ProductContainer extends ProductGridItem {
   get isLazy() {
     return false;
   }
-  initProductIcon(t, r = null) {}
+  initProductIcon(roomEngine, stuffData = null) {}
   set view(t) {
     super.view = t;
     if (this._view != null) {
@@ -69,26 +69,26 @@ var ProductContainer = class ProductContainer extends ProductGridItem {
   get view() {
     return super.view;
   }
-  imageReady(t, r) {
-    this.setIconImage(r, true);
+  imageReady(t, bitmapData) {
+    this.setIconImage(bitmapData, true);
   }
   imageFailed(t) {}
   setClubIconLevel(t) {
     if (this.view == null) return;
-    let r = this.view.findChildByName("clubLevelIcon");
-    if (r != null)
+    let childByName = this.view.findChildByName("clubLevelIcon");
+    if (childByName != null)
       switch (t) {
         case HabboClubLevelEnum.NO_CLUB:
-          r.visible = false;
+          childByName.visible = false;
           break;
         case HabboClubLevelEnum.CLUB:
-          r.visible = true;
-          r.style = 11;
-          r.x += 3;
+          childByName.visible = true;
+          childByName.style = 11;
+          childByName.x += 3;
           break;
         case HabboClubLevelEnum.VIP:
-          r.visible = true;
-          r.style = 12;
+          childByName.visible = true;
+          childByName.style = 12;
           break;
       }
   }
@@ -101,7 +101,7 @@ var ProductContainer = class ProductContainer extends ProductGridItem {
         }
     }
   }
-  createCurrencyIndicators(t) {
+  createCurrencyIndicators(catalog) {
     if (this._offer.priceInCredits > 0) {
       let a =
         this._offer.priceInActivityPoints > 0
@@ -112,33 +112,33 @@ var ProductContainer = class ProductContainer extends ProductGridItem {
       }
     }
     if (this._offer.priceInActivityPoints > 0) {
-      let a = this._view?.findChildByName(ProductContainer.ELEMENT_AMOUNT_TEXT_RIGHT);
-      if (a != null) {
-        let s = this._view?.findChildByName(ProductContainer.ELEMENT_CURRENCY_INDICATOR_BITMAP_RIGHT);
-        if (s != null) {
-          s.style = ActivityPointTypeEnum.getIconStyleFor(this._offer.activityPointType, t, false);
+      let childByName = this._view?.findChildByName(ProductContainer.ELEMENT_AMOUNT_TEXT_RIGHT);
+      if (childByName != null) {
+        let childByName2 = this._view?.findChildByName(ProductContainer.ELEMENT_CURRENCY_INDICATOR_BITMAP_RIGHT);
+        if (childByName2 != null) {
+          childByName2.style = ActivityPointTypeEnum.getIconStyleFor(this._offer.activityPointType, catalog, false);
         }
-        a.text = `${this._offer.priceInActivityPoints}`;
+        childByName.text = `${this._offer.priceInActivityPoints}`;
       }
     } else if (this._offer.priceInSilver > 0) {
-      let a = this._view?.findChildByName(ProductContainer.ELEMENT_AMOUNT_TEXT_RIGHT);
-      if (a != null) {
-        let s = this._view?.findChildByName(ProductContainer.ELEMENT_CURRENCY_INDICATOR_BITMAP_RIGHT);
-        if (s != null) {
-          s.style = ActivityPointTypeEnum.getIconStyleFor(ActivityPointTypeEnum.SILVER, t, false);
+      let childByName = this._view?.findChildByName(ProductContainer.ELEMENT_AMOUNT_TEXT_RIGHT);
+      if (childByName != null) {
+        let childByName2 = this._view?.findChildByName(ProductContainer.ELEMENT_CURRENCY_INDICATOR_BITMAP_RIGHT);
+        if (childByName2 != null) {
+          childByName2.style = ActivityPointTypeEnum.getIconStyleFor(ActivityPointTypeEnum.SILVER, catalog, false);
         }
-        a.text = `${this._offer.priceInSilver}`;
+        childByName.text = `${this._offer.priceInSilver}`;
       }
     }
     this._view?.findChildByName(ProductContainer.ELEMENT_TOTAL_PRICE_CONTAINER)?.arrangeListItems();
   }
   setAddOnIcon(t) {
-    let r = this._view?.findChildByName("badge_add_on");
-    let s = this.catalog?.assets.getAssetByName(t)?.content;
-    if (!(r == null || s == null)) {
-      r.bitmap = s;
-      r.width = s.width;
-      r.height = s.height;
+    let childByName = this._view?.findChildByName("badge_add_on");
+    let content = this.catalog?.assets.getAssetByName(t)?.content;
+    if (!(childByName == null || content == null)) {
+      childByName.bitmap = content;
+      childByName.width = content.width;
+      childByName.height = content.height;
     }
   }
 };

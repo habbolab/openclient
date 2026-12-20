@@ -1,7 +1,7 @@
 var LocalizationCatalogWidget = class extends CatalogWidget {
-  constructor(t, r) {
+  constructor(t, catalog) {
     super(t);
-    this._catalog = r;
+    this._catalog = catalog;
   }
   static {
     __name(this, "LocalizationCatalogWidget");
@@ -26,31 +26,31 @@ var LocalizationCatalogWidget = class extends CatalogWidget {
   initLinks() {
     if (!(!this.page?.hasLinks || this._window == null))
       for (let t of this.page.links) {
-        let r = this._window.findChildByName(t);
-        if (r != null) {
-          r.setParamFlag(WindowParam.WINDOW_PARAM_INPUT_EVENT_PROCESSOR);
-          r.mouseThreshold = 0;
-          r.addEventListener(WindowMouseEvent.CLICK, this.onClickLink);
+        let childByName = this._window.findChildByName(t);
+        if (childByName != null) {
+          childByName.setParamFlag(WindowParam.WINDOW_PARAM_INPUT_EVENT_PROCESSOR);
+          childByName.mouseThreshold = 0;
+          childByName.addEventListener(WindowMouseEvent.CLICK, this.onClickLink);
         }
       }
   }
   onClickLink = __name((t) => {
-    let r = this._catalog?.localization;
-    let a = this._catalog;
-    let s = t.target;
-    let o = s?.name ?? "";
+    let localization = this._catalog?.localization;
+    let catalog = this._catalog;
+    let target = t.target;
+    let name = target?.name ?? "";
     let d = "";
     switch (this.page?.layoutCode) {
       case "frontpage3":
-        switch (o) {
+        switch (name) {
           case "ctlg_txt3":
-            if ((s?.caption ?? "") !== "") {
+            if ((target?.caption ?? "") !== "") {
               d = this.page.localization.getTextElementContent(6);
               this.page.viewer.catalog.openCatalogPage(d);
             }
             break;
           case "ctlg_txt7":
-            if ((s?.caption ?? "") !== "") {
+            if ((target?.caption ?? "") !== "") {
               d = this.page.localization.getTextElementContent(10);
               if (d.indexOf("http") >= 0) {
                 this.openExternalLink(d);
@@ -66,7 +66,7 @@ var LocalizationCatalogWidget = class extends CatalogWidget {
         }
         break;
       case "info_pixels":
-        switch (o) {
+        switch (name) {
           case "ctlg_text_5":
             this._catalog?.questEngine?.showAchievements();
             break;
@@ -77,7 +77,7 @@ var LocalizationCatalogWidget = class extends CatalogWidget {
         }
         break;
       case "info_credits":
-        switch (o) {
+        switch (name) {
           case "ctlg_text_5":
             HabboWebTools.openWebPageAndMinimizeClient(this._catalog?.getProperty("web.shop.relative.url") ?? "");
             break;
@@ -88,37 +88,39 @@ var LocalizationCatalogWidget = class extends CatalogWidget {
         }
         break;
       case "collectibles":
-        if (o === "ctlg_collectibles_link") {
-          d = a?.getProperty("link.format.collectibles") ?? "";
+        if (name === "ctlg_collectibles_link") {
+          d = catalog?.getProperty("link.format.collectibles") ?? "";
           this.openExternalLink(d);
         }
         break;
       case "club1":
-        if (o === "ctlg_text_5") {
+        if (name === "ctlg_text_5") {
           this.page.viewer.catalog.openCatalogPage(CatalogPageName.CATALOG_PAGE_CLUB);
         }
         break;
       case "club_buy":
-        if (o === "club_link") {
-          d = a?.getProperty("link.format.club") ?? "";
+        if (name === "club_link") {
+          d = catalog?.getProperty("link.format.club") ?? "";
           this.openExternalLink(d);
         }
         break;
       case "mad_money":
-        if (o === "ctlg_madmoney_button") {
-          d = a?.getProperty("link.format.madmoney") ?? "";
+        if (name === "ctlg_madmoney_button") {
+          d = catalog?.getProperty("link.format.madmoney") ?? "";
           this.openExternalLink(d);
         }
         break;
       case "monkey":
-        if (o === "ctlg_teaserimg_1_region" || o === "ctlg_special_img_region") {
-          d = r?.getLocalization("link.format.monkey", "http://store.apple.com/") ?? "";
+        if (name === "ctlg_teaserimg_1_region" || name === "ctlg_special_img_region") {
+          d = localization?.getLocalization("link.format.monkey", "http://store.apple.com/") ?? "";
           this.openExternalLink(d);
         }
         break;
       case "niko":
-        if (o === "ctlg_teaserimg_1_region" || o === "ctlg_special_img_region") {
-          d = r?.getLocalization("link.format.niko", "http://itunes.apple.com/us/app/niko/id481670205?mt=8") ?? "";
+        if (name === "ctlg_teaserimg_1_region" || name === "ctlg_special_img_region") {
+          d =
+            localization?.getLocalization("link.format.niko", "http://itunes.apple.com/us/app/niko/id481670205?mt=8") ??
+            "";
           this.openExternalLink(d);
         }
         break;
@@ -143,36 +145,36 @@ var LocalizationCatalogWidget = class extends CatalogWidget {
     this._window.groupChildrenWithTag("STATIC_IMAGE", t, 10);
     for (let r of t)
       if (r instanceof Object && "bitmap" in r) {
-        let a = r.name;
-        let s = r.name;
-        this._assetNameToElementName.set(s, a);
-        if (this.page?.viewer.catalog?.assets.hasAsset(s)) {
-          this.setElementImage(a, s);
+        let name = r.name;
+        let name2 = r.name;
+        this._assetNameToElementName.set(name2, name);
+        if (this.page?.viewer.catalog?.assets.hasAsset(name2)) {
+          this.setElementImage(name, name2);
         } else {
-          this.retrieveCatalogImage(s);
+          this.retrieveCatalogImage(name2);
         }
       }
   }
   initLocalizables() {
     if (this._catalog?.mainContainer != null) {
-      let s = this._catalog.mainContainer.findChildByName(PageLocalization.HEADER_DESCRIPTION);
-      if (s != null) {
-        s.caption = "";
+      let childByName = this._catalog.mainContainer.findChildByName(PageLocalization.HEADER_DESCRIPTION);
+      if (childByName != null) {
+        childByName.caption = "";
       }
     }
     this._assetNameToElementName = new Map();
-    for (let s = 0; s < (this.page?.localization.textCount ?? 0); s++) {
-      let o = this.page.localization.getTextElementName(s, this.page.layoutCode);
-      let d = this.page.localization.getTextElementContent(s).replace(
+    for (let i = 0; i < (this.page?.localization.textCount ?? 0); i++) {
+      let textElementName = this.page.localization.getTextElementName(i, this.page.layoutCode);
+      let d = this.page.localization.getTextElementContent(i).replace(
         /\r\n/g,
         `
 `,
       );
       let c = null;
-      if (o === PageLocalization.HEADER_DESCRIPTION) {
-        c = this._catalog?.mainContainer?.findChildByName(o) ?? null;
+      if (textElementName === PageLocalization.HEADER_DESCRIPTION) {
+        c = this._catalog?.mainContainer?.findChildByName(textElementName) ?? null;
       } else {
-        c = this._window?.findChildByName(o) ?? null;
+        c = this._window?.findChildByName(textElementName) ?? null;
       }
       if (c != null) {
         c.caption = d;
@@ -182,33 +184,33 @@ var LocalizationCatalogWidget = class extends CatalogWidget {
         }
       }
     }
-    for (let s = 0; s < (this.page?.localization.imageCount ?? 0); s++) {
-      let o = this.page.localization.getImageElementName(s, this.page.layoutCode);
-      let d = this.page.localization.getImageElementContent(s);
-      if (!(o === "" || d === "")) {
-        this._assetNameToElementName.set(d, o);
-        if (this.page?.viewer.catalog?.assets.hasAsset(d)) {
-          this.setElementImage(o, d);
+    for (let i = 0; i < (this.page?.localization.imageCount ?? 0); i++) {
+      let imageElementName = this.page.localization.getImageElementName(i, this.page.layoutCode);
+      let imageElementContent = this.page.localization.getImageElementContent(i);
+      if (!(imageElementName === "" || imageElementContent === "")) {
+        this._assetNameToElementName.set(imageElementContent, imageElementName);
+        if (this.page?.viewer.catalog?.assets.hasAsset(imageElementContent)) {
+          this.setElementImage(imageElementName, imageElementContent);
         } else {
-          this.retrieveCatalogImage(d);
+          this.retrieveCatalogImage(imageElementContent);
         }
       }
     }
-    let t = this._catalog?.currentCatalogNavigator?.getNodeById(this.page?.pageId ?? 0) ?? null;
-    let r = this._catalog?.mainContainer?.findChildByName(PageLocalization.HEADER_TITLE);
-    let a = this._catalog?.mainContainer?.findChildByName(PageLocalization.HEADER_ICON);
-    if (r != null) {
-      r.caption =
-        t?.localization ??
+    let nodeById = this._catalog?.currentCatalogNavigator?.getNodeById(this.page?.pageId ?? 0) ?? null;
+    let childByName = this._catalog?.mainContainer?.findChildByName(PageLocalization.HEADER_TITLE);
+    let childByName2 = this._catalog?.mainContainer?.findChildByName(PageLocalization.HEADER_ICON);
+    if (childByName != null) {
+      childByName.caption =
+        nodeById?.localization ??
         (this.page?.mode === CatalogPage.MODE_SEARCH ? "${catalog.search.header}" : "${catalog.header}");
     }
-    if (a != null && t != null) {
-      a.assetUri =
+    if (childByName2 != null && nodeById != null) {
+      childByName2.assetUri =
         this.page?.mode === CatalogPage.MODE_SEARCH
           ? "common_small_pen"
           : this._catalog?.catalogType === CatalogType.BUILDER
             ? `${this._catalog.imageGalleryHost}icon_193.png`
-            : `${this._catalog?.imageGalleryHost ?? ""}${t.iconName}.png`;
+            : `${this._catalog?.imageGalleryHost ?? ""}${nodeById.iconName}.png`;
     }
   }
   onClickHtmlLink = __name((t) => {
@@ -216,59 +218,59 @@ var LocalizationCatalogWidget = class extends CatalogWidget {
   }, "onClickHtmlLink");
   setElementImage(t, r) {
     if (this._window == null || this._window.disposed || this.page == null) return;
-    let a = this.page.viewer.catalog;
+    let catalog = this.page.viewer.catalog;
     let s =
       t === PageLocalization.HEADER_IMAGE
         ? (this._catalog?.mainContainer?.findChildByName(t) ?? null)
         : this._window.findChildByName(t);
     if (s != null)
       if (this.isBitmapWrapperWindow(s)) {
-        let o = a.assets.getAssetByName(r);
-        if (!(o instanceof BitmapDataAsset)) return;
-        let d = o.content;
-        if (!(d instanceof BitmapData)) return;
+        let assetByName = catalog.assets.getAssetByName(r);
+        if (!(assetByName instanceof BitmapDataAsset)) return;
+        let content = assetByName.content;
+        if (!(content instanceof BitmapData)) return;
         if (s.bitmap == null) {
           s.bitmap = new BitmapData(s.width, s.height, true, 16777215);
         }
         s.bitmap.fillRect(s.bitmap.rect, 16777215);
-        let c = Math.floor((s.width - d.width) / 2);
-        let f = Math.floor((s.height - d.height) / 2);
-        s.bitmap.copyPixels(d, d.rect, new FlashPoint(c, f), null, null, true);
+        let c = Math.floor((s.width - content.width) / 2);
+        let f = Math.floor((s.height - content.height) / 2);
+        s.bitmap.copyPixels(content, content.rect, new FlashPoint(c, f), null, null, true);
       } else if (this.isStaticBitmapWrapperWindow(s)) {
         s.assetUri = `${this._catalog?.getProperty("image.library.catalogue.url") ?? ""}${r}.gif`;
       }
   }
   retrieveCatalogImage(t) {
     if (this.page == null) return;
-    let r = this.page.viewer.catalog;
+    let catalog = this.page.viewer.catalog;
     let a = this._assetNameToElementName.get(t) ?? "";
     let s =
       a === PageLocalization.HEADER_IMAGE
         ? (this._catalog?.mainContainer?.findChildByName(a) ?? null)
         : (this._window?.findChildByName(a) ?? null);
-    let o = this._catalog?.getProperty("image.library.catalogue.url") ?? "";
+    let property = this._catalog?.getProperty("image.library.catalogue.url") ?? "";
     let d = `${this._catalog?.getProperty("image.library.url") ?? ""}Top_Story_Images/`;
-    let c = s?.tags.indexOf("TOP_STORY") !== -1 ? d : o;
-    let f = new URLRequest(`${c}${t}.gif`);
-    r.assets
-      .loadAssetFromFile(t, f, "image/gif")
+    let c = s?.tags.indexOf("TOP_STORY") !== -1 ? d : property;
+    let urlRequest = new URLRequest(`${c}${t}.gif`);
+    catalog.assets
+      .loadAssetFromFile(t, urlRequest, "image/gif")
       .addEventListener(AssetLoaderEvent.ASSET_LOADER_EVENT_COMPLETE, this.onCatalogImageReady);
   }
   onCatalogImageReady = __name((t) => {
-    let r = t.target;
-    if (r != null) {
-      let a = r.assetName;
-      let s = this._assetNameToElementName.get(a) ?? "";
-      this.setElementImage(s, a);
+    let target = t.target;
+    if (target != null) {
+      let assetName = target.assetName;
+      let s = this._assetNameToElementName.get(assetName) ?? "";
+      this.setElementImage(s, assetName);
     }
   }, "onCatalogImageReady");
-  setLinkStyle(t) {
-    let r = new FlashStyleSheet();
-    r.setStyle("a:link", { textDecoration: "underline", color: "#333333" });
-    r.setStyle("a:hover", { color: "#336a95" });
-    r.setStyle("a:active", { color: "#41b7d9" });
-    r.setStyle(".visited", { textDecoration: "underline" });
-    t.styleSheet = r;
+  setLinkStyle(textWindow) {
+    let flashStyleSheet = new FlashStyleSheet();
+    flashStyleSheet.setStyle("a:link", { textDecoration: "underline", color: "#333333" });
+    flashStyleSheet.setStyle("a:hover", { color: "#336a95" });
+    flashStyleSheet.setStyle("a:active", { color: "#41b7d9" });
+    flashStyleSheet.setStyle(".visited", { textDecoration: "underline" });
+    textWindow.styleSheet = flashStyleSheet;
   }
   isBitmapWrapperWindow(t) {
     return "bitmap" in t;

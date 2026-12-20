@@ -9,9 +9,9 @@ var initUboSystem = __esm(() => {
     static {
       __name(this, "UboSystem");
     }
-    constructor(e) {
+    constructor(adaptor) {
       this._syncFunctionHash = Object.create(null);
-      this._adaptor = e;
+      this._adaptor = adaptor;
       this._systemCheck();
     }
     _systemCheck() {
@@ -21,10 +21,10 @@ var initUboSystem = __esm(() => {
         );
     }
     ensureUniformGroup(e) {
-      let t = this.getUniformGroupData(e);
+      let uniformGroupData = this.getUniformGroupData(e);
       if (!e.buffer) {
         e.buffer = new PixiBuffer({
-          data: new Float32Array(t.layout.size / 4),
+          data: new Float32Array(uniformGroupData.layout.size / 4),
           usage: BufferUsage.UNIFORM | BufferUsage.COPY_DST,
         });
       }
@@ -33,24 +33,24 @@ var initUboSystem = __esm(() => {
       return this._syncFunctionHash[e._signature] || this._initUniformGroup(e);
     }
     _initUniformGroup(e) {
-      let t = e._signature;
-      let r = this._syncFunctionHash[t];
+      let signature = e._signature;
+      let r = this._syncFunctionHash[signature];
       if (!r) {
         let a = Object.keys(e.uniformStructures).map((d) => e.uniformStructures[d]);
-        let s = this._adaptor.createUboElements(a);
-        let o = this._generateUboSync(s.uboElements);
-        r = this._syncFunctionHash[t] = { layout: s, syncFunction: o };
+        let uboElements = this._adaptor.createUboElements(a);
+        let o = this._generateUboSync(uboElements.uboElements);
+        r = this._syncFunctionHash[signature] = { layout: uboElements, syncFunction: o };
       }
-      return this._syncFunctionHash[t];
+      return this._syncFunctionHash[signature];
     }
     _generateUboSync(e) {
       return this._adaptor.generateUboSync(e);
     }
     syncUniformGroup(e, t, r) {
-      let a = this.getUniformGroupData(e);
+      let uniformGroupData = this.getUniformGroupData(e);
       if (!e.buffer) {
         e.buffer = new PixiBuffer({
-          data: new Float32Array(a.layout.size / 4),
+          data: new Float32Array(uniformGroupData.layout.size / 4),
           usage: BufferUsage.UNIFORM | BufferUsage.COPY_DST,
         });
       }
@@ -62,7 +62,7 @@ var initUboSystem = __esm(() => {
       if (!r) {
         r = 0;
       }
-      a.syncFunction(e.uniforms, t, s, r);
+      uniformGroupData.syncFunction(e.uniforms, t, s, r);
       return true;
     }
     updateUniformGroup(e) {

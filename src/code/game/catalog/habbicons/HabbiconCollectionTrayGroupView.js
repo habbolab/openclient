@@ -1,8 +1,8 @@
 var HabbiconCollectionTrayGroupView = class HabbiconCollectionTrayGroupView {
-  constructor(e, t, r, a) {
-    this._tileTemplate = t;
-    this._controller = r;
-    this._tileClickCallback = a;
+  constructor(e, tileTemplate, controller, tileClickCallback) {
+    this._tileTemplate = tileTemplate;
+    this._controller = controller;
+    this._tileClickCallback = tileClickCallback;
     this._window = e.clone();
     this._baseHeight = Math.trunc(this._window.height);
     this._trayGroupGridHeight = Math.trunc(this.trayGroupGrid.height);
@@ -18,12 +18,12 @@ var HabbiconCollectionTrayGroupView = class HabbiconCollectionTrayGroupView {
   _baseHeight;
   _trayGroupGridHeight;
   _disposed = false;
-  initialize(e) {
-    this._group = e;
+  initialize(group) {
+    this._group = group;
     this.recycleTiles();
-    this.trayGroupTitle.text = e.title;
+    this.trayGroupTitle.text = group.title;
     this._window.visible = true;
-    for (let t of e.habbicons) {
+    for (let t of group.habbicons) {
       let r = HabbiconTileView.claim(this._tileTemplate);
       r.initialize(this._controller, t, this._tileClickCallback);
       this.trayGroupGrid.addGridItem(r.window);
@@ -31,11 +31,11 @@ var HabbiconCollectionTrayGroupView = class HabbiconCollectionTrayGroupView {
     }
     this.resizeToContent();
   }
-  refreshEntry(e) {
-    if (e != null) {
+  refreshEntry(habbiconEntryModel) {
+    if (habbiconEntryModel != null) {
       for (let t of this._tiles)
-        if (t.item?.habbiconId === e.habbiconId) {
-          t.refresh(e);
+        if (t.item?.habbiconId === habbiconEntryModel.habbiconId) {
+          t.refresh(habbiconEntryModel);
           return;
         }
     }
@@ -80,17 +80,17 @@ var HabbiconCollectionTrayGroupView = class HabbiconCollectionTrayGroupView {
     this._tiles.length = 0;
   }
   removeClonedTileTemplate() {
-    let e = this.trayTileTemplate;
-    if (e == null) return;
-    let t = e.parent;
-    if (t != null && "removeListItem" in t) {
-      t.removeListItem(e);
+    let trayTileTemplate = this.trayTileTemplate;
+    if (trayTileTemplate == null) return;
+    let parent = trayTileTemplate.parent;
+    if (parent != null && "removeListItem" in parent) {
+      parent.removeListItem(trayTileTemplate);
     } else {
-      if (t != null && "removeChild" in t) {
-        t.removeChild(e);
+      if (parent != null && "removeChild" in parent) {
+        parent.removeChild(trayTileTemplate);
       }
     }
-    e.dispose();
+    trayTileTemplate.dispose();
   }
   resizeToContent() {
     this.trayGroupGrid.height = Math.max(this._trayGroupGridHeight, this.trayGroupGrid.scrollableRegion.height);

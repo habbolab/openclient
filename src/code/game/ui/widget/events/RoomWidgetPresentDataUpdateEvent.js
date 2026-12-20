@@ -1,13 +1,24 @@
 var RoomWidgetPresentDataUpdateEvent = class extends RoomWidgetUpdateEvent {
-  constructor(t, r, a, s = false, o = null, d = null, c = null, f = false, l = false, b = false) {
+  constructor(
+    t,
+    objectId,
+    text,
+    controller = false,
+    iconBitmapData = null,
+    purchaserName = null,
+    purchaserFigure = null,
+    f = false,
+    l = false,
+    trustedSender = false,
+  ) {
     super(t, f, l);
-    this._objectId = r;
-    this._text = a;
-    this._controller = s;
-    this._iconBitmapData = o;
-    this._purchaserName = d;
-    this._purchaserFigure = c;
-    this._trustedSender = b;
+    this._objectId = objectId;
+    this._text = text;
+    this._controller = controller;
+    this._iconBitmapData = iconBitmapData;
+    this._purchaserName = purchaserName;
+    this._purchaserFigure = purchaserFigure;
+    this._trustedSender = trustedSender;
   }
   static {
     __name(this, "RoomWidgetPresentDataUpdateEvent");
@@ -31,20 +42,20 @@ var RoomWidgetPresentDataUpdateEvent = class extends RoomWidgetUpdateEvent {
   get classId() {
     return this._classId;
   }
-  set classId(t) {
-    this._classId = t;
+  set classId(classId) {
+    this._classId = classId;
   }
   get itemType() {
     return this._itemType;
   }
-  set itemType(t) {
-    this._itemType = t;
+  set itemType(itemType) {
+    this._itemType = itemType;
   }
   get productCode() {
     return this._productCode;
   }
-  set productCode(t) {
-    this._productCode = t;
+  set productCode(productCode) {
+    this._productCode = productCode;
   }
   get text() {
     return this._text;
@@ -64,20 +75,20 @@ var RoomWidgetPresentDataUpdateEvent = class extends RoomWidgetUpdateEvent {
   get placedItemId() {
     return this._placedItemId;
   }
-  set placedItemId(t) {
-    this._placedItemId = t;
+  set placedItemId(placedItemId) {
+    this._placedItemId = placedItemId;
   }
   get placedInRoom() {
     return this._placedInRoom;
   }
-  set placedInRoom(t) {
-    this._placedInRoom = t;
+  set placedInRoom(placedInRoom) {
+    this._placedInRoom = placedInRoom;
   }
   get placedItemType() {
     return this._placedItemType;
   }
-  set placedItemType(t) {
-    this._placedItemType = t;
+  set placedItemType(placedItemType) {
+    this._placedItemType = placedItemType;
   }
   get trustedSender() {
     return this._trustedSender;

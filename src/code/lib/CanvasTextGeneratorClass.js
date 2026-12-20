@@ -8,12 +8,18 @@ var CanvasTextGeneratorClass = class {
     let o = CanvasTextMetricsExport.measureText(t || " ", r);
     let d = Math.ceil(Math.ceil(Math.max(1, o.width) + s * 2) * a);
     let c = Math.ceil(Math.ceil(Math.max(1, o.height) + s * 2) * a);
-    let f = CanvasPool.getOptimalCanvasAndContext(d, c);
-    this._renderTextToCanvas(r, s, a, f, o);
+    let optimalCanvasAndContext = CanvasPool.getOptimalCanvasAndContext(d, c);
+    this._renderTextToCanvas(r, s, a, optimalCanvasAndContext, o);
     let l = r.trim
-      ? getCanvasBoundingBox({ canvas: f.canvas, width: d, height: c, resolution: 1, output: canvasBoundsRect })
+      ? getCanvasBoundingBox({
+          canvas: optimalCanvasAndContext.canvas,
+          width: d,
+          height: c,
+          resolution: 1,
+          output: canvasBoundsRect,
+        })
       : canvasBoundsRect.set(0, 0, d, c);
-    return { canvasAndContext: f, frame: l };
+    return { canvasAndContext: optimalCanvasAndContext, frame: l };
   }
   returnCanvasAndContext(e) {
     CanvasPool.returnCanvasAndContext(e);
@@ -25,65 +31,70 @@ var CanvasTextGeneratorClass = class {
     }
     let { canvas: o, context: d } = a;
     let c = fontStringFromTextStyle(e);
-    let f = s.lines;
-    let l = s.lineHeight;
-    let b = s.lineWidths;
-    let _ = s.maxLineWidth;
-    let u = s.fontProperties;
-    let p = o.height;
+    let lines = s.lines;
+    let lineHeight = s.lineHeight;
+    let lineWidths = s.lineWidths;
+    let maxLineWidth = s.maxLineWidth;
+    let fontProperties = s.fontProperties;
+    let height = o.height;
     d.resetTransform();
     d.scale(r, r);
     d.textBaseline = e.textBaseline;
     if (e._stroke?.width) {
-      let T = e._stroke;
-      d.lineWidth = T.width;
-      d.miterLimit = T.miterLimit;
-      d.lineJoin = T.join;
-      d.lineCap = T.cap;
+      let stroke = e._stroke;
+      d.lineWidth = stroke.width;
+      d.miterLimit = stroke.miterLimit;
+      d.lineJoin = stroke.join;
+      d.lineCap = stroke.cap;
     }
     d.font = c;
     let m;
     let v;
     let w = e.dropShadow ? 2 : 1;
     let C = (e._stroke?.width ?? 0) / 2;
-    let W = (l - u.fontSize) / 2;
-    if (l - u.fontSize < 0) {
+    let W = (lineHeight - fontProperties.fontSize) / 2;
+    if (lineHeight - fontProperties.fontSize < 0) {
       W = 0;
     }
-    for (let T = 0; T < w; ++T) {
-      let k = e.dropShadow && T === 0;
-      let S = k ? Math.ceil(Math.max(1, p) + t * 2) : 0;
+    for (let i = 0; i < w; ++i) {
+      let k = e.dropShadow && i === 0;
+      let S = k ? Math.ceil(Math.max(1, height) + t * 2) : 0;
       let V = S * r;
       if (k) this._setupDropShadow(d, e, r, V);
       else {
-        let z = e._gradientBounds;
-        let X = e._gradientOffset;
-        if (z) {
-          let Y = { width: z.width, height: z.height, lineHeight: z.height, lines: s.lines };
-          this._setFillAndStrokeStyles(d, e, Y, t, C, X?.x ?? 0, X?.y ?? 0);
-        } else if (X) {
-          this._setFillAndStrokeStyles(d, e, s, t, C, X.x, X.y);
+        let gradientBounds = e._gradientBounds;
+        let gradientOffset = e._gradientOffset;
+        if (gradientBounds) {
+          let Y = {
+            width: gradientBounds.width,
+            height: gradientBounds.height,
+            lineHeight: gradientBounds.height,
+            lines: s.lines,
+          };
+          this._setFillAndStrokeStyles(d, e, Y, t, C, gradientOffset?.x ?? 0, gradientOffset?.y ?? 0);
+        } else if (gradientOffset) {
+          this._setFillAndStrokeStyles(d, e, s, t, C, gradientOffset.x, gradientOffset.y);
         } else {
           this._setFillAndStrokeStyles(d, e, s, t, C);
         }
         d.shadowColor = "rgba(0,0,0,0)";
       }
-      for (let z = 0; z < f.length; z++) {
+      for (let j = 0; j < lines.length; j++) {
         m = C;
-        v = C + z * l + u.ascent + W;
-        m += this._getAlignmentOffset(b[z], _, e.align);
+        v = C + j * lineHeight + fontProperties.ascent + W;
+        m += this._getAlignmentOffset(lineWidths[j], maxLineWidth, e.align);
         let X = 0;
-        if (e.align === "justify" && e.wordWrap && z < f.length - 1) {
-          let Y = countSpaces(f[z]);
+        if (e.align === "justify" && e.wordWrap && j < lines.length - 1) {
+          let Y = countSpaces(lines[j]);
           if (Y > 0) {
-            X = (_ - b[z]) / Y;
+            X = (maxLineWidth - lineWidths[j]) / Y;
           }
         }
         if (e._stroke?.width) {
-          this._drawLetterSpacing(f[z], e, a, m + t, v + t - S, true, X);
+          this._drawLetterSpacing(lines[j], e, a, m + t, v + t - S, true, X);
         }
         if (e._fill !== void 0) {
-          this._drawLetterSpacing(f[z], e, a, m + t, v + t - S, false, X);
+          this._drawLetterSpacing(lines[j], e, a, m + t, v + t - S, false, X);
         }
       }
     }
@@ -91,7 +102,7 @@ var CanvasTextGeneratorClass = class {
   _renderTaggedTextToCanvas(e, t, r, a, s) {
     let { canvas: o, context: d } = s;
     let { runsByLine: c, lineWidths: f, maxLineWidth: l, lineAscents: b, lineHeights: _, hasDropShadow: u } = e;
-    let p = o.height;
+    let height = o.height;
     d.resetTransform();
     d.scale(a, a);
     d.textBaseline = t.textBaseline;
@@ -99,15 +110,15 @@ var CanvasTextGeneratorClass = class {
     let v = t._stroke?.width ?? 0;
     for (let C of c)
       for (let W of C) {
-        let T = W.style._stroke?.width ?? 0;
-        if (T > v) {
-          v = T;
+        let width = W.style._stroke?.width ?? 0;
+        if (width > v) {
+          v = width;
         }
       }
     let w = v / 2;
     let I = [];
-    for (let C = 0; C < c.length; C++) {
-      let W = c[C];
+    for (let i = 0; i < c.length; i++) {
+      let W = c[i];
       let T = [];
       for (let k of W) {
         let S = fontStringFromTextStyle(k.style);
@@ -116,24 +127,24 @@ var CanvasTextGeneratorClass = class {
       }
       I.push(T);
     }
-    for (let C = 0; C < m; ++C) {
-      let W = u && C === 0;
-      let T = W ? Math.ceil(Math.max(1, p) + r * 2) : 0;
+    for (let i = 0; i < m; ++i) {
+      let W = u && i === 0;
+      let T = W ? Math.ceil(Math.max(1, height) + r * 2) : 0;
       let k = T * a;
       if (!W) {
         d.shadowColor = "rgba(0,0,0,0)";
       }
       let S = w;
-      for (let V = 0; V < c.length; V++) {
-        let z = c[V];
-        let X = f[V];
-        let Y = b[V];
-        let te = _[V];
-        let J = I[V];
+      for (let j = 0; j < c.length; j++) {
+        let z = c[j];
+        let X = f[j];
+        let Y = b[j];
+        let te = _[j];
+        let J = I[j];
         let ce = w;
         ce += this._getAlignmentOffset(X, l, t.align);
         let Ue = 0;
-        if (t.align === "justify" && t.wordWrap && V < c.length - 1) {
+        if (t.align === "justify" && t.wordWrap && j < c.length - 1) {
           let Ct = 0;
           for (let q of z) Ct += countSpaces(q.text);
           if (Ct > 0) {
@@ -148,11 +159,11 @@ var CanvasTextGeneratorClass = class {
           d.font = De;
           d.textBaseline = q.style.textBaseline;
           if (q.style._stroke?.width) {
-            let Ae = q.style._stroke;
-            d.lineWidth = Ae.width;
-            d.miterLimit = Ae.miterLimit;
-            d.lineJoin = Ae.join;
-            d.lineCap = Ae.cap;
+            let stroke = q.style._stroke;
+            d.lineWidth = stroke.width;
+            d.miterLimit = stroke.miterLimit;
+            d.lineJoin = stroke.join;
+            d.lineCap = stroke.cap;
             if (W) {
               if (q.style.dropShadow) this._setupDropShadow(d, q.style, a, k);
               else {
@@ -162,9 +173,9 @@ var CanvasTextGeneratorClass = class {
               }
             } else {
               let wr = CanvasTextMetricsExport.measureFont(De);
-              let pr = q.style.lineHeight || wr.fontSize;
-              let na = { width: pe, height: pr, lineHeight: pr, lines: [q.text] };
-              d.strokeStyle = getCanvasFillStyle(Ae, d, na, r * 2, Ye - r, S);
+              let lineHeight = q.style.lineHeight || wr.fontSize;
+              let na = { width: pe, height: lineHeight, lineHeight, lines: [q.text] };
+              d.strokeStyle = getCanvasFillStyle(stroke, d, na, r * 2, Ye - r, S);
             }
             this._drawLetterSpacing(q.text, q.style, s, Ye, me + r - T, true, Ue);
           }
@@ -187,8 +198,8 @@ var CanvasTextGeneratorClass = class {
               }
             } else {
               let Ae = CanvasTextMetricsExport.measureFont(De);
-              let wr = q.style.lineHeight || Ae.fontSize;
-              let pr = { width: pe, height: wr, lineHeight: wr, lines: [q.text] };
+              let lineHeight = q.style.lineHeight || Ae.fontSize;
+              let pr = { width: pe, height: lineHeight, lineHeight, lines: [q.text] };
               d.fillStyle = getCanvasFillStyle(q.style._fill, d, pr, r * 2, Ye - r, S);
             }
             this._drawLetterSpacing(q.text, q.style, s, Ye, me + r - T, false, Ue);
@@ -210,34 +221,34 @@ var CanvasTextGeneratorClass = class {
   _setupDropShadow(e, t, r, a) {
     e.fillStyle = "black";
     e.strokeStyle = "black";
-    let s = t.dropShadow;
-    let o = s.color;
-    let d = s.alpha;
-    e.shadowColor = ___a.shared.setValue(o).setAlpha(d).toRgbaString();
-    let c = s.blur * r;
-    let f = s.distance * r;
+    let dropShadow = t.dropShadow;
+    let color = dropShadow.color;
+    let alpha = dropShadow.alpha;
+    e.shadowColor = ___a.shared.setValue(color).setAlpha(alpha).toRgbaString();
+    let c = dropShadow.blur * r;
+    let f = dropShadow.distance * r;
     e.shadowBlur = c;
-    e.shadowOffsetX = Math.cos(s.angle) * f;
-    e.shadowOffsetY = Math.sin(s.angle) * f + a;
+    e.shadowOffsetX = Math.cos(dropShadow.angle) * f;
+    e.shadowOffsetY = Math.sin(dropShadow.angle) * f + a;
   }
   _getAlignmentOffset(e, t, r) {
     return r === "right" ? t - e : r === "center" ? (t - e) / 2 : 0;
   }
   _drawLetterSpacing(e, t, r, a, s, o = false, d = 0) {
     let { context: c } = r;
-    let f = t.letterSpacing;
+    let letterSpacing = t.letterSpacing;
     let l = false;
     if (CanvasTextMetricsExport.experimentalLetterSpacingSupported) {
       if (CanvasTextMetricsExport.experimentalLetterSpacing) {
-        c.letterSpacing = `${f}px`;
-        c.textLetterSpacing = `${f}px`;
+        c.letterSpacing = `${letterSpacing}px`;
+        c.textLetterSpacing = `${letterSpacing}px`;
         l = true;
       } else {
         c.letterSpacing = "0px";
         c.textLetterSpacing = "0px";
       }
     }
-    if ((f === 0 || l) && d === 0) {
+    if ((letterSpacing === 0 || l) && d === 0) {
       if (o) {
         c.strokeText(e, a, s);
       } else {
@@ -245,17 +256,17 @@ var CanvasTextGeneratorClass = class {
       }
       return;
     }
-    if (d !== 0 && (f === 0 || l)) {
+    if (d !== 0 && (letterSpacing === 0 || l)) {
       let m = e.split(" ");
       let v = a;
-      let w = c.measureText(" ").width;
-      for (let I = 0; I < m.length; I++) {
+      let width = c.measureText(" ").width;
+      for (let i = 0; i < m.length; i++) {
         if (o) {
-          c.strokeText(m[I], v, s);
+          c.strokeText(m[i], v, s);
         } else {
-          c.fillText(m[I], v, s);
+          c.fillText(m[i], v, s);
         }
-        v += c.measureText(m[I]).width + w + d;
+        v += c.measureText(m[i]).width + width + d;
       }
       return;
     }
@@ -263,17 +274,17 @@ var CanvasTextGeneratorClass = class {
     let _ = CanvasTextMetricsExport.graphemeSegmenter(e);
     let u = c.measureText(e).width;
     let p = 0;
-    for (let m = 0; m < _.length; ++m) {
-      let v = _[m];
+    for (let i = 0; i < _.length; ++i) {
+      let v = _[i];
       if (o) {
         c.strokeText(v, b, s);
       } else {
         c.fillText(v, b, s);
       }
       let w = "";
-      for (let I = m + 1; I < _.length; ++I) w += _[I];
+      for (let j = i + 1; j < _.length; ++j) w += _[j];
       p = c.measureText(w).width;
-      b += u - p + f;
+      b += u - p + letterSpacing;
       if (v === " ") {
         b += d;
       }

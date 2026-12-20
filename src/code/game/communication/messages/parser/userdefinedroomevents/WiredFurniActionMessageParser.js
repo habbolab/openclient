@@ -7,8 +7,8 @@ var WiredFurniActionMessageParser = class {
     this._def = null;
     return true;
   }
-  parse(e) {
-    this._def = new ActionDefinition(e);
+  parse(wrapper) {
+    this._def = new ActionDefinition(wrapper);
     return true;
   }
   get def() {

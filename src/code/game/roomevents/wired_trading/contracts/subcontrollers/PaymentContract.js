@@ -8,35 +8,43 @@ var PaymentContract = class PaymentContract extends AbstractContract {
   _requirementsEditor;
   _requirementsSection;
   _layoutTypeDropdown;
-  constructor(e, t) {
-    super(e, t);
-    this._paymentModeGroup = t.createRadioGroup(
+  constructor(wiredContractController, presetManager) {
+    super(wiredContractController, presetManager);
+    this._paymentModeGroup = presetManager.createRadioGroup(
       [
         new RadioButtonParam(0, "${wiredcontracts.payment_contract.mode.0}"),
         new RadioButtonParam(1, "${wiredcontracts.payment_contract.mode.1}"),
       ],
       this.onPaymentModeChange,
     );
-    let r = t.createSection("${wiredcontracts.payment_contract.mode}", this._paymentModeGroup);
-    this._receiveTextInput = t.createTextInput(new TextInputParam("", 60));
-    let a = t.createSection("${wiredcontracts.payment_contract.receive_text}", this._receiveTextInput);
-    this._requirementsEditor = t.createRuleListEditorPreset(
-      e.addEditContractElement.onEdit,
-      e.addEditContractElement.onAdd,
+    let section = presetManager.createSection("${wiredcontracts.payment_contract.mode}", this._paymentModeGroup);
+    this._receiveTextInput = presetManager.createTextInput(new TextInputParam("", 60));
+    let section2 = presetManager.createSection(
+      "${wiredcontracts.payment_contract.receive_text}",
+      this._receiveTextInput,
     );
-    this._requirementsSection = t.createSection("${wiredcontracts.payment_requirements}", this._requirementsEditor);
+    this._requirementsEditor = presetManager.createRuleListEditorPreset(
+      wiredContractController.addEditContractElement.onEdit,
+      wiredContractController.addEditContractElement.onAdd,
+    );
+    this._requirementsSection = presetManager.createSection(
+      "${wiredcontracts.payment_requirements}",
+      this._requirementsEditor,
+    );
     let s = [
       new ExpandableDropdownOption(0, "${wiredcontracts.payment_contract.layout_type.0}"),
       new ExpandableDropdownOption(1, "${wiredcontracts.payment_contract.layout_type.1}"),
     ];
-    this._layoutTypeDropdown = t.createDropdown(new DropdownParam("${wiredcontracts.payment_contract.layout_type}", s));
-    let o = t.createSection(
+    this._layoutTypeDropdown = presetManager.createDropdown(
+      new DropdownParam("${wiredcontracts.payment_contract.layout_type}", s),
+    );
+    let section3 = presetManager.createSection(
       "${wiredcontracts.payment_contract.layout_type}",
       this._layoutTypeDropdown,
       SectionParam.COLLAPSED,
     );
-    this.framePreset = t.createFramePreset(
-      [r, a, this._requirementsSection, o, this.footerPreset],
+    this.framePreset = presetManager.createFramePreset(
+      [section, section2, this._requirementsSection, section3, this.footerPreset],
       this.onCloseClicked,
     );
     this.framePreset.resizeToWidth(262);
@@ -48,14 +56,19 @@ var PaymentContract = class PaymentContract extends AbstractContract {
   createNewDefinitionFromUI() {
     return new TradeRequirementRulesDefinition(this._requirementsEditor.finalizeRules(), null);
   }
-  show(e) {
-    if (!(e.contractType !== this.contractType() || e.definition?.youGiveRule == null)) {
-      super.show(e);
-      this._paymentModeGroup.selected = e.paymentMode;
-      this._receiveTextInput.text = e.receiveText ?? "";
-      this._layoutTypeDropdown.selectedId = PaymentContract.LAYOUT_TYPES.indexOf(e.layoutType ?? "");
-      this._requirementsEditor.rules = e.definition.youGiveRule;
-      this.onPaymentModeChange(e.paymentMode);
+  show(wiredContractContentsMessageParser) {
+    if (!(
+      wiredContractContentsMessageParser.contractType !== this.contractType() ||
+      wiredContractContentsMessageParser.definition?.youGiveRule == null
+    )) {
+      super.show(wiredContractContentsMessageParser);
+      this._paymentModeGroup.selected = wiredContractContentsMessageParser.paymentMode;
+      this._receiveTextInput.text = wiredContractContentsMessageParser.receiveText ?? "";
+      this._layoutTypeDropdown.selectedId = PaymentContract.LAYOUT_TYPES.indexOf(
+        wiredContractContentsMessageParser.layoutType ?? "",
+      );
+      this._requirementsEditor.rules = wiredContractContentsMessageParser.definition.youGiveRule;
+      this.onPaymentModeChange(wiredContractContentsMessageParser.paymentMode);
       this._requirementsSection.updateDisabledState();
       this.showFrame();
     }

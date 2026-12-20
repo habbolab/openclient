@@ -3,31 +3,32 @@ var TargetedOfferMinimizedView = class TargetedOfferMinimizedView extends OfferV
     __name(this, "TargetedOfferMinimizedView");
   }
   static IMAGE_DEFAULT_URL = "targetedoffers/offer_default_icon.png";
-  constructor(e, t) {
-    super(e, t);
-    let r = this._controller?.catalog.assets.getAssetByName("targeted_offer_minimized_xml")?.content;
+  constructor(offerController, targetedOffer) {
+    super(offerController, targetedOffer);
+    let content = this._controller?.catalog.assets.getAssetByName("targeted_offer_minimized_xml")?.content;
     if (
-      r == null ||
+      content == null ||
       this._controller == null ||
-      ((this._window = this._controller.catalog.windowManager.buildFromXML(r)), this._window == null)
+      ((this._window = this._controller.catalog.windowManager.buildFromXML(content)), this._window == null)
     )
       return;
-    let a = this._window.findChildByName("txt_title");
-    let s = this._window.findChildByName("bmp_icon");
-    let o = this._controller.catalog.getProperty("image.library.url");
-    let d = t.iconImageUrl.length > 0 ? t.iconImageUrl : TargetedOfferMinimizedView.IMAGE_DEFAULT_URL;
-    if (a != null) {
-      a.text = this.getLocalization(t.title);
+    let childByName = this._window.findChildByName("txt_title");
+    let childByName2 = this._window.findChildByName("bmp_icon");
+    let property = this._controller.catalog.getProperty("image.library.url");
+    let d =
+      targetedOffer.iconImageUrl.length > 0 ? targetedOffer.iconImageUrl : TargetedOfferMinimizedView.IMAGE_DEFAULT_URL;
+    if (childByName != null) {
+      childByName.text = this.getLocalization(targetedOffer.title);
     }
-    if (s != null) {
-      s.assetUri = `${o}${d}`;
+    if (childByName2 != null) {
+      childByName2.assetUri = `${property}${d}`;
     }
     this._timeLeftText = this.getLocalization("targeted.offer.minimized.timeleft", "");
     if (this._offer?.expirationTime === 0) {
-      let c = this._window.findChildByName("itemlist");
-      let f = this._window.findChildByName("cnt_time_left");
-      if (c != null && f != null) {
-        c.removeListItem(f);
+      let childByName = this._window.findChildByName("itemlist");
+      let childByName2 = this._window.findChildByName("cnt_time_left");
+      if (childByName != null && childByName2 != null) {
+        childByName.removeListItem(childByName2);
       }
     } else this.startUpdateTimer();
     this._window.procedure = this.onInput;

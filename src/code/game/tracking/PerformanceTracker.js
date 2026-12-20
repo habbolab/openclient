@@ -22,8 +22,8 @@ var PerformanceTracker = class PerformanceTracker {
   get averageUpdateInterval() {
     return this._averageUpdateInterval;
   }
-  constructor(e) {
-    this._habboTracking = e;
+  constructor(habboTracking) {
+    this._habboTracking = habboTracking;
     this._flashVersion = Capabilities.version;
     this._os = Capabilities.os;
     this._isDebugger = Capabilities.isDebugger;
@@ -39,21 +39,21 @@ var PerformanceTracker = class PerformanceTracker {
     this.updateGarbageMonitor();
     this._lastReport = getTimer();
   }
-  update(e, t) {
+  update(averageUpdateInterval, lastReport) {
     if (this.isGarbageMonitored && this.updateGarbageMonitor() != null) {
       this._garbageCollectionCount++;
     }
     let r = false;
-    if (e > this.slowUpdateLimit) {
+    if (averageUpdateInterval > this.slowUpdateLimit) {
       this._slowUpdateCount++;
       r = true;
-    } else if ((this._counter++, this._counter <= 1)) this._averageUpdateInterval = e;
+    } else if ((this._counter++, this._counter <= 1)) this._averageUpdateInterval = averageUpdateInterval;
     else {
       let a = Number(this._counter);
-      this._averageUpdateInterval = (this._averageUpdateInterval * (a - 1)) / a + Number(e) / a;
+      this._averageUpdateInterval = (this._averageUpdateInterval * (a - 1)) / a + Number(averageUpdateInterval) / a;
     }
-    if (t - this._lastReport > this.reportInterval * 1e3 && this._reportCount < this.reportLimit) {
-      let a = System.totalMemory;
+    if (lastReport - this._lastReport > this.reportInterval * 1e3 && this._reportCount < this.reportLimit) {
+      let totalMemory = System.totalMemory;
       let s = true;
       if (
         this.useDistribution &&
@@ -63,20 +63,20 @@ var PerformanceTracker = class PerformanceTracker {
       ) {
         s = false;
       }
-      this._lastReport = t;
+      this._lastReport = lastReport;
       if (s || r) {
         this._reportedUpdateInterval = this._averageUpdateInterval;
-        this.sendReport(t);
+        this.sendReport(lastReport);
         this._reportCount++;
       }
     }
   }
   updateGarbageMonitor() {
-    let e = this._garbageMonitor?.list;
-    if (e == null || e.length === 0) {
-      let t = new GarbageTester("tester");
-      this._garbageMonitor?.insert(t, "tester");
-      return t;
+    let list = this._garbageMonitor?.list;
+    if (list == null || list.length === 0) {
+      let garbageTester = new GarbageTester("tester");
+      this._garbageMonitor?.insert(garbageTester, "tester");
+      return garbageTester;
     }
     return null;
   }

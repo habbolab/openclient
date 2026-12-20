@@ -6,8 +6,8 @@ var GuideSessionEndedMessageParser = class {
   flush() {
     return true;
   }
-  parse(e) {
-    this._endReason = e.readInteger();
+  parse(wrapper) {
+    this._endReason = wrapper.readInteger();
     return true;
   }
   get endReason() {

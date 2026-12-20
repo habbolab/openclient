@@ -1,8 +1,8 @@
 function getOrientationOfPoints(i) {
-  let e = i.length;
-  if (e < 6) return 1;
+  let length = i.length;
+  if (length < 6) return 1;
   let t = 0;
-  for (let r = 0, a = i[e - 2], s = i[e - 1]; r < e; r += 2) {
+  for (let r = 0, a = i[length - 2], s = i[length - 1]; r < length; r += 2) {
     let o = i[r];
     let d = i[r + 1];
     t += (o - a) * (d + s);

@@ -16,8 +16,8 @@ var InteractiveController = class InteractiveController extends WindowController
   get toolTipCaption() {
     return this._toolTipCaption ?? "";
   }
-  set toolTipDelay(e) {
-    this._toolTipDelay = e;
+  set toolTipDelay(toolTipDelay) {
+    this._toolTipDelay = toolTipDelay;
   }
   get toolTipDelay() {
     return this._toolTipDelay ?? 0;
@@ -27,13 +27,13 @@ var InteractiveController = class InteractiveController extends WindowController
     if (this._mouseCursorByState === null) {
       this._mouseCursorByState = new HabboMap();
     }
-    let r = this._mouseCursorByState.getValue(e) ?? 0;
+    let value = this._mouseCursorByState.getValue(e) ?? 0;
     if (t === MouseCursorType.DEFAULT || t === -1) {
       this._mouseCursorByState.remove(e);
     } else {
       this._mouseCursorByState.add(e, t);
     }
-    return r;
+    return value;
   }
   getMouseCursorByState(e) {
     return this._mouseCursorByState === null
@@ -42,24 +42,24 @@ var InteractiveController = class InteractiveController extends WindowController
   }
   constructWindow(e, t, r, a, s, o, d, c, f = null, l = null, b = 0, _ = "") {
     a |= WindowParam.WINDOW_PARAM_INPUT_EVENT_PROCESSOR;
-    let u = s.getWindowFactory().getThemeManager().getPropertyDefaults(r);
-    let p = Number(u.get(PropertyKeys.TOOL_TIP_DELAY).value);
-    let m = String(u.get(PropertyKeys.TOOL_TIP_CAPTION).value);
-    let v = !!u.get(PropertyKeys.TOOL_TIP_IS_DYNAMIC).value;
-    let w = !!u.get(PropertyKeys.INTERACTIVE_CURSOR_DISABLED).value;
+    let propertyDefaults = s.getWindowFactory().getThemeManager().getPropertyDefaults(r);
+    let p = Number(propertyDefaults.get(PropertyKeys.TOOL_TIP_DELAY).value);
+    let m = String(propertyDefaults.get(PropertyKeys.TOOL_TIP_CAPTION).value);
+    let v = !!propertyDefaults.get(PropertyKeys.TOOL_TIP_IS_DYNAMIC).value;
+    let w = !!propertyDefaults.get(PropertyKeys.INTERACTIVE_CURSOR_DISABLED).value;
     super.constructWindow(e, t, r, a, s, o, d, c ?? void 0, f ?? void 0, l ?? void 0, b, _);
     this._toolTipDelay = p;
     this._toolTipCaption = m;
     this._toolTipIsDynamic = v;
     this._interactiveCursorDisabled = w;
   }
-  update(e, t) {
-    if (e === this) {
-      InteractiveController.processInteractiveWindowEvents(this, t);
+  update(windowController, windowEvent) {
+    if (windowController === this) {
+      InteractiveController.processInteractiveWindowEvents(this, windowEvent);
     }
-    return super.update(e, t);
+    return super.update(windowController, windowEvent);
   }
-  showToolTip(e) {}
+  showToolTip(toolTipWindow) {}
   hideToolTip() {}
   get properties() {
     return InteractiveController.writeInteractiveWindowProperties(this, super.properties);
@@ -68,68 +68,73 @@ var InteractiveController = class InteractiveController extends WindowController
     InteractiveController.readInteractiveWindowProperties(this, e);
     super.properties = e;
   }
-  static processInteractiveWindowEvents(e, t) {
-    let r = e.context;
-    if (r == null) return;
-    let a = r.getWindowServices().getToolTipAgentService();
-    if (e.toolTipIsDynamic) {
-      if (t.type === WindowMouseEvent.OVER) {
-        a.begin(e);
+  static processInteractiveWindowEvents(interactiveWindow, windowEvent) {
+    let context = interactiveWindow.context;
+    if (context == null) return;
+    let toolTipAgentService = context.getWindowServices().getToolTipAgentService();
+    if (interactiveWindow.toolTipIsDynamic) {
+      if (windowEvent.type === WindowMouseEvent.OVER) {
+        toolTipAgentService.begin(interactiveWindow);
       } else {
-        if (t.type === WindowMouseEvent.MOVE) {
-          a.updateCaption(e);
+        if (windowEvent.type === WindowMouseEvent.MOVE) {
+          toolTipAgentService.updateCaption(interactiveWindow);
         } else {
-          if (t.type === WindowMouseEvent.OUT) {
-            a.end(e);
+          if (windowEvent.type === WindowMouseEvent.OUT) {
+            toolTipAgentService.end(interactiveWindow);
           }
         }
       }
     } else {
-      if (e.toolTipCaption != null && e.toolTipCaption.length > 0) {
-        if (t.type === WindowMouseEvent.OVER) {
-          a.begin(e);
+      if (interactiveWindow.toolTipCaption != null && interactiveWindow.toolTipCaption.length > 0) {
+        if (windowEvent.type === WindowMouseEvent.OVER) {
+          toolTipAgentService.begin(interactiveWindow);
         } else {
-          if (t.type === WindowMouseEvent.OUT) {
-            a.end(e);
+          if (windowEvent.type === WindowMouseEvent.OUT) {
+            toolTipAgentService.end(interactiveWindow);
           }
         }
       }
     }
   }
-  static readInteractiveWindowProperties(e, t) {
+  static readInteractiveWindowProperties(interactiveWindow, t) {
     for (let r of t)
       switch (r.key) {
         case PropertyKeys.TOOL_TIP_CAPTION:
-          if (r.value !== e.toolTipCaption) {
-            e.toolTipCaption = r.value;
+          if (r.value !== interactiveWindow.toolTipCaption) {
+            interactiveWindow.toolTipCaption = r.value;
           }
           break;
         case PropertyKeys.TOOL_TIP_DELAY:
-          if (r.value !== e.toolTipDelay) {
-            e.toolTipDelay = r.value;
+          if (r.value !== interactiveWindow.toolTipDelay) {
+            interactiveWindow.toolTipDelay = r.value;
           }
           break;
         case PropertyKeys.TOOL_TIP_IS_DYNAMIC:
-          if (r.value !== e.toolTipIsDynamic) {
-            e.toolTipIsDynamic = r.value;
+          if (r.value !== interactiveWindow.toolTipIsDynamic) {
+            interactiveWindow.toolTipIsDynamic = r.value;
           }
           break;
         case PropertyKeys.INTERACTIVE_CURSOR_DISABLED:
-          if (r.value !== e.interactiveCursorDisabled) {
-            e.interactiveCursorDisabled = r.value;
+          if (r.value !== interactiveWindow.interactiveCursorDisabled) {
+            interactiveWindow.interactiveCursorDisabled = r.value;
           }
           break;
       }
   }
-  static writeInteractiveWindowProperties(e, t) {
-    t.push(e.createProperty(PropertyKeys.TOOL_TIP_CAPTION, e.toolTipCaption));
-    t.push(e.createProperty(PropertyKeys.TOOL_TIP_DELAY, e.toolTipDelay));
-    t.push(e.createProperty(PropertyKeys.TOOL_TIP_IS_DYNAMIC, e.toolTipIsDynamic));
-    t.push(e.createProperty(PropertyKeys.INTERACTIVE_CURSOR_DISABLED, e.interactiveCursorDisabled));
+  static writeInteractiveWindowProperties(interactiveWindow, t) {
+    t.push(interactiveWindow.createProperty(PropertyKeys.TOOL_TIP_CAPTION, interactiveWindow.toolTipCaption));
+    t.push(interactiveWindow.createProperty(PropertyKeys.TOOL_TIP_DELAY, interactiveWindow.toolTipDelay));
+    t.push(interactiveWindow.createProperty(PropertyKeys.TOOL_TIP_IS_DYNAMIC, interactiveWindow.toolTipIsDynamic));
+    t.push(
+      interactiveWindow.createProperty(
+        PropertyKeys.INTERACTIVE_CURSOR_DISABLED,
+        interactiveWindow.interactiveCursorDisabled,
+      ),
+    );
     return t;
   }
-  set toolTipIsDynamic(e) {
-    this._toolTipIsDynamic = e;
+  set toolTipIsDynamic(toolTipIsDynamic) {
+    this._toolTipIsDynamic = toolTipIsDynamic;
   }
   get toolTipIsDynamic() {
     return this._toolTipIsDynamic ?? false;
@@ -137,7 +142,7 @@ var InteractiveController = class InteractiveController extends WindowController
   get interactiveCursorDisabled() {
     return this._interactiveCursorDisabled ?? false;
   }
-  set interactiveCursorDisabled(e) {
-    this._interactiveCursorDisabled = e;
+  set interactiveCursorDisabled(interactiveCursorDisabled) {
+    this._interactiveCursorDisabled = interactiveCursorDisabled;
   }
 };

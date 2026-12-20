@@ -14,57 +14,62 @@ var PlaneMaskManager = class {
     this._assetCollection = null;
     this._data = null;
   }
-  initialize(e) {
-    this._data = e;
+  initialize(data) {
+    this._data = data;
   }
-  initializeAssetCollection(e) {
-    if (!(this._data == null || e == null)) {
-      this._assetCollection = e;
-      this.parseMasks(this._data, e);
+  initializeAssetCollection(assetCollection) {
+    if (!(this._data == null || assetCollection == null)) {
+      this._assetCollection = assetCollection;
+      this.parseMasks(this._data, assetCollection);
     }
   }
-  updateMask(e, t, r, a, s, o) {
-    let c = this._masks.get(t)?.getGraphicAsset(r, a) ?? null;
-    let f = c?.nativeTexture ?? c?.asset?.content?.texture ?? null;
-    if (f == null) return true;
-    let l = new FlashMatrix();
-    let b = c?.flipH ? -1 : 1;
-    let _ = c?.flipV ? -1 : 1;
-    let u = c?.flipH ? f.width : 0;
-    let p = c?.flipV ? f.height : 0;
-    l.scale(b, _);
-    l.translate(Math.trunc(s) + (c?.offsetX ?? 0) + u, Math.trunc(o) + (c?.offsetY ?? 0) + p);
-    let m = new Sprite(f);
-    m.setFromMatrix(new Matrix(l.a, l.b, l.c, l.d, l.tx, l.ty));
-    renderContainerToTexture(e, m, false);
-    m.destroy();
+  updateMask(bitmapData, t, r, vector3d, s, o) {
+    let graphicAsset = this._masks.get(t)?.getGraphicAsset(r, vector3d) ?? null;
+    let nativeTexture = graphicAsset?.nativeTexture ?? graphicAsset?.asset?.content?.texture ?? null;
+    if (nativeTexture == null) return true;
+    let flashMatrix = new FlashMatrix();
+    let b = graphicAsset?.flipH ? -1 : 1;
+    let _ = graphicAsset?.flipV ? -1 : 1;
+    let u = graphicAsset?.flipH ? nativeTexture.width : 0;
+    let p = graphicAsset?.flipV ? nativeTexture.height : 0;
+    flashMatrix.scale(b, _);
+    flashMatrix.translate(
+      Math.trunc(s) + (graphicAsset?.offsetX ?? 0) + u,
+      Math.trunc(o) + (graphicAsset?.offsetY ?? 0) + p,
+    );
+    let sprite = new Sprite(nativeTexture);
+    sprite.setFromMatrix(
+      new Matrix(flashMatrix.a, flashMatrix.b, flashMatrix.c, flashMatrix.d, flashMatrix.tx, flashMatrix.ty),
+    );
+    renderContainerToTexture(bitmapData, sprite, false);
+    sprite.destroy();
     return true;
   }
   getMask(e) {
     return this._masks.get(e) ?? null;
   }
-  parseMasks(e, t) {
+  parseMasks(e, graphicAssetCollection) {
     for (let r of e.child("mask").toArray()) {
       if (typeof r != "object" || r == null || !XMLValidator.checkRequiredAttributes(r, ["id"])) continue;
       let a = r;
       let s = String(a.attribute("id") ?? "");
       if (this._masks.has(s)) continue;
-      let o = new PlaneMask();
+      let planeMask = new PlaneMask();
       for (let d of a.child("maskVisualization").toArray()) {
         if (typeof d != "object" || d == null || !XMLValidator.checkRequiredAttributes(d, ["size"])) continue;
         let c = d;
         let f = Number.parseInt(String(c.attribute("size") ?? "0"), 10);
-        let l = o.createMaskVisualization(f);
-        if (l == null) continue;
-        let b = this.parseMaskBitmaps(c.child("bitmap").toArray(), l, t);
+        let maskVisualization = planeMask.createMaskVisualization(f);
+        if (maskVisualization == null) continue;
+        let b = this.parseMaskBitmaps(c.child("bitmap").toArray(), maskVisualization, graphicAssetCollection);
         if (b != null) {
-          o.setAssetName(f, b);
+          planeMask.setAssetName(f, b);
         }
       }
-      this._masks.set(s, o);
+      this._masks.set(s, planeMask);
     }
   }
-  parseMaskBitmaps(e, t, r) {
+  parseMaskBitmaps(e, planeMaskVisualization, graphicAssetCollection) {
     let a = null;
     for (let s of e) {
       if (typeof s != "object" || s == null || !XMLValidator.checkRequiredAttributes(s, ["assetName"])) continue;
@@ -74,12 +79,12 @@ var PlaneMaskManager = class {
       let f = this.parseNumberAttribute(o, "normalMinY", PlaneMaskVisualization.MIN_NORMAL_COORDINATE_VALUE);
       let l = this.parseNumberAttribute(o, "normalMaxY", PlaneMaskVisualization.MAX_NORMAL_COORDINATE_VALUE);
       let b = String(o.attribute("assetName") ?? "");
-      let _ = r.getAsset(b);
-      if (_ != null) {
-        if (!_.flipH) {
+      let asset = graphicAssetCollection.getAsset(b);
+      if (asset != null) {
+        if (!asset.flipH) {
           a = b;
         }
-        t.addBitmap(_, d, c, f, l);
+        planeMaskVisualization.addBitmap(asset, d, c, f, l);
       }
     }
     return a;

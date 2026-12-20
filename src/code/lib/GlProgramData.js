@@ -6,9 +6,9 @@ var initGlProgramData = __esm(() => {
     static {
       __name(this, "GlProgramData");
     }
-    constructor(e, t) {
-      this.program = e;
-      this.uniformData = t;
+    constructor(program, uniformData) {
+      this.program = program;
+      this.uniformData = uniformData;
       this.uniformGroups = {};
       this.uniformDirtyGroups = {};
       this.uniformBlockBindings = {};

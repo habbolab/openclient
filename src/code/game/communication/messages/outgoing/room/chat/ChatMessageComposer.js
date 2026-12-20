@@ -2,10 +2,10 @@ var ChatMessageComposer = class {
   static {
     __name(this, "ChatMessageComposer");
   }
-  constructor(e, t = 0, r = -1) {
-    this._text = e;
-    this._styleId = t;
-    this._chatTrackingId = r;
+  constructor(text, styleId = 0, chatTrackingId = -1) {
+    this._text = text;
+    this._styleId = styleId;
+    this._chatTrackingId = chatTrackingId;
   }
   getMessageArray() {
     return [this._text, this._styleId, this._chatTrackingId];

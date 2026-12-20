@@ -5,7 +5,7 @@ var Canvas = class Canvas extends BitmapData {
   constructor(e, t, r = true, a = 0) {
     super(e, t, r, a);
   }
-  drawQuad(e, t, r = 4294967295) {
+  drawQuad(e, bitmapData, r = 4294967295) {
     if (e.length !== 4) return;
     let a;
     let s;
@@ -16,27 +16,27 @@ var Canvas = class Canvas extends BitmapData {
       a = e[3] ?? new FlashPoint();
       s = Canvas.sampleFloorTexture;
     }
-    this.fillTriangle(e.slice(0, 3), t, a, s, r);
-    this.fillTriangle(e.slice(1, 4), t, a, s, r);
+    this.fillTriangle(e.slice(0, 3), bitmapData, a, s, r);
+    this.fillTriangle(e.slice(1, 4), bitmapData, a, s, r);
   }
-  fillTriangle(e, t, r, a, s) {
+  fillTriangle(e, bitmapData, r, callback, s) {
     if (e.length !== 3) return;
     let o = e.map((l) => l.clone());
     o.sort(Canvas.sortByVerticalPosition);
-    let d = new FlashPoint((o[1]?.x ?? 0) - (o[0]?.x ?? 0), (o[1]?.y ?? 0) - (o[0]?.y ?? 0));
-    let c = new FlashPoint((o[2]?.x ?? 0) - (o[0]?.x ?? 0), (o[2]?.y ?? 0) - (o[0]?.y ?? 0));
-    let f = new FlashPoint((o[2]?.x ?? 0) - (o[1]?.x ?? 0), (o[2]?.y ?? 0) - (o[1]?.y ?? 0));
-    if (d.y !== 0 && c.y !== 0)
-      for (let l = 0; l < d.y; l++) {
-        let b = (o[0]?.x ?? 0) + (d.x / d.y) * l;
-        let _ = (o[0]?.x ?? 0) + (c.x / c.y) * l;
-        this.drawHorizontalLine(b, _, (o[0]?.y ?? 0) + l, t, r, a, s);
+    let flashPoint = new FlashPoint((o[1]?.x ?? 0) - (o[0]?.x ?? 0), (o[1]?.y ?? 0) - (o[0]?.y ?? 0));
+    let flashPoint2 = new FlashPoint((o[2]?.x ?? 0) - (o[0]?.x ?? 0), (o[2]?.y ?? 0) - (o[0]?.y ?? 0));
+    let flashPoint3 = new FlashPoint((o[2]?.x ?? 0) - (o[1]?.x ?? 0), (o[2]?.y ?? 0) - (o[1]?.y ?? 0));
+    if (flashPoint.y !== 0 && flashPoint2.y !== 0)
+      for (let i = 0; i < flashPoint.y; i++) {
+        let b = (o[0]?.x ?? 0) + (flashPoint.x / flashPoint.y) * i;
+        let _ = (o[0]?.x ?? 0) + (flashPoint2.x / flashPoint2.y) * i;
+        this.drawHorizontalLine(b, _, (o[0]?.y ?? 0) + i, bitmapData, r, callback, s);
       }
-    if (c.y !== 0 && f.y !== 0)
-      for (let l = 0; l < f.y; l++) {
-        let b = (o[1]?.x ?? 0) + (f.x / f.y) * l;
-        let _ = (o[0]?.x ?? 0) + (c.x / c.y) * ((d.y ?? 0) + l);
-        this.drawHorizontalLine(b, _, (o[1]?.y ?? 0) + l, t, r, a, s);
+    if (flashPoint2.y !== 0 && flashPoint3.y !== 0)
+      for (let i = 0; i < flashPoint3.y; i++) {
+        let b = (o[1]?.x ?? 0) + (flashPoint3.x / flashPoint3.y) * i;
+        let _ = (o[0]?.x ?? 0) + (flashPoint2.x / flashPoint2.y) * ((flashPoint.y ?? 0) + i);
+        this.drawHorizontalLine(b, _, (o[1]?.y ?? 0) + i, bitmapData, r, callback, s);
       }
   }
   static colorize(e, t) {
@@ -49,19 +49,19 @@ var Canvas = class Canvas extends BitmapData {
     s = ((e & 255) * s) / 255;
     return (e && 4278190080) | (r << 16) | (a << 8) | s;
   }
-  static averageColor(e) {
-    if (e == null) return 16777215;
+  static averageColor(bitmapData) {
+    if (bitmapData == null) return 16777215;
     let t = 0;
     let r = 0;
     let a = 0;
     let s = 0;
-    for (let o = 0; o < e.width; o++)
-      for (let d = 0; d < e.height; d++) {
-        let c = e.getPixel32(o, d);
-        if (((c >> 24) & 255) > 0) {
-          t += (c >> 16) & 255;
-          r += (c >> 8) & 255;
-          a += c & 255;
+    for (let i = 0; i < bitmapData.width; i++)
+      for (let j = 0; j < bitmapData.height; j++) {
+        let pixel32 = bitmapData.getPixel32(i, j);
+        if (((pixel32 >> 24) & 255) > 0) {
+          t += (pixel32 >> 16) & 255;
+          r += (pixel32 >> 8) & 255;
+          a += pixel32 & 255;
           s++;
         }
       }
@@ -70,35 +70,35 @@ var Canvas = class Canvas extends BitmapData {
   static sortByVerticalPosition(e, t) {
     return e.y > t.y ? 1 : e.y < t.y ? -1 : 0;
   }
-  drawHorizontalLine(e, t, r, a, s, o, d) {
-    if (e < t) for (let c = e; c < t; c++) this.setPixel32(c, r, o(a, s, c, r, d));
-    else for (let c = t; c < e; c++) this.setPixel32(c, r, o(a, s, c, r, d));
+  drawHorizontalLine(e, t, r, bitmapData, s, callback, d) {
+    if (e < t) for (let i = e; i < t; i++) this.setPixel32(i, r, callback(bitmapData, s, i, r, d));
+    else for (let i = t; i < e; i++) this.setPixel32(i, r, callback(bitmapData, s, i, r, d));
   }
-  static sampleLeftWallTexture(e, t, r, a, s) {
-    if (e == null) return s;
+  static sampleLeftWallTexture(bitmapData, t, r, a, s) {
+    if (bitmapData == null) return s;
     let o = r - t.x;
     let d = a - t.y;
-    let c = o % e.width;
-    let f = (d + o / 2) % e.height;
-    let l = e.getPixel32(c, f);
-    return Canvas.colorize(l, s);
+    let c = o % bitmapData.width;
+    let f = (d + o / 2) % bitmapData.height;
+    let pixel32 = bitmapData.getPixel32(c, f);
+    return Canvas.colorize(pixel32, s);
   }
-  static sampleRightWallTexture(e, t, r, a, s) {
-    if (e == null) return s;
+  static sampleRightWallTexture(bitmapData, t, r, a, s) {
+    if (bitmapData == null) return s;
     let o = r - t.x;
     let d = a - t.y;
-    let c = o % e.width;
-    let f = (d - o / 2) % e.height;
-    let l = e.getPixel32(c, f);
-    return Canvas.colorize(l, s);
+    let c = o % bitmapData.width;
+    let f = (d - o / 2) % bitmapData.height;
+    let pixel32 = bitmapData.getPixel32(c, f);
+    return Canvas.colorize(pixel32, s);
   }
-  static sampleFloorTexture(e, t, r, a, s) {
-    if (e == null) return s;
+  static sampleFloorTexture(bitmapData, t, r, a, s) {
+    if (bitmapData == null) return s;
     let o = r - t.x;
     let d = a - t.y;
-    let c = (d + o / 2) % e.width;
-    let f = (d - o / 2) % e.height;
-    let l = e.getPixel32(c, f);
-    return Canvas.colorize(l, s);
+    let c = (d + o / 2) % bitmapData.width;
+    let f = (d - o / 2) % bitmapData.height;
+    let pixel32 = bitmapData.getPixel32(c, f);
+    return Canvas.colorize(pixel32, s);
   }
 };

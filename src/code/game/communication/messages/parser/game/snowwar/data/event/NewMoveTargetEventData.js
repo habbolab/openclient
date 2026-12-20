@@ -17,10 +17,10 @@ var NewMoveTargetEventData = class extends SnowWarGameEventData {
   constructor(e) {
     super(e);
   }
-  parse(e) {
-    this._humanGameObjectId = e.readInteger();
-    this._x = e.readInteger();
-    this._y = e.readInteger();
+  parse(wrapper) {
+    this._humanGameObjectId = wrapper.readInteger();
+    this._x = wrapper.readInteger();
+    this._y = wrapper.readInteger();
   }
 };
 SnowWarGameEventData.register(SnowWarGameEventData.NEW_MOVE_TARGET, NewMoveTargetEventData);

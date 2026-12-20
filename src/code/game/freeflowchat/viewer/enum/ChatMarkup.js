@@ -53,8 +53,8 @@ var ChatMarkup = class ChatMarkup {
     let t = [];
     let r = "";
     let a = false;
-    for (let s = 0; s < e.length; s++) {
-      let o = e.charAt(s);
+    for (let i = 0; i < e.length; i++) {
+      let o = e.charAt(i);
       if (o === "[") {
         if (r.length > 0) {
           t.push(r);
@@ -92,31 +92,31 @@ var ChatMarkup = class ChatMarkup {
     }
     let a = ChatMarkup.tokenize(e);
     let s = [];
-    for (let o = 0; o < a.length; o++) {
-      let d = a[o];
+    for (let i = 0; i < a.length; i++) {
+      let d = a[i];
       if (this.isMarkupToken(d)) {
         let c = d.substring(1, d.length - 1).toLowerCase();
         let f = c.charAt(0) === "/";
         if (r && this.isOpeningTableTabToken(d)) {
-          this.trimHorizontalWhitespaceAroundTab(a, o);
-          a[o] = this.TABLE_TAB_MARKER;
+          this.trimHorizontalWhitespaceAroundTab(a, i);
+          a[i] = this.TABLE_TAB_MARKER;
         } else if (f) {
           c = c.substring(1);
           if (s.length > 0 && s[s.length - 1]?.tag === c) {
             let l = s.pop();
             if (c === "b" || c === "i" || c === "u") {
               a[l.index] = `<${c}>`;
-              a[o] = `</${c}>`;
+              a[i] = `</${c}>`;
             } else {
-              let b = ChatMarkup.getHexColorForTag(c, t);
-              if (b != null) {
-                a[l.index] = `<font color="${b}">`;
-                a[o] = "</font>";
+              let hexColorForTag = ChatMarkup.getHexColorForTag(c, t);
+              if (hexColorForTag != null) {
+                a[l.index] = `<font color="${hexColorForTag}">`;
+                a[i] = "</font>";
               }
             }
           }
         } else if (c === "b" || c === "i" || c === "u" || ChatMarkup._ra9d7927d45928c.includes(c)) {
-          s.push({ tag: c, index: o });
+          s.push({ tag: c, index: i });
         }
       }
     }

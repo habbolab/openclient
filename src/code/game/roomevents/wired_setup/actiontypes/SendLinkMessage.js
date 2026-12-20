@@ -13,36 +13,39 @@ var SendLinkMessage = class SendLinkMessage extends DefaultActionType {
   get inputMode() {
     return DefaultElement.INPUTS_TYPE_UI_BUILDER;
   }
-  buildInputs(e, t, r) {
-    this._source = e.createRadioGroup(
+  buildInputs(presetManager, wiredStyle, wiredUIBuilder) {
+    this._source = presetManager.createRadioGroup(
       [
         new RadioButtonParam(0, "${wiredfurni.params.link.from_trigger}"),
         new RadioButtonParam(1, "${wiredfurni.params.link.custom_message}"),
       ],
-      (a) => this.onSourceChanged(a),
+      (event) => this.onSourceChanged(event),
     );
-    this._message = e.createMessageEditor(
+    this._message = presetManager.createMessageEditor(
       new TextAreaParam(60, -1, -1, -1, 1e3),
       () => SendLinkMessage.NOTIFICATION_INFO,
       () => 0,
       () => 0,
       () => "",
     );
-    this._messageSection = e.createSection("${wiredfurni.params.message}", this._message);
-    r.addElements(e.createSection("${wiredfurni.params.link.message_source}", this._source), this._messageSection);
+    this._messageSection = presetManager.createSection("${wiredfurni.params.message}", this._message);
+    wiredUIBuilder.addElements(
+      presetManager.createSection("${wiredfurni.params.link.message_source}", this._source),
+      this._messageSection,
+    );
   }
-  onEditStart(e) {
+  onEditStart(triggerable) {
     this._initializing = true;
-    this._message.text = e.stringParam;
-    this._message.setTextReferences(e.wiredContext.textPlaceholders);
-    this._source.selected = e.intParams[0];
+    this._message.text = triggerable.stringParam;
+    this._message.setTextReferences(triggerable.wiredContext.textPlaceholders);
+    this._source.selected = triggerable.intParams[0];
     this._initializing = false;
     this.onSourceChanged(this._source.selected);
   }
-  onSourceChanged(e) {
+  onSourceChanged(event) {
     if (!this._initializing) {
-      this._messageSection.disabled = e !== 1;
-      if (e !== 1) {
+      this._messageSection.disabled = event !== 1;
+      if (event !== 1) {
         this._message.hideEditor();
       }
     }

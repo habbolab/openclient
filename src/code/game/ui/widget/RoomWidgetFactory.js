@@ -1,6 +1,6 @@
 var RoomWidgetFactory = class {
-  constructor(e) {
-    this._host = e;
+  constructor(host) {
+    this._host = host;
   }
   static {
     __name(this, "RoomWidgetFactory");
@@ -11,128 +11,181 @@ var RoomWidgetFactory = class {
   dispose() {
     this._host = null;
   }
-  createWidget(e, t) {
-    let r = this._host;
-    let a = r?.windowManager ?? null;
-    let s = r?.assets ?? null;
-    let o = r?.localization ?? null;
-    let d = s;
-    let c = o;
-    if (r == null || a == null) return null;
+  createWidget(e, roomWidgetHandler) {
+    let host = this._host;
+    let windowManager = host?.windowManager ?? null;
+    let assets = host?.assets ?? null;
+    let localization = host?.localization ?? null;
+    let d = assets;
+    let c = localization;
+    if (host == null || windowManager == null) return null;
     switch (e) {
       case RoomWidgetEnum.CHAT_INPUT_WIDGET:
         return new RoomChatInputWidget(
-          t,
-          a,
-          s,
-          o,
+          roomWidgetHandler,
+          windowManager,
+          assets,
+          localization,
           {
             get habbiconController() {
-              return r.habbiconController;
+              return host.habbiconController;
             },
             get inventory() {
-              return r.inventory;
+              return host.inventory;
             },
-            friendBarView: r.friendBarView,
-            toolbar: r.toolbar,
-            context: { createLinkEvent: __name((f) => r.context.createLinkEvent(f), "createLinkEvent") },
-            getProperty: __name((f, l) => r.getProperty(f) || (l ?? ""), "getProperty"),
-            getBoolean: __name((f) => r.getBoolean(f), "getBoolean"),
+            friendBarView: host.friendBarView,
+            toolbar: host.toolbar,
+            context: { createLinkEvent: __name((f) => host.context.createLinkEvent(f), "createLinkEvent") },
+            getProperty: __name((f, l) => host.getProperty(f) || (l ?? ""), "getProperty"),
+            getBoolean: __name((f) => host.getBoolean(f), "getBoolean"),
           },
-          r.desktop,
+          host.desktop,
         );
       case RoomWidgetEnum.INFOSTAND_WIDGET:
-        return new InfoStandWidget(t, a, s, o, r);
+        return new InfoStandWidget(roomWidgetHandler, windowManager, assets, localization, host);
       case RoomWidgetEnum.AVATAR_INFO:
-        return new AvatarInfoWidget(t, a, s, r, o, r, r.catalog, r.userDefinedRoomEvents);
+        return new AvatarInfoWidget(
+          roomWidgetHandler,
+          windowManager,
+          assets,
+          host,
+          localization,
+          host,
+          host.catalog,
+          host.userDefinedRoomEvents,
+        );
       case RoomWidgetEnum.ME_MENU_WIDGET:
-        return new MeMenuWidget(t, a, s, o, r);
+        return new MeMenuWidget(roomWidgetHandler, windowManager, assets, localization, host);
       case RoomWidgetEnum.FURNI_PLACEHOLDER_WIDGET:
-        return new PlaceholderWidget(t, a, s, o);
+        return new PlaceholderWidget(roomWidgetHandler, windowManager, assets, localization);
       case RoomWidgetEnum.FURNI_CREDIT_WIDGET:
-        return new CreditFurniWidget(t, a, d, c);
+        return new CreditFurniWidget(roomWidgetHandler, windowManager, d, c);
       case RoomWidgetEnum.FURNI_STICKIE_WIDGET:
-        return new StickieFurniWidget(t, a, d);
+        return new StickieFurniWidget(roomWidgetHandler, windowManager, d);
       case RoomWidgetEnum.FURNI_PRESENT_WIDGET:
-        return new PresentFurniWidget(t, a, s, o, r, r.catalog, r.inventory, r.roomEngine);
+        return new PresentFurniWidget(
+          roomWidgetHandler,
+          windowManager,
+          assets,
+          localization,
+          host,
+          host.catalog,
+          host.inventory,
+          host.roomEngine,
+        );
       case RoomWidgetEnum.FURNI_TROPHY_WIDGET:
-        return new TrophyFurniWidget(t, a, d, c, r);
+        return new TrophyFurniWidget(roomWidgetHandler, windowManager, d, c, host);
       case RoomWidgetEnum.FURNI_ACHIEVEMENT_RESOLUTION_ENGRAVING:
-        return new AchievementResolutionTrophyFurniWidget(t, a, d, c, r);
+        return new AchievementResolutionTrophyFurniWidget(roomWidgetHandler, windowManager, d, c, host);
       case RoomWidgetEnum.FURNITURE_LABEL:
-        return new FurnitureLabelWidget(t, a, d, c);
+        return new FurnitureLabelWidget(roomWidgetHandler, windowManager, d, c);
       case RoomWidgetEnum.FURNI_ECOTRONBOX_WIDGET:
-        return new EcotronBoxFurniWidget(t, a, d);
+        return new EcotronBoxFurniWidget(roomWidgetHandler, windowManager, d);
       case RoomWidgetEnum.FURNI_PET_PACKAGE_WIDGET:
-        return new PetPackageFurniWidget(t, a, d, c);
+        return new PetPackageFurniWidget(roomWidgetHandler, windowManager, d, c);
       case RoomWidgetEnum.DOORBELL:
-        return new DoorbellWidget(t, a, d, c);
+        return new DoorbellWidget(roomWidgetHandler, windowManager, d, c);
       case RoomWidgetEnum.LOADINGBAR:
-        return new LoadingBarWidget(t, a, s, o, r);
+        return new LoadingBarWidget(roomWidgetHandler, windowManager, assets, localization, host);
       case RoomWidgetEnum.ROOM_QUEUE:
-        return new RoomQueueWidget(t, a, s, o, r);
+        return new RoomQueueWidget(roomWidgetHandler, windowManager, assets, localization, host);
       case RoomWidgetEnum.POLL:
-        return new PollWidget(t, a, s, o);
+        return new PollWidget(roomWidgetHandler, windowManager, assets, localization);
       case RoomWidgetEnum.USER_CHOOSER:
-        return new UsersChooserWidget(t, a, s, o);
+        return new UsersChooserWidget(roomWidgetHandler, windowManager, assets, localization);
       case RoomWidgetEnum.FURNI_CHOOSER:
-        return new FurniChooserWidget(t, a, s, o);
+        return new FurniChooserWidget(roomWidgetHandler, windowManager, assets, localization);
       case RoomWidgetEnum.DIMMER:
-        return new DimmerFurniWidget(t, a, s, o);
+        return new DimmerFurniWidget(roomWidgetHandler, windowManager, assets, localization);
       case RoomWidgetEnum.FRIEND_REQUEST:
-        return new FriendRequestWidget(t, a, d, c, r);
+        return new FriendRequestWidget(roomWidgetHandler, windowManager, d, c, host);
       case RoomWidgetEnum.CLOTHING_CHANGE:
-        return new ClothingChangeFurnitureWidget(t, a, s, o);
+        return new ClothingChangeFurnitureWidget(roomWidgetHandler, windowManager, assets, localization);
       case RoomWidgetEnum.CONVERSION_TRACKING:
-        return new RoomWidgetBase(t, a);
+        return new RoomWidgetBase(roomWidgetHandler, windowManager);
       case RoomWidgetEnum.LOCATION_WIDGET:
-        return new RoomWidgetBase(t, a);
+        return new RoomWidgetBase(roomWidgetHandler, windowManager);
       case RoomWidgetEnum.PLAYLIST_EDITOR_WIDGET:
-        return new PlayListEditorWidget(t, a, r.soundManager, s, o, r, r.catalog);
+        return new PlayListEditorWidget(
+          roomWidgetHandler,
+          windowManager,
+          host.soundManager,
+          assets,
+          localization,
+          host,
+          host.catalog,
+        );
       case RoomWidgetEnum.SPAMWALL_POSTIT_WIDGET:
-        return new SpamWallPostItFurniWidget(t, a, s);
+        return new SpamWallPostItFurniWidget(roomWidgetHandler, windowManager, assets);
       case RoomWidgetEnum.EFFECTS:
-        return new EffectsWidget(t, a, s);
+        return new EffectsWidget(roomWidgetHandler, windowManager, assets);
       case RoomWidgetEnum.MANNEQUIN:
-        return new MannequinWidget(t, a, s, o);
+        return new MannequinWidget(roomWidgetHandler, windowManager, assets, localization);
       case RoomWidgetEnum.FURNITURE_CONTEXT_MENU:
-        return new FurnitureContextMenuWidget(t, a, s, r, o, r, r.habboGroupsManager, r.catalog);
+        return new FurnitureContextMenuWidget(
+          roomWidgetHandler,
+          windowManager,
+          assets,
+          host,
+          localization,
+          host,
+          host.habboGroupsManager,
+          host.catalog,
+        );
       case RoomWidgetEnum.CAMERA:
-        return new CameraWidget(t, a, s, r, o, r);
+        return new CameraWidget(roomWidgetHandler, windowManager, assets, host, localization, host);
       case RoomWidgetEnum.ROOM_BACKGROUND_COLOR:
-        return new BackgroundColorFurniWidget(t, a, s, o);
+        return new BackgroundColorFurniWidget(roomWidgetHandler, windowManager, assets, localization);
       case RoomWidgetEnum.AREA_HIDE:
-        return new AreaHideFurniWidget(t, a, d, c, r.roomEngine);
+        return new AreaHideFurniWidget(roomWidgetHandler, windowManager, d, c, host.roomEngine);
       case RoomWidgetEnum.CUSTOM_USER_NOTIFICATION:
-        return new CustomUserNotificationWidget(t, a, s);
+        return new CustomUserNotificationWidget(roomWidgetHandler, windowManager, assets);
       case RoomWidgetEnum.FRIEND_FURNI_CONFIRM:
-        return new FriendFurniConfirmWidget(t, a, s, o);
+        return new FriendFurniConfirmWidget(roomWidgetHandler, windowManager, assets, localization);
       case RoomWidgetEnum.FRIEND_FURNI_ENGRAVING:
-        return new FriendFurniEngravingWidget(t, a, s, o);
+        return new FriendFurniEngravingWidget(roomWidgetHandler, windowManager, assets, localization);
       case RoomWidgetEnum.HIGH_SCORE_DISPLAY:
-        return new HighScoreDisplayWidget(t, a, s, o);
+        return new HighScoreDisplayWidget(roomWidgetHandler, windowManager, assets, localization);
       case RoomWidgetEnum.CUSTOM_STACK_HEIGHT:
-        return new CustomStackHeightWidget(t, a, s, o);
+        return new CustomStackHeightWidget(roomWidgetHandler, windowManager, assets, localization);
       case RoomWidgetEnum.RENTABLESPACE:
-        return new RentableSpaceDisplayWidget(t, a, d, c);
+        return new RentableSpaceDisplayWidget(roomWidgetHandler, windowManager, d, c);
       case RoomWidgetEnum.YOUTUBE:
-        return new YoutubeDisplayWidget(t, a, d, c);
+        return new YoutubeDisplayWidget(roomWidgetHandler, windowManager, d, c);
       case RoomWidgetEnum.VIMEO:
-        return new VimeoDisplayWidget(t, a, d, c);
+        return new VimeoDisplayWidget(roomWidgetHandler, windowManager, d, c);
       case RoomWidgetEnum.ROOM_TOOLS:
-        return new RoomToolsWidget(t, a, s, r.desktop, r.freeFlowChat);
+        return new RoomToolsWidget(roomWidgetHandler, windowManager, assets, host.desktop, host.freeFlowChat);
       case RoomWidgetEnum.EXTERNAL_IMAGE:
-        return new ExternalImageWidget(t, a, s, o, r.inventory, r.habboHelp, r.roomEngine, r);
+        return new ExternalImageWidget(
+          roomWidgetHandler,
+          windowManager,
+          assets,
+          localization,
+          host.inventory,
+          host.habboHelp,
+          host.roomEngine,
+          host,
+        );
       case RoomWidgetEnum.WORD_QUIZZ:
-        return new WordQuizWidget(t, a, d, c);
+        return new WordQuizWidget(roomWidgetHandler, windowManager, d, c);
       case RoomWidgetEnum.UI_HELP_BUBBLE:
-        return new UiHelpBubblesWidget(t, a, s, o, r.friendBarView, r.toolbar, r.desktop, r);
+        return new UiHelpBubblesWidget(
+          roomWidgetHandler,
+          windowManager,
+          assets,
+          localization,
+          host.friendBarView,
+          host.toolbar,
+          host.desktop,
+          host,
+        );
       case RoomWidgetEnum.ROOM_THUMBNAIL_CAMERA:
-        return new RoomThumbnailCameraWidget(t, a, s, r, o, r);
+        return new RoomThumbnailCameraWidget(roomWidgetHandler, windowManager, assets, host, localization, host);
       case RoomWidgetEnum.ROOM_LINK:
-        return new FurnitureRoomLinkWidget(t, a);
+        return new FurnitureRoomLinkWidget(roomWidgetHandler, windowManager);
       case RoomWidgetEnum.CRAFTING:
-        return new CraftingWidget(t, a, r);
+        return new CraftingWidget(roomWidgetHandler, windowManager, host);
     }
     return null;
   }

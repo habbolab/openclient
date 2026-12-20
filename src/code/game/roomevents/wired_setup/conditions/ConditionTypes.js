@@ -51,8 +51,8 @@ var ConditionTypes = class {
   getElementByCode(e) {
     return this.getByCode(e);
   }
-  acceptTriggerable(e) {
-    return e instanceof ConditionDefinition;
+  acceptTriggerable(triggerable) {
+    return triggerable instanceof ConditionDefinition;
   }
   getKey() {
     return "condition";

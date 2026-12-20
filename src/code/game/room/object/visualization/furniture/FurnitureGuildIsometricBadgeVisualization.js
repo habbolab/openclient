@@ -10,18 +10,18 @@ var FurnitureGuildIsometricBadgeVisualization = class FurnitureGuildIsometricBad
   _color2 = FurnitureGuildIsometricBadgeVisualization.DEFAULT_COLOR_2;
   updateModel(e) {
     let t = super.updateModel(e);
-    let r = this.object?.getModel();
-    if (r != null) {
+    let model = this.object?.getModel();
+    if (model != null) {
       if (!this.hasThumbnailImage) {
-        let o = r.getString(RoomObjectVariableEnum.FURNITURE_GUILD_CUSTOMIZED_BADGE_ASSET_NAME);
-        if (o != null) {
-          this.setThumbnailImages(this.safeGetBitmapAsset(o), this.safeGetBitmapAsset(`${o}_32`));
+        let string = model.getString(RoomObjectVariableEnum.FURNITURE_GUILD_CUSTOMIZED_BADGE_ASSET_NAME);
+        if (string != null) {
+          this.setThumbnailImages(this.safeGetBitmapAsset(string), this.safeGetBitmapAsset(`${string}_32`));
         }
       }
-      let a = r.getNumber(RoomObjectVariableEnum.FURNITURE_GUILD_CUSTOMIZED_COLOR_1);
-      this._color1 = Number.isNaN(a) ? FurnitureGuildIsometricBadgeVisualization.DEFAULT_COLOR_1 : a;
-      let s = r.getNumber(RoomObjectVariableEnum.FURNITURE_GUILD_CUSTOMIZED_COLOR_2);
-      this._color2 = Number.isNaN(s) ? FurnitureGuildIsometricBadgeVisualization.DEFAULT_COLOR_2 : s;
+      let number = model.getNumber(RoomObjectVariableEnum.FURNITURE_GUILD_CUSTOMIZED_COLOR_1);
+      this._color1 = Number.isNaN(number) ? FurnitureGuildIsometricBadgeVisualization.DEFAULT_COLOR_1 : number;
+      let number2 = model.getNumber(RoomObjectVariableEnum.FURNITURE_GUILD_CUSTOMIZED_COLOR_2);
+      this._color2 = Number.isNaN(number2) ? FurnitureGuildIsometricBadgeVisualization.DEFAULT_COLOR_2 : number2;
     }
     return t;
   }
@@ -35,13 +35,13 @@ var FurnitureGuildIsometricBadgeVisualization = class FurnitureGuildIsometricBad
         return super.getSpriteColor(e, t, r);
     }
   }
-  getLibraryAssetNameForSprite(e, t) {
-    if (t.tag === IsometricImageFurniVisualization.THUMBNAIL_SPRITE_TAG) {
-      let r =
+  getLibraryAssetNameForSprite(graphicAsset, roomObjectSprite) {
+    if (roomObjectSprite.tag === IsometricImageFurniVisualization.THUMBNAIL_SPRITE_TAG) {
+      let string =
         this.object?.getModel()?.getString(RoomObjectVariableEnum.FURNITURE_GUILD_CUSTOMIZED_BADGE_ASSET_NAME) ?? "";
-      if (r.length > 0) return `%group.badge.url%${r.replace("badge_", "")}`;
+      if (string.length > 0) return `%group.badge.url%${string.replace("badge_", "")}`;
     }
-    return super.getLibraryAssetNameForSprite(e, t);
+    return super.getLibraryAssetNameForSprite(graphicAsset, roomObjectSprite);
   }
   safeGetBitmapAsset(e) {
     return (this.assetCollection?.getAsset(e) ?? null)?.asset?.content;

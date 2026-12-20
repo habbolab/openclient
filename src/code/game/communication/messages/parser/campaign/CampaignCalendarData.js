@@ -8,63 +8,63 @@ var CampaignCalendarData = class CampaignCalendarData {
   _campaignDays = 0;
   _openedDays = [];
   _missedDays = [];
-  parse(e) {
-    this._campaignName = e.readString();
-    this._campaignImage = e.readString();
-    this._currentDay = e.readInteger();
-    this._campaignDays = e.readInteger();
+  parse(wrapper) {
+    this._campaignName = wrapper.readString();
+    this._campaignImage = wrapper.readString();
+    this._currentDay = wrapper.readInteger();
+    this._campaignDays = wrapper.readInteger();
     this._openedDays = [];
-    let t = e.readInteger();
-    for (let r = 0; r < t; r++) this._openedDays.push(e.readInteger());
+    let count = wrapper.readInteger();
+    for (let i = 0; i < count; i++) this._openedDays.push(wrapper.readInteger());
     this._missedDays = [];
-    t = e.readInteger();
-    for (let r = 0; r < t; r++) this._missedDays.push(e.readInteger());
+    count = wrapper.readInteger();
+    for (let i = 0; i < count; i++) this._missedDays.push(wrapper.readInteger());
     return true;
   }
   clone() {
-    let e = new CampaignCalendarData();
-    e.campaignDays = this._campaignDays;
-    e.campaignImage = this._campaignImage;
-    e.campaignName = this._campaignName;
-    e.currentDay = this._currentDay;
-    e.missedDays = this._missedDays;
-    e.openedDays = this._openedDays;
-    return e;
+    let campaignCalendarData = new CampaignCalendarData();
+    campaignCalendarData.campaignDays = this._campaignDays;
+    campaignCalendarData.campaignImage = this._campaignImage;
+    campaignCalendarData.campaignName = this._campaignName;
+    campaignCalendarData.currentDay = this._currentDay;
+    campaignCalendarData.missedDays = this._missedDays;
+    campaignCalendarData.openedDays = this._openedDays;
+    return campaignCalendarData;
   }
   get campaignName() {
     return this._campaignName;
   }
-  set campaignName(e) {
-    this._campaignName = e;
+  set campaignName(campaignName) {
+    this._campaignName = campaignName;
   }
   get campaignImage() {
     return this._campaignImage;
   }
-  set campaignImage(e) {
-    this._campaignImage = e;
+  set campaignImage(campaignImage) {
+    this._campaignImage = campaignImage;
   }
   get currentDay() {
     return this._currentDay;
   }
-  set currentDay(e) {
-    this._currentDay = e;
+  set currentDay(currentDay) {
+    this._currentDay = currentDay;
   }
   get campaignDays() {
     return this._campaignDays;
   }
-  set campaignDays(e) {
-    this._campaignDays = e;
+  set campaignDays(campaignDays) {
+    this._campaignDays = campaignDays;
   }
   get openedDays() {
     return this._openedDays;
   }
-  set openedDays(e) {
-    this._openedDays = e;
+  set openedDays(openedDays) {
+    this._openedDays = openedDays;
   }
   get missedDays() {
     return this._missedDays;
   }
-  set missedDays(e) {
-    this._missedDays = e;
+  set missedDays(missedDays) {
+    this._missedDays = missedDays;
   }
 };

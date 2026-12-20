@@ -5,9 +5,9 @@ var PrintableString = class {
   typeValue;
   lengthValue;
   stringValue = "";
-  constructor(e, t) {
-    this.typeValue = e;
-    this.lengthValue = t;
+  constructor(typeValue, lengthValue) {
+    this.typeValue = typeValue;
+    this.lengthValue = lengthValue;
   }
   getLength() {
     return this.lengthValue;
@@ -18,8 +18,8 @@ var PrintableString = class {
   getType() {
     return this.typeValue;
   }
-  setString(e) {
-    this.stringValue = e;
+  setString(stringValue) {
+    this.stringValue = stringValue;
   }
   toDER() {
     return null;

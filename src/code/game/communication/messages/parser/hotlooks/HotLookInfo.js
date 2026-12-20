@@ -4,9 +4,9 @@ var HotLookInfo = class {
   }
   _gender;
   _figureString;
-  constructor(e) {
-    this._gender = e.readString();
-    this._figureString = e.readString();
+  constructor(wrapper) {
+    this._gender = wrapper.readString();
+    this._figureString = wrapper.readString();
   }
   get gender() {
     return this._gender;

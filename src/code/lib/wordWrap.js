@@ -7,8 +7,8 @@ function getFromCache(i, e, t, r, a) {
   return s;
 }
 function wordWrap(i, e, t, r, a, s, o) {
-  let d = t.getContext("2d", measureContextSettings);
-  d.font = e._fontString;
+  let context = t.getContext("2d", measureContextSettings);
+  context.font = e._fontString;
   let c = 0;
   let f = "";
   let l = [];
@@ -19,8 +19,8 @@ function wordWrap(i, e, t, r, a, s, o) {
   let v = !p;
   let w = e.wordWrapWidth + _;
   let I = tokenize(i);
-  for (let W = 0; W < I.length; W++) {
-    let T = I[W];
+  for (let i = 0; i < I.length; i++) {
+    let T = I[i];
     if (isNewline(T)) {
       if (!m) {
         l.push(trimRight(f));
@@ -36,20 +36,20 @@ function wordWrap(i, e, t, r, a, s, o) {
       let V = isBreakingSpace(f[f.length - 1]);
       if (S && V) continue;
     }
-    let k = getFromCache(T, _, b, d, r);
-    if (k > w) {
+    let fromCache = getFromCache(T, _, b, context, r);
+    if (fromCache > w) {
       if ((f !== "" && (l.push(trimRight(f)), (f = ""), (c = 0)), a(T, e.breakWords))) {
-        let S = getCharacterGroups(T, e.breakWords, o, s);
-        for (let V of S) {
-          let z = getFromCache(V, _, b, d, r);
-          if (z + c > w) {
+        let characterGroups = getCharacterGroups(T, e.breakWords, o, s);
+        for (let V of characterGroups) {
+          let fromCache = getFromCache(V, _, b, context, r);
+          if (fromCache + c > w) {
             l.push(trimRight(f));
             v = false;
             f = "";
             c = 0;
           }
           f += V;
-          c += z;
+          c += fromCache;
         }
       } else {
         if (f.length > 0) {
@@ -63,7 +63,7 @@ function wordWrap(i, e, t, r, a, s, o) {
         c = 0;
       }
     } else {
-      if (k + c > w) {
+      if (fromCache + c > w) {
         v = false;
         l.push(trimRight(f));
         f = "";
@@ -71,7 +71,7 @@ function wordWrap(i, e, t, r, a, s, o) {
       }
       if (f.length > 0 || !isBreakingSpace(T) || v) {
         f += T;
-        c += k;
+        c += fromCache;
       }
     }
   }

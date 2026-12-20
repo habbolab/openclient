@@ -28,12 +28,12 @@ var initRenderTarget = __esm(() => {
       this.colorAttachments = t.colorAttachments;
       this.depthStencilAttachment = t.depthStencilAttachment;
       if (this.depthStencilAttachment) {
-        let r = this.depthStencilAttachment.texture.format;
+        let format = this.depthStencilAttachment.texture.format;
         if (!this._depth) {
-          this._depth = r.includes("depth");
+          this._depth = format.includes("depth");
         }
         if (!this._stencil) {
-          this._stencil = r.includes("stencil");
+          this._stencil = format.includes("stencil");
         }
       }
       if (this.colorAttachments.length === 0 && !this.depthStencilAttachment)
@@ -41,8 +41,8 @@ var initRenderTarget = __esm(() => {
           "[RenderTarget] no color textures or depth textures were provided. Provide a depthStencilTexture or set depth/stencil to true when using colorTextures: 0.",
         );
       if (this.colorAttachments.length > 0) {
-        let r = this.colorTexture;
-        this.resize(r.width, r.height, r._resolution);
+        let colorTexture = this.colorTexture;
+        this.resize(colorTexture.width, colorTexture.height, colorTexture._resolution);
       }
       if (this.sizeSource) {
         this.sizeSource.on("resize", this.onSourceResize, this);
@@ -55,7 +55,7 @@ var initRenderTarget = __esm(() => {
       if (typeof t.colorTextures == "number") {
         if (t.colorTextures > 0) {
           this._managedColorTextures = true;
-          for (let o = 0; o < t.colorTextures; o++)
+          for (let i = 0; i < t.colorTextures; i++)
             r.push({
               texture: new TextureSourceRef({
                 width: t.width,
@@ -86,10 +86,10 @@ var initRenderTarget = __esm(() => {
       return { colorAttachments: r, depthStencilAttachment: a, isRoot: t.isRoot, label: t.label };
     }
     get size() {
-      let e = this._size;
-      e[0] = this.pixelWidth;
-      e[1] = this.pixelHeight;
-      return e;
+      let size = this._size;
+      size[0] = this.pixelWidth;
+      size[1] = this.pixelHeight;
+      return size;
     }
     get width() {
       return this.sizeSource.width;
@@ -127,8 +127,8 @@ var initRenderTarget = __esm(() => {
     get sizeSource() {
       return this.colorAttachments[0]?.texture ?? this.depthStencilAttachment?.texture;
     }
-    onSourceResize(e) {
-      this.resize(e.width, e.height, e._resolution, true);
+    onSourceResize(event) {
+      this.resize(event.width, event.height, event._resolution, true);
     }
     ensureDepthStencilTexture() {
       this._createDepthStencilTexture(this.sizeSource.width, this.sizeSource.height, this.sizeSource._resolution);
@@ -165,13 +165,13 @@ var initRenderTarget = __esm(() => {
         this.removeAllListeners();
       }
     }
-    _createDepthStencilTexture(e, t, r) {
+    _createDepthStencilTexture(width, height, resolution) {
       this.depthStencilAttachment ??
         (this.depthStencilAttachment = {
           texture: new TextureSourceRef({
-            width: e,
-            height: t,
-            resolution: r,
+            width,
+            height,
+            resolution,
             format: "depth24plus-stencil8",
             autoGenerateMipmaps: false,
             antialias: false,

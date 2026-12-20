@@ -1,6 +1,6 @@
 var SnowWarGameArena = class {
-  constructor(e = null) {
-    this._mode = e;
+  constructor(mode = null) {
+    this._mode = mode;
   }
   static {
     __name(this, "SnowWarGameArena");
@@ -10,8 +10,8 @@ var SnowWarGameArena = class {
   get mode() {
     return this._mode ?? (this._gameArena?.teamCount === 1 ? 1 : 0);
   }
-  set mode(e) {
-    this._mode = e;
+  set mode(mode) {
+    this._mode = mode;
   }
   dispose() {
     this._disposed = true;
@@ -20,8 +20,8 @@ var SnowWarGameArena = class {
   get disposed() {
     return this._disposed;
   }
-  set gameArena(e) {
-    this._gameArena = e;
+  set gameArena(gameArena) {
+    this._gameArena = gameArena;
   }
   get gameArena() {
     return this._gameArena;

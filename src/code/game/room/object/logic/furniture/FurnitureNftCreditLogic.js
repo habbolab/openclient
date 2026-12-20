@@ -10,14 +10,14 @@ var FurnitureNftCreditLogic = class FurnitureNftCreditLogic extends FurnitureLog
   initialize(e) {
     super.initialize(e);
     if (e == null || this.object == null) return;
-    let t = this.object.getType();
-    let r = t.match(/\d+$/);
+    let type = this.object.getType();
+    let r = type.match(/\d+$/);
     let a = r != null ? Number.parseInt(r[0], 10) : Number.NaN;
     if (Number.isNaN(a)) {
-      if (t === FurnitureNftCreditLogic.EMERALD_HAND_TYPE) {
+      if (type === FurnitureNftCreditLogic.EMERALD_HAND_TYPE) {
         a = 15e3;
       } else {
-        if (t === FurnitureNftCreditLogic.EMERALD_EGG_TYPE) {
+        if (type === FurnitureNftCreditLogic.EMERALD_EGG_TYPE) {
           a = 2e3;
         }
       }
@@ -25,13 +25,13 @@ var FurnitureNftCreditLogic = class FurnitureNftCreditLogic extends FurnitureLog
     this.object.getModelController().setNumber(RoomObjectVariableEnum.FURNITURE_CREDIT_VALUE, a);
     this.object.getModelController().setString(RoomObjectVariableEnum.FURNITURE_NFT_CREDIT, "true");
   }
-  mouseEvent(e, t) {
-    if (!(e == null || t == null || this.object == null)) {
-      if (e.type === FlashMouseEvent.DOUBLE_CLICK) {
+  mouseEvent(roomSpriteMouseEvent, roomGeometry) {
+    if (!(roomSpriteMouseEvent == null || roomGeometry == null || this.object == null)) {
+      if (roomSpriteMouseEvent.type === FlashMouseEvent.DOUBLE_CLICK) {
         this.useObject();
         return;
       }
-      super.mouseEvent(e, t);
+      super.mouseEvent(roomSpriteMouseEvent, roomGeometry);
     }
   }
   useObject() {

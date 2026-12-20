@@ -4,9 +4,9 @@ var AllVariablesInRoom = class extends BaseVariableList {
   }
   _hash;
   _variables = null;
-  constructor(e) {
+  constructor(wrapper) {
     super();
-    this._hash = e.readInteger();
+    this._hash = wrapper.readInteger();
   }
   get variables() {
     return this._variables;

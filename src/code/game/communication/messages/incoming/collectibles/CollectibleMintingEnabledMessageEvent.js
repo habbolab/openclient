@@ -2,8 +2,8 @@ var CollectibleMintingEnabledMessageEvent = class extends CoreMessageEvent {
   static {
     __name(this, "CollectibleMintingEnabledMessageEvent");
   }
-  constructor(e) {
-    super(e, CollectibleMintingEnabledMessageEventParser);
+  constructor(callback) {
+    super(callback, CollectibleMintingEnabledMessageEventParser);
   }
   getParser() {
     return this._parser;

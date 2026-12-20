@@ -10,17 +10,17 @@ var FurnitureScoreBoardVisualization = class FurnitureScoreBoardVisualization ex
     return 0;
   }
   getFrameNumber(e, t) {
-    let r = this.getSpriteTag(e, this.direction, t);
-    let a = super.animationId;
-    switch (r) {
+    let spriteTag = this.getSpriteTag(e, this.direction, t);
+    let animationId = super.animationId;
+    switch (spriteTag) {
       case FurnitureScoreBoardVisualization.ONES_SPRITE_TAG:
-        return a % 10;
+        return animationId % 10;
       case FurnitureScoreBoardVisualization.TENS_SPRITE_TAG:
-        return Math.trunc(a / 10) % 10;
+        return Math.trunc(animationId / 10) % 10;
       case FurnitureScoreBoardVisualization.HUNDREDS_SPRITE_TAG:
-        return Math.trunc(a / 100) % 10;
+        return Math.trunc(animationId / 100) % 10;
       case FurnitureScoreBoardVisualization.THOUSANDS_SPRITE_TAG:
-        return Math.trunc(a / 1e3) % 10;
+        return Math.trunc(animationId / 1e3) % 10;
       default:
         return super.getFrameNumber(e, t);
     }

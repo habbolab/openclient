@@ -1,7 +1,7 @@
 var AvatarVisualizationRoomData = class {
-  constructor(e, t) {
-    this._variableFxAssetProvider = e;
-    this._variableFxRendererRegistry = t;
+  constructor(variableFxAssetProvider, variableFxRendererRegistry) {
+    this._variableFxAssetProvider = variableFxAssetProvider;
+    this._variableFxRendererRegistry = variableFxRendererRegistry;
   }
   static {
     __name(this, "AvatarVisualizationRoomData");

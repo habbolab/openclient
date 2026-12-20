@@ -7,11 +7,11 @@ var initCanvasColorMaskPipe = __esm(() => {
     static {
       __name(this, "CanvasColorMaskPipe");
     }
-    constructor(e) {
+    constructor(renderer) {
       this._colorStack = [];
       this._colorStackIndex = 0;
       this._currentColor = 0;
-      this._renderer = e;
+      this._renderer = renderer;
     }
     buildStart() {
       this._colorStack[0] = 15;
@@ -20,8 +20,8 @@ var initCanvasColorMaskPipe = __esm(() => {
     }
     push(e, t, r) {
       this._renderer.renderPipes.batch.break(r);
-      let a = this._colorStack;
-      a[this._colorStackIndex] = a[this._colorStackIndex - 1] & e.mask;
+      let colorStack = this._colorStack;
+      colorStack[this._colorStackIndex] = colorStack[this._colorStackIndex - 1] & e.mask;
       let s = this._colorStack[this._colorStackIndex];
       if (s !== this._currentColor) {
         this._currentColor = s;
@@ -31,9 +31,9 @@ var initCanvasColorMaskPipe = __esm(() => {
     }
     pop(e, t, r) {
       this._renderer.renderPipes.batch.break(r);
-      let a = this._colorStack;
+      let colorStack = this._colorStack;
       this._colorStackIndex--;
-      let s = a[this._colorStackIndex - 1];
+      let s = colorStack[this._colorStackIndex - 1];
       if (s !== this._currentColor) {
         this._currentColor = s;
         r.add({ renderPipeId: "colorMask", colorMask: s, canBundle: false });

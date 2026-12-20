@@ -10,15 +10,15 @@ var IsometricImageFurniVisualization = class IsometricImageFurniVisualization ex
   _thumbnailImageNormal = null;
   _thumbnailDirection = 0;
   _thumbnailChanged = false;
-  set hasOutline(e) {
-    this._hasOutline = e;
+  set hasOutline(hasOutline) {
+    this._hasOutline = hasOutline;
   }
   get hasThumbnailImage() {
     return this._thumbnailImageNormal != null;
   }
-  setThumbnailImages(e, t = null) {
-    this._thumbnailImageNormal = e;
-    this._thumbnailImageSmall = t ?? e;
+  setThumbnailImages(thumbnailImageNormal, t = null) {
+    this._thumbnailImageNormal = thumbnailImageNormal;
+    this._thumbnailImageSmall = t ?? thumbnailImageNormal;
     this._thumbnailChanged = true;
   }
   updateModel(e) {
@@ -59,69 +59,69 @@ var IsometricImageFurniVisualization = class IsometricImageFurniVisualization ex
       this._thumbnailDirection = this.direction;
     }
   }
-  addThumbnailAsset(e, t) {
-    for (let r = 0; r < this.spriteCount; r++) {
-      if (this.getSpriteTag(t, this.direction, r) !== IsometricImageFurniVisualization.THUMBNAIL_SPRITE_TAG) continue;
-      let a = `${this.getSpriteAssetNameWithoutFrame(t, r, false)}${this.getFrameNumber(t, r)}`;
-      let s = this.getAsset(a, r);
-      if (s == null) return;
-      let o = this.generateTransformedThumbnail(e, s);
-      let d = this.getThumbnailAssetName(t);
+  addThumbnailAsset(bitmapData, t) {
+    for (let i = 0; i < this.spriteCount; i++) {
+      if (this.getSpriteTag(t, this.direction, i) !== IsometricImageFurniVisualization.THUMBNAIL_SPRITE_TAG) continue;
+      let a = `${this.getSpriteAssetNameWithoutFrame(t, i, false)}${this.getFrameNumber(t, i)}`;
+      let asset = this.getAsset(a, i);
+      if (asset == null) return;
+      let o = this.generateTransformedThumbnail(bitmapData, asset);
+      let thumbnailAssetName = this.getThumbnailAssetName(t);
       this.clearThumbnailSpriteAssets();
-      this.assetCollection?.disposeAsset(d);
-      this.assetCollection?.addAsset(d, o, true, s.offsetX, s.offsetY);
+      this.assetCollection?.disposeAsset(thumbnailAssetName);
+      this.assetCollection?.addAsset(thumbnailAssetName, o, true, asset.offsetX, asset.offsetY);
       return;
     }
   }
   clearThumbnailSpriteAssets() {
-    for (let e = 0; e < this.spriteCount; e++) {
-      let t = this.getSprite(e);
-      if (t != null && t.tag === IsometricImageFurniVisualization.THUMBNAIL_SPRITE_TAG) {
-        t.asset = null;
+    for (let i = 0; i < this.spriteCount; i++) {
+      let sprite = this.getSprite(i);
+      if (sprite != null && sprite.tag === IsometricImageFurniVisualization.THUMBNAIL_SPRITE_TAG) {
+        sprite.asset = null;
       }
     }
   }
-  generateTransformedThumbnail(e, t) {
-    let a = new FlashMatrix();
-    let s = t.width / e.width;
+  generateTransformedThumbnail(bitmapData, graphicAsset) {
+    let flashMatrix = new FlashMatrix();
+    let s = graphicAsset.width / bitmapData.width;
     switch (this.direction) {
       case 2:
-        a.a = s;
-        a.b = -0.5 * s;
-        a.c = 0;
-        a.d = s * 1.1;
-        a.ty = 0.5 * s * e.width;
+        flashMatrix.a = s;
+        flashMatrix.b = -0.5 * s;
+        flashMatrix.c = 0;
+        flashMatrix.d = s * 1.1;
+        flashMatrix.ty = 0.5 * s * bitmapData.width;
         break;
       case 0:
       case 4:
-        a.a = s;
-        a.b = 0.5 * s;
-        a.c = 0;
-        a.d = s * 1.1;
+        flashMatrix.a = s;
+        flashMatrix.b = 0.5 * s;
+        flashMatrix.c = 0;
+        flashMatrix.d = s * 1.1;
         break;
       default:
-        a.a = s;
-        a.d = s;
+        flashMatrix.a = s;
+        flashMatrix.d = s;
         break;
     }
     if (this._hasOutline) {
-      let d = new BitmapData(t.width + 2, t.height + 2, true, 0);
-      let c = new ColorTransform(0, 0, 0, 1);
-      d.draw(e, a, c);
-      a.tx += 1;
-      a.ty -= 1;
-      d.draw(e, a, c);
-      a.ty += 2;
-      d.draw(e, a, c);
-      a.tx += 1;
-      a.ty -= 1;
-      d.draw(e, a, c);
-      a.tx -= 1;
-      d.draw(e, a);
-      return d;
+      let bitmapData2 = new BitmapData(graphicAsset.width + 2, graphicAsset.height + 2, true, 0);
+      let colorTransform = new ColorTransform(0, 0, 0, 1);
+      bitmapData2.draw(bitmapData, flashMatrix, colorTransform);
+      flashMatrix.tx += 1;
+      flashMatrix.ty -= 1;
+      bitmapData2.draw(bitmapData, flashMatrix, colorTransform);
+      flashMatrix.ty += 2;
+      bitmapData2.draw(bitmapData, flashMatrix, colorTransform);
+      flashMatrix.tx += 1;
+      flashMatrix.ty -= 1;
+      bitmapData2.draw(bitmapData, flashMatrix, colorTransform);
+      flashMatrix.tx -= 1;
+      bitmapData2.draw(bitmapData, flashMatrix);
+      return bitmapData2;
     }
-    let o = new BitmapData(t.width, t.height, true, 0);
-    o.draw(e, a);
-    return o;
+    let bitmapData2 = new BitmapData(graphicAsset.width, graphicAsset.height, true, 0);
+    bitmapData2.draw(bitmapData, flashMatrix);
+    return bitmapData2;
   }
 };

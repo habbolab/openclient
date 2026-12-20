@@ -1,6 +1,6 @@
 var RoomRenderer = class {
-  constructor(e) {
-    this._component = e;
+  constructor(component) {
+    this._component = component;
   }
   static {
     __name(this, "RoomRenderer");
@@ -15,12 +15,12 @@ var RoomRenderer = class {
   get roomObjectVariableAccurateZ() {
     return this._roomObjectVariableAccurateZ;
   }
-  set roomObjectVariableAccurateZ(e) {
-    this._roomObjectVariableAccurateZ = e;
+  set roomObjectVariableAccurateZ(roomObjectVariableAccurateZ) {
+    this._roomObjectVariableAccurateZ = roomObjectVariableAccurateZ;
   }
   dispose() {
     if (!this._disposed) {
-      for (let e = 0; e < this._canvases.length; e++) this._canvases.getWithIndex(e)?.dispose();
+      for (let i = 0; i < this._canvases.length; i++) this._canvases.getWithIndex(i)?.dispose();
       this._canvases.dispose();
       this._objects.dispose();
       this._component = null;
@@ -30,20 +30,21 @@ var RoomRenderer = class {
   reset() {
     this._objects.reset();
   }
-  getRoomObjectIdentifier(e) {
-    return e != null ? String(e.getInstanceId()) : null;
+  getRoomObjectIdentifier(roomObject) {
+    return roomObject != null ? String(roomObject.getInstanceId()) : null;
   }
-  feedRoomObject(e) {
-    let t = this.getRoomObjectIdentifier(e);
-    if (t != null && !this._objects.hasKey(t)) {
-      this._objects.add(t, e);
+  feedRoomObject(roomObject) {
+    let roomObjectIdentifier = this.getRoomObjectIdentifier(roomObject);
+    if (roomObjectIdentifier != null && !this._objects.hasKey(roomObjectIdentifier)) {
+      this._objects.add(roomObjectIdentifier, roomObject);
     }
   }
-  removeRoomObject(e) {
-    let t = this.getRoomObjectIdentifier(e);
-    if (t != null) {
-      this._objects.remove(t);
-      for (let r = 0; r < this._canvases.length; r++) this._canvases.getWithIndex(r)?.roomObjectRemoved(t);
+  removeRoomObject(roomObject) {
+    let roomObjectIdentifier = this.getRoomObjectIdentifier(roomObject);
+    if (roomObjectIdentifier != null) {
+      this._objects.remove(roomObjectIdentifier);
+      for (let i = 0; i < this._canvases.length; i++)
+        this._canvases.getWithIndex(i)?.roomObjectRemoved(roomObjectIdentifier);
     }
   }
   getRoomObject(e) {
@@ -59,23 +60,23 @@ var RoomRenderer = class {
     return this._objects.length;
   }
   render() {
-    let e = getTimer();
-    for (let t = this._canvases.length - 1; t >= 0; t--) this._canvases.getWithIndex(t)?.render(e);
+    let timer = getTimer();
+    for (let i = this._canvases.length - 1; i >= 0; i--) this._canvases.getWithIndex(i)?.render(timer);
   }
   createCanvas(e, t, r, a) {
     let s = String(e);
-    let o = this._canvases.getValue(s) ?? null;
-    if (o != null) {
-      o.initialize(t, r);
-      let c = o.geometry;
-      if (c instanceof RoomGeometry) {
-        c.scale = a;
+    let value = this._canvases.getValue(s) ?? null;
+    if (value != null) {
+      value.initialize(t, r);
+      let geometry = value.geometry;
+      if (geometry instanceof RoomGeometry) {
+        geometry.scale = a;
       }
-      return o;
+      return value;
     }
-    let d = this.createCanvasInstance(e, t, r, a);
-    this._canvases.add(s, d);
-    return d;
+    let canvasInstance = this.createCanvasInstance(e, t, r, a);
+    this._canvases.add(s, canvasInstance);
+    return canvasInstance;
   }
   getCanvas(e) {
     return this._canvases.getValue(String(e)) ?? null;
@@ -86,7 +87,7 @@ var RoomRenderer = class {
   }
   update(e) {
     this.render();
-    for (let t = this._canvases.length - 1; t >= 0; t--) this._canvases.getWithIndex(t)?.update();
+    for (let i = this._canvases.length - 1; i >= 0; i--) this._canvases.getWithIndex(i)?.update();
   }
   createCanvasInstance(e, t, r, a) {
     return new RotatingRoomSpriteCanvas(this, e, t, r, a);

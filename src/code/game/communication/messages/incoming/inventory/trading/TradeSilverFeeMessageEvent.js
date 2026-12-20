@@ -2,8 +2,8 @@ var TradeSilverFeeMessageEvent = class extends CoreMessageEvent {
   static {
     __name(this, "TradeSilverFeeMessageEvent");
   }
-  constructor(e) {
-    super(e, TradeSilverFeeParser);
+  constructor(callback) {
+    super(callback, TradeSilverFeeParser);
   }
   getParser() {
     return this._parser;

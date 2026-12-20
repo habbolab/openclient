@@ -6,14 +6,14 @@ var initViewableBuffer = __esm(() => {
     static {
       __name(this, "ViewableBuffer");
     }
-    constructor(e) {
-      if (typeof e == "number") {
-        this.rawBinaryData = new ArrayBuffer(e);
+    constructor(rawBinaryData) {
+      if (typeof rawBinaryData == "number") {
+        this.rawBinaryData = new ArrayBuffer(rawBinaryData);
       } else {
-        if (e instanceof Uint8Array) {
-          this.rawBinaryData = e.buffer;
+        if (rawBinaryData instanceof Uint8Array) {
+          this.rawBinaryData = rawBinaryData.buffer;
         } else {
-          this.rawBinaryData = e;
+          this.rawBinaryData = rawBinaryData;
         }
       }
       this.uint32View = new Uint32Array(this.rawBinaryData);

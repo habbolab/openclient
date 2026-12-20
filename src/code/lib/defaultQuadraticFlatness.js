@@ -13,25 +13,26 @@ function rasterizeAir32Imp1(i, e) {
           e.quadraticFlatness ?? defaultQuadraticFlatness,
           e.flatnessMode ?? defaultFlatnessMode,
         );
-  let r = e.rowStride ?? e.width * 4;
-  if (!Number.isSafeInteger(r) || r < e.width * 4) throw new RangeError("rowStride is too small for BGRA8 output");
+  let rowStride = e.rowStride ?? e.width * 4;
+  if (!Number.isSafeInteger(rowStride) || rowStride < e.width * 4)
+    throw new RangeError("rowStride is too small for BGRA8 output");
   let a = rasterizeAir32AdfDistances(t, e);
-  let s = new Uint8Array(r * e.height);
-  for (let o = 0; o < e.height; o++)
-    for (let d = 0; d < e.width; d++) {
+  let uint8Array = new Uint8Array(rowStride * e.height);
+  for (let i = 0; i < e.height; i++)
+    for (let j = 0; j < e.width; j++) {
       let c = subpixelOffsets.map((b, _) => {
-        let u = d * 3 + _ - 1;
-        let p = u < 0 ? -1e3 : a.values[o * a.width + u];
+        let u = j * 3 + _ - 1;
+        let p = u < 0 ? -1e3 : a.values[i * a.width + u];
         return air32DistanceToMask(p, e.outsideCutoff, e.insideCutoff);
       });
       let f = e.useColorReduction === false ? c : reduceAir32LcdColor(c[0], c[1], c[2], e.colorReductionAmount ?? 0.5);
-      let l = o * r + d * 4;
-      s[l] = f[2];
-      s[l + 1] = f[1];
-      s[l + 2] = f[0];
-      s[l + 3] = f[0] || f[1] || f[2] ? 255 : 0;
+      let l = i * rowStride + j * 4;
+      uint8Array[l] = f[2];
+      uint8Array[l + 1] = f[1];
+      uint8Array[l + 2] = f[0];
+      uint8Array[l + 3] = f[0] || f[1] || f[2] ? 255 : 0;
     }
-  return { width: e.width, height: e.height, rowStride: r, pixels: s, lines: t, distances: a.values };
+  return { width: e.width, height: e.height, rowStride, pixels: uint8Array, lines: t, distances: a.values };
 }
 __name(rasterizeAir32Imp1, "rasterizeAir32Imp1");
 function transformAndFlattenImp1(i, e, t = defaultQuadraticFlatness, r = "perpendicular") {
@@ -42,8 +43,14 @@ function transformAndFlattenImp1(i, e, t = defaultQuadraticFlatness, r = "perpen
   if (!["perpendicular", "second-euclidean", "second-max", "second-manhattan"].includes(r))
     throw new RangeError("unsupported quadratic flatness mode");
   let [a, s, o, d, c, f] = e;
-  let l = Math.fround;
-  let b = __name((p, m) => ({ x: l(l(l(a * p) + l(s * m)) + o), y: l(l(l(d * p) + l(c * m)) + f) }), "transform");
+  let fround = Math.fround;
+  let b = __name(
+    (p, m) => ({
+      x: fround(fround(fround(a * p) + fround(s * m)) + o),
+      y: fround(fround(fround(d * p) + fround(c * m)) + f),
+    }),
+    "transform",
+  );
   let _ = [];
   let u = null;
   for (let p of i.commands) {

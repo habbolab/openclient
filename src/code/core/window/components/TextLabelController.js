@@ -113,17 +113,17 @@ var TextLabelController = class TextLabelController extends WindowController {
   get vertical() {
     return this._vertical;
   }
-  set vertical(e) {
-    this._vertical = e;
+  set vertical(vertical) {
+    this._vertical = vertical;
     this.refresh();
   }
   get textField() {
-    let e = TextFieldCache.getTextFieldByStyleName(this._textStyleName) ?? new TextField();
-    e.text = this._text;
+    let textFieldByStyleName = TextFieldCache.getTextFieldByStyleName(this._textStyleName) ?? new TextField();
+    textFieldByStyleName.text = this._text;
     if (this._textColor != null) {
-      e.textColor = this._textColor;
+      textFieldByStyleName.textColor = this._textColor;
     }
-    return e;
+    return textFieldByStyleName;
   }
   set text(e) {
     if (e != null) {
@@ -141,27 +141,27 @@ var TextLabelController = class TextLabelController extends WindowController {
       }
     }
   }
-  set caption(e) {
-    this.text = e;
+  set caption(text) {
+    this.text = text;
   }
   get caption() {
     return super.caption;
   }
-  set localization(e) {
-    if (e != null) {
-      this._text = e;
+  set localization(text) {
+    if (text != null) {
+      this._text = text;
       this.refresh();
     }
   }
-  set textStyle(e) {
-    if (e != null && this._textStyleName !== e.name) {
-      this._textStyleName = e.name;
+  set textStyle(textStyle) {
+    if (textStyle != null && this._textStyleName !== textStyle.name) {
+      this._textStyleName = textStyle.name;
       this.refresh();
     }
   }
-  set textColor(e) {
-    if (e !== this._textColor) {
-      this._textColor = e;
+  set textColor(textColor) {
+    if (textColor !== this._textColor) {
+      this._textColor = textColor;
       this.refresh();
     }
   }
@@ -178,11 +178,11 @@ var TextLabelController = class TextLabelController extends WindowController {
     }
   }
   get properties() {
-    let e = super.properties;
-    let t = TextStyleManager.getStyle(this._textStyleName) ?? new TextStyle();
-    let r = Number(t.color != null ? t.color : this.getDefaultProperty(PropertyKeys.TEXT_COLOR).value);
-    e.push(this.createProperty(PropertyKeys.TEXT_STYLE, this._textStyleName));
-    e.push(
+    let properties = super.properties;
+    let style = TextStyleManager.getStyle(this._textStyleName) ?? new TextStyle();
+    let r = Number(style.color != null ? style.color : this.getDefaultProperty(PropertyKeys.TEXT_COLOR).value);
+    properties.push(this.createProperty(PropertyKeys.TEXT_STYLE, this._textStyleName));
+    properties.push(
       new PropertyStruct(
         PropertyKeys.TEXT_COLOR,
         this._textColor == null ? r : this._textColor,
@@ -190,27 +190,27 @@ var TextLabelController = class TextLabelController extends WindowController {
         this._textColor != null && this._textColor !== r,
       ),
     );
-    e.push(this.createProperty(PropertyKeys.VERTICAL, this._vertical));
+    properties.push(this.createProperty(PropertyKeys.VERTICAL, this._vertical));
     if (this._margins != null) {
-      e.push(this.createProperty(PropertyKeys.MARGIN_LEFT, this._margins.left));
-      e.push(this.createProperty(PropertyKeys.MARGIN_TOP, this._margins.top));
-      e.push(this.createProperty(PropertyKeys.MARGIN_RIGHT, this._margins.right));
-      e.push(this.createProperty(PropertyKeys.MARGIN_BOTTOM, this._margins.bottom));
+      properties.push(this.createProperty(PropertyKeys.MARGIN_LEFT, this._margins.left));
+      properties.push(this.createProperty(PropertyKeys.MARGIN_TOP, this._margins.top));
+      properties.push(this.createProperty(PropertyKeys.MARGIN_RIGHT, this._margins.right));
+      properties.push(this.createProperty(PropertyKeys.MARGIN_BOTTOM, this._margins.bottom));
     } else {
-      e.push(this.getDefaultProperty(PropertyKeys.MARGIN_LEFT));
-      e.push(this.getDefaultProperty(PropertyKeys.MARGIN_TOP));
-      e.push(this.getDefaultProperty(PropertyKeys.MARGIN_RIGHT));
-      e.push(this.getDefaultProperty(PropertyKeys.MARGIN_BOTTOM));
+      properties.push(this.getDefaultProperty(PropertyKeys.MARGIN_LEFT));
+      properties.push(this.getDefaultProperty(PropertyKeys.MARGIN_TOP));
+      properties.push(this.getDefaultProperty(PropertyKeys.MARGIN_RIGHT));
+      properties.push(this.getDefaultProperty(PropertyKeys.MARGIN_BOTTOM));
     }
-    return e;
+    return properties;
   }
-  set properties(e) {
+  set properties(pendingProperties) {
     if (this._textStyleName.length === 0) {
-      this._pendingProperties = e;
+      this._pendingProperties = pendingProperties;
       return;
     }
     this._pendingProperties = null;
-    for (let t of e)
+    for (let t of pendingProperties)
       switch (t.key) {
         case PropertyKeys.TEXT_STYLE:
           this.textStyle = TextStyleManager.getStyle(String(t.value)) ?? new TextStyle();
@@ -245,45 +245,45 @@ var TextLabelController = class TextLabelController extends WindowController {
           this.vertical = t.value;
           break;
       }
-    super.properties = e;
+    super.properties = pendingProperties;
   }
   refresh(e = false) {
     if (this._refreshing) return;
     this._refreshing = true;
-    let t = this.textField;
-    this._textWidth = t.textWidth;
-    this._textHeight = t.textHeight;
-    let r = t.border ? 1 : 0;
+    let textField = this.textField;
+    this._textWidth = textField.textWidth;
+    this._textHeight = textField.textHeight;
+    let r = textField.border ? 1 : 0;
     let a = this._margins ? this._margins.left + this._margins.right : 0;
     let s = this._margins ? this._margins.top + this._margins.bottom : 0;
     let o = this._modelWidth - a;
     let d = this._modelHeight - s;
-    let c = Math.floor(t.width) + r;
-    let f = Math.floor(t.height) + r;
+    let c = Math.floor(textField.width) + r;
+    let f = Math.floor(textField.height) + r;
     let l = false;
     if (this._vertical) {
       if (c !== d) {
-        this.setRectangle(this._x, this._y, f + a, Math.floor(t.width) + s);
+        this.setRectangle(this._x, this._y, f + a, Math.floor(textField.width) + s);
         l = true;
       }
       if (f < o) {
-        t.height = o - r;
+        textField.height = o - r;
       } else {
         if (f > o) {
-          this.setRectangle(this._x, this._y, f + a, Math.floor(t.width) + s);
+          this.setRectangle(this._x, this._y, f + a, Math.floor(textField.width) + s);
           l = true;
         }
       }
     } else {
       if (c !== o) {
-        this.setRectangle(this._x, this._y, c + a, Math.floor(t.height) + s);
+        this.setRectangle(this._x, this._y, c + a, Math.floor(textField.height) + s);
         l = true;
       }
       if (f < d) {
-        t.height = d - r;
+        textField.height = d - r;
       } else {
         if (f > d) {
-          this.setRectangle(this._x, this._y, c + a, Math.floor(t.height) + s);
+          this.setRectangle(this._x, this._y, c + a, Math.floor(textField.height) + s);
           l = true;
         }
       }
@@ -296,12 +296,14 @@ var TextLabelController = class TextLabelController extends WindowController {
       b.recycle();
     }
   }
-  setTextMargins(e) {
-    if (e && e !== this._margins) {
+  setTextMargins(margins) {
+    if (margins && margins !== this._margins) {
       if (this._margins) {
-        this._margins.assign(e.left, e.top, e.right, e.bottom, (t) => this.setTextMargins(t));
+        this._margins.assign(margins.left, margins.top, margins.right, margins.bottom, (t) => this.setTextMargins(t));
       } else {
-        this._margins = new TextMargins(e.left, e.top, e.right, e.bottom, (t) => this.setTextMargins(t));
+        this._margins = new TextMargins(margins.left, margins.top, margins.right, margins.bottom, (t) =>
+          this.setTextMargins(t),
+        );
       }
     }
     this.refresh();
@@ -309,13 +311,13 @@ var TextLabelController = class TextLabelController extends WindowController {
   onTextStyleChanged = __name((e) => {
     this.refresh();
   }, "onTextStyleChanged");
-  setTextMarginMap(e) {
+  setTextMarginMap(map) {
     if (this._margins) {
-      this._margins.assign(Number(e.left), Number(e.top), Number(e.right), Number(e.bottom), (t) =>
+      this._margins.assign(Number(map.left), Number(map.top), Number(map.right), Number(map.bottom), (t) =>
         this.setTextMargins(t),
       );
     } else {
-      this._margins = new TextMargins(Number(e.left), Number(e.top), Number(e.right), Number(e.bottom), (t) =>
+      this._margins = new TextMargins(Number(map.left), Number(map.top), Number(map.right), Number(map.bottom), (t) =>
         this.setTextMargins(t),
       );
     }

@@ -16,30 +16,38 @@ var VariableLeaderboardColumnsPreset = class VariableLeaderboardColumnsPreset ex
   constructor(e, t, r) {
     super(e, t, r);
   }
-  setupPreset(e) {
-    this._onChange = e;
-    let t = this._presetManager;
-    let r = new TextParam(TextParam.MODE_MULTILINE);
-    r.textColor = this._presetWiredStyle.softTextColor;
-    this._columnTypeInfo = t.createText("${wiredfurni.params.variable_leaderboard.column_type_info}", r);
+  setupPreset(onChange) {
+    this._onChange = onChange;
+    let presetManager = this._presetManager;
+    let textParam = new TextParam(TextParam.MODE_MULTILINE);
+    textParam.textColor = this._presetWiredStyle.softTextColor;
+    this._columnTypeInfo = presetManager.createText(
+      "${wiredfurni.params.variable_leaderboard.column_type_info}",
+      textParam,
+    );
     this._columnTypeInfo.visible = false;
-    this._countDropdown = t.createNamedDropdown(
-      new DropdownParam("", [], (o) => this.onCountChanged(o)),
+    this._countDropdown = presetManager.createNamedDropdown(
+      new DropdownParam("", [], (event) => this.onCountChanged(event)),
       "${wiredfurni.params.variable_leaderboard.columns.count}",
     );
-    let a = new TextParam(TextParam.MODE_MULTILINE);
-    a.textColor = this._presetWiredStyle.softTextColor;
-    this._valueGuidance = t.createText("${wiredfurni.params.variable_leaderboard.value_unavailable}", a);
+    let textParam2 = new TextParam(TextParam.MODE_MULTILINE);
+    textParam2.textColor = this._presetWiredStyle.softTextColor;
+    this._valueGuidance = presetManager.createText(
+      "${wiredfurni.params.variable_leaderboard.value_unavailable}",
+      textParam2,
+    );
     let s = [this._countDropdown, this._valueGuidance];
-    for (let o = 0; o < VariableLeaderboardColumnsPreset.MAX_COLUMNS; o++) {
-      let d = t.createVariableLeaderboardColumnRowPreset(o, (c, f) => this.onRowChanged(c, f));
-      d.visible = o < this._columnCount;
-      this._rows.push(d);
+    for (let i = 0; i < VariableLeaderboardColumnsPreset.MAX_COLUMNS; i++) {
+      let variableLeaderboardColumnRowPreset = presetManager.createVariableLeaderboardColumnRowPreset(i, (c, f) =>
+        this.onRowChanged(c, f),
+      );
+      variableLeaderboardColumnRowPreset.visible = i < this._columnCount;
+      this._rows.push(variableLeaderboardColumnRowPreset);
       this._lastTypes.push(VariableLeaderboardColumnType.UNUSED);
-      s.push(d);
+      s.push(variableLeaderboardColumnRowPreset);
     }
     s.push(this._columnTypeInfo);
-    this._content = t.createSimpleListView(true, s);
+    this._content = presetManager.createSimpleListView(true, s);
   }
   initialize(e, t) {
     this._refreshing = true;
@@ -47,52 +55,69 @@ var VariableLeaderboardColumnsPreset = class VariableLeaderboardColumnsPreset ex
     this._columnCount = e.length;
     this._countDropdown.reinit(this.countOptions(), this._columnCount);
     this._valueGuidance.visible = !this._valueChoicesAvailable;
-    for (let r = 0; r < VariableLeaderboardColumnsPreset.MAX_COLUMNS; r++) {
-      let a = r < e.length ? e[r] : this.defaultColumnFor(r);
-      this._rows[r].initialize(a, this.columnTypeOptions(r), r === 0);
-      this._rows[r].visible = r < this._columnCount;
-      this._lastTypes[r] = a.type;
+    for (let i = 0; i < VariableLeaderboardColumnsPreset.MAX_COLUMNS; i++) {
+      let a = i < e.length ? e[i] : this.defaultColumnFor(i);
+      this._rows[i].initialize(a, this.columnTypeOptions(i), i === 0);
+      this._rows[i].visible = i < this._columnCount;
+      this._lastTypes[i] = a.type;
     }
     this.refreshOptions();
     this._refreshing = false;
   }
   get columns() {
     let e = [];
-    for (let t = 0; t < this._columnCount; t++) e.push(this._rows[t].column);
+    for (let i = 0; i < this._columnCount; i++) e.push(this._rows[i].column);
     return e;
   }
-  onCountChanged(e) {
-    if (this._refreshing || e == null || e.id === this._columnCount) return;
+  onCountChanged(expandableDropdownOption) {
+    if (this._refreshing || expandableDropdownOption == null || expandableDropdownOption.id === this._columnCount)
+      return;
     this._refreshing = true;
-    let t = this._columnCount;
-    for (let r = Math.min(t, e.id); r < Math.max(t, e.id); r++) {
-      let a = this.defaultColumnFor(r);
-      this._rows[r].initialize(a, this.columnTypeOptions(r), r === 0);
-      this._lastTypes[r] = a.type;
+    let columnCount = this._columnCount;
+    for (
+      let i = Math.min(columnCount, expandableDropdownOption.id);
+      i < Math.max(columnCount, expandableDropdownOption.id);
+      i++
+    ) {
+      let a = this.defaultColumnFor(i);
+      this._rows[i].initialize(a, this.columnTypeOptions(i), i === 0);
+      this._lastTypes[i] = a.type;
     }
-    this._columnCount = e.id;
-    for (let r = 0; r < VariableLeaderboardColumnsPreset.MAX_COLUMNS; r++)
-      this._rows[r].visible = r < this._columnCount;
+    this._columnCount = expandableDropdownOption.id;
+    for (let i = 0; i < VariableLeaderboardColumnsPreset.MAX_COLUMNS; i++)
+      this._rows[i].visible = i < this._columnCount;
     this.refreshOptions();
     this._refreshing = false;
     this.notifyChanged();
     this._roomEvents.wiredCtrl.resizeFrame();
   }
-  onRowChanged(e, t) {
-    if (this._refreshing || e.index >= this._columnCount) return;
-    let r = this._columnTypeInfo.visible;
+  onRowChanged(variableLeaderboardColumnRowPreset, t) {
+    if (this._refreshing || variableLeaderboardColumnRowPreset.index >= this._columnCount) return;
+    let visible = this._columnTypeInfo.visible;
     this._refreshing = true;
-    if (t && e.label === VariableLeaderboardColumnsPreset.defaultColumnLabel(this._lastTypes[e.index])) {
-      e.label = VariableLeaderboardColumnsPreset.defaultColumnLabel(e.type);
+    if (
+      t &&
+      variableLeaderboardColumnRowPreset.label ===
+        VariableLeaderboardColumnsPreset.defaultColumnLabel(this._lastTypes[variableLeaderboardColumnRowPreset.index])
+    ) {
+      variableLeaderboardColumnRowPreset.label = VariableLeaderboardColumnsPreset.defaultColumnLabel(
+        variableLeaderboardColumnRowPreset.type,
+      );
     }
-    if (t && e.width === VariableLeaderboardColumnData.defaultWidth(this._lastTypes[e.index])) {
-      e.width = VariableLeaderboardColumnData.defaultWidth(e.type);
+    if (
+      t &&
+      variableLeaderboardColumnRowPreset.width ===
+        VariableLeaderboardColumnData.defaultWidth(this._lastTypes[variableLeaderboardColumnRowPreset.index])
+    ) {
+      variableLeaderboardColumnRowPreset.width = VariableLeaderboardColumnData.defaultWidth(
+        variableLeaderboardColumnRowPreset.type,
+      );
     }
-    this._lastTypes[e.index] = e.type;
+    this._lastTypes[variableLeaderboardColumnRowPreset.index] = variableLeaderboardColumnRowPreset.type;
     this.refreshOptions();
     this._refreshing = false;
     this.notifyChanged();
-    if (this._columnTypeInfo.visible !== r) {
+    if (this._columnTypeInfo.visible !== visible) {
       this._roomEvents.wiredCtrl.resizeFrame();
     }
   }
@@ -101,12 +126,12 @@ var VariableLeaderboardColumnsPreset = class VariableLeaderboardColumnsPreset ex
   }
   refreshOptions() {
     let e = false;
-    for (let t = 0; t < VariableLeaderboardColumnsPreset.MAX_COLUMNS; t++) {
-      this._rows[t].refreshTypeOptions(this.columnTypeOptions(t), t === 0);
+    for (let i = 0; i < VariableLeaderboardColumnsPreset.MAX_COLUMNS; i++) {
+      this._rows[i].refreshTypeOptions(this.columnTypeOptions(i), i === 0);
       if (
-        t < this._columnCount &&
-        (this._rows[t].type === VariableLeaderboardColumnType.TEXT_CONNECTION ||
-          this._rows[t].type === VariableLeaderboardColumnType.LEVEL)
+        i < this._columnCount &&
+        (this._rows[i].type === VariableLeaderboardColumnType.TEXT_CONNECTION ||
+          this._rows[i].type === VariableLeaderboardColumnType.LEVEL)
       ) {
         e = true;
       }
@@ -129,8 +154,8 @@ var VariableLeaderboardColumnsPreset = class VariableLeaderboardColumnsPreset ex
   }
   countOptions() {
     let e = [];
-    for (let t = 1; t <= VariableLeaderboardColumnsPreset.MAX_COLUMNS; t++)
-      e.push(new ExpandableDropdownOption(t, String(t)));
+    for (let i = 1; i <= VariableLeaderboardColumnsPreset.MAX_COLUMNS; i++)
+      e.push(new ExpandableDropdownOption(i, String(i)));
     return e;
   }
   defaultColumnFor(e) {
@@ -160,7 +185,7 @@ var VariableLeaderboardColumnsPreset = class VariableLeaderboardColumnsPreset ex
     );
   }
   isColumnTypeUsedBefore(e, t) {
-    for (let r = 0; r < t; r++) if (this._rows[r].type === e) return true;
+    for (let i = 0; i < t; i++) if (this._rows[i].type === e) return true;
     return false;
   }
   static columnTypeOption(e) {

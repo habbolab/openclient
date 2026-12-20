@@ -1,9 +1,9 @@
 var SectionParam = class SectionParam {
-  constructor(e = null, t = 0, r = null, a = 0) {
-    this._sourceTypeSelectorParam = e;
-    this._expandMode = t;
-    this._headerOptionLeft = r;
-    this._titleYOffset = a;
+  constructor(sourceTypeSelectorParam = null, expandMode = 0, headerOptionLeft = null, titleYOffset = 0) {
+    this._sourceTypeSelectorParam = sourceTypeSelectorParam;
+    this._expandMode = expandMode;
+    this._headerOptionLeft = headerOptionLeft;
+    this._titleYOffset = titleYOffset;
   }
   static {
     __name(this, "SectionParam");
@@ -22,14 +22,14 @@ var SectionParam = class SectionParam {
   get sourceTypeSelectorParam() {
     return this._sourceTypeSelectorParam;
   }
-  set expandMode(e) {
-    this._expandMode = e;
+  set expandMode(expandMode) {
+    this._expandMode = expandMode;
   }
-  set sourceTypeSelectorParam(e) {
-    this._sourceTypeSelectorParam = e;
+  set sourceTypeSelectorParam(sourceTypeSelectorParam) {
+    this._sourceTypeSelectorParam = sourceTypeSelectorParam;
   }
-  addHeaderOption(e) {
-    this._miscHeaderOptions.push(e);
+  addHeaderOption(wiredUIPreset) {
+    this._miscHeaderOptions.push(wiredUIPreset);
   }
   get miscHeaderOptions() {
     return this._miscHeaderOptions;
@@ -46,10 +46,10 @@ var SectionParam = class SectionParam {
   set titleTextColor(e) {
     this._titleTextColor = e >>> 0;
   }
-  set headerOptionLeft(e) {
-    this._headerOptionLeft = e;
+  set headerOptionLeft(headerOptionLeft) {
+    this._headerOptionLeft = headerOptionLeft;
   }
-  set titleYOffset(e) {
-    this._titleYOffset = e;
+  set titleYOffset(titleYOffset) {
+    this._titleYOffset = titleYOffset;
   }
 };

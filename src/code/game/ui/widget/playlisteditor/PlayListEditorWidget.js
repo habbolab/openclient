@@ -1,9 +1,17 @@
 var PlayListEditorWidget = class PlayListEditorWidget extends RoomWidgetBase {
-  constructor(t, r, a, s = null, o = null, d = null, c = null) {
-    super(t, r, s, o);
-    this._soundManager = a;
-    this._configuration = d;
-    this._catalog = c;
+  constructor(
+    roomWidgetHandler,
+    windowManagerComponent,
+    soundManager,
+    assetLibraryCollection = null,
+    localizationManager = null,
+    configuration = null,
+    catalog = null,
+  ) {
+    super(roomWidgetHandler, windowManagerComponent, assetLibraryCollection, localizationManager);
+    this._soundManager = soundManager;
+    this._configuration = configuration;
+    this._catalog = catalog;
   }
   static {
     __name(this, "PlayListEditorWidget");
@@ -30,59 +38,89 @@ var PlayListEditorWidget = class PlayListEditorWidget extends RoomWidgetBase {
   get mainWindowHandler() {
     return this._mainWindow;
   }
-  registerUpdateEvents(t) {
-    if (t != null) {
-      t.addEventListener?.(RoomWidgetPlayListEditorEvent.SHOW_PLAYLIST_EDITOR, this.onShowPlayListEditorEvent);
-      t.addEventListener?.(RoomWidgetPlayListEditorEvent.HIDE_PLAYLIST_EDITOR, this.onHidePlayListEditorEvent);
-      t.addEventListener?.(RoomWidgetPlayListEditorEvent.INVENTORY_UPDATED, this.onInventoryUpdatedEvent);
-      t.addEventListener?.(
+  registerUpdateEvents(eventDispatcher) {
+    if (eventDispatcher != null) {
+      eventDispatcher.addEventListener?.(
+        RoomWidgetPlayListEditorEvent.SHOW_PLAYLIST_EDITOR,
+        this.onShowPlayListEditorEvent,
+      );
+      eventDispatcher.addEventListener?.(
+        RoomWidgetPlayListEditorEvent.HIDE_PLAYLIST_EDITOR,
+        this.onHidePlayListEditorEvent,
+      );
+      eventDispatcher.addEventListener?.(RoomWidgetPlayListEditorEvent.INVENTORY_UPDATED, this.onInventoryUpdatedEvent);
+      eventDispatcher.addEventListener?.(
         RoomWidgetPlayListEditorEvent.SONG_DISK_INVENTORY_UPDATED,
         this.onSongDiskInventoryUpdatedEvent,
       );
-      t.addEventListener?.(RoomWidgetPlayListEditorEvent.PLAY_LIST_UPDATED, this.onPlayListUpdatedEvent);
-      t.addEventListener?.(RoomWidgetPlayListEditorEvent.PLAY_LIST_FULL, this.onPlayListFullEvent);
-      t.addEventListener?.(
+      eventDispatcher.addEventListener?.(RoomWidgetPlayListEditorEvent.PLAY_LIST_UPDATED, this.onPlayListUpdatedEvent);
+      eventDispatcher.addEventListener?.(RoomWidgetPlayListEditorEvent.PLAY_LIST_FULL, this.onPlayListFullEvent);
+      eventDispatcher.addEventListener?.(
         RoomWidgetPlayListEditorNowPlayingEvent.NOW_PLAYING_SONG_CHANGED,
         this.onNowPlayingChangedEvent,
       );
-      t.addEventListener?.(RoomWidgetPlayListEditorNowPlayingEvent.USER_PLAY_SONG, this.onNowPlayingChangedEvent);
-      t.addEventListener?.(RoomWidgetPlayListEditorNowPlayingEvent.USER_STOP_SONG, this.onNowPlayingChangedEvent);
-      super.registerUpdateEvents(t);
+      eventDispatcher.addEventListener?.(
+        RoomWidgetPlayListEditorNowPlayingEvent.USER_PLAY_SONG,
+        this.onNowPlayingChangedEvent,
+      );
+      eventDispatcher.addEventListener?.(
+        RoomWidgetPlayListEditorNowPlayingEvent.USER_STOP_SONG,
+        this.onNowPlayingChangedEvent,
+      );
+      super.registerUpdateEvents(eventDispatcher);
     }
   }
-  unregisterUpdateEvents(t) {
-    if (t != null) {
-      t.removeEventListener?.(RoomWidgetPlayListEditorEvent.SHOW_PLAYLIST_EDITOR, this.onShowPlayListEditorEvent);
-      t.removeEventListener?.(RoomWidgetPlayListEditorEvent.HIDE_PLAYLIST_EDITOR, this.onHidePlayListEditorEvent);
-      t.removeEventListener?.(RoomWidgetPlayListEditorEvent.INVENTORY_UPDATED, this.onInventoryUpdatedEvent);
-      t.removeEventListener?.(
+  unregisterUpdateEvents(eventDispatcher) {
+    if (eventDispatcher != null) {
+      eventDispatcher.removeEventListener?.(
+        RoomWidgetPlayListEditorEvent.SHOW_PLAYLIST_EDITOR,
+        this.onShowPlayListEditorEvent,
+      );
+      eventDispatcher.removeEventListener?.(
+        RoomWidgetPlayListEditorEvent.HIDE_PLAYLIST_EDITOR,
+        this.onHidePlayListEditorEvent,
+      );
+      eventDispatcher.removeEventListener?.(
+        RoomWidgetPlayListEditorEvent.INVENTORY_UPDATED,
+        this.onInventoryUpdatedEvent,
+      );
+      eventDispatcher.removeEventListener?.(
         RoomWidgetPlayListEditorEvent.SONG_DISK_INVENTORY_UPDATED,
         this.onSongDiskInventoryUpdatedEvent,
       );
-      t.removeEventListener?.(RoomWidgetPlayListEditorEvent.PLAY_LIST_UPDATED, this.onPlayListUpdatedEvent);
-      t.removeEventListener?.(RoomWidgetPlayListEditorEvent.PLAY_LIST_FULL, this.onPlayListFullEvent);
-      t.removeEventListener?.(
+      eventDispatcher.removeEventListener?.(
+        RoomWidgetPlayListEditorEvent.PLAY_LIST_UPDATED,
+        this.onPlayListUpdatedEvent,
+      );
+      eventDispatcher.removeEventListener?.(RoomWidgetPlayListEditorEvent.PLAY_LIST_FULL, this.onPlayListFullEvent);
+      eventDispatcher.removeEventListener?.(
         RoomWidgetPlayListEditorNowPlayingEvent.NOW_PLAYING_SONG_CHANGED,
         this.onNowPlayingChangedEvent,
       );
-      t.removeEventListener?.(RoomWidgetPlayListEditorNowPlayingEvent.USER_PLAY_SONG, this.onNowPlayingChangedEvent);
-      t.removeEventListener?.(RoomWidgetPlayListEditorNowPlayingEvent.USER_STOP_SONG, this.onNowPlayingChangedEvent);
+      eventDispatcher.removeEventListener?.(
+        RoomWidgetPlayListEditorNowPlayingEvent.USER_PLAY_SONG,
+        this.onNowPlayingChangedEvent,
+      );
+      eventDispatcher.removeEventListener?.(
+        RoomWidgetPlayListEditorNowPlayingEvent.USER_STOP_SONG,
+        this.onNowPlayingChangedEvent,
+      );
     }
   }
   getDiskColorTransformFromSongData(t) {
     let r = 0;
     let a = 0;
     let s = 0;
-    for (let o = 0; o < t.length; o++)
-      switch (o % 3) {
+    for (let i = 0; i < t.length; i++)
+      switch (i % 3) {
         case 0:
-          r += t.charCodeAt(o) * 37;
+          r += t.charCodeAt(i) * 37;
           break;
         case 1:
-          a += t.charCodeAt(o) * 37;
+          a += t.charCodeAt(i) * 37;
           break;
         case 2:
-          s += t.charCodeAt(o) * 37;
+          s += t.charCodeAt(i) * 37;
           break;
       }
     r = (r % PlayListEditorWidget.DISK_COLOR_RED_RANGE) + PlayListEditorWidget.DISK_COLOR_RED_MIN;
@@ -91,19 +129,22 @@ var PlayListEditorWidget = class PlayListEditorWidget extends RoomWidgetBase {
     return new ColorTransform(r / 255, a / 255, s / 255);
   }
   sendAddToPlayListMessage(t) {
-    let r = this._soundManager?.musicController?.getRoomItemPlaylist();
-    if (r != null) {
-      let a = new RoomWidgetPlayListModificationMessage(
+    let roomItemPlaylist = this._soundManager?.musicController?.getRoomItemPlaylist();
+    if (roomItemPlaylist != null) {
+      let roomWidgetPlayListModificationMessage = new RoomWidgetPlayListModificationMessage(
         RoomWidgetPlayListModificationMessage.ADD_TO_PLAYLIST,
-        r.length,
+        roomItemPlaylist.length,
         t,
       );
-      this.messageListener?.processWidgetMessage(a);
+      this.messageListener?.processWidgetMessage(roomWidgetPlayListModificationMessage);
     }
   }
   sendRemoveFromPlayListMessage(t) {
-    let r = new RoomWidgetPlayListModificationMessage(RoomWidgetPlayListModificationMessage.REMOVE_FROM_PLAYLIST, t);
-    this.messageListener?.processWidgetMessage(r);
+    let roomWidgetPlayListModificationMessage = new RoomWidgetPlayListModificationMessage(
+      RoomWidgetPlayListModificationMessage.REMOVE_FROM_PLAYLIST,
+      t,
+    );
+    this.messageListener?.processWidgetMessage(roomWidgetPlayListModificationMessage);
   }
   sendTogglePlayPauseStateMessage() {
     let t = 0;
@@ -113,23 +154,24 @@ var PlayListEditorWidget = class PlayListEditorWidget extends RoomWidgetBase {
           ? this._mainWindow.playListEditorView.selectedItemIndex
           : 0;
     }
-    let r = new RoomWidgetPlayListPlayStateMessage(
+    let roomWidgetPlayListPlayStateMessage = new RoomWidgetPlayListPlayStateMessage(
       RoomWidgetPlayListPlayStateMessage.TOGGLE_PLAY_PAUSE,
       this._furniId,
       t,
     );
-    this.messageListener?.processWidgetMessage(r);
+    this.messageListener?.processWidgetMessage(roomWidgetPlayListPlayStateMessage);
   }
   playUserSong(t) {
-    let r = this._soundManager?.musicController;
-    let a = r?.getSongIdPlayingAtPriority(HabboMusicPrioritiesEnum.PRIORITY_ROOM_PLAYLIST) ?? -1;
-    if (a !== -1) {
-      let s = r?.getSongInfo(a);
-      if (s?.soundObject != null) {
-        s.soundObject.fadeOutSeconds = 0;
+    let musicController = this._soundManager?.musicController;
+    let songIdPlayingAtPriority =
+      musicController?.getSongIdPlayingAtPriority(HabboMusicPrioritiesEnum.PRIORITY_ROOM_PLAYLIST) ?? -1;
+    if (songIdPlayingAtPriority !== -1) {
+      let songInfo = musicController?.getSongInfo(songIdPlayingAtPriority);
+      if (songInfo?.soundObject != null) {
+        songInfo.soundObject.fadeOutSeconds = 0;
       }
     }
-    r?.playSong(t, HabboMusicPrioritiesEnum.PRIORITY_SONG_PLAY, 0, 0, 0, 0);
+    musicController?.playSong(t, HabboMusicPrioritiesEnum.PRIORITY_SONG_PLAY, 0, 0, 0, 0);
   }
   stopUserSong() {
     this._soundManager?.musicController?.stop(HabboMusicPrioritiesEnum.PRIORITY_SONG_PLAY);
@@ -138,14 +180,16 @@ var PlayListEditorWidget = class PlayListEditorWidget extends RoomWidgetBase {
     return this.assets?.getAssetByName(t)?.content?.clone() ?? null;
   }
   retrieveWidgetImage(t) {
-    let r = this._configuration?.getProperty("image.library.playlist.url") ?? "";
+    let property = this._configuration?.getProperty("image.library.playlist.url") ?? "";
     this.assets
-      ?.loadAssetFromFile(t, new URLRequest(`${r}${t}.gif`), "image/gif")
+      ?.loadAssetFromFile(t, new URLRequest(`${property}${t}.gif`), "image/gif")
       ?.addEventListener(AssetLoaderEvent.ASSET_LOADER_EVENT_COMPLETE, this.onWidgetImageReady);
   }
   openSongDiskShopCataloguePage() {
-    let t = new RoomWidgetPlayListUserActionMessage(RoomWidgetPlayListUserActionMessage.OPEN_CATALOGUE_BUTTON_PRESSED);
-    this.messageListener?.processWidgetMessage(t);
+    let roomWidgetPlayListUserActionMessage = new RoomWidgetPlayListUserActionMessage(
+      RoomWidgetPlayListUserActionMessage.OPEN_CATALOGUE_BUTTON_PRESSED,
+    );
+    this.messageListener?.processWidgetMessage(roomWidgetPlayListUserActionMessage);
     this._catalog?.openCatalogPage(CatalogPageName.CATALOG_PAGE_SONG_DISK_SHOP);
   }
   alertPlayListFull() {
@@ -185,9 +229,9 @@ var PlayListEditorWidget = class PlayListEditorWidget extends RoomWidgetBase {
   }, "onInventoryUpdatedEvent");
   onWidgetImageReady = __name((t) => {
     if (t.type === AssetLoaderEvent.ASSET_LOADER_EVENT_COMPLETE) {
-      let r = t.target;
-      if (r != null) {
-        this._mainWindow?.refreshLoadableAsset(r.assetName);
+      let target = t.target;
+      if (target != null) {
+        this._mainWindow?.refreshLoadableAsset(target.assetName);
       }
     }
   }, "onWidgetImageReady");

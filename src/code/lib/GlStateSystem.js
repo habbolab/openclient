@@ -24,9 +24,9 @@ var initGlStateSystem = __esm(() => {
     static {
       __name(this, "_GlStateSystem");
     }
-    constructor(e) {
+    constructor(renderer) {
       this._invertFrontFace = false;
-      this._renderer = e;
+      this._renderer = renderer;
       this.gl = null;
       this.stateId = 0;
       this.polygonOffset = 0;
@@ -41,10 +41,10 @@ var initGlStateSystem = __esm(() => {
       this.map[GL_STATE_DEPTH_MASK] = this.setDepthMask;
       this.checks = [];
       this.defaultState = StateExport.for2d();
-      e.renderTarget.onRenderTargetChange.add(this);
+      renderer.renderTarget.onRenderTargetChange.add(this);
     }
-    onRenderTargetChange(e) {
-      this._invertFrontFace = this._renderer.renderTarget.isFrontFaceInverted(e, e.flipY);
+    onRenderTargetChange(event) {
+      this._invertFrontFace = this._renderer.renderTarget.isFrontFaceInverted(event, event.flipY);
       if (this._cullFace) {
         this.setFrontFace(this._frontFace);
       } else {
@@ -72,14 +72,14 @@ var initGlStateSystem = __esm(() => {
         }
         this.stateId = e.data;
       }
-      for (let t = 0; t < this.checks.length; t++) this.checks[t](this, e);
+      for (let i = 0; i < this.checks.length; i++) this.checks[i](this, e);
     }
     forceState(e) {
       if (!e) {
         e = this.defaultState;
       }
-      for (let t = 0; t < this.map.length; t++) this.map[t].call(this, !!(e.data & (1 << t)));
-      for (let t = 0; t < this.checks.length; t++) this.checks[t](this, e);
+      for (let i = 0; i < this.map.length; i++) this.map[i].call(this, !!(e.data & (1 << i)));
+      for (let i = 0; i < this.checks.length; i++) this.checks[i](this, e);
       this.stateId = e.data;
     }
     setBlend(e) {
@@ -99,29 +99,29 @@ var initGlStateSystem = __esm(() => {
     get depthMaskEnabled() {
       return !!(this.stateId & (1 << GL_STATE_DEPTH_MASK));
     }
-    setCullFace(e) {
-      this._cullFace = e;
-      this.gl[e ? "enable" : "disable"](this.gl.CULL_FACE);
+    setCullFace(cullFace) {
+      this._cullFace = cullFace;
+      this.gl[cullFace ? "enable" : "disable"](this.gl.CULL_FACE);
       if (this._cullFace && this._frontFaceDirty) {
         this.setFrontFace(this._frontFace);
       }
     }
-    setFrontFace(e) {
-      this._frontFace = e;
+    setFrontFace(frontFace) {
+      this._frontFace = frontFace;
       this._frontFaceDirty = false;
-      let t = this._invertFrontFace ? !e : e;
+      let t = this._invertFrontFace ? !frontFace : frontFace;
       if (this._glFrontFace !== t) {
         this._glFrontFace = t;
         this.gl.frontFace(this.gl[t ? "CW" : "CCW"]);
       }
     }
-    setBlendMode(e) {
-      if (!this.blendModesMap[e]) {
-        e = "normal";
+    setBlendMode(blendMode) {
+      if (!this.blendModesMap[blendMode]) {
+        blendMode = "normal";
       }
-      if (e === this.blendMode) return;
-      this.blendMode = e;
-      let t = this.blendModesMap[e];
+      if (blendMode === this.blendMode) return;
+      this.blendMode = blendMode;
+      let t = this.blendModesMap[blendMode];
       let r = this.gl;
       if (t.length === 2) {
         r.blendFunc(t[0], t[1]);
@@ -154,13 +154,13 @@ var initGlStateSystem = __esm(() => {
       this.blendMode = "";
       this.setBlendMode("normal");
     }
-    _updateCheck(e, t) {
-      let r = this.checks.indexOf(e);
-      if (t && r === -1) {
-        this.checks.push(e);
+    _updateCheck(check, t) {
+      let index = this.checks.indexOf(check);
+      if (t && index === -1) {
+        this.checks.push(check);
       } else {
-        if (!t && r !== -1) {
-          this.checks.splice(r, 1);
+        if (!t && index !== -1) {
+          this.checks.splice(index, 1);
         }
       }
     }

@@ -13,29 +13,29 @@ var TextInputPreset = class extends WiredUIPreset {
   constructor(e, t, r) {
     super(e, t, r);
   }
-  setupPreset(e) {
+  setupPreset(param) {
     this._container = this._presetManager.createLayout("growing_container_view");
     this._anchorWindow = this._presetWiredStyle.createTextInputView();
     this._textField = this._anchorWindow.findChildByName("field");
     this._fieldMargin = this._anchorWindow.width - this._textField.width;
-    this._param = e;
-    if (e.maxCharacters > 0) {
-      this._textField.maxChars = e.maxCharacters;
+    this._param = param;
+    if (param.maxCharacters > 0) {
+      this._textField.maxChars = param.maxCharacters;
     }
     this._textField.text = this._param.initialText;
-    if (e.width >= 0) {
-      this._anchorWindow.width = e.width + this._fieldMargin;
+    if (param.width >= 0) {
+      this._anchorWindow.width = param.width + this._fieldMargin;
     }
-    this._textField.editable = e.editable;
-    if (e.restrict != null) {
-      this._textField.restrict = e.restrict;
+    this._textField.editable = param.editable;
+    if (param.restrict != null) {
+      this._textField.restrict = param.restrict;
     }
-    if (e.tooltip != null) {
-      this._textField.toolTipCaption = e.tooltip;
+    if (param.tooltip != null) {
+      this._textField.toolTipCaption = param.tooltip;
     }
     this._container.addChild(this._anchorWindow);
-    if (e.placeholder != null) {
-      this._placeholder = this._presetManager.createText(e.placeholder, new TextParam(TextParam.MODE_OVERFLOW));
+    if (param.placeholder != null) {
+      this._placeholder = this._presetManager.createText(param.placeholder, new TextParam(TextParam.MODE_OVERFLOW));
       this._placeholder.window.blend = 0.5;
       this._placeholder.window.tags.push("HALF_BLEND");
       this._container.addChild(this._placeholder.window);
@@ -82,19 +82,19 @@ var TextInputPreset = class extends WiredUIPreset {
   get childPresets() {
     return this._placeholder == null ? [] : [this._placeholder];
   }
-  addListener(e) {
+  addListener(callback) {
     if (this._onChange == null) {
       this._onChange = [];
       this._cachedText = this._textField.text;
     }
-    this._onChange.push(e);
+    this._onChange.push(callback);
   }
   shouldShowWarn() {
     if (!this._param.showCharacterLimit) return false;
-    let e = this._param.maxCharacters;
-    if (e <= 10) return false;
-    let t = Math.min(30, Math.max(6, Math.trunc(e / 5)));
-    return this._textField.text.length > e - t;
+    let maxCharacters = this._param.maxCharacters;
+    if (maxCharacters <= 10) return false;
+    let t = Math.min(30, Math.max(6, Math.trunc(maxCharacters / 5)));
+    return this._textField.text.length > maxCharacters - t;
   }
   updateWarn() {
     if (this.charLimitWarnArea == null) return;
@@ -104,11 +104,11 @@ var TextInputPreset = class extends WiredUIPreset {
       this.limitText.text = `${this._textField.text.length}/${this._param.maxCharacters}`;
     }
   }
-  addEventListener(e, t) {
-    this._textField.addEventListener(e, t);
+  addEventListener(e, callback) {
+    this._textField.addEventListener(e, callback);
   }
-  removeEventListener(e, t) {
-    this._textField.removeEventListener(e, t);
+  removeEventListener(e, callback) {
+    this._textField.removeEventListener(e, callback);
   }
   dispose() {
     if (!this.disposed) {

@@ -53,38 +53,38 @@ var Effect = class {
     }
     return this._storedSecondsLeft;
   }
-  set type(e) {
-    this._type = e;
+  set type(type) {
+    this._type = type;
   }
-  set subType(e) {
-    this._subType = e;
+  set subType(subType) {
+    this._subType = subType;
   }
-  set duration(e) {
-    this._duration = e;
+  set duration(duration) {
+    this._duration = duration;
   }
-  set secondsLeft(e) {
-    this._storedSecondsLeft = e;
+  set secondsLeft(storedSecondsLeft) {
+    this._storedSecondsLeft = storedSecondsLeft;
   }
-  set isPermanent(e) {
-    this._permanent = e;
+  set isPermanent(permanent) {
+    this._permanent = permanent;
   }
-  set isSelected(e) {
-    this._isSelected = e;
+  set isSelected(isSelected) {
+    this._isSelected = isSelected;
   }
-  set isInUse(e) {
-    this._isInUse = e;
+  set isInUse(isInUse) {
+    this._isInUse = isInUse;
   }
-  set iconImage(e) {
-    this._iconImage = e;
+  set iconImage(iconImage) {
+    this._iconImage = iconImage;
   }
-  set amountInInventory(e) {
-    this._amountInInventory = e;
+  set amountInInventory(amountInInventory) {
+    this._amountInInventory = amountInInventory;
   }
-  set isActive(e) {
-    if (e && !this._isActive) {
+  set isActive(isActive) {
+    if (isActive && !this._isActive) {
       this._activationDate = new Date();
     }
-    this._isActive = e;
+    this._isActive = isActive;
   }
   setOneEffectExpired() {
     this._amountInInventory--;

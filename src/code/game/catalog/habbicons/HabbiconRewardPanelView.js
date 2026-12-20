@@ -1,8 +1,8 @@
 var HabbiconRewardPanelView = class {
-  constructor(e, t, r) {
-    this._controller = e;
-    this._window = t;
-    this._rewardTileClickCallback = r;
+  constructor(controller, window, rewardTileClickCallback) {
+    this._controller = controller;
+    this._window = window;
+    this._rewardTileClickCallback = rewardTileClickCallback;
     this._r2bcc50037732f9 = this.rewardBuyCreditsAmount.fontSize;
     this.rewardHabbicon.disposesBitmap = true;
     this.rewardActionButton.addEventListener(WindowMouseEvent.CLICK, this.onRewardClaimClicked);
@@ -19,8 +19,8 @@ var HabbiconRewardPanelView = class {
   _rewardTileWindow = null;
   _disposed = false;
   _r2bcc50037732f9;
-  refresh(e, t) {
-    this._set = e;
+  refresh(habbiconSetModel, t) {
+    this._set = habbiconSetModel;
     if (this._set == null || this._set.rewardHabbicon == null) {
       this.rewardPanel.visible = false;
       if (this.rewardBuyContainer != null) {
@@ -32,10 +32,10 @@ var HabbiconRewardPanelView = class {
       this.clearRewardBitmap();
       return;
     }
-    let r = this._set.rewardHabbicon;
-    let a = this.isRewardOwned(r);
-    let s = this.isRewardClaimable(r);
-    let o = this.isRewardBuyable(this._set, r);
+    let rewardHabbicon = this._set.rewardHabbicon;
+    let a = this.isRewardOwned(rewardHabbicon);
+    let s = this.isRewardClaimable(rewardHabbicon);
+    let o = this.isRewardBuyable(this._set, rewardHabbicon);
     let d = s
       ? this._controller.localizationManager.getLocalization("habbicon_book.reward.claimable", "Reward ready to claim.")
       : a
@@ -45,7 +45,7 @@ var HabbiconRewardPanelView = class {
             "Complete this set to unlock the reward.",
           );
     this.rewardPanel.visible = true;
-    this.updateRewardBitmap(r);
+    this.updateRewardBitmap(rewardHabbicon);
     this.rewardTitle.text = "${habbicon_book.reward.title}";
     this.rewardDescription.text = d;
     this.rewardActionButton.visible = true;
@@ -68,7 +68,7 @@ var HabbiconRewardPanelView = class {
       this._controller.configuration,
       false,
     );
-    let t = this._rabfc77f35770f3;
+    let rabfc77f35770f3 = this._rabfc77f35770f3;
     let r = [
       { group: this.rewardBuyPrice, amount: this.rewardBuyCreditsAmount, icon: this._r03d7dd67f252c3 },
       {
@@ -88,12 +88,12 @@ var HabbiconRewardPanelView = class {
         f.fontSize = o;
         d += f.width + a + l.width;
       }
-    } while (d > t.width && --o > 0);
-    let c = Math.round((t.width - d) / 2);
+    } while (d > rabfc77f35770f3.width && --o > 0);
+    let c = Math.round((rabfc77f35770f3.width - d) / 2);
     for (let { group: f, amount: l, icon: b } of r) {
-      l.y = Math.round((t.height - l.height) / 2);
+      l.y = Math.round((rabfc77f35770f3.height - l.height) / 2);
       b.x = l.width + a;
-      b.y = Math.round((t.height - b.height) / 2);
+      b.y = Math.round((rabfc77f35770f3.height - b.height) / 2);
       f.x = c;
       f.width = b.x + b.width;
       c += f.width + s;
@@ -122,10 +122,10 @@ var HabbiconRewardPanelView = class {
     return null;
   }
   update(e) {}
-  updateRewardBitmap(e) {
-    let t = HabbiconAssetManager.getPreviewBitmap(e.habbiconId, false);
+  updateRewardBitmap(habbiconEntryModel) {
+    let previewBitmap = HabbiconAssetManager.getPreviewBitmap(habbiconEntryModel.habbiconId, false);
     this.clearRewardBitmap();
-    this.rewardHabbicon.bitmap = t != null ? t.clone() : new BitmapData(40, 40, false, 9408399);
+    this.rewardHabbicon.bitmap = previewBitmap != null ? previewBitmap.clone() : new BitmapData(40, 40, false, 9408399);
     this.rewardHabbicon.visible = true;
     this.rewardHabbicon.invalidate();
   }
@@ -135,14 +135,21 @@ var HabbiconRewardPanelView = class {
       this.rewardHabbicon.invalidate();
     }
   }
-  isRewardOwned(e) {
-    return e != null && (e.owned || e.favorite);
+  isRewardOwned(habbiconEntryModel) {
+    return habbiconEntryModel != null && (habbiconEntryModel.owned || habbiconEntryModel.favorite);
   }
-  isRewardClaimable(e) {
-    return e != null && e.claimable && !this.isRewardOwned(e);
+  isRewardClaimable(habbiconEntryModel) {
+    return habbiconEntryModel != null && habbiconEntryModel.claimable && !this.isRewardOwned(habbiconEntryModel);
   }
-  isRewardBuyable(e, t) {
-    return e != null && e.canBuy && t != null && !t.owned && !t.favorite && !t.claimable;
+  isRewardBuyable(habbiconSetModel, habbiconEntryModel) {
+    return (
+      habbiconSetModel != null &&
+      habbiconSetModel.canBuy &&
+      habbiconEntryModel != null &&
+      !habbiconEntryModel.owned &&
+      !habbiconEntryModel.favorite &&
+      !habbiconEntryModel.claimable
+    );
   }
   onRewardClaimClicked = __name((e) => {
     let t = this._set != null ? this._set.rewardHabbicon : null;

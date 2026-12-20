@@ -7,11 +7,11 @@ var initCircle = __esm(() => {
     static {
       __name(this, "Circle");
     }
-    constructor(e = 0, t = 0, r = 0) {
+    constructor(e = 0, t = 0, radius = 0) {
       this.type = "circle";
       this.x = e;
       this.y = t;
-      this.radius = r;
+      this.radius = radius;
     }
     clone() {
       return new Circle(this.x, this.y, this.radius);
@@ -29,10 +29,10 @@ var initCircle = __esm(() => {
       if (this.radius === 0) return false;
       let s = this.x - e;
       let o = this.y - t;
-      let d = this.radius;
+      let radius = this.radius;
       let c = (1 - a) * r;
       let f = Math.sqrt(s * s + o * o);
-      return f <= d + c && f > d - (r - c);
+      return f <= radius + c && f > radius - (r - c);
     }
     getBounds(e) {
       if (!e) {

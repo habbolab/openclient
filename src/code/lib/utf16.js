@@ -108,11 +108,11 @@ function reverseDict(i) {
   return e;
 }
 __name(reverseDict, "reverseDict");
-function makeNameRecord(i, e, t, r, a, s) {
+function makeNameRecord(value, value2, value3, r, a, s) {
   return new table.Record("NameRecord", [
-    { name: "platformID", type: "USHORT", value: i },
-    { name: "encodingID", type: "USHORT", value: e },
-    { name: "languageID", type: "USHORT", value: t },
+    { name: "platformID", type: "USHORT", value },
+    { name: "encodingID", type: "USHORT", value: value2 },
+    { name: "languageID", type: "USHORT", value: value3 },
     { name: "nameID", type: "USHORT", value: r },
     { name: "length", type: "USHORT", value: a },
     { name: "offset", type: "USHORT", value: s },
@@ -120,11 +120,11 @@ function makeNameRecord(i, e, t, r, a, s) {
 }
 __name(makeNameRecord, "makeNameRecord");
 function findSubArray(i, e) {
-  var t = i.length;
-  var r = e.length - t + 1;
+  var length = i.length;
+  var r = e.length - length + 1;
   e: for (var a = 0; a < r; a++)
     for (; a < r; a++) {
-      for (var s = 0; s < t; s++) if (e[a + s] !== i[s]) continue e;
+      for (var s = 0; s < length; s++) if (e[a + s] !== i[s]) continue e;
       return a;
     }
   return -1;
@@ -134,7 +134,7 @@ function addStringToPool(i, e) {
   var t = findSubArray(i, e);
   if (t < 0) {
     t = e.length;
-    for (var r = 0, a = i.length; r < a; ++r) e.push(i[r]);
+    for (var r = 0, length = i.length; r < length; ++r) e.push(i[r]);
   }
   return t;
 }

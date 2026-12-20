@@ -13,9 +13,9 @@ var MuteUser = class extends DefaultActionType {
   readIntParamsFromForm() {
     return [this._slider.value];
   }
-  onEditStart(e) {
-    this._messageTextInput.text = e.stringParam;
-    this._slider.value = e.intParams[0] ?? 1;
+  onEditStart(triggerable) {
+    this._messageTextInput.text = triggerable.stringParam;
+    this._slider.value = triggerable.intParams[0] ?? 1;
   }
   get inputMode() {
     return DefaultActionType.INPUTS_TYPE_UI_BUILDER;
@@ -27,10 +27,10 @@ var MuteUser = class extends DefaultActionType {
     }
     return null;
   }
-  buildInputs(e, t, r) {
-    this._messageTextInput = e.createTextInput(new TextInputParam("", 100));
-    let a = e.createSection("${wiredfurni.params.message}", this._messageTextInput);
-    this._slider = e.createSliderSection(
+  buildInputs(presetManager, wiredStyle, wiredUIBuilder) {
+    this._messageTextInput = presetManager.createTextInput(new TextInputParam("", 100));
+    let section = presetManager.createSection("${wiredfurni.params.message}", this._messageTextInput);
+    this._slider = presetManager.createSliderSection(
       "wiredfurni.params.length.minutes",
       "minutes",
       SliderSection.CONVERTER_ECHO,
@@ -39,6 +39,6 @@ var MuteUser = class extends DefaultActionType {
       1,
     );
     this._slider.value = 1;
-    r.addElements(a, this._slider);
+    wiredUIBuilder.addElements(section, this._slider);
   }
 };

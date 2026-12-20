@@ -1,6 +1,6 @@
 var InstantMessageEventHandler = class {
-  constructor(e) {
-    this._component = e;
+  constructor(component) {
+    this._component = component;
     this._component?.addMessageEvent(new ConsoleMessageHistoryEvent(this.onConsoleHistory));
     this._component?.addMessageEvent(new NewConsoleMessageEvent(this.onInstantMessage));
     this._component?.addMessageEvent(new RoomInviteEvent(this.onRoomInvite));
@@ -15,18 +15,18 @@ var InstantMessageEventHandler = class {
     return this._component == null;
   }
   onConsoleHistory = __name((e) => {
-    let t = e.getParser();
-    for (let r of t.historyFragment)
-      if (r.senderId === t.chatId) {
-        this._component?.instantMessageRegistry.addItem(t.chatId, r.senderName, r.message);
+    let parser = e.getParser();
+    for (let r of parser.historyFragment)
+      if (r.senderId === parser.chatId) {
+        this._component?.instantMessageRegistry.addItem(parser.chatId, r.senderName, r.message);
       }
   }, "onConsoleHistory");
   onInstantMessage = __name((e) => {
-    let t = e.getParser();
-    this._component?.instantMessageRegistry.addItem(t.chatId, t.senderName, t.messageText);
+    let parser = e.getParser();
+    this._component?.instantMessageRegistry.addItem(parser.chatId, parser.senderName, parser.messageText);
   }, "onInstantMessage");
   onRoomInvite = __name((e) => {
-    let t = e.getParser();
-    this._component?.instantMessageRegistry.addItem(t.senderId, "", t.messageText);
+    let parser = e.getParser();
+    this._component?.instantMessageRegistry.addItem(parser.senderId, "", parser.messageText);
   }, "onRoomInvite");
 };

@@ -7,22 +7,22 @@ var ObjectLogicBase = class {
   get eventDispatcher() {
     return this._events;
   }
-  set eventDispatcher(e) {
-    this._events = e;
+  set eventDispatcher(events) {
+    this._events = events;
   }
   get object() {
     return this._object;
   }
-  set object(e) {
-    if (this._object !== e) {
+  set object(object) {
+    if (this._object !== object) {
       if (this._object != null) {
         this._object.setEventHandler(null);
       }
-      if (e == null) {
+      if (object == null) {
         this.dispose();
         this._object = null;
       } else {
-        this._object = e;
+        this._object = object;
         this._object.setEventHandler(this);
       }
     }
@@ -41,16 +41,16 @@ var ObjectLogicBase = class {
   dispose() {
     this._object = null;
   }
-  mouseEvent(e, t) {}
+  mouseEvent(roomSpriteMouseEvent, roomGeometry) {}
   initialize(e) {}
   update(e) {}
-  processUpdateMessage(e) {
-    if (e != null && this._object != null) {
-      if (e.loc != null) {
-        this._object.setLocation(e.loc);
+  processUpdateMessage(roomObjectUpdateMessage) {
+    if (roomObjectUpdateMessage != null && this._object != null) {
+      if (roomObjectUpdateMessage.loc != null) {
+        this._object.setLocation(roomObjectUpdateMessage.loc);
       }
-      if (e.dir != null) {
-        this._object.setDirection(e.dir);
+      if (roomObjectUpdateMessage.dir != null) {
+        this._object.setDirection(roomObjectUpdateMessage.dir);
       }
     }
   }

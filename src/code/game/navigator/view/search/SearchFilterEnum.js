@@ -10,8 +10,8 @@ var SearchFilterEnum = class SearchFilterEnum {
   static ANYTHING = 5;
   static FILTER_PREFIX = ["", "owner:", "roomname:", "tag:", "group:", ""];
   static filterInInput(e) {
-    for (let t = 1; t < SearchFilterEnum.FILTER_PREFIX.length; t++)
-      if (e.indexOf(SearchFilterEnum.FILTER_PREFIX[t]) === 0) return t;
+    for (let i = 1; i < SearchFilterEnum.FILTER_PREFIX.length; i++)
+      if (e.indexOf(SearchFilterEnum.FILTER_PREFIX[i]) === 0) return i;
     return SearchFilterEnum.DEFAULT;
   }
 };

@@ -3,34 +3,34 @@ var PollWidget = class extends RoomWidgetBase {
     __name(this, "PollWidget");
   }
   _pollSessions;
-  constructor(e, t, r = null, a = null) {
-    super(e, t, r, a);
+  constructor(roomWidgetHandler, windowManagerComponent, assetLibraryCollection = null, localizationManager = null) {
+    super(roomWidgetHandler, windowManagerComponent, assetLibraryCollection, localizationManager);
     this._pollSessions = new HabboMap();
   }
   dispose() {
     if (!this.disposed) {
       if (this._pollSessions != null) {
-        let e = this._pollSessions.length;
-        for (let t = 0; t < e; t += 1) (this._pollSessions.getWithIndex(0) ?? null)?.dispose();
+        let length = this._pollSessions.length;
+        for (let i = 0; i < length; i += 1) (this._pollSessions.getWithIndex(0) ?? null)?.dispose();
         this._pollSessions.dispose();
         this._pollSessions = null;
       }
       super.dispose();
     }
   }
-  registerUpdateEvents(e) {
-    if (e != null) {
-      e.addEventListener?.(RoomWidgetPollUpdateEvent.OFFER, this.showPollOffer);
-      e.addEventListener?.(RoomWidgetPollUpdateEvent.ERROR, this.showPollError);
-      e.addEventListener?.(RoomWidgetPollUpdateEvent.CONTENT, this.showPollContent);
-      super.registerUpdateEvents(e);
+  registerUpdateEvents(eventDispatcher) {
+    if (eventDispatcher != null) {
+      eventDispatcher.addEventListener?.(RoomWidgetPollUpdateEvent.OFFER, this.showPollOffer);
+      eventDispatcher.addEventListener?.(RoomWidgetPollUpdateEvent.ERROR, this.showPollError);
+      eventDispatcher.addEventListener?.(RoomWidgetPollUpdateEvent.CONTENT, this.showPollContent);
+      super.registerUpdateEvents(eventDispatcher);
     }
   }
-  unregisterUpdateEvents(e) {
-    if (e != null) {
-      e.removeEventListener?.(RoomWidgetPollUpdateEvent.OFFER, this.showPollOffer);
-      e.removeEventListener?.(RoomWidgetPollUpdateEvent.ERROR, this.showPollError);
-      e.removeEventListener?.(RoomWidgetPollUpdateEvent.CONTENT, this.showPollContent);
+  unregisterUpdateEvents(eventDispatcher) {
+    if (eventDispatcher != null) {
+      eventDispatcher.removeEventListener?.(RoomWidgetPollUpdateEvent.OFFER, this.showPollOffer);
+      eventDispatcher.removeEventListener?.(RoomWidgetPollUpdateEvent.ERROR, this.showPollError);
+      eventDispatcher.removeEventListener?.(RoomWidgetPollUpdateEvent.CONTENT, this.showPollContent);
     }
   }
   showPollOffer = __name((e) => {
@@ -52,21 +52,21 @@ var PollWidget = class extends RoomWidgetBase {
   showPollContent = __name((e) => {
     let t = e;
     if (t == null) return;
-    let r = this._pollSessions?.getValue(t.id) ?? null;
-    r?.showContent(t.startMessage, t.endMessage, t.questionArray ?? [], t.npsPoll);
+    let value = this._pollSessions?.getValue(t.id) ?? null;
+    value?.showContent(t.startMessage, t.endMessage, t.questionArray ?? [], t.npsPoll);
   }, "showPollContent");
   pollFinished(e) {
-    let t = this._pollSessions?.getValue(e) ?? null;
-    if (t != null) {
-      t.showThanks();
-      t.dispose();
+    let value = this._pollSessions?.getValue(e) ?? null;
+    if (value != null) {
+      value.showThanks();
+      value.dispose();
       this._pollSessions?.remove(e);
     }
   }
   pollCancelled(e) {
-    let t = this._pollSessions?.getValue(e) ?? null;
-    if (t != null) {
-      t.dispose();
+    let value = this._pollSessions?.getValue(e) ?? null;
+    if (value != null) {
+      value.dispose();
       this._pollSessions?.remove(e);
     }
   }

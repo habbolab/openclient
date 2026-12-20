@@ -13,8 +13,8 @@ var SelfDonationResultMessageParser = class {
     this._resultCode = -1;
     return true;
   }
-  parse(e) {
-    this._resultCode = e.readInteger();
+  parse(wrapper) {
+    this._resultCode = wrapper.readInteger();
     return true;
   }
 };

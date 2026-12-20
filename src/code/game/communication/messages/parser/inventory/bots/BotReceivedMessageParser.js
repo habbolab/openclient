@@ -7,9 +7,9 @@ var BotReceivedMessageParser = class {
   flush() {
     return true;
   }
-  parse(e) {
-    this._boughtAsGift = e.readBoolean();
-    this._item = new BotData(e);
+  parse(wrapper) {
+    this._boughtAsGift = wrapper.readBoolean();
+    this._item = new BotData(wrapper);
     return true;
   }
   get boughtAsGift() {

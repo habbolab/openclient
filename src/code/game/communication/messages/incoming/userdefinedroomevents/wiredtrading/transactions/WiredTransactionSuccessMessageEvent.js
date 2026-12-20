@@ -2,8 +2,8 @@ var WiredTransactionSuccessMessageEvent = class extends CoreMessageEvent {
   static {
     __name(this, "WiredTransactionSuccessMessageEvent");
   }
-  constructor(e) {
-    super(e, WiredTransactionSuccessMessageParser);
+  constructor(callback) {
+    super(callback, WiredTransactionSuccessMessageParser);
   }
   getParser() {
     return this._parser;

@@ -10,8 +10,8 @@ var NftTransferFeeMessageEventParser = class {
     this._transferFee = 0;
     return true;
   }
-  parse(e) {
-    this._transferFee = e.readInteger();
+  parse(wrapper) {
+    this._transferFee = wrapper.readInteger();
     return true;
   }
 };

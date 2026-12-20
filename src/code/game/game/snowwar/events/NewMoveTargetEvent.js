@@ -1,7 +1,7 @@
 var NewMoveTargetEvent = class extends SnowWarGameEvent {
-  constructor(t, r, a) {
+  constructor(humanGameObject, r, a) {
     super();
-    this._humanGameObject = t;
+    this._humanGameObject = humanGameObject;
     this._x = r;
     this._y = a;
   }
@@ -12,7 +12,7 @@ var NewMoveTargetEvent = class extends SnowWarGameEvent {
     super.dispose();
     this._humanGameObject = null;
   }
-  apply(t) {
+  apply(synchronizedGameStage) {
     this._humanGameObject?.changeMoveTarget(this._x, this._y);
   }
   get humanGameObject() {

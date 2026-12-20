@@ -13,39 +13,43 @@ var CalendarBackgroundRenderer = class {
       this._disposed = true;
     }
   }
-  initializeImageChain(e) {
-    this._images = e;
+  initializeImageChain(images) {
+    this._images = images;
   }
   getSlice(e, t) {
     if (this._disposed || this._images == null || this._images.length === 0) return new BitmapData(1, 1);
-    let r = new BitmapData(t, this._images[0].height, false, 0);
+    let bitmapData = new BitmapData(t, this._images[0].height, false, 0);
     let a = 0;
     for (; a < t;) {
       let s = e + a;
-      let o = this.getImageIndexForOffset(s);
-      if (o < 0) {
+      let imageIndexForOffset = this.getImageIndexForOffset(s);
+      if (imageIndexForOffset < 0) {
         a += -e;
         if (e >= 0) return new BitmapData(1, 1);
         continue;
       }
-      let d = this._images[o];
-      let c = this.getRelativeXForOffset(s);
-      if (d.width > c + t - a) {
-        r.copyPixels(d, new FlashRectangle(c, 0, t - a, d.height), new FlashPoint(a, 0));
+      let d = this._images[imageIndexForOffset];
+      let relativeXForOffset = this.getRelativeXForOffset(s);
+      if (d.width > relativeXForOffset + t - a) {
+        bitmapData.copyPixels(d, new FlashRectangle(relativeXForOffset, 0, t - a, d.height), new FlashPoint(a, 0));
         a = t;
       } else {
-        r.copyPixels(d, new FlashRectangle(c, 0, d.width - c, d.height), new FlashPoint(a, 0));
-        a += d.width - c;
+        bitmapData.copyPixels(
+          d,
+          new FlashRectangle(relativeXForOffset, 0, d.width - relativeXForOffset, d.height),
+          new FlashPoint(a, 0),
+        );
+        a += d.width - relativeXForOffset;
       }
     }
-    return r;
+    return bitmapData;
   }
   getImageIndexForOffset(e) {
     let t = 0;
-    for (let r = 0; r < (this._images?.length ?? 0); r++) {
-      let a = this._images?.[r];
+    for (let i = 0; i < (this._images?.length ?? 0); i++) {
+      let a = this._images?.[i];
       if (a != null) {
-        if (t <= e && e < t + a.width) return r;
+        if (t <= e && e < t + a.width) return i;
         t += a.width;
       }
     }
@@ -53,8 +57,8 @@ var CalendarBackgroundRenderer = class {
   }
   getRelativeXForOffset(e) {
     let t = 0;
-    for (let r = 0; r < (this._images?.length ?? 0); r++) {
-      let a = this._images?.[r];
+    for (let i = 0; i < (this._images?.length ?? 0); i++) {
+      let a = this._images?.[i];
       if (a != null) {
         if (t <= e && e < t + a.width) return e - t;
         t += a.width;

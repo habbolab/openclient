@@ -3,8 +3,8 @@ var TotalLeaderboardTable = class extends LeaderboardTable {
     __name(this, "TotalLeaderboardTable");
   }
   _ownEntry = null;
-  constructor(e) {
-    super(e);
+  constructor(snowWarEngine) {
+    super(snowWarEngine);
     this._viewSize -= 1;
   }
   dispose() {
@@ -19,11 +19,11 @@ var TotalLeaderboardTable = class extends LeaderboardTable {
     return new Game2GetTotalLeaderboardComposer(e, t, r, this._viewSize, this._windowSize);
   }
   getVisibleEntries() {
-    let e = super.getVisibleEntries();
+    let visibleEntries = super.getVisibleEntries();
     if (this._ownEntry != null) {
-      e.push(this._ownEntry);
+      visibleEntries.push(this._ownEntry);
     }
-    return e;
+    return visibleEntries;
   }
   initializeList() {
     this._currentIndex = 0;

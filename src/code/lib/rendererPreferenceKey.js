@@ -12,17 +12,17 @@ async function initializeGraphicsApplication(i, e = readRendererPreference(), t)
   let a = [e, e === "webgl" ? "webgpu" : "webgl", "canvas"];
   let s = [];
   for (let d of a) {
-    let c = new ApplicationExport();
+    let applicationExport = new ApplicationExport();
     try {
-      await c.init({ ...r, preference: [d] });
-    } catch (f) {
-      c.renderer?.destroy();
-      c.stage.destroy({ children: true });
-      s.push(`${rendererBackendLabels[d]}: ${graphicsErrorMessage(f)}`);
+      await applicationExport.init({ ...r, preference: [d] });
+    } catch (error) {
+      applicationExport.renderer?.destroy();
+      applicationExport.stage.destroy({ children: true });
+      s.push(`${rendererBackendLabels[d]}: ${graphicsErrorMessage(error)}`);
       continue;
     }
-    installRendererSettings(c, e, t);
-    return c;
+    installRendererSettings(applicationExport, e, t);
+    return applicationExport;
   }
   let o = await describeUnavailableRenderer(e, i);
   throw new Error(

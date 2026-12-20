@@ -1,28 +1,28 @@
 var TagRenderer = class {
-  constructor(e, t = null) {
-    this._navigator = e;
-    this._tagClickCallback = t;
+  constructor(navigator, tagClickCallback = null) {
+    this._navigator = navigator;
+    this._tagClickCallback = tagClickCallback;
   }
   static {
     __name(this, "TagRenderer");
   }
   _tagClickCallback;
   _useHashTags = false;
-  set useHashTags(e) {
-    this._useHashTags = e;
+  set useHashTags(useHashTags) {
+    this._useHashTags = useHashTags;
   }
   dispose() {
     this._navigator = null;
     this._tagClickCallback = null;
   }
   refreshTags(e, t) {
-    let r = e.findChildByName("tags");
-    if (r == null) return;
-    for (let s = 0; s < 4; s++) this.refreshTag(r, s, t[s]);
-    let a = e.width - r.x;
-    NavigatorUtil.layoutChildrenInArea(r, a, 14);
-    r.height = NavigatorUtil.getLowestPoint(r);
-    r.visible = t.length > 0;
+    let childByName = e.findChildByName("tags");
+    if (childByName == null) return;
+    for (let i = 0; i < 4; i++) this.refreshTag(childByName, i, t[i]);
+    let a = e.width - childByName.x;
+    NavigatorUtil.layoutChildrenInArea(childByName, a, 14);
+    childByName.height = NavigatorUtil.getLowestPoint(childByName);
+    childByName.visible = t.length > 0;
   }
   refreshTag(e, t, r) {
     let a = `tag.${t}`;
@@ -40,11 +40,11 @@ var TagRenderer = class {
       e.addChild(s);
       s.procedure = this.tagProcedure;
     }
-    let o = s.findChildByName("txt");
-    if (o != null) {
-      o.text = `${this._useHashTags ? "#" : ""}${r}`;
-      o.width = o.textWidth + 5;
-      s.width = o.width + 3;
+    let childByName = s.findChildByName("txt");
+    if (childByName != null) {
+      childByName.text = `${this._useHashTags ? "#" : ""}${r}`;
+      childByName.width = childByName.textWidth + 5;
+      s.width = childByName.width + 3;
       this.refreshTagBg(s, false);
       s.visible = true;
     }
@@ -61,21 +61,21 @@ var TagRenderer = class {
       if (t.type === WindowMouseEvent.OVER) this.refreshTagBg(a, true);
       else if (t.type === WindowMouseEvent.OUT) this.refreshTagBg(a, false);
       else if (t.type === WindowMouseEvent.CLICK) {
-        let s = a.findChildByName("txt");
-        let o = s == null ? "" : this._useHashTags ? s.text.substring(1) : s.text;
+        let childByName = a.findChildByName("txt");
+        let o = childByName == null ? "" : this._useHashTags ? childByName.text.substring(1) : childByName.text;
         this._navigator?.performTagSearch(o);
         this._tagClickCallback?.();
       }
     }
   }, "tagProcedure");
   refreshBgPiece(e, t, r) {
-    let a = e.findChildByName(`bg_${t}`);
-    if (a == null || a.tags[0] === `${r}`) return;
-    a.tags.splice(0, a.tags.length);
-    a.tags.push(`${r}`);
+    let childByName = e.findChildByName(`bg_${t}`);
+    if (childByName == null || childByName.tags[0] === `${r}`) return;
+    childByName.tags.splice(0, childByName.tags.length);
+    childByName.tags.push(`${r}`);
     let s = `tag_${t}${r ? "_reactive" : ""}`;
-    a.bitmap = this._navigator?.getButtonImage(s) ?? null;
-    a.disposesBitmap = false;
-    a.invalidate();
+    childByName.bitmap = this._navigator?.getButtonImage(s) ?? null;
+    childByName.disposesBitmap = false;
+    childByName.invalidate();
   }
 };

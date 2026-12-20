@@ -1,13 +1,22 @@
 var GlowFilter = class {
-  constructor(e = 16711680, t = 1, r = 6, a = 6, s = 2, o = 1, d = false, c = false) {
-    this.color = e;
-    this.alpha = t;
-    this.blurX = r;
-    this.blurY = a;
-    this.strength = s;
-    this.quality = o;
-    this.inner = d;
-    this.knockout = c;
+  constructor(
+    color = 16711680,
+    alpha = 1,
+    blurX = 6,
+    blurY = 6,
+    strength = 2,
+    quality = 1,
+    inner = false,
+    knockout = false,
+  ) {
+    this.color = color;
+    this.alpha = alpha;
+    this.blurX = blurX;
+    this.blurY = blurY;
+    this.strength = strength;
+    this.quality = quality;
+    this.inner = inner;
+    this.knockout = knockout;
   }
   static {
     __name(this, "GlowFilter");

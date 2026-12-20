@@ -21,13 +21,13 @@ var InfoStandUserView = class InfoStandUserView {
   _wornCollectibles = null;
   _lastMottoChangeTime = 0;
   _profileLink = null;
-  constructor(e, t) {
-    this._widget = e;
+  constructor(widget, t) {
+    this._widget = widget;
     this.createWindow(t);
     if (this._border != null) {
-      this._wornCollectibles = new InfoStandWornCollectiblesView(e, this._border);
+      this._wornCollectibles = new InfoStandWornCollectiblesView(widget, this._border);
     }
-    this._tagRenderer = new TagListRenderer(e, this.onTagSelected);
+    this._tagRenderer = new TagListRenderer(widget, this.onTagSelected);
   }
   dispose() {
     this.closeWornCollectibles();
@@ -55,134 +55,134 @@ var InfoStandUserView = class InfoStandUserView {
       this._profileLink.procedure = this.onProfileLink;
       this._profileLink.visible = true;
     }
-    let t = this._profileLink.findChildByName("name_text");
-    if (t != null) {
-      t.text = e;
-      t.visible = true;
+    let childByName = this._profileLink.findChildByName("name_text");
+    if (childByName != null) {
+      childByName.text = e;
+      childByName.visible = true;
     }
   }
   set realName(e) {
-    let t = this._infostandElementList?.getListItemByName("realname_text");
-    if (!(t == null || this._widget == null)) {
+    let listItemByName = this._infostandElementList?.getListItemByName("realname_text");
+    if (!(listItemByName == null || this._widget == null)) {
       if (e.length === 0) {
-        t.text = "";
+        listItemByName.text = "";
       } else {
         this._widget.localizations?.registerParameter("infostand.text.realname", "realname", e);
-        t.text = this._widget.localizations?.getLocalization("infostand.text.realname") ?? "";
+        listItemByName.text = this._widget.localizations?.getLocalization("infostand.text.realname") ?? "";
       }
-      t.height = t.textHeight + this.ITEM_SPACER;
-      t.visible = e.length > 0;
+      listItemByName.height = listItemByName.textHeight + this.ITEM_SPACER;
+      listItemByName.visible = e.length > 0;
     }
   }
   set achievementScore(e) {
     if (!this._widget?.isActivityDisplayEnabled) return;
-    let t = this._infostandElementList?.getListItemByName("score_value");
-    if (t != null) {
-      t.text = String(e);
+    let listItemByName = this._infostandElementList?.getListItemByName("score_value");
+    if (listItemByName != null) {
+      listItemByName.text = String(e);
     }
   }
   set carryItem(e) {
-    let t = this._infostandElementList?.getListItemByName("handitem_txt");
-    let r = this._infostandElementList?.getListItemByName("handitem_spacer");
-    if (t == null || r == null || this._widget == null) return;
+    let listItemByName = this._infostandElementList?.getListItemByName("handitem_txt");
+    let listItemByName2 = this._infostandElementList?.getListItemByName("handitem_spacer");
+    if (listItemByName == null || listItemByName2 == null || this._widget == null) return;
     if (e > 0 && e < 999999) {
-      let o = this._widget.localizations?.getLocalization(`handitem${e}`, `handitem${e}`) ?? `handitem${e}`;
-      this._widget.localizations?.registerParameter("infostand.text.handitem", "item", o);
-      t.text = this._widget.localizations?.getLocalization("infostand.text.handitem") ?? "";
+      let localization = this._widget.localizations?.getLocalization(`handitem${e}`, `handitem${e}`) ?? `handitem${e}`;
+      this._widget.localizations?.registerParameter("infostand.text.handitem", "item", localization);
+      listItemByName.text = this._widget.localizations?.getLocalization("infostand.text.handitem") ?? "";
     }
-    t.height = t.textHeight + this.ITEM_SPACER;
-    let a = t.visible;
+    listItemByName.height = listItemByName.textHeight + this.ITEM_SPACER;
+    let visible = listItemByName.visible;
     let s = e > 0 && e < 999999;
-    t.visible = s;
-    r.visible = s;
-    if (s !== a) {
+    listItemByName.visible = s;
+    listItemByName2.visible = s;
+    if (s !== visible) {
       this._infostandElementList?.arrangeListItems();
     }
     this.updateWindow();
   }
   set xp(e) {
-    let t = this._infostandElementList?.getListItemByName("xp_text");
-    let r = this._infostandElementList?.getListItemByName("xp_spacer");
-    if (t == null || r == null || this._widget == null) return;
+    let listItemByName = this._infostandElementList?.getListItemByName("xp_text");
+    let listItemByName2 = this._infostandElementList?.getListItemByName("xp_spacer");
+    if (listItemByName == null || listItemByName2 == null || this._widget == null) return;
     this._widget.localizations?.registerParameter("infostand.text.xp", "xp", e.toString());
-    t.text = this._widget.localizations?.getLocalization("infostand.text.xp") ?? "";
-    t.height = t.textHeight + this.ITEM_SPACER;
-    let a = t.visible;
+    listItemByName.text = this._widget.localizations?.getLocalization("infostand.text.xp") ?? "";
+    listItemByName.height = listItemByName.textHeight + this.ITEM_SPACER;
+    let visible = listItemByName.visible;
     let s = e > 0;
-    t.visible = s;
-    r.visible = s;
-    if (s !== a) {
+    listItemByName.visible = s;
+    listItemByName2.visible = s;
+    if (s !== visible) {
       this._infostandElementList?.arrangeListItems();
     }
     this.updateWindow();
   }
   setFigure(e) {
-    let r = this._border?.findChildByName("avatar_image")?.widget;
-    if (r != null) {
-      r.figure = e;
+    let widget = this._border?.findChildByName("avatar_image")?.widget;
+    if (widget != null) {
+      widget.figure = e;
     }
   }
   setMotto(e, t) {
-    let r = this._infostandElementList?.getListItemByName("motto_container");
-    let a = r?.findChildByName("changemotto.image");
-    let s = r?.findChildByName("motto_text");
-    let o = this._infostandElementList?.getListItemByName("motto_spacer");
-    if (r == null || s == null || o == null || this._widget == null) return;
+    let listItemByName = this._infostandElementList?.getListItemByName("motto_container");
+    let childByName = listItemByName?.findChildByName("changemotto.image");
+    let childByName2 = listItemByName?.findChildByName("motto_text");
+    let listItemByName2 = this._infostandElementList?.getListItemByName("motto_spacer");
+    if (listItemByName == null || childByName2 == null || listItemByName2 == null || this._widget == null) return;
     let d = e ?? "";
     if (t) {
-      if (a != null) {
-        a.visible = true;
+      if (childByName != null) {
+        childByName.visible = true;
       }
       if (d === "") {
-        s.text = this._widget.localizations?.getLocalization("infostand.motto.change") ?? "";
-        s.textColor = this.MOTTO_EDITED_COLOR;
+        childByName2.text = this._widget.localizations?.getLocalization("infostand.motto.change") ?? "";
+        childByName2.textColor = this.MOTTO_EDITED_COLOR;
       } else {
-        s.text = d;
-        s.textColor = this.MOTTO_UNCHANGED_COLOR;
+        childByName2.text = d;
+        childByName2.textColor = this.MOTTO_UNCHANGED_COLOR;
       }
-      s.enable();
+      childByName2.enable();
     } else {
-      if (a != null) {
-        a.visible = false;
+      if (childByName != null) {
+        childByName.visible = false;
       }
-      s.text = d;
-      s.textColor = this.MOTTO_UNCHANGED_COLOR;
-      s.disable();
+      childByName2.text = d;
+      childByName2.textColor = this.MOTTO_UNCHANGED_COLOR;
+      childByName2.disable();
     }
     if (!(this._widget.config?.getBoolean("infostand.motto.change.enabled") ?? false)) {
-      s.disable();
+      childByName2.disable();
     }
-    s.height = Math.min(s.textHeight + this.ITEM_SPACER, this.MAX_MOTTO_HEIGHT);
-    s.height = Math.max(s.height, this.MIN_MOTTO_HEIGHT);
-    r.height = s.height + this.MOTTO_TEXT_OFFSET;
-    s.removeEventListener(WindowKeyboardEvent.WINDOW_EVENT_KEY_UP, this.onMottoKeyboard);
-    s.removeEventListener(WindowMouseEvent.CLICK, this.onMottoClicked);
+    childByName2.height = Math.min(childByName2.textHeight + this.ITEM_SPACER, this.MAX_MOTTO_HEIGHT);
+    childByName2.height = Math.max(childByName2.height, this.MIN_MOTTO_HEIGHT);
+    listItemByName.height = childByName2.height + this.MOTTO_TEXT_OFFSET;
+    childByName2.removeEventListener(WindowKeyboardEvent.WINDOW_EVENT_KEY_UP, this.onMottoKeyboard);
+    childByName2.removeEventListener(WindowMouseEvent.CLICK, this.onMottoClicked);
     if (t) {
-      s.addEventListener(WindowKeyboardEvent.WINDOW_EVENT_KEY_UP, this.onMottoKeyboard);
-      s.addEventListener(WindowMouseEvent.CLICK, this.onMottoClicked);
+      childByName2.addEventListener(WindowKeyboardEvent.WINDOW_EVENT_KEY_UP, this.onMottoKeyboard);
+      childByName2.addEventListener(WindowMouseEvent.CLICK, this.onMottoClicked);
     }
-    let c = s.text.toLowerCase().indexOf("crikey") >= 0;
-    let f = this._border?.findChildByName("sticker_croco");
+    let c = childByName2.text.toLowerCase().indexOf("crikey") >= 0;
+    let childByName3 = this._border?.findChildByName("sticker_croco");
     let l = this._border?.findChildByName("avatar_image");
-    if (f != null) {
-      f.visible = c;
+    if (childByName3 != null) {
+      childByName3.visible = c;
     }
     if (l != null) {
       l.visible = !c;
     }
     this.updateWindow();
   }
-  setBadge(e, t, r = null, a = false) {
-    let o = this._border?.findChildByName(`badge_${e}`)?.widget;
-    if (o != null) {
+  setBadge(e, t, selectedBadgeData = null, a = false) {
+    let widget = this._border?.findChildByName(`badge_${e}`)?.widget;
+    if (widget != null) {
       let d = this.isUncommonBadgeRarityEnabled();
-      o.badgeId = t;
-      o.glowColor =
-        r != null && BadgeRarity.isStandaloneTier(r.badgeRarityId, d)
-          ? BadgeRarity.getGlowColor(r.badgeRarityId, d)
+      widget.badgeId = t;
+      widget.glowColor =
+        selectedBadgeData != null && BadgeRarity.isStandaloneTier(selectedBadgeData.badgeRarityId, d)
+          ? BadgeRarity.getGlowColor(selectedBadgeData.badgeRarityId, d)
           : -1;
-      if (t != null && t !== "" && a && o.glowColor >= 0) {
-        o.playGlow(o.glowColor);
+      if (t != null && t !== "" && a && widget.glowColor >= 0) {
+        widget.playGlow(widget.glowColor);
       }
     }
   }
@@ -191,59 +191,59 @@ var InfoStandUserView = class InfoStandUserView {
   }
   clearBadges() {
     this.clearBadgeGlowEffects();
-    for (let e = 0; e < 5; e++) {
-      let r = this._border?.findChildByName(`badge_${e}`)?.widget;
-      if (r != null) {
-        r.badgeId = "";
+    for (let i = 0; i < 5; i++) {
+      let widget = this._border?.findChildByName(`badge_${i}`)?.widget;
+      if (widget != null) {
+        widget.badgeId = "";
       }
     }
   }
   clearGroupBadge() {
-    let t = this._border?.findChildByName("badge_group")?.widget;
-    if (t != null) {
-      t.badgeId = "";
+    let widget = this._border?.findChildByName("badge_group")?.widget;
+    if (widget != null) {
+      widget.badgeId = "";
     }
   }
   setGroupBadge(e) {
-    let r = this._border?.findChildByName("badge_group")?.widget;
-    if (r != null) {
-      r.badgeId = e;
+    let widget = this._border?.findChildByName("badge_group")?.widget;
+    if (widget != null) {
+      widget.badgeId = e;
     }
   }
-  update(e, t = true, r = false) {
+  update(roomWidgetUserInfoUpdateEvent, t = true, r = false) {
     if (!r) {
       this.clearBadges();
       this.clearGroupBadge();
-      this.setGroupBadge(e.groupBadgeId);
+      this.setGroupBadge(roomWidgetUserInfoUpdateEvent.groupBadgeId);
     }
-    this.updateInfo(e, t, !r);
+    this.updateInfo(roomWidgetUserInfoUpdateEvent, t, !r);
   }
-  setRelationshipStatuses(e) {
+  setRelationshipStatuses(map) {
     if (!(this._border == null || this._widget == null))
       for (let t of RelationshipStatusEnum.displayableStatuses) {
         let r = RelationshipStatusEnum.statusAsString(t);
-        let a = this._border.findChildByName(`relationship_${r}`);
-        let s = e.getValue(t);
-        if (a == null || s == null) {
-          if (a != null) {
-            a.visible = false;
+        let childByName = this._border.findChildByName(`relationship_${r}`);
+        let value = map.getValue(t);
+        if (childByName == null || value == null) {
+          if (childByName != null) {
+            childByName.visible = false;
           }
           continue;
         }
-        a.visible = s.friendCount > 0;
-        let o = this._border.findChildByName(`${r}_randomusername`);
-        if (o != null) {
-          o.caption = s.randomFriendName;
-          o.id = s.randomFriendId;
+        childByName.visible = value.friendCount > 0;
+        let childByName2 = this._border.findChildByName(`${r}_randomusername`);
+        if (childByName2 != null) {
+          childByName2.caption = value.randomFriendName;
+          childByName2.id = value.randomFriendId;
         }
-        let d = this._border.findChildByName(`${r}_others`);
-        if (d != null) {
-          d.visible = s.friendCount > 1;
+        let childByName3 = this._border.findChildByName(`${r}_others`);
+        if (childByName3 != null) {
+          childByName3.visible = value.friendCount > 1;
         }
         this._widget.localizations?.registerParameter(
           `infostand.relstatus.${r}.others`,
           "amount",
-          String(s.friendCount - 1),
+          String(value.friendCount - 1),
         );
       }
   }
@@ -257,8 +257,8 @@ var InfoStandUserView = class InfoStandUserView {
     }
   }
   createWindow(e) {
-    let t = this._widget?.assets?.getAssetByName("user_view");
-    this._window = this._widget?.windowManager?.buildFromXML(t?.content);
+    let assetByName = this._widget?.assets?.getAssetByName("user_view");
+    this._window = this._widget?.windowManager?.buildFromXML(assetByName?.content);
     if (this._window == null) throw new Error("Failed to construct window from XML!");
     this._border = this._window.getListItemByName("info_border");
     if (this._border != null) {
@@ -269,82 +269,83 @@ var InfoStandUserView = class InfoStandUserView {
           this._widget?.config?.getBoolean("relationship.status.enabled") ?? false;
       }
       for (let c of ["heart_randomusername", "smile_randomusername", "bobba_randomusername"]) {
-        let f = this._border.findChildByName(c);
-        if (f != null) {
-          f.procedure = this.onRelationshipUserNameLinkClicked;
+        let childByName = this._border.findChildByName(c);
+        if (childByName != null) {
+          childByName.procedure = this.onRelationshipUserNameLinkClicked;
         }
       }
     }
     this._window.name = e;
-    let r = this._border?.findChildByName("home_icon");
-    if (r != null) {
-      let f = this._widget?.assets?.getAssetByName("icon_home")?.content;
-      if (f != null) {
-        r.bitmap = new BitmapData(r.width, r.height, true, 0);
-        r.bitmap.copyPixels(f, f.rect, new FlashPoint(0, 0));
+    let childByName = this._border?.findChildByName("home_icon");
+    if (childByName != null) {
+      let content = this._widget?.assets?.getAssetByName("icon_home")?.content;
+      if (content != null) {
+        childByName.bitmap = new BitmapData(childByName.width, childByName.height, true, 0);
+        childByName.bitmap.copyPixels(content, content.rect, new FlashPoint(0, 0));
       }
       this._border?.findChildByName("home_icon")?.addEventListener(WindowMouseEvent.CLICK, this.onButtonClicked);
     }
     this._widget?.mainContainer.addChild(this._window);
     this._border?.findChildByTag("close")?.addEventListener(WindowMouseEvent.CLICK, this.onClose);
-    for (let c = 0; c < 5; c++) {
-      let f = this._border?.findChildByName(`badge_${c}`);
-      f?.addEventListener(WindowMouseEvent.OVER, this.showBadgeInfo);
-      f?.addEventListener(WindowMouseEvent.OUT, this.hideBadgeInfo);
+    for (let i = 0; i < 5; i++) {
+      let childByName = this._border?.findChildByName(`badge_${i}`);
+      childByName?.addEventListener(WindowMouseEvent.OVER, this.showBadgeInfo);
+      childByName?.addEventListener(WindowMouseEvent.OUT, this.hideBadgeInfo);
     }
-    let s = this._border?.findChildByName("badge_group");
-    s?.addEventListener(WindowMouseEvent.CLICK, this.selectGroupBadge);
-    s?.addEventListener(WindowMouseEvent.OVER, this.showGroupBadgeInfo);
-    s?.addEventListener(WindowMouseEvent.OUT, this.hideGroupBadgeInfo);
-    let o = this._border?.findChildByName("avatar_image_profile_link");
-    if (o != null) {
-      o.procedure = this.onProfileLink;
+    let childByName2 = this._border?.findChildByName("badge_group");
+    childByName2?.addEventListener(WindowMouseEvent.CLICK, this.selectGroupBadge);
+    childByName2?.addEventListener(WindowMouseEvent.OVER, this.showGroupBadgeInfo);
+    childByName2?.addEventListener(WindowMouseEvent.OUT, this.hideGroupBadgeInfo);
+    let childByName3 = this._border?.findChildByName("avatar_image_profile_link");
+    if (childByName3 != null) {
+      childByName3.procedure = this.onProfileLink;
     }
     let d = this._border?.findChildByName("badges_rank_region");
     if (d != null) {
       d.procedure = this.onBadgesRankClicked;
     }
     if (this._widget?.isActivityDisplayEnabled) {
-      let c = this._border?.findChildByName("score_spacer");
-      let f = this._border?.findChildByName("score_value");
-      let l = this._border?.findChildByName("score_text");
-      if (c != null) {
-        c.visible = true;
+      let childByName = this._border?.findChildByName("score_spacer");
+      let childByName2 = this._border?.findChildByName("score_value");
+      let childByName3 = this._border?.findChildByName("score_text");
+      if (childByName != null) {
+        childByName.visible = true;
       }
-      if (f != null) {
-        f.visible = true;
+      if (childByName2 != null) {
+        childByName2.visible = true;
       }
-      if (l != null) {
-        l.visible = true;
+      if (childByName3 != null) {
+        childByName3.visible = true;
       }
     }
   }
   createBadgeDetails() {
     if (this._badgeDetails != null) return;
-    let e = this._widget?.assets?.getAssetByName("badge_details");
+    let assetByName = this._widget?.assets?.getAssetByName("badge_details");
     if (
-      e != null &&
-      ((this._badgeDetails = this._widget?.windowManager?.buildFromXML(e.content)), this._badgeDetails == null)
+      assetByName != null &&
+      ((this._badgeDetails = this._widget?.windowManager?.buildFromXML(assetByName.content)),
+      this._badgeDetails == null)
     )
       throw new Error("Failed to construct window from XML!");
   }
-  populateBadgeDetails(e, t, r) {
+  populateBadgeDetails(e, t, selectedBadgeData) {
     this.createBadgeDetails();
-    let a = this._badgeDetails?.findChildByName("details_list");
-    let s = this._badgeDetails?.findChildByName("name");
-    let o = this._badgeDetails?.findChildByName("description");
+    let childByName = this._badgeDetails?.findChildByName("details_list");
+    let childByName2 = this._badgeDetails?.findChildByName("name");
+    let childByName3 = this._badgeDetails?.findChildByName("description");
     let d = this._badgeDetails?.findChildByName("rarity_tag");
     let c = this._badgeDetails?.findChildByName("rarity_border");
     let f = this._badgeDetails?.findChildByName("rarity");
     let l = this._badgeDetails?.findChildByName("owner_count");
-    if (s != null) {
-      s.text = e;
+    if (childByName2 != null) {
+      childByName2.text = e;
     }
-    if (o != null) {
-      o.visible = t !== "";
-      o.text = t;
+    if (childByName3 != null) {
+      childByName3.visible = t !== "";
+      childByName3.text = t;
     }
-    let b = r != null;
+    let b = selectedBadgeData != null;
     if (d != null) {
       d.visible = b;
     }
@@ -354,7 +355,7 @@ var InfoStandUserView = class InfoStandUserView {
     if (f != null) {
       f.text = "";
     }
-    if (b && r != null) {
+    if (b && selectedBadgeData != null) {
       let u = this.isUncommonBadgeRarityEnabled();
       if (f != null) {
         f.textColor = 16777215;
@@ -363,62 +364,68 @@ var InfoStandUserView = class InfoStandUserView {
             "badge.rarity.badge",
             "",
             "rarity",
-            this._widget?.localizations?.getLocalization(BadgeRarity.getLabelLocalizationKey(r.badgeRarityId, u)) ?? "",
+            this._widget?.localizations?.getLocalization(
+              BadgeRarity.getLabelLocalizationKey(selectedBadgeData.badgeRarityId, u),
+            ) ?? "",
           ) ?? "";
       }
       if (c != null && f != null) {
         c.text = f.text;
       }
       if (d != null) {
-        d.color = BadgeRarity.getWhiteBackgroundTagColor(r.badgeRarityId, u);
+        d.color = BadgeRarity.getWhiteBackgroundTagColor(selectedBadgeData.badgeRarityId, u);
       }
     }
-    let _ = r != null && BadgeLeaderboardUtil.shouldShowOwnerCount(r.ownerCount);
+    let _ = selectedBadgeData != null && BadgeLeaderboardUtil.shouldShowOwnerCount(selectedBadgeData.ownerCount);
     if (l != null) {
       l.visible = _;
       l.text = "";
-      if (_ && r != null) {
+      if (_ && selectedBadgeData != null) {
         l.text =
           this._widget?.localizations?.getLocalizationWithParams(
             "badge.owner_count",
             "",
             "count",
-            BadgeLeaderboardUtil.formatOwnerCount(r.ownerCount),
+            BadgeLeaderboardUtil.formatOwnerCount(selectedBadgeData.ownerCount),
           ) ?? "";
       }
     }
-    if (a != null && this._badgeDetails != null) {
-      a.arrangeListItems();
-      this._badgeDetails.height = a.y + a.height + 6;
+    if (childByName != null && this._badgeDetails != null) {
+      childByName.arrangeListItems();
+      this._badgeDetails.height = childByName.y + childByName.height + 6;
     }
   }
   disposeBadgeDetails() {
     this._badgeDetails?.dispose();
     this._badgeDetails = null;
   }
-  updateInfo(e, t = true, r = true) {
-    this.name = e.name;
-    this.setMotto(e.motto, e.type === RoomWidgetUserInfoUpdateEvent.OWN_USER);
-    this.achievementScore = e.achievementScore;
-    this.badgesRank = e.badgesRank;
-    this.carryItem = e.carryItem;
-    this.xp = e.xp;
-    this.setFigure(e.figure);
-    this.updateWornCollectibles(e.userRoomId);
+  updateInfo(roomWidgetUserInfoUpdateEvent, t = true, r = true) {
+    this.name = roomWidgetUserInfoUpdateEvent.name;
+    this.setMotto(
+      roomWidgetUserInfoUpdateEvent.motto,
+      roomWidgetUserInfoUpdateEvent.type === RoomWidgetUserInfoUpdateEvent.OWN_USER,
+    );
+    this.achievementScore = roomWidgetUserInfoUpdateEvent.achievementScore;
+    this.badgesRank = roomWidgetUserInfoUpdateEvent.badgesRank;
+    this.carryItem = roomWidgetUserInfoUpdateEvent.carryItem;
+    this.xp = roomWidgetUserInfoUpdateEvent.xp;
+    this.setFigure(roomWidgetUserInfoUpdateEvent.figure);
+    this.updateWornCollectibles(roomWidgetUserInfoUpdateEvent.userRoomId);
     if (r) {
-      this.updateBadges(e.badges, e.selectedBadges, t);
+      this.updateBadges(roomWidgetUserInfoUpdateEvent.badges, roomWidgetUserInfoUpdateEvent.selectedBadges, t);
     }
   }
   updateWornCollectibles(e) {
-    let t = this._widget?.handlerContainer;
-    let r = t?.roomSession?.userDataManager.getUserDataByIndex(e)?.collectibles;
+    let handlerContainer = this._widget?.handlerContainer;
+    let collectibles = handlerContainer?.roomSession?.userDataManager.getUserDataByIndex(e)?.collectibles;
     let a = [];
-    let s = r?.wornCollectibles.filter((o) => o.collectibleSerialNumber > 0) ?? [];
+    let s = collectibles?.wornCollectibles.filter((o) => o.collectibleSerialNumber > 0) ?? [];
     if (s.length > 0) {
-      let o = t?.sessionDataManager?.getFloorItemsDataByCategory(FurniCategory.FIGURE_PURCHASABLE_SET) ?? [];
+      let floorItemsDataByCategory =
+        handlerContainer?.sessionDataManager?.getFloorItemsDataByCategory(FurniCategory.FIGURE_PURCHASABLE_SET) ?? [];
       for (let d of s) {
         let c = String(d.collectibleSetId);
-        let f = o.find((l) => l.customParams.split(",").some((b) => b.trim() === c));
+        let f = floorItemsDataByCategory.find((l) => l.customParams.split(",").some((b) => b.trim() === c));
         if (!(f == null || a.some((l) => l.name === f.localizedName && l.serial === d.collectibleSerialNumber))) {
           a.push({
             furniId: f.id,
@@ -429,70 +436,73 @@ var InfoStandUserView = class InfoStandUserView {
         }
       }
     }
-    this._wornCollectibles?.update(r?.wornFigure ?? "", a);
+    this._wornCollectibles?.update(collectibles?.wornFigure ?? "", a);
   }
   closeWornCollectibles() {
     this._wornCollectibles?.close();
   }
   set badgesRank(e) {
-    let t = this._infostandElementList?.getListItemByName("badges_rank_spacer");
-    let r = this._infostandElementList?.getListItemByName("badges_rank_region");
-    let a = r?.getChildByName("badges_rank_text");
-    if (t == null || r == null || a == null) return;
+    let listItemByName = this._infostandElementList?.getListItemByName("badges_rank_spacer");
+    let listItemByName2 = this._infostandElementList?.getListItemByName("badges_rank_region");
+    let childByName = listItemByName2?.getChildByName("badges_rank_text");
+    if (listItemByName == null || listItemByName2 == null || childByName == null) return;
     let s = e >= 0;
-    let o = r.visible;
-    t.visible = s;
-    r.visible = s;
+    let visible = listItemByName2.visible;
+    listItemByName.visible = s;
+    listItemByName2.visible = s;
     if (s) {
-      a.text =
+      childByName.text =
         this._widget?.localizations?.getLocalizationWithParams("infostand.text.badges_rank", "", "rank", `#${e}`) ?? "";
     }
-    if (s !== o) {
+    if (s !== visible) {
       this._infostandElementList?.arrangeListItems();
     }
     this.updateWindow();
   }
   onTagSelected = __name((e) => {
-    let t = e.target;
-    if (t != null) {
-      this._widget?.messageListener?.processWidgetMessage(new RoomWidgetRoomTagSearchMessage(t.text));
+    let target = e.target;
+    if (target != null) {
+      this._widget?.messageListener?.processWidgetMessage(new RoomWidgetRoomTagSearchMessage(target.text));
     }
   }, "onTagSelected");
   onMottoKeyboard = __name((e) => {
-    let t = this._infostandElementList?.getListItemByName("motto_container");
-    let r = t?.findChildByName("motto_text");
-    if (!(t == null || r == null || this._widget == null)) {
+    let listItemByName = this._infostandElementList?.getListItemByName("motto_container");
+    let childByName = listItemByName?.findChildByName("motto_text");
+    if (!(listItemByName == null || childByName == null || this._widget == null)) {
       if (e.keyCode === Keyboard.ENTER) {
-        let a = getTimer();
-        let s = this._widget.localizations?.getLocalization("infostand.motto.change") ?? "";
-        if (a - this._lastMottoChangeTime > this.MOTTO_CHANGE_MIN_INTERVAL_MS && r.text !== s) {
-          this._widget.messageListener?.processWidgetMessage(new RoomWidgetChangeMottoMessage(r.text));
-          this._lastMottoChangeTime = a;
-          r.textColor = this.MOTTO_UNCHANGED_COLOR;
-          r.unfocus?.();
+        let timer = getTimer();
+        let localization = this._widget.localizations?.getLocalization("infostand.motto.change") ?? "";
+        if (
+          timer - this._lastMottoChangeTime > this.MOTTO_CHANGE_MIN_INTERVAL_MS &&
+          childByName.text !== localization
+        ) {
+          this._widget.messageListener?.processWidgetMessage(new RoomWidgetChangeMottoMessage(childByName.text));
+          this._lastMottoChangeTime = timer;
+          childByName.textColor = this.MOTTO_UNCHANGED_COLOR;
+          childByName.unfocus?.();
         }
-      } else r.textColor = this.MOTTO_EDITED_COLOR;
-      r.height = Math.min(r.textHeight + this.ITEM_SPACER, this.MAX_MOTTO_HEIGHT);
-      r.height = Math.max(r.height, this.MIN_MOTTO_HEIGHT);
-      t.height = r.height + this.MOTTO_TEXT_OFFSET;
+      } else childByName.textColor = this.MOTTO_EDITED_COLOR;
+      childByName.height = Math.min(childByName.textHeight + this.ITEM_SPACER, this.MAX_MOTTO_HEIGHT);
+      childByName.height = Math.max(childByName.height, this.MIN_MOTTO_HEIGHT);
+      listItemByName.height = childByName.height + this.MOTTO_TEXT_OFFSET;
     }
   }, "onMottoKeyboard");
   onMottoClicked = __name((e) => {
-    let t = this._infostandElementList?.getListItemByName("motto_container");
-    let r = t?.findChildByName("motto_text");
-    if (!(t == null || r == null || this._widget == null)) {
-      if (r.text === (this._widget.localizations?.getLocalization("infostand.motto.change") ?? "")) {
-        r.text = "";
+    let listItemByName = this._infostandElementList?.getListItemByName("motto_container");
+    let childByName = listItemByName?.findChildByName("motto_text");
+    if (!(listItemByName == null || childByName == null || this._widget == null)) {
+      if (childByName.text === (this._widget.localizations?.getLocalization("infostand.motto.change") ?? "")) {
+        childByName.text = "";
       }
-      r.textColor = this.MOTTO_EDITED_COLOR;
+      childByName.textColor = this.MOTTO_EDITED_COLOR;
     }
   }, "onMottoClicked");
   onButtonClicked = __name((e) => {
-    let t = e.target;
-    let r = this._widget?.userData?.userId ?? 0;
-    if (!(t == null || t.name !== "home_icon" || r <= 0)) {
+    let target = e.target;
+    let userId = this._widget?.userData?.userId ?? 0;
+    if (!(target == null || target.name !== "home_icon" || userId <= 0)) {
       this._widget?.messageListener?.processWidgetMessage(
-        new RoomWidgetUserActionMessage(RoomWidgetUserActionMessage.OPEN_HOME_PAGE, r),
+        new RoomWidgetUserActionMessage(RoomWidgetUserActionMessage.OPEN_HOME_PAGE, userId),
       );
       this._widget?.handlerContainer?.habboTracking?.trackEventLog?.(
         "InfoStand",
@@ -504,19 +514,19 @@ var InfoStandUserView = class InfoStandUserView {
   }, "onButtonClicked");
   onProfileLink = __name((e, t) => {
     if (e.type === WindowMouseEvent.CLICK) {
-      let r = this._widget?.userData?.userId ?? 0;
+      let userId = this._widget?.userData?.userId ?? 0;
       this._widget?.messageListener?.processWidgetMessage(
-        new RoomWidgetOpenProfileMessage(RoomWidgetOpenProfileMessage.OPEN_USER_PROFILE, r, "infoStand_userView"),
+        new RoomWidgetOpenProfileMessage(RoomWidgetOpenProfileMessage.OPEN_USER_PROFILE, userId, "infoStand_userView"),
       );
     }
     if (t.name === "profile_link" && this._profileLink != null) {
-      let r = this._profileLink.findChildByName("name_text");
-      if (r == null) return;
+      let childByName = this._profileLink.findChildByName("name_text");
+      if (childByName == null) return;
       if (e.type === WindowMouseEvent.OVER) {
-        r.textColor = InfoStandUserView.LINK_COLOR_ACTIONS_HOVER;
+        childByName.textColor = InfoStandUserView.LINK_COLOR_ACTIONS_HOVER;
       } else {
         if (e.type === WindowMouseEvent.OUT) {
-          r.textColor = InfoStandUserView.LINK_COLOR_ACTIONS_DEFAULT;
+          childByName.textColor = InfoStandUserView.LINK_COLOR_ACTIONS_DEFAULT;
         }
       }
     }
@@ -539,11 +549,11 @@ var InfoStandUserView = class InfoStandUserView {
   showGroupBadgeInfo = __name((e) => {
     if (this._widget?.userData == null || this._widget.userData.groupId < 0 || e.window == null) return;
     this.populateBadgeDetails(this._widget.userData.groupName, "", null);
-    let t = new FlashRectangle();
-    e.window.getGlobalRectangle(t);
+    let flashRectangle = new FlashRectangle();
+    e.window.getGlobalRectangle(flashRectangle);
     if (this._badgeDetails != null) {
-      this._badgeDetails.x = t.left - this._badgeDetails.width;
-      this._badgeDetails.y = t.top + (t.height - this._badgeDetails.height) / 2;
+      this._badgeDetails.x = flashRectangle.left - this._badgeDetails.width;
+      this._badgeDetails.y = flashRectangle.top + (flashRectangle.height - this._badgeDetails.height) / 2;
     }
   }, "showGroupBadgeInfo");
   hideGroupBadgeInfo = __name((e) => {
@@ -554,25 +564,25 @@ var InfoStandUserView = class InfoStandUserView {
     let t = Number(e.window.name.replace("badge_", ""));
     if (t < 0) return;
     let r = this._widget.userData.badges[t];
-    let a = this._widget.userData.getSelectedBadge(t);
-    let s = e.window.widget;
+    let selectedBadge = this._widget.userData.getSelectedBadge(t);
+    let widget = e.window.widget;
     if (typeof r != "string") return;
-    if (s != null && s.glowColor >= 0) {
-      s.playGlow(s.glowColor);
+    if (widget != null && widget.glowColor >= 0) {
+      widget.playGlow(widget.glowColor);
     }
     this.populateBadgeDetails(
       this._widget.localizations?.getBadgeName(r) ?? "",
       this._widget.localizations?.getBadgeDesc(r) ?? "",
-      a,
+      selectedBadge,
     );
     if (this._badgeDetails?.desktop != null) {
       this._badgeDetails.desktop.addChild(this._badgeDetails);
     }
-    let o = new FlashRectangle();
-    e.window.getGlobalRectangle(o);
+    let flashRectangle = new FlashRectangle();
+    e.window.getGlobalRectangle(flashRectangle);
     if (this._badgeDetails != null) {
-      this._badgeDetails.x = o.left - this._badgeDetails.width;
-      this._badgeDetails.y = o.top + (o.height - this._badgeDetails.height) / 2;
+      this._badgeDetails.x = flashRectangle.left - this._badgeDetails.width;
+      this._badgeDetails.y = flashRectangle.top + (flashRectangle.height - this._badgeDetails.height) / 2;
     }
   }, "showBadgeInfo");
   hideBadgeInfo = __name((e) => {
@@ -581,8 +591,8 @@ var InfoStandUserView = class InfoStandUserView {
   onBadgesRankClicked = __name((e, t) => {
     if (e.type !== WindowMouseEvent.CLICK || this._widget?.userData == null || this._widget.userData.badgesRank < 0)
       return;
-    let r = this._widget.handlerContainer?.roomEngine;
-    r?.context.createLinkEvent(
+    let roomEngine = this._widget.handlerContainer?.roomEngine;
+    roomEngine?.context.createLinkEvent(
       BadgeLeaderboardUtil.getLink(
         BadgeLeaderboardUtil.TOTAL_BADGES,
         BadgeLeaderboardUtil.DEFAULT_RARITY,
@@ -611,7 +621,7 @@ var InfoStandUserView = class InfoStandUserView {
       }
   }
   clearBadgeGlowEffects() {
-    for (let e = 0; e < 5; e++) this.getBadgeWidget(e)?.clearGlow();
+    for (let i = 0; i < 5; i++) this.getBadgeWidget(i)?.clearGlow();
   }
   getBadgeWidget(e) {
     return this._border?.findChildByName(`badge_${e}`)?.widget ?? null;

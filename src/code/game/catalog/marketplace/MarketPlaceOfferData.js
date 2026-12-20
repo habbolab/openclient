@@ -21,19 +21,33 @@ var MarketPlaceOfferData = class {
   _isUsed;
   _productCode;
   _nftFurniType;
-  constructor(e, t, r, a, s, o, d, c, f = -1, l = false, b = false, _ = null, u = 0) {
-    this._offerId = e;
-    this._furniId = t;
-    this._furniType = r;
-    this._extraData = a;
-    this._stuffData = s;
-    this._price = o;
-    this._status = d;
-    this._averagePrice = c;
-    this._offerCount = f;
-    this._isUsable = l;
-    this._isUsed = b;
-    this._productCode = _;
+  constructor(
+    offerId,
+    furniId,
+    furniType,
+    extraData,
+    stuffData,
+    price,
+    status,
+    averagePrice,
+    offerCount = -1,
+    isUsable = false,
+    isUsed = false,
+    productCode = null,
+    u = 0,
+  ) {
+    this._offerId = offerId;
+    this._furniId = furniId;
+    this._furniType = furniType;
+    this._extraData = extraData;
+    this._stuffData = stuffData;
+    this._price = price;
+    this._status = status;
+    this._averagePrice = averagePrice;
+    this._offerCount = offerCount;
+    this._isUsable = isUsable;
+    this._isUsed = isUsed;
+    this._productCode = productCode;
     this._nftFurniType = u | 0;
   }
   get isNft() {
@@ -53,8 +67,8 @@ var MarketPlaceOfferData = class {
   get offerId() {
     return this._offerId;
   }
-  set offerId(e) {
-    this._offerId = e;
+  set offerId(offerId) {
+    this._offerId = offerId;
   }
   get furniId() {
     return this._furniId;
@@ -71,8 +85,8 @@ var MarketPlaceOfferData = class {
   get price() {
     return this._price;
   }
-  set price(e) {
-    this._price = e;
+  set price(price) {
+    this._price = price;
   }
   get averagePrice() {
     return this._averagePrice;
@@ -80,12 +94,12 @@ var MarketPlaceOfferData = class {
   get image() {
     return this._image;
   }
-  set image(e) {
+  set image(image) {
     this._image?.dispose();
-    this._image = e;
+    this._image = image;
   }
-  set imageCallback(e) {
-    this._imageCallback = e;
+  set imageCallback(imageCallback) {
+    this._imageCallback = imageCallback;
   }
   get imageCallback() {
     return this._imageCallback;
@@ -96,20 +110,20 @@ var MarketPlaceOfferData = class {
   get timeLeftMinutes() {
     return this._timeLeftMinutes;
   }
-  set timeLeftMinutes(e) {
-    this._timeLeftMinutes = e;
+  set timeLeftMinutes(timeLeftMinutes) {
+    this._timeLeftMinutes = timeLeftMinutes;
   }
   get statusTime() {
     return this._statusTime;
   }
-  set statusTime(e) {
-    this._statusTime = e;
+  set statusTime(statusTime) {
+    this._statusTime = statusTime;
   }
   get offerCount() {
     return this._offerCount;
   }
-  set offerCount(e) {
-    this._offerCount = e;
+  set offerCount(offerCount) {
+    this._offerCount = offerCount;
   }
   get isUsable() {
     return this._isUsable;

@@ -10,8 +10,8 @@ var CommunityGoalHallOfFameMessageParser = class {
     this._data = null;
     return true;
   }
-  parse(e) {
-    this._data = new CommunityGoalHallOfFame(e);
+  parse(wrapper) {
+    this._data = new CommunityGoalHallOfFame(wrapper);
     return true;
   }
 };

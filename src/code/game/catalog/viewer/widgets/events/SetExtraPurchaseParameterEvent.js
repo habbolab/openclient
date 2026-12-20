@@ -1,7 +1,7 @@
 var SetExtraPurchaseParameterEvent = class extends CatalogWidgetEvent {
-  constructor(t, r = false, a = false) {
+  constructor(parameter, r = false, a = false) {
     super(CatalogWidgetEventEnum.SET_EXTRA_PARAMETER, r, a);
-    this._parameter = t;
+    this._parameter = parameter;
   }
   static {
     __name(this, "SetExtraPurchaseParameterEvent");

@@ -7,12 +7,12 @@ var BreedingPetInfo = class {
   _level;
   _figure;
   _owner;
-  constructor(e) {
-    this._webId = e.readInteger();
-    this._name = e.readString();
-    this._level = e.readInteger();
-    this._figure = e.readString();
-    this._owner = e.readString();
+  constructor(wrapper) {
+    this._webId = wrapper.readInteger();
+    this._name = wrapper.readString();
+    this._level = wrapper.readInteger();
+    this._figure = wrapper.readString();
+    this._owner = wrapper.readString();
   }
   dispose() {
     this._webId = 0;

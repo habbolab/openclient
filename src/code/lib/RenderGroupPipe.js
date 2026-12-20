@@ -11,8 +11,8 @@ var initRenderGroupPipe = __esm(() => {
     static {
       __name(this, "RenderGroupPipe");
     }
-    constructor(e) {
-      this._renderer = e;
+    constructor(renderer) {
+      this._renderer = renderer;
     }
     addRenderGroup(e, t) {
       if (e.isCachedAsTexture) {
@@ -42,14 +42,14 @@ var initRenderGroupPipe = __esm(() => {
       t.add(e);
     }
     _addRenderableCacheAsTexture(e, t) {
-      let r = e._batchableRenderGroup ?? (e._batchableRenderGroup = BigPool.get(BatchableSprite));
-      r.renderable = e.root;
-      r.transform = e.root.relativeGroupTransform;
-      r.texture = e.texture;
-      r.bounds = e._textureBounds;
+      let batchableRenderGroup = e._batchableRenderGroup ?? (e._batchableRenderGroup = BigPool.get(BatchableSprite));
+      batchableRenderGroup.renderable = e.root;
+      batchableRenderGroup.transform = e.root.relativeGroupTransform;
+      batchableRenderGroup.texture = e.texture;
+      batchableRenderGroup.bounds = e._textureBounds;
       t.add(e);
       this._renderer.renderPipes.blendMode.pushBlendMode(e, e.root.groupBlendMode, t);
-      this._renderer.renderPipes.batch.addToBatch(r, t);
+      this._renderer.renderPipes.batch.addToBatch(batchableRenderGroup, t);
       this._renderer.renderPipes.blendMode.popBlendMode(t);
     }
     _executeCacheAsTexture(e) {

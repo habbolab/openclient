@@ -6,8 +6,8 @@ var FurnitureRecolorableVisualization = class FurnitureRecolorableVisualization 
   _color = 16777215;
   updateModel(e) {
     let t = super.updateModel(e);
-    let r = this.object.getModel().getNumber(RoomObjectVariableEnum.FURNITURE_RECOLORABLE_COLOR);
-    this._color = Number.isNaN(r) ? 16777215 : r | 0;
+    let number = this.object.getModel().getNumber(RoomObjectVariableEnum.FURNITURE_RECOLORABLE_COLOR);
+    this._color = Number.isNaN(number) ? 16777215 : number | 0;
     return t;
   }
   getSpriteColor(e, t, r) {

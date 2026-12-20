@@ -19,21 +19,21 @@ var VariableFilter = class VariableFilter extends DefaultAddonType {
   readVariableIdsFromForm() {
     return [this._sortSelector.finalizeSelection, this._section3.finalizeSelection];
   }
-  onEditStart(e) {
-    let t = e.intParams;
-    let r = e.variableIds[0] ?? "";
-    let a = e.variableIds[1] ?? WiredVariable.NO_VARIABLE_ID;
-    let s = t[0] ?? 0;
-    let o = t[1] ?? 0;
-    let d = t[2] ?? 0;
-    let c = t[3] ?? 0;
-    this._sortSelector.init(e.wiredContext.roomVariablesList, r, this.variableType);
+  onEditStart(triggerable) {
+    let intParams = triggerable.intParams;
+    let r = triggerable.variableIds[0] ?? "";
+    let a = triggerable.variableIds[1] ?? WiredVariable.NO_VARIABLE_ID;
+    let s = intParams[0] ?? 0;
+    let o = intParams[1] ?? 0;
+    let d = intParams[2] ?? 0;
+    let c = intParams[3] ?? 0;
+    this._sortSelector.init(triggerable.wiredContext.roomVariablesList, r, this.variableType);
     if (d === 0) {
       a = WiredVariable.NO_VARIABLE_ID;
     } else {
       s = 1;
     }
-    this._section3.init(e.wiredContext.roomVariablesList, a, c, d, s);
+    this._section3.init(triggerable.wiredContext.roomVariablesList, a, c, d, s);
     this.initSortingDropdown(this._sortSelector.selected, o);
   }
   onEditInitialized() {
@@ -42,13 +42,25 @@ var VariableFilter = class VariableFilter extends DefaultAddonType {
   get inputMode() {
     return DefaultAddonType.INPUTS_TYPE_UI_BUILDER;
   }
-  buildInputs(e, t, r) {
-    this._sortSelector = e.createVariablePicker(VariableFilter.variableSelectionFilter, this.initSortingDropdown);
-    this._section1 = e.createSection(this.loc("wiredfurni.params.variables.variable_selection"), this._sortSelector);
-    this._sortByDropdown = e.createDropdown(new DropdownParam(this.l("variables.sort_by.caption"), []));
-    this._section2 = e.createSection(this.l("variables.sort_by"), this._sortByDropdown);
-    this._section3 = e.createValueOrVariableSection(0, this.mergedSourceOptions(0), this.l("setfilter"), 1, 1e3);
-    r.addElements(this._section1, this._section2, this._section3);
+  buildInputs(presetManager, wiredStyle, wiredUIBuilder) {
+    this._sortSelector = presetManager.createVariablePicker(
+      VariableFilter.variableSelectionFilter,
+      this.initSortingDropdown,
+    );
+    this._section1 = presetManager.createSection(
+      this.loc("wiredfurni.params.variables.variable_selection"),
+      this._sortSelector,
+    );
+    this._sortByDropdown = presetManager.createDropdown(new DropdownParam(this.l("variables.sort_by.caption"), []));
+    this._section2 = presetManager.createSection(this.l("variables.sort_by"), this._sortByDropdown);
+    this._section3 = presetManager.createValueOrVariableSection(
+      0,
+      this.mergedSourceOptions(0),
+      this.l("setfilter"),
+      1,
+      1e3,
+    );
+    wiredUIBuilder.addElements(this._section1, this._section2, this._section3);
   }
   mergedSelectionTitle(e) {
     return "wiredfurni.params.sources.merged.title.variables_reference";
@@ -91,7 +103,7 @@ var VariableFilter = class VariableFilter extends DefaultAddonType {
     }
     this._sortByDropdown.reinit(r, t);
   }, "initSortingDropdown");
-  static variableSelectionFilter(e) {
-    return e.hasValue || e.canReadCreationTime || e.canReadLastUpdateTime;
+  static variableSelectionFilter(wiredVariable) {
+    return wiredVariable.hasValue || wiredVariable.canReadCreationTime || wiredVariable.canReadLastUpdateTime;
   }
 };

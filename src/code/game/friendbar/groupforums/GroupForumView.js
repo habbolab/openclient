@@ -26,8 +26,8 @@ var GroupForumView = class GroupForumView {
   _currentPage = 1;
   _numOfPages = 1;
   _pageSize;
-  constructor(e) {
-    this._controller = e;
+  constructor(controller) {
+    this._controller = controller;
     this._pageSize = ThreadsListData.PAGE_SIZE;
   }
   get controller() {
@@ -44,9 +44,9 @@ var GroupForumView = class GroupForumView {
       this._controller = null;
     }
   }
-  openForumsList(e) {
+  openForumsList(forumsListData) {
     this.resetWindow();
-    this._forumsListData = e;
+    this._forumsListData = forumsListData;
     this._forumData = null;
     this._threadsListData = null;
     this._messagesListData = null;
@@ -57,29 +57,29 @@ var GroupForumView = class GroupForumView {
     this._listHeader.caption = this._controller.localizationManager.getLocalization(
       `groupforum.view.forums_list.${this._forumsListData.listCode}`,
     );
-    let t = this._window.findChildByName("top_part");
-    let r = t.findChildByName("group_icon");
-    if (r != null) {
-      r.visible = false;
+    let childByName = this._window.findChildByName("top_part");
+    let childByName2 = childByName.findChildByName("group_icon");
+    if (childByName2 != null) {
+      childByName2.visible = false;
     }
-    let a = t.findChildByName("header_icon");
-    if (a != null) {
-      a.visible = true;
-      a.assetUri = `forum_forum_list${this._forumsListData.listCode}`;
+    let childByName3 = childByName.findChildByName("header_icon");
+    if (childByName3 != null) {
+      childByName3.visible = true;
+      childByName3.assetUri = `forum_forum_list${this._forumsListData.listCode}`;
     }
-    let s = t.findChildByName("top_header_text");
+    let s = childByName.findChildByName("top_header_text");
     if (s != null) {
       s.text = this._controller.localizationManager.getLocalization(
         `groupforum.view.forums_header.${this._forumsListData.listCode}`,
       );
     }
-    let o = t.findChildByName("top_text");
+    let o = childByName.findChildByName("top_text");
     if (o != null) {
       o.text = this._controller.localizationManager.getLocalization(
         `groupforum.view.forums_description.${this._forumsListData.listCode}`,
       );
     }
-    let d = t.findChildByName("top_click_area");
+    let d = childByName.findChildByName("top_click_area");
     d?.removeEventListener(WindowMouseEvent.CLICK, this.onTopAreaClick);
     d?.disable();
     this.initCommonControls();
@@ -91,11 +91,11 @@ var GroupForumView = class GroupForumView {
   get isForumsListOpened() {
     return this._forumsListView != null;
   }
-  openThreadList(e, t, r) {
+  openThreadList(forumsListData, forumData, threadsListData) {
     this.resetWindow();
-    this._forumsListData = e;
-    this._forumData = t;
-    this._threadsListData = r;
+    this._forumsListData = forumsListData;
+    this._forumData = forumData;
+    this._threadsListData = threadsListData;
     this._messagesListData = null;
     this._numOfPages = this.calculateNumOfPagesAvailable(this._threadsListData.totalThreads);
     this._currentPage = Math.ceil(this._threadsListData.startIndex / ThreadsListData.PAGE_SIZE);
@@ -120,32 +120,38 @@ var GroupForumView = class GroupForumView {
     a.enable();
     this.initCommonControls();
   }
-  updateThread(e) {
-    this._threadListView?.updateElement(e);
+  updateThread(threadData) {
+    this._threadListView?.updateElement(threadData);
   }
-  updateMessage(e) {
-    this._messageListView?.updateElement(e);
+  updateMessage(messageData) {
+    this._messageListView?.updateElement(messageData);
   }
-  openMessagesList(e, t, r, a) {
+  openMessagesList(forumsListData, forumData, threadsListData, messagesListData) {
     this.resetWindow();
-    this._forumsListData = e;
-    this._forumData = t;
-    this._threadsListData = r;
-    this._messagesListData = a;
-    let s = a.threadId;
-    let o = this._threadsListData.threadsById.getValue(s) ?? null;
-    if (o == null) return;
-    this._numOfPages = this.calculateNumOfPagesAvailable(a.totalMessages);
-    this._currentPage = Math.ceil(a.startIndex / ThreadsListData.PAGE_SIZE);
-    this._listHeader.caption = o.header;
-    this._messageListView = new MessageListView(this, this._scrollableMessageList, this._forumData, o, a);
+    this._forumsListData = forumsListData;
+    this._forumData = forumData;
+    this._threadsListData = threadsListData;
+    this._messagesListData = messagesListData;
+    let threadId = messagesListData.threadId;
+    let value = this._threadsListData.threadsById.getValue(threadId) ?? null;
+    if (value == null) return;
+    this._numOfPages = this.calculateNumOfPagesAvailable(messagesListData.totalMessages);
+    this._currentPage = Math.ceil(messagesListData.startIndex / ThreadsListData.PAGE_SIZE);
+    this._listHeader.caption = value.header;
+    this._messageListView = new MessageListView(
+      this,
+      this._scrollableMessageList,
+      this._forumData,
+      value,
+      messagesListData,
+    );
     this._messageListView.update();
-    if (this._controller.getGoToMessageIndex() > 0 && this._controller.getGoToThreadId() === s) {
+    if (this._controller.getGoToMessageIndex() > 0 && this._controller.getGoToThreadId() === threadId) {
       this._messageListView.scrollToSpecificElement(this._controller.getGoToMessageIndex(), true);
       this._controller.resetGoTo();
     }
     if (this._forumData.canPostMessage) {
-      if (this._forumData.canModerate || !o.isLocked) {
+      if (this._forumData.canModerate || !value.isLocked) {
         this._postButton?.enable();
         this.setStatusTextError("post_message", null);
       } else {
@@ -165,18 +171,18 @@ var GroupForumView = class GroupForumView {
   getAsDaysHoursMinutes(e) {
     return FriendlyTime.getFriendlyTime(this._controller.localizationManager, e, ".ago", 1);
   }
-  openComposeMessageView(e, t = null) {
+  openComposeMessageView(threadData, messageData = null) {
     if (!(this._forumData == null || this._window == null)) {
       if (this._controller.composeMessageView != null) {
-        this._controller.composeMessageView.focus(this._forumData, e, t);
+        this._controller.composeMessageView.focus(this._forumData, threadData, messageData);
       } else {
         this._controller.composeMessageView = new ComposeMessageView(
           this,
           this._window.x + this._window.width,
           this._window.y,
           this._forumData,
-          e,
-          t,
+          threadData,
+          messageData,
         );
       }
     }
@@ -212,68 +218,68 @@ var GroupForumView = class GroupForumView {
       }
     }
   }
-  static initTopAreaForForum(e, t) {
-    let r = e.findChildByName("top_part");
-    let a = r.findChildByName("group_icon");
-    if (a != null) {
-      a.visible = true;
-      let c = a.widget;
-      if (c != null) {
-        c.badgeId = t.icon;
-        c.groupId = t.groupId;
-        c.type = BadgeImageTypeEnum.GROUP;
+  static initTopAreaForForum(frameController, forumData) {
+    let childByName = frameController.findChildByName("top_part");
+    let childByName2 = childByName.findChildByName("group_icon");
+    if (childByName2 != null) {
+      childByName2.visible = true;
+      let widget = childByName2.widget;
+      if (widget != null) {
+        widget.badgeId = forumData.icon;
+        widget.groupId = forumData.groupId;
+        widget.type = BadgeImageTypeEnum.GROUP;
       }
     }
-    let s = r.findChildByName("header_icon");
-    if (s != null) {
-      s.visible = false;
+    let childByName3 = childByName.findChildByName("header_icon");
+    if (childByName3 != null) {
+      childByName3.visible = false;
     }
-    let o = r.findChildByName("top_header_text");
+    let o = childByName.findChildByName("top_header_text");
     if (o != null) {
-      o.text = t.name;
+      o.text = forumData.name;
     }
-    let d = r.findChildByName("top_text");
+    let d = childByName.findChildByName("top_text");
     if (d != null) {
-      d.text = t.description;
+      d.text = forumData.description;
     }
-    return r.findChildByName("top_click_area");
+    return childByName.findChildByName("top_click_area");
   }
   initCommonControls() {
-    let e = this._window.findChildByName("settings_button");
+    let childByName = this._window.findChildByName("settings_button");
     if (this._forumData != null && this._forumData.canChangeSettings) {
-      e?.removeEventListener(WindowMouseEvent.CLICK, this.onSettingsButtonClick);
-      e?.addEventListener(WindowMouseEvent.CLICK, this.onSettingsButtonClick);
-      if (e != null) {
-        e.visible = true;
+      childByName?.removeEventListener(WindowMouseEvent.CLICK, this.onSettingsButtonClick);
+      childByName?.addEventListener(WindowMouseEvent.CLICK, this.onSettingsButtonClick);
+      if (childByName != null) {
+        childByName.visible = true;
       }
     } else {
-      if (e != null) {
-        e.visible = false;
+      if (childByName != null) {
+        childByName.visible = false;
       }
     }
-    let t = this._backButton?.findChildByName("back_button_label");
+    let childByName2 = this._backButton?.findChildByName("back_button_label");
     if (this._threadListView != null) {
       if (this._backButton != null) {
         this._backButton.visible = true;
       }
-      if (t != null) {
-        t.text = this._controller.localizationManager.getLocalization("groupforum.view.mark_read");
+      if (childByName2 != null) {
+        childByName2.text = this._controller.localizationManager.getLocalization("groupforum.view.mark_read");
       }
     } else {
       if (this._messageListView != null) {
         if (this._backButton != null) {
           this._backButton.visible = true;
         }
-        if (t != null) {
-          t.text = this._controller.localizationManager.getLocalization("groupforum.view.back");
+        if (childByName2 != null) {
+          childByName2.text = this._controller.localizationManager.getLocalization("groupforum.view.back");
         }
       } else {
         if (this._forumsListView != null) {
           if (this._backButton != null) {
             this._backButton.visible = true;
           }
-          if (t != null) {
-            t.text = this._controller.localizationManager.getLocalization("groupforum.view.mark_read");
+          if (childByName2 != null) {
+            childByName2.text = this._controller.localizationManager.getLocalization("groupforum.view.mark_read");
           }
         } else {
           if (this._backButton != null) {
@@ -282,21 +288,21 @@ var GroupForumView = class GroupForumView {
         }
       }
     }
-    let r = this._postButton?.findChildByName("post_button_label");
+    let childByName3 = this._postButton?.findChildByName("post_button_label");
     if (this._threadListView != null) {
       if (this._postButton != null) {
         this._postButton.visible = true;
       }
-      if (r != null) {
-        r.text = this._controller.localizationManager.getLocalization("groupforum.view.start_thread");
+      if (childByName3 != null) {
+        childByName3.text = this._controller.localizationManager.getLocalization("groupforum.view.start_thread");
       }
     } else {
       if (this._messageListView != null) {
         if (this._postButton != null) {
           this._postButton.visible = true;
         }
-        if (r != null) {
-          r.text = this._controller.localizationManager.getLocalization("groupforum.view.reply");
+        if (childByName3 != null) {
+          childByName3.text = this._controller.localizationManager.getLocalization("groupforum.view.reply");
         }
       } else {
         if (this._postButton != null) {
@@ -352,38 +358,38 @@ var GroupForumView = class GroupForumView {
     this._close = this._window.findChildByTag("close");
     this._close?.addEventListener(WindowMouseEvent.CLICK, this.onClickButton);
     this._listHeader = this._window.findChildByName("list_header");
-    let e = this._window.findChildByName("shortcuts");
-    this._myForumsShortcut = e?.getListItemByName("my");
+    let childByName = this._window.findChildByName("shortcuts");
+    this._myForumsShortcut = childByName?.getListItemByName("my");
   }
-  static enable(e, t) {
-    if (e != null) {
+  static enable(windowModel, t) {
+    if (windowModel != null) {
       if (t) {
-        e.enable();
+        windowModel.enable();
       } else {
-        e.disable();
+        windowModel.disable();
       }
     }
   }
   setStatusTextError(e, t) {
-    let r = this._window.findChildByName("status");
-    if (r == null) return;
+    let childByName = this._window.findChildByName("status");
+    if (childByName == null) return;
     if (t == null || t.length === 0) {
-      r.caption = "";
+      childByName.caption = "";
       return;
     }
-    let a = this._controller.localizationManager.getLocalization(`groupforum.view.error.operation_${e}`);
-    r.text = this._controller.localizationManager.getLocalizationWithParams(
+    let localization = this._controller.localizationManager.getLocalization(`groupforum.view.error.operation_${e}`);
+    childByName.text = this._controller.localizationManager.getLocalizationWithParams(
       `groupforum.view.error.${t}`,
       "",
       "operation",
-      a,
+      localization,
     );
   }
   calculateNumOfPagesAvailable(e) {
     return Math.ceil(e / this._pageSize);
   }
-  requestNewPageData(e) {
-    let t = e * this._pageSize;
+  requestNewPageData(currentPage) {
+    let t = currentPage * this._pageSize;
     if (this._forumsListView != null && this._forumsListData != null) {
       this._controller.openForumsList(this._forumsListData.listCode, t);
     } else {
@@ -395,7 +401,7 @@ var GroupForumView = class GroupForumView {
         }
       }
     }
-    this._currentPage = e;
+    this._currentPage = currentPage;
   }
   getPreviousPageData() {
     let e = this._currentPage - 1;

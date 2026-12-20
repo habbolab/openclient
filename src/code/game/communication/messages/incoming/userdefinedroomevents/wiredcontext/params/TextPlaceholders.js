@@ -4,11 +4,11 @@ var TextPlaceholders = class {
   }
   _placeholderNames = [];
   _capturerNames = [];
-  constructor(e) {
-    let t = e.readInteger();
-    for (let r = 0; r < t; r++) this._placeholderNames.push(e.readString());
-    t = e.readInteger();
-    for (let r = 0; r < t; r++) this._capturerNames.push(e.readString());
+  constructor(wrapper) {
+    let count = wrapper.readInteger();
+    for (let i = 0; i < count; i++) this._placeholderNames.push(wrapper.readString());
+    count = wrapper.readInteger();
+    for (let i = 0; i < count; i++) this._capturerNames.push(wrapper.readString());
   }
   get placeholderNames() {
     return this._placeholderNames;

@@ -17,23 +17,23 @@ var NavigatorSearchView = class NavigatorSearchView {
   _inputField = null;
   _filterTypeDropMenu = null;
   _inputFieldPlaceholderText;
-  constructor(e) {
-    this._navigator = e;
+  constructor(navigator) {
+    this._navigator = navigator;
     this._inputFieldPlaceholderText = this._navigator.localization.getLocalizationWithParams(
       "navigator.filter.input.placeholder",
       "filter rooms by...",
     );
   }
-  set container(e) {
-    this._container = e;
+  set container(container) {
+    this._container = container;
     this._filterTypeDropMenu = this._container.findChildByName("filter_type_drop_menu");
     this._inputField = this._container.findChildByName("search_input");
     this._inputField.addEventListener(WindowKeyboardEvent.WINDOW_EVENT_KEY_UP, this.keyUpHandler.bind(this));
     this._inputField.addEventListener(WindowEvent.WINDOW_EVENT_CHANGE, this.onInputChanged.bind(this));
     this._inputField.addEventListener(WindowEvent.WINDOW_EVENT_FOCUSED, this.onInputFocused.bind(this));
-    let t = this._container.findChildByName("clear_search_button");
-    if (t) {
-      t.addEventListener(WindowMouseEvent.CLICK, this.onClearSearch.bind(this));
+    let childByName = this._container.findChildByName("clear_search_button");
+    if (childByName) {
+      childByName.addEventListener(WindowMouseEvent.CLICK, this.onClearSearch.bind(this));
     }
     this.clear();
   }
@@ -66,24 +66,24 @@ var NavigatorSearchView = class NavigatorSearchView {
         this.setInputFieldTextFormattingToPlaceholder(false);
       }
     }
-    let a = this._container.findChildByName("search.clear.icon");
+    let childByName = this._container.findChildByName("search.clear.icon");
     if (this._inputField.caption.length !== 0 && this._inputField.caption !== this._inputFieldPlaceholderText) {
       this._container.findChildByName("refreshButtonContainer").visible = true;
-      a.assetUri = "icons_close";
+      childByName.assetUri = "icons_close";
     } else {
       this._container.findChildByName("refreshButtonContainer").visible = false;
-      a.assetUri = "common_small_pen";
+      childByName.assetUri = "common_small_pen";
     }
   }
   get currentInput() {
     return this._inputField?.caption ?? this._inputFieldPlaceholderText;
   }
-  onClearSearch(e = null) {
+  onClearSearch(event = null) {
     if (!this._inputField || !this._container) return;
     this._inputField.focus();
     this._inputField.caption = "";
-    let t = this._container.findChildByName("search.clear.icon");
-    t.assetUri = "common_small_pen";
+    let childByName = this._container.findChildByName("search.clear.icon");
+    childByName.assetUri = "common_small_pen";
   }
   keyUpHandler(e) {
     if (e.keyCode === Keyboard.ENTER && this._navigator.currentResults) {
@@ -103,7 +103,7 @@ var NavigatorSearchView = class NavigatorSearchView {
       this._inputField.caption = this._inputFieldPlaceholderText;
     }
   }
-  onInputFocused(e) {
+  onInputFocused(event) {
     if (this._inputField) {
       this.setInputFieldTextFormattingToPlaceholder(false);
       if (this._inputField.caption === this._inputFieldPlaceholderText) {
@@ -118,5 +118,5 @@ var NavigatorSearchView = class NavigatorSearchView {
         : NavigatorSearchView.INPUT_TEXTCOLOR;
     }
   }
-  onInputChanged(e) {}
+  onInputChanged(event) {}
 };

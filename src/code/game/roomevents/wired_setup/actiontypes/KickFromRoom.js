@@ -12,8 +12,8 @@ var KickFromRoom = class extends DefaultActionType {
   readStringParamFromForm() {
     return this._messageTextInput.text;
   }
-  onEditStart(e) {
-    this._messageTextInput.text = e.stringParam;
+  onEditStart(triggerable) {
+    this._messageTextInput.text = triggerable.stringParam;
   }
   validate() {
     if (this._messageTextInput.text.length > 100) {
@@ -22,9 +22,9 @@ var KickFromRoom = class extends DefaultActionType {
     }
     return null;
   }
-  buildInputs(e, t, r) {
-    this._messageTextInput = e.createTextInput(new TextInputParam("", 100));
-    let a = e.createSection("${wiredfurni.params.message}", this._messageTextInput);
-    r.addElements(a);
+  buildInputs(presetManager, wiredStyle, wiredUIBuilder) {
+    this._messageTextInput = presetManager.createTextInput(new TextInputParam("", 100));
+    let section = presetManager.createSection("${wiredfurni.params.message}", this._messageTextInput);
+    wiredUIBuilder.addElements(section);
   }
 };

@@ -26,10 +26,10 @@ var SnowWarGameObjectData = class SnowWarGameObjectData {
     this.setVariable(0, e);
     this.setVariable(1, t);
   }
-  parseVariables(e, t) {
-    for (let r = 2; r < t; ++r) this._variables.push(e.readInteger());
+  parseVariables(wrapper, t) {
+    for (let i = 2; i < t; ++i) this._variables.push(wrapper.readInteger());
   }
-  parse(e) {}
+  parse(wrapper) {}
   static register(e, t) {
     SnowWarGameObjectData._registeredClasses.set(e, t);
   }

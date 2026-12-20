@@ -1,7 +1,7 @@
 var WiredLinkConnectionTableObject = class WiredLinkConnectionTableObject {
-  constructor(e, t) {
-    this._controller = e;
-    this._connection = t;
+  constructor(controller, connection) {
+    this._controller = controller;
+    this._connection = connection;
   }
   static {
     __name(this, "WiredLinkConnectionTableObject");
@@ -29,8 +29,8 @@ var WiredLinkConnectionTableObject = class WiredLinkConnectionTableObject {
     }
     return null;
   }
-  isPropertyUpdated(e, t) {
-    let r = TypeCast.as({ value: t, classType: WiredLinkConnectionTableObject });
+  isPropertyUpdated(e, value) {
+    let r = TypeCast.as({ value, classType: WiredLinkConnectionTableObject });
     switch (e) {
       case "room":
         return this._connection.roomName !== r._connection.roomName;

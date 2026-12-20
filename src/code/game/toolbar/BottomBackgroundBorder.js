@@ -4,8 +4,10 @@ var BottomBackgroundBorder = class {
   }
   _window;
   _disposed = false;
-  constructor(e) {
-    this._window = e.windowManager.buildFromXML(e.assets.getAssetByName("bottom_background_border_xml")?.content);
+  constructor(toolbar) {
+    this._window = toolbar.windowManager.buildFromXML(
+      toolbar.assets.getAssetByName("bottom_background_border_xml")?.content,
+    );
     if (this._window == null) throw new Error("Failed to construct bottom background border from XML.");
     this._window.procedure = this.onWindowEvent;
     this.updatePosition();

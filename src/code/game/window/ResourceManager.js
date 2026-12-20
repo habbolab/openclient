@@ -1,6 +1,6 @@
 var ResourceManager = class {
-  constructor(e) {
-    this._windowManager = e;
+  constructor(windowManager) {
+    this._windowManager = windowManager;
   }
   static {
     __name(this, "ResourceManager");
@@ -17,34 +17,34 @@ var ResourceManager = class {
       this._disposed = true;
     }
   }
-  retrieveAsset(e, r) {
+  retrieveAsset(e, unknownICoreAssets1) {
     if (e == null || e.length === 0 || this._windowManager == null) return;
     let t = this.resolveAssetName(e);
     if (t == null) return;
-    let i = this._windowManager.assets.getAssetByName(t);
-    if (i != null) {
-      r?.receiveAsset(i, t);
+    let assetByName = this._windowManager.assets.getAssetByName(t);
+    if (assetByName != null) {
+      unknownICoreAssets1?.receiveAsset(assetByName, t);
       return;
     }
     if (!(!t.startsWith("http://") && !t.startsWith("https://")))
       try {
-        let s = this._windowManager.assets.loadAssetFromFile(t, new URLRequest(t));
-        if (s != null && !s.disposed) {
+        let assetFromFile = this._windowManager.assets.loadAssetFromFile(t, new URLRequest(t));
+        if (assetFromFile != null && !assetFromFile.disposed) {
           let o = this._assetReceivers.get(t) ?? [];
-          if (r != null) {
-            o.push(r);
+          if (unknownICoreAssets1 != null) {
+            o.push(unknownICoreAssets1);
           }
           this._assetReceivers.set(t, o);
-          s.addEventListener(AssetLoaderEvent.ASSET_LOADER_EVENT_COMPLETE, (...d) => {
+          assetFromFile.addEventListener(AssetLoaderEvent.ASSET_LOADER_EVENT_COMPLETE, (...d) => {
             this.passAssetToCallback(d[0] ?? null);
           });
         }
       } catch {
-        let o = this._windowManager.assets.getAssetByName("missing_image_icon")?.content;
-        if (r != null && o != null) {
-          let d = new BitmapDataAsset(null);
-          d.setUnknownContent(o.clone());
-          r.receiveAsset(d, t);
+        let content = this._windowManager.assets.getAssetByName("missing_image_icon")?.content;
+        if (unknownICoreAssets1 != null && content != null) {
+          let bitmapDataAsset = new BitmapDataAsset(null);
+          bitmapDataAsset.setUnknownContent(content.clone());
+          unknownICoreAssets1.receiveAsset(bitmapDataAsset, t);
         }
       }
   }
@@ -53,8 +53,8 @@ var ResourceManager = class {
   }
   createAsset(e, r, t) {
     if (this._windowManager == null) throw new Error("ResourceManager is disposed.");
-    let i = this._windowManager.assets.getAssetTypeDeclarationByClass(r);
-    let s = new r(i);
+    let assetTypeDeclarationByClass = this._windowManager.assets.getAssetTypeDeclarationByClass(r);
+    let s = new r(assetTypeDeclarationByClass);
     this._windowManager.assets.setAsset(e, s);
     s.setUnknownContent(t);
     return s;
@@ -63,9 +63,9 @@ var ResourceManager = class {
     if (this._windowManager == null) return;
     let r = this.resolveAssetName(e);
     if (r == null) return;
-    let t = this._windowManager.assets.getAssetByName(r);
-    if (t != null) {
-      this._windowManager.assets.removeAsset(t);
+    let assetByName = this._windowManager.assets.getAssetByName(r);
+    if (assetByName != null) {
+      this._windowManager.assets.removeAsset(assetByName);
     }
     // patch 046-room-thumbnail-refresh
     let i = this._windowManager.interpolate(e) ?? "";
@@ -76,16 +76,16 @@ var ResourceManager = class {
   }
   passAssetToCallback = __name((e = null) => {
     if (this._disposed || this._windowManager == null) return;
-    let r = e?.target;
-    if (r == null) return;
-    let t = this._assetReceivers.get(r.assetName);
+    let target = e?.target;
+    if (target == null) return;
+    let t = this._assetReceivers.get(target.assetName);
     if (t == null) return;
-    let i = this._windowManager.assets.getAssetByName(r.assetName);
+    let assetByName = this._windowManager.assets.getAssetByName(target.assetName);
     for (let s of t)
-      if (s != null && !s.disposed && i != null) {
-        s.receiveAsset(i, i.url ?? r.assetName);
+      if (s != null && !s.disposed && assetByName != null) {
+        s.receiveAsset(assetByName, assetByName.url ?? target.assetName);
       }
-    this._assetReceivers.delete(r.assetName);
+    this._assetReceivers.delete(target.assetName);
   }, "passAssetToCallback");
   // patch 046-room-thumbnail-refresh
   _ocRev = new Map();

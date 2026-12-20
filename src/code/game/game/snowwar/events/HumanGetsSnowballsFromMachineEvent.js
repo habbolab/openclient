@@ -1,8 +1,8 @@
 var HumanGetsSnowballsFromMachineEvent = class extends SnowWarGameEvent {
-  constructor(t, r) {
+  constructor(human, snowballGiver) {
     super();
-    this._human = t;
-    this._snowballGiver = r;
+    this._human = human;
+    this._snowballGiver = snowballGiver;
   }
   static {
     __name(this, "HumanGetsSnowballsFromMachineEvent");
@@ -12,19 +12,19 @@ var HumanGetsSnowballsFromMachineEvent = class extends SnowWarGameEvent {
     this._human = null;
     this._snowballGiver = null;
   }
-  apply(t) {
+  apply(synchronizedGameStage) {
     if (this._human == null || this._snowballGiver == null) return;
     if (this._human.getRemainingSnowballCapacity() > 0) {
       let a = this._snowballGiver.pickupSnowballs(1);
       if (a > 0) {
         this._human.addSnowballs(a);
-        let s = t.gameArena?.getExtension();
-        if (s instanceof SnowWarGameArena && s.mode === 2) {
+        let extension = synchronizedGameStage.gameArena?.getExtension();
+        if (extension instanceof SnowWarGameArena && extension.mode === 2) {
           this._human.startBotPickPosture();
         }
-        let o = t.getGameObject(this._human.ghostObjectId);
-        if (o instanceof HumanGameObject) {
-          o.addSnowballs(a);
+        let gameObject = synchronizedGameStage.getGameObject(this._human.ghostObjectId);
+        if (gameObject instanceof HumanGameObject) {
+          gameObject.addSnowballs(a);
         }
         SnowWarEngine.playSound(HabboSoundTypesEnum.GAMES_SW_GET_SNOWBALL);
       }

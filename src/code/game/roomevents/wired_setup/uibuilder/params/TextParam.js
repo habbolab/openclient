@@ -1,10 +1,10 @@
 var TextParam = class TextParam {
-  constructor(e, t = false, r = 0, a = false, s = null) {
-    this._mode = e;
-    this._bold = t;
-    this._maxLines = r;
-    this._underline = a;
-    this._alignment = s;
+  constructor(mode, bold = false, maxLines = 0, underline = false, alignment = null) {
+    this._mode = mode;
+    this._bold = bold;
+    this._maxLines = maxLines;
+    this._underline = underline;
+    this._alignment = alignment;
   }
   static {
     __name(this, "TextParam");
@@ -34,13 +34,13 @@ var TextParam = class TextParam {
   get fontSize() {
     return this._fontSize;
   }
-  set fontSize(e) {
-    this._fontSize = e;
+  set fontSize(fontSize) {
+    this._fontSize = fontSize;
   }
   get textColor() {
     return this._textColor;
   }
-  set textColor(e) {
-    this._textColor = e;
+  set textColor(textColor) {
+    this._textColor = textColor;
   }
 };

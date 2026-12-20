@@ -1,8 +1,8 @@
 function parseSafeHttpUrl(i, e) {
   if (!i.trim()) return null;
   try {
-    let t = new URL(i, e);
-    return (t.protocol === "https:" || t.protocol === "http:") && !t.username && !t.password ? t : null;
+    let url = new URL(i, e);
+    return (url.protocol === "https:" || url.protocol === "http:") && !url.username && !url.password ? url : null;
   } catch {
     return null;
   }

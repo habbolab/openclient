@@ -20,11 +20,11 @@ var OpenPetPackageResultMessageParser = class {
     this._nameValidationInfo = null;
     return true;
   }
-  parse(e) {
-    return e
-      ? ((this._objectId = e.readInteger()),
-        (this._nameValidationStatus = e.readInteger()),
-        (this._nameValidationInfo = e.readString()),
+  parse(wrapper) {
+    return wrapper
+      ? ((this._objectId = wrapper.readInteger()),
+        (this._nameValidationStatus = wrapper.readInteger()),
+        (this._nameValidationInfo = wrapper.readString()),
         true)
       : false;
   }

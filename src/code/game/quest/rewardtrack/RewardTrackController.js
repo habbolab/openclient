@@ -1,12 +1,12 @@
 var RewardTrackController = class RewardTrackController extends Component {
-  constructor(t, r, a = 0, s = null) {
-    super(r, a, s);
-    this._questEngine = t;
+  constructor(questEngine, r, a = 0, assetLibraryCollection = null) {
+    super(r, a, assetLibraryCollection);
+    this._questEngine = questEngine;
     this._messageEvents = [
-      new RewardTracksMessageEvent((o) => this.onRewardTracks(o)),
-      new RewardTrackClaimResultMessageEvent((o) => this.onRewardTrackClaimResult(o)),
-      new RewardTrackProgressMessageEvent((o) => this.onRewardTrackProgress(o)),
-      new RewardTrackPremiumPurchaseResultMessageEvent((o) => this.onRewardTrackPremiumPurchaseResult(o)),
+      new RewardTracksMessageEvent((event) => this.onRewardTracks(event)),
+      new RewardTrackClaimResultMessageEvent((event) => this.onRewardTrackClaimResult(event)),
+      new RewardTrackProgressMessageEvent((event) => this.onRewardTrackProgress(event)),
+      new RewardTrackPremiumPurchaseResultMessageEvent((event) => this.onRewardTrackPremiumPurchaseResult(event)),
     ];
     for (let o of this._messageEvents) this.addMessageEvent(o);
   }
@@ -27,16 +27,16 @@ var RewardTrackController = class RewardTrackController extends Component {
     return super.dependencies.concat([
       new ComponentDependency(
         new IIDHabboCommunicationManager(),
-        (t) => {
-          this._communicationManager = t;
+        (communicationManager) => {
+          this._communicationManager = communicationManager;
         },
         true,
       ),
-      new ComponentDependency(new IIDHabboWindowManager(), (t) => {
-        this._windowManager = t;
+      new ComponentDependency(new IIDHabboWindowManager(), (windowManager) => {
+        this._windowManager = windowManager;
       }),
-      new ComponentDependency(new IIDHabboLocalizationManager(), (t) => {
-        this._localizationManager = t;
+      new ComponentDependency(new IIDHabboLocalizationManager(), (localizationManager) => {
+        this._localizationManager = localizationManager;
       }),
     ]);
   }
@@ -53,8 +53,8 @@ var RewardTrackController = class RewardTrackController extends Component {
     }
   }
   openRewardTrack(t) {
-    let r = this.getTrackById(t);
-    if (r === null) return;
+    let trackById = this.getTrackById(t);
+    if (trackById === null) return;
     let a = null;
     if (this._activeTrackView !== null && !this._activeTrackView.disposed) {
       a = this._activeTrackView.location;
@@ -62,7 +62,7 @@ var RewardTrackController = class RewardTrackController extends Component {
     }
     let s = this._trackViewsById.get(t);
     if (s == null || s.disposed) {
-      s = new RewardTrackView(this, r);
+      s = new RewardTrackView(this, trackById);
       this._trackViewsById.set(t, s);
       s.initialize();
       s.center();
@@ -80,9 +80,11 @@ var RewardTrackController = class RewardTrackController extends Component {
   purchasePremium(t) {
     this.send(new PurchaseRewardTrackPremiumMessageComposer(t));
   }
-  getTaskIconAssetName(t) {
-    let r = "reward_track_tasks_" + t.track.id + "_" + t.id;
-    return this._windowManager.assets.hasAsset(r) ? r : "reward_track_tasks_" + t.actionType.toLowerCase();
+  getTaskIconAssetName(rewardTrackTask) {
+    let r = "reward_track_tasks_" + rewardTrackTask.track.id + "_" + rewardTrackTask.id;
+    return this._windowManager.assets.hasAsset(r)
+      ? r
+      : "reward_track_tasks_" + rewardTrackTask.actionType.toLowerCase();
   }
   get canCopyDebugIds() {
     return (
@@ -96,9 +98,9 @@ var RewardTrackController = class RewardTrackController extends Component {
   copyTaskId(t) {
     this.copyDebugIdToClipboard(t, "${reward_track.debug.copy_task_id.success}");
   }
-  openPremiumPurchaseConfirmation(t) {
+  openPremiumPurchaseConfirmation(rewardTrack) {
     this.closePremiumPurchaseConfirmation();
-    this._premiumPurchaseConfirmationView = new RewardTrackPremiumPurchaseConfirmationView(this, t);
+    this._premiumPurchaseConfirmationView = new RewardTrackPremiumPurchaseConfirmationView(this, rewardTrack);
     this._premiumPurchaseConfirmationView.show();
   }
   closePremiumPurchaseConfirmation() {
@@ -107,17 +109,17 @@ var RewardTrackController = class RewardTrackController extends Component {
       this._premiumPurchaseConfirmationView = null;
     }
   }
-  onRewardTracks(t) {
-    let r = t.getParser();
+  onRewardTracks(rewardTracksMessageEvent) {
+    let parser = rewardTracksMessageEvent.getParser();
     let a = this._activeTrackView !== null && !this._activeTrackView.disposed && this._activeTrackView.isShowing();
     let s = this._tracks.length > 0;
-    if (r.reload || r.disabled || s) {
+    if (parser.reload || parser.disabled || s) {
       this.disposeCachedViews();
       this.closePremiumPurchaseConfirmation();
     }
     this._tracks = [];
-    if (!r.disabled) for (let o of r.tracks) this._tracks.push(new RewardTrack(o));
-    if (r.reload && a) {
+    if (!parser.disabled) for (let o of parser.tracks) this._tracks.push(new RewardTrack(o));
+    if (parser.reload && a) {
       this._windowManager.alert(
         this._localizationManager.getLocalization("reward_track.reload.title", "reward_track.reload.title"),
         this._localizationManager.getLocalization("reward_track.reload.desc", "reward_track.reload.desc"),
@@ -127,16 +129,16 @@ var RewardTrackController = class RewardTrackController extends Component {
     }
     this.broadcastClaimableRewardsCount();
   }
-  onRewardTrackProgress(t) {
-    let r = t.getParser();
-    let a = this.getTrackById(r.trackId);
-    if (a === null) return;
-    let s = a.getTaskById(r.taskId);
+  onRewardTrackProgress(rewardTrackProgressMessageEvent) {
+    let parser = rewardTrackProgressMessageEvent.getParser();
+    let trackById = this.getTrackById(parser.trackId);
+    if (trackById === null) return;
+    let s = trackById.getTaskById(parser.taskId);
     let o = s !== null && s.hasProgress;
     let d = s !== null && s.isComplete;
-    let c = (r.points - a.points) | 0;
-    s = a.updateProgress(r.taskId, r.progressCount, r.points);
-    this.updateProgressViews(a, s, o, d);
+    let c = (parser.points - trackById.points) | 0;
+    s = trackById.updateProgress(parser.taskId, parser.progressCount, parser.points);
+    this.updateProgressViews(trackById, s, o, d);
     this.broadcastClaimableRewardsCount(false);
     if (s !== null && c > 0) {
       this.showNotification(
@@ -147,68 +149,68 @@ var RewardTrackController = class RewardTrackController extends Component {
           String(c),
         ),
         this.getTaskIconAssetName(s),
-        "reward_track/open/" + a.id,
+        "reward_track/open/" + trackById.id,
       );
     }
   }
-  onRewardTrackClaimResult(t) {
-    let r = t.getParser();
-    if (r.resultCode !== RewardTrackClaimResultMessageParser.SUCCESS) {
-      this.showNotification(this.localizeResult("reward_track.claim.notification.fail.", r.resultCode));
+  onRewardTrackClaimResult(rewardTrackClaimResultMessageEvent) {
+    let parser = rewardTrackClaimResultMessageEvent.getParser();
+    if (parser.resultCode !== RewardTrackClaimResultMessageParser.SUCCESS) {
+      this.showNotification(this.localizeResult("reward_track.claim.notification.fail.", parser.resultCode));
       return;
     }
-    let a = this.getTrackById(r.trackId);
-    if (a === null) return;
-    let s = a.markPrizeClaimed(r.rewardId);
-    this.updatePrizeClaimViews(a, s);
+    let trackById = this.getTrackById(parser.trackId);
+    if (trackById === null) return;
+    let s = trackById.markPrizeClaimed(parser.rewardId);
+    this.updatePrizeClaimViews(trackById, s);
     this.broadcastClaimableRewardsCount();
     this.showClaimSuccessNotification(s);
   }
-  onRewardTrackPremiumPurchaseResult(t) {
-    let r = t.getParser();
-    if (r.resultCode !== RewardTrackPremiumPurchaseResultMessageParser.SUCCESS) {
-      this.showNotification(this.localizeResult("reward_track.premium.notification.fail.", r.resultCode));
+  onRewardTrackPremiumPurchaseResult(rewardTrackPremiumPurchaseResultMessageEvent) {
+    let parser = rewardTrackPremiumPurchaseResultMessageEvent.getParser();
+    if (parser.resultCode !== RewardTrackPremiumPurchaseResultMessageParser.SUCCESS) {
+      this.showNotification(this.localizeResult("reward_track.premium.notification.fail.", parser.resultCode));
       if (this._premiumPurchaseConfirmationView !== null && !this._premiumPurchaseConfirmationView.disposed) {
         this._premiumPurchaseConfirmationView.purchaseFailed();
       }
       return;
     }
-    let a = this.getTrackById(r.trackId);
-    if (a === null) {
+    let trackById = this.getTrackById(parser.trackId);
+    if (trackById === null) {
       this.closePremiumPurchaseConfirmation();
       return;
     }
-    a.markPremiumPurchased(r.points);
-    this.updatePremiumPurchaseViews(a);
+    trackById.markPremiumPurchased(parser.points);
+    this.updatePremiumPurchaseViews(trackById);
     this.broadcastClaimableRewardsCount();
     this.closePremiumPurchaseConfirmation();
     this.showNotification("${reward_track.premium.notification.success}");
   }
   broadcastClaimableRewardsCount(t = true) {
     let r = 0;
-    let a = new HabboMap();
+    let habboMap = new HabboMap();
     for (let s of this._tracks) {
       let o = 0;
       for (let d of s.prizes)
         if (d.isClaimable(s)) {
           o++;
         }
-      a.add(s.id, o);
+      habboMap.add(s.id, o);
       r += o;
     }
     if (!(!t && r === this._lastUnseenRewardsCount)) {
       this._lastUnseenRewardsCount = r;
-      this._questEngine.events.dispatchEvent?.(new UnseenRewardTrackRewardsCountUpdateEvent(r, a));
+      this._questEngine.events.dispatchEvent?.(new UnseenRewardTrackRewardsCountUpdateEvent(r, habboMap));
     }
   }
   localizeResult(t, r) {
     let a = t + r;
     return this._localizationManager.getLocalization(a, a);
   }
-  showClaimSuccessNotification(t) {
+  showClaimSuccessNotification(rewardTrackPrize) {
     this.showNotification(
       "${reward_track.claim.notification.success}",
-      t !== null && t.premium
+      rewardTrackPrize !== null && rewardTrackPrize.premium
         ? RewardTrackController.PREMIUM_CLAIM_NOTIFICATION_ICON
         : RewardTrackController.FREE_CLAIM_NOTIFICATION_ICON,
     );
@@ -228,27 +230,27 @@ var RewardTrackController = class RewardTrackController extends Component {
       this.showNotification(r);
     }
   }
-  updateProgressViews(t, r, a, s) {
-    let o = this.getTrackView(t);
-    if (o !== null) {
-      o.taskProgressUpdated(r, a, s);
+  updateProgressViews(rewardTrack, rewardTrackTask, a, s) {
+    let trackView = this.getTrackView(rewardTrack);
+    if (trackView !== null) {
+      trackView.taskProgressUpdated(rewardTrackTask, a, s);
     }
   }
-  updatePrizeClaimViews(t, r) {
-    let a = this.getTrackView(t);
-    if (a !== null) {
-      a.prizeClaimed(r);
+  updatePrizeClaimViews(rewardTrack, rewardTrackPrize) {
+    let trackView = this.getTrackView(rewardTrack);
+    if (trackView !== null) {
+      trackView.prizeClaimed(rewardTrackPrize);
     }
   }
-  updatePremiumPurchaseViews(t) {
-    let r = this.getTrackView(t);
-    if (r !== null) {
-      r.premiumPurchased();
+  updatePremiumPurchaseViews(rewardTrack) {
+    let trackView = this.getTrackView(rewardTrack);
+    if (trackView !== null) {
+      trackView.premiumPurchased();
     }
   }
-  getTrackView(t) {
-    let r = this._trackViewsById.get(t.id);
-    return r != null && !r.disposed && r.track === t ? r : null;
+  getTrackView(rewardTrack) {
+    let r = this._trackViewsById.get(rewardTrack.id);
+    return r != null && !r.disposed && r.track === rewardTrack ? r : null;
   }
   disposeCachedViews() {
     for (let t of this._trackViewsById.values())
@@ -269,23 +271,23 @@ var RewardTrackController = class RewardTrackController extends Component {
     return null;
   }
   isRewardTrackComplete(t) {
-    let r = this.getTrackById(t);
-    return r !== null && r.complete;
+    let trackById = this.getTrackById(t);
+    return trackById !== null && trackById.complete;
   }
   hasRewardTrack(t) {
     return this.getTrackById(t) !== null;
   }
-  send(t) {
-    this._communicationManager.connection.send(t);
+  send(messageComposer) {
+    this._communicationManager.connection.send(messageComposer);
   }
-  addMessageEvent(t) {
+  addMessageEvent(messageEvent) {
     if (this._communicationManager) {
-      this._communicationManager.addHabboConnectionMessageEvent(t);
+      this._communicationManager.addHabboConnectionMessageEvent(messageEvent);
     }
   }
-  removeMessageEvent(t) {
+  removeMessageEvent(messageEvent) {
     if (this._communicationManager) {
-      this._communicationManager.removeHabboConnectionMessageEvent(t);
+      this._communicationManager.removeHabboConnectionMessageEvent(messageEvent);
     }
   }
   dispose() {

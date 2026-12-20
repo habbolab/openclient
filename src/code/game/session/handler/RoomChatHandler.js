@@ -2,77 +2,79 @@ var RoomChatHandler = class extends BaseHandler {
   static {
     __name(this, "RoomChatHandler");
   }
-  constructor(e, t) {
-    super(e, t);
-    e.addMessageEvent(new ChatMessageEvent((r) => this.onRoomChat(r)));
-    e.addMessageEvent(new WhisperMessageEvent((r) => this.onRoomWhisper(r)));
-    e.addMessageEvent(new ShoutMessageEvent((r) => this.onRoomShout(r)));
-    e.addMessageEvent(new SpecialSystemChatMessageEvent((r) => this.onSpecialSystemChat(r)));
-    e.addMessageEvent(new RespectNotificationMessageEvent((r) => this.onRespectNotification(r)));
-    e.addMessageEvent(new PetRespectNotificationEvent((r) => this.onPetRespectNotification(r)));
-    e.addMessageEvent(new PetSupplementedNotificationEvent((r) => this.onPetSupplementedNotification(r)));
-    e.addMessageEvent(new FloodControlMessageEvent((r) => this.handleFloodControl(r)));
-    e.addMessageEvent(new HandItemReceivedMessageEvent((r) => this.onHandItemNotification(r)));
-    e.addMessageEvent(new RemainingMutePeriodEvent((r) => this.onRemainingMutePeriod(r)));
+  constructor(connection, roomHandlerListener) {
+    super(connection, roomHandlerListener);
+    connection.addMessageEvent(new ChatMessageEvent((event) => this.onRoomChat(event)));
+    connection.addMessageEvent(new WhisperMessageEvent((event) => this.onRoomWhisper(event)));
+    connection.addMessageEvent(new ShoutMessageEvent((event) => this.onRoomShout(event)));
+    connection.addMessageEvent(new SpecialSystemChatMessageEvent((event) => this.onSpecialSystemChat(event)));
+    connection.addMessageEvent(new RespectNotificationMessageEvent((event) => this.onRespectNotification(event)));
+    connection.addMessageEvent(new PetRespectNotificationEvent((event) => this.onPetRespectNotification(event)));
+    connection.addMessageEvent(
+      new PetSupplementedNotificationEvent((event) => this.onPetSupplementedNotification(event)),
+    );
+    connection.addMessageEvent(new FloodControlMessageEvent((event) => this.handleFloodControl(event)));
+    connection.addMessageEvent(new HandItemReceivedMessageEvent((event) => this.onHandItemNotification(event)));
+    connection.addMessageEvent(new RemainingMutePeriodEvent((event) => this.onRemainingMutePeriod(event)));
   }
   getSession() {
     return this.listener?.getSession(this._sessionRoomId) ?? null;
   }
-  onRoomChat(e) {
-    let r = e?.getParser();
-    let a = this.getSession();
-    if (!(r == null || a == null)) {
-      if (r.trackingId !== -1) {
-        a.receivedChatWithTrackingId(r.trackingId);
+  onRoomChat(messageEvent) {
+    let parser = messageEvent?.getParser();
+    let session = this.getSession();
+    if (!(parser == null || session == null)) {
+      if (parser.trackingId !== -1) {
+        session.receivedChatWithTrackingId(parser.trackingId);
       }
       this.dispatch(
         new RoomSessionChatEvent(
           RoomSessionChatEvent.ROOM_SESSION_CHAT_EVENT,
-          a,
-          r.userId,
-          r.text,
+          session,
+          parser.userId,
+          parser.text,
           RoomSessionChatEvent.CHAT_TYPE_SPEAK,
-          r.styleId,
-          r.links,
+          parser.styleId,
+          parser.links,
           -1,
-          r.chatBubbleWidthOverride,
-          r.hideUsername,
-          r.location,
-          r._re501caddaed1ec,
+          parser.chatBubbleWidthOverride,
+          parser.hideUsername,
+          parser.location,
+          parser._re501caddaed1ec,
         ),
       );
     }
   }
-  onSpecialSystemChat(e) {
-    let t = e.getParser();
-    let r = this.getSession();
-    if (t == null || r == null) return;
-    let a = r.userDataManager.getUserDataByIndex(t.userIndex);
-    if (a != null) {
+  onSpecialSystemChat(messageEvent) {
+    let parser = messageEvent.getParser();
+    let session = this.getSession();
+    if (parser == null || session == null) return;
+    let userDataByIndex = session.userDataManager.getUserDataByIndex(parser.userIndex);
+    if (userDataByIndex != null) {
       this.dispatch(
         new RoomSessionChatEvent(
           RoomSessionChatEvent.ROOM_SESSION_CHAT_EVENT,
-          r,
-          a.roomObjectId,
+          session,
+          userDataByIndex.roomObjectId,
           "",
           RoomSessionChatEvent.CHAT_TYPE_SPECIAL_SYSTEM,
           SystemChatStyleEnum.GENERIC,
           null,
-          t.specialSystemType,
+          parser.specialSystemType,
         ),
       );
     }
   }
-  onRespectNotification(e) {
-    let t = this.getSession();
-    if (t == null) return;
-    let r = t.userDataManager.getUserData(e.userId);
-    if (r != null) {
+  onRespectNotification(messageEvent) {
+    let session = this.getSession();
+    if (session == null) return;
+    let userData = session.userDataManager.getUserData(messageEvent.userId);
+    if (userData != null) {
       this.dispatch(
         new RoomSessionChatEvent(
           RoomSessionChatEvent.ROOM_SESSION_CHAT_EVENT,
-          t,
-          r.roomObjectId,
+          session,
+          userData.roomObjectId,
           "",
           RoomSessionChatEvent.CHAT_TYPE_RESPECT,
           SystemChatStyleEnum.GENERIC,
@@ -80,37 +82,37 @@ var RoomChatHandler = class extends BaseHandler {
       );
     }
   }
-  onPetRespectNotification(e) {
-    let t = e.getParser();
-    let r = this.getSession();
-    if (t == null || r == null) return;
-    let a = t.petData;
-    if (a == null) return;
-    let s = r.userDataManager.getPetUserData(a.id);
-    if (s == null) return;
+  onPetRespectNotification(petRespectNotificationEvent) {
+    let parser = petRespectNotificationEvent.getParser();
+    let session = this.getSession();
+    if (parser == null || session == null) return;
+    let petData = parser.petData;
+    if (petData == null) return;
+    let petUserData = session.userDataManager.getPetUserData(petData.id);
+    if (petUserData == null) return;
     let o = RoomSessionChatEvent.CHAT_TYPE_PETRESPECT;
-    if (t.isTreat()) {
+    if (parser.isTreat()) {
       o = RoomSessionChatEvent.CHAT_TYPE_PETTREAT;
     }
     this.dispatch(
       new RoomSessionChatEvent(
         RoomSessionChatEvent.ROOM_SESSION_CHAT_EVENT,
-        r,
-        s.roomObjectId,
+        session,
+        petUserData.roomObjectId,
         "",
         o,
         SystemChatStyleEnum.GENERIC,
       ),
     );
   }
-  onPetSupplementedNotification(e) {
-    let t = e.getParser();
-    let r = this.getSession();
-    if (t == null || r == null) return;
-    let a = r.userDataManager.getPetUserData(t.petId);
-    if (a == null) return;
+  onPetSupplementedNotification(petSupplementedNotificationEvent) {
+    let parser = petSupplementedNotificationEvent.getParser();
+    let session = this.getSession();
+    if (parser == null || session == null) return;
+    let petUserData = session.userDataManager.getPetUserData(parser.petId);
+    if (petUserData == null) return;
     let s = RoomSessionChatEvent.CHAT_TYPE_PETREVIVE;
-    switch (t.supplementType) {
+    switch (parser.supplementType) {
       case PetSupplementTypeEnum.REVIVE:
         s = RoomSessionChatEvent.CHAT_TYPE_PETREVIVE;
         break;
@@ -122,15 +124,15 @@ var RoomChatHandler = class extends BaseHandler {
         break;
     }
     let o = -1;
-    let d = r.userDataManager.getUserData(t.userId);
-    if (d != null) {
-      o = d.roomObjectId;
+    let userData = session.userDataManager.getUserData(parser.userId);
+    if (userData != null) {
+      o = userData.roomObjectId;
     }
     this.dispatch(
       new RoomSessionChatEvent(
         RoomSessionChatEvent.ROOM_SESSION_CHAT_EVENT,
-        r,
-        a.roomObjectId,
+        session,
+        petUserData.roomObjectId,
         "",
         s,
         SystemChatStyleEnum.GENERIC,
@@ -139,74 +141,79 @@ var RoomChatHandler = class extends BaseHandler {
       ),
     );
   }
-  onHandItemNotification(e) {
-    let t = this.getSession();
-    if (t != null) {
+  onHandItemNotification(handItemReceivedMessageEvent) {
+    let session = this.getSession();
+    if (session != null) {
       this.dispatch(
         new RoomSessionChatEvent(
           RoomSessionChatEvent.ROOM_SESSION_CHAT_EVENT,
-          t,
-          e.giverUserId,
+          session,
+          handItemReceivedMessageEvent.giverUserId,
           "",
           RoomSessionChatEvent.CHAT_TYPE_HAND_ITEM_RECEIVED,
           SystemChatStyleEnum.GENERIC,
           null,
-          e.handItemType,
+          handItemReceivedMessageEvent.handItemType,
         ),
       );
     }
   }
-  onRemainingMutePeriod(e) {
-    let t = this.getSession();
-    if (t != null) {
+  onRemainingMutePeriod(remainingMutePeriodEvent) {
+    let session = this.getSession();
+    if (session != null) {
       this.dispatch(
         new RoomSessionChatEvent(
           RoomSessionChatEvent.ROOM_SESSION_CHAT_EVENT,
-          t,
-          t.ownUserRoomId,
+          session,
+          session.ownUserRoomId,
           "",
           RoomSessionChatEvent.CHAT_TYPE_MUTE_REMAINING,
           SystemChatStyleEnum.GENERIC,
           null,
-          e.secondsRemaining,
+          remainingMutePeriodEvent.secondsRemaining,
         ),
       );
     }
   }
-  onRoomWhisper(e) {
-    this.dispatchChatEvent(e, RoomSessionChatEvent.CHAT_TYPE_WHISPER);
+  onRoomWhisper(messageEvent) {
+    this.dispatchChatEvent(messageEvent, RoomSessionChatEvent.CHAT_TYPE_WHISPER);
   }
-  onRoomShout(e) {
-    this.dispatchChatEvent(e, RoomSessionChatEvent.CHAT_TYPE_SHOUT);
+  onRoomShout(messageEvent) {
+    this.dispatchChatEvent(messageEvent, RoomSessionChatEvent.CHAT_TYPE_SHOUT);
   }
   dispatchChatEvent(e, t) {
-    let r = e.getParser();
-    let a = this.getSession();
-    if (!(r == null || a == null)) {
+    let parser = e.getParser();
+    let session = this.getSession();
+    if (!(parser == null || session == null)) {
       this.dispatch(
         new RoomSessionChatEvent(
           RoomSessionChatEvent.ROOM_SESSION_CHAT_EVENT,
-          a,
-          r.userId,
-          r.text,
+          session,
+          parser.userId,
+          parser.text,
           t,
-          r.styleId,
-          r.links,
+          parser.styleId,
+          parser.links,
           -1,
-          r.chatBubbleWidthOverride,
-          r.hideUsername,
-          r.location,
-          r._re501caddaed1ec,
+          parser.chatBubbleWidthOverride,
+          parser.hideUsername,
+          parser.location,
+          parser._re501caddaed1ec,
         ),
       );
     }
   }
-  handleFloodControl(e) {
-    let r = ClassUtils.asType(e, FloodControlMessageEvent)?.getParser() ?? null;
-    let a = this.getSession();
-    if (!(r == null || a == null)) {
+  handleFloodControl(event) {
+    let parser = ClassUtils.asType(event, FloodControlMessageEvent)?.getParser() ?? null;
+    let session = this.getSession();
+    if (!(parser == null || session == null)) {
       this.dispatch(
-        new RoomSessionChatEvent(RoomSessionChatEvent.ROOM_SESSION_FLOODCONTROL_EVENT, a, -1, `${r.seconds}`),
+        new RoomSessionChatEvent(
+          RoomSessionChatEvent.ROOM_SESSION_FLOODCONTROL_EVENT,
+          session,
+          -1,
+          `${parser.seconds}`,
+        ),
       );
     }
   }

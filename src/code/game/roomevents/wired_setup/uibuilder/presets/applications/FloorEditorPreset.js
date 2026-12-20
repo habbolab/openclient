@@ -10,12 +10,12 @@ var FloorEditorPreset = class extends WiredUIPreset {
   constructor(e, t, r) {
     super(e, t, r);
   }
-  setupPreset(e, t) {
-    this._buttonRowPreset = e;
-    this._floorDrawingPreset = t;
-    let r = this._presetManager.createLayout("border_view");
-    r.color = this._presetWiredStyle.advancedBackgroundColor;
-    this._centeredDrawing = this._presetManager.createCenteredContainerPreset(this._floorDrawingPreset, 5, r);
+  setupPreset(buttonRowPreset, floorDrawingPreset) {
+    this._buttonRowPreset = buttonRowPreset;
+    this._floorDrawingPreset = floorDrawingPreset;
+    let layout = this._presetManager.createLayout("border_view");
+    layout.color = this._presetWiredStyle.advancedBackgroundColor;
+    this._centeredDrawing = this._presetManager.createCenteredContainerPreset(this._floorDrawingPreset, 5, layout);
     this._list = this._presetManager.createSimpleListView(true, [this._buttonRowPreset, this._centeredDrawing]);
     this._list.spacing = this._presetWiredStyle.genericVerticalSpacing;
     this._container = this._presetManager.createLayout("growing_container_view");

@@ -1,8 +1,8 @@
 var PetCustomPart = class {
-  constructor(e, t, r) {
-    this._layerId = e;
-    this._partId = t;
-    this._paletteId = r;
+  constructor(layerId, partId, paletteId) {
+    this._layerId = layerId;
+    this._partId = partId;
+    this._paletteId = paletteId;
   }
   static {
     __name(this, "PetCustomPart");
@@ -10,19 +10,19 @@ var PetCustomPart = class {
   get paletteId() {
     return this._paletteId;
   }
-  set paletteId(e) {
-    this._paletteId = e;
+  set paletteId(paletteId) {
+    this._paletteId = paletteId;
   }
   get partId() {
     return this._partId;
   }
-  set partId(e) {
-    this._partId = e;
+  set partId(partId) {
+    this._partId = partId;
   }
   get layerId() {
     return this._layerId;
   }
-  set layerId(e) {
-    this._layerId = e;
+  set layerId(layerId) {
+    this._layerId = layerId;
   }
 };

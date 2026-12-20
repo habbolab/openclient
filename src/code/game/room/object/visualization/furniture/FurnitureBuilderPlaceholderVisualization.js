@@ -6,19 +6,19 @@ var FurnitureBuilderPlaceholderVisualization = class extends FurnitureVisualizat
   _sizeY = -1;
   updateModel(e) {
     let t = super.updateModel(e);
-    let r = this.object?.getModel();
-    if (r == null) return t;
-    let a = r.getNumber(RoomObjectVariableEnum.FURNITURE_SIZE_X);
-    let s = r.getNumber(RoomObjectVariableEnum.FURNITURE_SIZE_Y);
-    if (a !== this._sizeX || s !== this._sizeY) {
-      this._sizeX = a;
-      this._sizeY = s;
+    let model = this.object?.getModel();
+    if (model == null) return t;
+    let number = model.getNumber(RoomObjectVariableEnum.FURNITURE_SIZE_X);
+    let number2 = model.getNumber(RoomObjectVariableEnum.FURNITURE_SIZE_Y);
+    if (number !== this._sizeX || number2 !== this._sizeY) {
+      this._sizeX = number;
+      this._sizeY = number2;
       this.instantiateSprites(e);
     }
     return t;
   }
-  updateLayerCount(e, t) {
-    this.layerCount = e;
+  updateLayerCount(layerCount, t) {
+    this.layerCount = layerCount;
     if (this._sizeX * this._sizeY > 1) {
       this.layerCount *= this._sizeX * this._sizeY;
     }
@@ -41,20 +41,20 @@ var FurnitureBuilderPlaceholderVisualization = class extends FurnitureVisualizat
     return super.getSpriteAssetName(e, this.getIndex(e, t));
   }
   getSpriteXOffset(e, t, r) {
-    let a = super.getSpriteXOffset(e, t, this.getIndex(e, r));
-    let s = this.data?.getLayerCount(e) ?? 0;
-    let o = s > 0 ? Math.trunc(r / s) : 0;
+    let spriteXOffset = super.getSpriteXOffset(e, t, this.getIndex(e, r));
+    let layerCount = this.data?.getLayerCount(e) ?? 0;
+    let o = layerCount > 0 ? Math.trunc(r / layerCount) : 0;
     let d = this._sizeY > 0 ? o % this._sizeY : 0;
     let c = this._sizeY > 0 ? Math.trunc(o / this._sizeY) : 0;
-    return a + ((d - c) * e) / 2;
+    return spriteXOffset + ((d - c) * e) / 2;
   }
   getSpriteYOffset(e, t, r) {
-    let a = super.getSpriteYOffset(e, t, this.getIndex(e, r));
-    let s = this.data?.getLayerCount(e) ?? 0;
-    let o = s > 0 ? Math.trunc(r / s) : 0;
+    let spriteYOffset = super.getSpriteYOffset(e, t, this.getIndex(e, r));
+    let layerCount = this.data?.getLayerCount(e) ?? 0;
+    let o = layerCount > 0 ? Math.trunc(r / layerCount) : 0;
     let d = this._sizeY > 0 ? o % this._sizeY : 0;
     let c = this._sizeY > 0 ? Math.trunc(o / this._sizeY) : 0;
-    return a + ((d + c) * e) / 4;
+    return spriteYOffset + ((d + c) * e) / 4;
   }
   getSpriteMouseCapture(e, t, r) {
     return super.getSpriteMouseCapture(e, t, this.getIndex(e, r));
@@ -66,13 +66,13 @@ var FurnitureBuilderPlaceholderVisualization = class extends FurnitureVisualizat
     return super.getSpriteZOffset(e, t, this.getIndex(e, r));
   }
   instantiateSprites(e) {
-    let t = this.data?.getLayerCount(e) ?? 0;
-    this.updateLayerCount(t, e);
+    let layerCount = this.data?.getLayerCount(e) ?? 0;
+    this.updateLayerCount(layerCount, e);
     this.createSprites(this.layerCount);
     this.updateSprites(e, true, 0);
   }
   getIndex(e, t) {
-    let r = this.data?.getLayerCount(e) ?? 0;
-    return r > 0 ? t % r : t;
+    let layerCount = this.data?.getLayerCount(e) ?? 0;
+    return layerCount > 0 ? t % layerCount : t;
   }
 };

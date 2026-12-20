@@ -2,8 +2,8 @@ var FigureSetIdAddedEvent = class extends CoreMessageEvent {
   static {
     __name(this, "FigureSetIdAddedEvent");
   }
-  constructor(e) {
-    super(e, FigureSetIdAddedMessageParser);
+  constructor(callback) {
+    super(callback, FigureSetIdAddedMessageParser);
   }
   getParser() {
     return this._parser;

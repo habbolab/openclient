@@ -4,71 +4,87 @@ var VariableFxStackController = class {
   }
   _lastStatusDataUpdateId = -1;
   _lastManagerUpdateId = -1;
-  reconcile(e, t, r, a, s, o, d) {
-    let c = e == null ? -1 : e.updateId;
-    let f = t == null ? -1 : t.updateId;
+  reconcile(
+    variableFxStatusModelData,
+    variableFxVisualizationManager,
+    variableFxAssetProvider,
+    variableFxRendererRegistry,
+    stackedAdditionStack,
+    o,
+    d,
+  ) {
+    let c = variableFxStatusModelData == null ? -1 : variableFxStatusModelData.updateId;
+    let f = variableFxVisualizationManager == null ? -1 : variableFxVisualizationManager.updateId;
     let l = false;
-    if (s == null || (c === this._lastStatusDataUpdateId && f === this._lastManagerUpdateId)) return false;
-    let b = new HabboMap();
-    if (e != null && t != null)
-      for (let _ = 0; _ < e.statusesByConfig.length; _++) {
-        let u = Number(e.statusesByConfig.getKey(_)) | 0;
-        let p = t.getConfig(u);
-        let m = e.statusesByConfig.getWithIndex(_);
-        for (let v = 0; v < m.length; v++) {
-          let w = m.getKey(v);
-          let I = m.getWithIndex(v);
-          let C = this.getVariableFxAddition(s, u, w);
+    if (stackedAdditionStack == null || (c === this._lastStatusDataUpdateId && f === this._lastManagerUpdateId))
+      return false;
+    let habboMap = new HabboMap();
+    if (variableFxStatusModelData != null && variableFxVisualizationManager != null)
+      for (let i = 0; i < variableFxStatusModelData.statusesByConfig.length; i++) {
+        let u = Number(variableFxStatusModelData.statusesByConfig.getKey(i)) | 0;
+        let config = variableFxVisualizationManager.getConfig(u);
+        let withIndex = variableFxStatusModelData.statusesByConfig.getWithIndex(i);
+        for (let j = 0; j < withIndex.length; j++) {
+          let key = withIndex.getKey(j);
+          let withIndex2 = withIndex.getWithIndex(j);
+          let C = this.getVariableFxAddition(stackedAdditionStack, u, key);
           if (C == null) {
-            C = new VariableFxStackAddition(u, w, t, r, a);
+            C = new VariableFxStackAddition(
+              u,
+              key,
+              variableFxVisualizationManager,
+              variableFxAssetProvider,
+              variableFxRendererRegistry,
+            );
             l = true;
           }
-          s.add(C, o, I.createdAt, u, w, p == null ? 0 : p.stackOrder);
-          if (C.show(I, d)) {
+          stackedAdditionStack.add(C, o, withIndex2.createdAt, u, key, config == null ? 0 : config.stackOrder);
+          if (C.show(withIndex2, d)) {
             l = true;
           }
-          this.markSeen(b, u, w);
+          this.markSeen(habboMap, u, key);
         }
       }
-    for (let _ of this.getVariableFxAdditions(s))
-      if (!this.hasSeen(b, _.configId, _.variableId)) {
+    for (let _ of this.getVariableFxAdditions(stackedAdditionStack))
+      if (!this.hasSeen(habboMap, _.configId, _.variableId)) {
         if (_.hide(d)) {
           l = true;
         }
       }
-    this.disposeSeenMap(b);
+    this.disposeSeenMap(habboMap);
     this._lastStatusDataUpdateId = c;
     this._lastManagerUpdateId = f;
     return l;
   }
-  getVariableFxAddition(e, t, r) {
-    for (let a of this.getVariableFxAdditions(e)) if (a.configId === t && a.variableId === r) return a;
+  getVariableFxAddition(stackedAdditionStack, t, r) {
+    for (let a of this.getVariableFxAdditions(stackedAdditionStack))
+      if (a.configId === t && a.variableId === r) return a;
     return null;
   }
-  getVariableFxAdditions(e) {
+  getVariableFxAdditions(stackedAdditionStack) {
     let t = [];
-    for (let r of e.getAdditions())
+    for (let r of stackedAdditionStack.getAdditions())
       if (r instanceof VariableFxStackAddition) {
         t.push(r);
       }
     return t;
   }
-  markSeen(e, t, r) {
-    let a = e.getValue(t);
+  markSeen(map, t, r) {
+    let a = map.getValue(t);
     if (a == null) {
       a = new HabboMap();
-      e.add(t, a);
+      map.add(t, a);
     }
     if (!a.hasKey(r)) {
       a.add(r, true);
     }
   }
-  hasSeen(e, t, r) {
-    let a = e.getValue(t);
-    return a != null && a.hasKey(r);
+  hasSeen(map, t, r) {
+    let value = map.getValue(t);
+    return value != null && value.hasKey(r);
   }
-  disposeSeenMap(e) {
-    for (let t of e.getValues()) t.dispose();
-    e.dispose();
+  disposeSeenMap(map) {
+    for (let t of map.getValues()) t.dispose();
+    map.dispose();
   }
 };

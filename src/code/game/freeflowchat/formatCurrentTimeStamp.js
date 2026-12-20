@@ -1,11 +1,11 @@
 function formatCurrentTimeStamp() {
-  let i = new Date();
-  let e = i.getHours();
-  let t = i.getMinutes();
-  let r = i.getSeconds();
-  let a = e < 10 ? `0${e}` : e.toString();
-  a += `:${t < 10 ? `0${t}` : t.toString()}`;
-  a += `:${r < 10 ? `0${r}` : r.toString()}`;
+  let date = new Date();
+  let hours = date.getHours();
+  let minutes = date.getMinutes();
+  let seconds = date.getSeconds();
+  let a = hours < 10 ? `0${hours}` : hours.toString();
+  a += `:${minutes < 10 ? `0${minutes}` : minutes.toString()}`;
+  a += `:${seconds < 10 ? `0${seconds}` : seconds.toString()}`;
   return a;
 }
 __name(formatCurrentTimeStamp, "formatCurrentTimeStamp");

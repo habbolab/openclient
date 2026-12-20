@@ -18,11 +18,11 @@ var AvatarEffectMessageParser = class {
     this._userId = 0;
     return true;
   }
-  parse(e) {
-    return e
-      ? ((this._userId = e.readInteger()),
-        (this._effectId = e.readInteger()),
-        (this._delayMilliSeconds = e.readInteger()),
+  parse(wrapper) {
+    return wrapper
+      ? ((this._userId = wrapper.readInteger()),
+        (this._effectId = wrapper.readInteger()),
+        (this._delayMilliSeconds = wrapper.readInteger()),
         true)
       : false;
   }

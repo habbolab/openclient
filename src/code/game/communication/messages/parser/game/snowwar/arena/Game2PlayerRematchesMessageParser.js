@@ -9,8 +9,8 @@ var Game2PlayerRematchesMessageParser = class {
   flush() {
     return true;
   }
-  parse(e) {
-    this._userId = e.readInteger();
+  parse(wrapper) {
+    this._userId = wrapper.readInteger();
     return true;
   }
 };

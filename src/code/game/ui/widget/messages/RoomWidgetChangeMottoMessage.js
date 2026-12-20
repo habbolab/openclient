@@ -4,9 +4,9 @@ var RoomWidgetChangeMottoMessage = class RoomWidgetChangeMottoMessage extends Ro
   }
   static CHANGE_MOTTO = "RWVM_CHANGE_MOTTO_MESSAGE";
   _motto;
-  constructor(e) {
+  constructor(motto) {
     super(RoomWidgetChangeMottoMessage.CHANGE_MOTTO);
-    this._motto = e;
+    this._motto = motto;
   }
   get motto() {
     return this._motto;

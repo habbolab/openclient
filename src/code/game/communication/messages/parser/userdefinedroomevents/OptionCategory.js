@@ -5,10 +5,10 @@ var OptionCategory = class {
   key;
   className;
   options = [];
-  constructor(e) {
-    this.key = e.readString();
-    this.className = e.readString();
-    let t = e.readInteger();
-    for (let r = 0; r < t; r++) this.options.push(new WiredCategoryOption(e));
+  constructor(wrapper) {
+    this.key = wrapper.readString();
+    this.className = wrapper.readString();
+    let count = wrapper.readInteger();
+    for (let i = 0; i < count; i++) this.options.push(new WiredCategoryOption(wrapper));
   }
 };

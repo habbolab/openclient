@@ -5,10 +5,10 @@ var HelpUserData = class {
   _userId;
   _userName;
   _figure;
-  constructor(e) {
-    this._userId = e.readInteger();
-    this._userName = e.readString();
-    this._figure = e.readString();
+  constructor(wrapper) {
+    this._userId = wrapper.readInteger();
+    this._userName = wrapper.readString();
+    this._figure = wrapper.readString();
   }
   get userId() {
     return this._userId;

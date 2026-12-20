@@ -1,6 +1,6 @@
 function isSafari() {
-  let { userAgent: i } = DOMAdapter.get().getNavigator();
-  return /^((?!chrome|android).)*safari/i.test(i);
+  let { userAgent: navigator } = DOMAdapter.get().getNavigator();
+  return /^((?!chrome|android).)*safari/i.test(navigator);
 }
 var initIsSafari = __esm(() => {
   "use strict";

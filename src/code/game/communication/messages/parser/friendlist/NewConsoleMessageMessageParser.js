@@ -46,15 +46,15 @@ var NewConsoleMessageMessageParser = class {
   flush() {
     return true;
   }
-  parse(e) {
-    this._chatId = e.readInteger();
-    this._content = InstantMessageContentData.parse(e);
-    this._secondsSinceSent = e.readInteger();
-    this._messageId = e.readString();
-    this._confirmationId = e.readInteger();
-    this._senderId = e.readInteger();
-    this._senderName = e.readString();
-    this._senderFigure = e.readString();
+  parse(wrapper) {
+    this._chatId = wrapper.readInteger();
+    this._content = InstantMessageContentData.parse(wrapper);
+    this._secondsSinceSent = wrapper.readInteger();
+    this._messageId = wrapper.readString();
+    this._confirmationId = wrapper.readInteger();
+    this._senderId = wrapper.readInteger();
+    this._senderName = wrapper.readString();
+    this._senderFigure = wrapper.readString();
     return true;
   }
 };

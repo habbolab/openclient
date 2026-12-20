@@ -10,9 +10,9 @@ var UpgradeChestResultMessageParser = class {
     this._resultCode = 0;
     return true;
   }
-  parse(e) {
-    this._chestId = e.readInteger();
-    this._resultCode = e.readInteger();
+  parse(wrapper) {
+    this._chestId = wrapper.readInteger();
+    this._resultCode = wrapper.readInteger();
     return true;
   }
   get chestId() {

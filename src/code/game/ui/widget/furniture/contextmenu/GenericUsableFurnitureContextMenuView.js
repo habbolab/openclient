@@ -3,8 +3,8 @@ var GenericUsableFurnitureContextMenuView = class extends FurnitureContextInfoVi
     __name(this, "GenericUsableFurnitureContextMenuView");
   }
   _objectCategory = 0;
-  constructor(e) {
-    super(e);
+  constructor(unknownIHabboUiWidgetContextmenu1) {
+    super(unknownIHabboUiWidgetContextmenu1);
   }
   updateWindow() {
     if (!(this._widget?.assets == null || this._widget.windowManager == null)) {
@@ -13,8 +13,12 @@ var GenericUsableFurnitureContextMenuView = class extends FurnitureContextInfoVi
         return;
       }
       if (this._window == null) {
-        let e = this._widget.assets.getAssetByName("generic_usable_menu")?.content ?? null;
-        if (e == null || ((this._window = this._widget.windowManager.buildFromXML(e, 0)), this._window == null)) return;
+        let content = this._widget.assets.getAssetByName("generic_usable_menu")?.content ?? null;
+        if (
+          content == null ||
+          ((this._window = this._widget.windowManager.buildFromXML(content, 0)), this._window == null)
+        )
+          return;
         this._window.addEventListener(WindowMouseEvent.OVER, this.onMouseHoverEvent);
         this._window.addEventListener(WindowMouseEvent.OUT, this.onMouseHoverEvent);
         this._window.findChildByName("minimize")?.addEventListener(WindowMouseEvent.CLICK, this.onMinimize);
@@ -28,11 +32,11 @@ var GenericUsableFurnitureContextMenuView = class extends FurnitureContextInfoVi
       this._isMouseOver = false;
     }
   }
-  buttonEventProc(e, t) {
+  buttonEventProc(windowEvent, windowModel) {
     if (this.disposed || this._window?.disposed !== false) return;
     let r = false;
-    if (e.type === WindowMouseEvent.CLICK) {
-      if (t.name === "button" && t.parent?.name === "use") {
+    if (windowEvent.type === WindowMouseEvent.CLICK) {
+      if (windowModel.name === "button" && windowModel.parent?.name === "use") {
         this._widget?.messageListener?.processWidgetMessage(
           new RoomWidgetFurniActionMessage(
             RoomWidgetFurniActionMessage.USE,
@@ -43,13 +47,13 @@ var GenericUsableFurnitureContextMenuView = class extends FurnitureContextInfoVi
       }
       r = true;
     } else {
-      super.buttonEventProc(e, t);
+      super.buttonEventProc(windowEvent, windowModel);
     }
     if (r) {
       this._widget?.removeView(this, false);
     }
   }
-  set objectCategory(e) {
-    this._objectCategory = e;
+  set objectCategory(objectCategory) {
+    this._objectCategory = objectCategory;
   }
 };

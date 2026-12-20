@@ -9,14 +9,14 @@ var AreaHideMessageData = class {
   _width;
   _length;
   _invert;
-  constructor(e) {
-    this._furniId = e.readInteger();
-    this._on = e.readBoolean();
-    this._rootX = e.readInteger();
-    this._rootY = e.readInteger();
-    this._width = e.readInteger();
-    this._length = e.readInteger();
-    this._invert = e.readBoolean();
+  constructor(wrapper) {
+    this._furniId = wrapper.readInteger();
+    this._on = wrapper.readBoolean();
+    this._rootX = wrapper.readInteger();
+    this._rootY = wrapper.readInteger();
+    this._width = wrapper.readInteger();
+    this._length = wrapper.readInteger();
+    this._invert = wrapper.readBoolean();
   }
   get furniId() {
     return this._furniId;

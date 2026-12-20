@@ -22,28 +22,28 @@ var EffectAssetDownloadManager = class EffectAssetDownloadManager extends EventD
   _pendingDownloadQueue = [];
   _currentDownloads = [];
   _renderReadyListener = null;
-  constructor(e, t, r, a, s) {
+  constructor(assets, mapUrl, libraryDownloadUrl, avatarStructure, libraryNameTemplate) {
     super();
-    this._assets = e;
-    this._avatarStructure = a;
-    this._mapUrl = t;
-    this._libraryDownloadUrl = r;
-    this._libraryNameTemplate = s;
-    let o = new URLRequest(this._mapUrl);
-    let d = this._assets.getAssetByName("effectmap");
-    if (d == null) {
-      this._mapAssetLoader = this._assets.loadAssetFromFile("effectmap", o, "text/xml");
+    this._assets = assets;
+    this._avatarStructure = avatarStructure;
+    this._mapUrl = mapUrl;
+    this._libraryDownloadUrl = libraryDownloadUrl;
+    this._libraryNameTemplate = libraryNameTemplate;
+    let urlRequest = new URLRequest(this._mapUrl);
+    let assetByName = this._assets.getAssetByName("effectmap");
+    if (assetByName == null) {
+      this._mapAssetLoader = this._assets.loadAssetFromFile("effectmap", urlRequest, "text/xml");
       this.addMapLoaderEventListeners();
     } else {
-      let f = d;
+      let f = assetByName;
       this.loadEffectMapData(toXmlElementForEffectAssets(f.content));
     }
     this._downloadShiftTimer = new Timer(EffectAssetDownloadManager.DOWNLOAD_SHIFT_INTERVAL_MS, 1);
     this._downloadShiftTimer.addEventListener(TimerEvent.TIMER_COMPLETE, this.onNextDownloadTimeout);
-    let c = getOptionalEventsForEffects(this._avatarStructure.renderManager);
-    if (c != null) {
+    let optionalEventsForEffects = getOptionalEventsForEffects(this._avatarStructure.renderManager);
+    if (optionalEventsForEffects != null) {
       this._renderReadyListener = this.purgeInitDownloadBuffer;
-      c.addEventListener?.("AVATAR_RENDER_READY", this._renderReadyListener);
+      optionalEventsForEffects.addEventListener?.("AVATAR_RENDER_READY", this._renderReadyListener);
     }
   }
   loadMandatoryLibs() {
@@ -66,8 +66,8 @@ var EffectAssetDownloadManager = class EffectAssetDownloadManager extends EventD
   }
   onConfigurationComplete = __name((e) => {
     if (this.disposed) return;
-    let t = e.target;
-    this.loadEffectMapData(toXmlElementForEffectAssets(t?.assetLoader?.content));
+    let target = e.target;
+    this.loadEffectMapData(toXmlElementForEffectAssets(target?.assetLoader?.content));
   }, "onConfigurationComplete");
   onConfigurationError = __name((e) => {
     if (this.disposed) return;
@@ -93,25 +93,25 @@ var EffectAssetDownloadManager = class EffectAssetDownloadManager extends EventD
   }
   generateMap(e) {
     for (let t of Array.from(e.getElementsByTagName("effect"))) {
-      let r = new EffectAssetDownloadLibrary(
+      let effectAssetDownloadLibrary = new EffectAssetDownloadLibrary(
         t.getAttribute("lib") ?? "",
         "0",
         this._libraryDownloadUrl,
         this._assets,
         this._libraryNameTemplate,
       );
-      r.addEventListener(FlashEvent.COMPLETE, this.libraryComplete);
-      let a = t.getAttribute("id") ?? "";
-      let s = this._map.get(a) ?? [];
-      s.push(r);
-      this._map.set(a, s);
+      effectAssetDownloadLibrary.addEventListener(FlashEvent.COMPLETE, this.libraryComplete);
+      let attribute = t.getAttribute("id") ?? "";
+      let s = this._map.get(attribute) ?? [];
+      s.push(effectAssetDownloadLibrary);
+      this._map.set(attribute, s);
     }
   }
   libraryComplete = __name((e) => {
     if (this.disposed) return;
-    let t = e.target;
-    if (t == null) return;
-    let r = t.animation?.toDomElement();
+    let target = e.target;
+    if (target == null) return;
+    let r = target.animation?.toDomElement();
     if (r != null) {
       this._avatarStructure.registerAnimation(r);
     }
@@ -126,9 +126,9 @@ var EffectAssetDownloadManager = class EffectAssetDownloadManager extends EventD
         this._listeners.delete(s);
       }
     for (let s of a) this._pendingLibrariesByEffectId.delete(s);
-    this._currentDownloads = this._currentDownloads.filter((s) => s.name !== t.name);
+    this._currentDownloads = this._currentDownloads.filter((s) => s.name !== target.name);
     if (a.length > 0) {
-      this.dispatchEvent(new LibraryLoadedEvent(EffectAssetDownloadManager.LIBRARY_LOADED, t.name));
+      this.dispatchEvent(new LibraryLoadedEvent(EffectAssetDownloadManager.LIBRARY_LOADED, target.name));
     }
     this._downloadShiftTimer.start();
   }, "libraryComplete");
@@ -142,15 +142,15 @@ var EffectAssetDownloadManager = class EffectAssetDownloadManager extends EventD
       this._initDownloadBuffer.push([e, t]);
       return;
     }
-    let r = this.getLibsToDownload(e);
-    if (r.length > 0) {
+    let libsToDownload = this.getLibsToDownload(e);
+    if (libsToDownload.length > 0) {
       if (t != null && !t.disposed) {
         let a = this._listeners.get(String(e)) ?? [];
         a.push(t);
         this._listeners.set(String(e), a);
       }
-      this._pendingLibrariesByEffectId.set(String(e), r);
-      for (let a of r) this.addToQueue(a);
+      this._pendingLibrariesByEffectId.set(String(e), libsToDownload);
+      for (let a of libsToDownload) this.addToQueue(a);
     } else if (t != null && !t.disposed) {
       t.avatarEffectReady(e);
     }
@@ -176,9 +176,13 @@ var EffectAssetDownloadManager = class EffectAssetDownloadManager extends EventD
       }
     }
   }
-  addToQueue(e) {
-    if (!e.isReady && !this._pendingDownloadQueue.includes(e) && !this._currentDownloads.includes(e)) {
-      this._pendingDownloadQueue.push(e);
+  addToQueue(effectAssetDownloadLibrary) {
+    if (
+      !effectAssetDownloadLibrary.isReady &&
+      !this._pendingDownloadQueue.includes(effectAssetDownloadLibrary) &&
+      !this._currentDownloads.includes(effectAssetDownloadLibrary)
+    ) {
+      this._pendingDownloadQueue.push(effectAssetDownloadLibrary);
       this.processPending();
     }
   }
@@ -194,9 +198,9 @@ var EffectAssetDownloadManager = class EffectAssetDownloadManager extends EventD
   }
   dispose() {
     super.dispose();
-    let e = getOptionalEventsForEffects(this._avatarStructure.renderManager);
-    if (e != null && this._renderReadyListener != null) {
-      e.removeEventListener?.("AVATAR_RENDER_READY", this._renderReadyListener);
+    let optionalEventsForEffects = getOptionalEventsForEffects(this._avatarStructure.renderManager);
+    if (optionalEventsForEffects != null && this._renderReadyListener != null) {
+      optionalEventsForEffects.removeEventListener?.("AVATAR_RENDER_READY", this._renderReadyListener);
     }
     this._map.clear();
     this._listeners.clear();

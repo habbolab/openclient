@@ -22,17 +22,17 @@ var WiredMenuOverviewTab = class WiredMenuOverviewTab extends WiredMenuDefaultTa
   _allVariables = null;
   _pendingFocusVariable = null;
   _jumpToVariable = null;
-  constructor(e, t) {
-    super(e, t);
-    this._highlighter = new VariableHoldersHighlighter(e.roomEvents);
-    this._variableListTableView = new TableView(e.windowManager, this.variableListContainer);
-    this._propertiesTableView = new TableView(e.windowManager, this.propertiesTableContainer);
-    this._textsTableView = new TableView(e.windowManager, this.textsTableContainer);
+  constructor(wiredMenuController, t) {
+    super(wiredMenuController, t);
+    this._highlighter = new VariableHoldersHighlighter(wiredMenuController.roomEvents);
+    this._variableListTableView = new TableView(wiredMenuController.windowManager, this.variableListContainer);
+    this._propertiesTableView = new TableView(wiredMenuController.windowManager, this.propertiesTableContainer);
+    this._textsTableView = new TableView(wiredMenuController.windowManager, this.textsTableContainer);
     this._typePicker = new VariableTypePicker(this.typePickerContainer, this.onSelectVariableType);
     this.createVariableList();
     this.createPropertiesTable();
     this.createTextTable();
-    this.addMessageEvent(new WiredAllVariableHoldersEvent((r) => this.onAllVariableHolders(r)));
+    this.addMessageEvent(new WiredAllVariableHoldersEvent((event) => this.onAllVariableHolders(event)));
     this.highlightHoldersButton.addEventListener(WindowMouseEvent.CLICK, this.onHighlightClick);
     this.manageButton.addEventListener(WindowMouseEvent.CLICK, this.onManageClick);
     this.deleteButton.addEventListener(WindowMouseEvent.CLICK, this.onDeleteClick);
@@ -59,14 +59,14 @@ var WiredMenuOverviewTab = class WiredMenuOverviewTab extends WiredMenuDefaultTa
   update(e) {
     if (!this.isViewing) return;
     this._typePicker.update(e);
-    let t = getTimer();
-    if (this._lastDataRequestTime < t - WiredMenuOverviewTab.POLL_MS) {
+    let timer = getTimer();
+    if (this._lastDataRequestTime < timer - WiredMenuOverviewTab.POLL_MS) {
       this.requestData();
     }
     if (
       this.canHighlightCurrentVariable &&
       this._highlightEnabled &&
-      this._lastHoldersRequestTime < t - WiredMenuOverviewTab.POLL_MS
+      this._lastHoldersRequestTime < timer - WiredMenuOverviewTab.POLL_MS
     ) {
       this.requestHolders();
     }
@@ -78,12 +78,12 @@ var WiredMenuOverviewTab = class WiredMenuOverviewTab extends WiredMenuDefaultTa
       this._highlighter.clear();
     }
   }
-  jumpToVariableByName(e) {
+  jumpToVariableByName(pendingFocusVariable) {
     if (this.isDataReady()) {
-      this.findFocusVariable(e);
+      this.findFocusVariable(pendingFocusVariable);
       this.initializeInterface();
     } else {
-      this._pendingFocusVariable = e;
+      this._pendingFocusVariable = pendingFocusVariable;
     }
   }
   dispose() {
@@ -151,24 +151,24 @@ var WiredMenuOverviewTab = class WiredMenuOverviewTab extends WiredMenuDefaultTa
     this._lastHoldersRequestTime = getTimer();
     this.controller.send(new WiredGetAllVariableHoldersMessageComposer(this.selectedVariableId));
   }
-  onAllVariables = __name((e) => {
-    this._allVariables = e;
+  onAllVariables = __name((allVariables) => {
+    this._allVariables = allVariables;
     if (this.isLoading) {
       this.updateLoadingState();
     } else {
       this.initializeInterface();
     }
   }, "onAllVariables");
-  onAllVariableHolders(e) {
+  onAllVariableHolders(wiredAllVariableHoldersEvent) {
     if (!this._highlightEnabled || !this.isViewing) return;
-    let t = e.getParser().variableInfoAndHolders;
-    if (t == null) return;
-    let r = t.holders;
-    let a = t.variable;
-    if (a.variableId !== this.selectedVariableId) return;
+    let variableInfoAndHolders = wiredAllVariableHoldersEvent.getParser().variableInfoAndHolders;
+    if (variableInfoAndHolders == null) return;
+    let holders = variableInfoAndHolders.holders;
+    let variable = variableInfoAndHolders.variable;
+    if (variable.variableId !== this.selectedVariableId) return;
     if (
-      (!a.hasValue && r.length > WiredMenuOverviewTab.MAX_HIGHLIGHTS) ||
-      (a.hasValue && r.length > WiredMenuOverviewTab.MAX_HIGHLIGHTS_WITH_VALUE)
+      (!variable.hasValue && holders.length > WiredMenuOverviewTab.MAX_HIGHLIGHTS) ||
+      (variable.hasValue && holders.length > WiredMenuOverviewTab.MAX_HIGHLIGHTS_WITH_VALUE)
     ) {
       this.controller.roomEvents.notifications.addItem(
         this.loc("wiredmenu.variable_overview.highlight.error.too_many"),
@@ -180,49 +180,49 @@ var WiredMenuOverviewTab = class WiredMenuOverviewTab extends WiredMenuDefaultTa
     }
     let s = new Set();
     let o = new Set();
-    for (let d of r) this.highlightHolder(a, d, s, o);
+    for (let d of holders) this.highlightHolder(variable, d, s, o);
     this._highlighter.removeRemovedHolders(s, o);
   }
   highlightHolder(e, t, r, a) {
-    let s = t.objectId;
+    let objectId = t.objectId;
     let o = e.hasValue ? t.value : Number.NaN;
     if (e.variableTarget === WiredVariableTarget.FURNI) {
-      this._highlighter.highlightObject(s, RoomEventsUtil.variableValueWithString(e, o));
-      r.add(s);
+      this._highlighter.highlightObject(objectId, RoomEventsUtil.variableValueWithString(e, o));
+      r.add(objectId);
     } else {
       if (e.variableTarget === WiredVariableTarget.USER) {
-        this._highlighter.highlightUser(s, RoomEventsUtil.variableValueWithString(e, o));
-        a.add(s);
+        this._highlighter.highlightUser(objectId, RoomEventsUtil.variableValueWithString(e, o));
+        a.add(objectId);
       }
     }
   }
   get selectedVariableId() {
-    let e = this.selectedVariable;
-    return e == null ? WiredVariable.NO_VARIABLE_ID : e.variableId;
+    let selectedVariable = this.selectedVariable;
+    return selectedVariable == null ? WiredVariable.NO_VARIABLE_ID : selectedVariable.variableId;
   }
   get selectedVariable() {
     return this._variableListTableView.selected == null ? null : this._variableListTableView.selected.variable;
   }
   updateVariableListUI() {
-    let e = this._variableListTableView.selected;
+    let selected = this._variableListTableView.selected;
     let t = [];
     let r = null;
     for (let a of this._allVariables ?? []) {
       if (a.isInvisible || a.variableTarget !== this._typePicker.selectedType) continue;
-      let s = new VariableTableObject(a, this.controller.roomEvents);
+      let variableTableObject = new VariableTableObject(a, this.controller.roomEvents);
       if (a === this._jumpToVariable) {
-        r = s;
+        r = variableTableObject;
       }
-      t.push(s);
+      t.push(variableTableObject);
     }
     this._variableListTableView.setObjects(t);
     if (r != null) {
       this._variableListTableView.trySelect(r);
     } else {
-      if (e == null && t.length > 0) {
+      if (selected == null && t.length > 0) {
         this._variableListTableView.trySelect(t[0] ?? null);
       } else {
-        if (e != null && this._variableListTableView.selected == null) {
+        if (selected != null && this._variableListTableView.selected == null) {
           this._variableListTableView.trySelect(t[0] ?? null);
         }
       }
@@ -247,27 +247,34 @@ var WiredMenuOverviewTab = class WiredMenuOverviewTab extends WiredMenuDefaultTa
     this.updateButtonsUI();
   }, "onSelectVariable");
   get canHighlightCurrentVariable() {
-    let e = this.getSelectedVariable();
+    let selectedVariable = this.getSelectedVariable();
     return (
-      e != null &&
-      !e.requiresExecutionContext &&
-      e.variableType !== WiredVariableType.INTERNAL &&
-      (e.variableTarget === WiredVariableTarget.USER || e.variableTarget === WiredVariableTarget.FURNI)
+      selectedVariable != null &&
+      !selectedVariable.requiresExecutionContext &&
+      selectedVariable.variableType !== WiredVariableType.INTERNAL &&
+      (selectedVariable.variableTarget === WiredVariableTarget.USER ||
+        selectedVariable.variableTarget === WiredVariableTarget.FURNI)
     );
   }
   get canManageCurrentVariable() {
-    let e = this.getSelectedVariable();
-    return e != null && !e.requiresExecutionContext && e.variableTarget === WiredVariableTarget.USER && e.isPersisted;
+    let selectedVariable = this.getSelectedVariable();
+    return (
+      selectedVariable != null &&
+      !selectedVariable.requiresExecutionContext &&
+      selectedVariable.variableTarget === WiredVariableTarget.USER &&
+      selectedVariable.isPersisted
+    );
   }
   get canDeleteCurrentVariable() {
     if (!this.controller.hasWritePermission) return false;
-    let e = this.getSelectedVariable();
+    let selectedVariable = this.getSelectedVariable();
     return (
-      e != null &&
-      e.canCreateAndDelete &&
-      e.isPersisted &&
-      (e.variableTarget === WiredVariableTarget.FURNI || e.variableTarget === WiredVariableTarget.USER) &&
-      e.variableType === WiredVariableType.VARIABLE_TYPE_CUSTOM
+      selectedVariable != null &&
+      selectedVariable.canCreateAndDelete &&
+      selectedVariable.isPersisted &&
+      (selectedVariable.variableTarget === WiredVariableTarget.FURNI ||
+        selectedVariable.variableTarget === WiredVariableTarget.USER) &&
+      selectedVariable.variableType === WiredVariableType.VARIABLE_TYPE_CUSTOM
     );
   }
   onHighlightClick = __name((e) => {
@@ -278,10 +285,16 @@ var WiredMenuOverviewTab = class WiredMenuOverviewTab extends WiredMenuDefaultTa
     }
   }, "onHighlightClick");
   onManageClick = __name((e) => {
-    let t = this.getSelectedVariable();
-    if (!(t == null || !this.canManageCurrentVariable)) {
+    let selectedVariable = this.getSelectedVariable();
+    if (!(selectedVariable == null || !this.canManageCurrentVariable)) {
       this.controller.send(
-        new WiredGetVariableOwnersPageComposer(t.variableId, 1, VariableManagementConfig.PAGE_SIZE, 0, -1),
+        new WiredGetVariableOwnersPageComposer(
+          selectedVariable.variableId,
+          1,
+          VariableManagementConfig.PAGE_SIZE,
+          0,
+          -1,
+        ),
       );
     }
   }, "onManageClick");
@@ -318,32 +331,32 @@ var WiredMenuOverviewTab = class WiredMenuOverviewTab extends WiredMenuDefaultTa
     this.initializeInterface();
   }, "onSelectVariableType");
   updatePropertiesTableUI() {
-    let e = this.getSelectedVariable();
-    if (e == null) {
+    let selectedVariable = this.getSelectedVariable();
+    if (selectedVariable == null) {
       this._propertiesTableView.clear();
       return;
     }
     let t = [
-      new PropertyTableObject("name", e.variableName, this.localization, true),
-      new PropertyTableObject("type", this.getTypeString(e), this.localization),
-      new PropertyTableObject("target", this.getTargetString(e), this.localization),
-      new PropertyTableObject("availability", this.getAvailabilityString(e), this.localization),
-      new PropertyTableObject("has_value", e.hasValue, this.localization),
-      new PropertyTableObject("can_write_to", e.canWriteValue, this.localization),
-      new PropertyTableObject("can_create_delete", e.canCreateAndDelete, this.localization),
-      new PropertyTableObject("can_intercept", e.canInterceptChanges, this.localization),
-      new PropertyTableObject("is_always_available", e.alwaysAvailable, this.localization),
-      new PropertyTableObject("can_read_creation_time", e.canReadCreationTime, this.localization),
-      new PropertyTableObject("can_read_last_update_time", e.canReadLastUpdateTime, this.localization),
-      new PropertyTableObject("is_text_connected", e.hasTextConnector, this.localization),
+      new PropertyTableObject("name", selectedVariable.variableName, this.localization, true),
+      new PropertyTableObject("type", this.getTypeString(selectedVariable), this.localization),
+      new PropertyTableObject("target", this.getTargetString(selectedVariable), this.localization),
+      new PropertyTableObject("availability", this.getAvailabilityString(selectedVariable), this.localization),
+      new PropertyTableObject("has_value", selectedVariable.hasValue, this.localization),
+      new PropertyTableObject("can_write_to", selectedVariable.canWriteValue, this.localization),
+      new PropertyTableObject("can_create_delete", selectedVariable.canCreateAndDelete, this.localization),
+      new PropertyTableObject("can_intercept", selectedVariable.canInterceptChanges, this.localization),
+      new PropertyTableObject("is_always_available", selectedVariable.alwaysAvailable, this.localization),
+      new PropertyTableObject("can_read_creation_time", selectedVariable.canReadCreationTime, this.localization),
+      new PropertyTableObject("can_read_last_update_time", selectedVariable.canReadLastUpdateTime, this.localization),
+      new PropertyTableObject("is_text_connected", selectedVariable.hasTextConnector, this.localization),
     ];
     this._propertiesTableView.setObjects(t);
   }
-  getTypeString(e) {
-    return this.loc(`wiredfurni.params.variables.idtype.${e.variableType}`);
+  getTypeString(wiredVariable) {
+    return this.loc(`wiredfurni.params.variables.idtype.${wiredVariable.variableType}`);
   }
-  getTargetString(e) {
-    switch (e.variableTarget) {
+  getTargetString(wiredVariable) {
+    switch (wiredVariable.variableTarget) {
       case WiredVariableTarget.FURNI:
         return this.loc("wiredfurni.params.sourcetype.furni");
       case WiredVariableTarget.USER:
@@ -356,15 +369,15 @@ var WiredMenuOverviewTab = class WiredMenuOverviewTab extends WiredMenuDefaultTa
         return "";
     }
   }
-  getAvailabilityString(e) {
+  getAvailabilityString(wiredVariable) {
     return this.localization.getLocalization(
-      `wiredfurni.params.variables.availability.${e.availabilityType}`,
+      `wiredfurni.params.variables.availability.${wiredVariable.availabilityType}`,
       this.loc("wiredfurni.params.variables.availability.misc"),
     );
   }
   updateTextTableUI() {
-    let e = this.getSelectedVariable();
-    if (e == null || !e.hasTextConnector) {
+    let selectedVariable = this.getSelectedVariable();
+    if (selectedVariable == null || !selectedVariable.hasTextConnector) {
       this._textsTableView.clear();
       RoomEventsUtil.disableSection(this.textsTableContainer);
       return;
@@ -372,28 +385,28 @@ var WiredMenuOverviewTab = class WiredMenuOverviewTab extends WiredMenuDefaultTa
     if (!this.textsTableContainer.isEnabled()) {
       RoomEventsUtil.disableSection(this.textsTableContainer, false);
     }
-    let r = e.textConnector;
-    let a = r
+    let textConnector = selectedVariable.textConnector;
+    let a = textConnector
       .getKeys()
       .slice()
       .sort((o, d) => o - d);
     let s = [];
     if (a.length <= WiredMenuOverviewTab.MAX_TEXT_CONNECTIONS)
-      for (let o of a) s.push(new TextTableObject(String(o), r.getValue(o)));
-    if (e.hasTextConnectorFallback) {
-      s.push(new TextTableObject("_", e.textConnectorFallback));
+      for (let o of a) s.push(new TextTableObject(String(o), textConnector.getValue(o)));
+    if (selectedVariable.hasTextConnectorFallback) {
+      s.push(new TextTableObject("_", selectedVariable.textConnectorFallback));
     }
     this._textsTableView.setObjects(s);
   }
   getSelectedVariable() {
-    let e = this._variableListTableView.selected;
-    return e == null ? null : e.variable;
+    let selected = this._variableListTableView.selected;
+    return selected == null ? null : selected.variable;
   }
   findFocusVariable(e) {
-    let t = this.getVariableByNameOrPrefix(e);
-    if (t != null) {
-      this._typePicker.selectedType = t.variableTarget;
-      this._jumpToVariable = t;
+    let variableByNameOrPrefix = this.getVariableByNameOrPrefix(e);
+    if (variableByNameOrPrefix != null) {
+      this._typePicker.selectedType = variableByNameOrPrefix.variableTarget;
+      this._jumpToVariable = variableByNameOrPrefix;
     }
   }
   getVariableByNameOrPrefix(e) {

@@ -15,20 +15,20 @@ var RoomQueueStatusMessageParser = class {
     this._queueSets.reset();
     return true;
   }
-  parse(e) {
+  parse(wrapper) {
     this._queueSets.reset();
-    this._flatId = e.readInteger();
-    let t = e.readInteger();
-    for (let r = 0; r < t; r++) {
-      let a = e.readString();
-      let s = e.readInteger();
-      if (r === 0) {
+    this._flatId = wrapper.readInteger();
+    let count = wrapper.readInteger();
+    for (let i = 0; i < count; i++) {
+      let a = wrapper.readString();
+      let s = wrapper.readInteger();
+      if (i === 0) {
         this._activeTarget = s;
       }
-      let o = new RoomQueueSet(a, s);
-      let d = e.readInteger();
-      for (let c = 0; c < d; c++) o.addQueue(e.readString(), e.readInteger());
-      this._queueSets.add(o.target, o);
+      let roomQueueSet = new RoomQueueSet(a, s);
+      let count = wrapper.readInteger();
+      for (let j = 0; j < count; j++) roomQueueSet.addQueue(wrapper.readString(), wrapper.readInteger());
+      this._queueSets.add(roomQueueSet.target, roomQueueSet);
     }
     return true;
   }

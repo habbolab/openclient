@@ -75,7 +75,7 @@ var AvatarDataContainer = class {
     let _ = (c - a) / 255;
     let u = (f - s) / 255;
     let p = (l - o) / 255;
-    let m = new HabboMap();
+    let habboMap = new HabboMap();
     let v = [];
     let w = [];
     let I = [];
@@ -84,7 +84,7 @@ var AvatarDataContainer = class {
     let T = a;
     let k = s;
     let S = o;
-    for (let V = 0; V < 256; V++) {
+    for (let i = 0; i < 256; i++) {
       if (T === a && k === s && S === o) {
         W = 0;
       }
@@ -99,10 +99,10 @@ var AvatarDataContainer = class {
       w.push(X);
       I.push(X);
     }
-    m.add("alphas", C);
-    m.add("reds", v);
-    m.add("greens", w);
-    m.add("blues", I);
-    return m;
+    habboMap.add("alphas", C);
+    habboMap.add("reds", v);
+    habboMap.add("greens", w);
+    habboMap.add("blues", I);
+    return habboMap;
   }
 };

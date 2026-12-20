@@ -27,8 +27,8 @@ var SetFurniHighlight = class SetFurniHighlight extends DefaultActionType {
   get inputMode() {
     return DefaultElement.INPUTS_TYPE_UI_BUILDER;
   }
-  buildInputs(e, t, r) {
-    this._audienceDropdown = e.createDropdown(
+  buildInputs(presetManager, wiredStyle, wiredUIBuilder) {
+    this._audienceDropdown = presetManager.createDropdown(
       new DropdownParam(
         "${wiredfurni.params.furni_visualization.audience}",
         [
@@ -41,10 +41,13 @@ var SetFurniHighlight = class SetFurniHighlight extends DefaultActionType {
             "${wiredfurni.params.furni_visualization.audience.everyone}",
           ),
         ],
-        (l) => this.onAudienceChanged(l),
+        (event) => this.onAudienceChanged(event),
       ),
     );
-    let a = e.createSection("${wiredfurni.params.furni_visualization.audience}", this._audienceDropdown);
+    let section = presetManager.createSection(
+      "${wiredfurni.params.furni_visualization.audience}",
+      this._audienceDropdown,
+    );
     let s = [
       new ExpandableDropdownOption(FurniHighlightType.OUTLINE, "${wiredfurni.params.set_furni_highlight.type.0}"),
       new ExpandableDropdownOption(FurniHighlightType.SOFT_GLOW, "${wiredfurni.params.set_furni_highlight.type.1}"),
@@ -59,27 +62,37 @@ var SetFurniHighlight = class SetFurniHighlight extends DefaultActionType {
     if (!this.hasDarkenLevels) {
       s.splice(2, 1);
     }
-    this._highlightTypePicker = e.createDropdown(
-      new DropdownParam("${wiredfurni.params.set_furni_highlight.type}", s, (l) => this.onHighlightTypeChanged(l)),
+    this._highlightTypePicker = presetManager.createDropdown(
+      new DropdownParam("${wiredfurni.params.set_furni_highlight.type}", s, (event) =>
+        this.onHighlightTypeChanged(event),
+      ),
     );
-    let o = new TextParam(TextParam.MODE_MULTILINE);
-    o.textColor = t.warningTextColor;
-    this._highlightWarning = e.createText("${wiredfurni.params.set_furni_highlight.normal_furni_warning}", o);
+    let textParam = new TextParam(TextParam.MODE_MULTILINE);
+    textParam.textColor = wiredStyle.warningTextColor;
+    this._highlightWarning = presetManager.createText(
+      "${wiredfurni.params.set_furni_highlight.normal_furni_warning}",
+      textParam,
+    );
     this._highlightWarning.visible = false;
-    let d = e.createSection(
+    let section2 = presetManager.createSection(
       "${wiredfurni.params.set_furni_highlight.type}",
-      e.createSimpleListView(true, [this._highlightTypePicker, this._highlightWarning]),
+      presetManager.createSimpleListView(true, [this._highlightTypePicker, this._highlightWarning]),
     );
-    this._strengthDropdown = e.createDropdown(new DropdownParam("${wiredfurni.params.set_furni_highlight.strength}"));
-    let c = e.createSection("${wiredfurni.params.set_furni_highlight.strength}", this._strengthDropdown);
-    this._fullColorPalette = e.createColorPalette(SetFurniHighlight.HIGHLIGHT_COLORS);
-    this._tintColorPalette = e.createColorPalette(SetFurniHighlight.HIGHLIGHT_COLORS.slice(1));
+    this._strengthDropdown = presetManager.createDropdown(
+      new DropdownParam("${wiredfurni.params.set_furni_highlight.strength}"),
+    );
+    let section3 = presetManager.createSection(
+      "${wiredfurni.params.set_furni_highlight.strength}",
+      this._strengthDropdown,
+    );
+    this._fullColorPalette = presetManager.createColorPalette(SetFurniHighlight.HIGHLIGHT_COLORS);
+    this._tintColorPalette = presetManager.createColorPalette(SetFurniHighlight.HIGHLIGHT_COLORS.slice(1));
     this._activeColorPalette = this._fullColorPalette;
-    this._colorSection = e.createSection(
+    this._colorSection = presetManager.createSection(
       "${wiredfurni.params.set_furni_highlight.color}",
-      e.createSimpleListView(true, [this._fullColorPalette, this._tintColorPalette]),
+      presetManager.createSimpleListView(true, [this._fullColorPalette, this._tintColorPalette]),
     );
-    this._animationDropdown = e.createDropdown(
+    this._animationDropdown = presetManager.createDropdown(
       new DropdownParam(
         "${wiredfurni.params.set_furni_highlight.animation}",
         [
@@ -92,11 +105,11 @@ var SetFurniHighlight = class SetFurniHighlight extends DefaultActionType {
             "${wiredfurni.params.set_furni_highlight.animation.1}",
           ),
         ],
-        (l) => this.onAnimationChanged(l),
+        (event) => this.onAnimationChanged(event),
       ),
     );
-    let f = e.createSection("${wiredfurni.params.set_furni_highlight.animation}", this._animationDropdown);
-    this._easingDropdown = e.createDropdown(
+    let f = presetManager.createSection("${wiredfurni.params.set_furni_highlight.animation}", this._animationDropdown);
+    this._easingDropdown = presetManager.createDropdown(
       new DropdownParam("${wiredfurni.params.set_furni_highlight.easing}", [
         new ExpandableDropdownOption(
           FurniTransparencyEasingMode.INSTANT,
@@ -120,22 +133,25 @@ var SetFurniHighlight = class SetFurniHighlight extends DefaultActionType {
         ),
       ]),
     );
-    this._easingSection = e.createSection("${wiredfurni.params.set_furni_highlight.easing}", this._easingDropdown);
+    this._easingSection = presetManager.createSection(
+      "${wiredfurni.params.set_furni_highlight.easing}",
+      this._easingDropdown,
+    );
     this._easingSection.disabled = true;
-    r.addElements(a, d, c, this._colorSection, f, this._easingSection);
+    wiredUIBuilder.addElements(section, section2, section3, this._colorSection, f, this._easingSection);
   }
-  onEditStart(e) {
-    this._targetUsers = e.getBoolean(6);
-    let t = e.getBoolean(0);
-    if (t) {
+  onEditStart(triggerable) {
+    this._targetUsers = triggerable.getBoolean(6);
+    let boolean = triggerable.getBoolean(0);
+    if (boolean) {
       this._everyoneInfoShown = true;
     }
-    this._audienceDropdown.selectedId = t
+    this._audienceDropdown.selectedId = boolean
       ? SetFurniHighlight.AUDIENCE_EVERYONE
       : SetFurniHighlight.AUDIENCE_SELECTED_USERS;
-    let r = e.getInt(1);
-    let a = e.getInt(2);
-    let s = e.getInt(3) >>> 0;
+    let r = triggerable.getInt(1);
+    let a = triggerable.getInt(2);
+    let s = triggerable.getInt(3) >>> 0;
     if (r === FurniHighlightType.DARKEN && !this.hasDarkenLevels) {
       r = FurniHighlightType.OUTLINE;
       a = 0;
@@ -145,46 +161,50 @@ var SetFurniHighlight = class SetFurniHighlight extends DefaultActionType {
     this.updateStrengthOptions(r, r === FurniHighlightType.BRIGHTEN ? a * 2 : a);
     this.updateColorAvailability(r);
     this._activeColorPalette.color = s;
-    let o = Math.max(FurniHighlightAnimationMode.STEADY, Math.min(e.getInt(4), FurniHighlightAnimationMode.PULSE)) | 0;
+    let o =
+      Math.max(FurniHighlightAnimationMode.STEADY, Math.min(triggerable.getInt(4), FurniHighlightAnimationMode.PULSE)) |
+      0;
     this.updateAnimationOptions(r, o);
-    this._easingDropdown.selectedId = e.getInt(5);
+    this._easingDropdown.selectedId = triggerable.getInt(5);
     this.updateHighlightWarning(r);
     this.updateEasingAvailability(this._animationDropdown.selectedId);
   }
   readIntParamsFromForm() {
-    let e = this._animationDropdown.selectedId;
-    let t = this._highlightTypePicker.selectedId;
+    let selectedId = this._animationDropdown.selectedId;
+    let selectedId2 = this._highlightTypePicker.selectedId;
     return [
       this._audienceDropdown.selectedId === SetFurniHighlight.AUDIENCE_EVERYONE ? 1 : 0,
-      t,
-      t === FurniHighlightType.BRIGHTEN ? this._strengthDropdown.selectedId / 2 : this._strengthDropdown.selectedId,
-      t === FurniHighlightType.DARKEN
+      selectedId2,
+      selectedId2 === FurniHighlightType.BRIGHTEN
+        ? this._strengthDropdown.selectedId / 2
+        : this._strengthDropdown.selectedId,
+      selectedId2 === FurniHighlightType.DARKEN
         ? 0
-        : t === FurniHighlightType.BRIGHTEN
+        : selectedId2 === FurniHighlightType.BRIGHTEN
           ? 16777215
           : this._activeColorPalette.color,
-      e,
+      selectedId,
       this._easingDropdown.selectedId,
       this._targetUsers ? 1 : 0,
     ];
   }
-  onHighlightTypeChanged(e) {
-    if (e != null) {
-      this.updateStrengthOptions(e.id, this._strengthDropdown.selectedId);
-      this.updateColorAvailability(e.id);
-      this.updateHighlightWarning(e.id);
-      this.updateAnimationOptions(e.id, this._animationDropdown.selectedId);
+  onHighlightTypeChanged(expandableDropdownOption) {
+    if (expandableDropdownOption != null) {
+      this.updateStrengthOptions(expandableDropdownOption.id, this._strengthDropdown.selectedId);
+      this.updateColorAvailability(expandableDropdownOption.id);
+      this.updateHighlightWarning(expandableDropdownOption.id);
+      this.updateAnimationOptions(expandableDropdownOption.id, this._animationDropdown.selectedId);
       this.updateEasingAvailability(this._animationDropdown.selectedId);
     }
   }
-  onAnimationChanged(e) {
-    if (e != null) {
-      this.updateEasingAvailability(e.id);
+  onAnimationChanged(expandableDropdownOption) {
+    if (expandableDropdownOption != null) {
+      this.updateEasingAvailability(expandableDropdownOption.id);
     }
   }
-  onAudienceChanged(e) {
+  onAudienceChanged(expandableDropdownOption) {
     this.roomEvents.wiredCtrl.updateSourceContainer(WiredInputSourcePicker.MERGED_SOURCE, 1);
-    if (e.id === SetFurniHighlight.AUDIENCE_EVERYONE && !this._everyoneInfoShown) {
+    if (expandableDropdownOption.id === SetFurniHighlight.AUDIENCE_EVERYONE && !this._everyoneInfoShown) {
       this._everyoneInfoShown = true;
       this.roomEvents.windowManager.alert(
         "${wiredfurni.params.furni_visualization.audience.everyone_info.title}",
@@ -198,8 +218,8 @@ var SetFurniHighlight = class SetFurniHighlight extends DefaultActionType {
     this._highlightWarning.visible = !this._targetUsers && e === FurniHighlightType.COLOR_TINT;
   }
   get darkenLevels() {
-    let e = this.roomEvents.getProperty("wired.furni_highlight.darken_levels");
-    return (e ?? "0,10,20,30,40,50,60,70,80,90,100").split(",");
+    let property = this.roomEvents.getProperty("wired.furni_highlight.darken_levels");
+    return (property ?? "0,10,20,30,40,50,60,70,80,90,100").split(",");
   }
   get hasDarkenLevels() {
     for (let e of this.darkenLevels) if ((Number(e) | 0) > 0) return true;
@@ -209,15 +229,15 @@ var SetFurniHighlight = class SetFurniHighlight extends DefaultActionType {
     e |= 0;
     t |= 0;
     if (e === FurniHighlightType.DARKEN) {
-      let s = this.darkenLevels;
+      let darkenLevels = this.darkenLevels;
       let o = [];
-      let d = Number(s[0]) | 0;
-      for (let c = 0; c < s.length; c++) {
-        let f = Number(s[c]) | 0;
+      let d = Number(darkenLevels[0]) | 0;
+      for (let i = 0; i < darkenLevels.length; i++) {
+        let f = Number(darkenLevels[i]) | 0;
         o.push(
           new ExpandableDropdownOption(
             f,
-            f === 0 ? "${wiredfurni.params.set_furni_highlight.off}" : this.levelLabel(c),
+            f === 0 ? "${wiredfurni.params.set_furni_highlight.off}" : this.levelLabel(i),
           ),
         );
         if (Math.abs(f - t) < Math.abs(d - t)) {
@@ -239,25 +259,25 @@ var SetFurniHighlight = class SetFurniHighlight extends DefaultActionType {
     }
     let r = e === FurniHighlightType.COLOR_TINT ? 25 : 100;
     let a = [];
-    for (let s = 0; s <= 100; s += r)
+    for (let i = 0; i <= 100; i += r)
       a.push(
         new ExpandableDropdownOption(
-          s,
-          s === 0
+          i,
+          i === 0
             ? "${wiredfurni.params.set_furni_highlight.off}"
             : r === 100
               ? "${wiredfurni.params.set_furni_highlight.on}"
-              : this.levelLabel(s / r),
+              : this.levelLabel(i / r),
         ),
       );
     this._strengthDropdown.reinit(a, Math.round(Math.max(0, Math.min(100, t)) / r) * r);
   }
   updateColorAvailability(e) {
-    let t = this._activeColorPalette.color;
+    let color = this._activeColorPalette.color;
     this._activeColorPalette = e === FurniHighlightType.COLOR_TINT ? this._tintColorPalette : this._fullColorPalette;
     this._fullColorPalette.visible = this._activeColorPalette === this._fullColorPalette;
     this._tintColorPalette.visible = this._activeColorPalette === this._tintColorPalette;
-    this._activeColorPalette.color = t;
+    this._activeColorPalette.color = color;
     this._colorSection.disabled = e === FurniHighlightType.BRIGHTEN || e === FurniHighlightType.DARKEN;
   }
   levelLabel(e) {

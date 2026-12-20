@@ -1,11 +1,11 @@
 function findDeepestDisplayObjectAtPoint(i, e, t) {
-  let r = i.getDisplayChildren?.() ?? [];
-  for (let a = r.length - 1; a >= 0; a--) {
-    let s = r[a];
+  let displayChildren = i.getDisplayChildren?.() ?? [];
+  for (let i = displayChildren.length - 1; i >= 0; i--) {
+    let s = displayChildren[i];
     if (!(!isDisplayObjectVisible(s) || !displayObjectContainsStagePoint(s, e, t))) {
       if (s.mouseChildren !== false) {
-        let o = findDeepestDisplayObjectAtPoint(s, e, t);
-        if (o != null) return o;
+        let deepestDisplayObjectAtPoint = findDeepestDisplayObjectAtPoint(s, e, t);
+        if (deepestDisplayObjectAtPoint != null) return deepestDisplayObjectAtPoint;
       }
       if (s.mouseEnabled !== false && s.hasDisplayObject !== false) return s;
     }
@@ -14,7 +14,7 @@ function findDeepestDisplayObjectAtPoint(i, e, t) {
 }
 __name(findDeepestDisplayObjectAtPoint, "findDeepestDisplayObjectAtPoint");
 function dispatchDisplayObjectMouseEventToTarget(i, e, t, r, a, s, o, d, c) {
-  let f = new FlashMouseEvent(
+  let flashMouseEvent = new FlashMouseEvent(
     e,
     false,
     false,
@@ -30,14 +30,14 @@ function dispatchDisplayObjectMouseEventToTarget(i, e, t, r, a, s, o, d, c) {
     r,
     a.detail,
   );
-  f.target = i;
+  flashMouseEvent.target = i;
   let l = i;
   let b = false;
   let _ = false;
   for (; l != null;) {
-    l.dispatchEvent?.(f);
+    l.dispatchEvent?.(flashMouseEvent);
     _ ||= l === c;
-    if (f.isPropagationStopped || f.isImmediatePropagationStopped) {
+    if (flashMouseEvent.isPropagationStopped || flashMouseEvent.isImmediatePropagationStopped) {
       b = true;
       break;
     }
@@ -47,13 +47,13 @@ function dispatchDisplayObjectMouseEventToTarget(i, e, t, r, a, s, o, d, c) {
 }
 __name(dispatchDisplayObjectMouseEventToTarget, "dispatchDisplayObjectMouseEventToTarget");
 function findDisplayMouseTarget(i, e, t, r, a, s = false) {
-  let o = i.getDisplayChildren?.() ?? [];
-  for (let d = o.length - 1; d >= 0; d--) {
-    let c = o[d];
+  let displayChildren = i.getDisplayChildren?.() ?? [];
+  for (let i = displayChildren.length - 1; i >= 0; i--) {
+    let c = displayChildren[i];
     if (!(!isDisplayObjectVisible(c) || !displayObjectContainsStagePoint(c, e, t))) {
       if (c.mouseChildren !== false) {
-        let f = findDisplayMouseTarget(c, e, t, r, a, s);
-        if (f != null) return f;
+        let displayMouseTarget = findDisplayMouseTarget(c, e, t, r, a, s);
+        if (displayMouseTarget != null) return displayMouseTarget;
       }
       if ((c.mouseEnabled ?? true) && hasDisplayMouseInteraction(c, r, a, s)) return c;
     }

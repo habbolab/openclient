@@ -17,10 +17,10 @@ var initGlBackBufferSystem = __esm(() => {
     static {
       __name(this, "_GlBackBufferSystem");
     }
-    constructor(e) {
+    constructor(renderer) {
       this.useBackBuffer = false;
       this._useBackBufferThisRender = false;
-      this._renderer = e;
+      this._renderer = renderer;
     }
     init(e = {}) {
       let { useBackBuffer: t, antialias: r } = { ...GlBackBufferSystem.defaultOptions, ...e };
@@ -31,7 +31,7 @@ var initGlBackBufferSystem = __esm(() => {
         this._antialias = false;
       }
       this._state = StateExport.for2d();
-      let a = new GlProgramExport({
+      let glProgramExport = new GlProgramExport({
         vertex: `
                 attribute vec2 aPosition;
                 out vec2 vUv;
@@ -55,27 +55,30 @@ var initGlBackBufferSystem = __esm(() => {
                 }`,
         name: "big-triangle",
       });
-      this._bigTriangleShader = new Shader({ glProgram: a, resources: { uTexture: Texture.WHITE.source } });
+      this._bigTriangleShader = new Shader({
+        glProgram: glProgramExport,
+        resources: { uTexture: Texture.WHITE.source },
+      });
     }
     renderStart(e) {
-      let t = this._renderer.renderTarget.getRenderTarget(e.target);
-      this._useBackBufferThisRender = this.useBackBuffer && !!t.isRoot;
+      let renderTarget = this._renderer.renderTarget.getRenderTarget(e.target);
+      this._useBackBufferThisRender = this.useBackBuffer && !!renderTarget.isRoot;
       if (this._useBackBufferThisRender) {
-        let r = this._renderer.renderTarget.getRenderTarget(e.target);
-        this._targetTexture = r.colorTexture;
-        e.target = this._getBackBufferTexture(r.colorTexture);
+        let renderTarget = this._renderer.renderTarget.getRenderTarget(e.target);
+        this._targetTexture = renderTarget.colorTexture;
+        e.target = this._getBackBufferTexture(renderTarget.colorTexture);
       }
     }
     renderEnd() {
       this._presentBackBuffer();
     }
     _presentBackBuffer() {
-      let e = this._renderer;
-      e.renderTarget.finishRenderPass();
+      let renderer = this._renderer;
+      renderer.renderTarget.finishRenderPass();
       if (this._useBackBufferThisRender) {
-        e.renderTarget.bind({ target: this._targetTexture, clear: false });
+        renderer.renderTarget.bind({ target: this._targetTexture, clear: false });
         this._bigTriangleShader.resources.uTexture = this._backBufferTexture.source;
-        e.encoder.draw({ geometry: bigTriangleGeometry, shader: this._bigTriangleShader, state: this._state });
+        renderer.encoder.draw({ geometry: bigTriangleGeometry, shader: this._bigTriangleShader, state: this._state });
       }
     }
     _getBackBufferTexture(e) {

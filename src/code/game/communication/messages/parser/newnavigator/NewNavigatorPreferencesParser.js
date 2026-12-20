@@ -35,13 +35,13 @@ var NewNavigatorPreferencesParser = class {
     this._resultsMode = 0;
     return true;
   }
-  parse(e) {
-    this._windowX = e.readInteger();
-    this._windowY = e.readInteger();
-    this._windowWidth = e.readInteger();
-    this._windowHeight = e.readInteger();
-    this._leftPaneHidden = e.readBoolean();
-    this._resultsMode = e.readInteger();
+  parse(wrapper) {
+    this._windowX = wrapper.readInteger();
+    this._windowY = wrapper.readInteger();
+    this._windowWidth = wrapper.readInteger();
+    this._windowHeight = wrapper.readInteger();
+    this._leftPaneHidden = wrapper.readBoolean();
+    this._resultsMode = wrapper.readInteger();
     return true;
   }
 };

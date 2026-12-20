@@ -7,9 +7,9 @@ var FlatControllerAddedMessageParser = class {
   flush() {
     return true;
   }
-  parse(e) {
-    this._flatId = e.readInteger();
-    this._data = new FlatControllerData(e);
+  parse(wrapper) {
+    this._flatId = wrapper.readInteger();
+    this._data = new FlatControllerData(wrapper);
     return true;
   }
   get flatId() {

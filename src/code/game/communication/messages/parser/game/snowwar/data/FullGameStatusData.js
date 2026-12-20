@@ -8,8 +8,8 @@ var FullGameStatusData = class {
   _numberOfTeams = 0;
   _gameStatus = null;
   _mode = 0;
-  constructor(e) {
-    this.parse(e);
+  constructor(wrapper) {
+    this.parse(wrapper);
   }
   get remainingTimeSeconds() {
     return this._remainingTimeSeconds;
@@ -29,15 +29,17 @@ var FullGameStatusData = class {
   get mode() {
     return this._mode;
   }
-  parse(e) {
-    e.readInteger();
-    this._remainingTimeSeconds = e.readInteger();
-    this._durationInSeconds = e.readInteger();
-    this._gameObjects = new GameObjectsData(e);
-    e.readInteger();
-    this._numberOfTeams = e.readInteger();
-    this._gameStatus = new GameStatusData(e);
+  parse(wrapper) {
+    wrapper.readInteger();
+    this._remainingTimeSeconds = wrapper.readInteger();
+    this._durationInSeconds = wrapper.readInteger();
+    this._gameObjects = new GameObjectsData(wrapper);
+    wrapper.readInteger();
+    this._numberOfTeams = wrapper.readInteger();
+    this._gameStatus = new GameStatusData(wrapper);
     this._mode =
-      e.bytesAvailable > 0 ? parseSnowStormMode(e.readInteger()) : snowStormModeFromTeamCount(this._numberOfTeams);
+      wrapper.bytesAvailable > 0
+        ? parseSnowStormMode(wrapper.readInteger())
+        : snowStormModeFromTeamCount(this._numberOfTeams);
   }
 };

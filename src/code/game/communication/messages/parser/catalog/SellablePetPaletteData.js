@@ -7,11 +7,11 @@ var SellablePetPaletteData = class {
   paletteId;
   sellable;
   rare;
-  constructor(e) {
-    this.type = e.readInteger();
-    this.breedId = e.readInteger();
-    this.paletteId = e.readInteger();
-    this.sellable = e.readBoolean();
-    this.rare = e.readBoolean();
+  constructor(wrapper) {
+    this.type = wrapper.readInteger();
+    this.breedId = wrapper.readInteger();
+    this.paletteId = wrapper.readInteger();
+    this.sellable = wrapper.readBoolean();
+    this.rare = wrapper.readBoolean();
   }
 };

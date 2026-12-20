@@ -8,10 +8,10 @@ var BannedUsersFromRoomParser = class {
     this._bannedUsers = [];
     return true;
   }
-  parse(e) {
-    this._roomId = e.readInteger();
-    let t = e.readInteger();
-    for (let r = 0; r < t; r++) this._bannedUsers.push(new BannedUserData(e));
+  parse(wrapper) {
+    this._roomId = wrapper.readInteger();
+    let count = wrapper.readInteger();
+    for (let i = 0; i < count; i++) this._bannedUsers.push(new BannedUserData(wrapper));
     return true;
   }
   get roomId() {

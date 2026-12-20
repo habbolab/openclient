@@ -3,17 +3,17 @@ var BlankStyle = class {
     __name(this, "BlankStyle");
   }
   getNewBackgroundSprite(e = 16777215) {
-    let t = new FlashSprite();
-    t.graphics.clear();
-    t.graphics.beginFill(0, 0);
-    t.graphics.drawRect(
+    let flashSprite = new FlashSprite();
+    flashSprite.graphics.clear();
+    flashSprite.graphics.beginFill(0, 0);
+    flashSprite.graphics.drawRect(
       0,
       0,
       20,
       ChatFlowStage.MOVE_UP_AMOUNT_PIXELS + ChatBubbleSimulationEntity.VISUALIZATION_OVERLAP_VERTICAL,
     );
-    t.graphics.endFill();
-    return t;
+    flashSprite.graphics.endFill();
+    return flashSprite;
   }
   get textFormat() {
     return new FlashTextFormat();

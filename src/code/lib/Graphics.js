@@ -27,13 +27,13 @@ var initGraphics = __esm(() => {
       this.allowChildren = false;
       this.roundPixels = r ?? false;
     }
-    set context(e) {
-      if (e !== this._context) {
+    set context(context) {
+      if (context !== this._context) {
         if (this._context) {
           this._context.off("update", this.onViewUpdate, this);
           this._context.off("unload", this.unload, this);
         }
-        this._context = e;
+        this._context = context;
         this._context.on("update", this.onViewUpdate, this);
         this._context.on("unload", this.unload, this);
         this.onViewUpdate();
@@ -63,9 +63,9 @@ var initGraphics = __esm(() => {
       this._context = null;
       super.destroy(e);
     }
-    _onTouch(e) {
-      this._gcLastUsed = e;
-      this._context._gcLastUsed = e;
+    _onTouch(gcLastUsed) {
+      this._gcLastUsed = gcLastUsed;
+      this._context._gcLastUsed = gcLastUsed;
     }
     _callContextMethod(e, t) {
       this.context[e](...t);
@@ -239,11 +239,11 @@ var initGraphics = __esm(() => {
         "Graphics#endFill is no longer needed. Use Graphics#fill to fill the shape with the desired style.",
       );
       this.context.fill();
-      let e = this.context.strokeStyle;
+      let strokeStyle = this.context.strokeStyle;
       if (
-        e.width !== GraphicsContextExport.defaultStrokeStyle.width ||
-        e.color !== GraphicsContextExport.defaultStrokeStyle.color ||
-        e.alpha !== GraphicsContextExport.defaultStrokeStyle.alpha
+        strokeStyle.width !== GraphicsContextExport.defaultStrokeStyle.width ||
+        strokeStyle.color !== GraphicsContextExport.defaultStrokeStyle.color ||
+        strokeStyle.alpha !== GraphicsContextExport.defaultStrokeStyle.alpha
       ) {
         this.context.stroke();
       }

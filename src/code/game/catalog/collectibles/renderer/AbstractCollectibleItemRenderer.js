@@ -1,9 +1,9 @@
 var AbstractCollectibleItemRenderer = class {
-  constructor(e, t, r) {
-    this._controller = e;
-    this._item = t;
-    this._clickTarget = r;
-    this._clickTarget?.addEventListener(WindowMouseEvent.CLICK, (a) => this.onClick(a));
+  constructor(controller, item, clickTarget) {
+    this._controller = controller;
+    this._item = item;
+    this._clickTarget = clickTarget;
+    this._clickTarget?.addEventListener(WindowMouseEvent.CLICK, (event) => this.onClick(event));
     this._clickTarget?.addEventListener(WindowMouseEvent.OVER, this.onOver);
     this._clickTarget?.addEventListener(WindowMouseEvent.OUT, this.onOut);
     this._previewer = new CollectibleProductPreviewer(
@@ -47,7 +47,7 @@ var AbstractCollectibleItemRenderer = class {
   get container() {
     return this._clickTarget;
   }
-  onClick(e) {}
+  onClick(windowMouseEvent) {}
   get isComplete() {
     return this._item.amount > 0;
   }

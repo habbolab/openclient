@@ -3,10 +3,10 @@ var FurniListAddOrUpdateParser = class {
     __name(this, "FurniListAddOrUpdateParser");
   }
   _furni = null;
-  parse(e) {
+  parse(wrapper) {
     this._furni = [];
-    let t = e.readInteger();
-    for (let r = 0; r < t; r++) this._furni.push(new FurniData(e));
+    let count = wrapper.readInteger();
+    for (let i = 0; i < count; i++) this._furni.push(new FurniData(wrapper));
     return true;
   }
   flush() {

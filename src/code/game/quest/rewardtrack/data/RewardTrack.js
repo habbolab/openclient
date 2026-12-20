@@ -15,44 +15,44 @@ var RewardTrack = class {
   _premiumComplete;
   _tasks;
   _prizes;
-  constructor(e) {
-    this._id = e.id;
-    this._theme = e.theme;
-    this._points = e.points;
-    this._hasPremiumConfig = e.hasPremiumConfig;
-    this._taskPointsBoost = e.taskPointsBoost;
-    this._instantPoints = e.instantPoints;
-    this._costDiamonds = e.costDiamonds;
-    this._costCredits = e.costCredits;
-    this._premium = e.premium;
-    this._complete = e.complete;
-    this._premiumComplete = e.premiumComplete;
+  constructor(rewardTrackData) {
+    this._id = rewardTrackData.id;
+    this._theme = rewardTrackData.theme;
+    this._points = rewardTrackData.points;
+    this._hasPremiumConfig = rewardTrackData.hasPremiumConfig;
+    this._taskPointsBoost = rewardTrackData.taskPointsBoost;
+    this._instantPoints = rewardTrackData.instantPoints;
+    this._costDiamonds = rewardTrackData.costDiamonds;
+    this._costCredits = rewardTrackData.costCredits;
+    this._premium = rewardTrackData.premium;
+    this._complete = rewardTrackData.complete;
+    this._premiumComplete = rewardTrackData.premiumComplete;
     this._tasks = [];
-    for (let t of e.tasks) this._tasks.push(new RewardTrackTask(this, t));
+    for (let t of rewardTrackData.tasks) this._tasks.push(new RewardTrackTask(this, t));
     this._prizes = [];
-    for (let t of e.prizes) this._prizes.push(new RewardTrackPrize(t));
+    for (let t of rewardTrackData.prizes) this._prizes.push(new RewardTrackPrize(t));
     this.refreshDerivedState();
   }
-  updateProgress(e, t, r) {
-    this._points = r;
-    let a = this.getTaskById(e);
-    if (a !== null) {
-      a.progressCount = t;
+  updateProgress(e, t, points) {
+    this._points = points;
+    let taskById = this.getTaskById(e);
+    if (taskById !== null) {
+      taskById.progressCount = t;
     }
     this.refreshDerivedState();
-    return a;
+    return taskById;
   }
   markPrizeClaimed(e) {
-    let t = this.getPrizeById(e);
-    if (t !== null) {
-      t.claimed = true;
+    let prizeById = this.getPrizeById(e);
+    if (prizeById !== null) {
+      prizeById.claimed = true;
     }
     this.refreshDerivedState();
-    return t;
+    return prizeById;
   }
-  markPremiumPurchased(e) {
+  markPremiumPurchased(points) {
     this._premium = true;
-    this._points = e;
+    this._points = points;
     this.refreshDerivedState();
   }
   refreshDerivedState() {

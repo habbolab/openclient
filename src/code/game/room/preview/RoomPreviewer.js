@@ -27,8 +27,8 @@ var RoomPreviewer = class RoomPreviewer {
   _previousAutomaticStateChangeTime = 0;
   _addViewOffset = new FlashPoint(0, 0);
   _disableUpdate = false;
-  constructor(e, r = 1) {
-    this._roomEngine = e;
+  constructor(roomEngine, r = 1) {
+    this._roomEngine = roomEngine;
     this._previewRoomId = RoomId.makeRoomPreviewerId(r);
     if (this._roomEngine != null) {
       this._roomEngine.events.addEventListener?.(RoomEngineObjectEvent.ADDED, this.onRoomObjectAdded);
@@ -64,12 +64,12 @@ var RoomPreviewer = class RoomPreviewer {
   createRoomForPreviews() {
     if (this._roomEngine == null) return;
     let e = 7;
-    let r = new RoomPlaneParser();
-    r.initializeTileMap(e + 2, e + 2);
-    for (let t = 1; t < 1 + e; t++) for (let i = 1; i < 1 + e; i++) r.setTileHeight(i, t, 0);
-    r.initializeFromTileData();
-    this._roomEngine.initializeRoom(this._previewRoomId, r.getXML());
-    r.dispose();
+    let roomPlaneParser = new RoomPlaneParser();
+    roomPlaneParser.initializeTileMap(e + 2, e + 2);
+    for (let t = 1; t < 1 + e; t++) for (let j = 1; j < 1 + e; j++) roomPlaneParser.setTileHeight(j, t, 0);
+    roomPlaneParser.initializeFromTileData();
+    this._roomEngine.initializeRoom(this._previewRoomId, roomPlaneParser.getXML());
+    roomPlaneParser.dispose();
   }
   reset(e) {
     if (this.isRoomEngineReady) {
@@ -82,26 +82,26 @@ var RoomPreviewer = class RoomPreviewer {
     }
     this._currentPreviewObjectCategory = RoomObjectCategoryEnum.OBJECT_CATEGORY_UNDEFINED;
   }
-  addFurnitureIntoRoom(e, r, t = null, i = null) {
+  addFurnitureIntoRoom(currentPreviewObjectType, vector3d, stuffData = null, i = null) {
     let s = -1;
-    let o = t ?? new LegacyStuffData();
+    let o = stuffData ?? new LegacyStuffData();
     if (!this.isRoomEngineReady || this._roomEngine == null) return s;
     if (
       this._currentPreviewObjectCategory === RoomObjectCategoryEnum.OBJECT_CATEGORY_FURNITURE &&
-      this._currentPreviewObjectType === e
+      this._currentPreviewObjectType === currentPreviewObjectType
     )
       return RoomPreviewer.PREVIEW_OBJECT_ID;
     this.reset(false);
-    this._currentPreviewObjectType = e;
+    this._currentPreviewObjectType = currentPreviewObjectType;
     this._currentPreviewObjectCategory = RoomObjectCategoryEnum.OBJECT_CATEGORY_FURNITURE;
     this._currentPreviewObjectData = "";
     if (
       this._roomEngine.addObjectFurniture(
         this._previewRoomId,
         RoomPreviewer.PREVIEW_OBJECT_ID,
-        e,
+        currentPreviewObjectType,
         new Vector3d(RoomPreviewer.ROOM_VIEW_LOCATION_X, RoomPreviewer.ROOM_VIEW_LOCATION_Y, 0),
-        r,
+        vector3d,
         0,
         o,
         Number.NaN,
@@ -116,71 +116,74 @@ var RoomPreviewer = class RoomPreviewer {
       this._previousAutomaticStateChangeTime = getTimer();
       this._automaticStateChange = true;
       s = RoomPreviewer.PREVIEW_OBJECT_ID;
-      let d = this._roomEngine.getRoomObject(
+      let roomObject = this._roomEngine.getRoomObject(
         this._previewRoomId,
         RoomPreviewer.PREVIEW_OBJECT_ID,
         this._currentPreviewObjectCategory,
       );
-      if (d != null) {
+      if (roomObject != null) {
         if (i != null) {
-          d.getModel()?.setString(RoomObjectVariableEnum.FURNITURE_EXTRAS, i);
+          roomObject.getModel()?.setString(RoomObjectVariableEnum.FURNITURE_EXTRAS, i);
         }
-        this.applyInvisibleLayerState(d);
+        this.applyInvisibleLayerState(roomObject);
       }
       this.updatePreviewRoomView();
     }
     return s;
   }
   canRotatePreviewFurniture() {
-    let e = this.getPreviewFurnitureAllowedDirections();
-    return e != null && e.length > 1;
+    let previewFurnitureAllowedDirections = this.getPreviewFurnitureAllowedDirections();
+    return previewFurnitureAllowedDirections != null && previewFurnitureAllowedDirections.length > 1;
   }
   rotatePreviewFurniture(e) {
-    let r = this.getPreviewFurnitureObject();
-    if (r == null) return false;
-    let t = this.getValidPreviewFurnitureDirection(r, e);
-    return t === (r.getDirection()?.x ?? 0)
+    let previewFurnitureObject = this.getPreviewFurnitureObject();
+    if (previewFurnitureObject == null) return false;
+    let validPreviewFurnitureDirection = this.getValidPreviewFurnitureDirection(previewFurnitureObject, e);
+    return validPreviewFurnitureDirection === (previewFurnitureObject.getDirection()?.x ?? 0)
       ? false
-      : (r.setDirection(new Vector3d(t)), this.updatePreviewRoomView(true), this.updateRoomEngine(), true);
+      : (previewFurnitureObject.setDirection(new Vector3d(validPreviewFurnitureDirection)),
+        this.updatePreviewRoomView(true),
+        this.updateRoomEngine(),
+        true);
   }
   hasPreviewWallItem() {
     return this.getPreviewWallItemObject() != null;
   }
   rotatePreviewWallItem() {
-    let e = this.getPreviewWallItemObject();
-    if (e == null) return false;
-    let r = this.isPreviewWallItemMirrored(e.getDirection()?.x ?? 0)
+    let previewWallItemObject = this.getPreviewWallItemObject();
+    if (previewWallItemObject == null) return false;
+    let r = this.isPreviewWallItemMirrored(previewWallItemObject.getDirection()?.x ?? 0)
       ? RoomPreviewer.PREVIEW_WALL_ITEM_DEFAULT_DIRECTION
       : RoomPreviewer.PREVIEW_WALL_ITEM_MIRRORED_DIRECTION;
-    e.setDirection(new Vector3d(r));
-    this.updatePreviewWallItemLocation(e);
+    previewWallItemObject.setDirection(new Vector3d(r));
+    this.updatePreviewWallItemLocation(previewWallItemObject);
     this._currentPreviewRectangle = null;
     this.updatePreviewRoomView(true);
     this.updateRoomEngine();
     return true;
   }
-  addWallItemIntoRoom(e, r, t) {
+  addWallItemIntoRoom(currentPreviewObjectType, vector3d, currentPreviewObjectData) {
     let i = -1;
     if (!this.isRoomEngineReady || this._roomEngine == null) return i;
     if (
       this._currentPreviewObjectCategory === RoomObjectCategoryEnum.OBJECT_CATEGORY_WALLITEM &&
-      this._currentPreviewObjectType === e &&
-      this._currentPreviewObjectData === t
+      this._currentPreviewObjectType === currentPreviewObjectType &&
+      this._currentPreviewObjectData === currentPreviewObjectData
     )
       return RoomPreviewer.PREVIEW_OBJECT_ID;
     this.reset(false);
-    this._currentPreviewObjectType = e;
+    this._currentPreviewObjectType = currentPreviewObjectType;
     this._currentPreviewObjectCategory = RoomObjectCategoryEnum.OBJECT_CATEGORY_WALLITEM;
-    this._currentPreviewObjectData = t;
+    this._currentPreviewObjectData = currentPreviewObjectData;
     if (
       this._roomEngine.addObjectWallItem(
         this._previewRoomId,
         RoomPreviewer.PREVIEW_OBJECT_ID,
-        e,
+        currentPreviewObjectType,
         new Vector3d(0.5, 2.3, 1.8),
-        r,
+        vector3d,
         0,
-        t,
+        currentPreviewObjectData,
         0,
         0,
         "",
@@ -191,24 +194,24 @@ var RoomPreviewer = class RoomPreviewer {
       this._previousAutomaticStateChangeTime = getTimer();
       this._automaticStateChange = true;
       i = RoomPreviewer.PREVIEW_OBJECT_ID;
-      let s = this._roomEngine.getRoomObject(
+      let roomObject = this._roomEngine.getRoomObject(
         this._previewRoomId,
         RoomPreviewer.PREVIEW_OBJECT_ID,
         this._currentPreviewObjectCategory,
       );
-      if (s != null) {
-        this.applyInvisibleLayerState(s);
+      if (roomObject != null) {
+        this.applyInvisibleLayerState(roomObject);
       }
     }
     return i;
   }
-  addAvatarIntoRoom(e, r) {
+  addAvatarIntoRoom(currentPreviewObjectData, r) {
     return !this.isRoomEngineReady || this._roomEngine == null
       ? -1
       : (this.reset(false),
         (this._currentPreviewObjectType = 1),
         (this._currentPreviewObjectCategory = RoomObjectCategoryEnum.OBJECT_CATEGORY_USER),
-        (this._currentPreviewObjectData = e),
+        (this._currentPreviewObjectData = currentPreviewObjectData),
         this._roomEngine.addObjectUser(
           this._previewRoomId,
           RoomPreviewer.PREVIEW_OBJECT_ID,
@@ -216,7 +219,7 @@ var RoomPreviewer = class RoomPreviewer {
           new Vector3d(90, 0, 0),
           135,
           1,
-          e,
+          currentPreviewObjectData,
         ) &&
           ((this._previousAutomaticStateChangeTime = getTimer()),
           (this._automaticStateChange = true),
@@ -263,32 +266,37 @@ var RoomPreviewer = class RoomPreviewer {
       }
     }
   }
-  getRoomCanvas(e, r) {
+  getRoomCanvas(currentPreviewCanvasWidth, currentPreviewCanvasHeight) {
     if (this._roomEngine == null) return null;
-    let t = this._roomEngine.createRoomCanvas(
+    let roomCanvas = this._roomEngine.createRoomCanvas(
       this._previewRoomId,
       RoomPreviewer.PREVIEW_CANVAS_ID,
-      e,
-      r,
+      currentPreviewCanvasWidth,
+      currentPreviewCanvasHeight,
       this._currentPreviewScale,
     );
     this._roomEngine.setRoomCanvasMask(this._previewRoomId, RoomPreviewer.PREVIEW_CANVAS_ID, true);
     this._roomEngine
       .getRoomCanvasGeometry(this._previewRoomId, RoomPreviewer.PREVIEW_CANVAS_ID)
       ?.adjustLocation(new Vector3d(RoomPreviewer.ROOM_VIEW_LOCATION_X, RoomPreviewer.ROOM_VIEW_LOCATION_Y, 0), 30);
-    this._currentPreviewCanvasWidth = e;
-    this._currentPreviewCanvasHeight = r;
-    return t;
+    this._currentPreviewCanvasWidth = currentPreviewCanvasWidth;
+    this._currentPreviewCanvasHeight = currentPreviewCanvasHeight;
+    return roomCanvas;
   }
-  modifyRoomCanvas(e, r) {
+  modifyRoomCanvas(currentPreviewCanvasWidth, currentPreviewCanvasHeight) {
     if (this._roomEngine != null) {
-      this._currentPreviewCanvasWidth = e;
-      this._currentPreviewCanvasHeight = r;
-      this._roomEngine.modifyRoomCanvas(this._previewRoomId, RoomPreviewer.PREVIEW_CANVAS_ID, e, r);
+      this._currentPreviewCanvasWidth = currentPreviewCanvasWidth;
+      this._currentPreviewCanvasHeight = currentPreviewCanvasHeight;
+      this._roomEngine.modifyRoomCanvas(
+        this._previewRoomId,
+        RoomPreviewer.PREVIEW_CANVAS_ID,
+        currentPreviewCanvasWidth,
+        currentPreviewCanvasHeight,
+      );
     }
   }
-  set addViewOffset(e) {
-    this._addViewOffset = e;
+  set addViewOffset(addViewOffset) {
+    this._addViewOffset = addViewOffset;
   }
   get addViewOffset() {
     return this._addViewOffset;
@@ -301,9 +309,12 @@ var RoomPreviewer = class RoomPreviewer {
     if (this._roomEngine.getBoolean("zoom.enabled")) {
       this._roomEngine.setRoomCanvasScale(this._previewRoomId, RoomPreviewer.PREVIEW_CANVAS_ID, 1);
     }
-    let e = this._roomEngine.getRoomCanvasGeometry(this._previewRoomId, RoomPreviewer.PREVIEW_CANVAS_ID);
-    if (e != null) {
-      e.performZoomIn();
+    let roomCanvasGeometry = this._roomEngine.getRoomCanvasGeometry(
+      this._previewRoomId,
+      RoomPreviewer.PREVIEW_CANVAS_ID,
+    );
+    if (roomCanvasGeometry != null) {
+      roomCanvasGeometry.performZoomIn();
       this._currentPreviewScale = RoomPreviewer.SCALE_NORMAL;
     }
   }
@@ -315,23 +326,26 @@ var RoomPreviewer = class RoomPreviewer {
     if (this._roomEngine.getBoolean("zoom.enabled"))
       this._roomEngine.setRoomCanvasScale(this._previewRoomId, RoomPreviewer.PREVIEW_CANVAS_ID, 0.5);
     else {
-      let e = this._roomEngine.getRoomCanvasGeometry(this._previewRoomId, RoomPreviewer.PREVIEW_CANVAS_ID);
-      if (e == null) return;
-      e.performZoomOut();
+      let roomCanvasGeometry = this._roomEngine.getRoomCanvasGeometry(
+        this._previewRoomId,
+        RoomPreviewer.PREVIEW_CANVAS_ID,
+      );
+      if (roomCanvasGeometry == null) return;
+      roomCanvasGeometry.performZoomOut();
     }
     this._currentPreviewScale = RoomPreviewer.SCALE_SMALL;
   }
   updateAvatarDirection(e, r) {
     this.updateAvatarDirectionAndLocation(e, r);
   }
-  updateAvatarDirectionAndLocation(e, r, t = null) {
+  updateAvatarDirectionAndLocation(e, r, vector3d = null) {
     if (!(!this.isRoomEngineReady || this._roomEngine == null)) {
-      t ??= new Vector3d(RoomPreviewer.ROOM_VIEW_LOCATION_X, RoomPreviewer.ROOM_VIEW_LOCATION_Y, 0);
+      vector3d ??= new Vector3d(RoomPreviewer.ROOM_VIEW_LOCATION_X, RoomPreviewer.ROOM_VIEW_LOCATION_Y, 0);
       this._roomEngine.updateObjectUser(
         this._previewRoomId,
         RoomPreviewer.PREVIEW_OBJECT_ID,
-        t,
-        t,
+        vector3d,
+        vector3d,
         false,
         0,
         new Vector3d(e * 45, 0, 0),
@@ -355,20 +369,27 @@ var RoomPreviewer = class RoomPreviewer {
       (this.checkAutomaticRoomObjectStateChange(), !this.isRoomEngineReady || this._roomEngine == null)
     )
       return;
-    let r = this._roomEngine.getRoomCanvasScreenOffset(this._previewRoomId, RoomPreviewer.PREVIEW_CANVAS_ID);
-    if (r == null || (this.updatePreviewObjectBoundingRectangle(r), this._currentPreviewRectangle == null)) return;
-    let t = this._currentPreviewScale;
-    let i = this.validatePreviewSize(r);
-    let s = this.getCanvasOffset(i);
-    if (s != null) {
-      this._roomEngine.setRoomCanvasScreenOffset(this._previewRoomId, RoomPreviewer.PREVIEW_CANVAS_ID, s);
+    let roomCanvasScreenOffset = this._roomEngine.getRoomCanvasScreenOffset(
+      this._previewRoomId,
+      RoomPreviewer.PREVIEW_CANVAS_ID,
+    );
+    if (
+      roomCanvasScreenOffset == null ||
+      (this.updatePreviewObjectBoundingRectangle(roomCanvasScreenOffset), this._currentPreviewRectangle == null)
+    )
+      return;
+    let currentPreviewScale = this._currentPreviewScale;
+    let i = this.validatePreviewSize(roomCanvasScreenOffset);
+    let canvasOffset = this.getCanvasOffset(i);
+    if (canvasOffset != null) {
+      this._roomEngine.setRoomCanvasScreenOffset(this._previewRoomId, RoomPreviewer.PREVIEW_CANVAS_ID, canvasOffset);
     }
-    if (this._currentPreviewScale !== t) {
+    if (this._currentPreviewScale !== currentPreviewScale) {
       this._currentPreviewRectangle = null;
     }
   }
-  set disableUpdate(e) {
-    this._disableUpdate = e;
+  set disableUpdate(disableUpdate) {
+    this._disableUpdate = disableUpdate;
   }
   set disableRoomEngineUpdate(e) {
     if (this.isRoomEngineReady && this._roomEngine != null) {
@@ -383,33 +404,53 @@ var RoomPreviewer = class RoomPreviewer {
       this._roomEngine?.runUpdate_();
     }
   }
-  getGenericRoomObjectImage(e, r, t, i, s, o = 0, d = null, c = null, f = -1, l = -1, b = null) {
+  getGenericRoomObjectImage(
+    e,
+    r,
+    vector3d,
+    i,
+    unknownIHabboRoom1,
+    o = 0,
+    d = null,
+    stuffData = null,
+    f = -1,
+    l = -1,
+    b = null,
+  ) {
     return !this.isRoomEngineReady || this._roomEngine == null
       ? null
-      : this._roomEngine.getGenericRoomObjectImage(e, r, t, i, s, o, d, c, f, l, b);
+      : this._roomEngine.getGenericRoomObjectImage(e, r, vector3d, i, unknownIHabboRoom1, o, d, stuffData, f, l, b);
   }
-  getRoomObjectImage(e, r, t, i, s = 0) {
+  getRoomObjectImage(e, vector3d, t, unknownIHabboRoom1, s = 0) {
     return !this.isRoomEngineReady || this._roomEngine == null
       ? null
-      : this._roomEngine.getRoomObjectImage(this._previewRoomId, RoomPreviewer.PREVIEW_OBJECT_ID, e, r, t, i, s);
+      : this._roomEngine.getRoomObjectImage(
+          this._previewRoomId,
+          RoomPreviewer.PREVIEW_OBJECT_ID,
+          e,
+          vector3d,
+          t,
+          unknownIHabboRoom1,
+          s,
+        );
   }
   getRoomObjectCurrentImage() {
     if (!this.isRoomEngineReady || this._roomEngine == null) return null;
-    let e = this._roomEngine.getRoomObject(
+    let roomObject = this._roomEngine.getRoomObject(
       this._previewRoomId,
       RoomPreviewer.PREVIEW_OBJECT_ID,
       RoomObjectCategoryEnum.OBJECT_CATEGORY_USER,
     );
-    return e == null ? null : (e.getVisualization()?.getImage(16777215, -1) ?? null);
+    return roomObject == null ? null : (roomObject.getVisualization()?.getImage(16777215, -1) ?? null);
   }
   get isRoomEngineReady() {
     return this._roomEngine != null && this._roomEngine.isInitialized;
   }
   checkAutomaticRoomObjectStateChange() {
     if (!this._automaticStateChange || this._roomEngine == null) return;
-    let e = getTimer();
-    if (e > this._previousAutomaticStateChangeTime + RoomPreviewer.AUTOMATIC_STATE_CHANGE_INTERVAL) {
-      this._previousAutomaticStateChangeTime = e;
+    let timer = getTimer();
+    if (timer > this._previousAutomaticStateChangeTime + RoomPreviewer.AUTOMATIC_STATE_CHANGE_INTERVAL) {
+      this._previousAutomaticStateChangeTime = timer;
       if (this.isRoomEngineReady) {
         this._roomEngine.changeObjectState(
           this._previewRoomId,
@@ -421,20 +462,23 @@ var RoomPreviewer = class RoomPreviewer {
   }
   updatePreviewObjectBoundingRectangle(e) {
     if (this._roomEngine == null) return;
-    let r = this._roomEngine.getRoomObjectBoundingRectangle(
+    let roomObjectBoundingRectangle = this._roomEngine.getRoomObjectBoundingRectangle(
       this._previewRoomId,
       RoomPreviewer.PREVIEW_OBJECT_ID,
       this._currentPreviewObjectCategory,
       RoomPreviewer.PREVIEW_CANVAS_ID,
     );
-    if (r == null) return;
-    r.offset(-(this._currentPreviewCanvasWidth >> 1), -(this._currentPreviewCanvasHeight >> 1));
-    r.offset(-e.x, -e.y);
+    if (roomObjectBoundingRectangle == null) return;
+    roomObjectBoundingRectangle.offset(
+      -(this._currentPreviewCanvasWidth >> 1),
+      -(this._currentPreviewCanvasHeight >> 1),
+    );
+    roomObjectBoundingRectangle.offset(-e.x, -e.y);
     if (this._currentPreviewRectangle == null) {
-      this._currentPreviewRectangle = r;
+      this._currentPreviewRectangle = roomObjectBoundingRectangle;
       return;
     }
-    let t = this._currentPreviewRectangle.union(r);
+    let t = this._currentPreviewRectangle.union(roomObjectBoundingRectangle);
     if (
       t.width - this._currentPreviewRectangle.width >
         (this._currentPreviewCanvasWidth - this._currentPreviewRectangle.width) >> 1 ||
@@ -455,7 +499,10 @@ var RoomPreviewer = class RoomPreviewer {
       this._roomEngine == null
     )
       return e;
-    let r = this._roomEngine.getRoomCanvasGeometry(this._previewRoomId, RoomPreviewer.PREVIEW_CANVAS_ID);
+    let roomCanvasGeometry = this._roomEngine.getRoomCanvasGeometry(
+      this._previewRoomId,
+      RoomPreviewer.PREVIEW_CANVAS_ID,
+    );
     if (
       this._currentPreviewRectangle.width > this._currentPreviewCanvasWidth * (1 + RoomPreviewer.ALLOWED_IMAGE_CUT) ||
       this._currentPreviewRectangle.height > this._currentPreviewCanvasHeight * (1 + RoomPreviewer.ALLOWED_IMAGE_CUT)
@@ -482,8 +529,8 @@ var RoomPreviewer = class RoomPreviewer {
           this._currentPreviewRectangle.bottom >>= 2;
         }
       } else {
-        if (r?.isZoomedIn()) {
-          r.performZoomOut();
+        if (roomCanvasGeometry?.isZoomedIn()) {
+          roomCanvasGeometry.performZoomOut();
           this._currentPreviewScale = RoomPreviewer.SCALE_SMALL;
           this._currentPreviewNeedsZoomOut = true;
           e.x >>= 1;
@@ -521,8 +568,8 @@ var RoomPreviewer = class RoomPreviewer {
             e.y <<= 1;
           }
         } else {
-          if (r != null && !r.isZoomedIn() && !this._currentPreviewNeedsZoomOut) {
-            r.performZoomIn();
+          if (roomCanvasGeometry != null && !roomCanvasGeometry.isZoomedIn() && !this._currentPreviewNeedsZoomOut) {
+            roomCanvasGeometry.performZoomIn();
             this._currentPreviewScale = RoomPreviewer.SCALE_NORMAL;
             e.x <<= 1;
             e.y <<= 1;
@@ -578,16 +625,20 @@ var RoomPreviewer = class RoomPreviewer {
       return;
     this._currentPreviewRectangle = null;
     this._currentPreviewNeedsZoomOut = false;
-    let r = this._roomEngine.getRoomObject(e.roomId, e.objectId, e.category);
-    if (r != null) {
-      this.applyInvisibleLayerState(r);
+    let roomObject = this._roomEngine.getRoomObject(e.roomId, e.objectId, e.category);
+    if (roomObject != null) {
+      this.applyInvisibleLayerState(roomObject);
     }
-    if (r != null && r.getModel() != null && e.category === RoomObjectCategoryEnum.OBJECT_CATEGORY_WALLITEM) {
-      this.updatePreviewWallItemLocation(r);
+    if (
+      roomObject != null &&
+      roomObject.getModel() != null &&
+      e.category === RoomObjectCategoryEnum.OBJECT_CATEGORY_WALLITEM
+    ) {
+      this.updatePreviewWallItemLocation(roomObject);
     }
   }, "onRoomObjectAdded");
-  applyInvisibleLayerState(e) {
-    e?.getModel()?.setNumber(RoomObjectVariableEnum.FURNITURE_INVISIBLE_LAYER, 1);
+  applyInvisibleLayerState(roomObject) {
+    roomObject?.getModel()?.setNumber(RoomObjectVariableEnum.FURNITURE_INVISIBLE_LAYER, 1);
   }
   getPreviewFurnitureObject() {
     return !this.isRoomEngineReady ||
@@ -600,28 +651,30 @@ var RoomPreviewer = class RoomPreviewer {
         );
   }
   getPreviewFurnitureAllowedDirections() {
-    let e = this.getPreviewFurnitureObject();
-    return e == null || e.getModel() == null
+    let previewFurnitureObject = this.getPreviewFurnitureObject();
+    return previewFurnitureObject == null || previewFurnitureObject.getModel() == null
       ? null
-      : (e.getModel()?.getNumberArray(RoomObjectVariableEnum.FURNITURE_ALLOWED_DIRECTIONS) ?? null);
+      : (previewFurnitureObject.getModel()?.getNumberArray(RoomObjectVariableEnum.FURNITURE_ALLOWED_DIRECTIONS) ??
+          null);
   }
-  getValidPreviewFurnitureDirection(e, r) {
-    if (e == null || e.getModel() == null) return 0;
-    let t = e.getModel()?.getNumberArray(RoomObjectVariableEnum.FURNITURE_ALLOWED_DIRECTIONS) ?? null;
-    let i = e.getDirection()?.x ?? 0;
-    if (t != null && t.length > 0) {
-      let s = t.indexOf(i);
+  getValidPreviewFurnitureDirection(roomObjectController, r) {
+    if (roomObjectController == null || roomObjectController.getModel() == null) return 0;
+    let numberArray =
+      roomObjectController.getModel()?.getNumberArray(RoomObjectVariableEnum.FURNITURE_ALLOWED_DIRECTIONS) ?? null;
+    let i = roomObjectController.getDirection()?.x ?? 0;
+    if (numberArray != null && numberArray.length > 0) {
+      let s = numberArray.indexOf(i);
       if (s < 0) {
         s = 0;
-        for (let o = 0; o < t.length && !(i <= t[o]); o++) s++;
-        s %= t.length;
+        for (let o = 0; o < numberArray.length && !(i <= numberArray[o]); o++) s++;
+        s %= numberArray.length;
       }
       if (r) {
-        s = (s + 1) % t.length;
+        s = (s + 1) % numberArray.length;
       } else {
-        s = (s - 1 + t.length) % t.length;
+        s = (s - 1 + numberArray.length) % numberArray.length;
       }
-      i = t[s];
+      i = numberArray[s];
     }
     return i;
   }
@@ -639,24 +692,24 @@ var RoomPreviewer = class RoomPreviewer {
     e = ((e % 360) + 360) % 360;
     return e === RoomPreviewer.PREVIEW_WALL_ITEM_MIRRORED_DIRECTION;
   }
-  updatePreviewWallItemLocation(e) {
-    if (e == null || this._roomEngine == null) return;
-    let r = this.isPreviewWallItemMirrored(e.getDirection()?.x ?? 0);
+  updatePreviewWallItemLocation(roomObjectController) {
+    if (roomObjectController == null || this._roomEngine == null) return;
+    let r = this.isPreviewWallItemMirrored(roomObjectController.getDirection()?.x ?? 0);
     let t = r ? RoomPreviewer.PREVIEW_WALL_ITEM_LOCATION.y : RoomPreviewer.PREVIEW_WALL_ITEM_LOCATION.x;
     let i = r ? RoomPreviewer.PREVIEW_WALL_ITEM_LOCATION.x : RoomPreviewer.PREVIEW_WALL_ITEM_LOCATION.y;
     this._roomEngine.updateObjectWallItemLocation(
       this._previewRoomId,
       RoomPreviewer.PREVIEW_OBJECT_ID,
-      new Vector3d(t, i, this.getPreviewWallItemZ(e)),
+      new Vector3d(t, i, this.getPreviewWallItemZ(roomObjectController)),
     );
   }
-  getPreviewWallItemZ(e) {
-    if (e?.getModel() != null) {
-      let t = e.getModel()?.getNumber(RoomObjectVariableEnum.FURNITURE_SIZE_Z) ?? Number.NaN;
-      let i = e.getModel()?.getNumber(RoomObjectVariableEnum.FURNITURE_CENTER_Z) ?? Number.NaN;
-      if (!Number.isNaN(t) && !Number.isNaN(i)) return (3.6 - t) / 2 + i;
+  getPreviewWallItemZ(roomObjectController) {
+    if (roomObjectController?.getModel() != null) {
+      let number = roomObjectController.getModel()?.getNumber(RoomObjectVariableEnum.FURNITURE_SIZE_Z) ?? Number.NaN;
+      let number2 = roomObjectController.getModel()?.getNumber(RoomObjectVariableEnum.FURNITURE_CENTER_Z) ?? Number.NaN;
+      if (!Number.isNaN(number) && !Number.isNaN(number2)) return (3.6 - number) / 2 + number2;
     }
-    let r = e?.getLocation() ?? null;
-    return r != null && !Number.isNaN(r.z) ? r.z : RoomPreviewer.PREVIEW_WALL_ITEM_LOCATION.z;
+    let location = roomObjectController?.getLocation() ?? null;
+    return location != null && !Number.isNaN(location.z) ? location.z : RoomPreviewer.PREVIEW_WALL_ITEM_LOCATION.z;
   }
 };

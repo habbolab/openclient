@@ -1,7 +1,7 @@
 var BalloonWidget = class BalloonWidget {
-  constructor(e, t) {
-    this._widgetWindow = e;
-    this._windowManager = t;
+  constructor(widgetWindow, windowManager) {
+    this._widgetWindow = widgetWindow;
+    this._windowManager = windowManager;
     this._widgetRoot = this._windowManager?.buildFromXML(
       this._windowManager.assets.getAssetByName("balloon_xml")?.content,
     );
@@ -95,8 +95,8 @@ var BalloonWidget = class BalloonWidget {
   get arrowPivot() {
     return this._arrowPivot;
   }
-  set arrowPivot(e) {
-    this._arrowPivot = e;
+  set arrowPivot(arrowPivot) {
+    this._arrowPivot = arrowPivot;
     this.clearFlags();
     this.refresh();
     this.syncFlags();

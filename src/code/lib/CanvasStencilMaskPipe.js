@@ -54,10 +54,10 @@ function stencilBuildShapePath(i, e) {
     case "polygon":
     default: {
       let t = e;
-      let r = t.points;
-      if (!r?.length) break;
-      i.moveTo(r[0], r[1]);
-      for (let a = 2; a < r.length; a += 2) i.lineTo(r[a], r[a + 1]);
+      let points = t.points;
+      if (!points?.length) break;
+      i.moveTo(points[0], points[1]);
+      for (let a = 2; a < points.length; a += 2) i.lineTo(points[a], points[a + 1]);
       if (t.closePath) {
         i.closePath();
       }
@@ -70,8 +70,8 @@ function buildStrokeMaskPath(i, e, t) {
   let a = [];
   let s = [];
   if (!shapeBuilders[e.type]?.build(e, r)) return false;
-  let d = e.closePath ?? true;
-  buildLine(r, t, false, d, a, s);
+  let closePath = e.closePath ?? true;
+  buildLine(r, t, false, closePath, a, s);
   for (let c = 0; c < s.length; c += 3) {
     let f = s[c] * 2;
     let l = s[c + 1] * 2;
@@ -88,11 +88,11 @@ function stencilAddHolePaths(i, e) {
   for (let t = 0; t < e.length; t++) {
     let r = e[t];
     if (!r?.shape) continue;
-    let a = r.transform;
-    let s = a && !a.isIdentity();
+    let transform = r.transform;
+    let s = transform && !transform.isIdentity();
     if (s) {
       i.save();
-      i.transform(a.a, a.b, a.c, a.d, a.tx, a.ty);
+      i.transform(transform.a, transform.b, transform.c, transform.d, transform.tx, transform.ty);
     }
     stencilBuildShapePath(i, r.shape);
     if (s) {
@@ -118,40 +118,40 @@ var initCanvasStencilMaskPipe = __esm(() => {
     static {
       __name(this, "CanvasStencilMaskPipe");
     }
-    constructor(e) {
+    constructor(renderer) {
       this._warnedMaskTypes = new Set();
       this._canvasMaskStack = [];
-      this._renderer = e;
+      this._renderer = renderer;
     }
-    push(e, t, r) {
+    push(mask, t, r) {
       this._renderer.renderPipes.batch.break(r);
       r.add({
         renderPipeId: "stencilMask",
         action: "pushMaskBegin",
-        mask: e,
+        mask,
         inverse: t._maskOptions.inverse,
         canBundle: false,
       });
     }
-    pop(e, t, r) {
+    pop(mask, t, r) {
       this._renderer.renderPipes.batch.break(r);
       r.add({
         renderPipeId: "stencilMask",
         action: "popMaskEnd",
-        mask: e,
+        mask,
         inverse: t._maskOptions.inverse,
         canBundle: false,
       });
     }
     execute(e) {
       if (e.action !== "pushMaskBegin" && e.action !== "popMaskEnd") return;
-      let t = this._renderer;
-      let r = t.canvasContext;
-      let a = r?.activeContext;
-      if (!a) return;
+      let renderer = this._renderer;
+      let canvasContext = renderer.canvasContext;
+      let activeContext = canvasContext?.activeContext;
+      if (!activeContext) return;
       if (e.action === "popMaskEnd") {
         if (this._canvasMaskStack.pop()) {
-          a.restore();
+          activeContext.restore();
         }
         return;
       }
@@ -161,62 +161,62 @@ var initCanvasStencilMaskPipe = __esm(() => {
           "CanvasRenderer: inverse masks are not supported on Canvas2D; ignoring inverse flag.",
         );
       }
-      let s = e.mask.mask;
-      if (!(s instanceof Graphics)) {
+      let mask = e.mask.mask;
+      if (!(mask instanceof Graphics)) {
         this._warnOnce("nonGraphics", "CanvasRenderer: only Graphics masks are supported in Canvas2D; skipping mask.");
         this._canvasMaskStack.push(false);
         return;
       }
-      let o = s;
-      let d = o.context?.instructions;
-      if (!d?.length) {
+      let o = mask;
+      let instructions = o.context?.instructions;
+      if (!instructions?.length) {
         this._canvasMaskStack.push(false);
         return;
       }
-      a.save();
-      r.setContextTransform(o.groupTransform, (t._roundPixels | o._roundPixels) === 1);
-      a.beginPath();
+      activeContext.save();
+      canvasContext.setContextTransform(o.groupTransform, (renderer._roundPixels | o._roundPixels) === 1);
+      activeContext.beginPath();
       let c = false;
       let f = false;
-      for (let l = 0; l < d.length; l++) {
-        let b = d[l];
-        let _ = b.action;
-        if (_ !== "fill" && _ !== "stroke") continue;
-        let u = b.data;
-        let p = u?.path?.shapePath;
-        if (!p?.shapePrimitives?.length) continue;
-        let m = _ === "stroke";
-        let v = p.shapePrimitives;
-        for (let w = 0; w < v.length; w++) {
-          let I = v[w];
+      for (let i = 0; i < instructions.length; i++) {
+        let b = instructions[i];
+        let action = b.action;
+        if (action !== "fill" && action !== "stroke") continue;
+        let data = b.data;
+        let shapePath = data?.path?.shapePath;
+        if (!shapePath?.shapePrimitives?.length) continue;
+        let m = action === "stroke";
+        let shapePrimitives = shapePath.shapePrimitives;
+        for (let j = 0; j < shapePrimitives.length; j++) {
+          let I = shapePrimitives[j];
           if (!I?.shape) continue;
-          let C = I.transform;
-          let W = C && !C.isIdentity();
+          let transform = I.transform;
+          let W = transform && !transform.isIdentity();
           if (W) {
-            a.save();
-            a.transform(C.a, C.b, C.c, C.d, C.tx, C.ty);
+            activeContext.save();
+            activeContext.transform(transform.a, transform.b, transform.c, transform.d, transform.tx, transform.ty);
           }
-          if (m && u.style) {
-            c = buildStrokeMaskPath(a, I.shape, u.style) || c;
+          if (m && data.style) {
+            c = buildStrokeMaskPath(activeContext, I.shape, data.style) || c;
           } else {
-            stencilBuildShapePath(a, I.shape);
-            f = stencilAddHolePaths(a, I.holes) || f;
+            stencilBuildShapePath(activeContext, I.shape);
+            f = stencilAddHolePaths(activeContext, I.holes) || f;
             c = true;
           }
           if (W) {
-            a.restore();
+            activeContext.restore();
           }
         }
       }
       if (!c) {
-        a.restore();
+        activeContext.restore();
         this._canvasMaskStack.push(false);
         return;
       }
       if (f) {
-        a.clip("evenodd");
+        activeContext.clip("evenodd");
       } else {
-        a.clip();
+        activeContext.clip();
       }
       this._canvasMaskStack.push(true);
     }

@@ -100,56 +100,56 @@ var AccountPreferencesParser = class {
     this._r45bfdf35620222 = 0;
     return true;
   }
-  parse(e) {
-    this._uiVolume = e.readInteger();
-    this._furniVolume = e.readInteger();
-    this._traxVolume = e.readInteger();
-    this._freeFlowChatDisabled = e.readBoolean();
-    this._roomInvitesIgnored = e.readBoolean();
-    this._roomCameraFollowDisabled = e.readBoolean();
-    this._uiFlags = e.readInteger();
-    this._preferedChatStyle = e.readInteger();
-    this._wiredMenuButton = e.readBoolean();
-    this._wiredInspectButton = e.readBoolean();
-    this._playTestMode = e.readBoolean();
-    e.readInteger();
-    e.readBoolean();
-    if (e.bytesAvailable > 0) {
-      this._wiredWhisperDisabled = e.readBoolean();
+  parse(wrapper) {
+    this._uiVolume = wrapper.readInteger();
+    this._furniVolume = wrapper.readInteger();
+    this._traxVolume = wrapper.readInteger();
+    this._freeFlowChatDisabled = wrapper.readBoolean();
+    this._roomInvitesIgnored = wrapper.readBoolean();
+    this._roomCameraFollowDisabled = wrapper.readBoolean();
+    this._uiFlags = wrapper.readInteger();
+    this._preferedChatStyle = wrapper.readInteger();
+    this._wiredMenuButton = wrapper.readBoolean();
+    this._wiredInspectButton = wrapper.readBoolean();
+    this._playTestMode = wrapper.readBoolean();
+    wrapper.readInteger();
+    wrapper.readBoolean();
+    if (wrapper.bytesAvailable > 0) {
+      this._wiredWhisperDisabled = wrapper.readBoolean();
     }
-    if (e.bytesAvailable > 0) {
-      this._showAllNotifications = e.readString();
+    if (wrapper.bytesAvailable > 0) {
+      this._showAllNotifications = wrapper.readString();
     } else {
       this._showAllNotifications = "";
     }
-    if (e.bytesAvailable > 0) {
-      this._chatSizePreference = e.readInteger();
+    if (wrapper.bytesAvailable > 0) {
+      this._chatSizePreference = wrapper.readInteger();
     } else {
       this._chatSizePreference = 0;
     }
-    if (e.bytesAvailable > 0) {
-      this._chatMode = e.readInteger();
+    if (wrapper.bytesAvailable > 0) {
+      this._chatMode = wrapper.readInteger();
       this._freeFlowChatDisabled = this._chatMode !== RoomChatSettings.CHAT_MODE_FREE_FLOW;
     } else {
       this._chatMode = RoomChatSettings.CHAT_MODE_FREE_FLOW;
     }
-    if (e.bytesAvailable > 0) {
-      this._chatBubbleWidth = e.readInteger();
+    if (wrapper.bytesAvailable > 0) {
+      this._chatBubbleWidth = wrapper.readInteger();
     } else {
       this._chatBubbleWidth = RoomChatSettings.CHAT_BUBBLE_WIDTH_NORMAL;
     }
-    if (e.bytesAvailable > 0) {
-      this._chatScrollSpeed = e.readInteger();
+    if (wrapper.bytesAvailable > 0) {
+      this._chatScrollSpeed = wrapper.readInteger();
     } else {
       this._chatScrollSpeed = RoomChatSettings.CHAT_SCROLL_SPEED_NORMAL;
     }
-    if (e.bytesAvailable > 0) {
-      this._onlineIndicatorPreference = e.readInteger();
+    if (wrapper.bytesAvailable > 0) {
+      this._onlineIndicatorPreference = wrapper.readInteger();
     } else {
       this._onlineIndicatorPreference = 0;
     }
-    this._r45bfdf35620222 = e.bytesAvailable > 0 ? e.readInteger() : 0;
-    this._rdc9f11e338ebd1 = e.bytesAvailable > 0 ? e.readInteger() : -1;
+    this._r45bfdf35620222 = wrapper.bytesAvailable > 0 ? wrapper.readInteger() : 0;
+    this._rdc9f11e338ebd1 = wrapper.bytesAvailable > 0 ? wrapper.readInteger() : -1;
     return true;
   }
 };

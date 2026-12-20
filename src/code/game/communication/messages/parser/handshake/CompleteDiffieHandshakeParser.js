@@ -7,10 +7,10 @@ var CompleteDiffieHandshakeParser = class {
   flush() {
     return true;
   }
-  parse(e) {
-    this._encryptedPublicKey = e.readString();
-    if (e.bytesAvailable) {
-      this._serverClientEncryption = e.readBoolean();
+  parse(wrapper) {
+    this._encryptedPublicKey = wrapper.readString();
+    if (wrapper.bytesAvailable) {
+      this._serverClientEncryption = wrapper.readBoolean();
     }
     return true;
   }

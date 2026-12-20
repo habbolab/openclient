@@ -1,8 +1,8 @@
 var UserClassificationData = class {
-  constructor(e, t, r) {
-    this.userId = e;
-    this.username = t;
-    this.classType = r;
+  constructor(userId, username, classType) {
+    this.userId = userId;
+    this.username = username;
+    this.classType = classType;
   }
   static {
     __name(this, "UserClassificationData");

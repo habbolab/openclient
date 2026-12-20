@@ -20,10 +20,10 @@ var Game2AccountGameStatusMessageParser = class {
   flush() {
     return true;
   }
-  parse(e) {
-    this._gameTypeId = e.readInteger();
-    this._freeGamesLeft = e.readInteger();
-    this._gamesPlayedTotal = e.readInteger();
+  parse(wrapper) {
+    this._gameTypeId = wrapper.readInteger();
+    this._freeGamesLeft = wrapper.readInteger();
+    this._gamesPlayedTotal = wrapper.readInteger();
     return true;
   }
 };

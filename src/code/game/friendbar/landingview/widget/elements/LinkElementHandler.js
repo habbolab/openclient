@@ -10,11 +10,11 @@ var LinkElementHandler = class {
   dispose() {
     this._landingView = null;
   }
-  initialize(e, t, r, a) {
-    this._landingView = e;
+  initialize(landingView, windowModel, r, genericWidget) {
+    this._landingView = landingView;
     this._url = r[2] ?? "";
-    t.procedure = this.onLink;
-    t.findChildByName("link_txt").caption = "${" + (r[1] ?? "") + "}";
+    windowModel.procedure = this.onLink;
+    windowModel.findChildByName("link_txt").caption = "${" + (r[1] ?? "") + "}";
   }
   refresh() {}
   onLink = __name((e) => {

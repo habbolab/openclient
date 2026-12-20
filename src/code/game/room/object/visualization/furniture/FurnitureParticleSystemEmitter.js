@@ -1,8 +1,8 @@
 var FurnitureParticleSystemEmitter = class FurnitureParticleSystemEmitter extends FurnitureParticleSystemParticle {
-  constructor(t = "", r = -1) {
+  constructor(emitterName = "", roomObjectSpriteId = -1) {
     super();
-    this._emitterName = t;
-    this._roomObjectSpriteId = r;
+    this._emitterName = emitterName;
+    this._roomObjectSpriteId = roomObjectSpriteId;
   }
   static {
     __name(this, "FurnitureParticleSystemEmitter");
@@ -30,18 +30,29 @@ var FurnitureParticleSystemEmitter = class FurnitureParticleSystemEmitter extend
     this._particles = [];
     super.dispose();
   }
-  setup(t, r, a, s, o, d, c, f, l, b) {
-    this._maxNumberOfParticles = t;
-    this._particlesPerFrame = r;
-    this._force = a;
-    this._emitterDirection = s;
+  setup(
+    maxNumberOfParticles,
+    particlesPerFrame,
+    force,
+    emitterDirection,
+    gravity,
+    airFriction,
+    explosionShape,
+    energy,
+    fuseTime,
+    burstPulse,
+  ) {
+    this._maxNumberOfParticles = maxNumberOfParticles;
+    this._particlesPerFrame = particlesPerFrame;
+    this._force = force;
+    this._emitterDirection = emitterDirection;
     normalize(this._emitterDirection);
-    this._gravity = o;
-    this._airFriction = d;
-    this._explosionShape = c;
-    this._fuseTime = l;
-    this._energy = f;
-    this._burstPulse = b;
+    this._gravity = gravity;
+    this._airFriction = airFriction;
+    this._explosionShape = explosionShape;
+    this._fuseTime = fuseTime;
+    this._energy = energy;
+    this._burstPulse = burstPulse;
     this.reset();
   }
   reset() {
@@ -51,21 +62,21 @@ var FurnitureParticleSystemEmitter = class FurnitureParticleSystemEmitter extend
     this._hasIgnited = false;
     this.init(0, 0, 0, this._emitterDirection, this._force, this._timeStep, this._fuseTime, true);
   }
-  copyStateFrom(t, r) {
-    super.copy(t, r);
-    this._force = t._force;
-    this._emitterDirection = t._emitterDirection;
-    this._gravity = t._gravity;
-    this._airFriction = t._airFriction;
-    this._explosionShape = t._explosionShape;
-    this._fuseTime = t._fuseTime;
-    this._energy = t._energy;
-    this._burstPulse = t._burstPulse;
-    this._timeStep = t._timeStep;
-    this._hasIgnited = t._hasIgnited;
+  copyStateFrom(furnitureParticleSystemEmitter, r) {
+    super.copy(furnitureParticleSystemEmitter, r);
+    this._force = furnitureParticleSystemEmitter._force;
+    this._emitterDirection = furnitureParticleSystemEmitter._emitterDirection;
+    this._gravity = furnitureParticleSystemEmitter._gravity;
+    this._airFriction = furnitureParticleSystemEmitter._airFriction;
+    this._explosionShape = furnitureParticleSystemEmitter._explosionShape;
+    this._fuseTime = furnitureParticleSystemEmitter._fuseTime;
+    this._energy = furnitureParticleSystemEmitter._energy;
+    this._burstPulse = furnitureParticleSystemEmitter._burstPulse;
+    this._timeStep = furnitureParticleSystemEmitter._timeStep;
+    this._hasIgnited = furnitureParticleSystemEmitter._hasIgnited;
   }
-  addParticleConfiguration(t, r, a, s) {
-    this._particleConfigurations.push({ lifeTime: t, isEmitter: r, frames: a, fade: s });
+  addParticleConfiguration(lifeTime, isEmitter, frames, fade) {
+    this._particleConfigurations.push({ lifeTime, isEmitter, frames, fade });
   }
   ignite() {
     this._hasIgnited = true;
@@ -117,9 +128,9 @@ var FurnitureParticleSystemEmitter = class FurnitureParticleSystemEmitter extend
       }
     }
     for (let r of t) {
-      let a = this._particles.indexOf(r);
-      if (a >= 0) {
-        this._particles.splice(a, 1);
+      let index = this._particles.indexOf(r);
+      if (index >= 0) {
+        this._particles.splice(index, 1);
       }
       r.dispose();
     }
@@ -133,37 +144,51 @@ var FurnitureParticleSystemEmitter = class FurnitureParticleSystemEmitter extend
   get roomObjectSpriteId() {
     return this._roomObjectSpriteId;
   }
-  releaseParticles(t, r) {
-    let a = r ?? new Vector3d();
-    let s = this.getRandomParticleConfiguration();
-    for (let o = 0; o < this._particlesPerFrame; o++) {
-      let d = new Vector3d();
+  releaseParticles(furnitureParticleSystemParticle, vector3D) {
+    let a = vector3D ?? new Vector3d();
+    let randomParticleConfiguration = this.getRandomParticleConfiguration();
+    for (let i = 0; i < this._particlesPerFrame; i++) {
+      let vector3d = new Vector3d();
       switch (this._explosionShape) {
         case FurnitureParticleSystemEmitter.SHAPE_CONE:
-          d.x = this.randomBoolean(0.5) ? Math.random() : -Math.random();
-          d.y = -(Math.random() + 1);
-          d.z = this.randomBoolean(0.5) ? Math.random() : -Math.random();
+          vector3d.x = this.randomBoolean(0.5) ? Math.random() : -Math.random();
+          vector3d.y = -(Math.random() + 1);
+          vector3d.z = this.randomBoolean(0.5) ? Math.random() : -Math.random();
           break;
         case FurnitureParticleSystemEmitter.SHAPE_PLANE:
-          d.x = this.randomBoolean(0.5) ? Math.random() : -Math.random();
-          d.y = 0;
-          d.z = this.randomBoolean(0.5) ? Math.random() : -Math.random();
+          vector3d.x = this.randomBoolean(0.5) ? Math.random() : -Math.random();
+          vector3d.y = 0;
+          vector3d.z = this.randomBoolean(0.5) ? Math.random() : -Math.random();
           break;
         case FurnitureParticleSystemEmitter.SHAPE_SPHERE:
         default:
-          d.x = this.randomBoolean(0.5) ? Math.random() : -Math.random();
-          d.y = this.randomBoolean(0.5) ? Math.random() : -Math.random();
-          d.z = this.randomBoolean(0.5) ? Math.random() : -Math.random();
+          vector3d.x = this.randomBoolean(0.5) ? Math.random() : -Math.random();
+          vector3d.y = this.randomBoolean(0.5) ? Math.random() : -Math.random();
+          vector3d.z = this.randomBoolean(0.5) ? Math.random() : -Math.random();
           break;
       }
-      normalize(d);
-      let c = new FurnitureParticleSystemParticle();
-      let f = s != null ? Math.floor(Math.random() * s.lifeTime + 10) : Math.floor(Math.random() * 20 + 10);
-      let l = s?.isEmitter ?? false;
-      let b = s?.frames ?? [];
-      let _ = s?.fade ?? false;
-      c.init(t.x, t.y, t.z, d, this._energy, this._timeStep, f, l, b, _);
-      this._particles.push(c);
+      normalize(vector3d);
+      let furnitureParticleSystemParticle2 = new FurnitureParticleSystemParticle();
+      let f =
+        randomParticleConfiguration != null
+          ? Math.floor(Math.random() * randomParticleConfiguration.lifeTime + 10)
+          : Math.floor(Math.random() * 20 + 10);
+      let isEmitter = randomParticleConfiguration?.isEmitter ?? false;
+      let frames = randomParticleConfiguration?.frames ?? [];
+      let fade = randomParticleConfiguration?.fade ?? false;
+      furnitureParticleSystemParticle2.init(
+        furnitureParticleSystemParticle.x,
+        furnitureParticleSystemParticle.y,
+        furnitureParticleSystemParticle.z,
+        vector3d,
+        this._energy,
+        this._timeStep,
+        f,
+        isEmitter,
+        frames,
+        fade,
+      );
+      this._particles.push(furnitureParticleSystemParticle2);
       this._emittedParticles++;
     }
   }

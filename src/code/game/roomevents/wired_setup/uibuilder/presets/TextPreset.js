@@ -7,8 +7,8 @@ var TextPreset = class extends WiredUIPreset {
   constructor(e, t, r) {
     super(e, t, r);
   }
-  setupPreset(e, t) {
-    this._settings = t;
+  setupPreset(e, settings) {
+    this._settings = settings;
     this._window = this.createView();
     if (this._settings.fontSize !== -1) {
       this._window.fontSize = this._settings.fontSize;
@@ -17,26 +17,26 @@ var TextPreset = class extends WiredUIPreset {
       this._window.textColor = this._settings.textColor;
     }
     this._window.text = e;
-    this.initializeMode(t);
+    this.initializeMode(settings);
   }
-  initializeMode(e) {
-    if (e.mode === TextParam.MODE_MULTILINE) {
+  initializeMode(textParam) {
+    if (textParam.mode === TextParam.MODE_MULTILINE) {
       this._window.multiline = true;
       this._window.wordWrap = true;
-      this._window.maxLines = e.maxLines;
-      if (e.alignment != null) {
-        this._window.autoSize = e.alignment;
+      this._window.maxLines = textParam.maxLines;
+      if (textParam.alignment != null) {
+        this._window.autoSize = textParam.alignment;
       }
     }
-    if (e.mode === TextParam.MODE_OVERFLOW) {
+    if (textParam.mode === TextParam.MODE_OVERFLOW) {
       this._window.overflowReplace = "...";
       this._window.autoSize = TextFieldAutoSize.NONE;
     }
   }
   createView() {
-    let e = this._presetWiredStyle.createTextView(this._settings.bold);
-    e.underline = this._settings.underline;
-    return e;
+    let textView = this._presetWiredStyle.createTextView(this._settings.bold);
+    textView.underline = this._settings.underline;
+    return textView;
   }
   get text() {
     return this._window.text;

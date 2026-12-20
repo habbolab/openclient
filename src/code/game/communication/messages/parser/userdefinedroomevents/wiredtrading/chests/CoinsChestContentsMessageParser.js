@@ -11,10 +11,10 @@ var CoinsChestContentsMessageParser = class {
     this._isUpdate = false;
     return true;
   }
-  parse(e) {
-    this._chestId = e.readInteger();
-    this._coins = e.readInteger();
-    this._isUpdate = e.readBoolean();
+  parse(wrapper) {
+    this._chestId = wrapper.readInteger();
+    this._coins = wrapper.readInteger();
+    this._isUpdate = wrapper.readBoolean();
     return true;
   }
   get chestId() {

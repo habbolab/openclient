@@ -1,20 +1,20 @@
 var VariableFxStatusModelData = class VariableFxStatusModelData {
-  constructor(e, t) {
-    this.updateId = e;
-    this.statusesByConfig = t;
+  constructor(updateId, statusesByConfig) {
+    this.updateId = updateId;
+    this.statusesByConfig = statusesByConfig;
   }
   static {
     __name(this, "VariableFxStatusModelData");
   }
   clone() {
-    let e = new HabboMap();
+    let habboMap = new HabboMap();
     for (let t of this.statusesByConfig.getKeys()) {
-      let r = this.statusesByConfig.getValue(t);
-      let a = new HabboMap();
-      for (let s of r.getKeys()) a.add(s, r.getValue(s).clone());
-      e.add(t, a);
+      let value = this.statusesByConfig.getValue(t);
+      let habboMap2 = new HabboMap();
+      for (let s of value.getKeys()) habboMap2.add(s, value.getValue(s).clone());
+      habboMap.add(t, habboMap2);
     }
-    return new VariableFxStatusModelData(this.updateId, e);
+    return new VariableFxStatusModelData(this.updateId, habboMap);
   }
   dispose() {
     if (this.statusesByConfig != null) {

@@ -12,11 +12,11 @@ var ExtraDataManager = class ExtraDataManager {
       this.handleBatch();
     }, 200);
   }
-  static requestExtraDataUrl(e) {
-    this.getInstance().inputVisualizationQueue.push(e);
+  static requestExtraDataUrl(furnitureExternalImageVisualization) {
+    this.getInstance().inputVisualizationQueue.push(furnitureExternalImageVisualization);
   }
-  static furnitureDisposed(e) {
-    this.getInstance().removeFurniFromManager(e);
+  static furnitureDisposed(furnitureExternalImageVisualization) {
+    this.getInstance().removeFurniFromManager(furnitureExternalImageVisualization);
   }
   static getInstance() {
     if (this._instance == null) {
@@ -24,14 +24,14 @@ var ExtraDataManager = class ExtraDataManager {
     }
     return this._instance;
   }
-  removeFurniFromManager(e) {
-    let t = this.inputVisualizationQueue.indexOf(e);
-    if (t !== -1) {
-      this.inputVisualizationQueue.splice(t, 1);
+  removeFurniFromManager(furnitureExternalImageVisualization) {
+    let index = this.inputVisualizationQueue.indexOf(furnitureExternalImageVisualization);
+    if (index !== -1) {
+      this.inputVisualizationQueue.splice(index, 1);
     }
-    let r = this.outputVisualizationQueue.indexOf(e);
-    if (r !== -1) {
-      this.outputVisualizationQueue.splice(r, 1);
+    let index2 = this.outputVisualizationQueue.indexOf(furnitureExternalImageVisualization);
+    if (index2 !== -1) {
+      this.outputVisualizationQueue.splice(index2, 1);
     }
   }
   async handleBatch() {
@@ -41,9 +41,9 @@ var ExtraDataManager = class ExtraDataManager {
     for (let r = 0; r < ExtraDataManager.BATCH_MAX_QUERY_AMOUNT && this.inputVisualizationQueue.length > 0; r++) {
       let a = this.inputVisualizationQueue.shift();
       if (a == null) continue;
-      let s = a.getExternalImageUUID();
-      if (s.length !== 0) {
-        t.push(s);
+      let externalImageUUID = a.getExternalImageUUID();
+      if (externalImageUUID.length !== 0) {
+        t.push(externalImageUUID);
         e = a.getExtraDataUrl();
         this.outputVisualizationQueue.push(a);
       }

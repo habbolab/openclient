@@ -11,22 +11,22 @@ var HabboInventory = class extends Component {
   _currentCategoryId = "";
   _figureSetIds = [];
   _boundFurnitureNames = [];
-  constructor(e, t = 0, r = null) {
-    super(e, t, r);
+  constructor(e, t = 0, assetLibraryCollection = null) {
+    super(e, t, assetLibraryCollection);
     this._friendList ??= null;
   }
   get dependencies() {
     return super.dependencies.concat([
-      new ComponentDependency(new IIDHabboCommunicationManager(), (e) => {
-        this._communication = e;
+      new ComponentDependency(new IIDHabboCommunicationManager(), (communication) => {
+        this._communication = communication;
       }),
-      new ComponentDependency(new IIDHabboWindowManager(), (e) => {
-        this._windowManager = e;
+      new ComponentDependency(new IIDHabboWindowManager(), (windowManager) => {
+        this._windowManager = windowManager;
       }),
       new ComponentDependency(
         new IIDHabboLocalizationManager(),
-        (e) => {
-          this._localization = e;
+        (localization) => {
+          this._localization = localization;
         },
         true,
         [
@@ -36,13 +36,13 @@ var HabboInventory = class extends Component {
           },
         ],
       ),
-      new ComponentDependency(new IIDRoomEngine(), (e) => {
-        this._roomEngine = e;
+      new ComponentDependency(new IIDRoomEngine(), (roomEngine) => {
+        this._roomEngine = roomEngine;
       }),
       new ComponentDependency(
         new IIDSessionDataManager(),
-        (e) => {
-          this._sessionDataManager = e;
+        (sessionDataManager) => {
+          this._sessionDataManager = sessionDataManager;
         },
         true,
         [
@@ -56,23 +56,23 @@ var HabboInventory = class extends Component {
           },
         ],
       ),
-      new ComponentDependency(new IIDHabboCatalog(), (e) => {
-        this._catalog = e;
+      new ComponentDependency(new IIDHabboCatalog(), (catalog) => {
+        this._catalog = catalog;
       }),
-      new ComponentDependency(new IIDAvatarRenderManager(), (e) => {
-        this._avatarRenderer = e;
+      new ComponentDependency(new IIDAvatarRenderManager(), (avatarRenderer) => {
+        this._avatarRenderer = avatarRenderer;
       }),
       new ComponentDependency(
         new IIDHabboNotifications(),
-        (e) => {
-          this._notifications = e;
+        (notifications) => {
+          this._notifications = notifications;
         },
         false,
       ),
       new ComponentDependency(
         new IIDHabboFriendList(),
-        (e) => {
-          this._friendList = e;
+        (friendList) => {
+          this._friendList = friendList;
         },
         false,
       ),
@@ -92,8 +92,8 @@ var HabboInventory = class extends Component {
       ]),
       new ComponentDependency(
         new IIDHabboSoundManager(),
-        (e) => {
-          this._soundManager = e;
+        (soundManager) => {
+          this._soundManager = soundManager;
         },
         false,
       ),
@@ -279,8 +279,8 @@ var HabboInventory = class extends Component {
   }
   getProperty(e, t) {
     if (typeof t == "string") {
-      let r = super.getProperty(e);
-      return r.length > 0 ? r : t;
+      let property = super.getProperty(e);
+      return property.length > 0 ? property : t;
     }
     return super.getProperty(e, t ?? null);
   }
@@ -335,10 +335,10 @@ var HabboInventory = class extends Component {
       this._view.hideInventory();
     }
   }
-  toggleInventoryPage(e, t = null, r = false) {
-    this._currentCategoryId = e;
-    if (this._view?.toggleCategoryView(e, false, r) ?? false) {
-      this.inventoryViewOpened(e);
+  toggleInventoryPage(currentCategoryId, t = null, r = false) {
+    this._currentCategoryId = currentCategoryId;
+    if (this._view?.toggleCategoryView(currentCategoryId, false, r) ?? false) {
+      this.inventoryViewOpened(currentCategoryId);
       if (t != null) {
         this._inventories?.getValue(this._currentCategoryId)?.selectItemById?.(t);
       }
@@ -390,13 +390,13 @@ var HabboInventory = class extends Component {
     return this.recyclerModel?.lockSelectedFurni() ?? 0;
   }
   recycleSelectedFurni() {
-    let e = this._catalog?.getRecycler() ?? null;
+    let recycler = this._catalog?.getRecycler() ?? null;
     let t = this.furniModel?.getSelectedItem()?.peek() ?? null;
-    if (e == null || t == null) return;
+    if (recycler == null || t == null) return;
     let r = t.isWallItem
       ? RoomObjectCategoryEnum.OBJECT_CATEGORY_WALLITEM
       : RoomObjectCategoryEnum.OBJECT_CATEGORY_FURNITURE;
-    e.placeObjectAtSlot(-1, t.id, r, t.type, String(t.extra), true);
+    recycler.placeObjectAtSlot(-1, t.id, r, t.type, String(t.extra), true);
   }
   returnInventoryFurniFromRecycler(e) {
     return this.recyclerModel?.releaseFurni(e) ?? false;
@@ -413,9 +413,9 @@ var HabboInventory = class extends Component {
       }
     } else {
       let r = this.resolveInventoryCategory(e);
-      let a = this._initedInventoryCategories.indexOf(r);
-      if (a >= 0) {
-        this._initedInventoryCategories.splice(a, 1);
+      let index = this._initedInventoryCategories.indexOf(r);
+      if (index >= 0) {
+        this._initedInventoryCategories.splice(index, 1);
       }
       if (this._view?.isVisible ?? false) {
         this.requestInventoryCategoryInit(r);
@@ -438,38 +438,38 @@ var HabboInventory = class extends Component {
   notifyChangedEffects() {
     this.events.dispatchEvent?.(new HabboInventoryEffectsEvent(HabboInventoryEffectsEvent.EFFECTS_CHANGED));
   }
-  requestSelectedFurniToMover(e) {
-    let t = e.isWallItem
+  requestSelectedFurniToMover(furnitureItem) {
+    let t = furnitureItem.isWallItem
       ? RoomObjectCategoryEnum.OBJECT_CATEGORY_WALLITEM
       : RoomObjectCategoryEnum.OBJECT_CATEGORY_FURNITURE;
-    return e.category === FurniCategory.POSTER
+    return furnitureItem.category === FurniCategory.POSTER
       ? (this._roomEngine?.initializeRoomObjectInsert(
           RoomObjectPlacementSource.INVENTORY,
-          e.id,
+          furnitureItem.id,
           t,
-          e.type,
-          e.stuffData.getLegacyString(),
+          furnitureItem.type,
+          furnitureItem.stuffData.getLegacyString(),
         ) ?? false)
       : (this._roomEngine?.initializeRoomObjectInsert(
           RoomObjectPlacementSource.INVENTORY,
-          e.id,
+          furnitureItem.id,
           t,
-          e.type,
-          String(e.extra),
-          e.stuffData,
+          furnitureItem.type,
+          String(furnitureItem.extra),
+          furnitureItem.stuffData,
         ) ?? false);
   }
   getFloorItemById(e) {
     for (let t of this.furniModel?.furniData ?? []) {
-      let r = t.getItem(e);
-      if (r != null && !r.isWallItem) return r;
+      let item = t.getItem(e);
+      if (item != null && !item.isWallItem) return item;
     }
     return null;
   }
   getWallItemById(e) {
     for (let t of this.furniModel?.furniData ?? []) {
-      let r = t.getItem(e);
-      if (r != null && r.isWallItem) return r;
+      let item = t.getItem(e);
+      if (item != null && item.isWallItem) return item;
     }
     return null;
   }
@@ -523,27 +523,33 @@ var HabboInventory = class extends Component {
           ? this._sessionDataManager.getWallItemDataByName(e)
           : null;
   }
-  getItemImage(e) {
-    return e.isWallItem
-      ? this._roomEngine?.getWallItemImage(e.type, new Vector3d(180, 0, 0), 64, null, 0, e.stuffData.getLegacyString())
-          ?.data
-      : this._roomEngine?.getFurnitureImage(
-          e.type,
+  getItemImage(furnitureItem) {
+    return furnitureItem.isWallItem
+      ? this._roomEngine?.getWallItemImage(
+          furnitureItem.type,
           new Vector3d(180, 0, 0),
           64,
           null,
           0,
-          String(e.extra),
+          furnitureItem.stuffData.getLegacyString(),
+        )?.data
+      : this._roomEngine?.getFurnitureImage(
+          furnitureItem.type,
+          new Vector3d(180, 0, 0),
+          64,
+          null,
+          0,
+          String(furnitureItem.extra),
           -1,
           -1,
-          e.stuffData,
+          furnitureItem.stuffData,
         )?.data;
   }
-  onTradeActiveChanged(e = false) {
+  onTradeActiveChanged(event = false) {
     this._view?.disableNonTradingTabs(this.tradingActive);
     if (this.web3tradeEnabled) {
       this._view?.showCollectiblesTab(this.tradingActive);
-      if (e) {
+      if (event) {
         this.collectiblesModel?.onTradeComplete();
       }
     }
@@ -571,26 +577,26 @@ var HabboInventory = class extends Component {
       }
   }
   getAllMyBadgeIds(e) {
-    let t = this.badgesModel;
+    let badgesModel = this.badgesModel;
     let r = [];
-    if (t == null) return r;
+    if (badgesModel == null) return r;
     // patch 042-catalog-badges-full-list
     if (!this.isInventoryCategoryInit(InventoryCategory.BADGES) && !this._badgesInitRequested) {
-      t.requestInitialization();
+      badgesModel.requestInitialization();
       this._badgesInitRequested = true;
       // end patch 042-catalog-badges-full-list
     }
-    for (let a of t.getBadges())
+    for (let a of badgesModel.getBadges())
       if (e == null || !e.includes(a.badgeId)) {
         r.push(a.badgeId);
       }
     return r;
   }
-  hasFigureSetIdInInventory(e) {
-    return this._figureSetIds.includes(e);
+  hasFigureSetIdInInventory(figureSetId) {
+    return this._figureSetIds.includes(figureSetId);
   }
-  hasBoundFigureSetFurniture(e) {
-    return this._boundFurnitureNames.includes(e);
+  hasBoundFigureSetFurniture(boundFurnitureName) {
+    return this._boundFurnitureNames.includes(boundFurnitureName);
   }
   updatePurchasedFigureSetIds(e, t) {
     this._figureSetIds = [...e];

@@ -80,18 +80,18 @@ var MarketplaceConfigurationParser = class {
   flush() {
     return true;
   }
-  parse(e) {
-    this._isEnabled = e.readBoolean();
-    this._commission = e.readInteger();
-    this._tokenBatchPrice = e.readInteger();
-    this._tokenBatchSize = e.readInteger();
-    this._offerMinPrice = e.readInteger();
-    this._offerMaxPrice = e.readInteger();
-    this._expirationHours = e.readInteger();
-    this._averagePricePeriod = e.readInteger();
-    this._sellingFeePercentage = e.readInteger();
-    this._revenueLimit = e.readInteger();
-    this._halfTaxLimit = e.readInteger();
+  parse(wrapper) {
+    this._isEnabled = wrapper.readBoolean();
+    this._commission = wrapper.readInteger();
+    this._tokenBatchPrice = wrapper.readInteger();
+    this._tokenBatchSize = wrapper.readInteger();
+    this._offerMinPrice = wrapper.readInteger();
+    this._offerMaxPrice = wrapper.readInteger();
+    this._expirationHours = wrapper.readInteger();
+    this._averagePricePeriod = wrapper.readInteger();
+    this._sellingFeePercentage = wrapper.readInteger();
+    this._revenueLimit = wrapper.readInteger();
+    this._halfTaxLimit = wrapper.readInteger();
     this._nftEnabled = false;
     this._nftOfferMinPrice = 0;
     this._nftOfferMaxPrice = 0;
@@ -99,14 +99,14 @@ var MarketplaceConfigurationParser = class {
     this._nftAveragePricePeriod = 0;
     this._nftSellingFeePercentage = 0;
     this._nftHalfTaxLimit = 0;
-    if (e.bytesAvailable > 0) {
-      this._nftEnabled = e.readBoolean();
-      this._nftOfferMinPrice = e.readInteger();
-      this._nftOfferMaxPrice = e.readInteger();
-      this._nftExpirationMinutes = e.readInteger();
-      this._nftAveragePricePeriod = e.readInteger();
-      this._nftSellingFeePercentage = e.readInteger();
-      this._nftHalfTaxLimit = e.readInteger();
+    if (wrapper.bytesAvailable > 0) {
+      this._nftEnabled = wrapper.readBoolean();
+      this._nftOfferMinPrice = wrapper.readInteger();
+      this._nftOfferMaxPrice = wrapper.readInteger();
+      this._nftExpirationMinutes = wrapper.readInteger();
+      this._nftAveragePricePeriod = wrapper.readInteger();
+      this._nftSellingFeePercentage = wrapper.readInteger();
+      this._nftHalfTaxLimit = wrapper.readInteger();
     }
     return true;
   }

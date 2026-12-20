@@ -2,8 +2,8 @@ var MarketPlaceOwnOffersEvent = class extends CoreMessageEvent {
   static {
     __name(this, "MarketPlaceOwnOffersEvent");
   }
-  constructor(e) {
-    super(e, MarketPlaceOwnOffersParser);
+  constructor(callback) {
+    super(callback, MarketPlaceOwnOffersParser);
   }
   getParser() {
     return this._parser;

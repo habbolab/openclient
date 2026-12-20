@@ -1,9 +1,9 @@
 var CheckboxOptionParam = class {
-  constructor(e, t = -1, r = null, a = null) {
-    this._text = e;
+  constructor(text, t = -1, extra1 = null, extra2 = null) {
+    this._text = text;
     this._id = t;
-    this._extra1 = r;
-    this._extra2 = a;
+    this._extra1 = extra1;
+    this._extra2 = extra2;
   }
   static {
     __name(this, "CheckboxOptionParam");
@@ -15,20 +15,20 @@ var CheckboxOptionParam = class {
   get iconAssetName() {
     return this._iconAssetName;
   }
-  set iconAssetName(e) {
-    this._iconAssetName = e;
+  set iconAssetName(iconAssetName) {
+    this._iconAssetName = iconAssetName;
   }
   get extra1() {
     return this._extra1;
   }
-  set extra1(e) {
-    this._extra1 = e;
+  set extra1(extra1) {
+    this._extra1 = extra1;
   }
   get extra2() {
     return this._extra2;
   }
-  set extra2(e) {
-    this._extra2 = e;
+  set extra2(extra2) {
+    this._extra2 = extra2;
   }
   get id() {
     return this._id;

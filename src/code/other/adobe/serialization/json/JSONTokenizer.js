@@ -7,9 +7,9 @@ var JSONTokenizer = class {
   _loc = 0;
   ch_ = "";
   controlCharsRegExp = /[\x00-\x1F]/;
-  constructor(e, t) {
-    this.jsonString = e;
-    this._strict = t;
+  constructor(jsonString, strict) {
+    this.jsonString = jsonString;
+    this._strict = strict;
     this.nextChar();
   }
   getNextToken() {
@@ -102,7 +102,7 @@ var JSONTokenizer = class {
     let t = "";
     let r = 0;
     let a = 0;
-    let s = e.length;
+    let length = e.length;
     do
       if (((r = e.indexOf("\\", a)), r >= 0)) {
         t += e.substring(a, r);
@@ -125,12 +125,12 @@ var JSONTokenizer = class {
             break;
           case "u": {
             let d = a + 4;
-            if (d > s) {
+            if (d > length) {
               this.parseError("Unexpected end of input.  Expecting 4 hex digits after \\u.");
             }
             let c = "";
-            for (let f = a; f < d; f++) {
-              let l = e.charAt(f);
+            for (let i = a; i < d; i++) {
+              let l = e.charAt(i);
               if (!this.isHexDigit(l)) {
                 this.parseError(`Excepted a hex digit, but found: ${l}`);
               }
@@ -156,7 +156,7 @@ var JSONTokenizer = class {
         t += e.substring(a);
         break;
       }
-    while (a < s);
+    while (a < length);
     return t;
   }
   parseError(e) {
@@ -249,8 +249,8 @@ var JSONTokenizer = class {
   skipComments() {
     if (this.ch_ !== "/") return;
     this.nextChar();
-    let e = this.ch_;
-    if (e === "/") {
+    let ch_ = this.ch_;
+    if (ch_ === "/") {
       do this.nextChar();
       while (
         this.ch_ !==
@@ -261,7 +261,7 @@ var JSONTokenizer = class {
       this.nextChar();
       return;
     }
-    if (e === "*") {
+    if (ch_ === "*") {
       for (this.nextChar(); ;) {
         if (this.ch_ === "*") {
           this.nextChar();

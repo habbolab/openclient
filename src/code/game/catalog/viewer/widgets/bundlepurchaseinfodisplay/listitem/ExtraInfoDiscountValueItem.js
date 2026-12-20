@@ -1,7 +1,7 @@
 var ExtraInfoDiscountValueItem = class ExtraInfoDiscountValueItem extends UpdateableExtraInfoListItem {
-  constructor(t, r, a) {
-    super(null, t, r, ExtraInfoListItem.ALIGN_BOTTOM, true);
-    this._catalog = a;
+  constructor(t, extraInfoItemData, catalog) {
+    super(null, t, extraInfoItemData, ExtraInfoListItem.ALIGN_BOTTOM, true);
+    this._catalog = catalog;
     this._starAnimationTimer = new Timer(150);
     this._starAnimationTimer.addEventListener(TimerEvent.TIMER, this.starAnimationTimerEvent);
   }
@@ -40,10 +40,10 @@ var ExtraInfoDiscountValueItem = class ExtraInfoDiscountValueItem extends Update
     }
     super.dispose();
   }
-  update(t) {
-    super.update(t);
-    this._hasCreditsAndActivityPoints = t.priceCredits > 0 && t.priceActivityPoints > 0;
-    this._activityPointsOnly = t.priceActivityPoints > 0 && t.priceCredits === 0;
+  update(extraInfoItemData) {
+    super.update(extraInfoItemData);
+    this._hasCreditsAndActivityPoints = extraInfoItemData.priceCredits > 0 && extraInfoItemData.priceActivityPoints > 0;
+    this._activityPointsOnly = extraInfoItemData.priceActivityPoints > 0 && extraInfoItemData.priceCredits === 0;
     this._creditsOnly = !this._hasCreditsAndActivityPoints && !this._activityPointsOnly;
     this._dirty = true;
     this.render();
@@ -59,10 +59,10 @@ var ExtraInfoDiscountValueItem = class ExtraInfoDiscountValueItem extends Update
   }
   createWindow() {
     this._window = this._catalog.utils.createWindow("discountValueItem");
-    let t = this._catalog.assets.getAssetByName("thumb_up")?.content;
-    let r = this._window?.findChildByName(ExtraInfoDiscountValueItem.ELEMENT_ICON_BITMAP);
-    if (r != null && t != null) {
-      HabboCatalogUtils.replaceCenteredImage(r, t.clone());
+    let content = this._catalog.assets.getAssetByName("thumb_up")?.content;
+    let childByName = this._window?.findChildByName(ExtraInfoDiscountValueItem.ELEMENT_ICON_BITMAP);
+    if (childByName != null && content != null) {
+      HabboCatalogUtils.replaceCenteredImage(childByName, content.clone());
     }
     this.startSplashAnimation();
   }
@@ -129,37 +129,39 @@ var ExtraInfoDiscountValueItem = class ExtraInfoDiscountValueItem extends Update
   }
   updateStrikeThroughElements() {
     if (this._window == null) return;
-    let t = this._window.findChildByName(ExtraInfoDiscountValueItem.ELEMENT_TOTAL_CURRENCY_VALUE_LEFT);
-    let r = this._window.findChildByName(ExtraInfoDiscountValueItem.ELEMENT_TOTAL_LEFT_CURRENCY_STRIKETHROUGH);
-    if (t != null && r != null) {
-      let o = t.x + t.width - t.textWidth;
-      r.x = o - ExtraInfoDiscountValueItem.STRIKETHROUGH_LEFT_MARGIN;
-      r.width =
+    let childByName = this._window.findChildByName(ExtraInfoDiscountValueItem.ELEMENT_TOTAL_CURRENCY_VALUE_LEFT);
+    let childByName2 = this._window.findChildByName(
+      ExtraInfoDiscountValueItem.ELEMENT_TOTAL_LEFT_CURRENCY_STRIKETHROUGH,
+    );
+    if (childByName != null && childByName2 != null) {
+      let o = childByName.x + childByName.width - childByName.textWidth;
+      childByName2.x = o - ExtraInfoDiscountValueItem.STRIKETHROUGH_LEFT_MARGIN;
+      childByName2.width =
         ExtraInfoDiscountValueItem.STRIKETHROUGH_LEFT_MARGIN +
-        t.textWidth +
+        childByName.textWidth +
         ExtraInfoDiscountValueItem.STRIKETHROUGH_RIGHT_MARGIN;
     }
-    let a = this._window.findChildByName(ExtraInfoDiscountValueItem.ELEMENT_TOTAL_CURRENCY_VALUE_RIGHT);
+    let childByName3 = this._window.findChildByName(ExtraInfoDiscountValueItem.ELEMENT_TOTAL_CURRENCY_VALUE_RIGHT);
     let s = this._window.findChildByName(ExtraInfoDiscountValueItem.ELEMENT_TOTAL_RIGHT_CURRENCY_STRIKETHROUGH);
-    if (a != null && s != null) {
-      let o = a.x + a.width - a.textWidth;
+    if (childByName3 != null && s != null) {
+      let o = childByName3.x + childByName3.width - childByName3.textWidth;
       s.x = o - ExtraInfoDiscountValueItem.STRIKETHROUGH_LEFT_MARGIN;
       s.width =
         ExtraInfoDiscountValueItem.STRIKETHROUGH_LEFT_MARGIN +
-        a.textWidth +
+        childByName3.textWidth +
         ExtraInfoDiscountValueItem.STRIKETHROUGH_RIGHT_MARGIN;
     }
   }
   setElementText(t, r) {
-    let a = this._window?.findChildByName(t);
-    if (a != null) {
-      a.caption = r;
+    let childByName = this._window?.findChildByName(t);
+    if (childByName != null) {
+      childByName.caption = r;
     }
   }
   setIconStyle(t, r) {
-    let a = this._window?.findChildByName(t);
-    if (a != null) {
-      a.style = ActivityPointTypeEnum.getIconStyleFor(r, this._catalog, false);
+    let childByName = this._window?.findChildByName(t);
+    if (childByName != null) {
+      childByName.style = ActivityPointTypeEnum.getIconStyleFor(r, this._catalog, false);
     }
   }
   setLeftColumnVisibility(t) {
@@ -171,25 +173,25 @@ var ExtraInfoDiscountValueItem = class ExtraInfoDiscountValueItem extends Update
       ExtraInfoDiscountValueItem.ELEMENT_TOTAL_CURRENCY_VALUE_LEFT,
     ];
     for (let a of r) {
-      let s = this._window?.findChildByName(a);
-      if (s != null) {
-        s.visible = t;
+      let childByName = this._window?.findChildByName(a);
+      if (childByName != null) {
+        childByName.visible = t;
       }
     }
   }
   startSplashAnimation() {
-    let t = this._window?.findChildByName(ExtraInfoDiscountValueItem.ELEMENT_SPLASH_STAR);
-    if (t != null) {
-      t.bitmap = new BitmapData(t.width, t.height, true, 0);
+    let childByName = this._window?.findChildByName(ExtraInfoDiscountValueItem.ELEMENT_SPLASH_STAR);
+    if (childByName != null) {
+      childByName.bitmap = new BitmapData(childByName.width, childByName.height, true, 0);
       this.starAnimationTimerEvent(new TimerEvent(TimerEvent.TIMER));
       this._starAnimationTimer?.start();
     }
   }
   starAnimationTimerEvent = __name((t) => {
-    let r = this._window?.findChildByName(ExtraInfoDiscountValueItem.ELEMENT_SPLASH_STAR);
-    let s = this._catalog.assets.getAssetByName(`bundle_discount_star_${this._starAnimationFrame}`)?.content;
-    if (r != null && s != null) {
-      HabboCatalogUtils.replaceCenteredImage(r, s.clone());
+    let childByName = this._window?.findChildByName(ExtraInfoDiscountValueItem.ELEMENT_SPLASH_STAR);
+    let content = this._catalog.assets.getAssetByName(`bundle_discount_star_${this._starAnimationFrame}`)?.content;
+    if (childByName != null && content != null) {
+      HabboCatalogUtils.replaceCenteredImage(childByName, content.clone());
       this._starAnimationFrame = (this._starAnimationFrame + 1) % 8;
     }
   }, "starAnimationTimerEvent");

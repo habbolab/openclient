@@ -20,13 +20,13 @@ var ItemRemoveMultipleMessageParser = class {
     this._byInvisibleFurniManager = false;
     return true;
   }
-  parse(e) {
-    if (!e) return false;
-    let t = e.readInteger();
+  parse(wrapper) {
+    if (!wrapper) return false;
+    let count = wrapper.readInteger();
     this._itemIds = [];
-    for (let r = 0; r < t; r++) this._itemIds.push(e.readInteger());
-    this._pickerId = e.readInteger();
-    this._byInvisibleFurniManager = e.readBoolean();
+    for (let i = 0; i < count; i++) this._itemIds.push(wrapper.readInteger());
+    this._pickerId = wrapper.readInteger();
+    this._byInvisibleFurniManager = wrapper.readBoolean();
     return true;
   }
 };

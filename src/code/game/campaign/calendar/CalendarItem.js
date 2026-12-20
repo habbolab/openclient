@@ -9,106 +9,110 @@ var CalendarItem = class CalendarItem {
   static IMAGE_CLOSED = "campaign_calendar_day_generic_button";
   static IMAGE_ACTIVATED = "campaign_calendar_day_generic_activated";
   static ICON_LOCKED = "campaign_calendar_generic_lock";
-  static populateItem(e, t, r) {
+  static populateItem(e, campaignCalendarData, r) {
     let a = e.clone();
-    let s = a.findChildByName("bitmap_bg");
-    let o = a.findChildByName("bitmap_opened_bg");
-    let d = a.findChildByName("bitmap_lock");
-    switch (this.resolveDayState(t, r)) {
+    let childByName = a.findChildByName("bitmap_bg");
+    let childByName2 = a.findChildByName("bitmap_opened_bg");
+    let childByName3 = a.findChildByName("bitmap_lock");
+    switch (this.resolveDayState(campaignCalendarData, r)) {
       case CalendarItem.STATE_LOCKED_AVAILABLE:
-        if (s) {
-          s.assetUri = CalendarItem.IMAGE_CLOSED;
+        if (childByName) {
+          childByName.assetUri = CalendarItem.IMAGE_CLOSED;
         }
-        if (d) {
-          d.assetUri = "";
+        if (childByName3) {
+          childByName3.assetUri = "";
         }
-        if (o) {
-          o.visible = false;
+        if (childByName2) {
+          childByName2.visible = false;
         }
         break;
       case CalendarItem.STATE_LOCKED_EXPIRED:
       case CalendarItem.STATE_LOCKED_FUTURE:
-        if (s) {
-          s.assetUri = CalendarItem.IMAGE_CLOSED;
+        if (childByName) {
+          childByName.assetUri = CalendarItem.IMAGE_CLOSED;
         }
-        if (d) {
-          d.assetUri = CalendarItem.ICON_LOCKED;
+        if (childByName3) {
+          childByName3.assetUri = CalendarItem.ICON_LOCKED;
         }
-        if (o) {
-          o.visible = false;
+        if (childByName2) {
+          childByName2.visible = false;
         }
         break;
       case CalendarItem.STATE_UNLOCKED:
-        if (s) {
-          s.assetUri = CalendarItem.IMAGE_ACTIVATED;
+        if (childByName) {
+          childByName.assetUri = CalendarItem.IMAGE_ACTIVATED;
         }
-        if (d) {
-          d.assetUri = "";
+        if (childByName3) {
+          childByName3.assetUri = "";
         }
-        if (o) {
-          o.visible = true;
+        if (childByName2) {
+          childByName2.visible = true;
         }
         break;
     }
     return a;
   }
-  static updateState(e, t, r, a) {
-    let s = e.findChildByName("bitmap_bg");
-    if (s != null && r === a && this.resolveDayState(t, r) === CalendarItem.STATE_LOCKED_AVAILABLE) {
-      this.showWiggleEffect(s);
+  static updateState(e, campaignCalendarData, r, a) {
+    let childByName = e.findChildByName("bitmap_bg");
+    if (
+      childByName != null &&
+      r === a &&
+      this.resolveDayState(campaignCalendarData, r) === CalendarItem.STATE_LOCKED_AVAILABLE
+    ) {
+      this.showWiggleEffect(childByName);
     }
   }
   static updateThumbnail(e, t) {
-    let r = e.findChildByName("bitmap_bg");
-    let a = e.findChildByName("bitmap_opened_bg");
-    let s = e.findChildByName("bitmap_icon");
+    let childByName = e.findChildByName("bitmap_bg");
+    let childByName2 = e.findChildByName("bitmap_opened_bg");
+    let childByName3 = e.findChildByName("bitmap_icon");
     let o = e.findChildByName("bitmap_icon2");
-    if (r) {
-      r.assetUri = CalendarItem.IMAGE_ACTIVATED;
+    if (childByName) {
+      childByName.assetUri = CalendarItem.IMAGE_ACTIVATED;
     }
-    if (s) {
-      s.y = -6;
+    if (childByName3) {
+      childByName3.y = -6;
     }
     if (o) {
       o.y = -6;
     }
-    if (a) {
-      a.visible = true;
+    if (childByName2) {
+      childByName2.visible = true;
     }
     if (typeof t == "string") {
-      if (s) {
-        s.assetUri = t;
+      if (childByName3) {
+        childByName3.assetUri = t;
       }
       if (o) {
         o.bitmap = null;
       }
-      if (s) {
-        this.showWiggleEffect(s);
+      if (childByName3) {
+        this.showWiggleEffect(childByName3);
       }
       return;
     }
-    if (s) {
-      s.assetUri = "";
+    if (childByName3) {
+      childByName3.assetUri = "";
     }
     if (o) {
       o.bitmap = t;
     }
-    if (s) {
-      this.showWiggleEffect(s);
+    if (childByName3) {
+      this.showWiggleEffect(childByName3);
     }
     if (o) {
       this.showWiggleEffect(o);
     }
   }
-  static showWiggleEffect(e) {
-    new CalendarItemWiggle(e);
+  static showWiggleEffect(windowModel) {
+    new CalendarItemWiggle(windowModel);
   }
-  static resolveDayState(e, t) {
-    return e.openedDays.includes(t)
+  static resolveDayState(campaignCalendarData, t) {
+    return campaignCalendarData.openedDays.includes(t)
       ? CalendarItem.STATE_UNLOCKED
-      : t > e.currentDay
+      : t > campaignCalendarData.currentDay
         ? CalendarItem.STATE_LOCKED_FUTURE
-        : e.missedDays.includes(t)
+        : campaignCalendarData.missedDays.includes(t)
           ? CalendarItem.STATE_LOCKED_EXPIRED
           : CalendarItem.STATE_LOCKED_AVAILABLE;
   }

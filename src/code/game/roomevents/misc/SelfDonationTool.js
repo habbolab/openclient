@@ -8,17 +8,17 @@ var SelfDonationTool = class extends Component {
   _r017864ed9551ee = null;
   _r8c30606c3a7b18 = null;
   _previewerDisposed = false;
-  constructor(e, t, r = 0, a = null) {
-    super(t, r, a);
-    this._roomEvents = e;
-    this._presetManager = new UbuntuPresetManager(e);
+  constructor(roomEvents, t, r = 0, assetLibraryCollection = null) {
+    super(t, r, assetLibraryCollection);
+    this._roomEvents = roomEvents;
+    this._presetManager = new UbuntuPresetManager(roomEvents);
   }
   get dependencies() {
     return super.dependencies.concat([
       new ComponentDependency(
         new IIDHabboCommunicationManager(),
-        (e) => {
-          this._communication = e;
+        (communication) => {
+          this._communication = communication;
         },
         true,
       ),
@@ -27,7 +27,7 @@ var SelfDonationTool = class extends Component {
   initComponent() {
     this.context.addLinkEventTracker(this);
     this._messageEvents = [];
-    this._messageEvents.push(new SelfDonationResultMessageEvent((e) => this.onSelfDonationResult(e)));
+    this._messageEvents.push(new SelfDonationResultMessageEvent((event) => this.onSelfDonationResult(event)));
     for (let e of this._messageEvents) this.addMessageEvent(e);
   }
   get linkPattern() {
@@ -50,12 +50,12 @@ var SelfDonationTool = class extends Component {
   }
   _r1414fe8194915c(e, t, r) {
     if (!false) return;
-    let a = this.roomEvents.sessionDataManager?.getFloorItemDataByName(e.className);
-    if (a == null) {
+    let floorItemDataByName = this.roomEvents.sessionDataManager?.getFloorItemDataByName(e.className);
+    if (floorItemDataByName == null) {
       this.roomEvents.windowManager.alert("${selfdonation.fail}", "${wireddonation.missing_furni}", 0, null);
       return;
     }
-    this.onDonate(new ChestItemType(false, a.id, ""), r, String(t.code));
+    this.onDonate(new ChestItemType(false, floorItemDataByName.id, ""), r, String(t.code));
   }
   onDonate(e, t, r = "") {
     let a = this.validate(e, t, r);
@@ -77,11 +77,11 @@ var SelfDonationTool = class extends Component {
     );
   }
   onSelfDonationResult = __name((e) => {
-    let t = e.getParser();
-    if (t == null) return;
+    let parser = e.getParser();
+    if (parser == null) return;
     let r;
     let a;
-    switch (t.resultCode) {
+    switch (parser.resultCode) {
       case SelfDonationResultMessageParser.RESULT_SUCCESS:
         r = "selfdonation.result.success";
         a = "selfdonation.success";
@@ -95,9 +95,9 @@ var SelfDonationTool = class extends Component {
         a = "selfdonation.fail";
         break;
     }
-    let s = this.localization.getLocalization(a, a);
-    let o = this.localization.getLocalization(r, r);
-    this._roomEvents.windowManager.alert(s, o, 0, null);
+    let localization = this.localization.getLocalization(a, a);
+    let localization2 = this.localization.getLocalization(r, r);
+    this._roomEvents.windowManager.alert(localization, localization2, 0, null);
   }, "onSelfDonationResult");
   validate(e, t, r) {
     return (!false || r === "") && !this.isSandboxEnvironment
@@ -118,12 +118,12 @@ var SelfDonationTool = class extends Component {
               )
             : null;
   }
-  getFurnitureData(e) {
-    return this._roomEvents == null || this._roomEvents.sessionDataManager == null || e == null
+  getFurnitureData(chestItemType) {
+    return this._roomEvents == null || this._roomEvents.sessionDataManager == null || chestItemType == null
       ? null
-      : e.isWallItem
-        ? this._roomEvents.sessionDataManager.getWallItemData(e.typeId)
-        : this._roomEvents.sessionDataManager.getFloorItemData(e.typeId);
+      : chestItemType.isWallItem
+        ? this._roomEvents.sessionDataManager.getWallItemData(chestItemType.typeId)
+        : this._roomEvents.sessionDataManager.getFloorItemData(chestItemType.typeId);
   }
   ensureView() {
     if (this._view == null) {
@@ -167,10 +167,10 @@ var SelfDonationTool = class extends Component {
   get disposed() {
     return this._previewerDisposed;
   }
-  addMessageEvent(e) {
-    this._communication?.addHabboConnectionMessageEvent(e);
+  addMessageEvent(messageEvent) {
+    this._communication?.addHabboConnectionMessageEvent(messageEvent);
   }
-  removeMessageEvent(e) {
-    this._communication?.removeHabboConnectionMessageEvent(e);
+  removeMessageEvent(messageEvent) {
+    this._communication?.removeHabboConnectionMessageEvent(messageEvent);
   }
 };

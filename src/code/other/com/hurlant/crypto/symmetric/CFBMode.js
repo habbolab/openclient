@@ -7,30 +7,30 @@ var CFBMode = class extends IVMode {
   }
   encrypt(e) {
     let t = byteArrayToNumbers(e);
-    let r = t.length;
+    let length = t.length;
     let a = byteArrayToNumbers(this.getIV4e());
-    for (let s = 0; s < t.length; s += this.blockSize) {
+    for (let i = 0; i < t.length; i += this.blockSize) {
       let o = toByteArray(a);
       this.key?.encrypt(o);
       let d = byteArrayToNumbers(o);
-      let c = s + this.blockSize < r ? this.blockSize : r - s;
-      for (let f = 0; f < c; f++) t[s + f] = (t[s + f] ?? 0) ^ (d[f] ?? 0);
-      a.splice(0, a.length, ...t.slice(s, s + c));
+      let c = i + this.blockSize < length ? this.blockSize : length - i;
+      for (let j = 0; j < c; j++) t[i + j] = (t[i + j] ?? 0) ^ (d[j] ?? 0);
+      a.splice(0, a.length, ...t.slice(i, i + c));
     }
     replaceBytes(e, t);
     e.position = 0;
   }
   decrypt(e) {
     let t = byteArrayToNumbers(e);
-    let r = t.length;
+    let length = t.length;
     let a = byteArrayToNumbers(this.getIV4d());
-    for (let s = 0; s < t.length; s += this.blockSize) {
+    for (let i = 0; i < t.length; i += this.blockSize) {
       let o = toByteArray(a);
       this.key?.encrypt(o);
       let d = byteArrayToNumbers(o);
-      let c = s + this.blockSize < r ? this.blockSize : r - s;
-      let f = t.slice(s, s + c);
-      for (let l = 0; l < c; l++) t[s + l] = (t[s + l] ?? 0) ^ (d[l] ?? 0);
+      let c = i + this.blockSize < length ? this.blockSize : length - i;
+      let f = t.slice(i, i + c);
+      for (let j = 0; j < c; j++) t[i + j] = (t[i + j] ?? 0) ^ (d[j] ?? 0);
       a.splice(0, a.length, ...f);
     }
     replaceBytes(e, t);

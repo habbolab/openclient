@@ -18,32 +18,32 @@ var Triggerable = class {
   _allowWallFurni;
   _wiredContext;
   _defaultIntParams = [];
-  constructor(e) {
-    this._furniLimit = e.readInteger();
-    let t = e.readInteger();
-    for (let c = 0; c < t; c++) this._stuffIds.push(e.readInteger());
-    t = e.readInteger();
-    for (let c = 0; c < t; c++) this._stuffIds2.push(e.readInteger());
-    this._stuffTypeId = e.readInteger();
-    this._id = e.readInteger();
-    this._stringParam = e.readString();
-    let r = e.readInteger();
-    for (let c = 0; c < r; c++) this._intParams.push(e.readInteger());
-    let a = e.readInteger();
-    for (let c = 0; c < a; c++) this._variableIds.push(e.readString());
-    let s = e.readInteger();
-    for (let c = 0; c < s; c++) this._furniSourceTypes.push(e.readInteger());
-    let o = e.readInteger();
-    for (let c = 0; c < o; c++) this._userSourceTypes.push(e.readInteger());
-    this._code = e.readInteger();
-    this.readDefinitionSpecifics(e);
-    this._advancedMode = e.readBoolean();
-    this._inputSourcesConf = new InputSourcesConf(e);
-    this._allowWallFurni = e.readBoolean();
-    this.readTypeSpecifics(e);
-    this._wiredContext = new WiredContext(e);
-    let d = e.readInteger();
-    for (let c = 0; c < d; c++) this._defaultIntParams.push(e.readInteger());
+  constructor(wrapper) {
+    this._furniLimit = wrapper.readInteger();
+    let count = wrapper.readInteger();
+    for (let i = 0; i < count; i++) this._stuffIds.push(wrapper.readInteger());
+    count = wrapper.readInteger();
+    for (let i = 0; i < count; i++) this._stuffIds2.push(wrapper.readInteger());
+    this._stuffTypeId = wrapper.readInteger();
+    this._id = wrapper.readInteger();
+    this._stringParam = wrapper.readString();
+    let count2 = wrapper.readInteger();
+    for (let i = 0; i < count2; i++) this._intParams.push(wrapper.readInteger());
+    let count3 = wrapper.readInteger();
+    for (let i = 0; i < count3; i++) this._variableIds.push(wrapper.readString());
+    let s = wrapper.readInteger();
+    for (let i = 0; i < s; i++) this._furniSourceTypes.push(wrapper.readInteger());
+    let o = wrapper.readInteger();
+    for (let i = 0; i < o; i++) this._userSourceTypes.push(wrapper.readInteger());
+    this._code = wrapper.readInteger();
+    this.readDefinitionSpecifics(wrapper);
+    this._advancedMode = wrapper.readBoolean();
+    this._inputSourcesConf = new InputSourcesConf(wrapper);
+    this._allowWallFurni = wrapper.readBoolean();
+    this.readTypeSpecifics(wrapper);
+    this._wiredContext = new WiredContext(wrapper);
+    let d = wrapper.readInteger();
+    for (let i = 0; i < d; i++) this._defaultIntParams.push(wrapper.readInteger());
   }
   get furniLimit() {
     return this._furniLimit;
@@ -51,14 +51,14 @@ var Triggerable = class {
   get stuffIds() {
     return this._stuffIds;
   }
-  set stuffIds(e) {
-    this._stuffIds = e;
+  set stuffIds(stuffIds) {
+    this._stuffIds = stuffIds;
   }
   get stuffIds2() {
     return this._stuffIds2;
   }
-  set stuffIds2(e) {
-    this._stuffIds2 = e;
+  set stuffIds2(stuffIds2) {
+    this._stuffIds2 = stuffIds2;
   }
   get id() {
     return this._id;
@@ -66,32 +66,32 @@ var Triggerable = class {
   get stringParam() {
     return this._stringParam;
   }
-  set stringParam(e) {
-    this._stringParam = e;
+  set stringParam(stringParam) {
+    this._stringParam = stringParam;
   }
   get intParams() {
     return this._intParams;
   }
-  set intParams(e) {
-    this._intParams = e;
+  set intParams(intParams) {
+    this._intParams = intParams;
   }
   get variableIds() {
     return this._variableIds;
   }
-  set variableIds(e) {
-    this._variableIds = e;
+  set variableIds(variableIds) {
+    this._variableIds = variableIds;
   }
   get furniSourceTypes() {
     return this._furniSourceTypes;
   }
-  set furniSourceTypes(e) {
-    this._furniSourceTypes = e;
+  set furniSourceTypes(furniSourceTypes) {
+    this._furniSourceTypes = furniSourceTypes;
   }
   get userSourceTypes() {
     return this._userSourceTypes;
   }
-  set userSourceTypes(e) {
-    this._userSourceTypes = e;
+  set userSourceTypes(userSourceTypes) {
+    this._userSourceTypes = userSourceTypes;
   }
   get advancedMode() {
     return this._advancedMode;
@@ -125,8 +125,8 @@ var Triggerable = class {
   get defaultIntParams() {
     return this._defaultIntParams;
   }
-  readDefinitionSpecifics(e) {}
-  readTypeSpecifics(e) {}
+  readDefinitionSpecifics(wrapper) {}
+  readTypeSpecifics(wrapper) {}
   get usingCustomInputSources() {
     return this._inputSourcesConf.isUsingAdvancedSettings(this.furniSourceTypes, this.userSourceTypes);
   }

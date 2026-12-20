@@ -1,20 +1,20 @@
 var EventsTabPageDecorator = class {
-  constructor(e) {
-    this._navigator = e;
+  constructor(navigator) {
+    this._navigator = navigator;
   }
   static {
     __name(this, "EventsTabPageDecorator");
   }
   _filter = null;
   refreshCustomContent(e) {
-    let t = e.getChildByName("room_ad_header");
-    if (t != null) {
+    let childByName = e.getChildByName("room_ad_header");
+    if (childByName != null) {
       if (this._filter == null || this._filter.disposed) {
-        this._filter = t.getChildByName("roomAdFilter");
+        this._filter = childByName.getChildByName("roomAdFilter");
         this.prepareFilter();
         this._filter?.addEventListener(WindowEvent.WINDOW_EVENT_SELECTED, this.onFilterSelected);
       }
-      t.visible = true;
+      childByName.visible = true;
     }
   }
   tabSelected() {
@@ -25,10 +25,10 @@ var EventsTabPageDecorator = class {
     }
   }
   refreshFooter(e) {
-    let t = e.getChildByName("room_ads_footer");
-    t?.findChildByName("get_event_but")?.addEventListener(WindowMouseEvent.CLICK, this.onGetEventClick);
-    if (t != null) {
-      t.visible = true;
+    let childByName = e.getChildByName("room_ads_footer");
+    childByName?.findChildByName("get_event_but")?.addEventListener(WindowMouseEvent.CLICK, this.onGetEventClick);
+    if (childByName != null) {
+      childByName.visible = true;
     }
   }
   navigatorOpenedWhileInTab() {

@@ -1,11 +1,11 @@
 var RoomThumbnailCameraWidget = class extends RoomWidgetBase {
-  constructor(t, r, a, s, o, d) {
-    super(t, r, a, o);
-    this._component = d;
+  constructor(roomWidgetHandler, windowManagerComponent, assetLibraryCollection, s, localizationManager, component) {
+    super(roomWidgetHandler, windowManagerComponent, assetLibraryCollection, localizationManager);
+    this._component = component;
     this.handler.widget = this;
     this.roomEngine?.events.addEventListener?.(RoomEngineEvent.ROOM_DISPOSED, this.onRoomDisposed);
     this.roomEngine?.events.addEventListener?.(RoomEngineEvent.ROOM_ZOOMED, this.onRoomZoomed);
-    r.context.addLinkEventTracker(this);
+    windowManagerComponent.context.addLinkEventTracker(this);
   }
   static {
     __name(this, "RoomThumbnailCameraWidget");
@@ -34,9 +34,14 @@ var RoomThumbnailCameraWidget = class extends RoomWidgetBase {
     return this.handler.containerRef?.roomEngine ?? null;
   }
   get viewPort() {
-    let t = new FlashPoint(0, 0);
-    this._imageWrapper?.getGlobalPosition(t);
-    return new FlashRectangle(t.x, t.y, this._imageWrapper?.width ?? 0, this._imageWrapper?.height ?? 0);
+    let flashPoint = new FlashPoint(0, 0);
+    this._imageWrapper?.getGlobalPosition(flashPoint);
+    return new FlashRectangle(
+      flashPoint.x,
+      flashPoint.y,
+      this._imageWrapper?.width ?? 0,
+      this._imageWrapper?.height ?? 0,
+    );
   }
   update(t) {
     if (this._window == null || this._imageWrapper == null) return;
@@ -47,17 +52,17 @@ var RoomThumbnailCameraWidget = class extends RoomWidgetBase {
       this._imageWrapper.bitmap.rect,
       this.handler.roomDesktop?.roomBackgroundColor ?? 0,
     );
-    let r = new FlashPoint(0, 0);
-    this._imageWrapper.getGlobalPosition(r);
-    let a = new FlashMatrix();
-    a.translate(-r.x, -r.y);
-    let s = this.handler.containerRef?.roomSession;
-    if (s != null) {
+    let flashPoint = new FlashPoint(0, 0);
+    this._imageWrapper.getGlobalPosition(flashPoint);
+    let flashMatrix = new FlashMatrix();
+    flashMatrix.translate(-flashPoint.x, -flashPoint.y);
+    let roomSession = this.handler.containerRef?.roomSession;
+    if (roomSession != null) {
       this.roomEngine?.snapshotRoomCanvasToBitmap(
-        s.roomId,
+        roomSession.roomId,
         this.handler.containerRef?.getFirstCanvasId() ?? 0,
         this._imageWrapper.bitmap,
-        a,
+        flashMatrix,
         false,
       );
       this._imageWrapper.invalidate();
@@ -107,8 +112,8 @@ var RoomThumbnailCameraWidget = class extends RoomWidgetBase {
   }
   createWindow() {
     this.destroy();
-    let t = this.assets?.getAssetByName("iro_room_thumbnail_camera_xml");
-    this._window = this.windowManager?.buildFromXML(t?.content);
+    let assetByName = this.assets?.getAssetByName("iro_room_thumbnail_camera_xml");
+    this._window = this.windowManager?.buildFromXML(assetByName?.content);
     this._imageWrapper = this._window?.findChildByName("viewfinder");
     if (this._window != null) {
       this._window.procedure = this.windowProcedure;

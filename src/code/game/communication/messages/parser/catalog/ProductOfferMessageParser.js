@@ -6,8 +6,8 @@ var ProductOfferMessageParser = class {
   flush() {
     return true;
   }
-  parse(e) {
-    this.offerData = new CatalogPageMessageOfferData(e);
+  parse(wrapper) {
+    this.offerData = new CatalogPageMessageOfferData(wrapper);
     return true;
   }
 };

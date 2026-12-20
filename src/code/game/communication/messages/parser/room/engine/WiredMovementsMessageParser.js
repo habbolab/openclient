@@ -13,42 +13,42 @@ var WiredMovementsMessageParser = class WiredMovementsMessageParser {
     this._userDirectionUpdates = [];
     return true;
   }
-  parse(e) {
-    if (!e) return false;
+  parse(wrapper) {
+    if (!wrapper) return false;
     this.flush();
-    let t = e.readInteger();
-    for (let r = 0; r < t; r++)
-      switch (e.readInteger()) {
+    let count = wrapper.readInteger();
+    for (let i = 0; i < count; i++)
+      switch (wrapper.readInteger()) {
         case 0:
-          this._userMoves.push(WiredMovementsMessageParser.parseUserMove(e));
+          this._userMoves.push(WiredMovementsMessageParser.parseUserMove(wrapper));
           break;
         case 1:
-          this._furniMoves.push(WiredMovementsMessageParser.parseFurniMove(e));
+          this._furniMoves.push(WiredMovementsMessageParser.parseFurniMove(wrapper));
           break;
         case 2:
-          this._wallItemMoves.push(WiredMovementsMessageParser.parseWallItemMove(e));
+          this._wallItemMoves.push(WiredMovementsMessageParser.parseWallItemMove(wrapper));
           break;
         case 3:
-          this._userDirectionUpdates.push(WiredMovementsMessageParser.parseUserDirUpdate(e));
+          this._userDirectionUpdates.push(WiredMovementsMessageParser.parseUserDirUpdate(wrapper));
           break;
       }
     return true;
   }
-  static parseUserMove(e) {
-    let t = e.readInteger();
-    let r = e.readInteger();
-    let a = e.readInteger();
-    let s = e.readInteger();
-    let o = Number(e.readString());
-    let d = Number(e.readString());
-    let c = e.readInteger();
-    let f = e.readInteger();
-    let l = e.readInteger();
-    let b = e.readInteger();
-    let _ = e.readInteger();
+  static parseUserMove(wrapper) {
+    let t = wrapper.readInteger();
+    let r = wrapper.readInteger();
+    let a = wrapper.readInteger();
+    let s = wrapper.readInteger();
+    let o = Number(wrapper.readString());
+    let d = Number(wrapper.readString());
+    let c = wrapper.readInteger();
+    let f = wrapper.readInteger();
+    let l = wrapper.readInteger();
+    let b = wrapper.readInteger();
+    let _ = wrapper.readInteger();
     let u = Number.NaN;
-    if (e.readBoolean()) {
-      u = e.readInteger();
+    if (wrapper.readBoolean()) {
+      u = wrapper.readInteger();
     }
     return new WiredUserMoveMessageData(
       c,
@@ -61,43 +61,43 @@ var WiredMovementsMessageParser = class WiredMovementsMessageParser {
       u,
     );
   }
-  static parseFurniMove(e) {
-    let t = e.readInteger();
-    let r = e.readInteger();
-    let a = e.readInteger();
-    let s = e.readInteger();
-    let o = Number(e.readString());
-    let d = Number(e.readString());
-    let c = e.readInteger();
-    let f = e.readInteger();
-    let l = e.readInteger();
+  static parseFurniMove(wrapper) {
+    let t = wrapper.readInteger();
+    let r = wrapper.readInteger();
+    let a = wrapper.readInteger();
+    let s = wrapper.readInteger();
+    let o = Number(wrapper.readString());
+    let d = Number(wrapper.readString());
+    let c = wrapper.readInteger();
+    let f = wrapper.readInteger();
+    let l = wrapper.readInteger();
     let b = Number.NaN;
-    if (e.readBoolean()) {
-      b = e.readInteger();
+    if (wrapper.readBoolean()) {
+      b = wrapper.readInteger();
     }
     let _ = Number.NaN;
-    if (e.readBoolean()) {
-      _ = e.readInteger();
+    if (wrapper.readBoolean()) {
+      _ = wrapper.readInteger();
     }
     return new WiredFurniMoveMessageData(c, new Vector3d(t, r, o), new Vector3d(a, s, d), f, l, b, _);
   }
-  static parseWallItemMove(e) {
+  static parseWallItemMove(wrapper) {
     return new WiredWallItemMoveMessageData(
-      e.readInteger(),
-      e.readBoolean(),
-      e.readInteger(),
-      e.readInteger(),
-      e.readInteger(),
-      e.readInteger(),
-      e.readInteger(),
-      e.readInteger(),
-      e.readInteger(),
-      e.readInteger(),
-      e.readInteger(),
+      wrapper.readInteger(),
+      wrapper.readBoolean(),
+      wrapper.readInteger(),
+      wrapper.readInteger(),
+      wrapper.readInteger(),
+      wrapper.readInteger(),
+      wrapper.readInteger(),
+      wrapper.readInteger(),
+      wrapper.readInteger(),
+      wrapper.readInteger(),
+      wrapper.readInteger(),
     );
   }
-  static parseUserDirUpdate(e) {
-    return new UserDirectionUpdateMessageData(e.readInteger(), e.readInteger(), e.readInteger());
+  static parseUserDirUpdate(wrapper) {
+    return new UserDirectionUpdateMessageData(wrapper.readInteger(), wrapper.readInteger(), wrapper.readInteger());
   }
   get userMoves() {
     return this._userMoves;

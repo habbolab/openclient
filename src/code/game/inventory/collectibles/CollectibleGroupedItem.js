@@ -1,11 +1,11 @@
 var CollectibleGroupedItem = class CollectibleGroupedItem {
-  constructor(e, t, r) {
-    this._model = r;
-    this._renderableItem = new RenderableTradeNftItem(e);
+  constructor(tradeNftItem, t, model) {
+    this._model = model;
+    this._renderableItem = new RenderableTradeNftItem(tradeNftItem);
     for (let o of t) this._assetIdLocks.set(o, false);
-    let s = this._model?.controller.assets.getAssetByName("inventory_thumb_nft_xml")?.content;
-    if (s != null) {
-      this._window = this._model?.controller.windowManager.buildFromXML(s);
+    let content = this._model?.controller.assets.getAssetByName("inventory_thumb_nft_xml")?.content;
+    if (content != null) {
+      this._window = this._model?.controller.windowManager.buildFromXML(content);
       if (this._window != null) {
         this._window.procedure = (...o) => this.itemEventProc(o[0], o[1]);
         this._bGCOLOR = this._window.findChildByTag("BG_COLOR");
@@ -54,9 +54,9 @@ var CollectibleGroupedItem = class CollectibleGroupedItem {
     return this._renderableItem;
   }
   initializeImage() {
-    let e = this.nftIconWidget?.widget;
-    if (e != null) {
-      e.productInfo = this._renderableItem;
+    let widget = this.nftIconWidget?.widget;
+    if (widget != null) {
+      widget.productInfo = this._renderableItem;
       this._isInitialized = true;
     }
   }
@@ -106,20 +106,20 @@ var CollectibleGroupedItem = class CollectibleGroupedItem {
     this._window?.dispose();
     this._window = null;
   }
-  set isSelected(e) {
-    this._isSelected = e;
+  set isSelected(isSelected) {
+    this._isSelected = isSelected;
     if (this._bGCOLOR == null || this._window == null) return;
     this._bGCOLOR.color = this._isUnseen
       ? CollectibleGroupedItem.THUMB_COLOR_UNSEEN
       : CollectibleGroupedItem.THUMB_COLOR_NORMAL;
-    let t = this._window.findChildByName("outline");
-    if (t != null) {
-      t.visible = e;
+    let childByName = this._window.findChildByName("outline");
+    if (childByName != null) {
+      childByName.visible = isSelected;
     }
   }
-  set isUnseen(e) {
-    if (this._isUnseen !== e) {
-      this._isUnseen = e;
+  set isUnseen(isUnseen) {
+    if (this._isUnseen !== isUnseen) {
+      this._isUnseen = isUnseen;
       this.isSelected = this._isSelected;
     }
   }
@@ -137,23 +137,23 @@ var CollectibleGroupedItem = class CollectibleGroupedItem {
     return e;
   }
   unlockedAssetCountChanged() {
-    let e = this.unlockedAssetCount;
+    let unlockedAssetCount = this.unlockedAssetCount;
     if (this.numberContainer != null) {
-      this.numberContainer.visible = e > 1;
+      this.numberContainer.visible = unlockedAssetCount > 1;
     }
     if (this.numberText != null) {
-      this.numberText.caption = String(e);
+      this.numberText.caption = String(unlockedAssetCount);
     }
-    let t = this.nftIconWidget?.widget;
-    if (t != null) {
-      t.blend =
-        e === 0
+    let widget = this.nftIconWidget?.widget;
+    if (widget != null) {
+      widget.blend =
+        unlockedAssetCount === 0
           ? CollectibleGroupedItem.THUMB_BLEND_ITEMS_NOT_AVAILABLE
           : CollectibleGroupedItem.THUMB_BLEND_ITEMS_AVAILABLE;
     }
   }
-  itemEventProc(e, t) {
-    switch (e?.type) {
+  itemEventProc(windowEvent, windowModel) {
+    switch (windowEvent?.type) {
       case WindowMouseEvent.CLICK:
         this._model?.setSelected(this);
         break;

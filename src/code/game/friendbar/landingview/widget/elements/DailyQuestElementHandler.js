@@ -11,20 +11,20 @@ var DailyQuestElementHandler = class DailyQuestElementHandler {
   _index = 0;
   _floating = false;
   _disposed = false;
-  initialize(e, t, r, a) {
-    this._landingView = e;
-    this._window = t;
-    this._container = t;
+  initialize(landingView, windowModel, r, genericWidget) {
+    this._landingView = landingView;
+    this._window = windowModel;
+    this._container = windowModel;
     if (r.length > 2) {
       this._floating = r[2] === "true";
     }
     if (r.length > 3) {
-      t.x = Number.parseInt(r[3] ?? "0");
+      windowModel.x = Number.parseInt(r[3] ?? "0");
     }
     if (r.length > 4) {
-      t.y = Number.parseInt(r[4] ?? "0");
+      windowModel.y = Number.parseInt(r[4] ?? "0");
     }
-    e.communicationManager?.addHabboConnectionMessageEvent(
+    landingView.communicationManager?.addHabboConnectionMessageEvent(
       new QuestDailyMessageEvent((s) => {
         this.onDailyQuest(s);
       }),
@@ -52,8 +52,8 @@ var DailyQuestElementHandler = class DailyQuestElementHandler {
     this._index = 0;
     this._landingView?.send(new GetDailyQuestMessageComposer(true, 0));
   }
-  onDailyQuest(e) {
-    let t = ClassUtils.getParserAs(e, QuestDailyMessageParser);
+  onDailyQuest(messageEvent) {
+    let t = ClassUtils.getParserAs(messageEvent, QuestDailyMessageParser);
     if (t != null) {
       this._data = t?.quest ?? null;
       this._easyQuestCount = t?.easyQuestCount ?? 0;
@@ -82,24 +82,26 @@ var DailyQuestElementHandler = class DailyQuestElementHandler {
         this.getQuestName(),
       );
     }
-    let e = this._container.findChildByName("difficulty_container");
-    if (e != null) {
-      let t = e.x + e.width;
-      e.visible = this._data != null && !this._data.accepted && this._easyQuestCount > 0 && this._hardQuestCount > 0;
+    let childByName = this._container.findChildByName("difficulty_container");
+    if (childByName != null) {
+      let t = childByName.x + childByName.width;
+      childByName.visible =
+        this._data != null && !this._data.accepted && this._easyQuestCount > 0 && this._hardQuestCount > 0;
       this.setupDifficultyText("easy_region", this._data != null && !this._data.easy);
       this.setupDifficultyText("hard_region", this._data != null && this._data.easy);
-      DailyQuestElementHandler.moveChildrenToRow(e, 5);
-      e.width = e.findChildByName("hard_region").x + e.findChildByName("hard_region").width;
-      e.x = t - e.width;
+      DailyQuestElementHandler.moveChildrenToRow(childByName, 5);
+      childByName.width =
+        childByName.findChildByName("hard_region").x + childByName.findChildByName("hard_region").width;
+      childByName.x = t - childByName.width;
     }
   }
   setupDifficultyText(e, t) {
-    let r = this._container?.findChildByName(e);
-    let a = r?.findChildByName("label_txt");
-    if (!(r == null || a == null)) {
-      a.width = a.textWidth;
-      a.underline = t;
-      r.width = a.width;
+    let childByName = this._container?.findChildByName(e);
+    let childByName2 = childByName?.findChildByName("label_txt");
+    if (!(childByName == null || childByName2 == null)) {
+      childByName2.width = childByName2.textWidth;
+      childByName2.underline = t;
+      childByName.width = childByName2.width;
     }
   }
   getChainSpecificKey(e) {
@@ -147,8 +149,8 @@ var DailyQuestElementHandler = class DailyQuestElementHandler {
   }
   static moveChildrenToRow(e, t) {
     let r = 0;
-    for (let a = 0; a < e.numChildren; a++) {
-      let s = e.getChildAt(a);
+    for (let i = 0; i < e.numChildren; i++) {
+      let s = e.getChildAt(i);
       if (s != null) {
         s.x = r;
         r += s.width + t;

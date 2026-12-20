@@ -5,7 +5,7 @@ var XMLList = class {
   _items;
   constructor(e) {
     this._items = Array.from(e, cloneXmlListItem);
-    for (let t = 0; t < this._items.length; t++) this[t] = this._items[t];
+    for (let i = 0; i < this._items.length; i++) this[i] = this._items[i];
   }
   length() {
     return this._items.length;

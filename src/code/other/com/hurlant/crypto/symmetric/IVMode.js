@@ -8,15 +8,15 @@ var IVMode = class {
   iv;
   lastIV;
   blockSize;
-  constructor(e, t = null) {
-    this.key = e;
-    this.blockSize = e.getBlockSize();
-    if (t == null) {
-      t = new PKCS5(this.blockSize);
+  constructor(key, padding = null) {
+    this.key = key;
+    this.blockSize = key.getBlockSize();
+    if (padding == null) {
+      padding = new PKCS5(this.blockSize);
     } else {
-      t.setBlockSize(this.blockSize);
+      padding.setBlockSize(this.blockSize);
     }
-    this.padding = t;
+    this.padding = padding;
     this.prng = new Random();
     this.iv = null;
     this.lastIV = new ByteArray();
@@ -55,17 +55,17 @@ var IVMode = class {
     Memory.gc();
   }
   getIV4e() {
-    let e = new ByteArray();
+    let byteArray = new ByteArray();
     if (this.iv != null) {
-      e.writeBytes(this.iv);
+      byteArray.writeBytes(this.iv);
     } else {
-      this.prng?.nextBytes(e, this.blockSize);
+      this.prng?.nextBytes(byteArray, this.blockSize);
     }
-    e.position = 0;
+    byteArray.position = 0;
     this.lastIV.clear();
-    this.lastIV.writeBytes(e);
+    this.lastIV.writeBytes(byteArray);
     this.lastIV.position = 0;
-    return e;
+    return byteArray;
   }
   getIV4d() {
     if (this.iv != null) return copyByteArray(this.iv);

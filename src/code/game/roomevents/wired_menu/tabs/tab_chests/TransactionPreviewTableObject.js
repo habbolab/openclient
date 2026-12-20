@@ -1,7 +1,7 @@
 var TransactionPreviewTableObject = class {
-  constructor(e, t) {
-    this._chestsTab = e;
-    this._transactionInfo = t;
+  constructor(chestsTab, transactionInfo) {
+    this._chestsTab = chestsTab;
+    this._transactionInfo = transactionInfo;
   }
   static {
     __name(this, "TransactionPreviewTableObject");

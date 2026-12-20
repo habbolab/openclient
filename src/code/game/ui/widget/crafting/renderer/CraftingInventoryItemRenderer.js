@@ -2,8 +2,8 @@ var CraftingInventoryItemRenderer = class extends FurniThumbnailRendererBase {
   static {
     __name(this, "CraftingInventoryItemRenderer");
   }
-  constructor(e, t, r) {
-    super(e, t, r);
+  constructor(craftingFurnitureItem, t, craftingWidget) {
+    super(craftingFurnitureItem, t, craftingWidget);
   }
   onTriggered() {
     if (
@@ -13,10 +13,10 @@ var CraftingInventoryItemRenderer = class extends FurniThumbnailRendererBase {
       !this._widget.mixerCtrl.canAdd()
     )
       return;
-    let e = this.content?.getItemToMixer() ?? 0;
-    if (e !== 0) {
+    let itemToMixer = this.content?.getItemToMixer() ?? 0;
+    if (itemToMixer !== 0) {
       this._widget.showSecretRecipeView();
-      this._widget.mixerCtrl.addItemToMixer(this.content, e);
+      this._widget.mixerCtrl.addItemToMixer(this.content, itemToMixer);
       this._widget.inventoryCtrl.updateItemCounts();
     }
   }

@@ -3,10 +3,10 @@ var UserFlatCatsMessageParser = class {
     __name(this, "UserFlatCatsMessageParser");
   }
   _nodes = null;
-  parse(e) {
+  parse(wrapper) {
     this._nodes = [];
-    let t = e.readInteger();
-    for (let r = 0; r < t; r++) this._nodes.push(new FlatCategory(e));
+    let count = wrapper.readInteger();
+    for (let i = 0; i < count; i++) this._nodes.push(new FlatCategory(wrapper));
     return true;
   }
   flush() {

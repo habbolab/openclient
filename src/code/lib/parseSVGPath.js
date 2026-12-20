@@ -4,8 +4,8 @@ function parseSVGPath(i, e) {
   let a = null;
   let s = 0;
   let o = 0;
-  for (let d = 0; d < t.length; d++) {
-    let c = t[d];
+  for (let i = 0; i < t.length; i++) {
+    let c = t[i];
     let f = c[0];
     let l = c;
     switch (f) {

@@ -42,75 +42,75 @@ var RoomObjectSprite = class RoomObjectSprite {
   get asset() {
     return this._asset;
   }
-  set asset(e) {
-    if (e !== this._asset) {
-      this._asset = e;
-      this._width = RoomObjectSprite.toInt(e?.width ?? this._nativeTexture?.width ?? 0);
-      this._height = RoomObjectSprite.toInt(e?.height ?? this._nativeTexture?.height ?? 0);
+  set asset(asset) {
+    if (asset !== this._asset) {
+      this._asset = asset;
+      this._width = RoomObjectSprite.toInt(asset?.width ?? this._nativeTexture?.width ?? 0);
+      this._height = RoomObjectSprite.toInt(asset?.height ?? this._nativeTexture?.height ?? 0);
       this._updateId++;
     }
   }
   get nativeTexture() {
     return this._nativeTexture;
   }
-  set nativeTexture(e) {
-    if (e !== this._nativeTexture) {
+  set nativeTexture(nativeTexture) {
+    if (nativeTexture !== this._nativeTexture) {
       if (this._nativeTexture != null) {
         removeDestroyCallback(this._nativeTexture, this.onNativeTextureDestroyed);
       }
-      this._nativeTexture = e;
+      this._nativeTexture = nativeTexture;
       if (this._asset == null) {
-        this._width = RoomObjectSprite.toInt(e?.width ?? 0);
-        this._height = RoomObjectSprite.toInt(e?.height ?? 0);
+        this._width = RoomObjectSprite.toInt(nativeTexture?.width ?? 0);
+        this._height = RoomObjectSprite.toInt(nativeTexture?.height ?? 0);
       }
       this._updateId++;
-      if (e != null) {
-        addDestroyCallback(e, this.onNativeTextureDestroyed);
+      if (nativeTexture != null) {
+        addDestroyCallback(nativeTexture, this.onNativeTextureDestroyed);
       }
     }
   }
   get assetName() {
     return this._assetName;
   }
-  set assetName(e) {
-    if (e !== this._assetName) {
-      this._assetName = e;
+  set assetName(assetName) {
+    if (assetName !== this._assetName) {
+      this._assetName = assetName;
       this._updateId++;
     }
   }
   get libraryAssetName() {
     return this._libraryAssetName;
   }
-  set libraryAssetName(e) {
-    this._libraryAssetName = e;
+  set libraryAssetName(libraryAssetName) {
+    this._libraryAssetName = libraryAssetName;
   }
   get assetPosture() {
     return this._assetPosture;
   }
-  set assetPosture(e) {
-    this._assetPosture = e;
+  set assetPosture(assetPosture) {
+    this._assetPosture = assetPosture;
   }
   get assetGesture() {
     return this._assetGesture;
   }
-  set assetGesture(e) {
-    this._assetGesture = e;
+  set assetGesture(assetGesture) {
+    this._assetGesture = assetGesture;
   }
   get visible() {
     return this._visible;
   }
-  set visible(e) {
-    if (e !== this._visible) {
-      this._visible = e;
+  set visible(visible) {
+    if (visible !== this._visible) {
+      this._visible = visible;
       this._updateId++;
     }
   }
   get tag() {
     return this._tag;
   }
-  set tag(e) {
-    if (e !== this._tag) {
-      this._tag = e;
+  set tag(tag) {
+    if (tag !== this._tag) {
+      this._tag = tag;
       this._updateId++;
     }
   }
@@ -137,45 +137,45 @@ var RoomObjectSprite = class RoomObjectSprite {
   get blendMode() {
     return this._blendMode;
   }
-  set blendMode(e) {
-    if (e !== this._blendMode) {
-      this._blendMode = e;
+  set blendMode(blendMode) {
+    if (blendMode !== this._blendMode) {
+      this._blendMode = blendMode;
       this._updateId++;
     }
   }
   get filters() {
     return this._filters;
   }
-  set filters(e) {
-    if (e !== this._filters) {
-      this._filters = e;
+  set filters(filters) {
+    if (filters !== this._filters) {
+      this._filters = filters;
       this._updateId++;
     }
   }
   get flipH() {
     return this._flipH;
   }
-  set flipH(e) {
-    if (e !== this._flipH) {
-      this._flipH = e;
+  set flipH(flipH) {
+    if (flipH !== this._flipH) {
+      this._flipH = flipH;
       this._updateId++;
     }
   }
   get flipV() {
     return this._flipV;
   }
-  set flipV(e) {
-    if (e !== this._flipV) {
-      this._flipV = e;
+  set flipV(flipV) {
+    if (flipV !== this._flipV) {
+      this._flipV = flipV;
       this._updateId++;
     }
   }
   get renderScale() {
     return this._renderScale;
   }
-  set renderScale(e) {
-    if (e !== this._renderScale) {
-      this._renderScale = e;
+  set renderScale(renderScale) {
+    if (renderScale !== this._renderScale) {
+      this._renderScale = renderScale;
       this._updateId++;
     }
   }
@@ -214,36 +214,36 @@ var RoomObjectSprite = class RoomObjectSprite {
   get relativeDepth() {
     return this._relativeDepth;
   }
-  set relativeDepth(e) {
-    if (e !== this._relativeDepth) {
-      this._relativeDepth = e;
+  set relativeDepth(relativeDepth) {
+    if (relativeDepth !== this._relativeDepth) {
+      this._relativeDepth = relativeDepth;
       this._updateId++;
     }
   }
   get varyingDepth() {
     return this._varyingDepth;
   }
-  set varyingDepth(e) {
-    if (e !== this._varyingDepth) {
-      this._varyingDepth = e;
+  set varyingDepth(varyingDepth) {
+    if (varyingDepth !== this._varyingDepth) {
+      this._varyingDepth = varyingDepth;
       this._updateId++;
     }
   }
   get clickHandling() {
     return this._clickHandling;
   }
-  set clickHandling(e) {
-    if (e !== this._clickHandling) {
-      this._clickHandling = e;
+  set clickHandling(clickHandling) {
+    if (clickHandling !== this._clickHandling) {
+      this._clickHandling = clickHandling;
       this._updateId++;
     }
   }
   get skipMouseHandling() {
     return this._skipMouseHandling;
   }
-  set skipMouseHandling(e) {
-    if (this._skipMouseHandling !== e) {
-      this._skipMouseHandling = e;
+  set skipMouseHandling(skipMouseHandling) {
+    if (this._skipMouseHandling !== skipMouseHandling) {
+      this._skipMouseHandling = skipMouseHandling;
       this._updateId++;
     }
   }
@@ -253,21 +253,21 @@ var RoomObjectSprite = class RoomObjectSprite {
   get spriteType() {
     return this._spriteType;
   }
-  set spriteType(e) {
-    this._spriteType = e;
+  set spriteType(spriteType) {
+    this._spriteType = spriteType;
   }
   get objectType() {
     return this._objectType;
   }
-  set objectType(e) {
-    this._objectType = e;
+  set objectType(objectType) {
+    this._objectType = objectType;
   }
   get alphaTolerance() {
     return this._alphaTolerance;
   }
-  set alphaTolerance(e) {
-    if (e !== this._alphaTolerance) {
-      this._alphaTolerance = e;
+  set alphaTolerance(alphaTolerance) {
+    if (alphaTolerance !== this._alphaTolerance) {
+      this._alphaTolerance = alphaTolerance;
       this._updateId++;
     }
   }

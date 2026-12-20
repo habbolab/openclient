@@ -195,7 +195,7 @@ function makeCmapTable(i) {
     });
   }
   addTerminatorSegment(s);
-  var c = s.segments.length;
+  var length = s.segments.length;
   var f = 0;
   var l = [];
   var b = [];
@@ -203,7 +203,7 @@ function makeCmapTable(i) {
   var u = [];
   var p = [];
   var m = [];
-  for (t = 0; t < c; t += 1) {
+  for (t = 0; t < length; t += 1) {
     var v = s.segments[t];
     if (v.end <= 65535 && v.start <= 65535) {
       l = l.concat({ name: "end_" + t, type: "USHORT", value: v.end });
@@ -222,8 +222,8 @@ function makeCmapTable(i) {
       m = m.concat({ name: "cmap12Glyph_" + t, type: "ULONG", value: v.glyphIndex });
     }
   }
-  s.segCountX2 = (c - f) * 2;
-  s.searchRange = Math.pow(2, Math.floor(Math.log(c - f) / Math.log(2))) * 2;
+  s.segCountX2 = (length - f) * 2;
+  s.searchRange = Math.pow(2, Math.floor(Math.log(length - f) / Math.log(2))) * 2;
   s.entrySelector = Math.log(s.searchRange / 2) / Math.log(2);
   s.rangeShift = s.segCountX2 - s.searchRange;
   s.fields = s.fields.concat(l);

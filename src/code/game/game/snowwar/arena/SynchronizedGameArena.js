@@ -26,12 +26,12 @@ var SynchronizedGameArena = class {
   get disposed() {
     return this._disposed;
   }
-  initialize(e, t) {
-    this._gameEngine = e;
+  initialize(gameEngine, numberOfTeams) {
+    this._gameEngine = gameEngine;
     this._currentStage = new SnowWarGameStage();
     this._checkSums = new HabboMap();
     this._turnEventQueues = [];
-    this._numberOfTeams = t;
+    this._numberOfTeams = numberOfTeams;
     this._turn = 0;
     this._subturn = 0;
     this._turnEventQueues[this._turn] = this.createEmptyEventQueue();
@@ -45,14 +45,14 @@ var SynchronizedGameArena = class {
     this.gamePulse();
   }
   gamePulse() {
-    let e = this.getCurrentStage();
+    let currentStage = this.getCurrentStage();
     let t = this._turnEventQueues?.[this._turn];
     if (t != null) {
       let r = t[this._subturn] ?? [];
-      for (; r.length > 0;) (r.shift() ?? null)?.apply(e);
+      for (; r.length > 0;) (r.shift() ?? null)?.apply(currentStage);
     }
     if (!this._skipStageSubturn) {
-      e.subturn();
+      currentStage.subturn();
     }
     if (this._subturn >= this.getNumberOfSubTurns() - 1) {
       if (this._turn % this._checksumTurnInterval === 0) {
@@ -66,14 +66,14 @@ var SynchronizedGameArena = class {
       this._subturn = 0;
     }
   }
-  addGameEvent(e, t, r) {
+  addGameEvent(e, t, synchronizedGameEvent) {
     if (this._turnEventQueues == null) return;
     let a = this._turnEventQueues[e];
     if (a == null) {
       a = this.createEmptyEventQueue();
       this._turnEventQueues[e] = a;
     }
-    a[t].push(r);
+    a[t].push(synchronizedGameEvent);
   }
   getNumberOfSubTurns() {
     return this.getExtension().getNumberOfSubTurns();
@@ -90,24 +90,24 @@ var SynchronizedGameArena = class {
   getExtension() {
     return this._extension;
   }
-  setExtension(e) {
-    this._extension = e;
-    e.gameArena = this;
+  setExtension(extension) {
+    this._extension = extension;
+    extension.gameArena = this;
   }
   getCheckSum(e) {
     return this._checkSums?.getValue(e);
   }
-  seekToTurn(e, t) {
-    this._turn = e;
+  seekToTurn(turn, t) {
+    this._turn = turn;
     this._subturn = 0;
-    this._checkSums?.setProperty(e, t);
+    this._checkSums?.setProperty(turn, t);
     this._turnEventQueues = [];
     this._turnEventQueues[this._turn] = this.createEmptyEventQueue();
     this._skipStageSubturn = true;
   }
   createEmptyEventQueue() {
     let e = [];
-    for (let t = 0; t < this.getNumberOfSubTurns(); t++) e[t] = [];
+    for (let i = 0; i < this.getNumberOfSubTurns(); i++) e[i] = [];
     return e;
   }
   get teamCount() {
@@ -115,7 +115,7 @@ var SynchronizedGameArena = class {
   }
   resetTeamScores() {
     this._teamScores = [];
-    for (let e = 0; e < this._numberOfTeams; e++) this._teamScores[e] = 0;
+    for (let i = 0; i < this._numberOfTeams; i++) this._teamScores[i] = 0;
   }
   addTeamScore(e, t) {
     if (e > 0 && e <= this._numberOfTeams) {

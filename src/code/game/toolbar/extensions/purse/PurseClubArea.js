@@ -16,34 +16,36 @@ var PurseClubArea = class PurseClubArea extends CurrencyIndicatorBase {
   _clubDays = -1;
   _clubMinutes = 0;
   _toolbar;
-  constructor(e, t) {
-    super(e.windowManager, e.assets);
-    this._toolbar = e;
-    this._window = t;
+  constructor(toolbar, window) {
+    super(toolbar.windowManager, toolbar.assets);
+    this._toolbar = toolbar;
+    this._window = window;
     this.bgColorLight = PurseClubArea.BG_COLOR_LIGHT;
     this.bgColorDark = PurseClubArea.BG_COLOR_DARK;
     this.textElementName = "days";
     this.iconAnimationSequence = PurseClubArea.ICON_ANIMATION;
     this.iconAnimationDelay = 50;
-    this.amountZeroText = e.localization?.getLocalization("purse.clubdays.zero.amount.text", "Get") ?? "Get";
+    this.amountZeroText = toolbar.localization?.getLocalization("purse.clubdays.zero.amount.text", "Get") ?? "Get";
     this.onClubChanged(new HabboInventoryHabboClubEvent());
   }
   dispose() {
     this._toolbar = null;
     super.dispose();
   }
-  onClubChanged(e = null) {
+  onClubChanged(inventoryHabboClubEvent = null) {
     if (this._toolbar?.inventory == null) return;
     let t = this._toolbar.inventory.clubPeriods * 31 + this._toolbar.inventory.clubDays;
-    let r = this._toolbar.inventory.clubMinutesUntilExpiration;
+    let clubMinutesUntilExpiration = this._toolbar.inventory.clubMinutesUntilExpiration;
     if (this._clubDays !== -1 && this._toolbar.inventory.clubLevel !== HabboClubLevelEnum.NO_CLUB) {
-      this.setAmount(t, r);
-      let a = this._window?.findChildByName("hc_join_button");
-      if (a != null && Motions.getMotionByTarget(a) == null) {
-        Motions.runMotion(new DropBounce(a, 900, 16));
+      this.setAmount(t, clubMinutesUntilExpiration);
+      let childByName = this._window?.findChildByName("hc_join_button");
+      if (childByName != null && Motions.getMotionByTarget(childByName) == null) {
+        Motions.runMotion(new DropBounce(childByName, 900, 16));
       }
     }
-    switch (((this._clubDays = t), (this._clubMinutes = r), this._toolbar.inventory.clubLevel)) {
+    switch (
+      ((this._clubDays = t), (this._clubMinutes = clubMinutesUntilExpiration), this._toolbar.inventory.clubLevel)
+    ) {
       case HabboClubLevelEnum.NO_CLUB:
         this.setClubIcon(PurseClubArea.ICON_STYLE_VIP);
         this.setText(this.amountZeroText ?? "Get");
@@ -58,24 +60,24 @@ var PurseClubArea = class PurseClubArea extends CurrencyIndicatorBase {
   }
   setAmount(e, t = -1) {
     if (e < 1) {
-      let r = this._window?.findChildByName("days") ?? null;
-      let a = this._window?.findChildByName("join") ?? null;
-      if (r != null) {
-        r.visible = false;
+      let childByName = this._window?.findChildByName("days") ?? null;
+      let childByName2 = this._window?.findChildByName("join") ?? null;
+      if (childByName != null) {
+        childByName.visible = false;
       }
-      if (a != null) {
-        a.visible = true;
+      if (childByName2 != null) {
+        childByName2.visible = true;
       }
       this.textElementName = "join";
       this.setText(this.amountZeroText ?? "Get");
     } else {
-      let r = this._window?.findChildByName("days") ?? null;
-      let a = this._window?.findChildByName("join") ?? null;
-      if (r != null) {
-        r.visible = true;
+      let childByName = this._window?.findChildByName("days") ?? null;
+      let childByName2 = this._window?.findChildByName("join") ?? null;
+      if (childByName != null) {
+        childByName.visible = true;
       }
-      if (a != null) {
-        a.visible = false;
+      if (childByName2 != null) {
+        childByName2.visible = false;
       }
       this.textElementName = "days";
       if (this._toolbar?.localization != null) {
@@ -88,10 +90,10 @@ var PurseClubArea = class PurseClubArea extends CurrencyIndicatorBase {
     }
   }
   setClubIcon(e) {
-    let t = this._window?.findChildByName("club_icon");
-    if (t != null) {
-      t.style = e;
-      t.invalidate();
+    let childByName = this._window?.findChildByName("club_icon");
+    if (childByName != null) {
+      childByName.style = e;
+      childByName.invalidate();
     }
   }
 };

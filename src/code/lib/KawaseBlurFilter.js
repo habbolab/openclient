@@ -72,13 +72,13 @@ var KawaseBlurFilter = class KawaseBlurFilter extends FilterExport {
       this.uniforms.uOffset[1] = d * o;
       e.applyFilter(this, t, r, a);
     } else {
-      let c = TexturePool.getSameSizeTexture(t);
+      let sameSizeTexture = TexturePool.getSameSizeTexture(t);
       let f = t;
-      let l = c;
+      let l = sameSizeTexture;
       let b;
       let _ = this._quality - 1;
-      for (let u = 0; u < _; u++) {
-        d = this._kernels[u] + 0.5;
+      for (let i = 0; i < _; i++) {
+        d = this._kernels[i] + 0.5;
         this.uniforms.uOffset[0] = d * s;
         this.uniforms.uOffset[1] = d * o;
         e.applyFilter(this, f, l, true);
@@ -90,14 +90,14 @@ var KawaseBlurFilter = class KawaseBlurFilter extends FilterExport {
       this.uniforms.uOffset[0] = d * s;
       this.uniforms.uOffset[1] = d * o;
       e.applyFilter(this, f, r, a);
-      TexturePool.returnTexture(c);
+      TexturePool.returnTexture(sameSizeTexture);
     }
   }
   get strength() {
     return this._blur;
   }
-  set strength(e) {
-    this._blur = e;
+  set strength(blur) {
+    this._blur = blur;
     this._generateKernels();
   }
   get quality() {
@@ -110,11 +110,11 @@ var KawaseBlurFilter = class KawaseBlurFilter extends FilterExport {
   get kernels() {
     return this._kernels;
   }
-  set kernels(e) {
-    if (Array.isArray(e) && e.length > 0) {
-      this._kernels = e;
-      this._quality = e.length;
-      this._blur = Math.max(...e);
+  set kernels(kernels) {
+    if (Array.isArray(kernels) && kernels.length > 0) {
+      this._kernels = kernels;
+      this._quality = kernels.length;
+      this._blur = Math.max(...kernels);
     } else {
       this._kernels = [0];
       this._quality = 1;
@@ -154,13 +154,13 @@ var KawaseBlurFilter = class KawaseBlurFilter extends FilterExport {
     this.padding = Math.ceil(this._kernels.reduce((e, t) => e + t + 0.5, 0));
   }
   _generateKernels() {
-    let e = this._blur;
-    let t = this._quality;
-    let r = [e];
-    if (e > 0) {
-      let a = e;
-      let s = e / t;
-      for (let o = 1; o < t; o++) {
+    let blur = this._blur;
+    let quality = this._quality;
+    let r = [blur];
+    if (blur > 0) {
+      let a = blur;
+      let s = blur / quality;
+      for (let i = 1; i < quality; i++) {
         a -= s;
         r.push(a);
       }

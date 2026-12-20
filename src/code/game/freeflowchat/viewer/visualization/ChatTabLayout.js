@@ -5,14 +5,14 @@ var ChatTabLayout = class {
   static COLUMN_GAP = 8;
   static LITERAL_TAB_SPACES = "    ";
   static MEASUREMENT_GUARD_BASE = "|";
-  static apply(e, t, r, a, s, o, d) {
+  static apply(textField, t, textFormat, styleSheet, s, o, d) {
     s |= 0;
     if (!d) {
-      if (r.tabStops == null) {
-        r.tabStops = [];
+      if (textFormat.tabStops == null) {
+        textFormat.tabStops = [];
       }
-      this.configureTextField(e, r, a, s, true);
-      e.htmlText = t;
+      this.configureTextField(textField, textFormat, styleSheet, s, true);
+      textField.htmlText = t;
       return;
     }
     let c = t
@@ -23,12 +23,12 @@ var ChatTabLayout = class {
         `
 `,
       );
-    let f = this.calculateLayout(e, c, r, a, s, o);
-    r.tabStops = f.tabStops;
-    this.configureTextField(e, r, a, s, true);
-    e.htmlText = this.createRenderedHtml(c, f.terminalRows);
+    let f = this.calculateLayout(textField, c, textFormat, styleSheet, s, o);
+    textFormat.tabStops = f.tabStops;
+    this.configureTextField(textField, textFormat, styleSheet, s, true);
+    textField.htmlText = this.createRenderedHtml(c, f.terminalRows);
   }
-  static calculateLayout(e, t, r, a, s, o) {
+  static calculateLayout(textField, t, textFormat, styleSheet, s, o) {
     let d = [];
     let c = [];
     for (let w of t.split(`
@@ -37,28 +37,28 @@ var ChatTabLayout = class {
       d.push(I);
       for (let C of I) c.push(C);
     }
-    let f = this.createMeasurementGuard(t);
+    let measurementGuard = this.createMeasurementGuard(t);
     let l =
       c.join(
-        f +
+        measurementGuard +
           `
 `,
-      ) + f;
-    r.tabStops = [];
-    this.configureTextField(e, r, a, s, false);
-    e.htmlText = l;
+      ) + measurementGuard;
+    textFormat.tabStops = [];
+    this.configureTextField(textField, textFormat, styleSheet, s, false);
+    textField.htmlText = l;
     let b = [];
     let _ = [];
     let u = 0;
-    for (let w = 0; w < d.length; w++) {
-      let I = d[w];
-      for (let C = 0; C < I.length; C++) {
-        let W = this.getCellWidth(e, u, f);
-        if (C < I.length - 1 && (b[C] == null || W > b[C])) {
-          b[C] = W;
+    for (let i = 0; i < d.length; i++) {
+      let I = d[i];
+      for (let j = 0; j < I.length; j++) {
+        let cellWidth = this.getCellWidth(textField, u, measurementGuard);
+        if (j < I.length - 1 && (b[j] == null || cellWidth > b[j])) {
+          b[j] = cellWidth;
         }
-        if (C === I.length - 1 && I.length > 1) {
-          _[w] = !this.hasVisibleContent(e, u, f);
+        if (j === I.length - 1 && I.length > 1) {
+          _[i] = !this.hasVisibleContent(textField, u, measurementGuard);
         }
         u++;
       }
@@ -77,16 +77,16 @@ var ChatTabLayout = class {
     for (; e.indexOf(t) !== -1;) t += this.MEASUREMENT_GUARD_BASE;
     return t;
   }
-  static getCellWidth(e, t, r) {
-    let a = e.getLineOffset(t);
-    let o = e.getLineText(t).lastIndexOf(r);
-    let d = e.getCharBoundaries(a + o);
-    let c = e.getLineMetrics(t);
-    return d != null ? Math.max(0, d.x - c.x) : Math.max(0, c.width);
+  static getCellWidth(textField, t, r) {
+    let lineOffset = textField.getLineOffset(t);
+    let o = textField.getLineText(t).lastIndexOf(r);
+    let charBoundaries = textField.getCharBoundaries(lineOffset + o);
+    let lineMetrics = textField.getLineMetrics(t);
+    return charBoundaries != null ? Math.max(0, charBoundaries.x - lineMetrics.x) : Math.max(0, lineMetrics.width);
   }
-  static hasVisibleContent(e, t, r) {
-    let a = e.getLineText(t);
-    return a.substring(0, a.lastIndexOf(r)).search(/[^ \t]/) !== -1;
+  static hasVisibleContent(textField, t, r) {
+    let lineText = textField.getLineText(t);
+    return lineText.substring(0, lineText.lastIndexOf(r)).search(/[^ \t]/) !== -1;
   }
   static createRenderedHtml(e, t) {
     return e
@@ -103,11 +103,11 @@ var ChatTabLayout = class {
       }).join(`
 `);
   }
-  static configureTextField(e, t, r, a, s) {
-    e.styleSheet = null;
-    e.defaultTextFormat = t;
-    e.styleSheet = r;
-    e.width = a;
-    e.wordWrap = s;
+  static configureTextField(textField, textFormat, styleSheet, a, s) {
+    textField.styleSheet = null;
+    textField.defaultTextFormat = textFormat;
+    textField.styleSheet = styleSheet;
+    textField.width = a;
+    textField.wordWrap = s;
   }
 };

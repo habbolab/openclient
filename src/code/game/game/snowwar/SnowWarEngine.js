@@ -1,7 +1,7 @@
 var SnowWarEngine = class SnowWarEngine extends Component {
-  constructor(t, r, a = 0, s = null) {
-    super(r, a, s);
-    this._gameManager = t;
+  constructor(gameManager, r, a = 0, assetLibraryCollection = null) {
+    super(r, a, assetLibraryCollection);
+    this._gameManager = gameManager;
     this.queueInterface(new IIDHabboWindowManager(), this.onWindowManagerReady);
     this.queueInterface(new IIDHabboCommunicationManager(), this.onHabboCommunicationReady);
     this.queueInterface(new IIDHabboConfigurationManager(), this.onConfigurationReady);
@@ -222,8 +222,8 @@ var SnowWarEngine = class SnowWarEngine extends Component {
   get isGhostVisualizationEnabled() {
     return this._isGhostVisualizationEnabled;
   }
-  set ownId(t) {
-    this._ownId = t;
+  set ownId(ownId) {
+    this._ownId = ownId;
   }
   get ownId() {
     return this._ownId;
@@ -235,14 +235,14 @@ var SnowWarEngine = class SnowWarEngine extends Component {
     return this.getPlayer(this._ownId);
   }
   getPlayer(t) {
-    let r = this.getCurrentStage();
-    if (r == null) return null;
-    let a = r.getGameObject(t);
-    return a instanceof HumanGameObject ? a : null;
+    let currentStage = this.getCurrentStage();
+    if (currentStage == null) return null;
+    let gameObject = currentStage.getGameObject(t);
+    return gameObject instanceof HumanGameObject ? gameObject : null;
   }
   getGhostPlayer() {
-    let t = this.getCurrentPlayer();
-    return t != null ? this.getPlayer(t.ghostObjectId) : null;
+    let currentPlayer = this.getCurrentPlayer();
+    return currentPlayer != null ? this.getPlayer(currentPlayer.ghostObjectId) : null;
   }
   get hasUnlimitedGames() {
     return this._hasUnlimitedGames;
@@ -262,15 +262,15 @@ var SnowWarEngine = class SnowWarEngine extends Component {
   get isGameStarting() {
     return this._gameState === SnowWarEngine.STATE_GAME_STARTING || this._gameState === SnowWarEngine.STATE_REJOIN_GAME;
   }
-  set gamesPlayed(t) {
-    this._gamesPlayed = t;
+  set gamesPlayed(gamesPlayed) {
+    this._gamesPlayed = gamesPlayed;
   }
-  initArena(t, r, a, s, o = snowStormModeFromTeamCount(a)) {
+  initArena(t, r, a, s, gameMode = snowStormModeFromTeamCount(a)) {
     if (this._gameArena == null) {
-      this._gameMode = o;
+      this._gameMode = gameMode;
       this._snowmanOutcome = 0;
       this._gameArena = new SynchronizedGameArena();
-      this._gameArena.setExtension(new SnowWarGameArena(o));
+      this._gameArena.setExtension(new SnowWarGameArena(gameMode));
       this._gameArena.initialize(this, a);
       this._gameArenaView = new GameArenaView(this);
       this._roomSessionManager?.disposeSession(-1, false);
@@ -295,9 +295,9 @@ var SnowWarEngine = class SnowWarEngine extends Component {
       this._gameState = SnowWarEngine.STATE_STAGE_STARTING;
     }
   }
-  stageRunning(t) {
-    if (t > 0) {
-      this._stageLength = t;
+  stageRunning(stageLength) {
+    if (stageLength > 0) {
+      this._stageLength = stageLength;
       this._gameState = SnowWarEngine.STATE_STAGE_RUNNING;
     } else {
       this._gameState = SnowWarEngine.STATE_STAGE_ENDING;
@@ -320,40 +320,40 @@ var SnowWarEngine = class SnowWarEngine extends Component {
   showGamesMainView() {
     this._gamesMainViewController?.toggleVisibility();
   }
-  onGameDirectoryAvailable(t) {
-    if (t) {
+  onGameDirectoryAvailable(event) {
+    if (event) {
       this.showGamesMainView();
     }
   }
   get deathMatchEnabled() {
     return this._deathMatchEnabled;
   }
-  set deathMatchEnabled(t) {
-    this._deathMatchEnabled = t;
+  set deathMatchEnabled(deathMatchEnabled) {
+    this._deathMatchEnabled = deathMatchEnabled;
     this._gamesMainViewController?.updateGameStartingStatus();
   }
   get cooperativeEnabled() {
     return this._cooperativeEnabled;
   }
-  set cooperativeEnabled(t) {
-    this._cooperativeEnabled = t;
+  set cooperativeEnabled(cooperativeEnabled) {
+    this._cooperativeEnabled = cooperativeEnabled;
     this._gamesMainViewController?.updateGameStartingStatus();
   }
   get gameMode() {
     return this._gameMode;
   }
-  set gameMode(t) {
-    this._gameMode = t;
-    let r = this._gameArena?.getExtension();
-    if (r instanceof SnowWarGameArena) {
-      r.mode = t;
+  set gameMode(gameMode) {
+    this._gameMode = gameMode;
+    let extension = this._gameArena?.getExtension();
+    if (extension instanceof SnowWarGameArena) {
+      extension.mode = gameMode;
     }
   }
   get snowmanOutcome() {
     return this._snowmanOutcome;
   }
-  set snowmanOutcome(t) {
-    this._snowmanOutcome = t;
+  set snowmanOutcome(snowmanOutcome) {
+    this._snowmanOutcome = snowmanOutcome;
   }
   startQuickServerGame(t = 2, r = snowStormModeFromTeamCount(t)) {
     if (r === 0 || (r === 1 && this._deathMatchEnabled) || (r === 2 && this._cooperativeEnabled)) {
@@ -382,21 +382,21 @@ var SnowWarEngine = class SnowWarEngine extends Component {
   static playSound(t, r = 0) {
     SnowWarEngine._sharedSoundManager?.playSound(t, r);
   }
-  send(t) {
-    this._communication?.connection?.send(t);
+  send(messageComposer) {
+    this._communication?.connection?.send(messageComposer);
   }
-  onWindowManagerReady = __name((t = null, r = null) => {
-    this._windowManager = r;
+  onWindowManagerReady = __name((t = null, windowManager = null) => {
+    this._windowManager = windowManager;
     if (this._windowManager != null) {
       SnowWarWindowUtils.init(this.assets, this._windowManager);
     }
   }, "onWindowManagerReady");
-  onHabboCommunicationReady = __name((t = null, r = null) => {
-    this._communication = r;
+  onHabboCommunicationReady = __name((t = null, communication = null) => {
+    this._communication = communication;
     this._incomingMessages = new SnowWarIncomingMessages(this);
   }, "onHabboCommunicationReady");
-  onConfigurationReady = __name((t = null, r = null) => {
-    this._configuration = r;
+  onConfigurationReady = __name((t = null, configuration = null) => {
+    this._configuration = configuration;
     this._isGhostEnabled = this._configuration?.getBoolean("snowwar.ghost.enabled") ?? false;
     if (this._isGhostEnabled) {
       this._isGhostVisualizationEnabled =
@@ -404,61 +404,61 @@ var SnowWarEngine = class SnowWarEngine extends Component {
       this._ghostImmediateEnabled = this._configuration?.getBoolean("snowwar.ghost.immediate.enabled") ?? false;
     }
   }, "onConfigurationReady");
-  onLocalizationManagerReady = __name((t = null, r = null) => {
-    this._localization = r;
+  onLocalizationManagerReady = __name((t = null, localization = null) => {
+    this._localization = localization;
   }, "onLocalizationManagerReady");
-  onSessionDataManagerReady = __name((t = null, r = null) => {
-    this._sessionDataManager = r;
+  onSessionDataManagerReady = __name((t = null, sessionDataManager = null) => {
+    this._sessionDataManager = sessionDataManager;
   }, "onSessionDataManagerReady");
-  onRoomSessionManagerReady = __name((t = null, r = null) => {
-    this._roomSessionManager = r;
+  onRoomSessionManagerReady = __name((t = null, roomSessionManager = null) => {
+    this._roomSessionManager = roomSessionManager;
   }, "onRoomSessionManagerReady");
-  onAvatarRenderedReady = __name((t = null, r = null) => {
-    this._avatarManager = r;
+  onAvatarRenderedReady = __name((t = null, avatarManager = null) => {
+    this._avatarManager = avatarManager;
     this._avatarManager?.events?.addEventListener?.(AvatarRenderEvent.AVATAR_RENDER_READY, this.onAvatarReady);
   }, "onAvatarRenderedReady");
-  onGroupsManagerReady = __name((t = null, r = null) => {
+  onGroupsManagerReady = __name((t = null, groupsManager = null) => {
     if (!this.disposed) {
-      this._groupsManager = r;
+      this._groupsManager = groupsManager;
     }
   }, "onGroupsManagerReady");
-  onRoomEngineReady = __name((t = null, r = null) => {
+  onRoomEngineReady = __name((t = null, roomEngine = null) => {
     if (!this.disposed) {
-      this._roomEngine = r;
+      this._roomEngine = roomEngine;
       this._roomEngine?.events.addEventListener?.(
         RoomEngineEvent.ROOM_OBJECTS_INITIALIZED,
         this.onRoomObjectsInitialized,
       );
     }
   }, "onRoomEngineReady");
-  onSoundManagerReady = __name((t = null, r = null) => {
-    this._soundManager = r;
+  onSoundManagerReady = __name((t = null, soundManager = null) => {
+    this._soundManager = soundManager;
     SnowWarEngine._sharedSoundManager = this._soundManager;
   }, "onSoundManagerReady");
-  onRoomUIReady = __name((t = null, r = null) => {
-    this._roomUI = r;
+  onRoomUIReady = __name((t = null, roomUI = null) => {
+    this._roomUI = roomUI;
   }, "onRoomUIReady");
-  onCatalogReady = __name((t = null, r = null) => {
-    this._catalog = r;
+  onCatalogReady = __name((t = null, catalog = null) => {
+    this._catalog = catalog;
   }, "onCatalogReady");
-  onHabboHelpReady = __name((t = null, r = null) => {
+  onHabboHelpReady = __name((t = null, habboHelp = null) => {
     if (!this.disposed) {
-      this._habboHelp = r;
+      this._habboHelp = habboHelp;
     }
   }, "onHabboHelpReady");
-  onFriendListReady = __name((t = null, r = null) => {
+  onFriendListReady = __name((t = null, friendList = null) => {
     if (!this.disposed) {
-      this._friendList = r;
+      this._friendList = friendList;
     }
   }, "onFriendListReady");
-  getArenaName(t) {
-    if (t.mode === 2)
+  getArenaName(gameLobbyData) {
+    if (gameLobbyData.mode === 2)
       return this._localization?.getLocalization("snowwar.pve.mode", "Snowman defence") ?? "Snowman defence";
-    let r = `snowwar.field.name.${t.fieldType}`;
+    let r = `snowwar.field.name.${gameLobbyData.fieldType}`;
     return this._localization?.getLocalization(r, r) ?? r;
   }
-  createLobby(t) {
-    this.gameMode = t.mode;
+  createLobby(gameLobbyData) {
+    this.gameMode = gameLobbyData.mode;
     if (this._gameState === SnowWarEngine.STATE_GAME_OVER) {
       this._rematchWaitState = true;
     }
@@ -468,21 +468,25 @@ var SnowWarEngine = class SnowWarEngine extends Component {
       this._rematchWaitState = false;
     }
     if (this._gameState === SnowWarEngine.STATE_REJOIN_GAME && this._gameEndingView != null) {
-      this._gameEndingView.changeToLobbyState(t);
-      for (let r of t.players) this._gameEndingView.playerJoined(r);
+      this._gameEndingView.changeToLobbyState(gameLobbyData);
+      for (let r of gameLobbyData.players) this._gameEndingView.playerJoined(r);
       return;
     }
     this._gameState = SnowWarEngine.STATE_INACTIVE;
-    this._gamesMainViewController?.openGameLobbyWindow(this.getArenaName(t), t.teamCount, t.maximumPlayers);
-    for (let r of t.players) this.lobbyView?.playerJoined(r);
+    this._gamesMainViewController?.openGameLobbyWindow(
+      this.getArenaName(gameLobbyData),
+      gameLobbyData.teamCount,
+      gameLobbyData.maximumPlayers,
+    );
+    for (let r of gameLobbyData.players) this.lobbyView?.playerJoined(r);
   }
-  userJoined(t) {
+  userJoined(gameLobbyPlayerData) {
     if (this._gameState === SnowWarEngine.STATE_REJOIN_GAME && this._gameEndingView != null) {
-      this._gameEndingView.playerJoined(t);
+      this._gameEndingView.playerJoined(gameLobbyPlayerData);
       return;
     }
     this._gameState = SnowWarEngine.STATE_INACTIVE;
-    this.lobbyView?.playerJoined(t);
+    this.lobbyView?.playerJoined(gameLobbyPlayerData);
   }
   userLeft(t) {
     if (this._gameState === SnowWarEngine.STATE_REJOIN_GAME && this._gameEndingView != null) {
@@ -507,10 +511,10 @@ var SnowWarEngine = class SnowWarEngine extends Component {
     }
     this.lobbyView?.stopCountdown();
   }
-  gamesLeft(t, r, a) {
+  gamesLeft(t, hasUnlimitedGames, freeGamesLeft) {
     if (t === GameTypeEnum.SNOWWAR) {
-      this._hasUnlimitedGames = r;
-      this._freeGamesLeft = a;
+      this._hasUnlimitedGames = hasUnlimitedGames;
+      this._freeGamesLeft = freeGamesLeft;
       this._gameEndingView?.updateGamesLeft();
       this._gamesMainViewController?.updateGameStartingStatus();
     }
@@ -521,21 +525,21 @@ var SnowWarEngine = class SnowWarEngine extends Component {
       this._gameLoadingView.showReadyPlayers(r);
     }
   }
-  gameStarted(t) {
-    this.gameMode = t.mode;
+  gameStarted(gameLobbyData) {
+    this.gameMode = gameLobbyData.mode;
     this._snowmanOutcome = 0;
     this._gameState = SnowWarEngine.STATE_GAME_STARTING;
     this._rematchWaitState = false;
     this._players.clear();
     this._serverChecksums.dispose();
     this._serverChecksums = new HabboMap();
-    for (let r of t.players) this._players.set(r.userId, r);
+    for (let r of gameLobbyData.players) this._players.set(r.userId, r);
     this._gameEndingView?.dispose();
     this._gameEndingView = null;
     if (this._gameLoadingView == null) {
       this._gameLoadingView = new GameLoadingViewController(this);
     }
-    this._gameLoadingView.show(t);
+    this._gameLoadingView.show(gameLobbyData);
   }
   gameCancelled(t) {
     this.resetSession();
@@ -547,18 +551,18 @@ var SnowWarEngine = class SnowWarEngine extends Component {
     this._gameLoadingView?.dispose();
     this._gameLoadingView = null;
   }
-  gameOver(t, r, a, s) {
+  gameOver(t, r, game2SnowWarGameStats, game2GameResult) {
     this._gameState = SnowWarEngine.STATE_GAME_OVER;
     this._gamesMainViewController?.close(false);
     this._gameEndingView?.dispose();
     this._gameEndingView = null;
     this.disposeLoadingView();
     this._gameArenaView?.removeGameUI();
-    this._gameEndingView = new GameEndingViewController(this, r, a, s, t);
+    this._gameEndingView = new GameEndingViewController(this, r, game2SnowWarGameStats, game2GameResult, t);
   }
-  rejoinGame(t) {
+  rejoinGame(roomBeforeGame) {
     this._gameState = this._rematchWaitState ? SnowWarEngine.STATE_REJOIN_GAME : SnowWarEngine.STATE_GAME_OVER;
-    this._roomBeforeGame = t;
+    this._roomBeforeGame = roomBeforeGame;
     if (this._gameEndingView != null) {
       this._gameEndingView.changeToWaitState(this._rematchWaitState);
       this._rematchWaitState = false;
@@ -576,9 +580,11 @@ var SnowWarEngine = class SnowWarEngine extends Component {
     if (s == null) return;
     let o = s.teamId === 1 ? -300 : 300;
     let d = s.teamId === 1 ? 255 : 16711680;
-    let c = this._gameManager?.events;
-    if (c?.dispatchEvent != null) {
-      c.dispatchEvent(new GameChatEvent(GameChatEvent.GAME_CHAT, t, r, o, d, s.figure, s.gender, s.name, s.teamId, a));
+    let events = this._gameManager?.events;
+    if (events?.dispatchEvent != null) {
+      events.dispatchEvent(
+        new GameChatEvent(GameChatEvent.GAME_CHAT, t, r, o, d, s.figure, s.gender, s.name, s.teamId, a),
+      );
     }
   }
   resetGameSession() {
@@ -613,71 +619,87 @@ var SnowWarEngine = class SnowWarEngine extends Component {
       }
     }
   }
-  handleClickOnTile(t) {
+  handleClickOnTile(roomObjectTileMouseEvent) {
     if (this._gameState !== SnowWarEngine.STATE_STAGE_RUNNING) return;
-    let r = SnowWarClickType.getClickTypeOnTile(t.altKey, t.shiftKey);
-    if (r === SnowWarClickType.MOVE_TO_TILE) {
-      this.moveOwnAvatarTo(t.tileXAsInt, t.tileYAsInt);
+    let clickTypeOnTile = SnowWarClickType.getClickTypeOnTile(
+      roomObjectTileMouseEvent.altKey,
+      roomObjectTileMouseEvent.shiftKey,
+    );
+    if (clickTypeOnTile === SnowWarClickType.MOVE_TO_TILE) {
+      this.moveOwnAvatarTo(roomObjectTileMouseEvent.tileXAsInt, roomObjectTileMouseEvent.tileYAsInt);
       return;
     }
-    this.throwSnowballAt(t.tileXAsInt, t.tileYAsInt, this.getTrajectoryFromClickType(r));
+    this.throwSnowballAt(
+      roomObjectTileMouseEvent.tileXAsInt,
+      roomObjectTileMouseEvent.tileYAsInt,
+      this.getTrajectoryFromClickType(clickTypeOnTile),
+    );
   }
   handleClickOnHuman(t, r, a) {
     if (this._gameState !== SnowWarEngine.STATE_STAGE_RUNNING) return;
-    let s = this.getGhostPlayer();
-    if (t === this._ownId || (this._isGhostEnabled && s != null && t === s.gameObjectId)) {
+    let ghostPlayer = this.getGhostPlayer();
+    if (t === this._ownId || (this._isGhostEnabled && ghostPlayer != null && t === ghostPlayer.gameObjectId)) {
       if (this.makeSnowball()) {
         this._gameArenaView?.startWaitingForSnowball();
       }
       return;
     }
-    let o = this.getCurrentPlayer();
-    let d = this.getPlayer(t);
-    if (o != null && d != null && (o.team !== d.team || (this._gameMode === 1 && !d.isGhost))) {
-      let c = SnowWarClickType.getClickTypeOnOpponent(r, a);
-      this.throwSnowballAtHuman(t, this.getTrajectoryFromClickType(c));
+    let currentPlayer = this.getCurrentPlayer();
+    let player = this.getPlayer(t);
+    if (
+      currentPlayer != null &&
+      player != null &&
+      (currentPlayer.team !== player.team || (this._gameMode === 1 && !player.isGhost))
+    ) {
+      let clickTypeOnOpponent = SnowWarClickType.getClickTypeOnOpponent(r, a);
+      this.throwSnowballAtHuman(t, this.getTrajectoryFromClickType(clickTypeOnOpponent));
     }
   }
   handleMouseOverOnHuman(t, r, a) {
-    let s = this.getPlayer(t);
-    if (s != null) {
+    let player = this.getPlayer(t);
+    if (player != null) {
       if (this._configuration?.getBoolean("snowstorm.settings.show_user_names") === true) {
-        let o = s.team === 1 ? 4281310921 : 4290988872;
-        this._roomUI?.showGamePlayerName?.(s.gameObjectId, s.name, o, 500);
+        let o = player.team === 1 ? 4281310921 : 4290988872;
+        this._roomUI?.showGamePlayerName?.(player.gameObjectId, player.name, o, 500);
       }
       if (this._gameState === SnowWarEngine.STATE_STAGE_RUNNING) {
-        let o = this.getCurrentPlayer();
-        let d = this._gameMode === 1 && o != null && s !== o && !s.isGhost ? (o.team === 1 ? 2 : 1) : s.team;
+        let currentPlayer = this.getCurrentPlayer();
+        let d =
+          this._gameMode === 1 && currentPlayer != null && player !== currentPlayer && !player.isGhost
+            ? currentPlayer.team === 1
+              ? 2
+              : 1
+            : player.team;
         this._gameArenaView?.updateTileCursor(d);
       }
     }
   }
   moveOwnAvatarTo(t, r) {
     if (this._gameState !== SnowWarEngine.STATE_STAGE_RUNNING) return;
-    let a = this.getCurrentPlayer();
-    if (a == null || this._gameArena == null) return;
+    let currentPlayer = this.getCurrentPlayer();
+    if (currentPlayer == null || this._gameArena == null) return;
     let s = t * Tile.TILE_WIDTH;
     let o = r * Tile.TILE_WIDTH;
     if (this.getCurrentStage() != null) {
       this.send(
         new Game2SetUserMoveTargetMessageComposer(s, o, this._gameArena.getTurnNumber(), this._gameArena.subturn),
       );
-      this.walkGhost(a, s, o);
+      this.walkGhost(currentPlayer, s, o);
     }
   }
   makeSnowball() {
     if (this._gameState !== SnowWarEngine.STATE_STAGE_RUNNING) return false;
-    let t = this.getCurrentPlayer();
-    return t != null && t.canMakeSnowballs() && this._gameArena != null
+    let currentPlayer = this.getCurrentPlayer();
+    return currentPlayer != null && currentPlayer.canMakeSnowballs() && this._gameArena != null
       ? (this.send(new Game2MakeSnowballMessageComposer(this._gameArena.getTurnNumber(), this._gameArena.subturn)),
         this.stopGhost(),
         true)
       : false;
   }
-  nextTurn(t, r, a = false) {
-    this._lastServerTurn = t;
+  nextTurn(lastServerTurn, r, a = false) {
+    this._lastServerTurn = lastServerTurn;
     this._serverChecksums.setProperty(this._lastServerTurn, r);
-    this._targetSubTurn = (t + 1) * this._gameArena.getNumberOfSubTurns();
+    this._targetSubTurn = (lastServerTurn + 1) * this._gameArena.getNumberOfSubTurns();
     if (a) {
       this._currentSubTurn = this._targetSubTurn - this._gameArena.getNumberOfSubTurns();
       this._timeSinceLastUpdate = this._gameArena.getExtension().getPulseInterval();
@@ -704,8 +726,8 @@ var SnowWarEngine = class SnowWarEngine extends Component {
     if (this._gamePromoted || this._gamesPlayed !== 0) return;
     this._gamePromoted = true;
     let t = (this._configuration?.getInteger("new.identity", 0) ?? 0) > 0;
-    let r = this._configuration?.getProperty("new.user.wing") ?? "";
-    if (!(t && r !== NewUserPromoTypeEnum.GAME)) {
+    let property = this._configuration?.getProperty("new.user.wing") ?? "";
+    if (!(t && property !== NewUserPromoTypeEnum.GAME)) {
       this._habboHelp?.showWelcomeScreen(
         HabboToolbarIconEnum.GAMES,
         "snowwar.promotion",
@@ -725,12 +747,16 @@ var SnowWarEngine = class SnowWarEngine extends Component {
       this._gameArenaView.update(t, this._gameArena.subturn === 0);
     }
     this._timeSinceLastUpdate += t;
-    let r = this._gameArena.getExtension().getPulseInterval();
-    if (!this._waitingForFullStatus && this._timeSinceLastUpdate > r && this._currentSubTurn < this._targetSubTurn) {
+    let pulseInterval = this._gameArena.getExtension().getPulseInterval();
+    if (
+      !this._waitingForFullStatus &&
+      this._timeSinceLastUpdate > pulseInterval &&
+      this._currentSubTurn < this._targetSubTurn
+    ) {
       this._gameArena.pulse();
-      this._timeSinceLastUpdate -= r;
+      this._timeSinceLastUpdate -= pulseInterval;
       this._currentSubTurn++;
-      if (this._timeSinceLastUpdate > r) {
+      if (this._timeSinceLastUpdate > pulseInterval) {
         this._timeSinceLastUpdate = 0;
       }
       let a = this._targetSubTurn - this._currentSubTurn;
@@ -743,11 +769,11 @@ var SnowWarEngine = class SnowWarEngine extends Component {
       }
       if (this._currentSubTurn % this._gameArena.getNumberOfSubTurns() === 0) {
         let s = this._gameArena.getTurnNumber() - 1;
-        let o = this._gameArena.getCheckSum(s);
-        let d = this._serverChecksums.getValue(s);
+        let checkSum = this._gameArena.getCheckSum(s);
+        let value = this._serverChecksums.getValue(s);
         this.checkGhostLocation(s);
         let c = s < this._lastServerTurn - 3;
-        let f = d != null && o != null && d !== o;
+        let f = value != null && checkSum != null && value !== checkSum;
         let l = 0;
         let b = 0;
         if (c || f || this._forceFullStatusRequest) {
@@ -775,13 +801,18 @@ var SnowWarEngine = class SnowWarEngine extends Component {
     SnowWarEngine._sharedSoundManager?.stopSound(t);
   }
   onAvatarReady = __name((t) => {
-    let r = this._avatarManager;
-    let a = this.context.assets;
-    if (!(a instanceof AssetLibraryCollection) || r == null || a.hasAssetLibrary(this.assets.name)) return;
-    a.addAssetLibrary(this.assets);
-    let s = this.assets.getAssetByName("figure");
-    r.injectFigureData(s?.content ?? null);
-    r.resetAssetManager();
+    let avatarManager = this._avatarManager;
+    let assets = this.context.assets;
+    if (
+      !(assets instanceof AssetLibraryCollection) ||
+      avatarManager == null ||
+      assets.hasAssetLibrary(this.assets.name)
+    )
+      return;
+    assets.addAssetLibrary(this.assets);
+    let assetByName = this.assets.getAssetByName("figure");
+    avatarManager.injectFigureData(assetByName?.content ?? null);
+    avatarManager.resetAssetManager();
   }, "onAvatarReady");
   onRoomObjectsInitialized = __name((t) => {
     if (this._gameArena != null && !this._gameArenaView?.hasPendingFuseObjects) {
@@ -793,8 +824,8 @@ var SnowWarEngine = class SnowWarEngine extends Component {
     this._snowWarAlert = null;
   }, "onAlertClose");
   throwSnowballAtHuman(t, r) {
-    let a = this.getCurrentPlayer();
-    if (a != null && a.canThrowSnowballs() && this._gameArena != null) {
+    let currentPlayer = this.getCurrentPlayer();
+    if (currentPlayer != null && currentPlayer.canThrowSnowballs() && this._gameArena != null) {
       this.send(
         new Game2ThrowSnowballAtHumanMessageComposer(t, r, this._gameArena.getTurnNumber(), this._gameArena.subturn),
       );
@@ -802,8 +833,8 @@ var SnowWarEngine = class SnowWarEngine extends Component {
     }
   }
   throwSnowballAt(t, r, a) {
-    let s = this.getCurrentPlayer();
-    if (s != null && s.canThrowSnowballs() && this._gameArena != null) {
+    let currentPlayer = this.getCurrentPlayer();
+    if (currentPlayer != null && currentPlayer.canThrowSnowballs() && this._gameArena != null) {
       let o = t * Tile.TILE_WIDTH;
       let d = r * Tile.TILE_WIDTH;
       this.send(
@@ -830,16 +861,18 @@ var SnowWarEngine = class SnowWarEngine extends Component {
         return SnowBallGameObject.TRAJECTORY_DEFAULT;
     }
   }
-  walkGhost(t, r, a) {
+  walkGhost(humanGameObject, r, a) {
     if (!this._isGhostEnabled || this._gameArena == null) return;
-    let s = t.posture !== AvatarAction.POSTURE_SNOWWAR_DIE_BACK && t.posture !== AvatarAction.POSTURE_SNOWWAR_DIE_FRONT;
-    let o = this.getGhostPlayer();
-    if (o == null || !s) return;
-    let d = new NewMoveTargetEvent(o, r, a);
+    let s =
+      humanGameObject.posture !== AvatarAction.POSTURE_SNOWWAR_DIE_BACK &&
+      humanGameObject.posture !== AvatarAction.POSTURE_SNOWWAR_DIE_FRONT;
+    let ghostPlayer = this.getGhostPlayer();
+    if (ghostPlayer == null || !s) return;
+    let newMoveTargetEvent = new NewMoveTargetEvent(ghostPlayer, r, a);
     if (this._ghostImmediateEnabled) {
-      d.apply(this._gameArena.getCurrentStage());
+      newMoveTargetEvent.apply(this._gameArena.getCurrentStage());
     } else {
-      this._gameArena.addGameEvent(this._gameArena.getTurnNumber(), this._gameArena.subturn, d);
+      this._gameArena.addGameEvent(this._gameArena.getTurnNumber(), this._gameArena.subturn, newMoveTargetEvent);
     }
   }
   stopGhost() {
@@ -849,20 +882,21 @@ var SnowWarEngine = class SnowWarEngine extends Component {
   }
   checkGhostLocation(t) {
     if (!this._isGhostEnabled) return;
-    let r = this.getCurrentPlayer();
-    let a = r?.currentLocation ?? null;
-    let s = this.getGhostPlayer();
-    if (a == null || s == null) return;
+    let currentPlayer = this.getCurrentPlayer();
+    let currentLocation = currentPlayer?.currentLocation ?? null;
+    let ghostPlayer = this.getGhostPlayer();
+    if (currentLocation == null || ghostPlayer == null) return;
     let o = false;
     for (
       let d = -SnowWarEngine.GHOST_CHECKSUM_TURNS_TO_CHECK;
-      d < SnowWarEngine.GHOST_CHECKSUM_TURNS_TO_CHECK && ((o = s.isInGhostDistance(t + d, a)), !o);
+      d < SnowWarEngine.GHOST_CHECKSUM_TURNS_TO_CHECK &&
+      ((o = ghostPlayer.isInGhostDistance(t + d, currentLocation)), !o);
       d++
     );
-    s.removeGhostLocation(t - SnowWarEngine.GHOST_CHECKSUM_TURNS_TO_CHECK);
-    if (!o && t > SnowWarEngine.GHOST_CHECKSUM_TURNS_TO_CHECK && r != null) {
-      s.reinitGhost(r);
-      s.addGhostLocation(t);
+    ghostPlayer.removeGhostLocation(t - SnowWarEngine.GHOST_CHECKSUM_TURNS_TO_CHECK);
+    if (!o && t > SnowWarEngine.GHOST_CHECKSUM_TURNS_TO_CHECK && currentPlayer != null) {
+      ghostPlayer.reinitGhost(currentPlayer);
+      ghostPlayer.addGhostLocation(t);
       this._gameArenaView?.showChecksumError(65280);
     }
   }

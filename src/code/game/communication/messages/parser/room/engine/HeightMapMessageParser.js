@@ -53,13 +53,13 @@ var HeightMapMessageParser = class HeightMapMessageParser {
     this._height = 0;
     return true;
   }
-  parse(e) {
-    if (!e) return false;
-    this._width = e.readInteger();
-    let t = e.readInteger();
+  parse(wrapper) {
+    if (!wrapper) return false;
+    this._width = wrapper.readInteger();
+    let t = wrapper.readInteger();
     this._height = t / this._width;
     this._data = new Array(t);
-    for (let r = 0; r < t; r++) this._data[r] = e.readShort();
+    for (let i = 0; i < t; i++) this._data[i] = wrapper.readShort();
     return true;
   }
 };

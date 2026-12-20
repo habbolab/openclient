@@ -68,19 +68,19 @@ var CommunicationUtils = class CommunicationUtils {
   static readSOLNumber(e, t = null) {
     return Number.parseFloat(String(CommunicationUtils.readSOLProperty(e, t) ?? ""));
   }
-  static decodeFromBitmap(e) {
-    let r = new FlashPoint(4, 39);
-    let a = new FlashPoint(80, 30);
+  static decodeFromBitmap(bitmapData) {
+    let flashPoint = new FlashPoint(4, 39);
+    let flashPoint2 = new FlashPoint(80, 30);
     let s = "";
     let o = 0;
     let d = 0;
     let c = 0;
-    for (let f = r.y; f < r.y + a.y; f++) {
-      for (let l = r.x; l < r.x + a.x; l++) {
-        let b = e.getPixel32(l, f + c);
-        let _ = [(b >>> 24) & 255, (b >>> 16) & 255, (b >>> 8) & 255, b & 255];
-        for (let u = 1; u < 4; u++) {
-          let p = (_[u] ?? 0) & 1;
+    for (let i = flashPoint.y; i < flashPoint.y + flashPoint2.y; i++) {
+      for (let j = flashPoint.x; j < flashPoint.x + flashPoint2.x; j++) {
+        let pixel32 = bitmapData.getPixel32(j, i + c);
+        let _ = [(pixel32 >>> 24) & 255, (pixel32 >>> 16) & 255, (pixel32 >>> 8) & 255, pixel32 & 255];
+        for (let k = 1; k < 4; k++) {
+          let p = (_[k] ?? 0) & 1;
           d |= p << (7 - o);
           if (o === 7) {
             s += String.fromCharCode(d);
@@ -90,7 +90,7 @@ var CommunicationUtils = class CommunicationUtils {
             o++;
           }
         }
-        if (l % 2 === 0) {
+        if (j % 2 === 0) {
           c++;
         }
       }
@@ -101,8 +101,8 @@ var CommunicationUtils = class CommunicationUtils {
   static xor(e, t) {
     let r = "";
     let a = 0;
-    for (let s = 0; s < e.length; s++) {
-      let o = e.charCodeAt(s);
+    for (let i = 0; i < e.length; i++) {
+      let o = e.charCodeAt(i);
       r += String.fromCharCode(o ^ t.charCodeAt(a));
       a++;
       if (a === t.length) {
@@ -118,7 +118,7 @@ var CommunicationUtils = class CommunicationUtils {
         typeof navigator < "u" && navigator.plugins != null
           ? Array.from(navigator.plugins, (_) => _.name || _.filename || "").join(",")
           : "";
-      let r = Capabilities.serverString;
+      let serverString = Capabilities.serverString;
       let a = String(new Date().getTimezoneOffset());
       let s = FlashFont.enumerateFonts(true);
       let o = [];
@@ -127,22 +127,22 @@ var CommunicationUtils = class CommunicationUtils {
           o.push(_.fontName);
         }
       let d = o.join(",");
-      let c = `${e}#${r}#${a}#${t}#${d}`;
-      let f = new ByteArray();
-      let l = new MD5();
+      let c = `${e}#${serverString}#${a}#${t}#${d}`;
+      let byteArray = new ByteArray();
+      let md5 = new MD5();
       let b = "";
-      f.writeUTFBytes(c);
-      b = Hex.fromArray(l.hash(f), false);
+      byteArray.writeUTFBytes(c);
+      b = Hex.fromArray(md5.hash(byteArray), false);
       return t.length === 0 ? `~${b}` : b;
     } catch {}
     return "";
   }
   static generateRandomHexString(e = 16) {
     let t = Math.max(1, Math.ceil(e / 2));
-    let r = new Uint8Array(t);
-    if (typeof crypto < "u" && typeof crypto.getRandomValues == "function") crypto.getRandomValues(r);
-    else for (let a = 0; a < r.length; a++) r[a] = Math.floor(Math.random() * 256);
-    return Array.from(r, (a) => a.toString(16).padStart(2, "0"))
+    let uint8Array = new Uint8Array(t);
+    if (typeof crypto < "u" && typeof crypto.getRandomValues == "function") crypto.getRandomValues(uint8Array);
+    else for (let i = 0; i < uint8Array.length; i++) uint8Array[i] = Math.floor(Math.random() * 256);
+    return Array.from(uint8Array, (a) => a.toString(16).padStart(2, "0"))
       .join("")
       .slice(0, e);
   }
@@ -152,8 +152,8 @@ var CommunicationUtils = class CommunicationUtils {
   static readSOLData() {
     try {
       if (typeof localStorage > "u") return {};
-      let e = localStorage.getItem(CommunicationUtils.SOL_ID);
-      return e == null || e.length === 0 ? {} : (JSON.parse(e) ?? {});
+      let item = localStorage.getItem(CommunicationUtils.SOL_ID);
+      return item == null || item.length === 0 ? {} : (JSON.parse(item) ?? {});
     } catch {
       return {};
     }

@@ -2,10 +2,10 @@ var UpdateableExtraInfoListItem = class extends ExtraInfoListItem {
   static {
     __name(this, "UpdateableExtraInfoListItem");
   }
-  constructor(e, t, r, a = ExtraInfoListItem.ALIGN_TOP, s = false) {
-    super(e, t, r, a, s);
+  constructor(bundlePurchaseExtraInfoWidget, t, extraInfoItemData, a = ExtraInfoListItem.ALIGN_TOP, s = false) {
+    super(bundlePurchaseExtraInfoWidget, t, extraInfoItemData, a, s);
   }
-  update(e) {
-    this.data = e;
+  update(data) {
+    this.data = data;
   }
 };

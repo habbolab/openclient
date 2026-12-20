@@ -8,15 +8,15 @@ var GiftWrappingConfiguration = class {
   _boxTypes = [];
   _ribbonTypes = [];
   _defaultStuffTypes = [];
-  constructor(e) {
-    let t = e?.getParser() ?? null;
-    if (t != null) {
-      this._isEnabled = t.isWrappingEnabled;
-      this._price = t.wrappingPrice;
-      this._stuffTypes = t.stuffTypes;
-      this._boxTypes = t.boxTypes;
-      this._ribbonTypes = t.ribbonTypes;
-      this._defaultStuffTypes = t.defaultStuffTypes;
+  constructor(giftWrappingConfigurationEvent) {
+    let parser = giftWrappingConfigurationEvent?.getParser() ?? null;
+    if (parser != null) {
+      this._isEnabled = parser.isWrappingEnabled;
+      this._price = parser.wrappingPrice;
+      this._stuffTypes = parser.stuffTypes;
+      this._boxTypes = parser.boxTypes;
+      this._ribbonTypes = parser.ribbonTypes;
+      this._defaultStuffTypes = parser.defaultStuffTypes;
     }
   }
   get isEnabled() {

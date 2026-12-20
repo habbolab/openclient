@@ -21,8 +21,8 @@ var LoadingIcon = class LoadingIcon {
   get disposed() {
     return this._timer == null;
   }
-  setVisible(e, t) {
-    this._icon = e;
+  setVisible(icon, t) {
+    this._icon = icon;
     if (this._icon != null) {
       this._icon.visible = t;
       if (t) {

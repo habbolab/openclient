@@ -13,9 +13,9 @@ var ReputationMessageParser = class {
   flush() {
     return true;
   }
-  parse(e) {
-    this._reputation = e.readInteger();
-    this._reputationLevel = e.readInteger();
+  parse(wrapper) {
+    this._reputation = wrapper.readInteger();
+    this._reputationLevel = wrapper.readInteger();
     return true;
   }
 };

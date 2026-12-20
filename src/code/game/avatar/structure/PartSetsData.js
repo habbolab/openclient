@@ -20,18 +20,18 @@ var PartSetsData = class {
       this._activePartSets.set(getXmlAttribute(r, "id"), new ActivePartSet(r));
     return false;
   }
-  getActiveParts(e) {
-    return this._activePartSets.get(e.activePartSet)?.parts ?? [];
+  getActiveParts(actionDefinition) {
+    return this._activePartSets.get(actionDefinition.activePartSet)?.parts ?? [];
   }
   getPartDefinition(e) {
     return this._parts.get(e) ?? null;
   }
   addPartDefinition(e) {
-    let t = getXmlAttribute(e, "set-type");
-    if (!this._parts.has(t)) {
-      this._parts.set(t, new PartDefinition(e));
+    let xmlAttribute = getXmlAttribute(e, "set-type");
+    if (!this._parts.has(xmlAttribute)) {
+      this._parts.set(xmlAttribute, new PartDefinition(e));
     }
-    return this._parts.get(t);
+    return this._parts.get(xmlAttribute);
   }
   get parts() {
     return this._parts;
@@ -39,7 +39,7 @@ var PartSetsData = class {
   get activePartSets() {
     return this._activePartSets;
   }
-  getActivePartSet(e) {
-    return this._activePartSets.get(e.activePartSet) ?? null;
+  getActivePartSet(actionDefinition) {
+    return this._activePartSets.get(actionDefinition.activePartSet) ?? null;
   }
 };

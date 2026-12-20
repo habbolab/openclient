@@ -1,17 +1,30 @@
 var RoomSpriteMouseEvent = class {
-  constructor(e, t, r, a, s, o, d = 0, c = 0, f = false, l = false, b = false, _ = false) {
-    this.type = e;
-    this.eventId = t;
-    this.canvasId = r;
-    this.spriteTag = a;
-    this.screenX = s;
-    this.screenY = o;
-    this.localX = d;
-    this.localY = c;
-    this.ctrlKey = f;
-    this.altKey = l;
-    this.shiftKey = b;
-    this.buttonDown = _;
+  constructor(
+    type,
+    eventId,
+    canvasId,
+    spriteTag,
+    screenX,
+    screenY,
+    localX = 0,
+    localY = 0,
+    ctrlKey = false,
+    altKey = false,
+    shiftKey = false,
+    buttonDown = false,
+  ) {
+    this.type = type;
+    this.eventId = eventId;
+    this.canvasId = canvasId;
+    this.spriteTag = spriteTag;
+    this.screenX = screenX;
+    this.screenY = screenY;
+    this.localX = localX;
+    this.localY = localY;
+    this.ctrlKey = ctrlKey;
+    this.altKey = altKey;
+    this.shiftKey = shiftKey;
+    this.buttonDown = buttonDown;
   }
   static {
     __name(this, "RoomSpriteMouseEvent");

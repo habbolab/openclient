@@ -50,8 +50,8 @@ var TriggerConfs = class {
   getElementByCode(e) {
     return this.getByCode(e);
   }
-  acceptTriggerable(e) {
-    return e instanceof TriggerDefinition;
+  acceptTriggerable(triggerable) {
+    return triggerable instanceof TriggerDefinition;
   }
   getKey() {
     return "trigger";

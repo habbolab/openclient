@@ -25,9 +25,9 @@ var BodyView = class BodyView extends CategoryBaseView {
     this.updateGenderTab();
   }
   getWindowContainer() {
-    let e = super.getWindowContainer();
+    let windowContainer = super.getWindowContainer();
     this.updateGenderTab();
-    return e;
+    return windowContainer;
   }
   switchCategory(e) {
     this.updateGenderTab();

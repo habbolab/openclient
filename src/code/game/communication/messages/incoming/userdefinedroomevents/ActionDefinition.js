@@ -2,16 +2,16 @@ var ActionDefinition = class extends Triggerable {
   static {
     __name(this, "ActionDefinition");
   }
-  constructor(e) {
-    super(e);
+  constructor(wrapper) {
+    super(wrapper);
   }
-  readDefinitionSpecifics(e) {
-    this._delayInPulses = e.readInteger();
+  readDefinitionSpecifics(wrapper) {
+    this._delayInPulses = wrapper.readInteger();
   }
   get delayInPulses() {
     return this._delayInPulses;
   }
-  set delayInPulses(e) {
-    this._delayInPulses = e;
+  set delayInPulses(delayInPulses) {
+    this._delayInPulses = delayInPulses;
   }
 };

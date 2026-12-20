@@ -11,20 +11,23 @@ var RemoveVariable = class RemoveVariable extends DefaultActionType {
   get inputMode() {
     return DefaultActionType.INPUTS_TYPE_UI_BUILDER;
   }
-  buildInputs(e, t, r) {
-    let a = new SourceTypeSelectorParam(this.mergedSourceOptions(0), this.createSourceTypeListener(0));
-    this._picker = e.createVariablePicker(RemoveVariable.variableSelectionFilter);
-    this._section1 = e.createSection(
+  buildInputs(presetManager, wiredStyle, wiredUIBuilder) {
+    let sourceTypeSelectorParam = new SourceTypeSelectorParam(
+      this.mergedSourceOptions(0),
+      this.createSourceTypeListener(0),
+    );
+    this._picker = presetManager.createVariablePicker(RemoveVariable.variableSelectionFilter);
+    this._section1 = presetManager.createSection(
       this.loc("wiredfurni.params.variables.variable_selection"),
       this._picker,
-      new SectionParam(a),
+      new SectionParam(sourceTypeSelectorParam),
     );
-    r.addElements(this._section1);
+    wiredUIBuilder.addElements(this._section1);
   }
-  onEditStart(e) {
-    let t = e.variableIds[0] ?? WiredVariable.NO_VARIABLE_ID;
-    this._variableTarget = e.intParams[0] ?? 0;
-    this._picker.init(e.wiredContext.roomVariablesList, t, this._variableTarget);
+  onEditStart(triggerable) {
+    let t = triggerable.variableIds[0] ?? WiredVariable.NO_VARIABLE_ID;
+    this._variableTarget = triggerable.intParams[0] ?? 0;
+    this._picker.init(triggerable.wiredContext.roomVariablesList, t, this._variableTarget);
   }
   onEditInitialized() {
     this._section1.getSourceTypeSelector().select(this._variableTarget);
@@ -41,8 +44,8 @@ var RemoveVariable = class RemoveVariable extends DefaultActionType {
   mergedSelections() {
     return [[0, 0]];
   }
-  setMergedType(e, t) {
-    this._variableTarget = t;
+  setMergedType(e, variableTarget) {
+    this._variableTarget = variableTarget;
     this._picker.variableTarget = this._variableTarget;
   }
   getMergedType(e) {
@@ -60,7 +63,7 @@ var RemoveVariable = class RemoveVariable extends DefaultActionType {
   get forceHidePickFurniInstructions() {
     return true;
   }
-  static variableSelectionFilter(e) {
-    return e.canCreateAndDelete;
+  static variableSelectionFilter(wiredVariable) {
+    return wiredVariable.canCreateAndDelete;
   }
 };

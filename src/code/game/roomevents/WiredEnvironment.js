@@ -20,12 +20,12 @@ var WiredEnvironment = class WiredEnvironment {
   _clickSettingsIgnored = false;
   _hideClickSettingsTimeout = null;
   _messageEventsRegistered = false;
-  constructor(e) {
-    this._events = e;
+  constructor(events) {
+    this._events = events;
     this._messageEvents = [
-      new WiredEnvironmentMessageEvent((t) => this.onWiredEnvironmentEvent(t)),
-      new WiredClickUserResponseEvent((t) => this.onWiredClickUserResponseEvent(t)),
-      new WiredClickSettingsMessageEvent((t) => this.onWiredClickSettingsEvent(t)),
+      new WiredEnvironmentMessageEvent((event) => this.onWiredEnvironmentEvent(event)),
+      new WiredClickUserResponseEvent((event) => this.onWiredClickUserResponseEvent(event)),
+      new WiredClickSettingsMessageEvent((event) => this.onWiredClickSettingsEvent(event)),
     ];
     this.registerMessageEvents();
   }
@@ -46,14 +46,14 @@ var WiredEnvironment = class WiredEnvironment {
   }
   leaveRoom() {
     this._r99d7d92a62de34.length = 0;
-    let e = this._clickSettingsIgnored;
+    let clickSettingsIgnored = this._clickSettingsIgnored;
     this.hideClickSettingsIfInactive();
     this._clickSettingsIgnored = false;
     this.clearHideClickSettingsTimeout();
     if (
       this._clickUserOption !== WiredEnvironment.CLICK_USER_DEFAULT ||
       this._clickFurniOption !== WiredEnvironment.CLICK_FURNI_DEFAULT ||
-      e
+      clickSettingsIgnored
     ) {
       this._clickUserOption = WiredEnvironment.CLICK_USER_DEFAULT;
       this._clickFurniOption = WiredEnvironment.CLICK_FURNI_DEFAULT;
@@ -94,16 +94,16 @@ var WiredEnvironment = class WiredEnvironment {
     }
   }
   onWiredClickSettingsEvent = __name((e) => {
-    let t = e.getParser();
-    let r = this._clickUserOption !== t.userOption || this._clickFurniOption !== t.furniOption;
+    let parser = e.getParser();
+    let r = this._clickUserOption !== parser.userOption || this._clickFurniOption !== parser.furniOption;
     if (this._clickSettingsIgnored && !this._events.wiredMenu.hasWritePermission) {
       this._clickSettingsIgnored = false;
       r = true;
       this.hideClickSettingsIfInactive();
     }
     if (!r) return;
-    this._clickUserOption = t.userOption;
-    this._clickFurniOption = t.furniOption;
+    this._clickUserOption = parser.userOption;
+    this._clickFurniOption = parser.furniOption;
     let a = this.hasActiveClickSettings();
     if (!a) {
       this.clearHideClickSettingsTimeout();
@@ -131,8 +131,8 @@ var WiredEnvironment = class WiredEnvironment {
     this._hideClickSettingsTimeout = null;
     !this.hasActiveClickSettings() && ((this._clickSettingsIgnored = false), this.hideClickSettingsIfInactive());
   }
-  onToggleClickSettingsNotification = __name((e) => {
-    this._clickSettingsIgnored = e;
+  onToggleClickSettingsNotification = __name((clickSettingsIgnored) => {
+    this._clickSettingsIgnored = clickSettingsIgnored;
     if (this._clickSettingsIgnored) {
       this.applyClickSettings(WiredEnvironment.CLICK_USER_DEFAULT, WiredEnvironment.CLICK_FURNI_DEFAULT);
       return;
@@ -162,22 +162,22 @@ var WiredEnvironment = class WiredEnvironment {
     this._events?.notifications.removeNotificationById(WiredEnvironment.CLICK_SETTINGS_NOTIFICATION_TOGGLE_ID);
   }
   onWiredEnvironmentEvent = __name((e) => {
-    let t = e.getParser();
-    this._hasClickUserWired = t.hasClickUserWired;
-    this._r99d7d92a62de34 = t._rc6e41dd9c81a9d ?? [];
-    this._achievements = t._rc1d7f530634a86 ?? [];
+    let parser = e.getParser();
+    this._hasClickUserWired = parser.hasClickUserWired;
+    this._r99d7d92a62de34 = parser._rc6e41dd9c81a9d ?? [];
+    this._achievements = parser._rc1d7f530634a86 ?? [];
     this._events.events.dispatchEvent?.(
       new WiredAchievementsUpdatedEvent(WiredAchievementsUpdatedEvent.WIRED_ACHIEVEMENTS_UPDATED, this._achievements),
     );
   }, "onWiredEnvironmentEvent");
   onWiredClickUserResponseEvent = __name((e) => {
-    let t = e.getParser();
+    let parser = e.getParser();
     this._events.events.dispatchEvent?.(
       new WiredUserClickHandledEvent(
         WiredUserClickHandledEvent.WIRED_USER_CLICK_HANDLED,
-        t.index,
-        t.openMenu,
-        t.menu ?? [],
+        parser.index,
+        parser.openMenu,
+        parser.menu ?? [],
       ),
     );
   }, "onWiredClickUserResponseEvent");

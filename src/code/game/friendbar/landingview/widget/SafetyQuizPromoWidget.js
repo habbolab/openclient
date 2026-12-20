@@ -1,6 +1,6 @@
 var SafetyQuizPromoWidget = class {
-  constructor(e) {
-    this._landingView = e;
+  constructor(landingView) {
+    this._landingView = landingView;
   }
   static {
     __name(this, "SafetyQuizPromoWidget");
@@ -14,9 +14,9 @@ var SafetyQuizPromoWidget = class {
   }
   refresh() {
     if (this._container != null) {
-      let t = this._container.findChildByName("avatar")?.widget;
-      if (t != null) {
-        t.figure = this._landingView?.sessionDataManager?.figure ?? "";
+      let widget = this._container.findChildByName("avatar")?.widget;
+      if (widget != null) {
+        widget.figure = this._landingView?.sessionDataManager?.figure ?? "";
       }
     }
   }

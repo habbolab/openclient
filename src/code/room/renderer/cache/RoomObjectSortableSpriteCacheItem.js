@@ -18,20 +18,20 @@ var RoomObjectSortableSpriteCacheItem = class {
   dispose() {
     this.setSpriteCount(0);
   }
-  addSprite(e) {
-    this._sprites.push(e);
+  addSprite(sortableSprite) {
+    this._sprites.push(sortableSprite);
   }
   getSprite(e) {
     return this._sprites[e] ?? null;
   }
-  needsUpdate(e, t) {
-    return e !== this._updateId1 || t !== this._updateId2
-      ? ((this._updateId1 = e), (this._updateId2 = t), true)
+  needsUpdate(updateId1, updateId2) {
+    return updateId1 !== this._updateId1 || updateId2 !== this._updateId2
+      ? ((this._updateId1 = updateId1), (this._updateId2 = updateId2), true)
       : false;
   }
   setSpriteCount(e) {
     if (e < this._sprites.length) {
-      for (let t = e; t < this._sprites.length; t++) this._sprites[t]?.dispose();
+      for (let i = e; i < this._sprites.length; i++) this._sprites[i]?.dispose();
       this._sprites.splice(e, this._sprites.length - e);
     }
     this._isEmpty = this._sprites.length === 0;

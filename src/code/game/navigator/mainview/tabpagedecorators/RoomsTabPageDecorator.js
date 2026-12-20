@@ -1,6 +1,6 @@
 var RoomsTabPageDecorator = class {
-  constructor(e) {
-    this._navigator = e;
+  constructor(navigator) {
+    this._navigator = navigator;
   }
   static {
     __name(this, "RoomsTabPageDecorator");
@@ -8,14 +8,14 @@ var RoomsTabPageDecorator = class {
   _filter = null;
   _personalizedNavigatorEnabled = false;
   refreshCustomContent(e) {
-    let t = e.getChildByName("rooms_header");
-    if (t != null) {
+    let childByName = e.getChildByName("rooms_header");
+    if (childByName != null) {
       if (this._filter == null || this._filter.disposed) {
-        this._filter = t.findChildByName("roomCtgFilter");
+        this._filter = childByName.findChildByName("roomCtgFilter");
         this.prepareRoomCategories();
         this._filter?.addEventListener(WindowEvent.WINDOW_EVENT_SELECTED, this.onFilterSelected);
       }
-      t.visible = true;
+      childByName.visible = true;
     }
   }
   tabSelected() {

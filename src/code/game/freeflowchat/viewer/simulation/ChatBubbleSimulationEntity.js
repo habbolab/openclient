@@ -16,27 +16,30 @@ var ChatBubbleSimulationEntity = class ChatBubbleSimulationEntity {
   _warpOnNextSync = false;
   _handledCollisions = [];
   _isSpacer = false;
-  constructor(e, t = false) {
-    this._visualization = e;
-    let r = e.overlap;
-    this._x = e.x + (r?.x ?? 0);
-    this._y = e.y + (r?.y ?? 0);
+  constructor(visualization, t = false) {
+    this._visualization = visualization;
+    let overlap = visualization.overlap;
+    this._x = visualization.x + (overlap?.x ?? 0);
+    this._y = visualization.y + (overlap?.y ?? 0);
     this._visualRect.x = this._x;
     this._visualRect.y = this._y;
-    this._visualRect.width = e.width - (r != null ? r.x + r.width : 0);
+    this._visualRect.width = visualization.width - (overlap != null ? overlap.x + overlap.width : 0);
     this._visualRect.height =
-      e.displayedHeight - ChatBubbleSimulationEntity.VISUALIZATION_OVERLAP_VERTICAL - (r != null ? r.y + r.height : 0);
-    if (e.minHeight !== -1) {
-      this._visualRect.height = e.minHeight;
+      visualization.displayedHeight -
+      ChatBubbleSimulationEntity.VISUALIZATION_OVERLAP_VERTICAL -
+      (overlap != null ? overlap.y + overlap.height : 0);
+    if (visualization.minHeight !== -1) {
+      this._visualRect.height = visualization.minHeight;
     }
     if (t) {
       this._collisionRect = new FlashRectangle();
       this._collisionRect.width = this._visualRect.width + 2 * ChatBubbleSimulationEntity.COLLISION_RECT_EXTRA_WIDTH;
-      this._collisionRect.height = e.minHeight !== -1 ? e.minHeight : this._visualRect.height / 2;
+      this._collisionRect.height =
+        visualization.minHeight !== -1 ? visualization.minHeight : this._visualRect.height / 2;
       this._collisionRect.x = this._visualRect.x - ChatBubbleSimulationEntity.COLLISION_RECT_EXTRA_WIDTH;
       this._collisionRect.y = this._visualRect.y;
     }
-    this._lastScrolledUserPositionX = e.scrolledUserPositionX;
+    this._lastScrolledUserPositionX = visualization.scrolledUserPositionX;
   }
   dispose() {
     if (this._isSpacer) {
@@ -83,9 +86,9 @@ var ChatBubbleSimulationEntity = class ChatBubbleSimulationEntity {
     return this._x + this._visualRect.width / 2;
   }
   initializePosition(e, t) {
-    let r = this._visualization?.overlap;
-    this._x = e + (r?.x ?? 0);
-    this._y = t + (r?.y ?? 0);
+    let overlap = this._visualization?.overlap;
+    this._x = e + (overlap?.x ?? 0);
+    this._y = t + (overlap?.y ?? 0);
     this._visualRect.x = this._x;
     this._visualRect.y = this._y;
     if (this._collisionRect != null) {
@@ -96,11 +99,11 @@ var ChatBubbleSimulationEntity = class ChatBubbleSimulationEntity {
   addHorizontalImpulse(e) {
     this._horizontalImpulse += e;
   }
-  addCollisionHandled(e) {
-    this._handledCollisions.push(e);
+  addCollisionHandled(chatBubbleSimulationEntity) {
+    this._handledCollisions.push(chatBubbleSimulationEntity);
   }
-  hasCollidedWith(e) {
-    return this._handledCollisions.includes(e);
+  hasCollidedWith(chatBubbleSimulationEntity) {
+    return this._handledCollisions.includes(chatBubbleSimulationEntity);
   }
   addVerticalImpulse(e) {
     this._verticalImpulse += e;
@@ -116,11 +119,11 @@ var ChatBubbleSimulationEntity = class ChatBubbleSimulationEntity {
   }
   syncToVisualization(e = false) {
     if (this._visualization == null) return;
-    let t = this._visualization.overlap;
+    let overlap = this._visualization.overlap;
     e = e || this._warpOnNextSync;
     this._warpOnNextSync = false;
-    let r = Math.trunc(this._x - (t?.x ?? 0));
-    let a = Math.trunc(this._y - (t?.y ?? 0));
+    let r = Math.trunc(this._x - (overlap?.x ?? 0));
+    let a = Math.trunc(this._y - (overlap?.y ?? 0));
     if (e) {
       this._visualization.warpTo(r, a);
     } else {
@@ -129,15 +132,15 @@ var ChatBubbleSimulationEntity = class ChatBubbleSimulationEntity {
   }
   syncToUserScreenPosition() {
     if (this._visualization == null) return;
-    let e = this._visualization.scrolledUserPositionX;
-    let t = e - this._lastScrolledUserPositionX;
+    let scrolledUserPositionX = this._visualization.scrolledUserPositionX;
+    let t = scrolledUserPositionX - this._lastScrolledUserPositionX;
     if (t !== 0) {
       this._x += t;
       this._visualRect.x += t;
       if (this._collisionRect != null) {
         this._collisionRect.x += t;
       }
-      this._lastScrolledUserPositionX = e;
+      this._lastScrolledUserPositionX = scrolledUserPositionX;
       this._warpOnNextSync = true;
     }
   }
@@ -163,17 +166,19 @@ var ChatBubbleSimulationEntity = class ChatBubbleSimulationEntity {
   get isSpacer() {
     return this._isSpacer;
   }
-  set isSpacer(e) {
-    this._isSpacer = e;
+  set isSpacer(isSpacer) {
+    this._isSpacer = isSpacer;
   }
-  intersectsWith(e) {
+  intersectsWith(chatBubbleSimulationEntity) {
     return this._collisionRect != null
-      ? this._visualRect.intersects(e._visualRect) || this._collisionRect.intersects(e.wideRect)
-      : e._collisionRect != null
-        ? this._visualRect.intersects(e._visualRect) || this._visualRect.intersects(e._collisionRect)
-        : this._visualRect.intersects(e._visualRect);
+      ? this._visualRect.intersects(chatBubbleSimulationEntity._visualRect) ||
+          this._collisionRect.intersects(chatBubbleSimulationEntity.wideRect)
+      : chatBubbleSimulationEntity._collisionRect != null
+        ? this._visualRect.intersects(chatBubbleSimulationEntity._visualRect) ||
+          this._visualRect.intersects(chatBubbleSimulationEntity._collisionRect)
+        : this._visualRect.intersects(chatBubbleSimulationEntity._visualRect);
   }
-  visualIntertersectsWith(e) {
-    return this._visualRect.intersects(e._visualRect);
+  visualIntertersectsWith(chatBubbleSimulationEntity) {
+    return this._visualRect.intersects(chatBubbleSimulationEntity._visualRect);
   }
 };

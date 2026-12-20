@@ -21,8 +21,8 @@ var HabboGameManager = class extends Component {
   _gameCenterEnabledForStaff = false;
   _isHotelClosed = false;
   _activeGame = -1;
-  constructor(e, t = 0, r = null) {
-    super(e, t, r);
+  constructor(e, t = 0, assetLibraryCollection = null) {
+    super(e, t, assetLibraryCollection);
     this.queueInterface(new IIDHabboWindowManager(), this.onWindowManagerReady);
     this.queueInterface(new IIDHabboCommunicationManager(), this.onHabboCommunicationReady);
     this.queueInterface(new IIDHabboConfigurationManager(), this.onConfigurationReady);
@@ -37,7 +37,7 @@ var HabboGameManager = class extends Component {
     this.queueInterface(new IIDHabboHelp(), this.onHabboHelpReady);
     this.queueInterface(new IIDHabboInventory(), this.onHabboInventory);
     this.queueInterface(new IIDHabboNavigator(), this.onHabboNavigator);
-    this._snowWarEngine = new SnowWarEngine(this, e, 0, r);
+    this._snowWarEngine = new SnowWarEngine(this, e, 0, assetLibraryCollection);
   }
   dispose() {
     if (!this.disposed) {
@@ -131,8 +131,8 @@ var HabboGameManager = class extends Component {
   get isHotelClosed() {
     return this._isHotelClosed;
   }
-  set hotelClosed(e) {
-    this._isHotelClosed = e;
+  set hotelClosed(isHotelClosed) {
+    this._isHotelClosed = isHotelClosed;
   }
   initGameDirectoryConnection() {
     this.send(new Game2CheckGameDirectoryStatusMessageComposer());
@@ -153,8 +153,8 @@ var HabboGameManager = class extends Component {
   forceFullStatusRequest() {
     this._snowWarEngine?.forceFullStatusRequest();
   }
-  handleClickOnTile(e) {
-    this._snowWarEngine?.handleClickOnTile(e);
+  handleClickOnTile(roomObjectTileMouseEvent) {
+    this._snowWarEngine?.handleClickOnTile(roomObjectTileMouseEvent);
   }
   handleClickOnHuman(e, t, r) {
     this._snowWarEngine?.handleClickOnHuman(e, t, r);
@@ -162,17 +162,17 @@ var HabboGameManager = class extends Component {
   handleMouseOverOnHuman(e, t, r) {
     this._snowWarEngine?.handleMouseOverOnHuman(e, t, r);
   }
-  send(e) {
-    this._communication?.connection?.send(e);
+  send(messageComposer) {
+    this._communication?.connection?.send(messageComposer);
   }
-  onWindowManagerReady = __name((e = null, t = null) => {
-    this._windowManager = t;
+  onWindowManagerReady = __name((e = null, windowManager = null) => {
+    this._windowManager = windowManager;
     if (this._windowManager != null) {
       SnowWarWindowUtils.init(this.assets, this._windowManager);
     }
   }, "onWindowManagerReady");
-  onHabboCommunicationReady = __name((e = null, t = null) => {
-    this._communication = t;
+  onHabboCommunicationReady = __name((e = null, communication = null) => {
+    this._communication = communication;
     if (this._communication != null) {
       this._incomingMessages = new GameIncomingMessages(this);
     }
@@ -181,46 +181,46 @@ var HabboGameManager = class extends Component {
     this._gameCenterEnabled = this.getBoolean("game.center.enabled");
     this._gameCenterEnabledForStaff = this.getBoolean("game.center.enabled.forStaff");
   }, "onConfigurationReady");
-  onLocalizationManagerReady = __name((e = null, t = null) => {
-    this._localization = t;
+  onLocalizationManagerReady = __name((e = null, localization = null) => {
+    this._localization = localization;
   }, "onLocalizationManagerReady");
-  onSessionDataManagerReady = __name((e = null, t = null) => {
-    this._sessionDataManager = t;
+  onSessionDataManagerReady = __name((e = null, sessionDataManager = null) => {
+    this._sessionDataManager = sessionDataManager;
   }, "onSessionDataManagerReady");
-  onRoomSessionManagerReady = __name((e = null, t = null) => {
-    this._roomSessionManager = t;
+  onRoomSessionManagerReady = __name((e = null, roomSessionManager = null) => {
+    this._roomSessionManager = roomSessionManager;
   }, "onRoomSessionManagerReady");
-  onAvatarRenderedReady = __name((e = null, t = null) => {
-    this._avatarManager = t;
+  onAvatarRenderedReady = __name((e = null, avatarManager = null) => {
+    this._avatarManager = avatarManager;
   }, "onAvatarRenderedReady");
-  onToolbarReady = __name((e = null, t = null) => {
-    this._toolbar = t;
+  onToolbarReady = __name((e = null, toolbar = null) => {
+    this._toolbar = toolbar;
     this._toolbar?.events.addEventListener?.(HabboToolbarEvent.TOOLBAR_CLICK, this.onToolbarClick);
   }, "onToolbarReady");
-  onCatalogReady = __name((e = null, t = null) => {
-    this._catalog = t;
+  onCatalogReady = __name((e = null, catalog = null) => {
+    this._catalog = catalog;
   }, "onCatalogReady");
-  onLandingViewReady = __name((e = null, t = null) => {
+  onLandingViewReady = __name((e = null, landingView = null) => {
     if (!this.disposed) {
-      this._landingView = t;
+      this._landingView = landingView;
     }
   }, "onLandingViewReady");
-  onRoomEngineReady = __name((e = null, t = null) => {
-    this._roomEngine = t;
+  onRoomEngineReady = __name((e = null, roomEngine = null) => {
+    this._roomEngine = roomEngine;
   }, "onRoomEngineReady");
-  onHabboHelpReady = __name((e = null, t = null) => {
+  onHabboHelpReady = __name((e = null, habboHelp = null) => {
     if (!this.disposed) {
-      this._habboHelp = t;
+      this._habboHelp = habboHelp;
     }
   }, "onHabboHelpReady");
-  onHabboInventory = __name((e = null, t = null) => {
+  onHabboInventory = __name((e = null, inventory = null) => {
     if (!this.disposed) {
-      this._inventory = t;
+      this._inventory = inventory;
     }
   }, "onHabboInventory");
-  onHabboNavigator = __name((e = null, t = null) => {
+  onHabboNavigator = __name((e = null, navigator = null) => {
     if (!this.disposed) {
-      this._navigator = t;
+      this._navigator = navigator;
     }
   }, "onHabboNavigator");
   onToolbarClick = __name((e) => {

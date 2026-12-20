@@ -1,12 +1,12 @@
-function parseWornCollectibles(i) {
-  let e = i.readString();
-  let t = i.readInteger();
+function parseWornCollectibles(wrapper) {
+  let e = wrapper.readString();
+  let count = wrapper.readInteger();
   let r = [];
-  for (let a = 0; a < t; a++)
+  for (let i = 0; i < count; i++)
     r.push({
-      collectibleSetId: i.readInteger(),
-      collectibleSerialNumber: i.readInteger(),
-      collectibleSeriesSize: i.readInteger(),
+      collectibleSetId: wrapper.readInteger(),
+      collectibleSerialNumber: wrapper.readInteger(),
+      collectibleSeriesSize: wrapper.readInteger(),
     });
   return { wornFigure: e, wornCollectibles: r };
 }

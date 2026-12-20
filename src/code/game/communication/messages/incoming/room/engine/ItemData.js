@@ -5,9 +5,9 @@ var ItemData = class {
   _id;
   _itemData;
   _state;
-  constructor(e, t) {
+  constructor(e, itemData) {
     this._id = e;
-    this._itemData = t;
+    this._itemData = itemData;
     let r = Number.parseFloat(this._itemData);
     this._state = Number.isNaN(r) ? 0 : Number.parseInt(this._itemData, 10);
   }

@@ -12,17 +12,17 @@ var CommonWidgetSettings = class CommonWidgetSettings {
   _etchingColor = CommonWidgetSettings.ETCHINGCOLOR_DEFAULT;
   _etchingPosition = CommonWidgetSettings.ETCHINGPOSITION_DEFAULT;
   constructor(e) {
-    let t = e.getProperty(CommonWidgetSettings.TEXT_COLOR_PROPERTY);
-    let r = e.getProperty(CommonWidgetSettings.ETCHINGCOLOR_CONFIGURATION_KEY);
-    let a = e.getProperty(CommonWidgetSettings.ETCHINGPOSITION_CONFIGURATION_KEY);
-    if (t !== "") {
-      this._textColor = Number.parseInt(t, 16);
+    let property = e.getProperty(CommonWidgetSettings.TEXT_COLOR_PROPERTY);
+    let property2 = e.getProperty(CommonWidgetSettings.ETCHINGCOLOR_CONFIGURATION_KEY);
+    let property3 = e.getProperty(CommonWidgetSettings.ETCHINGPOSITION_CONFIGURATION_KEY);
+    if (property !== "") {
+      this._textColor = Number.parseInt(property, 16);
     }
-    if (r !== "") {
-      this._etchingColor = Number.parseInt(r, 16);
+    if (property2 !== "") {
+      this._etchingColor = Number.parseInt(property2, 16);
     }
-    if (a !== "") {
-      this._etchingPosition = a;
+    if (property3 !== "") {
+      this._etchingPosition = property3;
     }
   }
   get isTextColorSet() {

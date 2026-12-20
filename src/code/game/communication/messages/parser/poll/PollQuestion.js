@@ -18,55 +18,55 @@ var PollQuestion = class {
   get questionId() {
     return this._questionId;
   }
-  set questionId(e) {
-    this._questionId = e;
+  set questionId(questionId) {
+    this._questionId = questionId;
   }
   get questionType() {
     return this._questionType;
   }
-  set questionType(e) {
-    this._questionType = e;
+  set questionType(questionType) {
+    this._questionType = questionType;
   }
   get sortOrder() {
     return this._sortOrder;
   }
-  set sortOrder(e) {
-    this._sortOrder = e;
+  set sortOrder(sortOrder) {
+    this._sortOrder = sortOrder;
   }
   get questionText() {
     return this._questionText;
   }
-  set questionText(e) {
-    this._questionText = e;
+  set questionText(questionText) {
+    this._questionText = questionText;
   }
   get questionCategory() {
     return this._questionCategory;
   }
-  set questionCategory(e) {
-    this._questionCategory = e;
+  set questionCategory(questionCategory) {
+    this._questionCategory = questionCategory;
   }
   get questionAnswerType() {
     return this._questionAnswerType;
   }
-  set questionAnswerType(e) {
-    this._questionAnswerType = e;
+  set questionAnswerType(questionAnswerType) {
+    this._questionAnswerType = questionAnswerType;
   }
   get questionAnswerCount() {
     return this._questionAnswerCount;
   }
-  set questionAnswerCount(e) {
-    this._questionAnswerCount = e;
+  set questionAnswerCount(questionAnswerCount) {
+    this._questionAnswerCount = questionAnswerCount;
   }
   get children() {
     return this._children;
   }
-  set children(e) {
-    this._children = e;
+  set children(children) {
+    this._children = children;
   }
   get questionChoices() {
     return this._questionChoices;
   }
-  set questionChoices(e) {
-    this._questionChoices = e;
+  set questionChoices(questionChoices) {
+    this._questionChoices = questionChoices;
   }
 };

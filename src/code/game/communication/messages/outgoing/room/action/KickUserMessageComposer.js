@@ -2,8 +2,8 @@ var KickUserMessageComposer = class {
   static {
     __name(this, "KickUserMessageComposer");
   }
-  constructor(e) {
-    this._userId = e;
+  constructor(userId) {
+    this._userId = userId;
   }
   getMessageArray() {
     return [this._userId];

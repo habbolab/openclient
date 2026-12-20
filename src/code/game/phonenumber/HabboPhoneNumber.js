@@ -7,29 +7,29 @@ var HabboPhoneNumber = class extends Component {
   _verificationCodeInputView = null;
   _verificationCodeInputMinimizedView = null;
   _retryEnableTime = 0;
-  constructor(e, t = 0, r = null) {
-    super(e, t, r);
+  constructor(e, t = 0, assetLibraryCollection = null) {
+    super(e, t, assetLibraryCollection);
   }
   get dependencies() {
     return super.dependencies.concat([
       new ComponentDependency(
         new IIDHabboCommunicationManager(),
-        (e) => {
-          this._communicationManager = e;
+        (communicationManager) => {
+          this._communicationManager = communicationManager;
         },
         true,
       ),
-      new ComponentDependency(new IIDSessionDataManager(), (e) => {
-        this._sessionDataManager = e;
+      new ComponentDependency(new IIDSessionDataManager(), (sessionDataManager) => {
+        this._sessionDataManager = sessionDataManager;
       }),
-      new ComponentDependency(new IIDHabboWindowManager(), (e) => {
-        this._windowManager = e;
+      new ComponentDependency(new IIDHabboWindowManager(), (windowManager) => {
+        this._windowManager = windowManager;
       }),
-      new ComponentDependency(new IIDHabboLocalizationManager(), (e) => {
-        this._localizationManager = e;
+      new ComponentDependency(new IIDHabboLocalizationManager(), (localizationManager) => {
+        this._localizationManager = localizationManager;
       }),
-      new ComponentDependency(new IIDHabboToolbar(), (e) => {
-        this._toolbar = e;
+      new ComponentDependency(new IIDHabboToolbar(), (toolbar) => {
+        this._toolbar = toolbar;
       }),
     ]);
   }
@@ -110,8 +110,8 @@ var HabboPhoneNumber = class extends Component {
     return this._retryEnableTime;
   }
   onPhoneNumberResultMessage = __name((e) => {
-    let t = e.getParser();
-    switch (t.resultCode) {
+    let parser = e.getParser();
+    switch (parser.resultCode) {
       case PhoneNumberVerificationStatusEnum.VERIFIED:
         this.destroyCollectView();
         break;
@@ -119,7 +119,7 @@ var HabboPhoneNumber = class extends Component {
       case PhoneNumberVerificationStatusEnum.NON_VERIFIED:
       case PhoneNumberVerificationStatusEnum.TOKEN_SENT:
         this.destroyCollectView();
-        this._retryEnableTime = t.millisToAllowProcessReset + getTimer();
+        this._retryEnableTime = parser.millisToAllowProcessReset + getTimer();
         this.createVerifyView();
         break;
       case PhoneNumberVerificationStatusEnum.ERROR:
@@ -135,51 +135,52 @@ var HabboPhoneNumber = class extends Component {
         }
         this._windowManager?.alert(
           "${generic.alert.title}",
-          "${phone.number.collect.error." + t.resultCode + "}",
+          "${phone.number.collect.error." + parser.resultCode + "}",
           0,
           null,
         );
-        this._phoneNumberCollectView?.handleSubmitFailure(t.resultCode);
+        this._phoneNumberCollectView?.handleSubmitFailure(parser.resultCode);
         break;
     }
   }, "onPhoneNumberResultMessage");
   onVerificationCodeResultMessage = __name((e) => {
-    let t = e.getParser();
-    switch (t.resultCode) {
+    let parser = e.getParser();
+    switch (parser.resultCode) {
       case PhoneNumberVerificationStatusEnum.VERIFIED:
       case PhoneNumberVerificationStatusEnum.OK:
         this.destroyVerifyView();
         break;
       case PhoneNumberVerificationStatusEnum.ERROR:
         if (this._verificationCodeInputMinimizedView == null && this._verificationCodeInputView == null) {
-          this._retryEnableTime = getTimer() + t.millisecondsToAllowProcessReset;
+          this._retryEnableTime = getTimer() + parser.millisecondsToAllowProcessReset;
           this.createVerifyView();
         } else {
           if (this._verificationCodeInputMinimizedView != null) {
             this.setVerifyViewMinimized(false);
           }
         }
-        this._verificationCodeInputView?.handleSubmitFailure(t.resultCode);
+        this._verificationCodeInputView?.handleSubmitFailure(parser.resultCode);
         break;
     }
   }, "onVerificationCodeResultMessage");
   onStateMessage = __name((e) => {
-    let t = e.getParser();
-    let r = t.collectionStatusCode;
-    let a = t.phoneStatusCode;
-    this.context.configuration?.setProperty("phone.collection.status", r.toString());
-    this.context.configuration?.setProperty("phone.verification.status", a.toString());
-    if (r !== PhoneNumberCollectStateEnum.NEVER_AGAIN) {
+    let parser = e.getParser();
+    let collectionStatusCode = parser.collectionStatusCode;
+    let phoneStatusCode = parser.phoneStatusCode;
+    this.context.configuration?.setProperty("phone.collection.status", collectionStatusCode.toString());
+    this.context.configuration?.setProperty("phone.verification.status", phoneStatusCode.toString());
+    if (collectionStatusCode !== PhoneNumberCollectStateEnum.NEVER_AGAIN) {
       if (
-        r === PhoneNumberCollectStateEnum.TOKEN_INPUT &&
-        (a === PhoneNumberVerificationStatusEnum.NON_VERIFIED || a === PhoneNumberVerificationStatusEnum.TOKEN_SENT)
+        collectionStatusCode === PhoneNumberCollectStateEnum.TOKEN_INPUT &&
+        (phoneStatusCode === PhoneNumberVerificationStatusEnum.NON_VERIFIED ||
+          phoneStatusCode === PhoneNumberVerificationStatusEnum.TOKEN_SENT)
       ) {
         this.destroyCollectView();
-        this._retryEnableTime = t.millisecondsToAllowProcessReset + getTimer();
+        this._retryEnableTime = parser.millisecondsToAllowProcessReset + getTimer();
         this.createVerifyView();
         return;
       }
-      switch (a) {
+      switch (phoneStatusCode) {
         case PhoneNumberVerificationStatusEnum.NON_EXISTING:
         case PhoneNumberVerificationStatusEnum.NON_VERIFIED:
           this.createCollectView();

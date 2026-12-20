@@ -28,13 +28,13 @@ var RoomChatInputWidget = class RoomChatInputWidget extends RoomWidgetBase {
   onReleaseTimerCompleteBound = __name((e) => {
     this.onReleaseTimerComplete(e);
   }, "onReleaseTimerCompleteBound");
-  constructor(e, t, r, a, s, o) {
-    super(e, t, r, a);
-    this._roomUi = s;
-    this._desktop = o;
+  constructor(roomWidgetHandler, windowManagerComponent, assetLibraryCollection, localizationManager, roomUi, desktop) {
+    super(roomWidgetHandler, windowManagerComponent, assetLibraryCollection, localizationManager);
+    this._roomUi = roomUi;
+    this._desktop = desktop;
     this._visualization = new RoomChatInputView(this);
-    if (e != null) {
-      e.widget = this;
+    if (roomWidgetHandler != null) {
+      roomWidgetHandler.widget = this;
     }
     this._rb1dc90fce93111();
   }
@@ -69,38 +69,50 @@ var RoomChatInputWidget = class RoomChatInputWidget extends RoomWidgetBase {
   }
   sendChat(e, t, r = "", a = 0) {
     if (this._floodBlocked || this.anotherFieldHasFocus) return;
-    let s = new RoomWidgetChatMessage(RoomWidgetChatMessage.WIDGET_MESSAGE_CHAT, e, t, r, a);
-    this.messageListener?.processWidgetMessage(s);
+    let roomWidgetChatMessage = new RoomWidgetChatMessage(RoomWidgetChatMessage.WIDGET_MESSAGE_CHAT, e, t, r, a);
+    this.messageListener?.processWidgetMessage(roomWidgetChatMessage);
   }
-  registerUpdateEvents(e) {
-    if (e != null) {
-      e.addEventListener?.(RoomWidgetRoomObjectUpdateEvent.OBJECT_DESELECTED, this.onRoomObjectDeselected);
-      e.addEventListener?.(RoomWidgetChatInputContentUpdateEvent.CHAT_INPUT_CONTENT, this.onChatInputUpdate);
-      e.addEventListener?.(RoomWidgetUserInfoUpdateEvent.PEER, this.onUserInfoBound);
-      e.addEventListener?.(RoomWidgetFloodControlEvent.FLOOD_CONTROL, this.onFloodControl);
-      super.registerUpdateEvents(e);
+  registerUpdateEvents(eventDispatcher) {
+    if (eventDispatcher != null) {
+      eventDispatcher.addEventListener?.(
+        RoomWidgetRoomObjectUpdateEvent.OBJECT_DESELECTED,
+        this.onRoomObjectDeselected,
+      );
+      eventDispatcher.addEventListener?.(
+        RoomWidgetChatInputContentUpdateEvent.CHAT_INPUT_CONTENT,
+        this.onChatInputUpdate,
+      );
+      eventDispatcher.addEventListener?.(RoomWidgetUserInfoUpdateEvent.PEER, this.onUserInfoBound);
+      eventDispatcher.addEventListener?.(RoomWidgetFloodControlEvent.FLOOD_CONTROL, this.onFloodControl);
+      super.registerUpdateEvents(eventDispatcher);
     }
   }
-  unregisterUpdateEvents(e) {
-    if (e != null) {
-      e.removeEventListener?.(RoomWidgetRoomObjectUpdateEvent.OBJECT_DESELECTED, this.onRoomObjectDeselected);
-      e.removeEventListener?.(RoomWidgetChatInputContentUpdateEvent.CHAT_INPUT_CONTENT, this.onChatInputUpdate);
-      e.removeEventListener?.(RoomWidgetUserInfoUpdateEvent.PEER, this.onUserInfoBound);
-      e.removeEventListener?.(RoomWidgetFloodControlEvent.FLOOD_CONTROL, this.onFloodControl);
+  unregisterUpdateEvents(eventDispatcher) {
+    if (eventDispatcher != null) {
+      eventDispatcher.removeEventListener?.(
+        RoomWidgetRoomObjectUpdateEvent.OBJECT_DESELECTED,
+        this.onRoomObjectDeselected,
+      );
+      eventDispatcher.removeEventListener?.(
+        RoomWidgetChatInputContentUpdateEvent.CHAT_INPUT_CONTENT,
+        this.onChatInputUpdate,
+      );
+      eventDispatcher.removeEventListener?.(RoomWidgetUserInfoUpdateEvent.PEER, this.onUserInfoBound);
+      eventDispatcher.removeEventListener?.(RoomWidgetFloodControlEvent.FLOOD_CONTROL, this.onFloodControl);
     }
   }
-  handleRoomObjectDeselected(e) {
+  handleRoomObjectDeselected(event) {
     this._selectedUserName = "";
   }
-  onUserInfo(e) {
-    this._selectedUserName = e.name;
+  onUserInfo(roomWidgetUserInfoUpdateEvent) {
+    this._selectedUserName = roomWidgetUserInfoUpdateEvent.name;
   }
-  handleChatInputUpdate(e) {
+  handleChatInputUpdate(event) {
     let t = "";
-    switch (e.messageType) {
+    switch (event.messageType) {
       case RoomWidgetChatInputContentUpdateEvent.MESSAGE_TYPE_WHISPER:
         t = this.localizations?.getLocalization("widgets.chatinput.mode.whisper", ":tell") ?? ":tell";
-        this._visualization?.displaySpecialChatMessage(t, e.userName ?? "");
+        this._visualization?.displaySpecialChatMessage(t, event.userName ?? "");
         break;
       case RoomWidgetChatInputContentUpdateEvent.MESSAGE_TYPE_SHOUT:
       default:
@@ -110,12 +122,12 @@ var RoomChatInputWidget = class RoomChatInputWidget extends RoomWidgetBase {
   refreshChatStyles() {
     this._visualization?.createOrUpdateChatStylesView();
   }
-  onReleaseTimerComplete(e) {
+  onReleaseTimerComplete(timerEvent) {
     this._floodBlocked = false;
     this._visualization?.hideFloodBlocking();
     this._releaseTimer = null;
   }
-  onReleaseTimerTick(e) {
+  onReleaseTimerTick(timerEvent) {
     if (this._releaseTimer != null) {
       this._visualization?.updateBlockText(this._releaseTimer.repeatCount - this._releaseTimer.currentCount);
     }
@@ -135,17 +147,17 @@ var RoomChatInputWidget = class RoomChatInputWidget extends RoomWidgetBase {
   get selectedUserName() {
     return this._selectedUserName;
   }
-  handleFloodControl(e) {
+  handleFloodControl(event) {
     this._floodBlocked = true;
     if (this._releaseTimer != null) {
       this._releaseTimer.reset();
     } else {
-      this._releaseTimer = new Timer(1e3, e.seconds);
+      this._releaseTimer = new Timer(1e3, event.seconds);
       this._releaseTimer.addEventListener(TimerEvent.TIMER, this.onReleaseTimerTickBound);
       this._releaseTimer.addEventListener(TimerEvent.TIMER_COMPLETE, this.onReleaseTimerCompleteBound);
     }
     this._releaseTimer.start();
-    this._visualization?.updateBlockText(e.seconds);
+    this._visualization?.updateBlockText(event.seconds);
     this._visualization?.showFloodBlocking();
   }
   get mainWindow() {
@@ -172,10 +184,10 @@ var RoomChatInputWidget = class RoomChatInputWidget extends RoomWidgetBase {
   hideTransientSelectors() {
     this._visualization?.hideTransientSelectors();
   }
-  reuse(e) {
-    super.reuse(e);
-    this._desktop = e;
-    let t = e?.roomSession?.isGameSession === true;
+  reuse(desktop) {
+    super.reuse(desktop);
+    this._desktop = desktop;
+    let t = desktop?.roomSession?.isGameSession === true;
     if (this._visualization?.isGameSession !== t) {
       this._visualization?.dispose();
       this._visualization = new RoomChatInputView(this);

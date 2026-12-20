@@ -1,33 +1,33 @@
 var typeOffsets = { byte: 1, uShort: 2, short: 2, uLong: 4, fixed: 4, longDateTime: 8, tag: 4 };
-function Parser(i, e) {
-  this.data = i;
-  this.offset = e;
+function Parser(data, offset) {
+  this.data = data;
+  this.offset = offset;
   this.relativeOffset = 0;
 }
 __name(Parser, "Parser");
 Parser.prototype.parseByte = function () {
-  var i = this.data.getUint8(this.offset + this.relativeOffset);
+  var uint8 = this.data.getUint8(this.offset + this.relativeOffset);
   this.relativeOffset += 1;
-  return i;
+  return uint8;
 };
 Parser.prototype.parseChar = function () {
-  var i = this.data.getInt8(this.offset + this.relativeOffset);
+  var int8 = this.data.getInt8(this.offset + this.relativeOffset);
   this.relativeOffset += 1;
-  return i;
+  return int8;
 };
 Parser.prototype.parseCard8 = Parser.prototype.parseByte;
 Parser.prototype.parseUShort = function () {
-  var i = this.data.getUint16(this.offset + this.relativeOffset);
+  var uint16 = this.data.getUint16(this.offset + this.relativeOffset);
   this.relativeOffset += 2;
-  return i;
+  return uint16;
 };
 Parser.prototype.parseCard16 = Parser.prototype.parseUShort;
 Parser.prototype.parseSID = Parser.prototype.parseUShort;
 Parser.prototype.parseOffset16 = Parser.prototype.parseUShort;
 Parser.prototype.parseShort = function () {
-  var i = this.data.getInt16(this.offset + this.relativeOffset);
+  var int16 = this.data.getInt16(this.offset + this.relativeOffset);
   this.relativeOffset += 2;
-  return i;
+  return int16;
 };
 Parser.prototype.parseF2Dot14 = function () {
   var i = this.data.getInt16(this.offset + this.relativeOffset) / 16384;
@@ -35,22 +35,22 @@ Parser.prototype.parseF2Dot14 = function () {
   return i;
 };
 Parser.prototype.parseULong = function () {
-  var i = getULong(this.data, this.offset + this.relativeOffset);
+  var uLong = getULong(this.data, this.offset + this.relativeOffset);
   this.relativeOffset += 4;
-  return i;
+  return uLong;
 };
 Parser.prototype.parseOffset32 = Parser.prototype.parseULong;
 Parser.prototype.parseFixed = function () {
-  var i = getFixed(this.data, this.offset + this.relativeOffset);
+  var fixed = getFixed(this.data, this.offset + this.relativeOffset);
   this.relativeOffset += 4;
-  return i;
+  return fixed;
 };
 Parser.prototype.parseString = function (i) {
-  var e = this.data;
+  var data = this.data;
   var t = this.offset + this.relativeOffset;
   var r = "";
   this.relativeOffset += i;
-  for (var a = 0; a < i; a++) r += String.fromCharCode(e.getUint8(t + a));
+  for (var a = 0; a < i; a++) r += String.fromCharCode(data.getUint8(t + a));
   return r;
 };
 Parser.prototype.parseTag = function () {
@@ -63,13 +63,13 @@ Parser.prototype.parseLongDateTime = function () {
   return i;
 };
 Parser.prototype.parseVersion = function (i) {
-  var e = getUShort(this.data, this.offset + this.relativeOffset);
-  var t = getUShort(this.data, this.offset + this.relativeOffset + 2);
+  var uShort = getUShort(this.data, this.offset + this.relativeOffset);
+  var uShort2 = getUShort(this.data, this.offset + this.relativeOffset + 2);
   this.relativeOffset += 4;
   if (i === void 0) {
     i = 4096;
   }
-  return e + t / i / 10;
+  return uShort + uShort2 / i / 10;
 };
 Parser.prototype.skip = function (i, e) {
   if (e === void 0) {
@@ -81,8 +81,8 @@ Parser.prototype.parseULongList = function (i) {
   if (i === void 0) {
     i = this.parseULong();
   }
-  for (var e = new Array(i), t = this.data, r = this.offset + this.relativeOffset, a = 0; a < i; a++) {
-    e[a] = t.getUint32(r);
+  for (var e = new Array(i), data = this.data, r = this.offset + this.relativeOffset, a = 0; a < i; a++) {
+    e[a] = data.getUint32(r);
     r += 4;
   }
   this.relativeOffset += i * 4;
@@ -92,24 +92,24 @@ Parser.prototype.parseOffset16List = Parser.prototype.parseUShortList = function
   if (i === void 0) {
     i = this.parseUShort();
   }
-  for (var e = new Array(i), t = this.data, r = this.offset + this.relativeOffset, a = 0; a < i; a++) {
-    e[a] = t.getUint16(r);
+  for (var e = new Array(i), data = this.data, r = this.offset + this.relativeOffset, a = 0; a < i; a++) {
+    e[a] = data.getUint16(r);
     r += 2;
   }
   this.relativeOffset += i * 2;
   return e;
 };
 Parser.prototype.parseShortList = function (i) {
-  for (var e = new Array(i), t = this.data, r = this.offset + this.relativeOffset, a = 0; a < i; a++) {
-    e[a] = t.getInt16(r);
+  for (var e = new Array(i), data = this.data, r = this.offset + this.relativeOffset, a = 0; a < i; a++) {
+    e[a] = data.getInt16(r);
     r += 2;
   }
   this.relativeOffset += i * 2;
   return e;
 };
 Parser.prototype.parseByteList = function (i) {
-  for (var e = new Array(i), t = this.data, r = this.offset + this.relativeOffset, a = 0; a < i; a++)
-    e[a] = t.getUint8(r++);
+  for (var e = new Array(i), data = this.data, r = this.offset + this.relativeOffset, a = 0; a < i; a++)
+    e[a] = data.getUint8(r++);
   this.relativeOffset += i;
   return e;
 };
@@ -219,7 +219,15 @@ Parser.prototype.parsePointer32 = function (i) {
   if (e > 0) return new Parser(this.data, this.offset + e).parseStruct(i);
 };
 Parser.prototype.parseListOfLists = function (i) {
-  for (var e = this.parseOffset16List(), t = e.length, r = this.relativeOffset, a = new Array(t), s = 0; s < t; s++) {
+  for (
+    var e = this.parseOffset16List(),
+      length = e.length,
+      relativeOffset = this.relativeOffset,
+      a = new Array(length),
+      s = 0;
+    s < length;
+    s++
+  ) {
     var o = e[s];
     if (o === 0) {
       a[s] = void 0;
@@ -234,7 +242,7 @@ Parser.prototype.parseListOfLists = function (i) {
       a[s] = c;
     } else a[s] = this.parseUShortList();
   }
-  this.relativeOffset = r;
+  this.relativeOffset = relativeOffset;
   return a;
 };
 Parser.prototype.parseCoverage = function () {

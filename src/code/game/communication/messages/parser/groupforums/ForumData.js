@@ -14,23 +14,23 @@ var ForumData = class ForumData {
   _lastMessageAuthorId = 0;
   _lastMessageAuthorName = "";
   _lastMessageTimeAsSecondsAgo = 0;
-  static readFromMessage(e) {
-    return ForumData.fillFromMessage(new ForumData(), e);
+  static readFromMessage(wrapper) {
+    return ForumData.fillFromMessage(new ForumData(), wrapper);
   }
-  static fillFromMessage(e, t) {
-    e._groupId = t.readInteger();
-    e._name = t.readString();
-    e._description = t.readString();
-    e._icon = t.readString();
-    e._totalThreads = t.readInteger();
-    e._leaderboardScore = t.readInteger();
-    e._totalMessages = t.readInteger();
-    e._unreadMessages = t.readInteger();
-    e._lastMessageId = t.readInteger();
-    e._lastMessageAuthorId = t.readInteger();
-    e._lastMessageAuthorName = t.readString();
-    e._lastMessageTimeAsSecondsAgo = t.readInteger();
-    return e;
+  static fillFromMessage(forumData, wrapper) {
+    forumData._groupId = wrapper.readInteger();
+    forumData._name = wrapper.readString();
+    forumData._description = wrapper.readString();
+    forumData._icon = wrapper.readString();
+    forumData._totalThreads = wrapper.readInteger();
+    forumData._leaderboardScore = wrapper.readInteger();
+    forumData._totalMessages = wrapper.readInteger();
+    forumData._unreadMessages = wrapper.readInteger();
+    forumData._lastMessageId = wrapper.readInteger();
+    forumData._lastMessageAuthorId = wrapper.readInteger();
+    forumData._lastMessageAuthorName = wrapper.readString();
+    forumData._lastMessageTimeAsSecondsAgo = wrapper.readInteger();
+    return forumData;
   }
   get groupId() {
     return this._groupId;
@@ -68,14 +68,14 @@ var ForumData = class ForumData {
   get lastMessageTimeAsSecondsAgo() {
     return this._lastMessageTimeAsSecondsAgo;
   }
-  updateFrom(e) {
-    this._totalThreads = e._totalThreads;
-    this._totalMessages = e._totalMessages;
-    this._unreadMessages = e._unreadMessages;
-    this._lastMessageAuthorId = e._lastMessageAuthorId;
-    this._lastMessageAuthorName = e._lastMessageAuthorName;
-    this._lastMessageId = e._lastMessageId;
-    this._lastMessageTimeAsSecondsAgo = e._lastMessageTimeAsSecondsAgo;
+  updateFrom(forumData) {
+    this._totalThreads = forumData._totalThreads;
+    this._totalMessages = forumData._totalMessages;
+    this._unreadMessages = forumData._unreadMessages;
+    this._lastMessageAuthorId = forumData._lastMessageAuthorId;
+    this._lastMessageAuthorName = forumData._lastMessageAuthorName;
+    this._lastMessageId = forumData._lastMessageId;
+    this._lastMessageTimeAsSecondsAgo = forumData._lastMessageTimeAsSecondsAgo;
   }
   get lastReadMessageId() {
     return this._totalMessages - this._unreadMessages;
@@ -86,11 +86,11 @@ var ForumData = class ForumData {
       this._unreadMessages = 0;
     }
   }
-  addNewThread(e) {
-    this._lastMessageAuthorId = e.lastMessageAuthorId;
-    this._lastMessageAuthorName = e.lastMessageAuthorName;
-    this._lastMessageId = e.lastMessageId;
-    this._lastMessageTimeAsSecondsAgo = e.lastMessageTimeAsSecondsAgo;
+  addNewThread(threadData) {
+    this._lastMessageAuthorId = threadData.lastMessageAuthorId;
+    this._lastMessageAuthorName = threadData.lastMessageAuthorName;
+    this._lastMessageId = threadData.lastMessageId;
+    this._lastMessageTimeAsSecondsAgo = threadData.lastMessageTimeAsSecondsAgo;
     this._totalThreads++;
     this._totalMessages++;
     this._unreadMessages = 0;

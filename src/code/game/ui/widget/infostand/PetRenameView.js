@@ -1,10 +1,10 @@
 var PetRenameView = class {
-  constructor(e, t, r, a, s) {
-    this._host = e;
-    this._connection = t;
-    this._petId = r;
-    this._petName = a;
-    this._onRenamed = s;
+  constructor(host, connection, petId, petName, onRenamed) {
+    this._host = host;
+    this._connection = connection;
+    this._petId = petId;
+    this._petName = petName;
+    this._onRenamed = onRenamed;
   }
   static {
     __name(this, "PetRenameView");
@@ -22,22 +22,24 @@ var PetRenameView = class {
     return this._window != null;
   }
   open() {
-    let e = this._host.assets?.getAssetByName("name_configuration_xml")?.content;
-    if (!(e instanceof xmlFactory)) return false;
-    this._window = this._host.windowManager?.buildFromXML(e, 1);
+    let content = this._host.assets?.getAssetByName("name_configuration_xml")?.content;
+    if (!(content instanceof xmlFactory)) return false;
+    this._window = this._host.windowManager?.buildFromXML(content, 1);
     this._input = this._window?.findChildByName("name_input");
     this._submit = this._window?.findChildByName("save_button") ?? null;
     if (this._window == null || this._input == null || this._submit == null) {
       this.dispose();
       return false;
     }
-    let t = this._window.findChildByName("configuration_title");
-    let r = this._window.findChildByName("configuration_label");
-    if (t != null) {
-      t.caption = this._host.localizations?.getLocalization("infostand.pet.rename.title", "Rename pet") ?? "Rename pet";
+    let childByName = this._window.findChildByName("configuration_title");
+    let childByName2 = this._window.findChildByName("configuration_label");
+    if (childByName != null) {
+      childByName.caption =
+        this._host.localizations?.getLocalization("infostand.pet.rename.title", "Rename pet") ?? "Rename pet";
     }
-    if (r != null) {
-      r.caption = this._host.localizations?.getLocalization("infostand.pet.rename.name", "New name") ?? "New name";
+    if (childByName2 != null) {
+      childByName2.caption =
+        this._host.localizations?.getLocalization("infostand.pet.rename.name", "New name") ?? "New name";
     }
     this._window.center();
     this._window.procedure = this.onWindowEvent;
@@ -96,10 +98,10 @@ var PetRenameView = class {
       }
     }
   }
-  onResult(e) {
-    let t = e.getParser();
-    if (!(!this._purchasePending || t.petId !== this._petId)) {
-      if (t.success) {
+  onResult(event) {
+    let parser = event.getParser();
+    if (!(!this._purchasePending || parser.petId !== this._petId)) {
+      if (parser.success) {
         this.dispose();
         this._onRenamed();
       } else {

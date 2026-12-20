@@ -16,7 +16,7 @@ var Rasterizer = class {
     e.setPixel32(l, b, a);
     if (!(s === 0 && o === 0)) {
       if (s > o)
-        for (let _ = s - 1; _ >= 0; _--) {
+        for (let i = s - 1; i >= 0; i--) {
           f += o;
           l += d;
           if (f >= s / 2) {
@@ -26,7 +26,7 @@ var Rasterizer = class {
           e.setPixel32(l, b, a);
         }
       else
-        for (let _ = o - 1; _ >= 0; _--) {
+        for (let i = o - 1; i >= 0; i--) {
           f += s;
           b += c;
           if (f >= o / 2) {
@@ -41,29 +41,29 @@ var Rasterizer = class {
   }
   static getFlipHBitmapData(e) {
     if (e == null) return null;
-    let t = new BitmapData(e.width, e.height, true, 16777215);
-    let r = new FlashMatrix();
-    r.scale(-1, 1);
-    r.translate(e.width, 0);
-    t.draw(e, r);
-    return t;
+    let bitmapData = new BitmapData(e.width, e.height, true, 16777215);
+    let flashMatrix = new FlashMatrix();
+    flashMatrix.scale(-1, 1);
+    flashMatrix.translate(e.width, 0);
+    bitmapData.draw(e, flashMatrix);
+    return bitmapData;
   }
   static getFlipVBitmapData(e) {
     if (e == null) return null;
-    let t = new BitmapData(e.width, e.height, true, 16777215);
-    let r = new FlashMatrix();
-    r.scale(1, -1);
-    r.translate(0, e.height);
-    t.draw(e, r);
-    return t;
+    let bitmapData = new BitmapData(e.width, e.height, true, 16777215);
+    let flashMatrix = new FlashMatrix();
+    flashMatrix.scale(1, -1);
+    flashMatrix.translate(0, e.height);
+    bitmapData.draw(e, flashMatrix);
+    return bitmapData;
   }
   static getFlipHVBitmapData(e) {
     if (e == null) return null;
-    let t = new BitmapData(e.width, e.height, true, 16777215);
-    let r = new FlashMatrix();
-    r.scale(-1, -1);
-    r.translate(e.width, e.height);
-    t.draw(e, r);
-    return t;
+    let bitmapData = new BitmapData(e.width, e.height, true, 16777215);
+    let flashMatrix = new FlashMatrix();
+    flashMatrix.scale(-1, -1);
+    flashMatrix.translate(e.width, e.height);
+    bitmapData.draw(e, flashMatrix);
+    return bitmapData;
   }
 };

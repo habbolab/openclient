@@ -7,12 +7,12 @@ var TreasureHuntWinnerInfo = class {
   _userName;
   _userFigure;
   _userGender;
-  constructor(e) {
-    this._huntId = e.readString();
-    this._userId = e.readInteger();
-    this._userName = e.readString();
-    this._userFigure = e.readString();
-    this._userGender = e.readString();
+  constructor(wrapper) {
+    this._huntId = wrapper.readString();
+    this._userId = wrapper.readInteger();
+    this._userName = wrapper.readString();
+    this._userFigure = wrapper.readString();
+    this._userGender = wrapper.readString();
   }
   get huntId() {
     return this._huntId;

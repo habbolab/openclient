@@ -12,10 +12,11 @@ var CreateBotEventData = class extends SnowWarGameEventData {
     let r = e.readInteger();
     if (t !== SnowWarGameObjectData.OBJECT_TYPE_HUMAN)
       throw new Error(`Invalid SnowStorm bot object type: ${String(t)}`);
-    let a = new HumanGameObjectData(t, r);
-    a.parse(e);
-    if (a.isBot !== 1 || a.userId !== 0 || a.team !== 2) throw new Error("SnowStorm bot must be an accountless enemy.");
-    this._human = a;
+    let humanGameObjectData = new HumanGameObjectData(t, r);
+    humanGameObjectData.parse(e);
+    if (humanGameObjectData.isBot !== 1 || humanGameObjectData.userId !== 0 || humanGameObjectData.team !== 2)
+      throw new Error("SnowStorm bot must be an accountless enemy.");
+    this._human = humanGameObjectData;
   }
 };
 SnowWarGameEventData.register(SnowWarGameEventData.CREATE_BOT, CreateBotEventData);

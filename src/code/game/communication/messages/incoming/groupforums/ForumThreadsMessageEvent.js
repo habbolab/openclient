@@ -2,8 +2,8 @@ var ForumThreadsMessageEvent = class extends CoreMessageEvent {
   static {
     __name(this, "ForumThreadsMessageEvent");
   }
-  constructor(e) {
-    super(e, ForumThreadsMessageParser);
+  constructor(callback) {
+    super(callback, ForumThreadsMessageParser);
   }
   getParser() {
     return this._parser;

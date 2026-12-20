@@ -3,11 +3,11 @@ var PromotedRoomsGuestRoomListCtrl = class extends GuestRoomListCtrl {
     __name(this, "PromotedRoomsGuestRoomListCtrl");
   }
   _category = null;
-  constructor(e) {
-    super(e, -6, false);
+  constructor(navigator) {
+    super(navigator, -6, false);
   }
-  set category(e) {
-    this._category = e;
+  set category(category) {
+    this._category = category;
   }
   getRooms() {
     return this._category?.rooms ?? [];

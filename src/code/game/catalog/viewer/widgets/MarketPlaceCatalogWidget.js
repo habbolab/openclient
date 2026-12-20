@@ -33,9 +33,9 @@ var MarketPlaceCatalogWidget = class MarketPlaceCatalogWidget extends CatalogWid
   }
   init() {
     if (!super.init() || this.marketPlace == null) return false;
-    let e = this.page?.viewer.catalog;
-    return e == null ||
-      ((this._offerItemTemplate = buildMarketplaceOfferRow(e, this._isEmbedded)), this._offerItemTemplate == null)
+    let catalog = this.page?.viewer.catalog;
+    return catalog == null ||
+      ((this._offerItemTemplate = buildMarketplaceOfferRow(catalog, this._isEmbedded)), this._offerItemTemplate == null)
       ? false
       : (this.marketPlace.registerVisualization(this), this.displayMainView(), true);
   }
@@ -46,46 +46,46 @@ var MarketPlaceCatalogWidget = class MarketPlaceCatalogWidget extends CatalogWid
   removeOfferIds(e) {}
   updateStats() {
     if (this.marketPlace?.localization == null || this._window == null) return;
-    let e = this.marketPlace.itemStats;
-    if (e == null) return;
-    let t = this._window.findChildByName("details_container");
-    if (t == null || !t.visible) return;
-    let r = t.findChildByName("offer_count");
-    if (r != null) {
+    let itemStats = this.marketPlace.itemStats;
+    if (itemStats == null) return;
+    let childByName = this._window.findChildByName("details_container");
+    if (childByName == null || !childByName.visible) return;
+    let childByName2 = childByName.findChildByName("offer_count");
+    if (childByName2 != null) {
       this.marketPlace.localization.registerParameter(
         "catalog.marketplace.offer_details.offer_count",
         "count",
-        e.offerCount.toString(),
+        itemStats.offerCount.toString(),
       );
-      r.visible = true;
+      childByName2.visible = true;
     }
-    let s = t.findChildByName("chart_selector")?.getSelected() ?? null;
-    if (s == null) return;
+    let selected = childByName.findChildByName("chart_selector")?.getSelected() ?? null;
+    if (selected == null) return;
     let o = null;
-    switch (s.name) {
+    switch (selected.name) {
       case "price_development":
-        o = new MarketplaceChart(e.dayOffsets, e.averagePrices);
+        o = new MarketplaceChart(itemStats.dayOffsets, itemStats.averagePrices);
         break;
       case "trade_volume":
-        o = new MarketplaceChart(e.dayOffsets, e.soldAmounts);
+        o = new MarketplaceChart(itemStats.dayOffsets, itemStats.soldAmounts);
         break;
       default:
         return;
     }
-    let d = t.findChildByName("chart_bitmap");
-    if (d != null) {
-      d.bitmap = null;
-      d.bitmap = new BitmapData(d.width, d.height, true, 16777215);
-      let f = o.draw(d.width, d.height);
-      d.bitmap.draw(f);
+    let childByName3 = childByName.findChildByName("chart_bitmap");
+    if (childByName3 != null) {
+      childByName3.bitmap = null;
+      childByName3.bitmap = new BitmapData(childByName3.width, childByName3.height, true, 16777215);
+      let f = o.draw(childByName3.width, childByName3.height);
+      childByName3.bitmap.draw(f);
       f.dispose();
     }
-    let c = t.findChildByName("chart_title");
+    let c = childByName.findChildByName("chart_title");
     if (c != null) {
       let f;
       if (o.available) {
-        f = `catalog.marketplace.offer_details.chart_title.${s.name}`;
-        this.marketPlace.localization.registerParameter(f, "days", e.historyLength.toString());
+        f = `catalog.marketplace.offer_details.chart_title.${selected.name}`;
+        this.marketPlace.localization.registerParameter(f, "days", itemStats.historyLength.toString());
       } else {
         f = "catalog.marketplace.offer_details.chart_title.not_available";
       }
@@ -107,13 +107,13 @@ var MarketPlaceCatalogWidget = class MarketPlaceCatalogWidget extends CatalogWid
     this.doSearch();
   }
   selectSearchCategory(e) {
-    let t = this._window?.findChildByName("search_selector");
-    let r = t?.getSelectableByName(e) ?? null;
-    if (r == null) return;
-    t?.setSelected(r);
-    let a = this._window?.findChildByName("search_container");
-    if (a == null) return;
-    for (; a.numChildren > 0;) a.removeChildAt(0);
+    let childByName = this._window?.findChildByName("search_selector");
+    let selectableByName = childByName?.getSelectableByName(e) ?? null;
+    if (selectableByName == null) return;
+    childByName?.setSelected(selectableByName);
+    let childByName2 = this._window?.findChildByName("search_container");
+    if (childByName2 == null) return;
+    for (; childByName2.numChildren > 0;) childByName2.removeChildAt(0);
     let s = "";
     switch (e) {
       case "search_by_value":
@@ -131,43 +131,43 @@ var MarketPlaceCatalogWidget = class MarketPlaceCatalogWidget extends CatalogWid
       default:
         return;
     }
-    let o = this._dontGetOffers;
+    let dontGetOffers = this._dontGetOffers;
     this._dontGetOffers = true;
-    let d = this.createWindow(s);
-    if (d != null) {
-      a.addChild(d);
+    let window = this.createWindow(s);
+    if (window != null) {
+      childByName2.addChild(window);
     }
     this.applyCombineUniquesState();
-    let c = this._window?.findChildByName("sort_dropmenu");
-    if (c != null) {
-      c.populate(this.getSortKeys(this._sortTypes));
-      c.selection = 0;
+    let childByName3 = this._window?.findChildByName("sort_dropmenu");
+    if (childByName3 != null) {
+      childByName3.populate(this.getSortKeys(this._sortTypes));
+      childByName3.selection = 0;
     }
     this.populateOfferSourceMenu();
-    this._dontGetOffers = o;
+    this._dontGetOffers = dontGetOffers;
     if (!this._dontGetOffers && (e === "search_by_value" || e === "search_by_activity")) {
       this.doSearch();
     }
   }
   populateOfferSourceMenu() {
-    let e = this._window?.findChildByName("offer_source_dropmenu");
-    if (e != null) {
-      e.populate(["All", "Collectibles", "Furni"]);
-      e.selection = this._offerSource;
+    let childByName = this._window?.findChildByName("offer_source_dropmenu");
+    if (childByName != null) {
+      childByName.populate(["All", "Collectibles", "Furni"]);
+      childByName.selection = this._offerSource;
     }
   }
   getSortKeys(e) {
     return e.map((t) => `\${catalog.marketplace.sort.${t}}`);
   }
   createWindow(e) {
-    let t = this.page?.viewer.catalog;
-    let a = t?.assets.getAssetByName(e)?.content ?? null;
-    return a != null ? t?.windowManager.buildFromXML(a) : null;
+    let catalog = this.page?.viewer.catalog;
+    let content = catalog?.assets.getAssetByName(e)?.content ?? null;
+    return content != null ? catalog?.windowManager.buildFromXML(content) : null;
   }
   updateStatusDisplay(e, t = -1, r = -1) {
     if (this.marketPlace?.localization == null || this.window == null) return;
-    let a = this.window.findChildByName("status_text");
-    if (a == null) return;
+    let childByName = this.window.findChildByName("status_text");
+    if (childByName == null) return;
     let s = "";
     if (e === MarketPlaceCatalogWidget.STATUS_SEARCHING) {
       s = this.marketPlace.localization.getLocalization("catalog.marketplace.searching");
@@ -185,7 +185,7 @@ var MarketPlaceCatalogWidget = class MarketPlaceCatalogWidget extends CatalogWid
         }
       }
     }
-    a.caption = s;
+    childByName.caption = s;
   }
   updateList() {
     let e = this.marketPlace?.latestOffers();
@@ -196,9 +196,9 @@ var MarketPlaceCatalogWidget = class MarketPlaceCatalogWidget extends CatalogWid
       (this._itemList.destroyListItems(), this._offerItemTemplate == null)
     )
       return;
-    let r = this._offers.getKeys();
-    if (r != null) {
-      this.updateStatusDisplay(MarketPlaceCatalogWidget.STATUS_SEARCH_RESULTS, r.length, t);
+    let keys = this._offers.getKeys();
+    if (keys != null) {
+      this.updateStatusDisplay(MarketPlaceCatalogWidget.STATUS_SEARCH_RESULTS, keys.length, t);
       this._populationTimer ??= new Timer(25);
       this._populationTimer.removeEventListener(TimerEvent.TIMER, this.onPopulationTimer);
       this._populationTimer.addEventListener(TimerEvent.TIMER, this.onPopulationTimer);
@@ -214,81 +214,84 @@ var MarketPlaceCatalogWidget = class MarketPlaceCatalogWidget extends CatalogWid
   }, "onPopulationTimer");
   populateList() {
     if (this._offers == null) return true;
-    for (let e = 0; e < 5; e++) {
+    for (let i = 0; i < 5; i++) {
       if (this._populationIndex >= this._offers.length) return true;
-      let t = this._offers.getWithIndex(this._populationIndex);
-      if (t != null) {
-        this.addListItem(t);
+      let withIndex = this._offers.getWithIndex(this._populationIndex);
+      if (withIndex != null) {
+        this.addListItem(withIndex);
       }
       this._populationIndex++;
     }
     return false;
   }
-  addListItem(e) {
+  addListItem(marketPlaceOfferData) {
     if (this._itemList == null || this._offerItemTemplate == null || this.marketPlace?.localization == null) return;
     let t = this._offerItemTemplate.clone();
     if (t == null || t.disposed) return;
-    let r = t.findChildByName("item_name");
-    if (r != null) {
-      r.caption = `\${${this.marketPlace.getNameLocalizationKey(e)}}`;
+    let childByName = t.findChildByName("item_name");
+    if (childByName != null) {
+      childByName.caption = `\${${this.marketPlace.getNameLocalizationKey(marketPlaceOfferData)}}`;
     }
-    let a = t.findChildByName("item_desc");
-    if (a != null) {
-      a.caption = `\${${this.marketPlace.getDescriptionLocalizationKey(e)}}`;
+    let childByName2 = t.findChildByName("item_desc");
+    if (childByName2 != null) {
+      childByName2.caption = `\${${this.marketPlace.getDescriptionLocalizationKey(marketPlaceOfferData)}}`;
     }
-    let s = t.findChildByName("item_price");
-    if (s != null) {
+    let childByName3 = t.findChildByName("item_price");
+    if (childByName3 != null) {
       let d = this.marketPlace.localization.getLocalization("catalog.marketplace.offer.price_public_item.currency");
-      d = d.replace("%price%", `${e.price}`);
-      d = d.replace("%average%", e.averagePrice !== 0 ? `${e.averagePrice}` : " - ");
+      d = d.replace("%price%", `${marketPlaceOfferData.price}`);
+      d = d.replace(
+        "%average%",
+        marketPlaceOfferData.averagePrice !== 0 ? `${marketPlaceOfferData.averagePrice}` : " - ",
+      );
       d = d.replace(
         "%currency%",
         this.marketPlace.localization.getLocalization(
-          e.isNft ? "catalog.marketplace.offer.emeralds" : "catalog.marketplace.offer.credits",
+          marketPlaceOfferData.isNft ? "catalog.marketplace.offer.emeralds" : "catalog.marketplace.offer.credits",
         ),
       );
-      s.caption = d;
+      childByName3.caption = d;
     }
     let o = t.findChildByName("offer_count");
     if (o != null) {
       let d = this.marketPlace.localization.getLocalization("catalog.marketplace.offer_count");
-      d = d.replace("%count%", `${e.offerCount}`);
+      d = d.replace("%count%", `${marketPlaceOfferData.offerCount}`);
       o.caption = d;
     }
-    updateItemUsageState(t, e, this.marketPlace.localization);
-    if (e.image == null) {
-      let d = PooledChatBubble(this.page?.viewer.roomEngine ?? null, e, this);
+    updateItemUsageState(t, marketPlaceOfferData, this.marketPlace.localization);
+    if (marketPlaceOfferData.image == null) {
+      let d = PooledChatBubble(this.page?.viewer.roomEngine ?? null, marketPlaceOfferData, this);
       if (d != null) {
         if (d.data != null) {
-          e.image = d.data;
+          marketPlaceOfferData.image = d.data;
         }
-        e.imageCallback = d.id;
+        marketPlaceOfferData.imageCallback = d.id;
         t.id = d.id;
       }
     }
-    if (e.image != null) {
-      drawMarketplaceItemImage(t, e.image);
+    if (marketPlaceOfferData.image != null) {
+      drawMarketplaceItemImage(t, marketPlaceOfferData.image);
     }
-    updateMarketplaceItemOverlays(t, e);
+    updateMarketplaceItemOverlays(t, marketPlaceOfferData);
     if (this.marketPlace.isAccountSafetyLocked()) {
       t.findChildByName("buy_button")?.disable();
     }
     this._itemList.addListItem(t);
     t.procedure = this.onOfferListEvent;
   }
-  imageReady(e, t) {
+  imageReady(e, bitmapData) {
     if (this.disposed || this.marketPlace == null || this._itemList == null || this._offers == null) return;
     let r = [];
     if (this._itemList.groupListItemsWithID(e, r) > 0)
       for (let a of r) {
-        drawMarketplaceItemImage(a, t);
+        drawMarketplaceItemImage(a, bitmapData);
         a.id = 0;
       }
     for (let a of this._offers.getKeys()) {
-      let s = this._offers.getValue(a);
-      if (s?.imageCallback === e) {
-        s.imageCallback = 0;
-        s.image = t;
+      let value = this._offers.getValue(a);
+      if (value?.imageCallback === e) {
+        value.imageCallback = 0;
+        value.image = bitmapData;
       }
     }
   }
@@ -302,21 +305,21 @@ var MarketPlaceCatalogWidget = class MarketPlaceCatalogWidget extends CatalogWid
       e.window?.parent == null
     )
       return;
-    let r = this._itemList.getListItemIndex(e.window.parent);
-    let a = this._offers?.getWithIndex(r);
-    if (a != null)
+    let listItemIndex = this._itemList.getListItemIndex(e.window.parent);
+    let withIndex = this._offers?.getWithIndex(listItemIndex);
+    if (withIndex != null)
       switch (t.name) {
         case "buy_button":
-          this.marketPlace.buyOffer(a.offerId);
+          this.marketPlace.buyOffer(withIndex.offerId);
           break;
         case "more_button":
-          this.showDetails(a);
+          this.showDetails(withIndex);
           break;
       }
   }, "onOfferListEvent");
-  showDetails(e) {
+  showDetails(detailsOffer) {
     if (this._window == null || this.marketPlace?.localization == null) return;
-    this._detailsOffer = e;
+    this._detailsOffer = detailsOffer;
     this._window.getChildAt(0).visible = false;
     let t = this._window.findChildByName("details_container");
     if (t != null) t.visible = true;
@@ -326,45 +329,55 @@ var MarketPlaceCatalogWidget = class MarketPlaceCatalogWidget extends CatalogWid
       this._window.addChild(t);
       t.procedure = this.detailsEventHandler;
     }
-    t.findChildByName("item_name").caption = `\${${this.marketPlace.getNameLocalizationKey(e)}}`;
-    t.findChildByName("item_description").caption = `\${${this.marketPlace.getDescriptionLocalizationKey(e)}}`;
-    let r = t.findChildByName("item_count");
-    if (r != null) {
-      r.visible = false;
+    t.findChildByName("item_name").caption = `\${${this.marketPlace.getNameLocalizationKey(detailsOffer)}}`;
+    t.findChildByName("item_description").caption =
+      `\${${this.marketPlace.getDescriptionLocalizationKey(detailsOffer)}}`;
+    let childByName = t.findChildByName("item_count");
+    if (childByName != null) {
+      childByName.visible = false;
     }
-    let a = e.isNft ? "catalog.marketplace.offer_details.price.emeralds" : "catalog.marketplace.offer_details.price";
-    let s = e.isNft
+    let a = detailsOffer.isNft
+      ? "catalog.marketplace.offer_details.price.emeralds"
+      : "catalog.marketplace.offer_details.price";
+    let s = detailsOffer.isNft
       ? "catalog.marketplace.offer_details.average_price.emeralds"
       : "catalog.marketplace.offer_details.average_price";
-    this.marketPlace.localization.registerParameter(a, "price", e.price.toString());
+    this.marketPlace.localization.registerParameter(a, "price", detailsOffer.price.toString());
     this.marketPlace.localization.registerParameter(s, "days", this.marketPlace.averagePricePeriod.toString());
     this.marketPlace.localization.registerParameter(
       s,
       "average",
-      e.averagePrice === 0 ? " - " : e.averagePrice.toString(),
+      detailsOffer.averagePrice === 0 ? " - " : detailsOffer.averagePrice.toString(),
     );
-    let o = t.findChildByName("item_price");
-    let d = t.findChildByName("average_price");
-    if (o) {
-      o.caption = "${" + a + "}";
+    let childByName2 = t.findChildByName("item_price");
+    let childByName3 = t.findChildByName("average_price");
+    if (childByName2) {
+      childByName2.caption = "${" + a + "}";
     }
-    if (d) {
-      d.caption = "${" + s + "}";
+    if (childByName3) {
+      childByName3.caption = "${" + s + "}";
     }
-    if (e.image == null) {
-      let _ = PooledChatBubble(this.page?.viewer.roomEngine ?? null, e, this);
+    if (detailsOffer.image == null) {
+      let _ = PooledChatBubble(this.page?.viewer.roomEngine ?? null, detailsOffer, this);
       if (_?.data != null) {
-        e.image = _.data;
-        e.imageCallback = _.id;
+        detailsOffer.image = _.data;
+        detailsOffer.imageCallback = _.id;
       }
     }
-    if (e.image != null) {
-      let _ = t.findChildByName("item_image");
-      if (_ != null) {
-        _.bitmap = new BitmapData(_.width, _.height, true, 0);
-        _.bitmap.draw(
-          e.image,
-          new FlashMatrix(1, 0, 0, 1, (_.width - e.image.width) / 2, (_.height - e.image.height) / 2),
+    if (detailsOffer.image != null) {
+      let childByName = t.findChildByName("item_image");
+      if (childByName != null) {
+        childByName.bitmap = new BitmapData(childByName.width, childByName.height, true, 0);
+        childByName.bitmap.draw(
+          detailsOffer.image,
+          new FlashMatrix(
+            1,
+            0,
+            0,
+            1,
+            (childByName.width - detailsOffer.image.width) / 2,
+            (childByName.height - detailsOffer.image.height) / 2,
+          ),
         );
       }
     }
@@ -377,11 +390,11 @@ var MarketPlaceCatalogWidget = class MarketPlaceCatalogWidget extends CatalogWid
       f.bitmap = null;
     }
     let l = t.findChildByName("unique_item_overlay_widget");
-    if (e.isUniqueLimitedItem) {
-      let _ = l?.widget;
-      if (_ != null) {
-        _.serialNumber = e.stuffData?.uniqueSerialNumber ?? 0;
-        _.seriesSize = e.stuffData?.uniqueSeriesSize ?? 0;
+    if (detailsOffer.isUniqueLimitedItem) {
+      let widget = l?.widget;
+      if (widget != null) {
+        widget.serialNumber = detailsOffer.stuffData?.uniqueSerialNumber ?? 0;
+        widget.seriesSize = detailsOffer.stuffData?.uniqueSeriesSize ?? 0;
       }
       if (l != null) {
         l.visible = true;
@@ -390,11 +403,11 @@ var MarketPlaceCatalogWidget = class MarketPlaceCatalogWidget extends CatalogWid
       l.visible = false;
     }
     let b = t.findChildByName("rarity_item_overlay_widget");
-    if ((e.stuffData?.rarityLevel ?? -1) >= 0) {
-      let _ = b?.widget;
-      if (b != null && _ != null) {
+    if ((detailsOffer.stuffData?.rarityLevel ?? -1) >= 0) {
+      let widget = b?.widget;
+      if (b != null && widget != null) {
         b.visible = true;
-        _.rarityLevel = e.stuffData?.rarityLevel ?? 0;
+        widget.rarityLevel = detailsOffer.stuffData?.rarityLevel ?? 0;
       }
     } else if (b != null) {
       b.visible = false;
@@ -402,14 +415,14 @@ var MarketPlaceCatalogWidget = class MarketPlaceCatalogWidget extends CatalogWid
     if (this.marketPlace.isAccountSafetyLocked()) {
       t.findChildByName("buy_button")?.disable();
     }
-    this.marketPlace.requestItemStats(e);
+    this.marketPlace.requestItemStats(detailsOffer);
   }
   hideDetails() {
     if (this._window == null) return;
     this._detailsOffer = null;
-    let e = this._window.findChildByName("details_container");
-    if (e != null) {
-      e.visible = false;
+    let childByName = this._window.findChildByName("details_container");
+    if (childByName != null) {
+      childByName.visible = false;
     }
     if (this._window.getChildAt(0) != null) {
       this._window.getChildAt(0).visible = true;
@@ -422,25 +435,25 @@ var MarketPlaceCatalogWidget = class MarketPlaceCatalogWidget extends CatalogWid
     let t = -1;
     let r = "";
     let a = 1;
-    let s = this._window.findChildByName("min_price_input");
-    if (s != null) {
-      e = s.text === "" ? -1 : parseInt(s.text);
+    let childByName = this._window.findChildByName("min_price_input");
+    if (childByName != null) {
+      e = childByName.text === "" ? -1 : parseInt(childByName.text);
     }
-    let o = this._window.findChildByName("max_price_input");
-    if (o != null) {
-      t = o.text === "" ? -1 : parseInt(o.text);
+    let childByName2 = this._window.findChildByName("max_price_input");
+    if (childByName2 != null) {
+      t = childByName2.text === "" ? -1 : parseInt(childByName2.text);
     }
-    let d = this._window.findChildByName("search_input");
-    if (d != null) {
-      r = d.text;
+    let childByName3 = this._window.findChildByName("search_input");
+    if (childByName3 != null) {
+      r = childByName3.text;
     }
     let c = this._window.findChildByName("sort_dropmenu");
     if (c != null && c.selection >= 0 && c.selection < this._sortTypes.length) {
       a = this._sortTypes[c.selection];
     }
-    let f = this.getCombineUniquesCheckBox();
-    if (f != null) {
-      this._combineUniques = f.isSelected;
+    let combineUniquesCheckBox = this.getCombineUniquesCheckBox();
+    if (combineUniquesCheckBox != null) {
+      this._combineUniques = combineUniquesCheckBox.isSelected;
     }
     if (!this._dontGetOffers) {
       this.marketPlace.requestOffers(e, t, r, a, this._combineUniques, this._offerSource);
@@ -448,21 +461,24 @@ var MarketPlaceCatalogWidget = class MarketPlaceCatalogWidget extends CatalogWid
   }
   onWidgetEvent = __name((e, t = null) => {
     if (e == null || t == null || this.marketPlace == null) return;
-    let r = this.marketPlace.localization;
-    let a = this.window?.findChildByName("search_input");
+    let localization = this.marketPlace.localization;
+    let childByName = this.window?.findChildByName("search_input");
     if (e.type === WindowEvent.WINDOW_EVENT_SELECTED)
       switch (t.name) {
         case "offer_source_dropmenu":
         case "sort_dropmenu": {
           if (t.name === "offer_source_dropmenu") {
-            let d = t.selection;
+            let selection = t.selection;
             this._offerSource =
-              d === MarketplaceOfferSource.COLLECTIBLES || d === MarketplaceOfferSource.FURNI
-                ? d
+              selection === MarketplaceOfferSource.COLLECTIBLES || selection === MarketplaceOfferSource.FURNI
+                ? selection
                 : MarketplaceOfferSource.ALL;
           }
-          let o = this._window?.findChildByName("search_selector")?.getSelected() ?? null;
-          if (!this._dontGetOffers && (o?.name === "search_by_value" || o?.name === "search_by_activity")) {
+          let selected = this._window?.findChildByName("search_selector")?.getSelected() ?? null;
+          if (
+            !this._dontGetOffers &&
+            (selected?.name === "search_by_value" || selected?.name === "search_by_activity")
+          ) {
             this.doSearch();
           }
           break;
@@ -489,12 +505,21 @@ var MarketPlaceCatalogWidget = class MarketPlaceCatalogWidget extends CatalogWid
     } else if (e.type === WindowMouseEvent.CLICK)
       switch (t.name) {
         case "search_input":
-          if (r != null && a != null && a.text === r.getLocalization("catalog.marketplace.search_name")) {
-            a.text = "";
+          if (
+            localization != null &&
+            childByName != null &&
+            childByName.text === localization.getLocalization("catalog.marketplace.search_name")
+          ) {
+            childByName.text = "";
           }
           break;
         case "search_button":
-          if (r != null && a != null && a.text === r.getLocalization("catalog.marketplace.search_name")) return;
+          if (
+            localization != null &&
+            childByName != null &&
+            childByName.text === localization.getLocalization("catalog.marketplace.search_name")
+          )
+            return;
           this.doSearch();
           break;
       }
@@ -523,9 +548,9 @@ var MarketPlaceCatalogWidget = class MarketPlaceCatalogWidget extends CatalogWid
     return this._window == null ? null : this._window.findChildByName("combine_uniques_checkbox");
   }
   applyCombineUniquesState() {
-    let e = this.getCombineUniquesCheckBox();
-    if (e != null) {
-      e.isSelected = this._combineUniques;
+    let combineUniquesCheckBox = this.getCombineUniquesCheckBox();
+    if (combineUniquesCheckBox != null) {
+      combineUniquesCheckBox.isSelected = this._combineUniques;
     }
   }
   detailsEventHandler = __name((e, t) => {

@@ -10,8 +10,8 @@ var FurnitureDimmerWidgetHandler = class {
   get type() {
     return RoomWidgetEnum.DIMMER;
   }
-  set container(e) {
-    this._container = e;
+  set container(container) {
+    this._container = container;
   }
   dispose() {
     this._previewerDisposed = true;
@@ -25,20 +25,20 @@ var FurnitureDimmerWidgetHandler = class {
       RoomWidgetDimmerPreviewMessage.PREVIEW,
     ];
   }
-  processWidgetMessage(e) {
-    switch (e.type) {
+  processWidgetMessage(roomWidgetMessage) {
+    switch (roomWidgetMessage.type) {
       case RoomWidgetFurniToWidgetMessage.WIDGET_MESSAGE_REQUEST_DIMMER_WIDGET: {
         if (this.validateRights()) {
-          if (!(e instanceof RoomWidgetFurniToWidgetMessage)) break;
-          let t = e;
+          if (!(roomWidgetMessage instanceof RoomWidgetFurniToWidgetMessage)) break;
+          let t = roomWidgetMessage;
           this._container?.roomSession?.sendRoomDimmerGetPresetsMessage(t.id);
         }
         break;
       }
       case RoomWidgetDimmerSavePresetMessage.WIDGET_MESSAGE_SAVE_DIMMER_PRESET: {
         if (this.validateRights()) {
-          if (!(e instanceof RoomWidgetDimmerSavePresetMessage)) break;
-          let t = e;
+          if (!(roomWidgetMessage instanceof RoomWidgetDimmerSavePresetMessage)) break;
+          let t = roomWidgetMessage;
           this._container?.roomSession?.sendRoomDimmerSavePresetMessage(
             t.presetNumber,
             t.effectTypeId,
@@ -53,28 +53,28 @@ var FurnitureDimmerWidgetHandler = class {
       }
       case RoomWidgetDimmerChangeStateMessage.CHANGE_STATE: {
         if (this.validateRights()) {
-          if (!(e instanceof RoomWidgetDimmerChangeStateMessage)) break;
-          let t = e;
+          if (!(roomWidgetMessage instanceof RoomWidgetDimmerChangeStateMessage)) break;
+          let t = roomWidgetMessage;
           this._container?.roomSession?.sendRoomDimmerChangeStateMessage(t.objectId);
         }
         break;
       }
       case RoomWidgetDimmerPreviewMessage.PREVIEW: {
-        let t = this._container?.roomSession?.roomId ?? 0;
-        if (!(e instanceof RoomWidgetDimmerPreviewMessage)) break;
-        let r = e;
+        let roomId = this._container?.roomSession?.roomId ?? 0;
+        if (!(roomWidgetMessage instanceof RoomWidgetDimmerPreviewMessage)) break;
+        let r = roomWidgetMessage;
         if (this._container?.roomEngine == null) return null;
-        this._container.roomEngine.updateObjectRoomColor(t, r.color, r.brightness, r.bgOnly, r.dimmerLighting);
+        this._container.roomEngine.updateObjectRoomColor(roomId, r.color, r.brightness, r.bgOnly, r.dimmerLighting);
         break;
       }
     }
     return null;
   }
   validateRights() {
-    let e = this._container?.roomSession?.isRoomOwner ?? false;
+    let isRoomOwner = this._container?.roomSession?.isRoomOwner ?? false;
     let t = (this._container?.roomSession?.roomControllerLevel ?? 0) >= RoomControllerLevelEnum.ROOM_CONTROLLER;
-    let r = this._container?.sessionDataManager?.isAnyRoomController ?? false;
-    return e || r || t;
+    let isAnyRoomController = this._container?.sessionDataManager?.isAnyRoomController ?? false;
+    return isRoomOwner || isAnyRoomController || t;
   }
   getProcessedEvents() {
     return [
@@ -83,27 +83,33 @@ var FurnitureDimmerWidgetHandler = class {
       RoomEngineToWidgetEvent.REMOVE_DIMMER,
     ];
   }
-  processEvent(e) {
+  processEvent(event) {
     if (this._container?.events != null)
-      switch (e.type) {
+      switch (event.type) {
         case RoomSessionDimmerPresetsEvent.ROOM_DIMMER_PRESETS: {
-          let t = e;
-          let r = new RoomWidgetDimmerUpdateEvent(RoomWidgetDimmerUpdateEvent.PRESETS);
-          r.selectedPresetId = t.selectedPresetId;
-          r.itemId = t.itemId;
-          r.isOn = t.isOn;
-          for (let a = 0; a < t.presetCount; a++) {
-            let s = t.getPreset(a);
-            if (s != null) {
-              r.storePreset(s.id, s.type, s.color, s.light, s.dimmerLighting);
+          let t = event;
+          let roomWidgetDimmerUpdateEvent = new RoomWidgetDimmerUpdateEvent(RoomWidgetDimmerUpdateEvent.PRESETS);
+          roomWidgetDimmerUpdateEvent.selectedPresetId = t.selectedPresetId;
+          roomWidgetDimmerUpdateEvent.itemId = t.itemId;
+          roomWidgetDimmerUpdateEvent.isOn = t.isOn;
+          for (let i = 0; i < t.presetCount; i++) {
+            let preset = t.getPreset(i);
+            if (preset != null) {
+              roomWidgetDimmerUpdateEvent.storePreset(
+                preset.id,
+                preset.type,
+                preset.color,
+                preset.light,
+                preset.dimmerLighting,
+              );
             }
           }
-          this._container.events.dispatchEvent?.(r);
+          this._container.events.dispatchEvent?.(roomWidgetDimmerUpdateEvent);
           break;
         }
         case RoomEngineDimmerStateEvent.DIMMER_STATE: {
-          let t = e;
-          let r = new RoomWidgetDimmerStateUpdateEvent(
+          let t = event;
+          let roomWidgetDimmerStateUpdateEvent = new RoomWidgetDimmerStateUpdateEvent(
             t.objectId,
             t.state,
             t.presetId,
@@ -112,14 +118,14 @@ var FurnitureDimmerWidgetHandler = class {
             t.brightness,
             t.dimmerLighting,
           );
-          this._container.events.dispatchEvent?.(r);
+          this._container.events.dispatchEvent?.(roomWidgetDimmerStateUpdateEvent);
           break;
         }
         case RoomEngineToWidgetEvent.REMOVE_DIMMER: {
-          let t = e;
-          let r = new RoomWidgetDimmerUpdateEvent(RoomWidgetDimmerUpdateEvent.DIMMER_HIDE);
-          r.itemId = t.objectId;
-          this._container.events.dispatchEvent?.(r);
+          let t = event;
+          let roomWidgetDimmerUpdateEvent = new RoomWidgetDimmerUpdateEvent(RoomWidgetDimmerUpdateEvent.DIMMER_HIDE);
+          roomWidgetDimmerUpdateEvent.itemId = t.objectId;
+          this._container.events.dispatchEvent?.(roomWidgetDimmerUpdateEvent);
           break;
         }
       }

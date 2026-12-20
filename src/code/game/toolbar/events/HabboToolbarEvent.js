@@ -16,14 +16,14 @@ var HabboToolbarEvent = class extends FlashEvent {
   constructor(e, t = false, r = false) {
     super(e, t, r);
   }
-  set iconId(e) {
-    this._iconId = e;
+  set iconId(iconId) {
+    this._iconId = iconId;
   }
   get iconId() {
     return this._iconId;
   }
-  set iconName(e) {
-    this._iconName = e;
+  set iconName(iconName) {
+    this._iconName = iconName;
   }
   get iconName() {
     return this._iconName;

@@ -53,8 +53,8 @@ var AvatarLogic = class AvatarLogic extends MovingObjectLogic {
       RoomObjectFurnitureActionEvent.CURSOR_REQUEST_ARROW,
     ]);
   }
-  set roomData(e) {
-    this._roomData = e;
+  set roomData(roomData) {
+    this._roomData = roomData;
   }
   get roomData() {
     return this._roomData;
@@ -72,117 +72,123 @@ var AvatarLogic = class AvatarLogic extends MovingObjectLogic {
     this._reportedLocation = null;
     this._roomData = null;
   }
-  processUpdateMessage(e) {
-    if (e == null || this.object == null) return;
-    super.processUpdateMessage(e);
-    let t = this.object.getModelController();
-    if (e instanceof RoomObjectFurnitureTransparencyUpdateMessage) {
+  processUpdateMessage(roomObjectUpdateMessage) {
+    if (roomObjectUpdateMessage == null || this.object == null) return;
+    super.processUpdateMessage(roomObjectUpdateMessage);
+    let modelController = this.object.getModelController();
+    if (roomObjectUpdateMessage instanceof RoomObjectFurnitureTransparencyUpdateMessage) {
       this.getWiredEffectState().setTransparency(
-        e.transparency,
-        e.allowClickThrough,
-        e.easingMode,
-        e.initialize,
+        roomObjectUpdateMessage.transparency,
+        roomObjectUpdateMessage.allowClickThrough,
+        roomObjectUpdateMessage.easingMode,
+        roomObjectUpdateMessage.initialize,
         this.getWiredEffectUpdateTime(),
-        t,
+        modelController,
       );
       return;
     }
-    if (e instanceof RoomObjectFurnitureHighlightUpdateMessage) {
+    if (roomObjectUpdateMessage instanceof RoomObjectFurnitureHighlightUpdateMessage) {
       this.getWiredEffectState().setHighlight(
-        e.highlightType,
-        e.strength,
-        e.color,
-        e.animationMode,
-        e.easingMode,
-        e.initialize,
+        roomObjectUpdateMessage.highlightType,
+        roomObjectUpdateMessage.strength,
+        roomObjectUpdateMessage.color,
+        roomObjectUpdateMessage.animationMode,
+        roomObjectUpdateMessage.easingMode,
+        roomObjectUpdateMessage.initialize,
         this.getWiredEffectUpdateTime(),
-        t,
+        modelController,
       );
       return;
     }
-    if (!this.processVariableFxStatusMessage(e)) {
-      if (e instanceof RoomObjectAvatarPostureUpdateMessage) {
-        t.setString(RoomObjectVariableEnum.AVATAR_POSTURE, e.postureType);
-        t.setString(RoomObjectVariableEnum.AVATAR_POSTURE_PARAMETER, e.parameter);
+    if (!this.processVariableFxStatusMessage(roomObjectUpdateMessage)) {
+      if (roomObjectUpdateMessage instanceof RoomObjectAvatarPostureUpdateMessage) {
+        modelController.setString(RoomObjectVariableEnum.AVATAR_POSTURE, roomObjectUpdateMessage.postureType);
+        modelController.setString(RoomObjectVariableEnum.AVATAR_POSTURE_PARAMETER, roomObjectUpdateMessage.parameter);
         return;
       }
-      if (e instanceof RoomObjectAvatarChatUpdateMessage) {
-        t.setNumber(RoomObjectVariableEnum.AVATAR_TALK, 1);
-        this._talkingEndTimestamp = getTimer() + e.numberOfWords * 1e3;
+      if (roomObjectUpdateMessage instanceof RoomObjectAvatarChatUpdateMessage) {
+        modelController.setNumber(RoomObjectVariableEnum.AVATAR_TALK, 1);
+        this._talkingEndTimestamp = getTimer() + roomObjectUpdateMessage.numberOfWords * 1e3;
         return;
       }
-      if (e instanceof RoomObjectAvatarTypingUpdateMessage) {
-        t.setNumber(RoomObjectVariableEnum.AVATAR_IS_TYPING, Number(e.isTyping));
+      if (roomObjectUpdateMessage instanceof RoomObjectAvatarTypingUpdateMessage) {
+        modelController.setNumber(RoomObjectVariableEnum.AVATAR_IS_TYPING, Number(roomObjectUpdateMessage.isTyping));
         return;
       }
-      if (e instanceof RoomObjectAvatarMutedUpdateMessage) {
-        t.setNumber(RoomObjectVariableEnum.AVATAR_IS_MUTED, Number(e.isMuted));
+      if (roomObjectUpdateMessage instanceof RoomObjectAvatarMutedUpdateMessage) {
+        modelController.setNumber(RoomObjectVariableEnum.AVATAR_IS_MUTED, Number(roomObjectUpdateMessage.isMuted));
         return;
       }
-      if (e instanceof RoomObjectAvatarPlayingGameMessage) {
-        t.setNumber(RoomObjectVariableEnum.AVATAR_IS_PLAYING_GAME, Number(e.isPlayingGame));
+      if (roomObjectUpdateMessage instanceof RoomObjectAvatarPlayingGameMessage) {
+        modelController.setNumber(
+          RoomObjectVariableEnum.AVATAR_IS_PLAYING_GAME,
+          Number(roomObjectUpdateMessage.isPlayingGame),
+        );
         return;
       }
-      if (e instanceof RoomObjectAvatarUpdateMessage) {
-        t.setNumber(RoomObjectVariableEnum.HEAD_DIRECTION, e.dirHead);
-        t.setNumber(RoomObjectVariableEnum.AVATAR_CAN_STAND_UP, Number(e.canStandUp));
-        t.setNumber(RoomObjectVariableEnum.AVATAR_VERTICAL_OFFSET, e.baseY);
-        if (!Number.isNaN(e.jumpingPower)) {
-          t.setNumber(RoomObjectVariableEnum.AVATAR_JUMPING_POWER, e.jumpingPower);
+      if (roomObjectUpdateMessage instanceof RoomObjectAvatarUpdateMessage) {
+        modelController.setNumber(RoomObjectVariableEnum.HEAD_DIRECTION, roomObjectUpdateMessage.dirHead);
+        modelController.setNumber(
+          RoomObjectVariableEnum.AVATAR_CAN_STAND_UP,
+          Number(roomObjectUpdateMessage.canStandUp),
+        );
+        modelController.setNumber(RoomObjectVariableEnum.AVATAR_VERTICAL_OFFSET, roomObjectUpdateMessage.baseY);
+        if (!Number.isNaN(roomObjectUpdateMessage.jumpingPower)) {
+          modelController.setNumber(RoomObjectVariableEnum.AVATAR_JUMPING_POWER, roomObjectUpdateMessage.jumpingPower);
         }
         return;
       }
-      if (e instanceof RoomObjectAvatarDirectionUpdateMessage) {
-        t.setNumber(RoomObjectVariableEnum.HEAD_DIRECTION, e.dirHead);
+      if (roomObjectUpdateMessage instanceof RoomObjectAvatarDirectionUpdateMessage) {
+        modelController.setNumber(RoomObjectVariableEnum.HEAD_DIRECTION, roomObjectUpdateMessage.dirHead);
         return;
       }
-      if (e instanceof RoomObjectAvatarGestureUpdateMessage) {
-        t.setNumber(RoomObjectVariableEnum.AVATAR_GESTURE, e.gesture);
+      if (roomObjectUpdateMessage instanceof RoomObjectAvatarGestureUpdateMessage) {
+        modelController.setNumber(RoomObjectVariableEnum.AVATAR_GESTURE, roomObjectUpdateMessage.gesture);
         this._gestureEndTimestamp = getTimer() + 3e3;
         return;
       }
-      if (e instanceof RoomObjectAvatarExpressionUpdateMessage) {
-        t.setNumber(RoomObjectVariableEnum.AVATAR_EXPRESSION, e.expressionType);
+      if (roomObjectUpdateMessage instanceof RoomObjectAvatarExpressionUpdateMessage) {
+        modelController.setNumber(RoomObjectVariableEnum.AVATAR_EXPRESSION, roomObjectUpdateMessage.expressionType);
         this._expressionEndTimestamp = AvatarAction.getExpressionTime(
-          t.getNumber(RoomObjectVariableEnum.AVATAR_EXPRESSION),
+          modelController.getNumber(RoomObjectVariableEnum.AVATAR_EXPRESSION),
         );
         if (this._expressionEndTimestamp > -1) {
           this._expressionEndTimestamp += getTimer();
         }
         return;
       }
-      if (e instanceof RoomObjectAvatarDanceUpdateMessage) {
-        t.setNumber(RoomObjectVariableEnum.AVATAR_DANCE, e.danceStyle);
+      if (roomObjectUpdateMessage instanceof RoomObjectAvatarDanceUpdateMessage) {
+        modelController.setNumber(RoomObjectVariableEnum.AVATAR_DANCE, roomObjectUpdateMessage.danceStyle);
         return;
       }
-      if (e instanceof RoomObjectAvatarSleepUpdateMessage) {
-        t.setNumber(RoomObjectVariableEnum.AVATAR_SLEEP, Number(e.isSleeping));
+      if (roomObjectUpdateMessage instanceof RoomObjectAvatarSleepUpdateMessage) {
+        modelController.setNumber(RoomObjectVariableEnum.AVATAR_SLEEP, Number(roomObjectUpdateMessage.isSleeping));
         return;
       }
-      if (e instanceof RoomObjectAvatarPlayerValueUpdateMessage) {
-        t.setNumber(RoomObjectVariableEnum.AVATAR_NUMBER_VALUE, e.value);
+      if (roomObjectUpdateMessage instanceof RoomObjectAvatarPlayerValueUpdateMessage) {
+        modelController.setNumber(RoomObjectVariableEnum.AVATAR_NUMBER_VALUE, roomObjectUpdateMessage.value);
         this._numberValueEndTimestamp = getTimer() + 3e3;
         return;
       }
-      if (e instanceof RoomObjectAvatarHabbiconUpdateMessage) {
-        let r = getTimer();
-        t.setNumber(RoomObjectVariableEnum.AVATAR_HABBICON, e.habbiconId);
-        t.setNumber(RoomObjectVariableEnum.AVATAR_HABBICON_TRIGGER_SEQUENCE, r);
-        this._habbiconEndTimestamp = r + 6e3;
-        this.updateHabbiconSpinForHabbicon(e.habbiconId, r, t);
+      if (roomObjectUpdateMessage instanceof RoomObjectAvatarHabbiconUpdateMessage) {
+        let timer = getTimer();
+        modelController.setNumber(RoomObjectVariableEnum.AVATAR_HABBICON, roomObjectUpdateMessage.habbiconId);
+        modelController.setNumber(RoomObjectVariableEnum.AVATAR_HABBICON_TRIGGER_SEQUENCE, timer);
+        this._habbiconEndTimestamp = timer + 6e3;
+        this.updateHabbiconSpinForHabbicon(roomObjectUpdateMessage.habbiconId, timer, modelController);
         return;
       }
-      if (e instanceof RoomObjectAvatarEffectUpdateMessage) {
-        this.updateEffect(e.effect, e.delayMilliSeconds, t);
+      if (roomObjectUpdateMessage instanceof RoomObjectAvatarEffectUpdateMessage) {
+        this.updateEffect(roomObjectUpdateMessage.effect, roomObjectUpdateMessage.delayMilliSeconds, modelController);
         return;
       }
-      if (e instanceof RoomObjectAvatarCarryObjectUpdateMessage) {
-        t.setNumber(RoomObjectVariableEnum.AVATAR_CARRY_OBJECT, e.itemType);
-        t.setNumber(RoomObjectVariableEnum.AVATAR_USE_OBJECT, 0);
+      if (roomObjectUpdateMessage instanceof RoomObjectAvatarCarryObjectUpdateMessage) {
+        modelController.setNumber(RoomObjectVariableEnum.AVATAR_CARRY_OBJECT, roomObjectUpdateMessage.itemType);
+        modelController.setNumber(RoomObjectVariableEnum.AVATAR_USE_OBJECT, 0);
         this._carryObjectStartTimestamp = getTimer();
-        if (e.itemType < AvatarLogic.CARRY_ITEM_EMPTY_HAND) {
+        if (roomObjectUpdateMessage.itemType < AvatarLogic.CARRY_ITEM_EMPTY_HAND) {
           this._carryObjectEndTimestamp = 0;
-          this._allowUseCarryObject = e.itemType <= AvatarLogic.CARRY_ITEM_LAST_CONSUMABLE;
+          this._allowUseCarryObject = roomObjectUpdateMessage.itemType <= AvatarLogic.CARRY_ITEM_LAST_CONSUMABLE;
         } else {
           this._carryObjectEndTimestamp =
             this._carryObjectStartTimestamp + AvatarLogic.CARRY_ITEM_EMPTY_HAND_ANIMATION_LENGTH;
@@ -190,71 +196,71 @@ var AvatarLogic = class AvatarLogic extends MovingObjectLogic {
         }
         return;
       }
-      if (e instanceof RoomObjectAvatarUseObjectUpdateMessage) {
-        t.setNumber(RoomObjectVariableEnum.AVATAR_USE_OBJECT, e.itemType);
+      if (roomObjectUpdateMessage instanceof RoomObjectAvatarUseObjectUpdateMessage) {
+        modelController.setNumber(RoomObjectVariableEnum.AVATAR_USE_OBJECT, roomObjectUpdateMessage.itemType);
         return;
       }
-      if (e instanceof RoomObjectAvatarSignUpdateMessage) {
-        t.setNumber(RoomObjectVariableEnum.AVATAR_SIGN, e.signType);
+      if (roomObjectUpdateMessage instanceof RoomObjectAvatarSignUpdateMessage) {
+        modelController.setNumber(RoomObjectVariableEnum.AVATAR_SIGN, roomObjectUpdateMessage.signType);
         this._signEndTimestamp = getTimer() + 5e3;
         return;
       }
-      if (e instanceof RoomObjectAvatarFlatControlUpdateMessage) {
-        let r = Number.parseInt(e.rawData, 10);
+      if (roomObjectUpdateMessage instanceof RoomObjectAvatarFlatControlUpdateMessage) {
+        let r = Number.parseInt(roomObjectUpdateMessage.rawData, 10);
         if (!Number.isNaN(r) && r >= 0 && r <= 5) {
-          t.setNumber(RoomObjectVariableEnum.AVATAR_FLAT_CONTROL, r);
+          modelController.setNumber(RoomObjectVariableEnum.AVATAR_FLAT_CONTROL, r);
         } else {
-          t.setNumber(RoomObjectVariableEnum.AVATAR_FLAT_CONTROL, 0);
+          modelController.setNumber(RoomObjectVariableEnum.AVATAR_FLAT_CONTROL, 0);
         }
         return;
       }
-      if (e instanceof RoomObjectAvatarFigureUpdateMessage) {
-        let r = t.getString(RoomObjectVariableEnum.AVATAR_FIGURE);
-        let a = e.figure;
-        if (r != null && r.indexOf(".bds-") !== -1) {
-          a += r.substring(r.indexOf(".bds-"));
+      if (roomObjectUpdateMessage instanceof RoomObjectAvatarFigureUpdateMessage) {
+        let string = modelController.getString(RoomObjectVariableEnum.AVATAR_FIGURE);
+        let a = roomObjectUpdateMessage.figure;
+        if (string != null && string.indexOf(".bds-") !== -1) {
+          a += string.substring(string.indexOf(".bds-"));
         }
-        t.setString(RoomObjectVariableEnum.AVATAR_FIGURE, a);
-        t.setString(RoomObjectVariableEnum.AVATAR_GENDER, e.gender ?? "");
+        modelController.setString(RoomObjectVariableEnum.AVATAR_FIGURE, a);
+        modelController.setString(RoomObjectVariableEnum.AVATAR_GENDER, roomObjectUpdateMessage.gender ?? "");
         return;
       }
-      if (e instanceof RoomObjectAvatarBlockedUpdateMessage) {
-        t.setNumber(RoomObjectVariableEnum.AVATAR_BLOCKED, e.isBlocked ? 1 : 0);
+      if (roomObjectUpdateMessage instanceof RoomObjectAvatarBlockedUpdateMessage) {
+        modelController.setNumber(RoomObjectVariableEnum.AVATAR_BLOCKED, roomObjectUpdateMessage.isBlocked ? 1 : 0);
         return;
       }
-      if (e instanceof RoomObjectAvatarSelectedMessage) {
-        this._selected = e.selected;
+      if (roomObjectUpdateMessage instanceof RoomObjectAvatarSelectedMessage) {
+        this._selected = roomObjectUpdateMessage.selected;
         this._reportedLocation = null;
         return;
       }
-      if (e instanceof RoomObjectAvatarGuideStatusUpdateMessage) {
-        t.setNumber(RoomObjectVariableEnum.AVATAR_GUIDE_STATUS, e.guideStatus);
+      if (roomObjectUpdateMessage instanceof RoomObjectAvatarGuideStatusUpdateMessage) {
+        modelController.setNumber(RoomObjectVariableEnum.AVATAR_GUIDE_STATUS, roomObjectUpdateMessage.guideStatus);
         return;
       }
-      if (e instanceof RoomObjectAvatarOwnMessage) {
-        t.setNumber(RoomObjectVariableEnum.AVATAR_OWN_USER, 1);
+      if (roomObjectUpdateMessage instanceof RoomObjectAvatarOwnMessage) {
+        modelController.setNumber(RoomObjectVariableEnum.AVATAR_OWN_USER, 1);
       }
     }
   }
-  mouseEvent(e, t) {
+  mouseEvent(roomSpriteMouseEvent, roomGeometry) {
     if (this.object == null) return;
-    let r = this.object.getModelController();
+    let modelController = this.object.getModelController();
     let a = null;
-    switch (e.type) {
+    switch (roomSpriteMouseEvent.type) {
       case FlashMouseEvent.CLICK:
         a = RoomObjectMouseEvent.ROOM_OBJECT_MOUSE_CLICK;
         break;
       case FlashMouseEvent.ROLL_OVER:
         a = RoomObjectMouseEvent.ROOM_OBJECT_MOUSE_ENTER;
         this.setAvatarHovered(true);
-        r?.setNumber(RoomObjectVariableEnum.AVATAR_MOUSE_HIGHLIGHT, 1);
+        modelController?.setNumber(RoomObjectVariableEnum.AVATAR_MOUSE_HIGHLIGHT, 1);
         this.eventDispatcher?.dispatchEvent?.(
           new RoomObjectFurnitureActionEvent(RoomObjectFurnitureActionEvent.CURSOR_REQUEST_BUTTON, this.object),
         );
         break;
       case FlashMouseEvent.ROLL_OUT:
         this.setAvatarHovered(false);
-        r?.setNumber(RoomObjectVariableEnum.AVATAR_MOUSE_HIGHLIGHT, 0);
+        modelController?.setNumber(RoomObjectVariableEnum.AVATAR_MOUSE_HIGHLIGHT, 0);
         a = RoomObjectMouseEvent.ROOM_OBJECT_MOUSE_LEAVE;
         this.eventDispatcher?.dispatchEvent?.(
           new RoomObjectFurnitureActionEvent(RoomObjectFurnitureActionEvent.CURSOR_REQUEST_ARROW, this.object),
@@ -266,11 +272,11 @@ var AvatarLogic = class AvatarLogic extends MovingObjectLogic {
             new RoomObjectMouseEvent(
               RoomObjectMouseEvent.ROOM_OBJECT_MOUSE_DOWN,
               this.object,
-              e.eventId,
-              e.altKey,
-              e.ctrlKey,
-              e.shiftKey,
-              e.buttonDown,
+              roomSpriteMouseEvent.eventId,
+              roomSpriteMouseEvent.altKey,
+              roomSpriteMouseEvent.ctrlKey,
+              roomSpriteMouseEvent.shiftKey,
+              roomSpriteMouseEvent.buttonDown,
             ),
           );
         }
@@ -278,7 +284,15 @@ var AvatarLogic = class AvatarLogic extends MovingObjectLogic {
     }
     if (a != null && this.eventDispatcher != null) {
       this.eventDispatcher.dispatchEvent?.(
-        new RoomObjectMouseEvent(a, this.object, e.eventId, e.altKey, e.ctrlKey, e.shiftKey, e.buttonDown),
+        new RoomObjectMouseEvent(
+          a,
+          this.object,
+          roomSpriteMouseEvent.eventId,
+          roomSpriteMouseEvent.altKey,
+          roomSpriteMouseEvent.ctrlKey,
+          roomSpriteMouseEvent.shiftKey,
+          roomSpriteMouseEvent.buttonDown,
+        ),
       );
     }
   }
@@ -286,64 +300,65 @@ var AvatarLogic = class AvatarLogic extends MovingObjectLogic {
     super.update(e);
     this._wiredEffectState?.update(e, this.object.getModelController());
     if (this._selected && this.object != null && this.eventDispatcher != null) {
-      let r = this.object.getLocation();
+      let location = this.object.getLocation();
       if (
-        r != null &&
+        location != null &&
         (this._reportedLocation == null ||
-          this._reportedLocation.x !== r.x ||
-          this._reportedLocation.y !== r.y ||
-          this._reportedLocation.z !== r.z)
+          this._reportedLocation.x !== location.x ||
+          this._reportedLocation.y !== location.y ||
+          this._reportedLocation.z !== location.z)
       ) {
         if (this._reportedLocation == null) {
           this._reportedLocation = new Vector3d();
         }
-        this._reportedLocation.assign(r);
+        this._reportedLocation.assign(location);
         this.eventDispatcher.dispatchEvent?.(
           new RoomObjectMoveEvent(RoomObjectMoveEvent.POSITION_CHANGED, this.object),
         );
       }
     }
-    let t = this.object?.getModelController();
-    if (t != null) {
-      this.updateActions(e, t);
+    let modelController = this.object?.getModelController();
+    if (modelController != null) {
+      this.updateActions(e, modelController);
     }
   }
-  getCurveStrength(e) {
-    if (this.object == null) return super.getCurveStrength(e);
-    if (e instanceof RoomObjectAvatarUpdateMessage) return e.jumpingPower;
-    let t = this.object.getModelController();
-    return t.hasNumber(RoomObjectVariableEnum.AVATAR_JUMPING_POWER)
-      ? t.getNumber(RoomObjectVariableEnum.AVATAR_JUMPING_POWER)
-      : super.getCurveStrength(e);
+  getCurveStrength(roomObjectMoveUpdateMessage) {
+    if (this.object == null) return super.getCurveStrength(roomObjectMoveUpdateMessage);
+    if (roomObjectMoveUpdateMessage instanceof RoomObjectAvatarUpdateMessage)
+      return roomObjectMoveUpdateMessage.jumpingPower;
+    let modelController = this.object.getModelController();
+    return modelController.hasNumber(RoomObjectVariableEnum.AVATAR_JUMPING_POWER)
+      ? modelController.getNumber(RoomObjectVariableEnum.AVATAR_JUMPING_POWER)
+      : super.getCurveStrength(roomObjectMoveUpdateMessage);
   }
-  updateEffect(e, t, r) {
-    let a = r.getNumber(RoomObjectVariableEnum.AVATAR_EFFECT);
-    if (e === AvatarLogic.EFFECT_TYPE_SPLASH) {
+  updateEffect(pendingEffect, t, roomObjectModelController) {
+    let number = roomObjectModelController.getNumber(RoomObjectVariableEnum.AVATAR_EFFECT);
+    if (pendingEffect === AvatarLogic.EFFECT_TYPE_SPLASH) {
       this._effectChangeTimestamp = getTimer() + AvatarLogic.EFFECT_SPLASH_LENGTH;
       this._pendingEffect = AvatarLogic.EFFECT_TYPE_SWIM;
-    } else if (e === AvatarLogic.EFFECT_TYPE_SPLASH_DARK) {
+    } else if (pendingEffect === AvatarLogic.EFFECT_TYPE_SPLASH_DARK) {
       this._effectChangeTimestamp = getTimer() + AvatarLogic.EFFECT_SPLASH_LENGTH;
       this._pendingEffect = AvatarLogic.EFFECT_TYPE_SWIM_DARK;
-    } else if (a === AvatarLogic.EFFECT_TYPE_SWIM) {
+    } else if (number === AvatarLogic.EFFECT_TYPE_SWIM) {
       this._effectChangeTimestamp = getTimer() + AvatarLogic.EFFECT_SPLASH_LENGTH;
-      this._pendingEffect = e;
-      e = AvatarLogic.EFFECT_TYPE_SPLASH;
-    } else if (a === AvatarLogic.EFFECT_TYPE_SWIM_DARK) {
+      this._pendingEffect = pendingEffect;
+      pendingEffect = AvatarLogic.EFFECT_TYPE_SPLASH;
+    } else if (number === AvatarLogic.EFFECT_TYPE_SWIM_DARK) {
       this._effectChangeTimestamp = getTimer() + AvatarLogic.EFFECT_SPLASH_LENGTH;
-      this._pendingEffect = e;
-      e = AvatarLogic.EFFECT_TYPE_SPLASH_DARK;
+      this._pendingEffect = pendingEffect;
+      pendingEffect = AvatarLogic.EFFECT_TYPE_SPLASH_DARK;
     } else if (t === 0) this._effectChangeTimestamp = 0;
     else {
       this._effectChangeTimestamp = getTimer() + t;
-      this._pendingEffect = e;
+      this._pendingEffect = pendingEffect;
       return;
     }
-    r.setNumber(RoomObjectVariableEnum.AVATAR_EFFECT, e);
+    roomObjectModelController.setNumber(RoomObjectVariableEnum.AVATAR_EFFECT, pendingEffect);
   }
-  updateActions(e, t) {
+  updateActions(e, roomObjectModelController) {
     if (this._talkingEndTimestamp > 0) {
       if (e > this._talkingEndTimestamp) {
-        t.setNumber(RoomObjectVariableEnum.AVATAR_TALK, 0);
+        roomObjectModelController.setNumber(RoomObjectVariableEnum.AVATAR_TALK, 0);
         this._talkingEndTimestamp = 0;
         this._talkingPauseStartTimestamp = 0;
         this._talkingPauseEndTimestamp = 0;
@@ -353,11 +368,11 @@ var AvatarLogic = class AvatarLogic extends MovingObjectLogic {
           this._talkingPauseEndTimestamp = this._talkingPauseStartTimestamp + this.getTalkingPauseLength();
         } else {
           if (this._talkingPauseStartTimestamp > 0 && e > this._talkingPauseStartTimestamp) {
-            t.setNumber(RoomObjectVariableEnum.AVATAR_TALK, 0);
+            roomObjectModelController.setNumber(RoomObjectVariableEnum.AVATAR_TALK, 0);
             this._talkingPauseStartTimestamp = 0;
           } else {
             if (this._talkingPauseEndTimestamp > 0 && e > this._talkingPauseEndTimestamp) {
-              t.setNumber(RoomObjectVariableEnum.AVATAR_TALK, 1);
+              roomObjectModelController.setNumber(RoomObjectVariableEnum.AVATAR_TALK, 1);
               this._talkingPauseEndTimestamp = 0;
             }
           }
@@ -365,51 +380,54 @@ var AvatarLogic = class AvatarLogic extends MovingObjectLogic {
       }
     }
     if (this._expressionEndTimestamp > 0 && e > this._expressionEndTimestamp) {
-      t.setNumber(RoomObjectVariableEnum.AVATAR_EXPRESSION, 0);
+      roomObjectModelController.setNumber(RoomObjectVariableEnum.AVATAR_EXPRESSION, 0);
       this._expressionEndTimestamp = 0;
     }
     if (this._gestureEndTimestamp > 0 && e > this._gestureEndTimestamp) {
-      t.setNumber(RoomObjectVariableEnum.AVATAR_GESTURE, 0);
+      roomObjectModelController.setNumber(RoomObjectVariableEnum.AVATAR_GESTURE, 0);
       this._gestureEndTimestamp = 0;
     }
     if (this._signEndTimestamp > 0 && e > this._signEndTimestamp) {
-      t.setNumber(RoomObjectVariableEnum.AVATAR_SIGN, -1);
+      roomObjectModelController.setNumber(RoomObjectVariableEnum.AVATAR_SIGN, -1);
       this._signEndTimestamp = 0;
     }
     if (this._carryObjectEndTimestamp > 0 && e > this._carryObjectEndTimestamp) {
-      t.setNumber(RoomObjectVariableEnum.AVATAR_CARRY_OBJECT, AvatarLogic.CARRY_ITEM_NULL);
-      t.setNumber(RoomObjectVariableEnum.AVATAR_USE_OBJECT, 0);
+      roomObjectModelController.setNumber(RoomObjectVariableEnum.AVATAR_CARRY_OBJECT, AvatarLogic.CARRY_ITEM_NULL);
+      roomObjectModelController.setNumber(RoomObjectVariableEnum.AVATAR_USE_OBJECT, 0);
       this._carryObjectStartTimestamp = 0;
       this._carryObjectEndTimestamp = 0;
       this._allowUseCarryObject = false;
     }
     if (this._allowUseCarryObject && e - this._carryObjectStartTimestamp > AvatarLogic.CARRY_ITEM_DELAY_BEFORE_USE) {
-      t.setNumber(RoomObjectVariableEnum.AVATAR_USE_OBJECT, (e - this._carryObjectStartTimestamp) % 1e4 < 1e3 ? 1 : 0);
+      roomObjectModelController.setNumber(
+        RoomObjectVariableEnum.AVATAR_USE_OBJECT,
+        (e - this._carryObjectStartTimestamp) % 1e4 < 1e3 ? 1 : 0,
+      );
     }
     if (e > this._nextBlinkTimestamp) {
-      t.setNumber(RoomObjectVariableEnum.AVATAR_BLINK, 1);
+      roomObjectModelController.setNumber(RoomObjectVariableEnum.AVATAR_BLINK, 1);
       this._nextBlinkTimestamp = e + this.getBlinkInterval();
       this._blinkEndTimestamp = e + this.getBlinkLength();
     }
     if (this._blinkEndTimestamp > 0 && e > this._blinkEndTimestamp) {
-      t.setNumber(RoomObjectVariableEnum.AVATAR_BLINK, 0);
+      roomObjectModelController.setNumber(RoomObjectVariableEnum.AVATAR_BLINK, 0);
       this._blinkEndTimestamp = 0;
     }
     if (this._effectChangeTimestamp > 0 && e > this._effectChangeTimestamp) {
-      t.setNumber(RoomObjectVariableEnum.AVATAR_EFFECT, this._pendingEffect);
+      roomObjectModelController.setNumber(RoomObjectVariableEnum.AVATAR_EFFECT, this._pendingEffect);
       this._effectChangeTimestamp = 0;
     }
     if (this._numberValueEndTimestamp > 0 && e > this._numberValueEndTimestamp) {
-      t.setNumber(RoomObjectVariableEnum.AVATAR_NUMBER_VALUE, 0);
+      roomObjectModelController.setNumber(RoomObjectVariableEnum.AVATAR_NUMBER_VALUE, 0);
       this._numberValueEndTimestamp = 0;
     }
     if (this._habbiconEndTimestamp > 0 && e > this._habbiconEndTimestamp) {
-      t.setNumber(RoomObjectVariableEnum.AVATAR_HABBICON, 0);
-      t.setNumber(RoomObjectVariableEnum.AVATAR_HABBICON_TRIGGER_SEQUENCE, 0);
-      this.clearHabbiconSpin(t);
+      roomObjectModelController.setNumber(RoomObjectVariableEnum.AVATAR_HABBICON, 0);
+      roomObjectModelController.setNumber(RoomObjectVariableEnum.AVATAR_HABBICON_TRIGGER_SEQUENCE, 0);
+      this.clearHabbiconSpin(roomObjectModelController);
       this._habbiconEndTimestamp = 0;
     }
-    this.updateHabbiconSpin(e, t);
+    this.updateHabbiconSpin(e, roomObjectModelController);
   }
   setAvatarHovered(e) {
     this.setVariableFxHolderHovered(e);
@@ -423,42 +441,44 @@ var AvatarLogic = class AvatarLogic extends MovingObjectLogic {
   getWiredEffectUpdateTime() {
     return this.lastUpdateTime > 0 ? this.lastUpdateTime : getTimer();
   }
-  transferStateFrom(e) {
-    super.transferStateFrom(e);
-    !(!(e instanceof AvatarLogic) || e === this) &&
-      (this._wiredEffectState?.dispose(), (this._wiredEffectState = e._wiredEffectState), (e._wiredEffectState = null));
+  transferStateFrom(roomObjectEventHandler) {
+    super.transferStateFrom(roomObjectEventHandler);
+    !(!(roomObjectEventHandler instanceof AvatarLogic) || roomObjectEventHandler === this) &&
+      (this._wiredEffectState?.dispose(),
+      (this._wiredEffectState = roomObjectEventHandler._wiredEffectState),
+      (roomObjectEventHandler._wiredEffectState = null));
   }
-  updateHabbiconSpinForHabbicon(e, t, r) {
+  updateHabbiconSpinForHabbicon(e, habbiconSpinStartTimestamp, roomObjectModelController) {
     if (HabbiconAssetManager.getHabbiconNameKey(e) === AvatarLogic.SPINNING_DUCK_HABBICON_NAME) {
-      this._habbiconSpinStartTimestamp = t;
-      this._habbiconSpinEndTimestamp = t + AvatarLogic.HABBICON_SPIN_DURATION_MS;
-      this.setHabbiconSpinOffset(0, r);
+      this._habbiconSpinStartTimestamp = habbiconSpinStartTimestamp;
+      this._habbiconSpinEndTimestamp = habbiconSpinStartTimestamp + AvatarLogic.HABBICON_SPIN_DURATION_MS;
+      this.setHabbiconSpinOffset(0, roomObjectModelController);
       return;
     }
-    this.clearHabbiconSpin(r);
+    this.clearHabbiconSpin(roomObjectModelController);
   }
-  updateHabbiconSpin(e, t) {
+  updateHabbiconSpin(e, roomObjectModelController) {
     if (this._habbiconSpinEndTimestamp <= 0) return;
     if (e >= this._habbiconSpinEndTimestamp) {
-      this.clearHabbiconSpin(t);
+      this.clearHabbiconSpin(roomObjectModelController);
       return;
     }
     let r =
       (Math.trunc((e - this._habbiconSpinStartTimestamp) / AvatarLogic.HABBICON_SPIN_STEP_MS) *
         AvatarLogic.HABBICON_SPIN_STEP_DEGREES) %
       360;
-    this.setHabbiconSpinOffset(r, t);
+    this.setHabbiconSpinOffset(r, roomObjectModelController);
   }
-  setHabbiconSpinOffset(e, t) {
-    if (this._habbiconSpinOffset !== e) {
-      this._habbiconSpinOffset = e;
-      t.setNumber(RoomObjectVariableEnum.AVATAR_HABBICON_SPIN_OFFSET, e);
+  setHabbiconSpinOffset(habbiconSpinOffset, roomObjectModelController) {
+    if (this._habbiconSpinOffset !== habbiconSpinOffset) {
+      this._habbiconSpinOffset = habbiconSpinOffset;
+      roomObjectModelController.setNumber(RoomObjectVariableEnum.AVATAR_HABBICON_SPIN_OFFSET, habbiconSpinOffset);
     }
   }
-  clearHabbiconSpin(e) {
+  clearHabbiconSpin(roomObjectModelController) {
     this._habbiconSpinStartTimestamp = 0;
     this._habbiconSpinEndTimestamp = 0;
-    this.setHabbiconSpinOffset(0, e);
+    this.setHabbiconSpinOffset(0, roomObjectModelController);
   }
   getTalkingPauseInterval() {
     return 100 + Math.random() * 200;
@@ -472,11 +492,11 @@ var AvatarLogic = class AvatarLogic extends MovingObjectLogic {
   getBlinkLength() {
     return 50 + Math.random() * 200;
   }
-  targetIsWarping(e) {
-    let t = this.object?.getLocation();
-    return e == null || t == null || (t.x === 0 && t.y === 0)
+  targetIsWarping(vector3d) {
+    let location = this.object?.getLocation();
+    return vector3d == null || location == null || (location.x === 0 && location.y === 0)
       ? false
-      : Math.abs(t.x - e.x) > AvatarLogic.WARP_DISTANCE_THRESHOLD ||
-          Math.abs(t.y - e.y) > AvatarLogic.WARP_DISTANCE_THRESHOLD;
+      : Math.abs(location.x - vector3d.x) > AvatarLogic.WARP_DISTANCE_THRESHOLD ||
+          Math.abs(location.y - vector3d.y) > AvatarLogic.WARP_DISTANCE_THRESHOLD;
   }
 };

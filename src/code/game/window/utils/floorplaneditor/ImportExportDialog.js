@@ -1,7 +1,7 @@
 var ImportExportDialog = class {
-  constructor(e, t) {
-    this._bcFloorPlanEditor = e;
-    this._layout = t;
+  constructor(bcFloorPlanEditor, layout) {
+    this._bcFloorPlanEditor = bcFloorPlanEditor;
+    this._layout = layout;
   }
   static {
     __name(this, "ImportExportDialog");
@@ -15,9 +15,9 @@ var ImportExportDialog = class {
     }
     if (e) {
       this._window.visible = true;
-      let t = this._window.findChildByName("data");
-      if (t != null) {
-        t.caption = this._bcFloorPlanEditor.floorPlanCache.getData();
+      let childByName = this._window.findChildByName("data");
+      if (childByName != null) {
+        childByName.caption = this._bcFloorPlanEditor.floorPlanCache.getData();
       }
       if (
         this._bcFloorPlanEditor.bcSecondsLeft > 0 ||
@@ -40,17 +40,17 @@ var ImportExportDialog = class {
           this.visible = false;
           break;
         case "revert": {
-          let r = this._window.findChildByName("data");
-          if (r != null) {
-            r.caption = this._bcFloorPlanEditor.lastReceivedFloorPlan;
+          let childByName = this._window.findChildByName("data");
+          if (childByName != null) {
+            childByName.caption = this._bcFloorPlanEditor.lastReceivedFloorPlan;
           }
           break;
         }
         case "save": {
-          let r = this._window.findChildByName("data")?.caption ?? "";
+          let caption = this._window.findChildByName("data")?.caption ?? "";
           this._bcFloorPlanEditor.windowManager.communication?.connection?.send(
             new UpdateFloorPropertiesMessageComposer(
-              r,
+              caption,
               this._bcFloorPlanEditor.floorPlanCache.entryPoint.x,
               this._bcFloorPlanEditor.floorPlanCache.entryPoint.y,
               this._bcFloorPlanEditor.floorPlanCache.entryPointDir,

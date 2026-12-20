@@ -1,6 +1,6 @@
 var InlineTextImages = class {
-  constructor(e) {
-    this._onImageLoaded = e;
+  constructor(onImageLoaded) {
+    this._onImageLoaded = onImageLoaded;
   }
   static {
     __name(this, "InlineTextImages");
@@ -16,7 +16,7 @@ var InlineTextImages = class {
   }
   set(e, t) {
     this.clear();
-    this._entries = e.map((r) => ({ image: r, bitmap: null, abort: new AbortController() }));
+    this._entries = e.map((image) => ({ image, bitmap: null, abort: new AbortController() }));
     for (let r of this._entries) {
       let a;
       try {
@@ -36,12 +36,15 @@ var InlineTextImages = class {
       let s = a.start;
       for (; r < this._entries.length && this._entries[r].image.start <= a.end;) {
         let o = this._entries[r++];
-        let d = o.image.start;
-        if (d > s) {
-          t.push({ kind: "text", run: { ...a, start: s, end: d, text: a.text.slice(s - a.start, d - a.start) } });
+        let start = o.image.start;
+        if (start > s) {
+          t.push({
+            kind: "text",
+            run: { ...a, start: s, end: start, text: a.text.slice(s - a.start, start - a.start) },
+          });
         }
         t.push({ kind: "image", entry: o });
-        s = d;
+        s = start;
       }
       if (a.end > s) {
         t.push({ kind: "text", run: { ...a, start: s, text: a.text.slice(s - a.start) } });
@@ -54,12 +57,12 @@ var InlineTextImages = class {
     try {
       let r = await fetch(resolveHttpRequestUrl(t), { signal: e.abort.signal });
       if (!r.ok) return;
-      let a = await createImageBitmap(await r.blob());
+      let imageBitmap = await createImageBitmap(await r.blob());
       if (e.abort.signal.aborted) {
-        a.close();
+        imageBitmap.close();
         return;
       }
-      e.bitmap = a;
+      e.bitmap = imageBitmap;
       this._onImageLoaded();
     } catch {}
   }

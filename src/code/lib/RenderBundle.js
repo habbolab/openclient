@@ -6,11 +6,11 @@ var initRenderBundle = __esm(() => {
     static {
       __name(this, "RenderBundle");
     }
-    constructor(e, t, r, a) {
-      this.gpuBundle = e;
-      this.stateKey = t;
-      this.device = r;
-      this.label = a;
+    constructor(gpuBundle, stateKey, device, label) {
+      this.gpuBundle = gpuBundle;
+      this.stateKey = stateKey;
+      this.device = device;
+      this.label = label;
     }
   };
 });

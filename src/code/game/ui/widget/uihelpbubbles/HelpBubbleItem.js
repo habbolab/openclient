@@ -9,25 +9,25 @@ var HelpBubbleItem = class {
   get text() {
     return this._text;
   }
-  set text(e) {
-    this._text = e;
+  set text(text) {
+    this._text = text;
   }
   get name() {
     return this._name;
   }
-  set name(e) {
-    this._name = e;
+  set name(name) {
+    this._name = name;
   }
   get icon() {
     return this._icon;
   }
-  set icon(e) {
-    this._icon = e;
+  set icon(icon) {
+    this._icon = icon;
   }
   get modal() {
     return this._modal;
   }
-  set modal(e) {
-    this._modal = e;
+  set modal(modal) {
+    this._modal = modal;
   }
 };

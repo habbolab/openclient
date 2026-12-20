@@ -6,18 +6,18 @@ var Hex = class Hex {
   }
   static toArray(e) {
     let t = e.replace(/^0x|\s|:/gm, "");
-    let r = new ByteArray();
+    let byteArray = new ByteArray();
     let a = (t.length & 1) === 1 ? `0${t}` : t;
-    for (let s = 0; s < a.length; s += 2) r.writeByte(Number.parseInt(a.substring(s, s + 2), 16));
-    r.position = 0;
-    return r;
+    for (let i = 0; i < a.length; i += 2) byteArray.writeByte(Number.parseInt(a.substring(i, i + 2), 16));
+    byteArray.position = 0;
+    return byteArray;
   }
   static fromArray(e, t = false) {
     let r = e.toUint8Array();
     let a = "";
-    for (let s = 0; s < r.length; s++) {
-      a += `0${(r[s] ?? 0).toString(16)}`.slice(-2);
-      if (t && s < r.length - 1) {
+    for (let i = 0; i < r.length; i++) {
+      a += `0${(r[i] ?? 0).toString(16)}`.slice(-2);
+      if (t && i < r.length - 1) {
         a += ":";
       }
     }

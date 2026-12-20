@@ -1,6 +1,6 @@
 var GamesMainViewController = class GamesMainViewController {
-  constructor(e) {
-    this._gameEngine = e;
+  constructor(gameEngine) {
+    this._gameEngine = gameEngine;
   }
   static {
     __name(this, "GamesMainViewController");
@@ -76,26 +76,31 @@ var GamesMainViewController = class GamesMainViewController {
       this._mainWindow.findChildByName("games_left"),
       this._gameEngine.freeGamesLeft.toString(),
     );
-    let e = this._mainWindow.findChildByName("games_left_region");
-    let t = this._mainWindow.findChildByName("games_left_stroke");
-    let r = this._mainWindow.findChildByName("play.button");
-    r?.enable();
-    if (r != null) {
-      r.visible = true;
+    let childByName = this._mainWindow.findChildByName("games_left_region");
+    let childByName2 = this._mainWindow.findChildByName("games_left_stroke");
+    let childByName3 = this._mainWindow.findChildByName("play.button");
+    childByName3?.enable();
+    if (childByName3 != null) {
+      childByName3.visible = true;
     }
     this.updateGettingMoreGamesOption();
-    if (e != null && t != null && r != null && this.checkGameAmountStatus(e, t, r)) {
-      this.checkBlockStatus(r);
+    if (
+      childByName != null &&
+      childByName2 != null &&
+      childByName3 != null &&
+      this.checkGameAmountStatus(childByName, childByName2, childByName3)
+    ) {
+      this.checkBlockStatus(childByName3);
     }
     this.updateModeSelection();
     let a = this._mainWindow.findChildByName("play_text");
-    if (a != null && r != null) {
-      a.y = Math.round((r.height - a.height) / 2);
+    if (a != null && childByName3 != null) {
+      a.y = Math.round((childByName3.height - a.height) / 2);
     }
   }
-  changeBlockStatus(e) {
-    if (e > 0) {
-      this._blockSecondsLeft = e;
+  changeBlockStatus(blockSecondsLeft) {
+    if (blockSecondsLeft > 0) {
+      this._blockSecondsLeft = blockSecondsLeft;
       if (this._blockTimer == null) {
         this._blockTimer = new Timer(1e3, this._blockSecondsLeft);
         this._blockTimer.addEventListener(TimerEvent.TIMER, this.onTick);
@@ -148,43 +153,43 @@ var GamesMainViewController = class GamesMainViewController {
       .findChildByName("games_vip_region")
       ?.addEventListener(WindowMouseEvent.CLICK, this.onOpenClubCenter);
     this._mainWindow.procedure = this.windowEventProc;
-    let e = this._mainWindow.findChildByName("leaderboard_link");
-    if (e != null) {
-      e.visible = this._gameEngine.config?.getBoolean("games.highscores.enabled") ?? false;
+    let childByName = this._mainWindow.findChildByName("leaderboard_link");
+    if (childByName != null) {
+      childByName.visible = this._gameEngine.config?.getBoolean("games.highscores.enabled") ?? false;
     }
-    let t = this._mainWindow.findChildByName("page_list");
-    if (t != null)
-      for (let r = 0; r < t.numListItems; r++)
-        t.getListItemAt(r)?.addEventListener(WindowMouseEvent.CLICK, this.onSelectPage);
+    let childByName2 = this._mainWindow.findChildByName("page_list");
+    if (childByName2 != null)
+      for (let i = 0; i < childByName2.numListItems; i++)
+        childByName2.getListItemAt(i)?.addEventListener(WindowMouseEvent.CLICK, this.onSelectPage);
     this._previewerDisposed = false;
     this.updateGameStartingStatus();
   }
   updateGettingMoreGamesOption() {
-    let e = this._mainWindow?.findChildByName("play.button");
-    if (e != null) {
-      e.visible = this._gameEngine.freeGamesLeft !== 0;
+    let childByName = this._mainWindow?.findChildByName("play.button");
+    if (childByName != null) {
+      childByName.visible = this._gameEngine.freeGamesLeft !== 0;
     }
   }
   showInstructions(e) {
-    let t = this._mainWindow?.findChildByName("teaser_container");
-    let r = this._mainWindow?.findChildByName("instructions_container");
+    let childByName = this._mainWindow?.findChildByName("teaser_container");
+    let childByName2 = this._mainWindow?.findChildByName("instructions_container");
     if (
-      t == null ||
-      r == null ||
-      ((t.visible = !e),
-      (r.visible = e),
+      childByName == null ||
+      childByName2 == null ||
+      ((childByName.visible = !e),
+      (childByName2.visible = e),
       this._instructionsAnimation?.dispose(),
       (this._instructionsAnimation = null),
       !e || this._mainWindow == null)
     )
       return;
-    let a = this._mainWindow.findChildByName("instructions_image");
+    let childByName3 = this._mainWindow.findChildByName("instructions_image");
     let s = GamesMainViewController.INSTRUCTION_ASSETS[this._instructionsPage] ?? null;
     let o = GamesMainViewController.INSTRUCTION_FRAME_COUNTS[this._instructionsPage] ?? 0;
-    if (a != null && s != null && this._gameEngine.assets != null) {
+    if (childByName3 != null && s != null && this._gameEngine.assets != null) {
       this._instructionsAnimation = new SnowWarAnimatedWindowElement(
         this._gameEngine.assets,
-        a,
+        childByName3,
         s,
         o,
         GamesMainViewController.INSTRUCTION_FRAME_LENGTH,
@@ -196,9 +201,9 @@ var GamesMainViewController = class GamesMainViewController {
     }
     let c = this._mainWindow.findChildByName("page_list");
     if (c != null)
-      for (let f = 0; f < c.numListItems; f++) {
-        let l = c.getListItemAt(f);
-        let b = f <= this._instructionsPage ? "pagination_ball_hilite" : "pagination_ball";
+      for (let i = 0; i < c.numListItems; i++) {
+        let l = c.getListItemAt(i);
+        let b = i <= this._instructionsPage ? "pagination_ball_hilite" : "pagination_ball";
         if (l != null) {
           SnowWarWindowUtils.setElementImage(l.getChildAt(0), this.getBitmap(b));
         }
@@ -207,44 +212,44 @@ var GamesMainViewController = class GamesMainViewController {
   getBitmap(e) {
     return this._gameEngine.assets?.getAssetByName(e)?.content ?? null;
   }
-  checkGameAmountStatus(e, t, r) {
+  checkGameAmountStatus(e, textWindow, windowModel) {
     if (this._gameEngine.hasUnlimitedGames) {
       e.visible = false;
       return true;
     }
     e.visible = true;
-    let a = this._mainWindow?.findChildByName("play_text") ?? null;
-    switch (((r.color = 5622784), this._gameEngine.freeGamesLeft)) {
+    let childByName = this._mainWindow?.findChildByName("play_text") ?? null;
+    switch (((windowModel.color = 5622784), this._gameEngine.freeGamesLeft)) {
       case -1:
         e.visible = false;
-        SnowWarWindowUtils.setCaption(a, "${snowwar.play}");
+        SnowWarWindowUtils.setCaption(childByName, "${snowwar.play}");
         return true;
       case 0:
         e.visible = true;
-        t.textColor = 16711680;
-        SnowWarWindowUtils.setCaption(a, "${catalog.vip.buy.title}");
+        textWindow.textColor = 16711680;
+        SnowWarWindowUtils.setCaption(childByName, "${catalog.vip.buy.title}");
         return false;
       default:
         e.visible = true;
-        t.textColor = 1079212;
-        SnowWarWindowUtils.setCaption(a, "${snowwar.play}");
+        textWindow.textColor = 1079212;
+        SnowWarWindowUtils.setCaption(childByName, "${snowwar.play}");
         return true;
     }
   }
-  checkBlockStatus(e) {
-    let t = this._mainWindow?.findChildByName("play_text") ?? null;
+  checkBlockStatus(windowModel) {
+    let childByName = this._mainWindow?.findChildByName("play_text") ?? null;
     if (this._blockSecondsLeft > 0) {
-      e.disable();
-      e.color = 13421772;
+      windowModel.disable();
+      windowModel.color = 13421772;
       let r = Math.floor(this._blockSecondsLeft / 60);
       let a = this._blockSecondsLeft % 60;
-      if (t != null) {
-        t.caption = `${r}:${a < 10 ? `0${a}` : a}`;
+      if (childByName != null) {
+        childByName.caption = `${r}:${a < 10 ? `0${a}` : a}`;
       }
     } else {
-      e.enable();
-      e.color = 5622784;
-      SnowWarWindowUtils.setCaption(t, "${snowwar.play}");
+      windowModel.enable();
+      windowModel.color = 5622784;
+      SnowWarWindowUtils.setCaption(childByName, "${snowwar.play}");
     }
   }
   disposeViews() {
@@ -316,17 +321,17 @@ var GamesMainViewController = class GamesMainViewController {
   updateModeSelection() {
     let e = this._gameMode === "deathmatch";
     let t = this._gameMode === "cooperative";
-    let r = this._mainWindow?.findChildByName("team_mode");
-    let a = this._mainWindow?.findChildByName("deathmatch_mode");
-    let s = this._mainWindow?.findChildByName("cooperative_mode");
-    if (r != null) {
-      r.color = this._gameMode === "team" ? 5622784 : 1079212;
+    let childByName = this._mainWindow?.findChildByName("team_mode");
+    let childByName2 = this._mainWindow?.findChildByName("deathmatch_mode");
+    let childByName3 = this._mainWindow?.findChildByName("cooperative_mode");
+    if (childByName != null) {
+      childByName.color = this._gameMode === "team" ? 5622784 : 1079212;
     }
-    if (a != null) {
-      a.color = e ? 5622784 : 1079212;
+    if (childByName2 != null) {
+      childByName2.color = e ? 5622784 : 1079212;
     }
-    if (s != null) {
-      s.color = t ? 5622784 : 1079212;
+    if (childByName3 != null) {
+      childByName3.color = t ? 5622784 : 1079212;
     }
     let o = t ? this._gameEngine.cooperativeEnabled : !e || this._gameEngine.deathMatchEnabled;
     let d = t
@@ -406,8 +411,8 @@ var GamesMainViewController = class GamesMainViewController {
     this.showInstructions(true);
   }, "onPrevious");
   onSelectPage = __name((e) => {
-    let t = e.window?.name ?? "";
-    this._instructionsPage = Number.parseInt(t.replace("page_", ""), 10) || 0;
+    let name = e.window?.name ?? "";
+    this._instructionsPage = Number.parseInt(name.replace("page_", ""), 10) || 0;
     this.showInstructions(true);
   }, "onSelectPage");
   onOpenClubCenter = __name((e) => {

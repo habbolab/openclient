@@ -2,19 +2,19 @@ var GuildForumSelectorCatalogWidget = class extends GuildSelectorCatalogWidget {
   static {
     __name(this, "GuildForumSelectorCatalogWidget");
   }
-  constructor(e, t) {
-    super(e, t);
+  constructor(e, guildMembershipsController) {
+    super(e, guildMembershipsController);
   }
   filterGroupMemberships(e) {
-    let t = this._guildMembershipsController?.catalog;
-    let r = t?.sessionDataManager?.userId ?? -1;
-    let a = t?.sessionDataManager?.hasSecurity(SecurityLevelEnum.EMPLOYEE) ?? false;
-    return e.filter((s) => s.hasForum || s.ownerId === r || a);
+    let catalog = this._guildMembershipsController?.catalog;
+    let userId = catalog?.sessionDataManager?.userId ?? -1;
+    let a = catalog?.sessionDataManager?.hasSecurity(SecurityLevelEnum.EMPLOYEE) ?? false;
+    return e.filter((s) => s.hasForum || s.ownerId === userId || a);
   }
-  selectGroup(e) {
-    super.selectGroup(e);
+  selectGroup(groupEntryData) {
+    super.selectGroup(groupEntryData);
     this.events?.dispatchEvent?.(
-      new CatalogWidgetShowWarningTextEvent(e.hasForum ? "${catalog.alert.group_has_forum}" : ""),
+      new CatalogWidgetShowWarningTextEvent(groupEntryData.hasForum ? "${catalog.alert.group_has_forum}" : ""),
     );
   }
 };

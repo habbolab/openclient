@@ -15,10 +15,10 @@ var WeeklyGameRewardWinnersParser = class {
     this._winners = [];
     return true;
   }
-  parse(e) {
-    this._gameTypeId = e.readInteger();
-    let t = e.readInteger();
-    for (let r = 0; r < t; ++r) this._winners.push(new GameRewardWinnerEntry(e));
+  parse(wrapper) {
+    this._gameTypeId = wrapper.readInteger();
+    let count = wrapper.readInteger();
+    for (let i = 0; i < count; ++i) this._winners.push(new GameRewardWinnerEntry(wrapper));
     return true;
   }
 };

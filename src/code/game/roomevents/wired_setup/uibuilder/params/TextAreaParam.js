@@ -1,16 +1,28 @@
 var TextAreaParam = class {
-  constructor(e, t = -1, r = -1, a = -1, s = 1e3, o = "", d = null, c = null, f = true, l = false, b = null) {
-    this._height = e;
-    this._width = t;
-    this._maxLines = r;
-    this._maxCharactersPerLine = a;
-    this._maxCharacters = s;
-    this._initialText = o;
-    this._placeholder = d;
-    this._restrict = c;
-    this._editable = f;
-    this._wordwrap = l;
-    this._tooltip = b;
+  constructor(
+    height,
+    width = -1,
+    maxLines = -1,
+    maxCharactersPerLine = -1,
+    maxCharacters = 1e3,
+    initialText = "",
+    placeholder = null,
+    restrict = null,
+    editable = true,
+    wordwrap = false,
+    tooltip = null,
+  ) {
+    this._height = height;
+    this._width = width;
+    this._maxLines = maxLines;
+    this._maxCharactersPerLine = maxCharactersPerLine;
+    this._maxCharacters = maxCharacters;
+    this._initialText = initialText;
+    this._placeholder = placeholder;
+    this._restrict = restrict;
+    this._editable = editable;
+    this._wordwrap = wordwrap;
+    this._tooltip = tooltip;
   }
   static {
     __name(this, "TextAreaParam");

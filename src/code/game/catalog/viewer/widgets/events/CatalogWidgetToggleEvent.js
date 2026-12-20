@@ -1,8 +1,8 @@
 var CatalogWidgetToggleEvent = class extends CatalogWidgetEvent {
-  constructor(t, r, a = false, s = false) {
+  constructor(widgetId, enabled, a = false, s = false) {
     super(CatalogWidgetEventEnum.TOGGLE, a, s);
-    this._widgetId = t;
-    this._enabled = r;
+    this._widgetId = widgetId;
+    this._enabled = enabled;
   }
   static {
     __name(this, "CatalogWidgetToggleEvent");

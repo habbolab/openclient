@@ -1,7 +1,7 @@
 var BadgeInfo = class {
-  constructor(e, t) {
-    this._image = e;
-    this._placeHolder = t;
+  constructor(image, placeHolder) {
+    this._image = image;
+    this._placeHolder = placeHolder;
   }
   static {
     __name(this, "BadgeInfo");

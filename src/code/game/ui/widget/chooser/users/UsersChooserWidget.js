@@ -6,8 +6,8 @@ var UsersChooserWidget = class UsersChooserWidget extends ChooserWidgetBase {
   static CHOOSER_STATE_OPEN = 1;
   _usersView = null;
   _items = null;
-  constructor(e, t, r = null, a = null) {
-    super(e, t, r, a);
+  constructor(roomWidgetHandler, windowManagerComponent, assetLibraryCollection = null, localizationManager = null) {
+    super(roomWidgetHandler, windowManagerComponent, assetLibraryCollection, localizationManager);
   }
   dispose() {
     this._usersView?.dispose();
@@ -15,21 +15,21 @@ var UsersChooserWidget = class UsersChooserWidget extends ChooserWidgetBase {
     this._items = null;
     super.dispose();
   }
-  registerUpdateEvents(e) {
-    if (e != null) {
-      e.addEventListener?.(RoomWidgetChooserContentEvent.USER_CHOOSER_CONTENT, this.onChooserContent);
-      e.addEventListener?.(RoomWidgetRoomObjectUpdateEvent.USER_REMOVED, this.onUpdateUserChooser);
-      e.addEventListener?.(RoomWidgetRoomObjectUpdateEvent.USER_ADDED, this.onUpdateUserChooser);
-      e.addEventListener?.(HideRoomWidgetEvent.HIDE_ROOM_WIDGET, this.onHideRoomWidget);
-      super.registerUpdateEvents(e);
+  registerUpdateEvents(eventDispatcher) {
+    if (eventDispatcher != null) {
+      eventDispatcher.addEventListener?.(RoomWidgetChooserContentEvent.USER_CHOOSER_CONTENT, this.onChooserContent);
+      eventDispatcher.addEventListener?.(RoomWidgetRoomObjectUpdateEvent.USER_REMOVED, this.onUpdateUserChooser);
+      eventDispatcher.addEventListener?.(RoomWidgetRoomObjectUpdateEvent.USER_ADDED, this.onUpdateUserChooser);
+      eventDispatcher.addEventListener?.(HideRoomWidgetEvent.HIDE_ROOM_WIDGET, this.onHideRoomWidget);
+      super.registerUpdateEvents(eventDispatcher);
     }
   }
-  unregisterUpdateEvents(e) {
-    if (e != null) {
-      e.removeEventListener?.(RoomWidgetChooserContentEvent.USER_CHOOSER_CONTENT, this.onChooserContent);
-      e.removeEventListener?.(RoomWidgetRoomObjectUpdateEvent.USER_REMOVED, this.onUpdateUserChooser);
-      e.removeEventListener?.(RoomWidgetRoomObjectUpdateEvent.USER_ADDED, this.onUpdateUserChooser);
-      e.removeEventListener?.(HideRoomWidgetEvent.HIDE_ROOM_WIDGET, this.onHideRoomWidget);
+  unregisterUpdateEvents(eventDispatcher) {
+    if (eventDispatcher != null) {
+      eventDispatcher.removeEventListener?.(RoomWidgetChooserContentEvent.USER_CHOOSER_CONTENT, this.onChooserContent);
+      eventDispatcher.removeEventListener?.(RoomWidgetRoomObjectUpdateEvent.USER_REMOVED, this.onUpdateUserChooser);
+      eventDispatcher.removeEventListener?.(RoomWidgetRoomObjectUpdateEvent.USER_ADDED, this.onUpdateUserChooser);
+      eventDispatcher.removeEventListener?.(HideRoomWidgetEvent.HIDE_ROOM_WIDGET, this.onHideRoomWidget);
     }
   }
   get items() {
@@ -68,14 +68,14 @@ var UsersChooserWidget = class UsersChooserWidget extends ChooserWidgetBase {
   }, "onChooserContent");
   onUpdateUserChooser = __name((e) => {
     if (this._usersView == null || !this._usersView.isOpen()) return;
-    let t = new Timer(100, 1);
-    t.addEventListener(TimerEvent.TIMER, () => {
+    let timer = new Timer(100, 1);
+    timer.addEventListener(TimerEvent.TIMER, () => {
       if (!(this.disposed || !this._usersView.isOpen())) {
         this.messageListener?.processWidgetMessage(
           new RoomWidgetRequestWidgetMessage(RoomWidgetRequestWidgetMessage.REQUEST_USER_CHOOSER),
         );
       }
     });
-    t.start();
+    timer.start();
   }, "onUpdateUserChooser");
 };

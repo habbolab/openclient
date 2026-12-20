@@ -34,7 +34,7 @@ var Randomizer = class Randomizer {
     t |= 0;
     r |= 0;
     let a = [];
-    for (let s = 0; s < e; s++) a.push(this.iterateScaled(t, (r - t) | 0));
+    for (let i = 0; i < e; i++) a.push(this.iterateScaled(t, (r - t) | 0));
     return a;
   }
   getRandomArray(e, t) {
@@ -43,7 +43,7 @@ var Randomizer = class Randomizer {
     if (e > t || t > 1e3) return null;
     let r = Array.from({ length: t + 1 }, (s, o) => o);
     let a = [];
-    for (let s = 0; s < e; s++) {
+    for (let i = 0; i < e; i++) {
       let o = this.iterateScaled(0, r.length - 1);
       a.push(r[o]);
       r.splice(o, 1);

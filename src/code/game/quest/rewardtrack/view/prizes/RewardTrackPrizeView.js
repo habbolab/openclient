@@ -14,10 +14,10 @@ var RewardTrackPrizeView = class RewardTrackPrizeView {
     this._productIconBaseY = Math.trunc(this.productIcon.y);
     this.clickRegion.addEventListener(WindowMouseEvent.CLICK, this._onClick);
   }
-  initialize(e, t, r) {
-    this._controller = e;
-    this._track = t;
-    this._prize = r;
+  initialize(controller, track, prize) {
+    this._controller = controller;
+    this._track = track;
+    this._prize = prize;
     this.refresh();
   }
   refresh() {

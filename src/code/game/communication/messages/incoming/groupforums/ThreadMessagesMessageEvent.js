@@ -2,8 +2,8 @@ var ThreadMessagesMessageEvent = class extends CoreMessageEvent {
   static {
     __name(this, "ThreadMessagesMessageEvent");
   }
-  constructor(e) {
-    super(e, ThreadMessagesMessageParser);
+  constructor(callback) {
+    super(callback, ThreadMessagesMessageParser);
   }
   getParser() {
     return this._parser;

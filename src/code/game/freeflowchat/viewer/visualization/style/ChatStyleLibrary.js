@@ -5,12 +5,12 @@ var ChatStyleLibrary = class ChatStyleLibrary {
   static DEFAULT_STYLE_ID = 0;
   _assets;
   _styles = new HabboMap();
-  constructor(e) {
-    this._assets = e;
+  constructor(assets) {
+    this._assets = assets;
     let t = xmlFactory(String(this._assets.getAssetByName("chatstyles_xml")?.content ?? ""));
     for (let r of t.child("style").toDomElements()) {
       let a = Number(r.getAttribute("id") ?? 0);
-      let s = r.getAttribute("assetId") ?? "";
+      let attribute = r.getAttribute("assetId") ?? "";
       let o = r.getAttribute("systemStyle") === "true";
       let d = r.getAttribute("purchasable") === "true";
       let c = r.getAttribute("hcOnly") === "true";
@@ -19,10 +19,10 @@ var ChatStyleLibrary = class ChatStyleLibrary {
       let b = r.getAttribute("ambassadorOnly") === "true";
       let _ = r.getAttribute("notification") === "true";
       try {
-        let u = this.initializeStyleFromAssets(s, o, d, c, f, l, b, _);
+        let u = this.initializeStyleFromAssets(attribute, o, d, c, f, l, b, _);
         this._styles.add(a, u);
-      } catch (u) {
-        let p = u instanceof Error ? u.message : String(u);
+      } catch (error) {
+        let p = error instanceof Error ? error.message : String(error);
       }
     }
   }
@@ -41,57 +41,85 @@ var ChatStyleLibrary = class ChatStyleLibrary {
     return this._styles.getValue(e) ?? this._styles.getValue(ChatStyleLibrary.DEFAULT_STYLE_ID) ?? null;
   }
   initializeStyleFromAssets(e, t, r, a, s, o, d, c) {
-    let f = this._assets;
-    let l = String(f.getAssetByName(`style_${e}_regpoints`)?.content ?? "");
-    let b = f.getAssetByName(`style_${e}_chat_bubble_base`)?.content;
-    let _ = this.getConfigPoint(l, "9sliceXY");
-    let u = this.getConfigPoint(l, "9sliceWH");
-    let p = new FlashRectangle(_.x, _.y, u.x, u.y);
+    let assets = this._assets;
+    let l = String(assets.getAssetByName(`style_${e}_regpoints`)?.content ?? "");
+    let content = assets.getAssetByName(`style_${e}_chat_bubble_base`)?.content;
+    let configPoint = this.getConfigPoint(l, "9sliceXY");
+    let configPoint2 = this.getConfigPoint(l, "9sliceWH");
+    let flashRectangle = new FlashRectangle(configPoint.x, configPoint.y, configPoint2.x, configPoint2.y);
     let m = this.hasConfig(l, "faceXY") ? this.getConfigPoint(l, "faceXY") : null;
     let v = null;
     let w = 0;
     let I = null;
     let C = this.hasConfig(l, "anonymous") ? this.getConfigBoolean(l, "anonymous") : false;
     if (!C) {
-      v = f.getAssetByName(`style_${e}_chat_bubble_pointer`)?.content;
+      v = assets.getAssetByName(`style_${e}_chat_bubble_pointer`)?.content;
       w = Number(this.getConfigCSV(l, "pointerY")[0] ?? 0);
       I = this.hasConfig(l, "pointerXMargins") ? this.getConfigIntArray(l, "pointerXMargins") : null;
     }
     let W = null;
     let T = null;
-    if (this.hasConfig(l, "emblemXY") && f.hasAsset(`style_${e}_chat_bubble_emblem`)) {
-      W = f.getAssetByName(`style_${e}_chat_bubble_emblem`)?.content;
+    if (this.hasConfig(l, "emblemXY") && assets.hasAsset(`style_${e}_chat_bubble_emblem`)) {
+      W = assets.getAssetByName(`style_${e}_chat_bubble_emblem`)?.content;
       T = this.getConfigPoint(l, "emblemXY");
     }
     let k = null;
     let S = null;
-    if (this.hasConfig(l, "emblemMultilineXY") && f.hasAsset(`style_${e}_chat_bubble_emblem_multiline`)) {
-      k = f.getAssetByName(`style_${e}_chat_bubble_emblem_multiline`)?.content;
+    if (this.hasConfig(l, "emblemMultilineXY") && assets.hasAsset(`style_${e}_chat_bubble_emblem_multiline`)) {
+      k = assets.getAssetByName(`style_${e}_chat_bubble_emblem_multiline`)?.content;
       S = this.getConfigPoint(l, "emblemMultilineXY");
     }
-    let V = f.hasAsset(`style_${e}_icon`) ? f.getAssetByName(`style_${e}_icon`)?.content : null;
-    let z = this.getConfigRect(l, "textFieldMargins");
-    let X = f.getAssetByName(`style_${e}_selector_preview`)?.content;
-    let Y = f.hasAsset(`style_${e}_chat_bubble_color`)
-      ? f.getAssetByName(`style_${e}_chat_bubble_color`)?.content
+    let V = assets.hasAsset(`style_${e}_icon`) ? assets.getAssetByName(`style_${e}_icon`)?.content : null;
+    let configRect = this.getConfigRect(l, "textFieldMargins");
+    let content2 = assets.getAssetByName(`style_${e}_selector_preview`)?.content;
+    let Y = assets.hasAsset(`style_${e}_chat_bubble_color`)
+      ? assets.getAssetByName(`style_${e}_chat_bubble_color`)?.content
       : null;
     let te = this.hasConfig(l, "colorXY") ? this.getConfigPoint(l, "colorXY") : null;
     let J = this.hasConfig(l, "overlapRect") ? this.getConfigRect(l, "overlapRect") : null;
     let ce = this.hasConfig(l, "textColorRGB") ? Number(this.getConfigCSV(l, "textColorRGB")[0] ?? 0) : 0;
     let Ue = this.hasConfig(l, "fontFace") ? String(this.getConfigCSV(l, "fontFace")[0] ?? "Volter") : "Volter";
     let me = this.hasConfig(l, "fontSize") ? Number(this.getConfigCSV(l, "fontSize")[0] ?? 9) : 9;
-    let Ye = new FlashTextFormat(Ue, me, ce);
+    let flashTextFormat = new FlashTextFormat(Ue, me, ce);
     let Ct = this.hasConfig(l, "linkColorRGB") ? Number(this.getConfigCSV(l, "linkColorRGB")[0] ?? ce) : ce;
     let q = this.hasConfig(l, "linkHoverColorRGB") ? Number(this.getConfigCSV(l, "linkHoverColorRGB")[0] ?? ce) : ce;
     let pe = this.hasConfig(l, "linkActiveColorRGB") ? Number(this.getConfigCSV(l, "linkActiveColorRGB")[0] ?? ce) : ce;
-    let De = new FlashStyleSheet();
-    De.setStyle("a:link", { textDecoration: "underline", color: this.toHexString(Ct) });
-    De.setStyle("a:active", { color: this.toHexString(pe) });
-    De.setStyle("a:hover", { color: this.toHexString(q) });
+    let flashStyleSheet = new FlashStyleSheet();
+    flashStyleSheet.setStyle("a:link", { textDecoration: "underline", color: this.toHexString(Ct) });
+    flashStyleSheet.setStyle("a:active", { color: this.toHexString(pe) });
+    flashStyleSheet.setStyle("a:hover", { color: this.toHexString(q) });
     let Oe = this.hasConfig(l, "usePixelPerfectNineSlice")
       ? this.getConfigBoolean(l, "usePixelPerfectNineSlice")
       : false;
-    return new ChatStyle(b, p, v, w, I, z, Ye, C, W, T, k, S, m, V, X, t, r, a, s, d, c, Y, te, J, o, De, Oe);
+    return new ChatStyle(
+      content,
+      flashRectangle,
+      v,
+      w,
+      I,
+      configRect,
+      flashTextFormat,
+      C,
+      W,
+      T,
+      k,
+      S,
+      m,
+      V,
+      content2,
+      t,
+      r,
+      a,
+      s,
+      d,
+      c,
+      Y,
+      te,
+      J,
+      o,
+      flashStyleSheet,
+      Oe,
+    );
   }
   toHexString(e) {
     let t = e.toString(16);
@@ -102,37 +130,42 @@ var ChatStyleLibrary = class ChatStyleLibrary {
     return e.indexOf(t) !== -1;
   }
   getConfigCSV(e, t) {
-    let r = e.indexOf(t);
-    if (r === -1) return [];
-    let a = e.indexOf("=", r);
+    let index = e.indexOf(t);
+    if (index === -1) return [];
+    let index2 = e.indexOf("=", index);
     let s = e.indexOf(
       `\r
 `,
-      a,
+      index2,
     );
     if (s === -1) {
       s = e.indexOf(
         `
 `,
-        a,
+        index2,
       );
     }
     if (s === -1) {
       s = e.length;
     }
-    let o = e.charAt(a + 1) === " ";
-    return e.substring(a + (o ? 2 : 1), s).split(",");
+    let o = e.charAt(index2 + 1) === " ";
+    return e.substring(index2 + (o ? 2 : 1), s).split(",");
   }
   getConfigPoint(e, t) {
-    let r = this.getConfigCSV(e, t);
-    return new FlashPoint(Number(r[0] ?? 0), Number(r[1] ?? 0));
+    let configCSV = this.getConfigCSV(e, t);
+    return new FlashPoint(Number(configCSV[0] ?? 0), Number(configCSV[1] ?? 0));
   }
   getConfigIntArray(e, t) {
     return this.getConfigCSV(e, t).map((r) => Number(r));
   }
   getConfigRect(e, t) {
-    let r = this.getConfigCSV(e, t);
-    return new FlashRectangle(Number(r[0] ?? 0), Number(r[1] ?? 0), Number(r[2] ?? 0), Number(r[3] ?? 0));
+    let configCSV = this.getConfigCSV(e, t);
+    return new FlashRectangle(
+      Number(configCSV[0] ?? 0),
+      Number(configCSV[1] ?? 0),
+      Number(configCSV[2] ?? 0),
+      Number(configCSV[3] ?? 0),
+    );
   }
   getConfigBoolean(e, t) {
     return this.getConfigCSV(e, t)[0] === "true";

@@ -4,9 +4,9 @@ var Game2SnowWarGameStats = class {
   }
   _playerWithMostKills;
   _playerWithMostHits;
-  constructor(e) {
-    this._playerWithMostKills = e.readInteger();
-    this._playerWithMostHits = e.readInteger();
+  constructor(wrapper) {
+    this._playerWithMostKills = wrapper.readInteger();
+    this._playerWithMostHits = wrapper.readInteger();
   }
   get playerWithMostKills() {
     return this._playerWithMostKills;

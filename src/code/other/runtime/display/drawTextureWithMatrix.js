@@ -1,21 +1,21 @@
-function drawTextureWithMatrix(i, e, t, r = false) {
-  let a = getApplicationRenderer();
-  if (a == null) return false;
-  let s = new Sprite(e);
-  let o = new Matrix(t.a, t.b, t.c, t.d, t.tx, t.ty);
-  s.setFromMatrix(o);
+function drawTextureWithMatrix(target, e, t, clear = false) {
+  let applicationRenderer = getApplicationRenderer();
+  if (applicationRenderer == null) return false;
+  let sprite = new Sprite(e);
+  let matrix = new Matrix(t.a, t.b, t.c, t.d, t.tx, t.ty);
+  sprite.setFromMatrix(matrix);
   try {
-    a.render({ container: s, target: i, clear: r });
+    applicationRenderer.render({ container: sprite, target, clear });
     return true;
   } finally {
-    s.destroy();
+    sprite.destroy();
   }
 }
 __name(drawTextureWithMatrix, "drawTextureWithMatrix");
 function readTextureAlphaHitMask(i) {
-  let e = getApplicationRenderer();
-  if (e != null && "gpu" in e) {
-    let r = extractAlphaHitMask(e, i);
+  let applicationRenderer = getApplicationRenderer();
+  if (applicationRenderer != null && "gpu" in applicationRenderer) {
+    let r = extractAlphaHitMask(applicationRenderer, i);
     if (r != null) return r;
   }
   let t = textureToBitmapData(i);
@@ -27,22 +27,29 @@ function readTextureAlphaHitMask(i) {
 }
 __name(readTextureAlphaHitMask, "readTextureAlphaHitMask");
 function textureToBitmapData(i) {
-  let e = getApplicationRenderer();
-  let t = new Sprite(i);
-  let r = e != null && "gpu" in e;
+  let applicationRenderer = getApplicationRenderer();
+  let sprite = new Sprite(i);
+  let r = applicationRenderer != null && "gpu" in applicationRenderer;
   let a = null;
   try {
-    a = e ? extractRendererCanvas(e, { target: t, resolution: 1, antialias: false, clearColor: "#00000000" }) : null;
+    a = applicationRenderer
+      ? extractRendererCanvas(applicationRenderer, {
+          target: sprite,
+          resolution: 1,
+          antialias: false,
+          clearColor: "#00000000",
+        })
+      : null;
     if (r && a != null) {
       a = copyAndReleaseCanvas(a);
     }
     if (a != null) {
-      let o = a.getContext("2d");
-      if (isImageDataContext(o)) {
+      let context = a.getContext("2d");
+      if (isImageDataContext(context)) {
         let d = Math.max(1, Math.round(i.width));
         let c = Math.max(1, Math.round(i.height));
-        let f = o.getImageData(0, 0, d, c);
-        return BitmapData.fromRgbaBytes(d, c, f.data);
+        let imageData = context.getImageData(0, 0, d, c);
+        return BitmapData.fromRgbaBytes(d, c, imageData.data);
       }
     }
     let s = extractTexturePixels(i);
@@ -54,7 +61,7 @@ function textureToBitmapData(i) {
       a.width = 0;
       a.height = 0;
     }
-    t.destroy();
+    sprite.destroy();
   }
 }
 __name(textureToBitmapData, "textureToBitmapData");

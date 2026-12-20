@@ -1,8 +1,8 @@
 function executeInstructions(i, e) {
-  let t = i.instructionSet;
-  let r = t.instructions;
-  for (let a = 0; a < t.instructionSize; a++) {
-    let s = r[a];
+  let instructionSet = i.instructionSet;
+  let instructions = instructionSet.instructions;
+  for (let i = 0; i < instructionSet.instructionSize; i++) {
+    let s = instructions[i];
     e[s.renderPipeId].execute(s);
   }
 }

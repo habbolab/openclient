@@ -1,28 +1,28 @@
 var VipBuyItem = class {
-  constructor(e, t, r) {
-    this._offer = e;
-    this._catalog = t;
-    this._trackingCategory = r;
+  constructor(offer, catalog, trackingCategory) {
+    this._offer = offer;
+    this._catalog = catalog;
+    this._trackingCategory = trackingCategory;
     this._window = this._catalog.utils.createWindow("vip_buy_item");
     if (this._window == null) return;
-    let a = this._catalog.localization;
+    let localization = this._catalog.localization;
     let s = "-";
     if (this._offer.months > 0) {
-      a?.registerParameter("catalog.vip.item.header.months", "num_months", String(this._offer.months));
-      s = a?.getLocalizationRaw("catalog.vip.item.header.months")?.value ?? s;
+      localization?.registerParameter("catalog.vip.item.header.months", "num_months", String(this._offer.months));
+      s = localization?.getLocalizationRaw("catalog.vip.item.header.months")?.value ?? s;
     } else {
-      a?.registerParameter("catalog.vip.item.header.days", "num_days", String(this._offer.extraDays));
-      s = a?.getLocalizationRaw("catalog.vip.item.header.days")?.value ?? s;
+      localization?.registerParameter("catalog.vip.item.header.days", "num_days", String(this._offer.extraDays));
+      s = localization?.getLocalizationRaw("catalog.vip.item.header.days")?.value ?? s;
     }
     this._window.findChildByName("item_header").caption = s;
     this._catalog.utils.showPriceInContainer(this._window.findChildByName("item_price"), this._offer);
     this._window.findChildByName("item_buy")?.addEventListener(WindowMouseEvent.CLICK, this.onBuy);
-    let o = this._window.findChildByName("item_gift");
+    let childByName = this._window.findChildByName("item_gift");
     if (this._offer.giftable) {
-      o?.addEventListener(WindowMouseEvent.CLICK, this.onGift);
+      childByName?.addEventListener(WindowMouseEvent.CLICK, this.onGift);
     } else {
-      if (o != null) {
-        o.visible = false;
+      if (childByName != null) {
+        childByName.visible = false;
       }
     }
   }

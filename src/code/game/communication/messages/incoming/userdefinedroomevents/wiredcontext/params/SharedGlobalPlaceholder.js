@@ -5,10 +5,10 @@ var SharedGlobalPlaceholder = class {
   _roomId;
   _roomName;
   _placeholderName;
-  constructor(e) {
-    this._roomId = e.readInteger();
-    this._roomName = e.readString();
-    this._placeholderName = e.readString();
+  constructor(wrapper) {
+    this._roomId = wrapper.readInteger();
+    this._roomName = wrapper.readString();
+    this._placeholderName = wrapper.readString();
   }
   get roomId() {
     return this._roomId;

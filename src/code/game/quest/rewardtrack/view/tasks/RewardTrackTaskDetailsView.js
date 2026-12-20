@@ -1,9 +1,9 @@
 var RewardTrackTaskDetailsView = class {
-  constructor(e, t, r, a) {
-    this._controller = e;
-    this._window = t;
-    this._taskLevelTemplate = r;
-    this._theme = a;
+  constructor(controller, window, taskLevelTemplate, theme) {
+    this._controller = controller;
+    this._window = window;
+    this._taskLevelTemplate = taskLevelTemplate;
+    this._theme = theme;
     this.hintButton.addEventListener(WindowMouseEvent.CLICK, this.onHintClicked);
     this.initializeStaffActions();
   }
@@ -20,14 +20,14 @@ var RewardTrackTaskDetailsView = class {
       this.taskNameRegion.addEventListener(WindowMouseEvent.CLICK, this.onTaskNameClicked);
     }
   }
-  selectTask(e, t) {
-    this._task = e;
+  selectTask(task, t) {
+    this._task = task;
     this._window.visible = true;
-    this.taskNameText.text = this.localize("reward_track." + e.track.id + ".task." + e.id + ".name");
-    this.taskDescriptionText.text = this.localize("reward_track." + e.track.id + ".task." + e.id + ".desc");
-    this.taskImage.assetUri = this._controller.getTaskIconAssetName(e);
-    this.taskHintText.text = this.localize("reward_track." + e.track.id + ".task." + e.id + ".hint.desc");
-    let r = "reward_track." + e.track.id + ".task." + e.id + ".hint";
+    this.taskNameText.text = this.localize("reward_track." + task.track.id + ".task." + task.id + ".name");
+    this.taskDescriptionText.text = this.localize("reward_track." + task.track.id + ".task." + task.id + ".desc");
+    this.taskImage.assetUri = this._controller.getTaskIconAssetName(task);
+    this.taskHintText.text = this.localize("reward_track." + task.track.id + ".task." + task.id + ".hint.desc");
+    let r = "reward_track." + task.track.id + ".task." + task.id + ".hint";
     this._hintInternalLink = this._controller.getProperty(r + ".internal_link");
     this.hintButton.visible = this._hintInternalLink !== "";
     this.hintButton.caption = "${" + r + ".button_text}";
@@ -51,9 +51,9 @@ var RewardTrackTaskDetailsView = class {
     this.levelsList.removeListItems();
     for (let t of this._levelViews) t.recycle();
     this._levelViews = [];
-    for (let t = 0; t < this._task.levels.length; t++) {
-      let r = this._task.levels[t];
-      let a = RewardTrackTaskLevelView.create(this._taskLevelTemplate, this._controller, this._task, r, t, this._theme);
+    for (let i = 0; i < this._task.levels.length; i++) {
+      let r = this._task.levels[i];
+      let a = RewardTrackTaskLevelView.create(this._taskLevelTemplate, this._controller, this._task, r, i, this._theme);
       this._levelViews.push(a);
       this.levelsList.addListItem(a.window);
       a.refresh(e);
@@ -65,18 +65,18 @@ var RewardTrackTaskDetailsView = class {
       return;
     }
     let e = this._levelViews[this._task.activeLevelIndex];
-    let t = this.levelsList.visibleRegion;
+    let visibleRegion = this.levelsList.visibleRegion;
     let r = Math.trunc(e.window.y);
     let a = Math.trunc(r + e.window.height);
-    let s = Math.trunc(t.y);
-    if (r < t.y) {
+    let s = Math.trunc(visibleRegion.y);
+    if (r < visibleRegion.y) {
       s = r;
     } else {
-      if (a > t.bottom) {
-        s = Math.trunc(a - t.height);
+      if (a > visibleRegion.bottom) {
+        s = Math.trunc(a - visibleRegion.height);
       }
     }
-    if (s !== t.y) {
+    if (s !== visibleRegion.y) {
       this.levelsList.scrollV = s / this.levelsList.maxScrollV;
     }
   }

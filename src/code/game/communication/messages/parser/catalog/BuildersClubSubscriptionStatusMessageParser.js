@@ -9,11 +9,11 @@ var BuildersClubSubscriptionStatusMessageParser = class {
   flush() {
     return true;
   }
-  parse(e) {
-    this.secondsLeft = e.readInteger();
-    this.furniLimit = e.readInteger();
-    this._maxFurniLimit = e.readInteger();
-    this._secondsLeftWithGrace = e.bytesAvailable ? e.readInteger() : this.secondsLeft;
+  parse(wrapper) {
+    this.secondsLeft = wrapper.readInteger();
+    this.furniLimit = wrapper.readInteger();
+    this._maxFurniLimit = wrapper.readInteger();
+    this._secondsLeftWithGrace = wrapper.bytesAvailable ? wrapper.readInteger() : this.secondsLeft;
     return true;
   }
 };

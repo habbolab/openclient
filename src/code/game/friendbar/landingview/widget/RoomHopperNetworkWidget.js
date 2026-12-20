@@ -1,6 +1,6 @@
 var RoomHopperNetworkWidget = class {
-  constructor(e) {
-    this._landingView = e;
+  constructor(landingView) {
+    this._landingView = landingView;
   }
   static {
     __name(this, "RoomHopperNetworkWidget");
@@ -17,9 +17,9 @@ var RoomHopperNetworkWidget = class {
   initialize() {
     this._container = this._landingView?.getXmlWindow("room_hopper_network");
     this._roomNetworkId = this._landingView?.getInteger("landing.view.roomhopper.network.id", 0) ?? 0;
-    let e = this._container?.findChildByName("bitmap");
-    if (e != null) {
-      e.assetUri = this._landingView?.getProperty("landing.view.roomhopper.image.uri") ?? "";
+    let childByName = this._container?.findChildByName("bitmap");
+    if (childByName != null) {
+      childByName.assetUri = this._landingView?.getProperty("landing.view.roomhopper.image.uri") ?? "";
     }
     this._container?.findChildByName("button")?.addEventListener(WindowMouseEvent.CLICK, this.onRoomForwardButton);
   }
@@ -32,8 +32,8 @@ var RoomHopperNetworkWidget = class {
       this._disposed = true;
     }
   }
-  set settings(e) {
-    WidgetContainerLayout.applyCommonWidgetSettings(this._container, e);
+  set settings(commonWidgetSettings) {
+    WidgetContainerLayout.applyCommonWidgetSettings(this._container, commonWidgetSettings);
   }
   onRoomForwardButton = __name((e) => {
     if (e.type === WindowMouseEvent.CLICK) {

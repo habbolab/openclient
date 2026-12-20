@@ -9,21 +9,21 @@ var CategoryElementFactory = class CategoryElementFactory {
   _categoryTemplate = null;
   _collapsedCategoryTemplate = null;
   _noResultsTemplate = null;
-  constructor(e, t) {
-    this._navigator = e;
-    this._roomEntryElementFactory = t;
+  constructor(navigator, roomEntryElementFactory) {
+    this._navigator = navigator;
+    this._roomEntryElementFactory = roomEntryElementFactory;
   }
-  set blockResultsView(e) {
-    this._blockResultsView = e;
+  set blockResultsView(blockResultsView) {
+    this._blockResultsView = blockResultsView;
   }
-  set categoryTemplate(e) {
-    this._categoryTemplate = e;
+  set categoryTemplate(categoryTemplate) {
+    this._categoryTemplate = categoryTemplate;
   }
-  set collapsedCategoryTemplate(e) {
-    this._collapsedCategoryTemplate = e;
+  set collapsedCategoryTemplate(collapsedCategoryTemplate) {
+    this._collapsedCategoryTemplate = collapsedCategoryTemplate;
   }
-  set noResultsTemplate(e) {
-    this._noResultsTemplate = e;
+  set noResultsTemplate(noResultsTemplate) {
+    this._noResultsTemplate = noResultsTemplate;
   }
   getOpenCategoryElement(e, t, r = -1, a = SearchResultList.ACTION_NONE, s = -1) {
     if (!this._categoryTemplate || !this._blockResultsView)
@@ -88,13 +88,13 @@ var CategoryElementFactory = class CategoryElementFactory {
       k.id = r;
       k.visible = s === ResultsModeEnum.TILES;
     } else {
-      let T = l.getListItemByName("category_toggle_tiles");
-      let k = l.getListItemByName("category_toggle_rows");
-      if (T != null) {
-        l.removeListItem(T)?.dispose();
+      let listItemByName = l.getListItemByName("category_toggle_tiles");
+      let listItemByName2 = l.getListItemByName("category_toggle_rows");
+      if (listItemByName != null) {
+        l.removeListItem(listItemByName)?.dispose();
       }
-      if (k != null) {
-        l.removeListItem(k)?.dispose();
+      if (listItemByName2 != null) {
+        l.removeListItem(listItemByName2)?.dispose();
       }
     }
     l.arrangeListItems();
@@ -171,14 +171,14 @@ var CategoryElementFactory = class CategoryElementFactory {
     return this._noResultsTemplate.clone();
   }
   requireChild(e, t) {
-    let r = e.findChildByName(t);
-    if (r == null) throw new Error(`Missing category child window: ${t}`);
-    return r;
+    let childByName = e.findChildByName(t);
+    if (childByName == null) throw new Error(`Missing category child window: ${t}`);
+    return childByName;
   }
   requireListItem(e, t) {
-    let r = e.getListItemByName(t);
-    if (r == null) throw new Error(`Missing category list item: ${t}`);
-    return r;
+    let listItemByName = e.getListItemByName(t);
+    if (listItemByName == null) throw new Error(`Missing category list item: ${t}`);
+    return listItemByName;
   }
   wrapCallback(e) {
     return e;

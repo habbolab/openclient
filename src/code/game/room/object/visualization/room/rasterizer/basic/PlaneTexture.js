@@ -10,25 +10,31 @@ var PlaneTexture = class PlaneTexture {
     this._bitmaps = [];
   }
   addBitmap(
-    e,
+    bitmapData,
     t = PlaneTexture.MIN_NORMAL_COORDINATE_VALUE,
     r = PlaneTexture.MAX_NORMAL_COORDINATE_VALUE,
     a = PlaneTexture.MIN_NORMAL_COORDINATE_VALUE,
     s = PlaneTexture.MAX_NORMAL_COORDINATE_VALUE,
     o = null,
   ) {
-    this._bitmaps.push(new PlaneTextureBitmap(e, t, r, a, s, o));
+    this._bitmaps.push(new PlaneTextureBitmap(bitmapData, t, r, a, s, o));
   }
-  getBitmap(e) {
-    return this.getPlaneTextureBitmap(e)?.bitmap ?? null;
+  getBitmap(vector3d) {
+    return this.getPlaneTextureBitmap(vector3d)?.bitmap ?? null;
   }
-  getPlaneTextureBitmap(e) {
-    if (e == null) return null;
+  getPlaneTextureBitmap(vector3d) {
+    if (vector3d == null) return null;
     for (let t of this._bitmaps)
-      if (e.x >= t.normalMinX && e.x <= t.normalMaxX && e.y >= t.normalMinY && e.y <= t.normalMaxY) return t;
+      if (
+        vector3d.x >= t.normalMinX &&
+        vector3d.x <= t.normalMaxX &&
+        vector3d.y >= t.normalMinY &&
+        vector3d.y <= t.normalMaxY
+      )
+        return t;
     return null;
   }
-  getAssetName(e) {
-    return this.getPlaneTextureBitmap(e)?.assetName ?? null;
+  getAssetName(vector3d) {
+    return this.getPlaneTextureBitmap(vector3d)?.assetName ?? null;
   }
 };

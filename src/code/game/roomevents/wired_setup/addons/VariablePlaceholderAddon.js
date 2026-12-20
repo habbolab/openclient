@@ -13,36 +13,38 @@ var VariablePlaceholderAddon = class VariablePlaceholderAddon extends DefaultAdd
   get inputMode() {
     return DefaultAddonType.INPUTS_TYPE_UI_BUILDER;
   }
-  buildInputs(e, t, r) {
-    this._placeholderNameSection = e.createPlaceholderNameSection(this.l("texts.placeholder_name"), "$");
-    this._chooseVariableSection = e.createChooseVariableSection(
+  buildInputs(presetManager, wiredStyle, wiredUIBuilder) {
+    this._placeholderNameSection = presetManager.createPlaceholderNameSection(this.l("texts.placeholder_name"), "$");
+    this._chooseVariableSection = presetManager.createChooseVariableSection(
       0,
       this.mergedSourceOptions(0),
       VariablePlaceholderAddon.variableSelectionFilter,
       this.onChangeVariable,
     );
-    this._placeholderModeSection = e.createVariablePlaceholderModeSection(this.l("texts.variable_display_type"));
-    this._placeholderTypeSection = e.createPlaceholderTypeSection();
-    r.addElements(
+    this._placeholderModeSection = presetManager.createVariablePlaceholderModeSection(
+      this.l("texts.variable_display_type"),
+    );
+    this._placeholderTypeSection = presetManager.createPlaceholderTypeSection();
+    wiredUIBuilder.addElements(
       this._placeholderNameSection,
       this._chooseVariableSection,
       this._placeholderModeSection,
       this._placeholderTypeSection,
     );
   }
-  onEditStart(e) {
-    let t = e.stringParam.split("	");
+  onEditStart(triggerable) {
+    let t = triggerable.stringParam.split("	");
     let r = t[0] ?? "";
     let a = t.length > 1 ? t[1] : "";
-    let s = e.variableIds[0] ?? "";
-    let o = e.getBoolean(0);
-    let d = e.getInt(1);
-    let c = e.getBoolean(2);
-    this._placeholderModeSection.isTextMode = c;
+    let s = triggerable.variableIds[0] ?? "";
+    let boolean = triggerable.getBoolean(0);
+    let int = triggerable.getInt(1);
+    let boolean2 = triggerable.getBoolean(2);
+    this._placeholderModeSection.isTextMode = boolean2;
     this._placeholderNameSection.placeholderName = r;
-    this._placeholderTypeSection.isShowMultiple = o;
+    this._placeholderTypeSection.isShowMultiple = boolean;
     this._placeholderTypeSection.delimiter = a;
-    this._chooseVariableSection.init(e.wiredContext.roomVariablesList, s, d);
+    this._chooseVariableSection.init(triggerable.wiredContext.roomVariablesList, s, int);
     this._latestSelectedVariable = this._chooseVariableSection.selected;
     this.onChangeVariable(this._chooseVariableSection.selected);
     this.updateMultipleOptionVisibility();
@@ -90,11 +92,11 @@ var VariablePlaceholderAddon = class VariablePlaceholderAddon extends DefaultAdd
   hasCustomTypePicker(e) {
     return true;
   }
-  static variableSelectionFilter(e) {
-    return e.hasValue;
+  static variableSelectionFilter(wiredVariable) {
+    return wiredVariable.hasValue;
   }
-  onChangeVariable = __name((e) => {
-    let t = e == null || !e.hasTextConnector;
+  onChangeVariable = __name((latestSelectedVariable) => {
+    let t = latestSelectedVariable == null || !latestSelectedVariable.hasTextConnector;
     this._placeholderModeSection.get(1).disabled = t;
     if (t) {
       this._placeholderModeSection.isTextMode = false;
@@ -105,12 +107,12 @@ var VariablePlaceholderAddon = class VariablePlaceholderAddon extends DefaultAdd
         VariablePlaceholderAddon.prettifiedName(this._latestSelectedVariable) ===
           this._placeholderNameSection.placeholderName)
     ) {
-      this._placeholderNameSection.placeholderName = VariablePlaceholderAddon.prettifiedName(e);
+      this._placeholderNameSection.placeholderName = VariablePlaceholderAddon.prettifiedName(latestSelectedVariable);
     }
-    this._latestSelectedVariable = e;
+    this._latestSelectedVariable = latestSelectedVariable;
   }, "onChangeVariable");
-  static prettifiedName(e) {
-    return e == null ? "" : RoomEventsUtil.flatVariableName(e);
+  static prettifiedName(wiredVariable) {
+    return wiredVariable == null ? "" : RoomEventsUtil.flatVariableName(wiredVariable);
   }
   updateMultipleOptionVisibility() {
     let e =

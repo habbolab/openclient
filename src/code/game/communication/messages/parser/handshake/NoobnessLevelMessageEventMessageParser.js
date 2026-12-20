@@ -6,8 +6,8 @@ var NoobnessLevelMessageEventMessageParser = class {
   flush() {
     return true;
   }
-  parse(e) {
-    this._noobnessLevel = e.readInteger();
+  parse(wrapper) {
+    this._noobnessLevel = wrapper.readInteger();
     return true;
   }
   get noobnessLevel() {

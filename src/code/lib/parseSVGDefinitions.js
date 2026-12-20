@@ -1,9 +1,9 @@
 function parseSVGDefinitions(i, e) {
   let t = i.querySelectorAll("defs");
-  for (let r = 0; r < t.length; r++) {
-    let a = t[r];
-    for (let s = 0; s < a.children.length; s++) {
-      let o = a.children[s];
+  for (let i = 0; i < t.length; i++) {
+    let a = t[i];
+    for (let j = 0; j < a.children.length; j++) {
+      let o = a.children[j];
       switch (o.nodeName.toLowerCase()) {
         case "lineargradient":
           e.defs[o.id] = parseLinearGradient(o);
@@ -18,9 +18,9 @@ function parseSVGDefinitions(i, e) {
   }
 }
 function parseGradientCoordinate(i, e, t) {
-  let r = i.getAttribute(e);
-  if (r?.trim().endsWith("%")) {
-    let a = Number(r.trim().slice(0, -1));
+  let attribute = i.getAttribute(e);
+  if (attribute?.trim().endsWith("%")) {
+    let a = Number(attribute.trim().slice(0, -1));
     return Number.isNaN(a) ? t : a / 100;
   }
   return parseSVGFloatAttribute(i, e, t);

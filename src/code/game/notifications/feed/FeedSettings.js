@@ -11,8 +11,8 @@ var FeedSettings = class FeedSettings {
   static FEED_CATEGORY_HOTEL = 2;
   _notificationController;
   _visibleFeedCategories;
-  constructor(e) {
-    this._notificationController = e;
+  constructor(notificationController) {
+    this._notificationController = notificationController;
     this._visibleFeedCategories = [
       FeedSettings.FEED_CATEGORY_FRIENDS,
       FeedSettings.FEED_CATEGORY_ME,

@@ -1,31 +1,31 @@
 function createTextContextMenu(i, e) {
-  let t = i.ownerDocument;
-  let r = t.createElement("style");
-  r.textContent = __NGr;
-  t.head.append(r);
+  let ownerDocument = i.ownerDocument;
+  let element = ownerDocument.createElement("style");
+  element.textContent = __NGr;
+  ownerDocument.head.append(element);
   let a = 0;
   return (s, o) => {
-    let d = t.createElement("div");
-    if (typeof d.showPopover != "function") return false;
+    let element = ownerDocument.createElement("div");
+    if (typeof element.showPopover != "function") return false;
     let c = ++a;
-    d.className = "text-context-menu";
-    d.popover = "auto";
-    d.setAttribute("role", "menu");
-    d.setAttribute("aria-label", "Text editing");
+    element.className = "text-context-menu";
+    element.popover = "auto";
+    element.setAttribute("role", "menu");
+    element.setAttribute("aria-label", "Text editing");
     i.focus({ preventScroll: true });
     e.focus = o;
-    let f = t.defaultView?.navigator.clipboard;
+    let clipboard = ownerDocument.defaultView?.navigator.clipboard;
     let l = o.canEditSelection();
-    let b = o.text;
-    let _ = o.selectionBeginIndex;
-    let u = o.selectionEndIndex;
-    let p = _ !== u;
-    let m = p && !o.displayAsPassword && f != null;
+    let text = o.text;
+    let selectionBeginIndex = o.selectionBeginIndex;
+    let selectionEndIndex = o.selectionEndIndex;
+    let p = selectionBeginIndex !== selectionEndIndex;
+    let m = p && !o.displayAsPassword && clipboard != null;
     let v = false;
     let w = false;
     let I = __name(() => {
-      if (d.matches(":popover-open")) {
-        d.hidePopover();
+      if (element.matches(":popover-open")) {
+        element.hidePopover();
       }
     }, "dismiss");
     let C = __name(() => {
@@ -44,25 +44,25 @@ function createTextContextMenu(i, e) {
         o.stage === e &&
         e.focus === o &&
         o.replaceRangeWithText() &&
-        o.text === b &&
-        o.selectionBeginIndex === _ &&
-        o.selectionEndIndex === u,
+        o.text === text &&
+        o.selectionBeginIndex === selectionBeginIndex &&
+        o.selectionEndIndex === selectionEndIndex,
       "isCurrent",
     );
     let k = __name(() => {
       if (T()) {
-        o._r48648951991421(_, u, "");
+        o._r48648951991421(selectionBeginIndex, selectionEndIndex, "");
       }
     }, "removeSelection");
-    let S = __name(() => f.writeText(b.slice(_, u)), "copy");
+    let S = __name(() => clipboard.writeText(text.slice(selectionBeginIndex, selectionEndIndex)), "copy");
     let V = __name((X, Y, te) => {
-      let J = t.createElement("button");
-      J.type = "button";
-      J.setAttribute("role", "menuitem");
-      J.textContent = X;
-      J.disabled = !Y;
-      J.tabIndex = -1;
-      J.onclick = async () => {
+      let element2 = ownerDocument.createElement("button");
+      element2.type = "button";
+      element2.setAttribute("role", "menuitem");
+      element2.textContent = X;
+      element2.disabled = !Y;
+      element2.tabIndex = -1;
+      element2.onclick = async () => {
         if (!v && (I(), !!T())) {
           v = true;
           try {
@@ -74,30 +74,30 @@ function createTextContextMenu(i, e) {
           }
         }
       };
-      d.append(J);
+      element.append(element2);
     }, "addAction");
     V("Cut", l && m, async () => {
       await S();
       k();
     });
     V("Copy", m, S);
-    V("Paste", l && f != null, async () => {
-      let X = await f.readText();
+    V("Paste", l && clipboard != null, async () => {
+      let X = await clipboard.readText();
       if (X && T()) {
-        o._r48648951991421(_, u, X);
+        o._r48648951991421(selectionBeginIndex, selectionEndIndex, X);
       }
     });
     V("Delete", l && p, k);
-    V("Select All", b.length > 0, () => o.setSelection(0, b.length));
-    let z = Array.from(d.querySelectorAll("button:enabled"));
-    d.addEventListener("keydown", (X) => {
-      let Y = z.indexOf(t.activeElement);
+    V("Select All", text.length > 0, () => o.setSelection(0, text.length));
+    let z = Array.from(element.querySelectorAll("button:enabled"));
+    element.addEventListener("keydown", (X) => {
+      let index = z.indexOf(ownerDocument.activeElement);
       switch (X.key) {
         case "ArrowDown":
-          z[(Y + 1) % z.length]?.focus();
+          z[(index + 1) % z.length]?.focus();
           break;
         case "ArrowUp":
-          z[(Y + z.length - 1) % z.length]?.focus();
+          z[(index + z.length - 1) % z.length]?.focus();
           break;
         case "Home":
           z[0]?.focus();
@@ -110,23 +110,23 @@ function createTextContextMenu(i, e) {
       }
       X.preventDefault();
     });
-    d.addEventListener("contextmenu", (X) => X.preventDefault());
+    element.addEventListener("contextmenu", (X) => X.preventDefault());
     o.addEventListener(FlashFocusEvent.FOCUS_OUT, W);
     o.addEventListener(FlashEvent.REMOVED_FROM_STAGE, W);
-    t.defaultView?.addEventListener("blur", I);
-    d.addEventListener("toggle", () => {
-      if (!d.matches(":popover-open")) {
+    ownerDocument.defaultView?.addEventListener("blur", I);
+    element.addEventListener("toggle", () => {
+      if (!element.matches(":popover-open")) {
         if (!v) {
           C();
         }
-        t.defaultView?.removeEventListener("blur", I);
-        d.remove();
+        ownerDocument.defaultView?.removeEventListener("blur", I);
+        element.remove();
       }
     });
-    t.body.append(d);
-    d.showPopover();
-    d.style.left = `${Math.max(0, Math.min(s.clientX, t.documentElement.clientWidth - d.offsetWidth))}px`;
-    d.style.top = `${Math.max(0, Math.min(s.clientY, t.documentElement.clientHeight - d.offsetHeight))}px`;
+    ownerDocument.body.append(element);
+    element.showPopover();
+    element.style.left = `${Math.max(0, Math.min(s.clientX, ownerDocument.documentElement.clientWidth - element.offsetWidth))}px`;
+    element.style.top = `${Math.max(0, Math.min(s.clientY, ownerDocument.documentElement.clientHeight - element.offsetHeight))}px`;
     z[0]?.focus();
     return true;
   };

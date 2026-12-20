@@ -1,9 +1,9 @@
 var CatalogSearchEntry = class {
-  constructor(e, t, r, a) {
-    this._furniData = e;
-    this._searchTerms = t;
-    this._productCode = r;
-    this._rfec6300c003a9c = a;
+  constructor(furniData, searchTerms, productCode, rfec6300c003a9c) {
+    this._furniData = furniData;
+    this._searchTerms = searchTerms;
+    this._productCode = productCode;
+    this._rfec6300c003a9c = rfec6300c003a9c;
   }
   static {
     __name(this, "CatalogSearchEntry");

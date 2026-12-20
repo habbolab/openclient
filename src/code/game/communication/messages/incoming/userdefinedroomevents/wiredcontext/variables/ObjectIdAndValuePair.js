@@ -4,9 +4,9 @@ var ObjectIdAndValuePair = class {
   }
   _objectId;
   _value;
-  constructor(e) {
-    this._objectId = e.readInteger();
-    this._value = e.readInteger();
+  constructor(wrapper) {
+    this._objectId = wrapper.readInteger();
+    this._value = wrapper.readInteger();
   }
   get objectId() {
     return this._objectId;

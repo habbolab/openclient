@@ -45,9 +45,9 @@ function searchRange(i, e) {
   }
 }
 __name(searchRange, "searchRange");
-function Layout(i, e) {
-  this.font = i;
-  this.tableName = e;
+function Layout(font, tableName) {
+  this.font = font;
+  this.tableName = tableName;
 }
 __name(Layout, "Layout");
 Layout.prototype = {
@@ -61,18 +61,18 @@ Layout.prototype = {
     return e;
   }, "getTable"),
   getScriptNames: __name(function () {
-    var i = this.getTable();
-    return i
-      ? i.scripts.map(function (e) {
+    var table = this.getTable();
+    return table
+      ? table.scripts.map(function (e) {
           return e.tag;
         })
       : [];
   }, "getScriptNames"),
   getDefaultScriptName: __name(function () {
-    var i = this.getTable();
-    if (i) {
-      for (var e = false, t = 0; t < i.scripts.length; t++) {
-        var r = i.scripts[t].tag;
+    var table = this.getTable();
+    if (table) {
+      for (var e = false, i = 0; i < table.scripts.length; i++) {
+        var r = table.scripts[i].tag;
         if (r === "DFLT") return r;
         if (r === "latn") {
           e = true;
@@ -82,65 +82,79 @@ Layout.prototype = {
     }
   }, "getDefaultScriptName"),
   getScriptTable: __name(function (i, e) {
-    var t = this.getTable(e);
-    if (t) {
+    var table = this.getTable(e);
+    if (table) {
       i = i || "DFLT";
-      var r = t.scripts;
-      var a = searchTag(t.scripts, i);
-      if (a >= 0) return r[a].script;
+      var scripts = table.scripts;
+      var a = searchTag(table.scripts, i);
+      if (a >= 0) return scripts[a].script;
       if (e) {
         var s = {
           tag: i,
           script: { defaultLangSys: { reserved: 0, reqFeatureIndex: 65535, featureIndexes: [] }, langSysRecords: [] },
         };
-        r.splice(-1 - a, 0, s);
+        scripts.splice(-1 - a, 0, s);
         return s.script;
       }
     }
   }, "getScriptTable"),
   getLangSysTable: __name(function (i, e, t) {
-    var r = this.getScriptTable(i, t);
-    if (r) {
-      if (!e || e === "dflt" || e === "DFLT") return r.defaultLangSys;
-      var a = searchTag(r.langSysRecords, e);
-      if (a >= 0) return r.langSysRecords[a].langSys;
+    var scriptTable = this.getScriptTable(i, t);
+    if (scriptTable) {
+      if (!e || e === "dflt" || e === "DFLT") return scriptTable.defaultLangSys;
+      var a = searchTag(scriptTable.langSysRecords, e);
+      if (a >= 0) return scriptTable.langSysRecords[a].langSys;
       if (t) {
         var s = { tag: e, langSys: { reserved: 0, reqFeatureIndex: 65535, featureIndexes: [] } };
-        r.langSysRecords.splice(-1 - a, 0, s);
+        scriptTable.langSysRecords.splice(-1 - a, 0, s);
         return s.langSys;
       }
     }
   }, "getLangSysTable"),
   getFeatureTable: __name(function (i, e, t, r) {
-    var a = this.getLangSysTable(i, e, r);
-    if (a) {
-      for (var s, o = a.featureIndexes, d = this.font.tables[this.tableName].features, c = 0; c < o.length; c++)
-        if (((s = d[o[c]]), s.tag === t)) return s.feature;
+    var langSysTable = this.getLangSysTable(i, e, r);
+    if (langSysTable) {
+      for (
+        var s,
+          featureIndexes = langSysTable.featureIndexes,
+          features = this.font.tables[this.tableName].features,
+          c = 0;
+        c < featureIndexes.length;
+        c++
+      )
+        if (((s = features[featureIndexes[c]]), s.tag === t)) return s.feature;
       if (r) {
-        var f = d.length;
-        check.assert(f === 0 || t >= d[f - 1].tag, "Features must be added in alphabetical order.");
+        var length = features.length;
+        check.assert(length === 0 || t >= features[length - 1].tag, "Features must be added in alphabetical order.");
         s = { tag: t, feature: { params: 0, lookupListIndexes: [] } };
-        d.push(s);
-        o.push(f);
+        features.push(s);
+        featureIndexes.push(length);
         return s.feature;
       }
     }
   }, "getFeatureTable"),
   getLookupTables: __name(function (i, e, t, r, a) {
-    var s = this.getFeatureTable(i, e, t, a);
+    var featureTable = this.getFeatureTable(i, e, t, a);
     var o = [];
-    if (s) {
-      for (var d, c = s.lookupListIndexes, f = this.font.tables[this.tableName].lookups, l = 0; l < c.length; l++) {
-        d = f[c[l]];
+    if (featureTable) {
+      for (
+        var d,
+          lookupListIndexes = featureTable.lookupListIndexes,
+          lookups = this.font.tables[this.tableName].lookups,
+          l = 0;
+        l < lookupListIndexes.length;
+        l++
+      ) {
+        d = lookups[lookupListIndexes[l]];
         if (d.lookupType === r) {
           o.push(d);
         }
       }
       if (o.length === 0 && a) {
         d = { lookupType: r, lookupFlag: 0, subtables: [], markFilteringSet: void 0 };
-        var b = f.length;
-        f.push(d);
-        c.push(b);
+        var length = lookups.length;
+        lookups.push(d);
+        lookupListIndexes.push(length);
         return [d];
       }
     }
@@ -167,8 +181,8 @@ Layout.prototype = {
   }, "getCoverageIndex"),
   expandCoverage: __name(function (i) {
     if (i.format === 1) return i.glyphs;
-    for (var e = [], t = i.ranges, r = 0; r < t.length; r++)
-      for (var a = t[r], s = a.start, o = a.end, d = s; d <= o; d++) e.push(d);
+    for (var e = [], ranges = i.ranges, r = 0; r < ranges.length; r++)
+      for (var a = ranges[r], s = a.start, o = a.end, d = s; d <= o; d++) e.push(d);
     return e;
   }, "expandCoverage"),
 };
@@ -178,8 +192,8 @@ function Position(i) {
 __name(Position, "Position");
 Position.prototype = Layout.prototype;
 Position.prototype.init = function () {
-  var i = this.getDefaultScriptName();
-  this.defaultKerningTables = this.getKerningTables(i);
+  var defaultScriptName = this.getDefaultScriptName();
+  this.defaultKerningTables = this.getKerningTables(defaultScriptName);
 };
 Position.prototype.getKerningValue = function (i, e, t) {
   for (var r = 0; r < i.length; r++)
@@ -211,19 +225,19 @@ function Substitution(i) {
 }
 __name(Substitution, "Substitution");
 function arraysEqual(i, e) {
-  var t = i.length;
-  if (t !== e.length) return false;
-  for (var r = 0; r < t; r++) if (i[r] !== e[r]) return false;
+  var length = i.length;
+  if (length !== e.length) return false;
+  for (var r = 0; r < length; r++) if (i[r] !== e[r]) return false;
   return true;
 }
 __name(arraysEqual, "arraysEqual");
 function getSubstFormat(i, e, t) {
-  for (var r = i.subtables, a = 0; a < r.length; a++) {
-    var s = r[a];
+  for (var subtables = i.subtables, a = 0; a < subtables.length; a++) {
+    var s = subtables[a];
     if (s.substFormat === e) return s;
   }
   if (t) {
-    r.push(t);
+    subtables.push(t);
     return t;
   }
 }
@@ -243,8 +257,8 @@ Substitution.prototype.createDefaultTable = function () {
   };
 };
 Substitution.prototype.getSingle = function (i, e, t) {
-  for (var r = [], a = this.getLookupTables(e, t, i, 1), s = 0; s < a.length; s++)
-    for (var o = a[s].subtables, d = 0; d < o.length; d++) {
+  for (var r = [], lookupTables = this.getLookupTables(e, t, i, 1), s = 0; s < lookupTables.length; s++)
+    for (var o = lookupTables[s].subtables, d = 0; d < o.length; d++) {
       var c = o[d];
       var f = this.expandCoverage(c.coverage);
       var l = void 0;
@@ -262,8 +276,8 @@ Substitution.prototype.getSingle = function (i, e, t) {
   return r;
 };
 Substitution.prototype.getMultiple = function (i, e, t) {
-  for (var r = [], a = this.getLookupTables(e, t, i, 2), s = 0; s < a.length; s++)
-    for (var o = a[s].subtables, d = 0; d < o.length; d++) {
+  for (var r = [], lookupTables = this.getLookupTables(e, t, i, 2), s = 0; s < lookupTables.length; s++)
+    for (var o = lookupTables[s].subtables, d = 0; d < o.length; d++) {
       var c = o[d];
       var f = this.expandCoverage(c.coverage);
       var l = void 0;
@@ -276,15 +290,15 @@ Substitution.prototype.getMultiple = function (i, e, t) {
   return r;
 };
 Substitution.prototype.getAlternates = function (i, e, t) {
-  for (var r = [], a = this.getLookupTables(e, t, i, 3), s = 0; s < a.length; s++)
-    for (var o = a[s].subtables, d = 0; d < o.length; d++)
+  for (var r = [], lookupTables = this.getLookupTables(e, t, i, 3), s = 0; s < lookupTables.length; s++)
+    for (var o = lookupTables[s].subtables, d = 0; d < o.length; d++)
       for (var c = o[d], f = this.expandCoverage(c.coverage), l = c.alternateSets, b = 0; b < f.length; b++)
         r.push({ sub: f[b], by: l[b] });
   return r;
 };
 Substitution.prototype.getLigatures = function (i, e, t) {
-  for (var r = [], a = this.getLookupTables(e, t, i, 4), s = 0; s < a.length; s++)
-    for (var o = a[s].subtables, d = 0; d < o.length; d++)
+  for (var r = [], lookupTables = this.getLookupTables(e, t, i, 4), s = 0; s < lookupTables.length; s++)
+    for (var o = lookupTables[s].subtables, d = 0; d < o.length; d++)
       for (var c = o[d], f = this.expandCoverage(c.coverage), l = c.ligatureSets, b = 0; b < f.length; b++)
         for (var _ = f[b], u = l[b], p = 0; p < u.length; p++) {
           var m = u[p];
@@ -294,43 +308,52 @@ Substitution.prototype.getLigatures = function (i, e, t) {
 };
 Substitution.prototype.addSingle = function (i, e, t, r) {
   var a = this.getLookupTables(t, r, i, 1, true)[0];
-  var s = getSubstFormat(a, 2, { substFormat: 2, coverage: { format: 1, glyphs: [] }, substitute: [] });
-  check.assert(s.coverage.format === 1, "Single: unable to modify coverage table format " + s.coverage.format);
-  var o = e.sub;
-  var d = this.binSearch(s.coverage.glyphs, o);
+  var substFormat = getSubstFormat(a, 2, { substFormat: 2, coverage: { format: 1, glyphs: [] }, substitute: [] });
+  check.assert(
+    substFormat.coverage.format === 1,
+    "Single: unable to modify coverage table format " + substFormat.coverage.format,
+  );
+  var sub = e.sub;
+  var d = this.binSearch(substFormat.coverage.glyphs, sub);
   if (d < 0) {
     d = -1 - d;
-    s.coverage.glyphs.splice(d, 0, o);
-    s.substitute.splice(d, 0, 0);
+    substFormat.coverage.glyphs.splice(d, 0, sub);
+    substFormat.substitute.splice(d, 0, 0);
   }
-  s.substitute[d] = e.by;
+  substFormat.substitute[d] = e.by;
 };
 Substitution.prototype.addMultiple = function (i, e, t, r) {
   check.assert(e.by instanceof Array && e.by.length > 1, 'Multiple: "by" must be an array of two or more ids');
   var a = this.getLookupTables(t, r, i, 2, true)[0];
-  var s = getSubstFormat(a, 1, { substFormat: 1, coverage: { format: 1, glyphs: [] }, sequences: [] });
-  check.assert(s.coverage.format === 1, "Multiple: unable to modify coverage table format " + s.coverage.format);
-  var o = e.sub;
-  var d = this.binSearch(s.coverage.glyphs, o);
+  var substFormat = getSubstFormat(a, 1, { substFormat: 1, coverage: { format: 1, glyphs: [] }, sequences: [] });
+  check.assert(
+    substFormat.coverage.format === 1,
+    "Multiple: unable to modify coverage table format " + substFormat.coverage.format,
+  );
+  var sub = e.sub;
+  var d = this.binSearch(substFormat.coverage.glyphs, sub);
   if (d < 0) {
     d = -1 - d;
-    s.coverage.glyphs.splice(d, 0, o);
-    s.sequences.splice(d, 0, 0);
+    substFormat.coverage.glyphs.splice(d, 0, sub);
+    substFormat.sequences.splice(d, 0, 0);
   }
-  s.sequences[d] = e.by;
+  substFormat.sequences[d] = e.by;
 };
 Substitution.prototype.addAlternate = function (i, e, t, r) {
   var a = this.getLookupTables(t, r, i, 3, true)[0];
-  var s = getSubstFormat(a, 1, { substFormat: 1, coverage: { format: 1, glyphs: [] }, alternateSets: [] });
-  check.assert(s.coverage.format === 1, "Alternate: unable to modify coverage table format " + s.coverage.format);
-  var o = e.sub;
-  var d = this.binSearch(s.coverage.glyphs, o);
+  var substFormat = getSubstFormat(a, 1, { substFormat: 1, coverage: { format: 1, glyphs: [] }, alternateSets: [] });
+  check.assert(
+    substFormat.coverage.format === 1,
+    "Alternate: unable to modify coverage table format " + substFormat.coverage.format,
+  );
+  var sub = e.sub;
+  var d = this.binSearch(substFormat.coverage.glyphs, sub);
   if (d < 0) {
     d = -1 - d;
-    s.coverage.glyphs.splice(d, 0, o);
-    s.alternateSets.splice(d, 0, 0);
+    substFormat.coverage.glyphs.splice(d, 0, sub);
+    substFormat.alternateSets.splice(d, 0, 0);
   }
-  s.alternateSets[d] = e.by;
+  substFormat.alternateSets[d] = e.by;
 };
 Substitution.prototype.addLigature = function (i, e, t, r) {
   var a = this.getLookupTables(t, r, i, 4, true)[0];
@@ -388,13 +411,15 @@ function isBrowser() {
 }
 __name(isBrowser, "isBrowser");
 function nodeBufferToArrayBuffer(i) {
-  for (var e = new ArrayBuffer(i.length), t = new Uint8Array(e), r = 0; r < i.length; ++r) t[r] = i[r];
-  return e;
+  for (var arrayBuffer = new ArrayBuffer(i.length), uint8Array = new Uint8Array(arrayBuffer), r = 0; r < i.length; ++r)
+    uint8Array[r] = i[r];
+  return arrayBuffer;
 }
 __name(nodeBufferToArrayBuffer, "nodeBufferToArrayBuffer");
 function arrayBufferToNodeBuffer(i) {
-  for (var e = new Buffer(i.byteLength), t = new Uint8Array(i), r = 0; r < e.length; ++r) e[r] = t[r];
-  return e;
+  for (var buffer = new Buffer(i.byteLength), uint8Array = new Uint8Array(i), r = 0; r < buffer.length; ++r)
+    buffer[r] = uint8Array[r];
+  return buffer;
 }
 __name(arrayBufferToNodeBuffer, "arrayBufferToNodeBuffer");
 function checkArgument(i, e) {
@@ -545,21 +570,21 @@ function getContours(i) {
 }
 __name(getContours, "getContours");
 function getPath(i) {
-  var e = new Path();
-  if (!i) return e;
-  for (var t = getContours(i), r = 0; r < t.length; ++r) {
-    var a = t[r];
+  var path = new Path();
+  if (!i) return path;
+  for (var contours = getContours(i), r = 0; r < contours.length; ++r) {
+    var a = contours[r];
     var s = null;
     var o = a[a.length - 1];
     var d = a[0];
-    if (o.onCurve) e.moveTo(o.x, o.y);
-    else if (d.onCurve) e.moveTo(d.x, d.y);
+    if (o.onCurve) path.moveTo(o.x, o.y);
+    else if (d.onCurve) path.moveTo(d.x, d.y);
     else {
       var c = { x: (o.x + d.x) * 0.5, y: (o.y + d.y) * 0.5 };
-      e.moveTo(c.x, c.y);
+      path.moveTo(c.x, c.y);
     }
     for (var f = 0; f < a.length; ++f)
-      if (((s = o), (o = d), (d = a[(f + 1) % a.length]), o.onCurve)) e.lineTo(o.x, o.y);
+      if (((s = o), (o = d), (d = a[(f + 1) % a.length]), o.onCurve)) path.lineTo(o.x, o.y);
       else {
         var l = s;
         var b = d;
@@ -569,11 +594,11 @@ function getPath(i) {
         if (!d.onCurve) {
           b = { x: (o.x + d.x) * 0.5, y: (o.y + d.y) * 0.5 };
         }
-        e.quadraticCurveTo(o.x, o.y, b.x, b.y);
+        path.quadraticCurveTo(o.x, o.y, b.x, b.y);
       }
-    e.closePath();
+    path.closePath();
   }
-  return e;
+  return path;
 }
 __name(getPath, "getPath");
 function buildPath(i, e) {

@@ -7,13 +7,13 @@ var ObjectMouseData = class {
   get objectId() {
     return this._objectId;
   }
-  set objectId(e) {
-    this._objectId = e;
+  set objectId(objectId) {
+    this._objectId = objectId;
   }
   get spriteTag() {
     return this._spriteTag;
   }
-  set spriteTag(e) {
-    this._spriteTag = e;
+  set spriteTag(spriteTag) {
+    this._spriteTag = spriteTag;
   }
 };

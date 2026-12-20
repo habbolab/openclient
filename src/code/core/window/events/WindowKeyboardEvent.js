@@ -6,19 +6,19 @@ var WindowKeyboardEvent = class WindowKeyboardEvent extends WindowEvent {
   static WINDOW_EVENT_KEY_UP = "WKE_KEY_UP";
   static KEYBOARD_EVENT_POOL = [];
   _event = null;
-  static allocate(e, t, r, a = null, s = false) {
+  static allocate(e, event, r, a = null, s = false) {
     let o;
     let d;
     let c;
     let f;
-    if (t instanceof FlashEvent) {
-      o = t;
+    if (event instanceof FlashEvent) {
+      o = event;
       d = r;
       c = a;
       f = s;
     } else {
       o = new FlashKeyboardEvent();
-      d = t;
+      d = event;
       c = r;
       f = typeof a == "boolean" ? a : false;
     }

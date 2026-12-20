@@ -14,8 +14,8 @@ var initColorMask = __esm(() => {
         this.init(e.mask);
       }
     }
-    init(e) {
-      this.mask = e;
+    init(mask) {
+      this.mask = mask;
     }
     destroy() {}
     static test(e) {

@@ -34,8 +34,8 @@ var PropertyMap = class PropertyMap {
     return this._map.get(e) ?? new PropertyStruct(e, null, PropertyStruct.STRING);
   }
   clone() {
-    let e = new PropertyMap();
-    for (let [t, r] of this._map.entries()) e._map.set(t, r);
-    return e;
+    let propertyMap = new PropertyMap();
+    for (let [t, r] of this._map.entries()) propertyMap._map.set(t, r);
+    return propertyMap;
   }
 };

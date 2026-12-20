@@ -10,8 +10,8 @@ var ExceedExecutions = class extends DefaultAddonType {
   get inputMode() {
     return DefaultAddonType.INPUTS_TYPE_UI_BUILDER;
   }
-  buildInputs(e, t, r) {
-    this._executionsSlider = e.createSliderSection(
+  buildInputs(presetManager, wiredStyle, wiredUIBuilder) {
+    this._executionsSlider = presetManager.createSliderSection(
       "wiredfurni.params.setexecutions",
       "amount",
       SliderSection.CONVERTER_ECHO,
@@ -20,7 +20,7 @@ var ExceedExecutions = class extends DefaultAddonType {
       1,
       false,
     );
-    this._timeWindowSlider = e.createSliderSection(
+    this._timeWindowSlider = presetManager.createSliderSection(
       "wiredfurni.params.settimewindow",
       "timewindow",
       new SliderValuePulses(),
@@ -29,11 +29,11 @@ var ExceedExecutions = class extends DefaultAddonType {
       1,
       false,
     );
-    r.addElements(this._executionsSlider, this._timeWindowSlider);
+    wiredUIBuilder.addElements(this._executionsSlider, this._timeWindowSlider);
   }
-  onEditStart(e) {
-    this._executionsSlider.value = e.intParams[0] ?? 0;
-    this._timeWindowSlider.value = e.intParams[1] ?? 0;
+  onEditStart(triggerable) {
+    this._executionsSlider.value = triggerable.intParams[0] ?? 0;
+    this._timeWindowSlider.value = triggerable.intParams[1] ?? 0;
   }
   readIntParamsFromForm() {
     return [this._executionsSlider.value, this._timeWindowSlider.value];

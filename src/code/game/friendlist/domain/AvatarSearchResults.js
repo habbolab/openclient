@@ -6,17 +6,17 @@ var AvatarSearchResults = class {
   _friends = [];
   _others_ = [];
   _friendRequestsSent = new globalThis.Map();
-  constructor(e) {
-    this._deps = e;
+  constructor(deps) {
+    this._deps = deps;
   }
   getResult(e) {
     for (let t of this._friends) if (t.avatarId === e) return t;
     for (let t of this._others_) if (t.avatarId === e) return t;
     return null;
   }
-  searchReceived(e, t) {
-    this._friends = e;
-    this._others_ = t;
+  searchReceived(friends, others_) {
+    this._friends = friends;
+    this._others_ = others_;
     this._deps.view?.refreshList();
   }
   setFriendRequestSent(e) {

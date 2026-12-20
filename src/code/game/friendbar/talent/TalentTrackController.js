@@ -18,8 +18,8 @@ var TalentTrackController = class TalentTrackController {
   _talentProgressMeter = null;
   _pendingGuideGroupId = -1;
   _desktopResizedListener = null;
-  constructor(e) {
-    this._habboTalent = e;
+  constructor(habboTalent) {
+    this._habboTalent = habboTalent;
   }
   get disposed() {
     return this._disposed;
@@ -61,38 +61,38 @@ var TalentTrackController = class TalentTrackController {
       this._disposed = true;
     }
   }
-  onTalentTrack(e) {
-    let r = ClassUtils.asType(e, TalentTrackMessageEvent)?.getParser() ?? null;
-    if (r != null) {
-      this._talentTrack = r.getTalentTrack();
+  onTalentTrack(talentTrackMessageEvent) {
+    let parser = ClassUtils.asType(talentTrackMessageEvent, TalentTrackMessageEvent)?.getParser() ?? null;
+    if (parser != null) {
+      this._talentTrack = parser.getTalentTrack();
       this.createWindow();
     }
   }
-  onGroupDetails(e) {
-    if (e.data.groupId === this._pendingGuideGroupId) {
+  onGroupDetails(groupDetailsMessageEvent) {
+    if (groupDetailsMessageEvent.data.groupId === this._pendingGuideGroupId) {
       this._pendingGuideGroupId = -1;
-      this._habboTalent?.navigator?.goToPrivateRoom(e.data.roomId);
+      this._habboTalent?.navigator?.goToPrivateRoom(groupDetailsMessageEvent.data.roomId);
     }
   }
-  onEmailStatus(e) {
-    let t = this.getEmailContainer();
-    if (t == null) return;
-    let r = e.getParser();
-    let a = this.getEmailText();
-    if (a != null) {
-      a.text = r.email;
+  onEmailStatus(emailStatusResultEvent) {
+    let emailContainer = this.getEmailContainer();
+    if (emailContainer == null) return;
+    let parser = emailStatusResultEvent.getParser();
+    let emailText = this.getEmailText();
+    if (emailText != null) {
+      emailText.text = parser.email;
     }
-    let s = t.findChildByName("unverified_container");
-    let o = t.findChildByName("verified_txt");
-    if (s != null) {
-      s.visible = !r.isVerified;
+    let childByName = emailContainer.findChildByName("unverified_container");
+    let childByName2 = emailContainer.findChildByName("verified_txt");
+    if (childByName != null) {
+      childByName.visible = !parser.isVerified;
     }
-    if (o != null) {
-      o.visible = r.isVerified;
+    if (childByName2 != null) {
+      childByName2.visible = parser.isVerified;
     }
   }
-  onChangeEmailResult(e) {
-    this.setEmailErrorStatus(true, e.getParser().result);
+  onChangeEmailResult(changeEmailResultEvent) {
+    this.setEmailErrorStatus(true, changeEmailResultEvent.getParser().result);
   }
   createWindow() {
     this.destroyWindow();
@@ -116,11 +116,11 @@ var TalentTrackController = class TalentTrackController {
       ?.getDesktopWindow()
       .addEventListener(WindowEvent.WINDOW_EVENT_RESIZED, e);
     this._panorama = this._window.findChildByName("panorama");
-    let t = this._habboTalent?.citizenshipEnabled ?? false;
+    let citizenshipEnabled = this._habboTalent?.citizenshipEnabled ?? false;
     for (let a of TalentEnum.asArray) {
       let s = this._panorama?.getListItemByName(TalentTrackController.BEGIN_PANE_PREFIX + a);
       if (s != null) {
-        s.visible = a === this._talentTrack.name && t;
+        s.visible = a === this._talentTrack.name && citizenshipEnabled;
         this.showAvatarInContainer(s, s.visible);
       }
       if (a !== TalentEnum.CITIZENSHIP) {
@@ -128,7 +128,7 @@ var TalentTrackController = class TalentTrackController {
           TalentTrackController.BEGIN_PANE_PREFIX + a + TalentTrackController.NO_CITIZENSHIP_SUFFIX,
         );
         if (s != null) {
-          s.visible = a === this._talentTrack.name && !t;
+          s.visible = a === this._talentTrack.name && !citizenshipEnabled;
           this.showAvatarInContainer(s, s.visible);
         }
       }
@@ -136,55 +136,56 @@ var TalentTrackController = class TalentTrackController {
     this.setCaption("frame_title", "${talent.track." + this._talentTrack.name + ".frame.title}");
     this.setCaption("frame_subtitle", "${talent.track." + this._talentTrack.name + ".frame.subtitle}");
     this.setCaption("progress_text", "${talent.track." + this._talentTrack.name + ".progress.title}");
-    if (t && this._talentTrack.name !== TalentEnum.CITIZENSHIP) {
+    if (citizenshipEnabled && this._talentTrack.name !== TalentEnum.CITIZENSHIP) {
       this._talentTrack.removeFirstLevel();
     }
     let r = 0;
-    for (let a = 0; a < this._talentTrack.levels.length; a++) {
-      let s = this.createLevelPane(this._talentTrack.levels[a], a);
-      if (s != null) {
-        this._panorama?.addListItem(s);
+    for (let i = 0; i < this._talentTrack.levels.length; i++) {
+      let levelPane = this.createLevelPane(this._talentTrack.levels[i], i);
+      if (levelPane != null) {
+        this._panorama?.addListItem(levelPane);
       }
-      if (this._talentTrack.levels[a].state === TalentTrack.STATE_ONGOING) {
-        r = a;
+      if (this._talentTrack.levels[i].state === TalentTrack.STATE_ONGOING) {
+        r = i;
       }
     }
     this._talentProgressMeter = new TalentProgressMeter(this._habboTalent, this);
     this.resizeWindow();
     this.scrollToLevel(r);
   }
-  createLevelPane(e, t) {
+  createLevelPane(talentTrackLevel, t) {
     let r = this._window?.findChildByName("level_pane")?.clone();
     if (r == null) return null;
     r.name = TalentTrackController.LEVEL_PANE_PREFIX + t;
     this.setChildCaption(
       r,
       "level_title",
-      "${talent.track." + this._talentTrack?.name + ".level." + e.level + ".title}",
+      "${talent.track." + this._talentTrack?.name + ".level." + talentTrackLevel.level + ".title}",
     );
     this.setChildCaption(
       r,
       "level_description",
-      "${talent.track." + this._talentTrack?.name + ".level." + e.level + ".description}",
+      "${talent.track." + this._talentTrack?.name + ".level." + talentTrackLevel.level + ".description}",
     );
-    let a = r.findChildByName("level_illustration");
-    if (a != null) {
-      a.caption = "${image.library.url}talent/" + this._talentTrack?.name + "_" + e.level + ".png";
+    let childByName = r.findChildByName("level_illustration");
+    if (childByName != null) {
+      childByName.caption =
+        "${image.library.url}talent/" + this._talentTrack?.name + "_" + talentTrackLevel.level + ".png";
     }
-    let s = r.findChildByName("task_list_top");
-    let o = r.findChildByName("task_list_bottom");
-    for (let d of e.tasks) {
-      let c = this.createTaskPane(d);
-      if (c != null) {
-        if ((s?.numListItems ?? 0) <= (o?.numListItems ?? 0)) {
-          s?.addListItem(c);
+    let childByName2 = r.findChildByName("task_list_top");
+    let childByName3 = r.findChildByName("task_list_bottom");
+    for (let d of talentTrackLevel.tasks) {
+      let taskPane = this.createTaskPane(d);
+      if (taskPane != null) {
+        if ((childByName2?.numListItems ?? 0) <= (childByName3?.numListItems ?? 0)) {
+          childByName2?.addListItem(taskPane);
         } else {
-          o?.addListItem(c);
+          childByName3?.addListItem(taskPane);
         }
       }
     }
-    s?.arrangeListItems();
-    o?.arrangeListItems();
+    childByName2?.arrangeListItems();
+    childByName3?.arrangeListItems();
     return r;
   }
   createTaskPane(e) {
@@ -196,17 +197,19 @@ var TalentTrackController = class TalentTrackController {
           : "task_locked";
     let r = this._window?.findChildByName(t)?.clone();
     if (r == null || e.badgeCode === "") return null;
-    let a = r.findChildByName("badge");
-    if (a?.widget != null && e.state !== TalentTrack.STATE_LOCKED) {
-      a.widget.badgeId = e.badgeCode;
+    let childByName = r.findChildByName("badge");
+    if (childByName?.widget != null && e.state !== TalentTrack.STATE_LOCKED) {
+      childByName.widget.badgeId = e.badgeCode;
     }
-    let s = r.findChildByName("title");
-    let o = r.findChildByName("description");
-    if (s != null) {
-      s.caption = (this._habboTalent?.localizationManager?.getAchievementName(e.badgeCode) ?? "").toUpperCase();
+    let childByName2 = r.findChildByName("title");
+    let childByName3 = r.findChildByName("description");
+    if (childByName2 != null) {
+      childByName2.caption = (
+        this._habboTalent?.localizationManager?.getAchievementName(e.badgeCode) ?? ""
+      ).toUpperCase();
     }
-    if (o != null) {
-      o.caption = this._habboTalent?.localizationManager?.getAchievementInstruction(e.badgeCode) ?? "";
+    if (childByName3 != null) {
+      childByName3.caption = this._habboTalent?.localizationManager?.getAchievementInstruction(e.badgeCode) ?? "";
     }
     let d = r.findChildByName("task_ongoing_region");
     if (d != null) {
@@ -215,22 +218,22 @@ var TalentTrackController = class TalentTrackController {
     return r;
   }
   setCaption(e, t) {
-    let r = this._window?.findChildByName(e);
-    if (r != null) {
-      r.caption = t;
+    let childByName = this._window?.findChildByName(e);
+    if (childByName != null) {
+      childByName.caption = t;
     }
   }
   setChildCaption(e, t, r) {
-    let a = e.findChildByName(t);
-    if (a != null) {
-      a.caption = r;
+    let childByName = e.findChildByName(t);
+    if (childByName != null) {
+      childByName.caption = r;
     }
   }
   showAvatarInContainer(e, t) {
     if (!t) return;
-    let r = e.findChildByName("avatar_image");
-    if (r?.widget != null) {
-      r.widget.figure = this._habboTalent?.sessionManager?.figure ?? "";
+    let childByName = e.findChildByName("avatar_image");
+    if (childByName?.widget != null) {
+      childByName.widget.figure = this._habboTalent?.sessionManager?.figure ?? "";
     }
   }
   resizeWindow() {
@@ -242,34 +245,36 @@ var TalentTrackController = class TalentTrackController {
       this._window.invalidate();
     }
   }
-  onDesktopResized(e) {
+  onDesktopResized(windowEvent) {
     this.resizeWindow();
   }
-  onWindowEvent(e, t) {
-    if (!(this._window == null || this._window.disposed || e.type !== WindowMouseEvent.CLICK))
-      switch (t.name) {
+  onWindowEvent(windowEvent, windowModel) {
+    if (!(this._window == null || this._window.disposed || windowEvent.type !== WindowMouseEvent.CLICK))
+      switch (windowModel.name) {
         case "header_button_close":
           this.destroyWindow();
           break;
         case "progress_container": {
-          let r = e.localX;
-          if (r < TalentTrackController.PROGRESS_BAR_MARGIN) {
+          let localX = windowEvent.localX;
+          if (localX < TalentTrackController.PROGRESS_BAR_MARGIN) {
             if (this._panorama) {
               this._panorama.scrollH = 0;
             }
           } else {
-            if (r > (this._talentProgressMeter?.width ?? 0) - TalentTrackController.PROGRESS_BAR_MARGIN) {
+            if (localX > (this._talentProgressMeter?.width ?? 0) - TalentTrackController.PROGRESS_BAR_MARGIN) {
               if (this._panorama) {
                 this._panorama.scrollH = 1;
               }
             } else {
-              this.scrollToLevel(Math.floor(r / Math.max(this._talentProgressMeter?.progressPerLevelWidth ?? 1, 1)));
+              this.scrollToLevel(
+                Math.floor(localX / Math.max(this._talentProgressMeter?.progressPerLevelWidth ?? 1, 1)),
+              );
             }
           }
           break;
         }
         case "task_ongoing_region":
-          this.createTaskProgressDialog(t.id);
+          this.createTaskProgressDialog(windowModel.id);
           break;
         case "citizenship_button":
           this._habboTalent?.tracking?.trackTalentTrackOpen(TalentEnum.CITIZENSHIP, "talentrack");
@@ -280,13 +285,13 @@ var TalentTrackController = class TalentTrackController {
         case "button_track_helper":
           break;
         case TalentTrackTask.SAFETY_QUIZ_GRADUATE_1:
-          this.closeAndLog(t.name);
+          this.closeAndLog(windowModel.name);
           this._habboTalent?.habboHelp?.showSafetyBooklet();
           break;
       }
   }
-  onTrackBackgroundEvent(e) {
-    if (e.type === WindowMouseEvent.CLICK) {
+  onTrackBackgroundEvent(event) {
+    if (event.type === WindowMouseEvent.CLICK) {
       this.destroyWindow();
     }
   }
@@ -296,10 +301,10 @@ var TalentTrackController = class TalentTrackController {
       this._panorama.scrollH = 0;
       return;
     }
-    let t = this._panorama.getListItemByName(TalentTrackController.LEVEL_PANE_PREFIX + e);
-    if (t != null) {
+    let listItemByName = this._panorama.getListItemByName(TalentTrackController.LEVEL_PANE_PREFIX + e);
+    if (listItemByName != null) {
       this._panorama.scrollH = MathUtil.map(
-        t.x - 20,
+        listItemByName.x - 20,
         0,
         this._panorama.scrollableRegion.width - this._panorama.visibleRegion.width,
         0,
@@ -309,59 +314,63 @@ var TalentTrackController = class TalentTrackController {
   }
   createTaskProgressDialog(e) {
     this.destroyTaskProgressDialog();
-    let t = this._talentTrack?.findTaskByAchievementId(e) ?? null;
-    if (t == null || t.badgeCode === "") return;
-    if (t.badgeCode === TalentTrackTask.GUIDE_ADVERTISEMENT_READER_1) {
+    let taskByAchievementId = this._talentTrack?.findTaskByAchievementId(e) ?? null;
+    if (taskByAchievementId == null || taskByAchievementId.badgeCode === "") return;
+    if (taskByAchievementId.badgeCode === TalentTrackTask.GUIDE_ADVERTISEMENT_READER_1) {
       this.setupTourAdvertisement();
       return;
     }
     this._taskProgressPopup = this._habboTalent?.getModalXmlWindow("task_progress_dialog");
-    let r = this._taskProgressPopup?.rootWindow;
-    if (r == null) return;
-    let a = this._taskProgressPopup;
-    if (a == null) return;
-    a.background.procedure = (d) => {
+    let rootWindow = this._taskProgressPopup?.rootWindow;
+    if (rootWindow == null) return;
+    let taskProgressPopup = this._taskProgressPopup;
+    if (taskProgressPopup == null) return;
+    taskProgressPopup.background.procedure = (d) => {
       this.onTaskProgressBackgroundEvent(d);
     };
-    r.procedure = (d, c) => {
+    rootWindow.procedure = (d, c) => {
       this.onTaskProgressWindowEvent(d, c);
     };
     this.setChildCaption(
-      r,
+      rootWindow,
       "instruction",
-      this._habboTalent?.localizationManager?.getAchievementInstruction(t.badgeCode) ?? "",
+      this._habboTalent?.localizationManager?.getAchievementInstruction(taskByAchievementId.badgeCode) ?? "",
     );
-    this.setChildCaption(r, "title", this._habboTalent?.localizationManager?.getAchievementName(t.badgeCode) ?? "");
     this.setChildCaption(
-      r,
+      rootWindow,
+      "title",
+      this._habboTalent?.localizationManager?.getAchievementName(taskByAchievementId.badgeCode) ?? "",
+    );
+    this.setChildCaption(
+      rootWindow,
       "progress_text",
       (this._habboTalent?.localizationManager?.getLocalization("talent.track.task.progress.dialog.progress") ?? "") +
         " " +
-        t.currentScore +
+        taskByAchievementId.currentScore +
         "/" +
-        t.totalScore,
+        taskByAchievementId.totalScore,
     );
-    let s = r.findChildByName("badge");
-    if (s?.widget != null) {
-      s.widget.badgeId = t.badgeCode;
+    let childByName = rootWindow.findChildByName("badge");
+    if (childByName?.widget != null) {
+      childByName.widget.badgeId = taskByAchievementId.badgeCode;
     }
-    let o = r.findChildByName("action_link");
-    if (o != null) {
-      o.name = t.badgeCode;
+    let childByName2 = rootWindow.findChildByName("action_link");
+    if (childByName2 != null) {
+      childByName2.name = taskByAchievementId.badgeCode;
     }
-    if (t.badgeCode === TalentTrackTask.EMAIL_VERIFICATION_1 && this.emailChangeEnabled) {
-      let d = this.getEmailContainer();
-      if (d != null) {
-        d.visible = true;
-        let c = d.findChildByName("change_email_region");
-        if (c != null) {
-          c.procedure = (l) => {
+    if (taskByAchievementId.badgeCode === TalentTrackTask.EMAIL_VERIFICATION_1 && this.emailChangeEnabled) {
+      let emailContainer = this.getEmailContainer();
+      if (emailContainer != null) {
+        emailContainer.visible = true;
+        let childByName = emailContainer.findChildByName("change_email_region");
+        if (childByName != null) {
+          childByName.procedure = (l) => {
             this.onChangeEmail(l);
           };
         }
-        let f = this.getEmailText();
-        if (f != null) {
-          f.procedure = (l) => {
+        let emailText = this.getEmailText();
+        if (emailText != null) {
+          emailText.procedure = (l) => {
             this.onEmailTxt(l);
           };
         }
@@ -370,37 +379,41 @@ var TalentTrackController = class TalentTrackController {
       }
     }
   }
-  onTaskProgressWindowEvent(e, t) {
-    if (!(this._taskProgressPopup == null || this._taskProgressPopup.disposed || e.type !== WindowMouseEvent.CLICK))
-      switch (t.name) {
+  onTaskProgressWindowEvent(windowEvent, windowModel) {
+    if (!(
+      this._taskProgressPopup == null ||
+      this._taskProgressPopup.disposed ||
+      windowEvent.type !== WindowMouseEvent.CLICK
+    ))
+      switch (windowModel.name) {
         case "header_button_close":
         case "thanks_button":
           this.destroyTaskProgressDialog();
           break;
         case TalentTrackTask.WAY_GRADUATE_1:
-          this.closeAndLog(t.name);
+          this.closeAndLog(windowModel.name);
           this._habboTalent?.habboHelp?.showHabboWay();
           break;
         case TalentTrackTask.GUIDE_GROUP_MEMBER_1: {
-          this.closeAndLog(t.name);
-          let r = this._habboTalent?.getInteger("guide.help.alpha.groupid", 0) ?? 0;
-          if (r > 0) {
-            this._pendingGuideGroupId = r;
-            this._habboTalent?.send(new GetHabboGroupDetailsMessageComposer(r, false));
+          this.closeAndLog(windowModel.name);
+          let integer = this._habboTalent?.getInteger("guide.help.alpha.groupid", 0) ?? 0;
+          if (integer > 0) {
+            this._pendingGuideGroupId = integer;
+            this._habboTalent?.send(new GetHabboGroupDetailsMessageComposer(integer, false));
           }
           break;
         }
         case TalentTrackTask.SAFETY_QUIZ_GRADUATE_1:
-          this.closeAndLog(t.name);
+          this.closeAndLog(windowModel.name);
           this._habboTalent?.habboHelp?.showSafetyBooklet();
           break;
         case TalentTrackTask.ROOM_ENTRY_1:
         case TalentTrackTask.ROOM_ENTRY_2:
-          this.closeAndLog(t.name);
+          this.closeAndLog(windowModel.name);
           this._habboTalent?.navigator?.openNavigator(null);
           break;
         case TalentTrackTask.AVATAR_LOOKS_1:
-          this.closeAndLog(t.name);
+          this.closeAndLog(windowModel.name);
           this._habboTalent?.avatarEditor?.openEditor(AvatarEditorInstanceId.OWN_AVATAR_EDITOR, null, null, true);
           this._habboTalent?.avatarEditor?.loadOwnAvatarInEditor(AvatarEditorInstanceId.OWN_AVATAR_EDITOR);
           break;
@@ -408,25 +421,25 @@ var TalentTrackController = class TalentTrackController {
   }
   setupTourAdvertisement() {
     this._taskProgressPopup = this._habboTalent?.getModalXmlWindow("tour_task_progress_dialog");
-    let e = this._taskProgressPopup?.rootWindow;
-    if (e?.findChildByName("take_tour_button") != null) {
-      e.findChildByName("take_tour_button").procedure = (t) => {
+    let rootWindow = this._taskProgressPopup?.rootWindow;
+    if (rootWindow?.findChildByName("take_tour_button") != null) {
+      rootWindow.findChildByName("take_tour_button").procedure = (t) => {
         this.onTakeTour(t);
       };
     }
-    if (e?.findChildByName("decline_tour_region") != null) {
-      e.findChildByName("decline_tour_region").procedure = (t) => {
+    if (rootWindow?.findChildByName("decline_tour_region") != null) {
+      rootWindow.findChildByName("decline_tour_region").procedure = (t) => {
         this.onDeclineTour(t);
       };
     }
-    if (e?.findChildByName("header_button_close") != null) {
-      e.findChildByName("header_button_close").procedure = (t) => {
+    if (rootWindow?.findChildByName("header_button_close") != null) {
+      rootWindow.findChildByName("header_button_close").procedure = (t) => {
         this.onCloseTourAd(t);
       };
     }
   }
-  onTakeTour(e) {
-    if (e.type === WindowMouseEvent.CLICK) {
+  onTakeTour(event) {
+    if (event.type === WindowMouseEvent.CLICK) {
       this.destroyWindow();
       this.destroyTaskProgressDialog();
       this._habboTalent?.send(new GuideAdvertisementReadMessageComposer());
@@ -435,13 +448,13 @@ var TalentTrackController = class TalentTrackController {
       this._habboTalent?.tracking?.trackGoogle("newbieTourWindow", "click_acceptTour");
     }
   }
-  onCloseTourAd(e) {
-    if (e.type === WindowMouseEvent.CLICK) {
+  onCloseTourAd(event) {
+    if (event.type === WindowMouseEvent.CLICK) {
       this.destroyTaskProgressDialog();
     }
   }
-  onDeclineTour(e) {
-    if (e.type === WindowMouseEvent.CLICK) {
+  onDeclineTour(event) {
+    if (event.type === WindowMouseEvent.CLICK) {
       this.destroyWindow();
       this.destroyTaskProgressDialog();
       this._habboTalent?.send(new GuideAdvertisementReadMessageComposer());
@@ -449,18 +462,18 @@ var TalentTrackController = class TalentTrackController {
       this._habboTalent?.tracking?.trackGoogle("newbieTourWindow", "click_refuseTour");
     }
   }
-  onChangeEmail(e) {
-    if (e.type === WindowMouseEvent.CLICK) {
+  onChangeEmail(event) {
+    if (event.type === WindowMouseEvent.CLICK) {
       this._habboTalent?.send(new ChangeEmailComposer(this.getEmailText()?.text ?? ""));
     }
   }
-  onEmailTxt(e) {
-    if (e.type === WindowEvent.WINDOW_EVENT_FOCUSED) {
+  onEmailTxt(event) {
+    if (event.type === WindowEvent.WINDOW_EVENT_FOCUSED) {
       this.setEmailErrorStatus(false);
     }
   }
-  onTaskProgressBackgroundEvent(e) {
-    if (e.type === WindowMouseEvent.CLICK) {
+  onTaskProgressBackgroundEvent(event) {
+    if (event.type === WindowMouseEvent.CLICK) {
       this.destroyTaskProgressDialog();
     }
   }
@@ -482,22 +495,22 @@ var TalentTrackController = class TalentTrackController {
     return this.getEmailContainer()?.findChildByName("email_txt");
   }
   setEmailErrorStatus(e, t = 0) {
-    let r = this.getEmailContainer();
-    if (r == null) return;
+    let emailContainer = this.getEmailContainer();
+    if (emailContainer == null) return;
     let a = e && t !== ChangeEmailResultParser.EMAIL_STATUS_OK;
-    this.setChildCaption(r, "error_txt", "${welcome.gift.email.error." + t + "}");
-    let s = r.findChildByName("error_txt");
-    let o = r.findChildByName("error_border");
-    let d = r.findChildByName("change_email_region");
-    let c = r.findChildByName("changed_container");
-    if (s != null) {
-      s.visible = a;
+    this.setChildCaption(emailContainer, "error_txt", "${welcome.gift.email.error." + t + "}");
+    let childByName = emailContainer.findChildByName("error_txt");
+    let childByName2 = emailContainer.findChildByName("error_border");
+    let childByName3 = emailContainer.findChildByName("change_email_region");
+    let c = emailContainer.findChildByName("changed_container");
+    if (childByName != null) {
+      childByName.visible = a;
     }
-    if (o != null) {
-      o.visible = a;
+    if (childByName2 != null) {
+      childByName2.visible = a;
     }
-    if (d != null) {
-      d.visible = !e;
+    if (childByName3 != null) {
+      childByName3.visible = !e;
     }
     if (c != null) {
       c.visible = e && t === ChangeEmailResultParser.EMAIL_STATUS_OK;

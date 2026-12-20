@@ -1,6 +1,6 @@
 var OfferingRuleView = class OfferingRuleView {
-  constructor(e) {
-    this._window = e;
+  constructor(window) {
+    this._window = window;
     this._ruleRowTemplate = this.rows?.removeListItemAt(0);
     this._nodeTemplate = this._ruleRowTemplate?.removeListItemAt(0);
     this._rowsBaseX = this.rows?.x ?? 0;
@@ -25,20 +25,20 @@ var OfferingRuleView = class OfferingRuleView {
   get window() {
     return this._window;
   }
-  initialize(e, t, r, a) {
-    this._tradeRequirementsModel = e;
-    this._parentView = t;
-    this._rule = r;
+  initialize(tradeRequirementsModel, parentView, rule, a) {
+    this._tradeRequirementsModel = tradeRequirementsModel;
+    this._parentView = parentView;
+    this._rule = rule;
     this._i_ = a;
-    if (this._window != null && t.window != null) {
-      this._window.width = t.window.width;
+    if (this._window != null && parentView.window != null) {
+      this._window.width = parentView.window.width;
     }
     this._nodes = [];
-    for (let s = 0; s < (r.nodes?.length ?? 0); s++) {
-      let o = r.nodes[s];
+    for (let i = 0; i < (rule.nodes?.length ?? 0); i++) {
+      let o = rule.nodes[i];
       if (o == null || this._nodeTemplate == null) continue;
       let d = OfferingRuleView.claimNodeView(this._nodeTemplate);
-      d.initialize(e, this, o, s);
+      d.initialize(tradeRequirementsModel, this, o, i);
       this._nodes.push(d);
     }
     this.initializeUI();
@@ -49,9 +49,9 @@ var OfferingRuleView = class OfferingRuleView {
     this._rule = null;
     this._i_ = 0;
     for (let e of this._nodes) {
-      let t = e.window?.parent;
-      if (t != null && e.window != null) {
-        t.removeChild(e.window);
+      let parent = e.window?.parent;
+      if (parent != null && e.window != null) {
+        parent.removeChild(e.window);
       }
       OfferingRuleView.releaseNodeView(e);
     }
@@ -83,13 +83,13 @@ var OfferingRuleView = class OfferingRuleView {
       this._disposed = true;
     }
   }
-  static claimNodeView(e) {
+  static claimNodeView(itemListWindow) {
     let t = OfferingRuleView.NODE_VIEW_POOL.pop();
-    return t ?? new OfferingNodeView(e.clone());
+    return t ?? new OfferingNodeView(itemListWindow.clone());
   }
-  static releaseNodeView(e) {
-    e.recycle();
-    OfferingRuleView.NODE_VIEW_POOL.push(e);
+  static releaseNodeView(offeringNodeView) {
+    offeringNodeView.recycle();
+    OfferingRuleView.NODE_VIEW_POOL.push(offeringNodeView);
   }
   initializeUI() {
     if (this.rows == null || this._window == null) return;
@@ -113,8 +113,8 @@ var OfferingRuleView = class OfferingRuleView {
   }
   get colsWidth() {
     let e = 0;
-    for (let t = 0; t < (this.rows?.numListItems ?? 0); t++) {
-      let r = this.rows?.getListItemAt(t);
+    for (let i = 0; i < (this.rows?.numListItems ?? 0); i++) {
+      let r = this.rows?.getListItemAt(i);
       if (r != null && r.width > e) {
         e = r.width;
       }

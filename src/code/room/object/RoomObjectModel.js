@@ -60,11 +60,12 @@ var RoomObjectModel = class RoomObjectModel {
     return t != null ? t.slice() : null;
   }
   getStringToStringMap(e) {
-    let t = new HabboMap();
-    let r = this.getStringArray(RoomObjectModel.MAP_KEYS_PREFIX + e);
-    let a = this.getStringArray(RoomObjectModel.MAP_VALUES_PREFIX + e);
-    if (r != null && a != null && r.length === a.length) for (let s = 0; s < r.length; s++) t.add(r[s], a[s]);
-    return t;
+    let habboMap = new HabboMap();
+    let stringArray = this.getStringArray(RoomObjectModel.MAP_KEYS_PREFIX + e);
+    let stringArray2 = this.getStringArray(RoomObjectModel.MAP_VALUES_PREFIX + e);
+    if (stringArray != null && stringArray2 != null && stringArray.length === stringArray2.length)
+      for (let i = 0; i < stringArray.length; i++) habboMap.add(stringArray[i], stringArray2[i]);
+    return habboMap;
   }
   setNumber(e, t, r = false) {
     if (!this._numberReadOnlyList.has(e)) {
@@ -128,16 +129,16 @@ var RoomObjectModel = class RoomObjectModel {
       this._updateID++;
     }
   }
-  setStringToStringMap(e, t, r = false) {
-    this.setStringArray(RoomObjectModel.MAP_KEYS_PREFIX + e, t.getKeys(), r);
-    this.setStringArray(RoomObjectModel.MAP_VALUES_PREFIX + e, t.getValues(), r);
+  setStringToStringMap(e, map, r = false) {
+    this.setStringArray(RoomObjectModel.MAP_KEYS_PREFIX + e, map.getKeys(), r);
+    this.setStringArray(RoomObjectModel.MAP_VALUES_PREFIX + e, map.getValues(), r);
   }
   getUpdateID() {
     return this._updateID;
   }
   isSameArray(e, t) {
     if (e == null || e.length !== t.length) return false;
-    for (let r = 0; r < t.length; r++) if (e[r] !== t[r]) return false;
+    for (let i = 0; i < t.length; i++) if (e[i] !== t[i]) return false;
     return true;
   }
 };

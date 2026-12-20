@@ -10,17 +10,17 @@ var FaqCategoriesMessageParser = class {
     this._data = null;
     return true;
   }
-  parse(e) {
+  parse(wrapper) {
     this._data = new HabboMap();
-    let t = e.readInteger();
-    for (let r = 0; r < t; r++) {
-      let a = new HabboMap();
-      let s = e.readInteger();
-      let o = e.readString();
-      let d = e.readInteger();
-      a.add("name", o);
-      a.add("count", d);
-      this._data.add(s, a);
+    let count = wrapper.readInteger();
+    for (let i = 0; i < count; i++) {
+      let habboMap = new HabboMap();
+      let s = wrapper.readInteger();
+      let o = wrapper.readString();
+      let d = wrapper.readInteger();
+      habboMap.add("name", o);
+      habboMap.add("count", d);
+      this._data.add(s, habboMap);
     }
     return true;
   }

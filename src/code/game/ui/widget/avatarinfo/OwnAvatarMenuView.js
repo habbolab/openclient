@@ -15,49 +15,49 @@ var OwnAvatarMenuView = class OwnAvatarMenuView extends AvatarContextInfoButtonV
   gridEventProcBound = __name((e, t) => {
     this.gridEventProc(e, t);
   }, "gridEventProcBound");
-  constructor(e) {
-    super(e);
+  constructor(avatarInfoWidget) {
+    super(avatarInfoWidget);
     this._fadeAfterDelay = false;
   }
   dispose() {
     this._data = null;
     super.dispose();
   }
-  static setup(e, t, r, a, s, o = false) {
-    let d = e.widget;
-    if (!(e == null || d == null)) {
-      e._data = o instanceof AvatarInfoData ? o : null;
+  static setup(ownAvatarMenuView, t, r, a, s, avatarInfoData = false) {
+    let widget = ownAvatarMenuView.widget;
+    if (!(ownAvatarMenuView == null || widget == null)) {
+      ownAvatarMenuView._data = avatarInfoData instanceof AvatarInfoData ? avatarInfoData : null;
       if (
         !OwnAvatarMenuView._newUserMenuShown &&
-        (d.configuration?.getInteger("new.identity", 0) ?? 0) > 0 &&
-        (d.configuration?.getBoolean("new.user.reception.enabled") ?? false)
+        (widget.configuration?.getInteger("new.identity", 0) ?? 0) > 0 &&
+        (widget.configuration?.getBoolean("new.user.reception.enabled") ?? false)
       ) {
-        e._mode = OwnAvatarMenuView.MODE_NORMAL;
+        ownAvatarMenuView._mode = OwnAvatarMenuView.MODE_NORMAL;
         OwnAvatarMenuView._newUserMenuShown = true;
       } else {
-        if (d.isAvatarDancing && d.hasClub && !d.hasEffectOn) {
-          e._mode = OwnAvatarMenuView.MODE_CLUB_DANCES;
+        if (widget.isAvatarDancing && widget.hasClub && !widget.hasEffectOn) {
+          ownAvatarMenuView._mode = OwnAvatarMenuView.MODE_CLUB_DANCES;
         } else {
-          if ((e._data?.allowNameChange ?? false) && d.useMinimizedOwnAvatarMenu) {
-            e._mode = OwnAvatarMenuView.MODE_NAME_CHANGE;
+          if ((ownAvatarMenuView._data?.allowNameChange ?? false) && widget.useMinimizedOwnAvatarMenu) {
+            ownAvatarMenuView._mode = OwnAvatarMenuView.MODE_NAME_CHANGE;
           } else {
-            e._mode = OwnAvatarMenuView.MODE_NORMAL;
+            ownAvatarMenuView._mode = OwnAvatarMenuView.MODE_NORMAL;
           }
         }
       }
-      AvatarContextInfoButtonView.setup(e, t, r, a, s, false);
+      AvatarContextInfoButtonView.setup(ownAvatarMenuView, t, r, a, s, false);
     }
   }
   updateWindow() {
-    let e = this.widget;
-    if (e == null || e.assets == null || e.windowManager == null) return;
+    let widget = this.widget;
+    if (widget == null || widget.assets == null || widget.windowManager == null) return;
     if (this.isMinimized) {
       this.activeView = this.getMinimizedView();
       return;
     }
     if (this._window == null) {
-      let a = e.assets.getAssetByName("own_avatar_menu")?.content ?? null;
-      this._window = a != null ? e.windowManager.buildFromXML(a, 0) : null;
+      let content = widget.assets.getAssetByName("own_avatar_menu")?.content ?? null;
+      this._window = content != null ? widget.windowManager.buildFromXML(content, 0) : null;
       if (this._window == null) return;
       this._window.addEventListener(WindowMouseEvent.OVER, this.onMouseHoverEvent);
       this._window.addEventListener(WindowMouseEvent.OUT, this.onMouseHoverEvent);
@@ -69,21 +69,21 @@ var OwnAvatarMenuView = class OwnAvatarMenuView extends AvatarContextInfoButtonV
     if (this._buttons != null) {
       this._buttons.procedure = this.buttonEventProcBound;
     }
-    let t = this._window.findChildByName("signs_grid");
-    if (t != null)
-      for (let a = 0; a < t.numGridItems; a++) {
-        let o = t.getGridItemAt(a)?.findChildByName("button");
-        if (o != null) {
-          o.procedure = this.gridEventProcBound;
+    let childByName = this._window.findChildByName("signs_grid");
+    if (childByName != null)
+      for (let i = 0; i < childByName.numGridItems; i++) {
+        let childByName2 = childByName.getGridItemAt(i)?.findChildByName("button");
+        if (childByName2 != null) {
+          childByName2.procedure = this.gridEventProcBound;
         }
       }
-    let r = this._window.findChildByName("profile_link");
-    if (r != null) {
-      r.procedure = this.buttonEventProcBound;
-      r.toolTipCaption =
-        e.localization?.getLocalization("infostand.profile.link.tooltip", "Click to view profile") ??
+    let childByName2 = this._window.findChildByName("profile_link");
+    if (childByName2 != null) {
+      childByName2.procedure = this.buttonEventProcBound;
+      childByName2.toolTipCaption =
+        widget.localization?.getLocalization("infostand.profile.link.tooltip", "Click to view profile") ??
         "Click to view profile";
-      r.toolTipDelay = 100;
+      childByName2.toolTipDelay = 100;
     }
     this._window.findChildByName("name").caption = this._userName;
     this._window.visible = false;
@@ -91,16 +91,16 @@ var OwnAvatarMenuView = class OwnAvatarMenuView extends AvatarContextInfoButtonV
     this.updateButtons();
   }
   updateButtons() {
-    let e = this.widget;
-    if (this._window == null || this._data == null || this._buttons == null || e == null) return;
+    let widget = this.widget;
+    if (this._window == null || this._data == null || this._buttons == null || widget == null) return;
     this._buttons.autoArrangeItems = false;
-    for (let r = 0; r < this._buttons.numListItems; r++) {
-      let a = this._buttons.getListItemAt(r);
+    for (let i = 0; i < this._buttons.numListItems; i++) {
+      let a = this._buttons.getListItemAt(i);
       if (a != null) {
         a.visible = false;
       }
     }
-    let t = e.isCurrentUserRiding;
+    let isCurrentUserRiding = widget.isCurrentUserRiding;
     switch (this._mode) {
       case OwnAvatarMenuView.MODE_NORMAL:
         this.showButton("change_name", this._data.allowNameChange);
@@ -110,27 +110,34 @@ var OwnAvatarMenuView = class OwnAvatarMenuView extends AvatarContextInfoButtonV
             (this._data.myRoomControllerLevel >= RoomControllerLevelEnum.ROOM_CONTROLLER || this._data.amIOwner),
         );
         this.showButton("change_looks");
-        this.showButton("dance_menu", e.hasClub && !t, !e.hasEffectOn);
-        this.showButton("dance", !e.hasClub && !e.isAvatarDancing && !t, !e.hasEffectOn);
-        this.showButton("dance_stop", !e.hasClub && e.isAvatarDancing && !t);
+        this.showButton("dance_menu", widget.hasClub && !isCurrentUserRiding, !widget.hasEffectOn);
+        this.showButton(
+          "dance",
+          !widget.hasClub && !widget.isAvatarDancing && !isCurrentUserRiding,
+          !widget.hasEffectOn,
+        );
+        this.showButton("dance_stop", !widget.hasClub && widget.isAvatarDancing && !isCurrentUserRiding);
         if (!this._widget?.windowManager?.getBoolean?.("memenu.effects.widget.disabled")) {
-          this.showButton("effects", !t);
+          this.showButton("effects", !isCurrentUserRiding);
         }
         this.showButton(
           "handitem",
           this._data.carryItemType > 0 &&
             this._data.carryItemType < 999999 &&
-            (e.configuration?.getBoolean("handitem.drop.enabled") ?? false) &&
-            !(e.handler?.roomEngine?.activeRoomHasHanditemControlBlocked ?? false),
+            (widget.configuration?.getBoolean("handitem.drop.enabled") ?? false) &&
+            !(widget.handler?.roomEngine?.activeRoomHasHanditemControlBlocked ?? false),
         );
-        let r = e.configuration?.getBoolean("avatar.expressions_menu.enabled") ?? false;
-        this.showButton(r ? "expressions" : "wave");
-        let a = e.configuration?.getBoolean("avatar.signs.enabled") ?? false;
-        this.showButton("signs", a);
-        this.showButton("wired_inspect", e.handler?.container?.userDefinedRoomEvents?.showInspectButton() ?? false);
+        let boolean = widget.configuration?.getBoolean("avatar.expressions_menu.enabled") ?? false;
+        this.showButton(boolean ? "expressions" : "wave");
+        let boolean2 = widget.configuration?.getBoolean("avatar.signs.enabled") ?? false;
+        this.showButton("signs", boolean2);
+        this.showButton(
+          "wired_inspect",
+          widget.handler?.container?.userDefinedRoomEvents?.showInspectButton() ?? false,
+        );
         break;
       case OwnAvatarMenuView.MODE_CLUB_DANCES:
-        this.showButton("dance_stop", true, e.isAvatarDancing);
+        this.showButton("dance_stop", true, widget.isAvatarDancing);
         this.showButton("dance_1");
         this.showButton("dance_2");
         this.showButton("dance_3");
@@ -146,19 +153,23 @@ var OwnAvatarMenuView = class OwnAvatarMenuView extends AvatarContextInfoButtonV
         this.showButton("more");
         break;
       case OwnAvatarMenuView.MODE_EXPRESSIONS:
-        this.showButton("wave", true, !e.isSwimming);
-        this.showButton("laugh", true, !e.hasEffectOn && !e.isSwimming && e.hasVip, !e.hasVip);
-        this.showButton("blow", true, !e.hasEffectOn && !e.isSwimming && e.hasVip, !e.hasVip);
+        this.showButton("wave", true, !widget.isSwimming);
+        this.showButton("laugh", true, !widget.hasEffectOn && !widget.isSwimming && widget.hasVip, !widget.hasVip);
+        this.showButton("blow", true, !widget.hasEffectOn && !widget.isSwimming && widget.hasVip, !widget.hasVip);
         this.showButton(
           "67",
-          e.configuration?.getBoolean(OwnAvatarMenuView.EXPRESSION_67_ENABLED_KEY) ?? false,
-          !e.hasEffectOn && !e.isSwimming && e.hasVip,
-          !e.hasVip,
+          widget.configuration?.getBoolean(OwnAvatarMenuView.EXPRESSION_67_ENABLED_KEY) ?? false,
+          !widget.hasEffectOn && !widget.isSwimming && widget.hasVip,
+          !widget.hasVip,
         );
         this.showButton("idle", true);
-        if ((e.configuration?.getBoolean("avatar.sitting.enabled") ?? false) && !e.isSwimming && !t) {
-          this.showButton("sit", e.ownAvatarPosture === AvatarAction.POSTURE_STAND);
-          this.showButton("stand", e.canStandUp);
+        if (
+          (widget.configuration?.getBoolean("avatar.sitting.enabled") ?? false) &&
+          !widget.isSwimming &&
+          !isCurrentUserRiding
+        ) {
+          this.showButton("sit", widget.ownAvatarPosture === AvatarAction.POSTURE_STAND);
+          this.showButton("stand", widget.canStandUp);
         }
         false;
         this.showButton("back");
@@ -171,37 +182,37 @@ var OwnAvatarMenuView = class OwnAvatarMenuView extends AvatarContextInfoButtonV
     this._buttons.autoArrangeItems = true;
     this._buttons.visible = true;
   }
-  gridEventProc(e, t) {
+  gridEventProc(windowEvent, windowModel) {
     if (this.disposed || this._window?.disposed !== false) return;
     let r = false;
-    if (e.type === WindowMouseEvent.CLICK) {
-      if (t.name === "button") {
+    if (windowEvent.type === WindowMouseEvent.CLICK) {
+      if (windowModel.name === "button") {
         r = true;
-        let a = t.parent?.name ?? "";
-        let s = a.lastIndexOf("_");
-        let o = s >= 0 ? a.slice(0, s) : "";
-        let d = s >= 0 ? Number.parseInt(a.slice(s + 1), 10) : 0;
+        let name = windowModel.parent?.name ?? "";
+        let s = name.lastIndexOf("_");
+        let o = s >= 0 ? name.slice(0, s) : "";
+        let d = s >= 0 ? Number.parseInt(name.slice(s + 1), 10) : 0;
         if (o === "sign") {
           this.widget?.sendSignRequest(d);
           this.widget?.handler?.container?.habboTracking?.trackEventLog("OwnAvatarMenu", "click", "sign", "", d);
         }
       }
-    } else super.buttonEventProc(e, t);
+    } else super.buttonEventProc(windowEvent, windowModel);
     if (r) {
       this._widget?.removeView(this, false);
     }
   }
-  buttonEventProc(e, t) {
+  buttonEventProc(windowEvent, windowModel) {
     if (this.disposed || this._window?.disposed !== false) return;
     let r = false;
     let a = null;
-    if (e.type === WindowMouseEvent.CLICK) {
-      if (t.name === "button") {
-        if ((t.getChildByName("icon_vip")?.visible ?? false) && !this.widget?.hasVip) {
+    if (windowEvent.type === WindowMouseEvent.CLICK) {
+      if (windowModel.name === "button") {
+        if ((windowModel.getChildByName("icon_vip")?.visible ?? false) && !this.widget?.hasVip) {
           this._widget?.catalog?.openClubCenter();
           return;
         }
-        switch (((r = true), t.parent?.name)) {
+        switch (((r = true), windowModel.parent?.name)) {
           case "change_name":
             a = new RoomWidgetUserActionMessage(RoomWidgetUserActionMessage.START_NAME_CHANGE);
             break;
@@ -267,7 +278,7 @@ var OwnAvatarMenuView = class OwnAvatarMenuView extends AvatarContextInfoButtonV
           case "dance_2":
           case "dance_3":
           case "dance_4":
-            a = new RoomWidgetDanceMessage(Number.parseInt((t.parent?.name ?? "").slice(-1), 10));
+            a = new RoomWidgetDanceMessage(Number.parseInt((windowModel.parent?.name ?? "").slice(-1), 10));
             this.widget?.handler?.container?.habboTracking?.trackEventLog("OwnAvatarMenu", "click", "dance_start");
             break;
           case "effects":
@@ -297,7 +308,7 @@ var OwnAvatarMenuView = class OwnAvatarMenuView extends AvatarContextInfoButtonV
             break;
         }
       }
-      if (t.name === "profile_link") {
+      if (windowModel.name === "profile_link") {
         r = true;
         a = new RoomWidgetOpenProfileMessage(
           RoomWidgetOpenProfileMessage.OPEN_USER_PROFILE,
@@ -308,13 +319,13 @@ var OwnAvatarMenuView = class OwnAvatarMenuView extends AvatarContextInfoButtonV
       if (a != null) {
         this._widget?.messageListener?.processWidgetMessage(a);
       }
-    } else super.buttonEventProc(e, t);
+    } else super.buttonEventProc(windowEvent, windowModel);
     if (r && !this._disposed) {
       this._widget?.removeView(this, false);
     }
   }
-  changeMode(e) {
-    this._mode = e;
+  changeMode(mode) {
+    this._mode = mode;
     this.updateButtons();
   }
   decorateModeSupported() {

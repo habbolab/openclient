@@ -1,13 +1,13 @@
 var TradingView = class TradingView {
-  constructor(e, t, r, a, s, o) {
-    this._tradingModel = e;
-    this._windowManager = t;
-    this._assetSource = r;
-    this._roomEngine = a;
-    this._localization = s;
-    this._soundManager = o;
-    let d = this._assetSource?.getAssetByName("item_popup_xml");
-    let c = d?.content != null ? this._windowManager?.buildFromXML(d.content) : null;
+  constructor(tradingModel, windowManager, assetSource, roomEngine, localization, soundManager) {
+    this._tradingModel = tradingModel;
+    this._windowManager = windowManager;
+    this._assetSource = assetSource;
+    this._roomEngine = roomEngine;
+    this._localization = localization;
+    this._soundManager = soundManager;
+    let assetByName = this._assetSource?.getAssetByName("item_popup_xml");
+    let c = assetByName?.content != null ? this._windowManager?.buildFromXML(assetByName.content) : null;
     if (c != null) {
       c.visible = false;
       this._itemPopupCtrl = new ItemPopupCtrl(
@@ -97,8 +97,8 @@ var TradingView = class TradingView {
     }
     return this._isMinimized ? this._windowMin : (this.resizeWindow(true), this._windowFull);
   }
-  setMinimized(e = false) {
-    this._isMinimized = e;
+  setMinimized(isMinimized = false) {
+    this._isMinimized = isMinimized;
   }
   updateItemList(e) {
     if (this._windowFull == null || this._tradingModel == null) return;
@@ -118,27 +118,27 @@ var TradingView = class TradingView {
   updateUserInterface() {
     if (this._windowFull == null || this._tradingModel == null) return;
     this.updateActionState();
-    let e = this._windowFull.findChildByTag("OTHER_USER_NAME");
-    if (e != null) {
-      e.text = this._tradingModel.otherUserName;
+    let childByTag = this._windowFull.findChildByTag("OTHER_USER_NAME");
+    if (childByTag != null) {
+      childByTag.text = this._tradingModel.otherUserName;
     }
-    let t = this._windowFull.findChildByTag("OWN_USER_LOCK");
-    if (t != null) {
-      t.assetUri = this._tradingModel.ownUserAccepts
+    let childByTag2 = this._windowFull.findChildByTag("OWN_USER_LOCK");
+    if (childByTag2 != null) {
+      childByTag2.assetUri = this._tradingModel.ownUserAccepts
         ? "inventory_trading_trading_locked_icon"
         : "inventory_trading_trading_unlocked_icon";
     }
-    let r = this._windowFull.findChildByTag("OTHER_USER_LOCK");
-    if (r != null) {
-      r.assetUri = this._tradingModel.otherUserAccepts
+    let childByTag3 = this._windowFull.findChildByTag("OTHER_USER_LOCK");
+    if (childByTag3 != null) {
+      childByTag3.assetUri = this._tradingModel.otherUserAccepts
         ? "inventory_trading_trading_locked_icon"
         : "inventory_trading_trading_unlocked_icon";
     }
   }
   updateActionState() {
     if (this._windowFull == null || this._tradingModel == null) return;
-    let e = this._windowFull.findChildByName("button_accept");
-    let t = this._windowFull.findChildByName("button_cancel");
+    let childByName = this._windowFull.findChildByName("button_accept");
+    let childByName2 = this._windowFull.findChildByName("button_cancel");
     switch (
       (this._tradingModel.getInventory().getBoolean("trading.warning.enabled") &&
         (this._tradingModel.isCreditFurniPresent()
@@ -160,47 +160,49 @@ var TradingView = class TradingView {
     ) {
       case TradingModel.TRADING_STATE_READY:
         this.setWindowEnabled(
-          e,
+          childByName,
           (this._tradingModel.otherHasAnyOffer || this._tradingModel.ownHasAnyOffer) &&
             this._tradingModel.tradeFeeReached(),
         );
-        if (e != null) {
-          e.caption = "${inventory.trading.accept}";
+        if (childByName != null) {
+          childByName.caption = "${inventory.trading.accept}";
         }
         break;
       case TradingModel.TRADING_STATE_RUNNING:
         this.setWindowEnabled(
-          e,
+          childByName,
           (this._tradingModel.otherHasAnyOffer || this._tradingModel.ownHasAnyOffer) &&
             this._tradingModel.tradeFeeReached(),
         );
-        if (e != null) {
-          e.caption = this._tradingModel.ownUserAccepts ? "${inventory.trading.modify}" : "${inventory.trading.accept}";
+        if (childByName != null) {
+          childByName.caption = this._tradingModel.ownUserAccepts
+            ? "${inventory.trading.modify}"
+            : "${inventory.trading.accept}";
         }
         this.showInfoMessage("${inventory.trading.info.add}");
         break;
       case TradingModel.TRADING_STATE_COUNTDOWN:
-        this.setWindowEnabled(e, false);
-        if (e != null) {
-          e.caption = "${inventory.trading.countdown}";
+        this.setWindowEnabled(childByName, false);
+        if (childByName != null) {
+          childByName.caption = "${inventory.trading.countdown}";
         }
         this.showInfoMessage("${inventory.trading.info.confirm}");
         break;
       case TradingModel.TRADING_STATE_CONFIRMING:
-        this.setWindowEnabled(e, true);
-        if (e != null) {
-          e.caption = "${inventory.trading.confirm}";
+        this.setWindowEnabled(childByName, true);
+        if (childByName != null) {
+          childByName.caption = "${inventory.trading.confirm}";
         }
         this.showInfoMessage("${inventory.trading.info.confirm}");
         break;
       case TradingModel.TRADING_STATE_CONFIRMED:
-        this.setWindowEnabled(e, false);
+        this.setWindowEnabled(childByName, false);
         this.showInfoMessage("${inventory.trading.info.waiting}");
         break;
       case TradingModel.TRADING_STATE_COMPLETED:
-        this.setWindowEnabled(e, false);
-        if (e != null) {
-          e.caption = "${inventory.trading.accept}";
+        this.setWindowEnabled(childByName, false);
+        if (childByName != null) {
+          childByName.caption = "${inventory.trading.accept}";
         }
         this.showInfoMessage("${inventory.trading.info.confirm}");
         break;
@@ -209,60 +211,64 @@ var TradingView = class TradingView {
       default:
         throw new Error(`Unknown trading progress state: "${this._tradingModel.state}"`);
     }
-    InventoryUtil.disableButton(t, this._tradingModel.isConfirmingWeb3Trade());
+    InventoryUtil.disableButton(childByName2, this._tradingModel.isConfirmingWeb3Trade());
   }
   showInfoMessage(e) {
-    let t = this._windowFull?.findChildByName("help_text");
-    if (t != null) {
-      t.text = e;
-      t.visible = true;
+    let childByName = this._windowFull?.findChildByName("help_text");
+    if (childByName != null) {
+      childByName.text = e;
+      childByName.visible = true;
     }
   }
   showOwnUserNotification(e) {
-    let t = this._windowFull?.findChildByName("info_text_0");
-    let r = this._windowFull?.findChildByName("item_grid_0");
-    if (t != null) {
-      t.text = e;
-      t.visible = true;
+    let childByName = this._windowFull?.findChildByName("info_text_0");
+    let childByName2 = this._windowFull?.findChildByName("item_grid_0");
+    if (childByName != null) {
+      childByName.text = e;
+      childByName.visible = true;
     }
-    if (r != null) {
-      r.visible = false;
+    if (childByName2 != null) {
+      childByName2.visible = false;
     }
   }
   hideOwnUserNotification() {
-    let e = this._windowFull?.findChildByName("info_text_0");
-    let t = this._windowFull?.findChildByName("item_grid_0");
-    if (e != null) {
-      e.visible = false;
+    let childByName = this._windowFull?.findChildByName("info_text_0");
+    let childByName2 = this._windowFull?.findChildByName("item_grid_0");
+    if (childByName != null) {
+      childByName.visible = false;
     }
-    if (t != null) {
-      t.visible = true;
+    if (childByName2 != null) {
+      childByName2.visible = true;
     }
   }
   showOtherUserNotification(e) {
-    let t = this._windowFull?.findChildByName("info_text_1");
-    let r = this._windowFull?.findChildByName("item_grid_1");
-    if (t != null) {
-      t.text = e;
-      t.visible = true;
+    let childByName = this._windowFull?.findChildByName("info_text_1");
+    let childByName2 = this._windowFull?.findChildByName("item_grid_1");
+    if (childByName != null) {
+      childByName.text = e;
+      childByName.visible = true;
     }
-    if (r != null) {
-      r.visible = false;
+    if (childByName2 != null) {
+      childByName2.visible = false;
     }
   }
   hideOtherUserNotification() {
-    let e = this._windowFull?.findChildByName("info_text_1");
-    let t = this._windowFull?.findChildByName("item_grid_1");
-    if (e != null) {
-      e.visible = false;
+    let childByName = this._windowFull?.findChildByName("info_text_1");
+    let childByName2 = this._windowFull?.findChildByName("item_grid_1");
+    if (childByName != null) {
+      childByName.visible = false;
     }
-    if (t != null) {
-      t.visible = true;
+    if (childByName2 != null) {
+      childByName2.visible = true;
     }
   }
-  alertTradeOpenFailed(e) {
-    let t = `inventory.trading.openfail.${e.getParser().reason}`;
-    this._windowManager?.registerLocalizationParameter(t, "otherusername", e.getParser().otherUserName);
+  alertTradeOpenFailed(tradeOpenFailedEvent) {
+    let t = `inventory.trading.openfail.${tradeOpenFailedEvent.getParser().reason}`;
+    this._windowManager?.registerLocalizationParameter(
+      t,
+      "otherusername",
+      tradeOpenFailedEvent.getParser().otherUserName,
+    );
     this._windowManager?.simpleAlert(
       "${inventory.trading.openfail.title}",
       "${inventory.trading.openfail.caption}",
@@ -311,12 +317,12 @@ var TradingView = class TradingView {
   cancelConfirmCountdown() {
     this._timer?.reset();
   }
-  imageReady(e, t) {
+  imageReady(e, bitmapData) {
     if (this._tradingModel == null) return;
     let r = false;
     for (let a of this._tradingModel.ownUserItems.getValues())
       if (a.iconCallbackId === e) {
-        a.iconImage = t;
+        a.iconImage = bitmapData;
         r = true;
       }
     if (r) {
@@ -325,7 +331,7 @@ var TradingView = class TradingView {
     r = false;
     for (let a of this._tradingModel.otherUserItems.getValues())
       if (a.iconCallbackId === e) {
-        a.iconImage = t;
+        a.iconImage = bitmapData;
         r = true;
       }
     if (r) {
@@ -333,10 +339,10 @@ var TradingView = class TradingView {
     }
   }
   imageFailed(e) {}
-  setSelection(e) {
+  setSelection(selection) {
     this._r4f62556f9ae668();
-    if (e != null) {
-      this._selection = e;
+    if (selection != null) {
+      this._selection = selection;
       this._selection.isSelected = true;
     }
   }
@@ -346,147 +352,180 @@ var TradingView = class TradingView {
       this._selection = null;
     }
   }
-  static updateItemsGrid(e, t, r = null) {
+  static updateItemsGrid(itemGridWindow, t, r = null) {
     let a = 0;
     for (; a < t.length; a++) {
-      let s = t.getWithIndex(a);
-      let o = e.getGridItemAt(a);
+      let withIndex = t.getWithIndex(a);
+      let o = itemGridWindow.getGridItemAt(a);
       if (o != null) {
         for (o.id = a; o.numChildren > 0;) o.removeChildAt(0);
-        if (s?.window != null) {
-          let d = TradingView.fixItemWindow(s.window);
+        if (withIndex?.window != null) {
+          let d = TradingView.fixItemWindow(withIndex.window);
           o.addChild(d);
           d.id = a;
-          s.removeIntervalProcedure();
+          withIndex.removeIntervalProcedure();
         }
       }
     }
     if (r != null) {
       let s = a;
       for (; a < s + r.length; a++) {
-        let o = r.getWithIndex(a - s);
-        let d = e.getGridItemAt(a);
+        let withIndex = r.getWithIndex(a - s);
+        let d = itemGridWindow.getGridItemAt(a);
         if (d != null) {
           for (d.id = a; d.numChildren > 0;) d.removeChildAt(0);
-          if (o?.window != null) {
-            let c = TradingView.fixItemWindow(o.window);
+          if (withIndex?.window != null) {
+            let c = TradingView.fixItemWindow(withIndex.window);
             d.addChild(c);
             c.id = a;
-            o.removeIntervalProcedure();
+            withIndex.removeIntervalProcedure();
           }
         }
       }
     }
-    for (; a < e.numGridItems; a++) {
-      let s = e.getGridItemAt(a);
+    for (; a < itemGridWindow.numGridItems; a++) {
+      let s = itemGridWindow.getGridItemAt(a);
       if (s != null) {
         for (s.id = a; s.numChildren > 0;) s.removeChildAt(0);
         s.invalidate();
       }
     }
   }
-  static thumbEventProc(e, t, r, a, s, o, d, c, f, l, b, _) {
-    if (a == null || f == null) return;
+  static thumbEventProc(
+    windowEvent,
+    windowModel,
+    r,
+    tradingModel,
+    s,
+    o,
+    d,
+    c,
+    itemPopupCtrl,
+    localizationManager,
+    soundManagerFlash10,
+    _,
+  ) {
+    if (tradingModel == null || itemPopupCtrl == null) return;
     let u = null;
     let p = null;
-    let m = e?.type;
-    if (r && m === WindowMouseEvent.CLICK) {
-      a.requestRemoveItemFromTrading(t.id);
+    let type = windowEvent?.type;
+    if (r && type === WindowMouseEvent.CLICK) {
+      tradingModel.requestRemoveItemFromTrading(windowModel.id);
     }
-    if (m === WindowMouseEvent.OVER) {
+    if (type === WindowMouseEvent.OVER) {
       let v = 0;
       if (r) {
         v = s?.length ?? 0;
-        if (t.id >= v && o != null) {
-          p = o.getWithIndex(t.id - v);
+        if (windowModel.id >= v && o != null) {
+          p = o.getWithIndex(windowModel.id - v);
         } else {
-          u = s?.getWithIndex(t.id) ?? null;
+          u = s?.getWithIndex(windowModel.id) ?? null;
         }
       } else {
         v = d?.length ?? 0;
-        if (t.id >= v && c != null) {
-          p = c.getWithIndex(t.id - v);
+        if (windowModel.id >= v && c != null) {
+          p = c.getWithIndex(windowModel.id - v);
         } else {
-          u = d?.getWithIndex(t.id) ?? null;
+          u = d?.getWithIndex(windowModel.id) ?? null;
         }
       }
       if (p != null) {
-        let T = p.renderableItem;
-        let k = a.getInventory().habboCatalog?.collectorHub.getProductName(T) ?? "";
-        f.updateContent(t, k, null, T);
-        f.show();
+        let renderableItem = p.renderableItem;
+        let productName = tradingModel.getInventory().habboCatalog?.collectorHub.getProductName(renderableItem) ?? "";
+        itemPopupCtrl.updateContent(windowModel, productName, null, renderableItem);
+        itemPopupCtrl.show();
         return;
       }
       if (u == null) return;
       let w = u instanceof CreditTradingItem ? u : null;
       if (w != null && !r) {
-        f.updateContent(t, w.getItemTooltipText(), w.iconImage, null, null, ItemPopupCtrl.LOCATION_RIGHT, false);
-        f.show();
+        itemPopupCtrl.updateContent(
+          windowModel,
+          w.getItemTooltipText(),
+          w.iconImage,
+          null,
+          null,
+          ItemPopupCtrl.LOCATION_RIGHT,
+          false,
+        );
+        itemPopupCtrl.show();
         return;
       }
       let I = u.peek();
       if (I == null) return;
-      let C = a.getInventory().getItemImage(I);
+      let itemImage = tradingModel.getInventory().getItemImage(I);
       let W = I.isWallItem ? `\${wallItem.name.${I.type}}` : `\${roomItem.name.${I.type}}`;
       if (I.category === FurniCategory.POSTER) {
         W = `\${poster_${I.stuffData.getLegacyString()}_name}`;
       }
       if (I.category === FurniCategory.ECOTRON_BOX) {
-        let T = new Date(I.creationYear, I.creationMonth - 1, I.creationDay);
-        W = `${l?.getLocalization(`roomItem.name.${I.type}`) ?? W} ${T.toLocaleDateString()}`;
+        let date = new Date(I.creationYear, I.creationMonth - 1, I.creationDay);
+        W = `${localizationManager?.getLocalization(`roomItem.name.${I.type}`) ?? W} ${date.toLocaleDateString()}`;
       }
-      if (I.category === FurniCategory.TRAX_SONG && b != null) {
-        W = TradingView.getTraxSongFurniName(l, b, u, W, _, true, t.id, r);
+      if (I.category === FurniCategory.TRAX_SONG && soundManagerFlash10 != null) {
+        W = TradingView.getTraxSongFurniName(
+          localizationManager,
+          soundManagerFlash10,
+          u,
+          W,
+          _,
+          true,
+          windowModel.id,
+          r,
+        );
       }
-      f.updateContent(
-        t,
+      itemPopupCtrl.updateContent(
+        windowModel,
         W,
-        C,
+        itemImage,
         null,
         u.peek()?.stuffData ?? null,
         ItemPopupCtrl.LOCATION_RIGHT,
-        TradingView.isExternalImageType(a.getInventory(), I),
+        TradingView.isExternalImageType(tradingModel.getInventory(), I),
       );
-      f.show();
-    } else if (m === WindowMouseEvent.OUT) {
-      f.hideDelayed();
+      itemPopupCtrl.show();
+    } else if (type === WindowMouseEvent.OUT) {
+      itemPopupCtrl.hideDelayed();
     }
   }
   static isExternalImageType(e, t) {
     return !!e.getFurnitureData(t.type, ProductTypeEnum.PRODUCT_TYPE_ITEM)?.isExternalImageType;
   }
-  static getTraxSongFurniName(e, t, r, a, s, o, d = -1, c = false) {
+  static getTraxSongFurniName(localizationManager, soundManagerFlash10, r, groupItem, s, o, d = -1, c = false) {
     let f = r.peek();
-    if (f == null) return a;
-    let l = t.getSongInfo(f.extra);
-    return l != null
-      ? (e?.registerParameter("songdisc.info", "name", l.name),
-        e?.registerParameter("songdisc.info", "author", l.creator),
-        e?.getLocalization("songdisc.info") ?? a)
-      : (o && s != null && ((s[0] = d), (s[1] = r), (s[2] = c), t.requestSongInfoWithoutSamples(f.extra)), a);
+    if (f == null) return groupItem;
+    let songInfo = soundManagerFlash10.getSongInfo(f.extra);
+    return songInfo != null
+      ? (localizationManager?.registerParameter("songdisc.info", "name", songInfo.name),
+        localizationManager?.registerParameter("songdisc.info", "author", songInfo.creator),
+        localizationManager?.getLocalization("songdisc.info") ?? groupItem)
+      : (o &&
+          s != null &&
+          ((s[0] = d), (s[1] = r), (s[2] = c), soundManagerFlash10.requestSongInfoWithoutSamples(f.extra)),
+        groupItem);
   }
   onTradingAlert = __name((...e) => {
     e[0]?.dispose();
   }, "onTradingAlert");
   showHighlightInfo(e) {
     if (this._windowFull == null) return;
-    let t = this._windowFull.findChildByName("info_border_highlighted");
-    let r = this._windowFull.findChildByName("info_text_highlighted");
-    if (t != null) {
-      t.visible = e != null;
+    let childByName = this._windowFull.findChildByName("info_border_highlighted");
+    let childByName2 = this._windowFull.findChildByName("info_text_highlighted");
+    if (childByName != null) {
+      childByName.visible = e != null;
     }
-    if (r != null) {
-      r.visible = e != null;
+    if (childByName2 != null) {
+      childByName2.visible = e != null;
       if (e != null) {
-        r.text = e;
+        childByName2.text = e;
       }
     }
     this.resizeWindow();
   }
   showSilverFeeInfo(e, t, r) {
-    let a = this.silverFeeContainer;
-    if (a == null || this._tradingModel == null) return;
-    a.visible = this._tradingModel.isWeb3Trade();
+    let silverFeeContainer = this.silverFeeContainer;
+    if (silverFeeContainer == null || this._tradingModel == null) return;
+    silverFeeContainer.visible = this._tradingModel.isWeb3Trade();
     if (this.yourSilver != null) {
       this.yourSilver.text = String(t);
     }
@@ -505,12 +544,12 @@ var TradingView = class TradingView {
       InventoryUtil.disableButton(this.feeMinusButton, t <= 0 || !d);
     }
     if (this.feePlusButton != null) {
-      let c =
+      let activityPointsForType =
         this._tradingModel
           .getInventory()
           .habboCatalog?.getPurse()
           ?.getActivityPointsForType(ActivityPointTypeEnum.SILVER) ?? 0;
-      InventoryUtil.disableButton(this.feePlusButton, t + r >= e || t >= c || !d);
+      InventoryUtil.disableButton(this.feePlusButton, t + r >= e || t >= activityPointsForType || !d);
     }
     if (this._tradingModel.isWeb3Trade() && this.silverFeeInfoText != null) {
       let c = e <= 0 ? "inventory.trading.note_silver_fee_free_temporarily" : "inventory.trading.note_silver_fee";
@@ -537,16 +576,16 @@ var TradingView = class TradingView {
       this._windowFull == null
     )
       return;
-    let s = this._windowFull.findChildByName(e);
-    if (s != null) {
+    let childByName = this._windowFull.findChildByName(e);
+    if (childByName != null) {
       this._localization?.registerParameter("inventory.trading.info.itemcount", "value", String(t));
-      s.text =
+      childByName.text =
         this._localization?.getLocalization("inventory.trading.info.itemcount") ?? "inventory.trading.info.itemcount";
     }
-    let o = this._windowFull.findChildByName(r);
-    if (o != null) {
+    let childByName2 = this._windowFull.findChildByName(r);
+    if (childByName2 != null) {
       this._localization?.registerParameter("inventory.trading.info.creditvalue", "value", String(a));
-      o.text =
+      childByName2.text =
         this._localization?.getLocalization("inventory.trading.info.creditvalue") ??
         "inventory.trading.info.creditvalue";
     }
@@ -576,35 +615,42 @@ var TradingView = class TradingView {
   onSongInfoReceivedEvent = __name((...e) => {
     let t = e[0];
     if (t == null || this._waitingSongInfo == null || this._tradingModel == null) return;
-    let [r, a, s] = this._waitingSongInfo;
+    let [waitingSongInfo, waitingSongInfo2, waitingSongInfo3] = this._waitingSongInfo;
     this._waitingSongInfo = [-1, null, false];
-    if (a == null) return;
-    let o = a.peek();
+    if (waitingSongInfo2 == null) return;
+    let o = waitingSongInfo2.peek();
     if (o == null) return;
     if (o.extra !== t.id) {
-      this._waitingSongInfo = [r, a, s];
+      this._waitingSongInfo = [waitingSongInfo, waitingSongInfo2, waitingSongInfo3];
       return;
     }
-    if ((s ? this._tradingModel.ownUserItems : this._tradingModel.otherUserItems).getWithIndex(r) !== a) return;
-    let c = TradingView.getTraxSongFurniName(
+    if (
+      (waitingSongInfo3 ? this._tradingModel.ownUserItems : this._tradingModel.otherUserItems).getWithIndex(
+        waitingSongInfo,
+      ) !== waitingSongInfo2
+    )
+      return;
+    let traxSongFurniName = TradingView.getTraxSongFurniName(
       this._localization,
       this._soundManager?.musicController,
-      a,
+      waitingSongInfo2,
       "",
       this._waitingSongInfo,
       false,
     );
-    let f = this._tradingModel.getInventory().getItemImage(o);
-    let l = s ? this.getOwnUsersItemGrid()?.getGridItemAt(r) : this.getOtherUsersItemGrid()?.getGridItemAt(r);
+    let itemImage = this._tradingModel.getInventory().getItemImage(o);
+    let l = waitingSongInfo3
+      ? this.getOwnUsersItemGrid()?.getGridItemAt(waitingSongInfo)
+      : this.getOtherUsersItemGrid()?.getGridItemAt(waitingSongInfo);
     if (l != null) {
-      this._itemPopupCtrl?.updateContent(l, c, f);
+      this._itemPopupCtrl?.updateContent(l, traxSongFurniName, itemImage);
     }
   }, "onSongInfoReceivedEvent");
   static fixItemWindow(e) {
     e.height = 40;
     e.width = 40;
-    for (let t = 0; t < e.numChildren; t++) {
-      let r = e.getChildAt(t);
+    for (let i = 0; i < e.numChildren; i++) {
+      let r = e.getChildAt(i);
       if (r != null) {
         r.rectangle = new FlashRectangle(0, 0, 40, 40);
       }
@@ -613,9 +659,9 @@ var TradingView = class TradingView {
   }
   clearGrid(e) {
     if (e != null)
-      for (let t = 0; t < e.numGridItems; t++) {
-        let r = e.getGridItemAt(t);
-        if (r != null) for (r.id = t; r.numChildren > 0;) r.removeChildAt(0);
+      for (let i = 0; i < e.numGridItems; i++) {
+        let r = e.getGridItemAt(i);
+        if (r != null) for (r.id = i; r.numChildren > 0;) r.removeChildAt(0);
       }
   }
   getOwnUsersItemGrid() {
@@ -625,8 +671,8 @@ var TradingView = class TradingView {
     return this._windowFull?.findChildByTag("OTHER_USER_GRID");
   }
   createNormalWindow() {
-    let e = this._assetSource?.getAssetByName("inventory_trading_xml")?.content;
-    let t = e != null ? this._windowManager?.buildFromXML(e) : null;
+    let content = this._assetSource?.getAssetByName("inventory_trading_xml")?.content;
+    let t = content != null ? this._windowManager?.buildFromXML(content) : null;
     return t == null
       ? null
       : (this.setGridThumbProcedure(t.findChildByTag("OWN_USER_GRID"), this.ownThumbEventProc),
@@ -635,8 +681,8 @@ var TradingView = class TradingView {
         t);
   }
   createMinimizedWindow() {
-    let e = this._assetSource?.getAssetByName("inventory_trading_minimized_xml")?.content;
-    let t = e != null ? this._windowManager?.buildFromXML(e) : null;
+    let content = this._assetSource?.getAssetByName("inventory_trading_minimized_xml")?.content;
+    let t = content != null ? this._windowManager?.buildFromXML(content) : null;
     if (t != null) {
       t.procedure = this.windowMininizedEventProc;
     }
@@ -644,10 +690,10 @@ var TradingView = class TradingView {
   }
   setGridThumbProcedure(e, t) {
     if (e != null)
-      for (let r = 0; r < e.numGridItems; r++) {
-        let a = e.getGridItemAt(r);
+      for (let i = 0; i < e.numGridItems; i++) {
+        let a = e.getGridItemAt(i);
         if (a != null) {
-          a.id = r;
+          a.id = i;
           a.procedure = t;
           a.addEventListener(WindowMouseEvent.OVER, t);
           a.addEventListener(WindowMouseEvent.OUT, t);

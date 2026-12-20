@@ -12,13 +12,13 @@ function compileBufferSync(i, e, t) {
   let a = 0;
   for (let o = 0; o < i.length; o++) {
     let d = i[o];
-    let c = d.data.name;
+    let name = d.data.name;
     let f = false;
     let l = 0;
-    for (let b = 0; b < uniformParsers.length; b++)
-      if (uniformParsers[b].test(d.data)) {
+    for (let j = 0; j < uniformParsers.length; j++)
+      if (uniformParsers[j].test(d.data)) {
         l = d.offset / 4;
-        r.push(`name = "${c}";`, `offset += ${l - a};`, uniformParsers[b].ubo);
+        r.push(`name = "${name}";`, `offset += ${l - a};`, uniformParsers[j].ubo);
         f = true;
         break;
       }
@@ -30,7 +30,7 @@ function compileBufferSync(i, e, t) {
         let b = e[d.data.type];
         l = d.offset / 4;
         r.push(`
-                    v = uv.${c};
+                    v = uv.${name};
                     offset += ${l - a};
                     ${b};
                 `);

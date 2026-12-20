@@ -8,26 +8,26 @@ var TalentTrack = class TalentTrack {
   _name = "";
   _currentLevelIndex = 0;
   _levels = [];
-  parse(e) {
-    this._name = e.readString();
+  parse(wrapper) {
+    this._name = wrapper.readString();
     this._levels = [];
-    let t = e.readInteger();
-    for (let r = 0; r < t; r++) {
-      let a = new TalentTrackLevel();
-      a.parse(e);
-      if (a.state === TalentTrack.STATE_ONGOING) {
-        this._currentLevelIndex = r;
+    let count = wrapper.readInteger();
+    for (let i = 0; i < count; i++) {
+      let talentTrackLevel = new TalentTrackLevel();
+      talentTrackLevel.parse(wrapper);
+      if (talentTrackLevel.state === TalentTrack.STATE_ONGOING) {
+        this._currentLevelIndex = i;
       }
-      this._levels.push(a);
+      this._levels.push(talentTrackLevel);
     }
   }
   findTaskByAchievementId(e) {
     let t = null;
     for (let r of this._levels)
       if (r.state !== TalentTrack.STATE_LOCKED) {
-        let a = r.findTaskByAchievementId(e);
-        if (a) {
-          t = a;
+        let taskByAchievementId = r.findTaskByAchievementId(e);
+        if (taskByAchievementId) {
+          t = taskByAchievementId;
         }
       }
     return t;
@@ -43,8 +43,8 @@ var TalentTrack = class TalentTrack {
   }
   get totalProgress() {
     if (this._levels.length > 0) {
-      let e = this._levels[this._currentLevelIndex].levelProgress;
-      return MathUtil.clamp(this._currentLevelIndex * this.progressPerLevel + e * this.progressPerLevel);
+      let levelProgress = this._levels[this._currentLevelIndex].levelProgress;
+      return MathUtil.clamp(this._currentLevelIndex * this.progressPerLevel + levelProgress * this.progressPerLevel);
     }
     return 0;
   }

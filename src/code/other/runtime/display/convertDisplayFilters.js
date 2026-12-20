@@ -2,9 +2,9 @@ function convertDisplayFilters(i, e) {
   if (i.length === 0) return i;
   let t = [];
   for (let r of i) {
-    let a = createRenderFilter(r, e);
-    if (a != null) {
-      t.push(a);
+    let renderFilter = createRenderFilter(r, e);
+    if (renderFilter != null) {
+      t.push(renderFilter);
       continue;
     }
     if (isRenderFilter(r)) {

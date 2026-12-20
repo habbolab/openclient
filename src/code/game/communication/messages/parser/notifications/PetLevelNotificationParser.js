@@ -21,11 +21,11 @@ var PetLevelNotificationParser = class {
   flush() {
     return true;
   }
-  parse(e) {
-    this._petId = e.readInteger();
-    this._petName = e.readString();
-    this._level = e.readInteger();
-    this._figureData = new InventoryPetFigureData(e);
+  parse(wrapper) {
+    this._petId = wrapper.readInteger();
+    this._petName = wrapper.readString();
+    this._level = wrapper.readInteger();
+    this._figureData = new InventoryPetFigureData(wrapper);
     return true;
   }
 };

@@ -8,12 +8,12 @@ var initTextureView = __esm(() => {
     static {
       __name(this, "TextureView");
     }
-    constructor(e, t) {
+    constructor(source, viewDescriptor) {
       super();
       this._resourceType = "textureView";
       this._resourceId = uid("resource");
-      this.source = e;
-      this.viewDescriptor = t;
+      this.source = source;
+      this.viewDescriptor = viewDescriptor;
       this._onChange = this._onChange.bind(this);
       this._onDestroy = this._onDestroy.bind(this);
       this.source.on("change", this._onChange);

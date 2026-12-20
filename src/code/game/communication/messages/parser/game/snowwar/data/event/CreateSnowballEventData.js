@@ -25,12 +25,12 @@ var CreateSnowballEventData = class extends SnowWarGameEventData {
   constructor(e) {
     super(e);
   }
-  parse(e) {
-    this._snowBallGameObjectId = e.readInteger();
-    this._humanGameObjectId = e.readInteger();
-    this._targetX = e.readInteger();
-    this._targetY = e.readInteger();
-    this._trajectory = e.readInteger();
+  parse(wrapper) {
+    this._snowBallGameObjectId = wrapper.readInteger();
+    this._humanGameObjectId = wrapper.readInteger();
+    this._targetX = wrapper.readInteger();
+    this._targetY = wrapper.readInteger();
+    this._trajectory = wrapper.readInteger();
   }
 };
 SnowWarGameEventData.register(SnowWarGameEventData.CREATE_SNOWBALL, CreateSnowballEventData);

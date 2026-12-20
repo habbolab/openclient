@@ -13,11 +13,11 @@ var WiredTradeInitiateMessageParser = class {
     this._timeoutSeconds = 0;
     return true;
   }
-  parse(e) {
-    this._requirement = new TradeRequirement(e);
-    this._showRequirementsImmediate = e.readBoolean();
-    this._overridePreviousTrade = e.readBoolean();
-    this._timeoutSeconds = e.readInteger();
+  parse(wrapper) {
+    this._requirement = new TradeRequirement(wrapper);
+    this._showRequirementsImmediate = wrapper.readBoolean();
+    this._overridePreviousTrade = wrapper.readBoolean();
+    this._timeoutSeconds = wrapper.readInteger();
     return true;
   }
   get requirement() {

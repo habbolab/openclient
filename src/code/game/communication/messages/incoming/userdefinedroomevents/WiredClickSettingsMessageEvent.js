@@ -2,8 +2,8 @@ var WiredClickSettingsMessageEvent = class extends CoreMessageEvent {
   static {
     __name(this, "WiredClickSettingsMessageEvent");
   }
-  constructor(e) {
-    super(e, WiredClickSettingsMessageParser);
+  constructor(callback) {
+    super(callback, WiredClickSettingsMessageParser);
   }
   getParser() {
     return this._parser;

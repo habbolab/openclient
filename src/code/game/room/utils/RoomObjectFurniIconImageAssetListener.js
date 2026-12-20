@@ -3,8 +3,8 @@ var RoomObjectFurniIconImageAssetListener = class {
     __name(this, "RoomObjectFurniIconImageAssetListener");
   }
   _object;
-  constructor(e) {
-    this._object = e;
+  constructor(object) {
+    this._object = object;
   }
   get object() {
     return this._object;

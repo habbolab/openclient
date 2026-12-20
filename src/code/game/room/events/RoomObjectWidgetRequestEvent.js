@@ -37,7 +37,7 @@ var RoomObjectWidgetRequestEvent = class extends RoomObjectEvent {
   static STICKIE = "ROWRE__STICKIE";
   static TEASER = "ROWRE_TEASER";
   static TROPHY = "ROWRE_TROPHY";
-  constructor(e, t, r = false, a = false) {
-    super(e, t, r, a);
+  constructor(e, roomObject, r = false, a = false) {
+    super(e, roomObject, r, a);
   }
 };

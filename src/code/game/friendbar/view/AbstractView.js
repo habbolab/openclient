@@ -2,25 +2,25 @@ var AbstractView = class extends Component {
   static {
     __name(this, "AbstractView");
   }
-  constructor(e, t, r) {
-    super(e, t, r);
+  constructor(e, t, assetLibraryCollection) {
+    super(e, t, assetLibraryCollection);
   }
   get dependencies() {
     return super.dependencies.concat([
-      new ComponentDependency(new IIDSessionDataManager(), (e) => {
-        this._sessionDataManager = e;
+      new ComponentDependency(new IIDSessionDataManager(), (sessionDataManager) => {
+        this._sessionDataManager = sessionDataManager;
       }),
-      new ComponentDependency(new IIDAvatarRenderManager(), (e) => {
-        this._avatarManager = e;
+      new ComponentDependency(new IIDAvatarRenderManager(), (avatarManager) => {
+        this._avatarManager = avatarManager;
       }),
-      new ComponentDependency(new IIDHabboWindowManager(), (e) => {
-        this._windowManager = e;
+      new ComponentDependency(new IIDHabboWindowManager(), (windowManager) => {
+        this._windowManager = windowManager;
       }),
-      new ComponentDependency(new IIDHabboLocalizationManager(), (e) => {
-        this._localizationManager = e;
+      new ComponentDependency(new IIDHabboLocalizationManager(), (localizationManager) => {
+        this._localizationManager = localizationManager;
       }),
-      new ComponentDependency(new IIDHabboTracking(), (e) => {
-        this._tracking = e;
+      new ComponentDependency(new IIDHabboTracking(), (tracking) => {
+        this._tracking = tracking;
       }),
     ]);
   }

@@ -1,6 +1,6 @@
 var VideoOfferManager = class VideoOfferManager {
-  constructor(e) {
-    this._catalog = e;
+  constructor(catalog) {
+    this._catalog = catalog;
     this._catalog?.connection?.addMessageEvent(new UserRightsMessageEvent(this.onUserRights));
     this.addCallbacks();
   }
@@ -42,20 +42,20 @@ var VideoOfferManager = class VideoOfferManager {
       this._disposed = true;
     }
   }
-  load(e) {
+  load(videoOfferLauncher) {
     if (this._enabled) {
       if (this._offersRequested && this._offersReceived) {
-        e.offersAvailable(this._offersAvailable);
+        videoOfferLauncher.offersAvailable(this._offersAvailable);
         return;
       }
       if (!this._offersRequested && ExternalInterface.available) {
         ExternalInterface.call(VideoOfferManager.ADS_LOAD_CAMPAIGNS);
         this._offersRequested = true;
       }
-      this._launchers.push(e);
+      this._launchers.push(videoOfferLauncher);
     }
   }
-  launch(e) {
+  launch(videoOfferTypeEnum) {
     return !this._enabled || this._offersAvailable < 1 || !ExternalInterface.available
       ? false
       : ((this._offersViewed += 1),

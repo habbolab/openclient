@@ -2,8 +2,8 @@ var MarketplaceItemStatsEvent = class extends CoreMessageEvent {
   static {
     __name(this, "MarketplaceItemStatsEvent");
   }
-  constructor(e) {
-    super(e, MarketplaceItemStatsParser);
+  constructor(callback) {
+    super(callback, MarketplaceItemStatsParser);
   }
   getParser() {
     return this._parser;

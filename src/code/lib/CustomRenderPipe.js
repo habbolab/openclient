@@ -7,8 +7,8 @@ var initCustomRenderPipe = __esm(() => {
     static {
       __name(this, "CustomRenderPipe");
     }
-    constructor(e) {
-      this._renderer = e;
+    constructor(renderer) {
+      this._renderer = renderer;
     }
     updateRenderable() {}
     destroyRenderable() {}

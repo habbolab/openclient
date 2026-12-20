@@ -22,18 +22,18 @@ var WiredMenuInspectionTab = class WiredMenuInspectionTab extends WiredMenuDefau
   _highlighter;
   _removedVariable = -1;
   _newVariablePicker;
-  constructor(e, t) {
-    super(e, t);
-    this._highlighter = new VariableHoldersHighlighter(e.roomEvents);
-    this._variableValuesTableView = new TableView(e.windowManager, this.variableValuesTableContainer);
+  constructor(wiredMenuController, t) {
+    super(wiredMenuController, t);
+    this._highlighter = new VariableHoldersHighlighter(wiredMenuController.roomEvents);
+    this._variableValuesTableView = new TableView(wiredMenuController.windowManager, this.variableValuesTableContainer);
     this._typePicker = new VariableTypePicker(this.typePickerContainer, this.onSelectVariableType);
-    this._holderPreviewer = new VariableHolderPreviewer(this.previewContainer, e);
+    this._holderPreviewer = new VariableHolderPreviewer(this.previewContainer, wiredMenuController);
     this.createVariableValuesTable();
     this.createCreateVariableBubble();
     this.updateTableUI();
     this.updatePreviewUI();
-    this.addMessageEvent(new WiredVariablesForObjectEvent((r) => this.onWiredVariablesForObject(r)));
-    this.addMessageEvent(new WiredMenuErrorEvent((r) => this.onWiredMenuError(r)));
+    this.addMessageEvent(new WiredVariablesForObjectEvent((event) => this.onWiredVariablesForObject(event)));
+    this.addMessageEvent(new WiredMenuErrorEvent((event) => this.onWiredMenuError(event)));
     this.highlightWiredButton.addEventListener(WindowMouseEvent.CLICK, this.onHighlightWiredsClicked);
     this.deleteVariableButton.addEventListener(WindowMouseEvent.CLICK, this.onDeleteVariableClicked);
     this.addVariableButton.addEventListener(WindowMouseEvent.CLICK, this.onAddVariableClicked);
@@ -65,8 +65,8 @@ var WiredMenuInspectionTab = class WiredMenuInspectionTab extends WiredMenuDefau
   update(e) {
     if (!this.isViewing) return;
     this._typePicker.update(e);
-    let t = getTimer();
-    if (this._lastDataRequestTime < t - WiredMenuInspectionTab.POLL_VARIABLES_MS && this.isDataReady()) {
+    let timer = getTimer();
+    if (this._lastDataRequestTime < timer - WiredMenuInspectionTab.POLL_VARIABLES_MS && this.isDataReady()) {
       this.maybePollNewVariables();
     }
     this._highlighter.update(e);
@@ -147,11 +147,11 @@ var WiredMenuInspectionTab = class WiredMenuInspectionTab extends WiredMenuDefau
     this._variableValuesTableView.onRowSelectedCallback = this.onRowSelected;
   }
   createCreateVariableBubble() {
-    let e = this.controller.roomEvents.wiredCtrl.presetManager.createLayout("search_tree_dropdown");
-    this.variablePickerContainer.addChild(e);
+    let layout = this.controller.roomEvents.wiredCtrl.presetManager.createLayout("search_tree_dropdown");
+    this.variablePickerContainer.addChild(layout);
     this._newVariablePicker = new NewVariablePicker(
       this.controller.roomEvents,
-      e,
+      layout,
       this.variableFilter,
       this.onChangeCreateVariable,
     );
@@ -176,24 +176,31 @@ var WiredMenuInspectionTab = class WiredMenuInspectionTab extends WiredMenuDefau
   }
   clearDataAndState() {
     this._state = WiredMenuInspectionTab.STATE_NOTHING;
-    let e = this._data;
+    let data = this._data;
     this._data = null;
-    this.onDataChanged(e, null);
+    this.onDataChanged(data, null);
     this.updateTableUI();
   }
   onCellEdit = __name((e, t, r) => {
     if (t !== WiredMenuInspectionTab.VARIABLES_COLUMN_VALUE) return;
     let a = e;
-    let s = a?.variable;
-    if (a == null || s == null || !this.controller.hasWritePermission || !s.hasValue || !s.canWriteValue) return;
-    let o = RoomEventsUtil.getIntFromString(r, -2147483648, true);
-    if (o !== -2147483648) {
+    let variable = a?.variable;
+    if (
+      a == null ||
+      variable == null ||
+      !this.controller.hasWritePermission ||
+      !variable.hasValue ||
+      !variable.canWriteValue
+    )
+      return;
+    let intFromString = RoomEventsUtil.getIntFromString(r, -2147483648, true);
+    if (intFromString !== -2147483648) {
       this.controller.send(
         new WiredSetObjectVariableValueMessageComposer(
-          s.variableTarget,
+          variable.variableTarget,
           this.getObjectIdForType(),
-          s.variableId,
-          o,
+          variable.variableId,
+          intFromString,
           WiredSetObjectVariableValueMessageComposer.ACTION_SET_VALUE,
         ),
       );
@@ -223,16 +230,16 @@ var WiredMenuInspectionTab = class WiredMenuInspectionTab extends WiredMenuDefau
   }, "initializeCreateVariableBubble");
   onDeleteVariableClicked = __name((e) => {
     if (this._data == null) return;
-    let t = this._variableValuesTableView.selected;
-    if (t == null) return;
-    let r = t.variable;
-    if (!(!this.controller.hasWritePermission || !r.canCreateAndDelete)) {
-      this._removedVariable = this._variableValuesTableView.getIndexOfObject(t);
+    let selected = this._variableValuesTableView.selected;
+    if (selected == null) return;
+    let variable = selected.variable;
+    if (!(!this.controller.hasWritePermission || !variable.canCreateAndDelete)) {
+      this._removedVariable = this._variableValuesTableView.getIndexOfObject(selected);
       this.controller.send(
         new WiredSetObjectVariableValueMessageComposer(
-          r.variableTarget,
+          variable.variableTarget,
           this.getObjectIdForType(),
-          r.variableId,
+          variable.variableId,
           0,
           WiredSetObjectVariableValueMessageComposer.ACTION_DELETE,
         ),
@@ -241,18 +248,18 @@ var WiredMenuInspectionTab = class WiredMenuInspectionTab extends WiredMenuDefau
   }, "onDeleteVariableClicked");
   onCreateVariableClicked = __name((e) => {
     if (this._data == null) return;
-    let t = this._newVariablePicker.selected;
-    if (t == null) return;
+    let selected = this._newVariablePicker.selected;
+    if (selected == null) return;
     this._newVariablePicker.finalize();
     let r = 0;
-    if (t.hasValue) {
+    if (selected.hasValue) {
       r = Number(this.valueInput.text) | 0;
     }
     this.controller.send(
       new WiredSetObjectVariableValueMessageComposer(
-        t.variableTarget,
+        selected.variableTarget,
         this.getObjectIdForType(),
-        t.variableId,
+        selected.variableId,
         r,
         WiredSetObjectVariableValueMessageComposer.ACTION_CREATE,
       ),
@@ -260,24 +267,24 @@ var WiredMenuInspectionTab = class WiredMenuInspectionTab extends WiredMenuDefau
     this.createVariableBubble.visible = false;
     this.valueInput.text = "0";
   }, "onCreateVariableClicked");
-  onWiredVariablesForObject(e) {
+  onWiredVariablesForObject(wiredVariablesForObjectEvent) {
     if (
       this._state !== WiredMenuInspectionTab.STATE_FETCHING_HOLDING_VARIABLES &&
       this._state !== WiredMenuInspectionTab.STATE_DISPLAYING
     )
       return;
-    let t = e.getParser().data;
-    if (t == null || t.type !== this._typePicker.selectedType) return;
-    let r = this._data;
-    this._data = t;
-    this.onDataChanged(r, this._data);
+    let data = wiredVariablesForObjectEvent.getParser().data;
+    if (data == null || data.type !== this._typePicker.selectedType) return;
+    let data2 = this._data;
+    this._data = data;
+    this.onDataChanged(data2, this._data);
     this._state = WiredMenuInspectionTab.STATE_AWAITING_VARIABLES;
     if (!this.controller.variablesSynchronizer.getAllVariables(this.onAllVariables, !this.allVariablesAvailable)) {
       this.updateLoadingState();
     }
   }
-  onWiredMenuError(e) {
-    let t = ClassUtils.getParserAs(e, WiredMenuErrorMessageParser);
+  onWiredMenuError(wiredMenuErrorEvent) {
+    let t = ClassUtils.getParserAs(wiredMenuErrorEvent, WiredMenuErrorMessageParser);
     if (
       t != null &&
       t.errorCode === WiredMenuErrorMessageParser.ERROR_OBJECT_NOT_FOUND &&
@@ -372,9 +379,9 @@ var WiredMenuInspectionTab = class WiredMenuInspectionTab extends WiredMenuDefau
       if (!this.variableValuesTableContainer.isEnabled()) {
         RoomEventsUtil.disableSection(this.variableValuesTableContainer, false);
       }
-      let e = this._data.variableValues;
+      let variableValues = this._data.variableValues;
       let t = [];
-      for (let s of e.getKeys()) {
+      for (let s of variableValues.getKeys()) {
         let o = this._variablesById[s];
         if (o != null) {
           t.push(o);
@@ -388,7 +395,7 @@ var WiredMenuInspectionTab = class WiredMenuInspectionTab extends WiredMenuDefau
           a.push(
             new VariableValueTableObject(
               s,
-              e.getValue(s.variableId),
+              variableValues.getValue(s.variableId),
               this.controller.hasWritePermission,
               r,
               this.localization,
@@ -405,9 +412,9 @@ var WiredMenuInspectionTab = class WiredMenuInspectionTab extends WiredMenuDefau
     let e = false;
     let t = false;
     if (this.controller.hasWritePermission) {
-      let r = this._variableValuesTableView.selected;
+      let selected = this._variableValuesTableView.selected;
       if (this._data != null && this._data.type !== VariableExtraSourceTypes.GLOBAL_SOURCE) {
-        if (r != null && r.variable != null && r.variable.canCreateAndDelete) {
+        if (selected != null && selected.variable != null && selected.variable.canCreateAndDelete) {
           e = true;
         }
         t = true;
@@ -419,8 +426,8 @@ var WiredMenuInspectionTab = class WiredMenuInspectionTab extends WiredMenuDefau
   onRowSelected = __name((e) => {
     this.updateButtonsUI();
     if (e == null && this._removedVariable !== -1) {
-      let t = this._variableValuesTableView.getObjectByIndex(this._removedVariable);
-      this._variableValuesTableView.trySelect(t);
+      let objectByIndex = this._variableValuesTableView.getObjectByIndex(this._removedVariable);
+      this._variableValuesTableView.trySelect(objectByIndex);
       this._removedVariable = -1;
     }
   }, "onRowSelected");

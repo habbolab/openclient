@@ -7,13 +7,13 @@ var AvatarImageData = class {
   _regPoint;
   _flipH;
   _colorTransform;
-  constructor(e, t, r, a, s) {
-    this._bitmap_ = e;
+  constructor(bitmap_, t, r, flipH, colorTransform) {
+    this._bitmap_ = bitmap_;
     this._rect = t.clone();
     this._regPoint = r.clone();
-    this._flipH = a;
-    this._colorTransform = s;
-    if (a && this._regPoint != null) {
+    this._flipH = flipH;
+    this._colorTransform = colorTransform;
+    if (flipH && this._regPoint != null) {
       this._regPoint.x = -this._regPoint.x + t.width;
     }
   }
@@ -38,9 +38,9 @@ var AvatarImageData = class {
     return this._colorTransform;
   }
   get offsetRect() {
-    let e = new FlashRectangle(0, 0, this._rect.width, this._rect.height);
-    let t = this._regPoint ?? new FlashPoint();
-    e.offset(-t.x, -t.y);
-    return e;
+    let flashRectangle = new FlashRectangle(0, 0, this._rect.width, this._rect.height);
+    let regPoint = this._regPoint ?? new FlashPoint();
+    flashRectangle.offset(-regPoint.x, -regPoint.y);
+    return flashRectangle;
   }
 };

@@ -1,8 +1,8 @@
 var SourceTypeSelectorParam = class {
-  constructor(e, t, r = 0) {
-    this._ids = e;
-    this._messageListener = t;
-    this._currentSelection = r;
+  constructor(ids, messageListener, currentSelection = 0) {
+    this._ids = ids;
+    this._messageListener = messageListener;
+    this._currentSelection = currentSelection;
   }
   static {
     __name(this, "SourceTypeSelectorParam");

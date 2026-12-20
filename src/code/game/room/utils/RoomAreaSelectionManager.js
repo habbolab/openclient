@@ -22,8 +22,8 @@ var RoomAreaSelectionManager = class RoomAreaSelectionManager {
   onRoomObjectAddedEvent = __name((e) => {
     this.onRoomObjectAdded(e);
   }, "onRoomObjectAddedEvent");
-  constructor(e) {
-    this._roomEngine = e;
+  constructor(roomEngine) {
+    this._roomEngine = roomEngine;
     this._roomEngine.events.addEventListener?.(RoomEngineObjectEvent.ADDED, this.onRoomObjectAddedEvent);
   }
   get areaSelectionState() {
@@ -47,14 +47,14 @@ var RoomAreaSelectionManager = class RoomAreaSelectionManager {
       .getObjectsByCategory(RoomObjectCategoryEnum.OBJECT_CATEGORY_WALLITEM)
       .concat(this._roomEngine.getObjectsByCategory(RoomObjectCategoryEnum.OBJECT_CATEGORY_FURNITURE));
   }
-  activate(e, t) {
+  activate(callback, highlightType) {
     if (this._areaSelectionState !== RoomAreaSelectionManager.NOT_ACTIVE) return false;
-    this._callback = e;
-    this._highlightType = t;
+    this._callback = callback;
+    this._highlightType = highlightType;
     for (let r of this.getAllFurnis()) {
-      let a = r.getVisualization();
-      if (a != null) {
-        a.lookThrough = true;
+      let visualization = r.getVisualization();
+      if (visualization != null) {
+        visualization.lookThrough = true;
       }
     }
     this._areaSelectionState = RoomAreaSelectionManager.NOT_SELECTING_AREA;
@@ -64,9 +64,9 @@ var RoomAreaSelectionManager = class RoomAreaSelectionManager {
     if (this._areaSelectionState !== RoomAreaSelectionManager.NOT_ACTIVE) {
       this._callback = null;
       for (let e of this.getAllFurnis()) {
-        let t = e.getVisualization();
-        if (t != null) {
-          t.lookThrough = false;
+        let visualization = e.getVisualization();
+        if (visualization != null) {
+          visualization.lookThrough = false;
         }
       }
       this.clearHighlight();
@@ -88,53 +88,55 @@ var RoomAreaSelectionManager = class RoomAreaSelectionManager {
       this._callback?.(0, 0, 0, 0);
     }
   }
-  setHighlight(e, t, r, a) {
+  setHighlight(highlightRootX, highlightRootY, highlightWidth, highlightHeight) {
     if (this._areaSelectionState === RoomAreaSelectionManager.NOT_ACTIVE) return;
-    this._highlightRootX = e;
-    this._highlightRootY = t;
-    this._highlightWidth = r;
-    this._highlightHeight = a;
-    let s = this._roomEngine.getRoomObject(
+    this._highlightRootX = highlightRootX;
+    this._highlightRootY = highlightRootY;
+    this._highlightWidth = highlightWidth;
+    this._highlightHeight = highlightHeight;
+    let roomObject = this._roomEngine.getRoomObject(
       this._roomEngine.activeRoomId,
       -1,
       RoomObjectCategoryEnum.OBJECT_CATEGORY_ROOM,
     );
-    s?.getVisualization()?.initializeHighlightArea(
-      e,
-      t,
-      r,
-      a,
-      RoomAreaSelectionManager.HIGHLIGHT_FILTERS[this._highlightType],
-    );
+    roomObject
+      ?.getVisualization()
+      ?.initializeHighlightArea(
+        highlightRootX,
+        highlightRootY,
+        highlightWidth,
+        highlightHeight,
+        RoomAreaSelectionManager.HIGHLIGHT_FILTERS[this._highlightType],
+      );
   }
-  handleTileMouseEvent(e) {
+  handleTileMouseEvent(roomObjectTileMouseEvent) {
     let t =
       this._areaSelectionState === RoomAreaSelectionManager.AWAITING_MOUSE_DOWN &&
-      e.type === RoomObjectMouseEvent.ROOM_OBJECT_MOUSE_DOWN;
+      roomObjectTileMouseEvent.type === RoomObjectMouseEvent.ROOM_OBJECT_MOUSE_DOWN;
     if (
-      e.shiftKey &&
+      roomObjectTileMouseEvent.shiftKey &&
       this._areaSelectionState === RoomAreaSelectionManager.NOT_SELECTING_AREA &&
-      e.type === RoomObjectMouseEvent.ROOM_OBJECT_MOUSE_DOWN
+      roomObjectTileMouseEvent.type === RoomObjectMouseEvent.ROOM_OBJECT_MOUSE_DOWN
     ) {
       this.startSelecting();
       t = true;
     }
     if (t) {
       this._areaSelectionState = RoomAreaSelectionManager.SELECTING;
-      this._selectionStartX = e.tileXAsInt;
-      this._selectionStartY = e.tileYAsInt;
-      this._targetX = e.tileXAsInt;
-      this._targetY = e.tileYAsInt;
+      this._selectionStartX = roomObjectTileMouseEvent.tileXAsInt;
+      this._selectionStartY = roomObjectTileMouseEvent.tileYAsInt;
+      this._targetX = roomObjectTileMouseEvent.tileXAsInt;
+      this._targetY = roomObjectTileMouseEvent.tileYAsInt;
       this.setHighlight(this._selectionStartX, this._selectionStartY, 1, 1);
       return;
     }
     if (
       this._areaSelectionState === RoomAreaSelectionManager.SELECTING &&
-      e.type === RoomObjectMouseEvent.ROOM_OBJECT_MOUSE_MOVE &&
-      (e.tileXAsInt !== this._targetX || e.tileYAsInt !== this._targetY)
+      roomObjectTileMouseEvent.type === RoomObjectMouseEvent.ROOM_OBJECT_MOUSE_MOVE &&
+      (roomObjectTileMouseEvent.tileXAsInt !== this._targetX || roomObjectTileMouseEvent.tileYAsInt !== this._targetY)
     ) {
-      this._targetX = e.tileXAsInt;
-      this._targetY = e.tileYAsInt;
+      this._targetX = roomObjectTileMouseEvent.tileXAsInt;
+      this._targetY = roomObjectTileMouseEvent.tileYAsInt;
       let r;
       let a;
       let s;
@@ -165,28 +167,32 @@ var RoomAreaSelectionManager = class RoomAreaSelectionManager {
       : false;
   }
   clearHighlightSilent() {
-    let e = this._roomEngine.getRoomObject(
+    let roomObject = this._roomEngine.getRoomObject(
       this._roomEngine.activeRoomId,
       -1,
       RoomObjectCategoryEnum.OBJECT_CATEGORY_ROOM,
     );
-    e?.getVisualization()?.clearHighlightArea();
+    roomObject?.getVisualization()?.clearHighlightArea();
   }
-  onRoomObjectAdded(e) {
+  onRoomObjectAdded(roomEngineObjectEvent) {
     if (
       this._areaSelectionState === RoomAreaSelectionManager.NOT_ACTIVE ||
-      !(e instanceof RoomEngineObjectEvent) ||
-      e.type !== RoomEngineObjectEvent.ADDED ||
-      e.roomId !== this._roomEngine.activeRoomId ||
-      (e.category !== RoomObjectCategoryEnum.OBJECT_CATEGORY_FURNITURE &&
-        e.category !== RoomObjectCategoryEnum.OBJECT_CATEGORY_WALLITEM)
+      !(roomEngineObjectEvent instanceof RoomEngineObjectEvent) ||
+      roomEngineObjectEvent.type !== RoomEngineObjectEvent.ADDED ||
+      roomEngineObjectEvent.roomId !== this._roomEngine.activeRoomId ||
+      (roomEngineObjectEvent.category !== RoomObjectCategoryEnum.OBJECT_CATEGORY_FURNITURE &&
+        roomEngineObjectEvent.category !== RoomObjectCategoryEnum.OBJECT_CATEGORY_WALLITEM)
     )
       return;
-    let t = this._roomEngine.getRoomObject(e.roomId, e.objectId, e.category);
-    if (t != null) {
-      let r = t.getVisualization();
-      if (r != null) {
-        r.lookThrough = true;
+    let roomObject = this._roomEngine.getRoomObject(
+      roomEngineObjectEvent.roomId,
+      roomEngineObjectEvent.objectId,
+      roomEngineObjectEvent.category,
+    );
+    if (roomObject != null) {
+      let visualization = roomObject.getVisualization();
+      if (visualization != null) {
+        visualization.lookThrough = true;
       }
     }
   }

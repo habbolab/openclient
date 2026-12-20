@@ -7,8 +7,8 @@ var WiredLinkOpenMessageParser = class {
     this._furniId = 0;
     return true;
   }
-  parse(e) {
-    this._furniId = e.readInteger();
+  parse(wrapper) {
+    this._furniId = wrapper.readInteger();
     return true;
   }
   get furniId() {

@@ -10,46 +10,50 @@ var FriendRequestDialog = class {
   _isMouseOver = false;
   _friendRequestDialogIsMouseDown = false;
   _wasDeactivated = false;
-  constructor(e, t, r, a) {
-    this._widget = e;
-    this._requestId = t;
-    this._userId = r;
-    this._userName = a;
+  constructor(widget, requestId, userId, userName) {
+    this._widget = widget;
+    this._requestId = requestId;
+    this._userId = userId;
+    this._userName = userName;
   }
   dispose() {
     this._widget = null;
     this._window?.dispose();
     this._window = null;
   }
-  addMouseClickListener(e, t) {
-    if (e != null) {
-      e.setParamFlag(HabboWindowParam.INPUT_EVENT_PROCESSOR, true);
-      e.addEventListener(WindowMouseEvent.CLICK, t);
+  addMouseClickListener(windowModel, callback) {
+    if (windowModel != null) {
+      windowModel.setParamFlag(HabboWindowParam.INPUT_EVENT_PROCESSOR, true);
+      windowModel.addEventListener(WindowMouseEvent.CLICK, callback);
     }
   }
   createWindow() {
     if (this._widget?.assets == null || this._widget.windowManager == null) return;
-    let e = this._widget.assets.getAssetByName("instant_friend_request");
-    if (e == null || ((this._window = this._widget.windowManager.buildFromXML(e.content, 0)), this._window == null))
+    let assetByName = this._widget.assets.getAssetByName("instant_friend_request");
+    if (
+      assetByName == null ||
+      ((this._window = this._widget.windowManager.buildFromXML(assetByName.content, 0)), this._window == null)
+    )
       return;
     this._window.addEventListener(WindowEvent.WINDOW_EVENT_DEACTIVATED, this.onDeactivated);
-    let t = this._window.findChildByName("profile_region");
-    if (t != null) {
-      t.procedure = this.onProfile;
-      t.toolTipCaption = this._widget.localizations?.getLocalization("infostand.profile.link.tooltip", "") ?? "";
-      t.toolTipDelay = 100;
+    let childByName = this._window.findChildByName("profile_region");
+    if (childByName != null) {
+      childByName.procedure = this.onProfile;
+      childByName.toolTipCaption =
+        this._widget.localizations?.getLocalization("infostand.profile.link.tooltip", "") ?? "";
+      childByName.toolTipDelay = 100;
     }
-    let r = this._window.findChildByName("text");
-    if (r != null) {
-      r.text =
+    let childByName2 = this._window.findChildByName("text");
+    if (childByName2 != null) {
+      childByName2.text =
         this._widget.localizations?.registerParameter("widget.friendrequest.from", "username", this._userName) ?? "";
     }
     this.addMouseClickListener(this._window.findChildByName("accept_button"), this.onAccept);
     this.addMouseClickListener(this._window.findChildByName("decline_button"), this.onDecline);
     this.addMouseClickListener(this._window.findChildByName("close_button"), this.onClose);
-    let a = this._window.findChildByName("profile_icon");
-    if (a != null) {
-      a.procedure = this.onProfileIcon;
+    let childByName3 = this._window.findChildByName("profile_icon");
+    if (childByName3 != null) {
+      childByName3.procedure = this.onProfileIcon;
     }
     this._window.procedure = this.windowEventHandler;
     this._window.visible = false;
@@ -72,13 +76,18 @@ var FriendRequestDialog = class {
           break;
       }
   }, "windowEventHandler");
-  setImageAsset(e, t) {
-    if (e == null || this._widget?.assets == null) return;
-    let a = this._widget.assets.getAssetByName(t)?.content;
-    if (a != null) {
-      e.bitmap?.dispose();
-      e.bitmap = new BitmapData(e.width, e.height, true, 0);
-      e.bitmap.draw(a);
+  setImageAsset(bitmapWrapperController, t) {
+    if (bitmapWrapperController == null || this._widget?.assets == null) return;
+    let content = this._widget.assets.getAssetByName(t)?.content;
+    if (content != null) {
+      bitmapWrapperController.bitmap?.dispose();
+      bitmapWrapperController.bitmap = new BitmapData(
+        bitmapWrapperController.width,
+        bitmapWrapperController.height,
+        true,
+        0,
+      );
+      bitmapWrapperController.bitmap.draw(content);
     }
   }
   get userId() {
@@ -102,15 +111,15 @@ var FriendRequestDialog = class {
       t = false;
     }
     if (this._window == null) return;
-    let r = new FlashPoint(e.left + e.width / 2 - this._window.width / 2, e.top - this._window.height + 10);
-    let a = FlashPoint.distance(this._window.position, r);
+    let flashPoint = new FlashPoint(e.left + e.width / 2 - this._window.width / 2, e.top - this._window.height + 10);
+    let a = FlashPoint.distance(this._window.position, flashPoint);
     if (t && a > 5) {
-      let s = FlashPoint.interpolate(this._window.position, r, 0.5);
+      let s = FlashPoint.interpolate(this._window.position, flashPoint, 0.5);
       this._window.x = s.x;
       this._window.y = s.y;
     } else {
-      this._window.x = r.x;
-      this._window.y = r.y;
+      this._window.x = flashPoint.x;
+      this._window.y = flashPoint.y;
     }
     if (!this._window.visible) {
       this.show();

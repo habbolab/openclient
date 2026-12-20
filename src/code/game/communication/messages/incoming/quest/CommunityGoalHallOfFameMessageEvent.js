@@ -2,8 +2,8 @@ var CommunityGoalHallOfFameMessageEvent = class extends CoreMessageEvent {
   static {
     __name(this, "CommunityGoalHallOfFameMessageEvent");
   }
-  constructor(e) {
-    super(e, CommunityGoalHallOfFameMessageParser);
+  constructor(callback) {
+    super(callback, CommunityGoalHallOfFameMessageParser);
   }
   getParser() {
     return this._parser;

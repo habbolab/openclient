@@ -6,11 +6,11 @@ var RoomWidgetChatSelectAvatarMessage = class extends RoomWidgetMessage {
   _objectId;
   _userName;
   _roomId;
-  constructor(e, t, r, a) {
+  constructor(e, objectId, userName, roomId) {
     super(e);
-    this._objectId = t;
-    this._userName = r;
-    this._roomId = a;
+    this._objectId = objectId;
+    this._userName = userName;
+    this._roomId = roomId;
   }
   get objectId() {
     return this._objectId;

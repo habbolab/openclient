@@ -1,8 +1,8 @@
 var WiredUIPreset = class WiredUIPreset {
-  constructor(e, t, r) {
-    this._roomEvents = e;
-    this._presetManager = t;
-    this._presetWiredStyle = r;
+  constructor(roomEvents, presetManager, presetWiredStyle) {
+    this._roomEvents = roomEvents;
+    this._presetManager = presetManager;
+    this._presetWiredStyle = presetWiredStyle;
   }
   static {
     __name(this, "WiredUIPreset");
@@ -18,8 +18,8 @@ var WiredUIPreset = class WiredUIPreset {
     throw new Error("WiredUIPreset.window must be overridden");
   }
   setupPreset(...e) {}
-  resizeToWidth(e) {
-    this._cacheWidth = e;
+  resizeToWidth(cacheWidth) {
+    this._cacheWidth = cacheWidth;
   }
   resize() {
     if (this._cacheWidth !== -1) {
@@ -44,8 +44,8 @@ var WiredUIPreset = class WiredUIPreset {
   floatVertically() {
     return this._presetManager.createFloatVerticallyPreset(this);
   }
-  wrapWindow(e, t = false) {
-    return this._presetManager.createWrapperPreset(e, t);
+  wrapWindow(windowModel, t = false) {
+    return this._presetManager.createWrapperPreset(windowModel, t);
   }
   noDisable() {
     this.window.tags.push("DO_NOT_DISABLE");
@@ -56,9 +56,9 @@ var WiredUIPreset = class WiredUIPreset {
     this.window.tags.push("HALF_BLEND");
     return this;
   }
-  set disabled(e) {
-    if (this._disabled !== e) {
-      this._disabled = e;
+  set disabled(disabled) {
+    if (this._disabled !== disabled) {
+      this._disabled = disabled;
       this.updateDisabledState();
     }
   }
@@ -107,10 +107,10 @@ var WiredUIPreset = class WiredUIPreset {
   get visible() {
     return this.window.visible;
   }
-  set invisibilityListener(e) {
-    this._invisibilityListener = e;
+  set invisibilityListener(invisibilityListener) {
+    this._invisibilityListener = invisibilityListener;
   }
-  onInvisibilityChanged(e, t) {}
+  onInvisibilityChanged(wiredUIPreset, t) {}
   loc(e) {
     return this._roomEvents.localization.getLocalization(e, e);
   }
@@ -126,15 +126,15 @@ var WiredUIPreset = class WiredUIPreset {
   get blendSpacer() {
     return this._blendSpacer;
   }
-  set blendSpacer(e) {
-    this._blendSpacer = e;
-    if (e) {
-      e.window.visible = this.visible;
+  set blendSpacer(blendSpacer) {
+    this._blendSpacer = blendSpacer;
+    if (blendSpacer) {
+      blendSpacer.window.visible = this.visible;
     }
     this.updateBackgroundColorBlending();
   }
-  set blendingBackgroundColor(e) {
-    this._blendingBackgroundColor = e;
+  set blendingBackgroundColor(blendingBackgroundColor) {
+    this._blendingBackgroundColor = blendingBackgroundColor;
     this.updateBackgroundColorBlending();
   }
   updateBackgroundColorBlending() {

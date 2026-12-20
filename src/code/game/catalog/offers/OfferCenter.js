@@ -1,8 +1,8 @@
 var OfferCenter = class OfferCenter {
-  constructor(e, t, r) {
-    this._windowManager = e;
-    this._assets = t;
-    this._catalog = r;
+  constructor(windowManager, assets, catalog) {
+    this._windowManager = windowManager;
+    this._assets = assets;
+    this._catalog = catalog;
     this._offerRewardDeliveredMessageEvent = new OfferRewardDeliveredMessageEvent(this.onOfferRewardDelivered);
     this._catalog?.connection?.addMessageEvent(this._offerRewardDeliveredMessageEvent);
     this._providers = [new SupersonicProvider(this), new SponsorPayProvider(this)];
@@ -28,8 +28,8 @@ var OfferCenter = class OfferCenter {
   get disposed() {
     return this._disposed;
   }
-  set offerExtension(e) {
-    this._offerExtension = e;
+  set offerExtension(offerExtension) {
+    this._offerExtension = offerExtension;
   }
   get showingVideo() {
     return this._offerProvider != null && this._offerProvider.showingPopup;
@@ -65,13 +65,13 @@ var OfferCenter = class OfferCenter {
   }
   showRewards() {
     this.hide();
-    let e = this._assets?.getAssetByName("offer_center_xml")?.content;
-    if (e == null || ((this._window = this._windowManager?.buildFromXML(e)), this._window == null)) return;
+    let content = this._assets?.getAssetByName("offer_center_xml")?.content;
+    if (content == null || ((this._window = this._windowManager?.buildFromXML(content)), this._window == null)) return;
     this._window.procedure = this.windowProcedure;
     this._window.center();
-    let t = this._window.findChildByName("reward_list");
-    if (t != null) {
-      this._rewardTemplate = t.removeListItemAt(0);
+    let childByName = this._window.findChildByName("reward_list");
+    if (childByName != null) {
+      this._rewardTemplate = childByName.removeListItemAt(0);
       this.populateRewardList();
     }
   }
@@ -122,43 +122,43 @@ var OfferCenter = class OfferCenter {
     }
   }
   addReward(e, t, r) {
-    let a = new OfferReward(e, t, r);
-    this._rewards?.unshift(a);
+    let offerReward = new OfferReward(e, t, r);
+    this._rewards?.unshift(offerReward);
     if (this.visible) {
-      let s = this._window?.findChildByName("reward_list");
-      let o = this.createRewardItem(a);
-      if (s != null && o != null) {
-        s.addListItemAt(o, 0);
+      let childByName = this._window?.findChildByName("reward_list");
+      let rewardItem = this.createRewardItem(offerReward);
+      if (childByName != null && rewardItem != null) {
+        childByName.addListItemAt(rewardItem, 0);
       }
     } else this._offerExtension?.indicateRewards();
   }
   populateRewardList() {
     if (!this.visible) return;
-    let e = this._window?.findChildByName("reward_list");
-    if (e != null) {
-      e.destroyListItems();
+    let childByName = this._window?.findChildByName("reward_list");
+    if (childByName != null) {
+      childByName.destroyListItems();
       for (let t of this._rewards ?? []) {
-        let r = this.createRewardItem(t);
-        if (r != null) {
-          e.addListItem(r);
+        let rewardItem = this.createRewardItem(t);
+        if (rewardItem != null) {
+          childByName.addListItem(rewardItem);
         }
       }
     }
   }
-  createRewardItem(e) {
+  createRewardItem(offerReward) {
     let t = this._rewardTemplate?.clone();
     if (t == null) return null;
-    let r = t.findChildByName("reward_date");
-    let a = t.findChildByName("reward_name");
-    if (r != null) {
-      r.caption = new Date().toLocaleString();
+    let childByName = t.findChildByName("reward_date");
+    let childByName2 = t.findChildByName("reward_name");
+    if (childByName != null) {
+      childByName.caption = new Date().toLocaleString();
     }
-    if (a != null) {
-      a.caption = e.name;
+    if (childByName2 != null) {
+      childByName2.caption = offerReward.name;
     }
-    let s = t.findChildByName("reward_icon");
-    if (s != null) {
-      this._catalog?.displayProductIcon(e.contentType, e.classId, s);
+    let childByName3 = t.findChildByName("reward_icon");
+    if (childByName3 != null) {
+      this._catalog?.displayProductIcon(offerReward.contentType, offerReward.classId, childByName3);
     }
     return t;
   }

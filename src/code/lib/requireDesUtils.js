@@ -157,15 +157,15 @@ var requireDesUtils = __commonJS((qu) => {
     7,
   ];
   qu.permute = __name(function (e) {
-    for (var t = 0, r = 0; r < _bt.length; r++) {
+    for (var t = 0, i = 0; i < _bt.length; i++) {
       t <<= 1;
-      t |= (e >>> _bt[r]) & 1;
+      t |= (e >>> _bt[i]) & 1;
     }
     return t >>> 0;
   }, "permute");
   qu.padSplit = __name(function (e, t, r) {
     for (var a = e.toString(2); a.length < t;) a = "0" + a;
-    for (var s = [], o = 0; o < t; o += r) s.push(a.slice(o, o + r));
+    for (var s = [], i = 0; i < t; i += r) s.push(a.slice(i, i + r));
     return s.join(" ");
   }, "padSplit");
 });

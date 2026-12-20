@@ -43,19 +43,19 @@ var Vector3d = class Vector3d {
     this._y = -this._y;
     this._z = -this._z;
   }
-  add(e) {
-    if (e != null) {
-      this._x += e.x;
-      this._y += e.y;
-      this._z += e.z;
+  add(vector3d) {
+    if (vector3d != null) {
+      this._x += vector3d.x;
+      this._y += vector3d.y;
+      this._z += vector3d.z;
       this._length = Number.NaN;
     }
   }
-  sub(e) {
-    if (e != null) {
-      this._x -= e.x;
-      this._y -= e.y;
-      this._z -= e.z;
+  sub(vector3d) {
+    if (vector3d != null) {
+      this._x -= vector3d.x;
+      this._y -= vector3d.y;
+      this._z -= vector3d.z;
       this._length = Number.NaN;
     }
   }
@@ -73,11 +73,11 @@ var Vector3d = class Vector3d {
       this._length = Number.NaN;
     }
   }
-  assign(e) {
-    if (e != null) {
-      this._x = e.x;
-      this._y = e.y;
-      this._z = e.z;
+  assign(vector3d) {
+    if (vector3d != null) {
+      this._x = vector3d.x;
+      this._y = vector3d.y;
+      this._z = vector3d.z;
       this._length = Number.NaN;
     }
   }
@@ -87,8 +87,8 @@ var Vector3d = class Vector3d {
   static dif(e, t) {
     return e == null || t == null ? null : new Vector3d(e.x - t.x, e.y - t.y, e.z - t.z);
   }
-  static product(e, t) {
-    return e == null ? null : new Vector3d(e.x * t, e.y * t, e.z * t);
+  static product(vector3d, t) {
+    return vector3d == null ? null : new Vector3d(vector3d.x * t, vector3d.y * t, vector3d.z * t);
   }
   static dotProduct(e, t) {
     return e == null || t == null ? 0 : e.x * t.x + e.y * t.y + e.z * t.z;
@@ -100,8 +100,8 @@ var Vector3d = class Vector3d {
   }
   static scalarProjection(e, t) {
     if (e == null || t == null) return -1;
-    let r = t.length;
-    return r > 0 ? (e.x * t.x + e.y * t.y + e.z * t.z) / r : -1;
+    let length = t.length;
+    return length > 0 ? (e.x * t.x + e.y * t.y + e.z * t.z) / length : -1;
   }
   static cosAngle(e, t) {
     if (e == null || t == null) return 0;

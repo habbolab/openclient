@@ -1,8 +1,8 @@
 var CatalogWidgetInitPurchaseEvent = class extends CatalogWidgetEvent {
-  constructor(t = true, r = null, a = false, s = false) {
+  constructor(enableBuyAsGift = true, userName = null, a = false, s = false) {
     super(CatalogWidgetEventEnum.INIT_PURCHASE, a, s);
-    this._enableBuyAsGift = t;
-    this._userName = r;
+    this._enableBuyAsGift = enableBuyAsGift;
+    this._userName = userName;
   }
   static {
     __name(this, "CatalogWidgetInitPurchaseEvent");

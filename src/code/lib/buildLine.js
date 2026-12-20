@@ -72,19 +72,19 @@ function buildLine(i, e, t, r, a, s) {
     }
     c = (c - 0.5) * q + 0.5;
   }
-  let f = new Point(i[0], i[1]);
-  let l = new Point(i[i.length - 2], i[i.length - 1]);
+  let point = new Point(i[0], i[1]);
+  let point2 = new Point(i[i.length - 2], i[i.length - 1]);
   let b = r;
-  let _ = Math.abs(f.x - l.x) < o && Math.abs(f.y - l.y) < o;
+  let _ = Math.abs(point.x - point2.x) < o && Math.abs(point.y - point2.y) < o;
   if (b) {
     i = i.slice();
     if (_) {
       i.pop();
       i.pop();
-      l.set(i[i.length - 2], i[i.length - 1]);
+      point2.set(i[i.length - 2], i[i.length - 1]);
     }
-    let q = (f.x + l.x) * 0.5;
-    let pe = (l.y + f.y) * 0.5;
+    let q = (point.x + point2.x) * 0.5;
+    let pe = (point2.y + point.y) * 0.5;
     i.unshift(q, pe);
     i.push(q, pe);
   }
@@ -281,14 +281,14 @@ function buildLine(i, e, t, r, a, s) {
     }
   }
   let Ct = 1e-4 * 1e-4;
-  for (let q = v; q < m + v - 2; ++q) {
-    W = u[q * 2];
-    T = u[q * 2 + 1];
-    k = u[(q + 1) * 2];
-    S = u[(q + 1) * 2 + 1];
-    V = u[(q + 2) * 2];
-    z = u[(q + 2) * 2 + 1];
-    !(Math.abs(W * (S - z) + k * (z - T) + V * (T - S)) < Ct) && s.push(q, q + 1, q + 2);
+  for (let i = v; i < m + v - 2; ++i) {
+    W = u[i * 2];
+    T = u[i * 2 + 1];
+    k = u[(i + 1) * 2];
+    S = u[(i + 1) * 2 + 1];
+    V = u[(i + 2) * 2];
+    z = u[(i + 2) * 2 + 1];
+    !(Math.abs(W * (S - z) + k * (z - T) + V * (T - S)) < Ct) && s.push(i, i + 1, i + 2);
   }
 }
 var initBuildLine = __esm(() => {

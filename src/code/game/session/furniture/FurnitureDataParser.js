@@ -1,14 +1,23 @@
 var FurnitureDataParser = class FurnitureDataParser extends EventDispatcherWrapper {
-  constructor(t, r, a, s, o, d = true, c = false, f = null) {
+  constructor(
+    floorItems,
+    wallItems,
+    itemIds,
+    wallItemIds,
+    localization,
+    critical = true,
+    includeDescriptions = false,
+    rd809b48e72a47f = null,
+  ) {
     super();
-    this._floorItems = t;
-    this._wallItems = r;
-    this._itemIds = a;
-    this._wallItemIds = s;
-    this._localization = o;
-    this._critical = d;
-    this._includeDescriptions = c;
-    this._rd809b48e72a47f = f;
+    this._floorItems = floorItems;
+    this._wallItems = wallItems;
+    this._itemIds = itemIds;
+    this._wallItemIds = wallItemIds;
+    this._localization = localization;
+    this._critical = critical;
+    this._includeDescriptions = includeDescriptions;
+    this._rd809b48e72a47f = rd809b48e72a47f;
   }
   static {
     __name(this, "FurnitureDataParser");
@@ -28,22 +37,22 @@ var FurnitureDataParser = class FurnitureDataParser extends EventDispatcherWrapp
     this._itemIds = null;
     this._wallItemIds = null;
   }
-  loadData(t) {
-    this._dataUrl = t;
+  loadData(dataUrl) {
+    this._dataUrl = dataUrl;
     this._downloadRetriesLeft = FurnitureDataParser.MAX_DOWNLOAD_RETRIES;
-    this.requestData(t);
+    this.requestData(dataUrl);
   }
   requestData(t) {
-    let r = this._dataAssetLibrary?.loadAssetFromFile("furnidata", new URLRequest(t), "text/plain") ?? null;
-    if (r != null) {
-      r.addEventListener(AssetLoaderEvent.ASSET_LOADER_EVENT_COMPLETE, this.parseFurnitureData);
-      r.addEventListener(AssetLoaderEvent.ASSET_LOADER_EVENT_ERROR, this.furnitureDataError);
+    let assetFromFile = this._dataAssetLibrary?.loadAssetFromFile("furnidata", new URLRequest(t), "text/plain") ?? null;
+    if (assetFromFile != null) {
+      assetFromFile.addEventListener(AssetLoaderEvent.ASSET_LOADER_EVENT_COMPLETE, this.parseFurnitureData);
+      assetFromFile.addEventListener(AssetLoaderEvent.ASSET_LOADER_EVENT_ERROR, this.furnitureDataError);
     }
   }
-  removeLoaderListeners(t) {
-    if (t != null) {
-      t.removeEventListener(AssetLoaderEvent.ASSET_LOADER_EVENT_COMPLETE, this.parseFurnitureData);
-      t.removeEventListener(AssetLoaderEvent.ASSET_LOADER_EVENT_ERROR, this.furnitureDataError);
+  removeLoaderListeners(assetLoaderStruct) {
+    if (assetLoaderStruct != null) {
+      assetLoaderStruct.removeEventListener(AssetLoaderEvent.ASSET_LOADER_EVENT_COMPLETE, this.parseFurnitureData);
+      assetLoaderStruct.removeEventListener(AssetLoaderEvent.ASSET_LOADER_EVENT_ERROR, this.furnitureDataError);
     }
   }
   retryLoadIfPossible() {
@@ -56,34 +65,34 @@ var FurnitureDataParser = class FurnitureDataParser extends EventDispatcherWrapp
   static appendRetryParam(t, r) {
     return t.indexOf("?") > 0 ? `${t}&retry=${r}` : `${t}?retry=${r}`;
   }
-  onMalformedData(t) {
+  onMalformedData(event) {
     if (!this.retryLoadIfPossible()) {
-      HabboWebTools.logEventLog(`furnituredata malformed data ${t}`);
+      HabboWebTools.logEventLog(`furnituredata malformed data ${event}`);
       Core.error("XML furni data was malformed", this._critical, Core.ERROR_CATEGORY_FURNIDATA_DOWNLOAD);
     }
   }
   parseFurnitureData = __name((t) => {
-    let r = t.target;
-    this.removeLoaderListeners(r);
-    if (r == null) {
+    let target = t.target;
+    this.removeLoaderListeners(target);
+    if (target == null) {
       this.onMalformedData(t.status);
       return;
     }
-    let a = r.assetLoader?.content ?? null;
-    let s = this._dataAssetLibrary?.getAssetByName("furnidata");
-    if (s != null) {
-      this._dataAssetLibrary?.removeAsset(s)?.dispose();
+    let content = target.assetLoader?.content ?? null;
+    let assetByName = this._dataAssetLibrary?.getAssetByName("furnidata");
+    if (assetByName != null) {
+      this._dataAssetLibrary?.removeAsset(assetByName)?.dispose();
     }
-    if (a == null) {
+    if (content == null) {
       this.onMalformedData(t.status);
       return;
     }
     let o;
-    if (a instanceof ByteArray) {
-      a.position = 0;
-      o = a.readUTFBytes(a.length);
+    if (content instanceof ByteArray) {
+      content.position = 0;
+      o = content.readUTFBytes(content.length);
     } else {
-      o = String(a);
+      o = String(content);
     }
     if (o.length === 0) {
       this.onMalformedData(t.status);
@@ -157,20 +166,20 @@ var FurnitureDataParser = class FurnitureDataParser extends EventDispatcherWrapp
         a.push(-Number.parseInt(v, 10));
       }
     }
-    let s = FurnitureDataParser.getAttribute(t, "classname");
-    let o = s.split("*");
+    let attribute = FurnitureDataParser.getAttribute(t, "classname");
+    let o = attribute.split("*");
     let d = o[0] ?? "";
     let c = o.length > 1 ? Number.parseInt(o[1] ?? "0", 10) : 0;
     let f = o.length > 1;
     let l = Number.parseInt(FurnitureDataParser.getChildText(t, "specialtype") || "0", 10);
-    let b = FurnitureDataParser.getChildText(t, "category") || FurnitureDataParser.getAttribute(t, "category");
+    let childText = FurnitureDataParser.getChildText(t, "category") || FurnitureDataParser.getAttribute(t, "category");
     let _ = FurnitureDataParser.getChildText(t, "canputstuffon") === "1";
     let u = Number(FurnitureDataParser.getChildText(t, "height") || "0");
     let p = (FurnitureDataParser.getChildText(t, "recyclable") || "1") === "1";
     return new SessionFurnitureData(
       SessionFurnitureData.TYPE_STUFF,
       r,
-      s,
+      attribute,
       d,
       FurnitureDataParser.getChildText(t, "name"),
       this._includeDescriptions ? FurnitureDataParser.getChildText(t, "description") : "",
@@ -189,7 +198,7 @@ var FurnitureDataParser = class FurnitureDataParser extends EventDispatcherWrapp
       FurnitureDataParser.getChildText(t, "bc") === "1",
       FurnitureDataParser.getChildText(t, "customparams"),
       l,
-      b,
+      childText,
       FurnitureDataParser.getChildText(t, "canstandon") === "1",
       FurnitureDataParser.getChildText(t, "cansiton") === "1",
       FurnitureDataParser.getChildText(t, "canlayon") === "1",
@@ -370,7 +379,7 @@ var FurnitureDataParser = class FurnitureDataParser extends EventDispatcherWrapp
         let ce = !te && d[19] === "1";
         let Ue = !te && d[20] === "1";
         let me = te ? d[18] === "1" : d[21] === "1";
-        let Ye = new SessionFurnitureData(
+        let sessionFurnitureData = new SessionFurnitureData(
           c,
           f,
           l,
@@ -404,49 +413,49 @@ var FurnitureDataParser = class FurnitureDataParser extends EventDispatcherWrapp
           true,
           true,
         );
-        this.storeItem(Ye);
-        this.registerFurnitureLocalization(Ye);
+        this.storeItem(sessionFurnitureData);
+        this.registerFurnitureLocalization(sessionFurnitureData);
       }
     }
     this.dispatchEvent(new FlashEvent(FurnitureDataParser.READY));
   }
-  storeItem(t) {
-    t._r3633f48ea79e23(this._rd809b48e72a47f);
+  storeItem(furnitureData) {
+    furnitureData._r3633f48ea79e23(this._rd809b48e72a47f);
     let r = null;
-    if (t.type === SessionFurnitureData.TYPE_STUFF) {
-      this._floorItems?.add(t.id, t);
+    if (furnitureData.type === SessionFurnitureData.TYPE_STUFF) {
+      this._floorItems?.add(furnitureData.id, furnitureData);
       r = this._itemIds;
     } else {
-      if (t.type === SessionFurnitureData.TYPE_ITEM) {
-        this._wallItems?.add(t.id, t);
+      if (furnitureData.type === SessionFurnitureData.TYPE_ITEM) {
+        this._wallItems?.add(furnitureData.id, furnitureData);
         r = this._wallItemIds;
       }
     }
     if (r == null) return;
-    let a = r.getValue(t.className);
+    let a = r.getValue(furnitureData.className);
     if (a == null) {
       a = [];
-      r.add(t.className, a);
+      r.add(furnitureData.className, a);
     }
-    a[t.colourIndex] = t.id;
+    a[furnitureData.colourIndex] = furnitureData.id;
   }
   furnitureDataError = __name((t) => {
-    let r = t.target;
-    this.removeLoaderListeners(r);
+    let target = t.target;
+    this.removeLoaderListeners(target);
     !this.retryLoadIfPossible() &&
       (HabboWebTools.logEventLog(`furnituredata download error ${t.status}`),
       Core.error("Could not download furnidata definition", this._critical, Core.ERROR_CATEGORY_FURNIDATA_DOWNLOAD));
   }, "furnitureDataError");
-  registerFurnitureLocalization(t) {
+  registerFurnitureLocalization(furnitureData) {
     if (this._localization != null) {
-      if (t.type === SessionFurnitureData.TYPE_STUFF) {
-        this._localization.updateLocalization(`roomItem.name.${t.id}`, t.localizedName);
-        this._localization.updateLocalization(`roomItem.desc.${t.id}`, t.description);
+      if (furnitureData.type === SessionFurnitureData.TYPE_STUFF) {
+        this._localization.updateLocalization(`roomItem.name.${furnitureData.id}`, furnitureData.localizedName);
+        this._localization.updateLocalization(`roomItem.desc.${furnitureData.id}`, furnitureData.description);
         return;
       }
-      if (t.type === SessionFurnitureData.TYPE_ITEM) {
-        this._localization.updateLocalization(`wallItem.name.${t.id}`, t.localizedName);
-        this._localization.updateLocalization(`wallItem.desc.${t.id}`, t.description);
+      if (furnitureData.type === SessionFurnitureData.TYPE_ITEM) {
+        this._localization.updateLocalization(`wallItem.name.${furnitureData.id}`, furnitureData.localizedName);
+        this._localization.updateLocalization(`wallItem.desc.${furnitureData.id}`, furnitureData.description);
       }
     }
   }

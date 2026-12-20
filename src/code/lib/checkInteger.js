@@ -52,18 +52,18 @@ function writeDataInterlaced(i, e, t, r) {
   } else {
     f = (d * c) / 8;
   }
-  for (let l = 0; l < 7; l++) {
-    let b = a[l];
+  for (let i = 0; i < 7; i++) {
+    let b = a[i];
     let _ = Math.floor((s - b.x + b.xStep - 1) / b.xStep);
     let u = Math.floor((o - b.y + b.yStep - 1) / b.yStep);
     if (_ <= 0 || u <= 0) continue;
     let p = _ * f;
-    for (let m = 0; m < u; m++) {
-      let v = b.y + m * b.yStep;
+    for (let j = 0; j < u; j++) {
+      let v = b.y + j * b.yStep;
       let w = c <= 8 ? new Uint8Array(p) : new Uint16Array(p);
       let I = 0;
-      for (let C = 0; C < _; C++) {
-        let W = b.x + C * b.xStep;
+      for (let k = 0; k < _; k++) {
+        let W = b.x + k * b.xStep;
         if (W < s && v < o) {
           let T = (v * s + W) * f;
           for (let k = 0; k < f; k++) w[I++] = e[T + k];
@@ -87,18 +87,18 @@ function writeDataUint16(i, e, t, r) {
 }
 __name(writeDataUint16, "writeDataUint16");
 function convertIndexedToRgb(i) {
-  let e = i.palette;
-  let t = i.depth;
-  if (!e) throw new Error("Color palette is undefined.");
+  let palette = i.palette;
+  let depth = i.depth;
+  if (!palette) throw new Error("Color palette is undefined.");
   checkDataSize(i);
   let r = i.width * i.height;
-  let a = r * e[0].length;
-  let s = new Uint8Array(a);
+  let a = r * palette[0].length;
+  let uint8Array = new Uint8Array(a);
   let o = 0;
   let d = 0;
-  let c = new Uint8Array(r);
+  let uint8Array2 = new Uint8Array(r);
   let f = 255;
-  switch (t) {
+  switch (depth) {
     case 1:
       f = 128;
       break;
@@ -117,16 +117,16 @@ function convertIndexedToRgb(i) {
   for (let l of i.data) {
     let b = f;
     let _ = 8;
-    for (; b && ((_ -= t), (c[o++] = (l & b) >> _), (b = b >> t), o % i.width !== 0););
+    for (; b && ((_ -= depth), (uint8Array2[o++] = (l & b) >> _), (b = b >> depth), o % i.width !== 0););
   }
   if (i.palette)
-    for (let l of c) {
+    for (let l of uint8Array2) {
       let b = i.palette.at(l);
       if (!b) throw new Error("Incorrect index of palette color");
-      s.set(b, d);
+      uint8Array.set(b, d);
       d += b.length;
     }
-  return s;
+  return uint8Array;
 }
 __name(convertIndexedToRgb, "convertIndexedToRgb");
 function checkDataSize(i) {

@@ -1,7 +1,7 @@
 function bakeOverridesIntoSource(i, e) {
   for (let [t, r] of Object.entries(e)) {
-    let a = new RegExp(`override\\s+${t}\\s*:\\s*(\\w+)\\s*(?:=[^;]*)?;`);
-    i = i.replace(a, (s, o) => {
+    let regExp = new RegExp(`override\\s+${t}\\s*:\\s*(\\w+)\\s*(?:=[^;]*)?;`);
+    i = i.replace(regExp, (s, o) => {
       let d;
       if (o === "u32") {
         d = `${Math.trunc(r)}u`;
@@ -72,7 +72,7 @@ var initPipelineSystem = __esm(() => {
     static {
       __name(this, "PipelineSystem");
     }
-    constructor(e) {
+    constructor(renderer) {
       this._moduleCache = Object.create(null);
       this._bufferLayoutsCache = Object.create(null);
       this._bindingNamesCache = Object.create(null);
@@ -88,26 +88,26 @@ var initPipelineSystem = __esm(() => {
       this._depthReadOnly = false;
       this._stencilReadOnly = false;
       this._invertFrontFace = false;
-      this._renderer = e;
+      this._renderer = renderer;
     }
-    contextChange(e) {
-      this._gpu = e;
+    contextChange(gpu) {
+      this._gpu = gpu;
       this._moduleCache = Object.create(null);
       this._pipeStateCaches = Object.create(null);
       this.setStencilMode(STENCIL_MODES.DISABLED);
       this._updatePipeHash();
     }
-    setMultisampleCount(e) {
-      if (this._multisampleCount !== e) {
-        this._multisampleCount = e;
+    setMultisampleCount(multisampleCount) {
+      if (this._multisampleCount !== multisampleCount) {
+        this._multisampleCount = multisampleCount;
         this._updatePipeHash();
       }
     }
     setRenderTarget(e) {
-      let t = e.colorAttachments[0]?.texture;
-      this._multisampleCount = t?.source.antialias ? 4 : 1;
+      let texture = e.colorAttachments[0]?.texture;
+      this._multisampleCount = texture?.source.antialias ? 4 : 1;
       this._colorTargetCount = e.colorAttachments.length;
-      this._colorFormat = t?.format ?? "bgra8unorm";
+      this._colorFormat = texture?.format ?? "bgra8unorm";
       this._colorFormatId = getColorFormatId(this._colorFormat);
       this._depthStencilFormat = e.depthStencilAttachment?.texture.format;
       this._depthStencilFormatData = depthStencilFormatData[this._depthStencilFormat] || noDepthStencilFormatData;
@@ -116,50 +116,50 @@ var initPipelineSystem = __esm(() => {
       this._invertFrontFace = this._renderer.renderTarget.isFrontFaceInverted(e, e.flipY);
       this._updatePipeHash();
     }
-    setColorMask(e) {
-      if (this._colorMask !== e) {
-        this._colorMask = e;
+    setColorMask(colorMask) {
+      if (this._colorMask !== colorMask) {
+        this._colorMask = colorMask;
         this._updatePipeHash();
       }
     }
-    setStencilMode(e) {
-      if (this._stencilMode !== e) {
-        this._stencilMode = e;
-        this._stencilState = GpuStencilModesToPixi[e];
+    setStencilMode(stencilMode) {
+      if (this._stencilMode !== stencilMode) {
+        this._stencilMode = stencilMode;
+        this._stencilState = GpuStencilModesToPixi[stencilMode];
         this._updatePipeHash();
       }
     }
     get bundleStateKey() {
-      let e = this._depthStencilFormatData;
+      let depthStencilFormatData = this._depthStencilFormatData;
       return getBundleStateKey(
         this._multisampleCount === 1 ? 0 : 1,
         this._colorTargetCount,
-        e.index,
-        e.depth && this._depthReadOnly ? 1 : 0,
-        e.stencil && this._stencilReadOnly ? 1 : 0,
+        depthStencilFormatData.index,
+        depthStencilFormatData.depth && this._depthReadOnly ? 1 : 0,
+        depthStencilFormatData.stencil && this._stencilReadOnly ? 1 : 0,
         this._invertFrontFace ? 1 : 0,
         this._colorFormatId,
       );
     }
     getBundleDescriptor() {
       let e = [];
-      for (let a = 0; a < this._colorTargetCount; a++) e.push(this._colorFormat);
+      for (let i = 0; i < this._colorTargetCount; i++) e.push(this._colorFormat);
       let t = { colorFormats: e, sampleCount: this._multisampleCount };
-      let r = this._depthStencilFormatData;
-      if (r.depth || r.stencil) {
+      let depthStencilFormatData = this._depthStencilFormatData;
+      if (depthStencilFormatData.depth || depthStencilFormatData.stencil) {
         t.depthStencilFormat = this._depthStencilFormat;
-        if (r.depth && this._depthReadOnly) {
+        if (depthStencilFormatData.depth && this._depthReadOnly) {
           t.depthReadOnly = true;
         }
-        if (r.stencil && this._stencilReadOnly) {
+        if (depthStencilFormatData.stencil && this._stencilReadOnly) {
           t.stencilReadOnly = true;
         }
       }
       return t;
     }
     setPipeline(e, t, r, a) {
-      let s = this.getPipeline(e, t, r);
-      a.setPipeline(s);
+      let pipeline = this.getPipeline(e, t, r);
+      a.setPipeline(pipeline);
     }
     getPipelineKey(e, t, r, a, s) {
       if (!e._layoutKey) {
@@ -179,21 +179,28 @@ var initPipelineSystem = __esm(() => {
       if (!s) {
         s = emptyShaderOverrides;
       }
-      let o = getGraphicsStateKey(e._layoutKey, t._layoutKey, r.data, r._blendModeId, topologyStringToId[a], s.id);
-      let d = this._pipeCache.get(o);
+      let graphicsStateKey = getGraphicsStateKey(
+        e._layoutKey,
+        t._layoutKey,
+        r.data,
+        r._blendModeId,
+        topologyStringToId[a],
+        s.id,
+      );
+      let d = this._pipeCache.get(graphicsStateKey);
       if (!d) {
         d = this._createPipeline(e, t, r, a, s);
-        this._pipeCache.set(o, d);
+        this._pipeCache.set(graphicsStateKey, d);
       }
       return d;
     }
-    _createPipeline(e, t, r, a, s) {
-      let o = this._gpu.device;
+    _createPipeline(e, t, r, topology, s) {
+      let device = this._gpu.device;
       let d = this._createVertexBufferLayouts(e, t);
-      let c = this._renderer.state.getColorTargets(r, this._colorTargetCount, this._colorFormat);
+      let colorTargets = this._renderer.state.getColorTargets(r, this._colorTargetCount, this._colorFormat);
       let f = this._stencilMode === STENCIL_MODES.RENDERING_MASK_ADD ? 0 : this._colorMask;
-      for (let w = 0; w < c.length; w++) c[w].writeMask = f;
-      let l = this._renderer.shader.getProgramData(t).pipeline;
+      for (let i = 0; i < colorTargets.length; i++) colorTargets[i].writeMask = f;
+      let pipeline = this._renderer.shader.getProgramData(t).pipeline;
       let b = Object.keys(s.data).length > 0;
       let _ = t.vertex.source;
       let u = t.fragment.source;
@@ -208,41 +215,46 @@ var initPipelineSystem = __esm(() => {
       }
       let m = {
         vertex: { module: this._getModule(_), entryPoint: t.vertex.entryPoint, constants: p, buffers: d },
-        fragment: { module: this._getModule(u), entryPoint: t.fragment.entryPoint, targets: c, constants: p },
+        fragment: {
+          module: this._getModule(u),
+          entryPoint: t.fragment.entryPoint,
+          targets: colorTargets,
+          constants: p,
+        },
         primitive: {
-          topology: a,
+          topology,
           cullMode: r.culling ? "back" : "none",
           frontFace: r.clockwiseFrontFace !== this._invertFrontFace ? "cw" : "ccw",
         },
-        layout: l,
+        layout: pipeline,
         multisample: { count: this._multisampleCount },
         label: t.name ? `PIXI Pipeline (${t.name})` : "PIXI Pipeline",
       };
       if (this._depthStencilFormatData.depth || this._depthStencilFormatData.stencil) {
-        let w = this._depthStencilFormatData;
+        let depthStencilFormatData = this._depthStencilFormatData;
         m.depthStencil = {
           ...this._stencilState,
           format: this._depthStencilFormat,
-          depthWriteEnabled: w.depth ? r.depthMask && !this._depthReadOnly : false,
-          depthCompare: w.depth && r.depthTest ? "less" : "always",
+          depthWriteEnabled: depthStencilFormatData.depth ? r.depthMask && !this._depthReadOnly : false,
+          depthCompare: depthStencilFormatData.depth && r.depthTest ? "less" : "always",
         };
       }
-      return o.createRenderPipeline(m);
+      return device.createRenderPipeline(m);
     }
     _getModule(e) {
       return this._moduleCache[e] || this._createModule(e);
     }
     _createModule(e) {
-      let t = this._gpu.device;
-      this._moduleCache[e] = t.createShaderModule({ code: e });
+      let device = this._gpu.device;
+      this._moduleCache[e] = device.createShaderModule({ code: e });
       return this._moduleCache[e];
     }
     _generateBufferKey(e) {
       let t = [];
       let r = 0;
       let a = Object.keys(e.attributes).sort();
-      for (let o = 0; o < a.length; o++) {
-        let d = e.attributes[a[o]];
+      for (let i = 0; i < a.length; i++) {
+        let d = e.attributes[a[i]];
         t[r++] = d.offset;
         t[r++] = d.format;
         t[r++] = d.stride;
@@ -256,8 +268,8 @@ var initPipelineSystem = __esm(() => {
       let t = [];
       let r = 0;
       let a = Object.keys(e.attributeData).sort();
-      for (let o = 0; o < a.length; o++) {
-        let d = e.attributeData[a[o]];
+      for (let i = 0; i < a.length; i++) {
+        let d = e.attributeData[a[i]];
         t[r++] = d.location;
       }
       let s = t.join("|");
@@ -269,12 +281,12 @@ var initPipelineSystem = __esm(() => {
       if (this._bindingNamesCache[r]) return this._bindingNamesCache[r];
       let a = this._createVertexBufferLayouts(e, t);
       let s = [];
-      let o = t.attributeData;
-      for (let d = 0; d < a.length; d++) {
-        let f = Object.values(a[d].attributes)[0].shaderLocation;
-        for (let l in o)
-          if (o[l].location === f) {
-            s[d] = l;
+      let attributeData = t.attributeData;
+      for (let i = 0; i < a.length; i++) {
+        let shaderLocation = Object.values(a[i].attributes)[0].shaderLocation;
+        for (let l in attributeData)
+          if (attributeData[l].location === shaderLocation) {
+            s[i] = l;
             break;
           }
       }
@@ -290,7 +302,7 @@ var initPipelineSystem = __esm(() => {
       let a = [];
       e.buffers.forEach((s) => {
         let o = { arrayStride: 0, stepMode: "vertex", attributes: [] };
-        let d = o.attributes;
+        let attributes = o.attributes;
         for (let c in t.attributeData) {
           let f = e.attributes[c];
           if ((f.divisor ?? 1) !== 1) {
@@ -301,10 +313,10 @@ var initPipelineSystem = __esm(() => {
           if (f.buffer === s) {
             o.arrayStride = f.stride;
             o.stepMode = f.instance ? "instance" : "vertex";
-            d.push({ shaderLocation: t.attributeData[c].location, offset: f.offset, format: f.format });
+            attributes.push({ shaderLocation: t.attributeData[c].location, offset: f.offset, format: f.format });
           }
         }
-        if (d.length) {
+        if (attributes.length) {
           a.push(o);
         }
       });
@@ -313,7 +325,7 @@ var initPipelineSystem = __esm(() => {
     }
     _updatePipeHash() {
       var e;
-      let t = getGlobalStateKey(
+      let globalStateKey = getGlobalStateKey(
         this._stencilMode,
         this._multisampleCount === 1 ? 0 : 1,
         this._colorMask,
@@ -323,7 +335,7 @@ var initPipelineSystem = __esm(() => {
         this._depthReadOnly ? 1 : 0,
         this._invertFrontFace ? 1 : 0,
       );
-      this._pipeCache = (e = this._pipeStateCaches)[t] ?? (e[t] = new Map());
+      this._pipeCache = (e = this._pipeStateCaches)[globalStateKey] ?? (e[globalStateKey] = new Map());
     }
     destroy() {
       this._bufferLayoutsCache = null;

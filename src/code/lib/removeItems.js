@@ -1,9 +1,9 @@
 function removeItems(i, e, t) {
-  let r = i.length;
+  let length = i.length;
   let a;
-  if (e >= r || t === 0) return;
-  t = e + t > r ? r - e : t;
-  let s = r - t;
+  if (e >= length || t === 0) return;
+  t = e + t > length ? length - e : t;
+  let s = length - t;
   for (a = e; a < s; ++a) i[a] = i[a + t];
   i.length = s;
 }

@@ -10,8 +10,8 @@ var JoinTeam = class extends DefaultActionType {
   get inputMode() {
     return DefaultActionType.INPUTS_TYPE_UI_BUILDER;
   }
-  buildInputs(e, t, r) {
-    this._teamSelection = e.createRadioGroup(
+  buildInputs(presetManager, wiredStyle, wiredUIBuilder) {
+    this._teamSelection = presetManager.createRadioGroup(
       [
         new RadioButtonParam(1, this.l("team.1")),
         new RadioButtonParam(2, this.l("team.2")),
@@ -21,18 +21,18 @@ var JoinTeam = class extends DefaultActionType {
       null,
       2,
     );
-    let a = e.createSection(this.l("team"), this._teamSelection);
-    this.previewBubbleWidth = e.createRadioGroup([
+    let section = presetManager.createSection(this.l("team"), this._teamSelection);
+    this.previewBubbleWidth = presetManager.createRadioGroup([
       new RadioButtonParam(0, this.l("team_type.0")),
       new RadioButtonParam(1, this.l("team_type.1")),
       new RadioButtonParam(2, this.l("team_type.2")),
     ]);
-    let s = e.createSection(this.l("choose_type"), this.previewBubbleWidth);
-    r.addElements(a, s);
+    let section2 = presetManager.createSection(this.l("choose_type"), this.previewBubbleWidth);
+    wiredUIBuilder.addElements(section, section2);
   }
-  onEditStart(e) {
-    this._teamSelection.selected = e.intParams[0] ?? 1;
-    this.previewBubbleWidth.selected = e.intParams[1] ?? 0;
+  onEditStart(triggerable) {
+    this._teamSelection.selected = triggerable.intParams[0] ?? 1;
+    this.previewBubbleWidth.selected = triggerable.intParams[1] ?? 0;
   }
   readIntParamsFromForm() {
     return [this._teamSelection.selected, this.previewBubbleWidth.selected];

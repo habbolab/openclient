@@ -3,9 +3,9 @@ var ContainerIterator = class extends FlashProxy {
     __name(this, "ContainerIterator");
   }
   _iteratedWindow;
-  constructor(e) {
+  constructor(iteratedWindow) {
     super();
-    this._iteratedWindow = e;
+    this._iteratedWindow = iteratedWindow;
   }
   get length() {
     return this._iteratedWindow.numChildren;
@@ -18,9 +18,9 @@ var ContainerIterator = class extends FlashProxy {
   }
   setProperty(e, t) {
     let r = t;
-    let a = this._iteratedWindow.getChildIndex(r);
-    if (a !== e) {
-      if (a > -1) {
+    let childIndex = this._iteratedWindow.getChildIndex(r);
+    if (childIndex !== e) {
+      if (childIndex > -1) {
         this._iteratedWindow.removeChild(r);
       }
       this._iteratedWindow.addChildAt(r, Number(e));

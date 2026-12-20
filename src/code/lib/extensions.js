@@ -60,28 +60,28 @@ var initExtensions = __esm(() => {
     add(...i) {
       i.map(normalizeExtension).forEach((e) => {
         e.type.forEach((t) => {
-          let r = this._addHandlers;
-          let a = this._queue;
-          if (r[t]) {
-            r[t]?.(e);
+          let addHandlers = this._addHandlers;
+          let queue = this._queue;
+          if (addHandlers[t]) {
+            addHandlers[t]?.(e);
           } else {
-            a[t] = a[t] || [];
-            a[t]?.push(e);
+            queue[t] = queue[t] || [];
+            queue[t]?.push(e);
           }
         });
       });
       return this;
     },
     handle(i, e, t) {
-      let r = this._addHandlers;
-      let a = this._removeHandlers;
-      if (r[i] || a[i]) throw new Error(`Extension type ${i} already has a handler`);
-      r[i] = e;
-      a[i] = t;
-      let s = this._queue;
-      if (s[i]) {
-        s[i]?.forEach((o) => e(o));
-        delete s[i];
+      let addHandlers = this._addHandlers;
+      let removeHandlers = this._removeHandlers;
+      if (addHandlers[i] || removeHandlers[i]) throw new Error(`Extension type ${i} already has a handler`);
+      addHandlers[i] = e;
+      removeHandlers[i] = t;
+      let queue = this._queue;
+      if (queue[i]) {
+        queue[i]?.forEach((o) => e(o));
+        delete queue[i];
       }
       return this;
     },
@@ -110,9 +110,9 @@ var initExtensions = __esm(() => {
           }
         },
         (r) => {
-          let a = e.findIndex((s) => s.name === r.name);
-          if (a !== -1) {
-            e.splice(a, 1);
+          let index = e.findIndex((s) => s.name === r.name);
+          if (index !== -1) {
+            e.splice(index, 1);
           }
         },
       );
@@ -127,9 +127,9 @@ var initExtensions = __esm(() => {
           }
         },
         (r) => {
-          let a = e.indexOf(r.ref);
-          if (a !== -1) {
-            e.splice(a, 1);
+          let index = e.indexOf(r.ref);
+          if (index !== -1) {
+            e.splice(index, 1);
           }
         },
       );

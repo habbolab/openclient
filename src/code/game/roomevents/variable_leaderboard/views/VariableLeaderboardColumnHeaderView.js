@@ -15,11 +15,11 @@ var VariableLeaderboardColumnHeaderView = class VariableLeaderboardColumnHeaderV
     this._window.x = a;
     this._window.width = s;
     let o = e === VariableLeaderboardColumnType.USERNAME;
-    let d = this.headerText;
-    d.x = o ? VariableLeaderboardColumnHeaderView.USERNAME_TEXT_OFFSET : 0;
-    d.width = s - d.x;
-    d.text = t;
-    d.autoSize = o ? TextFieldAutoSize.NONE : TextFieldAutoSize.CENTER;
+    let headerText = this.headerText;
+    headerText.x = o ? VariableLeaderboardColumnHeaderView.USERNAME_TEXT_OFFSET : 0;
+    headerText.width = s - headerText.x;
+    headerText.text = t;
+    headerText.autoSize = o ? TextFieldAutoSize.NONE : TextFieldAutoSize.CENTER;
     this._window.visible = true;
   }
   hide() {

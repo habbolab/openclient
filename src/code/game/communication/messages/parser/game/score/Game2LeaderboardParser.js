@@ -11,12 +11,12 @@ var Game2LeaderboardParser = class {
     this._totalListSize = -1;
     return true;
   }
-  parse(e) {
+  parse(wrapper) {
     this._leaderboard = [];
-    let t = e.readInteger();
-    for (let r = 0; r < t; r++) this._leaderboard.push(new LeaderboardEntry(e));
-    this._totalListSize = e.readInteger();
-    this._gameTypeId = e.readInteger();
+    let count = wrapper.readInteger();
+    for (let i = 0; i < count; i++) this._leaderboard.push(new LeaderboardEntry(wrapper));
+    this._totalListSize = wrapper.readInteger();
+    this._gameTypeId = wrapper.readInteger();
     return true;
   }
   get gameTypeId() {

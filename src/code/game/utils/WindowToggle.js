@@ -10,11 +10,11 @@ var WindowToggle = class WindowToggle {
   _disposed = false;
   _showCallback;
   _hideFunction;
-  constructor(e, t, r = null, a = null) {
-    this._window = e;
-    this._toggleDesktop = t;
-    this._showCallback = r;
-    this._hideFunction = a;
+  constructor(window, toggleDesktop, showCallback = null, hideFunction = null) {
+    this._window = window;
+    this._toggleDesktop = toggleDesktop;
+    this._showCallback = showCallback;
+    this._hideFunction = hideFunction;
   }
   get window() {
     if (this._window == null) throw new Error("WindowToggle has been disposed.");
@@ -64,8 +64,8 @@ var WindowToggle = class WindowToggle {
     }
   }
   toggle() {
-    let e = this._window;
-    if (e != null) {
+    let window = this._window;
+    if (window != null) {
       if (this.visible) {
         if (this.active) {
           if (this._hideFunction == null) {
@@ -74,8 +74,8 @@ var WindowToggle = class WindowToggle {
             this._hideFunction();
           }
         } else {
-          if (WindowToggle.isHiddenByOtherWindows(e)) {
-            e.activate();
+          if (WindowToggle.isHiddenByOtherWindows(window)) {
+            window.activate();
           } else {
             if (this._hideFunction == null) {
               this.hide();
@@ -93,17 +93,18 @@ var WindowToggle = class WindowToggle {
       }
     }
   }
-  static isHiddenByOtherWindows(e) {
-    let t = e.desktop;
-    let r = t.numChildren;
-    let a = t.getChildIndex(e);
-    if (a < 0) throw new Error("Window must be contained by the desktop!");
-    let s = new FlashRectangle();
-    let o = new FlashRectangle();
-    e.getGlobalRectangle(s);
-    for (let d = a + 1; d < r; d++) {
-      let c = t.getChildAt(d);
-      if (c?.visible && (c.getGlobalRectangle(o), s.intersects(o))) return true;
+  static isHiddenByOtherWindows(windowModel) {
+    let desktop = windowModel.desktop;
+    let numChildren = desktop.numChildren;
+    let childIndex = desktop.getChildIndex(windowModel);
+    if (childIndex < 0) throw new Error("Window must be contained by the desktop!");
+    let flashRectangle = new FlashRectangle();
+    let flashRectangle2 = new FlashRectangle();
+    windowModel.getGlobalRectangle(flashRectangle);
+    for (let i = childIndex + 1; i < numChildren; i++) {
+      let c = desktop.getChildAt(i);
+      if (c?.visible && (c.getGlobalRectangle(flashRectangle2), flashRectangle.intersects(flashRectangle2)))
+        return true;
     }
     return false;
   }

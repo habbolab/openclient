@@ -1,6 +1,6 @@
 var XML = class XML {
-  constructor(e) {
-    this._node = e;
+  constructor(node) {
+    this._node = node;
   }
   static {
     __name(this, "XML");
@@ -10,8 +10,8 @@ var XML = class XML {
   }
   attribute(e) {
     if (!(this._node instanceof Element)) return createXmlList([]);
-    let t = this._node.getAttributeNode(e);
-    return createXmlList(t != null ? [t.value] : []);
+    let attributeNode = this._node.getAttributeNode(e);
+    return createXmlList(attributeNode != null ? [attributeNode.value] : []);
   }
   child(e) {
     return this._node instanceof Element
@@ -57,9 +57,9 @@ var XML = class XML {
   }
   appendChildElement(e, t = null) {
     if (!(this._node instanceof Element)) return new XML(null);
-    let r = createDomElement(e, t, this._node.ownerDocument);
-    this._node.appendChild(r);
-    return new XML(r);
+    let domElement = createDomElement(e, t, this._node.ownerDocument);
+    this._node.appendChild(domElement);
+    return new XML(domElement);
   }
   toXMLString() {
     return serializeDomNode(this._node);

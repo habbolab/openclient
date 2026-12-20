@@ -69,16 +69,16 @@ var HeaderPreset = class HeaderPreset extends WiredUIPreset {
   get headerSourceTypeSelector() {
     return this._headerSourceTypeSelector;
   }
-  resizeToWidth(e) {
-    super.resizeToWidth(e);
-    this._width = e;
+  resizeToWidth(width) {
+    super.resizeToWidth(width);
+    this._width = width;
     let t =
       this._presetWiredStyle.headerMargin +
       (this._button == null || !this._button.visible
         ? this._presetWiredStyle.headerMargin
         : this._presetWiredStyle.headerBottomMarginWithLink);
-    this._listViewPreset.resizeToWidth(e - this._presetWiredStyle.headerMargin * 2);
-    this._container.width = e;
+    this._listViewPreset.resizeToWidth(width - this._presetWiredStyle.headerMargin * 2);
+    this._container.width = width;
     this._container.height = RoomEventsUtil.getLowestPointList(this._listViewPreset.window) + t;
   }
   get childPresets() {

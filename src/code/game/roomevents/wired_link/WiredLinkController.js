@@ -7,8 +7,8 @@ var WiredLinkController = class WiredLinkController extends Component {
   static RENAME = 3;
   static DELETE = 4;
   static CONNECTIONS = 5;
-  constructor(e, t = 0, r = null) {
-    super(e, t, r);
+  constructor(e, t = 0, assetLibraryCollection = null) {
+    super(e, t, assetLibraryCollection);
     this._view ??= null;
     this._roomId ??= 0;
     this._furniId ??= 0;
@@ -27,11 +27,11 @@ var WiredLinkController = class WiredLinkController extends Component {
     this._receiveLocal = this._previewerDisposed = false;
     this._networks = [];
     this._messageEvents = [
-      new WiredLinkOpenMessageEvent((e) => this.onOpen(e)),
-      new WiredLinkConfigurationMessageEvent((e) => this.onConfiguration(e)),
-      new WiredLinkOperationResultMessageEvent((e) => this.onResult(e)),
-      new WiredLinkConnectionsMessageEvent((e) => this.onConnections(e)),
-      new WiredLinkConfigurationInvalidatedMessageEvent((e) => this.onInvalidated(e)),
+      new WiredLinkOpenMessageEvent((event) => this.onOpen(event)),
+      new WiredLinkConfigurationMessageEvent((event) => this.onConfiguration(event)),
+      new WiredLinkOperationResultMessageEvent((event) => this.onResult(event)),
+      new WiredLinkConnectionsMessageEvent((event) => this.onConnections(event)),
+      new WiredLinkConfigurationInvalidatedMessageEvent((event) => this.onInvalidated(event)),
     ];
     for (let e of this._messageEvents) this._communication.addHabboConnectionMessageEvent(e);
   }
@@ -39,86 +39,86 @@ var WiredLinkController = class WiredLinkController extends Component {
     return super.dependencies.concat([
       new ComponentDependency(
         new IIDHabboCommunicationManager(),
-        (e) => {
-          this._communication = e;
+        (communication) => {
+          this._communication = communication;
         },
         true,
       ),
-      new ComponentDependency(new IIDSessionDataManager(), (e) => {
-        this._sessionData = e;
+      new ComponentDependency(new IIDSessionDataManager(), (sessionData) => {
+        this._sessionData = sessionData;
       }),
-      new ComponentDependency(new IIDHabboLocalizationManager(), (e) => {
-        this._localization = e;
+      new ComponentDependency(new IIDHabboLocalizationManager(), (localization) => {
+        this._localization = localization;
       }),
-      new ComponentDependency(new IIDHabboWindowManager(), (e) => {
-        this._windowManager = e;
+      new ComponentDependency(new IIDHabboWindowManager(), (windowManager) => {
+        this._windowManager = windowManager;
       }),
       new ComponentDependency(
         new IIDRoomEngine(),
-        (e) => {
-          this._roomEngine = e;
+        (roomEngine) => {
+          this._roomEngine = roomEngine;
         },
         false,
         [
-          { type: RoomEngineEvent.ROOM_DISPOSED, callback: __name((e) => this.onRoomDisposed(e), "callback") },
-          { type: RoomEngineObjectEvent.REMOVED, callback: __name((e) => this.onObjectChanged(e), "callback") },
-          { type: RoomEngineObjectEvent.UPDATED, callback: __name((e) => this.onObjectChanged(e), "callback") },
+          { type: RoomEngineEvent.ROOM_DISPOSED, callback: __name((event) => this.onRoomDisposed(event), "callback") },
+          { type: RoomEngineObjectEvent.REMOVED, callback: __name((event) => this.onObjectChanged(event), "callback") },
+          { type: RoomEngineObjectEvent.UPDATED, callback: __name((event) => this.onObjectChanged(event), "callback") },
         ],
       ),
       new ComponentDependency(new IIDHabboRoomSessionManager(), null, false, [
-        { type: RoomSessionEvent.STARTED, callback: __name((e) => this.onRoomStarted(e), "callback") },
+        { type: RoomSessionEvent.STARTED, callback: __name((event) => this.onRoomStarted(event), "callback") },
       ]),
     ]);
   }
   ownsTarget(e, t) {
     if (this._roomEngine == null || e !== this._roomEngine.activeRoomId) return false;
-    let r = this._roomEngine.getRoomObject(e, t, RoomObjectCategoryEnum.OBJECT_CATEGORY_FURNITURE);
+    let roomObject = this._roomEngine.getRoomObject(e, t, RoomObjectCategoryEnum.OBJECT_CATEGORY_FURNITURE);
     return (
-      r != null &&
-      r.getModel() != null &&
-      r.getModel().getNumber(RoomObjectVariableEnum.FURNITURE_OWNER_ID) === this._sessionData.userId
+      roomObject != null &&
+      roomObject.getModel() != null &&
+      roomObject.getModel().getNumber(RoomObjectVariableEnum.FURNITURE_OWNER_ID) === this._sessionData.userId
     );
   }
   matchesTarget(e, t) {
     return this._furniId !== 0 && e === this._roomId && t === this._furniId && this.ownsTarget(e, t);
   }
-  onOpen(e) {
-    let t = e.getParser().furniId;
-    if (this.ownsTarget(this._roomEngine.activeRoomId, t)) {
-      this.send(new WiredLinkGetConfigurationMessageComposer(t));
+  onOpen(wiredLinkOpenMessageEvent) {
+    let furniId = wiredLinkOpenMessageEvent.getParser().furniId;
+    if (this.ownsTarget(this._roomEngine.activeRoomId, furniId)) {
+      this.send(new WiredLinkGetConfigurationMessageComposer(furniId));
     }
   }
-  onConfiguration(e) {
-    let t = e.getParser();
-    if (this.ownsTarget(t.roomId, t.furniId)) {
-      this._roomId = t.roomId;
-      this._furniId = t.furniId;
+  onConfiguration(wiredLinkConfigurationMessageEvent) {
+    let parser = wiredLinkConfigurationMessageEvent.getParser();
+    if (this.ownsTarget(parser.roomId, parser.furniId)) {
+      this._roomId = parser.roomId;
+      this._furniId = parser.furniId;
       this._pendingConnectionsNetworkId = "0";
-      this._selectedNetworkId = t.selectedNetworkId;
+      this._selectedNetworkId = parser.selectedNetworkId;
       this._savedNetworkId = this._selectedNetworkId;
-      this._receiveLocal = t.receiveLocal;
-      this._networks = t.networks.concat();
+      this._receiveLocal = parser.receiveLocal;
+      this._networks = parser.networks.concat();
       if (this._view == null) {
         this._view = new WiredLinkView(this, this._windowManager);
       }
       this._view.showConfiguration();
     }
   }
-  onResult(e) {
-    let t = e.getParser();
-    if (this.matchesTarget(t.roomId, t.furniId)) {
-      if (t.resultCode !== 0) {
-        this._view.operationFailed(t.resultCode, t.operation);
+  onResult(wiredLinkOperationResultMessageEvent) {
+    let parser = wiredLinkOperationResultMessageEvent.getParser();
+    if (this.matchesTarget(parser.roomId, parser.furniId)) {
+      if (parser.resultCode !== 0) {
+        this._view.operationFailed(parser.resultCode, parser.operation);
         return;
       }
-      if (t.hasConfiguration) {
-        this._selectedNetworkId = t.selectedNetworkId;
+      if (parser.hasConfiguration) {
+        this._selectedNetworkId = parser.selectedNetworkId;
       }
-      if (this._savedNetworkId === t.removedNetworkId) {
+      if (this._savedNetworkId === parser.removedNetworkId) {
         this._savedNetworkId = "0";
       }
-      this.removeNetwork(t.removedNetworkId);
-      for (let r of t.networks) {
+      this.removeNetwork(parser.removedNetworkId);
+      for (let r of parser.networks) {
         let a = this.networkIndex(r.id);
         if (a < 0) {
           this._networks.push(r);
@@ -126,41 +126,43 @@ var WiredLinkController = class WiredLinkController extends Component {
           this._networks[a] = r;
         }
       }
-      this._view.operationSucceeded(t.operation, t.removedNetworkId, t.networks);
+      this._view.operationSucceeded(parser.operation, parser.removedNetworkId, parser.networks);
     }
   }
-  onConnections(e) {
-    let t = e.getParser();
-    if (!(!this.matchesTarget(t.roomId, t.furniId) || t.networkId !== this._pendingConnectionsNetworkId)) {
+  onConnections(wiredLinkConnectionsMessageEvent) {
+    let parser = wiredLinkConnectionsMessageEvent.getParser();
+    if (!(
+      !this.matchesTarget(parser.roomId, parser.furniId) || parser.networkId !== this._pendingConnectionsNetworkId
+    )) {
       this._pendingConnectionsNetworkId = "0";
-      this._view.showConnections(t.networkId, t.connections);
+      this._view.showConnections(parser.networkId, parser.connections);
     }
   }
-  onInvalidated(e) {
-    let t = e.getParser();
-    if (this.matchesTarget(t.roomId, t.furniId)) {
-      this.removeNetwork(t.deletedNetworkId);
-      if (this._selectedNetworkId === t.deletedNetworkId) {
+  onInvalidated(wiredLinkConfigurationInvalidatedMessageEvent) {
+    let parser = wiredLinkConfigurationInvalidatedMessageEvent.getParser();
+    if (this.matchesTarget(parser.roomId, parser.furniId)) {
+      this.removeNetwork(parser.deletedNetworkId);
+      if (this._selectedNetworkId === parser.deletedNetworkId) {
         this._selectedNetworkId = "0";
       }
-      if (this._savedNetworkId === t.deletedNetworkId) {
+      if (this._savedNetworkId === parser.deletedNetworkId) {
         this._savedNetworkId = "0";
       }
-      this._view.networkDeleted(t.deletedNetworkId);
+      this._view.networkDeleted(parser.deletedNetworkId);
     }
   }
   canEdit() {
     return this.ownsTarget(this._roomId, this._furniId) ? true : (this.invalidate(), false);
   }
-  save(e, t) {
-    if (((t = !!t), !!this.canEdit())) {
-      if (!this.canConnect(e)) {
+  save(savedNetworkId, receiveLocal) {
+    if (((receiveLocal = !!receiveLocal), !!this.canEdit())) {
+      if (!this.canConnect(savedNetworkId)) {
         this._view.operationFailed(5, WiredLinkController.SAVE);
         return;
       }
-      ((this._savedNetworkId = e),
-        (this._receiveLocal = t),
-        this.send(new WiredLinkSaveConfigurationMessageComposer(this._furniId, e, t)));
+      ((this._savedNetworkId = savedNetworkId),
+        (this._receiveLocal = receiveLocal),
+        this.send(new WiredLinkSaveConfigurationMessageComposer(this._furniId, savedNetworkId, receiveLocal)));
     }
   }
   setReceiveLocal(e) {
@@ -188,24 +190,24 @@ var WiredLinkController = class WiredLinkController extends Component {
       this.send(new WiredLinkDeleteNetworkMessageComposer(this._furniId, e));
     }
   }
-  getConnections(e) {
-    if (this.getNetwork(e) != null && this.canEdit()) {
-      this._pendingConnectionsNetworkId = e;
-      this._view.showConnectionsLoading(e, this.getNetwork(e).name);
-      this.send(new WiredLinkGetConnectionsMessageComposer(this._furniId, e));
+  getConnections(pendingConnectionsNetworkId) {
+    if (this.getNetwork(pendingConnectionsNetworkId) != null && this.canEdit()) {
+      this._pendingConnectionsNetworkId = pendingConnectionsNetworkId;
+      this._view.showConnectionsLoading(pendingConnectionsNetworkId, this.getNetwork(pendingConnectionsNetworkId).name);
+      this.send(new WiredLinkGetConnectionsMessageComposer(this._furniId, pendingConnectionsNetworkId));
     }
   }
   canConnect(e) {
     if (e === "0") return true;
-    let t = this.getNetwork(e);
-    return t != null && (!t.linkedInCurrentRoom || e === this._selectedNetworkId);
+    let network = this.getNetwork(e);
+    return network != null && (!network.linkedInCurrentRoom || e === this._selectedNetworkId);
   }
   getNetwork(e) {
     let t = this.networkIndex(e);
     return t < 0 ? null : this._networks[t];
   }
   networkIndex(e) {
-    for (let t = 0; t < this._networks.length; t++) if (this._networks[t].id === e) return t;
+    for (let i = 0; i < this._networks.length; i++) if (this._networks[i].id === e) return i;
     return -1;
   }
   removeNetwork(e) {
@@ -217,23 +219,23 @@ var WiredLinkController = class WiredLinkController extends Component {
   visitRoom(e) {
     this.context.createLinkEvent(`navigator/goto/${e | 0}`);
   }
-  send(e) {
-    this._communication.connection.send(e);
+  send(messageComposer) {
+    this._communication.connection.send(messageComposer);
   }
-  onRoomDisposed(e) {
-    if (e.roomId === this._roomId) {
+  onRoomDisposed(roomEngineEvent) {
+    if (roomEngineEvent.roomId === this._roomId) {
       this.invalidate();
     }
   }
-  onRoomStarted(e) {
+  onRoomStarted(roomSessionEvent) {
     this.invalidate();
   }
-  onObjectChanged(e) {
+  onObjectChanged(roomEngineObjectEvent) {
     if (
-      e.roomId === this._roomId &&
-      e.objectId === this._furniId &&
-      e.category === RoomObjectCategoryEnum.OBJECT_CATEGORY_FURNITURE &&
-      (e.type === RoomEngineObjectEvent.REMOVED || !this.ownsTarget(this._roomId, this._furniId))
+      roomEngineObjectEvent.roomId === this._roomId &&
+      roomEngineObjectEvent.objectId === this._furniId &&
+      roomEngineObjectEvent.category === RoomObjectCategoryEnum.OBJECT_CATEGORY_FURNITURE &&
+      (roomEngineObjectEvent.type === RoomEngineObjectEvent.REMOVED || !this.ownsTarget(this._roomId, this._furniId))
     ) {
       this.invalidate();
     }

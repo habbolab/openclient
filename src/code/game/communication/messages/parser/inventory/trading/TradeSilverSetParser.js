@@ -9,9 +9,9 @@ var TradeSilverSetParser = class {
     this._otherPlayerSilver = -1;
     return true;
   }
-  parse(e) {
-    this._playerSilver = e.readInteger();
-    this._otherPlayerSilver = e.readInteger();
+  parse(wrapper) {
+    this._playerSilver = wrapper.readInteger();
+    this._otherPlayerSilver = wrapper.readInteger();
     return true;
   }
   get playerSilver() {

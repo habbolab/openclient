@@ -4,44 +4,47 @@ var TargetedOfferDialogView = class TargetedOfferDialogView extends OfferView {
   }
   static IMAGE_DEFAULT_URL = "targetedoffers/offer_default.png";
   _quantity = 1;
-  constructor(e, t) {
-    super(e, t);
+  constructor(offerController, targetedOffer) {
+    super(offerController, targetedOffer);
   }
   buildWindow(e) {
     if (this._controller?.catalog.windowManager == null || this._offer == null) return;
-    let t = this._controller.catalog.assets.getAssetByName(e)?.content;
-    if (t == null || ((this._window = this._controller.catalog.windowManager.buildFromXML(t)), this._window == null))
+    let content = this._controller.catalog.assets.getAssetByName(e)?.content;
+    if (
+      content == null ||
+      ((this._window = this._controller.catalog.windowManager.buildFromXML(content)), this._window == null)
+    )
       return;
-    let r = this._window;
-    let a = this._window.findChildByName("txt_title");
-    let s = this._window.findChildByName("txt_description");
-    let o = this._window.findChildByName("txt_price_label");
+    let window = this._window;
+    let childByName = this._window.findChildByName("txt_title");
+    let childByName2 = this._window.findChildByName("txt_description");
+    let childByName3 = this._window.findChildByName("txt_price_label");
     let d = this._window.findChildByName("bmp_illustration");
     let c = this._window.findChildByName("quantity_input");
     let f = this._window.findChildByName("itemlist");
-    if (r?.title != null) {
-      r.title.text = this.getLocalization(this._offer.title);
+    if (window?.title != null) {
+      window.title.text = this.getLocalization(this._offer.title);
     }
-    if (a != null) {
-      a.text = this.getLocalization(this._offer.title);
+    if (childByName != null) {
+      childByName.text = this.getLocalization(this._offer.title);
     }
-    if (s != null) {
-      s.text = this.getLocalization(this._offer.description);
-      this.setLinkStyle(s);
+    if (childByName2 != null) {
+      childByName2.text = this.getLocalization(this._offer.description);
+      this.setLinkStyle(childByName2);
     }
-    if (o != null) {
-      o.text = this.getLocalization("targeted.offer.price.label");
+    if (childByName3 != null) {
+      childByName3.text = this.getLocalization("targeted.offer.price.label");
     }
     if (d != null) {
-      let b = this._controller.catalog.getProperty("image.library.url");
-      let _ = this.getPreviewImageOverride(this._offer);
+      let property = this._controller.catalog.getProperty("image.library.url");
+      let previewImageOverride = this.getPreviewImageOverride(this._offer);
       let u =
-        _.length > 0
-          ? _
+        previewImageOverride.length > 0
+          ? previewImageOverride
           : this._offer.imageUrl.length > 0
             ? this._offer.imageUrl
             : TargetedOfferDialogView.IMAGE_DEFAULT_URL;
-      d.assetUri = `${b}${u}`;
+      d.assetUri = `${property}${u}`;
     }
     let l = this._window.findChildByName("purchase_cost_box");
     if (l != null) {
@@ -51,16 +54,16 @@ var TargetedOfferDialogView = class TargetedOfferDialogView extends OfferView {
       c.text = String(this._quantity);
       c.addEventListener(WindowKeyboardEvent.WINDOW_EVENT_KEY_UP, this.onQuantityInputEvent);
     } else if (this._offer.purchaseLimit <= 1 && f != null) {
-      let b = this._window.findChildByName("cnt_quantity");
-      if (b != null) {
-        f.removeListItem(b);
+      let childByName = this._window.findChildByName("cnt_quantity");
+      if (childByName != null) {
+        f.removeListItem(childByName);
       }
     }
     this._timeLeftText = this.getLocalization("targeted.offer.timeleft", "");
     if (this._offer.expirationTime === 0 && f != null) {
-      let b = this._window.findChildByName("cnt_time_left");
-      if (b != null) {
-        f.removeListItem(b);
+      let childByName = this._window.findChildByName("cnt_time_left");
+      if (childByName != null) {
+        f.removeListItem(childByName);
       }
     } else this.startUpdateTimer();
     this._window.procedure = this.onInput;
@@ -69,39 +72,39 @@ var TargetedOfferDialogView = class TargetedOfferDialogView extends OfferView {
     this.updateButtonStates();
   }
   setTimeLeft(e) {
-    let t = this._window?.findChildByName("txt_time_left");
-    if (t == null || ((t.text = e), this._timeLeftText === "")) return;
+    let childByName = this._window?.findChildByName("txt_time_left");
+    if (childByName == null || ((childByName.text = e), this._timeLeftText === "")) return;
     let r = Math.max(this._timeLeftText.indexOf("%timeleft%"), 0);
-    let a = this._window?.findChildByName("txt_time_left_label_1");
-    let s = this._window?.findChildByName("txt_time_left_label_2");
-    if (a != null) {
-      a.text = this._timeLeftText.substring(0, Math.max(0, r - 1));
+    let childByName2 = this._window?.findChildByName("txt_time_left_label_1");
+    let childByName3 = this._window?.findChildByName("txt_time_left_label_2");
+    if (childByName2 != null) {
+      childByName2.text = this._timeLeftText.substring(0, Math.max(0, r - 1));
     }
-    if (s != null) {
-      s.text = this._timeLeftText.substring(r + 10);
+    if (childByName3 != null) {
+      childByName3.text = this._timeLeftText.substring(r + 10);
     }
   }
   updateButtonStates() {
     if (this._offer == null) return;
-    let e = this._window?.findChildByName("txt_status");
-    let t = this._window?.findChildByName("btn_buy");
-    let r = this._window?.findChildByName("cnt_quantity");
+    let childByName = this._window?.findChildByName("txt_status");
+    let childByName2 = this._window?.findChildByName("btn_buy");
+    let childByName3 = this._window?.findChildByName("cnt_quantity");
     let a = this._window?.findChildByName("btn_get_credits");
     let s = this._offer.checkPurseBalance(this._controller?.catalog.getPurse() ?? null, this._quantity);
-    if (e != null && s) {
-      e.text = "";
+    if (childByName != null && s) {
+      childByName.text = "";
     }
-    if (r != null) {
-      r.visible = this._offer.purchaseLimit > 1;
+    if (childByName3 != null) {
+      childByName3.visible = this._offer.purchaseLimit > 1;
     }
     if (a != null) {
       a.visible = !s;
     }
-    if (t != null) {
+    if (childByName2 != null) {
       if (s && this.isQuantityValid()) {
-        t.enable();
+        childByName2.enable();
       } else {
-        t.disable();
+        childByName2.disable();
       }
     }
     let o = this._window?.findChildByName("itemlist_buttonbar");
@@ -110,17 +113,17 @@ var TargetedOfferDialogView = class TargetedOfferDialogView extends OfferView {
   }
   updatePriceText() {
     if (this._offer == null) return;
-    let e = this._window?.findChildByName("txt_price_credits");
-    let t = this._window?.findChildByName("txt_price_activityPoints");
-    if (e != null) {
-      e.text = String(this._quantity * this._offer.priceInCredits);
+    let childByName = this._window?.findChildByName("txt_price_credits");
+    let childByName2 = this._window?.findChildByName("txt_price_activityPoints");
+    if (childByName != null) {
+      childByName.text = String(this._quantity * this._offer.priceInCredits);
     }
-    if (t != null) {
-      t.text = String(this._quantity * this._offer.priceInActivityPoints);
+    if (childByName2 != null) {
+      childByName2.text = String(this._quantity * this._offer.priceInActivityPoints);
     }
-    let r = this._window?.findChildByName("purchase_cost_box");
-    if (r != null) {
-      this._controller?.catalog.utils.showPriceInContainer(r, this._offer, this._quantity);
+    let childByName3 = this._window?.findChildByName("purchase_cost_box");
+    if (childByName3 != null) {
+      this._controller?.catalog.utils.showPriceInContainer(childByName3, this._offer, this._quantity);
     }
   }
   onInput = __name((e, t) => {
@@ -142,21 +145,21 @@ var TargetedOfferDialogView = class TargetedOfferDialogView extends OfferView {
     return this._quantity >= 1 && this._quantity <= this._offer.purchaseLimit;
   }
   onQuantityInputEvent = __name((e) => {
-    let t = e.target;
-    if (t == null || this._offer == null) return;
-    let r = Number.parseInt(t.text, 10);
-    if ((r === 0 && t.text !== "") || Number.isNaN(r) || r > 999 || r > this._offer.purchaseLimit) {
-      t.text = String(this._quantity);
+    let target = e.target;
+    if (target == null || this._offer == null) return;
+    let r = Number.parseInt(target.text, 10);
+    if ((r === 0 && target.text !== "") || Number.isNaN(r) || r > 999 || r > this._offer.purchaseLimit) {
+      target.text = String(this._quantity);
       return;
     }
     this._quantity = r;
     this.updatePriceText();
     this.updateButtonStates();
   }, "onQuantityInputEvent");
-  setLinkStyle(e) {
+  setLinkStyle(textWindow) {
     new FlashStyleSheet().setStyle("a:link", { textDecoration: "underline" });
   }
-  getPreviewImageOverride(e) {
-    return this._controller?.catalog.getProperty(`targeted.offer.override.preview_image.${e.id}`) ?? "";
+  getPreviewImageOverride(targetedOffer) {
+    return this._controller?.catalog.getProperty(`targeted.offer.override.preview_image.${targetedOffer.id}`) ?? "";
   }
 };

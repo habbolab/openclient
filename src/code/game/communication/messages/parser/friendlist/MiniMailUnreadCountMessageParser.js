@@ -9,8 +9,8 @@ var MiniMailUnreadCountMessageParser = class {
   flush() {
     return true;
   }
-  parse(e) {
-    this._unreadMessageCount = e.readInteger();
+  parse(wrapper) {
+    this._unreadMessageCount = wrapper.readInteger();
     return true;
   }
 };

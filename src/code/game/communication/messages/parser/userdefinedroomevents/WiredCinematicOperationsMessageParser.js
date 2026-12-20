@@ -15,18 +15,18 @@ var WiredCinematicOperationsMessageParser = class {
     this._r5b8281a0d92812 = [];
     return true;
   }
-  parse(e) {
-    this._roomId = e.readInteger();
-    let t = e.readInteger();
+  parse(wrapper) {
+    this._roomId = wrapper.readInteger();
+    let t = wrapper.readInteger();
     if (t < 0) return false;
     this._r5b8281a0d92812 = [];
-    for (let r = 0; r < t; r++) {
-      let a = e.readInteger();
-      let s = e.readInteger();
+    for (let i = 0; i < t; i++) {
+      let a = wrapper.readInteger();
+      let s = wrapper.readInteger();
       if (s < 0) return false;
       let o = [];
-      for (let c = 0; c < s; c++) o.push(e.readInteger());
-      let d = a === CinematicOperation._r09ec78b0dfbc01 ? e.readString() : null;
+      for (let j = 0; j < s; j++) o.push(wrapper.readInteger());
+      let d = a === CinematicOperation._r09ec78b0dfbc01 ? wrapper.readString() : null;
       this._r5b8281a0d92812.push(new CinematicOperation(a, o, d));
     }
     return true;

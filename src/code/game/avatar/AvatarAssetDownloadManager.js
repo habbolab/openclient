@@ -27,29 +27,29 @@ var AvatarAssetDownloadManager = class AvatarAssetDownloadManager extends EventD
   _missingMandatoryLibs = [AvatarAssetDownloadManager.LIB_BODY, AvatarAssetDownloadManager.LIB_ITEMS];
   _renderReadyListener = null;
   _maxConcurrentDownloads = 6;
-  constructor(e, t, r, a, s, o) {
+  constructor(manager, assets, mapUrl, libraryDownloadUrl, avatarStructure, libraryNameTemplate) {
     super();
-    this._manager = e;
-    this._assets = t;
-    this._avatarStructure = s;
-    this._libraryDownloadUrl = a;
-    this._mapUrl = r;
-    this._libraryNameTemplate = o;
-    if (a.includes("//rumba.sulake.com")) {
+    this._manager = manager;
+    this._assets = assets;
+    this._avatarStructure = avatarStructure;
+    this._libraryDownloadUrl = libraryDownloadUrl;
+    this._mapUrl = mapUrl;
+    this._libraryNameTemplate = libraryNameTemplate;
+    if (libraryDownloadUrl.includes("//rumba.sulake.com")) {
       this._maxConcurrentDownloads = 16;
     }
-    let d = getOptionalEvents(this._avatarStructure.renderManager);
-    if (d != null) {
+    let optionalEvents = getOptionalEvents(this._avatarStructure.renderManager);
+    if (optionalEvents != null) {
       this._renderReadyListener = this.purgeInitDownloadBuffer;
-      d.addEventListener?.("AVATAR_RENDER_READY", this._renderReadyListener);
+      optionalEvents.addEventListener?.("AVATAR_RENDER_READY", this._renderReadyListener);
     }
-    let c = new URLRequest(r);
-    let f = this._assets.getAssetByName("figuremap");
-    if (f == null) {
-      this._mapAssetLoader = this._assets.loadAssetFromFile("figuremap", c, "text/xml");
+    let urlRequest = new URLRequest(mapUrl);
+    let assetByName = this._assets.getAssetByName("figuremap");
+    if (assetByName == null) {
+      this._mapAssetLoader = this._assets.loadAssetFromFile("figuremap", urlRequest, "text/xml");
       this.addMapLoaderEventListeners();
     } else {
-      let b = toXmlElementForAvatarAssets(f.content);
+      let b = toXmlElementForAvatarAssets(assetByName.content);
       this.loadFigureMapData(b);
     }
     this._downloadShiftTimer = new Timer(AvatarAssetDownloadManager.DOWNLOAD_SHIFT_INTERVAL_MS, 1);
@@ -57,9 +57,9 @@ var AvatarAssetDownloadManager = class AvatarAssetDownloadManager extends EventD
   }
   dispose() {
     super.dispose();
-    let e = getOptionalEvents(this._avatarStructure.renderManager);
-    if (e != null && this._renderReadyListener != null) {
-      e.removeEventListener?.("AVATAR_RENDER_READY", this._renderReadyListener);
+    let optionalEvents = getOptionalEvents(this._avatarStructure.renderManager);
+    if (optionalEvents != null && this._renderReadyListener != null) {
+      optionalEvents.removeEventListener?.("AVATAR_RENDER_READY", this._renderReadyListener);
     }
     this._libraries.clear();
     this._librariesByFigurePart.clear();
@@ -102,8 +102,8 @@ var AvatarAssetDownloadManager = class AvatarAssetDownloadManager extends EventD
   }, "onConfigurationError");
   onConfigurationComplete = __name((e) => {
     if (this.disposed) return;
-    let t = e.target;
-    let r = toXmlElementForAvatarAssets(t?.assetLoader?.content);
+    let target = e.target;
+    let r = toXmlElementForAvatarAssets(target?.assetLoader?.content);
     this.loadFigureMapData(r);
   }, "onConfigurationComplete");
   loadFigureMapData(e) {
@@ -131,52 +131,52 @@ var AvatarAssetDownloadManager = class AvatarAssetDownloadManager extends EventD
   }, "purgeInitDownloadBuffer");
   generateMap(e) {
     for (let t of Array.from(e.getElementsByTagName("lib"))) {
-      let r = new AvatarAssetDownloadLibrary(
+      let avatarAssetDownloadLibrary = new AvatarAssetDownloadLibrary(
         t.getAttribute("id") ?? "",
         t.getAttribute("revision") ?? "",
         this._libraryDownloadUrl,
         this._assets,
         this._libraryNameTemplate,
       );
-      r.addEventListener(FlashEvent.COMPLETE, this.libraryComplete);
-      this._libraries.set(r.libraryName, r);
+      avatarAssetDownloadLibrary.addEventListener(FlashEvent.COMPLETE, this.libraryComplete);
+      this._libraries.set(avatarAssetDownloadLibrary.libraryName, avatarAssetDownloadLibrary);
       for (let a of Array.from(t.getElementsByTagName("part"))) {
         let s = `${a.getAttribute("type") ?? ""}:${a.getAttribute("id") ?? ""}`;
         let o = this._librariesByFigurePart.get(s) ?? [];
-        o.push(r);
+        o.push(avatarAssetDownloadLibrary);
         this._librariesByFigurePart.set(s, o);
       }
     }
   }
-  isReady(e) {
+  isReady(avatarFigureContainer) {
     return !this._mapReady || !readIsReadyFlag(this._avatarStructure.renderManager)
       ? false
-      : this.getLibsToDownload(e).length === 0;
+      : this.getLibsToDownload(avatarFigureContainer).length === 0;
   }
-  loadFigureSetData(e, t) {
+  loadFigureSetData(avatarFigureContainer, unknownIHabboAvatar1) {
     if (!this._mapReady || !readIsReadyFlag(this._avatarStructure.renderManager)) {
-      this._initDownloadBuffer.push([e, t]);
+      this._initDownloadBuffer.push([avatarFigureContainer, unknownIHabboAvatar1]);
       return;
     }
-    let r = e.getFigureString();
-    let a = this.getLibsToDownload(e);
-    if (a.length > 0) {
-      if (t != null && !t.disposed) {
-        let s = this._listeners.get(r) ?? [];
-        s.push(t);
-        this._listeners.set(r, s);
+    let figureString = avatarFigureContainer.getFigureString();
+    let libsToDownload = this.getLibsToDownload(avatarFigureContainer);
+    if (libsToDownload.length > 0) {
+      if (unknownIHabboAvatar1 != null && !unknownIHabboAvatar1.disposed) {
+        let s = this._listeners.get(figureString) ?? [];
+        s.push(unknownIHabboAvatar1);
+        this._listeners.set(figureString, s);
       }
-      this._incompleteFigures.set(r, a);
-      for (let s of a) this.addToQueue(s);
+      this._incompleteFigures.set(figureString, libsToDownload);
+      for (let s of libsToDownload) this.addToQueue(s);
       this._downloadShiftTimer.start();
-    } else if (t != null && !t.disposed) {
-      t.avatarImageReady(r);
+    } else if (unknownIHabboAvatar1 != null && !unknownIHabboAvatar1.disposed) {
+      unknownIHabboAvatar1.avatarImageReady(figureString);
     }
   }
   libraryComplete = __name((e) => {
     if (this.disposed) return;
-    let t = e.target;
-    if (t == null) return;
+    let target = e.target;
+    if (target == null) return;
     let r = [];
     for (let [s, o] of this._incompleteFigures.entries())
       if (o.every((c) => c.isReady)) {
@@ -188,33 +188,33 @@ var AvatarAssetDownloadManager = class AvatarAssetDownloadManager extends EventD
         this._listeners.delete(s);
       }
     for (let s of r) this._incompleteFigures.delete(s);
-    let a = this._missingMandatoryLibs.indexOf(t.libraryName);
-    if (a !== -1) {
-      this._missingMandatoryLibs.splice(a, 1);
+    let index = this._missingMandatoryLibs.indexOf(target.libraryName);
+    if (index !== -1) {
+      this._missingMandatoryLibs.splice(index, 1);
       if (this._missingMandatoryLibs.length === 0 && this._manager != null && typeof this._manager == "object") {
         this._manager.onMandatoryLibrariesReady?.call(this._manager);
       }
     }
-    this._currentDownloads = this._currentDownloads.filter((s) => s.libraryName !== t.libraryName);
+    this._currentDownloads = this._currentDownloads.filter((s) => s.libraryName !== target.libraryName);
     if (r.length > 0) {
-      this.dispatchEvent(new LibraryLoadedEvent(AvatarAssetDownloadManager.LIBRARY_LOADED, t.libraryName));
+      this.dispatchEvent(new LibraryLoadedEvent(AvatarAssetDownloadManager.LIBRARY_LOADED, target.libraryName));
     }
     this._downloadShiftTimer.start();
   }, "libraryComplete");
   isMissingMandatoryLibs() {
     return this._missingMandatoryLibs.length > 0;
   }
-  getLibsToDownload(e) {
+  getLibsToDownload(avatarFigureContainer) {
     let t = [];
-    let r = this._avatarStructure.figureData;
-    if (r == null) return t;
-    for (let a of e.getPartTypeIds()) {
-      let s = r.getSetType(a);
-      if (s == null) continue;
-      let o = e.getPartSetId(a);
-      let d = s.getPartSet(o);
-      if (d != null)
-        for (let c of d.parts) {
+    let figureData = this._avatarStructure.figureData;
+    if (figureData == null) return t;
+    for (let a of avatarFigureContainer.getPartTypeIds()) {
+      let setType = figureData.getSetType(a);
+      if (setType == null) continue;
+      let partSetId = avatarFigureContainer.getPartSetId(a);
+      let partSet = setType.getPartSet(partSetId);
+      if (partSet != null)
+        for (let c of partSet.parts) {
           let f = `${c.type}:${c.id}`;
           for (let l of this._librariesByFigurePart.get(f) ?? [])
             if (!l.isReady && !t.includes(l)) {
@@ -233,9 +233,13 @@ var AvatarAssetDownloadManager = class AvatarAssetDownloadManager extends EventD
       }
     }
   }
-  addToQueue(e) {
-    if (!e.isReady && !this._pendingDownloadQueue.includes(e) && !this._currentDownloads.includes(e)) {
-      this._pendingDownloadQueue.push(e);
+  addToQueue(avatarAssetDownloadLibrary) {
+    if (
+      !avatarAssetDownloadLibrary.isReady &&
+      !this._pendingDownloadQueue.includes(avatarAssetDownloadLibrary) &&
+      !this._currentDownloads.includes(avatarAssetDownloadLibrary)
+    ) {
+      this._pendingDownloadQueue.push(avatarAssetDownloadLibrary);
     }
   }
   onNextDownloadTimeout = __name((e = null) => {

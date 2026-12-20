@@ -7,8 +7,8 @@ var Game2StageLoadMessageParser = class {
     this._gameType = -1;
     return true;
   }
-  parse(e) {
-    this._gameType = e.readInteger();
+  parse(wrapper) {
+    this._gameType = wrapper.readInteger();
     return true;
   }
   get gameType() {

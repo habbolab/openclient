@@ -18,8 +18,8 @@ var RoomObjectCacheItem = class {
   get objectId() {
     return this._objectId;
   }
-  set objectId(e) {
-    this._objectId = e;
+  set objectId(objectId) {
+    this._objectId = objectId;
   }
   dispose() {
     this._location?.dispose();

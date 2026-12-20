@@ -2,10 +2,10 @@ function createGpuUploadCubeTextureResource(i) {
   return {
     type: "cube",
     upload(e, t, r) {
-      let a = e.faces;
+      let faces = e.faces;
       for (let s = 0; s < gpuCubeFaceOrder.length; s++) {
         let o = gpuCubeFaceOrder[s];
-        let d = a[o];
+        let d = faces[o];
         (i[d.uploadMethodId] || i.image).upload(d, t, r, s);
       }
     },

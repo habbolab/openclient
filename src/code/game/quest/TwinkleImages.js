@@ -1,9 +1,9 @@
 var TwinkleImages = class TwinkleImages {
-  constructor(e) {
-    this._questEngine = e;
+  constructor(questEngine) {
+    this._questEngine = questEngine;
     if (this._questEngine != null)
-      for (let t = 1; t <= TwinkleImages.IMAGE_COUNT; t++)
-        this._questEngine.windowManager.resourceManager?.retrieveAsset(TwinkleImages.getImageUri(t), null);
+      for (let i = 1; i <= TwinkleImages.IMAGE_COUNT; i++)
+        this._questEngine.windowManager.resourceManager?.retrieveAsset(TwinkleImages.getImageUri(i), null);
   }
   static {
     __name(this, "TwinkleImages");
@@ -11,10 +11,10 @@ var TwinkleImages = class TwinkleImages {
   static IMAGE_COUNT = 6;
   getImage(e) {
     if (this._questEngine != null) {
-      let t = this._questEngine.windowManager.assets.getAssetByName(
+      let assetByName = this._questEngine.windowManager.assets.getAssetByName(
         this._questEngine.interpolate(TwinkleImages.getImageUri(e)),
       );
-      if (t instanceof BitmapDataAsset) return t.content;
+      if (assetByName instanceof BitmapDataAsset) return assetByName.content;
     }
     return null;
   }

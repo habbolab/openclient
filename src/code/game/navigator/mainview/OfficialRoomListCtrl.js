@@ -1,6 +1,6 @@
 var OfficialRoomListCtrl = class {
-  constructor(e) {
-    this._navigator = e;
+  constructor(navigator) {
+    this._navigator = navigator;
     this._promotedRoomsListCtrl = new PromotedRoomsListCtrl(this._navigator);
   }
   static {
@@ -13,8 +13,8 @@ var OfficialRoomListCtrl = class {
     this._promotedRoomsListCtrl.dispose();
     this._navigator = null;
   }
-  set content(e) {
-    this._content = e;
+  set content(content) {
+    this._content = content;
     this._list = this._content?.findChildByName("item_list_official");
   }
   get content() {
@@ -22,22 +22,22 @@ var OfficialRoomListCtrl = class {
   }
   refresh() {
     if (this._navigator?.data.officialRooms == null || this._list == null) return;
-    let e = this.getVisibleEntries();
+    let visibleEntries = this.getVisibleEntries();
     this._list.autoArrangeItems = false;
     this.refreshPromotedRooms();
     for (let t = 0; ; t++) {
       let r = t % 2 !== 0;
       let a = this._list.getListItemAt(t + 1);
-      if (t < e.length) this.refreshEntry(true, r, a, e[t]);
+      if (t < visibleEntries.length) this.refreshEntry(true, r, a, visibleEntries[t]);
       else if (this.refreshEntry(false, r, a, null)) break;
     }
     this._list.autoArrangeItems = true;
   }
   getVisibleEntries() {
-    let e = this._navigator?.data.officialRooms?.entries ?? [];
+    let entries = this._navigator?.data.officialRooms?.entries ?? [];
     let t = [];
     let r = 0;
-    for (let a of e)
+    for (let a of entries)
       if (a.folderId > 0) {
         if (a.folderId === r) {
           t.push(a);
@@ -48,16 +48,16 @@ var OfficialRoomListCtrl = class {
       }
     return t;
   }
-  refreshEntry(e, t, r, a) {
-    let s = this._navigator?.officialRoomEntryManager;
+  refreshEntry(e, t, r, officialRoomEntryData) {
+    let officialRoomEntryManager = this._navigator?.officialRoomEntryManager;
     let o = r;
     if (o == null) {
-      if (!e || s == null) return true;
-      o = s.createEntry(t);
+      if (!e || officialRoomEntryManager == null) return true;
+      o = officialRoomEntryManager.createEntry(t);
       this._list?.addListItem(o);
     }
-    if (s != null && a != null) {
-      s.refreshEntry(o, e, a);
+    if (officialRoomEntryManager != null && officialRoomEntryData != null) {
+      officialRoomEntryManager.refreshEntry(o, e, officialRoomEntryData);
     }
     return false;
   }

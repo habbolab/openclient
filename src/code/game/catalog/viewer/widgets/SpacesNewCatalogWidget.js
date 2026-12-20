@@ -8,14 +8,14 @@ var SpacesNewCatalogWidget = class extends ItemGridCatalogWidget {
   _selectedOfferIndexes = [0, 0, 0];
   _tabs = null;
   _categories = ["group.walls", "group.floors", "group.views"];
-  constructor(e, t, r) {
-    super(e, t, r);
+  constructor(e, sessionDataManager, r) {
+    super(e, sessionDataManager, r);
   }
   dispose() {
     this.events?.removeEventListener?.(CatalogWidgetEventEnum.WIDGETS_INITIALIZED, this.onWidgetsInitialized);
     if (this._tabs != null)
-      for (let e = 0; e < this._tabs.numSelectables; e++)
-        this._tabs.getSelectableAt(e)?.removeEventListener(WindowEvent.WINDOW_EVENT_SELECTED, this.onSelectGroup);
+      for (let i = 0; i < this._tabs.numSelectables; i++)
+        this._tabs.getSelectableAt(i)?.removeEventListener(WindowEvent.WINDOW_EVENT_SELECTED, this.onSelectGroup);
     for (let e of this._offerGroups) for (let t of e) t.dispose();
     this._offerGroups = [];
     this._tabs = null;
@@ -27,19 +27,19 @@ var SpacesNewCatalogWidget = class extends ItemGridCatalogWidget {
     this.events?.addEventListener?.(CatalogWidgetEventEnum.WIDGETS_INITIALIZED, this.onWidgetsInitialized);
     this._tabs = this.window?.findChildByName("groups");
     if (this._tabs != null)
-      for (let e = 0; e < this._tabs.numSelectables; e++)
-        this._tabs.getSelectableAt(e)?.addEventListener(WindowEvent.WINDOW_EVENT_SELECTED, this.onSelectGroup);
+      for (let i = 0; i < this._tabs.numSelectables; i++)
+        this._tabs.getSelectableAt(i)?.addEventListener(WindowEvent.WINDOW_EVENT_SELECTED, this.onSelectGroup);
     this.switchCategory(this._categories[this._selectedGroup]);
     this.updateRoomPreview();
     return true;
   }
-  select(e, t) {
-    if (e == null) return;
-    super.select(e, false);
-    let r = e.offer;
-    if (r != null) {
-      this.events?.dispatchEvent?.(new SetExtraPurchaseParameterEvent(r.product?.extraParam ?? ""));
-      this._selectedOfferIndexes[this._selectedGroup] = this._offerGroups[this._selectedGroup].indexOf(r);
+  select(productGridItem, t) {
+    if (productGridItem == null) return;
+    super.select(productGridItem, false);
+    let offer = productGridItem.offer;
+    if (offer != null) {
+      this.events?.dispatchEvent?.(new SetExtraPurchaseParameterEvent(offer.product?.extraParam ?? ""));
+      this._selectedOfferIndexes[this._selectedGroup] = this._offerGroups[this._selectedGroup].indexOf(offer);
       this.updateRoomPreview();
     }
   }
@@ -51,9 +51,9 @@ var SpacesNewCatalogWidget = class extends ItemGridCatalogWidget {
     }
   }, "onWidgetsInitialized");
   onSelectGroup = __name((e) => {
-    let t = e.target;
-    if (t != null) {
-      this.switchCategory(t.name);
+    let target = e.target;
+    if (target != null) {
+      this.switchCategory(target.name);
     }
   }, "onSelectGroup");
   selectIndex(e) {
@@ -76,16 +76,17 @@ var SpacesNewCatalogWidget = class extends ItemGridCatalogWidget {
     this._offerGroups = [[], [], []];
     for (let e of this.page?.offers ?? []) {
       if (e.pricingModel !== "pricing_model_single" && e.pricingModel !== "pricing_model_multi") continue;
-      let t = e.product;
+      let product = e.product;
       if (
-        t == null ||
-        (t.productType !== ProductTypeEnum.PRODUCT_TYPE_ITEM && t.productType !== ProductTypeEnum.PRODUCT_TYPE_STUFF)
+        product == null ||
+        (product.productType !== ProductTypeEnum.PRODUCT_TYPE_ITEM &&
+          product.productType !== ProductTypeEnum.PRODUCT_TYPE_STUFF)
       )
         continue;
-      let r = t.furnitureData?.className ?? "";
-      let a = this._groupNames.indexOf(r);
-      if (a !== -1) {
-        this._offerGroups[a].push(e);
+      let className = product.furnitureData?.className ?? "";
+      let index = this._groupNames.indexOf(className);
+      if (index !== -1) {
+        this._offerGroups[index].push(e);
       }
     }
     this.page?.replaceOffers([], false);
@@ -93,15 +94,15 @@ var SpacesNewCatalogWidget = class extends ItemGridCatalogWidget {
   }
   switchCategory(e) {
     if (this.disposed || this._tabs == null) return;
-    let t = this._tabs.getSelectableByName(e);
-    if (t != null) {
-      this._tabs.setSelected(t);
+    let selectableByName = this._tabs.getSelectableByName(e);
+    if (selectableByName != null) {
+      this._tabs.setSelected(selectableByName);
     }
-    let r = this._categories.indexOf(e);
-    if (r < 0) return;
+    let index = this._categories.indexOf(e);
+    if (index < 0) return;
     this._selectedGridItem?.deactivate();
     this._selectedGridItem = null;
-    this._selectedGroup = r;
+    this._selectedGroup = index;
     this._itemColors = {};
     this._itemGrid?.destroyGridItems();
     let a = this._offerGroups[this._selectedGroup] ?? [];

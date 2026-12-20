@@ -13,9 +13,9 @@ var LtdRaffleResultMessageEventParser = class LtdRaffleResultMessageEventParser 
     this.resultCode = 0;
     return true;
   }
-  parse(e) {
-    this.className = e.readString();
-    this.resultCode = e.readByte();
+  parse(wrapper) {
+    this.className = wrapper.readString();
+    this.resultCode = wrapper.readByte();
     return true;
   }
   get hasWon() {

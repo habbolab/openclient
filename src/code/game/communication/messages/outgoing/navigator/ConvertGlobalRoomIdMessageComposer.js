@@ -2,8 +2,8 @@ var ConvertGlobalRoomIdMessageComposer = class {
   static {
     __name(this, "ConvertGlobalRoomIdMessageComposer");
   }
-  constructor(e) {
-    this._flatId = e;
+  constructor(flatId) {
+    this._flatId = flatId;
   }
   get disposed() {
     return false;

@@ -2,9 +2,9 @@ var ShoutMessageComposer = class {
   static {
     __name(this, "ShoutMessageComposer");
   }
-  constructor(e, t = 0) {
-    this._text = e;
-    this._styleId = t;
+  constructor(text, styleId = 0) {
+    this._text = text;
+    this._styleId = styleId;
   }
   getMessageArray() {
     return [this._text, this._styleId];

@@ -17,8 +17,8 @@ var initApplicationInitHook = __esm(() => {
     static {
       __name(this, "RendererInitHook");
     }
-    constructor(e) {
-      this._renderer = e;
+    constructor(renderer) {
+      this._renderer = renderer;
     }
     init() {}
     destroy() {

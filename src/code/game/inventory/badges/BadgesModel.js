@@ -1,9 +1,9 @@
 var BadgesModel = class BadgesModel {
-  constructor(e, t, r, a) {
-    this._controller = e;
-    this._windowManager = t;
-    this._communication = r;
-    this._assets = a;
+  constructor(controller, windowManager, communication, assets) {
+    this._controller = controller;
+    this._windowManager = windowManager;
+    this._communication = communication;
+    this._assets = assets;
     this._view = new BadgesView(this, this._windowManager, this._assets);
     this.initBadgeWindowAsset();
   }
@@ -60,90 +60,96 @@ var BadgesModel = class BadgesModel {
   updateBadgeList(e) {
     this.initBadges(e);
   }
-  initBadges(e) {
+  initBadges(map) {
     this.resetBadges();
     this._badges = [];
     this._activeBadges = [];
     this._activatedBadges = new HabboMap();
-    for (let t of e.getKeys()) {
-      let r = e.getValue(t) ?? null;
-      if (r == null) continue;
-      if (r.badgeId > 0) {
-        this._activatedBadges.add(t, r.badgeId);
+    for (let t of map.getKeys()) {
+      let value = map.getValue(t) ?? null;
+      if (value == null) continue;
+      if (value.badgeId > 0) {
+        this._activatedBadges.add(t, value.badgeId);
       }
-      let a = this._controller?.unseenItemTracker.isUnseen(UnseenItemCategoryEnum.BADGE, r.badgeId) ?? false;
-      let s = this.controller.localization?.getBadgeName(t) ?? t;
-      let o = this.controller.localization?.getBadgeDesc(t) ?? "";
-      let d = new Badge(this, t, s, o, a, r.ownerCount, r.badgeRarityId);
+      let a = this._controller?.unseenItemTracker.isUnseen(UnseenItemCategoryEnum.BADGE, value.badgeId) ?? false;
+      let badgeName = this.controller.localization?.getBadgeName(t) ?? t;
+      let badgeDesc = this.controller.localization?.getBadgeDesc(t) ?? "";
+      let badge = new Badge(this, t, badgeName, badgeDesc, a, value.ownerCount, value.badgeRarityId);
       if (a) {
-        this._badges.unshift(d);
+        this._badges.unshift(badge);
       } else {
-        this._badges.push(d);
+        this._badges.push(badge);
       }
     }
     this.refreshAvailableRareBadgeRarityIds();
   }
-  updateBadgeData(e, t) {
-    if (e != null) {
-      this.updateBadge(e.badgeCode, t, e.badgeId, e.ownerCount, e.badgeRarityId);
+  updateBadgeData(badgeInventoryData, t) {
+    if (badgeInventoryData != null) {
+      this.updateBadge(
+        badgeInventoryData.badgeCode,
+        t,
+        badgeInventoryData.badgeId,
+        badgeInventoryData.ownerCount,
+        badgeInventoryData.badgeRarityId,
+      );
     }
   }
   updateBadge(e, t, r = 0, a = 0, s = BadgeRarity.COMMON) {
     if (r > 0 && !this._activatedBadges?.hasKey(e)) {
       this._activatedBadges?.add(e, r);
     }
-    let o = this.getBadge(e);
-    if (o != null) {
-      o.updateMetadata(a, s);
-      if (o.isInUse !== t) {
+    let badge = this.getBadge(e);
+    if (badge != null) {
+      badge.updateMetadata(a, s);
+      if (badge.isInUse !== t) {
         if (t) {
-          this.startWearingBadge(o);
+          this.startWearingBadge(badge);
         } else {
-          this.stopWearingBadge(o);
+          this.stopWearingBadge(badge);
         }
       }
       this.refreshAvailableRareBadgeRarityIds();
       return;
     }
     let d = this._controller?.unseenItemTracker.isUnseen(UnseenItemCategoryEnum.BADGE, r) ?? false;
-    let c = this.controller.localization?.getBadgeName(e) ?? e;
-    let f = this.controller.localization?.getBadgeDesc(e) ?? "";
-    let l = new Badge(this, e, c, f, d, a, s);
+    let badgeName = this.controller.localization?.getBadgeName(e) ?? e;
+    let badgeDesc = this.controller.localization?.getBadgeDesc(e) ?? "";
+    let badge2 = new Badge(this, e, badgeName, badgeDesc, d, a, s);
     if (d) {
-      this._badges.unshift(l);
+      this._badges.unshift(badge2);
     } else {
-      this._badges.push(l);
+      this._badges.push(badge2);
     }
     if (t) {
-      this.startWearingBadge(l);
+      this.startWearingBadge(badge2);
     }
     this.refreshAvailableRareBadgeRarityIds();
   }
   removeBadge(e) {
-    let t = this._badges.findIndex((r) => r.badgeId === e);
-    if (t >= 0) {
-      let r = this._badges[t];
-      this._badges.splice(t, 1);
+    let index = this._badges.findIndex((r) => r.badgeId === e);
+    if (index >= 0) {
+      let r = this._badges[index];
+      this._badges.splice(index, 1);
       this.stopWearingBadge(r);
       this.refreshAvailableRareBadgeRarityIds();
       this.updateView();
     }
   }
   toggleBadgeWearing(e) {
-    let t = this.getBadge(e);
-    if (t != null) {
-      if (t.isInUse) {
-        this.stopWearingBadge(t);
+    let badge = this.getBadge(e);
+    if (badge != null) {
+      if (badge.isInUse) {
+        this.stopWearingBadge(badge);
       } else {
-        this.startWearingBadge(t);
+        this.startWearingBadge(badge);
       }
       this.saveBadgeSelection();
     }
   }
   saveBadgeSelection() {
-    let e = new SetActivatedBadgesComposer();
-    for (let t of this.getBadges(BadgesModel.BADGES_ACTIVE)) e.addActivatedBadge(t.badgeId);
-    this._communication?.connection.send(e);
+    let setActivatedBadgesComposer = new SetActivatedBadgesComposer();
+    for (let t of this.getBadges(BadgesModel.BADGES_ACTIVE)) setActivatedBadgesComposer.addActivatedBadge(t.badgeId);
+    this._communication?.connection.send(setActivatedBadgesComposer);
   }
   setBadgeSelected(e) {
     for (let t of this._badges) t.isSelected = t.badgeId === e;
@@ -152,15 +158,15 @@ var BadgesModel = class BadgesModel {
   forceSelection() {
     let e = this.getSelectedBadge();
     if (e != null) return;
-    let t = this.getBadges(BadgesModel.BADGES_INACTIVE);
-    if (t.length > 0) {
-      e = t[0];
+    let badges = this.getBadges(BadgesModel.BADGES_INACTIVE);
+    if (badges.length > 0) {
+      e = badges[0];
       this.setBadgeSelected(e.badgeId);
       return;
     }
-    let r = this.getBadges(BadgesModel.BADGES_ACTIVE);
-    if (r.length > 0) {
-      e = r[0];
+    let badges2 = this.getBadges(BadgesModel.BADGES_ACTIVE);
+    if (badges2.length > 0) {
+      e = badges2[0];
       this.setBadgeSelected(e.badgeId);
     }
   }
@@ -187,8 +193,8 @@ var BadgesModel = class BadgesModel {
     return this.getItemInIndex(e, BadgesModel.BADGES_INACTIVE);
   }
   getItemInIndex(e, t = BadgesModel.BADGES_ALL) {
-    let r = this.getBadges(t);
-    return e < 0 || e >= r.length ? null : (r[e] ?? null);
+    let badges = this.getBadges(t);
+    return e < 0 || e >= badges.length ? null : (badges[e] ?? null);
   }
   getWindowContainer() {
     return this._view?.getWindowContainer() ?? null;
@@ -233,20 +239,20 @@ var BadgesModel = class BadgesModel {
     for (let e of this._badges) e.isSelected = false;
   }
   initBadgeWindowAsset() {
-    let t = this._assets?.getAssetByName("inventory_thumb_xml");
-    if (Badge._badgeItemTemplate == null && t?.content != null) {
-      Badge._badgeItemTemplate = this._windowManager?.buildFromXML(t.content);
+    let assetByName = this._assets?.getAssetByName("inventory_thumb_xml");
+    if (Badge._badgeItemTemplate == null && assetByName?.content != null) {
+      Badge._badgeItemTemplate = this._windowManager?.buildFromXML(assetByName.content);
     }
   }
-  startWearingBadge(e) {
-    this._activeBadges.push(e);
-    e.isInUse = true;
+  startWearingBadge(badge) {
+    this._activeBadges.push(badge);
+    badge.isInUse = true;
   }
-  stopWearingBadge(e) {
-    let t = this._activeBadges.indexOf(e);
-    if (t >= 0) {
-      this._activeBadges.splice(t, 1);
-      e.isInUse = false;
+  stopWearingBadge(badge) {
+    let index = this._activeBadges.indexOf(badge);
+    if (index >= 0) {
+      this._activeBadges.splice(index, 1);
+      badge.isInUse = false;
     }
   }
   resetBadges() {

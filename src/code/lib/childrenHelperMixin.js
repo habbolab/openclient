@@ -19,15 +19,15 @@ var initChildrenHelperMixin = __esm(() => {
           }
         }
         removeItems(this.children, i, t);
-        let s = this.renderGroup || this.parentRenderGroup;
-        if (s) {
-          s.removeChildren(a);
+        let renderGroup = this.renderGroup || this.parentRenderGroup;
+        if (renderGroup) {
+          renderGroup.removeChildren(a);
         }
-        for (let o = 0; o < a.length; ++o) {
-          let d = a[o];
+        for (let i = 0; i < a.length; ++i) {
+          let d = a[i];
           d.parentRenderLayer?.detach(d);
-          this.emit("childRemoved", d, this, o);
-          a[o].emit("removed", this);
+          this.emit("childRemoved", d, this, i);
+          a[i].emit("removed", this);
         }
         if (a.length > 0) {
           this._didViewChangeTick++;
@@ -51,9 +51,9 @@ var initChildrenHelperMixin = __esm(() => {
       this.addChildAt(i, e);
     },
     getChildIndex(i) {
-      let e = this.children.indexOf(i);
-      if (e === -1) throw new Error("The supplied Container must be a child of the caller");
-      return e;
+      let index = this.children.indexOf(i);
+      if (index === -1) throw new Error("The supplied Container must be a child of the caller");
+      return index;
     },
     addChildAt(i, e) {
       if (!this.allowChildren) {
@@ -64,10 +64,10 @@ var initChildrenHelperMixin = __esm(() => {
         throw new Error(`${i}addChildAt: The index ${e} supplied is out of bounds ${t.length}`);
       let r = i.parent === this;
       if (i.parent) {
-        let s = i.parent.children.indexOf(i);
+        let index = i.parent.children.indexOf(i);
         if (r) {
-          if (s === e) return i;
-          i.parent.children.splice(s, 1);
+          if (index === e) return i;
+          i.parent.children.splice(index, 1);
         } else i.removeFromParent();
       }
       if (e === t.length) {
@@ -75,29 +75,29 @@ var initChildrenHelperMixin = __esm(() => {
       } else {
         t.splice(e, 0, i);
       }
-      let a = this.renderGroup || this.parentRenderGroup;
+      let renderGroup = this.renderGroup || this.parentRenderGroup;
       if (this.sortableChildren) {
         this.sortDirty = true;
       }
       return r
-        ? (a && (a.structureDidChange = true), i)
+        ? (renderGroup && (renderGroup.structureDidChange = true), i)
         : ((i.parent = this),
           (i.didChange = true),
           (i._updateFlags = 15),
-          a && a.addChild(i),
+          renderGroup && renderGroup.addChild(i),
           this.emit("childAdded", i, this, e),
           i.emit("added", this),
           i);
     },
     swapChildren(i, e) {
       if (i === e) return;
-      let t = this.getChildIndex(i);
-      let r = this.getChildIndex(e);
-      this.children[t] = e;
-      this.children[r] = i;
-      let a = this.renderGroup || this.parentRenderGroup;
-      if (a) {
-        a.structureDidChange = true;
+      let childIndex = this.getChildIndex(i);
+      let childIndex2 = this.getChildIndex(e);
+      this.children[childIndex] = e;
+      this.children[childIndex2] = i;
+      let renderGroup = this.renderGroup || this.parentRenderGroup;
+      if (renderGroup) {
+        renderGroup.structureDidChange = true;
       }
       this._didContainerChangeTick++;
     },

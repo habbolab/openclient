@@ -1,8 +1,8 @@
 var RoomObjectModelDataUpdateMessage = class extends RoomObjectUpdateMessage {
-  constructor(t, r) {
+  constructor(numberKey, numberValue) {
     super(null, null);
-    this._numberKey = t;
-    this._numberValue = r;
+    this._numberKey = numberKey;
+    this._numberValue = numberValue;
   }
   static {
     __name(this, "RoomObjectModelDataUpdateMessage");

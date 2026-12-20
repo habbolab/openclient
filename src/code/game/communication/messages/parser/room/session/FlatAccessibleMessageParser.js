@@ -14,9 +14,9 @@ var FlatAccessibleMessageParser = class {
     this._userName = null;
     return true;
   }
-  parse(e) {
-    this._flatId = e.readInteger();
-    this._userName = e.readString();
+  parse(wrapper) {
+    this._flatId = wrapper.readInteger();
+    this._userName = wrapper.readString();
     return true;
   }
 };

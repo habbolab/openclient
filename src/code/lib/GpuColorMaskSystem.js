@@ -7,14 +7,14 @@ var initGpuColorMaskSystem = __esm(() => {
     static {
       __name(this, "GpuColorMaskSystem");
     }
-    constructor(e) {
+    constructor(renderer) {
       this._colorMaskCache = 15;
-      this._renderer = e;
+      this._renderer = renderer;
     }
-    setMask(e) {
-      if (this._colorMaskCache !== e) {
-        this._colorMaskCache = e;
-        this._renderer.pipeline.setColorMask(e);
+    setMask(colorMaskCache) {
+      if (this._colorMaskCache !== colorMaskCache) {
+        this._colorMaskCache = colorMaskCache;
+        this._renderer.pipeline.setColorMask(colorMaskCache);
       }
     }
     destroy() {

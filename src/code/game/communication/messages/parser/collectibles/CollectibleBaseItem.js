@@ -9,17 +9,17 @@ var CollectibleBaseItem = class {
   _figureSetIds;
   _productCode;
   _rarity;
-  constructor(e) {
-    this._productTypeId = e.readShort();
-    this._itemTypeId = e.readString();
-    this._score = e.readInteger();
-    this.readAdditionalParams(e);
-    this._petFigureString = e.readString();
+  constructor(wrapper) {
+    this._productTypeId = wrapper.readShort();
+    this._itemTypeId = wrapper.readString();
+    this._score = wrapper.readInteger();
+    this.readAdditionalParams(wrapper);
+    this._petFigureString = wrapper.readString();
     this._figureSetIds = [];
-    let t = e.readInteger();
-    for (let r = 0; r < t; r++) this._figureSetIds.push(e.readInteger());
-    this._productCode = e.readString();
-    this._rarity = e.readString();
+    let count = wrapper.readInteger();
+    for (let i = 0; i < count; i++) this._figureSetIds.push(wrapper.readInteger());
+    this._productCode = wrapper.readString();
+    this._rarity = wrapper.readString();
   }
   get productTypeId() {
     return this._productTypeId;
@@ -42,5 +42,5 @@ var CollectibleBaseItem = class {
   get rarity() {
     return this._rarity;
   }
-  readAdditionalParams(e) {}
+  readAdditionalParams(wrapper) {}
 };

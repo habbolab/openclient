@@ -1,9 +1,9 @@
 var OpenRoomTool = class {
-  constructor(e, t, r, a) {
-    this._frame = e;
-    this._main = t;
-    this._roomId = a;
-    r.procedure = this.onClick;
+  constructor(frame, main, windowModel, roomId) {
+    this._frame = frame;
+    this._main = main;
+    this._roomId = roomId;
+    windowModel.procedure = this.onClick;
   }
   static {
     __name(this, "OpenRoomTool");

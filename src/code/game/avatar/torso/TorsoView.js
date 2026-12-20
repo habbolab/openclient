@@ -2,8 +2,8 @@ var TorsoView = class extends CategoryBaseView {
   static {
     __name(this, "TorsoView");
   }
-  constructor(e) {
-    super(e);
+  constructor(torsoModel) {
+    super(torsoModel);
   }
   init() {
     if (this._window == null) {
@@ -18,9 +18,13 @@ var TorsoView = class extends CategoryBaseView {
       this._model.switchCategory(AvatarFigurePartType.CHEST);
     }
   }
-  switchCategory(e) {
+  switchCategory(currentCategoryId) {
     if (!(this._window == null || this._window.disposed)) {
-      switch (((e = e === "" ? this._currentCategoryId : e), this.inactivateTab(this._currentTabName), e)) {
+      switch (
+        ((currentCategoryId = currentCategoryId === "" ? this._currentCategoryId : currentCategoryId),
+        this.inactivateTab(this._currentTabName),
+        currentCategoryId)
+      ) {
         case AvatarFigurePartType.CHEST:
           this._currentTabName = "tab_shirt";
           break;
@@ -34,9 +38,9 @@ var TorsoView = class extends CategoryBaseView {
           this._currentTabName = "tab_accessories";
           break;
         default:
-          throw new Error(`[TorsoView] Unknown item category: "${e}"`);
+          throw new Error(`[TorsoView] Unknown item category: "${currentCategoryId}"`);
       }
-      this._currentCategoryId = e;
+      this._currentCategoryId = currentCategoryId;
       this.activateTab(this._currentTabName);
       if (!this._isInitialized) {
         this.init();

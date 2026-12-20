@@ -24,23 +24,23 @@ var VariableAge = class VariableAge extends DefaultConditionType {
   readVariableIdsFromForm() {
     return [this._picker.finalizeSelection, this._ageValueSection.finalizeSelection];
   }
-  onEditStart(e) {
-    let t = e.intParams;
-    let r = e.variableIds[0];
-    this._variableTarget = t[0];
-    this._picker.init(e.wiredContext.roomVariablesList, r, this._variableTarget);
-    let a = t[1];
-    let s = t[2];
-    let o = t[4];
-    let d = t[5];
+  onEditStart(triggerable) {
+    let intParams = triggerable.intParams;
+    let r = triggerable.variableIds[0];
+    this._variableTarget = intParams[0];
+    this._picker.init(triggerable.wiredContext.roomVariablesList, r, this._variableTarget);
+    let a = intParams[1];
+    let s = intParams[2];
+    let o = intParams[4];
+    let d = intParams[5];
     this._ageComparisonGroup.selected = a;
     this._compareValueGroup.selected = s;
     this._timeUnit.selectedId = d;
-    let c = t[6] ?? 0;
-    let f = t[7] ?? 0;
+    let c = intParams[6] ?? 0;
+    let f = intParams[7] ?? 0;
     this._ageValueSection.init(
-      e.wiredContext.roomVariablesList,
-      c === ValueOrVariableSection.OPTION_LITERAL ? WiredVariable.NO_VARIABLE_ID : (e.variableIds[1] ?? null),
+      triggerable.wiredContext.roomVariablesList,
+      c === ValueOrVariableSection.OPTION_LITERAL ? WiredVariable.NO_VARIABLE_ID : (triggerable.variableIds[1] ?? null),
       f,
       c,
       o | 0,
@@ -56,8 +56,8 @@ var VariableAge = class VariableAge extends DefaultConditionType {
     this._compareValueGroup.setOptionDisabled(1, false);
     e != null;
   }, "updateAgeOptions");
-  static variableSelectionFilter(e) {
-    return e.canReadCreationTime || e.canReadLastUpdateTime;
+  static variableSelectionFilter(wiredVariable) {
+    return wiredVariable.canReadCreationTime || wiredVariable.canReadLastUpdateTime;
   }
   get widthModifier() {
     return 1.4;
@@ -65,12 +65,15 @@ var VariableAge = class VariableAge extends DefaultConditionType {
   get inputMode() {
     return DefaultConditionType.INPUTS_TYPE_UI_BUILDER;
   }
-  buildInputs(e, t, r) {
-    let a = new SourceTypeSelectorParam(this.mergedSourceOptions(0), this.createSourceTypeListener(0));
-    this._picker = e.createVariablePicker(VariableAge.variableSelectionFilter, this.updateAgeOptions);
-    let s = new SectionParam(a);
-    this._section1 = e.createSection(this.l("variables.variable_selection"), this._picker, s);
-    this._compareValueGroup = e.createRadioGroup(
+  buildInputs(presetManager, wiredStyle, wiredUIBuilder) {
+    let sourceTypeSelectorParam = new SourceTypeSelectorParam(
+      this.mergedSourceOptions(0),
+      this.createSourceTypeListener(0),
+    );
+    this._picker = presetManager.createVariablePicker(VariableAge.variableSelectionFilter, this.updateAgeOptions);
+    let sectionParam = new SectionParam(sourceTypeSelectorParam);
+    this._section1 = presetManager.createSection(this.l("variables.variable_selection"), this._picker, sectionParam);
+    this._compareValueGroup = presetManager.createRadioGroup(
       [
         new RadioButtonParam(0, this.l("variables.compare_value.0")),
         new RadioButtonParam(1, this.l("variables.compare_value.1")),
@@ -78,14 +81,14 @@ var VariableAge = class VariableAge extends DefaultConditionType {
       null,
       2,
     );
-    let o = e.createSection(this.l("variables.compare_value"), this._compareValueGroup);
-    this._ageComparisonGroup = e.createRadioGroup(
+    let section = presetManager.createSection(this.l("variables.compare_value"), this._compareValueGroup);
+    this._ageComparisonGroup = presetManager.createRadioGroup(
       [new RadioButtonParam(0, this.l("comparison.0")), new RadioButtonParam(2, this.l("comparison.2"))],
       null,
       2,
     );
-    let d = e.createSection(this.l("comparison_selection"), this._ageComparisonGroup);
-    this._ageValueSection = e.createValueOrVariableSection(
+    let section2 = presetManager.createSection(this.l("comparison_selection"), this._ageComparisonGroup);
+    this._ageValueSection = presetManager.createValueOrVariableSection(
       1,
       this.mergedSourceOptions(1),
       null,
@@ -94,7 +97,7 @@ var VariableAge = class VariableAge extends DefaultConditionType {
       false,
       0,
     );
-    this._timeUnit = e.createDropdown(
+    this._timeUnit = presetManager.createDropdown(
       new DropdownParam(
         "",
         [
@@ -112,9 +115,9 @@ var VariableAge = class VariableAge extends DefaultConditionType {
         90,
       ),
     );
-    let c = e.createSimpleListView(false, [this._ageValueSection, this._timeUnit], true);
-    let f = e.createSection(this.l("variables.time_selection"), c);
-    r.addElements(this._section1, o, d, f);
+    let simpleListView = presetManager.createSimpleListView(false, [this._ageValueSection, this._timeUnit], true);
+    let section3 = presetManager.createSection(this.l("variables.time_selection"), simpleListView);
+    wiredUIBuilder.addElements(this._section1, section, section2, section3);
   }
   hasCustomTypePicker(e) {
     return true;
@@ -130,13 +133,13 @@ var VariableAge = class VariableAge extends DefaultConditionType {
       [1, 1],
     ];
   }
-  setMergedType(e, t) {
-    t |= 0;
+  setMergedType(e, variableTarget) {
+    variableTarget |= 0;
     if ((e | 0) === 0) {
-      this._variableTarget = t;
-      this._picker.variableTarget = t;
+      this._variableTarget = variableTarget;
+      this._picker.variableTarget = variableTarget;
     } else {
-      this._ageValueSection.target = t;
+      this._ageValueSection.target = variableTarget;
     }
   }
   getMergedType(e) {

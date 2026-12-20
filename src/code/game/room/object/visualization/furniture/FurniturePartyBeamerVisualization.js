@@ -34,14 +34,14 @@ var FurniturePartyBeamerVisualization = class FurniturePartyBeamerVisualization 
       : super.getSpriteYOffset(e, t, r);
   }
   getNewPoint(e, t) {
-    let r = this._animPhases;
-    let a = this._animDirections;
-    let s = this._animSpeeds;
-    let o = this._animFactors;
-    let d = r[t] ?? 0;
-    let c = a[t] ?? 1;
-    let f = s[t] ?? 1;
-    let l = o[t] ?? 0;
+    let animPhases = this._animPhases;
+    let animDirections = this._animDirections;
+    let animSpeeds = this._animSpeeds;
+    let animFactors = this._animFactors;
+    let d = animPhases[t] ?? 0;
+    let c = animDirections[t] ?? 1;
+    let f = animSpeeds[t] ?? 1;
+    let l = animFactors[t] ?? 0;
     let b = 1;
     let _ =
       e === 32
@@ -58,7 +58,7 @@ var FurniturePartyBeamerVisualization = class FurniturePartyBeamerVisualization 
         d += -_ - u;
       }
       c = -c;
-      a[t] = c;
+      animDirections[t] = c;
     }
     let p = (_ - Math.abs(d)) * l;
     let m = c * Math.sin(Math.abs(d / 4)) * p;
@@ -68,9 +68,9 @@ var FurniturePartyBeamerVisualization = class FurniturePartyBeamerVisualization 
       m += p;
     }
     d += c * f * b;
-    r[t] = d;
+    animPhases[t] = d;
     if (Math.trunc(m) === 0) {
-      o[t] = this.getRandomAmplitudeFactor();
+      animFactors[t] = this.getRandomAmplitudeFactor();
     }
     return new FlashPoint(d, m);
   }

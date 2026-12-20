@@ -18,23 +18,23 @@ var OfficialRoomEntryData = class OfficialRoomEntryData {
   _guestRoomData = null;
   _open = false;
   _disposed = false;
-  constructor(e) {
-    this._index = e.readInteger();
-    this._popupCaption = e.readString();
-    this._popupDesc = e.readString();
-    this._showDetails = e.readInteger() === 1;
-    this._picText = e.readString();
-    this._picRef = e.readString();
-    this._folderId = e.readInteger();
-    this._userCount = e.readInteger();
-    this._type = e.readInteger();
+  constructor(wrapper) {
+    this._index = wrapper.readInteger();
+    this._popupCaption = wrapper.readString();
+    this._popupDesc = wrapper.readString();
+    this._showDetails = wrapper.readInteger() === 1;
+    this._picText = wrapper.readString();
+    this._picRef = wrapper.readString();
+    this._folderId = wrapper.readInteger();
+    this._userCount = wrapper.readInteger();
+    this._type = wrapper.readInteger();
     if (this._type === OfficialRoomEntryData.TYPE_TAG) {
-      this._tag = e.readString();
+      this._tag = wrapper.readString();
     } else {
       if (this._type === OfficialRoomEntryData.TYPE_GUEST_ROOM) {
-        this._guestRoomData = new GuestRoomData(e);
+        this._guestRoomData = new GuestRoomData(wrapper);
       } else {
-        this._open = e.readBoolean();
+        this._open = wrapper.readBoolean();
       }
     }
   }

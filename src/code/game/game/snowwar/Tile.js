@@ -33,9 +33,9 @@ var Tile = class Tile extends AbstractAStarNode {
   get fuseObjects() {
     return this._fuseObjects;
   }
-  addFuseObject(e) {
-    this.fuseObjects.push(e);
-    this.addToHeight(e.height);
+  addFuseObject(fuseObjectData) {
+    this.fuseObjects.push(fuseObjectData);
+    this.addToHeight(fuseObjectData.height);
   }
   addToHeight(e) {
     this._height += e;
@@ -49,30 +49,33 @@ var Tile = class Tile extends AbstractAStarNode {
   get location() {
     return this._location;
   }
-  locationIsInTileRange(e) {
-    let t = this._location.x - e.x;
+  locationIsInTileRange(location3D) {
+    let t = this._location.x - location3D.x;
     if (t < 0) {
       t = -t;
     }
-    let r = this._location.y - e.y;
+    let r = this._location.y - location3D.y;
     if (r < 0) {
       r = -r;
     }
     return t < Tile.TILE_HALFWIDTH && r < Tile.TILE_HALFWIDTH;
   }
-  linkTile(e, t) {
-    this.createLinkToTile(e, t);
-    e.createLinkToTile(this, t.oppositeDirection());
+  linkTile(tile, direction8) {
+    this.createLinkToTile(tile, direction8);
+    tile.createLinkToTile(this, direction8.oppositeDirection());
   }
-  createLinkToTile(e, t) {
-    this._neighbouringTiles[t.intValue()] = e;
+  createLinkToTile(tile, direction8) {
+    this._neighbouringTiles[direction8.intValue()] = tile;
   }
-  getTileInDirection(e) {
-    return this._neighbouringTiles[e.intValue()] ?? null;
+  getTileInDirection(direction8) {
+    return this._neighbouringTiles[direction8.intValue()] ?? null;
   }
-  canMoveTo(e) {
+  canMoveTo(gameObject) {
     let t =
-      e != null && this.occupyingHuman != null && e.isGhost && this.occupyingHuman.ghostObjectId === e.gameObjectId;
+      gameObject != null &&
+      this.occupyingHuman != null &&
+      gameObject.isGhost &&
+      this.occupyingHuman.ghostObjectId === gameObject.gameObjectId;
     let r = false;
     if (this.fuseObjects.length === 1) {
       r = !this.fuseObjects[0].canStandOn;
@@ -83,10 +86,10 @@ var Tile = class Tile extends AbstractAStarNode {
     }
     return !r && (this._gameObject == null || t) && !this._blocked;
   }
-  addGameObject(e) {
+  addGameObject(gameObject) {
     let t = false;
     if (this._gameObject == null) {
-      this._gameObject = e;
+      this._gameObject = gameObject;
       t = true;
     }
     return t;
@@ -106,28 +109,28 @@ var Tile = class Tile extends AbstractAStarNode {
     return this._gameObject instanceof HumanGameObject ? this._gameObject : null;
   }
   removeOccupyingHuman() {
-    let e = this.occupyingHuman;
-    if (e != null) {
+    let occupyingHuman = this.occupyingHuman;
+    if (occupyingHuman != null) {
       this._gameObject = null;
     }
-    return e;
+    return occupyingHuman;
   }
-  distanceTo(e) {
-    let t = e;
+  distanceTo(iaStarNode) {
+    let t = iaStarNode;
     return this._location.distanceTo(t.location);
   }
-  directionTo(e) {
-    let t = e;
+  directionTo(iaStarNode) {
+    let t = iaStarNode;
     return this._location.directionTo(t.location);
   }
-  getNodeAt(e) {
-    return this._neighbouringTiles[e.intValue()] ?? null;
+  getNodeAt(direction8) {
+    return this._neighbouringTiles[direction8.intValue()] ?? null;
   }
-  directionIsBlocked(e, t) {
-    return this.canMoveTo(t);
+  directionIsBlocked(direction8, gameObject) {
+    return this.canMoveTo(gameObject);
   }
-  getPathCost(e, t) {
-    return e.isDiagonal() ? Tile.TILE_WIDTH : Tile.TILE_DIAGONAL_LENGTH;
+  getPathCost(direction8, gameObject) {
+    return direction8.isDiagonal() ? Tile.TILE_WIDTH : Tile.TILE_DIAGONAL_LENGTH;
   }
   get height() {
     return this._height;
@@ -147,7 +150,7 @@ var Tile = class Tile extends AbstractAStarNode {
   static convertFromTileY(e) {
     return e * Tile.TILE_WIDTH;
   }
-  set blocked(e) {
-    this._blocked = e;
+  set blocked(blocked) {
+    this._blocked = blocked;
   }
 };

@@ -12,52 +12,58 @@ var WindowTracker = class {
   static TYPE_ISSUEHANDLER = 8;
   static TYPE_ROOMINFO = 9;
   _windowsByType = new Map();
-  show(e, t, r, a, s, o = false, d = 0, c = 0, f = 0, l = 0) {
-    let b = this.removeWindow(e.getType(), e.getId());
+  show(trackedWindow, frameController, r, a, s, o = false, d = 0, c = 0, f = 0, l = 0) {
+    let b = this.removeWindow(trackedWindow.getType(), trackedWindow.getId());
     if (b != null && !b.disposed) {
       if (s) {
-        e.dispose();
+        trackedWindow.dispose();
         b.dispose();
         return;
       }
-      e.show();
-      let u = b.getFrame();
-      let p = e.getFrame();
-      p.x = o ? d : u.x;
-      p.y = o ? c : u.y;
-      p.width = o ? f : u.width;
-      p.height = o ? l : u.height;
-      this.getWindowsForType(e.getType()).set(e.getId(), e);
+      trackedWindow.show();
+      let frame = b.getFrame();
+      let frame2 = trackedWindow.getFrame();
+      frame2.x = o ? d : frame.x;
+      frame2.y = o ? c : frame.y;
+      frame2.width = o ? f : frame.width;
+      frame2.height = o ? l : frame.height;
+      this.getWindowsForType(trackedWindow.getType()).set(trackedWindow.getId(), trackedWindow);
       b.dispose();
       return;
     }
     if (a) return;
-    e.show();
-    if (t != null) {
+    trackedWindow.show();
+    if (frameController != null) {
       if (r) {
-        e.getFrame().x = o ? d : t.x;
-        e.getFrame().y = o ? c : t.y + t.height + 5;
+        trackedWindow.getFrame().x = o ? d : frameController.x;
+        trackedWindow.getFrame().y = o ? c : frameController.y + frameController.height + 5;
       } else {
-        e.getFrame().x = o ? d : t.x + t.width + 5;
-        e.getFrame().y = o ? c : t.y;
+        trackedWindow.getFrame().x = o ? d : frameController.x + frameController.width + 5;
+        trackedWindow.getFrame().y = o ? c : frameController.y;
       }
     } else if (o) {
-      e.getFrame().x = d;
-      e.getFrame().y = c;
+      trackedWindow.getFrame().x = d;
+      trackedWindow.getFrame().y = c;
     } else {
-      let u = e.getFrame().desktop;
-      e.getFrame().x = u.width / 2 - e.getFrame().width / 2;
-      e.getFrame().y = u.height / 2 - e.getFrame().height / 2;
+      let desktop = trackedWindow.getFrame().desktop;
+      trackedWindow.getFrame().x = desktop.width / 2 - trackedWindow.getFrame().width / 2;
+      trackedWindow.getFrame().y = desktop.height / 2 - trackedWindow.getFrame().height / 2;
     }
-    let _ = e.getFrame().desktop;
-    e.getFrame().x = Math.max(0, Math.min(e.getFrame().x, _.width - e.getFrame().width));
-    e.getFrame().y = Math.max(0, Math.min(e.getFrame().y, _.height - e.getFrame().height));
-    this.getWindowsForType(e.getType()).set(e.getId(), e);
+    let desktop = trackedWindow.getFrame().desktop;
+    trackedWindow.getFrame().x = Math.max(
+      0,
+      Math.min(trackedWindow.getFrame().x, desktop.width - trackedWindow.getFrame().width),
+    );
+    trackedWindow.getFrame().y = Math.max(
+      0,
+      Math.min(trackedWindow.getFrame().y, desktop.height - trackedWindow.getFrame().height),
+    );
+    this.getWindowsForType(trackedWindow.getType()).set(trackedWindow.getId(), trackedWindow);
   }
   removeWindow(e, t) {
-    let r = this.getWindowsForType(e);
-    let a = r.get(t) ?? null;
-    r.delete(t);
+    let windowsForType = this.getWindowsForType(e);
+    let a = windowsForType.get(t) ?? null;
+    windowsForType.delete(t);
     return a;
   }
   getWindowsForType(e) {

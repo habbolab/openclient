@@ -13,8 +13,8 @@ var SoundSettingsView = class {
   _rdc9f11e338ebd1 = 1;
   _toolbar;
   _rendererMenu = null;
-  constructor(e) {
-    this._toolbar = e;
+  constructor(toolbar) {
+    this._toolbar = toolbar;
     this.createWindow();
   }
   get window() {
@@ -83,8 +83,8 @@ var SoundSettingsView = class {
   }
   updateUnseenItemCount(e, t) {}
   createWindow() {
-    let e = this.toolbar.assets.getAssetByName("me_menu_sound_settings_xml");
-    this._window = this.toolbar.windowManager.buildFromXML(e?.content);
+    let assetByName = this.toolbar.assets.getAssetByName("me_menu_sound_settings_xml");
+    this._window = this.toolbar.windowManager.buildFromXML(assetByName?.content);
     if (this._window == null) throw new Error("Failed to construct sound settings window from XML.");
     this._window.procedure = this.onButtonClicked;
     this.initGraphicsSettings();
@@ -96,27 +96,27 @@ var SoundSettingsView = class {
   }
   initGraphicsSettings() {
     if (this._window == null) return;
-    let e = this._window.findChildByName("graphics_settings");
-    let t = RendererSettings.host;
-    let r = t != null;
-    if (e != null) {
-      e.visible = r;
+    let childByName = this._window.findChildByName("graphics_settings");
+    let host = RendererSettings.host;
+    let r = host != null;
+    if (childByName != null) {
+      childByName.visible = r;
     }
     if (r) {
-      let a = this._window.findChildByName("graphics_renderer");
-      let s = this._window.findChildByName("graphics_renderer_option");
-      if (a != null && s != null) {
-        this._rendererMenu = a;
+      let childByName = this._window.findChildByName("graphics_renderer");
+      let childByName2 = this._window.findChildByName("graphics_renderer_option");
+      if (childByName != null && childByName2 != null) {
+        this._rendererMenu = childByName;
         let o = ["WebGL", this.localize("memenu.settings.graphics.webgpu.experimental", "WebGPU (experimental)")];
         for (let [d, c] of o.entries()) {
-          let f = s.clone();
+          let f = childByName2.clone();
           f.visible = true;
           f.findChildByName("graphics_renderer_option_label").caption = c;
-          f.findChildByName("active_renderer_check").visible = t.backend === (d === 1 ? "webgpu" : "webgl");
-          a.addMenuItem(f);
+          f.findChildByName("active_renderer_check").visible = host.backend === (d === 1 ? "webgpu" : "webgl");
+          childByName.addMenuItem(f);
         }
-        a.selection = t.preference === "webgpu" ? 1 : 0;
-        a.addEventListener(WindowEvent.WINDOW_EVENT_SELECTED, this.onRendererSelected);
+        childByName.selection = host.preference === "webgpu" ? 1 : 0;
+        childByName.addEventListener(WindowEvent.WINDOW_EVENT_SELECTED, this.onRendererSelected);
       }
       this._window.findChildByName("graphics_renderer_label").caption = this.localize(
         "memenu.settings.graphics.renderer",
@@ -136,20 +136,20 @@ var SoundSettingsView = class {
     this.updateGraphicsSettings();
   }, "onRendererSelected");
   updateGraphicsSettings() {
-    let e = RendererSettings.host;
-    if (e == null || this._window == null) return;
-    let t = this._rendererMenu?.selection;
-    let a = (t === 0 || t === 1) && (t === 1 ? "webgpu" : "webgl") !== e.preference;
-    let s = this._window.findChildByName("graphics_renderer_apply");
+    let host = RendererSettings.host;
+    if (host == null || this._window == null) return;
+    let selection = this._rendererMenu?.selection;
+    let a = (selection === 0 || selection === 1) && (selection === 1 ? "webgpu" : "webgl") !== host.preference;
+    let childByName = this._window.findChildByName("graphics_renderer_apply");
     if (a) {
-      s?.enable();
+      childByName?.enable();
     } else {
-      s?.disable();
+      childByName?.disable();
     }
     let o = "";
     if (a) o = this.localize("memenu.settings.graphics.reload", "Reloading will reconnect you to Habbo.");
-    else if (e.backend !== e.preference)
-      switch (e.backend) {
+    else if (host.backend !== host.preference)
+      switch (host.backend) {
         case "canvas":
           o = this.localize("memenu.settings.graphics.active.canvas", "Using Canvas 2D.");
           break;
@@ -163,31 +163,31 @@ var SoundSettingsView = class {
     this.setGraphicsStatus(o);
   }
   setGraphicsStatus(e) {
-    let t = this._window;
-    if (t == null) return;
-    let r = t.findChildByName("graphics_settings");
-    let a = t.findChildByName("graphics_renderer_status");
-    let s = t.findChildByName("back_btn");
-    if (!(r == null || a == null || s == null)) {
-      a.caption = e;
-      a.visible = e.length > 0;
-      if (a.visible) {
-        a.height = Math.ceil(a.textHeight) + 4;
+    let window = this._window;
+    if (window == null) return;
+    let childByName = window.findChildByName("graphics_settings");
+    let childByName2 = window.findChildByName("graphics_renderer_status");
+    let childByName3 = window.findChildByName("back_btn");
+    if (!(childByName == null || childByName2 == null || childByName3 == null)) {
+      childByName2.caption = e;
+      childByName2.visible = e.length > 0;
+      if (childByName2.visible) {
+        childByName2.height = Math.ceil(childByName2.textHeight) + 4;
       }
-      r.height = a.visible ? a.bottom : a.y;
-      t.height = r.bottom + s.height + 10;
-      s.y = r.bottom;
+      childByName.height = childByName2.visible ? childByName2.bottom : childByName2.y;
+      window.height = childByName.bottom + childByName3.height + 10;
+      childByName3.y = childByName.bottom;
     }
   }
   onButtonClicked = __name((e, t) => {
     if (!(e.type !== WindowMouseEvent.CLICK || this._window == null))
       switch (t.name) {
         case "graphics_renderer_apply": {
-          let r = this._rendererMenu?.selection;
-          if (r !== 0 && r !== 1) break;
-          let a = RendererSettings.host;
-          let s = r === 1 ? "webgpu" : "webgl";
-          if (a != null && s !== a.preference && !a.saveRendererPreference(s)) {
+          let selection = this._rendererMenu?.selection;
+          if (selection !== 0 && selection !== 1) break;
+          let host = RendererSettings.host;
+          let s = selection === 1 ? "webgpu" : "webgl";
+          if (host != null && s !== host.preference && !host.saveRendererPreference(s)) {
             this.setGraphicsStatus(
               this.localize(
                 "memenu.settings.graphics.save.failed",

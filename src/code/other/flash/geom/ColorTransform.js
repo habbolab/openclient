@@ -1,13 +1,22 @@
 var ColorTransform = class {
-  constructor(e = 1, t = 1, r = 1, a = 1, s = 0, o = 0, d = 0, c = 0) {
-    this.redMultiplier = e;
-    this.greenMultiplier = t;
-    this.blueMultiplier = r;
-    this.alphaMultiplier = a;
-    this.redOffset = s;
-    this.greenOffset = o;
-    this.blueOffset = d;
-    this.alphaOffset = c;
+  constructor(
+    redMultiplier = 1,
+    greenMultiplier = 1,
+    blueMultiplier = 1,
+    alphaMultiplier = 1,
+    redOffset = 0,
+    greenOffset = 0,
+    blueOffset = 0,
+    alphaOffset = 0,
+  ) {
+    this.redMultiplier = redMultiplier;
+    this.greenMultiplier = greenMultiplier;
+    this.blueMultiplier = blueMultiplier;
+    this.alphaMultiplier = alphaMultiplier;
+    this.redOffset = redOffset;
+    this.greenOffset = greenOffset;
+    this.blueOffset = blueOffset;
+    this.alphaOffset = alphaOffset;
   }
   static {
     __name(this, "ColorTransform");

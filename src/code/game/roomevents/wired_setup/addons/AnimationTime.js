@@ -9,8 +9,8 @@ var AnimationTime = class extends DefaultAddonType {
   get inputMode() {
     return DefaultAddonType.INPUTS_TYPE_UI_BUILDER;
   }
-  buildInputs(e, t, r) {
-    this._slider = e.createSliderSection(
+  buildInputs(presetManager, wiredStyle, wiredUIBuilder) {
+    this._slider = presetManager.createSliderSection(
       "wiredfurni.params.setanimationtime2",
       "",
       SliderSection.CONVERTER_ECHO,
@@ -18,10 +18,10 @@ var AnimationTime = class extends DefaultAddonType {
       2e3,
       50,
     );
-    r.addElements(this._slider);
+    wiredUIBuilder.addElements(this._slider);
   }
-  onEditStart(e) {
-    this._slider.value = e.intParams[0] ?? 0;
+  onEditStart(triggerable) {
+    this._slider.value = triggerable.intParams[0] ?? 0;
   }
   readIntParamsFromForm() {
     return [this._slider.value];

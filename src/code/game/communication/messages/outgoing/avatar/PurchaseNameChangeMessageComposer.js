@@ -2,8 +2,8 @@ var PurchaseNameChangeMessageComposer = class {
   static {
     __name(this, "PurchaseNameChangeMessageComposer");
   }
-  constructor(e) {
-    this._name = e;
+  constructor(name) {
+    this._name = name;
   }
   getMessageArray() {
     return [this._name];
@@ -14,8 +14,8 @@ var ReleaseNameReservationMessageComposer = class {
   static {
     __name(this, "ReleaseNameReservationMessageComposer");
   }
-  constructor(e) {
-    this._reservationId = e;
+  constructor(reservationId) {
+    this._reservationId = reservationId;
   }
   getMessageArray() {
     return [this._reservationId];

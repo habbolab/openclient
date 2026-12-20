@@ -32,11 +32,11 @@ var initBatchableGraphics = __esm(() => {
       return this.renderable && this.applyTransform ? this.renderable.groupBlendMode : "normal";
     }
     get color() {
-      let e = this.baseColor;
-      let t = (e >> 16) | (e & 65280) | ((e & 255) << 16);
-      let r = this.renderable;
-      return r
-        ? multiplyHexColors(t, r.groupColor) + ((this.alpha * r.groupAlpha * 255) << 24)
+      let baseColor = this.baseColor;
+      let t = (baseColor >> 16) | (baseColor & 65280) | ((baseColor & 255) << 16);
+      let renderable = this.renderable;
+      return renderable
+        ? multiplyHexColors(t, renderable.groupColor) + ((this.alpha * renderable.groupAlpha * 255) << 24)
         : t + ((this.alpha * 255) << 24);
     }
     get transform() {

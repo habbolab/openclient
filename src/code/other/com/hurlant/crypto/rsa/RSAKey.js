@@ -61,30 +61,36 @@ var RSAKey = class RSAKey {
         return f !== l;
       }, "nlVwa"),
     };
-    let s = new Random();
+    let random = new Random();
     let o = e >> 1;
-    let d = new RSAKey(null, 0);
-    let c = new BigInteger(t, 16, true);
-    for (d.e = Number.parseInt(t, 16); ;) {
-      do d.p = RSAKey.bigRandom(e - o, s);
-      while (d.p.subtract(BigInteger.ONE).gcd(c).compareTo(BigInteger.ONE) !== 0 || !d.p.isProbablePrime(10));
-      do d.q = RSAKey.bigRandom(o, s);
-      while (d.q.subtract(BigInteger.ONE).gcd(c).compareTo(BigInteger.ONE) !== 0 || !d.q.isProbablePrime(10));
-      if (d.p.compareTo(d.q) <= 0) {
-        [d.p, d.q] = [d.q, d.p];
+    let rsaKey = new RSAKey(null, 0);
+    let bigInteger = new BigInteger(t, 16, true);
+    for (rsaKey.e = Number.parseInt(t, 16); ;) {
+      do rsaKey.p = RSAKey.bigRandom(e - o, random);
+      while (
+        rsaKey.p.subtract(BigInteger.ONE).gcd(bigInteger).compareTo(BigInteger.ONE) !== 0 ||
+        !rsaKey.p.isProbablePrime(10)
+      );
+      do rsaKey.q = RSAKey.bigRandom(o, random);
+      while (
+        rsaKey.q.subtract(BigInteger.ONE).gcd(bigInteger).compareTo(BigInteger.ONE) !== 0 ||
+        !rsaKey.q.isProbablePrime(10)
+      );
+      if (rsaKey.p.compareTo(rsaKey.q) <= 0) {
+        [rsaKey.p, rsaKey.q] = [rsaKey.q, rsaKey.p];
       }
-      let f = d.p.subtract(BigInteger.ONE);
-      let l = d.q.subtract(BigInteger.ONE);
+      let f = rsaKey.p.subtract(BigInteger.ONE);
+      let l = rsaKey.q.subtract(BigInteger.ONE);
       let b = f.multiply(l);
-      if (!a.nlVwa(b.gcd(c).compareTo(BigInteger.ONE), 0)) {
-        d.n = d.p.multiply(d.q);
-        d.d = c.modInverse(b);
-        d.dmp1 = d.d.mod(f);
-        d.dmq1 = d.d.mod(l);
-        d.coeff = d.q.modInverse(d.p);
-        d.canEncrypt = true;
-        d.canDecrypt = true;
-        return d;
+      if (!a.nlVwa(b.gcd(bigInteger).compareTo(BigInteger.ONE), 0)) {
+        rsaKey.n = rsaKey.p.multiply(rsaKey.q);
+        rsaKey.d = bigInteger.modInverse(b);
+        rsaKey.dmp1 = rsaKey.d.mod(f);
+        rsaKey.dmq1 = rsaKey.d.mod(l);
+        rsaKey.coeff = rsaKey.q.modInverse(rsaKey.p);
+        rsaKey.canEncrypt = true;
+        rsaKey.canDecrypt = true;
+        return rsaKey;
       }
     }
   }
@@ -105,27 +111,27 @@ var RSAKey = class RSAKey {
     this.canEncrypt = false;
     this.canDecrypt = false;
   }
-  encrypt(e, t, r, a = null) {
+  encrypt(e, t, r, callback = null) {
     let s = __hce;
-    this.encryptBlocks((o) => this.doPublic(o), e, t, r, a ?? this.pkcs1pad.bind(this), 2);
+    this.encryptBlocks((o) => this.doPublic(o), e, t, r, callback ?? this.pkcs1pad.bind(this), 2);
   }
-  decrypt(e, t, r, a = null) {
+  decrypt(e, t, r, callback = null) {
     let s = __hce;
-    this.decryptBlocks((o) => this.doPrivate2(o), e, t, r, a ?? this.pkcs1unpad.bind(this), 2);
+    this.decryptBlocks((o) => this.doPrivate2(o), e, t, r, callback ?? this.pkcs1unpad.bind(this), 2);
   }
-  sign(e, t, r, a = null) {
+  sign(e, t, r, callback = null) {
     let s = __hce;
-    this.encryptBlocks((o) => this.doPrivate2(o), e, t, r, a ?? this.pkcs1pad.bind(this), 1);
+    this.encryptBlocks((o) => this.doPrivate2(o), e, t, r, callback ?? this.pkcs1pad.bind(this), 1);
   }
-  verify(e, t, r, a = null) {
+  verify(e, t, r, callback = null) {
     let s = __hce;
-    this.decryptBlocks((o) => this.doPublic(o), e, t, r, a ?? this.pkcs1unpad.bind(this), 1);
+    this.decryptBlocks((o) => this.doPublic(o), e, t, r, callback ?? this.pkcs1unpad.bind(this), 1);
   }
   rawpad(e, t, r, a = 0) {
     return e;
   }
-  rawunpad(e, t, r = 0) {
-    return e.toByteArray();
+  rawunpad(bigInteger, t, r = 0) {
+    return bigInteger.toByteArray();
   }
   toString() {
     let e = __hce;
@@ -167,20 +173,20 @@ var RSAKey = class RSAKey {
     }
     return t;
   }
-  static bigRandom(e, t) {
+  static bigRandom(e, random) {
     let r = __hce;
     if (e < 2) return BigInteger.nbv(1);
-    let a = new ByteArray();
-    t.nextBytes(a, e >> 3);
-    a.position = 0;
-    let s = new BigInteger(a, 0, true);
-    s.primify(e, 1);
-    return s;
+    let byteArray = new ByteArray();
+    random.nextBytes(byteArray, e >> 3);
+    byteArray.position = 0;
+    let bigInteger = new BigInteger(byteArray, 0, true);
+    bigInteger.primify(e, 1);
+    return bigInteger;
   }
-  doPublic(e) {
-    return e.modPowInt(this.e, this.n);
+  doPublic(bigInteger) {
+    return bigInteger.modPowInt(this.e, this.n);
   }
-  doPrivate2(e) {
+  doPrivate2(bigInteger) {
     let t = __hce;
     let r = {
       fekYy: __name(function (o, d) {
@@ -190,22 +196,22 @@ var RSAKey = class RSAKey {
         return o < d;
       }, "isbay"),
     };
-    if (r.fekYy(this.p.sigNum(), 0) && this.q.sigNum() === 0) return e.modPow(this.d, this.n);
-    let a = e.mod(this.p).modPow(this.dmp1, this.p);
-    let s = e.mod(this.q).modPow(this.dmq1, this.q);
+    if (r.fekYy(this.p.sigNum(), 0) && this.q.sigNum() === 0) return bigInteger.modPow(this.d, this.n);
+    let a = bigInteger.mod(this.p).modPow(this.dmp1, this.p);
+    let s = bigInteger.mod(this.q).modPow(this.dmq1, this.q);
     for (; r.isbay(a.compareTo(s), 0);) a = a.add(this.p);
     return a.subtract(s).multiply(this.coeff).mod(this.p).multiply(this.q).add(s);
   }
-  doPrivate(e) {
+  doPrivate(bigInteger) {
     let t = __hce;
     let r = {
       azMNe: __name(function (o, d) {
         return o < d;
       }, "azMNe"),
     };
-    if (this.p.sigNum() === 0 || this.q.sigNum() === 0) return e.modPow(this.d, this.n);
-    let a = e.mod(this.p).modPow(this.dmp1, this.p);
-    let s = e.mod(this.q).modPow(this.dmq1, this.q);
+    if (this.p.sigNum() === 0 || this.q.sigNum() === 0) return bigInteger.modPow(this.d, this.n);
+    let a = bigInteger.mod(this.p).modPow(this.dmp1, this.p);
+    let s = bigInteger.mod(this.q).modPow(this.dmq1, this.q);
     for (; r.azMNe(a.compareTo(s), 0);) a = a.add(this.p);
     return a.subtract(s).multiply(this.coeff).mod(this.p).multiply(this.q).add(s);
   }
@@ -222,12 +228,12 @@ var RSAKey = class RSAKey {
     if (t.position >= t.length) {
       t.position = 0;
     }
-    let f = this.getBlockSize();
+    let blockSize = this.getBlockSize();
     let l = t.position + a;
     for (; t.position < l;) {
-      let b = new BigInteger(s(t, l, f, o), f, true);
-      let _ = e(b);
-      for (let u = c.UeUML(f, Math.ceil(c.VOPjR(_.bitLength(), 8))); u > 0; u--) r.writeByte(0);
+      let bigInteger = new BigInteger(s(t, l, blockSize, o), blockSize, true);
+      let _ = e(bigInteger);
+      for (let j = c.UeUML(blockSize, Math.ceil(c.VOPjR(_.bitLength(), 8))); j > 0; j--) r.writeByte(0);
       _.toArray(r);
     }
   }
@@ -244,12 +250,12 @@ var RSAKey = class RSAKey {
     if (t.position >= t.length) {
       t.position = 0;
     }
-    let f = this.getBlockSize();
+    let blockSize = this.getBlockSize();
     let l = c.XXdTT(t.position, a);
     for (; t.position < l;) {
-      let b = new BigInteger(t, f, true);
-      let _ = e(b);
-      let u = c.EYZTq(s, _, f, o);
+      let bigInteger = new BigInteger(t, blockSize, true);
+      let _ = e(bigInteger);
+      let u = c.EYZTq(s, _, blockSize, o);
       if (u == null) throw new TLSError("Decrypt error - padding function returned null!", TLSError.decode_error);
       r.writeBytes(u);
     }
@@ -261,29 +267,29 @@ var RSAKey = class RSAKey {
         return _ + u;
       }, "pWkim"),
     };
-    let d = new Uint8Array(r);
+    let uint8Array = new Uint8Array(r);
     let c = e.toUint8Array();
-    let f = e.position;
-    let l = Math.min(t, e.length, o.pWkim(f, r) - 11);
+    let position = e.position;
+    let l = Math.min(t, e.length, o.pWkim(position, r) - 11);
     e.position = l;
     let b = r;
-    for (let _ = l - 1; _ >= f && b > 11; _--) d[--b] = c[_] ?? 0;
-    d[--b] = 0;
+    for (let _ = l - 1; _ >= position && b > 11; _--) uint8Array[--b] = c[_] ?? 0;
+    uint8Array[--b] = 0;
     if (a === 2) {
-      let _ = new Random();
+      let random = new Random();
       for (; b > 2;) {
         let u = 0;
-        do u = _.nextByte();
+        do u = random.nextByte();
         while (u === 0);
-        d[--b] = u;
+        uint8Array[--b] = u;
       }
-      _.dispose();
-    } else for (; b > 2;) d[--b] = 255;
-    d[--b] = a;
-    d[--b] = 0;
-    return ByteArray.fromBytesCopy(d);
+      random.dispose();
+    } else for (; b > 2;) uint8Array[--b] = 255;
+    uint8Array[--b] = a;
+    uint8Array[--b] = 0;
+    return ByteArray.fromBytesCopy(uint8Array);
   }
-  pkcs1unpad(e, t, r = 2) {
+  pkcs1unpad(bigInteger, t, r = 2) {
     let a = __hce;
     let s = {
       uUqXc: __name(function (f, l) {
@@ -296,9 +302,9 @@ var RSAKey = class RSAKey {
         return f + l;
       }, "hZdOn"),
     };
-    let o = new ByteArray();
-    e.toArray(o);
-    let d = o.toUint8Array();
+    let byteArray = new ByteArray();
+    bigInteger.toArray(byteArray);
+    let d = byteArray.toUint8Array();
     let c = 0;
     for (; c < d.length && (d[c] ?? 0) === 0;) c++;
     if (s.uUqXc(d.length, c) !== t - 1 || (d[c] ?? 0) !== r) return null;

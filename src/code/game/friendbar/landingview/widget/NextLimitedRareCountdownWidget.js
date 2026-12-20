@@ -1,6 +1,6 @@
 var NextLimitedRareCountdownWidget = class NextLimitedRareCountdownWidget {
-  constructor(e) {
-    this._landingView = e;
+  constructor(landingView) {
+    this._landingView = landingView;
   }
   static {
     __name(this, "NextLimitedRareCountdownWidget");
@@ -53,8 +53,8 @@ var NextLimitedRareCountdownWidget = class NextLimitedRareCountdownWidget {
   productDataReady() {
     this.refreshContent();
   }
-  set settings(e) {
-    WidgetContainerLayout.applyCommonWidgetSettings(this._container, e);
+  set settings(commonWidgetSettings) {
+    WidgetContainerLayout.applyCommonWidgetSettings(this._container, commonWidgetSettings);
   }
   requestLimitedOfferAppearingNextMessage = __name((e) => {
     if (!(this._landingView?.getBoolean("next.limited.rare.countdown.widget.disabled") ?? false)) {
@@ -63,9 +63,9 @@ var NextLimitedRareCountdownWidget = class NextLimitedRareCountdownWidget {
   }, "requestLimitedOfferAppearingNextMessage");
   refreshContent() {
     if (this.disposed || this._container == null) return;
-    let e = this._landingView?.getProductData(this._productType, this) ?? null;
-    if (e != null) {
-      this._container.findChildByName("get").caption = e.name;
+    let productData = this._landingView?.getProductData(this._productType, this) ?? null;
+    if (productData != null) {
+      this._container.findChildByName("get").caption = productData.name;
     }
     if (this._pageId >= 0) {
       this._container.visible = true;
@@ -83,10 +83,10 @@ var NextLimitedRareCountdownWidget = class NextLimitedRareCountdownWidget {
     this.refreshTimer();
   }
   refreshTimer() {
-    let t = this._container?.findChildByName("countdown")?.widget;
-    if (t != null) {
-      t.seconds = this._appearsInSeconds;
-      t.running = true;
+    let widget = this._container?.findChildByName("countdown")?.widget;
+    if (widget != null) {
+      widget.seconds = this._appearsInSeconds;
+      widget.running = true;
     }
   }
   setModeSwitchTimer(e) {
@@ -97,12 +97,12 @@ var NextLimitedRareCountdownWidget = class NextLimitedRareCountdownWidget {
       this._modeSwitchTimer.start();
     }
   }
-  onLimitedOfferAppearingNextMessage(e) {
-    let t = e.getParser();
-    this._appearsInSeconds = t?.appearsInSeconds ?? 0;
-    this._pageId = t?.pageId ?? -1;
-    this._offerId = t?.offerId ?? -1;
-    this._productType = t?.productType ?? "";
+  onLimitedOfferAppearingNextMessage(limitedOfferAppearingNextMessageEvent) {
+    let parser = limitedOfferAppearingNextMessageEvent.getParser();
+    this._appearsInSeconds = parser?.appearsInSeconds ?? 0;
+    this._pageId = parser?.pageId ?? -1;
+    this._offerId = parser?.offerId ?? -1;
+    this._productType = parser?.productType ?? "";
     this.refreshContent();
     this.setModeSwitchTimer(this._appearsInSeconds);
   }

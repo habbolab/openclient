@@ -7,8 +7,8 @@ var WiredTransactionLogListMessageParser = class {
     this._logs = null;
     return true;
   }
-  parse(e) {
-    this._logs = new WiredTransactionLogList(e);
+  parse(wrapper) {
+    this._logs = new WiredTransactionLogList(wrapper);
     return true;
   }
   get logs() {

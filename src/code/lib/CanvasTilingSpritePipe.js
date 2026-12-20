@@ -5,8 +5,8 @@ var CanvasTilingSpritePipe = class {
   static {
     __name(this, "CanvasTilingSpritePipe");
   }
-  constructor(e) {
-    this._renderer = e;
+  constructor(renderer) {
+    this._renderer = renderer;
   }
   validateRenderable(e) {
     return false;
@@ -17,59 +17,59 @@ var CanvasTilingSpritePipe = class {
   }
   updateRenderable(e) {}
   execute(e) {
-    let t = this._renderer;
-    let r = t.canvasContext;
-    let a = r.activeContext;
-    a.save();
-    r.setBlendMode(e.groupBlendMode);
-    let s = t.globalUniforms.globalUniformData?.worldColor ?? 4294967295;
-    let o = e.groupColorAlpha;
-    let d = ((s >>> 24) & 255) / 255;
-    let c = ((o >>> 24) & 255) / 255;
-    let f = t.filter?.alphaMultiplier ?? 1;
-    let l = d * c * f;
+    let renderer = this._renderer;
+    let canvasContext = renderer.canvasContext;
+    let activeContext = canvasContext.activeContext;
+    activeContext.save();
+    canvasContext.setBlendMode(e.groupBlendMode);
+    let worldColor = renderer.globalUniforms.globalUniformData?.worldColor ?? 4294967295;
+    let groupColorAlpha = e.groupColorAlpha;
+    let d = ((worldColor >>> 24) & 255) / 255;
+    let c = ((groupColorAlpha >>> 24) & 255) / 255;
+    let alphaMultiplier = renderer.filter?.alphaMultiplier ?? 1;
+    let l = d * c * alphaMultiplier;
     if (l <= 0) {
-      a.restore();
+      activeContext.restore();
       return;
     }
-    a.globalAlpha = l;
-    let b = s & 16777215;
-    let _ = o & 16777215;
+    activeContext.globalAlpha = l;
+    let b = worldColor & 16777215;
+    let _ = groupColorAlpha & 16777215;
     let u = bgr2rgb(multiplyHexColors(_, b));
-    let p = e.texture;
-    let m = canvasUtils.getTintedPattern(p, u);
-    let v = e.width;
-    let w = e.height;
-    let I = e.groupTransform;
-    let C = p.source._resolution ?? p.source.resolution ?? 1;
+    let texture = e.texture;
+    let tintedPattern = canvasUtils.getTintedPattern(texture, u);
+    let width = e.width;
+    let height = e.height;
+    let groupTransform = e.groupTransform;
+    let resolution = texture.source._resolution ?? texture.source.resolution ?? 1;
     tilingPatternMatrix.copyFrom(e._tileTransform.matrix);
     if (!e.applyAnchorToTexture) {
-      tilingPatternMatrix.translate(-e.anchor.x * v, -e.anchor.y * w);
+      tilingPatternMatrix.translate(-e.anchor.x * width, -e.anchor.y * height);
     }
     let W = tilingPatternMatrix.tx;
     let T = tilingPatternMatrix.ty;
-    tilingPatternMatrix.scale(1 / C, 1 / C);
+    tilingPatternMatrix.scale(1 / resolution, 1 / resolution);
     tilingPatternMatrix.tx = W;
     tilingPatternMatrix.ty = T;
     tilingWorldMatrix.identity();
     tilingWorldMatrix.prepend(tilingPatternMatrix);
-    tilingWorldMatrix.prepend(I);
-    let k = t._roundPixels | e._roundPixels;
-    r.setContextTransform(tilingWorldMatrix, k === 1);
-    a.fillStyle = m;
-    let S = e.anchor.x * -v;
-    let V = e.anchor.y * -w;
+    tilingWorldMatrix.prepend(groupTransform);
+    let k = renderer._roundPixels | e._roundPixels;
+    canvasContext.setContextTransform(tilingWorldMatrix, k === 1);
+    activeContext.fillStyle = tintedPattern;
+    let S = e.anchor.x * -width;
+    let V = e.anchor.y * -height;
     tilingPatternRect[0].set(S, V);
-    tilingPatternRect[1].set(S + v, V);
-    tilingPatternRect[2].set(S + v, V + w);
-    tilingPatternRect[3].set(S, V + w);
-    for (let z = 0; z < 4; z++) tilingPatternMatrix.applyInverse(tilingPatternRect[z], tilingPatternRect[z]);
-    a.beginPath();
-    a.moveTo(tilingPatternRect[0].x, tilingPatternRect[0].y);
-    for (let z = 1; z < 4; z++) a.lineTo(tilingPatternRect[z].x, tilingPatternRect[z].y);
-    a.closePath();
-    a.fill();
-    a.restore();
+    tilingPatternRect[1].set(S + width, V);
+    tilingPatternRect[2].set(S + width, V + height);
+    tilingPatternRect[3].set(S, V + height);
+    for (let i = 0; i < 4; i++) tilingPatternMatrix.applyInverse(tilingPatternRect[i], tilingPatternRect[i]);
+    activeContext.beginPath();
+    activeContext.moveTo(tilingPatternRect[0].x, tilingPatternRect[0].y);
+    for (let i = 1; i < 4; i++) activeContext.lineTo(tilingPatternRect[i].x, tilingPatternRect[i].y);
+    activeContext.closePath();
+    activeContext.fill();
+    activeContext.restore();
   }
   destroy() {
     this._renderer = null;

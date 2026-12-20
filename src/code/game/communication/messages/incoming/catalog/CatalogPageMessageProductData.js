@@ -14,20 +14,20 @@ var CatalogPageMessageProductData = class CatalogPageMessageProductData {
   uniqueLimitedItem = false;
   uniqueLimitedItemSeriesSize = 0;
   uniqueLimitedItemsLeft = 0;
-  constructor(e) {
-    switch (((this.productType = e.readString()), this.productType)) {
+  constructor(wrapper) {
+    switch (((this.productType = wrapper.readString()), this.productType)) {
       case CatalogPageMessageProductData.PRODUCT_TYPE_BADGE:
-        this.extraParam = e.readString();
+        this.extraParam = wrapper.readString();
         this.productCount = 1;
         break;
       default:
-        this.furniClassId = e.readInteger();
-        this.extraParam = e.readString();
-        this.productCount = e.readInteger();
-        this.uniqueLimitedItem = e.readBoolean();
+        this.furniClassId = wrapper.readInteger();
+        this.extraParam = wrapper.readString();
+        this.productCount = wrapper.readInteger();
+        this.uniqueLimitedItem = wrapper.readBoolean();
         if (this.uniqueLimitedItem) {
-          this.uniqueLimitedItemSeriesSize = e.readInteger();
-          this.uniqueLimitedItemsLeft = e.readInteger();
+          this.uniqueLimitedItemSeriesSize = wrapper.readInteger();
+          this.uniqueLimitedItemsLeft = wrapper.readInteger();
         }
         break;
     }

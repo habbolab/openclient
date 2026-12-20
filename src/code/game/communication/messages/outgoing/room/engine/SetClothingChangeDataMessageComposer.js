@@ -2,10 +2,10 @@ var SetClothingChangeDataMessageComposer = class {
   static {
     __name(this, "SetClothingChangeDataMessageComposer");
   }
-  constructor(e, t, r = "") {
-    this._objectId = e;
-    this._gender = t;
-    this._clothingFigure = r;
+  constructor(objectId, gender, clothingFigure = "") {
+    this._objectId = objectId;
+    this._gender = gender;
+    this._clothingFigure = clothingFigure;
   }
   getMessageArray() {
     return [this._objectId, this._gender, this._clothingFigure];

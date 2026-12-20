@@ -12,9 +12,9 @@ var GiveItemsFromChest = class extends AbstractGiveFromChest {
     e.push(this._iterationModeRadioGroup.selected);
     return e;
   }
-  onEditStart(e) {
-    super.onEditStart(e);
-    let t = e.intParams[5] ?? 0;
+  onEditStart(triggerable) {
+    super.onEditStart(triggerable);
+    let t = triggerable.intParams[5] ?? 0;
     this._iterationModeRadioGroup.selected = t;
     this._iterationModeSection.disabled = this.rewardingMode === AbstractGiveFromChest.MODE_ALL;
   }
@@ -22,22 +22,22 @@ var GiveItemsFromChest = class extends AbstractGiveFromChest {
     this.roomEvents.wiredCtrl.updateSourceContainer(WiredInputSourcePicker.MERGED_SOURCE, 0);
     this._iterationModeSection.disabled = e === AbstractGiveFromChest.MODE_ALL;
   }, "onModeChange");
-  buildInputs(e, t, r) {
+  buildInputs(presetManager, wiredStyle, wiredUIBuilder) {
     let a = [
       new RadioButtonParam(0, this.l("chest_iteration_type.0")),
       new RadioButtonParam(1, this.l("chest_iteration_type.1")),
       new RadioButtonParam(2, this.l("chest_iteration_type.2")),
     ];
-    this._iterationModeRadioGroup = e.createRadioGroup(a);
-    this._iterationModeSection = e.createSection(
+    this._iterationModeRadioGroup = presetManager.createRadioGroup(a);
+    this._iterationModeSection = presetManager.createSection(
       this.l("chest_iteration_type"),
       this._iterationModeRadioGroup,
       SectionParam.COLLAPSED,
     );
-    super.buildInputs(e, t, r);
+    super.buildInputs(presetManager, wiredStyle, wiredUIBuilder);
   }
-  finalizeBuilding(e) {
-    super.finalizeBuilding(e);
-    e.addElements(this._iterationModeSection);
+  finalizeBuilding(wiredUIBuilder) {
+    super.finalizeBuilding(wiredUIBuilder);
+    wiredUIBuilder.addElements(this._iterationModeSection);
   }
 };

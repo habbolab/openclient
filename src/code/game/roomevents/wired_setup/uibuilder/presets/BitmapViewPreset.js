@@ -26,9 +26,9 @@ var BitmapViewPreset = class extends WiredUIPreset {
   get staticWidth() {
     return this._width;
   }
-  setBitmapSize(e, t) {
-    this._width = e;
-    this._height = t;
+  setBitmapSize(width, height) {
+    this._width = width;
+    this._height = height;
   }
   resizeToWidth(e) {
     super.resizeToWidth(e);

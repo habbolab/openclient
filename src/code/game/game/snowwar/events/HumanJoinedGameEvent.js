@@ -1,8 +1,8 @@
 var HumanJoinedGameEvent = class extends SnowWarGameEvent {
-  constructor(t, r) {
+  constructor(data, engine) {
     super();
-    this._data = t;
-    this._engine = r;
+    this._data = data;
+    this._engine = engine;
   }
   static {
     __name(this, "HumanJoinedGameEvent");
@@ -11,8 +11,8 @@ var HumanJoinedGameEvent = class extends SnowWarGameEvent {
     if (!(t instanceof SnowWarGameStage) || this._engine == null || t.getGameObject(this._data.id) != null) return;
     let r = t.getTileAt(this._data.currentTileX, this._data.currentTileY);
     if (r == null || !r.canMoveTo(null)) return;
-    let a = new HumanGameObject(t, this._data, false, this._engine);
-    t.addGameObjectById(this._data.id, a);
+    let humanGameObject = new HumanGameObject(t, this._data, false, this._engine);
+    t.addGameObjectById(this._data.id, humanGameObject);
   }
   dispose() {
     super.dispose();

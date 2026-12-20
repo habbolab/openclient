@@ -1,8 +1,8 @@
 var CatalogWidgetApproveNameResultEvent = class extends CatalogWidgetEvent {
-  constructor(t, r, a = false, s = false) {
+  constructor(result, nameValidationInfo, a = false, s = false) {
     super(CatalogWidgetEventEnum.APPROVE_NAME_RESULT, a, s);
-    this._result = t;
-    this._nameValidationInfo = r;
+    this._result = result;
+    this._nameValidationInfo = nameValidationInfo;
   }
   static {
     __name(this, "CatalogWidgetApproveNameResultEvent");

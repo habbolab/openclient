@@ -16,44 +16,56 @@ var HighScoreStuffData = class HighScoreStuffData extends StuffDataBase {
   get entries() {
     return this._entries;
   }
-  initializeFromIncomingMessage(e) {
+  initializeFromIncomingMessage(wrapper) {
     this._entries = [];
-    this._state = e.readString();
-    this._scoreType = e.readInteger();
-    this._clearType = e.readInteger();
-    let t = e.readInteger();
-    for (let r = 0; r < t; r++) {
-      let a = new HighScoreData();
-      a.score = e.readInteger();
-      let s = e.readInteger();
-      for (let o = 0; o < s; o++) a.addUser(e.readString());
-      this._entries.push(a);
+    this._state = wrapper.readString();
+    this._scoreType = wrapper.readInteger();
+    this._clearType = wrapper.readInteger();
+    let count = wrapper.readInteger();
+    for (let i = 0; i < count; i++) {
+      let highScoreData = new HighScoreData();
+      highScoreData.score = wrapper.readInteger();
+      let count = wrapper.readInteger();
+      for (let j = 0; j < count; j++) highScoreData.addUser(wrapper.readString());
+      this._entries.push(highScoreData);
     }
   }
-  initializeFromRoomObjectModel(e) {
+  initializeFromRoomObjectModel(roomObjectModel) {
     this._entries = [];
-    super.initializeFromRoomObjectModel(e);
-    this._scoreType = e.getNumber(RoomObjectVariableEnum.FURNITURE_HIGHSCORE_SCORE_TYPE);
-    this._clearType = e.getNumber(RoomObjectVariableEnum.FURNITURE_HIGHSCORE_CLEAR_TYPE);
-    let t = e.getNumber(RoomObjectVariableEnum.FURNITURE_HIGHSCORE_DATA_ENTRY_COUNT);
-    for (let r = 0; r < t; r++) {
-      let a = new HighScoreData();
-      a.score = e.getNumber(RoomObjectVariableEnum.FURNITURE_HIGHSCORE_DATA_ENTRY_BASE_SCORE + r);
-      a.users = e.getStringArray(RoomObjectVariableEnum.FURNITURE_HIGHSCORE_DATA_ENTRY_BASE_USERS + r) ?? [];
-      this._entries.push(a);
+    super.initializeFromRoomObjectModel(roomObjectModel);
+    this._scoreType = roomObjectModel.getNumber(RoomObjectVariableEnum.FURNITURE_HIGHSCORE_SCORE_TYPE);
+    this._clearType = roomObjectModel.getNumber(RoomObjectVariableEnum.FURNITURE_HIGHSCORE_CLEAR_TYPE);
+    let number = roomObjectModel.getNumber(RoomObjectVariableEnum.FURNITURE_HIGHSCORE_DATA_ENTRY_COUNT);
+    for (let i = 0; i < number; i++) {
+      let highScoreData = new HighScoreData();
+      highScoreData.score = roomObjectModel.getNumber(
+        RoomObjectVariableEnum.FURNITURE_HIGHSCORE_DATA_ENTRY_BASE_SCORE + i,
+      );
+      highScoreData.users =
+        roomObjectModel.getStringArray(RoomObjectVariableEnum.FURNITURE_HIGHSCORE_DATA_ENTRY_BASE_USERS + i) ?? [];
+      this._entries.push(highScoreData);
     }
   }
-  writeRoomObjectModel(e) {
-    super.writeRoomObjectModel(e);
-    e.setNumber(RoomObjectVariableEnum.FURNITURE_DATA_FORMAT, HighScoreStuffData.FORMAT_KEY);
-    e.setNumber(RoomObjectVariableEnum.FURNITURE_HIGHSCORE_SCORE_TYPE, this._scoreType);
-    e.setNumber(RoomObjectVariableEnum.FURNITURE_HIGHSCORE_CLEAR_TYPE, this._clearType);
+  writeRoomObjectModel(roomObjectModelController) {
+    super.writeRoomObjectModel(roomObjectModelController);
+    roomObjectModelController.setNumber(RoomObjectVariableEnum.FURNITURE_DATA_FORMAT, HighScoreStuffData.FORMAT_KEY);
+    roomObjectModelController.setNumber(RoomObjectVariableEnum.FURNITURE_HIGHSCORE_SCORE_TYPE, this._scoreType);
+    roomObjectModelController.setNumber(RoomObjectVariableEnum.FURNITURE_HIGHSCORE_CLEAR_TYPE, this._clearType);
     if (this._entries != null) {
-      e.setNumber(RoomObjectVariableEnum.FURNITURE_HIGHSCORE_DATA_ENTRY_COUNT, this._entries.length);
-      for (let t = 0; t < this._entries.length; t++) {
-        let r = this._entries[t];
-        e.setNumber(RoomObjectVariableEnum.FURNITURE_HIGHSCORE_DATA_ENTRY_BASE_SCORE + t, r.score);
-        e.setStringArray(RoomObjectVariableEnum.FURNITURE_HIGHSCORE_DATA_ENTRY_BASE_USERS + t, r.users);
+      roomObjectModelController.setNumber(
+        RoomObjectVariableEnum.FURNITURE_HIGHSCORE_DATA_ENTRY_COUNT,
+        this._entries.length,
+      );
+      for (let i = 0; i < this._entries.length; i++) {
+        let r = this._entries[i];
+        roomObjectModelController.setNumber(
+          RoomObjectVariableEnum.FURNITURE_HIGHSCORE_DATA_ENTRY_BASE_SCORE + i,
+          r.score,
+        );
+        roomObjectModelController.setStringArray(
+          RoomObjectVariableEnum.FURNITURE_HIGHSCORE_DATA_ENTRY_BASE_USERS + i,
+          r.users,
+        );
       }
     }
   }

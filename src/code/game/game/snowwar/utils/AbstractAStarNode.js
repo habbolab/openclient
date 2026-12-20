@@ -20,45 +20,45 @@ var AbstractAStarNode = class {
   get nodeDirection() {
     return this._nodeDirection8;
   }
-  set nodeDirection(e) {
-    this._nodeDirection8 = e;
+  set nodeDirection(nodeDirection8) {
+    this._nodeDirection8 = nodeDirection8;
   }
   get parentNode() {
     return this._parentNode;
   }
-  set parentNode(e) {
-    this._parentNode = e;
+  set parentNode(parentNode) {
+    this._parentNode = parentNode;
   }
   get nodeCostToGoal() {
     return this._nodeCostToGoal;
   }
-  set nodeCostToGoal(e) {
-    this._nodeCostToGoal = e;
+  set nodeCostToGoal(nodeCostToGoal) {
+    this._nodeCostToGoal = nodeCostToGoal;
   }
   get nodeCostFromStart() {
     return this._nodeCostFromStart;
   }
-  set nodeCostFromStart(e) {
-    this._nodeCostFromStart = e;
+  set nodeCostFromStart(nodeCostFromStart) {
+    this._nodeCostFromStart = nodeCostFromStart;
   }
-  compareTo(e) {
+  compareTo(abstractAStarNode) {
     let t = this._nodeCostFromStart + this._nodeCostToGoal;
-    let r = e._nodeCostFromStart + e._nodeCostToGoal;
+    let r = abstractAStarNode._nodeCostFromStart + abstractAStarNode._nodeCostToGoal;
     return t < r ? -1 : t > r ? 1 : 0;
   }
-  distanceTo(e) {
+  distanceTo(iaStarNode) {
     return 0;
   }
-  directionTo(e) {
+  directionTo(iaStarNode) {
     return null;
   }
-  getNodeAt(e) {
+  getNodeAt(direction8) {
     return null;
   }
-  directionIsBlocked(e, t) {
+  directionIsBlocked(direction8, gameObject) {
     return false;
   }
-  getPathCost(e, t) {
+  getPathCost(direction8, gameObject) {
     return 0;
   }
 };

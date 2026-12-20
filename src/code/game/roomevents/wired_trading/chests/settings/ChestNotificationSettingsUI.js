@@ -1,11 +1,11 @@
 var ChestNotificationSettingsUI = class extends AbstractUbuntuWiredUI {
-  constructor(t, r) {
-    super(t.roomEvents, r);
-    this._chestController = t;
-    this._updateSuccessEvent = new ChestPreferencesUpdateSuccessMessageEvent((w) => this.onUpdateSuccess(w));
+  constructor(chestController, presetManager) {
+    super(chestController.roomEvents, presetManager);
+    this._chestController = chestController;
+    this._updateSuccessEvent = new ChestPreferencesUpdateSuccessMessageEvent((event) => this.onUpdateSuccess(event));
     this._chestController.addMessageEvent(this._updateSuccessEvent);
-    let a = r.wiredStyle;
-    let s = r.createUsageInfoSection(
+    let wiredStyle = presetManager.wiredStyle;
+    let usageInfoSection = presetManager.createUsageInfoSection(
       "${wiredchests.notification_settings.notification_info.desc}",
       true,
       "${wiredchests.notification_settings.notification_info}",
@@ -19,41 +19,50 @@ var ChestNotificationSettingsUI = class extends AbstractUbuntuWiredUI {
       new CheckboxOptionParam("${wiredchests.notification_settings.enable_notifications.wired.1}", 1),
       new CheckboxOptionParam("${wiredchests.notification_settings.enable_notifications.wired.2}", 2),
     ];
-    this._genericNotifications = r.createCheckboxGroup(o);
-    this._wiredNotifications = r.createCheckboxGroup(d);
-    let c = r.createSection(
+    this._genericNotifications = presetManager.createCheckboxGroup(o);
+    this._wiredNotifications = presetManager.createCheckboxGroup(d);
+    let section = presetManager.createSection(
       "${wiredchests.notification_settings.enable_notifications.generic}",
       this._genericNotifications,
     );
-    c.splitterVisible = false;
-    this._wiredNotificationsSection = r.createSection(
+    section.splitterVisible = false;
+    this._wiredNotificationsSection = presetManager.createSection(
       "${wiredchests.notification_settings.enable_notifications.wired}",
       this._wiredNotifications,
     );
-    let f = r.createSimpleListView(true, [c, this._wiredNotificationsSection]);
-    f.spacing = a.sectionSpacing;
-    let l = r.createBorderSection("${wiredchests.notification_settings.enable_notifications}", f);
+    let simpleListView = presetManager.createSimpleListView(true, [section, this._wiredNotificationsSection]);
+    simpleListView.spacing = wiredStyle.sectionSpacing;
+    let borderSection = presetManager.createBorderSection(
+      "${wiredchests.notification_settings.enable_notifications}",
+      simpleListView,
+    );
     let b = [
       new ExpandableDropdownOption(0, "${wiredchests.notification_settings.notification_mode.when.0}"),
       new ExpandableDropdownOption(1, "${wiredchests.notification_settings.notification_mode.when.1}"),
     ];
-    this._notificationMode = r.createDropdown(
+    this._notificationMode = presetManager.createDropdown(
       new DropdownParam("${wiredchests.notification_settings.notification_mode.when}", b),
     );
-    let _ = r.createSection("${wiredchests.notification_settings.notification_mode.when}", this._notificationMode);
-    _.splitterVisible = false;
-    let u = r.createBorderSection("${wiredchests.notification_settings.notification_mode}", _);
+    let section2 = presetManager.createSection(
+      "${wiredchests.notification_settings.notification_mode.when}",
+      this._notificationMode,
+    );
+    section2.splitterVisible = false;
+    let borderSection2 = presetManager.createBorderSection(
+      "${wiredchests.notification_settings.notification_mode}",
+      section2,
+    );
     let p = 320;
     let m = Capabilities.screenResolutionY / 2.4;
-    let v = new ListScrollParams(false, p, m, true);
-    this.framePreset = r.createFramePreset(
-      [s, l, u, this.footerPreset],
+    let listScrollParams = new ListScrollParams(false, p, m, true);
+    this.framePreset = presetManager.createFramePreset(
+      [usageInfoSection, borderSection, borderSection2, this.footerPreset],
       this.onCloseClicked,
       null,
       -1,
       false,
       false,
-      v,
+      listScrollParams,
     );
     this.framePreset.resizeToWidth(350);
   }
@@ -67,33 +76,36 @@ var ChestNotificationSettingsUI = class extends AbstractUbuntuWiredUI {
   _updateSuccessEvent;
   _chestType = 0;
   _chestId = -1;
-  onUpdateSuccess(t) {
-    if (t.getParser().chestId === this._chestId && t.getParser().isNotificationPreferences) {
+  onUpdateSuccess(chestPreferencesUpdateSuccessMessageEvent) {
+    if (
+      chestPreferencesUpdateSuccessMessageEvent.getParser().chestId === this._chestId &&
+      chestPreferencesUpdateSuccessMessageEvent.getParser().isNotificationPreferences
+    ) {
       this.hideFrame();
     }
   }
-  set chestType(t) {
-    this._chestType = t;
-    let r = this.localization.getLocalization(
-      `wiredchests.${t === WiredChestType.TYPE_FURNI ? "furni" : "coin"}_chest`,
+  set chestType(chestType) {
+    this._chestType = chestType;
+    let localization = this.localization.getLocalization(
+      `wiredchests.${chestType === WiredChestType.TYPE_FURNI ? "furni" : "coin"}_chest`,
     );
     this.framePreset.title = this.localization.getLocalizationWithParams(
       "wiredchests.notification_settings.title",
       "",
       "chest_type",
-      r,
+      localization,
     );
   }
-  onEdit(t, r, a) {
-    this.chestType = r;
-    this._chestId = t;
-    this._genericNotifications.get(0).selected = a.getValue("notification_chest_full") === "1";
-    this._genericNotifications.get(1).selected = a.getValue("notification_donation") === "1";
-    this._wiredNotifications.get(0).selected = a.getValue("notification_someone_withdraws") === "1";
-    this._wiredNotifications.get(1).selected = a.getValue("notification_chest_empty") === "1";
-    this._wiredNotifications.get(2).selected = a.getValue("notification_wired_transaction") === "1";
-    this._notificationMode.selectedId = Number(a.getValue(WiredChestWrapperView.NOTIFY_MODE) ?? 0);
-    this._wiredNotificationsSection.disabled = a.getValue(WiredChestWrapperView.IS_WIRED_ENABLED) !== "1";
+  onEdit(chestId, chestType, map) {
+    this.chestType = chestType;
+    this._chestId = chestId;
+    this._genericNotifications.get(0).selected = map.getValue("notification_chest_full") === "1";
+    this._genericNotifications.get(1).selected = map.getValue("notification_donation") === "1";
+    this._wiredNotifications.get(0).selected = map.getValue("notification_someone_withdraws") === "1";
+    this._wiredNotifications.get(1).selected = map.getValue("notification_chest_empty") === "1";
+    this._wiredNotifications.get(2).selected = map.getValue("notification_wired_transaction") === "1";
+    this._notificationMode.selectedId = Number(map.getValue(WiredChestWrapperView.NOTIFY_MODE) ?? 0);
+    this._wiredNotificationsSection.disabled = map.getValue(WiredChestWrapperView.IS_WIRED_ENABLED) !== "1";
     this.showFrame();
   }
   onSaveClicked = __name(() => {

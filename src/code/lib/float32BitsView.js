@@ -10,9 +10,9 @@ function air32TransformAndFlattenImp1(i, e) {
   if (i.pathType !== 0) throw new RangeError("only filled IMP1 paths are currently supported");
   if (!Array.isArray(e) || e.length < 6 || e.slice(0, 6).some((_) => !Number.isFinite(_)))
     throw new TypeError("matrix must contain six finite affine components");
-  let t = Math.fround;
+  let fround = Math.fround;
   let [r, a, s, o, d, c] = e;
-  let f = __name((_, u) => ({ x: t(_ * r + u * a + s), y: t(_ * o + u * d + c) }), "transform");
+  let f = __name((_, u) => ({ x: fround(_ * r + u * a + s), y: fround(_ * o + u * d + c) }), "transform");
   let l = [];
   let b = { x: 0, y: 0 };
   for (let _ of i.commands) {
@@ -29,19 +29,24 @@ function air32TransformAndFlattenImp1(i, e) {
     }
     if (_.opcode !== 2) throw new RangeError(`unsupported IMP1 opcode ${_.opcode}`);
     let p = f(_.controlX, _.controlY);
-    let m = t(p.x - (u.x + b.x) * 0.5);
-    let v = t(p.y - (u.y + b.y) * 0.5);
-    let w = t(Math.sqrt(m * m + v * v));
+    let m = fround(p.x - (u.x + b.x) * 0.5);
+    let v = fround(p.y - (u.y + b.y) * 0.5);
+    let w = fround(Math.sqrt(m * m + v * v));
     let I = Math.trunc(Math.sqrt(w * 5)) + 1;
-    let C = t(1 / I);
+    let C = fround(1 / I);
     let W = C;
-    for (let T = 1; T < I; ++T) {
-      let k = t(1 - W);
-      let S = t(k * k);
-      let V = t((W + W) * k);
-      let z = t(W * W);
-      l.push({ opcode: 1, type: "line", x: t(b.x * S + p.x * V + u.x * z), y: t(b.y * S + p.y * V + u.y * z) });
-      W = t(W + C);
+    for (let i = 1; i < I; ++i) {
+      let k = fround(1 - W);
+      let S = fround(k * k);
+      let V = fround((W + W) * k);
+      let z = fround(W * W);
+      l.push({
+        opcode: 1,
+        type: "line",
+        x: fround(b.x * S + p.x * V + u.x * z),
+        y: fround(b.y * S + p.y * V + u.y * z),
+      });
+      W = fround(W + C);
     }
     l.push({ opcode: 1, type: "line", ...u });
     b = u;

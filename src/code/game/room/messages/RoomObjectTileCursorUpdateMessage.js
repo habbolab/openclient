@@ -1,10 +1,10 @@
 var RoomObjectTileCursorUpdateMessage = class extends RoomObjectUpdateMessage {
-  constructor(t, r, a, s, o = false) {
-    super(t, null);
-    this._height = r;
-    this._visible = a;
-    this._sourceEventId = s;
-    this._toggleVisibility = o;
+  constructor(vector3d, height, visible, sourceEventId, toggleVisibility = false) {
+    super(vector3d, null);
+    this._height = height;
+    this._visible = visible;
+    this._sourceEventId = sourceEventId;
+    this._toggleVisibility = toggleVisibility;
   }
   static {
     __name(this, "RoomObjectTileCursorUpdateMessage");

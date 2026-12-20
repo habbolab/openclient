@@ -1,7 +1,7 @@
 var PetImageWidget = class PetImageWidget {
-  constructor(e, t) {
-    this._widgetWindow = e;
-    this._windowManager = t;
+  constructor(widgetWindow, windowManager) {
+    this._widgetWindow = widgetWindow;
+    this._windowManager = windowManager;
     this._widgetRoot = this._windowManager?.buildFromXML(
       this._windowManager.assets.getAssetByName("pet_image_xml")?.content,
     );
@@ -137,20 +137,20 @@ var PetImageWidget = class PetImageWidget {
   get direction() {
     return this._direction;
   }
-  set direction(e) {
-    this._direction = e;
+  set direction(direction) {
+    this._direction = direction;
     this.refresh();
   }
   get shrinkOnOverflow() {
     return this._shrinkOnOverflow;
   }
-  set shrinkOnOverflow(e) {
-    this._shrinkOnOverflow = e;
+  set shrinkOnOverflow(shrinkOnOverflow) {
+    this._shrinkOnOverflow = shrinkOnOverflow;
     this.refresh();
   }
-  imageReady(e, t) {
-    let r = this._pendingImageRequests.getValue(e);
-    if (r != null && PetImageWidget.cleanupAvatarString(r) === this._figure) {
+  imageReady(e, bitmapData) {
+    let value = this._pendingImageRequests.getValue(e);
+    if (value != null && PetImageWidget.cleanupAvatarString(value) === this._figure) {
       this.refresh();
     }
   }
@@ -159,27 +159,27 @@ var PetImageWidget = class PetImageWidget {
     if (this._bitmap_ == null) return;
     this._bitmap_.bitmap = null;
     this._bitmap_.blend = this._widgetWindow?.blend ?? 1;
-    let e = new PetFigureData(this._figure);
-    let t = this._windowManager?.roomEngine ?? null;
-    if (t != null) {
-      let o = t.getPetImage(
-        e.typeId,
-        e.paletteId,
-        e.color,
+    let petFigureData = new PetFigureData(this._figure);
+    let roomEngine = this._windowManager?.roomEngine ?? null;
+    if (roomEngine != null) {
+      let petImage = roomEngine.getPetImage(
+        petFigureData.typeId,
+        petFigureData.paletteId,
+        petFigureData.color,
         new Vector3d(this._direction * 45),
         this._scale,
         this,
         true,
         0,
-        e.customParts,
+        petFigureData.customParts,
         "std",
       );
-      if (o != null) {
-        this.applyImageResult(o);
+      if (petImage != null) {
+        this.applyImageResult(petImage);
       }
     }
-    let r = this._bitmap_.bitmap;
-    if (r == null || r.width < 2) {
+    let bitmap = this._bitmap_.bitmap;
+    if (bitmap == null || bitmap.width < 2) {
       let o = `placeholder_pet${this._scale === 32 ? "_small" : ""}_png`;
       this._bitmap_.bitmap = this._windowManager?.assets.getAssetByName(o)?.content;
       this._bitmap_.disposesBitmap = false;
@@ -212,12 +212,12 @@ var PetImageWidget = class PetImageWidget {
       this._bitmap_.disposesBitmap = true;
     }
   }
-  zoomBitmapData(e, t, r) {
-    let a = new BitmapData(e.width * t, e.height * r, true, 0);
-    let s = new FlashMatrix();
-    s.scale(t, r);
-    a.draw(e, s);
-    return a;
+  zoomBitmapData(bitmapData, t, r) {
+    let bitmapData2 = new BitmapData(bitmapData.width * t, bitmapData.height * r, true, 0);
+    let flashMatrix = new FlashMatrix();
+    flashMatrix.scale(t, r);
+    bitmapData2.draw(bitmapData, flashMatrix);
+    return bitmapData2;
   }
   static cleanupAvatarString(e) {
     return e == null ? String(PetImageWidget.FIGURE_DEFAULT.value) : e.replace(/NaN/g, "");
@@ -225,15 +225,15 @@ var PetImageWidget = class PetImageWidget {
   get zoomX() {
     return this._zoomX;
   }
-  set zoomX(e) {
-    this._zoomX = e;
+  set zoomX(zoomX) {
+    this._zoomX = zoomX;
     this.refresh();
   }
   get zoomY() {
     return this._zoomY;
   }
-  set zoomY(e) {
-    this._zoomY = e;
+  set zoomY(zoomY) {
+    this._zoomY = zoomY;
     this.refresh();
   }
   get petWidth() {

@@ -13,26 +13,26 @@ var FrontPageItem = class FrontPageItem {
   productCode = "";
   productOfferID = 0;
   _expirationTime = 0;
-  constructor(e) {
-    if (e == null) return;
+  constructor(wrapper) {
+    if (wrapper == null) return;
     switch (
-      ((this.position = e.readInteger()),
-      (this.itemName = e.readString()),
-      (this._itemPromoImage = e.readString()),
-      (this.type = e.readInteger()),
+      ((this.position = wrapper.readInteger()),
+      (this.itemName = wrapper.readString()),
+      (this._itemPromoImage = wrapper.readString()),
+      (this.type = wrapper.readInteger()),
       this.type)
     ) {
       case FrontPageItem.ITEM_CATALOGUE_PAGE:
-        this.cataloguePageLocation = e.readString();
+        this.cataloguePageLocation = wrapper.readString();
         break;
       case FrontPageItem.ITEM_IAP:
-        this.productCode = e.readString();
+        this.productCode = wrapper.readString();
         break;
       case FrontPageItem.ITEM_PRODUCT_OFFER:
-        this.productOfferID = e.readInteger();
+        this.productOfferID = wrapper.readInteger();
         break;
     }
-    let t = e.readInteger();
+    let t = wrapper.readInteger();
     this._expirationTime = t > 0 ? t * 1e3 + getTimer() : 0;
   }
   get hasExpiration() {

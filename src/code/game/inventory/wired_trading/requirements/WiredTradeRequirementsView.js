@@ -1,6 +1,6 @@
 var WiredTradeRequirementsView = class WiredTradeRequirementsView {
-  constructor(e) {
-    this._model = e;
+  constructor(model) {
+    this._model = model;
     this.claimRequirementsBubble();
     this.requirementsButton?.addEventListener(WindowMouseEvent.CLICK, this.onRequirementsClicked);
     this._offeringsTemplate = this.youGiveContainer?.getChildByName("offering_requirements_template");
@@ -33,17 +33,17 @@ var WiredTradeRequirementsView = class WiredTradeRequirementsView {
     if (this._model == null) throw new Error("WiredTradeRequirementsView has been disposed.");
     return this._model.tradingModel;
   }
-  requirementsUpdated(e, t) {
+  requirementsUpdated(requirement, t) {
     this.clear();
-    this._requirement = e;
-    let r = e.isPaymentOnly();
-    let a = this.tradingModel.tradeTypeLocalization;
+    this._requirement = requirement;
+    let r = requirement.isPaymentOnly();
+    let tradeTypeLocalization = this.tradingModel.tradeTypeLocalization;
     if (this.bubbleTitle != null) {
       this.bubbleTitle.text = this.localization.getLocalizationWithParams(
         "inventory.wired_trading.requirements.title",
         "",
         "type",
-        a,
+        tradeTypeLocalization,
       );
     }
     let s = !r || (this._requirement.youGetText != null && this._requirement.youGetText.length > 0);
@@ -56,8 +56,8 @@ var WiredTradeRequirementsView = class WiredTradeRequirementsView {
     this._youGiveRequirementsView = WiredTradeRequirementsView.claimRequirementView(this._offeringsTemplate);
     this._youGiveRequirementsView.initialize(
       this._model,
-      e.type,
-      e.rules?.youGiveRule ?? null,
+      requirement.type,
+      requirement.rules?.youGiveRule ?? null,
       null,
       OfferingRequirementsView.TYPE_GIVE,
     );
@@ -73,7 +73,7 @@ var WiredTradeRequirementsView = class WiredTradeRequirementsView {
       this._youGetRequirementsView = WiredTradeRequirementsView.claimRequirementView(this._offeringsTemplate);
       this._youGetRequirementsView.initialize(
         this._model,
-        e.type,
+        requirement.type,
         o,
         this._requirement.youGetText,
         OfferingRequirementsView.TYPE_RECEIVE,
@@ -102,8 +102,8 @@ var WiredTradeRequirementsView = class WiredTradeRequirementsView {
   }
   requirementsStateUpdated() {
     if (this._requirement == null) return;
-    let e = this.tradingModel.canAccept;
-    let t = this.tradingModel.extra;
+    let canAccept = this.tradingModel.canAccept;
+    let extra = this.tradingModel.extra;
     if (this._requirement.rules?.type === TradeRequirementRulesType.MULTIPLIER) {
       if (this.requirementsMetHtml != null) {
         this.requirementsMetHtml.text = this.localization.getLocalizationWithParams(
@@ -112,18 +112,18 @@ var WiredTradeRequirementsView = class WiredTradeRequirementsView {
           "times",
           String(this._requirement.rules.multiplier),
           "amount",
-          String(t),
+          String(extra),
         );
       }
     } else {
-      if (e) {
+      if (canAccept) {
         if (this.requirementsMetHtml != null) {
-          if (this._requirement.rules?.type === TradeRequirementRulesType.AUTO_MULTIPLIER && t > 1) {
+          if (this._requirement.rules?.type === TradeRequirementRulesType.AUTO_MULTIPLIER && extra > 1) {
             this.requirementsMetHtml.text = this.localization.getLocalizationWithParams(
               "inventory.wired_trading.requirements.indicator.met_numbered",
               "",
               "amount",
-              String(t),
+              String(extra),
             );
           } else {
             this.requirementsMetHtml.text = this.localization.getLocalization(
@@ -143,7 +143,7 @@ var WiredTradeRequirementsView = class WiredTradeRequirementsView {
       this.resizeHtml(this.requirementsMetHtml);
     }
     if (this.requirementsMetIcon != null) {
-      this.requirementsMetIcon.assetUri = e ? "common_check_mark" : "common_cross_mark";
+      this.requirementsMetIcon.assetUri = canAccept ? "common_check_mark" : "common_cross_mark";
     }
     if (
       this.additionalTextHtml != null &&
@@ -189,8 +189,8 @@ var WiredTradeRequirementsView = class WiredTradeRequirementsView {
     }
   }
   claimRequirementsBubble() {
-    let e = this.tradingModel.getWindowContainer();
-    this._bubble = e?.findChildByName("trade_requirements_bubble");
+    let windowContainer = this.tradingModel.getWindowContainer();
+    this._bubble = windowContainer?.findChildByName("trade_requirements_bubble");
     if (this._bubble != null) {
       this._bubble.visible = false;
       this.recenter();
@@ -200,9 +200,9 @@ var WiredTradeRequirementsView = class WiredTradeRequirementsView {
     let t = WiredTradeRequirementsView._requirementViewPool.pop();
     return t ?? new OfferingRequirementsView(e?.clone());
   }
-  static releaseRequirementView(e) {
-    e.recycle();
-    WiredTradeRequirementsView._requirementViewPool.push(e);
+  static releaseRequirementView(offeringRequirementsView) {
+    offeringRequirementsView.recycle();
+    WiredTradeRequirementsView._requirementViewPool.push(offeringRequirementsView);
   }
   onRequirementsClicked = __name(() => {
     this.toggleVisibility();
@@ -213,10 +213,10 @@ var WiredTradeRequirementsView = class WiredTradeRequirementsView {
     }
   }
   recenter() {
-    let e = this.requirementsButton;
-    if (!(this._bubble == null || e == null)) {
-      this._bubble.x = e.x + e.width + 4;
-      this._bubble.y = e.y + e.height / 2 - this._bubble.height / 2;
+    let requirementsButton = this.requirementsButton;
+    if (!(this._bubble == null || requirementsButton == null)) {
+      this._bubble.x = requirementsButton.x + requirementsButton.width + 4;
+      this._bubble.y = requirementsButton.y + requirementsButton.height / 2 - this._bubble.height / 2;
     }
   }
   clear() {
@@ -273,8 +273,8 @@ var WiredTradeRequirementsView = class WiredTradeRequirementsView {
     this._youGiveRequirementsView?.centerActiveElement();
     this._youGetRequirementsView?.centerActiveElement();
   }
-  resizeHtml(e) {
-    e.height = e.numLines * 15 + 2;
+  resizeHtml(ihtmlTextController) {
+    ihtmlTextController.height = ihtmlTextController.numLines * 15 + 2;
   }
   initializeStretchingWithParent(e, t = true) {
     if (e != null) {
@@ -295,13 +295,13 @@ var WiredTradeRequirementsView = class WiredTradeRequirementsView {
     if (this._transitionTimer?.running) {
       this._transitionTimer.stop();
     }
-    let e = this.highlightBorder;
-    if (e == null) return;
+    let highlightBorder = this.highlightBorder;
+    if (highlightBorder == null) return;
     let t = 500;
     let r = 1e3 / 60;
     let a = t / r;
-    e.visible = true;
-    e.blend = 0;
+    highlightBorder.visible = true;
+    highlightBorder.blend = 0;
     if (this._transitionTimer != null) {
       this._transitionTimer.reset();
     } else {

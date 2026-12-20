@@ -2,8 +2,8 @@ var YouAreOwnerMessageEvent = class extends CoreMessageEvent {
   static {
     __name(this, "YouAreOwnerMessageEvent");
   }
-  constructor(e) {
-    super(e, YouAreOwnerMessageParser);
+  constructor(callback) {
+    super(callback, YouAreOwnerMessageParser);
   }
   getParser() {
     return this._parser;

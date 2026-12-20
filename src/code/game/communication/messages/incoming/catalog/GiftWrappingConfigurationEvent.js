@@ -2,8 +2,8 @@ var GiftWrappingConfigurationEvent = class extends CoreMessageEvent {
   static {
     __name(this, "GiftWrappingConfigurationEvent");
   }
-  constructor(e) {
-    super(e, GiftWrappingConfigurationParser);
+  constructor(callback) {
+    super(callback, GiftWrappingConfigurationParser);
   }
   getParser() {
     return this._parser;

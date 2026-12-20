@@ -1,7 +1,7 @@
 var HPZero = Object.freeze(new HPoint(0, 0));
 var defaultHintingState = { cvCutIn: 17 / 16, deltaBase: 9, deltaShift: 0.125, loop: 1, minDis: 1, autoFlip: true };
-function HintingState(i, e) {
-  switch (((this.env = i), (this.stack = []), (this.prog = e), i)) {
+function HintingState(env, prog) {
+  switch (((this.env = env), (this.stack = []), (this.prog = prog), env)) {
     case "glyf":
       this.zp0 = this.zp1 = this.zp2 = 1;
       this.rp0 = this.rp1 = this.rp2 = 0;
@@ -14,15 +14,15 @@ __name(HintingState, "State");
 Hinting.prototype.exec = function (i, e) {
   if (typeof e != "number") throw new Error("Point size is not a number!");
   if (!(this._errorState > 2)) {
-    var t = this.font;
+    var font = this.font;
     var r = this._prepState;
     if (!r || r.ppem !== e) {
       var a = this._fpgmState;
       if (!a) {
         HintingState.prototype = defaultHintingState;
-        a = this._fpgmState = new HintingState("fpgm", t.tables.fpgm);
+        a = this._fpgmState = new HintingState("fpgm", font.tables.fpgm);
         a.funcs = [];
-        a.font = t;
+        a.font = font;
         if (exports.DEBUG) {
           a.step = -1;
         }
@@ -34,11 +34,12 @@ Hinting.prototype.exec = function (i, e) {
         }
       }
       HintingState.prototype = a;
-      r = this._prepState = new HintingState("prep", t.tables.prep);
+      r = this._prepState = new HintingState("prep", font.tables.prep);
       r.ppem = e;
-      var s = t.tables.cvt;
-      if (s)
-        for (var o = (r.cvt = new Array(s.length)), d = e / t.unitsPerEm, c = 0; c < s.length; c++) o[c] = s[c] * d;
+      var cvt = font.tables.cvt;
+      if (cvt)
+        for (var o = (r.cvt = new Array(cvt.length)), d = e / font.unitsPerEm, c = 0; c < cvt.length; c++)
+          o[c] = cvt[c] * d;
       else r.cvt = [];
       if (exports.DEBUG) {
         r.step = -1;
@@ -63,12 +64,12 @@ Hinting.prototype.exec = function (i, e) {
 execGlyph = __name(function (i, e) {
   var t = e.ppem / e.font.unitsPerEm;
   var r = t;
-  var a = i.components;
+  var components = i.components;
   var s;
   var o;
   var d;
   HintingState.prototype = e;
-  if (!a) {
+  if (!components) {
     d = new HintingState("glyf", i.instructions);
     if (exports.DEBUG) {
       d.step = -1;
@@ -76,12 +77,12 @@ execGlyph = __name(function (i, e) {
     execComponent(i, d, t, r);
     o = d.gZone;
   } else {
-    var c = e.font;
+    var font = e.font;
     o = [];
     s = [];
-    for (var f = 0; f < a.length; f++) {
-      var l = a[f];
-      var b = c.glyphs.get(l.glyphIndex);
+    for (var f = 0; f < components.length; f++) {
+      var l = components[f];
+      var b = font.glyphs.get(l.glyphIndex);
       d = new HintingState("glyf", b.instructions);
       if (exports.DEBUG) {
         d.step = -1;
@@ -117,14 +118,19 @@ execGlyph = __name(function (i, e) {
 }, "execGlyph");
 execComponent = __name(function (i, e, t, r) {
   for (
-    var a = i.points || [], s = a.length, o = (e.gZone = e.z0 = e.z1 = e.z2 = []), d = (e.contours = []), c, f = 0;
-    f < s;
+    var points = i.points || [],
+      length = points.length,
+      o = (e.gZone = e.z0 = e.z1 = e.z2 = []),
+      d = (e.contours = []),
+      c,
+      f = 0;
+    f < length;
     f++
   ) {
-    c = a[f];
+    c = points[f];
     o[f] = new HPoint(c.x * t, c.y * r, c.lastPointOfContour, c.onCurve);
   }
-  for (var l, b, _ = 0; _ < s; _++) {
+  for (var l, b, _ = 0; _ < length; _++) {
     c = o[_];
     if (!l) {
       l = c;
@@ -141,24 +147,24 @@ execComponent = __name(function (i, e, t, r) {
     }
   }
   if (!e.inhibitGridFit) {
-    if (exports.DEBUG) for (var u = 0; u < s; u++);
+    if (exports.DEBUG) for (var u = 0; u < length; u++);
     o.push(new HPoint(0, 0), new HPoint(Math.round(i.advanceWidth * t), 0));
     exec(e);
     o.length -= 2;
-    if (exports.DEBUG) for (var p = 0; p < s; p++);
+    if (exports.DEBUG) for (var p = 0; p < length; p++);
   }
 }, "execComponent");
 exec = __name(function (i) {
-  var e = i.prog;
-  if (e) {
-    var t = e.length;
+  var prog = i.prog;
+  if (prog) {
+    var length = prog.length;
     var r;
-    for (i.ip = 0; i.ip < t; i.ip++) {
+    for (i.ip = 0; i.ip < length; i.ip++) {
       if (exports.DEBUG) {
         i.step++;
       }
-      r = instructionTable[e[i.ip]];
-      if (!r) throw new Error("unknown instruction: 0x" + Number(e[i.ip]).toString(16));
+      r = instructionTable[prog[i.ip]];
+      if (!r) throw new Error("unknown instruction: 0x" + Number(prog[i.ip]).toString(16));
       r(i);
     }
   }
@@ -168,15 +174,15 @@ function initTZone(i) {
 }
 __name(initTZone, "initTZone");
 function skip(i, e) {
-  var t = i.prog;
+  var prog = i.prog;
   var r = i.ip;
   var a = 1;
   var s;
   do
-    if (((s = t[++r]), s === 88)) a++;
+    if (((s = prog[++r]), s === 88)) a++;
     else if (s === 89) a--;
-    else if (s === 64) r += t[r + 1] + 1;
-    else if (s === 65) r += 2 * t[r + 1] + 1;
+    else if (s === 64) r += prog[r + 1] + 1;
+    else if (s === 65) r += 2 * prog[r + 1] + 1;
     else if (s >= 176 && s <= 183) r += s - 176 + 1;
     else if (s >= 184 && s <= 191) r += (s - 184 + 1) * 2;
     else if (e && a === 1 && s === 27) break;
@@ -200,9 +206,9 @@ function SFVTCA(i, e) {
 }
 __name(SFVTCA, "SFVTCA");
 function SPVTL(i, e) {
-  var t = e.stack;
-  var r = t.pop();
-  var a = t.pop();
+  var stack = e.stack;
+  var r = stack.pop();
+  var a = stack.pop();
   var s = e.z2[r];
   var o = e.z1[a];
   exports.DEBUG;
@@ -219,9 +225,9 @@ function SPVTL(i, e) {
 }
 __name(SPVTL, "SPVTL");
 function SFVTL(i, e) {
-  var t = e.stack;
-  var r = t.pop();
-  var a = t.pop();
+  var stack = e.stack;
+  var r = stack.pop();
+  var a = stack.pop();
   var s = e.z2[r];
   var o = e.z1[a];
   exports.DEBUG;
@@ -238,35 +244,35 @@ function SFVTL(i, e) {
 }
 __name(SFVTL, "SFVTL");
 function SPVFS(i) {
-  var e = i.stack;
-  var t = e.pop();
-  var r = e.pop();
+  var stack = i.stack;
+  var t = stack.pop();
+  var r = stack.pop();
   exports.DEBUG;
   i.pv = i.dpv = getUnitVector(r, t);
 }
 __name(SPVFS, "SPVFS");
 function SFVFS(i) {
-  var e = i.stack;
-  var t = e.pop();
-  var r = e.pop();
+  var stack = i.stack;
+  var t = stack.pop();
+  var r = stack.pop();
   exports.DEBUG;
   i.fv = getUnitVector(r, t);
 }
 __name(SFVFS, "SFVFS");
 function GPV(i) {
-  var e = i.stack;
+  var stack = i.stack;
   var t = i.pv;
   exports.DEBUG;
-  e.push(t.x * 16384);
-  e.push(t.y * 16384);
+  stack.push(t.x * 16384);
+  stack.push(t.y * 16384);
 }
 __name(GPV, "GPV");
 function GFV(i) {
-  var e = i.stack;
+  var stack = i.stack;
   var t = i.fv;
   exports.DEBUG;
-  e.push(t.x * 16384);
-  e.push(t.y * 16384);
+  stack.push(t.x * 16384);
+  stack.push(t.y * 16384);
 }
 __name(GFV, "GFV");
 function SFVTPV(i) {
@@ -275,12 +281,12 @@ function SFVTPV(i) {
 }
 __name(SFVTPV, "SFVTPV");
 function ISECT(i) {
-  var e = i.stack;
-  var t = e.pop();
-  var r = e.pop();
-  var a = e.pop();
-  var s = e.pop();
-  var o = e.pop();
+  var stack = i.stack;
+  var t = stack.pop();
+  var r = stack.pop();
+  var a = stack.pop();
+  var s = stack.pop();
+  var o = stack.pop();
   var d = i.z0;
   var c = i.z1;
   var f = d[t];
@@ -426,9 +432,9 @@ function SCVTCI(i) {
 }
 __name(SCVTCI, "SCVTCI");
 function DUP(i) {
-  var e = i.stack;
+  var stack = i.stack;
   exports.DEBUG;
-  e.push(e[e.length - 1]);
+  stack.push(stack[stack.length - 1]);
 }
 __name(DUP, "DUP");
 function POP(i) {
@@ -442,72 +448,72 @@ function CLEAR(i) {
 }
 __name(CLEAR, "CLEAR");
 function SWAP(i) {
-  var e = i.stack;
-  var t = e.pop();
-  var r = e.pop();
+  var stack = i.stack;
+  var t = stack.pop();
+  var r = stack.pop();
   exports.DEBUG;
-  e.push(t);
-  e.push(r);
+  stack.push(t);
+  stack.push(r);
 }
 __name(SWAP, "SWAP");
 function DEPTH(i) {
-  var e = i.stack;
+  var stack = i.stack;
   exports.DEBUG;
-  e.push(e.length);
+  stack.push(stack.length);
 }
 __name(DEPTH, "DEPTH");
 function LOOPCALL(i) {
-  var e = i.stack;
-  var t = e.pop();
-  var r = e.pop();
+  var stack = i.stack;
+  var t = stack.pop();
+  var r = stack.pop();
   exports.DEBUG;
   var a = i.ip;
-  var s = i.prog;
+  var prog = i.prog;
   i.prog = i.funcs[t];
   for (var o = 0; o < r; o++) {
     exec(i);
     exports.DEBUG;
   }
   i.ip = a;
-  i.prog = s;
+  i.prog = prog;
 }
 __name(LOOPCALL, "LOOPCALL");
 function CALL(i) {
   var e = i.stack.pop();
   exports.DEBUG;
   var t = i.ip;
-  var r = i.prog;
+  var prog = i.prog;
   i.prog = i.funcs[e];
   exec(i);
   i.ip = t;
-  i.prog = r;
+  i.prog = prog;
   exports.DEBUG;
 }
 __name(CALL, "CALL");
 function CINDEX(i) {
-  var e = i.stack;
-  var t = e.pop();
+  var stack = i.stack;
+  var t = stack.pop();
   exports.DEBUG;
-  e.push(e[e.length - t]);
+  stack.push(stack[stack.length - t]);
 }
 __name(CINDEX, "CINDEX");
 function MINDEX(i) {
-  var e = i.stack;
-  var t = e.pop();
+  var stack = i.stack;
+  var t = stack.pop();
   exports.DEBUG;
-  e.push(e.splice(e.length - t, 1)[0]);
+  stack.push(stack.splice(stack.length - t, 1)[0]);
 }
 __name(MINDEX, "MINDEX");
 function FDEF(i) {
   if (i.env !== "fpgm") throw new Error("FDEF not allowed here");
-  var e = i.stack;
-  var t = i.prog;
+  var stack = i.stack;
+  var prog = i.prog;
   var r = i.ip;
-  var a = e.pop();
+  var a = stack.pop();
   var s = r;
-  for (exports.DEBUG; t[++r] !== 45;);
+  for (exports.DEBUG; prog[++r] !== 45;);
   i.ip = r;
-  i.funcs[a] = t.slice(s + 1, r);
+  i.funcs[a] = prog.slice(s + 1, r);
 }
 __name(FDEF, "FDEF");
 function MDAP(i, e) {
@@ -545,10 +551,10 @@ function IUP(i, e) {
 __name(IUP, "IUP");
 function SHP(i, e) {
   for (
-    var t = e.stack, r = i ? e.rp1 : e.rp2, a = (i ? e.z0 : e.z1)[r], s = e.fv, o = e.pv, d = e.loop, c = e.z2;
+    var stack = e.stack, r = i ? e.rp1 : e.rp2, a = (i ? e.z0 : e.z1)[r], s = e.fv, o = e.pv, d = e.loop, c = e.z2;
     d--;
   ) {
-    var f = t.pop();
+    var f = stack.pop();
     var l = c[f];
     var b = o.distance(a, a, false, true);
     s.setRelative(l, l, b, o);
@@ -559,12 +565,12 @@ function SHP(i, e) {
 }
 __name(SHP, "SHP");
 function SHC(i, e) {
-  var t = e.stack;
+  var stack = e.stack;
   var r = i ? e.rp1 : e.rp2;
   var a = (i ? e.z0 : e.z1)[r];
   var s = e.fv;
   var o = e.pv;
-  var d = t.pop();
+  var d = stack.pop();
   var c = e.z2[e.contours[d]];
   var f = c;
   exports.DEBUG;
@@ -578,12 +584,12 @@ function SHC(i, e) {
 }
 __name(SHC, "SHC");
 function SHZ(i, e) {
-  var t = e.stack;
+  var stack = e.stack;
   var r = i ? e.rp1 : e.rp2;
   var a = (i ? e.z0 : e.z1)[r];
   var s = e.fv;
   var o = e.pv;
-  var d = t.pop();
+  var d = stack.pop();
   exports.DEBUG;
   var c;
   switch (d) {
@@ -603,8 +609,8 @@ function SHZ(i, e) {
 }
 __name(SHZ, "SHZ");
 function SHPIX(i) {
-  for (var e = i.stack, t = i.loop, r = i.fv, a = e.pop() / 64, s = i.z2; t--;) {
-    var o = e.pop();
+  for (var stack = i.stack, t = i.loop, r = i.fv, a = stack.pop() / 64, s = i.z2; t--;) {
+    var o = stack.pop();
     var d = s[o];
     exports.DEBUG;
     r.setRelative(d, d, a);
@@ -615,22 +621,30 @@ function SHPIX(i) {
 __name(SHPIX, "SHPIX");
 function IP_(i) {
   for (
-    var e = i.stack, t = i.rp1, r = i.rp2, a = i.loop, s = i.z0[t], o = i.z1[r], d = i.fv, c = i.dpv, f = i.z2;
+    var stack = i.stack,
+      rp1 = i.rp1,
+      rp2 = i.rp2,
+      a = i.loop,
+      s = i.z0[rp1],
+      o = i.z1[rp2],
+      d = i.fv,
+      dpv = i.dpv,
+      f = i.z2;
     a--;
   ) {
-    var l = e.pop();
+    var l = stack.pop();
     var b = f[l];
     exports.DEBUG;
-    d.interpolate(b, s, o, c);
+    d.interpolate(b, s, o, dpv);
     d.touch(b);
   }
   i.loop = 1;
 }
 __name(IP_, "IP");
 function MSIRP(i, e) {
-  var t = e.stack;
-  var r = t.pop() / 64;
-  var a = t.pop();
+  var stack = e.stack;
+  var r = stack.pop() / 64;
+  var a = stack.pop();
   var s = e.z1[a];
   var o = e.z0[e.rp0];
   var d = e.fv;
@@ -646,8 +660,8 @@ function MSIRP(i, e) {
 }
 __name(MSIRP, "MSIRP");
 function ALIGNRP(i) {
-  for (var e = i.stack, t = i.rp0, r = i.z0[t], a = i.loop, s = i.fv, o = i.pv, d = i.z1; a--;) {
-    var c = e.pop();
+  for (var stack = i.stack, rp0 = i.rp0, r = i.z0[rp0], a = i.loop, s = i.fv, o = i.pv, d = i.z1; a--;) {
+    var c = stack.pop();
     var f = d[c];
     exports.DEBUG;
     s.setRelative(f, r, 0, o);
@@ -662,9 +676,9 @@ function RTDG(i) {
 }
 __name(RTDG, "RTDG");
 function MIAP(i, e) {
-  var t = e.stack;
-  var r = t.pop();
-  var a = t.pop();
+  var stack = e.stack;
+  var r = stack.pop();
+  var a = stack.pop();
   var s = e.z0[a];
   var o = e.fv;
   var d = e.pv;
@@ -687,79 +701,79 @@ function MIAP(i, e) {
 }
 __name(MIAP, "MIAP");
 function NPUSHB(i) {
-  var e = i.prog;
+  var prog = i.prog;
   var t = i.ip;
-  var r = i.stack;
-  var a = e[++t];
+  var stack = i.stack;
+  var a = prog[++t];
   exports.DEBUG;
-  for (var s = 0; s < a; s++) r.push(e[++t]);
+  for (var s = 0; s < a; s++) stack.push(prog[++t]);
   i.ip = t;
 }
 __name(NPUSHB, "NPUSHB");
 function NPUSHW(i) {
   var e = i.ip;
-  var t = i.prog;
-  var r = i.stack;
-  var a = t[++e];
+  var prog = i.prog;
+  var stack = i.stack;
+  var a = prog[++e];
   exports.DEBUG;
   for (var s = 0; s < a; s++) {
-    var o = (t[++e] << 8) | t[++e];
+    var o = (prog[++e] << 8) | prog[++e];
     if (o & 32768) {
       o = -((o ^ 65535) + 1);
     }
-    r.push(o);
+    stack.push(o);
   }
   i.ip = e;
 }
 __name(NPUSHW, "NPUSHW");
 function WS_(i) {
-  var e = i.stack;
+  var stack = i.stack;
   var t = i.store;
   if (!t) {
     t = i.store = [];
   }
-  var r = e.pop();
-  var a = e.pop();
+  var r = stack.pop();
+  var a = stack.pop();
   exports.DEBUG;
   t[a] = r;
 }
 __name(WS_, "WS");
 function RS_(i) {
-  var e = i.stack;
-  var t = i.store;
-  var r = e.pop();
+  var stack = i.stack;
+  var store = i.store;
+  var r = stack.pop();
   exports.DEBUG;
-  var a = (t && t[r]) || 0;
-  e.push(a);
+  var a = (store && store[r]) || 0;
+  stack.push(a);
 }
 __name(RS_, "RS");
 function WCVTP(i) {
-  var e = i.stack;
-  var t = e.pop();
-  var r = e.pop();
+  var stack = i.stack;
+  var t = stack.pop();
+  var r = stack.pop();
   exports.DEBUG;
   i.cvt[r] = t / 64;
 }
 __name(WCVTP, "WCVTP");
 function RCVT(i) {
-  var e = i.stack;
-  var t = e.pop();
+  var stack = i.stack;
+  var t = stack.pop();
   exports.DEBUG;
-  e.push(i.cvt[t] * 64);
+  stack.push(i.cvt[t] * 64);
 }
 __name(RCVT, "RCVT");
 function GC_(i, e) {
-  var t = e.stack;
-  var r = t.pop();
+  var stack = e.stack;
+  var r = stack.pop();
   var a = e.z2[r];
   exports.DEBUG;
-  t.push(e.dpv.distance(a, HPZero, i, false) * 64);
+  stack.push(e.dpv.distance(a, HPZero, i, false) * 64);
 }
 __name(GC_, "GC");
 function MD_(i, e) {
-  var t = e.stack;
-  var r = t.pop();
-  var a = t.pop();
+  var stack = e.stack;
+  var r = stack.pop();
+  var a = stack.pop();
   var s = e.z1[r];
   var o = e.z0[a];
   var d = e.dpv.distance(o, s, i, i);
@@ -778,65 +792,65 @@ function FLIPON(i) {
 }
 __name(FLIPON, "FLIPON");
 function LT_(i) {
-  var e = i.stack;
-  var t = e.pop();
-  var r = e.pop();
+  var stack = i.stack;
+  var t = stack.pop();
+  var r = stack.pop();
   exports.DEBUG;
-  e.push(r < t ? 1 : 0);
+  stack.push(r < t ? 1 : 0);
 }
 __name(LT_, "LT");
 function LTEQ(i) {
-  var e = i.stack;
-  var t = e.pop();
-  var r = e.pop();
+  var stack = i.stack;
+  var t = stack.pop();
+  var r = stack.pop();
   exports.DEBUG;
-  e.push(r <= t ? 1 : 0);
+  stack.push(r <= t ? 1 : 0);
 }
 __name(LTEQ, "LTEQ");
 function GT_(i) {
-  var e = i.stack;
-  var t = e.pop();
-  var r = e.pop();
+  var stack = i.stack;
+  var t = stack.pop();
+  var r = stack.pop();
   exports.DEBUG;
-  e.push(r > t ? 1 : 0);
+  stack.push(r > t ? 1 : 0);
 }
 __name(GT_, "GT");
 function GTEQ(i) {
-  var e = i.stack;
-  var t = e.pop();
-  var r = e.pop();
+  var stack = i.stack;
+  var t = stack.pop();
+  var r = stack.pop();
   exports.DEBUG;
-  e.push(r >= t ? 1 : 0);
+  stack.push(r >= t ? 1 : 0);
 }
 __name(GTEQ, "GTEQ");
 function EQ_(i) {
-  var e = i.stack;
-  var t = e.pop();
-  var r = e.pop();
+  var stack = i.stack;
+  var t = stack.pop();
+  var r = stack.pop();
   exports.DEBUG;
-  e.push(t === r ? 1 : 0);
+  stack.push(t === r ? 1 : 0);
 }
 __name(EQ_, "EQ");
 function NEQ(i) {
-  var e = i.stack;
-  var t = e.pop();
-  var r = e.pop();
+  var stack = i.stack;
+  var t = stack.pop();
+  var r = stack.pop();
   exports.DEBUG;
-  e.push(t !== r ? 1 : 0);
+  stack.push(t !== r ? 1 : 0);
 }
 __name(NEQ, "NEQ");
 function ODD(i) {
-  var e = i.stack;
-  var t = e.pop();
+  var stack = i.stack;
+  var t = stack.pop();
   exports.DEBUG;
-  e.push(Math.trunc(t) % 2 ? 1 : 0);
+  stack.push(Math.trunc(t) % 2 ? 1 : 0);
 }
 __name(ODD, "ODD");
 function EVEN(i) {
-  var e = i.stack;
-  var t = e.pop();
+  var stack = i.stack;
+  var t = stack.pop();
   exports.DEBUG;
-  e.push(Math.trunc(t) % 2 ? 0 : 1);
+  stack.push(Math.trunc(t) % 2 ? 0 : 1);
 }
 __name(EVEN, "EVEN");
 function IF_(i) {
@@ -853,160 +867,160 @@ function EIF(i) {
 }
 __name(EIF, "EIF");
 function AND(i) {
-  var e = i.stack;
-  var t = e.pop();
-  var r = e.pop();
+  var stack = i.stack;
+  var t = stack.pop();
+  var r = stack.pop();
   exports.DEBUG;
-  e.push(t && r ? 1 : 0);
+  stack.push(t && r ? 1 : 0);
 }
 __name(AND, "AND");
 function OR_(i) {
-  var e = i.stack;
-  var t = e.pop();
-  var r = e.pop();
+  var stack = i.stack;
+  var t = stack.pop();
+  var r = stack.pop();
   exports.DEBUG;
-  e.push(t || r ? 1 : 0);
+  stack.push(t || r ? 1 : 0);
 }
 __name(OR_, "OR");
 function NOT(i) {
-  var e = i.stack;
-  var t = e.pop();
+  var stack = i.stack;
+  var t = stack.pop();
   exports.DEBUG;
-  e.push(t ? 0 : 1);
+  stack.push(t ? 0 : 1);
 }
 __name(NOT, "NOT");
 function DELTAP123(i, e) {
-  var t = e.stack;
-  var r = t.pop();
+  var stack = e.stack;
+  var r = stack.pop();
   var a = e.fv;
   var s = e.pv;
-  var o = e.ppem;
+  var ppem = e.ppem;
   var d = e.deltaBase + (i - 1) * 16;
-  var c = e.deltaShift;
+  var deltaShift = e.deltaShift;
   var f = e.z0;
   exports.DEBUG;
   for (var l = 0; l < r; l++) {
-    var b = t.pop();
-    var _ = t.pop();
+    var b = stack.pop();
+    var _ = stack.pop();
     var u = d + ((_ & 240) >> 4);
-    if (u === o) {
+    if (u === ppem) {
       var p = (_ & 15) - 8;
       if (p >= 0) {
         p++;
       }
       exports.DEBUG;
       var m = f[b];
-      a.setRelative(m, m, p * c, s);
+      a.setRelative(m, m, p * deltaShift, s);
     }
   }
 }
 __name(DELTAP123, "DELTAP123");
 function SDB(i) {
-  var e = i.stack;
-  var t = e.pop();
+  var stack = i.stack;
+  var t = stack.pop();
   exports.DEBUG;
   i.deltaBase = t;
 }
 __name(SDB, "SDB");
 function SDS(i) {
-  var e = i.stack;
-  var t = e.pop();
+  var stack = i.stack;
+  var t = stack.pop();
   exports.DEBUG;
   i.deltaShift = Math.pow(0.5, t);
 }
 __name(SDS, "SDS");
 function ADD(i) {
-  var e = i.stack;
-  var t = e.pop();
-  var r = e.pop();
+  var stack = i.stack;
+  var t = stack.pop();
+  var r = stack.pop();
   exports.DEBUG;
-  e.push(r + t);
+  stack.push(r + t);
 }
 __name(ADD, "ADD");
 function SUB(i) {
-  var e = i.stack;
-  var t = e.pop();
-  var r = e.pop();
+  var stack = i.stack;
+  var t = stack.pop();
+  var r = stack.pop();
   exports.DEBUG;
-  e.push(r - t);
+  stack.push(r - t);
 }
 __name(SUB, "SUB");
 function DIV(i) {
-  var e = i.stack;
-  var t = e.pop();
-  var r = e.pop();
+  var stack = i.stack;
+  var t = stack.pop();
+  var r = stack.pop();
   exports.DEBUG;
-  e.push((r * 64) / t);
+  stack.push((r * 64) / t);
 }
 __name(DIV, "DIV");
 function MUL(i) {
-  var e = i.stack;
-  var t = e.pop();
-  var r = e.pop();
+  var stack = i.stack;
+  var t = stack.pop();
+  var r = stack.pop();
   exports.DEBUG;
-  e.push((r * t) / 64);
+  stack.push((r * t) / 64);
 }
 __name(MUL, "MUL");
 function ABS(i) {
-  var e = i.stack;
-  var t = e.pop();
+  var stack = i.stack;
+  var t = stack.pop();
   exports.DEBUG;
-  e.push(Math.abs(t));
+  stack.push(Math.abs(t));
 }
 __name(ABS, "ABS");
 function NEG(i) {
-  var e = i.stack;
-  var t = e.pop();
+  var stack = i.stack;
+  var t = stack.pop();
   exports.DEBUG;
-  e.push(-t);
+  stack.push(-t);
 }
 __name(NEG, "NEG");
 function FLOOR(i) {
-  var e = i.stack;
-  var t = e.pop();
+  var stack = i.stack;
+  var t = stack.pop();
   exports.DEBUG;
-  e.push(Math.floor(t / 64) * 64);
+  stack.push(Math.floor(t / 64) * 64);
 }
 __name(FLOOR, "FLOOR");
 function CEILING(i) {
-  var e = i.stack;
-  var t = e.pop();
+  var stack = i.stack;
+  var t = stack.pop();
   exports.DEBUG;
-  e.push(Math.ceil(t / 64) * 64);
+  stack.push(Math.ceil(t / 64) * 64);
 }
 __name(CEILING, "CEILING");
 function ROUND(i, e) {
-  var t = e.stack;
-  var r = t.pop();
+  var stack = e.stack;
+  var r = stack.pop();
   exports.DEBUG;
-  t.push(e.round(r / 64) * 64);
+  stack.push(e.round(r / 64) * 64);
 }
 __name(ROUND, "ROUND");
 function WCVTF(i) {
-  var e = i.stack;
-  var t = e.pop();
-  var r = e.pop();
+  var stack = i.stack;
+  var t = stack.pop();
+  var r = stack.pop();
   exports.DEBUG;
   i.cvt[r] = (t * i.ppem) / i.font.unitsPerEm;
 }
 __name(WCVTF, "WCVTF");
 function DELTAC123(i, e) {
-  var t = e.stack;
-  var r = t.pop();
-  var a = e.ppem;
+  var stack = e.stack;
+  var r = stack.pop();
+  var ppem = e.ppem;
   var s = e.deltaBase + (i - 1) * 16;
-  var o = e.deltaShift;
+  var deltaShift = e.deltaShift;
   exports.DEBUG;
   for (var d = 0; d < r; d++) {
-    var c = t.pop();
-    var f = t.pop();
+    var c = stack.pop();
+    var f = stack.pop();
     var l = s + ((f & 240) >> 4);
-    if (l === a) {
+    if (l === ppem) {
       var b = (f & 15) - 8;
       if (b >= 0) {
         b++;
       }
-      var _ = b * o;
+      var _ = b * deltaShift;
       exports.DEBUG;
       e.cvt[c] += _;
     }
@@ -1118,9 +1132,9 @@ function SCANCTRL(i) {
 }
 __name(SCANCTRL, "SCANCTRL");
 function SDPVTL(i, e) {
-  var t = e.stack;
-  var r = t.pop();
-  var a = t.pop();
+  var stack = e.stack;
+  var r = stack.pop();
+  var a = stack.pop();
   var s = e.z2[r];
   var o = e.z1[a];
   exports.DEBUG;
@@ -1137,8 +1151,8 @@ function SDPVTL(i, e) {
 }
 __name(SDPVTL, "SDPVTL");
 function GETINFO(i) {
-  var e = i.stack;
-  var t = e.pop();
+  var stack = i.stack;
+  var t = stack.pop();
   var r = 0;
   exports.DEBUG;
   if (t & 1) {
@@ -1147,34 +1161,34 @@ function GETINFO(i) {
   if (t & 32) {
     r |= 4096;
   }
-  e.push(r);
+  stack.push(r);
 }
 __name(GETINFO, "GETINFO");
 function ROLL(i) {
-  var e = i.stack;
-  var t = e.pop();
-  var r = e.pop();
-  var a = e.pop();
+  var stack = i.stack;
+  var t = stack.pop();
+  var r = stack.pop();
+  var a = stack.pop();
   exports.DEBUG;
-  e.push(r);
-  e.push(t);
-  e.push(a);
+  stack.push(r);
+  stack.push(t);
+  stack.push(a);
 }
 __name(ROLL, "ROLL");
 function MAX(i) {
-  var e = i.stack;
-  var t = e.pop();
-  var r = e.pop();
+  var stack = i.stack;
+  var t = stack.pop();
+  var r = stack.pop();
   exports.DEBUG;
-  e.push(Math.max(r, t));
+  stack.push(Math.max(r, t));
 }
 __name(MAX, "MAX");
 function MIN(i) {
-  var e = i.stack;
-  var t = e.pop();
-  var r = e.pop();
+  var stack = i.stack;
+  var t = stack.pop();
+  var r = stack.pop();
   exports.DEBUG;
-  e.push(Math.min(r, t));
+  stack.push(Math.min(r, t));
 }
 __name(MIN, "MIN");
 function SCANTYPE(i) {
@@ -1198,44 +1212,44 @@ function INSTCTRL(i) {
 }
 __name(INSTCTRL, "INSTCTRL");
 function PUSHB(i, e) {
-  var t = e.stack;
-  var r = e.prog;
+  var stack = e.stack;
+  var prog = e.prog;
   var a = e.ip;
   exports.DEBUG;
-  for (var s = 0; s < i; s++) t.push(r[++a]);
+  for (var s = 0; s < i; s++) stack.push(prog[++a]);
   e.ip = a;
 }
 __name(PUSHB, "PUSHB");
 function PUSHW(i, e) {
   var t = e.ip;
-  var r = e.prog;
-  var a = e.stack;
+  var prog = e.prog;
+  var stack = e.stack;
   exports.DEBUG;
   for (var s = 0; s < i; s++) {
-    var o = (r[++t] << 8) | r[++t];
+    var o = (prog[++t] << 8) | prog[++t];
     if (o & 32768) {
       o = -((o ^ 65535) + 1);
     }
-    a.push(o);
+    stack.push(o);
   }
   e.ip = t;
 }
 __name(PUSHW, "PUSHW");
 function MDRP_MIRP(i, e, t, r, a, s) {
-  var o = s.stack;
-  var d = i && o.pop();
-  var c = o.pop();
-  var f = s.rp0;
-  var l = s.z0[f];
+  var stack = s.stack;
+  var d = i && stack.pop();
+  var c = stack.pop();
+  var rp0 = s.rp0;
+  var l = s.z0[rp0];
   var b = s.z1[c];
-  var _ = s.minDis;
+  var minDis = s.minDis;
   var u = s.fv;
-  var p = s.dpv;
+  var dpv = s.dpv;
   var m;
   var v;
   var w;
   var I;
-  v = m = p.distance(b, l, true, true);
+  v = m = dpv.distance(b, l, true, true);
   w = v >= 0 ? 1 : -1;
   v = Math.abs(v);
   if (i) {
@@ -1244,13 +1258,13 @@ function MDRP_MIRP(i, e, t, r, a, s) {
       v = I;
     }
   }
-  if (t && v < _) {
-    v = _;
+  if (t && v < minDis) {
+    v = minDis;
   }
   if (r) {
     v = s.round(v);
   }
-  u.setRelative(b, l, w * v, p);
+  u.setRelative(b, l, w * v, dpv);
   u.touch(b);
   exports.DEBUG;
   s.rp1 = s.rp0;
@@ -1518,37 +1532,37 @@ instructionTable = [
   MDRP_MIRP.bind(void 0, 1, 1, 1, 1, 2),
   MDRP_MIRP.bind(void 0, 1, 1, 1, 1, 3),
 ];
-function TokenizerToken(i) {
-  this.char = i;
+function TokenizerToken(char) {
+  this.char = char;
   this.state = {};
   this.activeState = null;
 }
 __name(TokenizerToken, "Token");
-function ContextRange(i, e, t) {
-  this.contextName = t;
-  this.startIndex = i;
-  this.endOffset = e;
+function ContextRange(startIndex, endOffset, contextName) {
+  this.contextName = contextName;
+  this.startIndex = startIndex;
+  this.endOffset = endOffset;
 }
 __name(ContextRange, "ContextRange");
-function ContextChecker(i, e, t) {
-  this.contextName = i;
+function ContextChecker(contextName, checkStart, checkEnd) {
+  this.contextName = contextName;
   this.openRange = null;
   this.ranges = [];
-  this.checkStart = e;
-  this.checkEnd = t;
+  this.checkStart = checkStart;
+  this.checkEnd = checkEnd;
 }
 __name(ContextChecker, "ContextChecker");
-function ContextParams(i, e) {
-  this.context = i;
-  this.index = e;
-  this.length = i.length;
-  this.current = i[e];
-  this.backtrack = i.slice(0, e);
-  this.lookahead = i.slice(e + 1);
+function ContextParams(context, index) {
+  this.context = context;
+  this.index = index;
+  this.length = context.length;
+  this.current = context[index];
+  this.backtrack = context.slice(0, index);
+  this.lookahead = context.slice(index + 1);
 }
 __name(ContextParams, "ContextParams");
-function TokenizerEvent(i) {
-  this.eventId = i;
+function TokenizerEvent(eventId) {
+  this.eventId = eventId;
   this.subscribers = [];
 }
 __name(TokenizerEvent, "Event");
@@ -1690,11 +1704,11 @@ TokenizerEvent.prototype.subscribe = function (i) {
 TokenizerEvent.prototype.unsubscribe = function (i) {
   this.subscribers.splice(i, 1);
 };
-ContextParams.prototype.setCurrentIndex = function (i) {
-  this.index = i;
-  this.current = this.context[i];
-  this.backtrack = this.context.slice(0, i);
-  this.lookahead = this.context.slice(i + 1);
+ContextParams.prototype.setCurrentIndex = function (index) {
+  this.index = index;
+  this.current = this.context[index];
+  this.backtrack = this.context.slice(0, index);
+  this.lookahead = this.context.slice(index + 1);
 };
 ContextParams.prototype.get = function (i) {
   switch (true) {
@@ -1744,24 +1758,24 @@ Tokenizer.prototype.registerContextChecker = function (i, e, t) {
   if (this.getContext(i)) return { FAIL: "context name '" + i + "' is already registered." };
   if (typeof e != "function") return { FAIL: "missing context start check." };
   if (typeof t != "function") return { FAIL: "missing context end check." };
-  var r = new ContextChecker(i, e, t);
-  this.registeredContexts[i] = r;
-  this.contextCheckers.push(r);
-  return r;
+  var contextChecker = new ContextChecker(i, e, t);
+  this.registeredContexts[i] = contextChecker;
+  this.contextCheckers.push(contextChecker);
+  return contextChecker;
 };
 Tokenizer.prototype.getRangeTokens = function (i) {
   var e = i.startIndex + i.endOffset;
   return [].concat(this.tokens.slice(i.startIndex, e));
 };
 Tokenizer.prototype.getContextRanges = function (i) {
-  var e = this.getContext(i);
-  return e ? e.ranges : { FAIL: "context checker '" + i + "' is not registered." };
+  var context = this.getContext(i);
+  return context ? context.ranges : { FAIL: "context checker '" + i + "' is not registered." };
 };
 Tokenizer.prototype.resetContextsRanges = function () {
-  var i = this.registeredContexts;
-  for (var e in i)
-    if (i.hasOwnProperty(e)) {
-      var t = i[e];
+  var registeredContexts = this.registeredContexts;
+  for (var e in registeredContexts)
+    if (registeredContexts.hasOwnProperty(e)) {
+      var t = registeredContexts[e];
       t.ranges = [];
     }
 };
@@ -1781,29 +1795,29 @@ Tokenizer.prototype.updateContextsRanges = function () {
   this.dispatch("updateContextsRanges", [this.registeredContexts]);
 };
 Tokenizer.prototype.setEndOffset = function (i, e) {
-  var t = this.getContext(e).openRange.startIndex;
-  var r = new ContextRange(t, i, e);
-  var a = this.getContext(e).ranges;
-  r.rangeId = e + "." + a.length;
-  a.push(r);
+  var startIndex = this.getContext(e).openRange.startIndex;
+  var contextRange = new ContextRange(startIndex, i, e);
+  var ranges = this.getContext(e).ranges;
+  contextRange.rangeId = e + "." + ranges.length;
+  ranges.push(contextRange);
   this.getContext(e).openRange = null;
-  return r;
+  return contextRange;
 };
 Tokenizer.prototype.runContextCheck = function (i) {
   var e = this;
-  var t = i.index;
+  var index = i.index;
   this.contextCheckers.forEach(function (r) {
-    var a = r.contextName;
-    var s = e.getContext(a).openRange;
+    var contextName = r.contextName;
+    var s = e.getContext(contextName).openRange;
     if (!s && r.checkStart(i)) {
-      s = new ContextRange(t, null, a);
-      e.getContext(a).openRange = s;
-      e.dispatch("contextStart", [a, t]);
+      s = new ContextRange(index, null, contextName);
+      e.getContext(contextName).openRange = s;
+      e.dispatch("contextStart", [contextName, index]);
     }
     if (s && r.checkEnd(i)) {
-      var o = t - s.startIndex + 1;
-      var d = e.setEndOffset(o, a);
-      e.dispatch("contextEnd", [a, d]);
+      var o = index - s.startIndex + 1;
+      var d = e.setEndOffset(o, contextName);
+      e.dispatch("contextEnd", [contextName, d]);
     }
   });
 };
@@ -1848,8 +1862,8 @@ function isWhiteSpace(i) {
   return /\s/.test(i);
 }
 __name(isWhiteSpace, "isWhiteSpace");
-function FeatureQuery(i) {
-  this.font = i;
+function FeatureQuery(font) {
+  this.font = font;
   this.features = {};
 }
 __name(FeatureQuery, "FeatureQuery");
@@ -1865,8 +1879,8 @@ function lookupCoverage(i, e) {
     case 1:
       return e.glyphs.indexOf(i);
     case 2:
-      for (var t = e.ranges, r = 0; r < t.length; r++) {
-        var a = t[r];
+      for (var ranges = e.ranges, r = 0; r < ranges.length; r++) {
+        var a = ranges[r];
         if (i >= a.start && i <= a.end) {
           var s = i - a.start;
           return a.index + s;
@@ -1910,13 +1924,13 @@ function chainingSubstitutionFormat3(i, e) {
   var a = e.inputCoverage.length - 1;
   if (i.lookahead.length < e.lookaheadCoverage.length) return [];
   for (var s = i.lookahead.slice(a); s.length && isTashkeelArabicChar(s[0].char);) s.shift();
-  var o = new ContextParams(s, 0);
-  var d = lookupCoverageList(e.lookaheadCoverage, o);
+  var contextParams = new ContextParams(s, 0);
+  var d = lookupCoverageList(e.lookaheadCoverage, contextParams);
   var c = [].concat(i.backtrack);
   for (c.reverse(); c.length && isTashkeelArabicChar(c[0].char);) c.shift();
   if (c.length < e.backtrackCoverage.length) return [];
-  var f = new ContextParams(c, 0);
-  var l = lookupCoverageList(e.backtrackCoverage, f);
+  var contextParams2 = new ContextParams(c, 0);
+  var l = lookupCoverageList(e.backtrackCoverage, contextParams2);
   var b =
     r.length === e.inputCoverage.length &&
     d.length === e.lookaheadCoverage.length &&
@@ -1945,8 +1959,8 @@ function chainingSubstitutionFormat3(i, e) {
 }
 __name(chainingSubstitutionFormat3, "chainingSubstitutionFormat3");
 function ligatureSubstitutionFormat1(i, e) {
-  var t = i.current;
-  var r = lookupCoverage(t, e.coverage);
+  var current = i.current;
+  var r = lookupCoverage(current, e.coverage);
   if (r === -1) return null;
   for (var a, s = e.ligatureSets[r], o = 0; o < s.length; o++) {
     a = s[o];
@@ -1966,18 +1980,18 @@ function decompositionSubstitutionFormat1(i, e) {
 }
 __name(decompositionSubstitutionFormat1, "decompositionSubstitutionFormat1");
 FeatureQuery.prototype.getDefaultScriptFeaturesIndexes = function () {
-  for (var i = this.font.tables.gsub.scripts, e = 0; e < i.length; e++) {
-    var t = i[e];
+  for (var scripts = this.font.tables.gsub.scripts, i = 0; i < scripts.length; i++) {
+    var t = scripts[i];
     if (t.tag === "DFLT") return t.script.defaultLangSys.featureIndexes;
   }
   return [];
 };
 FeatureQuery.prototype.getScriptFeaturesIndexes = function (i) {
-  var e = this.font.tables;
-  if (!e.gsub) return [];
+  var tables = this.font.tables;
+  if (!tables.gsub) return [];
   if (!i) return this.getDefaultScriptFeaturesIndexes();
-  for (var t = this.font.tables.gsub.scripts, r = 0; r < t.length; r++) {
-    var a = t[r];
+  for (var scripts = this.font.tables.gsub.scripts, r = 0; r < scripts.length; r++) {
+    var a = scripts[r];
     if (a.tag === i && a.script.defaultLangSys) return a.script.defaultLangSys.featureIndexes;
     var s = a.langSysRecords;
     if (s)
@@ -2002,11 +2016,11 @@ FeatureQuery.prototype.mapTagsToFeatures = function (i, e) {
 FeatureQuery.prototype.getScriptFeatures = function (i) {
   var e = this.features[i];
   if (this.features.hasOwnProperty(i)) return e;
-  var t = this.getScriptFeaturesIndexes(i);
-  if (!t) return null;
-  var r = this.font.tables.gsub;
-  e = t.map(function (a) {
-    return r.features[a];
+  var scriptFeaturesIndexes = this.getScriptFeaturesIndexes(i);
+  if (!scriptFeaturesIndexes) return null;
+  var gsub = this.font.tables.gsub;
+  e = scriptFeaturesIndexes.map(function (a) {
+    return gsub.features[a];
   });
   this.features[i] = e;
   this.mapTagsToFeatures(e, i);
@@ -2019,8 +2033,8 @@ FeatureQuery.prototype.getSubstitutionType = function (i, e) {
 };
 FeatureQuery.prototype.getLookupMethod = function (i, e) {
   var t = this;
-  var r = this.getSubstitutionType(i, e);
-  switch (r) {
+  var substitutionType = this.getSubstitutionType(i, e);
+  switch (substitutionType) {
     case "11":
       return function (a) {
         return singleSubstitutionFormat1.apply(t, [a, e]);
@@ -2047,9 +2061,9 @@ FeatureQuery.prototype.getLookupMethod = function (i, e) {
 };
 FeatureQuery.prototype.lookupFeature = function (i) {
   var e = i.contextParams;
-  var t = e.index;
-  var r = this.getFeature({ tag: i.tag, script: i.script });
-  if (!r)
+  var index = e.index;
+  var feature = this.getFeature({ tag: i.tag, script: i.script });
+  if (!feature)
     return new Error(
       "font '" +
         this.font.names.fullName.en +
@@ -2059,8 +2073,12 @@ FeatureQuery.prototype.lookupFeature = function (i) {
         i.script +
         "'.",
     );
-  for (var a = this.getFeatureLookups(r), s = [].concat(e.context), o = 0; o < a.length; o++)
-    for (var d = a[o], c = this.getLookupSubtables(d), f = 0; f < c.length; f++) {
+  for (
+    var featureLookups = this.getFeatureLookups(feature), s = [].concat(e.context), o = 0;
+    o < featureLookups.length;
+    o++
+  )
+    for (var d = featureLookups[o], c = this.getLookupSubtables(d), f = 0; f < c.length; f++) {
       var l = c[f];
       var b = this.getSubstitutionType(d, l);
       var _ = this.getLookupMethod(d, l);
@@ -2069,35 +2087,35 @@ FeatureQuery.prototype.lookupFeature = function (i) {
         case "11":
           u = _(e.current);
           if (u) {
-            s.splice(t, 1, new SubstitutionAction({ id: 11, tag: i.tag, substitution: u }));
+            s.splice(index, 1, new SubstitutionAction({ id: 11, tag: i.tag, substitution: u }));
           }
           break;
         case "12":
           u = _(e.current);
           if (u) {
-            s.splice(t, 1, new SubstitutionAction({ id: 12, tag: i.tag, substitution: u }));
+            s.splice(index, 1, new SubstitutionAction({ id: 12, tag: i.tag, substitution: u }));
           }
           break;
         case "63":
           u = _(e);
           if (Array.isArray(u) && u.length) {
-            s.splice(t, 1, new SubstitutionAction({ id: 63, tag: i.tag, substitution: u }));
+            s.splice(index, 1, new SubstitutionAction({ id: 63, tag: i.tag, substitution: u }));
           }
           break;
         case "41":
           u = _(e);
           if (u) {
-            s.splice(t, 1, new SubstitutionAction({ id: 41, tag: i.tag, substitution: u }));
+            s.splice(index, 1, new SubstitutionAction({ id: 41, tag: i.tag, substitution: u }));
           }
           break;
         case "21":
           u = _(e.current);
           if (u) {
-            s.splice(t, 1, new SubstitutionAction({ id: 21, tag: i.tag, substitution: u }));
+            s.splice(index, 1, new SubstitutionAction({ id: 21, tag: i.tag, substitution: u }));
           }
           break;
       }
-      e = new ContextParams(s, t);
+      e = new ContextParams(s, index);
       !(Array.isArray(u) && !u.length) && (u = null);
     }
   return s.length ? s : null;
@@ -2116,8 +2134,8 @@ FeatureQuery.prototype.getLookupSubtables = function (i) {
   return i.subtables || null;
 };
 FeatureQuery.prototype.getLookupByIndex = function (i) {
-  var e = this.font.tables.gsub.lookups;
-  return e[i] || null;
+  var lookups = this.font.tables.gsub.lookups;
+  return lookups[i] || null;
 };
 FeatureQuery.prototype.getFeatureLookups = function (i) {
   return i.lookupListIndexes.map(this.getLookupByIndex.bind(this));
@@ -2135,9 +2153,9 @@ FeatureQuery.prototype.getFeature = __name(function (e) {
     : { FAIL: "No feature for script " + e.script };
 }, "getFeature");
 function arabicWordStartCheck(i) {
-  var e = i.current;
+  var current = i.current;
   var t = i.get(-1);
-  return (t === null && isArabicChar(e)) || (!isArabicChar(t) && isArabicChar(e));
+  return (t === null && isArabicChar(current)) || (!isArabicChar(t) && isArabicChar(current));
 }
 __name(arabicWordStartCheck, "arabicWordStartCheck");
 function arabicWordEndCheck(i) {

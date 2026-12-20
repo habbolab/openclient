@@ -26,26 +26,26 @@ var AddFriendsTab = class AddFriendsTab extends Tab {
       null ??
       Tab.WINDOWING.buildFromXML(Tab.ASSETS.getAssetByName(AddFriendsTab.ADD_FRIENDS_TAB_RESOURCE)?.content);
     if (t == null) return null;
-    let r = t.findChildByName(AddFriendsTab.HEADER);
+    let childByName = t.findChildByName(AddFriendsTab.HEADER);
     t.addEventListener(WindowMouseEvent.CLICK, this.onMouseClick);
     t.addEventListener(WindowMouseEvent.OVER, this.onMouseOver);
     t.addEventListener(WindowMouseEvent.OUT, this.onMouseOut);
-    r?.addEventListener(WindowMouseEvent.CLICK, this.onMouseClick);
-    r?.addEventListener(WindowMouseEvent.OVER, this.onMouseOver);
-    r?.addEventListener(WindowMouseEvent.OUT, this.onMouseOut);
+    childByName?.addEventListener(WindowMouseEvent.CLICK, this.onMouseClick);
+    childByName?.addEventListener(WindowMouseEvent.OVER, this.onMouseOver);
+    childByName?.addEventListener(WindowMouseEvent.OUT, this.onMouseOut);
     if (AddFriendsTab._expandedTabHeight < 0) {
       AddFriendsTab._expandedTabHeight = t.height;
     }
     t.height = Tab.HEIGHT;
-    let a = t.findChildByName(AddFriendsTab.ICON);
-    if (a != null) {
-      a.disposesBitmap = false;
-      a.bitmap = Tab.ASSETS.getAssetByName(AddFriendsTab.ICON_RESOURCE)?.content;
+    let childByName2 = t.findChildByName(AddFriendsTab.ICON);
+    if (childByName2 != null) {
+      childByName2.disposesBitmap = false;
+      childByName2.bitmap = Tab.ASSETS.getAssetByName(AddFriendsTab.ICON_RESOURCE)?.content;
     }
     t.findChildByName(AddFriendsTab.BUTTON)?.addEventListener(WindowMouseEvent.CLICK, this.onButtonClick);
-    let o = t.findChildByName(AddFriendsTab.TEXT);
-    if (o != null) {
-      o.visible = false;
+    let childByName3 = t.findChildByName(AddFriendsTab.TEXT);
+    if (childByName3 != null) {
+      childByName3.visible = false;
     }
     return t;
   }
@@ -74,9 +74,9 @@ var AddFriendsTab = class AddFriendsTab extends Tab {
         this._window.y -= this._window.height - Tab.HEIGHT;
       }
       this._window.findChildByName(AddFriendsTab.TEXT)?.setParamFlag?.(0, true);
-      let t = this._window.findChildByName(AddFriendsTab.TEXT);
-      if (t != null) {
-        t.visible = true;
+      let childByName = this._window.findChildByName(AddFriendsTab.TEXT);
+      if (childByName != null) {
+        childByName.visible = true;
       }
       super.select(e);
     }
@@ -85,9 +85,9 @@ var AddFriendsTab = class AddFriendsTab extends Tab {
     if (this.selected && this._window != null) {
       this._window.y = 0;
       this._window.height = Tab.HEIGHT;
-      let t = this._window.findChildByName(AddFriendsTab.TEXT);
-      if (t != null) {
-        t.visible = false;
+      let childByName = this._window.findChildByName(AddFriendsTab.TEXT);
+      if (childByName != null) {
+        childByName.visible = false;
       }
       super.deselect(e);
     }
@@ -104,9 +104,9 @@ var AddFriendsTab = class AddFriendsTab extends Tab {
   }
   expose() {
     super.expose();
-    let e = this._window?.findChildByTag(AddFriendsTab.LABEL);
-    if (e != null) {
-      e.underline = this.exposed;
+    let childByTag = this._window?.findChildByTag(AddFriendsTab.LABEL);
+    if (childByTag != null) {
+      childByTag.underline = this.exposed;
     }
     if (this._window != null) {
       this._window.color = this.exposed ? AddFriendsTab.EXPOSED_COLOR : AddFriendsTab.DEFAULT_COLOR;
@@ -114,9 +114,9 @@ var AddFriendsTab = class AddFriendsTab extends Tab {
   }
   conceal() {
     super.conceal();
-    let e = this._window?.findChildByTag(AddFriendsTab.LABEL);
-    if (e != null) {
-      e.underline = this.exposed;
+    let childByTag = this._window?.findChildByTag(AddFriendsTab.LABEL);
+    if (childByTag != null) {
+      childByTag.underline = this.exposed;
     }
     if (this._window != null) {
       this._window.color = this.exposed ? AddFriendsTab.EXPOSED_COLOR : AddFriendsTab.DEFAULT_COLOR;
@@ -128,14 +128,14 @@ var AddFriendsTab = class AddFriendsTab extends Tab {
     e.removeEventListener(WindowMouseEvent.CLICK, this.onMouseClick);
     e.removeEventListener(WindowMouseEvent.OVER, this.onMouseOver);
     e.removeEventListener(WindowMouseEvent.OUT, this.onMouseOut);
-    let t = e.findChildByName(AddFriendsTab.HEADER);
-    t?.removeEventListener(WindowMouseEvent.CLICK, this.onMouseClick);
-    t?.removeEventListener(WindowMouseEvent.OVER, this.onMouseOver);
-    t?.removeEventListener(WindowMouseEvent.OUT, this.onMouseOut);
+    let childByName = e.findChildByName(AddFriendsTab.HEADER);
+    childByName?.removeEventListener(WindowMouseEvent.CLICK, this.onMouseClick);
+    childByName?.removeEventListener(WindowMouseEvent.OVER, this.onMouseOver);
+    childByName?.removeEventListener(WindowMouseEvent.OUT, this.onMouseOut);
     e.findChildByName(AddFriendsTab.BUTTON)?.removeEventListener(WindowMouseEvent.CLICK, this.onButtonClick);
-    let r = e.findChildByName(AddFriendsTab.TEXT);
-    if (r != null) {
-      r.visible = false;
+    let childByName2 = e.findChildByName(AddFriendsTab.TEXT);
+    if (childByName2 != null) {
+      childByName2.visible = false;
     }
     e.width = Tab.WIDTH;
     e.height = Tab.HEIGHT;

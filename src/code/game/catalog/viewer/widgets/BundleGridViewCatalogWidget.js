@@ -12,8 +12,8 @@ var BundleGridViewCatalogWidget = class extends CatalogWidget {
     if (!super.init()) return false;
     this.events?.addEventListener?.(CatalogWidgetEventEnum.SELECT_PRODUCT, this.onSelectProduct);
     this.events?.addEventListener?.(CatalogWidgetEventEnum.WIDGETS_INITIALIZED, this.onWidgetsInitialized);
-    let t = this.page?.viewer.catalog?.assets.getAssetByName("gridItem");
-    this._gridItemLayout = t?.content;
+    let assetByName = this.page?.viewer.catalog?.assets.getAssetByName("gridItem");
+    this._gridItemLayout = assetByName?.content;
     this._itemGrid = this._window?.findChildByName("bundleGrid");
     return true;
   }
@@ -22,8 +22,8 @@ var BundleGridViewCatalogWidget = class extends CatalogWidget {
     this.events?.removeEventListener?.(CatalogWidgetEventEnum.WIDGETS_INITIALIZED, this.onWidgetsInitialized);
     super.dispose();
   }
-  select(e, t) {}
-  startDragAndDrop(e) {
+  select(productGridItem, t) {}
+  startDragAndDrop(productGridItem) {
     return false;
   }
   onWidgetsInitialized = __name((e) => {
@@ -42,18 +42,18 @@ var BundleGridViewCatalogWidget = class extends CatalogWidget {
   populateItemGrid() {
     if (this._offer == null || this._gridItemLayout == null || this._itemGrid == null) return;
     let t = this.page?.viewer.catalog?.windowManager.buildFromXML(this._gridItemLayout);
-    let r = this._offer.productContainer;
-    if (!(t == null || r == null))
-      for (let a of r.products) {
+    let productContainer = this._offer.productContainer;
+    if (!(t == null || productContainer == null))
+      for (let a of productContainer.products) {
         if (a.productType === ProductTypeEnum.PRODUCT_TYPE_BADGE) continue;
         let s = t.clone();
-        let o = s.findChildByName("clubLevelIcon");
-        if (o != null) {
-          o.visible = false;
+        let childByName = s.findChildByName("clubLevelIcon");
+        if (childByName != null) {
+          childByName.visible = false;
         }
         this._itemGrid.addGridItem(s);
         a.view = s;
-        a.initIcon(r)?.dispose();
+        a.initIcon(productContainer)?.dispose();
         a.grid = this;
       }
   }

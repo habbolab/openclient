@@ -10,8 +10,8 @@ var TeleportRelinkResultMessageParser = class {
     this._success = false;
     return true;
   }
-  parse(e) {
-    this._success = e.readShort() === 0;
+  parse(wrapper) {
+    this._success = wrapper.readShort() === 0;
     return true;
   }
 };

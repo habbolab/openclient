@@ -19,8 +19,8 @@ var FurniturePresentWidgetHandler = class FurniturePresentWidgetHandler {
   get container() {
     return this._container;
   }
-  set container(e) {
-    this._container = e;
+  set container(container) {
+    this._container = container;
   }
   dispose() {
     this._previewerDisposed = true;
@@ -32,35 +32,42 @@ var FurniturePresentWidgetHandler = class FurniturePresentWidgetHandler {
       RoomWidgetPresentOpenMessage.OPEN_PRESENT,
     ];
   }
-  processWidgetMessage(e) {
-    switch (e.type) {
+  processWidgetMessage(roomWidgetMessage) {
+    switch (roomWidgetMessage.type) {
       case RoomWidgetFurniToWidgetMessage.WIDGET_MESSAGE_REQUEST_PRESENT_WIDGET: {
-        if (!(e instanceof RoomWidgetFurniToWidgetMessage)) break;
-        let t = e;
-        let r = this._container?.roomEngine?.getRoomObject(t.roomId, t.id, t.category);
-        if (r == null) break;
-        let a = r.getModel();
-        if (a == null) break;
+        if (!(roomWidgetMessage instanceof RoomWidgetFurniToWidgetMessage)) break;
+        let t = roomWidgetMessage;
+        let roomObject = this._container?.roomEngine?.getRoomObject(t.roomId, t.id, t.category);
+        if (roomObject == null) break;
+        let model = roomObject.getModel();
+        if (model == null) break;
         this._objectId = t.id;
-        let s = a.getString(RoomObjectVariableEnum.FURNITURE_DATA);
+        let s = model.getString(RoomObjectVariableEnum.FURNITURE_DATA);
         if (s == null) {
           s = "";
         }
-        let o = a.getString(RoomObjectVariableEnum.FURNITURE_PURCHASER_NAME);
-        let d = a.getString(RoomObjectVariableEnum.FURNITURE_PURCHASER_FIGURE);
-        let c = a.getNumber(RoomObjectVariableEnum.FURNITURE_TYPE_ID);
-        let f = a.getString(RoomObjectVariableEnum.FURNITURE_EXTRAS);
-        let l = this._container?.roomEngine?.getFurnitureImage(c, new Vector3d(180), 32, null, 0, f);
-        let b = a.getNumber(RoomObjectVariableEnum.FURNITURE_TRUSTED_SENDER) === 1;
+        let string = model.getString(RoomObjectVariableEnum.FURNITURE_PURCHASER_NAME);
+        let string2 = model.getString(RoomObjectVariableEnum.FURNITURE_PURCHASER_FIGURE);
+        let number = model.getNumber(RoomObjectVariableEnum.FURNITURE_TYPE_ID);
+        let string3 = model.getString(RoomObjectVariableEnum.FURNITURE_EXTRAS);
+        let furnitureImage = this._container?.roomEngine?.getFurnitureImage(
+          number,
+          new Vector3d(180),
+          32,
+          null,
+          0,
+          string3,
+        );
+        let b = model.getNumber(RoomObjectVariableEnum.FURNITURE_TRUSTED_SENDER) === 1;
         this._container?.events?.dispatchEvent?.(
           new RoomWidgetPresentDataUpdateEvent(
             RoomWidgetPresentDataUpdateEvent.UPDATE_PACKAGEINFO,
             t.id,
             s,
-            this._container?.isOwnerOfFurniture(r) ?? false,
-            l?.data ?? null,
-            o,
-            d,
+            this._container?.isOwnerOfFurniture(roomObject) ?? false,
+            furnitureImage?.data ?? null,
+            string,
+            string2,
             false,
             false,
             b,
@@ -69,8 +76,8 @@ var FurniturePresentWidgetHandler = class FurniturePresentWidgetHandler {
         break;
       }
       case RoomWidgetPresentOpenMessage.OPEN_PRESENT: {
-        if (!(e instanceof RoomWidgetPresentOpenMessage)) break;
-        let t = e;
+        if (!(roomWidgetMessage instanceof RoomWidgetPresentOpenMessage)) break;
+        let t = roomWidgetMessage;
         if (t.objectId !== this._objectId) return null;
         this._container?.roomSession?.sendPresentOpenMessage(t.objectId);
         this._container?.roomEngine?.changeObjectModelData(
@@ -85,7 +92,7 @@ var FurniturePresentWidgetHandler = class FurniturePresentWidgetHandler {
     }
     return null;
   }
-  imageReady(e, t) {
+  imageReady(e, bitmapData) {
     if (!(this.disposed || this._container == null)) {
       this._container.events?.dispatchEvent?.(
         new RoomWidgetPresentDataUpdateEvent(
@@ -93,7 +100,7 @@ var FurniturePresentWidgetHandler = class FurniturePresentWidgetHandler {
           0,
           this._name,
           false,
-          t,
+          bitmapData,
         ),
       );
     }
@@ -102,11 +109,11 @@ var FurniturePresentWidgetHandler = class FurniturePresentWidgetHandler {
   getProcessedEvents() {
     return [RoomSessionPresentEvent.ROOM_SESSION_PRESENT_OPENED];
   }
-  processEvent(e) {
-    if (!(e == null || this._container?.events == null))
-      switch (e.type) {
+  processEvent(event) {
+    if (!(event == null || this._container?.events == null))
+      switch (event.type) {
         case RoomSessionPresentEvent.ROOM_SESSION_PRESENT_OPENED: {
-          let t = e;
+          let t = event;
           let r = null;
           let a = null;
           let s = null;
@@ -120,13 +127,13 @@ var FurniturePresentWidgetHandler = class FurniturePresentWidgetHandler {
           }
           let o = false;
           if (t.placedInRoom) {
-            let c = this._container.roomEngine?.getRoomObject(
+            let roomObject = this._container.roomEngine?.getRoomObject(
               this._container.roomSession?.roomId ?? 0,
               t.placedItemId,
               RoomObjectCategoryEnum.OBJECT_CATEGORY_FURNITURE,
             );
-            if (c != null) {
-              o = this._container.isOwnerOfFurniture(c);
+            if (roomObject != null) {
+              o = this._container.isOwnerOfFurniture(roomObject);
             }
           }
           let d = null;
@@ -214,24 +221,24 @@ var FurniturePresentWidgetHandler = class FurniturePresentWidgetHandler {
               break;
             default: {
               if (t.placedItemType === ProductTypeEnum.PRODUCT_TYPE_PET) {
-                let c = t.petFigureString;
-                if (c != null && c.length > 0) {
-                  let f = new PetFigureData(c);
+                let petFigureString = t.petFigureString;
+                if (petFigureString != null && petFigureString.length > 0) {
+                  let petFigureData = new PetFigureData(petFigureString);
                   let l = 64;
-                  if (f.typeId === PetTypeEnum.HORSE) {
+                  if (petFigureData.typeId === PetTypeEnum.HORSE) {
                     l = 32;
                   }
                   a =
                     this._container.roomEngine?.getPetImage(
-                      f.typeId,
-                      f.paletteId,
-                      f.color,
+                      petFigureData.typeId,
+                      petFigureData.paletteId,
+                      petFigureData.color,
                       new Vector3d(90),
                       l,
                       this,
                       true,
                       0,
-                      f.customParts,
+                      petFigureData.customParts,
                     ) ?? null;
                 }
               }

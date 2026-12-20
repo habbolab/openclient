@@ -2,10 +2,10 @@ var PickupObjectMessageComposer = class {
   static {
     __name(this, "PickupObjectMessageComposer");
   }
-  constructor(e, t, r = false) {
-    this._objectId = e;
-    this._objectCategory = t;
-    this._confirmed = r;
+  constructor(objectId, objectCategory, confirmed = false) {
+    this._objectId = objectId;
+    this._objectCategory = objectCategory;
+    this._confirmed = confirmed;
   }
   getMessageArray() {
     let e = 0;

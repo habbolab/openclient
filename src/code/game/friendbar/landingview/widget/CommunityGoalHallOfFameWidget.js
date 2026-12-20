@@ -26,8 +26,8 @@ var CommunityGoalHallOfFameWidget = class extends UserListWidget {
   get users() {
     return this._data?.hof ?? null;
   }
-  refreshPopup(e, t) {
-    let r = e;
+  refreshPopup(hallOfFameEntryData, t) {
+    let r = hallOfFameEntryData;
     t.findChildByName("user_name_txt").caption = r.userName;
     this.landingView.localizationManager?.registerParameter(
       "landing.view.competition.hof.points",
@@ -45,21 +45,23 @@ var CommunityGoalHallOfFameWidget = class extends UserListWidget {
   hasExtraLink() {
     return this.landingView.getBoolean("landing.view.communitygoalhof.hasroomlink");
   }
-  extraLinkClicked(e) {
+  extraLinkClicked(hallOfFameEntryData) {
     if (this._data != null) {
-      this.landingView.send(new ForwardToACompetitionRoomMessageComposer(this._data.goalCode, e.userId));
+      this.landingView.send(
+        new ForwardToACompetitionRoomMessageComposer(this._data.goalCode, hallOfFameEntryData.userId),
+      );
     }
   }
-  onCommunityGoalHallOfFame(e) {
-    this._data = e.getParser()?.data ?? null;
+  onCommunityGoalHallOfFame(communityGoalHallOfFameMessageEvent) {
+    this._data = communityGoalHallOfFameMessageEvent.getParser()?.data ?? null;
     this.refreshContent();
   }
-  onTimingCode(e) {
-    let t = e.getParser();
-    let r = t?.code ?? "";
-    if (t?.schedulingStr === this._schedulingStr && r !== "" && !this.disposed) {
-      this.loadConfigurationOverrides(r);
-      this.landingView.send(new GetCommunityGoalHallOfFameMessageComposer(r));
+  onTimingCode(currentTimingCodeMessageEvent) {
+    let parser = currentTimingCodeMessageEvent.getParser();
+    let code = parser?.code ?? "";
+    if (parser?.schedulingStr === this._schedulingStr && code !== "" && !this.disposed) {
+      this.loadConfigurationOverrides(code);
+      this.landingView.send(new GetCommunityGoalHallOfFameMessageComposer(code));
     }
   }
   loadConfigurationOverrides(e) {

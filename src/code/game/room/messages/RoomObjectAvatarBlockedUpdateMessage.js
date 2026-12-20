@@ -1,7 +1,7 @@
 var RoomObjectAvatarBlockedUpdateMessage = class extends RoomObjectUpdateStateMessage {
-  constructor(t) {
+  constructor(isBlocked) {
     super();
-    this._isBlocked = t;
+    this._isBlocked = isBlocked;
   }
   static {
     __name(this, "RoomObjectAvatarBlockedUpdateMessage");

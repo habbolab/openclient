@@ -6,25 +6,25 @@ var RewardTrackTaskProgressBarView = class extends RewardTrackProgressBarViewBas
   constructor(e) {
     super(e, true);
   }
-  refreshRatio(e, t, r = false) {
+  refreshRatio(pendingRatio, t, r = false) {
     if (r && t) {
-      this._pendingRatio = e;
+      this._pendingRatio = pendingRatio;
       this.setRatio(1, true);
       return;
     }
     this._pendingRatio = -1;
-    this.setRatio(e, t);
+    this.setRatio(pendingRatio, t);
   }
-  refreshTask(e, t, r = -1) {
-    let a = r !== -1 && r !== e.activeLevelIndex;
-    this.refreshRatio(e.progressRatioFor(e.activeLevel), t, a);
+  refreshTask(rewardTrackTask, t, r = -1) {
+    let a = r !== -1 && r !== rewardTrackTask.activeLevelIndex;
+    this.refreshRatio(rewardTrackTask.progressRatioFor(rewardTrackTask.activeLevel), t, a);
   }
   update(e) {
     super.update(e);
     if (this._pendingRatio >= 0 && !this.isUpdating) {
-      let t = this._pendingRatio;
+      let pendingRatio = this._pendingRatio;
       this._pendingRatio = -1;
-      this.setRatio(t, false);
+      this.setRatio(pendingRatio, false);
     }
   }
 };

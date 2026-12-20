@@ -1,10 +1,10 @@
 var ModActionCtrl = class ModActionCtrl {
-  constructor(e, t, r, a, s) {
-    this._main = e;
-    this._targetUserId = t;
-    this._targetUserName = r;
-    this._relatedIssue = a;
-    this._userInfoCtrl = s;
+  constructor(main, targetUserId, targetUserName, relatedIssue, userInfoCtrl) {
+    this._main = main;
+    this._targetUserId = targetUserId;
+    this._targetUserName = targetUserName;
+    this._relatedIssue = relatedIssue;
+    this._userInfoCtrl = userInfoCtrl;
     if (ModActionCtrl._actionTypes == null) {
       ModActionCtrl._actionTypes = [
         new ModActionDefinition(1, "Alert", ModActionDefinition.ALERT, 1, 0),
@@ -45,10 +45,10 @@ var ModActionCtrl = class ModActionCtrl {
       this._frame.findChildByName("custom_sanction_button").procedure = this.onCustomSanctionButton;
     }
     this._messageInput = this._frame.findChildByName("message_input");
-    let e = this._frame.findChildByName("default_sanction_button");
-    if (e != null) {
-      e.procedure = this.onDefaultSanctionButton;
-      e.disable();
+    let childByName = this._frame.findChildByName("default_sanction_button");
+    if (childByName != null) {
+      childByName.procedure = this.onDefaultSanctionButton;
+      childByName.disable();
     }
     this.initializeTopicToSanctionTypeMapping();
     this.initializeTopicDropdown();
@@ -67,9 +67,9 @@ var ModActionCtrl = class ModActionCtrl {
   }
   showDefaultSanction(e, t) {
     if (this._frame == null || e !== this._targetUserId) return;
-    let r = this._frame.findChildByName("default_sanction_label");
-    if (r != null) {
-      r.caption = t;
+    let childByName = this._frame.findChildByName("default_sanction_label");
+    if (childByName != null) {
+      childByName.caption = t;
     }
     this._frame.findChildByName("default_sanction_button")?.enable();
   }
@@ -93,9 +93,9 @@ var ModActionCtrl = class ModActionCtrl {
   initializeTopicToSanctionTypeMapping() {
     if (ModActionCtrl._topicIdToSanctionTypeId == null) {
       ModActionCtrl._topicIdToSanctionTypeId = new HabboMap();
-      let e = this._main.getProperty("cfh.topic_id.to.sanction_type_id");
-      if (e.length > 0)
-        for (let t of e.split(",")) {
+      let property = this._main.getProperty("cfh.topic_id.to.sanction_type_id");
+      if (property.length > 0)
+        for (let t of property.split(",")) {
           let r = t.split("=");
           if (r.length === 2) {
             let a = Number.parseInt(r[0] ?? "", 10);
@@ -126,17 +126,17 @@ var ModActionCtrl = class ModActionCtrl {
     this._actionTypeDropdown?.populate((ModActionCtrl._actionTypes ?? []).map((e) => e.name));
   }
   refreshSanctionDataForSelectedTopic = __name(() => {
-    let e = this._topicDropdown?.selection ?? -1;
-    let t = this._topicIds[e] ?? 0;
+    let selection = this._topicDropdown?.selection ?? -1;
+    let t = this._topicIds[selection] ?? 0;
     let r = ModActionCtrl._topicIdToSanctionTypeId?.getValue(t) ?? 0;
     if (!r) {
       r = ModActionCtrl._topicIdToSanctionTypeId?.getValue(0) ?? 0;
     }
     if (r) {
-      for (let a = 0; a < (ModActionCtrl._actionTypes?.length ?? 0); a++)
-        if (ModActionCtrl._actionTypes?.[a]?.actionId === r) {
+      for (let i = 0; i < (ModActionCtrl._actionTypes?.length ?? 0); i++)
+        if (ModActionCtrl._actionTypes?.[i]?.actionId === r) {
           if (this._actionTypeDropdown != null) {
-            this._actionTypeDropdown.selection = a;
+            this._actionTypeDropdown.selection = i;
           }
           break;
         }

@@ -25,41 +25,41 @@ var VariableFxPreviewPreset = class VariableFxPreviewPreset extends WiredUIPrese
   get zoom() {
     return this._zoom;
   }
-  init(e) {
+  init(variableFxEditorState) {
     this.ensureVisualizerDependencies();
-    this.refresh(e);
+    this.refresh(variableFxEditorState);
   }
-  randomize(e) {
-    let t = getTimer();
-    this._previewStatus.randomize(e);
+  randomize(variableFxEditorState) {
+    let timer = getTimer();
+    this._previewStatus.randomize(variableFxEditorState);
     this.ensureVisualizerDependencies();
     if (this._visualizer == null) {
       this._visualizer = new VariableFxVisualizer(
-        e.toRuntimeConfig(),
-        this._previewStatus.toStatusData(e),
-        t,
+        variableFxEditorState.toRuntimeConfig(),
+        this._previewStatus.toStatusData(variableFxEditorState),
+        timer,
         this._assetProvider,
         this._rendererRegistry,
       );
-      this.renderCurrentFrame(t, true);
+      this.renderCurrentFrame(timer, true);
     } else {
-      this._visualizer.updateData(this._previewStatus.toStatusData(e), t);
-      this.renderCurrentFrame(t);
+      this._visualizer.updateData(this._previewStatus.toStatusData(variableFxEditorState), timer);
+      this.renderCurrentFrame(timer);
     }
     this.startAnimation();
   }
-  refresh(e) {
-    let t = getTimer();
+  refresh(variableFxEditorState) {
+    let timer = getTimer();
     this.ensureVisualizerDependencies();
     this.disposeVisualizer();
     this._visualizer = new VariableFxVisualizer(
-      e.toRuntimeConfig(),
-      this._previewStatus.toStatusData(e),
-      t,
+      variableFxEditorState.toRuntimeConfig(),
+      this._previewStatus.toStatusData(variableFxEditorState),
+      timer,
       this._assetProvider,
       this._rendererRegistry,
     );
-    this.renderCurrentFrame(t, true);
+    this.renderCurrentFrame(timer, true);
     this.startAnimation();
   }
   renderCurrentFrame(e, t = false) {
@@ -69,20 +69,20 @@ var VariableFxPreviewPreset = class VariableFxPreviewPreset extends WiredUIPrese
       return false;
     }
     let r = this._visualizer.update(e);
-    let a = this._visualizer.frame;
+    let frame = this._visualizer.frame;
     if (t) {
-      this.updatePreviewScale(a);
+      this.updatePreviewScale(frame);
     }
-    return !r && this._bitmapViewPreset.bitmapWindow.bitmap === a.bitmapData
+    return !r && this._bitmapViewPreset.bitmapWindow.bitmap === frame.bitmapData
       ? false
-      : ((this._bitmapViewPreset.bitmapWindow.bitmap = a.bitmapData), r);
+      : ((this._bitmapViewPreset.bitmapWindow.bitmap = frame.bitmapData), r);
   }
-  updatePreviewScale(e) {
+  updatePreviewScale(variableFxFrame) {
     let t = 1;
     if (
-      e?.bitmapData != null &&
-      e.width * VariableFxPreviewPreset.PREVIEW_ZOOM <= VariableFxPreviewPreset.PREVIEW_WIDTH &&
-      e.height * VariableFxPreviewPreset.PREVIEW_ZOOM <= VariableFxPreviewPreset.PREVIEW_HEIGHT
+      variableFxFrame?.bitmapData != null &&
+      variableFxFrame.width * VariableFxPreviewPreset.PREVIEW_ZOOM <= VariableFxPreviewPreset.PREVIEW_WIDTH &&
+      variableFxFrame.height * VariableFxPreviewPreset.PREVIEW_ZOOM <= VariableFxPreviewPreset.PREVIEW_HEIGHT
     ) {
       t = VariableFxPreviewPreset.PREVIEW_ZOOM;
     }

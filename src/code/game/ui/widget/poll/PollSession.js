@@ -1,7 +1,7 @@
 var PollSession = class {
-  constructor(e, t) {
+  constructor(e, pollWidget) {
     this._id = e;
-    this._pollWidget = t;
+    this._pollWidget = pollWidget;
   }
   static {
     __name(this, "PollSession");
@@ -40,10 +40,10 @@ var PollSession = class {
       this._pollOfferDialog = null;
     }
   }
-  showContent(e, t, r, a) {
+  showContent(e, endMessage, r, a) {
     this.hideOffer();
     this.hideContent();
-    this._endMessage = t;
+    this._endMessage = endMessage;
     this._pollContentDialog = new PollContentDialog(this._id, e, r, this._pollWidget, a);
     this._pollContentDialog.start();
   }

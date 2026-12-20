@@ -2,8 +2,8 @@ var AvailabilityStatusMessageEvent = class extends CoreMessageEvent {
   static {
     __name(this, "AvailabilityStatusMessageEvent");
   }
-  constructor(e) {
-    super(e, AvailabilityStatusMessageParser);
+  constructor(callback) {
+    super(callback, AvailabilityStatusMessageParser);
   }
   getParser() {
     return this._parser;

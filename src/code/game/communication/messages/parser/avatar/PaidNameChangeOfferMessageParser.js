@@ -20,14 +20,14 @@ var PaidNameChangeOfferMessageParser = class {
     this._offer = null;
     return true;
   }
-  parse(e) {
+  parse(wrapper) {
     this._offer = {
-      daysLeft: e.readInteger(),
-      reservationLimit: e.readInteger(),
-      credits: e.readInteger(),
-      currency: e.readInteger(),
-      nameChangeActivityPointType: e.readInteger(),
-      isNameChangeBanned: e.readBoolean(),
+      daysLeft: wrapper.readInteger(),
+      reservationLimit: wrapper.readInteger(),
+      credits: wrapper.readInteger(),
+      currency: wrapper.readInteger(),
+      nameChangeActivityPointType: wrapper.readInteger(),
+      isNameChangeBanned: wrapper.readBoolean(),
     };
     return true;
   }
@@ -49,9 +49,9 @@ var PurchaseNameChangeResultMessageParser = class {
     this._name = "";
     return true;
   }
-  parse(e) {
-    this._result = e.readShort();
-    this._name = e.bytesAvailable > 0 ? e.readString() : "";
+  parse(wrapper) {
+    this._result = wrapper.readShort();
+    this._name = wrapper.bytesAvailable > 0 ? wrapper.readString() : "";
     return true;
   }
 };
@@ -67,10 +67,11 @@ var UserNameReservationsMessageParser = class {
     this._reservations = [];
     return true;
   }
-  parse(e) {
-    let t = e.readInteger();
+  parse(wrapper) {
+    let count = wrapper.readInteger();
     let r = [];
-    for (let a = 0; a < t; a++) r.push({ reservedNameId: e.readInteger(), reservedName: e.readString() });
+    for (let i = 0; i < count; i++)
+      r.push({ reservedNameId: wrapper.readInteger(), reservedName: wrapper.readString() });
     this._reservations = r;
     return true;
   }
@@ -79,8 +80,8 @@ var PaidNameChangeOfferMessageEvent = class extends CoreMessageEvent {
   static {
     __name(this, "PaidNameChangeOfferMessageEvent");
   }
-  constructor(e) {
-    super(e, PaidNameChangeOfferMessageParser);
+  constructor(callback) {
+    super(callback, PaidNameChangeOfferMessageParser);
   }
   get offer() {
     return this.parser instanceof PaidNameChangeOfferMessageParser ? this.parser.offer : null;
@@ -90,8 +91,8 @@ var PurchaseNameChangeResultMessageEvent = class extends CoreMessageEvent {
   static {
     __name(this, "PurchaseNameChangeResultMessageEvent");
   }
-  constructor(e) {
-    super(e, PurchaseNameChangeResultMessageParser);
+  constructor(callback) {
+    super(callback, PurchaseNameChangeResultMessageParser);
   }
   get result() {
     return this.parser instanceof PurchaseNameChangeResultMessageParser ? this.parser.result : 0;
@@ -104,8 +105,8 @@ var UserNameReservationsMessageEvent = class extends CoreMessageEvent {
   static {
     __name(this, "UserNameReservationsMessageEvent");
   }
-  constructor(e) {
-    super(e, UserNameReservationsMessageParser);
+  constructor(callback) {
+    super(callback, UserNameReservationsMessageParser);
   }
   get reservations() {
     return this.parser instanceof UserNameReservationsMessageParser ? this.parser.reservations : [];

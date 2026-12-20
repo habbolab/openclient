@@ -2,15 +2,15 @@ var AbstractTextSystem = class {
   static {
     __name(this, "AbstractTextSystem");
   }
-  constructor(e, t) {
+  constructor(renderer, retainCanvasContext) {
     this._activeTextures = {};
-    this._renderer = e;
-    this._retainCanvasContext = t;
+    this._renderer = renderer;
+    this._retainCanvasContext = retainCanvasContext;
   }
-  getTexture(e, t, r, a) {
+  getTexture(e, resolution, style, a) {
     if (typeof e == "string") {
       deprecation("8.0.0", "CanvasTextSystem.getTexture: Use object TextOptions instead of separate arguments");
-      e = { text: e, style: r, resolution: t };
+      e = { text: e, style, resolution };
     }
     if (!(e.style instanceof PixiTextStyleRef)) {
       e.style = new PixiTextStyleRef(e.style);
@@ -19,43 +19,50 @@ var AbstractTextSystem = class {
       e.text = e.text.toString();
     }
     let { text: s, style: o, textureStyle: d, autoGenerateMipmaps: c } = e;
-    let f = e.resolution ?? this._renderer.resolution;
-    let { frame: l, canvasAndContext: b } = canvasTextGenerator.getCanvasAndContext({
+    let resolution2 = e.resolution ?? this._renderer.resolution;
+    let { frame: canvasAndContext, canvasAndContext: canvasAndContext2 } = canvasTextGenerator.getCanvasAndContext({
       text: s,
       style: o,
-      resolution: f,
+      resolution: resolution2,
     });
-    let _ = getPo2TextureFromSource(b.canvas, l.width, l.height, f, c, d?.scaleMode);
+    let po2TextureFromSource = getPo2TextureFromSource(
+      canvasAndContext2.canvas,
+      canvasAndContext.width,
+      canvasAndContext.height,
+      resolution2,
+      c,
+      d?.scaleMode,
+    );
     if (o.trim) {
-      l.pad(o.padding);
-      _.frame.copyFrom(l);
-      _.frame.scale(1 / f);
-      _.updateUvs();
+      canvasAndContext.pad(o.padding);
+      po2TextureFromSource.frame.copyFrom(canvasAndContext);
+      po2TextureFromSource.frame.scale(1 / resolution2);
+      po2TextureFromSource.updateUvs();
     }
     if (o.filters) {
-      let u = this._applyFilters(_, o.filters);
-      this.returnTexture(_);
-      canvasTextGenerator.returnCanvasAndContext(b);
+      let u = this._applyFilters(po2TextureFromSource, o.filters);
+      this.returnTexture(po2TextureFromSource);
+      canvasTextGenerator.returnCanvasAndContext(canvasAndContext2);
       return u;
     }
-    this._renderer.texture.initSource(_._source);
+    this._renderer.texture.initSource(po2TextureFromSource._source);
     if (!this._retainCanvasContext) {
-      canvasTextGenerator.returnCanvasAndContext(b);
+      canvasTextGenerator.returnCanvasAndContext(canvasAndContext2);
     }
-    return _;
+    return po2TextureFromSource;
   }
   returnTexture(e) {
-    let t = e.source;
-    let r = t.resource;
-    if (this._retainCanvasContext && r?.getContext) {
-      let a = r.getContext("2d");
-      if (a) {
-        canvasTextGenerator.returnCanvasAndContext({ canvas: r, context: a });
+    let source = e.source;
+    let resource = source.resource;
+    if (this._retainCanvasContext && resource?.getContext) {
+      let context = resource.getContext("2d");
+      if (context) {
+        canvasTextGenerator.returnCanvasAndContext({ canvas: resource, context });
       }
     }
-    t.resource = null;
-    t.uploadMethodId = "unknown";
-    t.alphaMode = "no-premultiply-alpha";
+    source.resource = null;
+    source.uploadMethodId = "unknown";
+    source.alphaMode = "no-premultiply-alpha";
     TexturePool.returnTexture(e);
   }
   renderTextToCanvas() {
@@ -66,20 +73,20 @@ var AbstractTextSystem = class {
   }
   getManagedTexture(e) {
     e._resolution = e._autoResolution ? this._renderer.resolution : e.resolution;
-    let t = e.styleKey;
-    if (this._activeTextures[t]) {
-      this._increaseReferenceCount(t);
-      return this._activeTextures[t].texture;
+    let styleKey = e.styleKey;
+    if (this._activeTextures[styleKey]) {
+      this._increaseReferenceCount(styleKey);
+      return this._activeTextures[styleKey].texture;
     }
-    let r = this.getTexture({
+    let texture = this.getTexture({
       text: e.text,
       style: e.style,
       resolution: e._resolution,
       textureStyle: e.textureStyle,
       autoGenerateMipmaps: e.autoGenerateMipmaps,
     });
-    this._activeTextures[t] = { texture: r, usageCount: 1 };
-    return r;
+    this._activeTextures[styleKey] = { texture, usageCount: 1 };
+    return texture;
   }
   decreaseReferenceCount(e) {
     let t = this._activeTextures[e];
@@ -97,10 +104,10 @@ var AbstractTextSystem = class {
   _increaseReferenceCount(e) {
     this._activeTextures[e].usageCount++;
   }
-  _applyFilters(e, t) {
-    let r = this._renderer.renderTarget.renderTarget;
-    let a = this._renderer.filter.generateFilteredTexture({ texture: e, filters: t });
-    this._renderer.renderTarget.bind({ target: r, clear: false });
+  _applyFilters(texture, filters) {
+    let renderTarget = this._renderer.renderTarget.renderTarget;
+    let a = this._renderer.filter.generateFilteredTexture({ texture, filters });
+    this._renderer.renderTarget.bind({ target: renderTarget, clear: false });
     return a;
   }
   destroy() {

@@ -7,11 +7,11 @@ var ChatlineData = class {
   chatterName;
   msg;
   hasHighlighting;
-  constructor(e) {
-    this.timeStamp = e.readString();
-    this.chatterId = e.readInteger();
-    this.chatterName = e.readString();
-    this.msg = e.readString();
-    this.hasHighlighting = e.readBoolean();
+  constructor(wrapper) {
+    this.timeStamp = wrapper.readString();
+    this.chatterId = wrapper.readInteger();
+    this.chatterName = wrapper.readString();
+    this.msg = wrapper.readString();
+    this.hasHighlighting = wrapper.readBoolean();
   }
 };

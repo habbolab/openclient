@@ -7,9 +7,9 @@ var UsageInfoSection = class extends AbstractSectionPreset {
     super(e, t, r);
   }
   setupPreset(e, t = false, r = null) {
-    let a = new TextParam(TextParam.MODE_MULTILINE);
-    a.textColor = this._presetWiredStyle.softTextColor;
-    this._info = this._presetManager.createText(e, a);
+    let textParam = new TextParam(TextParam.MODE_MULTILINE);
+    textParam.textColor = this._presetWiredStyle.softTextColor;
+    this._info = this._presetManager.createText(e, textParam);
     if (r == null) {
       r = this.l("general_box_info");
     }

@@ -1,16 +1,16 @@
 var roundSuper = __name(function (i) {
-  var e = this.srPeriod;
-  var t = this.srPhase;
-  var r = this.srThreshold;
+  var srPeriod = this.srPeriod;
+  var srPhase = this.srPhase;
+  var srThreshold = this.srThreshold;
   var a = 1;
   if (i < 0) {
     i = -i;
     a = -1;
   }
-  i += r - t;
-  i = Math.trunc(i / e) * e;
-  i += t;
-  return i < 0 ? t * a : i * a;
+  i += srThreshold - srPhase;
+  i = Math.trunc(i / srPeriod) * srPeriod;
+  i += srPhase;
+  return i < 0 ? srPhase * a : i * a;
 }, "roundSuper");
 var xUnitVector = {
   x: 1,
@@ -185,12 +185,12 @@ UnitVector.prototype.setRelative = function (i, e, t, r, a) {
   var o = a ? e.yo : e.y;
   var d = s + t * r.x;
   var c = o + t * r.y;
-  var f = r.normalSlope;
-  var l = this.slope;
+  var normalSlope = r.normalSlope;
+  var slope = this.slope;
   var b = i.x;
   var _ = i.y;
-  i.x = (l * b - f * d + c - _) / (l - f);
-  i.y = l * (i.x - b) + _;
+  i.x = (slope * b - normalSlope * d + c - _) / (slope - normalSlope);
+  i.y = slope * (i.x - b) + _;
 };
 UnitVector.prototype.touch = function (i) {
   i.xTouched = true;
@@ -203,11 +203,11 @@ function getUnitVector(i, e) {
   return i === 1 && e === 0 ? xUnitVector : i === 0 && e === 1 ? yUnitVector : new UnitVector(i, e);
 }
 __name(getUnitVector, "getUnitVector");
-function HPoint(i, e, t, r) {
+function HPoint(i, e, lastPointOfContour, onCurve) {
   this.x = this.xo = Math.round(i * 64) / 64;
   this.y = this.yo = Math.round(e * 64) / 64;
-  this.lastPointOfContour = t;
-  this.onCurve = r;
+  this.lastPointOfContour = lastPointOfContour;
+  this.onCurve = onCurve;
   this.prevPointOnContour = void 0;
   this.nextPointOnContour = void 0;
   this.xTouched = false;

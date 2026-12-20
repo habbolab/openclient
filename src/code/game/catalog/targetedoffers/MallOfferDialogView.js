@@ -1,32 +1,32 @@
 var MallOfferDialogView = class {
-  constructor(e, t) {
-    this._controller = e;
-    this._offer = t;
-    let r = this._controller?.catalog.assets.getAssetByName("targeted_offer_habbomall_xml")?.content;
+  constructor(controller, offer) {
+    this._controller = controller;
+    this._offer = offer;
+    let content = this._controller?.catalog.assets.getAssetByName("targeted_offer_habbomall_xml")?.content;
     if (
-      r == null ||
+      content == null ||
       this._controller == null ||
       this._offer == null ||
-      ((this._window = this._controller.catalog.windowManager.buildFromXML(r)), this._window == null)
+      ((this._window = this._controller.catalog.windowManager.buildFromXML(content)), this._window == null)
     )
       return;
-    let a = this.getLocalization(this._offer.title);
-    let s = this._window;
-    let o = this._window.findChildByName("txt_title");
-    let d = this._window.findChildByName("txt_description");
-    let c = this._window.findChildByName("bmp_illustration");
-    if (s?.title != null) {
-      s.title.text = a;
+    let localization = this.getLocalization(this._offer.title);
+    let window = this._window;
+    let childByName = this._window.findChildByName("txt_title");
+    let childByName2 = this._window.findChildByName("txt_description");
+    let childByName3 = this._window.findChildByName("bmp_illustration");
+    if (window?.title != null) {
+      window.title.text = localization;
     }
-    if (o != null) {
-      o.text = a;
+    if (childByName != null) {
+      childByName.text = localization;
     }
-    if (d != null) {
-      d.text = this.getLocalization(this._offer.description, this._offer.description);
+    if (childByName2 != null) {
+      childByName2.text = this.getLocalization(this._offer.description, this._offer.description);
     }
-    if (c != null && this._offer.imageUrl.length > 0) {
-      let f = this._controller.catalog.getProperty("image.library.url");
-      c.assetUri = `${f}${this._offer.imageUrl}`;
+    if (childByName3 != null && this._offer.imageUrl.length > 0) {
+      let property = this._controller.catalog.getProperty("image.library.url");
+      childByName3.assetUri = `${property}${this._offer.imageUrl}`;
     }
     this._window.procedure = this.onInput;
     this._window.center();

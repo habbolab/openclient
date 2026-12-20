@@ -3,10 +3,10 @@ var CustomTimerElementHandler = class extends AbstractTimerElementHandler {
     __name(this, "CustomTimerElementHandler");
   }
   _timeStr = "";
-  initialize(e, t, r, a) {
-    super.initialize(e, t, r, a);
+  initialize(landingView, windowModel, r, genericWidget) {
+    super.initialize(landingView, windowModel, r, genericWidget);
     this._timeStr = r[6] ?? "";
-    e.communicationManager?.addHabboConnectionMessageEvent(
+    landingView.communicationManager?.addHabboConnectionMessageEvent(
       new SecondsUntilMessageEvent((s) => {
         this.onTime(s);
       }),
@@ -15,10 +15,10 @@ var CustomTimerElementHandler = class extends AbstractTimerElementHandler {
   refresh() {
     this.landingView.send(new GetSecondsUntilMessageComposer(this._timeStr));
   }
-  onTime(e) {
-    let t = e.getParser();
-    if (t?.timeStr === this._timeStr) {
-      this.setTimer(t.secondsUntil);
+  onTime(secondsUntilMessageEvent) {
+    let parser = secondsUntilMessageEvent.getParser();
+    if (parser?.timeStr === this._timeStr) {
+      this.setTimer(parser.secondsUntil);
     }
   }
 };

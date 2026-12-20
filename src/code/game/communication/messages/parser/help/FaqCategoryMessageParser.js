@@ -14,14 +14,14 @@ var FaqCategoryMessageParser = class {
     this._description = null;
     return true;
   }
-  parse(e) {
+  parse(wrapper) {
     this._data = new HabboMap();
-    this._categoryId = e.readInteger();
-    this._description = e.readString();
-    let t = e.readInteger();
-    for (let r = 0; r < t; r++) {
-      let a = e.readInteger();
-      let s = e.readString();
+    this._categoryId = wrapper.readInteger();
+    this._description = wrapper.readString();
+    let count = wrapper.readInteger();
+    for (let i = 0; i < count; i++) {
+      let a = wrapper.readInteger();
+      let s = wrapper.readString();
       this._data.add(a, s);
     }
     return true;

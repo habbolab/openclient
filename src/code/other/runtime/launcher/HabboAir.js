@@ -280,29 +280,29 @@ var HabboAir = class HabboAir extends FlashSprite {
   logApplicationInfo() {
     if (this._applicationInfoLogged) return;
     this._applicationInfoLogged = true;
-    let e = getAirApplicationVersion();
-    e != null;
+    let airApplicationVersion = getAirApplicationVersion();
+    airApplicationVersion != null;
   }
   async prepareCore() {
     if (!(this._preparingCore || this.stage == null)) {
       this._preparingCore = true;
       try {
-        let e = new HabboCoreErrorReporter();
+        let habboCoreErrorReporter = new HabboCoreErrorReporter();
         let r = Core.instantiate(
           this.stage,
           Capabilities.isDebugger ? Core.CORE_SETUP_DEBUG : Core.CORE_SETUP_FRAME_UPDATE_COMPLEX,
-          e,
+          habboCoreErrorReporter,
           cloneArgumentMap(this._arguments),
         );
         if (r == null) throw new Error("Core.instantiate returned null.");
         this._core = r;
-        let t = this.getCoreEventDispatcher();
-        t?.addEventListener?.(Component.COMPONENT_EVENT_ERROR, this.onCoreError);
-        t?.addEventListener?.(Component.COMPONENT_EVENT_REBOOT, this.onCoreReboot);
-        let a = getAirDesktopHost();
-        CoreComponentContext.fileProxy = new FileProxy(a?.fileProxy);
+        let coreEventDispatcher = this.getCoreEventDispatcher();
+        coreEventDispatcher?.addEventListener?.(Component.COMPONENT_EVENT_ERROR, this.onCoreError);
+        coreEventDispatcher?.addEventListener?.(Component.COMPONENT_EVENT_REBOOT, this.onCoreReboot);
+        let airDesktopHost = getAirDesktopHost();
+        CoreComponentContext.fileProxy = new FileProxy(airDesktopHost?.fileProxy);
         PlatformData.nativeApplicationProxy?.dispose();
-        PlatformData.nativeApplicationProxy = new NativeApplicationProxy(a?.applicationBridge);
+        PlatformData.nativeApplicationProxy = new NativeApplicationProxy(airDesktopHost?.applicationBridge);
         this._totalSteps = componentStepCount + HabboAir.INIT_STEPS;
         this._loadedFiles = 0;
         this._completedInitSteps = 0;
@@ -310,8 +310,8 @@ var HabboAir = class HabboAir extends FlashSprite {
         this.addInitializationProgressListeners();
         this.startLockedComponentLogging();
         this.initializeCore();
-      } catch (e) {
-        let r = e instanceof Error ? e : new Error(String(e));
+      } catch (error) {
+        let r = error instanceof Error ? error : new Error(String(error));
         HabboAir.trackLoginStep(ClientEnum.CORE_ERROR);
         HabboAir.reportCrash(`Failed to prepare the core: ${r.message}`, Core.ERROR_CATEGORY_INITIALIZE_CORE, true, r);
         this.showLoadingError(`Failed to prepare the core: ${r.message}`, Core.ERROR_CATEGORY_INITIALIZE_CORE);
@@ -322,8 +322,8 @@ var HabboAir = class HabboAir extends FlashSprite {
       }
     }
   }
-  onComponentInstallProgress = __name((e, r, t) => {
-    this._loadedFiles = e;
+  onComponentInstallProgress = __name((loadedFiles, r, t) => {
+    this._loadedFiles = loadedFiles;
     // patch 040-loader-progress
     this._totalSteps = r + HabboAir.INIT_STEPS;
     // end patch 040-loader-progress
@@ -343,8 +343,8 @@ var HabboAir = class HabboAir extends FlashSprite {
       if (ExternalInterface.available) {
         ExternalInterface.addCallback("unloading", this.unloading.bind(this));
       }
-    } catch (e) {
-      let r = e instanceof Error ? e : new Error(String(e));
+    } catch (error) {
+      let r = error instanceof Error ? error : new Error(String(error));
       HabboAir.trackLoginStep(ClientEnum.CORE_ERROR);
       this.showLoadingError(`Failed to initialize the core: ${r.message}`, Core.ERROR_CATEGORY_INITIALIZE_CORE);
       Core.crash(`Failed to initialize the core: ${r.message}`, Core.ERROR_CATEGORY_INITIALIZE_CORE, r);
@@ -401,21 +401,21 @@ Details: ${o}`;
         ErrorReportStorage.addDebugData("Unload", "Client unloading started");
         this.getCoreEventDispatcher()?.dispatchEvent?.(new FlashEvent("unload"));
       }
-    } catch (e) {
-      let r = e instanceof Error ? e : new Error(String(e));
+    } catch (error) {
+      let r = error instanceof Error ? error : new Error(String(error));
     }
   }
   onCoreError = __name((e) => {
     let r = e;
-    let t = r.message ?? "Unknown core error";
-    let i = r.category ?? -1;
+    let message = r.message ?? "Unknown core error";
+    let category = r.category ?? -1;
     let s = r.critical === true;
-    console.error(`[HabboAir] Core error type=${e.type} critical=${s} category=${i} message=${t}`);
+    console.error(`[HabboAir] Core error type=${e.type} critical=${s} category=${category} message=${message}`);
     if (s && this._loadingScreen != null && !this._loadingScreen.disposed) {
-      this.showLoadingError(t, i);
+      this.showLoadingError(message, category);
     }
     if (s) {
-      HabboAir.reportCrash(t, i, true, r.error ?? null);
+      HabboAir.reportCrash(message, category, true, r.error ?? null);
     }
   }, "onCoreError");
   onApplicationExiting = __name(() => {
@@ -429,10 +429,10 @@ Details: ${o}`;
     this.unloading();
     this.removeGlobalErrorListeners();
     this.stage?.removeEventListener(HotelViewEvent.HOTEL_VIEW_READY, this.onHotelViewReady);
-    let e = this.getCoreEventDispatcher();
-    e?.removeEventListener?.(Component.COMPONENT_EVENT_ERROR, this.onCoreError);
-    e?.removeEventListener?.(Component.COMPONENT_EVENT_REBOOT, this.onCoreReboot);
-    e?.removeEventListener?.(Component.COMPONENT_EVENT_RUNNING, this.onCoreRunning);
+    let coreEventDispatcher = this.getCoreEventDispatcher();
+    coreEventDispatcher?.removeEventListener?.(Component.COMPONENT_EVENT_ERROR, this.onCoreError);
+    coreEventDispatcher?.removeEventListener?.(Component.COMPONENT_EVENT_REBOOT, this.onCoreReboot);
+    coreEventDispatcher?.removeEventListener?.(Component.COMPONENT_EVENT_RUNNING, this.onCoreRunning);
     PlatformData.nativeApplicationProxy?.dispose();
     PlatformData.nativeApplicationProxy = null;
     Core.dispose();
@@ -441,15 +441,15 @@ Details: ${o}`;
   onCoreReboot = __name(() => {
     try {
       this.shutdownCore();
-    } catch (e) {
-      throw e;
+    } catch (error) {
+      throw error;
     }
     getAirDesktopHost()?.applicationBridge?.exit?.(1);
   }, "onCoreReboot");
-  simpleQueueInterface(e, r) {
-    let t = this._core?.queueInterface(e, r);
+  simpleQueueInterface(e, callback) {
+    let t = this._core?.queueInterface(e, callback);
     if (t != null) {
-      r(e, t);
+      callback(e, t);
     }
   }
   addInitializationProgressListeners() {
@@ -484,35 +484,39 @@ Details: ${o}`;
       this.stopLockedComponentLogging();
       return;
     }
-    let e = this._core.getLockedComponents();
-    if (e.length === 0) {
+    let lockedComponents = this._core.getLockedComponents();
+    if (lockedComponents.length === 0) {
       this.stopLockedComponentLogging();
       return;
     }
-    let r = getTimer();
+    let timer = getTimer();
     let t = new Set();
-    for (let i of e) {
-      let s = getQualifiedClassName(i);
+    for (let i of lockedComponents) {
+      let qualifiedClassName = getQualifiedClassName(i);
       let o =
         i.requiredDependencyIdentifiers.length > 0
           ? i.requiredDependencyIdentifiers.join(", ")
           : "dependencies to finish";
-      let d = this._lockedComponentLogStates.get(s);
+      let d = this._lockedComponentLogStates.get(qualifiedClassName);
       if (d == null) {
-        this._lockedComponentLogStates.set(s, { firstLockedTime: r, lastWarningTime: 0, description: o });
+        this._lockedComponentLogStates.set(qualifiedClassName, {
+          firstLockedTime: timer,
+          lastWarningTime: 0,
+          description: o,
+        });
       } else {
         if (d.description !== o) {
           d.description = o;
           d.lastWarningTime = 0;
         }
       }
-      t.add(s);
-      let c = this._lockedComponentLogStates.get(s);
+      t.add(qualifiedClassName);
+      let c = this._lockedComponentLogStates.get(qualifiedClassName);
       if (
-        r - c.firstLockedTime >= HabboAir.LOCKED_COMPONENT_LOG_WARNING_DELAY_MS &&
-        r - c.lastWarningTime >= HabboAir.LOCKED_COMPONENT_LOG_WARNING_DELAY_MS
+        timer - c.firstLockedTime >= HabboAir.LOCKED_COMPONENT_LOG_WARNING_DELAY_MS &&
+        timer - c.lastWarningTime >= HabboAir.LOCKED_COMPONENT_LOG_WARNING_DELAY_MS
       ) {
-        c.lastWarningTime = r;
+        c.lastWarningTime = timer;
       }
     }
     for (let i of Array.from(this._lockedComponentLogStates.keys()))
@@ -573,10 +577,10 @@ Details: ${o}`;
   disposeLoadingScreen() {
     this.stopLockedComponentLogging();
     if (this._loadingScreen == null) return;
-    let e = this._loadingScreen;
+    let loadingScreen = this._loadingScreen;
     this._loadingScreen.dispose();
-    if (e.parent != null) {
-      e.parent.removeChild(e);
+    if (loadingScreen.parent != null) {
+      loadingScreen.parent.removeChild(loadingScreen);
     }
     this._loadingScreen = null;
     this.getCoreEventDispatcher()?.removeEventListener?.(Component.COMPONENT_EVENT_RUNNING, this.onCoreRunning);
@@ -588,9 +592,9 @@ Details: ${o}`;
     return !this._webApiSupport && !this.ssoTokenAvailable;
   }
   onUncaughtError = __name((e) => {
-    let r = e.message || "Uncaught client error";
+    let message = e.message || "Uncaught client error";
     HabboAir.reportCrash(
-      `${r} runtime: ${(getTimer() - this._startTime) / 1e3}s`,
+      `${message} runtime: ${(getTimer() - this._startTime) / 1e3}s`,
       Core.ERROR_UNCAUGHT_ERROR,
       true,
       e.error instanceof Error ? e.error : null,
@@ -611,9 +615,9 @@ Details: ${o}`;
         }
       } catch {}
   }
-  static reportCrash(e, r, t, i = null, s = null) {
-    let o = i?.stack ?? "";
-    this.reportCrashStack(e, r, t, o, s);
+  static reportCrash(e, r, t, error = null, s = null) {
+    let stack = error?.stack ?? "";
+    this.reportCrashStack(e, r, t, stack, s);
   }
   static reportCrashStack(e, r, t, i, s = null) {
     let o = Date.now();
@@ -648,8 +652,8 @@ var HabboCoreErrorReporter = class {
   logError(e, r, t = -1, i = null) {
     HabboAir.reportCrash(e, t, r, i, this._errorLogger);
   }
-  set errorLogger(e) {
-    this._errorLogger = e;
+  set errorLogger(errorLogger) {
+    this._errorLogger = errorLogger;
   }
   get errorLogger() {
     return this._errorLogger;

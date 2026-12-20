@@ -1,7 +1,7 @@
 var GroupInvitationCountUpdatedEvent = class GroupInvitationCountUpdatedEvent extends FlashEvent {
-  constructor(t) {
+  constructor(count) {
     super(GroupInvitationCountUpdatedEvent.UPDATED);
-    this.count = t;
+    this.count = count;
   }
   static {
     __name(this, "GroupInvitationCountUpdatedEvent");

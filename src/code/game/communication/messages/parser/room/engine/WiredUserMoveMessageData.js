@@ -10,15 +10,15 @@ var WiredUserMoveMessageData = class {
   _bodyDirection;
   _headDirection;
   _jumpPower;
-  constructor(e, t, r, a, s, o, d, c) {
-    this._userIndex = e;
-    this._source = t;
-    this._target = r;
-    this._moveType = a;
-    this._animationTime = s;
-    this._bodyDirection = o;
-    this._headDirection = d;
-    this._jumpPower = c;
+  constructor(userIndex, source, target, moveType, animationTime, bodyDirection, headDirection, jumpPower) {
+    this._userIndex = userIndex;
+    this._source = source;
+    this._target = target;
+    this._moveType = moveType;
+    this._animationTime = animationTime;
+    this._bodyDirection = bodyDirection;
+    this._headDirection = headDirection;
+    this._jumpPower = jumpPower;
   }
   get userIndex() {
     return this._userIndex;

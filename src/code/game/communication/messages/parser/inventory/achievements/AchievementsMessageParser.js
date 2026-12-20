@@ -8,11 +8,11 @@ var AchievementsMessageParser = class {
     this._achievements = [];
     return true;
   }
-  parse(e) {
+  parse(wrapper) {
     this._achievements = [];
-    let t = e.readInteger();
-    for (let r = 0; r < t; r++) this._achievements.push(new AchievementData(e));
-    this._defaultCategory = e.readString();
+    let count = wrapper.readInteger();
+    for (let i = 0; i < count; i++) this._achievements.push(new AchievementData(wrapper));
+    this._defaultCategory = wrapper.readString();
     return true;
   }
   get achievements() {

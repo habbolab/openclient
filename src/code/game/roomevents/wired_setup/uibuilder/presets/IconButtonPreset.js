@@ -7,9 +7,9 @@ var IconButtonPreset = class extends WiredUIPreset {
   constructor(e, t, r) {
     super(e, t, r);
   }
-  setupPreset(e, t) {
+  setupPreset(e, onClick) {
     this._container = this._presetWiredStyle.createIconButton(e);
-    this._onClick = t;
+    this._onClick = onClick;
     this._container.addEventListener(WindowMouseEvent.CLICK, this.iconClicked);
   }
   iconClicked = __name((...e) => {

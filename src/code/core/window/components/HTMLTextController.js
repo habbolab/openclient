@@ -19,9 +19,9 @@ var HTMLTextController = class HTMLTextController extends TextFieldController {
   static get defaultLinkTarget() {
     return HTMLTextController._defaultLinkTarget;
   }
-  set linkTarget(e) {
-    if (PropertyKeys.HTML_LINK_TARGET_RANGE.indexOf(e) > -1) {
-      this._linkTarget = e;
+  set linkTarget(linkTarget) {
+    if (PropertyKeys.HTML_LINK_TARGET_RANGE.indexOf(linkTarget) > -1) {
+      this._linkTarget = linkTarget;
     }
   }
   get linkTarget() {
@@ -61,9 +61,9 @@ var HTMLTextController = class HTMLTextController extends TextFieldController {
     this._field.selectable = false;
     this._field.mouseWheelEnabled = true;
   }
-  set immediateClickMode(e) {
-    if (!(e === this._immediateClickMode || this._field == null)) {
-      this._immediateClickMode = e;
+  set immediateClickMode(immediateClickMode) {
+    if (!(immediateClickMode === this._immediateClickMode || this._field == null)) {
+      this._immediateClickMode = immediateClickMode;
       if (this._immediateClickMode) {
         this._field.addEventListener(FlashTextEvent.LINK, this._linkClickListener);
       } else {
@@ -86,13 +86,13 @@ var HTMLTextController = class HTMLTextController extends TextFieldController {
     }
     super.refreshTextImage(e);
   }
-  set text(e) {
-    if (e != null) {
+  set text(caption) {
+    if (caption != null) {
       if (this._localized) {
         this.context?.removeLocalizationListener(this._caption.slice(2, this._caption.indexOf("}")), this);
         this._localized = false;
       }
-      this._caption = e;
+      this._caption = caption;
       if (this._caption.charAt(0) === "$" && this._caption.charAt(1) === "{") {
         this.context?.registerLocalizationListener(this._caption.slice(2, this._caption.indexOf("}")), this);
         this._localized = true;
@@ -110,13 +110,13 @@ var HTMLTextController = class HTMLTextController extends TextFieldController {
       this.refreshTextImage();
     }
   }
-  set htmlText(e) {
-    if (e != null) {
+  set htmlText(caption) {
+    if (caption != null) {
       if (this._localized) {
         this.context?.removeLocalizationListener(this._caption.slice(2, this._caption.indexOf("}")), this);
         this._localized = false;
       }
-      this._caption = e;
+      this._caption = caption;
       if (this._caption.charAt(0) === "$" && this._caption.charAt(1) === "{") {
         this.context?.registerLocalizationListener(this._caption.slice(2, this._caption.indexOf("}")), this);
         this._localized = true;
@@ -152,7 +152,7 @@ var HTMLTextController = class HTMLTextController extends TextFieldController {
     super.properties = e;
   }
   initializeLinkStyle() {
-    let e = new FlashStyleSheet();
+    let flashStyleSheet = new FlashStyleSheet();
     let t = {};
     t.color = "#0051a4";
     let r = {};
@@ -162,11 +162,11 @@ var HTMLTextController = class HTMLTextController extends TextFieldController {
     a.color = "#0053ad";
     let s = {};
     s.textDecoration = "underline";
-    e.setStyle("a:link", r);
-    e.setStyle("a:hover", t);
-    e.setStyle("a:active", a);
-    e.setStyle(".visited", s);
-    this.styleSheet = e;
+    flashStyleSheet.setStyle("a:link", r);
+    flashStyleSheet.setStyle("a:hover", t);
+    flashStyleSheet.setStyle("a:active", a);
+    flashStyleSheet.setStyle(".visited", s);
+    this.styleSheet = flashStyleSheet;
   }
   dispose() {
     this._field.clearInlineImages();
@@ -175,9 +175,9 @@ var HTMLTextController = class HTMLTextController extends TextFieldController {
   allowsAutoSizeRefresh() {
     return false;
   }
-  immediateClickHandler(e) {
-    if (e instanceof FlashTextEvent) {
-      let t = WindowLinkEvent.allocate(e.text, this, null);
+  immediateClickHandler(event) {
+    if (event instanceof FlashTextEvent) {
+      let t = WindowLinkEvent.allocate(event.text, this, null);
       if (this._events) {
         this._events.dispatchEvent(t);
       }
@@ -192,24 +192,26 @@ var HTMLTextController = class HTMLTextController extends TextFieldController {
           a.linkReceived(t.link);
         }
       if (!t.isWindowOperationPrevented()) {
-        let a = this.procedure;
-        a?.(t, this);
+        let procedure = this.procedure;
+        procedure?.(t, this);
       }
       if (!r && !t.isWindowOperationPrevented() && this.linkTarget !== LinkTarget.INTERNAL) {
-        HTMLTextController.openWebPage(e.text, this.linkTarget);
+        HTMLTextController.openWebPage(event.text, this.linkTarget);
       }
-      e.stopImmediatePropagation();
+      event.stopImmediatePropagation();
       t.recycle();
-    } else super.immediateClickHandler(e);
+    } else super.immediateClickHandler(event);
   }
-  static setHtmlStyleSheetString(e, t) {
+  static setHtmlStyleSheetString(htmlTextController, t) {
     if (
-      !(e == null || e._htmlStyleSheetString === t) &&
-      ((e._htmlStyleSheetString = t), (e._styleSheet = null), e._htmlStyleSheetString != null)
+      !(htmlTextController == null || htmlTextController._htmlStyleSheetString === t) &&
+      ((htmlTextController._htmlStyleSheetString = t),
+      (htmlTextController._styleSheet = null),
+      htmlTextController._htmlStyleSheetString != null)
     ) {
-      let r = new FlashStyleSheet();
-      r.parseCSS(e._htmlStyleSheetString);
-      e._styleSheet = r;
+      let flashStyleSheet = new FlashStyleSheet();
+      flashStyleSheet.parseCSS(htmlTextController._htmlStyleSheetString);
+      htmlTextController._styleSheet = flashStyleSheet;
     }
   }
   static convertLinksToEvents(e) {

@@ -1,7 +1,7 @@
 var RewardTrackView = class {
-  constructor(e, t) {
-    this._controller = e;
-    this._track = t;
+  constructor(controller, track) {
+    this._controller = controller;
+    this._track = track;
     this._theme = RewardTrackTheme.resolve(this._track.theme);
     this._window = this._controller.windowManager.buildFromXML(
       xmlFactory(this._controller.assets.getAssetByName("reward_track_main_xml").content),
@@ -73,17 +73,17 @@ var RewardTrackView = class {
   show() {
     this._headerView.refreshOwnAvatar();
     if (this._window.parent === null) {
-      let e = this._controller.windowManager.getDesktop(RewardTrackController.DESKTOP_WINDOW_LAYER);
-      if (e !== null) {
-        e.addChild(this._window);
+      let desktop = this._controller.windowManager.getDesktop(RewardTrackController.DESKTOP_WINDOW_LAYER);
+      if (desktop !== null) {
+        desktop.addChild(this._window);
       }
     }
   }
   hide() {
     if (this._window.parent !== null) {
-      let e = this._controller.windowManager.getDesktop(RewardTrackController.DESKTOP_WINDOW_LAYER);
-      if (e !== null) {
-        e.removeChild(this._window);
+      let desktop = this._controller.windowManager.getDesktop(RewardTrackController.DESKTOP_WINDOW_LAYER);
+      if (desktop !== null) {
+        desktop.removeChild(this._window);
       }
     }
   }
@@ -99,16 +99,16 @@ var RewardTrackView = class {
   get shouldAnimate() {
     return this.isShowing();
   }
-  taskProgressUpdated(e, t, r) {
+  taskProgressUpdated(rewardTrackTask, t, r) {
     this._headerView.refreshPoints();
     this._prizeTrackView.pointsUpdated(this.shouldAnimate);
-    if (e !== null) {
-      this._taskListView.taskProgressUpdated(e, t, r, this.shouldAnimate);
+    if (rewardTrackTask !== null) {
+      this._taskListView.taskProgressUpdated(rewardTrackTask, t, r, this.shouldAnimate);
     }
   }
-  prizeClaimed(e) {
+  prizeClaimed(rewardTrackPrize) {
     this._headerView.refreshRewardsCollected();
-    this._prizeTrackView.prizeClaimed(e);
+    this._prizeTrackView.prizeClaimed(rewardTrackPrize);
   }
   premiumPurchased() {
     this._headerView.refreshPoints();

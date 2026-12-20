@@ -1,7 +1,7 @@
 var SsoTokenAvailableEvent = class extends FlashEvent {
-  constructor(t, r, a = false, s = false) {
+  constructor(t, ssoToken, a = false, s = false) {
     super(t, a, s);
-    this.ssoToken = r;
+    this.ssoToken = ssoToken;
   }
   static {
     __name(this, "SsoTokenAvailableEvent");

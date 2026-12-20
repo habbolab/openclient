@@ -1,8 +1,8 @@
 var ShopCollectibleItemRenderer = class extends AbstractCollectibleItemRenderer {
-  constructor(t, r, a, s) {
-    super(t, new BaseItemWrapper(r.productInfo), a);
-    this._offer = r;
-    this._shopTab = s;
+  constructor(collectiblesController, offer, a, shopTab) {
+    super(collectiblesController, new BaseItemWrapper(offer.productInfo), a);
+    this._offer = offer;
+    this._shopTab = shopTab;
     this.refreshVisuals();
   }
   static {
@@ -19,7 +19,7 @@ var ShopCollectibleItemRenderer = class extends AbstractCollectibleItemRenderer 
   get offer() {
     return this._offer;
   }
-  onClick(t) {
+  onClick(windowMouseEvent) {
     this._shopTab.selectItem(this);
   }
   get borderOutline() {

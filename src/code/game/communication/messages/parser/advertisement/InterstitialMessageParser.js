@@ -7,8 +7,8 @@ var InterstitialMessageParser = class {
     this.canShowInterstitial = false;
     return true;
   }
-  parse(e) {
-    this.canShowInterstitial = e.readBoolean();
+  parse(wrapper) {
+    this.canShowInterstitial = wrapper.readBoolean();
     return true;
   }
 };

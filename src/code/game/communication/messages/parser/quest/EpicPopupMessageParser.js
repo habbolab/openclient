@@ -10,8 +10,8 @@ var EpicPopupMessageParser = class {
     this._imageUri = "";
     return true;
   }
-  parse(e) {
-    this._imageUri = e.readString();
+  parse(wrapper) {
+    this._imageUri = wrapper.readString();
     return true;
   }
 };

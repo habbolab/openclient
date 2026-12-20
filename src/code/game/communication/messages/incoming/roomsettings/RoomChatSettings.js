@@ -19,15 +19,15 @@ var RoomChatSettings = class RoomChatSettings {
   _scrollSpeed;
   _floodSensitivity;
   constructor(
-    e = RoomChatSettings.CHAT_MODE_FREE_FLOW,
-    t = RoomChatSettings.CHAT_BUBBLE_WIDTH_NORMAL,
-    r = RoomChatSettings.CHAT_SCROLL_SPEED_NORMAL,
-    a = RoomChatSettings.FLOOD_FILTER_NORMAL,
+    mode = RoomChatSettings.CHAT_MODE_FREE_FLOW,
+    bubbleWidth = RoomChatSettings.CHAT_BUBBLE_WIDTH_NORMAL,
+    scrollSpeed = RoomChatSettings.CHAT_SCROLL_SPEED_NORMAL,
+    floodSensitivity = RoomChatSettings.FLOOD_FILTER_NORMAL,
   ) {
-    this._mode = e;
-    this._bubbleWidth = t;
-    this._scrollSpeed = r;
-    this._floodSensitivity = a;
+    this._mode = mode;
+    this._bubbleWidth = bubbleWidth;
+    this._scrollSpeed = scrollSpeed;
+    this._floodSensitivity = floodSensitivity;
   }
   static fromFloodSensitivity(e) {
     return new RoomChatSettings(

@@ -13,37 +13,37 @@ var SpecialItemsController = class SpecialItemsController extends Component {
   _freeClaim = "";
   _claimState = SpecialItemsController.CLAIM_STATE_NOT_APPLICABLE;
   _view = null;
-  constructor(e, t = 0, r = null) {
-    super(e, t, r);
+  constructor(e, t = 0, assetLibraryCollection = null) {
+    super(e, t, assetLibraryCollection);
   }
   get dependencies() {
     return super.dependencies.concat([
-      new ComponentDependency(new IIDSessionDataManager(), (e) => {
-        this._sessionDataManager = e;
+      new ComponentDependency(new IIDSessionDataManager(), (sessionDataManager) => {
+        this._sessionDataManager = sessionDataManager;
       }),
-      new ComponentDependency(new IIDHabboWindowManager(), (e) => {
-        this._windowManager = e;
+      new ComponentDependency(new IIDHabboWindowManager(), (windowManager) => {
+        this._windowManager = windowManager;
       }),
-      new ComponentDependency(new IIDHabboLocalizationManager(), (e) => {
-        this._localizationManager = e;
+      new ComponentDependency(new IIDHabboLocalizationManager(), (localizationManager) => {
+        this._localizationManager = localizationManager;
       }),
       new ComponentDependency(
         new IIDRoomEngine(),
-        (e) => {
-          this._roomEngine = e;
+        (roomEngine) => {
+          this._roomEngine = roomEngine;
         },
         false,
       ),
-      new ComponentDependency(new IIDHabboCatalog(), (e) => {
-        this._catalog = e;
+      new ComponentDependency(new IIDHabboCatalog(), (catalog) => {
+        this._catalog = catalog;
       }),
-      new ComponentDependency(new IIDHabboCommunicationManager(), (e) => {
-        this._communication = e;
+      new ComponentDependency(new IIDHabboCommunicationManager(), (communication) => {
+        this._communication = communication;
       }),
     ]);
   }
   initComponent() {
-    let e = __name((t) => this.onHasClaimedProductResponse(t), "onHasClaimedProductResponseCallback");
+    let e = __name((event) => this.onHasClaimedProductResponse(event), "onHasClaimedProductResponseCallback");
     this.context.addLinkEventTracker(this);
     this._messageEvents = [new HasClaimedProductResponseMessageEvent(e)];
     for (let t of this._messageEvents) this.addMessageEvent(t);
@@ -91,11 +91,11 @@ var SpecialItemsController = class SpecialItemsController extends Component {
       }
     }
   }
-  addMessageEvent(e) {
-    this._communication?.addHabboConnectionMessageEvent(e);
+  addMessageEvent(messageEvent) {
+    this._communication?.addHabboConnectionMessageEvent(messageEvent);
   }
-  removeMessageEvent(e) {
-    this._communication?.removeHabboConnectionMessageEvent(e);
+  removeMessageEvent(messageEvent) {
+    this._communication?.removeHabboConnectionMessageEvent(messageEvent);
   }
   get catalog() {
     return this._catalog;
@@ -139,10 +139,10 @@ var SpecialItemsController = class SpecialItemsController extends Component {
       super.dispose();
     }
   }
-  onHasClaimedProductResponse(e) {
-    let t = e.getParser();
-    if (!(t?.claimId !== this._freeClaim || this._claimState !== SpecialItemsController.CLAIM_STATE_FETCHING)) {
-      this._claimState = t.hasClaimed
+  onHasClaimedProductResponse(hasClaimedProductResponseMessageEvent) {
+    let parser = hasClaimedProductResponseMessageEvent.getParser();
+    if (!(parser?.claimId !== this._freeClaim || this._claimState !== SpecialItemsController.CLAIM_STATE_FETCHING)) {
+      this._claimState = parser.hasClaimed
         ? SpecialItemsController.CLAIM_STATE_CLAIMED
         : SpecialItemsController.CLAIM_STATE_BROWSING;
       if (this._view?.isShowing()) {

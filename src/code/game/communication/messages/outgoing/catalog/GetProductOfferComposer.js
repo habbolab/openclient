@@ -3,8 +3,8 @@ var GetProductOfferComposer = class {
     __name(this, "GetProductOfferComposer");
   }
   _offerId;
-  constructor(e) {
-    this._offerId = e;
+  constructor(offerId) {
+    this._offerId = offerId;
   }
   getMessageArray() {
     return [this._offerId];

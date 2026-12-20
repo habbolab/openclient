@@ -17,25 +17,25 @@ var WiredUIKeyboardEditorPreset = class extends AbstractWiredUIEditorPreset {
   _data;
   _editable = true;
   setupPreset() {
-    let e = this._presetManager;
-    let t = new TextParam(TextParam.MODE_MULTILINE);
-    t.textColor = this._presetWiredStyle.softTextColor;
-    this._container = e.createLayout("container_view");
-    this._title = e.createNamedTextInput(new TextInputParam("", 80), "${wired.ui.title}");
-    this._r0eb133e05b6591 = e.createCheckboxOption(
+    let presetManager = this._presetManager;
+    let textParam = new TextParam(TextParam.MODE_MULTILINE);
+    textParam.textColor = this._presetWiredStyle.softTextColor;
+    this._container = presetManager.createLayout("container_view");
+    this._title = presetManager.createNamedTextInput(new TextInputParam("", 80), "${wired.ui.title}");
+    this._r0eb133e05b6591 = presetManager.createCheckboxOption(
       new CheckboxOptionParam(
         "${wired.ui.keyboard.bind_wasd}",
         -1,
         null,
-        e.createText("${wired.ui.keyboard.bind_wasd.note}", t),
+        presetManager.createText("${wired.ui.keyboard.bind_wasd.note}", textParam),
       ),
     );
-    this._r32454e28c0b869 = e.createCheckboxOption(
+    this._r32454e28c0b869 = presetManager.createCheckboxOption(
       new CheckboxOptionParam(
         "${wired.ui.keyboard.repeat_trigger}",
         -1,
         null,
-        e.createText("${wired.ui.keyboard.repeat_trigger.note}", t),
+        presetManager.createText("${wired.ui.keyboard.repeat_trigger.note}", textParam),
       ),
       true,
     );
@@ -43,14 +43,14 @@ var WiredUIKeyboardEditorPreset = class extends AbstractWiredUIEditorPreset {
     this._r0eb133e05b6591.checkbox.addEventListener(WindowEvent.WINDOW_EVENT_UNSELECTED, this._rf0b36ce2c07eb2);
     for (let r of [this._title, this._r0eb133e05b6591, this._r32454e28c0b869]) this._container.addChild(r.window);
     for (let r of WiredUIKeyboardLayout.ROWS.flat()) {
-      let a = e.createButton("", () => this._rc31fd9bdcb7cc5(r));
-      a.window.height = __Hq;
-      WiredUIKeyboardKey._r5ca2c486dd1735(a.window, r);
+      let button = presetManager.createButton("", () => this._rc31fd9bdcb7cc5(r));
+      button.window.height = __Hq;
+      WiredUIKeyboardKey._r5ca2c486dd1735(button.window, r);
       if (r === WiredUIKeyboardLayout._reb7d29ce41f437) {
-        WindowUtils.disableSection(a.window);
+        WindowUtils.disableSection(button.window);
       }
-      this._buttons.set(r, a);
-      this._container.addChild(a.window);
+      this._buttons.set(r, button);
+      this._container.addChild(button.window);
     }
     this._rf2704a84b1b7ad = this._container.context.create(
       "chat_key_tooltip",
@@ -69,9 +69,9 @@ var WiredUIKeyboardEditorPreset = class extends AbstractWiredUIEditorPreset {
   }
   show(e) {
     this._data = e.clone();
-    let t = this._data.keys.indexOf(WiredUIKeyboardLayout._reb7d29ce41f437);
-    if (t >= 0) {
-      this._data.keys.splice(t, 1);
+    let index = this._data.keys.indexOf(WiredUIKeyboardLayout._reb7d29ce41f437);
+    if (index >= 0) {
+      this._data.keys.splice(index, 1);
     }
     this._title.text = e.title;
     this._r0eb133e05b6591.checkbox.isSelected = e.bindWasdToArrows;
@@ -88,11 +88,11 @@ var WiredUIKeyboardEditorPreset = class extends AbstractWiredUIEditorPreset {
       (this._data.bindWasdToArrows && WiredUIKeyboardLayout._rc3db095599e7a1.includes(e))
     )
       return;
-    let t = this._data.keys.indexOf(e);
-    if (t === -1) {
+    let index = this._data.keys.indexOf(e);
+    if (index === -1) {
       this._data.keys.push(e);
     } else {
-      this._data.keys.splice(t, 1);
+      this._data.keys.splice(index, 1);
     }
     this.updateKey(e);
     let r = WiredUIKeyboardLayout._rc3db095599e7a1[WiredUIKeyboardLayout._rff3a15b3ae1621.indexOf(e)];
@@ -102,13 +102,13 @@ var WiredUIKeyboardEditorPreset = class extends AbstractWiredUIEditorPreset {
   }
   updateKey(e) {
     let t = this._data.bindWasdToArrows ? WiredUIKeyboardLayout._re51c43460001af(e) : e;
-    let r = this._buttons.get(e).window;
-    r.color = this._data.keys.includes(t) ? 4288599794 : 4294967295;
-    r.toolTipCaption =
+    let window = this._buttons.get(e).window;
+    window.color = this._data.keys.includes(t) ? 4288599794 : 4294967295;
+    window.toolTipCaption =
       e === WiredUIKeyboardLayout._reb7d29ce41f437
         ? ""
         : this._data.inputPrefix + "." + WiredUIKeyboardLayout._rae37d8d4b335ac(t);
-    WindowUtils.disableSection(r, !this._editable || e === WiredUIKeyboardLayout._reb7d29ce41f437 || e !== t);
+    WindowUtils.disableSection(window, !this._editable || e === WiredUIKeyboardLayout._reb7d29ce41f437 || e !== t);
   }
   _rf0b36ce2c07eb2 = __name(() => {
     if (this._editable) {
@@ -122,9 +122,9 @@ var WiredUIKeyboardEditorPreset = class extends AbstractWiredUIEditorPreset {
     this._data.repeatTriggerWhenPressed = this._r32454e28c0b869.selected;
     return this._data;
   }
-  set editable(e) {
-    this._editable = e;
-    WindowUtils.disableSection(this._container, !e);
+  set editable(editable) {
+    this._editable = editable;
+    WindowUtils.disableSection(this._container, !editable);
     WindowUtils.disableSection(this._buttons.get(WiredUIKeyboardLayout._reb7d29ce41f437).window);
     if (this._data) {
       this._r6fe15662cefee9();

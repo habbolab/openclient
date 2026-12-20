@@ -1,8 +1,8 @@
 var FlashProgressEvent = class extends FlashEvent {
-  constructor(t = "", r = false, a = false, s = 0, o = 0) {
+  constructor(t = "", r = false, a = false, bytesLoaded = 0, bytesTotal = 0) {
     super(t, r, a);
-    this.bytesLoaded = s;
-    this.bytesTotal = o;
+    this.bytesLoaded = bytesLoaded;
+    this.bytesTotal = bytesTotal;
   }
   static {
     __name(this, "FlashProgressEvent");

@@ -5,9 +5,9 @@ var JSONToken = class JSONToken {
   type;
   value;
   static _token = new JSONToken();
-  constructor(e = -1, t = null) {
-    this.type = e;
-    this.value = t;
+  constructor(type = -1, value = null) {
+    this.type = type;
+    this.value = value;
   }
   static create(e = -1, t = null) {
     JSONToken._token.type = e;

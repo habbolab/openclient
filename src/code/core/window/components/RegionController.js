@@ -20,25 +20,25 @@ var RegionController = class RegionController extends ContainerController {
   get toolTipCaption() {
     return this._toolTipCaption ?? "";
   }
-  set toolTipDelay(e) {
-    this._toolTipDelay = e;
+  set toolTipDelay(toolTipDelay) {
+    this._toolTipDelay = toolTipDelay;
   }
   get toolTipDelay() {
     return this._toolTipDelay ?? RegionController.DEF_TOOLTIP_DELAY;
   }
-  showToolTip(e) {}
+  showToolTip(toolTipWindow) {}
   hideToolTip() {}
   setMouseCursorForState(e, t) {
     if (this._mouseCursorByState === null) {
       this._mouseCursorByState = new HabboMap();
     }
-    let r = this._mouseCursorByState.getValue(e) ?? 0;
+    let value = this._mouseCursorByState.getValue(e) ?? 0;
     if (t === MouseCursorType.DEFAULT || t === -1) {
       this._mouseCursorByState.remove(e);
     } else {
       this._mouseCursorByState.add(e, t);
     }
-    return r;
+    return value;
   }
   getMouseCursorByState(e) {
     return this._regionSelf.testStateFlag(WindowState.WINDOW_STATE_DISABLED)
@@ -50,10 +50,10 @@ var RegionController = class RegionController extends ContainerController {
   constructWindow(e, t, r, a, s, o, d, c = null, f = null, l = null, b = 0, _ = "") {
     super.constructWindow(e, t, r, a | WindowParam.WINDOW_PARAM_INPUT_EVENT_PROCESSOR, s, o, d, c, f, l, b, _);
   }
-  update(e, t) {
-    let r = super.update(e, t);
-    if (e === this) {
-      InteractiveController.processInteractiveWindowEvents(this, t);
+  update(windowController, windowEvent) {
+    let r = super.update(windowController, windowEvent);
+    if (windowController === this) {
+      InteractiveController.processInteractiveWindowEvents(this, windowEvent);
     }
     return r;
   }
@@ -64,8 +64,8 @@ var RegionController = class RegionController extends ContainerController {
     InteractiveController.readInteractiveWindowProperties(this, e);
     super.properties = e;
   }
-  set toolTipIsDynamic(e) {
-    this._toolTipIsDynamic = e;
+  set toolTipIsDynamic(toolTipIsDynamic) {
+    this._toolTipIsDynamic = toolTipIsDynamic;
   }
   get toolTipIsDynamic() {
     return this._toolTipIsDynamic ?? false;
@@ -73,7 +73,7 @@ var RegionController = class RegionController extends ContainerController {
   get interactiveCursorDisabled() {
     return this._interactiveCursorDisabled ?? false;
   }
-  set interactiveCursorDisabled(e) {
-    this._interactiveCursorDisabled = e;
+  set interactiveCursorDisabled(interactiveCursorDisabled) {
+    this._interactiveCursorDisabled = interactiveCursorDisabled;
   }
 };

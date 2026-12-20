@@ -6,8 +6,8 @@ var WardrobeModel = class {
   _view = null;
   _slots = null;
   _isInitialized = false;
-  constructor(e) {
-    this._controller = e;
+  constructor(controller) {
+    this._controller = controller;
   }
   get availableSlots() {
     return this.controller.manager.getInteger("avatareditor.wardrobe.slots", 10);
@@ -32,8 +32,8 @@ var WardrobeModel = class {
   updateSlots(e, t) {
     if (!(!this._isInitialized || this._slots == null))
       for (let r of t ?? []) {
-        let a = this._slots.getValue(r.slotId) ?? null;
-        a?.update(r.figureString, r.gender, this.isSlotEnabled(a.id));
+        let value = this._slots.getValue(r.slotId) ?? null;
+        value?.update(r.figureString, r.gender, this.isSlotEnabled(value.id));
       }
   }
   get controller() {
@@ -49,8 +49,8 @@ var WardrobeModel = class {
     this._controller?.handler?.getWardrobe();
     for (let e of this._slots?.getValues() ?? []) e.dispose();
     this._slots = new HabboMap();
-    for (let e = 1; e <= this.availableSlots; e++)
-      this._slots.add(e, new WardrobeSlot(this._view.slotTemplate, this.controller, e, this.isSlotEnabled(e)));
+    for (let i = 1; i <= this.availableSlots; i++)
+      this._slots.add(i, new WardrobeSlot(this._view.slotTemplate, this.controller, i, this.isSlotEnabled(i)));
     this._isInitialized = true;
     this.updateView();
   }

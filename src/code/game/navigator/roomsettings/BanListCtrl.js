@@ -12,23 +12,23 @@ var BanListCtrl = class extends UserListCtrl {
   getRowView() {
     return this._navigator?.getXmlWindow("ros_banned_user");
   }
-  onBgMouseClick(e) {
-    let t = e.target;
-    let r = t?.parent;
-    if (r != null) {
-      this._selectedRow = r.id;
-      this.refreshColorsAfterClick(t?.findParentByName("moderation_banned_users"));
+  onBgMouseClick(windowEvent) {
+    let target = windowEvent.target;
+    let parent = target?.parent;
+    if (parent != null) {
+      this._selectedRow = parent.id;
+      this.refreshColorsAfterClick(target?.findParentByName("moderation_banned_users"));
     }
   }
   getBgColor(e, t) {
     return e === this._selectedRow ? 4288329945 : super.getBgColor(e, t);
   }
-  refreshColorsAfterClick(e) {
-    if (e != null)
-      for (let t = 0; t < this.userCount; t++) {
-        let r = e.getListItemAt(t);
+  refreshColorsAfterClick(itemListWindow) {
+    if (itemListWindow != null)
+      for (let i = 0; i < this.userCount; i++) {
+        let r = itemListWindow.getListItemAt(i);
         if (r != null) {
-          r.color = this.getBgColor(t, false);
+          r.color = this.getBgColor(i, false);
         }
       }
   }

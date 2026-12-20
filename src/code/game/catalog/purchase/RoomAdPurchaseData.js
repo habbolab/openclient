@@ -23,55 +23,55 @@ var RoomAdPurchaseData = class {
   get name() {
     return this._name;
   }
-  set name(e) {
-    this._name = e;
+  set name(name) {
+    this._name = name;
   }
   get description() {
     return this._description;
   }
-  set description(e) {
-    this._description = e;
+  set description(description) {
+    this._description = description;
   }
   get flatId() {
     return this._flatId;
   }
-  set flatId(e) {
-    this._flatId = e;
+  set flatId(flatId) {
+    this._flatId = flatId;
   }
   get offerId() {
     return this._offerId;
   }
-  set offerId(e) {
-    this._offerId = e;
+  set offerId(offerId) {
+    this._offerId = offerId;
   }
   get extended() {
     return this._extended;
   }
-  set extended(e) {
-    this._extended = e;
+  set extended(extended) {
+    this._extended = extended;
   }
   get extendedFlatId() {
     return this._extendedFlatId;
   }
-  set extendedFlatId(e) {
-    this._extendedFlatId = e;
+  set extendedFlatId(extendedFlatId) {
+    this._extendedFlatId = extendedFlatId;
   }
   get roomName() {
     return this._roomName;
   }
-  set roomName(e) {
-    this._roomName = e;
+  set roomName(roomName) {
+    this._roomName = roomName;
   }
   get expirationTime() {
     return this._expirationTime;
   }
-  set expirationTime(e) {
-    this._expirationTime = e;
+  set expirationTime(expirationTime) {
+    this._expirationTime = expirationTime;
   }
   get categoryId() {
     return this._categoryId;
   }
-  set categoryId(e) {
-    this._categoryId = e;
+  set categoryId(categoryId) {
+    this._categoryId = categoryId;
   }
 };

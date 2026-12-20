@@ -2,38 +2,49 @@ var RaidProtectionSettingsSnapshot = class RaidProtectionSettingsSnapshot {
   static {
     __name(this, "RaidProtectionSettingsSnapshot");
   }
-  constructor(e, t, r, a, s, o, d, c, f, l) {
-    this._roomId = e;
-    this._enabled = t;
-    this._detectionSensitivity = r;
-    this._actionType = a;
-    this._banDurationSeconds = s;
-    this._guardEnabled = o;
-    this._guardDurationSeconds = d;
-    this._guardSensitivity = c;
-    this._incidentActive = f;
-    this._lastRaidAtEpochSeconds = l;
+  constructor(
+    roomId,
+    enabled,
+    detectionSensitivity,
+    actionType,
+    banDurationSeconds,
+    guardEnabled,
+    guardDurationSeconds,
+    guardSensitivity,
+    incidentActive,
+    lastRaidAtEpochSeconds,
+  ) {
+    this._roomId = roomId;
+    this._enabled = enabled;
+    this._detectionSensitivity = detectionSensitivity;
+    this._actionType = actionType;
+    this._banDurationSeconds = banDurationSeconds;
+    this._guardEnabled = guardEnabled;
+    this._guardDurationSeconds = guardDurationSeconds;
+    this._guardSensitivity = guardSensitivity;
+    this._incidentActive = incidentActive;
+    this._lastRaidAtEpochSeconds = lastRaidAtEpochSeconds;
   }
   static SENSITIVITY_LOW = 0;
   static SENSITIVITY_MEDIUM = 1;
   static SENSITIVITY_HIGH = 2;
   static ACTION_KICK = 0;
   static ACTION_TEMPORARY_BAN = 1;
-  static readFromMessage(e) {
-    return RaidProtectionSettingsSnapshot.readAfterRoomId(e.readInteger(), e);
+  static readFromMessage(wrapper) {
+    return RaidProtectionSettingsSnapshot.readAfterRoomId(wrapper.readInteger(), wrapper);
   }
-  static readAfterRoomId(e, t) {
+  static readAfterRoomId(e, wrapper) {
     return new RaidProtectionSettingsSnapshot(
       e,
-      t.readBoolean(),
-      t.readInteger(),
-      t.readInteger(),
-      t.readInteger(),
-      t.readBoolean(),
-      t.readInteger(),
-      t.readInteger(),
-      t.readBoolean(),
-      t.readInteger(),
+      wrapper.readBoolean(),
+      wrapper.readInteger(),
+      wrapper.readInteger(),
+      wrapper.readInteger(),
+      wrapper.readBoolean(),
+      wrapper.readInteger(),
+      wrapper.readInteger(),
+      wrapper.readBoolean(),
+      wrapper.readInteger(),
     );
   }
   get roomId() {

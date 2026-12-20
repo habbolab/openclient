@@ -50,12 +50,12 @@ var CollisionDetection = class CollisionDetection {
     return e.location3D.isInDistance(t.location3D, t.boundingData[0]);
   }
   static testPointToBoxCollision(e, t) {
-    let r = t.boundingData;
+    let boundingData = t.boundingData;
     return (
-      e.location3D.x > t.location3D.x + r[0] &&
-      e.location3D.x < t.location3D.x + r[2] &&
-      e.location3D.y > t.location3D.y + r[1] &&
-      e.location3D.y < t.location3D.y + r[3]
+      e.location3D.x > t.location3D.x + boundingData[0] &&
+      e.location3D.x < t.location3D.x + boundingData[2] &&
+      e.location3D.y > t.location3D.y + boundingData[1] &&
+      e.location3D.y < t.location3D.y + boundingData[3]
     );
   }
   static testCircleToCircleCollision(e, t) {

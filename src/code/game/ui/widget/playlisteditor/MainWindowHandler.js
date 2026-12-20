@@ -1,7 +1,7 @@
 var MainWindowHandler = class MainWindowHandler {
-  constructor(e, t) {
-    this._widget = e;
-    this._musicController = t;
+  constructor(widget, musicController) {
+    this._widget = widget;
+    this._musicController = musicController;
     let r = [
       PlayListEditorWidgetAssetsEnum.MY_MUSIC_TITLE_LOADABLE_ASSET,
       PlayListEditorWidgetAssetsEnum.PLAYLIST_TITLE_LOADABLE_ASSET,
@@ -10,9 +10,9 @@ var MainWindowHandler = class MainWindowHandler {
       PlayListEditorWidgetAssetsEnum.ADD_SONGS_BACKGROUND_LOADABLE_ASSET,
     ];
     for (let a of r) {
-      let s = this._widget.getImageGalleryAssetBitmap(a);
-      if (s != null) {
-        s.dispose();
+      let imageGalleryAssetBitmap = this._widget.getImageGalleryAssetBitmap(a);
+      if (imageGalleryAssetBitmap != null) {
+        imageGalleryAssetBitmap.dispose();
       } else {
         this._widget.retrieveWidgetImage(a);
       }
@@ -83,9 +83,9 @@ var MainWindowHandler = class MainWindowHandler {
   }
   show() {
     this._musicController.requestUserSongDisks();
-    let e = this._musicController.getRoomItemPlaylist();
-    if (e != null) {
-      e.requestPlayList();
+    let roomItemPlaylist = this._musicController.getRoomItemPlaylist();
+    if (roomItemPlaylist != null) {
+      roomItemPlaylist.requestPlayList();
       this.selectPlayListStatusViewByFurniPlayListState();
     }
     if (this._mainWindow != null) {
@@ -128,16 +128,17 @@ var MainWindowHandler = class MainWindowHandler {
   onPlayListUpdated() {
     this.updatePlaylistEditorView();
     this.selectPlayListStatusViewByFurniPlayListState();
-    let e = this._musicController.getRoomItemPlaylist();
-    if (e == null) return;
-    let t = e.nowPlayingSongId;
-    if (t !== -1) {
-      let r = this._musicController.getSongInfo(t);
-      this._playListStatusView.nowPlayingTrackName = r?.name ?? "";
-      this._playListStatusView.nowPlayingAuthorName = r?.creator ?? "";
+    let roomItemPlaylist = this._musicController.getRoomItemPlaylist();
+    if (roomItemPlaylist == null) return;
+    let nowPlayingSongId = roomItemPlaylist.nowPlayingSongId;
+    if (nowPlayingSongId !== -1) {
+      let songInfo = this._musicController.getSongInfo(nowPlayingSongId);
+      this._playListStatusView.nowPlayingTrackName = songInfo?.name ?? "";
+      this._playListStatusView.nowPlayingAuthorName = songInfo?.creator ?? "";
     }
     if (this._playlistScrollbar != null) {
-      this._playlistScrollbar.visible = e.length > MainWindowHandler.PLAYLIST_SHOW_SCROLLBAR_ITEM_COUNT_LIMIT;
+      this._playlistScrollbar.visible =
+        roomItemPlaylist.length > MainWindowHandler.PLAYLIST_SHOW_SCROLLBAR_ITEM_COUNT_LIMIT;
     }
   }
   onSongDiskInventoryReceived() {
@@ -148,24 +149,24 @@ var MainWindowHandler = class MainWindowHandler {
         this._musicInventoryView.itemCount > MainWindowHandler.MY_MUSIC_SHOW_SCROLLBAR_ITEM_COUNT_LIMIT;
     }
   }
-  onNowPlayingChanged(e) {
-    switch (e.type) {
+  onNowPlayingChanged(roomWidgetPlayListEditorNowPlayingEvent) {
+    switch (roomWidgetPlayListEditorNowPlayingEvent.type) {
       case RoomWidgetPlayListEditorNowPlayingEvent.NOW_PLAYING_SONG_CHANGED: {
         this.selectPlayListStatusViewByFurniPlayListState();
-        this._playListEditorView?.setItemIndexPlaying(e.position);
-        if (e.id !== -1) {
-          let t = this._musicController.getSongInfo(e.id);
-          this._playListStatusView.nowPlayingTrackName = t?.name ?? "";
-          this._playListStatusView.nowPlayingAuthorName = t?.creator ?? "";
+        this._playListEditorView?.setItemIndexPlaying(roomWidgetPlayListEditorNowPlayingEvent.position);
+        if (roomWidgetPlayListEditorNowPlayingEvent.id !== -1) {
+          let songInfo = this._musicController.getSongInfo(roomWidgetPlayListEditorNowPlayingEvent.id);
+          this._playListStatusView.nowPlayingTrackName = songInfo?.name ?? "";
+          this._playListStatusView.nowPlayingAuthorName = songInfo?.creator ?? "";
         }
         break;
       }
       case RoomWidgetPlayListEditorNowPlayingEvent.USER_PLAY_SONG: {
         this._musicInventoryView?.setPreviewIconToPause();
-        let t = this._musicController.getSongInfo(e.id);
-        this._musicInventoryStatusView.songName = t?.name ?? "";
-        this._musicInventoryStatusView.songName = t?.name ?? "";
-        this._musicInventoryStatusView.authorName = t?.creator ?? "";
+        let songInfo = this._musicController.getSongInfo(roomWidgetPlayListEditorNowPlayingEvent.id);
+        this._musicInventoryStatusView.songName = songInfo?.name ?? "";
+        this._musicInventoryStatusView.songName = songInfo?.name ?? "";
+        this._musicInventoryStatusView.authorName = songInfo?.creator ?? "";
         this.selectMusicStatusViewByMusicState();
         break;
       }
@@ -176,23 +177,23 @@ var MainWindowHandler = class MainWindowHandler {
     }
   }
   assignWindowBitmapByAsset(e, t, r) {
-    let a = e?.getChildByName(t);
-    let s = this._widget.getImageGalleryAssetBitmap(r);
-    if (a != null && s != null) {
-      a.bitmap = s;
-      a.width = s.width;
-      a.height = s.height;
+    let childByName = e?.getChildByName(t);
+    let imageGalleryAssetBitmap = this._widget.getImageGalleryAssetBitmap(r);
+    if (childByName != null && imageGalleryAssetBitmap != null) {
+      childByName.bitmap = imageGalleryAssetBitmap;
+      childByName.width = imageGalleryAssetBitmap.width;
+      childByName.height = imageGalleryAssetBitmap.height;
     }
   }
   createWindow() {
-    let e = this._widget.assets?.getAssetByName("playlisteditor_main_window");
-    this._mainWindow = this._widget.windowManager?.buildFromXML(e?.content);
+    let assetByName = this._widget.assets?.getAssetByName("playlisteditor_main_window");
+    this._mainWindow = this._widget.windowManager?.buildFromXML(assetByName?.content);
     if (this._mainWindow == null) throw new Error("Failed to construct window from XML!");
     this._mainWindow.position = new FlashPoint(80, 0);
-    let t = this._mainWindow.getChildByName("content_area");
-    if (t == null) throw new Error("Window is missing 'content_area' element");
-    this._myMusicBorder = t.getChildByName("my_music_border");
-    this._playlistBorder = t.getChildByName("playlist_border");
+    let childByName = this._mainWindow.getChildByName("content_area");
+    if (childByName == null) throw new Error("Window is missing 'content_area' element");
+    this._myMusicBorder = childByName.getChildByName("my_music_border");
+    this._playlistBorder = childByName.getChildByName("playlist_border");
     if (this._myMusicBorder == null) throw new Error("Window content area is missing 'my_music_border' window element");
     if (this._playlistBorder == null)
       throw new Error("Window content area is missing 'playlist_border' window element");
@@ -217,12 +218,12 @@ var MainWindowHandler = class MainWindowHandler {
     return this._playlistBorder?.getChildByName("now_playing_container");
   }
   selectPlayListStatusViewByFurniPlayListState() {
-    let e = this._musicController.getRoomItemPlaylist();
-    if (e != null) {
-      if (e.isPlaying) {
+    let roomItemPlaylist = this._musicController.getRoomItemPlaylist();
+    if (roomItemPlaylist != null) {
+      if (roomItemPlaylist.isPlaying) {
         this._playListStatusView?.selectView(PlayListStatusView.NOW_PLAYING);
       } else {
-        if (e.length > 0) {
+        if (roomItemPlaylist.length > 0) {
           this._playListStatusView?.selectView(PlayListStatusView.START_PLAYBACK);
         } else {
           this._playListStatusView?.selectView(PlayListStatusView.ADD_SONGS);
@@ -244,17 +245,17 @@ var MainWindowHandler = class MainWindowHandler {
     }
   }
   updatePlaylistEditorView() {
-    let e = this._musicController.getRoomItemPlaylist();
+    let roomItemPlaylist = this._musicController.getRoomItemPlaylist();
     let t = [];
     let r = -1;
-    if (e != null) {
-      for (let a = 0; a < e.length; a++) {
-        let s = e.getEntry(a);
-        if (s != null) {
-          t.push(s);
+    if (roomItemPlaylist != null) {
+      for (let i = 0; i < roomItemPlaylist.length; i++) {
+        let entry = roomItemPlaylist.getEntry(i);
+        if (entry != null) {
+          t.push(entry);
         }
       }
-      r = e.playPosition;
+      r = roomItemPlaylist.playPosition;
     }
     this._playListEditorView?.refresh(t, r);
   }

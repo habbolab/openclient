@@ -2,39 +2,41 @@ var PetPackageHandler = class extends BaseHandler {
   static {
     __name(this, "PetPackageHandler");
   }
-  constructor(e, t) {
-    super(e, t);
-    e.addMessageEvent(new OpenPetPackageRequestedMessageEvent((r) => this.onOpenPetPackageRequested(r)));
-    e.addMessageEvent(new OpenPetPackageResultMessageEvent((r) => this.onOpenPetPackageResult(r)));
+  constructor(connection, roomHandlerListener) {
+    super(connection, roomHandlerListener);
+    connection.addMessageEvent(
+      new OpenPetPackageRequestedMessageEvent((event) => this.onOpenPetPackageRequested(event)),
+    );
+    connection.addMessageEvent(new OpenPetPackageResultMessageEvent((event) => this.onOpenPetPackageResult(event)));
   }
-  onOpenPetPackageRequested(e) {
-    let t = e.getParser();
-    let r = t == null ? null : this.listener?.getSession(this._sessionRoomId);
-    if (!(t == null || r == null)) {
+  onOpenPetPackageRequested(messageEvent) {
+    let parser = messageEvent.getParser();
+    let r = parser == null ? null : this.listener?.getSession(this._sessionRoomId);
+    if (!(parser == null || r == null)) {
       this.dispatch(
         new RoomSessionPetPackageEvent(
           RoomSessionPetPackageEvent.ROOM_SESSION_OPEN_PET_PACKAGE_REQUESTED,
           r,
-          t.objectId,
-          t.figureData,
+          parser.objectId,
+          parser.figureData,
           0,
           null,
         ),
       );
     }
   }
-  onOpenPetPackageResult(e) {
-    let t = e.getParser();
-    let r = t == null ? null : this.listener?.getSession(this._sessionRoomId);
-    if (!(t == null || r == null)) {
+  onOpenPetPackageResult(messageEvent) {
+    let parser = messageEvent.getParser();
+    let r = parser == null ? null : this.listener?.getSession(this._sessionRoomId);
+    if (!(parser == null || r == null)) {
       this.dispatch(
         new RoomSessionPetPackageEvent(
           RoomSessionPetPackageEvent.ROOM_SESSION_OPEN_PET_PACKAGE_RESULT,
           r,
-          t.objectId,
+          parser.objectId,
           null,
-          t.nameValidationStatus,
-          t.nameValidationInfo,
+          parser.nameValidationStatus,
+          parser.nameValidationInfo,
         ),
       );
     }

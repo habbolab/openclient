@@ -1,74 +1,74 @@
 var SessionFurnitureData = class SessionFurnitureData {
   constructor(
-    e,
+    type,
     t,
-    r,
-    a,
-    s,
-    o,
-    d,
-    c,
-    f,
-    l,
-    b,
-    _,
-    u,
-    p,
-    m,
-    v,
-    w,
-    I,
-    C,
-    W,
-    T,
-    k,
+    fullName,
+    className,
+    localizedName,
+    description,
+    revision,
+    tileSizeX,
+    tileSizeY,
+    tileSizeZ,
+    colours,
+    hasIndexedColor,
+    colourIndex,
+    adUrl,
+    purchaseOfferId,
+    purchaseCouldBeUsedForBuyout,
+    rentOfferId,
+    rentCouldBeUsedForBuyout,
+    availableForBuildersClub,
+    customParams,
+    category,
+    furniDataCategory,
     S,
     V,
     z,
     X,
-    Y,
-    te,
-    J,
-    ce,
-    Ue,
-    me,
-    Ye = "",
-    Ct = false,
+    height,
+    excludedFromDynamic,
+    furniLine,
+    bcOfferId,
+    tradeable,
+    recyclable,
+    playerInfo = "",
+    canRelink = false,
   ) {
-    this._type = e;
+    this._type = type;
     this._id = t;
-    this._fullName = r;
-    this._localizedName = s;
-    this._description = o;
-    this._revision = d;
-    this._tileSizeX = c;
-    this._tileSizeY = f;
-    this._tileSizeZ = l;
-    this._colours = b;
-    this._hasIndexedColor = _;
-    this._colourIndex = u;
-    this._adUrl = p;
-    this._purchaseOfferId = m;
-    this._purchaseCouldBeUsedForBuyout = v;
-    this._rentOfferId = w;
-    this._rentCouldBeUsedForBuyout = I;
-    this._availableForBuildersClub = C;
-    this._customParams = W;
-    this._category = T;
-    this._furniDataCategory = k;
+    this._fullName = fullName;
+    this._localizedName = localizedName;
+    this._description = description;
+    this._revision = revision;
+    this._tileSizeX = tileSizeX;
+    this._tileSizeY = tileSizeY;
+    this._tileSizeZ = tileSizeZ;
+    this._colours = colours;
+    this._hasIndexedColor = hasIndexedColor;
+    this._colourIndex = colourIndex;
+    this._adUrl = adUrl;
+    this._purchaseOfferId = purchaseOfferId;
+    this._purchaseCouldBeUsedForBuyout = purchaseCouldBeUsedForBuyout;
+    this._rentOfferId = rentOfferId;
+    this._rentCouldBeUsedForBuyout = rentCouldBeUsedForBuyout;
+    this._availableForBuildersClub = availableForBuildersClub;
+    this._customParams = customParams;
+    this._category = category;
+    this._furniDataCategory = furniDataCategory;
     this._canStandOn = S;
     this._canSitOn = V;
     this._canLayOn = z;
     this._canPutStuffOn = X;
-    this._height = Y;
-    this._excludedFromDynamic = te;
-    this._furniLine = J;
-    this._bcOfferId = ce;
-    this._tradeable = Ue;
-    this._recyclable = me;
-    this._playerInfo = Ye;
-    this._canRelink = Ct;
-    this._className = a;
+    this._height = height;
+    this._excludedFromDynamic = excludedFromDynamic;
+    this._furniLine = furniLine;
+    this._bcOfferId = bcOfferId;
+    this._tradeable = tradeable;
+    this._recyclable = recyclable;
+    this._playerInfo = playerInfo;
+    this._canRelink = canRelink;
+    this._className = className;
   }
   static {
     __name(this, "FurnitureData");
@@ -86,8 +86,8 @@ var SessionFurnitureData = class SessionFurnitureData {
   get className() {
     return this._className;
   }
-  set className(e) {
-    this._className = e;
+  set className(className) {
+    this._className = className;
   }
   get fullName() {
     return this._fullName;
@@ -117,18 +117,20 @@ var SessionFurnitureData = class SessionFurnitureData {
     return this._r3852e66cb6df46 ?? this._localizedName;
   }
   get _rbfe288ce7df3d7() {
-    let e = this._rd809b48e72a47f;
-    return e?.language != null && (e.current == null || this._r3852e66cb6df46 != null) ? e.language : void 0;
+    let rd809b48e72a47f = this._rd809b48e72a47f;
+    return rd809b48e72a47f?.language != null && (rd809b48e72a47f.current == null || this._r3852e66cb6df46 != null)
+      ? rd809b48e72a47f.language
+      : void 0;
   }
   get _r3852e66cb6df46() {
-    let e = this._rd809b48e72a47f?.current;
-    return (this._type === SessionFurnitureData.TYPE_STUFF ? e?.floor : e?.wall)?.get(this._fullName);
+    let current = this._rd809b48e72a47f?.current;
+    return (this._type === SessionFurnitureData.TYPE_STUFF ? current?.floor : current?.wall)?.get(this._fullName);
   }
   get _r7a595823f57f08() {
     return this._localizedName;
   }
-  _r3633f48ea79e23(e) {
-    this._rd809b48e72a47f = e;
+  _r3633f48ea79e23(rd809b48e72a47f) {
+    this._rd809b48e72a47f = rd809b48e72a47f;
   }
   get description() {
     return this._description;

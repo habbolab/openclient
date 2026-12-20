@@ -1,8 +1,8 @@
 var RoomWidgetPetBreedingResultEvent = class RoomWidgetPetBreedingResultEvent extends RoomWidgetUpdateEvent {
-  constructor(t, r, a = false, s = false) {
+  constructor(resultData, resultData2, a = false, s = false) {
     super(RoomWidgetPetBreedingResultEvent.PET_BREEDING_RESULT, a, s);
-    this._resultData = t;
-    this._resultData2 = r;
+    this._resultData = resultData;
+    this._resultData2 = resultData2;
   }
   static {
     __name(this, "RoomWidgetPetBreedingResultEvent");

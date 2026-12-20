@@ -6,21 +6,21 @@ var SnowballVisualization = class SnowballVisualization extends RoomObjectSprite
   static SNOWBALL_SHADOW_ASSET_NAME = "snowball_small_shadow_png";
   static HEIGHT_OFFSET_MULTIPLIER = 16;
   _snowballData = null;
-  initialize(e) {
-    if (!(e instanceof SnowballVisualizationData)) return false;
-    this._snowballData = e;
+  initialize(snowballData) {
+    if (!(snowballData instanceof SnowballVisualizationData)) return false;
+    this._snowballData = snowballData;
     this.createSprites(2);
-    let t = this.getSprite(0);
-    let r = this.getSprite(1);
-    let a = e.assets?.getAssetByName(SnowballVisualization.SNOWBALL_ASSET_NAME);
-    let s = e.assets?.getAssetByName(SnowballVisualization.SNOWBALL_SHADOW_ASSET_NAME);
-    if (t != null && a?.content instanceof BitmapData) {
-      t.asset = a.content;
+    let sprite = this.getSprite(0);
+    let sprite2 = this.getSprite(1);
+    let assetByName = snowballData.assets?.getAssetByName(SnowballVisualization.SNOWBALL_ASSET_NAME);
+    let assetByName2 = snowballData.assets?.getAssetByName(SnowballVisualization.SNOWBALL_SHADOW_ASSET_NAME);
+    if (sprite != null && assetByName?.content instanceof BitmapData) {
+      sprite.asset = assetByName.content;
     }
-    if (r != null && s?.content instanceof BitmapData) {
-      r.asset = s.content;
-      r.alpha = 100;
-      r.relativeDepth = 1;
+    if (sprite2 != null && assetByName2?.content instanceof BitmapData) {
+      sprite2.asset = assetByName2.content;
+      sprite2.alpha = 100;
+      sprite2.relativeDepth = 1;
     }
     return true;
   }
@@ -28,12 +28,12 @@ var SnowballVisualization = class SnowballVisualization extends RoomObjectSprite
     this._snowballData = null;
     super.dispose();
   }
-  update(e, t, r, a) {
-    let s = this.getSprite(1);
+  update(roomGeometry, t, r, a) {
+    let sprite = this.getSprite(1);
     let o = this.object?.getLocation()?.z ?? 0;
-    if (s != null) {
-      s.offsetY = o * SnowballVisualization.HEIGHT_OFFSET_MULTIPLIER;
-      s.alpha = Math.max(0, 100 - s.offsetY / 10);
+    if (sprite != null) {
+      sprite.offsetY = o * SnowballVisualization.HEIGHT_OFFSET_MULTIPLIER;
+      sprite.alpha = Math.max(0, 100 - sprite.offsetY / 10);
     }
   }
 };

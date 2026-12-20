@@ -13,46 +13,46 @@ var InputSourceControlPreset = class extends WiredUIPreset {
   _furniPicking1Button = null;
   _furniPicking2Button = null;
   setupPreset(e, t, r = false) {
-    let a = this._presetManager;
-    let s = this._presetWiredStyle;
+    let presetManager = this._presetManager;
+    let presetWiredStyle = this._presetWiredStyle;
     this._picker = new WiredInputSourcePicker(this._roomEvents, e | 0, t | 0);
-    this._leftButton = a.createIconButtonPreset("left", () => {
+    this._leftButton = presetManager.createIconButtonPreset("left", () => {
       this._picker.onChangeInputSource(false);
       this.updateUI();
     });
-    this._textPreset = a.createText(
+    this._textPreset = presetManager.createText(
       "",
       new TextParam(TextParam.MODE_MULTILINE, false, 0, false, TextFieldAutoSize.CENTER),
     );
-    this._textWrapper = this._textPreset.staticHeight(s.inputSourceListMinHeight);
-    this._rightButton = a.createIconButtonPreset("right", () => {
+    this._textWrapper = this._textPreset.staticHeight(presetWiredStyle.inputSourceListMinHeight);
+    this._rightButton = presetManager.createIconButtonPreset("right", () => {
       this._picker.onChangeInputSource(true);
       this.updateUI();
     });
-    this._listViewPreset = a.createSimpleListView(
+    this._listViewPreset = presetManager.createSimpleListView(
       false,
       [this._leftButton, this._textWrapper, this._rightButton],
       true,
     );
-    this._listViewPreset.minHeight = s.inputSourceListMinHeight;
-    this._listViewPreset.spacing = s.LRContainerSpacing;
-    this._presetContainer = a.createPaddedContainerPreset(
+    this._listViewPreset.minHeight = presetWiredStyle.inputSourceListMinHeight;
+    this._listViewPreset.spacing = presetWiredStyle.LRContainerSpacing;
+    this._presetContainer = presetManager.createPaddedContainerPreset(
       this._listViewPreset,
-      s.LRContainerMargin,
-      s.LRContainerTopBottomPadding,
-      s.LRContainerMargin,
-      s.LRContainerTopBottomPadding,
+      presetWiredStyle.LRContainerMargin,
+      presetWiredStyle.LRContainerTopBottomPadding,
+      presetWiredStyle.LRContainerMargin,
+      presetWiredStyle.LRContainerTopBottomPadding,
     );
     this.centerTextVertically();
     if (r) {
-      this._furniPicking1Button = a.createMiniAssetIconButtonPreset(
+      this._furniPicking1Button = presetManager.createMiniAssetIconButtonPreset(
         "furni_picks_1",
         "${wiredfurni.params.furni_picking.tooltip}",
         () => {
           this._roomEvents.wiredCtrl.activeFurniPicks = 1;
         },
       );
-      this._furniPicking2Button = a.createMiniAssetIconButtonPreset(
+      this._furniPicking2Button = presetManager.createMiniAssetIconButtonPreset(
         "furni_picks_2",
         "${wiredfurni.params.furni_picking.tooltip}",
         () => {
@@ -61,8 +61,8 @@ var InputSourceControlPreset = class extends WiredUIPreset {
       );
     }
   }
-  refresh(e, t) {
-    this._picker.refreshContainer(e, t);
+  refresh(triggerable, defaultElement) {
+    this._picker.refreshContainer(triggerable, defaultElement);
     this.updateUI();
   }
   updateUI() {
@@ -130,8 +130,8 @@ var InputSourceControlPreset = class extends WiredUIPreset {
       ? []
       : [this._furniPicking1Button, this._furniPicking2Button];
   }
-  set layoutRefreshCallback(e) {
-    this._layoutRefreshCallback = e;
+  set layoutRefreshCallback(layoutRefreshCallback) {
+    this._layoutRefreshCallback = layoutRefreshCallback;
   }
   get window() {
     return this._presetContainer.window;

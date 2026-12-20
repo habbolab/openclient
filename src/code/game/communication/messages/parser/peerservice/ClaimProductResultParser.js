@@ -15,9 +15,9 @@ var ClaimProductResultParser = class {
     this._result = 0;
     return true;
   }
-  parse(e) {
-    this._claimId = e.readString();
-    this._result = e.readInteger();
+  parse(wrapper) {
+    this._claimId = wrapper.readString();
+    this._result = wrapper.readInteger();
     return true;
   }
 };

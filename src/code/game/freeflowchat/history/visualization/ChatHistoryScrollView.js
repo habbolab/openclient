@@ -1,7 +1,7 @@
 var ChatHistoryScrollView = class ChatHistoryScrollView {
-  constructor(e, t) {
-    this._component = e;
-    this._historyBuffer = t;
+  constructor(component, historyBuffer) {
+    this._component = component;
+    this._historyBuffer = historyBuffer;
     this._rootDisplayObject = new FlashSprite();
     this._rootDisplayObject.x = 0;
     this._rootDisplayObject.y = 0;
@@ -83,22 +83,22 @@ var ChatHistoryScrollView = class ChatHistoryScrollView {
     if (!(this._historyBuffer == null || this._rootDisplayObject == null)) {
       this.deactivateView();
       this._bufferDisplays = new Array(this._historyBuffer.entries.length);
-      for (let e = 0, t = -this._topY; e < this._historyBuffer.entries.length; e++) {
-        let r = new BitmapSpriteWithUserId();
-        let a = this._historyBuffer.entries[e];
-        r.roomId = a.roomId;
-        r.userIndex = a.userIndex;
-        r.webId = a.webId;
-        r.bitmapData = a.bitmap;
-        r.canIgnore = a.canIgnore;
-        r.userName = a.userName;
+      for (let i = 0, t = -this._topY; i < this._historyBuffer.entries.length; i++) {
+        let bitmapSpriteWithUserId = new BitmapSpriteWithUserId();
+        let a = this._historyBuffer.entries[i];
+        bitmapSpriteWithUserId.roomId = a.roomId;
+        bitmapSpriteWithUserId.userIndex = a.userIndex;
+        bitmapSpriteWithUserId.webId = a.webId;
+        bitmapSpriteWithUserId.bitmapData = a.bitmap;
+        bitmapSpriteWithUserId.canIgnore = a.canIgnore;
+        bitmapSpriteWithUserId.userName = a.userName;
         t -= a.overlap.y;
-        r.y = t;
-        r.x = ChatHistoryLayoutEnum.LEFT_MARGIN;
-        t += r.bitmapData.height;
+        bitmapSpriteWithUserId.y = t;
+        bitmapSpriteWithUserId.x = ChatHistoryLayoutEnum.LEFT_MARGIN;
+        t += bitmapSpriteWithUserId.bitmapData.height;
         t -= ChatHistoryLayoutEnum.ENTRY_VERTICAL_OVERLAP;
-        this._bufferDisplays[e] = r;
-        this._rootDisplayObject.addChild(r);
+        this._bufferDisplays[i] = bitmapSpriteWithUserId;
+        this._rootDisplayObject.addChild(bitmapSpriteWithUserId);
       }
       if (this._scrollBar != null) {
         this._rootDisplayObject.addChild(this._scrollBar.displayObject);
@@ -174,22 +174,25 @@ var ChatHistoryScrollView = class ChatHistoryScrollView {
       this._chatHistoryScrollViewSmoothScroller.adjustStartPosition(r);
     }
   }
-  addHistoryEntry(e) {
+  addHistoryEntry(chatHistoryEntryBitmapBubble) {
     if (this._rootDisplayObject == null) return;
-    let t = this._mostRecentHistoryMode;
-    let r = new BitmapSpriteWithUserId();
-    r.bitmapData = e.bitmap;
-    r.y =
-      -this._topY + this._historyBuffer.totalHeight - e.bitmap.height + ChatHistoryLayoutEnum.ENTRY_VERTICAL_OVERLAP;
-    r.x = ChatHistoryLayoutEnum.LEFT_MARGIN;
-    r.userIndex = e.userIndex;
-    r.webId = e.webId;
-    r.roomId = e.roomId;
-    r.canIgnore = e.canIgnore;
-    r.userName = e.userName;
-    this._bufferDisplays.push(r);
-    this._rootDisplayObject.addChild(r);
-    if (t) {
+    let mostRecentHistoryMode = this._mostRecentHistoryMode;
+    let bitmapSpriteWithUserId = new BitmapSpriteWithUserId();
+    bitmapSpriteWithUserId.bitmapData = chatHistoryEntryBitmapBubble.bitmap;
+    bitmapSpriteWithUserId.y =
+      -this._topY +
+      this._historyBuffer.totalHeight -
+      chatHistoryEntryBitmapBubble.bitmap.height +
+      ChatHistoryLayoutEnum.ENTRY_VERTICAL_OVERLAP;
+    bitmapSpriteWithUserId.x = ChatHistoryLayoutEnum.LEFT_MARGIN;
+    bitmapSpriteWithUserId.userIndex = chatHistoryEntryBitmapBubble.userIndex;
+    bitmapSpriteWithUserId.webId = chatHistoryEntryBitmapBubble.webId;
+    bitmapSpriteWithUserId.roomId = chatHistoryEntryBitmapBubble.roomId;
+    bitmapSpriteWithUserId.canIgnore = chatHistoryEntryBitmapBubble.canIgnore;
+    bitmapSpriteWithUserId.userName = chatHistoryEntryBitmapBubble.userName;
+    this._bufferDisplays.push(bitmapSpriteWithUserId);
+    this._rootDisplayObject.addChild(bitmapSpriteWithUserId);
+    if (mostRecentHistoryMode) {
       this.startAutoScrollToLatest();
     }
     this._scrollBar?.updateThumbTrack();
@@ -206,11 +209,11 @@ var ChatHistoryScrollView = class ChatHistoryScrollView {
   get viewPort() {
     return this._viewPort;
   }
-  set viewPort(e) {
+  set viewPort(viewPort) {
     if (this._rootDisplayObject != null) {
-      this._viewPort = e;
-      this._rootDisplayObject.width = e.width;
-      this._rootDisplayObject.height = e.height;
+      this._viewPort = viewPort;
+      this._rootDisplayObject.width = viewPort.width;
+      this._rootDisplayObject.height = viewPort.height;
       this._rootDisplayObject.scaleX = 1;
       this._rootDisplayObject.scaleY = 1;
       if (this._clipMask == null) {
@@ -220,7 +223,7 @@ var ChatHistoryScrollView = class ChatHistoryScrollView {
       this.updateClipMask();
       this.updateInputSurface();
       this.updateScrollBarPosition();
-      this.viewBottom = e.height;
+      this.viewBottom = viewPort.height;
       if (this._mostRecentHistoryMode) {
         this._mostRecentBottomPadding = this.getCurrentBottomPadding();
       }
@@ -235,8 +238,8 @@ var ChatHistoryScrollView = class ChatHistoryScrollView {
       this._scrollBar.displayObject.y = this._viewPort.height - e;
     }
   }
-  set viewWidth(e) {
-    this._visibleWidth = e;
+  set viewWidth(visibleWidth) {
+    this._visibleWidth = visibleWidth;
     this.updateClipMask();
     this.updateInputSurface();
     this.updateScrollBarPosition();
@@ -297,14 +300,14 @@ var ChatHistoryScrollView = class ChatHistoryScrollView {
       this.cancelSpringback();
       return;
     }
-    let e = this.getSpringbackTargetTopY();
-    if (Number.isNaN(e) || Math.round(e) === this._topY) {
+    let springbackTargetTopY = this.getSpringbackTargetTopY();
+    if (Number.isNaN(springbackTargetTopY) || Math.round(springbackTargetTopY) === this._topY) {
       this.cancelSpringback();
       return;
     }
     this._springbackActive = true;
     this._springbackStartTopY = this._topY;
-    this._springbackTargetTopY = Math.round(e);
+    this._springbackTargetTopY = Math.round(springbackTargetTopY);
     this._springbackElapsedMs = 0;
   }
   updateClipMask() {
@@ -372,10 +375,10 @@ var ChatHistoryScrollView = class ChatHistoryScrollView {
             this.startSpringbackIfNeeded();
             break;
           }
-          let a = this.findSpriteAtY(t.stageY);
-          if (a != null) {
-            this.onEntrySpriteClicked(a);
-            this.moveIgnore(a);
+          let spriteAtY = this.findSpriteAtY(t.stageY);
+          if (spriteAtY != null) {
+            this.onEntrySpriteClicked(spriteAtY);
+            this.moveIgnore(spriteAtY);
           }
         }
         this.startSpringbackIfNeeded();
@@ -406,13 +409,13 @@ var ChatHistoryScrollView = class ChatHistoryScrollView {
     this._chatHistoryScrollViewSmoothScroller?.scrollWithWheel(e);
   }
   onAddedToStage = __name((e) => {
-    let t = this._rootDisplayObject?.stage ?? null;
-    if (t != null) {
+    let stage = this._rootDisplayObject?.stage ?? null;
+    if (stage != null) {
       this.viewPort = new FlashRectangle(
         0,
         0,
-        t.stageWidth,
-        t.stageHeight - ChatHistoryLayoutEnum.TRAY_TOOLBAR_BOTTOM_MARGIN,
+        stage.stageWidth,
+        stage.stageHeight - ChatHistoryLayoutEnum.TRAY_TOOLBAR_BOTTOM_MARGIN,
       );
     }
   }, "onAddedToStage");
@@ -436,22 +439,26 @@ var ChatHistoryScrollView = class ChatHistoryScrollView {
       this.startSpringbackIfNeeded();
     }
   }, "onWheelScrollCompleted");
-  onEntrySpriteClicked(e) {
-    this._component.selectAvatar(e.roomId, e.userIndex);
+  onEntrySpriteClicked(bitmapSpriteWithUserId) {
+    this._component.selectAvatar(bitmapSpriteWithUserId.roomId, bitmapSpriteWithUserId.userIndex);
   }
-  moveIgnore(e) {
-    if (!(e === this._ignoreTargetSprite || this._rootDisplayObject == null || this._ignore == null)) {
-      if (!e.canIgnore || e.webId < 0 || this._component.sessionDataManager?.isIgnored(e.webId)) {
+  moveIgnore(ignoreTargetSprite) {
+    if (!(ignoreTargetSprite === this._ignoreTargetSprite || this._rootDisplayObject == null || this._ignore == null)) {
+      if (
+        !ignoreTargetSprite.canIgnore ||
+        ignoreTargetSprite.webId < 0 ||
+        this._component.sessionDataManager?.isIgnored(ignoreTargetSprite.webId)
+      ) {
         if (this._ignoreTargetSprite != null && this._ignore.parent === this._rootDisplayObject) {
           this._rootDisplayObject.removeChild(this._ignore);
           this._ignoreTargetSprite = null;
         }
         return;
       }
-      this._ignore.x = e.x + e.width + 5;
-      this._ignore.y = e.y + (e.height - this._ignore.height) / 2;
+      this._ignore.x = ignoreTargetSprite.x + ignoreTargetSprite.width + 5;
+      this._ignore.y = ignoreTargetSprite.y + (ignoreTargetSprite.height - this._ignore.height) / 2;
       this._rootDisplayObject.addChild(this._ignore);
-      this._ignoreTargetSprite = e;
+      this._ignoreTargetSprite = ignoreTargetSprite;
     }
   }
   hitIgnore(e, t) {
@@ -469,9 +476,14 @@ var ChatHistoryScrollView = class ChatHistoryScrollView {
       "username",
       this._ignoreTargetSprite.userName,
     );
-    let r = this._component.localizations?.getLocalization("chat.ignore_user.confirm.title") ?? "";
-    let a = this._component.localizations?.getLocalization("chat.ignore_user.confirm.info") ?? "";
-    this._component.windowManager?.confirmWithModal(r, a, 0, this.ignoreConfirmDialogEventProcessor);
+    let localization = this._component.localizations?.getLocalization("chat.ignore_user.confirm.title") ?? "";
+    let localization2 = this._component.localizations?.getLocalization("chat.ignore_user.confirm.info") ?? "";
+    this._component.windowManager?.confirmWithModal(
+      localization,
+      localization2,
+      0,
+      this.ignoreConfirmDialogEventProcessor,
+    );
     return true;
   }
   ignoreConfirmDialogEventProcessor = __name((e, t) => {

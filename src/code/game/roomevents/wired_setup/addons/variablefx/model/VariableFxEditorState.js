@@ -69,18 +69,26 @@ var VariableFxEditorState = class VariableFxEditorState {
     }
     this.showOnChangeMask = VariableFxEditorState.clamp(this.showOnChangeMask, 0, 15);
     this.showDuration = VariableFxEditorState.clamp(this.showDuration, 1500, 2e4);
-    let e = VariableFxEditorMetadata.getCategory(this.categoryId);
-    this.categoryId = e.id;
-    let t = e.getStyle(this.styleId);
-    this.styleId = t.id;
-    this.colorId = VariableFxEditorMetadata.optionIn(t.colorOptions, this.colorId, t.defaultColor).id;
-    this.widthId = VariableFxEditorMetadata.optionIn(t.widthOptions, this.widthId, t.defaultWidth).id;
-    this.rendererId = VariableFxEditorMetadata.optionIn(t.rendererOptions, this.rendererId, t.defaultRenderer).id;
+    let category = VariableFxEditorMetadata.getCategory(this.categoryId);
+    this.categoryId = category.id;
+    let style = category.getStyle(this.styleId);
+    this.styleId = style.id;
+    this.colorId = VariableFxEditorMetadata.optionIn(style.colorOptions, this.colorId, style.defaultColor).id;
+    this.widthId = VariableFxEditorMetadata.optionIn(style.widthOptions, this.widthId, style.defaultWidth).id;
+    this.rendererId = VariableFxEditorMetadata.optionIn(
+      style.rendererOptions,
+      this.rendererId,
+      style.defaultRenderer,
+    ).id;
     if (this.categoryId === VariableFxIdResolver.CATEGORY_LEVELLING_PROGRESS_ID) {
       this.defaultMinValue = 0;
       this.defaultMaxValue = 100;
-      let r = VariableFxEditorMetadata.getSubRendererOptions(t);
-      this.subRendererId = VariableFxEditorMetadata.optionIn(r, this.subRendererId, r[0]).id;
+      let subRendererOptions = VariableFxEditorMetadata.getSubRendererOptions(style);
+      this.subRendererId = VariableFxEditorMetadata.optionIn(
+        subRendererOptions,
+        this.subRendererId,
+        subRendererOptions[0],
+      ).id;
     } else if (
       VariableFxEditorMetadata.categoryUsesValueRange(this.categoryId) &&
       this.defaultMaxValue <= this.defaultMinValue
@@ -111,7 +119,7 @@ var VariableFxEditorState = class VariableFxEditorState {
     return VariableFxEditorMetadata.getCategory(this.categoryId).getStyle(this.styleId);
   }
   toRuntimeConfig() {
-    let e = VariableFxEditorMetadata.getCategory(this.categoryId);
+    let category = VariableFxEditorMetadata.getCategory(this.categoryId);
     let t = this.currentStyle();
     let r = VariableFxEditorMetadata.optionIn(t.colorOptions, this.colorId, t.defaultColor);
     let a = VariableFxEditorMetadata.optionIn(t.widthOptions, this.widthId, t.defaultWidth);
@@ -131,7 +139,7 @@ var VariableFxEditorState = class VariableFxEditorState {
       }
     }
     return new VariableFxConfigData(
-      e.runtimeCategory,
+      category.runtimeCategory,
       t.runtimeStyle,
       s.runtimeValue,
       a.runtimeValue,
@@ -139,7 +147,7 @@ var VariableFxEditorState = class VariableFxEditorState {
       this.defaultMinValue,
       this.defaultMaxValue,
       o,
-      e.id,
+      category.id,
       this.styleId,
       this.rendererId,
     );
@@ -172,11 +180,11 @@ var VariableFxEditorState = class VariableFxEditorState {
         return "left";
     }
   }
-  static copyExtra(e) {
-    let t = new HabboMap();
-    if (e == null) return t;
-    for (let r of e.getKeys()) t.setProperty(r, e.getValue(r));
-    return t;
+  static copyExtra(map) {
+    let habboMap = new HabboMap();
+    if (map == null) return habboMap;
+    for (let r of map.getKeys()) habboMap.setProperty(r, map.getValue(r));
+    return habboMap;
   }
   static clamp(e, t, r) {
     return Math.max(t, Math.min(r, e)) | 0;

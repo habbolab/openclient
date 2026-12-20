@@ -5,22 +5,22 @@ var FriendOnlineImageListener = class {
   _friend;
   _friendCategories;
   _disposed = false;
-  constructor(e, t) {
-    this._friend = e;
-    this._friendCategories = t;
+  constructor(friend, friendCategories) {
+    this._friend = friend;
+    this._friendCategories = friendCategories;
   }
   avatarImageReady(e) {
     if (this._friendCategories == null || this._friend == null) return;
-    let t = this._friendCategories.deps.avatarManager.createAvatarImage(
+    let avatarImage = this._friendCategories.deps.avatarManager.createAvatarImage(
       this._friend.figure,
       AvatarScaleType.LARGE,
       null,
       null,
     );
-    if (t && !t.isPlaceholder()) {
-      this._friendCategories.notifyFriendOnline(this._friend, t);
+    if (avatarImage && !avatarImage.isPlaceholder()) {
+      this._friendCategories.notifyFriendOnline(this._friend, avatarImage);
     } else {
-      t?.dispose();
+      avatarImage?.dispose();
     }
   }
   dispose() {

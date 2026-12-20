@@ -8,17 +8,17 @@ var CheckBoxController = class CheckBoxController extends SelectableController {
   }
   set caption(e) {
     super.caption = e;
-    let t = this.getChildByName(CheckBoxController.TEXT_FIELD_NAME);
-    if (t !== null) {
-      t.caption = this.caption;
+    let childByName = this.getChildByName(CheckBoxController.TEXT_FIELD_NAME);
+    if (childByName !== null) {
+      childByName.caption = this.caption;
     }
   }
-  update(e, t) {
-    if (e === this)
-      switch (t.type) {
+  update(windowController, windowEvent) {
+    if (windowController === this)
+      switch (windowEvent.type) {
         case WindowMouseEvent.DOWN:
           if (this.isSelected) {
-            t.preventWindowOperation();
+            windowEvent.preventWindowOperation();
           }
           break;
         case WindowMouseEvent.UP:
@@ -29,6 +29,6 @@ var CheckBoxController = class CheckBoxController extends SelectableController {
           }
           break;
       }
-    return super.update(e, t);
+    return super.update(windowController, windowEvent);
   }
 };

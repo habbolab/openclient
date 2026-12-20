@@ -10,10 +10,10 @@ var FlatAccessDeniedMessageParser = class {
   get userName() {
     return this._userName;
   }
-  parse(e) {
-    this._flatId = e.readInteger();
-    if (e.bytesAvailable) {
-      this._userName = e.readString();
+  parse(wrapper) {
+    this._flatId = wrapper.readInteger();
+    if (wrapper.bytesAvailable) {
+      this._userName = wrapper.readString();
     }
     return true;
   }

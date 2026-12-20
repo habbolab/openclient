@@ -3,8 +3,8 @@ var RentableBotMenuView = class extends AvatarContextInfoButtonView {
     __name(this, "RentableBotMenuView");
   }
   _data = null;
-  constructor(e) {
-    super(e);
+  constructor(avatarInfoWidget) {
+    super(avatarInfoWidget);
     this._fadeAfterDelay = false;
   }
   dispose() {
@@ -15,28 +15,28 @@ var RentableBotMenuView = class extends AvatarContextInfoButtonView {
     this._data = null;
     super.dispose();
   }
-  static setup(e, t, r, a, s, o = false) {
-    e._data = o instanceof RentableBotInfoData ? o : null;
-    AvatarContextInfoButtonView.setup(e, t, r, a, s, false);
+  static setup(rentableBotMenuView, t, r, a, s, rentableBotInfoData = false) {
+    rentableBotMenuView._data = rentableBotInfoData instanceof RentableBotInfoData ? rentableBotInfoData : null;
+    AvatarContextInfoButtonView.setup(rentableBotMenuView, t, r, a, s, false);
   }
   updateButtons() {
     if (this._window == null || this._data == null) return;
-    let e = this._window.findChildByName("buttons");
-    if (e == null) return;
-    let t = this._buttons?.getListItemByName("link_template");
-    let r = this._buttons?.getListItemByName("nux_proceed_1");
-    e.procedure = this.buttonEventProcBound;
-    e.autoArrangeItems = false;
-    for (let s = 0; s < e.numListItems; s++) {
-      let o = e.getListItemAt(s);
+    let childByName = this._window.findChildByName("buttons");
+    if (childByName == null) return;
+    let listItemByName = this._buttons?.getListItemByName("link_template");
+    let listItemByName2 = this._buttons?.getListItemByName("nux_proceed_1");
+    childByName.procedure = this.buttonEventProcBound;
+    childByName.autoArrangeItems = false;
+    for (let i = 0; i < childByName.numListItems; i++) {
+      let o = childByName.getListItemAt(i);
       if (o != null) {
         o.visible = false;
       }
     }
-    let a = this._data.amIOwner || this._data.amIAnyRoomController;
+    let amIOwner = this._data.amIOwner || this._data.amIAnyRoomController;
     this.showButton(
       "pick",
-      (this._data.botSkills.length === 0 || this._data.botSkills.indexOf(BotSkillsEnum.NO_PICK_UP) === -1) && a,
+      (this._data.botSkills.length === 0 || this._data.botSkills.indexOf(BotSkillsEnum.NO_PICK_UP) === -1) && amIOwner,
     );
     if (this._data.botSkills.length > 0) {
       this.showButton("donate_to_all", this._data.botSkills.indexOf(BotSkillsEnum.DONATE_FURNITURE_TO_ALL) !== -1);
@@ -54,13 +54,14 @@ var RentableBotMenuView = class extends AvatarContextInfoButtonView {
       "wired_inspect",
       this.widget?.handler?.container?.userDefinedRoomEvents?.showInspectButton() ?? false,
     );
-    for (let s of this._data.botSkillsWithCommands) this.addSkillWithCommandsButtons(e, t, r, s);
-    e.autoArrangeItems = true;
-    e.visible = true;
+    for (let s of this._data.botSkillsWithCommands)
+      this.addSkillWithCommandsButtons(childByName, listItemByName, listItemByName2, s);
+    childByName.autoArrangeItems = true;
+    childByName.visible = true;
   }
   updateWindow() {
-    let e = this.widget;
-    if (!(e == null || e.assets == null || e.windowManager == null)) {
+    let widget = this.widget;
+    if (!(widget == null || widget.assets == null || widget.windowManager == null)) {
       if (this.isMinimized) {
         this.activeView = this.getMinimizedView();
         return;
@@ -73,16 +74,16 @@ var RentableBotMenuView = class extends AvatarContextInfoButtonView {
     if (this.isMinimized) {
       this._ree875ca32449ff();
     }
-    for (let e = 0; e < (this._buttons?.numListItems ?? 0); e++)
-      if (this._buttons?.getListItemAt(e)?.visible) return true;
+    for (let i = 0; i < (this._buttons?.numListItems ?? 0); i++)
+      if (this._buttons?.getListItemAt(i)?.visible) return true;
     return false;
   }
   _ree875ca32449ff() {
-    let e = this.widget;
-    if (!(!e?.assets || !e.windowManager)) {
+    let widget = this.widget;
+    if (!(!widget?.assets || !widget.windowManager)) {
       if (this._window == null) {
-        let t = e.assets.getAssetByName("avatar_menu_widget")?.content ?? null;
-        this._window = t != null ? e.windowManager.buildFromXML(t, 0) : null;
+        let content = widget.assets.getAssetByName("avatar_menu_widget")?.content ?? null;
+        this._window = content != null ? widget.windowManager.buildFromXML(content, 0) : null;
         if (this._window == null) return;
         this._window.addEventListener(WindowMouseEvent.OVER, this.onMouseHoverEvent);
         this._window.addEventListener(WindowMouseEvent.OUT, this.onMouseHoverEvent);
@@ -99,13 +100,13 @@ var RentableBotMenuView = class extends AvatarContextInfoButtonView {
       this.updateButtons();
     }
   }
-  buttonEventProc(e, t) {
+  buttonEventProc(windowEvent, windowModel) {
     if (this.disposed || this._window?.disposed !== false || this._data == null) return;
     let r = false;
-    if (e.type === WindowMouseEvent.CLICK) {
-      if (t.name === "button") {
-        let a = t.parent?.name ?? "";
-        switch (((r = true), a)) {
+    if (windowEvent.type === WindowMouseEvent.CLICK) {
+      if (windowModel.name === "button") {
+        let name = windowModel.parent?.name ?? "";
+        switch (((r = true), name)) {
           case "pick":
             this.widget?.handler?.container?.connection?.send(new RemoveBotFromFlatMessageComposer(this._data.id));
             break;
@@ -140,11 +141,11 @@ var RentableBotMenuView = class extends AvatarContextInfoButtonView {
             this.openBotSkillConfigurationView(this._data.id, BotSkillsEnum.CHANGE_NAME);
             break;
           default:
-            if (a.indexOf(":link ") === 0) {
-              this.widget?.component?.context?.createLinkEvent(a.slice(6));
+            if (name.indexOf(":link ") === 0) {
+              this.widget?.component?.context?.createLinkEvent(name.slice(6));
             } else {
-              if (a.indexOf("nux_proceed_") === 0) {
-                this.sendBotCommand(BotSkillsEnum.NUX_PROCEED, a.slice(12));
+              if (name.indexOf("nux_proceed_") === 0) {
+                this.sendBotCommand(BotSkillsEnum.NUX_PROCEED, name.slice(12));
               } else {
                 r = false;
               }
@@ -153,7 +154,7 @@ var RentableBotMenuView = class extends AvatarContextInfoButtonView {
         }
       }
       this.updateButtons();
-    } else super.buttonEventProc(e, t);
+    } else super.buttonEventProc(windowEvent, windowModel);
     if (r) {
       this._widget?.removeView(this, false);
     }
@@ -177,18 +178,18 @@ var RentableBotMenuView = class extends AvatarContextInfoButtonView {
         let d = Number.parseInt(s[1] ?? "0", 10);
         if (d === 1) {
           this.showButton("nux_proceed_1", true);
-          let c = e.getListItemByName("nux_proceed_1");
-          if (c?.findChildByName("label")) {
-            c.findChildByName("label").caption = s[0] ?? "";
+          let listItemByName = e.getListItemByName("nux_proceed_1");
+          if (listItemByName?.findChildByName("label")) {
+            listItemByName.findChildByName("label").caption = s[0] ?? "";
           }
         } else {
           o = r.clone();
-          let c = e.getListItemByName("nux_proceed_1");
-          if (o != null && c != null) {
+          let listItemByName = e.getListItemByName("nux_proceed_1");
+          if (o != null && listItemByName != null) {
             o.visible = true;
             o.name = `nux_proceed_${d}`;
             o.findChildByName("label").caption = s[0] ?? "";
-            e.addListItemAt(o, e.getListItemIndex(c) + d - 1);
+            e.addListItemAt(o, e.getListItemIndex(listItemByName) + d - 1);
           }
         }
       }
@@ -209,10 +210,13 @@ var RentableBotMenuView = class extends AvatarContextInfoButtonView {
       this.widget?.openBotSkillConfigurationView(e, t, r);
       return;
     }
-    let a = new FlashRectangle();
-    this._window?.getGlobalRectangle(a);
-    let s = new FlashPoint(a.x + a.width / 2, a.y + a.height);
-    this.widget?.openBotSkillConfigurationView(e, t, s);
+    let flashRectangle = new FlashRectangle();
+    this._window?.getGlobalRectangle(flashRectangle);
+    let flashPoint = new FlashPoint(
+      flashRectangle.x + flashRectangle.width / 2,
+      flashRectangle.y + flashRectangle.height,
+    );
+    this.widget?.openBotSkillConfigurationView(e, t, flashPoint);
   }
   sendBotCommand(e, t = "") {
     if (this._data != null) {

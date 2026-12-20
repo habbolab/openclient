@@ -46,9 +46,9 @@ var FrameController = class FrameController extends ContainerController {
   set caption(e) {
     super.caption = e;
     try {
-      let t = this.title;
-      if (t !== null) {
-        t.text = e;
+      let title = this.title;
+      if (title !== null) {
+        title.text = e;
       }
     } catch {}
   }
@@ -62,8 +62,8 @@ var FrameController = class FrameController extends ContainerController {
     for (let r of t) r.color = e;
   }
   get iterator() {
-    let e = this.content;
-    return e !== null && this._ready ? e.iterator : new ContainerIterator(this);
+    let content = this.content;
+    return content !== null && this._ready ? content.iterator : new ContainerIterator(this);
   }
   constructWindow(e, t, r, a, s, o, d, c = null, f = null, l = null, b = 0, _ = "") {
     a |= WindowParam.WINDOW_PARAM_INPUT_EVENT_PROCESSOR;
@@ -72,48 +72,49 @@ var FrameController = class FrameController extends ContainerController {
     this._ready = true;
     this.activate();
     this.setupScaling();
-    let u = this.findChildByName("header_button_help");
-    if (u !== null) {
-      u.procedure = this._helpButtonProc;
+    let childByName = this.findChildByName("header_button_help");
+    if (childByName !== null) {
+      childByName.procedure = this._helpButtonProc;
     }
     this.helpPage = this._helpPage;
     this.menuButtonVisible = false;
   }
-  set helpButtonAction(e) {
-    this._helpButtonAction = e;
+  set helpButtonAction(helpButtonAction) {
+    this._helpButtonAction = helpButtonAction;
   }
   get helpPage() {
     return this._helpPage;
   }
-  set helpPage(e) {
-    this._helpPage = e;
-    let t = this.findChildByName("header_button_help");
-    if (t !== null) {
-      t.visible = this._helpPage !== "";
+  set helpPage(helpPage) {
+    this._helpPage = helpPage;
+    let childByName = this.findChildByName("header_button_help");
+    if (childByName !== null) {
+      childByName.visible = this._helpPage !== "";
     }
   }
   get menuButton() {
     return this.findChildByName("header_button_menu");
   }
   get menuButtonVisible() {
-    let e = this.menuButton;
-    return e !== null && e.visible;
+    let menuButton = this.menuButton;
+    return menuButton !== null && menuButton.visible;
   }
   set menuButtonVisible(e) {
-    let t = this.menuButton;
-    if (t !== null) {
-      t.visible = e;
+    let menuButton = this.menuButton;
+    if (menuButton !== null) {
+      menuButton.visible = e;
     }
   }
-  helpButtonProcedure(e, t) {
-    if (e.type === WindowMouseEvent.CLICK && this._helpPage !== "" && this._helpButtonAction !== null) {
+  helpButtonProcedure(windowEvent, windowModel) {
+    if (windowEvent.type === WindowMouseEvent.CLICK && this._helpPage !== "" && this._helpButtonAction !== null) {
       this._helpButtonAction(this._helpPage);
     }
   }
-  buildFromXML(e, t = null) {
-    let r = this.content;
-    let a = this.context;
-    let s = r !== null && a !== null && a.getWindowParser().parseAndConstruct(e, r, t) !== null;
+  buildFromXML(e, map = null) {
+    let content = this.content;
+    let context = this.context;
+    let s =
+      content !== null && context !== null && context.getWindowParser().parseAndConstruct(e, content, map) !== null;
     if (s) {
       this.applyPendingProperties();
     }
@@ -124,57 +125,68 @@ var FrameController = class FrameController extends ContainerController {
     this.setupScaling();
   }
   setupScaling() {
-    let e = this.scaler;
+    let scaler = this.scaler;
     let t = this.testParamFlag(WindowParam.WINDOW_PARAM_MOUSE_SCALING_TARGET);
     let r = this.testParamFlag(WindowParam.WINDOW_PARAM_VERTICAL_MOUSE_SCALING_TRIGGER);
     let a = this.testParamFlag(WindowParam.WINDOW_PARAM_HORIZONTAL_MOUSE_SCALING_TRIGGER);
-    if (e !== null) {
-      e.setParamFlag(WindowParam.WINDOW_PARAM_VERTICAL_MOUSE_SCALING_TRIGGER, r || t);
-      e.setParamFlag(WindowParam.WINDOW_PARAM_HORIZONTAL_MOUSE_SCALING_TRIGGER, a || t);
-      e.visible = r || a || t;
+    if (scaler !== null) {
+      scaler.setParamFlag(WindowParam.WINDOW_PARAM_VERTICAL_MOUSE_SCALING_TRIGGER, r || t);
+      scaler.setParamFlag(WindowParam.WINDOW_PARAM_HORIZONTAL_MOUSE_SCALING_TRIGGER, a || t);
+      scaler.visible = r || a || t;
     }
   }
   resizeToFitContent() {
-    let e = this.content;
-    if (e !== null) {
-      WindowController.resizeToAccommodateChildren(e);
+    let content = this.content;
+    if (content !== null) {
+      WindowController.resizeToAccommodateChildren(content);
     }
   }
-  marginsCallback(e) {
-    let t = this.content;
-    if (t === null) return;
-    let r = t.param;
+  marginsCallback(margins) {
+    let content = this.content;
+    if (content === null) return;
+    let param = content.param;
     let a =
-      t.param &
+      content.param &
       (WindowParam.WINDOW_PARAM_RELATIVE_HORIZONTAL_SCALE_MASK | WindowParam.WINDOW_PARAM_RELATIVE_VERTICAL_SCALE_MASK);
     if (a) {
-      t.setParamFlag(
+      content.setParamFlag(
         WindowParam.WINDOW_PARAM_RELATIVE_HORIZONTAL_SCALE_MASK | WindowParam.WINDOW_PARAM_RELATIVE_VERTICAL_SCALE_MASK,
         false,
       );
     }
-    let s = t.param & WindowParam.WINDOW_PARAM_REFLECT_RESIZE_TO_PARENT;
+    let s = content.param & WindowParam.WINDOW_PARAM_REFLECT_RESIZE_TO_PARENT;
     if (s) {
-      t.setParamFlag(WindowParam.WINDOW_PARAM_REFLECT_RESIZE_TO_PARENT, false);
+      content.setParamFlag(WindowParam.WINDOW_PARAM_REFLECT_RESIZE_TO_PARENT, false);
     }
-    t.rectangle = new FlashRectangle(e.left, e.top, e.right - e.left, e.bottom - e.top);
+    content.rectangle = new FlashRectangle(
+      margins.left,
+      margins.top,
+      margins.right - margins.left,
+      margins.bottom - margins.top,
+    );
     if (a || s) {
-      t.setParamFlag(4294967295, false);
-      t.setParamFlag(r, true);
+      content.setParamFlag(4294967295, false);
+      content.setParamFlag(param, true);
     }
   }
   get properties() {
-    let e = super.properties;
+    let properties = super.properties;
     let t = this._margins !== null;
-    let r = this.content;
-    e.push(new PropertyStruct(PropertyKeys.HELP_PAGE, this._helpPage, PropertyStruct.STRING, this._helpPage !== ""));
-    if (r !== null) {
-      e.push(new PropertyStruct(PropertyKeys.MARGIN_LEFT, r.left, PropertyStruct.INT, t));
-      e.push(new PropertyStruct(PropertyKeys.MARGIN_TOP, r.top, PropertyStruct.INT, t));
-      e.push(new PropertyStruct(PropertyKeys.MARGIN_RIGHT, this._modelWidth - r.right, PropertyStruct.INT, t));
-      e.push(new PropertyStruct(PropertyKeys.MARGIN_BOTTOM, this._modelHeight - r.bottom, PropertyStruct.INT, t));
+    let content = this.content;
+    properties.push(
+      new PropertyStruct(PropertyKeys.HELP_PAGE, this._helpPage, PropertyStruct.STRING, this._helpPage !== ""),
+    );
+    if (content !== null) {
+      properties.push(new PropertyStruct(PropertyKeys.MARGIN_LEFT, content.left, PropertyStruct.INT, t));
+      properties.push(new PropertyStruct(PropertyKeys.MARGIN_TOP, content.top, PropertyStruct.INT, t));
+      properties.push(
+        new PropertyStruct(PropertyKeys.MARGIN_RIGHT, this._modelWidth - content.right, PropertyStruct.INT, t),
+      );
+      properties.push(
+        new PropertyStruct(PropertyKeys.MARGIN_BOTTOM, this._modelHeight - content.bottom, PropertyStruct.INT, t),
+      );
     }
-    return e;
+    return properties;
   }
   set properties(e) {
     let t = [];
@@ -210,12 +222,18 @@ var FrameController = class FrameController extends ContainerController {
     super.properties = e;
   }
   resolveMargins() {
-    let e = this._content ?? this.findChildByTag(FrameController.TAG_CONTENT_ELEMENT);
-    return e === null
+    let content = this._content ?? this.findChildByTag(FrameController.TAG_CONTENT_ELEMENT);
+    return content === null
       ? null
-      : ((this._content = e),
+      : ((this._content = content),
         this._margins == null &&
-          (this._margins = new TextMargins(e.left, e.top, e.right, e.bottom, this.marginsCallback.bind(this))),
+          (this._margins = new TextMargins(
+            content.left,
+            content.top,
+            content.right,
+            content.bottom,
+            this.marginsCallback.bind(this),
+          )),
         this._margins);
   }
   applyMarginProperty(e) {
@@ -238,10 +256,10 @@ var FrameController = class FrameController extends ContainerController {
     return true;
   }
   applyPendingProperties() {
-    let e = this._pendingProperties;
-    if (!(e === null || this.resolveMargins() === null)) {
+    let pendingProperties = this._pendingProperties;
+    if (!(pendingProperties === null || this.resolveMargins() === null)) {
       this._pendingProperties = null;
-      for (let t of e) this.applyMarginProperty(t);
+      for (let t of pendingProperties) this.applyMarginProperty(t);
     }
   }
 };

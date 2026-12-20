@@ -1,8 +1,8 @@
 var RoomWidgetUseProductMessage = class extends RoomWidgetMessage {
-  constructor(t, r, a = -1) {
+  constructor(t, roomObjectId, petId = -1) {
     super(t);
-    this.roomObjectId = r;
-    this.petId = a;
+    this.roomObjectId = roomObjectId;
+    this.petId = petId;
   }
   static {
     __name(this, "RoomWidgetUseProductMessage");

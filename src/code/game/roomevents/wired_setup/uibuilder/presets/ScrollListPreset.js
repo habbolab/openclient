@@ -13,19 +13,19 @@ var ScrollListPreset = class ScrollListPreset extends WiredUIPreset {
   constructor(e, t, r) {
     super(e, t, r);
   }
-  setupPreset(e, t, r = false) {
+  setupPreset(e, scrollParams, center = false) {
     this._container = this._presetManager.createLayout("vertical_scroll_list_view");
-    this._center = r;
-    this._scrollParams = t;
+    this._center = center;
+    this._scrollParams = scrollParams;
     this._container.spacing = this._presetWiredStyle.genericVerticalSpacing;
     this._elements = [];
     for (let a of e) {
       this._elements.push(a);
       this._container.addListItem(a.window);
     }
-    this._container.limits.minHeight = t.minHeight;
-    this._container.limits.maxHeight = t.maxHeight;
-    if (t.alwaysShowScrollbar) {
+    this._container.limits.minHeight = scrollParams.minHeight;
+    this._container.limits.maxHeight = scrollParams.maxHeight;
+    if (scrollParams.alwaysShowScrollbar) {
       this._container.autoHideScrollBar = true;
     }
     this._container.scrollableWindow.addEventListener(WindowEvent.WINDOW_EVENT_RESIZED, this.onScrollableWindowResized);

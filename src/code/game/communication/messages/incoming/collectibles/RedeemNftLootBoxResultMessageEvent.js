@@ -2,8 +2,8 @@ var RedeemNftLootBoxResultMessageEvent = class extends CoreMessageEvent {
   static {
     __name(this, "RedeemNftLootBoxResultMessageEvent");
   }
-  constructor(e) {
-    super(e, RedeemNftLootBoxResultMessageEventParser);
+  constructor(callback) {
+    super(callback, RedeemNftLootBoxResultMessageEventParser);
   }
   getParser() {
     return this._parser;

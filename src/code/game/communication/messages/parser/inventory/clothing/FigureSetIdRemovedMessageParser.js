@@ -6,8 +6,8 @@ var FigureSetIdRemovedMessageParser = class {
   flush() {
     return true;
   }
-  parse(e) {
-    this._itemId = e.readInteger();
+  parse(wrapper) {
+    this._itemId = wrapper.readInteger();
     return true;
   }
   get itemId() {

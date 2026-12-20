@@ -5,39 +5,42 @@ var StuffDataBase = class {
   _flags = 0;
   _uniqueSerialNumber = 0;
   _uniqueSeriesSize = 0;
-  set flags(e) {
-    this._flags = e;
+  set flags(flags) {
+    this._flags = flags;
   }
-  initializeFromIncomingMessage(e) {
+  initializeFromIncomingMessage(wrapper) {
     if ((this._flags & StuffDataFlags.UNIQUE_SERIAL_NUMBER) > 0) {
-      this._uniqueSerialNumber = e.readInteger();
-      this._uniqueSeriesSize = e.readInteger();
+      this._uniqueSerialNumber = wrapper.readInteger();
+      this._uniqueSeriesSize = wrapper.readInteger();
     }
   }
-  initializeFromRoomObjectModel(e) {
-    this._uniqueSerialNumber = e.getNumber(RoomObjectVariableEnum.FURNITURE_UNIQUE_SERIAL_NUMBER);
-    this._uniqueSeriesSize = e.getNumber(RoomObjectVariableEnum.FURNITURE_UNIQUE_EDITION_SIZE);
+  initializeFromRoomObjectModel(roomObjectModel) {
+    this._uniqueSerialNumber = roomObjectModel.getNumber(RoomObjectVariableEnum.FURNITURE_UNIQUE_SERIAL_NUMBER);
+    this._uniqueSeriesSize = roomObjectModel.getNumber(RoomObjectVariableEnum.FURNITURE_UNIQUE_EDITION_SIZE);
   }
-  writeRoomObjectModel(e) {
-    e.setNumber(RoomObjectVariableEnum.FURNITURE_UNIQUE_SERIAL_NUMBER, this._uniqueSerialNumber);
-    e.setNumber(RoomObjectVariableEnum.FURNITURE_UNIQUE_EDITION_SIZE, this._uniqueSeriesSize);
+  writeRoomObjectModel(roomObjectModelController) {
+    roomObjectModelController.setNumber(
+      RoomObjectVariableEnum.FURNITURE_UNIQUE_SERIAL_NUMBER,
+      this._uniqueSerialNumber,
+    );
+    roomObjectModelController.setNumber(RoomObjectVariableEnum.FURNITURE_UNIQUE_EDITION_SIZE, this._uniqueSeriesSize);
   }
   get uniqueSerialNumber() {
     return this._uniqueSerialNumber;
   }
-  set uniqueSerialNumber(e) {
-    this._uniqueSerialNumber = e;
+  set uniqueSerialNumber(uniqueSerialNumber) {
+    this._uniqueSerialNumber = uniqueSerialNumber;
   }
   get uniqueSeriesSize() {
     return this._uniqueSeriesSize;
   }
-  set uniqueSeriesSize(e) {
-    this._uniqueSeriesSize = e;
+  set uniqueSeriesSize(uniqueSeriesSize) {
+    this._uniqueSeriesSize = uniqueSeriesSize;
   }
   getLegacyString() {
     return "";
   }
-  compare(e) {
+  compare(stuffData) {
     return false;
   }
   get rarityLevel() {

@@ -7,8 +7,8 @@ var WiredRoomLogsMessageParser = class {
     this._page = null;
     return true;
   }
-  parse(e) {
-    this._page = new WiredLogPage(e);
+  parse(wrapper) {
+    this._page = new WiredLogPage(wrapper);
     return true;
   }
   get page() {

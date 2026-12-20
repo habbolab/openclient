@@ -5,7 +5,7 @@ var ScrollableItemGridWindow = class extends WindowController {
   _itemGridWindow = null;
   _scrollBarWindow = null;
   _autoHideScrollBar = true;
-  scrollBarEventProc = __name((e) => this.handleScrollBarEvent(e), "scrollBarEventProc");
+  scrollBarEventProc = __name((event) => this.handleScrollBarEvent(event), "scrollBarEventProc");
   constructWindow(e, t, r, a, s, o, d, c = null, f = null, l = null, b = 0, _ = "") {
     super.constructWindow(e, t, r, a, s, o, d, c, f, l, b, _);
     this._scrollBar.scrollable = this._itemGrid;
@@ -14,13 +14,13 @@ var ScrollableItemGridWindow = class extends WindowController {
     }
   }
   get properties() {
-    let e = super.properties;
-    e.push(this.createProperty(PropertyKeys.ITEM_SPACING, this.spacing));
-    e.push(this.createProperty(PropertyKeys.AUTO_ARRANGE_ITEMS, this.autoArrangeItems));
-    e.push(this.createProperty(PropertyKeys.SCALE_TO_FIT_ITEMS, this.scaleToFitItems));
-    e.push(this.createProperty(PropertyKeys.RESIZE_ON_ITEM_UPDATE, this.resizeOnItemUpdate));
-    e.push(this.createProperty(PropertyKeys.ALLOW_SHIFT_SCROLL_HORIZONTAL, this.allowShiftScrollHorizontal));
-    return e;
+    let properties = super.properties;
+    properties.push(this.createProperty(PropertyKeys.ITEM_SPACING, this.spacing));
+    properties.push(this.createProperty(PropertyKeys.AUTO_ARRANGE_ITEMS, this.autoArrangeItems));
+    properties.push(this.createProperty(PropertyKeys.SCALE_TO_FIT_ITEMS, this.scaleToFitItems));
+    properties.push(this.createProperty(PropertyKeys.RESIZE_ON_ITEM_UPDATE, this.resizeOnItemUpdate));
+    properties.push(this.createProperty(PropertyKeys.ALLOW_SHIFT_SCROLL_HORIZONTAL, this.allowShiftScrollHorizontal));
+    return properties;
   }
   set properties(e) {
     for (let t of e)
@@ -46,8 +46,8 @@ var ScrollableItemGridWindow = class extends WindowController {
   get autoHideScrollBar() {
     return this._autoHideScrollBar;
   }
-  set autoHideScrollBar(e) {
-    this._autoHideScrollBar = e;
+  set autoHideScrollBar(autoHideScrollBar) {
+    this._autoHideScrollBar = autoHideScrollBar;
     this.updateScrollBarVisibility();
   }
   get iterator() {
@@ -131,18 +131,18 @@ var ScrollableItemGridWindow = class extends WindowController {
   }
   get _itemGrid() {
     if (this._itemGridWindow === null) {
-      let e = this.findChildByTag("_ITEMGRID");
-      if (isItemGridWindow(e)) {
-        this._itemGridWindow = e;
+      let childByTag = this.findChildByTag("_ITEMGRID");
+      if (isItemGridWindow(childByTag)) {
+        this._itemGridWindow = childByTag;
       }
     }
     return this._itemGridWindow;
   }
   get _scrollBar() {
     if (this._scrollBarWindow === null) {
-      let e = this.findChildByTag("_SCROLLBAR");
-      if (isScrollbarWindowForItemGrid(e)) {
-        this._scrollBarWindow = e;
+      let childByTag = this.findChildByTag("_SCROLLBAR");
+      if (isScrollbarWindowForItemGrid(childByTag)) {
+        this._scrollBarWindow = childByTag;
         this._scrollBarWindow.addEventListener(WindowEvent.WINDOW_EVENT_ENABLED, this.scrollBarEventProc);
         this._scrollBarWindow.addEventListener(WindowEvent.WINDOW_EVENT_DISABLED, this.scrollBarEventProc);
       }
@@ -160,11 +160,11 @@ var ScrollableItemGridWindow = class extends WindowController {
     }
     super.dispose();
   }
-  addGridItem(e) {
-    return this._itemGrid.addGridItem(e);
+  addGridItem(windowModel) {
+    return this._itemGrid.addGridItem(windowModel);
   }
-  addGridItemAt(e, t) {
-    return this._itemGrid.addGridItemAt(e, t);
+  addGridItemAt(windowModel, t) {
+    return this._itemGrid.addGridItemAt(windowModel, t);
   }
   getGridItemAt(e) {
     return this._itemGrid.getGridItemAt(e);
@@ -178,17 +178,17 @@ var ScrollableItemGridWindow = class extends WindowController {
   getGridItemByTag(e) {
     return this._itemGrid.getGridItemByTag(e);
   }
-  getGridItemIndex(e) {
-    return this._itemGrid.getGridItemIndex(e);
+  getGridItemIndex(windowModel) {
+    return this._itemGrid.getGridItemIndex(windowModel);
   }
-  removeGridItem(e) {
-    return this._itemGrid.removeGridItem(e);
+  removeGridItem(windowModel) {
+    return this._itemGrid.removeGridItem(windowModel);
   }
   removeGridItemAt(e) {
     return this._itemGrid.removeGridItemAt(e);
   }
-  setGridItemIndex(e, t) {
-    this._itemGrid.setGridItemIndex(e, t);
+  setGridItemIndex(windowModel, t) {
+    this._itemGrid.setGridItemIndex(windowModel, t);
   }
   swapGridItems(e, t) {
     this._itemGrid.swapGridItems(e, t);
@@ -211,11 +211,11 @@ var ScrollableItemGridWindow = class extends WindowController {
       !!(this._scrollBarWindow || this.findChildByTag("_SCROLLBAR"))
     );
   }
-  handleScrollBarEvent(e) {
-    if (e.type === WindowEvent.WINDOW_EVENT_ENABLED) {
+  handleScrollBarEvent(event) {
+    if (event.type === WindowEvent.WINDOW_EVENT_ENABLED) {
       this.showScrollBar();
     } else {
-      if (e.type === WindowEvent.WINDOW_EVENT_DISABLED) {
+      if (event.type === WindowEvent.WINDOW_EVENT_DISABLED) {
         this.hideScrollBar();
       }
     }

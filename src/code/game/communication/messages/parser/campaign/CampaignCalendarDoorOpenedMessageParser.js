@@ -6,11 +6,11 @@ var CampaignCalendarDoorOpenedMessageParser = class {
   _productName = null;
   _customImage = null;
   _furnitureClassName = null;
-  parse(e) {
-    this._doorOpened = e.readBoolean();
-    this._productName = e.readString();
-    this._customImage = e.readString();
-    this._furnitureClassName = e.readString();
+  parse(wrapper) {
+    this._doorOpened = wrapper.readBoolean();
+    this._productName = wrapper.readString();
+    this._customImage = wrapper.readString();
+    this._furnitureClassName = wrapper.readString();
     return true;
   }
   flush() {

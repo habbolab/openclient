@@ -23,18 +23,18 @@ var FurniData = class FurniData {
   _isRented;
   _slotId = "";
   _songId = -1;
-  constructor(e) {
-    this._itemId = e.readInteger();
-    this._itemType = e.readString();
-    this._roomItemId = e.readInteger();
-    this._itemTypeId = e.readInteger();
-    this._category = e.readInteger();
-    this._stuffData = ObjectDataParser.parseStuffData(e);
-    this._isRecyclable = e.readBoolean();
-    this._isTradeable = e.readBoolean();
-    this._isGroupable = e.readBoolean();
-    this._isSellable = e.readBoolean();
-    this._secondsToExpiration = e.readInteger();
+  constructor(wrapper) {
+    this._itemId = wrapper.readInteger();
+    this._itemType = wrapper.readString();
+    this._roomItemId = wrapper.readInteger();
+    this._itemTypeId = wrapper.readInteger();
+    this._category = wrapper.readInteger();
+    this._stuffData = ObjectDataParser.parseStuffData(wrapper);
+    this._isRecyclable = wrapper.readBoolean();
+    this._isTradeable = wrapper.readBoolean();
+    this._isGroupable = wrapper.readBoolean();
+    this._isSellable = wrapper.readBoolean();
+    this._secondsToExpiration = wrapper.readInteger();
     this._expirationTimeStamp = Date.now();
     if (this.secondsToExpiration > -1) {
       this._isRented = true;
@@ -42,12 +42,12 @@ var FurniData = class FurniData {
       this._isRented = false;
       this._secondsToExpiration = -1;
     }
-    this._hasRentPeriodStarted = e.readBoolean();
-    this._flatId = e.readInteger();
+    this._hasRentPeriodStarted = wrapper.readBoolean();
+    this._flatId = wrapper.readInteger();
     this._isWallItem = this._itemType === FurniData.WALL_ITEM_TYPE;
     if (this._itemType === FurniData.FLOOR_ITEM_TYPE) {
-      this._slotId = e.readString();
-      this._extra = e.readInteger();
+      this._slotId = wrapper.readString();
+      this._extra = wrapper.readInteger();
     }
   }
   get itemId() {

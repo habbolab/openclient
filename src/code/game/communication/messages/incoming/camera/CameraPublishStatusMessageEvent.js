@@ -2,8 +2,8 @@ var CameraPublishStatusMessageEvent = class extends CoreMessageEvent {
   static {
     __name(this, "CameraPublishStatusMessageEvent");
   }
-  constructor(e) {
-    super(e, CameraPublishStatusMessageParser);
+  constructor(callback) {
+    super(callback, CameraPublishStatusMessageParser);
   }
   getParser() {
     return this._parser;

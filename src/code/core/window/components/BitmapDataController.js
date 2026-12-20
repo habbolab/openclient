@@ -18,17 +18,17 @@ var BitmapDataController = class extends WindowController {
   _wrapY = false;
   _rotation = 0;
   constructWindow(e, t, r, a, s, o, d, c = null, f = null, l = null, b = 0, _ = "") {
-    let u = s.getWindowFactory().getThemeManager().getPropertyDefaults(r);
-    let p = PivotPoint.pivotFromName(String(u.get(PropertyKeys.PIVOT_POINT).value));
-    let m = !!u.get(PropertyKeys.STRETCHED_X).value;
-    let v = !!u.get(PropertyKeys.STRETCHED_Y).value;
-    let w = Number(u.get(PropertyKeys.ZOOM_X).value);
-    let I = Number(u.get(PropertyKeys.ZOOM_Y).value);
-    let C = !!u.get(PropertyKeys.WRAP_X).value;
-    let W = !!u.get(PropertyKeys.WRAP_Y).value;
-    let T = !!u.get(PropertyKeys.FLIP_X).value;
-    let k = !!u.get(PropertyKeys.FLIP_Y).value;
-    let S = Number(u.get(PropertyKeys.ROTATION).value);
+    let propertyDefaults = s.getWindowFactory().getThemeManager().getPropertyDefaults(r);
+    let p = PivotPoint.pivotFromName(String(propertyDefaults.get(PropertyKeys.PIVOT_POINT).value));
+    let m = !!propertyDefaults.get(PropertyKeys.STRETCHED_X).value;
+    let v = !!propertyDefaults.get(PropertyKeys.STRETCHED_Y).value;
+    let w = Number(propertyDefaults.get(PropertyKeys.ZOOM_X).value);
+    let I = Number(propertyDefaults.get(PropertyKeys.ZOOM_Y).value);
+    let C = !!propertyDefaults.get(PropertyKeys.WRAP_X).value;
+    let W = !!propertyDefaults.get(PropertyKeys.WRAP_Y).value;
+    let T = !!propertyDefaults.get(PropertyKeys.FLIP_X).value;
+    let k = !!propertyDefaults.get(PropertyKeys.FLIP_Y).value;
+    let S = Number(propertyDefaults.get(PropertyKeys.ROTATION).value);
     this._bitmapData = null;
     this._pivot = p;
     this._stretchedX = m;
@@ -56,52 +56,52 @@ var BitmapDataController = class extends WindowController {
   get pivotPoint() {
     return this._pivot;
   }
-  set pivotPoint(e) {
-    this._pivot = e;
+  set pivotPoint(pivot) {
+    this._pivot = pivot;
   }
   get stretchedX() {
     return this._stretchedX;
   }
-  set stretchedX(e) {
-    this._stretchedX = e;
+  set stretchedX(stretchedX) {
+    this._stretchedX = stretchedX;
   }
   get stretchedY() {
     return this._stretchedY;
   }
-  set stretchedY(e) {
-    this._stretchedY = e;
+  set stretchedY(stretchedY) {
+    this._stretchedY = stretchedY;
   }
   get zoomX() {
     return this._zoomX;
   }
-  set zoomX(e) {
-    this._zoomX = e;
+  set zoomX(zoomX) {
+    this._zoomX = zoomX;
     this.fitSize();
   }
   get zoomY() {
     return this._zoomY;
   }
-  set zoomY(e) {
-    this._zoomY = e;
+  set zoomY(zoomY) {
+    this._zoomY = zoomY;
     this.fitSize();
   }
   get greyscale() {
     return this._greyscale;
   }
-  set greyscale(e) {
-    this._greyscale = e;
+  set greyscale(greyscale) {
+    this._greyscale = greyscale;
   }
   get etchingColor() {
     return this._etchingColor;
   }
-  set etchingColor(e) {
-    this._etchingColor = e;
+  set etchingColor(etchingColor) {
+    this._etchingColor = etchingColor;
   }
   get fitSizeToContents() {
     return this._fitSizeToContents;
   }
-  set fitSizeToContents(e) {
-    this._fitSizeToContents = e;
+  set fitSizeToContents(fitSizeToContents) {
+    this._fitSizeToContents = fitSizeToContents;
     this.fitSize();
   }
   get etchingPoint() {
@@ -114,32 +114,32 @@ var BitmapDataController = class extends WindowController {
   get wrapX() {
     return this._wrapX;
   }
-  set wrapX(e) {
-    this._wrapX = e;
+  set wrapX(wrapX) {
+    this._wrapX = wrapX;
   }
   get wrapY() {
     return this._wrapY;
   }
-  set wrapY(e) {
-    this._wrapY = e;
+  set wrapY(wrapY) {
+    this._wrapY = wrapY;
   }
   get flipX() {
     return this._flipX;
   }
-  set flipX(e) {
-    this._flipX = e;
+  set flipX(flipX) {
+    this._flipX = flipX;
   }
   get flipY() {
     return this._flipY;
   }
-  set flipY(e) {
-    this._flipY = e;
+  set flipY(flipY) {
+    this._flipY = flipY;
   }
   get rotation() {
     return this._rotation;
   }
-  set rotation(e) {
-    this._rotation = e;
+  set rotation(rotation) {
+    this._rotation = rotation;
   }
   fitSize() {
     if (this._fitSizeToContents && this._bitmapData != null) {

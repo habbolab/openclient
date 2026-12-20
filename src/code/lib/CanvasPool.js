@@ -32,28 +32,28 @@ var initCanvasPool = __esm(() => {
       );
       return this._enableFullScreen;
     }
-    set enableFullScreen(e) {
+    set enableFullScreen(enableFullScreen) {
       deprecation(
         v8_21_0,
         "CanvasPool.enableFullScreen is no longer used, the pool sizes canvases to the screens registered with setScreenSize.",
       );
-      this._enableFullScreen = e;
+      this._enableFullScreen = enableFullScreen;
     }
     _createCanvasAndContext(e, t) {
-      let r = DOMAdapter.get().createCanvas();
-      r.width = e;
-      r.height = t;
-      let a = r.getContext("2d");
-      return { canvas: r, context: a };
+      let canvas = DOMAdapter.get().createCanvas();
+      canvas.width = e;
+      canvas.height = t;
+      let context = canvas.getContext("2d");
+      return { canvas, context };
     }
     getOptimalCanvasAndContext(e, t, r = 1) {
-      let { width: a, height: s } = this.getOptimalSize(e, t, r);
-      if (a > maxCanvasPoolKeySize || s > maxCanvasPoolKeySize) {
+      let { width: optimalSize, height: optimalSize2 } = this.getOptimalSize(e, t, r);
+      if (optimalSize > maxCanvasPoolKeySize || optimalSize2 > maxCanvasPoolKeySize) {
         warn(
-          `CanvasPool: ${a}x${s} is larger than the ${maxCanvasPoolKeySize}px pool key limit, canvases of this size may be pooled together`,
+          `CanvasPool: ${optimalSize}x${optimalSize2} is larger than the ${maxCanvasPoolKeySize}px pool key limit, canvases of this size may be pooled together`,
         );
       }
-      let o = canvasPoolBucketKey(a, s);
+      let o = canvasPoolBucketKey(optimalSize, optimalSize2);
       let d = this._buckets.get(o);
       if (!d) {
         d = [];
@@ -61,7 +61,7 @@ var initCanvasPool = __esm(() => {
       }
       let c = d.pop();
       if (!c) {
-        c = this._createCanvasAndContext(a, s);
+        c = this._createCanvasAndContext(optimalSize, optimalSize2);
       }
       return c;
     }
@@ -69,14 +69,17 @@ var initCanvasPool = __esm(() => {
       let a = Math.ceil(e * r - 1e-6);
       let s = Math.ceil(t * r - 1e-6);
       let o = nextPow2(a);
-      let d = this._screens.getFittingWidth(a);
+      let fittingWidth = this._screens.getFittingWidth(a);
       let c = nextPow2(s);
-      let f = this._screens.getFittingHeight(s);
-      return { width: d !== void 0 ? Math.min(d, o) : o, height: f !== void 0 ? Math.min(f, c) : c };
+      let fittingHeight = this._screens.getFittingHeight(s);
+      return {
+        width: fittingWidth !== void 0 ? Math.min(fittingWidth, o) : o,
+        height: fittingHeight !== void 0 ? Math.min(fittingHeight, c) : c,
+      };
     }
     returnCanvasAndContext(e) {
-      let t = e.canvas;
-      let { width: r, height: a } = t;
+      let canvas = e.canvas;
+      let { width: r, height: a } = canvas;
       let s = this._buckets.get(canvasPoolBucketKey(r, a));
       if (s) {
         e.context.resetTransform();

@@ -9,13 +9,20 @@ var AvatarImageBodyPartContainer = class {
   _isCacheable;
   _bodyPartFaceOffset;
   _ownsNativeTexture;
-  constructor(e, t, r, a = null, s = null, o = false) {
-    this._image = e;
-    this._nativeTexture = s;
-    this._regPoint = t;
-    this._isCacheable = r;
-    this._bodyPartFaceOffset = a;
-    this._ownsNativeTexture = o;
+  constructor(
+    image,
+    regPoint,
+    isCacheable,
+    bodyPartFaceOffset = null,
+    nativeTexture = null,
+    ownsNativeTexture = false,
+  ) {
+    this._image = image;
+    this._nativeTexture = nativeTexture;
+    this._regPoint = regPoint;
+    this._isCacheable = isCacheable;
+    this._bodyPartFaceOffset = bodyPartFaceOffset;
+    this._ownsNativeTexture = ownsNativeTexture;
     this.cleanPoints();
   }
   get isCacheable() {
@@ -42,8 +49,8 @@ var AvatarImageBodyPartContainer = class {
     e.offset(this._offset.x, this._offset.y);
     return e;
   }
-  set offset(e) {
-    this._offset = e;
+  set offset(offset) {
+    this._offset = offset;
     this.cleanPoints();
   }
   get faceOffset() {

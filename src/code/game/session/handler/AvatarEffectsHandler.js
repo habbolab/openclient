@@ -2,11 +2,11 @@ var AvatarEffectsHandler = class extends BaseHandler {
   static {
     __name(this, "AvatarEffectsHandler");
   }
-  constructor(e, t) {
-    super(e, t);
+  constructor(connection, roomHandlerListener) {
+    super(connection, roomHandlerListener);
   }
-  onAvatarEffects(e) {
-    let t = e.getParser();
+  onAvatarEffects(messageEvent) {
+    let parser = messageEvent.getParser();
     this.listener;
   }
 };

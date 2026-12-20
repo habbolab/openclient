@@ -1,15 +1,15 @@
 var VariableFxStatusUpdateData = class VariableFxStatusUpdateData {
-  constructor(e, t, r, a, s, o, d, c) {
-    this.statusKey = e;
-    this.isInitialize = t;
-    this.isUserEntity = r;
-    this.entityId = a;
-    this.value = s;
-    this.overrideMinValue = o;
-    this.overrideMaxValue = d;
-    this.configId = VariableFxStatusUpdateData.parseConfigId(e);
-    this.variableId = VariableFxStatusUpdateData.parseVariableId(e);
-    this.extra = c ?? new HabboMap();
+  constructor(statusKey, isInitialize, isUserEntity, entityId, value, overrideMinValue, overrideMaxValue, map) {
+    this.statusKey = statusKey;
+    this.isInitialize = isInitialize;
+    this.isUserEntity = isUserEntity;
+    this.entityId = entityId;
+    this.value = value;
+    this.overrideMinValue = overrideMinValue;
+    this.overrideMaxValue = overrideMaxValue;
+    this.configId = VariableFxStatusUpdateData.parseConfigId(statusKey);
+    this.variableId = VariableFxStatusUpdateData.parseVariableId(statusKey);
+    this.extra = map ?? new HabboMap();
   }
   static {
     __name(this, "VariableFxStatusUpdateData");
@@ -33,7 +33,7 @@ var VariableFxStatusUpdateData = class VariableFxStatusUpdateData {
     );
   }
   static parseVariableId(e) {
-    let t = e.indexOf("|");
-    return t < 0 ? "" : e.substr(t + 1);
+    let index = e.indexOf("|");
+    return index < 0 ? "" : e.substr(index + 1);
   }
 };

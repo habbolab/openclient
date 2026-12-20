@@ -1,6 +1,6 @@
 var TabButtonConfigs = class TabButtonConfigs {
-  constructor(e) {
-    this._variablePicker = e;
+  constructor(variablePicker) {
+    this._variablePicker = variablePicker;
     this._tabButtons = [
       new TabButtonConfig(TabButtonConfigs.ALL_TAB_ID, "var_picker_all", "wiredfurni.variable_picker.tab.all", () =>
         this.allFilter(),
@@ -51,13 +51,13 @@ var TabButtonConfigs = class TabButtonConfigs {
     return this._tabButtons;
   }
   nodesFromVector(e, t = false) {
-    let r = new VariableNode(null, null);
+    let variableNode = new VariableNode(null, null);
     for (let a of e) {
       let s = RoomEventsUtil.splitName(a);
-      let o = r;
-      for (let d = 0; d < s.length; d += 1) {
-        let c = s[d];
-        let f = d === s.length - 1;
+      let o = variableNode;
+      for (let i = 0; i < s.length; i += 1) {
+        let c = s[i];
+        let f = i === s.length - 1;
         let l = o.getChildNodeByName(c);
         if (l == null) {
           l = new VariableNode(f ? a : null, c);
@@ -70,16 +70,16 @@ var TabButtonConfigs = class TabButtonConfigs {
         o = l;
       }
     }
-    if (t) for (let a of r.children) a.flatten(true);
-    return r;
+    if (t) for (let a of variableNode.children) a.flatten(true);
+    return variableNode;
   }
   allFilter() {
     return this.nodesFromVector(this._variablePicker.filteredVariables);
   }
   recentFilter() {
     let e = [];
-    let t = this._variablePicker.roomEvents.variablePickerHelper.getHistory(this._variablePicker.variableTarget);
-    for (let r of t) {
+    let history = this._variablePicker.roomEvents.variablePickerHelper.getHistory(this._variablePicker.variableTarget);
+    for (let r of history) {
       let a = this._variablePicker.filteredVariableById(r);
       if (a != null) {
         e.push(a);
@@ -115,9 +115,9 @@ var TabButtonConfigs = class TabButtonConfigs {
     return this.nodesFromVector(e);
   }
   searchFilter() {
-    let e = this._variablePicker.inputField.text;
-    if (e.length === 0) return this.nodesFromVector([]);
-    let t = e.split(" ");
+    let text = this._variablePicker.inputField.text;
+    if (text.length === 0) return this.nodesFromVector([]);
+    let t = text.split(" ");
     let r = [];
     for (let a of this._variablePicker.filteredVariables) {
       let s = true;

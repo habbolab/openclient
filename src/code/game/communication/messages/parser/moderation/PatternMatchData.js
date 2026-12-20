@@ -6,10 +6,10 @@ var PatternMatchData = class {
   _startIndex;
   _endIndex;
   _previewerDisposed = false;
-  constructor(e) {
-    this._pattern = e.readString();
-    this._startIndex = e.readInteger();
-    this._endIndex = e.readInteger();
+  constructor(wrapper) {
+    this._pattern = wrapper.readString();
+    this._startIndex = wrapper.readInteger();
+    this._endIndex = wrapper.readInteger();
   }
   dispose() {
     this._previewerDisposed = true;

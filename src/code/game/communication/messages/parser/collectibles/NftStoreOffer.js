@@ -9,13 +9,13 @@ var NftStoreOffer = class {
   mintLimit;
   mintedCount;
   productInfo;
-  constructor(e) {
-    this.productCode = e.readString();
-    this.emeraldPrice = e.readInteger();
-    this.isFeatured = e.readBoolean();
-    this.isLimited = e.readBoolean();
-    this.mintLimit = e.readInteger();
-    this.mintedCount = e.readInteger();
-    this.productInfo = new CollectibleBaseItem(e);
+  constructor(wrapper) {
+    this.productCode = wrapper.readString();
+    this.emeraldPrice = wrapper.readInteger();
+    this.isFeatured = wrapper.readBoolean();
+    this.isLimited = wrapper.readBoolean();
+    this.mintLimit = wrapper.readInteger();
+    this.mintedCount = wrapper.readInteger();
+    this.productInfo = new CollectibleBaseItem(wrapper);
   }
 };

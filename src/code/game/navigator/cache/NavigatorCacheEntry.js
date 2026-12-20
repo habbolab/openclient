@@ -6,9 +6,9 @@ var NavigatorCacheEntry = class {
   _payload;
   _createdAt;
   _expiresAt;
-  constructor(e, t, r, a) {
-    this._key = e;
-    this._payload = t;
+  constructor(key, payload, r, a) {
+    this._key = key;
+    this._payload = payload;
     this._createdAt = r;
     this._expiresAt = a;
   }

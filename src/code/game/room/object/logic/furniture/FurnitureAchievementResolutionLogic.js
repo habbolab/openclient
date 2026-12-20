@@ -16,9 +16,9 @@ var FurnitureAchievementResolutionLogic = class FurnitureAchievementResolutionLo
       RoomObjectBadgeAssetEvent.LOAD_BADGE,
     ]);
   }
-  processUpdateMessage(e) {
-    super.processUpdateMessage(e);
-    let t = e instanceof RoomObjectGroupBadgeUpdateMessage ? e : null;
+  processUpdateMessage(roomObjectUpdateMessage) {
+    super.processUpdateMessage(roomObjectUpdateMessage);
+    let t = roomObjectUpdateMessage instanceof RoomObjectGroupBadgeUpdateMessage ? roomObjectUpdateMessage : null;
     if (t != null && t.assetName !== "loading_icon" && this.object != null) {
       this.object
         .getModelController()
@@ -27,7 +27,7 @@ var FurnitureAchievementResolutionLogic = class FurnitureAchievementResolutionLo
           FurnitureAchievementResolutionLogic.BADGE_VISIBLE_IN_STATE,
         );
     }
-    let r = e instanceof RoomObjectSelectedMessage ? e : null;
+    let r = roomObjectUpdateMessage instanceof RoomObjectSelectedMessage ? roomObjectUpdateMessage : null;
     if (r != null && !r.selected && this.object != null) {
       this.eventDispatcher?.dispatchEvent?.(
         new RoomObjectWidgetRequestEvent(RoomObjectWidgetRequestEvent.CLOSE_FURNI_CONTEXT_MENU, this.object),

@@ -3,7 +3,7 @@ var HabboWindowManagerComponentBootstrap = class extends HabboWindowManagerCompo
   static {
     __name(this, "HabboWindowManagerComponentBootstrap");
   }
-  constructor(e, t = 0, r = null) {
-    super(e, t, r);
+  constructor(e, t = 0, assetLibraryCollection = null) {
+    super(e, t, assetLibraryCollection);
   }
 };

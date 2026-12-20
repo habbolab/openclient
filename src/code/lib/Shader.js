@@ -57,9 +57,9 @@ var initShader = __esm(() => {
       if (!t && a && !d)
         throw new Error("[Shader] No group map or WebGPU shader provided - consider using resources instead.");
       if (t && a && !d) {
-        let l = t.structsAndGroups.groups;
+        let groups = t.structsAndGroups.groups;
         d = {};
-        l.forEach((b) => {
+        groups.forEach((b) => {
           d[b.group] = d[b.group] || {};
           d[b.group][b.binding] = b.name;
           f[b.name] = b;

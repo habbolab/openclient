@@ -7,9 +7,9 @@ var NavigatorSavedSearchesParser = class {
     this._savedSearches = [];
     return true;
   }
-  parse(e) {
-    let t = e.readInteger();
-    for (let r = 0; r < t; r++) this._savedSearches.push(new SavedSearch(e));
+  parse(wrapper) {
+    let count = wrapper.readInteger();
+    for (let i = 0; i < count; i++) this._savedSearches.push(new SavedSearch(wrapper));
     return true;
   }
   get savedSearches() {

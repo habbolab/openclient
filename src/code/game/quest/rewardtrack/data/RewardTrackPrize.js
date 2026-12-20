@@ -11,31 +11,31 @@ var RewardTrackPrize = class {
   _premium;
   _available;
   _claimed;
-  constructor(e) {
-    this._id = e.id;
-    this._requiredPoints = e.requiredPoints;
-    this._productItemTypeId = e.productItemTypeId;
-    this._rewardTypeId = e.rewardTypeId;
-    this._extraParams = e.extraParams;
-    this._rewardAmount = e.rewardAmount;
-    this._premium = e.premium;
-    this._available = e.available;
-    this._claimed = e.claimed;
+  constructor(rewardTrackPrizeData) {
+    this._id = rewardTrackPrizeData.id;
+    this._requiredPoints = rewardTrackPrizeData.requiredPoints;
+    this._productItemTypeId = rewardTrackPrizeData.productItemTypeId;
+    this._rewardTypeId = rewardTrackPrizeData.rewardTypeId;
+    this._extraParams = rewardTrackPrizeData.extraParams;
+    this._rewardAmount = rewardTrackPrizeData.rewardAmount;
+    this._premium = rewardTrackPrizeData.premium;
+    this._available = rewardTrackPrizeData.available;
+    this._claimed = rewardTrackPrizeData.claimed;
   }
-  isPremiumLocked(e) {
-    return this._premium && !e.premium;
+  isPremiumLocked(rewardTrack) {
+    return this._premium && !rewardTrack.premium;
   }
-  isAvailable(e) {
-    return !this.isPremiumLocked(e) && this.hasEnoughPoints(e);
+  isAvailable(rewardTrack) {
+    return !this.isPremiumLocked(rewardTrack) && this.hasEnoughPoints(rewardTrack);
   }
-  hasEnoughPoints(e) {
-    return e.points >= this._requiredPoints;
+  hasEnoughPoints(rewardTrack) {
+    return rewardTrack.points >= this._requiredPoints;
   }
-  isClaimable(e) {
-    return this.isAvailable(e) && !this._claimed;
+  isClaimable(rewardTrack) {
+    return this.isAvailable(rewardTrack) && !this._claimed;
   }
-  refreshAvailability(e) {
-    this._available = this.isAvailable(e);
+  refreshAvailability(rewardTrack) {
+    this._available = this.isAvailable(rewardTrack);
   }
   get id() {
     return this._id;
@@ -64,7 +64,7 @@ var RewardTrackPrize = class {
   get claimed() {
     return this._claimed;
   }
-  set claimed(e) {
-    this._claimed = e;
+  set claimed(claimed) {
+    this._claimed = claimed;
   }
 };

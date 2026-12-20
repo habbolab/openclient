@@ -87,19 +87,30 @@ var WindowContext = class WindowContext {
   get disposed() {
     return this._disposed;
   }
-  constructor(e, t, r, a, s, o, d, c, f, l) {
-    this._name = e;
-    WindowContext._renderer = t;
-    this._localization = o;
-    this._configuration = d;
-    this._rootDisplayObject = c;
-    this._windowServices = new ServiceManager(this, c);
-    this._windowFactory = r;
-    this._widgetFactory = a;
-    this._resourceManager = s;
+  constructor(
+    name,
+    windowRenderer,
+    windowFactory,
+    widgetFactory,
+    resourceManager,
+    localization,
+    configuration,
+    rootDisplayObject,
+    f,
+    linkEventTrackers,
+  ) {
+    this._name = name;
+    WindowContext._renderer = windowRenderer;
+    this._localization = localization;
+    this._configuration = configuration;
+    this._rootDisplayObject = rootDisplayObject;
+    this._windowServices = new ServiceManager(this, rootDisplayObject);
+    this._windowFactory = windowFactory;
+    this._widgetFactory = widgetFactory;
+    this._resourceManager = resourceManager;
     this._windowParser = new WindowParser(this);
     this.inputEventTrackers = [];
-    this._linkEventTrackers = l;
+    this._linkEventTrackers = linkEventTrackers;
     if (WindowContext._displayStage === null) {
       if (this._rootDisplayObject instanceof Stage) {
         WindowContext._displayStage = this._rootDisplayObject;
@@ -132,7 +143,7 @@ var WindowContext = class WindowContext {
     this._rootDisplayObject.doubleClickEnabled = true;
     this._rootDisplayObject.addEventListener(FlashEvent.RESIZE, this.stageResizedHandler);
     this._eventProcessorState = new EventProcessorState(
-      t,
+      windowRenderer,
       this._desktopWindow,
       this._desktopWindow,
       null,
@@ -164,9 +175,9 @@ var WindowContext = class WindowContext {
         this._rootDisplayObject.removeEventListener(FlashEvent.RESIZE, this.stageResizedHandler);
       }
       if (this._rootDisplayObject !== null && this._desktopWindow !== null) {
-        let e = this._desktopWindow.getDisplayObject();
-        if (e !== null) {
-          this._rootDisplayObject.removeChild(e);
+        let displayObject = this._desktopWindow.getDisplayObject();
+        if (displayObject !== null) {
+          this._rootDisplayObject.removeChild(displayObject);
         }
       }
       this._desktopWindow?.destroy();
@@ -193,10 +204,10 @@ var WindowContext = class WindowContext {
   getLastErrorCode() {
     return this._lastErrorCode;
   }
-  handleError(e, t) {
-    this._lastError = t;
-    this._lastErrorCode = e;
-    if (this._throwErrors) throw t;
+  handleError(lastErrorCode, lastError) {
+    this._lastError = lastError;
+    this._lastErrorCode = lastErrorCode;
+    if (this._throwErrors) throw lastError;
   }
   flushError() {
     this._lastError = null;
@@ -227,53 +238,53 @@ var WindowContext = class WindowContext {
   groupChildrenWithTag(e, t, r = 0) {
     return this._desktopWindow === null ? 0 : this._desktopWindow.groupChildrenWithTag(e, t, r);
   }
-  registerLocalizationListener(e, t) {
-    this._localization?.registerListener(e, t);
+  registerLocalizationListener(e, windowModel) {
+    this._localization?.registerListener(e, windowModel);
   }
-  removeLocalizationListener(e, t) {
-    this._localization?.removeListener(e, t);
+  removeLocalizationListener(e, windowModel) {
+    this._localization?.removeListener(e, windowModel);
   }
-  create(e, t, r, a, s, o, d, c, f, l = null, b = "", _ = null) {
+  create(e, t, r, a, s, o, callback, windowModel, f, l = null, b = "", _ = null) {
     t ??= "";
-    let u = Classes.getWindowClassByType(r);
-    if (u === null) {
+    let windowClassByType = Classes.getWindowClassByType(r);
+    if (windowClassByType === null) {
       this.handleError(
         WindowContext.ERROR_UNKNOWN_WINDOW_TYPE,
         new Error(`Failed to solve implementation for window "${e}"!`),
       );
       return null;
     }
-    let p = c;
+    let p = windowModel;
     if (p === null && (s & WindowParam.WINDOW_PARAM_USE_PARENT_GRAPHIC_CONTEXT) !== 0) {
       p = this._substituteParent;
     }
-    let m = u;
+    let m = windowClassByType;
     let v = new m();
-    v.constructWindow(e, r, a, s, this, o, p ?? this.getDesktopWindow(), d, l, _, f, b);
+    v.constructWindow(e, r, a, s, this, o, p ?? this.getDesktopWindow(), callback, l, _, f, b);
     if (t.length > 0) {
       v.caption = t;
     }
     return v;
   }
-  destroy(e) {
-    if (e === this._desktopWindow) {
+  destroy(windowModel) {
+    if (windowModel === this._desktopWindow) {
       this._desktopWindow = null;
     }
-    if (e.state !== WindowState.WINDOW_STATE_DISPOSED) {
-      e.destroy();
+    if (windowModel.state !== WindowState.WINDOW_STATE_DISPOSED) {
+      windowModel.destroy();
     }
     return true;
   }
-  invalidate(e, t, r) {
+  invalidate(windowModel, t, r) {
     if (!this.disposed && WindowContext._renderer !== null) {
-      WindowContext._renderer.addToRenderQueue(e, t, r);
+      WindowContext._renderer.addToRenderQueue(windowModel, t, r);
     }
   }
   update(e) {
     this._updating = true;
     if (this._lastError !== null) {
-      let t = this._lastError;
-      throw ((this._lastError = null), t);
+      let lastError = this._lastError;
+      throw ((this._lastError = null), lastError);
     }
     if (WindowContext.inputEventProcessor !== null && WindowContext.inputEventQueue !== null) {
       WindowContext.inputEventProcessor.process(this._eventProcessorState, WindowContext.inputEventQueue);
@@ -285,15 +296,15 @@ var WindowContext = class WindowContext {
     WindowContext._renderer?.render();
     this._rendering = false;
   }
-  addMouseEventTracker(e) {
-    if (!this.inputEventTrackers.includes(e)) {
-      this.inputEventTrackers.push(e);
+  addMouseEventTracker(inputEventTracker) {
+    if (!this.inputEventTrackers.includes(inputEventTracker)) {
+      this.inputEventTrackers.push(inputEventTracker);
     }
   }
-  removeMouseEventTracker(e) {
-    let t = this.inputEventTrackers.indexOf(e);
-    if (t > -1) {
-      this.inputEventTrackers.splice(t, 1);
+  removeMouseEventTracker(inputEventTracker) {
+    let index = this.inputEventTrackers.indexOf(inputEventTracker);
+    if (index > -1) {
+      this.inputEventTrackers.splice(index, 1);
     }
   }
   getResourceManager() {

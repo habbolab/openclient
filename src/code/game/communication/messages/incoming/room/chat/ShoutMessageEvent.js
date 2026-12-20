@@ -2,8 +2,8 @@ var ShoutMessageEvent = class extends CoreMessageEvent {
   static {
     __name(this, "ShoutMessageEvent");
   }
-  constructor(e) {
-    super(e, ChatMessageParser);
+  constructor(callback) {
+    super(callback, ChatMessageParser);
   }
   getParser() {
     return this._parser;

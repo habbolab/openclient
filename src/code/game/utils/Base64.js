@@ -47,23 +47,23 @@ var Base64 = class Base64 {
   }
   static decodeToByteArray(e) {
     let t = 0;
-    let r = e.length;
-    let a = new ByteArray();
-    for (; t < r;) {
+    let length = e.length;
+    let byteArray = new ByteArray();
+    for (; t < length;) {
       let s = Base64._decodeChars[e.charCodeAt(t++) ?? 0] ?? -1;
       if (s === -1) break;
       let o = Base64._decodeChars[e.charCodeAt(t++) ?? 0] ?? -1;
       if (o === -1) break;
-      a.writeByte((s << 2) | ((o & 48) >> 4));
+      byteArray.writeByte((s << 2) | ((o & 48) >> 4));
       let d = e.charCodeAt(t++) ?? 0;
       if (d === 61 || ((d = Base64._decodeChars[d] ?? -1), d === -1)) break;
-      a.writeByte(((o & 15) << 4) | ((d & 60) >> 2));
+      byteArray.writeByte(((o & 15) << 4) | ((d & 60) >> 2));
       let c = e.charCodeAt(t++) ?? 0;
       if (c === 61 || ((c = Base64._decodeChars[c] ?? -1), c === -1)) break;
-      a.writeByte(((d & 3) << 6) | c);
+      byteArray.writeByte(((d & 3) << 6) | c);
     }
-    a.position = 0;
-    return a;
+    byteArray.position = 0;
+    return byteArray;
   }
   static decodeByteArray(e) {
     return Base64.decodeToByteArray(e);
@@ -71,7 +71,7 @@ var Base64 = class Base64 {
   static _initEncoreChar() {
     let e = new Array(64);
     let t = "ABCDEFGHIJKLMNOPQRSTUVWXYZabcdefghijklmnopqrstuvwxyz0123456789+/";
-    for (let r = 0; r < 64; r++) e[r] = t.charCodeAt(r);
+    for (let i = 0; i < 64; i++) e[i] = t.charCodeAt(i);
     return e;
   }
   static _initDecodeChar() {

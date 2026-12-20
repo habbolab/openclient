@@ -15,11 +15,11 @@ var MarketplaceCancelAllOffersResultParser = class {
     this._success = false;
     return true;
   }
-  parse(e) {
+  parse(wrapper) {
     this._offerIds = [];
-    let t = e.readInteger();
-    for (let r = 0; r < t; r++) this._offerIds.push(e.readInteger());
-    this._success = e.readBoolean();
+    let count = wrapper.readInteger();
+    for (let i = 0; i < count; i++) this._offerIds.push(wrapper.readInteger());
+    this._success = wrapper.readBoolean();
     return true;
   }
 };

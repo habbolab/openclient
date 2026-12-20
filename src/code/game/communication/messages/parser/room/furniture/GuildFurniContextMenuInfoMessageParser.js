@@ -35,14 +35,14 @@ var GuildFurniContextMenuInfoMessageParser = class {
     this._guildHasReadableForum = false;
     return true;
   }
-  parse(e) {
-    return e
-      ? ((this._objectId = e.readInteger()),
-        (this._guildId = e.readInteger()),
-        (this._guildName = e.readString()),
-        (this._guildHomeRoomId = e.readInteger()),
-        (this._userIsMember = e.readBoolean()),
-        (this._guildHasReadableForum = e.readBoolean()),
+  parse(wrapper) {
+    return wrapper
+      ? ((this._objectId = wrapper.readInteger()),
+        (this._guildId = wrapper.readInteger()),
+        (this._guildName = wrapper.readString()),
+        (this._guildHomeRoomId = wrapper.readInteger()),
+        (this._userIsMember = wrapper.readBoolean()),
+        (this._guildHasReadableForum = wrapper.readBoolean()),
         true)
       : false;
   }

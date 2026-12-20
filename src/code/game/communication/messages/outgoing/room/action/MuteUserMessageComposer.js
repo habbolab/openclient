@@ -2,10 +2,10 @@ var MuteUserMessageComposer = class {
   static {
     __name(this, "MuteUserMessageComposer");
   }
-  constructor(e, t, r = 0) {
-    this._userId = e;
-    this._muteMinutes = t;
-    this._roomId = r;
+  constructor(userId, muteMinutes, roomId = 0) {
+    this._userId = userId;
+    this._muteMinutes = muteMinutes;
+    this._roomId = roomId;
   }
   _roomId;
   getMessageArray() {

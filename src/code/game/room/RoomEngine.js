@@ -57,27 +57,27 @@ var RoomEngine = class RoomEngine extends Component {
   }
   get dependencies() {
     let e = __name((o) => this.showRoomAd(o), "showRoomAdCallback");
-    let t = __name((o) => this.onRoomAdImageLoaded(o), "onRoomAdImageLoadedCallback");
-    let r = __name((o) => this.onRoomSessionEvent(o), "onRoomSessionEventCallback");
-    let a = __name((o) => this.onToolbarClicked(o), "onToolbarClickedCallback");
+    let t = __name((event) => this.onRoomAdImageLoaded(event), "onRoomAdImageLoadedCallback");
+    let r = __name((event) => this.onRoomSessionEvent(event), "onRoomSessionEventCallback");
+    let a = __name((event) => this.onToolbarClicked(event), "onToolbarClickedCallback");
     let s = __name((o) => this.onConfigurationComplete(), "onConfigurationCompleteCallback");
     return super.dependencies.concat([
-      new ComponentDependency(new IIDRoomObjectFactory(), (o) => {
-        this._roomObjectFactory = o;
+      new ComponentDependency(new IIDRoomObjectFactory(), (roomObjectFactory) => {
+        this._roomObjectFactory = roomObjectFactory;
       }),
-      new ComponentDependency(new IIDRoomObjectVisualizationFactory(), (o) => {
-        this._visualizationFactory = o;
+      new ComponentDependency(new IIDRoomObjectVisualizationFactory(), (visualizationFactory) => {
+        this._visualizationFactory = visualizationFactory;
       }),
-      new ComponentDependency(new IIDRoomManager(), (o) => {
-        this._roomManager = o;
+      new ComponentDependency(new IIDRoomManager(), (roomManager) => {
+        this._roomManager = roomManager;
       }),
-      new ComponentDependency(new IIDRoomRendererFactory(), (o) => {
-        this._roomRendererFactory = o;
+      new ComponentDependency(new IIDRoomRendererFactory(), (roomRendererFactory) => {
+        this._roomRendererFactory = roomRendererFactory;
       }),
       new ComponentDependency(
         new IIDHabboCommunicationManager(),
-        (o) => {
-          this._communication = o;
+        (communication) => {
+          this._communication = communication;
         },
         (this.flags & RoomEngine.SETUP_WITHOUT_COMMUNICATION) === 0,
       ),
@@ -86,8 +86,8 @@ var RoomEngine = class RoomEngine extends Component {
       ]),
       new ComponentDependency(
         new IIDHabboAdManager(),
-        (o) => {
-          this._adManager = o;
+        (adManager) => {
+          this._adManager = adManager;
         },
         false,
         [
@@ -96,13 +96,13 @@ var RoomEngine = class RoomEngine extends Component {
           { type: AdEvent.ROOM_AD_IMAGE_LOADING_FAILED, callback: t },
         ],
       ),
-      new ComponentDependency(new IIDSessionDataManager(), (o) => {
-        this._sessionDataManager = o;
+      new ComponentDependency(new IIDSessionDataManager(), (sessionDataManager) => {
+        this._sessionDataManager = sessionDataManager;
       }),
       new ComponentDependency(
         new IIDHabboRoomSessionManager(),
-        (o) => {
-          this._roomSessionManager = o;
+        (roomSessionManager) => {
+          this._roomSessionManager = roomSessionManager;
         },
         false,
         [
@@ -112,42 +112,42 @@ var RoomEngine = class RoomEngine extends Component {
       ),
       new ComponentDependency(
         new IIDHabboToolbar(),
-        (o) => {
-          this._toolbar = o;
+        (toolbar) => {
+          this._toolbar = toolbar;
         },
         false,
         [{ type: HabboToolbarEvent.TOOLBAR_CLICK, callback: a }],
       ),
       new ComponentDependency(
         new IIDHabboTracking(),
-        (o) => {
-          this._habboTracking = o;
+        (habboTracking) => {
+          this._habboTracking = habboTracking;
         },
         false,
       ),
       new ComponentDependency(
         new IIDHabboCatalog(),
-        (o) => {
-          this._catalog = o;
+        (catalog) => {
+          this._catalog = catalog;
         },
         false,
       ),
       new ComponentDependency(
         new IIDHabboUserDefinedRoomEvents(),
-        (o) => {
-          this._roomEvents = o;
+        (roomEvents) => {
+          this._roomEvents = roomEvents;
         },
         false,
       ),
       new ComponentDependency(
         new IIDHabboGameManager(),
-        (o) => {
-          this._gameManager = o;
+        (gameManager) => {
+          this._gameManager = gameManager;
         },
         (this.flags & RoomEngine.SETUP_WITHOUT_GAME_MANAGER) === 0,
       ),
-      new ComponentDependency(new IIDHabboWindowManager(), (o) => {
-        this._windowManager = o;
+      new ComponentDependency(new IIDHabboWindowManager(), (windowManager) => {
+        this._windowManager = windowManager;
       }),
     ]);
   }
@@ -190,14 +190,14 @@ var RoomEngine = class RoomEngine extends Component {
   get mouseEventsDisabledAboveY() {
     return this._mouseEventsDisabledAboveY;
   }
-  set mouseEventsDisabledAboveY(e) {
-    this._mouseEventsDisabledAboveY = e;
+  set mouseEventsDisabledAboveY(mouseEventsDisabledAboveY) {
+    this._mouseEventsDisabledAboveY = mouseEventsDisabledAboveY;
   }
   get mouseEventsDisabledLeftToX() {
     return this._mouseEventsDisabledLeftToX;
   }
-  set mouseEventsDisabledLeftToX(e) {
-    this._mouseEventsDisabledLeftToX = e;
+  set mouseEventsDisabledLeftToX(mouseEventsDisabledLeftToX) {
+    this._mouseEventsDisabledLeftToX = mouseEventsDisabledLeftToX;
   }
   get isDecorateMode() {
     return this._roomSessionManager?.getSession(this._activeRoomId)?.isUserDecorating ?? false;
@@ -205,15 +205,15 @@ var RoomEngine = class RoomEngine extends Component {
   get isGameMode() {
     return this._isGameMode;
   }
-  set isGameMode(e) {
-    this._isGameMode = e;
+  set isGameMode(isGameMode) {
+    this._isGameMode = isGameMode;
   }
   get disableUpdate() {
     return this._disableUpdate;
   }
-  set disableUpdate(e) {
-    this._disableUpdate = e;
-    if (e) {
+  set disableUpdate(disableUpdate) {
+    this._disableUpdate = disableUpdate;
+    if (disableUpdate) {
       this.removeUpdateReceiver(this);
     } else {
       this.registerUpdateReceiver(this, 1);
@@ -282,19 +282,19 @@ var RoomEngine = class RoomEngine extends Component {
   }
   initializeBufferedRoomObjectModelDataManager() {
     this._bufferedRoomObjectModelDataManager = new BufferedRoomObjectModelDataManager();
-    let e = BufferedRoomObjectModelDataEvent.CAPTURE;
-    let t = BufferedRoomObjectModelDataEvent.RESTORE;
+    let CAPTURE = BufferedRoomObjectModelDataEvent.CAPTURE;
+    let RESTORE = BufferedRoomObjectModelDataEvent.RESTORE;
     this._bufferedModelDataListeners = [
-      { type: e, callback: __name((r) => this.captureFurnitureLabelData(r), "callback") },
-      { type: e, callback: __name((r) => this.captureFurnitureRegionData(r), "callback") },
-      { type: e, callback: __name((r) => this.captureWiredFurnitureTransparencyData(r), "callback") },
-      { type: e, callback: __name((r) => this.captureWiredFurnitureHighlightData(r), "callback") },
-      { type: e, callback: __name((r) => this.captureVariableFxStatusData(r), "callback") },
-      { type: t, callback: __name((r) => this.restoreFurnitureLabelData(r), "callback") },
-      { type: t, callback: __name((r) => this.restoreFurnitureRegionData(r), "callback") },
-      { type: t, callback: __name((r) => this.restoreWiredFurnitureTransparencyData(r), "callback") },
-      { type: t, callback: __name((r) => this.restoreWiredFurnitureHighlightData(r), "callback") },
-      { type: t, callback: __name((r) => this.restoreVariableFxStatusData(r), "callback") },
+      { type: CAPTURE, callback: __name((r) => this.captureFurnitureLabelData(r), "callback") },
+      { type: CAPTURE, callback: __name((r) => this.captureFurnitureRegionData(r), "callback") },
+      { type: CAPTURE, callback: __name((r) => this.captureWiredFurnitureTransparencyData(r), "callback") },
+      { type: CAPTURE, callback: __name((r) => this.captureWiredFurnitureHighlightData(r), "callback") },
+      { type: CAPTURE, callback: __name((r) => this.captureVariableFxStatusData(r), "callback") },
+      { type: RESTORE, callback: __name((r) => this.restoreFurnitureLabelData(r), "callback") },
+      { type: RESTORE, callback: __name((r) => this.restoreFurnitureRegionData(r), "callback") },
+      { type: RESTORE, callback: __name((r) => this.restoreWiredFurnitureTransparencyData(r), "callback") },
+      { type: RESTORE, callback: __name((r) => this.restoreWiredFurnitureHighlightData(r), "callback") },
+      { type: RESTORE, callback: __name((r) => this.restoreVariableFxStatusData(r), "callback") },
     ];
     for (let r of this._bufferedModelDataListeners)
       this._bufferedRoomObjectModelDataManager.events.addEventListener(r.type, r.callback);
@@ -339,9 +339,9 @@ var RoomEngine = class RoomEngine extends Component {
   }
   update(e) {
     RoomEnterEffect.turnVisualizationOn();
-    let t = this.getActiveRoomActiveCanvas();
-    if (t != null) {
-      t.pingMs = this._habboTracking?.latencyPingMs ?? -1;
+    let activeRoomActiveCanvas = this.getActiveRoomActiveCanvas();
+    if (activeRoomActiveCanvas != null) {
+      activeRoomActiveCanvas.pingMs = this._habboTracking?.latencyPingMs ?? -1;
     }
     if (this._skipFurnitureCreationForNextFrame) {
       this._skipFurnitureCreationForNextFrame = false;
@@ -350,8 +350,8 @@ var RoomEngine = class RoomEngine extends Component {
     }
     if (this._roomManager != null && !this._disableUpdate) {
       this._roomManager.update(e);
-      for (let r = 0; r < this._roomManager.getRoomCount(); r++)
-        this._roomManager.getRoomWithIndex(r)?.getRenderer()?.update(e);
+      for (let i = 0; i < this._roomManager.getRoomCount(); i++)
+        this._roomManager.getRoomWithIndex(i)?.getRenderer()?.update(e);
     }
     this.updateRoomCameras(-1);
     this._r443ea5dd7f1101(e);
@@ -363,13 +363,13 @@ var RoomEngine = class RoomEngine extends Component {
   }
   iconLoaded(e, t, r) {
     if (this._roomContentLoader == null || e === -1) return;
-    let a = this._thumbnailCallbacks?.getValue(t) ?? null;
-    if (a == null || a.id !== e) return;
+    let value = this._thumbnailCallbacks?.getValue(t) ?? null;
+    if (value == null || value.id !== e) return;
     this._thumbnailCallbacks?.remove(t);
     let s = r ? this.assets.getAssetByName(t) : null;
     let o = s != null && !s.disposed ? s.content : null;
     try {
-      for (let d of a.listeners)
+      for (let d of value.listeners)
         try {
           if (o instanceof BitmapData && o.width > 0 && o.height > 0) {
             d.imageReady(e, o.clone());
@@ -413,24 +413,24 @@ var RoomEngine = class RoomEngine extends Component {
       this._roomManager?.initialize(xmlFactory("<nothing/>"), this);
     }
   }
-  onRoomSessionEvent(e) {
-    switch (e.type) {
+  onRoomSessionEvent(roomSessionEvent) {
+    switch (roomSessionEvent.type) {
       case RoomSessionEvent.STARTED:
-        this._roomMessageHandler?.setCurrentRoom(e.session.roomId);
+        this._roomMessageHandler?.setCurrentRoom(roomSessionEvent.session.roomId);
         this._roomObjectEventHandler?.enterNewRoom();
         break;
       case RoomSessionEvent.ENDED:
         this._roomMessageHandler?.resetCurrentRoom();
-        this.disposeRoom(e.session.roomId);
+        this.disposeRoom(roomSessionEvent.session.roomId);
         break;
     }
   }
-  onToolbarClicked(e) {
-    if (e.iconId === HabboToolbarIconEnum.MEMENU) {
-      let t = this.getActiveRoomCamera();
-      if (t != null) {
-        t.activateFollowing(this.cameraFollowDuration);
-        t.reset();
+  onToolbarClicked(toolbarEvent) {
+    if (toolbarEvent.iconId === HabboToolbarIconEnum.MEMENU) {
+      let activeRoomCamera = this.getActiveRoomCamera();
+      if (activeRoomCamera != null) {
+        activeRoomCamera.activateFollowing(this.cameraFollowDuration);
+        activeRoomCamera.reset();
       }
     }
   }
@@ -443,8 +443,8 @@ var RoomEngine = class RoomEngine extends Component {
     )
       for (let t of this._pendingRoomDatas.getValues()) this.initializeRoom(t.roomId, t.data, t.cameraInitPosition);
   }
-  setActiveRoom(e) {
-    this._activeRoomId = e;
+  setActiveRoom(activeRoomId) {
+    this._activeRoomId = activeRoomId;
   }
   getRoomIdentifier(e) {
     return String(e);
@@ -456,17 +456,17 @@ var RoomEngine = class RoomEngine extends Component {
     return Number.isFinite(r) ? Math.trunc(r) : 0;
   }
   getRoomNumberValue(e, t) {
-    let r = this.getRoom(e);
-    return r != null && r.hasNumberValue(t) ? r.getNumber(t) : Number.NaN;
+    let room = this.getRoom(e);
+    return room != null && room.hasNumberValue(t) ? room.getNumber(t) : Number.NaN;
   }
   getRoomStringValue(e, t) {
     return this.getRoom(e)?.getString(t) ?? "";
   }
   setIsPlayingGame(e, t) {
-    let r = this.getRoom(e);
-    if (r == null) return;
+    let room = this.getRoom(e);
+    if (room == null) return;
     let a = t ? 1 : 0;
-    r.setNumber(RoomVariableEnum.IS_PLAYING_GAME, a);
+    room.setNumber(RoomVariableEnum.IS_PLAYING_GAME, a);
     this.events.dispatchEvent?.(
       new RoomEngineEvent(a === 0 ? RoomEngineEvent.ROOM_ENGINE_NORMAL_MODE : RoomEngineEvent.ROOM_ENGINE_GAME_MODE, e),
     );
@@ -484,9 +484,9 @@ var RoomEngine = class RoomEngine extends Component {
     this.getRoom(e)?.setNumber(RoomVariableEnum.FREE_FURNI_MOVEMENTS_MODE, t ? 1 : 0);
   }
   setInvisibleFurni(e, t) {
-    let r = this.getRoom(e);
-    if (r != null) {
-      r.setNumber(RoomVariableEnum.INVISIBLE_FURNI, t ? 1 : 0);
+    let room = this.getRoom(e);
+    if (room != null) {
+      room.setNumber(RoomVariableEnum.INVISIBLE_FURNI, t ? 1 : 0);
       this.updateInvisibleFurniForRoom(e, t);
     }
   }
@@ -502,22 +502,22 @@ var RoomEngine = class RoomEngine extends Component {
   getRoom(e) {
     return this._roomEngineInitialized ? (this._roomManager?.getRoom(this.getRoomIdentifier(e)) ?? null) : null;
   }
-  initializeRoom(e, t, r = null, a = null) {
-    let s = this.getRoomIdentifier(e);
-    let o = this._pendingRoomDatas?.remove(s) ?? null;
+  initializeRoom(e, t, vector3d = null, a = null) {
+    let roomIdentifier = this.getRoomIdentifier(e);
+    let o = this._pendingRoomDatas?.remove(roomIdentifier) ?? null;
     let d = o?.floorType ?? "111";
     let c = o?.wallType ?? "201";
     let f = o?.landscapeType ?? "1";
-    if (o?.cameraInitPosition != null && r == null) {
-      r = o.cameraInitPosition;
+    if (o?.cameraInitPosition != null && vector3d == null) {
+      vector3d = o.cameraInitPosition;
     }
     if (!this._roomEngineInitialized) {
       o = new RoomEngineRoomData(e, t ?? xmlFactory("<room/>"));
       o.floorType = d;
       o.wallType = c;
       o.landscapeType = f;
-      o.cameraInitPosition = r;
-      this._pendingRoomDatas?.add(s, o);
+      o.cameraInitPosition = vector3d;
+      this._pendingRoomDatas?.add(roomIdentifier, o);
       return;
     }
     if (!(
@@ -526,25 +526,25 @@ var RoomEngine = class RoomEngine extends Component {
         ((d = o.floorType?.length ? o.floorType : d),
         (c = o.wallType?.length ? o.wallType : c),
         (f = o.landscapeType?.length ? o.landscapeType : f),
-        (r = o.cameraInitPosition ?? r)),
-      this.createRoom(s, t, d, c, f, r) == null)
+        (vector3d = o.cameraInitPosition ?? vector3d)),
+      this.createRoom(roomIdentifier, t, d, c, f, vector3d) == null)
     )) {
       if (a != null)
         for (let b of a) this.updateAreaHide(e, b.furniId, b.on, b.rootX, b.rootY, b.width, b.length, b.invert);
       this.events.dispatchEvent?.(new RoomEngineEvent(RoomEngineEvent.ROOM_INITIALIZED, e));
     }
   }
-  createRoom(e, t, r, a, s, o) {
+  createRoom(e, t, r, a, s, vector3d) {
     if (!this._roomEngineInitialized) return null;
-    let d = this._roomManager?.createRoom(e, t) ?? null;
-    if (d == null) return null;
-    let c = d.createRoomObject(
+    let room = this._roomManager?.createRoom(e, t) ?? null;
+    if (room == null) return null;
+    let roomObject = room.createRoomObject(
       RoomEngine.OBJECT_ID_ROOM,
       RoomEngine.OBJECT_TYPE_ROOM,
       RoomObjectCategoryEnum.OBJECT_CATEGORY_ROOM,
     );
-    d.setNumber(RoomVariableEnum.ROOM_IS_PUBLIC, 0, true);
-    d.setNumber(RoomVariableEnum.ROOM_Z_SCALE, 1, true);
+    room.setNumber(RoomVariableEnum.ROOM_IS_PUBLIC, 0, true);
+    room.setNumber(RoomVariableEnum.ROOM_Z_SCALE, 1, true);
     let f = t.child("dimensions").toArray();
     if (f.length === 1) {
       let l = f[0];
@@ -552,39 +552,37 @@ var RoomEngine = class RoomEngine extends Component {
       let _ = Number.parseFloat(String(l.attribute("maxX")));
       let u = Number.parseFloat(String(l.attribute("minY")));
       let p = Number.parseFloat(String(l.attribute("maxY")));
-      d.setNumber(RoomVariableEnum.ROOM_MIN_X, b);
-      d.setNumber(RoomVariableEnum.ROOM_MAX_X, _);
-      d.setNumber(RoomVariableEnum.ROOM_MIN_Y, u);
-      d.setNumber(RoomVariableEnum.ROOM_MAX_Y, p);
-      c?.getModelController()?.setNumber(
-        RoomObjectVariableEnum.ROOM_RANDOM_SEED,
-        b * 423 + _ * 671 + u * 913 + p * 7509,
-        true,
-      );
+      room.setNumber(RoomVariableEnum.ROOM_MIN_X, b);
+      room.setNumber(RoomVariableEnum.ROOM_MAX_X, _);
+      room.setNumber(RoomVariableEnum.ROOM_MIN_Y, u);
+      room.setNumber(RoomVariableEnum.ROOM_MAX_Y, p);
+      roomObject
+        ?.getModelController()
+        ?.setNumber(RoomObjectVariableEnum.ROOM_RANDOM_SEED, b * 423 + _ * 671 + u * 913 + p * 7509, true);
     }
-    if (o != null) {
-      d.setNumber(RoomVariableEnum.CAMERA_INIT_X, o.x);
-      d.setNumber(RoomVariableEnum.CAMERA_INIT_Y, o.y);
-      d.setNumber(RoomVariableEnum.CAMERA_INIT_Z, o.z);
+    if (vector3d != null) {
+      room.setNumber(RoomVariableEnum.CAMERA_INIT_X, vector3d.x);
+      room.setNumber(RoomVariableEnum.CAMERA_INIT_Y, vector3d.y);
+      room.setNumber(RoomVariableEnum.CAMERA_INIT_Z, vector3d.z);
     }
-    c?.getEventHandler()?.initialize(t);
+    roomObject?.getEventHandler()?.initialize(t);
     if (r.length > 0) {
-      c?.getEventHandler()?.processUpdateMessage(
-        new RoomObjectRoomUpdateMessage(RoomObjectRoomUpdateMessage.ROOM_FLOOR_UPDATE, r),
-      );
-      d.setString(RoomObjectVariableEnum.ROOM_FLOOR_TYPE, r);
+      roomObject
+        ?.getEventHandler()
+        ?.processUpdateMessage(new RoomObjectRoomUpdateMessage(RoomObjectRoomUpdateMessage.ROOM_FLOOR_UPDATE, r));
+      room.setString(RoomObjectVariableEnum.ROOM_FLOOR_TYPE, r);
     }
     if (a.length > 0) {
-      c?.getEventHandler()?.processUpdateMessage(
-        new RoomObjectRoomUpdateMessage(RoomObjectRoomUpdateMessage.ROOM_WALL_UPDATE, a),
-      );
-      d.setString(RoomObjectVariableEnum.ROOM_WALL_TYPE, a);
+      roomObject
+        ?.getEventHandler()
+        ?.processUpdateMessage(new RoomObjectRoomUpdateMessage(RoomObjectRoomUpdateMessage.ROOM_WALL_UPDATE, a));
+      room.setString(RoomObjectVariableEnum.ROOM_WALL_TYPE, a);
     }
     if (s.length > 0) {
-      c?.getEventHandler()?.processUpdateMessage(
-        new RoomObjectRoomUpdateMessage(RoomObjectRoomUpdateMessage.ROOM_LANDSCAPE_UPDATE, s),
-      );
-      d.setString(RoomObjectVariableEnum.ROOM_LANDSCAPE_TYPE, s);
+      roomObject
+        ?.getEventHandler()
+        ?.processUpdateMessage(new RoomObjectRoomUpdateMessage(RoomObjectRoomUpdateMessage.ROOM_LANDSCAPE_UPDATE, s));
+      room.setString(RoomObjectVariableEnum.ROOM_LANDSCAPE_TYPE, s);
     }
     if (t != null) {
       let l = t.child("doors").toArray();
@@ -593,54 +591,56 @@ var RoomEngine = class RoomEngine extends Component {
         if (b != null && typeof b != "string") {
           let _ = b.child("door").toArray();
           let u = ["x", "y", "z", "dir"];
-          for (let p = 0; p < _.length; p++) {
-            let m = _[p];
+          for (let i = 0; i < _.length; i++) {
+            let m = _[i];
             if (m == null || typeof m == "string" || !XMLValidator.checkRequiredAttributes(m, u)) continue;
             let v = Number(String(m.attribute("x")));
             let w = Number(String(m.attribute("y")));
             let I = Number(String(m.attribute("z")));
             let C = Number(String(m.attribute("dir")));
-            let W = RoomObjectRoomMaskUpdateMessage.MASK_TYPE_DOOR;
-            let T = `door_${p}`;
-            let k = new Vector3d(v, w, I);
-            c?.getEventHandler()?.processUpdateMessage(
-              new RoomObjectRoomMaskUpdateMessage(
-                RoomObjectRoomMaskUpdateMessage.ADD_MASK,
-                T,
-                W,
-                k,
-                RoomObjectRoomMaskUpdateMessage.MASK_CATEGORY_HOLE,
-              ),
-            );
+            let MASK_TYPE_DOOR = RoomObjectRoomMaskUpdateMessage.MASK_TYPE_DOOR;
+            let T = `door_${i}`;
+            let vector3d = new Vector3d(v, w, I);
+            roomObject
+              ?.getEventHandler()
+              ?.processUpdateMessage(
+                new RoomObjectRoomMaskUpdateMessage(
+                  RoomObjectRoomMaskUpdateMessage.ADD_MASK,
+                  T,
+                  MASK_TYPE_DOOR,
+                  vector3d,
+                  RoomObjectRoomMaskUpdateMessage.MASK_CATEGORY_HOLE,
+                ),
+              );
             if (C === 90 || C === 180) {
               if (C === 90) {
-                d.setNumber(RoomObjectVariableEnum.ROOM_DOOR_X, v - 0.5, true);
-                d.setNumber(RoomObjectVariableEnum.ROOM_DOOR_Y, w, true);
+                room.setNumber(RoomObjectVariableEnum.ROOM_DOOR_X, v - 0.5, true);
+                room.setNumber(RoomObjectVariableEnum.ROOM_DOOR_Y, w, true);
               }
               if (C === 180) {
-                d.setNumber(RoomObjectVariableEnum.ROOM_DOOR_X, v, true);
-                d.setNumber(RoomObjectVariableEnum.ROOM_DOOR_Y, w - 0.5, true);
+                room.setNumber(RoomObjectVariableEnum.ROOM_DOOR_X, v, true);
+                room.setNumber(RoomObjectVariableEnum.ROOM_DOOR_Y, w - 0.5, true);
               }
-              d.setNumber(RoomObjectVariableEnum.ROOM_DOOR_Z, I, true);
-              d.setNumber(RoomObjectVariableEnum.ROOM_DOOR_DIR, C, true);
+              room.setNumber(RoomObjectVariableEnum.ROOM_DOOR_Z, I, true);
+              room.setNumber(RoomObjectVariableEnum.ROOM_DOOR_DIR, C, true);
             }
           }
         }
       }
     }
-    d.createRoomObject(
+    room.createRoomObject(
       RoomEngine.OBJECT_ID_ROOM_HIGHLIGHTER,
       RoomEngine.OBJECT_TYPE_ROOM_HIGHLIGHTER,
       RoomObjectCategoryEnum.OBJECT_CATEGORY_CURSOR,
     );
     if (!this.getBoolean("avatar.widget.enabled")) {
-      d.createRoomObject(
+      room.createRoomObject(
         RoomEngine.OBJECT_ID_SELECTION_ARROW,
         RoomEngine.OBJECT_TYPE_SELECTION_ARROW,
         RoomObjectCategoryEnum.OBJECT_CATEGORY_CURSOR,
       );
     }
-    return d;
+    return room;
   }
   getObjectRoom(e) {
     return this.getObject(
@@ -650,9 +650,9 @@ var RoomEngine = class RoomEngine extends Component {
     );
   }
   updateObjectRoom(e, t = null, r = null, a = null, s = false) {
-    let o = this.getObjectRoom(e);
-    let d = this.getRoom(e);
-    if (o == null) {
+    let objectRoom = this.getObjectRoom(e);
+    let room = this.getRoom(e);
+    if (objectRoom == null) {
       let f = this._pendingRoomDatas?.getValue(this.getRoomIdentifier(e)) ?? null;
       if (f == null) {
         f = new RoomEngineRoomData(e, xmlFactory("<room/>"));
@@ -669,27 +669,31 @@ var RoomEngine = class RoomEngine extends Component {
       }
       return true;
     }
-    let c = o.getEventHandler();
-    return c == null
+    let eventHandler = objectRoom.getEventHandler();
+    return eventHandler == null
       ? false
       : (t != null &&
-          (d != null && !s && d.setString(RoomObjectVariableEnum.ROOM_FLOOR_TYPE, t),
-          c.processUpdateMessage(new RoomObjectRoomUpdateMessage(RoomObjectRoomUpdateMessage.ROOM_FLOOR_UPDATE, t))),
+          (room != null && !s && room.setString(RoomObjectVariableEnum.ROOM_FLOOR_TYPE, t),
+          eventHandler.processUpdateMessage(
+            new RoomObjectRoomUpdateMessage(RoomObjectRoomUpdateMessage.ROOM_FLOOR_UPDATE, t),
+          )),
         r != null &&
-          (d != null && !s && d.setString(RoomObjectVariableEnum.ROOM_WALL_TYPE, r),
-          c.processUpdateMessage(new RoomObjectRoomUpdateMessage(RoomObjectRoomUpdateMessage.ROOM_WALL_UPDATE, r))),
+          (room != null && !s && room.setString(RoomObjectVariableEnum.ROOM_WALL_TYPE, r),
+          eventHandler.processUpdateMessage(
+            new RoomObjectRoomUpdateMessage(RoomObjectRoomUpdateMessage.ROOM_WALL_UPDATE, r),
+          )),
         a != null &&
-          (d != null && !s && d.setString(RoomObjectVariableEnum.ROOM_LANDSCAPE_TYPE, a),
-          c.processUpdateMessage(
+          (room != null && !s && room.setString(RoomObjectVariableEnum.ROOM_LANDSCAPE_TYPE, a),
+          eventHandler.processUpdateMessage(
             new RoomObjectRoomUpdateMessage(RoomObjectRoomUpdateMessage.ROOM_LANDSCAPE_UPDATE, a),
           )),
         true);
   }
   updateObjectRoomColor(e, t, r, a, s = false) {
-    let o = this.getObjectRoom(e);
-    return o?.getEventHandler() == null
+    let objectRoom = this.getObjectRoom(e);
+    return objectRoom?.getEventHandler() == null
       ? false
-      : (o
+      : (objectRoom
           .getEventHandler()
           ?.processUpdateMessage(
             new RoomObjectRoomColorUpdateMessage(RoomObjectRoomColorUpdateMessage.BACKGROUND_COLOR, t, r, a),
@@ -706,10 +710,10 @@ var RoomEngine = class RoomEngine extends Component {
         true);
   }
   updateObjectRoomVisibilities(e, t, r = true) {
-    let a = this.getObjectRoom(e);
-    return a?.getEventHandler() == null
+    let objectRoom = this.getObjectRoom(e);
+    return objectRoom?.getEventHandler() == null
       ? false
-      : (a
+      : (objectRoom
           .getEventHandler()
           ?.processUpdateMessage(
             new RoomObjectRoomPlaneVisibilityUpdateMessage(
@@ -717,7 +721,7 @@ var RoomEngine = class RoomEngine extends Component {
               t,
             ),
           ),
-        a
+        objectRoom
           .getEventHandler()
           ?.processUpdateMessage(
             new RoomObjectRoomPlaneVisibilityUpdateMessage(
@@ -728,15 +732,15 @@ var RoomEngine = class RoomEngine extends Component {
         true);
   }
   updateObjectRoomPlaneThicknesses(e, t, r) {
-    let a = this.getObjectRoom(e);
-    return a?.getEventHandler() == null
+    let objectRoom = this.getObjectRoom(e);
+    return objectRoom?.getEventHandler() == null
       ? false
-      : (a
+      : (objectRoom
           .getEventHandler()
           ?.processUpdateMessage(
             new RoomObjectRoomPlanePropertyUpdateMessage(RoomObjectRoomPlanePropertyUpdateMessage.WALL_THICKNESS, t),
           ),
-        a
+        objectRoom
           .getEventHandler()
           ?.processUpdateMessage(
             new RoomObjectRoomPlanePropertyUpdateMessage(RoomObjectRoomPlanePropertyUpdateMessage.FLOOR_THICKNESS, r),
@@ -747,12 +751,12 @@ var RoomEngine = class RoomEngine extends Component {
     this.events.dispatchEvent?.(
       new RoomEngineAreaHideStateWidgetEvent(e, t, RoomObjectCategoryEnum.OBJECT_CATEGORY_FURNITURE, r),
     );
-    let f = this.getObjectRoom(e);
-    if (f?.getEventHandler() == null) return false;
+    let objectRoom = this.getObjectRoom(e);
+    if (objectRoom?.getEventHandler() == null) return false;
     let l = r
       ? new RoomObjectRoomFloorHoleUpdateMessage(RoomObjectRoomFloorHoleUpdateMessage.ADD_HOLE, t, a, s, o, d, c)
       : new RoomObjectRoomFloorHoleUpdateMessage(RoomObjectRoomFloorHoleUpdateMessage.REMOVE_HOLE, t);
-    f.getEventHandler()?.processUpdateMessage(l);
+    objectRoom.getEventHandler()?.processUpdateMessage(l);
     return true;
   }
   disposeRoom(e) {
@@ -766,40 +770,40 @@ var RoomEngine = class RoomEngine extends Component {
     }
   }
   setOwnUserId(e, t) {
-    let r = this._roomSessionManager?.getSession(e) ?? null;
-    if (r != null) {
-      r.ownUserRoomId = t;
+    let session = this._roomSessionManager?.getSession(e) ?? null;
+    if (session != null) {
+      session.ownUserRoomId = t;
     }
-    let a = this.getRoomCamera(e);
-    if (a != null) {
-      a.targetId = t;
-      a.targetCategory = RoomObjectCategoryEnum.OBJECT_CATEGORY_USER;
-      a.activateFollowing(this.cameraFollowDuration);
+    let roomCamera = this.getRoomCamera(e);
+    if (roomCamera != null) {
+      roomCamera.targetId = t;
+      roomCamera.targetCategory = RoomObjectCategoryEnum.OBJECT_CATEGORY_USER;
+      roomCamera.activateFollowing(this.cameraFollowDuration);
     }
   }
-  createRoomCanvas(e, t, r, a, s) {
-    let o = this._roomManager?.getRoom(this.getRoomIdentifier(e)) ?? null;
-    if (o == null) return null;
-    let d = o.getRenderer();
+  createRoomCanvas(e, activeRoomActiveCanvas, r, a, s) {
+    let room = this._roomManager?.getRoom(this.getRoomIdentifier(e)) ?? null;
+    if (room == null) return null;
+    let d = room.getRenderer();
     if (d == null) {
       d = this._roomRendererFactory?.createRenderer() ?? null;
     }
     if (d == null) return null;
     d.roomObjectVariableAccurateZ = RoomObjectVariableEnum.OBJECT_ACCURATE_Z_VALUE;
-    o.setRenderer(d);
-    let c = d.createCanvas(t, r, a, s);
-    if (c == null) return null;
-    c.mouseListener = this._roomObjectEventHandler;
-    this._activeRoomActiveCanvas = t;
-    if (c.geometry instanceof RoomGeometry) {
-      c.geometry.z_scale = o.getNumber(RoomVariableEnum.ROOM_Z_SCALE);
+    room.setRenderer(d);
+    let canvas = d.createCanvas(activeRoomActiveCanvas, r, a, s);
+    if (canvas == null) return null;
+    canvas.mouseListener = this._roomObjectEventHandler;
+    this._activeRoomActiveCanvas = activeRoomActiveCanvas;
+    if (canvas.geometry instanceof RoomGeometry) {
+      canvas.geometry.z_scale = room.getNumber(RoomVariableEnum.ROOM_Z_SCALE);
     }
-    if (c.geometry != null) {
-      let b = o.getNumber(RoomObjectVariableEnum.ROOM_DOOR_X);
-      let _ = o.getNumber(RoomObjectVariableEnum.ROOM_DOOR_Y);
-      let u = o.getNumber(RoomObjectVariableEnum.ROOM_DOOR_Z);
-      let p = o.getNumber(RoomObjectVariableEnum.ROOM_DOOR_DIR);
-      let m = new Vector3d(b, _, u);
+    if (canvas.geometry != null) {
+      let number = room.getNumber(RoomObjectVariableEnum.ROOM_DOOR_X);
+      let number2 = room.getNumber(RoomObjectVariableEnum.ROOM_DOOR_Y);
+      let number3 = room.getNumber(RoomObjectVariableEnum.ROOM_DOOR_Z);
+      let p = room.getNumber(RoomObjectVariableEnum.ROOM_DOOR_DIR);
+      let vector3d = new Vector3d(number, number2, number3);
       let v = null;
       if (p === 90) {
         v = new Vector3d(-2e3, 0, 0);
@@ -807,29 +811,29 @@ var RoomEngine = class RoomEngine extends Component {
       if (p === 180) {
         v = new Vector3d(0, -2e3, 0);
       }
-      c.geometry?.setDisplacement(m, v);
+      canvas.geometry?.setDisplacement(vector3d, v);
     }
-    let f = c.displayObject;
-    let l = new FlashSprite();
-    l.name = RoomEngine.OVERLAY_CHILD_NAME;
-    l.mouseEnabled = false;
-    f.addChild(l);
-    return f;
+    let displayObject = canvas.displayObject;
+    let flashSprite = new FlashSprite();
+    flashSprite.name = RoomEngine.OVERLAY_CHILD_NAME;
+    flashSprite.mouseEnabled = false;
+    displayObject.addChild(flashSprite);
+    return displayObject;
   }
   setRoomCanvasScale(e, t, r, a = null, s = null, o = false, d = false, c = false) {
     if (!this.getBoolean("zoom.enabled") && !(d && e === this._r22b91abeb04239)) return;
     if (!d && !o) {
       r = r < 1 ? 0.5 : Math.floor(r);
     }
-    let f = this.getRoomCanvas(e, t);
-    if (f != null) {
+    let roomCanvas = this.getRoomCanvas(e, t);
+    if (roomCanvas != null) {
       this.updateRoomCameras(-1);
       if (o) {
-        f.setFlip(!f.isFlipped, a, s);
+        roomCanvas.setFlip(!roomCanvas.isFlipped, a, s);
       } else {
-        f.setScale(r, a, s, c);
+        roomCanvas.setScale(r, a, s, c);
       }
-      this.syncRoomCameraLocationToCanvasOffset(e, f);
+      this.syncRoomCameraLocationToCanvasOffset(e, roomCanvas);
       this.updateRoomCameras(1);
       this.events.dispatchEvent?.(new RoomEngineEvent(RoomEngineEvent.ROOM_ZOOMED, e));
     }
@@ -856,13 +860,13 @@ var RoomEngine = class RoomEngine extends Component {
     return (this._roomManager?.getRoom(this.getRoomIdentifier(e)) ?? null)?.getRenderer()?.getCanvas(t) ?? null;
   }
   modifyRoomCanvas(e, t, r, a) {
-    let s = this.getRoomCanvas(e, t);
-    return s == null ? false : (s.initialize(r, a), true);
+    let roomCanvas = this.getRoomCanvas(e, t);
+    return roomCanvas == null ? false : (roomCanvas.initialize(r, a), true);
   }
   setRoomCanvasMask(e, t, r) {
-    let a = this.getRoomCanvas(e, t);
-    if (a != null) {
-      a.useMask = r;
+    let roomCanvas = this.getRoomCanvas(e, t);
+    if (roomCanvas != null) {
+      roomCanvas.useMask = r;
     }
   }
   getRoomCanvasGeometry(e, t = -1) {
@@ -873,92 +877,98 @@ var RoomEngine = class RoomEngine extends Component {
   }
   _r443ea5dd7f1101(e) {
     for (let r of this._roomInstanceDataMap?.getValues() ?? []) {
-      let a = r.roomCamera;
-      if (a == null || r.roomId === this._r22b91abeb04239) continue;
-      let s = this.getRoomObject(r.roomId, a.targetId, a.targetCategory);
-      if (s != null && (r.roomId !== this._activeRoomId || !this._isRoomDragging)) {
-        this.updateRoomCamera(r.roomId, 1, s.getLocation() ?? new Vector3d(), e);
+      let roomCamera = r.roomCamera;
+      if (roomCamera == null || r.roomId === this._r22b91abeb04239) continue;
+      let roomObject = this.getRoomObject(r.roomId, roomCamera.targetId, roomCamera.targetCategory);
+      if (roomObject != null && (r.roomId !== this._activeRoomId || !this._isRoomDragging)) {
+        this.updateRoomCamera(r.roomId, 1, roomObject.getLocation() ?? new Vector3d(), e);
       }
     }
   }
-  updateRoomCamera(e, t, r, a) {
+  updateRoomCamera(e, t, vector3d, a) {
     if (e === this._r22b91abeb04239) return;
-    let s = this.getRoomCanvas(e, t);
-    let o = this.getRoomInstanceData(e);
-    if (s == null || o == null || s.scale !== 1 || s.isFlipped) return;
-    let d = s.geometry;
-    let c = o.roomCamera;
-    let f = this.getRoom(e);
-    if (d == null || c == null || f == null) return;
-    let l = Math.floor(r.z) + 1;
-    let b = this.getRoomCanvasRectangle(e, t);
-    if (b == null) return;
-    let _ = Math.round(b.width);
-    let u = Math.round(b.height);
-    let p = this.getActiveRoomBoundingRectangle(t);
-    if (p != null && (p.right < 0 || p.bottom < 0 || p.left >= _ || p.top >= u)) {
-      c.reset();
+    let roomCanvas = this.getRoomCanvas(e, t);
+    let roomInstanceData = this.getRoomInstanceData(e);
+    if (roomCanvas == null || roomInstanceData == null || roomCanvas.scale !== 1 || roomCanvas.isFlipped) return;
+    let geometry = roomCanvas.geometry;
+    let roomCamera = roomInstanceData.roomCamera;
+    let room = this.getRoom(e);
+    if (geometry == null || roomCamera == null || room == null) return;
+    let l = Math.floor(vector3d.z) + 1;
+    let roomCanvasRectangle = this.getRoomCanvasRectangle(e, t);
+    if (roomCanvasRectangle == null) return;
+    let _ = Math.round(roomCanvasRectangle.width);
+    let u = Math.round(roomCanvasRectangle.height);
+    let activeRoomBoundingRectangle = this.getActiveRoomBoundingRectangle(t);
+    if (
+      activeRoomBoundingRectangle != null &&
+      (activeRoomBoundingRectangle.right < 0 ||
+        activeRoomBoundingRectangle.bottom < 0 ||
+        activeRoomBoundingRectangle.left >= _ ||
+        activeRoomBoundingRectangle.top >= u)
+    ) {
+      roomCamera.reset();
     }
     if (
-      c.screenWd === _ &&
-      c.screenHt === u &&
-      c.scale === d.scale &&
-      c.geometryUpdateId === d.updateId &&
-      Vector3d.isEqual(r, c.targetObjectLoc) &&
-      !c.isMoving
+      roomCamera.screenWd === _ &&
+      roomCamera.screenHt === u &&
+      roomCamera.scale === geometry.scale &&
+      roomCamera.geometryUpdateId === geometry.updateId &&
+      Vector3d.isEqual(vector3d, roomCamera.targetObjectLoc) &&
+      !roomCamera.isMoving
     ) {
-      c.limitedLocationX = false;
-      c.limitedLocationY = false;
-      c.centeredLocX = false;
-      c.centeredLocY = false;
+      roomCamera.limitedLocationX = false;
+      roomCamera.limitedLocationY = false;
+      roomCamera.centeredLocX = false;
+      roomCamera.centeredLocY = false;
       return;
     }
-    c.targetObjectLoc = r;
-    let m = new Vector3d();
-    m.assign(r);
-    m.x = Math.round(m.x);
-    m.y = Math.round(m.y);
-    let v = f.getNumber(RoomVariableEnum.ROOM_MIN_X) - 0.5;
-    let w = f.getNumber(RoomVariableEnum.ROOM_MIN_Y) - 0.5;
-    let I = f.getNumber(RoomVariableEnum.ROOM_MAX_X) + 0.5;
-    let C = f.getNumber(RoomVariableEnum.ROOM_MAX_Y) + 0.5;
+    roomCamera.targetObjectLoc = vector3d;
+    let vector3d2 = new Vector3d();
+    vector3d2.assign(vector3d);
+    vector3d2.x = Math.round(vector3d2.x);
+    vector3d2.y = Math.round(vector3d2.y);
+    let v = room.getNumber(RoomVariableEnum.ROOM_MIN_X) - 0.5;
+    let w = room.getNumber(RoomVariableEnum.ROOM_MIN_Y) - 0.5;
+    let I = room.getNumber(RoomVariableEnum.ROOM_MAX_X) + 0.5;
+    let C = room.getNumber(RoomVariableEnum.ROOM_MAX_Y) + 0.5;
     let W = Math.round((v + I) / 2);
     let T = Math.round((w + C) / 2);
-    let k = new FlashPoint(m.x - W, m.y - T);
-    let S = d.scale / Math.sqrt(2);
+    let k = new FlashPoint(vector3d2.x - W, vector3d2.y - T);
+    let S = geometry.scale / Math.sqrt(2);
     let V = S / 2;
-    let z = new FlashMatrix();
-    z.rotate((-(d.direction.x + 90) / 180) * Math.PI);
-    k = this.transformPoint(z, k);
+    let flashMatrix = new FlashMatrix();
+    flashMatrix.rotate((-(geometry.direction.x + 90) / 180) * Math.PI);
+    k = this.transformPoint(flashMatrix, k);
     k.y *= V / S;
-    let X = b.width / 2 / S - 1;
-    let Y = b.height / 2 / V - 1;
+    let X = roomCanvasRectangle.width / 2 / S - 1;
+    let Y = roomCanvasRectangle.height / 2 / V - 1;
     let te = 0;
     let J = 0;
     let ce = 0;
     let Ue = 0;
-    let me = d.getScreenPoint(new Vector3d(W, T, 2));
-    if (me == null) return;
-    me.x += Math.round(b.width / 2);
-    me.y += Math.round(b.height / 2);
-    if (p == null) {
-      d.adjustLocation(new Vector3d(0, 0), 25);
+    let screenPoint = geometry.getScreenPoint(new Vector3d(W, T, 2));
+    if (screenPoint == null) return;
+    screenPoint.x += Math.round(roomCanvasRectangle.width / 2);
+    screenPoint.y += Math.round(roomCanvasRectangle.height / 2);
+    if (activeRoomBoundingRectangle == null) {
+      geometry.adjustLocation(new Vector3d(0, 0), 25);
       return;
     }
-    p.offset(-s.screenOffsetX, -s.screenOffsetY);
-    if (p.width <= 1 || p.height <= 1) {
-      d.adjustLocation(new Vector3d(-30, -30), 25);
+    activeRoomBoundingRectangle.offset(-roomCanvas.screenOffsetX, -roomCanvas.screenOffsetY);
+    if (activeRoomBoundingRectangle.width <= 1 || activeRoomBoundingRectangle.height <= 1) {
+      geometry.adjustLocation(new Vector3d(-30, -30), 25);
       return;
     }
-    te = (p.left - me.x - d.scale * 0.25) / S;
-    ce = (p.right - me.x + d.scale * 0.25) / S;
-    J = (p.top - me.y - d.scale * 0.5) / V;
-    Ue = (p.bottom - me.y + d.scale * 0.5) / V;
+    te = (activeRoomBoundingRectangle.left - screenPoint.x - geometry.scale * 0.25) / S;
+    ce = (activeRoomBoundingRectangle.right - screenPoint.x + geometry.scale * 0.25) / S;
+    J = (activeRoomBoundingRectangle.top - screenPoint.y - geometry.scale * 0.5) / V;
+    Ue = (activeRoomBoundingRectangle.bottom - screenPoint.y + geometry.scale * 0.5) / V;
     let Ye = false;
     let Ct = false;
     let q = false;
     let pe = false;
-    if (Math.round((ce - te) * S) < b.width) {
+    if (Math.round((ce - te) * S) < roomCanvasRectangle.width) {
       l = 2;
       k.x = (ce + te) / 2;
       q = true;
@@ -972,7 +982,7 @@ var RoomEngine = class RoomEngine extends Component {
         Ye = true;
       }
     }
-    if (Math.round((Ue - J) * V) < b.height) {
+    if (Math.round((Ue - J) * V) < roomCanvasRectangle.height) {
       l = 2;
       k.y = (Ue + J) / 2;
       pe = true;
@@ -989,7 +999,7 @@ var RoomEngine = class RoomEngine extends Component {
         k.y /= V / S;
       }
     }
-    k = this.transformPoint(this.invertMatrix(z), k);
+    k = this.transformPoint(this.invertMatrix(flashMatrix), k);
     k.x += W;
     k.y += T;
     let Ae = 0.35;
@@ -1004,99 +1014,101 @@ var RoomEngine = class RoomEngine extends Component {
     if (wr * u > 150) {
       wr = 150 / u;
     }
-    if (c.limitedLocationX && c.screenWd === _ && c.screenHt === u) {
+    if (roomCamera.limitedLocationX && roomCamera.screenWd === _ && roomCamera.screenHt === u) {
       pr = 0;
     }
-    if (c.limitedLocationY && c.screenWd === _ && c.screenHt === u) {
+    if (roomCamera.limitedLocationY && roomCamera.screenWd === _ && roomCamera.screenHt === u) {
       Ae = 0;
       wr = 0;
     }
-    b.right *= 1 - pr * 2;
-    b.bottom *= 1 - (Ae + wr);
-    if (b.right < 10) {
-      b.right = 10;
+    roomCanvasRectangle.right *= 1 - pr * 2;
+    roomCanvasRectangle.bottom *= 1 - (Ae + wr);
+    if (roomCanvasRectangle.right < 10) {
+      roomCanvasRectangle.right = 10;
     }
-    if (b.bottom < 10) {
-      b.bottom = 10;
+    if (roomCanvasRectangle.bottom < 10) {
+      roomCanvasRectangle.bottom = 10;
     }
     if (Ae + wr > 0) {
-      b.offset(-b.width / 2, -b.height * (wr / (Ae + wr)));
+      roomCanvasRectangle.offset(-roomCanvasRectangle.width / 2, -roomCanvasRectangle.height * (wr / (Ae + wr)));
     } else {
-      b.offset(-b.width / 2, -b.height / 2);
+      roomCanvasRectangle.offset(-roomCanvasRectangle.width / 2, -roomCanvasRectangle.height / 2);
     }
-    let na = d.getScreenPoint(m);
-    if (na == null) return;
-    na.x += s.screenOffsetX;
-    na.y += s.screenOffsetY;
-    m.z = l;
-    m.x = Math.round(k.x * 2) / 2;
-    m.y = Math.round(k.y * 2) / 2;
-    if (c.location == null) {
-      d.location = m;
+    let screenPoint2 = geometry.getScreenPoint(vector3d2);
+    if (screenPoint2 == null) return;
+    screenPoint2.x += roomCanvas.screenOffsetX;
+    screenPoint2.y += roomCanvas.screenOffsetY;
+    vector3d2.z = l;
+    vector3d2.x = Math.round(k.x * 2) / 2;
+    vector3d2.y = Math.round(k.y * 2) / 2;
+    if (roomCamera.location == null) {
+      geometry.location = vector3d2;
       if (this.useOffsetScrolling) {
-        c.initializeLocation(new Vector3d());
+        roomCamera.initializeLocation(new Vector3d());
       } else {
-        c.initializeLocation(m);
+        roomCamera.initializeLocation(vector3d2);
       }
     }
-    let Ws = d.getScreenPoint(m);
-    let Bo = new Vector3d();
-    if (Ws != null) {
-      Bo.x = Ws.x;
-      Bo.y = Ws.y;
+    let screenPoint3 = geometry.getScreenPoint(vector3d2);
+    let vector3d3 = new Vector3d();
+    if (screenPoint3 != null) {
+      vector3d3.x = screenPoint3.x;
+      vector3d3.y = screenPoint3.y;
     }
     if (
-      ((na.x < b.left || na.x > b.right) && !c.centeredLocX) ||
-      ((na.y < b.top || na.y > b.bottom) && !c.centeredLocY) ||
-      (q && !c.centeredLocX && c.screenWd !== _) ||
-      (pe && !c.centeredLocY && c.screenHt !== u) ||
-      c.roomWd !== p.width ||
-      c.roomHt !== p.height ||
-      c.screenWd !== _ ||
-      c.screenHt !== u
+      ((screenPoint2.x < roomCanvasRectangle.left || screenPoint2.x > roomCanvasRectangle.right) &&
+        !roomCamera.centeredLocX) ||
+      ((screenPoint2.y < roomCanvasRectangle.top || screenPoint2.y > roomCanvasRectangle.bottom) &&
+        !roomCamera.centeredLocY) ||
+      (q && !roomCamera.centeredLocX && roomCamera.screenWd !== _) ||
+      (pe && !roomCamera.centeredLocY && roomCamera.screenHt !== u) ||
+      roomCamera.roomWd !== activeRoomBoundingRectangle.width ||
+      roomCamera.roomHt !== activeRoomBoundingRectangle.height ||
+      roomCamera.screenWd !== _ ||
+      roomCamera.screenHt !== u
     ) {
-      c.limitedLocationX = Ye;
-      c.limitedLocationY = Ct;
-      c.target = this.useOffsetScrolling ? Bo : m;
+      roomCamera.limitedLocationX = Ye;
+      roomCamera.limitedLocationY = Ct;
+      roomCamera.target = this.useOffsetScrolling ? vector3d3 : vector3d2;
     } else {
       if (!Ye) {
-        c.limitedLocationX = false;
+        roomCamera.limitedLocationX = false;
       }
       if (!Ct) {
-        c.limitedLocationY = false;
+        roomCamera.limitedLocationY = false;
       }
     }
-    c.centeredLocX = q;
-    c.centeredLocY = pe;
-    c.screenWd = _;
-    c.screenHt = u;
-    c.scale = d.scale;
-    c.geometryUpdateId = d.updateId;
-    c.roomWd = p.width;
-    c.roomHt = p.height;
+    roomCamera.centeredLocX = q;
+    roomCamera.centeredLocY = pe;
+    roomCamera.screenWd = _;
+    roomCamera.screenHt = u;
+    roomCamera.scale = geometry.scale;
+    roomCamera.geometryUpdateId = geometry.updateId;
+    roomCamera.roomWd = activeRoomBoundingRectangle.width;
+    roomCamera.roomHt = activeRoomBoundingRectangle.height;
     if (!this._sessionDataManager?.isRoomCameraFollowDisabled) {
-      c.update(a, this.useOffsetScrolling ? 8 : 0.5);
+      roomCamera.update(a, this.useOffsetScrolling ? 8 : 0.5);
     }
     if (this.useOffsetScrolling) {
-      s.screenOffsetX = -c.location.x;
-      s.screenOffsetY = -c.location.y;
+      roomCanvas.screenOffsetX = -roomCamera.location.x;
+      roomCanvas.screenOffsetY = -roomCamera.location.y;
     } else {
-      d.adjustLocation(c.location, 25);
+      geometry.adjustLocation(roomCamera.location, 25);
     }
   }
   getRoomCanvasRectangle(e, t) {
-    let r = this.getRoomCanvas(e, t);
-    return r != null ? new FlashRectangle(0, 0, r.width, r.height) : null;
+    let roomCanvas = this.getRoomCanvas(e, t);
+    return roomCanvas != null ? new FlashRectangle(0, 0, roomCanvas.width, roomCanvas.height) : null;
   }
   getRoomCanvasScreenOffset(e, t = -1) {
-    let r = this.getRoomCanvas(e, t === -1 ? this._activeRoomActiveCanvas : t);
-    return r != null ? new FlashPoint(r.screenOffsetX, r.screenOffsetY) : null;
+    let roomCanvas = this.getRoomCanvas(e, t === -1 ? this._activeRoomActiveCanvas : t);
+    return roomCanvas != null ? new FlashPoint(roomCanvas.screenOffsetX, roomCanvas.screenOffsetY) : null;
   }
   setRoomCanvasScreenOffset(e, t, r) {
-    let a = this.getRoomCanvas(e, t);
-    return a == null ? false : ((a.screenOffsetX = r.x), (a.screenOffsetY = r.y), true);
+    let roomCanvas = this.getRoomCanvas(e, t);
+    return roomCanvas == null ? false : ((roomCanvas.screenOffsetX = r.x), (roomCanvas.screenOffsetY = r.y), true);
   }
-  handleRoomDragging(e, t, r, a, s, o, d) {
+  handleRoomDragging(roomRenderingCanvas, t, r, a, s, o, d) {
     if (this._isGameMode || this._rcd3705bdcee63e) return false;
     if (this._areaSelectionManager?.areaSelectionState === RoomAreaSelectionManager.SELECTING) {
       this._isRoomDragging = false;
@@ -1114,27 +1126,35 @@ var RoomEngine = class RoomEngine extends Component {
       }
     } else if (a === FlashMouseEvent.MOUSE_UP) {
       if (this._isRoomDragging && ((this._isRoomDragging = false), this._roomDragStarted)) {
-        let l = this.getRoomInstanceData(this._activeRoomId)?.roomCamera;
-        if (l != null) {
+        let roomCamera = this.getRoomInstanceData(this._activeRoomId)?.roomCamera;
+        if (roomCamera != null) {
           if (this.useOffsetScrolling) {
-            if (!l.isMoving) {
-              l.centeredLocX = false;
-              l.centeredLocY = false;
+            if (!roomCamera.isMoving) {
+              roomCamera.centeredLocX = false;
+              roomCamera.centeredLocY = false;
             }
-            let b = this.getCanvasTransformScale(e);
-            let _ = e.isFlipped ? -e.width : e.width;
-            let u = e.isFlipped ? -e.height : e.height;
+            let canvasTransformScale = this.getCanvasTransformScale(roomRenderingCanvas);
+            let _ = roomRenderingCanvas.isFlipped ? -roomRenderingCanvas.width : roomRenderingCanvas.width;
+            let u = roomRenderingCanvas.isFlipped ? -roomRenderingCanvas.height : roomRenderingCanvas.height;
             let p = this._r1b909d374eebb5 === this._activeRoomId ? this._rbf2e031d928b45 : null;
-            l.resetLocation(
+            roomCamera.resetLocation(
               new Vector3d(
-                -this.normalizeScreenOffsetForScale(e.screenOffsetX - (p?.x ?? 0), _, b),
-                -this.normalizeScreenOffsetForScale(e.screenOffsetY - (p?.y ?? 0), u, b),
+                -this.normalizeScreenOffsetForScale(
+                  roomRenderingCanvas.screenOffsetX - (p?.x ?? 0),
+                  _,
+                  canvasTransformScale,
+                ),
+                -this.normalizeScreenOffsetForScale(
+                  roomRenderingCanvas.screenOffsetY - (p?.y ?? 0),
+                  u,
+                  canvasTransformScale,
+                ),
                 0,
               ),
             );
           }
           if (this._roomDraggingAlwaysCenters) {
-            l.reset();
+            roomCamera.reset();
           }
         }
         this.events.dispatchEvent?.(
@@ -1161,8 +1181,8 @@ var RoomEngine = class RoomEngine extends Component {
           f = 0;
         }
         if (c !== 0 || f !== 0) {
-          e.screenOffsetX += c;
-          e.screenOffsetY += f;
+          roomRenderingCanvas.screenOffsetX += c;
+          roomRenderingCanvas.screenOffsetY += f;
           if (!this._roomDragStarted) {
             this.events.dispatchEvent?.(
               new RoomEngineDragWithMouseEvent(RoomEngineDragWithMouseEvent.DRAG_START, this._activeRoomId),
@@ -1185,19 +1205,27 @@ var RoomEngine = class RoomEngine extends Component {
     let s = t / r / 2;
     return s - (s - e) / r;
   }
-  syncRoomCameraLocationToCanvasOffset(e, t) {
-    if (!this.useOffsetScrolling || t == null || t.isFlipped) return;
-    let a = this.getRoomInstanceData(e)?.roomCamera;
-    a?.resetLocation(
+  syncRoomCameraLocationToCanvasOffset(e, roomRenderingCanvas) {
+    if (!this.useOffsetScrolling || roomRenderingCanvas == null || roomRenderingCanvas.isFlipped) return;
+    let roomCamera = this.getRoomInstanceData(e)?.roomCamera;
+    roomCamera?.resetLocation(
       new Vector3d(
-        -this.normalizeScreenOffsetForScale(t.screenOffsetX, t.width, t.scale),
-        -this.normalizeScreenOffsetForScale(t.screenOffsetY, t.height, t.scale),
+        -this.normalizeScreenOffsetForScale(
+          roomRenderingCanvas.screenOffsetX,
+          roomRenderingCanvas.width,
+          roomRenderingCanvas.scale,
+        ),
+        -this.normalizeScreenOffsetForScale(
+          roomRenderingCanvas.screenOffsetY,
+          roomRenderingCanvas.height,
+          roomRenderingCanvas.scale,
+        ),
         0,
       ),
     );
   }
-  getCanvasTransformScale(e) {
-    return e.isFlipped ? -e.scale : e.scale;
+  getCanvasTransformScale(roomRenderingCanvas) {
+    return roomRenderingCanvas.isFlipped ? -roomRenderingCanvas.scale : roomRenderingCanvas.scale;
   }
   updateVariableFxConfigs(e, t) {
     this._roomManager.updateVariableFxConfigs(this.getRoomIdentifier(e), t);
@@ -1211,25 +1239,46 @@ var RoomEngine = class RoomEngine extends Component {
   removeVariableFxStatuses(e, t) {
     for (let r of t) this.removeVariableFxStatus(e, r);
   }
-  updateVariableFxStatus(e, t) {
-    let r = t.isUserEntity
+  updateVariableFxStatus(e, variableFxStatusUpdateData) {
+    let r = variableFxStatusUpdateData.isUserEntity
       ? RoomObjectCategoryEnum.OBJECT_CATEGORY_USER
       : RoomObjectCategoryEnum.OBJECT_CATEGORY_FURNITURE;
-    let a = this.getReadyRoomObject(e, t.entityId, r);
-    if (a == null) {
-      this.bufferVariableFxStatus(e, t.entityId, r, t);
+    let readyRoomObject = this.getReadyRoomObject(e, variableFxStatusUpdateData.entityId, r);
+    if (readyRoomObject == null) {
+      this.bufferVariableFxStatus(e, variableFxStatusUpdateData.entityId, r, variableFxStatusUpdateData);
       return;
     }
-    this.removeBufferedVariableFxStatus(e, t.entityId, r, t.statusKey);
-    RoomEngine.applyVariableFxStatus(a, t, t.isInitialize);
+    this.removeBufferedVariableFxStatus(
+      e,
+      variableFxStatusUpdateData.entityId,
+      r,
+      variableFxStatusUpdateData.statusKey,
+    );
+    RoomEngine.applyVariableFxStatus(
+      readyRoomObject,
+      variableFxStatusUpdateData,
+      variableFxStatusUpdateData.isInitialize,
+    );
   }
-  removeVariableFxStatus(e, t) {
-    let r = t.isUserEntity
+  removeVariableFxStatus(e, variableFxStatusRemoveData) {
+    let r = variableFxStatusRemoveData.isUserEntity
       ? RoomObjectCategoryEnum.OBJECT_CATEGORY_USER
       : RoomObjectCategoryEnum.OBJECT_CATEGORY_FURNITURE;
-    this.removeBufferedVariableFxStatus(e, t.entityId, r, t.configId + "|" + t.variableId);
-    let a = this.getReadyRoomObject(e, t.entityId, r);
-    a?.getEventHandler().processUpdateMessage(new RoomObjectVariableFxStatusRemoveMessage(t.configId, t.variableId));
+    this.removeBufferedVariableFxStatus(
+      e,
+      variableFxStatusRemoveData.entityId,
+      r,
+      variableFxStatusRemoveData.configId + "|" + variableFxStatusRemoveData.variableId,
+    );
+    let readyRoomObject = this.getReadyRoomObject(e, variableFxStatusRemoveData.entityId, r);
+    readyRoomObject
+      ?.getEventHandler()
+      .processUpdateMessage(
+        new RoomObjectVariableFxStatusRemoveMessage(
+          variableFxStatusRemoveData.configId,
+          variableFxStatusRemoveData.variableId,
+        ),
+      );
   }
   updateWiredFurniTransparency(e, t, r, a, s) {
     for (let o of t) this.applyOrBufferWiredFurniTransparency(e, o, new WiredFurnitureTransparencyData(r, a, s), false);
@@ -1253,44 +1302,75 @@ var RoomEngine = class RoomEngine extends Component {
         true,
       );
   }
-  applyOrBufferWiredFurniTransparency(e, t, r, a) {
-    let s = RoomEngine.getWiredFurniCategory(t);
-    let o = RoomEngine.getWiredFurniObjectId(t);
-    let d = this.getReadyRoomObject(e, o, s);
-    if (d == null) {
-      this._bufferedRoomObjectModelDataManager.setData(e, o, s, BufferedRoomObjectModelDataType.WIRED_TRANSPARENCY, r);
+  applyOrBufferWiredFurniTransparency(e, t, wiredFurnitureTransparencyData, a) {
+    let wiredFurniCategory = RoomEngine.getWiredFurniCategory(t);
+    let wiredFurniObjectId = RoomEngine.getWiredFurniObjectId(t);
+    let readyRoomObject = this.getReadyRoomObject(e, wiredFurniObjectId, wiredFurniCategory);
+    if (readyRoomObject == null) {
+      this._bufferedRoomObjectModelDataManager.setData(
+        e,
+        wiredFurniObjectId,
+        wiredFurniCategory,
+        BufferedRoomObjectModelDataType.WIRED_TRANSPARENCY,
+        wiredFurnitureTransparencyData,
+      );
       return;
     }
-    this._bufferedRoomObjectModelDataManager.removeData(e, o, s, BufferedRoomObjectModelDataType.WIRED_TRANSPARENCY);
-    this.applyWiredFurniTransparency(d, r, a);
-  }
-  applyWiredFurniTransparency(e, t, r) {
-    e.getEventHandler().processUpdateMessage(
-      new RoomObjectFurnitureTransparencyUpdateMessage(t.transparency, t.allowClickThrough, t.easingMode, r),
+    this._bufferedRoomObjectModelDataManager.removeData(
+      e,
+      wiredFurniObjectId,
+      wiredFurniCategory,
+      BufferedRoomObjectModelDataType.WIRED_TRANSPARENCY,
     );
+    this.applyWiredFurniTransparency(readyRoomObject, wiredFurnitureTransparencyData, a);
   }
-  applyOrBufferWiredFurniHighlight(e, t, r, a) {
-    let s = RoomEngine.getWiredFurniCategory(t);
-    let o = RoomEngine.getWiredFurniObjectId(t);
-    let d = this.getReadyRoomObject(e, o, s);
-    if (d == null) {
-      this._bufferedRoomObjectModelDataManager.setData(e, o, s, BufferedRoomObjectModelDataType.WIRED_HIGHLIGHT, r);
+  applyWiredFurniTransparency(roomObjectController, wiredFurnitureTransparencyData, r) {
+    roomObjectController
+      .getEventHandler()
+      .processUpdateMessage(
+        new RoomObjectFurnitureTransparencyUpdateMessage(
+          wiredFurnitureTransparencyData.transparency,
+          wiredFurnitureTransparencyData.allowClickThrough,
+          wiredFurnitureTransparencyData.easingMode,
+          r,
+        ),
+      );
+  }
+  applyOrBufferWiredFurniHighlight(e, t, wiredFurnitureHighlightData, a) {
+    let wiredFurniCategory = RoomEngine.getWiredFurniCategory(t);
+    let wiredFurniObjectId = RoomEngine.getWiredFurniObjectId(t);
+    let readyRoomObject = this.getReadyRoomObject(e, wiredFurniObjectId, wiredFurniCategory);
+    if (readyRoomObject == null) {
+      this._bufferedRoomObjectModelDataManager.setData(
+        e,
+        wiredFurniObjectId,
+        wiredFurniCategory,
+        BufferedRoomObjectModelDataType.WIRED_HIGHLIGHT,
+        wiredFurnitureHighlightData,
+      );
       return;
     }
-    this._bufferedRoomObjectModelDataManager.removeData(e, o, s, BufferedRoomObjectModelDataType.WIRED_HIGHLIGHT);
-    this.applyWiredFurniHighlight(d, r, a);
-  }
-  applyWiredFurniHighlight(e, t, r) {
-    e.getEventHandler().processUpdateMessage(
-      new RoomObjectFurnitureHighlightUpdateMessage(
-        t.highlightType,
-        t.strength,
-        t.color,
-        t.animationMode,
-        t.easingMode,
-        r,
-      ),
+    this._bufferedRoomObjectModelDataManager.removeData(
+      e,
+      wiredFurniObjectId,
+      wiredFurniCategory,
+      BufferedRoomObjectModelDataType.WIRED_HIGHLIGHT,
     );
+    this.applyWiredFurniHighlight(readyRoomObject, wiredFurnitureHighlightData, a);
+  }
+  applyWiredFurniHighlight(roomObjectController, wiredFurnitureHighlightData, r) {
+    roomObjectController
+      .getEventHandler()
+      .processUpdateMessage(
+        new RoomObjectFurnitureHighlightUpdateMessage(
+          wiredFurnitureHighlightData.highlightType,
+          wiredFurnitureHighlightData.strength,
+          wiredFurnitureHighlightData.color,
+          wiredFurnitureHighlightData.animationMode,
+          wiredFurnitureHighlightData.easingMode,
+          r,
+        ),
+      );
   }
   updateWiredUserTransparency(e, t, r, a, s) {
     for (let o of t) this.applyOrBufferWiredUserTransparency(e, o, new WiredFurnitureTransparencyData(r, a, s), false);
@@ -1314,25 +1394,47 @@ var RoomEngine = class RoomEngine extends Component {
         true,
       );
   }
-  applyOrBufferWiredUserTransparency(e, t, r, a) {
-    let s = RoomObjectCategoryEnum.OBJECT_CATEGORY_USER;
-    let o = this.getReadyRoomObject(e, t, s);
-    if (o == null) {
-      this._bufferedRoomObjectModelDataManager.setData(e, t, s, BufferedRoomObjectModelDataType.WIRED_TRANSPARENCY, r);
+  applyOrBufferWiredUserTransparency(e, t, wiredFurnitureTransparencyData, a) {
+    let OBJECT_CATEGORY_USER = RoomObjectCategoryEnum.OBJECT_CATEGORY_USER;
+    let readyRoomObject = this.getReadyRoomObject(e, t, OBJECT_CATEGORY_USER);
+    if (readyRoomObject == null) {
+      this._bufferedRoomObjectModelDataManager.setData(
+        e,
+        t,
+        OBJECT_CATEGORY_USER,
+        BufferedRoomObjectModelDataType.WIRED_TRANSPARENCY,
+        wiredFurnitureTransparencyData,
+      );
       return;
     }
-    this._bufferedRoomObjectModelDataManager.removeData(e, t, s, BufferedRoomObjectModelDataType.WIRED_TRANSPARENCY);
-    this.applyWiredFurniTransparency(o, r, a);
+    this._bufferedRoomObjectModelDataManager.removeData(
+      e,
+      t,
+      OBJECT_CATEGORY_USER,
+      BufferedRoomObjectModelDataType.WIRED_TRANSPARENCY,
+    );
+    this.applyWiredFurniTransparency(readyRoomObject, wiredFurnitureTransparencyData, a);
   }
-  applyOrBufferWiredUserHighlight(e, t, r, a) {
-    let s = RoomObjectCategoryEnum.OBJECT_CATEGORY_USER;
-    let o = this.getReadyRoomObject(e, t, s);
-    if (o == null) {
-      this._bufferedRoomObjectModelDataManager.setData(e, t, s, BufferedRoomObjectModelDataType.WIRED_HIGHLIGHT, r);
+  applyOrBufferWiredUserHighlight(e, t, wiredFurnitureHighlightData, a) {
+    let OBJECT_CATEGORY_USER = RoomObjectCategoryEnum.OBJECT_CATEGORY_USER;
+    let readyRoomObject = this.getReadyRoomObject(e, t, OBJECT_CATEGORY_USER);
+    if (readyRoomObject == null) {
+      this._bufferedRoomObjectModelDataManager.setData(
+        e,
+        t,
+        OBJECT_CATEGORY_USER,
+        BufferedRoomObjectModelDataType.WIRED_HIGHLIGHT,
+        wiredFurnitureHighlightData,
+      );
       return;
     }
-    this._bufferedRoomObjectModelDataManager.removeData(e, t, s, BufferedRoomObjectModelDataType.WIRED_HIGHLIGHT);
-    this.applyWiredFurniHighlight(o, r, a);
+    this._bufferedRoomObjectModelDataManager.removeData(
+      e,
+      t,
+      OBJECT_CATEGORY_USER,
+      BufferedRoomObjectModelDataType.WIRED_HIGHLIGHT,
+    );
+    this.applyWiredFurniHighlight(readyRoomObject, wiredFurnitureHighlightData, a);
   }
   static getWiredFurniCategory(e) {
     return (e | 0) < 0
@@ -1375,98 +1477,116 @@ var RoomEngine = class RoomEngine extends Component {
         RoomObjectCategoryEnum.OBJECT_CATEGORY_FURNITURE,
         BufferedRoomObjectModelDataType.FURNITURE_REGION,
       );
-      let s = this.getReadyRoomObject(e, a, RoomObjectCategoryEnum.OBJECT_CATEGORY_FURNITURE);
-      if (s != null && this.applyFurnitureLabelOrRegion(s, null) === RoomEngine.LABEL_UPDATE_RESULT_LABEL_CHANGED) {
+      let readyRoomObject = this.getReadyRoomObject(e, a, RoomObjectCategoryEnum.OBJECT_CATEGORY_FURNITURE);
+      if (
+        readyRoomObject != null &&
+        this.applyFurnitureLabelOrRegion(readyRoomObject, null) === RoomEngine.LABEL_UPDATE_RESULT_LABEL_CHANGED
+      ) {
         this.dispatchFurnitureLabelUpdated(e, a);
       }
     }
   }
-  applyOrBufferFurnitureLabelOrRegion(e, t) {
+  applyOrBufferFurnitureLabelOrRegion(e, furnitureLabelData) {
     let r =
-      t instanceof FurnitureRegionData
+      furnitureLabelData instanceof FurnitureRegionData
         ? BufferedRoomObjectModelDataType.FURNITURE_REGION
         : BufferedRoomObjectModelDataType.FURNITURE_LABEL;
     let a =
-      t instanceof FurnitureRegionData
+      furnitureLabelData instanceof FurnitureRegionData
         ? BufferedRoomObjectModelDataType.FURNITURE_LABEL
         : BufferedRoomObjectModelDataType.FURNITURE_REGION;
     this._bufferedRoomObjectModelDataManager.removeData(
       e,
-      t.furnitureId,
+      furnitureLabelData.furnitureId,
       RoomObjectCategoryEnum.OBJECT_CATEGORY_FURNITURE,
       a,
     );
-    let s = this.getReadyRoomObject(e, t.furnitureId, RoomObjectCategoryEnum.OBJECT_CATEGORY_FURNITURE);
-    return s == null
+    let readyRoomObject = this.getReadyRoomObject(
+      e,
+      furnitureLabelData.furnitureId,
+      RoomObjectCategoryEnum.OBJECT_CATEGORY_FURNITURE,
+    );
+    return readyRoomObject == null
       ? (this._bufferedRoomObjectModelDataManager.setData(
           e,
-          t.furnitureId,
+          furnitureLabelData.furnitureId,
           RoomObjectCategoryEnum.OBJECT_CATEGORY_FURNITURE,
           r,
-          t,
+          furnitureLabelData,
         ),
         RoomEngine.LABEL_UPDATE_RESULT_NONE)
       : (this._bufferedRoomObjectModelDataManager.removeData(
           e,
-          t.furnitureId,
+          furnitureLabelData.furnitureId,
           RoomObjectCategoryEnum.OBJECT_CATEGORY_FURNITURE,
           r,
         ),
-        this.applyFurnitureLabelOrRegion(s, t));
+        this.applyFurnitureLabelOrRegion(readyRoomObject, furnitureLabelData));
   }
-  applyFurnitureLabelOrRegion(e, t) {
-    let r = this._roomContentLoader.getLogicType(e.getType());
-    let a = e.getModel();
+  applyFurnitureLabelOrRegion(roomObjectController, furnitureLabelData) {
+    let logicType = this._roomContentLoader.getLogicType(roomObjectController.getType());
+    let model = roomObjectController.getModel();
     let s = TypeCast.as({
-      value: a.getObject(RoomObjectVariableEnum.FURNITURE_LABEL_DATA),
+      value: model.getObject(RoomObjectVariableEnum.FURNITURE_LABEL_DATA),
       classType: FurnitureLabelData,
     });
     let o = TypeCast.as({
-      value: a.getObject(RoomObjectVariableEnum.FURNITURE_REGION_DATA),
+      value: model.getObject(RoomObjectVariableEnum.FURNITURE_REGION_DATA),
       classType: FurnitureRegionData,
     });
-    if (t instanceof FurnitureRegionData) {
-      if (r !== RoomObjectLogicEnum.FURNITURE_REGION)
-        return r === RoomObjectLogicEnum.FURNITURE_LABEL && s != null
-          ? (e.getEventHandler().processUpdateMessage(new RoomObjectFurnitureLabelUpdateMessage(null)),
+    if (furnitureLabelData instanceof FurnitureRegionData) {
+      if (logicType !== RoomObjectLogicEnum.FURNITURE_REGION)
+        return logicType === RoomObjectLogicEnum.FURNITURE_LABEL && s != null
+          ? (roomObjectController
+              .getEventHandler()
+              .processUpdateMessage(new RoomObjectFurnitureLabelUpdateMessage(null)),
             RoomEngine.LABEL_UPDATE_RESULT_LABEL_CHANGED)
           : RoomEngine.LABEL_UPDATE_RESULT_NONE;
-      if (o == null || !o.equals(t)) {
-        e.getEventHandler().processUpdateMessage(
-          new RoomObjectFurnitureRegionUpdateMessage(
-            t.title,
-            t.description,
-            t.xOffset,
-            t.yOffset,
-            t.minWidth,
-            t.minHeight,
-            t.color,
-            t.areas,
-          ),
-        );
+      if (o == null || !o.equals(furnitureLabelData)) {
+        roomObjectController
+          .getEventHandler()
+          .processUpdateMessage(
+            new RoomObjectFurnitureRegionUpdateMessage(
+              furnitureLabelData.title,
+              furnitureLabelData.description,
+              furnitureLabelData.xOffset,
+              furnitureLabelData.yOffset,
+              furnitureLabelData.minWidth,
+              furnitureLabelData.minHeight,
+              furnitureLabelData.color,
+              furnitureLabelData.areas,
+            ),
+          );
       }
     } else {
-      if (t != null)
-        return r !== RoomObjectLogicEnum.FURNITURE_LABEL
-          ? (r === RoomObjectLogicEnum.FURNITURE_REGION &&
+      if (furnitureLabelData != null)
+        return logicType !== RoomObjectLogicEnum.FURNITURE_LABEL
+          ? (logicType === RoomObjectLogicEnum.FURNITURE_REGION &&
               o != null &&
-              e.getEventHandler().processUpdateMessage(new RoomObjectFurnitureRegionUpdateMessage(null)),
+              roomObjectController
+                .getEventHandler()
+                .processUpdateMessage(new RoomObjectFurnitureRegionUpdateMessage(null)),
             RoomEngine.LABEL_UPDATE_RESULT_APPLIED)
-          : s == null || !s.equals(t)
-            ? (e
+          : s == null || !s.equals(furnitureLabelData)
+            ? (roomObjectController
                 .getEventHandler()
                 .processUpdateMessage(
-                  new RoomObjectFurnitureLabelUpdateMessage(t.text, t.bubbleColor, t.visibility, t.alwaysOpen),
+                  new RoomObjectFurnitureLabelUpdateMessage(
+                    furnitureLabelData.text,
+                    furnitureLabelData.bubbleColor,
+                    furnitureLabelData.visibility,
+                    furnitureLabelData.alwaysOpen,
+                  ),
                 ),
               RoomEngine.LABEL_UPDATE_RESULT_LABEL_CHANGED)
             : RoomEngine.LABEL_UPDATE_RESULT_APPLIED;
-      if (r === RoomObjectLogicEnum.FURNITURE_LABEL) {
+      if (logicType === RoomObjectLogicEnum.FURNITURE_LABEL) {
         if (s != null) {
-          e.getEventHandler().processUpdateMessage(new RoomObjectFurnitureLabelUpdateMessage(null));
+          roomObjectController.getEventHandler().processUpdateMessage(new RoomObjectFurnitureLabelUpdateMessage(null));
           return RoomEngine.LABEL_UPDATE_RESULT_LABEL_CHANGED;
         }
-      } else if (r === RoomObjectLogicEnum.FURNITURE_REGION && o != null) {
-        e.getEventHandler().processUpdateMessage(new RoomObjectFurnitureRegionUpdateMessage(null));
+      } else if (logicType === RoomObjectLogicEnum.FURNITURE_REGION && o != null) {
+        roomObjectController.getEventHandler().processUpdateMessage(new RoomObjectFurnitureRegionUpdateMessage(null));
       }
     }
     return RoomEngine.LABEL_UPDATE_RESULT_NONE;
@@ -1476,7 +1596,7 @@ var RoomEngine = class RoomEngine extends Component {
       new RoomEngineFurnitureLabelEvent(RoomEngineFurnitureLabelEvent.FURNITURE_LABEL_UPDATED, e, t),
     );
   }
-  bufferVariableFxStatus(e, t, r, a) {
+  bufferVariableFxStatus(e, t, r, variableFxStatusUpdateData) {
     let s = TypeCast.as({
       value: this._bufferedRoomObjectModelDataManager.getData(
         e,
@@ -1490,10 +1610,10 @@ var RoomEngine = class RoomEngine extends Component {
       s = new HabboMap();
       this._bufferedRoomObjectModelDataManager.setData(e, t, r, BufferedRoomObjectModelDataType.VARIABLE_FX_STATUS, s);
     }
-    if (s.hasKey(a.statusKey)) {
-      s.replace(a.statusKey, a.clone());
+    if (s.hasKey(variableFxStatusUpdateData.statusKey)) {
+      s.replace(variableFxStatusUpdateData.statusKey, variableFxStatusUpdateData.clone());
     } else {
-      s.add(a.statusKey, a.clone());
+      s.add(variableFxStatusUpdateData.statusKey, variableFxStatusUpdateData.clone());
     }
   }
   removeBufferedVariableFxStatus(e, t, r, a) {
@@ -1519,165 +1639,237 @@ var RoomEngine = class RoomEngine extends Component {
       }
     }
   }
-  static applyVariableFxStatus(e, t, r) {
-    e.getEventHandler().processUpdateMessage(
-      new RoomObjectVariableFxStatusUpdateMessage(
-        t.configId,
-        t.variableId,
-        t.value,
-        t.overrideMinValue,
-        t.overrideMaxValue,
-        t.extra,
-        r,
-      ),
-    );
+  static applyVariableFxStatus(roomObjectController, variableFxStatusUpdateData, r) {
+    roomObjectController
+      .getEventHandler()
+      .processUpdateMessage(
+        new RoomObjectVariableFxStatusUpdateMessage(
+          variableFxStatusUpdateData.configId,
+          variableFxStatusUpdateData.variableId,
+          variableFxStatusUpdateData.value,
+          variableFxStatusUpdateData.overrideMinValue,
+          variableFxStatusUpdateData.overrideMaxValue,
+          variableFxStatusUpdateData.extra,
+          r,
+        ),
+      );
   }
-  captureFurnitureLabelData(e) {
-    if (e.category !== RoomObjectCategoryEnum.OBJECT_CATEGORY_FURNITURE) return;
+  captureFurnitureLabelData(bufferedRoomObjectModelDataEvent) {
+    if (bufferedRoomObjectModelDataEvent.category !== RoomObjectCategoryEnum.OBJECT_CATEGORY_FURNITURE) return;
     let t = TypeCast.as({
-      value: e.roomObject.getModel().getObject(RoomObjectVariableEnum.FURNITURE_LABEL_DATA),
+      value: bufferedRoomObjectModelDataEvent.roomObject
+        .getModel()
+        .getObject(RoomObjectVariableEnum.FURNITURE_LABEL_DATA),
       classType: FurnitureLabelData,
     });
-    this.setCapturedRoomObjectModelData(e, BufferedRoomObjectModelDataType.FURNITURE_LABEL, t);
+    this.setCapturedRoomObjectModelData(
+      bufferedRoomObjectModelDataEvent,
+      BufferedRoomObjectModelDataType.FURNITURE_LABEL,
+      t,
+    );
   }
-  captureFurnitureRegionData(e) {
-    if (e.category !== RoomObjectCategoryEnum.OBJECT_CATEGORY_FURNITURE) return;
+  captureFurnitureRegionData(bufferedRoomObjectModelDataEvent) {
+    if (bufferedRoomObjectModelDataEvent.category !== RoomObjectCategoryEnum.OBJECT_CATEGORY_FURNITURE) return;
     let t = TypeCast.as({
-      value: e.roomObject.getModel().getObject(RoomObjectVariableEnum.FURNITURE_REGION_DATA),
+      value: bufferedRoomObjectModelDataEvent.roomObject
+        .getModel()
+        .getObject(RoomObjectVariableEnum.FURNITURE_REGION_DATA),
       classType: FurnitureRegionData,
     });
-    this.setCapturedRoomObjectModelData(e, BufferedRoomObjectModelDataType.FURNITURE_REGION, t);
+    this.setCapturedRoomObjectModelData(
+      bufferedRoomObjectModelDataEvent,
+      BufferedRoomObjectModelDataType.FURNITURE_REGION,
+      t,
+    );
   }
-  captureWiredFurnitureTransparencyData(e) {
-    if (!RoomEngine.isFurnitureCategory(e.category) && e.category !== RoomObjectCategoryEnum.OBJECT_CATEGORY_USER)
-      return;
-    let t = TypeCast.as({
-      value: e.roomObject.getModel().getObject(RoomObjectVariableEnum.FURNITURE_WIRED_TRANSPARENCY_DATA),
-      classType: WiredFurnitureTransparencyData,
-    });
-    this.setCapturedRoomObjectModelData(e, BufferedRoomObjectModelDataType.WIRED_TRANSPARENCY, t);
-  }
-  captureWiredFurnitureHighlightData(e) {
-    if (!RoomEngine.isFurnitureCategory(e.category) && e.category !== RoomObjectCategoryEnum.OBJECT_CATEGORY_USER)
-      return;
-    let t = TypeCast.as({
-      value: e.roomObject.getModel().getObject(RoomObjectVariableEnum.FURNITURE_WIRED_HIGHLIGHT_DATA),
-      classType: WiredFurnitureHighlightData,
-    });
-    this.setCapturedRoomObjectModelData(e, BufferedRoomObjectModelDataType.WIRED_HIGHLIGHT, t);
-  }
-  captureVariableFxStatusData(e) {
+  captureWiredFurnitureTransparencyData(bufferedRoomObjectModelDataEvent) {
     if (
-      e.category !== RoomObjectCategoryEnum.OBJECT_CATEGORY_FURNITURE &&
-      e.category !== RoomObjectCategoryEnum.OBJECT_CATEGORY_USER
+      !RoomEngine.isFurnitureCategory(bufferedRoomObjectModelDataEvent.category) &&
+      bufferedRoomObjectModelDataEvent.category !== RoomObjectCategoryEnum.OBJECT_CATEGORY_USER
     )
       return;
     let t = TypeCast.as({
-      value: e.roomObject.getModel().getObject(RoomObjectVariableEnum.VARIABLE_FX_STATUSES),
+      value: bufferedRoomObjectModelDataEvent.roomObject
+        .getModel()
+        .getObject(RoomObjectVariableEnum.FURNITURE_WIRED_TRANSPARENCY_DATA),
+      classType: WiredFurnitureTransparencyData,
+    });
+    this.setCapturedRoomObjectModelData(
+      bufferedRoomObjectModelDataEvent,
+      BufferedRoomObjectModelDataType.WIRED_TRANSPARENCY,
+      t,
+    );
+  }
+  captureWiredFurnitureHighlightData(bufferedRoomObjectModelDataEvent) {
+    if (
+      !RoomEngine.isFurnitureCategory(bufferedRoomObjectModelDataEvent.category) &&
+      bufferedRoomObjectModelDataEvent.category !== RoomObjectCategoryEnum.OBJECT_CATEGORY_USER
+    )
+      return;
+    let t = TypeCast.as({
+      value: bufferedRoomObjectModelDataEvent.roomObject
+        .getModel()
+        .getObject(RoomObjectVariableEnum.FURNITURE_WIRED_HIGHLIGHT_DATA),
+      classType: WiredFurnitureHighlightData,
+    });
+    this.setCapturedRoomObjectModelData(
+      bufferedRoomObjectModelDataEvent,
+      BufferedRoomObjectModelDataType.WIRED_HIGHLIGHT,
+      t,
+    );
+  }
+  captureVariableFxStatusData(bufferedRoomObjectModelDataEvent) {
+    if (
+      bufferedRoomObjectModelDataEvent.category !== RoomObjectCategoryEnum.OBJECT_CATEGORY_FURNITURE &&
+      bufferedRoomObjectModelDataEvent.category !== RoomObjectCategoryEnum.OBJECT_CATEGORY_USER
+    )
+      return;
+    let t = TypeCast.as({
+      value: bufferedRoomObjectModelDataEvent.roomObject
+        .getModel()
+        .getObject(RoomObjectVariableEnum.VARIABLE_FX_STATUSES),
       classType: VariableFxStatusModelData,
     });
     if (t == null || t.statusesByConfig == null) {
-      this.setCapturedRoomObjectModelData(e, BufferedRoomObjectModelDataType.VARIABLE_FX_STATUS, null);
+      this.setCapturedRoomObjectModelData(
+        bufferedRoomObjectModelDataEvent,
+        BufferedRoomObjectModelDataType.VARIABLE_FX_STATUS,
+        null,
+      );
       return;
     }
-    let r = new HabboMap();
-    for (let a = 0; a < t.statusesByConfig.length; a++) {
-      let s = t.statusesByConfig.getWithIndex(a);
-      for (let o = 0; o < s.length; o++) {
-        let d = s.getWithIndex(o);
-        let c = d.configId + "|" + d.variableId;
-        r.add(
+    let habboMap = new HabboMap();
+    for (let i = 0; i < t.statusesByConfig.length; i++) {
+      let withIndex = t.statusesByConfig.getWithIndex(i);
+      for (let j = 0; j < withIndex.length; j++) {
+        let withIndex2 = withIndex.getWithIndex(j);
+        let c = withIndex2.configId + "|" + withIndex2.variableId;
+        habboMap.add(
           c,
           new VariableFxStatusUpdateData(
             c,
             true,
-            e.category === RoomObjectCategoryEnum.OBJECT_CATEGORY_USER,
-            e.objectId,
-            d.value,
-            d.overrideMinValue,
-            d.overrideMaxValue,
-            d.extra.clone(),
+            bufferedRoomObjectModelDataEvent.category === RoomObjectCategoryEnum.OBJECT_CATEGORY_USER,
+            bufferedRoomObjectModelDataEvent.objectId,
+            withIndex2.value,
+            withIndex2.overrideMinValue,
+            withIndex2.overrideMaxValue,
+            withIndex2.extra.clone(),
           ),
         );
       }
     }
-    if (r.length === 0) {
-      r.dispose();
-      this.setCapturedRoomObjectModelData(e, BufferedRoomObjectModelDataType.VARIABLE_FX_STATUS, null);
+    if (habboMap.length === 0) {
+      habboMap.dispose();
+      this.setCapturedRoomObjectModelData(
+        bufferedRoomObjectModelDataEvent,
+        BufferedRoomObjectModelDataType.VARIABLE_FX_STATUS,
+        null,
+      );
     } else {
-      this.setCapturedRoomObjectModelData(e, BufferedRoomObjectModelDataType.VARIABLE_FX_STATUS, r);
+      this.setCapturedRoomObjectModelData(
+        bufferedRoomObjectModelDataEvent,
+        BufferedRoomObjectModelDataType.VARIABLE_FX_STATUS,
+        habboMap,
+      );
     }
   }
-  setCapturedRoomObjectModelData(e, t, r) {
+  setCapturedRoomObjectModelData(bufferedRoomObjectModelDataEvent, t, r) {
     if (r == null) {
-      this._bufferedRoomObjectModelDataManager.removeData(e.roomId, e.objectId, e.category, t);
+      this._bufferedRoomObjectModelDataManager.removeData(
+        bufferedRoomObjectModelDataEvent.roomId,
+        bufferedRoomObjectModelDataEvent.objectId,
+        bufferedRoomObjectModelDataEvent.category,
+        t,
+      );
     } else {
-      this._bufferedRoomObjectModelDataManager.setData(e.roomId, e.objectId, e.category, t, r);
+      this._bufferedRoomObjectModelDataManager.setData(
+        bufferedRoomObjectModelDataEvent.roomId,
+        bufferedRoomObjectModelDataEvent.objectId,
+        bufferedRoomObjectModelDataEvent.category,
+        t,
+        r,
+      );
     }
   }
-  restoreFurnitureLabelData(e) {
+  restoreFurnitureLabelData(bufferedRoomObjectModelDataEvent) {
     if (
-      e.dataType !== BufferedRoomObjectModelDataType.FURNITURE_LABEL ||
-      e.category !== RoomObjectCategoryEnum.OBJECT_CATEGORY_FURNITURE
+      bufferedRoomObjectModelDataEvent.dataType !== BufferedRoomObjectModelDataType.FURNITURE_LABEL ||
+      bufferedRoomObjectModelDataEvent.category !== RoomObjectCategoryEnum.OBJECT_CATEGORY_FURNITURE
     )
       return;
-    let t = TypeCast.as({ value: e.data, classType: FurnitureLabelData });
+    let t = TypeCast.as({ value: bufferedRoomObjectModelDataEvent.data, classType: FurnitureLabelData });
     if (t != null) {
-      if (this.applyFurnitureLabelOrRegion(e.roomObject, t) === RoomEngine.LABEL_UPDATE_RESULT_LABEL_CHANGED) {
-        this.dispatchFurnitureLabelUpdated(e.roomId, e.objectId);
+      if (
+        this.applyFurnitureLabelOrRegion(bufferedRoomObjectModelDataEvent.roomObject, t) ===
+        RoomEngine.LABEL_UPDATE_RESULT_LABEL_CHANGED
+      ) {
+        this.dispatchFurnitureLabelUpdated(
+          bufferedRoomObjectModelDataEvent.roomId,
+          bufferedRoomObjectModelDataEvent.objectId,
+        );
       }
-      e.markRestored();
+      bufferedRoomObjectModelDataEvent.markRestored();
     }
   }
-  restoreFurnitureRegionData(e) {
+  restoreFurnitureRegionData(bufferedRoomObjectModelDataEvent) {
     if (
-      e.dataType !== BufferedRoomObjectModelDataType.FURNITURE_REGION ||
-      e.category !== RoomObjectCategoryEnum.OBJECT_CATEGORY_FURNITURE
+      bufferedRoomObjectModelDataEvent.dataType !== BufferedRoomObjectModelDataType.FURNITURE_REGION ||
+      bufferedRoomObjectModelDataEvent.category !== RoomObjectCategoryEnum.OBJECT_CATEGORY_FURNITURE
     )
       return;
-    let t = TypeCast.as({ value: e.data, classType: FurnitureRegionData });
+    let t = TypeCast.as({ value: bufferedRoomObjectModelDataEvent.data, classType: FurnitureRegionData });
     if (t != null) {
-      if (this.applyFurnitureLabelOrRegion(e.roomObject, t) === RoomEngine.LABEL_UPDATE_RESULT_LABEL_CHANGED) {
-        this.dispatchFurnitureLabelUpdated(e.roomId, e.objectId);
+      if (
+        this.applyFurnitureLabelOrRegion(bufferedRoomObjectModelDataEvent.roomObject, t) ===
+        RoomEngine.LABEL_UPDATE_RESULT_LABEL_CHANGED
+      ) {
+        this.dispatchFurnitureLabelUpdated(
+          bufferedRoomObjectModelDataEvent.roomId,
+          bufferedRoomObjectModelDataEvent.objectId,
+        );
       }
-      e.markRestored();
+      bufferedRoomObjectModelDataEvent.markRestored();
     }
   }
-  restoreWiredFurnitureTransparencyData(e) {
+  restoreWiredFurnitureTransparencyData(bufferedRoomObjectModelDataEvent) {
     if (
-      e.dataType !== BufferedRoomObjectModelDataType.WIRED_TRANSPARENCY ||
-      (!RoomEngine.isFurnitureCategory(e.category) && e.category !== RoomObjectCategoryEnum.OBJECT_CATEGORY_USER)
+      bufferedRoomObjectModelDataEvent.dataType !== BufferedRoomObjectModelDataType.WIRED_TRANSPARENCY ||
+      (!RoomEngine.isFurnitureCategory(bufferedRoomObjectModelDataEvent.category) &&
+        bufferedRoomObjectModelDataEvent.category !== RoomObjectCategoryEnum.OBJECT_CATEGORY_USER)
     )
       return;
-    let t = TypeCast.as({ value: e.data, classType: WiredFurnitureTransparencyData });
+    let t = TypeCast.as({ value: bufferedRoomObjectModelDataEvent.data, classType: WiredFurnitureTransparencyData });
     if (t != null) {
-      this.applyWiredFurniTransparency(e.roomObject, t, true);
-      e.markRestored();
+      this.applyWiredFurniTransparency(bufferedRoomObjectModelDataEvent.roomObject, t, true);
+      bufferedRoomObjectModelDataEvent.markRestored();
     }
   }
-  restoreWiredFurnitureHighlightData(e) {
+  restoreWiredFurnitureHighlightData(bufferedRoomObjectModelDataEvent) {
     if (
-      e.dataType !== BufferedRoomObjectModelDataType.WIRED_HIGHLIGHT ||
-      (!RoomEngine.isFurnitureCategory(e.category) && e.category !== RoomObjectCategoryEnum.OBJECT_CATEGORY_USER)
+      bufferedRoomObjectModelDataEvent.dataType !== BufferedRoomObjectModelDataType.WIRED_HIGHLIGHT ||
+      (!RoomEngine.isFurnitureCategory(bufferedRoomObjectModelDataEvent.category) &&
+        bufferedRoomObjectModelDataEvent.category !== RoomObjectCategoryEnum.OBJECT_CATEGORY_USER)
     )
       return;
-    let t = TypeCast.as({ value: e.data, classType: WiredFurnitureHighlightData });
+    let t = TypeCast.as({ value: bufferedRoomObjectModelDataEvent.data, classType: WiredFurnitureHighlightData });
     if (t != null) {
-      this.applyWiredFurniHighlight(e.roomObject, t, true);
-      e.markRestored();
+      this.applyWiredFurniHighlight(bufferedRoomObjectModelDataEvent.roomObject, t, true);
+      bufferedRoomObjectModelDataEvent.markRestored();
     }
   }
-  restoreVariableFxStatusData(e) {
+  restoreVariableFxStatusData(bufferedRoomObjectModelDataEvent) {
     if (
-      e.dataType !== BufferedRoomObjectModelDataType.VARIABLE_FX_STATUS ||
-      (e.category !== RoomObjectCategoryEnum.OBJECT_CATEGORY_FURNITURE &&
-        e.category !== RoomObjectCategoryEnum.OBJECT_CATEGORY_USER)
+      bufferedRoomObjectModelDataEvent.dataType !== BufferedRoomObjectModelDataType.VARIABLE_FX_STATUS ||
+      (bufferedRoomObjectModelDataEvent.category !== RoomObjectCategoryEnum.OBJECT_CATEGORY_FURNITURE &&
+        bufferedRoomObjectModelDataEvent.category !== RoomObjectCategoryEnum.OBJECT_CATEGORY_USER)
     )
       return;
-    let t = TypeCast.as({ value: e.data, classType: HabboMap });
+    let t = TypeCast.as({ value: bufferedRoomObjectModelDataEvent.data, classType: HabboMap });
     if (t != null) {
-      for (let r = 0; r < t.length; r++) RoomEngine.applyVariableFxStatus(e.roomObject, t.getWithIndex(r), true);
-      e.markRestored();
+      for (let i = 0; i < t.length; i++)
+        RoomEngine.applyVariableFxStatus(bufferedRoomObjectModelDataEvent.roomObject, t.getWithIndex(i), true);
+      bufferedRoomObjectModelDataEvent.markRestored();
     }
   }
   static isFurnitureCategory(e) {
@@ -1686,34 +1878,38 @@ var RoomEngine = class RoomEngine extends Component {
     );
   }
   getReadyRoomObject(e, t, r) {
-    let a = this.getExistingRoomObject(e, t, r);
-    return RoomEngine.isReadyRoomObject(a) ? a : null;
+    let existingRoomObject = this.getExistingRoomObject(e, t, r);
+    return RoomEngine.isReadyRoomObject(existingRoomObject) ? existingRoomObject : null;
   }
   getExistingRoomObject(e, t, r) {
-    let a = this.getRoom(e);
-    return a == null ? null : a.getObject(t, r);
+    let room = this.getRoom(e);
+    return room == null ? null : room.getObject(t, r);
   }
-  static isReadyRoomObject(e) {
-    return e != null && e.isInitialized() && e.getEventHandler() != null;
+  static isReadyRoomObject(roomObjectController) {
+    return (
+      roomObjectController != null &&
+      roomObjectController.isInitialized() &&
+      roomObjectController.getEventHandler() != null
+    );
   }
-  restoreBufferedRoomObjectModelData(e, t, r, a) {
-    if (RoomEngine.isReadyRoomObject(a)) {
-      this._bufferedRoomObjectModelDataManager.restoreObject(e, t, r, a);
+  restoreBufferedRoomObjectModelData(e, t, r, roomObjectController) {
+    if (RoomEngine.isReadyRoomObject(roomObjectController)) {
+      this._bufferedRoomObjectModelDataManager.restoreObject(e, t, r, roomObjectController);
     }
   }
   updateFurnitureColor(e, t, r, a, s) {
     for (let o of t) {
-      let d = this.getObjectFurniture(e, o);
-      if (d == null) continue;
-      let c = d.getModel();
-      let f = c.getStringToStringMap(RoomObjectVariableEnum.FURNITURE_DATA);
-      f.setProperty("r", String(r | 0));
-      f.setProperty("g", String(a | 0));
-      f.setProperty("b", String(s | 0));
-      let l = new MapStuffData(f);
-      l.uniqueSerialNumber = c.getNumber(RoomObjectVariableEnum.FURNITURE_UNIQUE_SERIAL_NUMBER);
-      l.uniqueSeriesSize = c.getNumber(RoomObjectVariableEnum.FURNITURE_UNIQUE_EDITION_SIZE);
-      this.updateObjectFurniture(e, o, null, null, d.getState(0), l);
+      let objectFurniture = this.getObjectFurniture(e, o);
+      if (objectFurniture == null) continue;
+      let model = objectFurniture.getModel();
+      let stringToStringMap = model.getStringToStringMap(RoomObjectVariableEnum.FURNITURE_DATA);
+      stringToStringMap.setProperty("r", String(r | 0));
+      stringToStringMap.setProperty("g", String(a | 0));
+      stringToStringMap.setProperty("b", String(s | 0));
+      let mapStuffData = new MapStuffData(stringToStringMap);
+      mapStuffData.uniqueSerialNumber = model.getNumber(RoomObjectVariableEnum.FURNITURE_UNIQUE_SERIAL_NUMBER);
+      mapStuffData.uniqueSeriesSize = model.getNumber(RoomObjectVariableEnum.FURNITURE_UNIQUE_EDITION_SIZE);
+      this.updateObjectFurniture(e, o, null, null, objectFurniture.getState(0), mapStuffData);
     }
   }
   getRoomObjectsAt(e, t, r, a = 0) {
@@ -1726,44 +1922,52 @@ var RoomEngine = class RoomEngine extends Component {
     this.getRoomCanvas(e, t)?.setRoomColor(r);
   }
   setHighlightedRoomObject(e, t, r) {
-    let a = this.getRoomCanvas(e, t);
-    if (a == null) return;
+    let roomCanvas = this.getRoomCanvas(e, t);
+    if (roomCanvas == null) return;
     let s = r == null ? null : this.getRoomObject(e, r.id, r.category);
     let o =
       r?.category === RoomObjectCategoryEnum.OBJECT_CATEGORY_USER &&
       s != null &&
       RoomObjectUserTypes.getVisualizationType(s.getType()) === RoomObjectUserTypes.USER;
-    a.setHighlightedObject(s, o);
+    roomCanvas.setHighlightedObject(s, o);
   }
-  handleRoomCanvasMouseEvent(e, t, r, a, s, o, d, c) {
+  handleRoomCanvasMouseEvent(activeRoomActiveCanvas, lastCanvasMouseX, lastCanvasMouseY, a, s, o, d, c) {
     if (
       !this._isRoomDragging &&
-      ((this._mouseEventsDisabledAboveY > 0 && r < this._mouseEventsDisabledAboveY) ||
-        (this._mouseEventsDisabledLeftToX > 0 && t < this._mouseEventsDisabledLeftToX) ||
-        this.isMouseEventDisabledByRect(t, r))
+      ((this._mouseEventsDisabledAboveY > 0 && lastCanvasMouseY < this._mouseEventsDisabledAboveY) ||
+        (this._mouseEventsDisabledLeftToX > 0 && lastCanvasMouseX < this._mouseEventsDisabledLeftToX) ||
+        this.isMouseEventDisabledByRect(lastCanvasMouseX, lastCanvasMouseY))
     )
       return;
-    let f = this.getRoomCanvas(this._activeRoomId, e);
-    if (f == null) return;
+    let roomCanvas = this.getRoomCanvas(this._activeRoomId, activeRoomActiveCanvas);
+    if (roomCanvas == null) return;
     if (a === FlashMouseEvent.CLICK && o && s) {
       if (this._rcd3705bdcee63e && !this._rd923877991b759) return;
       this.events.dispatchEvent?.(new RoomEngineEvent(RoomEngineEvent._re358aef6c51284, this.activeRoomId));
-      let _ = d ? f.scale >> 1 : f.scale < 1 ? 1 : f.scale << 1;
-      this.setRoomCanvasScale(this.activeRoomId, this._activeRoomActiveCanvas, _, new FlashPoint(t, r));
+      let _ = d ? roomCanvas.scale >> 1 : roomCanvas.scale < 1 ? 1 : roomCanvas.scale << 1;
+      this.setRoomCanvasScale(
+        this.activeRoomId,
+        this._activeRoomActiveCanvas,
+        _,
+        new FlashPoint(lastCanvasMouseX, lastCanvasMouseY),
+      );
       return;
     }
-    let l = this.getOverlaySprite(f);
-    let b = this.getOverlayIconSprite(l, RoomEngine.OBJECT_ICON_SPRITE);
-    if (b != null) {
-      let _ = b.getChildAt(0);
-      let u = _?.bitmapData?.width ?? 0;
-      let p = _?.bitmapData?.height ?? 0;
-      b.x = t - u / 2;
-      b.y = r - p / 2;
+    let overlaySprite = this.getOverlaySprite(roomCanvas);
+    let overlayIconSprite = this.getOverlayIconSprite(overlaySprite, RoomEngine.OBJECT_ICON_SPRITE);
+    if (overlayIconSprite != null) {
+      let _ = overlayIconSprite.getChildAt(0);
+      let width = _?.bitmapData?.width ?? 0;
+      let height = _?.bitmapData?.height ?? 0;
+      overlayIconSprite.x = lastCanvasMouseX - width / 2;
+      overlayIconSprite.y = lastCanvasMouseY - height / 2;
     }
     if (a === FlashMouseEvent.CLICK && this._areaSelectionManager?.finishSelecting() === true)
       this._areaSelectionManager.finishSelecting();
-    else if (!this.handleRoomDragging(f, t, r, a, s, o, d) && !f.handleMouseEvent(t, r, a, s, o, d, c)) {
+    else if (
+      !this.handleRoomDragging(roomCanvas, lastCanvasMouseX, lastCanvasMouseY, a, s, o, d) &&
+      !roomCanvas.handleMouseEvent(lastCanvasMouseX, lastCanvasMouseY, a, s, o, d, c)
+    ) {
       let _ = "";
       if (a === FlashMouseEvent.CLICK) {
         this.events.dispatchEvent?.(
@@ -1785,19 +1989,22 @@ var RoomEngine = class RoomEngine extends Component {
         }
       }
       if (_.length > 0 && this._roomObjectEventHandler != null) {
-        let u = this.getRoomObject(
+        let roomObject = this.getRoomObject(
           this._activeRoomId,
           RoomEngine.OBJECT_ID_ROOM,
           RoomObjectCategoryEnum.OBJECT_CATEGORY_ROOM,
         );
-        if (u != null) {
-          this._roomObjectEventHandler.handleRoomObjectEvent(new RoomObjectMouseEvent(_, u, "", s), this._activeRoomId);
+        if (roomObject != null) {
+          this._roomObjectEventHandler.handleRoomObjectEvent(
+            new RoomObjectMouseEvent(_, roomObject, "", s),
+            this._activeRoomId,
+          );
         }
       }
     }
-    this._activeRoomActiveCanvas = e;
-    this._lastCanvasMouseX = t;
-    this._lastCanvasMouseY = r;
+    this._activeRoomActiveCanvas = activeRoomActiveCanvas;
+    this._lastCanvasMouseX = lastCanvasMouseX;
+    this._lastCanvasMouseY = lastCanvasMouseY;
   }
   isMouseEventDisabledByRect(e, t) {
     if (this._mouseEventsDisabledRects == null) return false;
@@ -1830,42 +2037,44 @@ var RoomEngine = class RoomEngine extends Component {
   updateObjectRoomWindow(e, t, r = true) {
     let a = `${RoomObjectCategoryEnum.OBJECT_CATEGORY_WALLITEM}_${t}`;
     let s = null;
-    let o = this.getObjectWallItem(e, t);
-    if (o != null) {
-      let f = o.getModel();
-      if (f != null && f.getNumber(RoomObjectVariableEnum.FURNITURE_USES_PLANE_MASK) > 0) {
-        let l = f.getString(RoomObjectVariableEnum.FURNITURE_PLANE_MASK_TYPE);
-        let b = o.getLocation();
+    let objectWallItem = this.getObjectWallItem(e, t);
+    if (objectWallItem != null) {
+      let model = objectWallItem.getModel();
+      if (model != null && model.getNumber(RoomObjectVariableEnum.FURNITURE_USES_PLANE_MASK) > 0) {
+        let string = model.getString(RoomObjectVariableEnum.FURNITURE_PLANE_MASK_TYPE);
+        let location = objectWallItem.getLocation();
         s = r
-          ? new RoomObjectRoomMaskUpdateMessage(RoomObjectRoomMaskUpdateMessage.ADD_MASK, a, l, b)
+          ? new RoomObjectRoomMaskUpdateMessage(RoomObjectRoomMaskUpdateMessage.ADD_MASK, a, string, location)
           : new RoomObjectRoomMaskUpdateMessage(RoomObjectRoomMaskUpdateMessage.REMOVE_MASK, a);
       }
     } else s = new RoomObjectRoomMaskUpdateMessage(RoomObjectRoomMaskUpdateMessage.REMOVE_MASK, a);
-    let c = this.getObjectRoom(e)?.getEventHandler() ?? null;
-    if (c != null && s != null) {
-      c.processUpdateMessage(s);
+    let eventHandler = this.getObjectRoom(e)?.getEventHandler() ?? null;
+    if (eventHandler != null && s != null) {
+      eventHandler.processUpdateMessage(s);
     }
   }
-  getOverlaySprite(e) {
-    return e == null ? null : e.displayObject?.getChildByName(RoomEngine.OVERLAY_CHILD_NAME);
+  getOverlaySprite(roomRenderingCanvas) {
+    return roomRenderingCanvas == null
+      ? null
+      : roomRenderingCanvas.displayObject?.getChildByName(RoomEngine.OVERLAY_CHILD_NAME);
   }
-  addOverlayIconSprite(e, t, r) {
-    if (e == null || r == null || this.getOverlayIconSprite(e, t) != null) return null;
-    let a = new FlashSprite();
-    a.name = t;
-    a.mouseEnabled = false;
-    let s = new Bitmap();
-    s.bitmapData = r;
-    a.addChild(s);
-    e.addChild(a);
-    return a;
+  addOverlayIconSprite(sprite, t, bitmapData) {
+    if (sprite == null || bitmapData == null || this.getOverlayIconSprite(sprite, t) != null) return null;
+    let flashSprite = new FlashSprite();
+    flashSprite.name = t;
+    flashSprite.mouseEnabled = false;
+    let bitmap = new Bitmap();
+    bitmap.bitmapData = bitmapData;
+    flashSprite.addChild(bitmap);
+    sprite.addChild(flashSprite);
+    return flashSprite;
   }
-  removeOverlayIconSprite(e, t) {
-    if (e == null) return false;
-    for (let r = e.numChildren - 1; r >= 0; r--) {
-      let a = e.getChildAt(r);
+  removeOverlayIconSprite(sprite, t) {
+    if (sprite == null) return false;
+    for (let i = sprite.numChildren - 1; i >= 0; i--) {
+      let a = sprite.getChildAt(i);
       if (a?.name === t) {
-        e.removeChildAt(r);
+        sprite.removeChildAt(i);
         let s = a.getChildAt(0);
         if (s?.bitmapData != null) {
           s.bitmapData.dispose();
@@ -1876,15 +2085,15 @@ var RoomEngine = class RoomEngine extends Component {
     }
     return false;
   }
-  getOverlayIconSprite(e, t) {
-    if (e == null) return null;
-    for (let r = e.numChildren - 1; r >= 0; r--) {
-      let a = e.getChildAt(r);
+  getOverlayIconSprite(sprite, t) {
+    if (sprite == null) return null;
+    for (let i = sprite.numChildren - 1; i >= 0; i--) {
+      let a = sprite.getChildAt(i);
       if (a?.name === t) return a;
     }
     return null;
   }
-  setObjectMoverIconSprite(e, t, r, a = null, s = null, o = -1, d = -1, c = null) {
+  setObjectMoverIconSprite(e, t, r, a = null, stuffData = null, o = -1, d = -1, c = null) {
     let f = null;
     if (r) f = this.getRoomObjectImage(this._activeRoomId, e, t, new Vector3d(), 1, null);
     else if (this._roomContentLoader != null) {
@@ -1902,64 +2111,81 @@ var RoomEngine = class RoomEngine extends Component {
       if (t === RoomObjectCategoryEnum.OBJECT_CATEGORY_USER) {
         if (((b = RoomObjectUserTypes.getName(e)), b === RoomObjectUserTypes.PET)) {
           b = this.getPetType(a);
-          let u = new PetFigureData(a ?? "");
-          f = this.getPetImage(u.typeId, u.paletteId, u.color, new Vector3d(180), 64, null, true, 0, u.customParts, c);
-        } else f = this.getGenericRoomObjectImage(b, a ?? "", new Vector3d(180), 1, null, 0, null, s, o, d, c);
-      } else f = this.getGenericRoomObjectImage(b, String(_), new Vector3d(), 1, null, 0, a, s, o, d, c);
+          let petFigureData = new PetFigureData(a ?? "");
+          f = this.getPetImage(
+            petFigureData.typeId,
+            petFigureData.paletteId,
+            petFigureData.color,
+            new Vector3d(180),
+            64,
+            null,
+            true,
+            0,
+            petFigureData.customParts,
+            c,
+          );
+        } else f = this.getGenericRoomObjectImage(b, a ?? "", new Vector3d(180), 1, null, 0, null, stuffData, o, d, c);
+      } else f = this.getGenericRoomObjectImage(b, String(_), new Vector3d(), 1, null, 0, a, stuffData, o, d, c);
     }
     if (f?.data == null) return;
-    let l = this.getActiveRoomActiveCanvas();
-    if (l != null) {
-      let b = this.getOverlaySprite(l);
-      this.removeOverlayIconSprite(b, RoomEngine.OBJECT_ICON_SPRITE);
-      let _ = this.addOverlayIconSprite(b, RoomEngine.OBJECT_ICON_SPRITE, f.data);
+    let activeRoomActiveCanvas = this.getActiveRoomActiveCanvas();
+    if (activeRoomActiveCanvas != null) {
+      let overlaySprite = this.getOverlaySprite(activeRoomActiveCanvas);
+      this.removeOverlayIconSprite(overlaySprite, RoomEngine.OBJECT_ICON_SPRITE);
+      let _ = this.addOverlayIconSprite(overlaySprite, RoomEngine.OBJECT_ICON_SPRITE, f.data);
       if (_ != null) {
         _.x = this._lastCanvasMouseX - f.data.width / 2;
         _.y = this._lastCanvasMouseY - f.data.height / 2;
       }
     }
   }
-  setObjectMoverIconSpriteVisible(e) {
-    let t = this.getActiveRoomActiveCanvas();
-    if (t != null) {
-      let r = this.getOverlayIconSprite(this.getOverlaySprite(t), RoomEngine.OBJECT_ICON_SPRITE);
-      if (r != null) {
-        r.visible = e;
+  setObjectMoverIconSpriteVisible(objectMoverIconSpriteVisible) {
+    let activeRoomActiveCanvas = this.getActiveRoomActiveCanvas();
+    if (activeRoomActiveCanvas != null) {
+      let overlayIconSprite = this.getOverlayIconSprite(
+        this.getOverlaySprite(activeRoomActiveCanvas),
+        RoomEngine.OBJECT_ICON_SPRITE,
+      );
+      if (overlayIconSprite != null) {
+        overlayIconSprite.visible = objectMoverIconSpriteVisible;
       }
     }
-    this._objectMoverIconSpriteVisible = e;
+    this._objectMoverIconSpriteVisible = objectMoverIconSpriteVisible;
   }
   getObjectMoverIconSpriteVisible() {
-    let e = this.getActiveRoomActiveCanvas();
-    if (e != null) {
-      let t = this.getOverlayIconSprite(this.getOverlaySprite(e), RoomEngine.OBJECT_ICON_SPRITE);
-      if (t != null) return t.visible;
+    let activeRoomActiveCanvas = this.getActiveRoomActiveCanvas();
+    if (activeRoomActiveCanvas != null) {
+      let overlayIconSprite = this.getOverlayIconSprite(
+        this.getOverlaySprite(activeRoomActiveCanvas),
+        RoomEngine.OBJECT_ICON_SPRITE,
+      );
+      if (overlayIconSprite != null) return overlayIconSprite.visible;
     }
     return false;
   }
   removeObjectMoverIconSprite() {
-    let e = this.getActiveRoomActiveCanvas();
-    if (e != null) {
-      this.removeOverlayIconSprite(this.getOverlaySprite(e), RoomEngine.OBJECT_ICON_SPRITE);
+    let activeRoomActiveCanvas = this.getActiveRoomActiveCanvas();
+    if (activeRoomActiveCanvas != null) {
+      this.removeOverlayIconSprite(this.getOverlaySprite(activeRoomActiveCanvas), RoomEngine.OBJECT_ICON_SPRITE);
     }
     this._objectMoverIconSpriteVisible = false;
   }
   getSelectedObjectData(e) {
     return this.getRoomInstanceData(e)?.selectedObject ?? null;
   }
-  setSelectedObjectData(e, t) {
-    let r = this.getRoomInstanceData(e);
-    if (r != null) {
-      r.selectedObject = t;
-      if (t != null) {
-        r.placedObject = null;
+  setSelectedObjectData(e, selectedRoomObjectData) {
+    let roomInstanceData = this.getRoomInstanceData(e);
+    if (roomInstanceData != null) {
+      roomInstanceData.selectedObject = selectedRoomObjectData;
+      if (selectedRoomObjectData != null) {
+        roomInstanceData.placedObject = null;
       }
     }
   }
-  setPlacedObjectData(e, t) {
-    let r = this.getRoomInstanceData(e);
-    if (r != null) {
-      r.placedObject = t;
+  setPlacedObjectData(e, selectedRoomObjectData) {
+    let roomInstanceData = this.getRoomInstanceData(e);
+    if (roomInstanceData != null) {
+      roomInstanceData.placedObject = selectedRoomObjectData;
     }
   }
   getPlacedObjectData(e) {
@@ -1971,18 +2197,18 @@ var RoomEngine = class RoomEngine extends Component {
   rotateActiveObjectPreview(e) {
     return this._roomObjectEventHandler?.rotateActiveObjectPreview(this._activeRoomId, e) ?? false;
   }
-  modifyRoomObjectDataWithMap(e, t, r, a) {
-    return this._roomObjectEventHandler?.modifyRoomObjectData(this._activeRoomId, e, t, r, a) ?? false;
+  modifyRoomObjectDataWithMap(e, t, r, map) {
+    return this._roomObjectEventHandler?.modifyRoomObjectData(this._activeRoomId, e, t, r, map) ?? false;
   }
   modifyRoomObjectData(e, t, r, a) {
     switch (t) {
       case RoomObjectCategoryEnum.OBJECT_CATEGORY_WALLITEM:
         return this._roomObjectEventHandler?.modifyWallItemData(this._activeRoomId, e, r, a) ?? false;
       case RoomObjectCategoryEnum.OBJECT_CATEGORY_FURNITURE: {
-        let s = new HabboMap();
-        s.add("color", r);
-        s.add("data", a);
-        return this.modifyRoomObjectDataWithMap(e, t, RoomObjectOperationEnum.OBJECT_SAVE_STUFF_DATA, s);
+        let habboMap = new HabboMap();
+        habboMap.add("color", r);
+        habboMap.add("data", a);
+        return this.modifyRoomObjectDataWithMap(e, t, RoomObjectOperationEnum.OBJECT_SAVE_STUFF_DATA, habboMap);
       }
     }
     return false;
@@ -1992,12 +2218,23 @@ var RoomEngine = class RoomEngine extends Component {
       ? (this._roomObjectEventHandler?.deleteWallItem(this._activeRoomId, e) ?? false)
       : this.modifyRoomObject(e, t, RoomObjectOperationEnum.OBJECT_PICKUP);
   }
-  initializeRoomObjectInsert(e, t, r, a, s = null, o = null, d = -1, c = -1, f = null, l = false) {
-    let b = this.getRoom(this._activeRoomId);
-    return b == null || b.getNumber(RoomVariableEnum.ROOM_IS_PUBLIC) !== 0
+  initializeRoomObjectInsert(e, t, r, a, s = null, stuffData = null, d = -1, c = -1, f = null, l = false) {
+    let room = this.getRoom(this._activeRoomId);
+    return room == null || room.getNumber(RoomVariableEnum.ROOM_IS_PUBLIC) !== 0
       ? false
-      : (this._roomObjectEventHandler?.initializeRoomObjectInsert(e, this._activeRoomId, t, r, a, s, o, d, c, f, l) ??
-          false);
+      : (this._roomObjectEventHandler?.initializeRoomObjectInsert(
+          e,
+          this._activeRoomId,
+          t,
+          r,
+          a,
+          s,
+          stuffData,
+          d,
+          c,
+          f,
+          l,
+        ) ?? false);
   }
   cancelRoomObjectInsert() {
     this._roomObjectEventHandler?.cancelRoomObjectInsert(this._activeRoomId);
@@ -2018,7 +2255,7 @@ var RoomEngine = class RoomEngine extends Component {
     a,
     s,
     o,
-    d,
+    stuffData,
     c = Number.NaN,
     f = -1,
     l = 0,
@@ -2028,24 +2265,27 @@ var RoomEngine = class RoomEngine extends Component {
     p = true,
     m = Number.NaN,
   ) {
-    let v = this.getRoomInstanceData(e);
-    return v == null
+    let roomInstanceData = this.getRoomInstanceData(e);
+    return roomInstanceData == null
       ? false
-      : (v.addFurnitureData(new FurnitureData(t, r, null, a, s, o, d, c, f, l, b, _, u, p, m)), true);
+      : (roomInstanceData.addFurnitureData(new FurnitureData(t, r, null, a, s, o, stuffData, c, f, l, b, _, u, p, m)),
+        true);
   }
-  addObjectFurnitureByName(e, t, r, a, s, o, d, c = Number.NaN) {
-    let f = this.getRoomInstanceData(e);
-    return f == null ? false : (f.addFurnitureData(new FurnitureData(t, 0, r, a, s, o, d, c, 0)), true);
+  addObjectFurnitureByName(e, t, r, a, s, o, stuffData, c = Number.NaN) {
+    let roomInstanceData = this.getRoomInstanceData(e);
+    return roomInstanceData == null
+      ? false
+      : (roomInstanceData.addFurnitureData(new FurnitureData(t, 0, r, a, s, o, stuffData, c, 0)), true);
   }
-  updateObjectFurniture(e, t, r, a, s, o, d = Number.NaN) {
-    let c = this.getObjectFurniture(e, t);
-    if (c == null) return false;
-    let f = new RoomObjectUpdateMessage(r, a);
-    let l = new RoomObjectDataUpdateMessage(s, o ?? new LegacyStuffData(), d);
-    let b = c.getEventHandler();
-    if (b != null) {
-      b.processUpdateMessage(f);
-      b.processUpdateMessage(l);
+  updateObjectFurniture(e, t, r, a, s, stuffData, d = Number.NaN) {
+    let objectFurniture = this.getObjectFurniture(e, t);
+    if (objectFurniture == null) return false;
+    let roomObjectUpdateMessage = new RoomObjectUpdateMessage(r, a);
+    let roomObjectDataUpdateMessage = new RoomObjectDataUpdateMessage(s, stuffData ?? new LegacyStuffData(), d);
+    let eventHandler = objectFurniture.getEventHandler();
+    if (eventHandler != null) {
+      eventHandler.processUpdateMessage(roomObjectUpdateMessage);
+      eventHandler.processUpdateMessage(roomObjectDataUpdateMessage);
       this.events.dispatchEvent?.(
         new RoomEngineObjectEvent(
           RoomEngineObjectEvent.UPDATED,
@@ -2058,57 +2298,59 @@ var RoomEngine = class RoomEngine extends Component {
     return true;
   }
   updateObjectFurnitureHeight(e, t, r) {
-    let a = this.getObjectFurniture(e, t);
-    let s = a?.getEventHandler() ?? null;
-    return a == null || s == null
+    let objectFurniture = this.getObjectFurniture(e, t);
+    let eventHandler = objectFurniture?.getEventHandler() ?? null;
+    return objectFurniture == null || eventHandler == null
       ? false
-      : (s.processUpdateMessage(new RoomObjectHeightUpdateMessage(null, null, r)), true);
+      : (eventHandler.processUpdateMessage(new RoomObjectHeightUpdateMessage(null, null, r)), true);
   }
   updateObjectFurnitureLocation(e, t, r, a, s, o = Number.NaN, d = Number.NaN, c = Number.NaN) {
-    let f = this.getObjectFurniture(e, t);
-    let l = f?.getEventHandler() ?? null;
-    return f == null || l == null
+    let objectFurniture = this.getObjectFurniture(e, t);
+    let eventHandler = objectFurniture?.getEventHandler() ?? null;
+    return objectFurniture == null || eventHandler == null
       ? false
-      : (l.processUpdateMessage(new RoomObjectMoveUpdateMessage(r, s, a, o, s != null, false, d, c)), true);
+      : (eventHandler.processUpdateMessage(new RoomObjectMoveUpdateMessage(r, s, a, o, s != null, false, d, c)), true);
   }
   updateObjectFurnitureExpiryTime(e, t, r) {
-    let a = this.getObjectFurniture(e, t);
-    return a == null
+    let objectFurniture = this.getObjectFurniture(e, t);
+    return objectFurniture == null
       ? false
-      : (a.getModelController()?.setNumber(RoomObjectVariableEnum.FURNITURE_EXPIRY_TIME, r),
-        a.getModelController()?.setNumber(RoomObjectVariableEnum.FURNITURE_EXPIRY_TIMESTAMP, getTimer()),
+      : (objectFurniture.getModelController()?.setNumber(RoomObjectVariableEnum.FURNITURE_EXPIRY_TIME, r),
+        objectFurniture.getModelController()?.setNumber(RoomObjectVariableEnum.FURNITURE_EXPIRY_TIMESTAMP, getTimer()),
         true);
   }
   changeObjectState(e, t, r) {
-    let a = this.getObject(this.getRoomIdentifier(e), t, r);
-    let s = a?.getModelController() ?? null;
-    if (a == null || s == null) return;
-    let o = s.getNumber(RoomObjectVariableEnum.FURNITURE_AUTOMATIC_STATE_INDEX);
+    let object = this.getObject(this.getRoomIdentifier(e), t, r);
+    let modelController = object?.getModelController() ?? null;
+    if (object == null || modelController == null) return;
+    let o = modelController.getNumber(RoomObjectVariableEnum.FURNITURE_AUTOMATIC_STATE_INDEX);
     o = Number.isNaN(o) ? 1 : o + 1;
-    s.setNumber(RoomObjectVariableEnum.FURNITURE_AUTOMATIC_STATE_INDEX, o);
-    let d = a.getModel()?.getNumber(RoomObjectVariableEnum.FURNITURE_DATA_FORMAT) ?? 0;
-    let c = StuffDataFactory.getStuffDataWrapperForType(d);
-    if (c == null) return;
-    let f = a.getModel();
-    if (f != null) {
-      c.initializeFromRoomObjectModel(f);
-      a.getEventHandler()?.processUpdateMessage(new RoomObjectDataUpdateMessage(o, c));
+    modelController.setNumber(RoomObjectVariableEnum.FURNITURE_AUTOMATIC_STATE_INDEX, o);
+    let number = object.getModel()?.getNumber(RoomObjectVariableEnum.FURNITURE_DATA_FORMAT) ?? 0;
+    let stuffDataWrapperForType = StuffDataFactory.getStuffDataWrapperForType(number);
+    if (stuffDataWrapperForType == null) return;
+    let model = object.getModel();
+    if (model != null) {
+      stuffDataWrapperForType.initializeFromRoomObjectModel(model);
+      object.getEventHandler()?.processUpdateMessage(new RoomObjectDataUpdateMessage(o, stuffDataWrapperForType));
     }
   }
   changeObjectModelData(e, t, r, a, s) {
-    let o = this.getObject(this.getRoomIdentifier(e), t, r);
-    let d = o?.getEventHandler() ?? null;
-    return o == null || d == null ? false : (d.processUpdateMessage(new RoomObjectModelDataUpdateMessage(a, s)), true);
+    let object = this.getObject(this.getRoomIdentifier(e), t, r);
+    let eventHandler = object?.getEventHandler() ?? null;
+    return object == null || eventHandler == null
+      ? false
+      : (eventHandler.processUpdateMessage(new RoomObjectModelDataUpdateMessage(a, s)), true);
   }
   disposeObjectFurniture(e, t, r = -1, a = false, s = false) {
-    let o = this.getExistingRoomObject(e, t, RoomObjectCategoryEnum.OBJECT_CATEGORY_FURNITURE);
+    let existingRoomObject = this.getExistingRoomObject(e, t, RoomObjectCategoryEnum.OBJECT_CATEGORY_FURNITURE);
     if (s) {
-      if (RoomEngine.isReadyRoomObject(o)) {
+      if (RoomEngine.isReadyRoomObject(existingRoomObject)) {
         this._bufferedRoomObjectModelDataManager.captureObject(
           e,
           t,
           RoomObjectCategoryEnum.OBJECT_CATEGORY_FURNITURE,
-          o,
+          existingRoomObject,
         );
       }
     } else {
@@ -2121,24 +2363,29 @@ var RoomEngine = class RoomEngine extends Component {
       !FurniId.isBuilderClubId(t) &&
       !FurniId.isTempId(t)
     ) {
-      let c = o;
+      let c = existingRoomObject;
       if (c != null) {
-        let f = this.getRoomObjectScreenLocation(
+        let roomObjectScreenLocation = this.getRoomObjectScreenLocation(
           e,
           t,
           RoomObjectCategoryEnum.OBJECT_CATEGORY_FURNITURE,
           this._activeRoomActiveCanvas,
         );
-        if (f != null) {
-          let l = c.getModel();
-          if (l != null && !(l.getNumber(RoomObjectVariableEnum.FURNITURE_DISABLE_PICKING_ANIMATION) === 1)) {
-            let _ = l.getNumber(RoomObjectVariableEnum.FURNITURE_TYPE_ID);
-            let u = l.getString(RoomObjectVariableEnum.FURNITURE_EXTRAS);
-            let p = l.getNumber(RoomObjectVariableEnum.FURNITURE_DATA_FORMAT);
-            let m = StuffDataFactory.getStuffDataWrapperForType(p);
-            let v = this.getFurnitureIcon(_, null, u, m)?.data ?? null;
-            if (v != null && this._toolbar != null) {
-              this._toolbar.createTransitionToIcon(HabboToolbarIconEnum.INVENTORY, v, f.x, f.y);
+        if (roomObjectScreenLocation != null) {
+          let model = c.getModel();
+          if (model != null && !(model.getNumber(RoomObjectVariableEnum.FURNITURE_DISABLE_PICKING_ANIMATION) === 1)) {
+            let number = model.getNumber(RoomObjectVariableEnum.FURNITURE_TYPE_ID);
+            let string = model.getString(RoomObjectVariableEnum.FURNITURE_EXTRAS);
+            let number2 = model.getNumber(RoomObjectVariableEnum.FURNITURE_DATA_FORMAT);
+            let stuffDataWrapperForType = StuffDataFactory.getStuffDataWrapperForType(number2);
+            let data = this.getFurnitureIcon(number, null, string, stuffDataWrapperForType)?.data ?? null;
+            if (data != null && this._toolbar != null) {
+              this._toolbar.createTransitionToIcon(
+                HabboToolbarIconEnum.INVENTORY,
+                data,
+                roomObjectScreenLocation.x,
+                roomObjectScreenLocation.y,
+              );
             }
           }
         }
@@ -2151,68 +2398,73 @@ var RoomEngine = class RoomEngine extends Component {
     }
   }
   addObjectWallItem(e, t, r, a, s, o, d, c = 0, f = 0, l = "", b = -1, _ = true) {
-    let u = this.getRoomInstanceData(e);
-    let p = new LegacyStuffData();
-    p.setString(d);
-    return u == null
+    let roomInstanceData = this.getRoomInstanceData(e);
+    let legacyStuffData = new LegacyStuffData();
+    legacyStuffData.setString(d);
+    return roomInstanceData == null
       ? false
-      : (u.addWallItemData(new FurnitureData(t, r, null, a, s, o, p, Number.NaN, b, c, f, l, true, _)), true);
+      : (roomInstanceData.addWallItemData(
+          new FurnitureData(t, r, null, a, s, o, legacyStuffData, Number.NaN, b, c, f, l, true, _),
+        ),
+        true);
   }
   updateObjectWallItem(e, t, r, a, s, o) {
-    let d = this.getObjectWallItem(e, t);
-    if (d == null) return false;
-    let c = new RoomObjectUpdateMessage(r, a);
-    let f = new LegacyStuffData();
-    f.setString(o);
-    let l = new RoomObjectDataUpdateMessage(s, f);
-    let b = d.getEventHandler();
-    if (b != null) {
-      b.processUpdateMessage(c);
-      b.processUpdateMessage(l);
+    let objectWallItem = this.getObjectWallItem(e, t);
+    if (objectWallItem == null) return false;
+    let roomObjectUpdateMessage = new RoomObjectUpdateMessage(r, a);
+    let legacyStuffData = new LegacyStuffData();
+    legacyStuffData.setString(o);
+    let roomObjectDataUpdateMessage = new RoomObjectDataUpdateMessage(s, legacyStuffData);
+    let eventHandler = objectWallItem.getEventHandler();
+    if (eventHandler != null) {
+      eventHandler.processUpdateMessage(roomObjectUpdateMessage);
+      eventHandler.processUpdateMessage(roomObjectDataUpdateMessage);
     }
     this.updateObjectRoomWindow(e, t);
     return true;
   }
   updateObjectWallItemState(e, t, r, a) {
-    let s = this.getObjectWallItem(e, t);
-    let o = s?.getEventHandler() ?? null;
-    if (s == null || o == null) return false;
-    let d = new LegacyStuffData();
-    d.setString(a);
-    o.processUpdateMessage(new RoomObjectDataUpdateMessage(r, d));
+    let objectWallItem = this.getObjectWallItem(e, t);
+    let eventHandler = objectWallItem?.getEventHandler() ?? null;
+    if (objectWallItem == null || eventHandler == null) return false;
+    let legacyStuffData = new LegacyStuffData();
+    legacyStuffData.setString(a);
+    eventHandler.processUpdateMessage(new RoomObjectDataUpdateMessage(r, legacyStuffData));
     return true;
   }
   updateObjectWallItemData(e, t, r) {
-    let a = this.getObjectWallItem(e, t);
-    let s = a?.getEventHandler() ?? null;
-    return a == null || s == null ? false : (s.processUpdateMessage(new RoomObjectItemDataUpdateMessage(r)), true);
+    let objectWallItem = this.getObjectWallItem(e, t);
+    let eventHandler = objectWallItem?.getEventHandler() ?? null;
+    return objectWallItem == null || eventHandler == null
+      ? false
+      : (eventHandler.processUpdateMessage(new RoomObjectItemDataUpdateMessage(r)), true);
   }
   updateObjectWallItemLocation(e, t, r, a = null, s = Number.NaN) {
-    let o = this.getObjectWallItem(e, t);
-    let d = o?.getEventHandler() ?? null;
-    return o == null || d == null
+    let objectWallItem = this.getObjectWallItem(e, t);
+    let eventHandler = objectWallItem?.getEventHandler() ?? null;
+    return objectWallItem == null || eventHandler == null
       ? false
-      : (d.processUpdateMessage(new RoomObjectMoveUpdateMessage(r, a, null, s, a != null)),
+      : (eventHandler.processUpdateMessage(new RoomObjectMoveUpdateMessage(r, a, null, s, a != null)),
         this.updateObjectRoomWindow(e, t),
         true);
   }
   updateObjectWallItemExpiryTime(e, t, r) {
-    let a = this.getObjectWallItem(e, t);
-    return a == null
+    let objectWallItem = this.getObjectWallItem(e, t);
+    return objectWallItem == null
       ? false
-      : (a.getModelController()?.setNumber(RoomObjectVariableEnum.FURNITURE_EXPIRY_TIME, r),
-        a.getModelController()?.setNumber(RoomObjectVariableEnum.FURNITURE_EXPIRY_TIMESTAMP, getTimer()),
+      : (objectWallItem.getModelController()?.setNumber(RoomObjectVariableEnum.FURNITURE_EXPIRY_TIME, r),
+        objectWallItem.getModelController()?.setNumber(RoomObjectVariableEnum.FURNITURE_EXPIRY_TIMESTAMP, getTimer()),
         true);
   }
   disposeObjectWallItem(e, t, r = -1, a = false) {
-    let s = this.getExistingRoomObject(e, t, RoomObjectCategoryEnum.OBJECT_CATEGORY_WALLITEM);
+    let existingRoomObject = this.getExistingRoomObject(e, t, RoomObjectCategoryEnum.OBJECT_CATEGORY_WALLITEM);
     if (a) {
-      if (RoomEngine.isReadyRoomObject(s)) {
+      if (RoomEngine.isReadyRoomObject(existingRoomObject)) {
         this._bufferedRoomObjectModelDataManager.captureObject(
           e,
           t,
           RoomObjectCategoryEnum.OBJECT_CATEGORY_WALLITEM,
-          s,
+          existingRoomObject,
         );
       }
     } else {
@@ -2225,23 +2477,28 @@ var RoomEngine = class RoomEngine extends Component {
       !FurniId.isBuilderClubId(t) &&
       !FurniId.isTempId(t)
     ) {
-      let d = s;
+      let d = existingRoomObject;
       if (d != null) {
-        let c = d.getType();
-        if (c.indexOf("post_it") === -1 && c.indexOf("external_image_wallitem") === -1) {
-          let f = this.getRoomObjectScreenLocation(
+        let type = d.getType();
+        if (type.indexOf("post_it") === -1 && type.indexOf("external_image_wallitem") === -1) {
+          let roomObjectScreenLocation = this.getRoomObjectScreenLocation(
             e,
             t,
             RoomObjectCategoryEnum.OBJECT_CATEGORY_WALLITEM,
             this._activeRoomActiveCanvas,
           );
-          let l = d.getModel();
-          if (l != null) {
-            let b = l.getNumber(RoomObjectVariableEnum.FURNITURE_TYPE_ID);
-            let _ = l.getString(RoomObjectVariableEnum.FURNITURE_DATA);
-            let u = this.getWallItemIcon(b, null, _)?.data ?? null;
-            if (this._toolbar != null && f != null) {
-              this._toolbar.createTransitionToIcon(HabboToolbarIconEnum.INVENTORY, u, f.x, f.y);
+          let model = d.getModel();
+          if (model != null) {
+            let number = model.getNumber(RoomObjectVariableEnum.FURNITURE_TYPE_ID);
+            let string = model.getString(RoomObjectVariableEnum.FURNITURE_DATA);
+            let data = this.getWallItemIcon(number, null, string)?.data ?? null;
+            if (this._toolbar != null && roomObjectScreenLocation != null) {
+              this._toolbar.createTransitionToIcon(
+                HabboToolbarIconEnum.INVENTORY,
+                data,
+                roomObjectScreenLocation.x,
+                roomObjectScreenLocation.y,
+              );
             }
           }
         }
@@ -2257,26 +2514,26 @@ var RoomEngine = class RoomEngine extends Component {
     if (c === RoomObjectUserTypes.PET) {
       c = this.getPetType(d) ?? RoomObjectUserTypes.PET;
     }
-    let f = this.createObjectUser(e, t, c ?? RoomObjectUserTypes.USER);
-    if (f == null) return false;
-    let l = f.getEventHandler();
-    if (l != null) {
+    let objectUser = this.createObjectUser(e, t, c ?? RoomObjectUserTypes.USER);
+    if (objectUser == null) return false;
+    let eventHandler = objectUser.getEventHandler();
+    if (eventHandler != null) {
       let b = this.fixedUserLocation(e, r) ?? new Vector3d();
-      l.processUpdateMessage(new RoomObjectAvatarUpdateMessage(b, null, a, s, false, 0));
+      eventHandler.processUpdateMessage(new RoomObjectAvatarUpdateMessage(b, null, a, s, false, 0));
       if (d != null) {
-        l.processUpdateMessage(new RoomObjectAvatarFigureUpdateMessage(d));
+        eventHandler.processUpdateMessage(new RoomObjectAvatarFigureUpdateMessage(d));
       }
       if (c === RoomObjectUserTypes.USER && this.userIsBlocked(e, t)) {
-        l.processUpdateMessage(new RoomObjectAvatarBlockedUpdateMessage(true));
+        eventHandler.processUpdateMessage(new RoomObjectAvatarBlockedUpdateMessage(true));
       }
     }
-    this.restoreBufferedRoomObjectModelData(e, t, RoomObjectCategoryEnum.OBJECT_CATEGORY_USER, f);
+    this.restoreBufferedRoomObjectModelData(e, t, RoomObjectCategoryEnum.OBJECT_CATEGORY_USER, objectUser);
     this.events.dispatchEvent?.(
       new RoomEngineObjectEvent(RoomEngineObjectEvent.ADDED, e, t, RoomObjectCategoryEnum.OBJECT_CATEGORY_USER),
     );
     return true;
   }
-  addObjectSnowWar(e, t, r, a) {
+  addObjectSnowWar(e, t, vector3d, a) {
     let s = "";
     if (a === RoomObjectCategoryEnum.SNOWBALL) {
       s = RoomObjectVisualizationEnum.SNOWBALL;
@@ -2285,23 +2542,25 @@ var RoomEngine = class RoomEngine extends Component {
         s = RoomObjectVisualizationEnum.SNOW_SPLASH;
       }
     }
-    let o = this.createObjectSnowWar(e, t, s, a);
-    return o == null
+    let objectSnowWar = this.createObjectSnowWar(e, t, s, a);
+    return objectSnowWar == null
       ? false
-      : (o.getEventHandler()?.processUpdateMessage(new RoomObjectUpdateMessage(r, o.getDirection() ?? new Vector3d())),
+      : (objectSnowWar
+          .getEventHandler()
+          ?.processUpdateMessage(new RoomObjectUpdateMessage(vector3d, objectSnowWar.getDirection() ?? new Vector3d())),
         true);
   }
   updateObjectUser(e, t, r, a, s = false, o = 0, d = null, c = Number.NaN, f = Number.NaN, l = false, b = Number.NaN) {
-    let _ = this.getObjectUser(e, t);
-    let u = _?.getEventHandler() ?? null;
-    let p = _?.getModel() ?? null;
-    if (_ == null || u == null || p == null) return false;
-    let m = r ?? _.getLocation() ?? new Vector3d();
-    let v = d ?? _.getDirection() ?? new Vector3d();
+    let objectUser = this.getObjectUser(e, t);
+    let eventHandler = objectUser?.getEventHandler() ?? null;
+    let model = objectUser?.getModel() ?? null;
+    if (objectUser == null || eventHandler == null || model == null) return false;
+    let m = r ?? objectUser.getLocation() ?? new Vector3d();
+    let v = d ?? objectUser.getDirection() ?? new Vector3d();
     if (Number.isNaN(c)) {
-      c = p.getNumber(RoomObjectVariableEnum.HEAD_DIRECTION);
+      c = model.getNumber(RoomObjectVariableEnum.HEAD_DIRECTION);
     }
-    u.processUpdateMessage(
+    eventHandler.processUpdateMessage(
       new RoomObjectAvatarUpdateMessage(
         this.fixedUserLocation(e, m) ?? m,
         this.fixedUserLocation(e, a) ?? null,
@@ -2321,77 +2580,86 @@ var RoomEngine = class RoomEngine extends Component {
     }
     return true;
   }
-  updateObjectUserDir(e, t, r, a) {
-    let s = this.getObjectUser(e, t);
-    let o = s?.getEventHandler() ?? null;
-    return s == null || o == null || s.getModel() == null
+  updateObjectUserDir(e, t, vector3d, a) {
+    let objectUser = this.getObjectUser(e, t);
+    let eventHandler = objectUser?.getEventHandler() ?? null;
+    return objectUser == null || eventHandler == null || objectUser.getModel() == null
       ? false
-      : (o.processUpdateMessage(new RoomObjectAvatarDirectionUpdateMessage(null, r, a)), true);
+      : (eventHandler.processUpdateMessage(new RoomObjectAvatarDirectionUpdateMessage(null, vector3d, a)), true);
   }
   updateObjectUserOwnUserAvatar(e, t) {
-    let r = this.getObjectUser(e, t);
-    let a = r?.getEventHandler() ?? null;
-    return r == null || a == null ? false : (a.processUpdateMessage(new RoomObjectAvatarOwnMessage()), true);
+    let objectUser = this.getObjectUser(e, t);
+    let eventHandler = objectUser?.getEventHandler() ?? null;
+    return objectUser == null || eventHandler == null
+      ? false
+      : (eventHandler.processUpdateMessage(new RoomObjectAvatarOwnMessage()), true);
   }
   updateObjectUserFigure(e, t, r, a = null, s = null, o = false) {
-    let d = this.getObjectUser(e, t);
-    let c = d?.getEventHandler() ?? null;
-    return d == null || c == null
+    let objectUser = this.getObjectUser(e, t);
+    let eventHandler = objectUser?.getEventHandler() ?? null;
+    return objectUser == null || eventHandler == null
       ? false
-      : (c.processUpdateMessage(new RoomObjectAvatarFigureUpdateMessage(r, a, s, o)), true);
+      : (eventHandler.processUpdateMessage(new RoomObjectAvatarFigureUpdateMessage(r, a, s, o)), true);
   }
   updateObjectUserBlocked(e, t, r) {
-    let a = this.getObjectUser(e, t);
-    let s = a?.getEventHandler() ?? null;
-    return a == null || s == null ? false : (s.processUpdateMessage(new RoomObjectAvatarBlockedUpdateMessage(r)), true);
+    let objectUser = this.getObjectUser(e, t);
+    let eventHandler = objectUser?.getEventHandler() ?? null;
+    return objectUser == null || eventHandler == null
+      ? false
+      : (eventHandler.processUpdateMessage(new RoomObjectAvatarBlockedUpdateMessage(r)), true);
   }
   updateObjectUserFlatControl(e, t, r) {
-    let a = this.getObjectUser(e, t);
-    let s = a?.getEventHandler() ?? null;
-    return a == null || s == null
+    let objectUser = this.getObjectUser(e, t);
+    let eventHandler = objectUser?.getEventHandler() ?? null;
+    return objectUser == null || eventHandler == null
       ? false
-      : (s.processUpdateMessage(new RoomObjectAvatarFlatControlUpdateMessage(r ?? "")), true);
+      : (eventHandler.processUpdateMessage(new RoomObjectAvatarFlatControlUpdateMessage(r ?? "")), true);
   }
   updateObjectUserPosture(e, t, r, a = "") {
-    let s = this.getObjectUser(e, t);
-    let o = s?.getEventHandler() ?? null;
-    return s == null || o == null
+    let objectUser = this.getObjectUser(e, t);
+    let eventHandler = objectUser?.getEventHandler() ?? null;
+    return objectUser == null || eventHandler == null
       ? false
-      : (o.processUpdateMessage(new RoomObjectAvatarPostureUpdateMessage(r, a)), true);
+      : (eventHandler.processUpdateMessage(new RoomObjectAvatarPostureUpdateMessage(r, a)), true);
   }
   updateObjectUserGesture(e, t, r) {
-    let a = this.getObjectUser(e, t);
-    let s = a?.getEventHandler() ?? null;
-    return a == null || s == null ? false : (s.processUpdateMessage(new RoomObjectAvatarGestureUpdateMessage(r)), true);
+    let objectUser = this.getObjectUser(e, t);
+    let eventHandler = objectUser?.getEventHandler() ?? null;
+    return objectUser == null || eventHandler == null
+      ? false
+      : (eventHandler.processUpdateMessage(new RoomObjectAvatarGestureUpdateMessage(r)), true);
   }
   updateObjectPetGesture(e, t, r) {
-    let a = this.getObjectUser(e, t);
-    let s = a?.getEventHandler() ?? null;
-    return a == null || s == null
+    let objectUser = this.getObjectUser(e, t);
+    let eventHandler = objectUser?.getEventHandler() ?? null;
+    return objectUser == null || eventHandler == null
       ? false
-      : (s.processUpdateMessage(new RoomObjectAvatarPetGestureUpdateMessage(r)), true);
+      : (eventHandler.processUpdateMessage(new RoomObjectAvatarPetGestureUpdateMessage(r)), true);
   }
   updateObjectUserEffect(e, t, r, a = 0) {
-    let s = this.getObjectUser(e, t);
-    let o = s?.getEventHandler() ?? null;
-    return s == null || o == null
+    let objectUser = this.getObjectUser(e, t);
+    let eventHandler = objectUser?.getEventHandler() ?? null;
+    return objectUser == null || eventHandler == null
       ? false
-      : (o.processUpdateMessage(new RoomObjectAvatarEffectUpdateMessage(r, a)), true);
+      : (eventHandler.processUpdateMessage(new RoomObjectAvatarEffectUpdateMessage(r, a)), true);
   }
-  updateObjectSnowWar(e, t, r, a) {
-    let s = this.getObject(this.getRoomIdentifier(e), t, a);
-    let o = s?.getEventHandler() ?? null;
-    return s == null || o == null
+  updateObjectSnowWar(e, t, vector3d, a) {
+    let object = this.getObject(this.getRoomIdentifier(e), t, a);
+    let eventHandler = object?.getEventHandler() ?? null;
+    return object == null || eventHandler == null
       ? false
-      : (o.processUpdateMessage(new RoomObjectUpdateMessage(r, s.getDirection() ?? new Vector3d())), true);
+      : (eventHandler.processUpdateMessage(
+          new RoomObjectUpdateMessage(vector3d, object.getDirection() ?? new Vector3d()),
+        ),
+        true);
   }
   disposeObjectSnowWar(e, t, r) {
     this.disposeObject(e, t, r);
   }
   updateObjectUserAction(e, t, r, a, s = null) {
-    let o = this.getObjectUser(e, t);
-    let d = o?.getEventHandler() ?? null;
-    if (o == null || d == null || this.userIsBlocked(e, t)) return false;
+    let objectUser = this.getObjectUser(e, t);
+    let eventHandler = objectUser?.getEventHandler() ?? null;
+    if (objectUser == null || eventHandler == null || this.userIsBlocked(e, t)) return false;
     let c = null;
     switch (r) {
       case RoomObjectVariableEnum.AVATAR_TALK:
@@ -2437,7 +2705,7 @@ var RoomEngine = class RoomEngine extends Component {
         c = new RoomObjectAvatarHabbiconUpdateMessage(a);
         break;
     }
-    return c == null ? false : (d.processUpdateMessage(c), true);
+    return c == null ? false : (eventHandler.processUpdateMessage(c), true);
   }
   disposeObjectUser(e, t) {
     this._bufferedRoomObjectModelDataManager.clearObject(e, t, RoomObjectCategoryEnum.OBJECT_CATEGORY_USER);
@@ -2453,44 +2721,45 @@ var RoomEngine = class RoomEngine extends Component {
     return this._roomContentLoader?.getWallItemType(e, t) ?? "";
   }
   useRoomObjectInActiveRoom(e, t) {
-    let a = this.getRoomObject(this._activeRoomId, e, t)?.getMouseHandler();
-    return a == null ? false : (a.useObject(), true);
+    let mouseHandler = this.getRoomObject(this._activeRoomId, e, t)?.getMouseHandler();
+    return mouseHandler == null ? false : (mouseHandler.useObject(), true);
   }
   getFurnitureIconUrl(e) {
     return "";
   }
-  getFurnitureIcon(e, t, r = null, a = null, s = false) {
-    return this.getFurnitureImage(e, new Vector3d(), 1, t, 0, r, -1, -1, a, s);
+  getFurnitureIcon(e, unknownIHabboRoom1, r = null, stuffData = null, s = false) {
+    return this.getFurnitureImage(e, new Vector3d(), 1, unknownIHabboRoom1, 0, r, -1, -1, stuffData, s);
   }
   getWallItemIconUrl(e, t = null) {
     return "";
   }
-  getWallItemIcon(e, t, r = null) {
-    return this.getWallItemImage(e, new Vector3d(), 1, t, 0, r);
+  getWallItemIcon(e, unknownIHabboRoom1, r = null) {
+    return this.getWallItemImage(e, new Vector3d(), 1, unknownIHabboRoom1, 0, r);
   }
-  getFurnitureImage(e, t, r, a, s = 0, o = null, d = -1, c = -1, f = null, l = false) {
+  getFurnitureImage(e, vector3d, r, unknownIHabboRoom1, s = 0, o = null, d = -1, c = -1, stuffData = null, l = false) {
     let b = null;
     let _ = "";
     if (this._roomContentLoader != null) {
       b = this._roomContentLoader.getActiveObjectType(e);
       _ = String(this._roomContentLoader.getActiveObjectColorIndex(e));
     }
-    return r === 1 && a != null && !l
-      ? this.getGenericRoomObjectThumbnail(b, _, a, o, f)
-      : this.getGenericRoomObjectImage(b, _, t, r, a, s, o, f, d, c);
+    return r === 1 && unknownIHabboRoom1 != null && !l
+      ? this.getGenericRoomObjectThumbnail(b, _, unknownIHabboRoom1, o, stuffData)
+      : this.getGenericRoomObjectImage(b, _, vector3d, r, unknownIHabboRoom1, s, o, stuffData, d, c);
   }
-  getGenericRoomObjectThumbnail(e, t, r, a = null, s = null) {
-    let o = new ImageResult();
-    o.id = -1;
-    if (!this._roomEngineInitialized || e == null) return o;
+  getGenericRoomObjectThumbnail(e, t, unknownIHabboRoom1, a = null, stuffData = null) {
+    let imageResult = new ImageResult();
+    imageResult.id = -1;
+    if (!this._roomEngineInitialized || e == null) return imageResult;
     let d = this._roomManager?.getRoom(RoomEngine.ROOM_TEMP_ID) ?? null;
-    if (d == null && ((d = this._roomManager?.createRoom(RoomEngine.ROOM_TEMP_ID, null) ?? null), d == null)) return o;
+    if (d == null && ((d = this._roomManager?.createRoom(RoomEngine.ROOM_TEMP_ID, null) ?? null), d == null))
+      return imageResult;
     let c = this._thumbnailObjectIdBank?.reserveNumber() ?? -1;
-    if (c < 0) return o;
+    if (c < 0) return imageResult;
     c += 1;
-    o.id = c;
+    imageResult.id = c;
     let f = [e, t].join("_");
-    if (!this.assets.hasAsset(f) && r != null) {
+    if (!this.assets.hasAsset(f) && unknownIHabboRoom1 != null) {
       let l = this._thumbnailCallbacks?.getValue(f) ?? null;
       if (l == null) {
         l = new AssetCallbackInfo(c);
@@ -2498,48 +2767,62 @@ var RoomEngine = class RoomEngine extends Component {
         if (!this._roomContentLoader?.loadThumbnailContent(c, e, t, null)) {
           this._thumbnailCallbacks?.remove(f);
           this._thumbnailObjectIdBank?.freeNumber(c - 1);
-          o.id = -1;
-          return o;
+          imageResult.id = -1;
+          return imageResult;
         }
       } else {
         this._thumbnailObjectIdBank?.freeNumber(c - 1);
-        o.id = l.id;
+        imageResult.id = l.id;
       }
-      l.listeners.push(r);
+      l.listeners.push(unknownIHabboRoom1);
     } else {
-      let l = this.assets.getAssetByName(f);
-      if (l != null && !l.disposed) {
-        let b = l.content;
+      let assetByName = this.assets.getAssetByName(f);
+      if (assetByName != null && !assetByName.disposed) {
+        let content = assetByName.content;
         try {
-          if (b instanceof BitmapData && b.width > 0 && b.height > 0) {
-            o.data = b.clone();
+          if (content instanceof BitmapData && content.width > 0 && content.height > 0) {
+            imageResult.data = content.clone();
           }
         } catch {}
       }
       this._thumbnailObjectIdBank?.freeNumber(c - 1);
-      o.id = 0;
+      imageResult.id = 0;
     }
-    return o;
+    return imageResult;
   }
-  getGenericRoomObjectImage(e, t, r, a, s, o = 0, d = null, c = null, f = -1, l = -1, b = null, _ = -1) {
-    let u = new ImageResult();
-    u.id = -1;
-    if (!this._roomEngineInitialized || e == null) return u;
+  getGenericRoomObjectImage(
+    e,
+    t,
+    vector3d,
+    a,
+    unknownIHabboRoom1,
+    o = 0,
+    d = null,
+    stuffData = null,
+    f = -1,
+    l = -1,
+    b = null,
+    _ = -1,
+  ) {
+    let imageResult = new ImageResult();
+    imageResult.id = -1;
+    if (!this._roomEngineInitialized || e == null) return imageResult;
     let p = this._roomManager?.getRoom(RoomEngine.ROOM_TEMP_ID) ?? null;
-    if (p == null && ((p = this._roomManager?.createRoom(RoomEngine.ROOM_TEMP_ID, null) ?? null), p == null)) return u;
+    if (p == null && ((p = this._roomManager?.createRoom(RoomEngine.ROOM_TEMP_ID, null) ?? null), p == null))
+      return imageResult;
     let m = this._imageObjectIdBank?.reserveNumber() ?? -1;
-    let v = this.getRoomObjectCategory(e);
-    if (m < 0) return u;
+    let roomObjectCategory = this.getRoomObjectCategory(e);
+    if (m < 0) return imageResult;
     m += 1;
-    let w = p.createRoomObject(m, e, v);
-    let I = w?.getModelController() ?? null;
-    let C = w?.getEventHandler() ?? null;
-    if (w == null || I == null || C == null) return u;
-    switch (v) {
+    let roomObject = p.createRoomObject(m, e, roomObjectCategory);
+    let modelController = roomObject?.getModelController() ?? null;
+    let eventHandler = roomObject?.getEventHandler() ?? null;
+    if (roomObject == null || modelController == null || eventHandler == null) return imageResult;
+    switch (roomObjectCategory) {
       case RoomObjectCategoryEnum.OBJECT_CATEGORY_FURNITURE:
       case RoomObjectCategoryEnum.OBJECT_CATEGORY_WALLITEM:
-        I.setNumber(RoomObjectVariableEnum.FURNITURE_COLOR, Number.parseInt(t, 10));
-        I.setString(RoomObjectVariableEnum.FURNITURE_EXTRAS, d ?? "");
+        modelController.setNumber(RoomObjectVariableEnum.FURNITURE_COLOR, Number.parseInt(t, 10));
+        modelController.setString(RoomObjectVariableEnum.FURNITURE_EXTRAS, d ?? "");
         break;
       case RoomObjectCategoryEnum.OBJECT_CATEGORY_USER:
         if (
@@ -2548,70 +2831,73 @@ var RoomEngine = class RoomEngine extends Component {
           e === RoomObjectUserTypes.RENTABLE_BOT ||
           e === RoomObjectUserTypes.PET
         )
-          I.setString(RoomObjectVariableEnum.AVATAR_FIGURE, t);
+          modelController.setString(RoomObjectVariableEnum.AVATAR_FIGURE, t);
         else {
-          let k = new PetFigureData(t);
-          I.setNumber(RoomObjectVariableEnum.PET_PALETTE_INDEX, k.paletteId);
-          I.setNumber(RoomObjectVariableEnum.PET_COLOR, k.color);
-          if (k.headOnly) {
-            I.setNumber(RoomObjectVariableEnum.PET_HEAD_ONLY, 1);
+          let petFigureData = new PetFigureData(t);
+          modelController.setNumber(RoomObjectVariableEnum.PET_PALETTE_INDEX, petFigureData.paletteId);
+          modelController.setNumber(RoomObjectVariableEnum.PET_COLOR, petFigureData.color);
+          if (petFigureData.headOnly) {
+            modelController.setNumber(RoomObjectVariableEnum.PET_HEAD_ONLY, 1);
           }
-          if (k.hasCustomParts) {
-            I.setNumberArray(RoomObjectVariableEnum.PET_CUSTOM_LAYER_IDS, k.customLayerIds);
-            I.setNumberArray(RoomObjectVariableEnum.PET_CUSTOM_PART_IDS, k.customPartIds);
-            I.setNumberArray(RoomObjectVariableEnum.PET_CUSTOM_PALETTE_IDS, k.customPaletteIds);
+          if (petFigureData.hasCustomParts) {
+            modelController.setNumberArray(RoomObjectVariableEnum.PET_CUSTOM_LAYER_IDS, petFigureData.customLayerIds);
+            modelController.setNumberArray(RoomObjectVariableEnum.PET_CUSTOM_PART_IDS, petFigureData.customPartIds);
+            modelController.setNumberArray(
+              RoomObjectVariableEnum.PET_CUSTOM_PALETTE_IDS,
+              petFigureData.customPaletteIds,
+            );
           }
           if (b != null) {
-            I.setString(RoomObjectVariableEnum.AVATAR_POSTURE, b);
+            modelController.setString(RoomObjectVariableEnum.AVATAR_POSTURE, b);
           }
         }
         break;
       case RoomObjectCategoryEnum.OBJECT_CATEGORY_ROOM:
-        this.initializeRoomForGettingImage(w, t);
+        this.initializeRoomForGettingImage(roomObject, t);
         break;
     }
-    w.setDirection(r);
-    w.setState(f, 0);
-    let W = w.getVisualization();
-    if (W == null) {
-      p.disposeObject(m, v);
-      return u;
+    roomObject.setDirection(vector3d);
+    roomObject.setState(f, 0);
+    let visualization = roomObject.getVisualization();
+    if (visualization == null) {
+      p.disposeObject(m, roomObjectCategory);
+      return imageResult;
     }
-    if (f > -1 || c != null) {
+    if (f > -1 || stuffData != null) {
       let k =
-        c != null && c.getLegacyString() !== ""
-          ? new RoomObjectDataUpdateMessage(Number.parseInt(c.getLegacyString(), 10), c)
-          : new RoomObjectDataUpdateMessage(f, c ?? new LegacyStuffData());
-      C.processUpdateMessage(k);
+        stuffData != null && stuffData.getLegacyString() !== ""
+          ? new RoomObjectDataUpdateMessage(Number.parseInt(stuffData.getLegacyString(), 10), stuffData)
+          : new RoomObjectDataUpdateMessage(f, stuffData ?? new LegacyStuffData());
+      eventHandler.processUpdateMessage(k);
     }
-    let T = new RoomGeometry(a, new Vector3d(-135, 30, 0), new Vector3d(11, 11, 5));
-    W.update(T, 0, true, false);
-    if (l > 0) for (let k = 0; k < l; k++) W.update(T, 0, true, false);
-    u.data = W.getImage(o, _);
-    u.id = m;
-    if (!this.isRoomContentTypeLoaded(e) && s != null) {
-      this._imageCallbacks?.add(String(m), s);
-      I.setNumber(RoomObjectVariableEnum.IMAGE_QUERY_SCALE, a, true);
+    let roomGeometry = new RoomGeometry(a, new Vector3d(-135, 30, 0), new Vector3d(11, 11, 5));
+    visualization.update(roomGeometry, 0, true, false);
+    if (l > 0) for (let i = 0; i < l; i++) visualization.update(roomGeometry, 0, true, false);
+    imageResult.data = visualization.getImage(o, _);
+    imageResult.id = m;
+    if (!this.isRoomContentTypeLoaded(e) && unknownIHabboRoom1 != null) {
+      this._imageCallbacks?.add(String(m), unknownIHabboRoom1);
+      modelController.setNumber(RoomObjectVariableEnum.IMAGE_QUERY_SCALE, a, true);
     } else {
-      p.disposeObject(m, v);
+      p.disposeObject(m, roomObjectCategory);
       this._imageObjectIdBank?.freeNumber(m - 1);
-      u.id = 0;
+      imageResult.id = 0;
     }
-    T.dispose();
-    return u;
+    roomGeometry.dispose();
+    return imageResult;
   }
-  getWallItemImage(e, t, r, a, s = 0, o = null, d = -1, c = -1) {
+  getWallItemImage(e, vector3d, r, unknownIHabboRoom1, s = 0, o = null, d = -1, c = -1) {
     let f = null;
     let l = "";
     if (this._roomContentLoader != null) {
       f = this._roomContentLoader.getWallItemType(e, o);
       l = String(this._roomContentLoader.getWallItemColorIndex(e));
     }
-    return r === 1 && a != null
-      ? this.getGenericRoomObjectThumbnail(f, l, a, o, null)
-      : this.getGenericRoomObjectImage(f, l, t, r, a, s, o, null, d, c);
+    return r === 1 && unknownIHabboRoom1 != null
+      ? this.getGenericRoomObjectThumbnail(f, l, unknownIHabboRoom1, o, null)
+      : this.getGenericRoomObjectImage(f, l, vector3d, r, unknownIHabboRoom1, s, o, null, d, c);
   }
-  getPetImage(e, t, r, a, s, o, d = true, c = 0, f = null, l = null) {
+  getPetImage(e, t, r, vector3d, s, unknownIHabboRoom1, d = true, c = 0, f = null, l = null) {
     let b = `${e} ${t} ${r.toString(16)}`;
     if (!d) {
       b += " head";
@@ -2621,44 +2907,44 @@ var RoomEngine = class RoomEngine extends Component {
       b += ` ${u.length}`;
       for (let p of u) b += ` ${p.layerId} ${p.partId} ${p.paletteId}`;
     }
-    let _ = this._roomContentLoader?.getPetType(e) ?? "";
-    return this.getGenericRoomObjectImage(_, b, a, s, o, c, null, null, -1, -1, l);
+    let petType = this._roomContentLoader?.getPetType(e) ?? "";
+    return this.getGenericRoomObjectImage(petType, b, vector3d, s, unknownIHabboRoom1, c, null, null, -1, -1, l);
   }
-  getRoomImage(e, t, r, a, s, o = null) {
+  getRoomImage(e, t, r, a, unknownIHabboRoom1, o = null) {
     let d = `${e ?? ""}
 ${t ?? ""}
 ${r ?? ""}
 ${o ?? ""}`;
-    return this.getGenericRoomObjectImage(RoomEngine.OBJECT_TYPE_ROOM, d, new Vector3d(), a, s);
+    return this.getGenericRoomObjectImage(RoomEngine.OBJECT_TYPE_ROOM, d, new Vector3d(), a, unknownIHabboRoom1);
   }
-  getRoomObjectImage(e, t, r, a, s, o, d = 0) {
+  getRoomObjectImage(e, t, r, vector3d, s, unknownIHabboRoom1, d = 0) {
     let c = null;
     let f = "";
     let l = null;
     let b = null;
     let _ = -1;
-    let p = (this._roomManager?.getRoom(this.getRoomIdentifier(e)) ?? null)?.getObject(t, r) ?? null;
-    let m = p?.getModel() ?? null;
-    if (p != null && m != null)
-      switch (((c = p.getType()), (_ = p.getId()), r)) {
+    let object = (this._roomManager?.getRoom(this.getRoomIdentifier(e)) ?? null)?.getObject(t, r) ?? null;
+    let model = object?.getModel() ?? null;
+    if (object != null && model != null)
+      switch (((c = object.getType()), (_ = object.getId()), r)) {
         case RoomObjectCategoryEnum.OBJECT_CATEGORY_FURNITURE:
         case RoomObjectCategoryEnum.OBJECT_CATEGORY_WALLITEM: {
-          f = String(m.getNumber(RoomObjectVariableEnum.FURNITURE_COLOR));
-          l = m.getString(RoomObjectVariableEnum.FURNITURE_EXTRAS);
-          let v = m.getNumber(RoomObjectVariableEnum.FURNITURE_DATA_FORMAT);
-          if (v !== LegacyStuffData.FORMAT_KEY) {
-            b = StuffDataFactory.getStuffDataWrapperForType(v);
-            b?.initializeFromRoomObjectModel(m);
+          f = String(model.getNumber(RoomObjectVariableEnum.FURNITURE_COLOR));
+          l = model.getString(RoomObjectVariableEnum.FURNITURE_EXTRAS);
+          let number = model.getNumber(RoomObjectVariableEnum.FURNITURE_DATA_FORMAT);
+          if (number !== LegacyStuffData.FORMAT_KEY) {
+            b = StuffDataFactory.getStuffDataWrapperForType(number);
+            b?.initializeFromRoomObjectModel(model);
           }
           break;
         }
         case RoomObjectCategoryEnum.OBJECT_CATEGORY_USER:
-          f = m.getString(RoomObjectVariableEnum.AVATAR_FIGURE);
+          f = model.getString(RoomObjectVariableEnum.AVATAR_FIGURE);
           break;
       }
-    return this.getGenericRoomObjectImage(c, f, a, s, o, d, l, b, -1, -1, null, _);
+    return this.getGenericRoomObjectImage(c, f, vector3d, s, unknownIHabboRoom1, d, l, b, -1, -1, null, _);
   }
-  initializeRoomForGettingImage(e, t) {
+  initializeRoomForGettingImage(roomObjectController, t) {
     if (t == null) return;
     let r = t.split(`
 `);
@@ -2668,82 +2954,84 @@ ${o ?? ""}`;
     let o = r[2] ?? "";
     let d = r[3] ?? null;
     let c = 6;
-    let f = new RoomPlaneParser();
-    f.initializeTileMap(c + 2, c + 2);
-    for (let l = 1; l < 1 + c; l++) for (let b = 1; b < 1 + c; b++) f.setTileHeight(b, l, 0);
-    f.wallHeight = c;
-    f.initializeFromTileData();
-    e.getEventHandler()?.initialize(f.getXML());
-    e.getModelController()?.setString(RoomObjectVariableEnum.ROOM_FLOOR_TYPE, a);
-    e.getModelController()?.setString(RoomObjectVariableEnum.ROOM_WALL_TYPE, s);
-    e.getModelController()?.setString(RoomObjectVariableEnum.ROOM_LANDSCAPE_TYPE, o);
+    let roomPlaneParser = new RoomPlaneParser();
+    roomPlaneParser.initializeTileMap(c + 2, c + 2);
+    for (let i = 1; i < 1 + c; i++) for (let j = 1; j < 1 + c; j++) roomPlaneParser.setTileHeight(j, i, 0);
+    roomPlaneParser.wallHeight = c;
+    roomPlaneParser.initializeFromTileData();
+    roomObjectController.getEventHandler()?.initialize(roomPlaneParser.getXML());
+    roomObjectController.getModelController()?.setString(RoomObjectVariableEnum.ROOM_FLOOR_TYPE, a);
+    roomObjectController.getModelController()?.setString(RoomObjectVariableEnum.ROOM_WALL_TYPE, s);
+    roomObjectController.getModelController()?.setString(RoomObjectVariableEnum.ROOM_LANDSCAPE_TYPE, o);
     if (d != null && d.length > 0) {
-      e.getEventHandler()?.processUpdateMessage(
-        new RoomObjectRoomMaskUpdateMessage(
-          RoomObjectRoomMaskUpdateMessage.ADD_MASK,
-          `${RoomObjectCategoryEnum.OBJECT_CATEGORY_WALLITEM}_1`,
-          d,
-          new Vector3d(2.5, 0.5, 2),
-        ),
-      );
+      roomObjectController
+        .getEventHandler()
+        ?.processUpdateMessage(
+          new RoomObjectRoomMaskUpdateMessage(
+            RoomObjectRoomMaskUpdateMessage.ADD_MASK,
+            `${RoomObjectCategoryEnum.OBJECT_CATEGORY_WALLITEM}_1`,
+            d,
+            new Vector3d(2.5, 0.5, 2),
+          ),
+        );
     }
-    f.dispose();
+    roomPlaneParser.dispose();
   }
   getRoomObjectBoundingRectangle(e, t, r, a) {
-    let s = this.getRoomCanvasGeometry(e, a);
-    if (s == null) return null;
-    let o = this.getRoomObject(e, t, r);
-    if (o == null) return null;
-    let d = o?.getVisualization() ?? null;
-    if (d == null) return null;
-    let c = d?.boundingRectangle?.clone() ?? null;
+    let roomCanvasGeometry = this.getRoomCanvasGeometry(e, a);
+    if (roomCanvasGeometry == null) return null;
+    let roomObject = this.getRoomObject(e, t, r);
+    if (roomObject == null) return null;
+    let visualization = roomObject?.getVisualization() ?? null;
+    if (visualization == null) return null;
+    let c = visualization?.boundingRectangle?.clone() ?? null;
     if (c == null) return null;
-    let f = this.getRoomCanvas(e, a);
-    if (f == null) return null;
-    let l = o.getLocation();
-    if (l == null) return null;
-    let b = s.getScreenPoint(l);
-    if (b == null) return null;
-    let _ = this.getCanvasTransformScale(f);
-    if (_ < 0) {
-      c.left = (c.left + c.width) * _;
-      c.top = (c.top + c.height) * _;
-      c.width *= -_;
-      c.height *= -_;
+    let roomCanvas = this.getRoomCanvas(e, a);
+    if (roomCanvas == null) return null;
+    let location = roomObject.getLocation();
+    if (location == null) return null;
+    let screenPoint = roomCanvasGeometry.getScreenPoint(location);
+    if (screenPoint == null) return null;
+    let canvasTransformScale = this.getCanvasTransformScale(roomCanvas);
+    if (canvasTransformScale < 0) {
+      c.left = (c.left + c.width) * canvasTransformScale;
+      c.top = (c.top + c.height) * canvasTransformScale;
+      c.width *= -canvasTransformScale;
+      c.height *= -canvasTransformScale;
     } else {
-      c.left *= _;
-      c.top *= _;
-      c.width *= _;
-      c.height *= _;
+      c.left *= canvasTransformScale;
+      c.top *= canvasTransformScale;
+      c.width *= canvasTransformScale;
+      c.height *= canvasTransformScale;
     }
-    b.x *= _;
-    b.y *= _;
-    c.offset(b.x, b.y);
-    let u = f.isFlipped ? -f.width : f.width;
-    let p = f.isFlipped ? -f.height : f.height;
-    c.offset(u / 2 + f.screenOffsetX, p / 2 + f.screenOffsetY);
+    screenPoint.x *= canvasTransformScale;
+    screenPoint.y *= canvasTransformScale;
+    c.offset(screenPoint.x, screenPoint.y);
+    let u = roomCanvas.isFlipped ? -roomCanvas.width : roomCanvas.width;
+    let p = roomCanvas.isFlipped ? -roomCanvas.height : roomCanvas.height;
+    c.offset(u / 2 + roomCanvas.screenOffsetX, p / 2 + roomCanvas.screenOffsetY);
     return c;
   }
   getRoomObjectScreenLocation(e, t, r, a = -1) {
     if (a === -1) {
       a = this._activeRoomActiveCanvas;
     }
-    let s = this.getRoomCanvasGeometry(e, a);
-    if (s == null) return null;
-    let o = this.getRoomObject(e, t, r);
-    if (o == null) return null;
-    let d = o.getLocation();
-    if (d == null) return null;
-    let c = s.getScreenPoint(d);
-    let f = this.getRoomCanvas(e, a);
-    if (c == null || f == null) return null;
-    let l = this.getCanvasTransformScale(f);
-    c.x *= l;
-    c.y *= l;
-    let b = f.isFlipped ? -f.width : f.width;
-    let _ = f.isFlipped ? -f.height : f.height;
-    c.offset(b / 2 + f.screenOffsetX, _ / 2 + f.screenOffsetY);
-    return c;
+    let roomCanvasGeometry = this.getRoomCanvasGeometry(e, a);
+    if (roomCanvasGeometry == null) return null;
+    let roomObject = this.getRoomObject(e, t, r);
+    if (roomObject == null) return null;
+    let location = roomObject.getLocation();
+    if (location == null) return null;
+    let screenPoint = roomCanvasGeometry.getScreenPoint(location);
+    let roomCanvas = this.getRoomCanvas(e, a);
+    if (screenPoint == null || roomCanvas == null) return null;
+    let canvasTransformScale = this.getCanvasTransformScale(roomCanvas);
+    screenPoint.x *= canvasTransformScale;
+    screenPoint.y *= canvasTransformScale;
+    let b = roomCanvas.isFlipped ? -roomCanvas.width : roomCanvas.width;
+    let _ = roomCanvas.isFlipped ? -roomCanvas.height : roomCanvas.height;
+    screenPoint.offset(b / 2 + roomCanvas.screenOffsetX, _ / 2 + roomCanvas.screenOffsetY);
+    return screenPoint;
   }
   getActiveRoomBoundingRectangle(e) {
     return this.getRoomObjectBoundingRectangle(
@@ -2778,15 +3066,15 @@ ${o ?? ""}`;
     );
   }
   setAvatarEffect(e) {
-    let t = this._roomSessionManager?.getSession(this._activeRoomId) ?? null;
-    if (!(this._sessionDataManager == null || t == null)) {
-      this.updateObjectUserEffect(this.activeRoomId, t.ownUserRoomId, e);
+    let session = this._roomSessionManager?.getSession(this._activeRoomId) ?? null;
+    if (!(this._sessionDataManager == null || session == null)) {
+      this.updateObjectUserEffect(this.activeRoomId, session.ownUserRoomId, e);
     }
   }
   setFpsCounterEnabled(e) {
-    let t = this.getActiveRoomActiveCanvas();
-    if (t != null) {
-      t.fpsCounterEnabled = e;
+    let activeRoomActiveCanvas = this.getActiveRoomActiveCanvas();
+    if (activeRoomActiveCanvas != null) {
+      activeRoomActiveCanvas.fpsCounterEnabled = e;
     }
   }
   setTileCursorState(e, t) {
@@ -2804,12 +3092,12 @@ ${o ?? ""}`;
     this._roomManager?.removeObjectUpdateCategory(e);
   }
   _re436a9f3b2abab(e, t, r, a) {
-    let s = this.getRoomCanvas(e, t);
-    return s == null ? false : (s._r56e8971cbbb22f(r, a), true);
+    let roomCanvas = this.getRoomCanvas(e, t);
+    return roomCanvas == null ? false : (roomCanvas._r56e8971cbbb22f(r, a), true);
   }
-  snapshotRoomCanvasToBitmap(e, t, r, a, s) {
-    let o = this.getRoomCanvas(e, t)?.displayObject ?? null;
-    return o == null ? false : (r.draw(o, a, null, null, null, s), true);
+  snapshotRoomCanvasToBitmap(e, t, bitmapData, a, s) {
+    let displayObject = this.getRoomCanvas(e, t)?.displayObject ?? null;
+    return displayObject == null ? false : (bitmapData.draw(displayObject, a, null, null, null, s), true);
   }
   getRenderRoomMessage(e, t, r = false, a = true, s = false, o = -1) {
     let d = o > -1 ? this.getRoomCanvas(this._activeRoomId, o) : this.getActiveRoomActiveCanvas();
@@ -2821,42 +3109,48 @@ ${o ?? ""}`;
     if (!a) {
       c = this._roomSessionManager?.getSession(this._activeRoomId)?.ownUserRoomId ?? -1;
     }
-    let f = new SpriteDataCollector();
-    let l = f.getFurniData(e, d, this, c);
-    let b = f.getRenderingModifiersJson(this);
-    let _ = f.getRoomPlanes(e, d, this, t);
+    let spriteDataCollector = new SpriteDataCollector();
+    let furniData = spriteDataCollector.getFurniData(e, d, this, c);
+    let renderingModifiersJson = spriteDataCollector.getRenderingModifiersJson(this);
+    let roomPlanes = spriteDataCollector.getRoomPlanes(e, d, this, t);
     if (s) {
       d.resumeSpriteVisibilityChecking();
     }
     return r
       ? new RenderRoomThumbnailMessageComposer(
-          _,
-          l,
-          b,
+          roomPlanes,
+          furniData,
+          renderingModifiersJson,
           this._activeRoomId,
           this._sessionDataManager?.topSecurityLevel ?? 0,
         )
-      : new RenderRoomMessageComposer(_, l, b, this._activeRoomId, this._sessionDataManager?.topSecurityLevel ?? 0);
+      : new RenderRoomMessageComposer(
+          roomPlanes,
+          furniData,
+          renderingModifiersJson,
+          this._activeRoomId,
+          this._sessionDataManager?.topSecurityLevel ?? 0,
+        );
   }
   static createScreenShot() {
-    let e = new Date();
+    let date = new Date();
     let t = __name((r, a = 2) => StringUtil.addLeftZeroPadding(String(r), a), "pad");
-    return `${e.getFullYear()}-${t(e.getMonth() + 1)}-${t(e.getDate())} ${t(e.getHours())}-${t(e.getMinutes())}-${t(e.getSeconds())}.${t(e.getMilliseconds(), 3)}`;
+    return `${date.getFullYear()}-${t(date.getMonth() + 1)}-${t(date.getDate())} ${t(date.getHours())}-${t(date.getMinutes())}-${t(date.getSeconds())}.${t(date.getMilliseconds(), 3)}`;
   }
   static _r6f87e23ba85957(e, t) {
     let r = e._r64ed5dc848d7dc(4278190080, 0, false);
     if (t === 0 && r.width === e.width && r.height === e.height) return PNGEncoder.encode(e);
-    let a = new BitmapData(Math.max(1, r.width), Math.max(1, r.height), true, t);
+    let bitmapData = new BitmapData(Math.max(1, r.width), Math.max(1, r.height), true, t);
     try {
-      a.copyPixels(e, r, new FlashPoint(), null, null, t !== 0);
-      return PNGEncoder.encode(a);
+      bitmapData.copyPixels(e, r, new FlashPoint(), null, null, t !== 0);
+      return PNGEncoder.encode(bitmapData);
     } finally {
-      a.dispose();
+      bitmapData.dispose();
     }
   }
   _rd39ae8a7ddd4b3(e, t, r, a = {}) {
-    let s = this.getRoomCanvas(e, t);
-    if (s == null) return;
+    let roomCanvas = this.getRoomCanvas(e, t);
+    if (roomCanvas == null) return;
     let o = ` ${RoomEngine.createScreenShot()}.png`;
     let d = StringUtil.trim(r).replace(/[:\/\\*?"<>|%]/g, "") || "Habbo";
     let c = [FurnitureVisualization.Z_MULTIPLIER];
@@ -2869,11 +3163,11 @@ ${o ?? ""}`;
       _rd2188930f6c6bb: p,
       crop: m,
     } = a;
-    let v = s._re7e27d9e78529a(m ? 0 : f, l, (C) => {
-      let W = C.getType();
-      if (W === RoomEngine.OBJECT_TYPE_ROOM_HIGHLIGHTER || W === RoomEngine.OBJECT_TYPE_SELECTION_ARROW)
+    let v = roomCanvas._re7e27d9e78529a(m ? 0 : f, l, (C) => {
+      let type = C.getType();
+      if (type === RoomEngine.OBJECT_TYPE_ROOM_HIGHLIGHTER || type === RoomEngine.OBJECT_TYPE_SELECTION_ARROW)
         return { visibility: "hidden" };
-      let T = RoomObjectUserTypes.getVisualizationType(W) === RoomObjectUserTypes.USER;
+      let T = RoomObjectUserTypes.getVisualizationType(type) === RoomObjectUserTypes.USER;
       let k = T && C.getId() === _;
       let S = T ? b !== "noavatars" : b === "all" || b === "noavatars";
       if (b === "me") {
@@ -2883,14 +3177,14 @@ ${o ?? ""}`;
           S = false;
         }
       }
-      let V = C.getVisualization();
-      let z = V instanceof AvatarVisualization ? V : null;
+      let visualization = C.getVisualization();
+      let z = visualization instanceof AvatarVisualization ? visualization : null;
       return {
         visibility: S ? "visible" : "bounds",
         _r64e603212ac23f: z?._rb49ae01c466f8d?.instanceId,
         _r6eafea6894072f: p ? z?._rbba2da77c47647?.instanceId : void 0,
         avatarImage: S ? z?._rd11e6b88400b14 : null,
-        _r6e105883445000: V instanceof FurnitureVisualization ? V.filters : c,
+        _r6e105883445000: visualization instanceof FurnitureVisualization ? visualization.filters : c,
       };
     });
     let w;
@@ -2899,14 +3193,14 @@ ${o ?? ""}`;
     } finally {
       v.dispose();
     }
-    let I = new FileReference();
-    I.addEventListener(IOErrorEvent.IO_ERROR, (C) => {
+    let fileReference = new FileReference();
+    fileReference.addEventListener(IOErrorEvent.IO_ERROR, (C) => {
       C instanceof IOErrorEvent;
     });
     try {
-      I.save(w, d + o);
+      fileReference.save(w, d + o);
     } catch {
-      I.save(w, "Habbo" + o);
+      fileReference.save(w, "Habbo" + o);
     }
   }
   purgeRoomContent() {
@@ -2915,11 +3209,11 @@ ${o ?? ""}`;
   get _rcd3705bdcee63e() {
     return this._r22b91abeb04239 !== -1 && this._r22b91abeb04239 === this._activeRoomId;
   }
-  _r107a03737f1130(e, t, r = false, a = false, s = false, o = false) {
+  _r107a03737f1130(e, t, r3c2a05bf81742c = false, rd923877991b759 = false, s = false, o = false) {
     if (!(!t && this._r22b91abeb04239 !== e)) {
       this._r22b91abeb04239 = t ? e : -1;
-      this._r3c2a05bf81742c = r;
-      this._rd923877991b759 = a;
+      this._r3c2a05bf81742c = r3c2a05bf81742c;
+      this._rd923877991b759 = rd923877991b759;
       this.setClickSettings("cinematic.camera", t && !s, t && !o);
       this._isRoomDragging = false;
       this._roomDragStarted = false;
@@ -2929,24 +3223,24 @@ ${o ?? ""}`;
       this.events.dispatchEvent?.(new RoomEngineEvent(RoomEngineEvent._r9d043af42ab042, e));
     }
   }
-  _rcc45fc0daf7b74(e, t, r = -1) {
+  _rcc45fc0daf7b74(r1b909d374eebb5, t, r = -1) {
     this.updateRoomCameras(-1);
-    this._r1b909d374eebb5 = e;
+    this._r1b909d374eebb5 = r1b909d374eebb5;
     this._r68d13b3983b9ac = r === -1 ? this._activeRoomActiveCanvas : r;
     this._rbf2e031d928b45 = t.clone();
     this.updateRoomCameras(1);
   }
   updateRoomCameras(e) {
-    let t = this._rbf2e031d928b45;
-    if (t.x === 0 && t.y === 0) return;
-    let r = this.getRoomCanvas(this._r1b909d374eebb5, this._r68d13b3983b9ac);
-    if (r != null) {
-      r.screenOffsetX += e * t.x;
-      r.screenOffsetY += e * t.y;
+    let rbf2e031d928b45 = this._rbf2e031d928b45;
+    if (rbf2e031d928b45.x === 0 && rbf2e031d928b45.y === 0) return;
+    let roomCanvas = this.getRoomCanvas(this._r1b909d374eebb5, this._r68d13b3983b9ac);
+    if (roomCanvas != null) {
+      roomCanvas.screenOffsetX += e * rbf2e031d928b45.x;
+      roomCanvas.screenOffsetY += e * rbf2e031d928b45.y;
     }
   }
-  setMoveBlocked(e) {
-    this._isMoveBlocked = e;
+  setMoveBlocked(isMoveBlocked) {
+    this._isMoveBlocked = isMoveBlocked;
   }
   isAreaSelectionMode() {
     return (
@@ -2979,8 +3273,8 @@ ${o ?? ""}`;
     }
   }
   setClickSettings(e, t, r) {
-    let a = this.clickThroughUsers;
-    let s = this.clickThroughFurni;
+    let clickThroughUsers = this.clickThroughUsers;
+    let clickThroughFurni = this.clickThroughFurni;
     if (t && !this._clickThroughUserSources?.has(e)) {
       this._clickThroughUserSources?.add(e);
     } else {
@@ -2995,10 +3289,10 @@ ${o ?? ""}`;
         this._clickThroughFurniIds?.delete(e);
       }
     }
-    if (!a && t) {
+    if (!clickThroughUsers && t) {
       this.removeButtonMouseCursorOwners(this._activeRoomId, RoomObjectCategoryEnum.OBJECT_CATEGORY_USER);
     }
-    if (!s && r) {
+    if (!clickThroughFurni && r) {
       this.removeButtonMouseCursorOwners(this._activeRoomId, RoomObjectCategoryEnum.OBJECT_CATEGORY_FURNITURE);
       this.removeButtonMouseCursorOwners(this._activeRoomId, RoomObjectCategoryEnum.OBJECT_CATEGORY_WALLITEM);
     }
@@ -3006,8 +3300,8 @@ ${o ?? ""}`;
   requestRoomAdImage(e, t, r, a, s) {
     this._adManager?.loadRoomAdImage(e, t, r, a, s);
   }
-  insertContentLibrary(e, t, r) {
-    return this._roomContentLoader?.insertObjectContent(e, t, r) ?? false;
+  insertContentLibrary(e, t, assetLibraryCollection) {
+    return this._roomContentLoader?.insertObjectContent(e, t, assetLibraryCollection) ?? false;
   }
   setActiveObjectType(e, t) {
     this._roomContentLoader?.setActiveObjectType(e, t);
@@ -3018,36 +3312,36 @@ ${o ?? ""}`;
       ? MouseCursor.BUTTON
       : MouseCursor.AUTO;
   }
-  requestMouseCursor(e, t, r) {
-    let a = this.getRoomObjectCategory(r);
+  requestMouseCursor(e, playerUnderCursor, r) {
+    let roomObjectCategory = this.getRoomObjectCategory(r);
     switch (e) {
       case RoomObjectFurnitureActionEvent.CURSOR_REQUEST_BUTTON:
-        if (this.isGameMode && a === RoomObjectCategoryEnum.OBJECT_CATEGORY_USER) {
-          this._playerUnderCursor = t;
+        if (this.isGameMode && roomObjectCategory === RoomObjectCategoryEnum.OBJECT_CATEGORY_USER) {
+          this._playerUnderCursor = playerUnderCursor;
         }
-        this.addButtonMouseCursorOwner(this._activeRoomId, a, t);
+        this.addButtonMouseCursorOwner(this._activeRoomId, roomObjectCategory, playerUnderCursor);
         break;
       default:
-        if (this.isGameMode && a === RoomObjectCategoryEnum.OBJECT_CATEGORY_USER) {
+        if (this.isGameMode && roomObjectCategory === RoomObjectCategoryEnum.OBJECT_CATEGORY_USER) {
           this._playerUnderCursor = -1;
         }
-        this.removeButtonMouseCursorOwner(this._activeRoomId, a, t);
+        this.removeButtonMouseCursorOwner(this._activeRoomId, roomObjectCategory, playerUnderCursor);
         break;
     }
   }
   addFloorHole(e, t) {
     if (t < 0) return;
-    let r = this.getObjectRoom(e);
-    let a = this.getObjectFurniture(e, t);
-    let s = a?.getModel() ?? null;
-    let o = r?.getEventHandler() ?? null;
-    let d = a?.getLocation() ?? null;
-    if (a == null || s == null || o == null || d == null) return;
-    let c = Math.trunc(d.x);
-    let f = Math.trunc(d.y);
-    let l = Math.trunc(s.getNumber(RoomObjectVariableEnum.FURNITURE_SIZE_X));
-    let b = Math.trunc(s.getNumber(RoomObjectVariableEnum.FURNITURE_SIZE_Y));
-    o.processUpdateMessage(
+    let objectRoom = this.getObjectRoom(e);
+    let objectFurniture = this.getObjectFurniture(e, t);
+    let model = objectFurniture?.getModel() ?? null;
+    let eventHandler = objectRoom?.getEventHandler() ?? null;
+    let location = objectFurniture?.getLocation() ?? null;
+    if (objectFurniture == null || model == null || eventHandler == null || location == null) return;
+    let c = Math.trunc(location.x);
+    let f = Math.trunc(location.y);
+    let l = Math.trunc(model.getNumber(RoomObjectVariableEnum.FURNITURE_SIZE_X));
+    let b = Math.trunc(model.getNumber(RoomObjectVariableEnum.FURNITURE_SIZE_Y));
+    eventHandler.processUpdateMessage(
       new RoomObjectRoomFloorHoleUpdateMessage(RoomObjectRoomFloorHoleUpdateMessage.ADD_HOLE, t, c, f, l, b),
     );
   }
@@ -3082,9 +3376,9 @@ ${o ?? ""}`;
       if (this._badgeImageListeners.length === 0) {
         this._sessionDataManager?.events.addEventListener?.(BadgeImageReadyEvent.BADGE_READY, this.onBadgeLoaded);
       }
-      let f = this._badgeImageListeners.getValue(a) ?? [];
-      f.push(new RoomObjectBadgeImageAssetListener(o, s));
-      this._badgeImageListeners.setProperty(a, f);
+      let value = this._badgeImageListeners.getValue(a) ?? [];
+      value.push(new RoomObjectBadgeImageAssetListener(o, s));
+      this._badgeImageListeners.setProperty(a, value);
     } else this.addBadgeGraphicAssets(o, a, s);
     o.getEventHandler()?.processUpdateMessage(new RoomObjectGroupBadgeUpdateMessage(a, c));
   }
@@ -3109,9 +3403,9 @@ ${o ?? ""}`;
           this.onFurniIconLoaded,
         );
       }
-      let l = this._furniIconImageListeners.getValue(f) ?? [];
-      l.push(new RoomObjectFurniIconImageAssetListener(d));
-      this._furniIconImageListeners.setProperty(f, l);
+      let value = this._furniIconImageListeners.getValue(f) ?? [];
+      value.push(new RoomObjectFurniIconImageAssetListener(d));
+      this._furniIconImageListeners.setProperty(f, value);
     } else this.addFurniIconGraphicAssets(d, a, s, o);
     d.getEventHandler()?.processUpdateMessage(new RoomObjectFurniIconUpdateMessage(c, a, s, o));
   }
@@ -3123,27 +3417,27 @@ ${o ?? ""}`;
   }
   getRoomInstanceData(e) {
     if (this._roomInstanceDataMap == null) return null;
-    let t = this.getRoomIdentifier(e);
-    let r = this._roomInstanceDataMap.getValue(t) ?? null;
+    let roomIdentifier = this.getRoomIdentifier(e);
+    let r = this._roomInstanceDataMap.getValue(roomIdentifier) ?? null;
     if (r == null) {
       r = new RoomInstanceData(e);
-      this._roomInstanceDataMap.add(t, r);
+      this._roomInstanceDataMap.add(roomIdentifier, r);
     }
     return r;
   }
-  setFurniStackingHeightMap(e, t) {
-    let r = this.getRoomInstanceData(e);
-    if (r != null) {
-      r.furniStackingHeightMap = t;
+  setFurniStackingHeightMap(e, furniStackingHeightMap) {
+    let roomInstanceData = this.getRoomInstanceData(e);
+    if (roomInstanceData != null) {
+      roomInstanceData.furniStackingHeightMap = furniStackingHeightMap;
     }
   }
   getFurniStackingHeightMap(e) {
     return this.getRoomInstanceData(e)?.furniStackingHeightMap ?? null;
   }
   setWorldType(e, t) {
-    let r = this.getRoomInstanceData(e);
-    if (r != null) {
-      r.worldType = t;
+    let roomInstanceData = this.getRoomInstanceData(e);
+    if (roomInstanceData != null) {
+      roomInstanceData.worldType = t;
     }
   }
   getWorldType(e) {
@@ -3170,8 +3464,8 @@ ${o ?? ""}`;
     );
   }
   refreshTileObjectMap(e, t) {
-    let r = this.getRoomInstanceData(e)?.tileObjectMap;
-    r?.populate(this.getRoomObjects(e, RoomObjectCategoryEnum.OBJECT_CATEGORY_FURNITURE));
+    let tileObjectMap = this.getRoomInstanceData(e)?.tileObjectMap;
+    tileObjectMap?.populate(this.getRoomObjects(e, RoomObjectCategoryEnum.OBJECT_CATEGORY_FURNITURE));
     this._roomObjectEventHandler?.recalibrateMovements?.(e);
   }
   setRoomObjectAlias(e, t) {
@@ -3181,11 +3475,11 @@ ${o ?? ""}`;
     return Number.parseInt(e.split(" ")[0] ?? "-1", 10);
   }
   addButtonMouseCursorOwner(e, t, r) {
-    let a = this._roomSessionManager?.getSession(e) ?? null;
+    let session = this._roomSessionManager?.getSession(e) ?? null;
     if (
       (t !== RoomObjectCategoryEnum.OBJECT_CATEGORY_FURNITURE &&
         t !== RoomObjectCategoryEnum.OBJECT_CATEGORY_WALLITEM) ||
-      (a != null && a.roomControllerLevel >= RoomControllerLevelEnum.ROOM_CONTROLLER)
+      (session != null && session.roomControllerLevel >= RoomControllerLevelEnum.ROOM_CONTROLLER)
     ) {
       let s = `${t}_${r}`;
       if (this.getRoomInstanceData(e)?.addButtonMouseCursorOwner(s)) {
@@ -3199,19 +3493,19 @@ ${o ?? ""}`;
     }
   }
   removeButtonMouseCursorOwners(e, t) {
-    let r = this.getRoomInstanceData(e);
-    if (r == null) return;
+    let roomInstanceData = this.getRoomInstanceData(e);
+    if (roomInstanceData == null) return;
     let a = [];
-    for (let s of r.mouseButtonCursorOwners ?? [])
+    for (let s of roomInstanceData.mouseButtonCursorOwners ?? [])
       if (s.indexOf(`${t}_`) === 0) {
         a.push(s);
       }
     for (let s of a)
-      if (r.removeButtonMouseCursorOwner(s)) {
+      if (roomInstanceData.removeButtonMouseCursorOwner(s)) {
         this._mouseCursorUpdate = true;
       }
   }
-  addBadgeGraphicAssets(e, t, r = false) {
+  addBadgeGraphicAssets(roomObjectController, t, r = false) {
     let a = r ? this._sessionDataManager?.getGroupBadgeAssetName : this._sessionDataManager?.getBadgeImageAssetName;
     let s = r
       ? this._sessionDataManager?.getGroupBadgeSmallAssetName
@@ -3221,26 +3515,31 @@ ${o ?? ""}`;
     let c = a?.call(this._sessionDataManager, t) ?? "";
     let f = o?.call(this._sessionDataManager, t) ?? null;
     if (c.length > 0 && f != null) {
-      this._roomContentLoader?.addGraphicAsset(e.getType(), c, f, false);
+      this._roomContentLoader?.addGraphicAsset(roomObjectController.getType(), c, f, false);
     }
     let l = s?.call(this._sessionDataManager, t) ?? "";
     let b = d?.call(this._sessionDataManager, t) ?? null;
     if (l.length > 0 && b != null) {
-      this._roomContentLoader?.addGraphicAsset(e.getType(), l, b, false);
+      this._roomContentLoader?.addGraphicAsset(roomObjectController.getType(), l, b, false);
     }
   }
-  addFurniIconGraphicAssets(e, t, r, a) {
-    let s = this._sessionDataManager?.getFurniIconImageAssetName(t, r, a) ?? "";
-    let o = this._sessionDataManager?.getFurniIconImage(t, r, a) ?? null;
-    if (s.length > 0 && o != null) {
-      this._roomContentLoader?.addGraphicAsset(e.getType(), s, o, false);
+  addFurniIconGraphicAssets(roomObjectController, t, r, a) {
+    let furniIconImageAssetName = this._sessionDataManager?.getFurniIconImageAssetName(t, r, a) ?? "";
+    let furniIconImage = this._sessionDataManager?.getFurniIconImage(t, r, a) ?? null;
+    if (furniIconImageAssetName.length > 0 && furniIconImage != null) {
+      this._roomContentLoader?.addGraphicAsset(
+        roomObjectController.getType(),
+        furniIconImageAssetName,
+        furniIconImage,
+        false,
+      );
     }
   }
   onBadgeLoaded = __name((e) => {
     let t = e;
-    let r = this._badgeImageListeners?.getValue(t.badgeId) ?? null;
-    if (r != null) {
-      for (let a of r) {
+    let value = this._badgeImageListeners?.getValue(t.badgeId) ?? null;
+    if (value != null) {
+      for (let a of value) {
         this.addBadgeGraphicAssets(a.object, t.badgeId, a.groupBadge);
         let o =
           (a.groupBadge
@@ -3258,9 +3557,9 @@ ${o ?? ""}`;
   onFurniIconLoaded = __name((e) => {
     let t = e;
     let r = RoomEngine.furniIconListenerKey(t.wallItem, t.typeId, t.extra);
-    let a = this._furniIconImageListeners?.getValue(r) ?? null;
-    if (a != null) {
-      for (let s of a) {
+    let value = this._furniIconImageListeners?.getValue(r) ?? null;
+    if (value != null) {
+      for (let s of value) {
         this.addFurniIconGraphicAssets(s.object, t.wallItem, t.typeId, t.extra);
         s.object
           .getEventHandler()
@@ -3280,10 +3579,10 @@ ${o ?? ""}`;
   }
   showRoomAd = __name((e) => {
     if (this._roomContentLoader == null) return;
-    let t = this.getObjectRoom(e.roomId);
-    if (t?.getEventHandler() == null) return;
-    let r = t.getEventHandler();
-    r?.processUpdateMessage(
+    let objectRoom = this.getObjectRoom(e.roomId);
+    if (objectRoom?.getEventHandler() == null) return;
+    let eventHandler = objectRoom.getEventHandler();
+    eventHandler?.processUpdateMessage(
       new RoomObjectRoomAdUpdateMessage(
         RoomObjectRoomAdUpdateMessage.ROOM_AD_ACTIVATE,
         String(RoomObjectVariableEnum.ROOM_AD_IMAGE_ASSET),
@@ -3293,10 +3592,10 @@ ${o ?? ""}`;
   }, "showRoomAd");
   onRoomAdImageLoaded = __name((e) => {
     if (this.getObjectRoom(e.roomId) == null) return;
-    let r = this.getObjectFurniture(e.roomId, e.objectId);
-    if (r?.getEventHandler() == null) return;
+    let objectFurniture = this.getObjectFurniture(e.roomId, e.objectId);
+    if (objectFurniture?.getEventHandler() == null) return;
     if (e.image != null) {
-      this._roomContentLoader?.addGraphicAsset(r.getType(), e.imageUrl, e.image, true);
+      this._roomContentLoader?.addGraphicAsset(objectFurniture.getType(), e.imageUrl, e.image, true);
     }
     let a = null;
     switch (e.type) {
@@ -3319,9 +3618,9 @@ ${o ?? ""}`;
         );
         break;
     }
-    let s = r.getEventHandler();
-    if (a != null && s != null) {
-      s.processUpdateMessage(a);
+    let eventHandler = objectFurniture.getEventHandler();
+    if (a != null && eventHandler != null) {
+      eventHandler.processUpdateMessage(a);
     }
   }, "onRoomAdImageLoaded");
   isRoomContentTypeLoaded(e) {
@@ -3329,32 +3628,32 @@ ${o ?? ""}`;
   }
   contentLoaded(e, t) {
     if (e == null) return;
-    let r = this._roomManager?.getRoom(RoomEngine.ROOM_TEMP_ID) ?? null;
-    if (r == null || this._roomContentLoader == null) return;
+    let room = this._roomManager?.getRoom(RoomEngine.ROOM_TEMP_ID) ?? null;
+    if (room == null || this._roomContentLoader == null) return;
     let a = null;
     let s = 0;
-    let o = this._roomContentLoader.getObjectCategory(e);
-    let d = r.getObjectCount(o);
-    for (let c = d - 1; c >= 0; c--) {
-      let f = r.getObjectWithIndex(c, o);
-      if (f == null || f.getModel() == null || f.getType() !== e) continue;
-      let l = f.getId();
+    let objectCategory = this._roomContentLoader.getObjectCategory(e);
+    let objectCount = room.getObjectCount(objectCategory);
+    for (let i = objectCount - 1; i >= 0; i--) {
+      let objectWithIndex = room.getObjectWithIndex(i, objectCategory);
+      if (objectWithIndex == null || objectWithIndex.getModel() == null || objectWithIndex.getType() !== e) continue;
+      let l = objectWithIndex.getId();
       let b = null;
-      let _ = f.getVisualization();
-      if (_ != null) {
-        let p = f.getModel()?.getNumber(RoomObjectVariableEnum.IMAGE_QUERY_SCALE) ?? 0;
-        if (a != null && s !== p) {
+      let visualization = objectWithIndex.getVisualization();
+      if (visualization != null) {
+        let number = objectWithIndex.getModel()?.getNumber(RoomObjectVariableEnum.IMAGE_QUERY_SCALE) ?? 0;
+        if (a != null && s !== number) {
           a.dispose();
           a = null;
         }
         if (a == null) {
-          s = p;
-          a = new RoomGeometry(p, new Vector3d(-135, 30, 0), new Vector3d(11, 11, 5));
+          s = number;
+          a = new RoomGeometry(number, new Vector3d(-135, 30, 0), new Vector3d(11, 11, 5));
         }
-        _.update(a, 0, true, false);
-        b = _.image;
+        visualization.update(a, 0, true, false);
+        b = visualization.image;
       }
-      r.disposeObject(l, o);
+      room.disposeObject(l, objectCategory);
       this._imageObjectIdBank?.freeNumber(l - 1);
       let u = this._imageCallbacks?.remove(String(l)) ?? null;
       if (u != null) {
@@ -3370,42 +3669,47 @@ ${o ?? ""}`;
     a?.dispose();
   }
   objectInitialized(e, t, r) {
-    let a = this.getRoomId(e);
+    let roomId = this.getRoomId(e);
     if (r === RoomObjectCategoryEnum.OBJECT_CATEGORY_WALLITEM) {
-      this.updateObjectRoomWindow(a, t);
+      this.updateObjectRoomWindow(roomId, t);
     }
-    let s = this.getRoomObject(a, t, r);
-    let o = s?.getModel() ?? null;
-    let d = s?.getEventHandler() ?? null;
-    if (o != null && d != null) {
-      let c = o.getNumber(RoomObjectVariableEnum.FURNITURE_DATA_FORMAT);
-      if (!Number.isNaN(c)) {
-        let f = StuffDataFactory.getStuffDataWrapperForType(c);
-        f?.initializeFromRoomObjectModel(o);
-        d.processUpdateMessage(new RoomObjectDataUpdateMessage(s?.getState(0) ?? 0, f ?? new LegacyStuffData()));
+    let roomObject = this.getRoomObject(roomId, t, r);
+    let model = roomObject?.getModel() ?? null;
+    let eventHandler = roomObject?.getEventHandler() ?? null;
+    if (model != null && eventHandler != null) {
+      let number = model.getNumber(RoomObjectVariableEnum.FURNITURE_DATA_FORMAT);
+      if (!Number.isNaN(number)) {
+        let stuffDataWrapperForType = StuffDataFactory.getStuffDataWrapperForType(number);
+        stuffDataWrapperForType?.initializeFromRoomObjectModel(model);
+        eventHandler.processUpdateMessage(
+          new RoomObjectDataUpdateMessage(
+            roomObject?.getState(0) ?? 0,
+            stuffDataWrapperForType ?? new LegacyStuffData(),
+          ),
+        );
       }
-      this.restoreBufferedRoomObjectModelData(a, t, r, s);
-      this.events.dispatchEvent?.(new RoomEngineObjectEvent(RoomEngineObjectEvent.CONTENT_UPDATED, a, t, r));
+      this.restoreBufferedRoomObjectModelData(roomId, t, r, roomObject);
+      this.events.dispatchEvent?.(new RoomEngineObjectEvent(RoomEngineObjectEvent.CONTENT_UPDATED, roomId, t, r));
     }
-    if (e !== RoomEngine.ROOM_TEMP_ID && s != null) {
-      this.addObjectToTileMap(a, s);
+    if (e !== RoomEngine.ROOM_TEMP_ID && roomObject != null) {
+      this.addObjectToTileMap(roomId, roomObject);
     }
   }
   objectsInitialized(e) {
     this.events.dispatchEvent?.(new RoomEngineEvent(RoomEngineEvent.ROOM_OBJECTS_INITIALIZED, this.getRoomId(e)));
   }
   getObject(e, t, r) {
-    let a = this._roomManager?.getRoom(e) ?? null;
-    if (a == null) return null;
-    let s = a.getObject(t, r);
+    let room = this._roomManager?.getRoom(e) ?? null;
+    if (room == null) return null;
+    let s = room.getObject(t, r);
     if (s == null) {
       if (r === RoomObjectCategoryEnum.OBJECT_CATEGORY_FURNITURE) {
         this.addObjectFurnitureFromData(this.getRoomId(e), t, null);
-        s = a.getObject(t, r);
+        s = room.getObject(t, r);
       } else {
         if (r === RoomObjectCategoryEnum.OBJECT_CATEGORY_WALLITEM) {
           this.addObjectWallItemFromData(this.getRoomId(e), t, null);
-          s = a.getObject(t, r);
+          s = room.getObject(t, r);
         }
       }
     }
@@ -3419,7 +3723,7 @@ ${o ?? ""}`;
     );
   }
   createRoomFurniture() {
-    let e = getTimer();
+    let timer = getTimer();
     for (let t of this._roomInstanceDataMap?.getValues() ?? []) {
       let r;
       let a = false;
@@ -3427,7 +3731,7 @@ ${o ?? ""}`;
       for (; (r = t.getFurnitureData()) != null;)
         if (
           ((a = this.addObjectFurnitureFromData(t.roomId, r.id, r)),
-          !this._isGameMode && getTimer() - e >= RoomEngine.OBJECT_ADD_TIME_LIMIT_MS)
+          !this._isGameMode && getTimer() - timer >= RoomEngine.OBJECT_ADD_TIME_LIMIT_MS)
         ) {
           s = true;
           break;
@@ -3435,16 +3739,16 @@ ${o ?? ""}`;
       for (; !s && (r = t.getWallItemData()) != null;)
         if (
           ((a = this.addObjectWallItemFromData(t.roomId, r.id, r)),
-          !this._isGameMode && getTimer() - e >= RoomEngine.OBJECT_ADD_TIME_LIMIT_MS)
+          !this._isGameMode && getTimer() - timer >= RoomEngine.OBJECT_ADD_TIME_LIMIT_MS)
         ) {
           s = true;
           break;
         }
       if (a && this._isGameMode) {
-        let o = this.getRoomIdentifier(t.roomId);
-        let d = this._roomManager?.getRoom(o);
-        if (d != null && !d.hasUninitializedObjects()) {
-          this.objectsInitialized(o);
+        let roomIdentifier = this.getRoomIdentifier(t.roomId);
+        let room = this._roomManager?.getRoom(roomIdentifier);
+        if (room != null && !room.hasUninitializedObjects()) {
+          this.objectsInitialized(roomIdentifier);
         }
       }
       if (s) return;
@@ -3457,109 +3761,131 @@ ${o ?? ""}`;
   updateInvisibleFurniForObjects(e, t) {
     let r = t ? 1 : 0;
     for (let a of e) {
-      let o = a?.getModelController() ?? null;
-      o?.setNumber(RoomObjectVariableEnum.FURNITURE_INVISIBLE_LAYER, r);
+      let modelController = a?.getModelController() ?? null;
+      modelController?.setNumber(RoomObjectVariableEnum.FURNITURE_INVISIBLE_LAYER, r);
     }
   }
-  addObjectFurnitureFromData(e, t, r) {
-    if (r == null) {
-      r = this.getRoomInstanceData(e)?.getFurnitureDataWithId(t) ?? null;
+  addObjectFurnitureFromData(e, t, furnitureData) {
+    if (furnitureData == null) {
+      furnitureData = this.getRoomInstanceData(e)?.getFurnitureDataWithId(t) ?? null;
     }
-    if (r == null) return false;
+    if (furnitureData == null) return false;
     let a = false;
-    let s = r.type;
+    let s = furnitureData.type;
     if (s == null) {
-      s = this.getFurnitureType(r.typeId);
+      s = this.getFurnitureType(furnitureData.typeId);
       a = true;
     }
-    let o = this.getFurnitureColorIndex(r.typeId);
-    let d = this.getRoomObjectAdURL(s);
-    let c = this.createObjectFurniture(e, t, s ?? "");
-    if (c == null) return false;
-    let f = c.getModelController();
-    if (f != null && a) {
-      f.setNumber(RoomObjectVariableEnum.FURNITURE_COLOR, o, true);
-      f.setNumber(RoomObjectVariableEnum.FURNITURE_TYPE_ID, r.typeId, true);
-      f.setString(RoomObjectVariableEnum.FURNITURE_AD_URL, d, true);
-      f.setNumber(RoomObjectVariableEnum.FURNITURE_REAL_ROOM_OBJECT, r.realRoomObject ? 1 : 0);
-      f.setNumber(RoomObjectVariableEnum.FURNITURE_EXPIRY_TIME, r.expiryTime);
-      f.setNumber(RoomObjectVariableEnum.FURNITURE_EXPIRY_TIMESTAMP, getTimer());
-      f.setNumber(RoomObjectVariableEnum.FURNITURE_USAGE_POLICY, r.usagePolicy);
-      f.setNumber(RoomObjectVariableEnum.FURNITURE_OWNER_ID, r.ownerId);
-      f.setString(RoomObjectVariableEnum.FURNITURE_OWNER_NAME, r.ownerName);
-      f.setNumber(RoomObjectVariableEnum.FURNITURE_EXTRA, r.extra);
+    let furnitureColorIndex = this.getFurnitureColorIndex(furnitureData.typeId);
+    let roomObjectAdURL = this.getRoomObjectAdURL(s);
+    let objectFurniture = this.createObjectFurniture(e, t, s ?? "");
+    if (objectFurniture == null) return false;
+    let modelController = objectFurniture.getModelController();
+    if (modelController != null && a) {
+      modelController.setNumber(RoomObjectVariableEnum.FURNITURE_COLOR, furnitureColorIndex, true);
+      modelController.setNumber(RoomObjectVariableEnum.FURNITURE_TYPE_ID, furnitureData.typeId, true);
+      modelController.setString(RoomObjectVariableEnum.FURNITURE_AD_URL, roomObjectAdURL, true);
+      modelController.setNumber(
+        RoomObjectVariableEnum.FURNITURE_REAL_ROOM_OBJECT,
+        furnitureData.realRoomObject ? 1 : 0,
+      );
+      modelController.setNumber(RoomObjectVariableEnum.FURNITURE_EXPIRY_TIME, furnitureData.expiryTime);
+      modelController.setNumber(RoomObjectVariableEnum.FURNITURE_EXPIRY_TIMESTAMP, getTimer());
+      modelController.setNumber(RoomObjectVariableEnum.FURNITURE_USAGE_POLICY, furnitureData.usagePolicy);
+      modelController.setNumber(RoomObjectVariableEnum.FURNITURE_OWNER_ID, furnitureData.ownerId);
+      modelController.setString(RoomObjectVariableEnum.FURNITURE_OWNER_NAME, furnitureData.ownerName);
+      modelController.setNumber(RoomObjectVariableEnum.FURNITURE_EXTRA, furnitureData.extra);
     }
     if (
-      !this.updateObjectFurniture(e, t, r.loc, r.dir, r.state, r.data, r.extra) ||
-      (r.sizeZ >= 0 && !this.updateObjectFurnitureHeight(e, t, r.sizeZ))
+      !this.updateObjectFurniture(
+        e,
+        t,
+        furnitureData.loc,
+        furnitureData.dir,
+        furnitureData.state,
+        furnitureData.data,
+        furnitureData.extra,
+      ) ||
+      (furnitureData.sizeZ >= 0 && !this.updateObjectFurnitureHeight(e, t, furnitureData.sizeZ))
     )
       return false;
-    this.restoreBufferedRoomObjectModelData(e, t, RoomObjectCategoryEnum.OBJECT_CATEGORY_FURNITURE, c);
+    this.restoreBufferedRoomObjectModelData(e, t, RoomObjectCategoryEnum.OBJECT_CATEGORY_FURNITURE, objectFurniture);
     this.events.dispatchEvent?.(
       new RoomEngineObjectEvent(RoomEngineObjectEvent.ADDED, e, t, RoomObjectCategoryEnum.OBJECT_CATEGORY_FURNITURE),
     );
-    let l = this.getPlacedObjectData(e);
-    if (l != null && Math.abs(l.id) === t && l.category === RoomObjectCategoryEnum.OBJECT_CATEGORY_FURNITURE) {
+    let placedObjectData = this.getPlacedObjectData(e);
+    if (
+      placedObjectData != null &&
+      Math.abs(placedObjectData.id) === t &&
+      placedObjectData.category === RoomObjectCategoryEnum.OBJECT_CATEGORY_FURNITURE
+    ) {
       this.selectRoomObject(e, t, RoomObjectCategoryEnum.OBJECT_CATEGORY_FURNITURE);
     }
-    if (c.isInitialized() && r.synchronized) {
-      this.addObjectToTileMap(e, c);
+    if (objectFurniture.isInitialized() && furnitureData.synchronized) {
+      this.addObjectToTileMap(e, objectFurniture);
     }
     return true;
   }
   createObjectFurniture(e, t, r) {
-    let a = this.createObject(this.getRoomIdentifier(e), t, r, RoomObjectCategoryEnum.OBJECT_CATEGORY_FURNITURE);
-    this.applyInvisibleFurniState(e, a);
-    return a;
+    let object = this.createObject(this.getRoomIdentifier(e), t, r, RoomObjectCategoryEnum.OBJECT_CATEGORY_FURNITURE);
+    this.applyInvisibleFurniState(e, object);
+    return object;
   }
   getObjectFurniture(e, t) {
     return this.getObject(this.getRoomIdentifier(e), t, RoomObjectCategoryEnum.OBJECT_CATEGORY_FURNITURE);
   }
-  addObjectWallItemFromData(e, t, r) {
-    if (r == null) {
-      r = this.getRoomInstanceData(e)?.getWallItemDataWithId(t) ?? null;
+  addObjectWallItemFromData(e, t, furnitureData) {
+    if (furnitureData == null) {
+      furnitureData = this.getRoomInstanceData(e)?.getWallItemDataWithId(t) ?? null;
     }
-    if (r == null) return false;
-    let a = r.data?.getLegacyString() ?? "";
-    let s = this.getWallItemType(r.typeId, a) ?? "";
-    let o = this.getWallItemColorIndex(r.typeId);
-    let d = this.getRoomObjectAdURL(s);
-    let c = this.createObjectWallItem(e, t, s);
-    if (c == null) return false;
-    let f = c.getModelController();
-    if (f != null) {
-      f.setNumber(RoomObjectVariableEnum.FURNITURE_COLOR, o, false);
-      f.setNumber(RoomObjectVariableEnum.FURNITURE_TYPE_ID, r.typeId, true);
-      f.setString(RoomObjectVariableEnum.FURNITURE_AD_URL, d, true);
-      f.setNumber(RoomObjectVariableEnum.FURNITURE_REAL_ROOM_OBJECT, r.realRoomObject ? 1 : 0);
-      f.setNumber(RoomObjectVariableEnum.OBJECT_ACCURATE_Z_VALUE, 1, true);
-      f.setNumber(RoomObjectVariableEnum.FURNITURE_USAGE_POLICY, r.usagePolicy);
-      f.setNumber(RoomObjectVariableEnum.FURNITURE_EXPIRY_TIME, r.expiryTime);
-      f.setNumber(RoomObjectVariableEnum.FURNITURE_EXPIRY_TIMESTAMP, getTimer());
-      f.setNumber(RoomObjectVariableEnum.FURNITURE_OWNER_ID, r.ownerId);
-      f.setString(RoomObjectVariableEnum.FURNITURE_OWNER_NAME, r.ownerName);
-      f.setNumber(RoomObjectVariableEnum.FURNITURE_EXTRA, r.extra);
+    if (furnitureData == null) return false;
+    let a = furnitureData.data?.getLegacyString() ?? "";
+    let wallItemType = this.getWallItemType(furnitureData.typeId, a) ?? "";
+    let wallItemColorIndex = this.getWallItemColorIndex(furnitureData.typeId);
+    let roomObjectAdURL = this.getRoomObjectAdURL(wallItemType);
+    let objectWallItem = this.createObjectWallItem(e, t, wallItemType);
+    if (objectWallItem == null) return false;
+    let modelController = objectWallItem.getModelController();
+    if (modelController != null) {
+      modelController.setNumber(RoomObjectVariableEnum.FURNITURE_COLOR, wallItemColorIndex, false);
+      modelController.setNumber(RoomObjectVariableEnum.FURNITURE_TYPE_ID, furnitureData.typeId, true);
+      modelController.setString(RoomObjectVariableEnum.FURNITURE_AD_URL, roomObjectAdURL, true);
+      modelController.setNumber(
+        RoomObjectVariableEnum.FURNITURE_REAL_ROOM_OBJECT,
+        furnitureData.realRoomObject ? 1 : 0,
+      );
+      modelController.setNumber(RoomObjectVariableEnum.OBJECT_ACCURATE_Z_VALUE, 1, true);
+      modelController.setNumber(RoomObjectVariableEnum.FURNITURE_USAGE_POLICY, furnitureData.usagePolicy);
+      modelController.setNumber(RoomObjectVariableEnum.FURNITURE_EXPIRY_TIME, furnitureData.expiryTime);
+      modelController.setNumber(RoomObjectVariableEnum.FURNITURE_EXPIRY_TIMESTAMP, getTimer());
+      modelController.setNumber(RoomObjectVariableEnum.FURNITURE_OWNER_ID, furnitureData.ownerId);
+      modelController.setString(RoomObjectVariableEnum.FURNITURE_OWNER_NAME, furnitureData.ownerName);
+      modelController.setNumber(RoomObjectVariableEnum.FURNITURE_EXTRA, furnitureData.extra);
     }
-    a = r.data?.getLegacyString() ?? "";
-    if (!this.updateObjectWallItem(e, t, r.loc, r.dir, r.state, a)) return false;
-    this.restoreBufferedRoomObjectModelData(e, t, RoomObjectCategoryEnum.OBJECT_CATEGORY_WALLITEM, c);
+    a = furnitureData.data?.getLegacyString() ?? "";
+    if (!this.updateObjectWallItem(e, t, furnitureData.loc, furnitureData.dir, furnitureData.state, a)) return false;
+    this.restoreBufferedRoomObjectModelData(e, t, RoomObjectCategoryEnum.OBJECT_CATEGORY_WALLITEM, objectWallItem);
     this.events.dispatchEvent?.(
       new RoomEngineObjectEvent(RoomEngineObjectEvent.ADDED, e, t, RoomObjectCategoryEnum.OBJECT_CATEGORY_WALLITEM),
     );
-    let l = this.getPlacedObjectData(e);
-    if (l != null && l.id === t && l.category === RoomObjectCategoryEnum.OBJECT_CATEGORY_WALLITEM) {
+    let placedObjectData = this.getPlacedObjectData(e);
+    if (
+      placedObjectData != null &&
+      placedObjectData.id === t &&
+      placedObjectData.category === RoomObjectCategoryEnum.OBJECT_CATEGORY_WALLITEM
+    ) {
       this.selectRoomObject(e, t, RoomObjectCategoryEnum.OBJECT_CATEGORY_WALLITEM);
     }
     return true;
   }
   createObjectWallItem(e, t, r) {
-    let a = this.createObject(this.getRoomIdentifier(e), t, r, RoomObjectCategoryEnum.OBJECT_CATEGORY_WALLITEM);
-    this.applyInvisibleFurniState(e, a);
-    return a;
+    let object = this.createObject(this.getRoomIdentifier(e), t, r, RoomObjectCategoryEnum.OBJECT_CATEGORY_WALLITEM);
+    this.applyInvisibleFurniState(e, object);
+    return object;
   }
-  applyInvisibleFurniState(e, t) {
-    let r = t?.getModelController() ?? null;
-    r?.setNumber(
+  applyInvisibleFurniState(e, roomObjectController) {
+    let modelController = roomObjectController?.getModelController() ?? null;
+    modelController?.setNumber(
       RoomObjectVariableEnum.FURNITURE_INVISIBLE_LAYER,
       this.isRoomVariableActive(e, RoomVariableEnum.INVISIBLE_FURNI) ? 1 : 0,
     );
@@ -3588,25 +3914,26 @@ ${o ?? ""}`;
   getWallItemColorIndex(e) {
     return this._roomContentLoader?.getWallItemColorIndex(e) ?? 0;
   }
-  addObjectToTileMap(e, t) {
-    this.getRoomInstanceData(e)?.tileObjectMap?.addRoomObject(t);
+  addObjectToTileMap(e, roomObject) {
+    this.getRoomInstanceData(e)?.tileObjectMap?.addRoomObject(roomObject);
   }
   userIsBlocked(e, t) {
-    let a = (this._roomSessionManager?.getSession(e) ?? null)?.userDataManager?.getUserDataByIndex(t) ?? null;
-    return a != null && this._sessionDataManager?.isBlocked(a.webID) === true;
+    let userDataByIndex =
+      (this._roomSessionManager?.getSession(e) ?? null)?.userDataManager?.getUserDataByIndex(t) ?? null;
+    return userDataByIndex != null && this._sessionDataManager?.isBlocked(userDataByIndex.webID) === true;
   }
-  fixedUserLocation(e, t) {
-    if (t == null) return null;
-    let r = this.getFurniStackingHeightMap(e);
-    let a = this.getLegacyGeometry(e);
-    if (r == null || a == null) return t;
-    let s = t.z;
-    let o = r.getTileHeight(t.x, t.y);
-    let d = a.getTileHeight(t.x, t.y);
-    if (Math.abs(s - o) < 0.02 && Math.abs(o - d) < 0.02) {
-      s = a.getFloorAltitude(t.x, t.y);
+  fixedUserLocation(e, vector3d) {
+    if (vector3d == null) return null;
+    let furniStackingHeightMap = this.getFurniStackingHeightMap(e);
+    let legacyGeometry = this.getLegacyGeometry(e);
+    if (furniStackingHeightMap == null || legacyGeometry == null) return vector3d;
+    let s = vector3d.z;
+    let tileHeight = furniStackingHeightMap.getTileHeight(vector3d.x, vector3d.y);
+    let tileHeight2 = legacyGeometry.getTileHeight(vector3d.x, vector3d.y);
+    if (Math.abs(s - tileHeight) < 0.02 && Math.abs(tileHeight - tileHeight2) < 0.02) {
+      s = legacyGeometry.getFloorAltitude(vector3d.x, vector3d.y);
     }
-    return new Vector3d(t.x, t.y, s);
+    return new Vector3d(vector3d.x, vector3d.y, s);
   }
   getPetType(e) {
     if (e != null) {
@@ -3619,20 +3946,20 @@ ${o ?? ""}`;
     return null;
   }
   disposeObject(e, t, r) {
-    let a = this.getRoom(e);
-    if (a != null && a.disposeObject(t, r)) {
+    let room = this.getRoom(e);
+    if (room != null && room.disposeObject(t, r)) {
       this.events.dispatchEvent?.(new RoomEngineObjectEvent(RoomEngineObjectEvent.REMOVED, e, t, r));
     }
   }
-  roomObjectEventHandler(e) {
-    if (!(e instanceof RoomObjectEvent) || this._roomObjectEventHandler == null) return;
-    let t = this.getRoomObjectRoomIdentifier(e.object);
-    if (t != null) {
-      this._roomObjectEventHandler.handleRoomObjectEvent(e, this.getRoomId(t));
+  roomObjectEventHandler(roomObjectEvent) {
+    if (!(roomObjectEvent instanceof RoomObjectEvent) || this._roomObjectEventHandler == null) return;
+    let roomObjectRoomIdentifier = this.getRoomObjectRoomIdentifier(roomObjectEvent.object);
+    if (roomObjectRoomIdentifier != null) {
+      this._roomObjectEventHandler.handleRoomObjectEvent(roomObjectEvent, this.getRoomId(roomObjectRoomIdentifier));
     }
   }
-  getRoomObjectRoomIdentifier(e) {
-    return e?.getModel()?.getString(RoomObjectVariableEnum.OBJECT_ROOM_ID) ?? null;
+  getRoomObjectRoomIdentifier(roomObject) {
+    return roomObject?.getModel()?.getString(RoomObjectVariableEnum.OBJECT_ROOM_ID) ?? null;
   }
   get cameraFollowDuration() {
     return 2e3;

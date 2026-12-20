@@ -18,17 +18,17 @@ var YoutubeDisplayPlaylistsMessageParser = class {
     this._playlists = null;
     return true;
   }
-  parse(e) {
-    this._furniId = e.readInteger();
-    let t = e.readInteger();
+  parse(wrapper) {
+    this._furniId = wrapper.readInteger();
+    let count = wrapper.readInteger();
     this._playlists = [];
-    for (let r = 0; r < t; r++) {
-      let a = e.readString();
-      let s = e.readString();
-      let o = e.readString();
+    for (let i = 0; i < count; i++) {
+      let a = wrapper.readString();
+      let s = wrapper.readString();
+      let o = wrapper.readString();
       this._playlists.push(new YoutubeDisplayPlaylist(a, s, o));
     }
-    this._selectedPlaylistId = e.readString();
+    this._selectedPlaylistId = wrapper.readString();
     return true;
   }
 };

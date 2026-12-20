@@ -7,13 +7,13 @@ var RoomData = class {
   _desc = "";
   _tags = [];
   _disposed = false;
-  constructor(e) {
-    this._exists = e.readBoolean();
+  constructor(wrapper) {
+    this._exists = wrapper.readBoolean();
     if (!this.exists) return;
-    this._name = e.readString();
-    this._desc = e.readString();
-    let t = e.readInteger();
-    for (let r = 0; r < t; r++) this._tags.push(e.readString());
+    this._name = wrapper.readString();
+    this._desc = wrapper.readString();
+    let count = wrapper.readInteger();
+    for (let i = 0; i < count; i++) this._tags.push(wrapper.readString());
   }
   get name() {
     return this._name;

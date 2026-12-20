@@ -2,8 +2,8 @@ var SendPetToHolidayResultEvent = class extends CoreMessageEvent {
   static {
     __name(this, "SendPetToHolidayResultEvent");
   }
-  constructor(e) {
-    super(e, SendPetToHolidayResultParser);
+  constructor(callback) {
+    super(callback, SendPetToHolidayResultParser);
   }
   getParser() {
     return this._parser;

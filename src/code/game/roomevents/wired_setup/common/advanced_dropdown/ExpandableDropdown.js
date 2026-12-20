@@ -1,8 +1,8 @@
 var ExpandableDropdown = class {
-  constructor(e, t, r = null) {
-    this._dropdown = e;
-    this._showMoreLocalization = t;
-    this._onChangeCallback = r;
+  constructor(dropdown, showMoreLocalization, onChangeCallback = null) {
+    this._dropdown = dropdown;
+    this._showMoreLocalization = showMoreLocalization;
+    this._onChangeCallback = onChangeCallback;
     this._dropdown.addEventListener(WindowEvent.WINDOW_EVENT_SELECTED, this.onSelectAction);
     this._dropdown.addEventListener(WindowEvent.WINDOW_EVENT_COLLAPSE, this.onDropdownCollapse);
   }
@@ -21,16 +21,18 @@ var ExpandableDropdown = class {
   get dropdownOptions() {
     return this._dropdownOptions;
   }
-  init(e, t) {
-    this._options = e;
+  init(options, t) {
+    this._options = options;
     this._ignoreNextCollapse = false;
     this._advancedShown = false;
     this._currentOptionId = 0;
     this.populate(t);
   }
   get selectedOption() {
-    let e = this._dropdown.selection;
-    return e < 0 || e >= this._dropdownOptions.length ? null : (this._dropdownOptions[e] ?? null);
+    let selection = this._dropdown.selection;
+    return selection < 0 || selection >= this._dropdownOptions.length
+      ? null
+      : (this._dropdownOptions[selection] ?? null);
   }
   get selectedOptionId() {
     return this.selectedOption?.id ?? -1;
@@ -49,14 +51,14 @@ var ExpandableDropdown = class {
       this._disposed = true;
     }
   }
-  populate(e, t = false) {
+  populate(currentOptionId, t = false) {
     let r = -1;
     this._dropdownOptions.splice(0, this._dropdownOptions.length);
     let a = [];
     for (let s of this._options) {
-      if (e === s.id && ((r = this._dropdownOptions.length), s.isAdvanced && !t)) {
+      if (currentOptionId === s.id && ((r = this._dropdownOptions.length), s.isAdvanced && !t)) {
         this._advancedShown = true;
-        this.populate(e, true);
+        this.populate(currentOptionId, true);
         return;
       }
       if (!s.isAdvanced || t) {
@@ -71,7 +73,7 @@ var ExpandableDropdown = class {
     this._dropdown.populateWithVector(a);
     if (r !== -1) {
       this._dropdown.selection = r;
-      this._currentOptionId = e;
+      this._currentOptionId = currentOptionId;
     } else {
       this._currentOptionId = -1;
     }

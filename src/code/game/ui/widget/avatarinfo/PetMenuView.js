@@ -8,8 +8,8 @@ var PetMenuView = class PetMenuView extends AvatarContextInfoButtonView {
   static MODE_MONSTER_PLANT = 3;
   _data = null;
   _mode = PetMenuView.MODE_NORMAL;
-  constructor(e) {
-    super(e);
+  constructor(avatarInfoWidget) {
+    super(avatarInfoWidget);
     this._fadeAfterDelay = false;
   }
   dispose() {
@@ -20,103 +20,107 @@ var PetMenuView = class PetMenuView extends AvatarContextInfoButtonView {
     this._data = null;
     super.dispose();
   }
-  static setup(e, t, r, a, s, o = false) {
-    e._data = o instanceof PetInfoData ? o : null;
-    let d = e.widget?.hasFreeSaddle ?? false;
-    let c = e.widget?.isRiding ?? false;
-    if (e.widget?.isMonsterPlant()) {
-      e._mode = PetMenuView.MODE_MONSTER_PLANT;
+  static setup(petMenuView, t, r, a, s, petInfoData = false) {
+    petMenuView._data = petInfoData instanceof PetInfoData ? petInfoData : null;
+    let hasFreeSaddle = petMenuView.widget?.hasFreeSaddle ?? false;
+    let isRiding = petMenuView.widget?.isRiding ?? false;
+    if (petMenuView.widget?.isMonsterPlant()) {
+      petMenuView._mode = PetMenuView.MODE_MONSTER_PLANT;
     } else {
-      if (d && !c) {
-        e._mode = PetMenuView.MODE_SADDLED_UP;
+      if (hasFreeSaddle && !isRiding) {
+        petMenuView._mode = PetMenuView.MODE_SADDLED_UP;
       } else {
-        if (c) {
-          e._mode = PetMenuView.MODE_RIDING;
+        if (isRiding) {
+          petMenuView._mode = PetMenuView.MODE_RIDING;
         } else {
-          e._mode = PetMenuView.MODE_NORMAL;
+          petMenuView._mode = PetMenuView.MODE_NORMAL;
         }
       }
     }
-    AvatarContextInfoButtonView.setup(e, t, r, a, s, false);
+    AvatarContextInfoButtonView.setup(petMenuView, t, r, a, s, false);
   }
   updateButtons() {
-    let e = this.widget;
-    let t = this._data;
-    if (this._window == null || t == null) return;
-    let r = this._window.findChildByName("buttons");
-    if (r == null) return;
-    r.procedure = this.buttonEventProcBound;
-    r.autoArrangeItems = false;
-    for (let o = 0; o < r.numListItems; o++) {
-      let d = r.getListItemAt(o);
+    let widget = this.widget;
+    let data = this._data;
+    if (this._window == null || data == null) return;
+    let childByName = this._window.findChildByName("buttons");
+    if (childByName == null) return;
+    childByName.procedure = this.buttonEventProcBound;
+    childByName.autoArrangeItems = false;
+    for (let i = 0; i < childByName.numListItems; i++) {
+      let d = childByName.getListItemAt(i);
       if (d != null) {
         d.visible = false;
       }
     }
-    let a = e?.handler?.roomSession ?? null;
-    let s = e?.handler?.container?.sessionDataManager ?? null;
+    let roomSession = widget?.handler?.roomSession ?? null;
+    let sessionDataManager = widget?.handler?.container?.sessionDataManager ?? null;
     switch (
-      (((a?.isRoomOwner ?? false) ||
-        (s?.isAnyRoomController ?? false) ||
-        (a?.roomControllerLevel ?? 0) >= RoomControllerLevelEnum.ROOM_CONTROLLER) &&
+      (((roomSession?.isRoomOwner ?? false) ||
+        (sessionDataManager?.isAnyRoomController ?? false) ||
+        (roomSession?.roomControllerLevel ?? 0) >= RoomControllerLevelEnum.ROOM_CONTROLLER) &&
         this.showButton("pick_up"),
       this._mode)
     ) {
       case PetMenuView.MODE_NORMAL:
-        this.showButton("respect", t.petRespectLeft > 0);
+        this.showButton("respect", data.petRespectLeft > 0);
         break;
       case PetMenuView.MODE_SADDLED_UP:
-        if (e?.configuration?.getBoolean("sharedhorseriding.enabled")) {
+        if (widget?.configuration?.getBoolean("sharedhorseriding.enabled")) {
           this.showButton("mount");
         }
-        this.showButton("respect", t.petRespectLeft > 0);
+        this.showButton("respect", data.petRespectLeft > 0);
         break;
       case PetMenuView.MODE_RIDING:
-        if (e?.configuration?.getBoolean("sharedhorseriding.enabled")) {
+        if (widget?.configuration?.getBoolean("sharedhorseriding.enabled")) {
           this.showButton("dismount");
         }
-        this.showButton("respect", t.petRespectLeft > 0);
+        this.showButton("respect", data.petRespectLeft > 0);
         break;
       case PetMenuView.MODE_MONSTER_PLANT:
-        if (!t.canRevive) {
+        if (!data.canRevive) {
           this.showButton("respect", false);
-          let o = t.energy;
-          let d = t.energyMax;
-          this.showButton("treat", true, d > 0 ? o / d < 0.98 : false);
+          let energy = data.energy;
+          let energyMax = data.energyMax;
+          this.showButton("treat", true, energyMax > 0 ? energy / energyMax < 0.98 : false);
         }
         break;
     }
-    e?.localization?.registerParameter("infostand.button.petrespect", "count", t.petRespectLeft.toString());
-    if (e?.configuration?.getBoolean("handitem.give.pet.enabled")) {
-      let o = e.handler;
-      let d = o?.container ?? null;
-      let c = o?.roomSession?.roomId ?? 0;
-      let f = d?.roomSession?.ownUserRoomId ?? 0;
-      let l = d?.roomEngine?.getRoomObject(c, f, RoomObjectCategoryEnum.OBJECT_CATEGORY_USER);
-      if (l != null) {
-        let b = l.getModel();
-        if (b != null) {
-          let _ = b.getNumber(RoomObjectVariableEnum.AVATAR_CARRY_OBJECT);
-          if (_ > 0 && _ < 999999) {
+    widget?.localization?.registerParameter("infostand.button.petrespect", "count", data.petRespectLeft.toString());
+    if (widget?.configuration?.getBoolean("handitem.give.pet.enabled")) {
+      let handler = widget.handler;
+      let container = handler?.container ?? null;
+      let roomId = handler?.roomSession?.roomId ?? 0;
+      let ownUserRoomId = container?.roomSession?.ownUserRoomId ?? 0;
+      let roomObject = container?.roomEngine?.getRoomObject(
+        roomId,
+        ownUserRoomId,
+        RoomObjectCategoryEnum.OBJECT_CATEGORY_USER,
+      );
+      if (roomObject != null) {
+        let model = roomObject.getModel();
+        if (model != null) {
+          let number = model.getNumber(RoomObjectVariableEnum.AVATAR_CARRY_OBJECT);
+          if (number > 0 && number < 999999) {
             this.showButton("pass_handitem");
           }
         }
       }
     }
-    this.showButton("wired_inspect", e?.handler?.container?.userDefinedRoomEvents?.showInspectButton() ?? false);
-    r.autoArrangeItems = true;
-    r.visible = true;
+    this.showButton("wired_inspect", widget?.handler?.container?.userDefinedRoomEvents?.showInspectButton() ?? false);
+    childByName.autoArrangeItems = true;
+    childByName.visible = true;
   }
   updateWindow() {
-    let e = this.widget;
-    if (e?.assets == null || e.windowManager == null) return;
+    let widget = this.widget;
+    if (widget?.assets == null || widget.windowManager == null) return;
     if (this.isMinimized) {
       this.activeView = this.getMinimizedView();
       return;
     }
     if (this._window == null) {
-      let r = e.assets.getAssetByName("pet_menu")?.content ?? null;
-      this._window = r != null ? e.windowManager.buildFromXML(r, 0) : null;
+      let content = widget.assets.getAssetByName("pet_menu")?.content ?? null;
+      this._window = content != null ? widget.windowManager.buildFromXML(content, 0) : null;
       if (this._window == null) return;
       this._window.addEventListener(WindowMouseEvent.OVER, this.onMouseHoverEvent);
       this._window.addEventListener(WindowMouseEvent.OUT, this.onMouseHoverEvent);
@@ -128,19 +132,19 @@ var PetMenuView = class PetMenuView extends AvatarContextInfoButtonView {
     if (this._buttons != null) {
       this._buttons.procedure = this.buttonEventProcBound;
     }
-    let t = this._window;
-    t.findChildByName("name").caption = this._userName;
-    t.visible = false;
-    this.activeView = t;
+    let window = this._window;
+    window.findChildByName("name").caption = this._userName;
+    window.visible = false;
+    this.activeView = window;
     this.updateButtons();
   }
-  buttonEventProc(e, t) {
+  buttonEventProc(windowEvent, windowModel) {
     if (this.disposed || this._window?.disposed !== false) return;
     let r = false;
     let a = null;
-    if (e.type === WindowMouseEvent.CLICK) {
-      if (t.name === "button")
-        switch (((r = true), t.parent?.name)) {
+    if (windowEvent.type === WindowMouseEvent.CLICK) {
+      if (windowModel.name === "button")
+        switch (((r = true), windowModel.parent?.name)) {
           case "mount":
             a = new RoomWidgetUserActionMessage(RoomWidgetUserActionMessage.MOUNT_PET, this.userId);
             break;
@@ -167,7 +171,7 @@ var PetMenuView = class PetMenuView extends AvatarContextInfoButtonView {
             a = new RoomWidgetUserActionMessage(RoomWidgetUserActionMessage.WIRED_INSPECT_PET, this.userId);
             break;
         }
-      if (t.name === "profile_link") {
+      if (windowModel.name === "profile_link") {
         a = new RoomWidgetOpenProfileMessage(
           RoomWidgetOpenProfileMessage.OPEN_USER_PROFILE,
           this.userId,
@@ -178,7 +182,7 @@ var PetMenuView = class PetMenuView extends AvatarContextInfoButtonView {
         this._widget?.messageListener?.processWidgetMessage(a);
       }
       this.updateButtons();
-    } else super.buttonEventProc(e, t);
+    } else super.buttonEventProc(windowEvent, windowModel);
     if (r) {
       this._widget?.removeView(this, false);
     }

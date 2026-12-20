@@ -22,10 +22,10 @@ var SetSpeechVisibility = class extends DefaultActionType {
       e.createSection("${wiredfurni.params.speech_visibility.indicator_color}", this._colors),
     );
   }
-  onEditStart(e) {
+  onEditStart(event) {
     this._warningTextPreset.visible =
-      e.wiredContext._globalVariableInfo == null || !e.wiredContext._globalVariableInfo._r1c3cdef5952a59;
-    this._colors.color = SpeechVisibilityColors.color(e.getInt(0));
+      event.wiredContext._globalVariableInfo == null || !event.wiredContext._globalVariableInfo._r1c3cdef5952a59;
+    this._colors.color = SpeechVisibilityColors.color(event.getInt(0));
   }
   readIntParamsFromForm() {
     return [SpeechVisibilityColors.id(this._colors.color)];

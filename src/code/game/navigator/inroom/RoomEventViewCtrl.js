@@ -1,6 +1,6 @@
 var RoomEventViewCtrl = class {
-  constructor(e) {
-    this._navigator = e;
+  constructor(navigator) {
+    this._navigator = navigator;
   }
   static {
     __name(this, "RoomEventViewCtrl");
@@ -25,11 +25,11 @@ var RoomEventViewCtrl = class {
     }
     this.prepareWindow();
     this.clearErrors();
-    let e = this._navigator?.data.roomEventData ?? null;
-    if (e == null) {
+    let roomEventData = this._navigator?.data.roomEventData ?? null;
+    if (roomEventData == null) {
       this.createEvent();
     } else {
-      this.editEvent(e);
+      this.editEvent(roomEventData);
     }
     if (this._window != null) {
       this._window.visible = true;
@@ -41,11 +41,11 @@ var RoomEventViewCtrl = class {
       this._window.visible = false;
     }
   }
-  editEvent(e) {
+  editEvent(roomEventData) {
     if (this._window != null) {
       this._window.caption = this._navigator?.getText("navigator.eventsettings.editcaption") ?? "";
-      this._eventNameInput?.setText(e.eventName);
-      this._eventDescriptionInput?.setText(e.eventDescription);
+      this._eventNameInput?.setText(roomEventData.eventName);
+      this._eventDescriptionInput?.setText(roomEventData.eventDescription);
     }
   }
   createEvent() {
@@ -62,19 +62,19 @@ var RoomEventViewCtrl = class {
     this.close();
   }, "onClose");
   save() {
-    let e = this._navigator?.data.roomEventData ?? null;
-    if (e == null || this._navigator == null) return;
-    let t = e.adId;
-    let r = this._eventNameInput?.getText() ?? "";
-    let a = this._eventDescriptionInput?.getText() ?? "";
+    let roomEventData = this._navigator?.data.roomEventData ?? null;
+    if (roomEventData == null || this._navigator == null) return;
+    let adId = roomEventData.adId;
+    let text = this._eventNameInput?.getText() ?? "";
+    let text2 = this._eventDescriptionInput?.getText() ?? "";
     if (this.isMandatoryFieldsFilled()) {
-      this._navigator.send(new EditEventMessageComposer(t, r, a));
+      this._navigator.send(new EditEventMessageComposer(adId, text, text2));
     }
   }
   onEndButtonClick = __name((e) => {
-    let t = this._navigator?.data.roomEventData ?? null;
-    if (t != null) {
-      this._navigator?.send(new CancelEventMessageComposer(t.adId));
+    let roomEventData = this._navigator?.data.roomEventData ?? null;
+    if (roomEventData != null) {
+      this._navigator?.send(new CancelEventMessageComposer(roomEventData.adId));
     }
     this.close();
   }, "onEndButtonClick");
@@ -90,12 +90,12 @@ var RoomEventViewCtrl = class {
     this.clearErrors();
     let t = ClassUtils.getParserAs(e, RoomAdErrorMessageParser);
     if (t == null) return;
-    let r = t.errorCode;
-    if (r === 0) {
+    let errorCode = t.errorCode;
+    if (errorCode === 0) {
       this._eventNameInput?.displayError(this._navigator?.getText("roomad.error.0.description") ?? "");
       this._eventNameInput?.setText(t.filteredText);
     } else {
-      if (r === 1) {
+      if (errorCode === 1) {
         this._eventDescriptionInput?.displayError(this._navigator?.getText("roomad.error.0.description") ?? "");
         this._eventDescriptionInput?.setText(t.filteredText);
       }
@@ -126,7 +126,7 @@ var RoomEventViewCtrl = class {
       this._window.center();
     }
   }
-  addMouseClickListener(e, t) {
-    e?.addEventListener(WindowMouseEvent.CLICK, t);
+  addMouseClickListener(windowModel, callback) {
+    windowModel?.addEventListener(WindowMouseEvent.CLICK, callback);
   }
 };

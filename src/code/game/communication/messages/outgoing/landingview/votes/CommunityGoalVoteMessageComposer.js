@@ -2,8 +2,8 @@ var CommunityGoalVoteMessageComposer = class {
   static {
     __name(this, "CommunityGoalVoteMessageComposer");
   }
-  constructor(e) {
-    this._voteOption = e;
+  constructor(voteOption) {
+    this._voteOption = voteOption;
   }
   dispose() {}
   getMessageArray() {

@@ -7,8 +7,8 @@ var TradeSilverFeeParser = class {
     this._silverFee = -1;
     return true;
   }
-  parse(e) {
-    this._silverFee = e.readInteger();
+  parse(wrapper) {
+    this._silverFee = wrapper.readInteger();
     return true;
   }
   get silverFee() {

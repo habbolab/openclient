@@ -10,10 +10,10 @@ var WardrobeSlot = class WardrobeSlot {
   _avatarImageWrapper = null;
   _slotId;
   _previewerDisposed = false;
-  constructor(e, t, r, a, s = null, o = null) {
-    this._controller = t;
-    this._slotId = r;
-    this.createView(e);
+  constructor(windowModel, controller, slotId, a, s = null, o = null) {
+    this._controller = controller;
+    this._slotId = slotId;
+    this.createView(windowModel);
     this.update(s, o, a);
   }
   dispose() {
@@ -34,27 +34,27 @@ var WardrobeSlot = class WardrobeSlot {
     this.updateView();
   }
   updateView() {
-    let e = this._controller;
-    if (e == null || this._avatarImageWrapper == null) return;
+    let controller = this._controller;
+    if (controller == null || this._avatarImageWrapper == null) return;
     let t = null;
     let r = true;
-    let a = e.manager.getBoolean("zoom.enabled");
+    let boolean = controller.manager.getBoolean("zoom.enabled");
     if (this._figure != null && this._isEnabled) {
-      let f = e.manager.avatarRenderManager_.createAvatarImage(
+      let avatarImage = controller.manager.avatarRenderManager_.createAvatarImage(
         this.figure,
-        a ? AvatarScaleType.LARGE : AvatarScaleType.SMALL,
+        boolean ? AvatarScaleType.LARGE : AvatarScaleType.SMALL,
         this.gender,
         this,
       );
-      if (f != null) {
-        f.setDirection(AvatarSetType.FULL, FigureDataView.PREVIEW_AVATAR_DIRECTION);
-        t = f.getCroppedImage(AvatarSetType.FULL, a ? 0.5 : 1);
-        f.dispose();
+      if (avatarImage != null) {
+        avatarImage.setDirection(AvatarSetType.FULL, FigureDataView.PREVIEW_AVATAR_DIRECTION);
+        t = avatarImage.getCroppedImage(AvatarSetType.FULL, boolean ? 0.5 : 1);
+        avatarImage.dispose();
       }
     } else {
-      let f = e.manager.windowManager.assets.getAssetByName("avatar_editor_wardrobe_empty_slot");
-      if (f?.content instanceof BitmapData) {
-        t = f.content;
+      let assetByName = controller.manager.windowManager.assets.getAssetByName("avatar_editor_wardrobe_empty_slot");
+      if (assetByName?.content instanceof BitmapData) {
+        t = assetByName.content;
         r = false;
       }
     }
@@ -72,13 +72,13 @@ var WardrobeSlot = class WardrobeSlot {
     if (r) {
       t.dispose();
     }
-    let d = this._view?.findChildByName("set_button");
-    if (d != null) {
-      d.visible = this._isEnabled;
+    let childByName = this._view?.findChildByName("set_button");
+    if (childByName != null) {
+      childByName.visible = this._isEnabled;
     }
-    let c = this._view?.findChildByName("get_button");
-    if (c != null) {
-      c.visible = this._isEnabled && this._figure != null;
+    let childByName2 = this._view?.findChildByName("get_button");
+    if (childByName2 != null) {
+      childByName2.visible = this._isEnabled && this._figure != null;
     }
   }
   avatarImageReady(e) {
@@ -100,8 +100,8 @@ var WardrobeSlot = class WardrobeSlot {
     if (this._view == null) throw new Error("Wardrobe slot view is not available.");
     return this._view;
   }
-  createView(e) {
-    this._view = e.clone();
+  createView(windowModel) {
+    this._view = windowModel.clone();
     this._view.procedure = this.eventHandler;
     this._view.visible = false;
     this._avatarImageWrapper = this._view.findChildByName("image");

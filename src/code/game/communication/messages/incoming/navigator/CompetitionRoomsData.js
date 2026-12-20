@@ -5,13 +5,13 @@ var CompetitionRoomsData = class {
   _goalId = 0;
   _pageIndex = 0;
   _pageCount = 0;
-  constructor(e, t = 0, r = 0) {
-    this._goalId = t;
-    this._pageIndex = r;
-    if (e) {
-      this._goalId = e.readInteger();
-      this._pageIndex = e.readInteger();
-      this._pageCount = e.readInteger();
+  constructor(wrapper, goalId = 0, pageIndex = 0) {
+    this._goalId = goalId;
+    this._pageIndex = pageIndex;
+    if (wrapper) {
+      this._goalId = wrapper.readInteger();
+      this._pageIndex = wrapper.readInteger();
+      this._pageCount = wrapper.readInteger();
     }
   }
   get goalId() {

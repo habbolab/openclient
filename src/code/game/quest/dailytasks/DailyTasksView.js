@@ -1,7 +1,7 @@
 var DailyTasksView = class DailyTasksView {
-  constructor(e, t) {
-    this._controller = e;
-    this._windowManager = t;
+  constructor(controller, windowManager) {
+    this._controller = controller;
+    this._windowManager = windowManager;
     this._window = this._windowManager.buildFromXML(
       this._controller.assets.getAssetByName("daily_tasks_xml")?.content,
       DailyTasksView.DESKTOP_WINDOW_LAYER,
@@ -86,22 +86,22 @@ var DailyTasksView = class DailyTasksView {
     this._taskViews = [];
     this._unclaimedTasksView?.tasksCleared();
   }
-  taskAdded(e) {
-    if (e.isExpired) {
-      this._unclaimedTasksView?.taskAdded(e);
+  taskAdded(dailyTaskInfo) {
+    if (dailyTaskInfo.isExpired) {
+      this._unclaimedTasksView?.taskAdded(dailyTaskInfo);
       return;
     }
-    let t = new DailyTaskView(e, this._controller);
-    this._taskViews.push(t);
-    this.tasksList?.addListItem(t.window);
+    let dailyTaskView = new DailyTaskView(dailyTaskInfo, this._controller);
+    this._taskViews.push(dailyTaskView);
+    this.tasksList?.addListItem(dailyTaskView.window);
   }
   taskUpdated(e) {
-    let t = this.getTaskViewById(e);
-    if (t == null) {
+    let taskViewById = this.getTaskViewById(e);
+    if (taskViewById == null) {
       this._unclaimedTasksView?.taskUpdated(e);
       return;
     }
-    t.updateStatusAndRepeatsUI();
+    taskViewById.updateStatusAndRepeatsUI();
   }
   getTaskViewById(e) {
     return this._taskViews.find((t) => t.dailyTask.taskId === e) ?? null;
@@ -164,9 +164,9 @@ var DailyTasksView = class DailyTasksView {
     this._controller.questEngine.catalog?.openCatalogPage(CatalogPageName.CATALOG_PAGE_CLUB, CatalogType.NORMAL);
   }, "onGetHcClicked");
   setHcDoubleDuckets() {
-    let e = this._controller.questEngine.sessionDataManager?.hasClub ?? false;
+    let hasClub = this._controller.questEngine.sessionDataManager?.hasClub ?? false;
     if (this.hcDoubleDucketsInfoText != null) {
-      this.hcDoubleDucketsInfoText.text = e
+      this.hcDoubleDucketsInfoText.text = hasClub
         ? this._controller.localizationManager.getLocalization(
             "hc.has.double_duckets.info",
             "You get double duckets as you are an HC member!",
@@ -177,7 +177,7 @@ var DailyTasksView = class DailyTasksView {
           );
     }
     if (this.getHCButton != null) {
-      this.getHCButton.visible = !e;
+      this.getHCButton.visible = !hasClub;
     }
   }
   get closeButton() {

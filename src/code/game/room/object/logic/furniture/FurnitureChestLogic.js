@@ -4,9 +4,9 @@ var FurnitureChestLogic = class FurnitureChestLogic extends FurnitureLogic {
   }
   static IS_WIRED_ENABLED_KEY = "is_wired_enabled";
   _isWiredEnabled = false;
-  processUpdateMessage(e) {
-    super.processUpdateMessage(e);
-    let t = e instanceof RoomObjectDataUpdateMessage ? e : null;
+  processUpdateMessage(roomObjectUpdateMessage) {
+    super.processUpdateMessage(roomObjectUpdateMessage);
+    let t = roomObjectUpdateMessage instanceof RoomObjectDataUpdateMessage ? roomObjectUpdateMessage : null;
     let r = t?.data instanceof MapStuffData ? t.data : null;
     if (r != null && this.object != null) {
       let a = r.getValue(FurnitureChestLogic.IS_WIRED_ENABLED_KEY) === "1";

@@ -4,9 +4,9 @@ var ProductImageUtility = class {
   }
   _roomEngine;
   _inventory;
-  constructor(e, t) {
-    this._roomEngine = e;
-    this._inventory = t;
+  constructor(roomEngine, inventory) {
+    this._roomEngine = roomEngine;
+    this._inventory = inventory;
   }
   dispose() {
     this._roomEngine = null;
@@ -44,7 +44,7 @@ var ProductImageUtility = class {
     }
     return s;
   }
-  imageReady(e, t) {}
+  imageReady(e, bitmapData) {}
   imageFailed(e) {}
   tempCategoryMapping(e, t) {
     return e === "S"

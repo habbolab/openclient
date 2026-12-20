@@ -12,19 +12,19 @@ var InArea = class InArea extends DefaultSelectorType {
   _clearButton = null;
   _selectButtonWindow = null;
   _clearButtonWindow = null;
-  onInit(e) {
-    super.onInit(e);
-    this._areaSelectionManager = e.roomEngine.areaSelectionManager;
+  onInit(userDefinedRoomEvents) {
+    super.onInit(userDefinedRoomEvents);
+    this._areaSelectionManager = userDefinedRoomEvents.roomEngine.areaSelectionManager;
   }
-  onEditStart(e) {
+  onEditStart(triggerable) {
     if (!this._areaSelectionActive) {
       this._areaSelectionActive =
         this._areaSelectionManager?.activate(this.onAreaSelected, RoomAreaHighlightType.HIGHLIGHT_BRIGHTEN) ?? false;
     }
-    this._rootX = e.intParams[0];
-    this._rootY = e.intParams[1];
-    this._width = e.intParams[2];
-    this._height = e.intParams[3];
+    this._rootX = triggerable.intParams[0];
+    this._rootY = triggerable.intParams[1];
+    this._width = triggerable.intParams[2];
+    this._height = triggerable.intParams[3];
     if (this._areaSelectionActive) {
       this._areaSelectionManager.setHighlight(this._rootX, this._rootY, this._width, this._height);
       InArea.enableButton(this._selectButtonWindow, true);
@@ -47,15 +47,18 @@ var InArea = class InArea extends DefaultSelectorType {
   get inputMode() {
     return DefaultSelectorType.INPUTS_TYPE_UI_BUILDER;
   }
-  buildInputs(e, t, r) {
-    let a = new TextParam(TextParam.MODE_MULTILINE);
-    a.textColor = t.softTextColor;
-    let s = e.createText(this.l("area_selection.info"), a);
-    this._selectButton = e.createButton(this.l("area_selection.select"), this.onSelect);
-    this._clearButton = e.createButton(this.l("area_selection.clear"), this.onClear);
-    let o = e.createButtonRow([this._selectButton, this._clearButton]);
-    let d = e.createSection(this.l("area_selection"), e.createSimpleListView(true, [s, o]));
-    r.addElements(d);
+  buildInputs(presetManager, wiredStyle, wiredUIBuilder) {
+    let textParam = new TextParam(TextParam.MODE_MULTILINE);
+    textParam.textColor = wiredStyle.softTextColor;
+    let text = presetManager.createText(this.l("area_selection.info"), textParam);
+    this._selectButton = presetManager.createButton(this.l("area_selection.select"), this.onSelect);
+    this._clearButton = presetManager.createButton(this.l("area_selection.clear"), this.onClear);
+    let buttonRow = presetManager.createButtonRow([this._selectButton, this._clearButton]);
+    let section = presetManager.createSection(
+      this.l("area_selection"),
+      presetManager.createSimpleListView(true, [text, buttonRow]),
+    );
+    wiredUIBuilder.addElements(section);
     this._selectButtonWindow = this._selectButton.window;
     this._clearButtonWindow = this._clearButton.window;
   }
@@ -66,19 +69,19 @@ var InArea = class InArea extends DefaultSelectorType {
   onClear = __name(() => {
     this._areaSelectionManager?.clearHighlight();
   }, "onClear");
-  onAreaSelected = __name((e, t, r, a) => {
+  onAreaSelected = __name((rootX, rootY, width, height) => {
     InArea.enableButton(this._selectButtonWindow, true);
-    this._rootX = e;
-    this._rootY = t;
-    this._width = r;
-    this._height = a;
+    this._rootX = rootX;
+    this._rootY = rootY;
+    this._width = width;
+    this._height = height;
   }, "onAreaSelected");
-  static enableButton(e, t) {
-    if (e != null) {
+  static enableButton(unknownICoreWindowComponents4, t) {
+    if (unknownICoreWindowComponents4 != null) {
       if (t) {
-        e.enable();
+        unknownICoreWindowComponents4.enable();
       } else {
-        e.disable();
+        unknownICoreWindowComponents4.disable();
       }
     }
   }

@@ -1,6 +1,6 @@
 var CallForHelpManager = class CallForHelpManager {
-  constructor(e) {
-    this._habboHelp = e;
+  constructor(habboHelp) {
+    this._habboHelp = habboHelp;
     this._chatReportController = new ChatReportController(this._habboHelp, this.onChatReportEvent);
     this._habboHelp?.communicationManager?.addHabboConnectionMessageEvent(
       new CallForHelpReplyMessageEvent(this.onCallForHelpReply),
@@ -49,91 +49,91 @@ var CallForHelpManager = class CallForHelpManager {
   get reportedUserId() {
     return this._reportedUserId;
   }
-  set reportedUserId(e) {
-    this._reportedUserId = e;
+  set reportedUserId(reportedUserId) {
+    this._reportedUserId = reportedUserId;
   }
   get reportedUserName() {
     return this._reportedUserName;
   }
-  set reportedUserName(e) {
-    this._reportedUserName = e;
+  set reportedUserName(reportedUserName) {
+    this._reportedUserName = reportedUserName;
   }
   get reportedRoomId() {
     return this._reportedRoomId;
   }
-  set reportedRoomId(e) {
-    this._reportedRoomId = e;
+  set reportedRoomId(reportedRoomId) {
+    this._reportedRoomId = reportedRoomId;
   }
   get reportedRoomName() {
     return this._reportedRoomName;
   }
-  set reportedRoomName(e) {
-    this._reportedRoomName = e;
+  set reportedRoomName(reportedRoomName) {
+    this._reportedRoomName = reportedRoomName;
   }
   get reportedExtraDataId() {
     return this._reportedExtraDataId;
   }
-  set reportedExtraDataId(e) {
-    this._reportedExtraDataId = e;
+  set reportedExtraDataId(reportedExtraDataId) {
+    this._reportedExtraDataId = reportedExtraDataId;
   }
   get reportedRoomObjectId() {
     return this._reportedRoomObjectId;
   }
-  set reportedRoomObjectId(e) {
-    this._reportedRoomObjectId = e;
+  set reportedRoomObjectId(reportedRoomObjectId) {
+    this._reportedRoomObjectId = reportedRoomObjectId;
   }
   get reportedGroupId() {
     return this._reportedGroupId;
   }
-  set reportedGroupId(e) {
-    this._reportedGroupId = e;
+  set reportedGroupId(reportedGroupId) {
+    this._reportedGroupId = reportedGroupId;
   }
   get reportedThreadId() {
     return this._reportedThreadId;
   }
-  set reportedThreadId(e) {
-    this._reportedThreadId = e;
+  set reportedThreadId(reportedThreadId) {
+    this._reportedThreadId = reportedThreadId;
   }
   get reportedMessageId() {
     return this._reportedMessageId;
   }
-  set reportedMessageId(e) {
-    this._reportedMessageId = e;
+  set reportedMessageId(reportedMessageId) {
+    this._reportedMessageId = reportedMessageId;
   }
   get chatReportController() {
     return this._chatReportController;
   }
-  reportBully(e, t) {
+  reportBully(reportedUserId, reportedRoomId) {
     if (this._habboHelp?.guardiansEnabled) {
-      this._reportedUserId = e;
-      this._reportedRoomId = t;
+      this._reportedUserId = reportedUserId;
+      this._reportedRoomId = reportedRoomId;
       this._habboHelp.queryForGuideReportingStatus(5);
       return;
     }
-    this.reportUser(e, HabboHelp.REPORT_TYPE_EMERGENCY, 123);
+    this.reportUser(reportedUserId, HabboHelp.REPORT_TYPE_EMERGENCY, 123);
   }
-  reportUser(e, t, r) {
-    this._reportedUserId = e;
+  reportUser(reportedUserId, t, preselectedTopic) {
+    this._reportedUserId = reportedUserId;
     this._reportedRoomId = -1;
-    this._preselectedTopic = r;
+    this._preselectedTopic = preselectedTopic;
     this._habboHelp?.queryForPendingCallsForHelp(t);
   }
-  reportRoom(e, t, r) {
-    this._reportedRoomId = e;
-    this._reportedRoomName = t;
-    this._reportedRoomDescription = r;
+  reportRoom(reportedRoomId, reportedRoomName, reportedRoomDescription) {
+    this._reportedRoomId = reportedRoomId;
+    this._reportedRoomName = reportedRoomName;
+    this._reportedRoomDescription = reportedRoomDescription;
     this._reportedUserId = -1;
     this._habboHelp?.queryForPendingCallsForHelp(HabboHelp.REPORT_TYPE_ROOM);
   }
-  reportThread(e, t) {
-    this._reportedGroupId = e;
-    this._reportedThreadId = t;
+  reportThread(reportedGroupId, reportedThreadId) {
+    this._reportedGroupId = reportedGroupId;
+    this._reportedThreadId = reportedThreadId;
     this._habboHelp?.queryForPendingCallsForHelp(HabboHelp.REPORT_TYPE_THREAD);
   }
-  reportMessage(e, t, r) {
-    this._reportedGroupId = e;
-    this._reportedThreadId = t;
-    this._reportedMessageId = r;
+  reportMessage(reportedGroupId, reportedThreadId, reportedMessageId) {
+    this._reportedGroupId = reportedGroupId;
+    this._reportedThreadId = reportedThreadId;
+    this._reportedMessageId = reportedMessageId;
     this._habboHelp?.queryForPendingCallsForHelp(HabboHelp.REPORT_TYPE_MESSAGE);
   }
   reportSelfie(e, t, r, a, s) {
@@ -146,29 +146,32 @@ var CallForHelpManager = class CallForHelpManager {
   openEmergencyHelpRequest() {
     this.reportUser(0, HabboHelp.REPORT_TYPE_EMERGENCY, -1);
   }
-  showEmergencyHelpRequest(e) {
+  showEmergencyHelpRequest(reportType) {
     this.closeWindow();
-    this._reportType = e;
-    if (e === HabboHelp.REPORT_TYPE_BULLY) {
+    this._reportType = reportType;
+    if (reportType === HabboHelp.REPORT_TYPE_BULLY) {
       this._window = this._habboHelp?.getXmlWindow("bully_report");
       if (this._window) {
         this._window.procedure = this.onBullyReportEvent;
       }
     } else if (((this._window = this._habboHelp?.getXmlWindow("emergency_help_request")), this._window != null)) {
       this._window.procedure = this.onEmergencyHelpRequestEvent;
-      let s = this._window.findChildByName("help_message")?.widget;
-      if (s) {
-        s.maxChars = CallForHelpManager.FIELD_MAX_CHARS;
+      let widget = this._window.findChildByName("help_message")?.widget;
+      if (widget) {
+        widget.maxChars = CallForHelpManager.FIELD_MAX_CHARS;
       }
     }
     this._window?.center();
-    let t = this._window?.findChildByName("topic_selector");
-    let r = t?.getSelectableByName(`${this._preselectedTopic}`);
-    if (r) {
-      t?.setSelected(r);
+    let childByName = this._window?.findChildByName("topic_selector");
+    let selectableByName = childByName?.getSelectableByName(`${this._preselectedTopic}`);
+    if (selectableByName) {
+      childByName?.setSelected(selectableByName);
     }
-    let a = t?.getSelectableByName("123");
-    switch ((a != null && this._habboHelp?.guardiansEnabled && (a.visible = false), e)) {
+    let selectableByName2 = childByName?.getSelectableByName("123");
+    switch (
+      (selectableByName2 != null && this._habboHelp?.guardiansEnabled && (selectableByName2.visible = false),
+      reportType)
+    ) {
       case HabboHelp.REPORT_TYPE_ROOM:
         this.showPanels(false, true);
         break;
@@ -200,21 +203,21 @@ var CallForHelpManager = class CallForHelpManager {
   }
   showPanels(e, t) {
     if (this._window == null) return;
-    let r = this._window.findChildByName("room_panel");
-    let a = this._window.findChildByName("user_panel");
+    let childByName = this._window.findChildByName("room_panel");
+    let childByName2 = this._window.findChildByName("user_panel");
     let s = e || t;
     this._window.findChildByName("submit_box_wide").visible = s;
     this._window.findChildByName("submit_box_narrow").visible = !s;
     this._window.findChildByName("separator").visible = s;
-    if (r) {
-      r.visible = t;
+    if (childByName) {
+      childByName.visible = t;
     }
-    if (a) {
-      a.visible = e;
+    if (childByName2) {
+      childByName2.visible = e;
     }
-    if (t && r != null) {
-      r.getListItemByName("room_name").caption = this._reportedRoomName ?? "";
-      r.getListItemByName("room_description").caption = this._reportedRoomDescription ?? "";
+    if (t && childByName != null) {
+      childByName.getListItemByName("room_name").caption = this._reportedRoomName ?? "";
+      childByName.getListItemByName("room_description").caption = this._reportedRoomDescription ?? "";
     }
     if (e) {
       this.populateUserList();
@@ -225,45 +228,45 @@ var CallForHelpManager = class CallForHelpManager {
   }
   populateUserList() {
     if (this._window == null || this._habboHelp == null) return;
-    let e = this._window.findChildByName("user_list");
-    let t = e?.getListItemAt(0);
-    if (e == null || t == null) return;
-    e.removeListItems();
+    let childByName = this._window.findChildByName("user_list");
+    let t = childByName?.getListItemAt(0);
+    if (childByName == null || t == null) return;
+    childByName.removeListItems();
     let r = 0;
     for (let a of this._habboHelp.userRegistry.getRegistry().getKeys()) {
-      let s = this._habboHelp.userRegistry.getRegistry().getValue(a);
-      if (s == null) continue;
+      let value = this._habboHelp.userRegistry.getRegistry().getValue(a);
+      if (value == null) continue;
       let o = t.clone();
-      let d = s.userId === this._reportedUserId;
-      o.name = `${s.userId}`;
+      let d = value.userId === this._reportedUserId;
+      o.name = `${value.userId}`;
       o.blend = d ? 1 : 0;
       o.procedure = this.onUserSelectEvent;
-      o.findChildByName("user_name").caption = s.userName;
-      o.findChildByName("room_name").id = s.roomId;
+      o.findChildByName("user_name").caption = value.userName;
+      o.findChildByName("room_name").id = value.roomId;
       if (d) {
-        this._reportedRoomId = s.roomId;
+        this._reportedRoomId = value.roomId;
       }
       o.findChildByName("room_name").caption =
-        s.roomName !== ""
+        value.roomName !== ""
           ? (this._habboHelp.localization?.getLocalizationWithParams(
               "help.emergency.main.step.two.room.name",
               "",
               "room_name",
-              s.roomName,
+              value.roomName,
             ) ?? "")
           : "";
-      (o.findChildByName("user_avatar")?.widget).figure = s.figure;
-      e.addListItemAt(o, r);
+      (o.findChildByName("user_avatar")?.widget).figure = value.figure;
+      childByName.addListItemAt(o, r);
       if (d) {
         r = 1;
       }
     }
   }
   refreshUserList() {
-    let e = this._window?.findChildByName("user_list");
-    if (e != null)
-      for (let t = 0; t < e.numListItems; t++) {
-        let r = e.getListItemAt(t);
+    let childByName = this._window?.findChildByName("user_list");
+    if (childByName != null)
+      for (let i = 0; i < childByName.numListItems; i++) {
+        let r = childByName.getListItemAt(i);
         if (r != null) {
           r.blend = Number(r.name) === this._reportedUserId ? 1 : 0;
         }
@@ -385,9 +388,9 @@ var CallForHelpManager = class CallForHelpManager {
       return false;
     }
     this._selectedTopicId = 0;
-    let e = this._window.findChildByName("topic_selector")?.getSelected();
-    if (e != null) {
-      this._selectedTopicId = Number(e.name);
+    let selected = this._window.findChildByName("topic_selector")?.getSelected();
+    if (selected != null) {
+      this._selectedTopicId = Number(selected.name);
     }
     return this._selectedTopicId === 0
       ? (this._habboHelp?.windowManager?.alert("${generic.alert.title}", "${help.cfh.error.notopic}", 0, null), false)

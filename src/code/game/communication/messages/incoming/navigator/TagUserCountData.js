@@ -4,9 +4,9 @@ var TagUserCountData = class {
   }
   _tag;
   _userCount;
-  constructor(e) {
-    this._tag = e.readString();
-    this._userCount = e.readInteger();
+  constructor(wrapper) {
+    this._tag = wrapper.readString();
+    this._userCount = wrapper.readInteger();
   }
   get tag() {
     return this._tag;

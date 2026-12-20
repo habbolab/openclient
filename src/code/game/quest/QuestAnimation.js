@@ -1,6 +1,6 @@
 var QuestAnimation = class {
-  constructor(e) {
-    this._canvas = e;
+  constructor(canvas) {
+    this._canvas = canvas;
     if (this._canvas != null) {
       this._canvas.visible = false;
       if (this._canvas.bitmap == null) {
@@ -49,22 +49,22 @@ var QuestAnimation = class {
     }
   }
   draw() {
-    let e = this._canvas;
-    let t = e?.bitmap;
-    if (e == null || t == null) return;
-    t.fillRect(t.rect, 0);
+    let canvas = this._canvas;
+    let bitmap = canvas?.bitmap;
+    if (canvas == null || bitmap == null) return;
+    bitmap.fillRect(bitmap.rect, 0);
     let r = false;
     if (this._playing) {
       for (let a of this._sprites ?? [])
         if (!a.isFinished(this._elapsedAnimationMsecs)) {
           r = true;
-          let s = a.getBitmap(this._elapsedAnimationMsecs);
-          if (s != null) {
-            t.copyPixels(s, s.rect, a.getPosition(this._elapsedAnimationMsecs));
+          let bitmap2 = a.getBitmap(this._elapsedAnimationMsecs);
+          if (bitmap2 != null) {
+            bitmap.copyPixels(bitmap2, bitmap2.rect, a.getPosition(this._elapsedAnimationMsecs));
           }
         }
     }
-    e.invalidate();
+    canvas.invalidate();
     this._playing = r;
   }
 };

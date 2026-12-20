@@ -2,8 +2,8 @@ var HitchNameChangeDialog = class extends NameChangeDialog {
   static {
     __name(this, "HitchNameChangeDialog");
   }
-  constructor(e, t, r) {
-    super(e, t, r);
+  constructor(onBoardingHcFlow, sprite, r) {
+    super(onBoardingHcFlow, sprite, r);
   }
   init() {
     this._style = LoaderUI.STYLE_HITCH;
@@ -15,11 +15,11 @@ var HitchNameChangeDialog = class extends NameChangeDialog {
     );
     this._container?.addChild(this._dialogFrame);
     let e = 330;
-    let t = new FlashSprite();
+    let flashSprite = new FlashSprite();
     this._inputFieldBackground = NineSplitSprite.INPUT_FIELD_HITCH.render(e, 31);
-    t.addChild(this._inputFieldBackground);
-    this._dialogFrame.addChild(t);
-    let r = LoaderUI.createTextField(
+    flashSprite.addChild(this._inputFieldBackground);
+    this._dialogFrame.addChild(flashSprite);
+    let textField = LoaderUI.createTextField(
       this._context?.getLocalization("onboarding.characters.tip", "TIP: There are tons of Habbos created every day") ??
         "",
       18,
@@ -27,7 +27,7 @@ var HitchNameChangeDialog = class extends NameChangeDialog {
       false,
       true,
     );
-    let a = LoaderUI.createTextField(
+    let textField2 = LoaderUI.createTextField(
       this._context?.getLocalization(
         "onboarding.creative.tip",
         "be creative! You can also use these special characters",
@@ -37,34 +37,34 @@ var HitchNameChangeDialog = class extends NameChangeDialog {
       false,
       true,
     );
-    r.width = e - 32;
-    a.width = e - 32;
+    textField.width = e - 32;
+    textField2.width = e - 32;
     this._errorContainer = new FlashSprite();
-    let s = LoaderUI.createBalloon(295, 230, 45, false, 995918, "down");
-    s.y = 90;
-    this._errorContainer.addChild(s);
-    this._errorContainer.addChild(r);
-    this._errorContainer.addChild(a);
-    r.x = 16;
-    r.y = s.y + (s.height - (r.height + a.height)) / 2;
-    r.width = 250;
-    a.x = 16;
-    a.y = r.y + r.height + 20;
-    a.width = 250;
+    let balloon = LoaderUI.createBalloon(295, 230, 45, false, 995918, "down");
+    balloon.y = 90;
+    this._errorContainer.addChild(balloon);
+    this._errorContainer.addChild(textField);
+    this._errorContainer.addChild(textField2);
+    textField.x = 16;
+    textField.y = balloon.y + (balloon.height - (textField.height + textField2.height)) / 2;
+    textField.width = 250;
+    textField2.x = 16;
+    textField2.y = textField.y + textField.height + 20;
+    textField2.width = 250;
     this._errorContainer.visible = false;
     this._dialogFrame.addChild(this._errorContainer);
     this._inputDefaultString = this._context?.getLocalization("name", "Enter name here") ?? "Enter name here";
     this._inputField = LoaderUI.createTextField(this._inputDefaultString, 18, 6710886, true, false, true);
     this._inputField.autoSize = TextFieldAutoSize.NONE;
     this._dialogFrame.addChild(this._inputField);
-    this._inputField.x = t.x + 16;
-    this._inputField.y = t.y + Math.trunc((t.height - this._inputField.height) / 2);
-    this._inputField.width = t.width - 30;
+    this._inputField.x = flashSprite.x + 16;
+    this._inputField.y = flashSprite.y + Math.trunc((flashSprite.height - this._inputField.height) / 2);
+    this._inputField.width = flashSprite.width - 30;
     this._inputField.addEventListener(FlashEvent.CHANGE, this.onInputChange);
     this._nameOkIcon = createOnboardingBitmap("icon_name_ok_png");
     this._dialogFrame.addChild(this._nameOkIcon);
-    this._nameOkIcon.y = t.y + Math.trunc((t.height - this._nameOkIcon.height) / 2);
-    this._nameOkIcon.x = t.x + t.width - this._nameOkIcon.width - 7;
+    this._nameOkIcon.y = flashSprite.y + Math.trunc((flashSprite.height - this._nameOkIcon.height) / 2);
+    this._nameOkIcon.x = flashSprite.x + flashSprite.width - this._nameOkIcon.width - 7;
     this._nameAlertIcon = createOnboardingBitmap("icon_name_alert_png");
     this._dialogFrame.addChild(this._nameAlertIcon);
     this._nameAlertIcon.x = this._nameOkIcon.x;
@@ -72,10 +72,10 @@ var HitchNameChangeDialog = class extends NameChangeDialog {
     this.nameIsCorrect = false;
     this._waitIndicator = new WaitIndicator(this._style);
     this._dialogFrame.addChild(this._waitIndicator);
-    this._waitIndicator.y = t.y + Math.trunc(t.height / 2) + 2;
-    this._waitIndicator.x = t.x + t.width - Math.trunc(this._nameOkIcon.width / 2) - 7;
+    this._waitIndicator.y = flashSprite.y + Math.trunc(flashSprite.height / 2) + 2;
+    this._waitIndicator.x = flashSprite.x + flashSprite.width - Math.trunc(this._nameOkIcon.width / 2) - 7;
     this._waitIndicator.visible = false;
-    t.addEventListener(FlashMouseEvent.CLICK, this.onInputBackgroundClicked);
+    flashSprite.addEventListener(FlashMouseEvent.CLICK, this.onInputBackgroundClicked);
     this._dialogFrame.y = -50;
   }
 };

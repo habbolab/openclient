@@ -2,8 +2,8 @@ var ChangePostureMessageComposer = class {
   static {
     __name(this, "ChangePostureMessageComposer");
   }
-  constructor(e) {
-    this._posture = e;
+  constructor(posture) {
+    this._posture = posture;
   }
   getMessageArray() {
     return [this._posture];

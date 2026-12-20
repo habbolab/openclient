@@ -11,14 +11,14 @@ var FurnitureBackgroundColorWidgetHandler = class {
   get type() {
     return RoomWidgetEnum.ROOM_BACKGROUND_COLOR;
   }
-  set widget(e) {
-    this._widget = e;
+  set widget(widget) {
+    this._widget = widget;
   }
   get container() {
     return this._container;
   }
-  set container(e) {
-    this._container = e;
+  set container(container) {
+    this._container = container;
   }
   dispose() {
     if (!this._previewerDisposed) {
@@ -29,36 +29,37 @@ var FurnitureBackgroundColorWidgetHandler = class {
   getWidgetMessages() {
     return [];
   }
-  processWidgetMessage(e) {
+  processWidgetMessage(roomWidgetMessage) {
     return null;
   }
   getProcessedEvents() {
     return [RoomEngineToWidgetEvent.REQUEST_BACKGROUND_COLOR];
   }
-  processEvent(e) {
-    switch (e.type) {
+  processEvent(event) {
+    switch (event.type) {
       case RoomEngineToWidgetEvent.REQUEST_BACKGROUND_COLOR: {
         if (!this.validateRights()) return;
-        let t = e;
-        let r = this._container?.roomEngine?.getRoomObject(t.roomId, t.objectId, t.category);
-        let a = r?.getModel();
-        if (r == null || a == null) return;
-        let s = a.getNumber(RoomObjectVariableEnum.FURNITURE_ROOM_BACKGROUND_COLOR_HUE);
-        let o = a.getNumber(RoomObjectVariableEnum.FURNITURE_ROOM_BACKGROUND_COLOR_SATURATION);
-        let d = a.getNumber(RoomObjectVariableEnum.FURNITURE_ROOM_BACKGROUND_COLOR_LIGHTNESS);
-        this._widget?.open(r.getId(), s, o, d);
+        let t = event;
+        let roomObject = this._container?.roomEngine?.getRoomObject(t.roomId, t.objectId, t.category);
+        let model = roomObject?.getModel();
+        if (roomObject == null || model == null) return;
+        let number = model.getNumber(RoomObjectVariableEnum.FURNITURE_ROOM_BACKGROUND_COLOR_HUE);
+        let number2 = model.getNumber(RoomObjectVariableEnum.FURNITURE_ROOM_BACKGROUND_COLOR_SATURATION);
+        let number3 = model.getNumber(RoomObjectVariableEnum.FURNITURE_ROOM_BACKGROUND_COLOR_LIGHTNESS);
+        this._widget?.open(roomObject.getId(), number, number2, number3);
         break;
       }
     }
   }
   update() {}
   validateRights() {
-    let e = this._container?.roomSession ?? null;
-    let t = this._container?.sessionDataManager ?? null;
-    let r = e?.isRoomOwner ?? false;
+    let roomSession = this._container?.roomSession ?? null;
+    let sessionDataManager = this._container?.sessionDataManager ?? null;
+    let isRoomOwner = roomSession?.isRoomOwner ?? false;
     let a =
-      (e?.roomControllerLevel ?? RoomControllerLevelEnum.NOT_CONTROLLER) >= RoomControllerLevelEnum.ROOM_CONTROLLER;
-    let s = t?.isAnyRoomController ?? false;
-    return r || s || a;
+      (roomSession?.roomControllerLevel ?? RoomControllerLevelEnum.NOT_CONTROLLER) >=
+      RoomControllerLevelEnum.ROOM_CONTROLLER;
+    let isAnyRoomController = sessionDataManager?.isAnyRoomController ?? false;
+    return isRoomOwner || isAnyRoomController || a;
   }
 };

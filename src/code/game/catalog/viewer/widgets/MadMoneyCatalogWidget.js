@@ -1,7 +1,7 @@
 var MadMoneyCatalogWidget = class extends CatalogWidget {
-  constructor(t, r) {
+  constructor(t, catalog) {
     super(t);
-    this._catalog = r;
+    this._catalog = catalog;
   }
   static {
     __name(this, "MadMoneyCatalogWidget");

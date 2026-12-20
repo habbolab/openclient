@@ -2,8 +2,8 @@ var CraftableProductsMessageEvent = class extends CoreMessageEvent {
   static {
     __name(this, "CraftableProductsMessageEvent");
   }
-  constructor(e) {
-    super(e, CraftableProductsMessageParser);
+  constructor(callback) {
+    super(callback, CraftableProductsMessageParser);
   }
   getParser() {
     return this._parser;

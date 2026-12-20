@@ -240,10 +240,10 @@ function generateUniformsSyncPolyfill(i, e) {
     if (!e[r]) continue;
     let a = i.uniformStructures[r];
     let s = false;
-    for (let o = 0; o < uniformParsers.length; o++) {
-      let d = uniformParsers[o];
+    for (let i = 0; i < uniformParsers.length; i++) {
+      let d = uniformParsers[i];
       if (a.type === d.type && d.test(a)) {
-        t[r] = uniformParserSetters[o];
+        t[r] = uniformParserSetters[i];
         s = true;
         break;
       }
@@ -258,8 +258,8 @@ function generateUniformsSyncPolyfill(i, e) {
     for (let d in t) {
       let c = a[d];
       let f = r[d];
-      let l = r[d].value;
-      t[d](d, f, l, c, r, a, o);
+      let value = r[d].value;
+      t[d](d, f, value, c, r, a, o);
     }
   };
 }

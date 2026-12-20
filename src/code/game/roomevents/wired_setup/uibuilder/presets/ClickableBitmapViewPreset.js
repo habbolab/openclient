@@ -10,8 +10,8 @@ var ClickableBitmapViewPreset = class extends WiredUIPreset {
   constructor(e, t, r) {
     super(e, t, r);
   }
-  setupPreset(e) {
-    this._onClick = e;
+  setupPreset(onClick) {
+    this._onClick = onClick;
     this._bitmapViewPreset = this._presetManager.createBitmapViewPreset();
     this._bitmapViewPreset.window.setParamFlag(WindowParam.WINDOW_PARAM_INPUT_EVENT_PROCESSOR, false);
     this._region = this._roomEvents.windowManager.create(

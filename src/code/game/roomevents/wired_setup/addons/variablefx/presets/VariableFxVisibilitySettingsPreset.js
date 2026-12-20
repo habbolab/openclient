@@ -16,8 +16,8 @@ var VariableFxVisibilitySettingsPreset = class VariableFxVisibilitySettingsPrese
   _updateMaskSplitter;
   _showDurationSplitter;
   _updateMaskCheckboxes;
-  setupPreset(e) {
-    this._messageListener = e;
+  setupPreset(messageListener) {
+    this._messageListener = messageListener;
     this._visibilityAudienceDropdown = this._presetManager.createNamedDropdown(
       new DropdownParam("", this.createAudienceOptions(), this.onAudienceChange),
       "${wiredfurni.params.variablefx.visibility.audience}",
@@ -44,7 +44,7 @@ var VariableFxVisibilitySettingsPreset = class VariableFxVisibilitySettingsPrese
     this._showDurationInput.onValueChange = this.onShowDurationChange;
     this._updateMaskSplitter = this._presetManager.createSplitter();
     this._showDurationSplitter = this._presetManager.createSplitter();
-    let t = this._presetManager.createSimpleListView(true, [
+    let simpleListView = this._presetManager.createSimpleListView(true, [
       this._updateMaskCheckboxes,
       this._updateMaskSplitter,
       this._showDurationInput,
@@ -52,7 +52,7 @@ var VariableFxVisibilitySettingsPreset = class VariableFxVisibilitySettingsPrese
       this._mouseHoverCheckbox,
     ]);
     this._changeOptionsContainer = this._presetManager.createPaddedContainerPreset(
-      t,
+      simpleListView,
       6,
       5,
       6,
@@ -78,27 +78,28 @@ var VariableFxVisibilitySettingsPreset = class VariableFxVisibilitySettingsPrese
       SectionParam.COLLAPSED,
     );
   }
-  init(e, t) {
-    this._state = e;
-    this._variables = t;
-    this.refreshForState(e);
+  init(state, variables) {
+    this._state = state;
+    this._variables = variables;
+    this.refreshForState(state);
   }
-  applyToState(e) {
-    e.visibility = this._visibilityAudienceDropdown.selectedId;
-    e.showMode = this._showModeGroup.selected;
-    e.showOnMouseHover = this._mouseHoverCheckbox.get(0).selected;
-    e.showOnChangeMask = this._updateMaskCheckboxes.mask;
-    e.showDuration = this._showDurationInput.value;
+  applyToState(variableFxEditorState) {
+    variableFxEditorState.visibility = this._visibilityAudienceDropdown.selectedId;
+    variableFxEditorState.showMode = this._showModeGroup.selected;
+    variableFxEditorState.showOnMouseHover = this._mouseHoverCheckbox.get(0).selected;
+    variableFxEditorState.showOnChangeMask = this._updateMaskCheckboxes.mask;
+    variableFxEditorState.showDuration = this._showDurationInput.value;
   }
-  refreshForState(e) {
+  refreshForState(variableFxEditorState) {
     this._refreshing = true;
-    this._visibilityAudienceDropdown.reinit(this.createAudienceOptions(), e.visibility);
-    this._showModeGroup.selected = e.showMode;
-    this._mouseHoverCheckbox.get(0).selected = e.showOnMouseHover;
-    this._updateMaskCheckboxes.mask = e.showOnChangeMask;
-    this._showDurationInput.value = e.showDuration;
+    this._visibilityAudienceDropdown.reinit(this.createAudienceOptions(), variableFxEditorState.visibility);
+    this._showModeGroup.selected = variableFxEditorState.showMode;
+    this._mouseHoverCheckbox.get(0).selected = variableFxEditorState.showOnMouseHover;
+    this._updateMaskCheckboxes.mask = variableFxEditorState.showOnChangeMask;
+    this._showDurationInput.value = variableFxEditorState.showDuration;
     this._visibilityAudienceDropdown.visible = true;
-    this._changeOptionsContainer.disabled = e.showMode !== VariableFxShowModeIds.WHEN_VARIABLE_CHANGES;
+    this._changeOptionsContainer.disabled =
+      variableFxEditorState.showMode !== VariableFxShowModeIds.WHEN_VARIABLE_CHANGES;
     this._refreshing = false;
   }
   onAudienceChange = __name((e) => {
@@ -187,8 +188,8 @@ var VariableFxVisibilitySettingsPreset = class VariableFxVisibilitySettingsPrese
   variableAudienceOptionText() {
     if (this._state == null || this._state.audienceVariableId == null || this._state.audienceVariableId === "")
       return this.loc("wiredfurni.params.variablefx.visibility.has_variable");
-    let e = this.audienceVariable;
-    if (e == null)
+    let audienceVariable = this.audienceVariable;
+    if (audienceVariable == null)
       return this.localizations.getLocalizationWithParams(
         "wiredfurni.params.variablefx.visibility.has_variable.named",
         "",
@@ -197,13 +198,13 @@ var VariableFxVisibilitySettingsPreset = class VariableFxVisibilitySettingsPrese
       );
     if (this._state.visibility === VariableFxVisibilityIds.HAS_VARIABLE_VALUE) {
       let t =
-        RoomEventsUtil.variableValueWithString(e, this._state.audienceVariableValue) ??
+        RoomEventsUtil.variableValueWithString(audienceVariable, this._state.audienceVariableValue) ??
         String(this._state.audienceVariableValue);
       return this.localizations.getLocalizationWithParams(
         "wiredfurni.params.variablefx.visibility.has_variable.value",
         "",
         "variable",
-        e.variableName,
+        audienceVariable.variableName,
         "value",
         t,
       );
@@ -212,7 +213,7 @@ var VariableFxVisibilitySettingsPreset = class VariableFxVisibilitySettingsPrese
       "wiredfurni.params.variablefx.visibility.has_variable.named",
       "",
       "variable",
-      e.variableName,
+      audienceVariable.variableName,
     );
   }
   get audienceVariable() {

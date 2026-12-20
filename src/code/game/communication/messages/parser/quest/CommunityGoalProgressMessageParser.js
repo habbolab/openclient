@@ -10,8 +10,8 @@ var CommunityGoalProgressMessageParser = class {
     this._data = null;
     return true;
   }
-  parse(e) {
-    this._data = new CommunityGoalData(e);
+  parse(wrapper) {
+    this._data = new CommunityGoalData(wrapper);
     return true;
   }
 };

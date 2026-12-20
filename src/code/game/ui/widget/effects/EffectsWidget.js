@@ -8,8 +8,8 @@ var EffectsWidget = class EffectsWidget extends RoomWidgetBase {
   _view = null;
   _list = null;
   _effectViews;
-  constructor(e, t, r) {
-    super(e, t, r);
+  constructor(roomWidgetHandler, windowManagerComponent, assetLibraryCollection) {
+    super(roomWidgetHandler, windowManagerComponent, assetLibraryCollection);
     this.handler.widget = this;
     this._effectViews = new HabboMap();
   }
@@ -31,12 +31,12 @@ var EffectsWidget = class EffectsWidget extends RoomWidgetBase {
   }
   open() {
     if (this._view == null) {
-      let e = this.assets?.getAssetByName("effects_widget");
-      this._view = this.windowManager?.buildFromXML(e?.content);
+      let assetByName = this.assets?.getAssetByName("effects_widget");
+      this._view = this.windowManager?.buildFromXML(assetByName?.content);
       if (this._view == null) return;
-      let t = this.handler.container?.toolbar?.getRect() ?? new FlashRectangle();
-      this._view.x = t.right + EffectsWidget.TOOLBAR_MARGIN;
-      this._view.y = t.bottom - this._view.height;
+      let rect = this.handler.container?.toolbar?.getRect() ?? new FlashRectangle();
+      this._view.x = rect.right + EffectsWidget.TOOLBAR_MARGIN;
+      this._view.y = rect.bottom - this._view.height;
       this._list = this._view.findChildByName("list");
       this._view.findChildByName("close")?.addEventListener(WindowMouseEvent.CLICK, this.onClose);
     }
@@ -44,10 +44,10 @@ var EffectsWidget = class EffectsWidget extends RoomWidgetBase {
     this._view.visible = true;
   }
   update() {
-    let e = this.handler.container?.inventory?.getAvatarEffects();
-    if (e == null || this._effectViews == null || this._list == null || this._view == null) return;
+    let avatarEffects = this.handler.container?.inventory?.getAvatarEffects();
+    if (avatarEffects == null || this._effectViews == null || this._list == null || this._view == null) return;
     let t;
-    for (let s of e) {
+    for (let s of avatarEffects) {
       t = this._effectViews.getValue(s.type) ?? null;
       if (t != null) {
         t.update();
@@ -57,16 +57,16 @@ var EffectsWidget = class EffectsWidget extends RoomWidgetBase {
         this._list.addListItem(t.window);
       }
     }
-    for (let s = this._effectViews.length - 1; s >= 0; s--) {
-      t = this._effectViews.getWithIndex(s);
-      !(t == null || e.indexOf(t.effect) !== -1) &&
-        (this._list.removeListItem(t.window), this._effectViews.remove(this._effectViews.getKey(s)), t.dispose());
+    for (let i = this._effectViews.length - 1; i >= 0; i--) {
+      t = this._effectViews.getWithIndex(i);
+      !(t == null || avatarEffects.indexOf(t.effect) !== -1) &&
+        (this._list.removeListItem(t.window), this._effectViews.remove(this._effectViews.getKey(i)), t.dispose());
     }
-    let r = this._list.scrollableRegion.height;
-    this._list.height = Math.max(Math.min(r, EffectsWidget.LIST_HEIGHT_MAX), EffectsWidget.LIST_HEIGHT_MIN);
-    let a = this._view.findChildByName("no_effects");
-    if (a != null) {
-      a.visible = e.length === 0;
+    let height = this._list.scrollableRegion.height;
+    this._list.height = Math.max(Math.min(height, EffectsWidget.LIST_HEIGHT_MAX), EffectsWidget.LIST_HEIGHT_MIN);
+    let childByName = this._view.findChildByName("no_effects");
+    if (childByName != null) {
+      childByName.visible = avatarEffects.length === 0;
     }
   }
   selectEffect(e, t) {

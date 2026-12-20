@@ -5,21 +5,23 @@ var FurnitureIceStormLogic = class extends FurnitureMultiStateLogic {
   _nextState = 0;
   _nextStateExtra = 0;
   _nextStateTimestamp = 0;
-  processUpdateMessage(e) {
-    if (e == null) return;
-    let t = e instanceof RoomObjectDataUpdateMessage ? e : null;
+  processUpdateMessage(roomObjectUpdateMessage) {
+    if (roomObjectUpdateMessage == null) return;
+    let t = roomObjectUpdateMessage instanceof RoomObjectDataUpdateMessage ? roomObjectUpdateMessage : null;
     if (t != null) {
       this.processDelayedDataUpdate(t);
       return;
     }
-    super.processUpdateMessage(e);
+    super.processUpdateMessage(roomObjectUpdateMessage);
   }
   update(e) {
     if (this._nextStateTimestamp > 0 && e >= this._nextStateTimestamp) {
       this._nextStateTimestamp = 0;
-      let t = new LegacyStuffData();
-      t.setString(String(this._nextState));
-      super.processUpdateMessage(new RoomObjectDataUpdateMessage(this._nextState, t, this._nextStateExtra));
+      let legacyStuffData = new LegacyStuffData();
+      legacyStuffData.setString(String(this._nextState));
+      super.processUpdateMessage(
+        new RoomObjectDataUpdateMessage(this._nextState, legacyStuffData, this._nextStateExtra),
+      );
     }
     super.update(e);
   }
@@ -28,9 +30,9 @@ var FurnitureIceStormLogic = class extends FurnitureMultiStateLogic {
     let r = e.state % 1e3;
     if (r === 0) {
       this._nextStateTimestamp = 0;
-      let a = new LegacyStuffData();
-      a.setString(String(t));
-      super.processUpdateMessage(new RoomObjectDataUpdateMessage(t, a, e.extra));
+      let legacyStuffData = new LegacyStuffData();
+      legacyStuffData.setString(String(t));
+      super.processUpdateMessage(new RoomObjectDataUpdateMessage(t, legacyStuffData, e.extra));
       return;
     }
     this._nextState = t;

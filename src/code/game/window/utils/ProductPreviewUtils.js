@@ -17,7 +17,7 @@ var ProductPreviewUtils = class {
   }
   static createChatItemPreview(e, t, r = null) {
     let a = r ?? e.sessionDataManager?.userName ?? null;
-    let s = e.freeFlowChat;
-    return a != null ? (s?.createPreviewBitmap?.(a, t) ?? null) : null;
+    let freeFlowChat = e.freeFlowChat;
+    return a != null ? (freeFlowChat?.createPreviewBitmap?.(a, t) ?? null) : null;
   }
 };

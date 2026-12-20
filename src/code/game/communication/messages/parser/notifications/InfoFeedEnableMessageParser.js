@@ -10,8 +10,8 @@ var InfoFeedEnableMessageParser = class {
     this._enabled = false;
     return true;
   }
-  parse(e) {
-    this._enabled = e.readBoolean();
+  parse(wrapper) {
+    this._enabled = wrapper.readBoolean();
     return true;
   }
 };

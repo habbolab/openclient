@@ -5,11 +5,11 @@ var LiftDataContainer = class LiftDataContainer {
   static DEFAULT_IMAGE = "${image.library.url}officialrooms_hq/nav_teaser_wl.png";
   _navigator;
   _liftedRooms = [];
-  constructor(e) {
-    this._navigator = e;
+  constructor(navigator) {
+    this._navigator = navigator;
   }
-  setLiftedRooms(e) {
-    this._liftedRooms = e;
+  setLiftedRooms(liftedRooms) {
+    this._liftedRooms = liftedRooms;
   }
   get liftedRooms() {
     return this._liftedRooms;

@@ -8,14 +8,15 @@ var BakedColorNumberDisplayRenderer = class BakedColorNumberDisplayRenderer exte
   _numbers;
   _sourceY;
   _usesDynamicTeamColor;
-  constructor(e) {
-    super(e, BakedColorNumberDisplayRenderer.resolveDesign(e));
-    let t = BakedColorNumberDisplayRenderer.resolveDesign(e);
+  constructor(variableFxRendererContext) {
+    super(variableFxRendererContext, BakedColorNumberDisplayRenderer.resolveDesign(variableFxRendererContext));
+    let t = BakedColorNumberDisplayRenderer.resolveDesign(variableFxRendererContext);
     this._bakedDesign = t;
-    this._numbers = this.getLayer(e, this.resolveNumbersAssetName(t));
+    this._numbers = this.getLayer(variableFxRendererContext, this.resolveNumbersAssetName(t));
     this._usesDynamicTeamColor =
-      VariableFxColorType.resolve(e.config.color).typeName === VariableFxColorType.DYNAMIC_TEAM_COLOR;
-    this._sourceY = this.resolveSourceY(e, t);
+      VariableFxColorType.resolve(variableFxRendererContext.config.color).typeName ===
+      VariableFxColorType.DYNAMIC_TEAM_COLOR;
+    this._sourceY = this.resolveSourceY(variableFxRendererContext, t);
   }
   drawDigit(e, t, r) {
     this.composer.drawSourceRegion(
@@ -33,9 +34,9 @@ var BakedColorNumberDisplayRenderer = class BakedColorNumberDisplayRenderer exte
   resolveBitmapDataClassLayer() {
     return this._numbers;
   }
-  updateRendererData(e, t) {
+  updateRendererData(variableFxRendererContext, t) {
     if (this._usesDynamicTeamColor) {
-      this._sourceY = this.resolveSourceY(e, this._bakedDesign);
+      this._sourceY = this.resolveSourceY(variableFxRendererContext, this._bakedDesign);
     }
   }
   needsRendererUpdate() {
@@ -44,17 +45,22 @@ var BakedColorNumberDisplayRenderer = class BakedColorNumberDisplayRenderer exte
   didRenderFrame() {
     this._lastRenderedSourceY = this._sourceY;
   }
-  resolveSourceY(e, t) {
-    let r = VariableFxColorType.resolve(e.config.color).typeName;
-    let a = r === VariableFxColorType.DYNAMIC_TEAM_COLOR ? this.resolveDelegatedSourceColor(e, t) : r;
+  resolveSourceY(variableFxRendererContext, t) {
+    let typeName = VariableFxColorType.resolve(variableFxRendererContext.config.color).typeName;
+    let a =
+      typeName === VariableFxColorType.DYNAMIC_TEAM_COLOR
+        ? this.resolveDelegatedSourceColor(variableFxRendererContext, t)
+        : typeName;
     let s = t.colorRows[a];
     if (s == null) {
       s = t.colorRows[BakedColorNumberDisplayRenderer.DEFAULT_COLOR_ROW];
     }
     return s == null ? 0 : s | 0;
   }
-  resolveDelegatedSourceColor(e, t) {
-    let r = VariableFxColorType.parseRgbColor(VariableFxColorType.readExtra(e.status.extra, "delegated_color"));
+  resolveDelegatedSourceColor(variableFxRendererContext, t) {
+    let r = VariableFxColorType.parseRgbColor(
+      VariableFxColorType.readExtra(variableFxRendererContext.status.extra, "delegated_color"),
+    );
     if (r != null) {
       for (let a in t.colorRows) if (VariableFxColorType.resolve(a).rgb >>> 0 === r >>> 0) return a;
     }
@@ -65,15 +71,16 @@ var BakedColorNumberDisplayRenderer = class BakedColorNumberDisplayRenderer exte
   resolveNumbersAssetName(e) {
     return "variablefx_number_" + String(e.design) + "_numbers";
   }
-  getLayer(e, t) {
-    let r = e.assetProvider?.getBitmapData(t);
-    if (r == null) throw new Error("Missing Variable FX number display layer '" + t + "'.");
-    return r;
+  getLayer(variableFxRendererContext, t) {
+    let bitmapData = variableFxRendererContext.assetProvider?.getBitmapData(t);
+    if (bitmapData == null) throw new Error("Missing Variable FX number display layer '" + t + "'.");
+    return bitmapData;
   }
-  static resolveDesign(e) {
-    let t = VariableFxColorType.readExtra(e.config.extra, "design");
-    let r = VariableFxNumberDisplayMetadata.getBakedColorDesign(t);
-    if (r == null) throw new Error("Unknown baked-color Variable FX number display design '" + (t ?? "") + "'.");
-    return r;
+  static resolveDesign(variableFxRendererContext) {
+    let t = VariableFxColorType.readExtra(variableFxRendererContext.config.extra, "design");
+    let bakedColorDesign = VariableFxNumberDisplayMetadata.getBakedColorDesign(t);
+    if (bakedColorDesign == null)
+      throw new Error("Unknown baked-color Variable FX number display design '" + (t ?? "") + "'.");
+    return bakedColorDesign;
   }
 };

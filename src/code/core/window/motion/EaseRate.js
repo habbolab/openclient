@@ -3,8 +3,8 @@ var EaseRate = class extends Ease {
     __name(this, "EaseRate");
   }
   _easeRate;
-  constructor(e, t) {
-    super(e);
-    this._easeRate = t;
+  constructor(interval, easeRate) {
+    super(interval);
+    this._easeRate = easeRate;
   }
 };

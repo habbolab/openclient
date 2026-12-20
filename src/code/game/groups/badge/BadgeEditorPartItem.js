@@ -23,21 +23,21 @@ var BadgeEditorPartItem = class BadgeEditorPartItem {
   _hasMask = false;
   _isLoaded = false;
   _isStatic = false;
-  constructor(e, t, r, a, s = null) {
-    this._partIndex = r;
-    this._manager = e;
-    this._parentCtrl = t;
-    this._type = a;
+  constructor(manager, parentCtrl, partIndex, type, badgePartData = null) {
+    this._partIndex = partIndex;
+    this._manager = manager;
+    this._parentCtrl = parentCtrl;
+    this._type = type;
     this._badgePartBaseUrl = this._manager.getProperty("image.library.badgepart.url");
     this._composite = new BitmapData(BadgeEditorPartItem.IMAGE_WIDTH, BadgeEditorPartItem.IMAGE_HEIGHT);
-    if (s == null) {
+    if (badgePartData == null) {
       this._isLoaded = true;
       this._isStatic = true;
       this._image = this._manager.getButtonImage("badge_part_empty");
       return;
     }
-    this._fileName = s.fileName.replace(".gif", "").replace(".png", "");
-    this._maskFileName = s.maskFileName.replace(".gif", "").replace(".png", "");
+    this._fileName = badgePartData.fileName.replace(".gif", "").replace(".png", "");
+    this._maskFileName = badgePartData.maskFileName.replace(".gif", "").replace(".png", "");
     this._hasMask = this._maskFileName.length > 0;
     this._composite = new BitmapData(BadgeEditorPartItem.IMAGE_WIDTH, BadgeEditorPartItem.IMAGE_HEIGHT);
     this._fileName = `${this._badgePartBaseUrl}badgepart_${this._fileName}.png`;
@@ -51,14 +51,14 @@ var BadgeEditorPartItem = class BadgeEditorPartItem {
   get partIndex() {
     return this._partIndex;
   }
-  receiveAsset(e, t) {
-    let r = this._manager?.windowManager.resourceManager;
-    if (r != null) {
-      if (this._fileName != null && r.isSameAsset(this._fileName, t)) {
-        this._image = e.content;
+  receiveAsset(soundAsset, t) {
+    let resourceManager = this._manager?.windowManager.resourceManager;
+    if (resourceManager != null) {
+      if (this._fileName != null && resourceManager.isSameAsset(this._fileName, t)) {
+        this._image = soundAsset.content;
       }
-      if (this._maskFileName != null && r.isSameAsset(this._maskFileName, t)) {
-        this._mask = e.content;
+      if (this._maskFileName != null && resourceManager.isSameAsset(this._maskFileName, t)) {
+        this._mask = soundAsset.content;
       }
       this.checkIsImageLoaded();
     }
@@ -78,22 +78,22 @@ var BadgeEditorPartItem = class BadgeEditorPartItem {
       this._disposed = true;
     }
   }
-  getComposite(e) {
+  getComposite(badgeLayerOptions) {
     if (!this._isLoaded) return null;
     if (this._isStatic) return this._image;
     if (this._manager == null || this._image == null || this._composite == null) return null;
-    let t = this._manager.guildEditorData?.badgeColors[e.colorIndex];
+    let t = this._manager.guildEditorData?.badgeColors[badgeLayerOptions.colorIndex];
     if (t == null) return null;
     this._colorTransform.redMultiplier = t.red / 255;
     this._colorTransform.greenMultiplier = t.green / 255;
     this._colorTransform.blueMultiplier = t.blue / 255;
-    let r = this.getPosition(e);
+    let position = this.getPosition(badgeLayerOptions);
     this._composite.dispose();
     this._composite = new BitmapData(BadgeEditorPartItem.IMAGE_WIDTH, BadgeEditorPartItem.IMAGE_HEIGHT, true, 0);
-    this._composite.copyPixels(this._image, this._image.rect, r);
+    this._composite.copyPixels(this._image, this._image.rect, position);
     this._composite.colorTransform(this._composite.rect, this._colorTransform);
     if (this._hasMask && this._mask != null) {
-      this._composite.copyPixels(this._mask, this._mask.rect, r, null, null, true);
+      this._composite.copyPixels(this._mask, this._mask.rect, position, null, null, true);
     }
     return this._composite;
   }
@@ -109,10 +109,16 @@ var BadgeEditorPartItem = class BadgeEditorPartItem {
       }
     }
   }
-  getPosition(e) {
+  getPosition(badgeLayerOptions) {
     if (this._image == null) return new FlashPoint();
-    let t = BadgeEditorPartItem.CELL_WIDTH * e.gridX + BadgeEditorPartItem.CELL_WIDTH / 2 - this._image.width / 2;
-    let r = BadgeEditorPartItem.CELL_HEIGHT * e.gridY + BadgeEditorPartItem.CELL_HEIGHT / 2 - this._image.height / 2;
+    let t =
+      BadgeEditorPartItem.CELL_WIDTH * badgeLayerOptions.gridX +
+      BadgeEditorPartItem.CELL_WIDTH / 2 -
+      this._image.width / 2;
+    let r =
+      BadgeEditorPartItem.CELL_HEIGHT * badgeLayerOptions.gridY +
+      BadgeEditorPartItem.CELL_HEIGHT / 2 -
+      this._image.height / 2;
     if (t < 0) {
       t = 0;
     }

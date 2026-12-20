@@ -14,11 +14,11 @@ var initGraphicsPath = __esm(() => {
     static {
       __name(this, "GraphicsPath");
     }
-    constructor(e, t = false) {
+    constructor(e, checkForHoles = false) {
       this.instructions = [];
       this.uid = uid("graphicsPath");
       this._dirty = true;
-      this.checkForHoles = t;
+      this.checkForHoles = checkForHoles;
       if (typeof e == "string") {
         parseSVGPath(e, this);
       } else {
@@ -63,17 +63,17 @@ var initGraphicsPath = __esm(() => {
     }
     bezierCurveToShort(e, t, r, a, s) {
       let o = this.instructions[this.instructions.length - 1];
-      let d = this.getLastPoint(Point.shared);
+      let lastPoint = this.getLastPoint(Point.shared);
       let c = 0;
       let f = 0;
       if (!o || o.action !== "bezierCurveTo") {
-        c = d.x;
-        f = d.y;
+        c = lastPoint.x;
+        f = lastPoint.y;
       } else {
         c = o.data[2];
         f = o.data[3];
-        let l = d.x;
-        let b = d.y;
+        let l = lastPoint.x;
+        let b = lastPoint.y;
         c = l + (l - c);
         f = b + (b - f);
       }
@@ -107,17 +107,17 @@ var initGraphicsPath = __esm(() => {
     }
     quadraticCurveToShort(e, t, r) {
       let a = this.instructions[this.instructions.length - 1];
-      let s = this.getLastPoint(Point.shared);
+      let lastPoint = this.getLastPoint(Point.shared);
       let o = 0;
       let d = 0;
       if (!a || a.action !== "quadraticCurveTo") {
-        o = s.x;
-        d = s.y;
+        o = lastPoint.x;
+        d = lastPoint.y;
       } else {
         o = a.data[0];
         d = a.data[1];
-        let c = s.x;
-        let f = s.y;
+        let c = lastPoint.x;
+        let f = lastPoint.y;
         o = c + (c - o);
         d = f + (f - d);
       }
@@ -178,24 +178,24 @@ var initGraphicsPath = __esm(() => {
       let f = r * 2;
       let l = (Math.PI * 2) / f;
       let b = [];
-      for (let _ = 0; _ < f; _++) {
-        let u = _ % 2 ? s : a;
-        let p = _ * l + c;
+      for (let i = 0; i < f; i++) {
+        let u = i % 2 ? s : a;
+        let p = i * l + c;
         b.push(e + u * Math.cos(p), t + u * Math.sin(p));
       }
       this.poly(b, true, d);
       return this;
     }
     clone(e = false) {
-      let t = new GraphicsPath();
-      t.checkForHoles = this.checkForHoles;
-      if (!e) t.instructions = this.instructions.slice();
+      let graphicsPath = new GraphicsPath();
+      graphicsPath.checkForHoles = this.checkForHoles;
+      if (!e) graphicsPath.instructions = this.instructions.slice();
       else
-        for (let r = 0; r < this.instructions.length; r++) {
-          let a = this.instructions[r];
-          t.instructions.push({ action: a.action, data: a.data.slice() });
+        for (let i = 0; i < this.instructions.length; i++) {
+          let a = this.instructions[i];
+          graphicsPath.instructions.push({ action: a.action, data: a.data.slice() });
         }
-      return t;
+      return graphicsPath;
     }
     clear() {
       this.instructions.length = 0;
@@ -218,72 +218,72 @@ var initGraphicsPath = __esm(() => {
       let u = 0;
       let p = 0;
       let m = 0;
-      for (let v = 0; v < this.instructions.length; v++) {
-        let w = this.instructions[v];
-        let I = w.data;
+      for (let i = 0; i < this.instructions.length; i++) {
+        let w = this.instructions[i];
+        let data = w.data;
         switch (w.action) {
           case "moveTo":
           case "lineTo":
-            c = I[0];
-            f = I[1];
-            I[0] = t * c + a * f + o;
-            I[1] = r * c + s * f + d;
+            c = data[0];
+            f = data[1];
+            data[0] = t * c + a * f + o;
+            data[1] = r * c + s * f + d;
             break;
           case "bezierCurveTo":
-            l = I[0];
-            b = I[1];
-            _ = I[2];
-            u = I[3];
-            c = I[4];
-            f = I[5];
-            I[0] = t * l + a * b + o;
-            I[1] = r * l + s * b + d;
-            I[2] = t * _ + a * u + o;
-            I[3] = r * _ + s * u + d;
-            I[4] = t * c + a * f + o;
-            I[5] = r * c + s * f + d;
+            l = data[0];
+            b = data[1];
+            _ = data[2];
+            u = data[3];
+            c = data[4];
+            f = data[5];
+            data[0] = t * l + a * b + o;
+            data[1] = r * l + s * b + d;
+            data[2] = t * _ + a * u + o;
+            data[3] = r * _ + s * u + d;
+            data[4] = t * c + a * f + o;
+            data[5] = r * c + s * f + d;
             break;
           case "quadraticCurveTo":
-            l = I[0];
-            b = I[1];
-            c = I[2];
-            f = I[3];
-            I[0] = t * l + a * b + o;
-            I[1] = r * l + s * b + d;
-            I[2] = t * c + a * f + o;
-            I[3] = r * c + s * f + d;
+            l = data[0];
+            b = data[1];
+            c = data[2];
+            f = data[3];
+            data[0] = t * l + a * b + o;
+            data[1] = r * l + s * b + d;
+            data[2] = t * c + a * f + o;
+            data[3] = r * c + s * f + d;
             break;
           case "arcToSvg":
-            c = I[5];
-            f = I[6];
-            p = I[0];
-            m = I[1];
-            I[0] = t * p + a * m;
-            I[1] = r * p + s * m;
-            I[5] = t * c + a * f + o;
-            I[6] = r * c + s * f + d;
+            c = data[5];
+            f = data[6];
+            p = data[0];
+            m = data[1];
+            data[0] = t * p + a * m;
+            data[1] = r * p + s * m;
+            data[5] = t * c + a * f + o;
+            data[6] = r * c + s * f + d;
             break;
           case "circle":
-            I[4] = adjustTransform(I[3], e);
+            data[4] = adjustTransform(data[3], e);
             break;
           case "rect":
-            I[4] = adjustTransform(I[4], e);
+            data[4] = adjustTransform(data[4], e);
             break;
           case "ellipse":
-            I[8] = adjustTransform(I[8], e);
+            data[8] = adjustTransform(data[8], e);
             break;
           case "roundRect":
-            I[5] = adjustTransform(I[5], e);
+            data[5] = adjustTransform(data[5], e);
             break;
           case "addPath":
-            I[0].transform(e);
+            data[0].transform(e);
             break;
           case "poly":
-            I[2] = adjustTransform(I[2], e);
+            data[2] = adjustTransform(data[2], e);
             break;
           case "regularPoly":
           case "chamferRect":
-            I[5] = adjustTransform(I[5], e);
+            data[5] = adjustTransform(data[5], e);
             break;
           case "closePath":
             break;

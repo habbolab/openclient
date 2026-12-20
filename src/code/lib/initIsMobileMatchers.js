@@ -25,37 +25,55 @@ function isMobile(i) {
   if (typeof r[1] < "u") {
     t = r[0];
   }
-  var a = createMatch(t);
+  var match = createMatch(t);
   var s = {
     apple: {
-      phone: a(appleIphone) && !a(windowsPhone),
-      ipod: a(appleIpod),
-      tablet: !a(appleIphone) && (a(appleTablet) || isAppleTabletOnIos13(e)) && !a(windowsPhone),
-      universal: a(appleUniversal),
+      phone: match(appleIphone) && !match(windowsPhone),
+      ipod: match(appleIpod),
+      tablet: !match(appleIphone) && (match(appleTablet) || isAppleTabletOnIos13(e)) && !match(windowsPhone),
+      universal: match(appleUniversal),
       device:
-        (a(appleIphone) || a(appleIpod) || a(appleTablet) || a(appleUniversal) || isAppleTabletOnIos13(e)) &&
-        !a(windowsPhone),
+        (match(appleIphone) ||
+          match(appleIpod) ||
+          match(appleTablet) ||
+          match(appleUniversal) ||
+          isAppleTabletOnIos13(e)) &&
+        !match(windowsPhone),
     },
     amazon: {
-      phone: a(amazonPhone),
-      tablet: !a(amazonPhone) && a(amazonTablet),
-      device: a(amazonPhone) || a(amazonTablet),
+      phone: match(amazonPhone),
+      tablet: !match(amazonPhone) && match(amazonTablet),
+      device: match(amazonPhone) || match(amazonTablet),
     },
     android: {
-      phone: (!a(windowsPhone) && a(amazonPhone)) || (!a(windowsPhone) && a(androidPhone)),
-      tablet: !a(windowsPhone) && !a(amazonPhone) && !a(androidPhone) && (a(amazonTablet) || a(androidTablet)),
+      phone: (!match(windowsPhone) && match(amazonPhone)) || (!match(windowsPhone) && match(androidPhone)),
+      tablet:
+        !match(windowsPhone) &&
+        !match(amazonPhone) &&
+        !match(androidPhone) &&
+        (match(amazonTablet) || match(androidTablet)),
       device:
-        (!a(windowsPhone) && (a(amazonPhone) || a(amazonTablet) || a(androidPhone) || a(androidTablet))) ||
-        a(/\bokhttp\b/i),
+        (!match(windowsPhone) &&
+          (match(amazonPhone) || match(amazonTablet) || match(androidPhone) || match(androidTablet))) ||
+        match(/\bokhttp\b/i),
     },
-    windows: { phone: a(windowsPhone), tablet: a(windowsTablet), device: a(windowsPhone) || a(windowsTablet) },
+    windows: {
+      phone: match(windowsPhone),
+      tablet: match(windowsTablet),
+      device: match(windowsPhone) || match(windowsTablet),
+    },
     other: {
-      blackberry: a(otherBlackBerry),
-      blackberry10: a(otherBlackBerry10),
-      opera: a(otherOpera),
-      firefox: a(otherFirefox),
-      chrome: a(otherChrome),
-      device: a(otherBlackBerry) || a(otherBlackBerry10) || a(otherOpera) || a(otherFirefox) || a(otherChrome),
+      blackberry: match(otherBlackBerry),
+      blackberry10: match(otherBlackBerry10),
+      opera: match(otherOpera),
+      firefox: match(otherFirefox),
+      chrome: match(otherChrome),
+      device:
+        match(otherBlackBerry) ||
+        match(otherBlackBerry10) ||
+        match(otherOpera) ||
+        match(otherFirefox) ||
+        match(otherChrome),
     },
     any: false,
     phone: false,

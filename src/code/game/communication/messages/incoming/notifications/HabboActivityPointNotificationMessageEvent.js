@@ -11,7 +11,7 @@ var HabboActivityPointNotificationMessageEvent = class extends CoreMessageEvent 
   get type() {
     return this._parser.type;
   }
-  constructor(e) {
-    super(e, HabboActivityPointNotificationMessageParser);
+  constructor(callback) {
+    super(callback, HabboActivityPointNotificationMessageParser);
   }
 };

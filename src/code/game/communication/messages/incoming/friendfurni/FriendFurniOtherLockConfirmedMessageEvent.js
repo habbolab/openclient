@@ -2,8 +2,8 @@ var FriendFurniOtherLockConfirmedMessageEvent = class extends CoreMessageEvent {
   static {
     __name(this, "FriendFurniOtherLockConfirmedMessageEvent");
   }
-  constructor(e) {
-    super(e, FriendFurniOtherLockConfirmedMessageParser);
+  constructor(callback) {
+    super(callback, FriendFurniOtherLockConfirmedMessageParser);
   }
   getParser() {
     return this._parser;

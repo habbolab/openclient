@@ -6,12 +6,12 @@ var MouseWheelEnabler = class {
   static eventTimeout = 0;
   static _initialized = false;
   static lastEventTime = 0;
-  static init(e, t = false) {
+  static init(stage, useRawValues = false) {
     if (!this._initialized) {
-      e.addEventListener(FlashMouseEvent.MOUSE_WHEEL, this.onWheelStageMouseMove);
+      stage.addEventListener(FlashMouseEvent.MOUSE_WHEEL, this.onWheelStageMouseMove);
       this._initialized = true;
     }
-    this.useRawValues = t;
+    this.useRawValues = useRawValues;
   }
   static handleExternalMouseEvent(e, t) {}
   static getBrowserInfo() {

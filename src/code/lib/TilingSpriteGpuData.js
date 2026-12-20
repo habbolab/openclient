@@ -20,24 +20,24 @@ var TilingSpritePipe = class {
   static {
     __name(this, "TilingSpritePipe");
   }
-  constructor(e) {
+  constructor(renderer) {
     this._state = StateExport.default2d;
-    this._renderer = e;
-    this._managedTilingSprites = new GCManagedHash({ renderer: e, type: "renderable", name: "tilingSprite" });
+    this._renderer = renderer;
+    this._managedTilingSprites = new GCManagedHash({ renderer, type: "renderable", name: "tilingSprite" });
   }
   validateRenderable(e) {
     let t = this._getTilingSpriteData(e);
-    let r = t.canBatch;
+    let canBatch = t.canBatch;
     this._updateCanBatch(e);
-    let a = t.canBatch;
-    if (a && a === r) {
+    let canBatch2 = t.canBatch;
+    if (canBatch2 && canBatch2 === canBatch) {
       let { batchableMesh: s } = t;
       return !s._batcher.checkAndUpdateTexture(s, e.texture);
     }
-    return r !== a;
+    return canBatch !== canBatch2;
   }
   addRenderable(e, t) {
-    let r = this._renderer.renderPipes.batch;
+    let batch = this._renderer.renderPipes.batch;
     this._updateCanBatch(e);
     let a = this._getTilingSpriteData(e);
     let { geometry: s, canBatch: o } = a;
@@ -45,18 +45,18 @@ var TilingSpritePipe = class {
       if (!a.batchableMesh) {
         a.batchableMesh = new BatchableMesh();
       }
-      let d = a.batchableMesh;
+      let batchableMesh = a.batchableMesh;
       if (e.didViewUpdate) {
         this._updateBatchableMesh(e);
-        d.geometry = s;
-        d.renderable = e;
-        d.transform = e.groupTransform;
-        d.setTexture(e._texture);
+        batchableMesh.geometry = s;
+        batchableMesh.renderable = e;
+        batchableMesh.transform = e.groupTransform;
+        batchableMesh.setTexture(e._texture);
       }
-      d.roundPixels = this._renderer._roundPixels | e._roundPixels;
-      r.addToBatch(d, t);
+      batchableMesh.roundPixels = this._renderer._roundPixels | e._roundPixels;
+      batch.addToBatch(batchableMesh, t);
     } else {
-      r.break(t);
+      batch.break(t);
       if (!a.shader) {
         a.shader = new TilingSpriteShader();
       }
@@ -65,15 +65,15 @@ var TilingSpritePipe = class {
     }
   }
   execute(e) {
-    let t = this._renderer;
+    let renderer = this._renderer;
     let { shader: r } = this._getTilingSpriteData(e);
-    r.groups[0] = t.globalUniforms.bindGroup;
-    let a = r.resources.localUniforms.uniforms;
-    a.uTransformMatrix = e.groupTransform;
-    a.uRound = t._roundPixels | e._roundPixels;
-    color32BitToUniform(e.groupColorAlpha, a.uColor, 0);
+    r.groups[0] = renderer.globalUniforms.bindGroup;
+    let uniforms = r.resources.localUniforms.uniforms;
+    uniforms.uTransformMatrix = e.groupTransform;
+    uniforms.uRound = renderer._roundPixels | e._roundPixels;
+    color32BitToUniform(e.groupColorAlpha, uniforms.uColor, 0);
     this._state.blendMode = getAdjustedBlendModeBlend(e.groupBlendMode, e.texture._source);
-    t.encoder.draw({ geometry: sharedQuadGeometry, shader: r, state: this._state });
+    renderer.encoder.draw({ geometry: sharedQuadGeometry, shader: r, state: this._state });
   }
   updateRenderable(e) {
     let t = this._getTilingSpriteData(e);
@@ -93,19 +93,19 @@ var TilingSpritePipe = class {
     return e._gpuData[this._renderer.uid] || this._initTilingSpriteData(e);
   }
   _initTilingSpriteData(e) {
-    let t = new TilingSpriteGpuData();
-    t.renderable = e;
-    e._gpuData[this._renderer.uid] = t;
+    let tilingSpriteGpuData = new TilingSpriteGpuData();
+    tilingSpriteGpuData.renderable = e;
+    e._gpuData[this._renderer.uid] = tilingSpriteGpuData;
     this._managedTilingSprites.add(e);
-    return t;
+    return tilingSpriteGpuData;
   }
   _updateBatchableMesh(e) {
     let t = this._getTilingSpriteData(e);
     let { geometry: r } = t;
-    let a = e.texture.source.style;
-    if (a.addressMode !== "repeat") {
-      a.addressMode = "repeat";
-      a.update();
+    let style = e.texture.source.style;
+    if (style.addressMode !== "repeat") {
+      style.addressMode = "repeat";
+      style.update();
     }
     setUvs(e, r.uvs);
     setPositions(e, r.positions);
@@ -116,12 +116,12 @@ var TilingSpritePipe = class {
   }
   _updateCanBatch(e) {
     let t = this._getTilingSpriteData(e);
-    let r = e.texture;
+    let texture = e.texture;
     let a = true;
     if (this._renderer.type === RendererType.WEBGL) {
       a = this._renderer.context.supports.nonPowOf2wrapping;
     }
-    t.canBatch = r.textureMatrix.isSimple && (a || r.source.isPowerOfTwo);
+    t.canBatch = texture.textureMatrix.isSimple && (a || texture.source.isPowerOfTwo);
     return t.canBatch;
   }
 };

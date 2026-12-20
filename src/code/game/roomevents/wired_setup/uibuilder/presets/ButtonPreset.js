@@ -10,11 +10,11 @@ var ButtonPreset = class ButtonPreset extends WiredUIPreset {
   constructor(e, t, r) {
     super(e, t, r);
   }
-  setupPreset(e, t, r = 0) {
-    this._onClick = t;
+  setupPreset(e, onClick, mode = 0) {
+    this._onClick = onClick;
     this._container = this._presetWiredStyle.createButton();
     this._container.caption = e;
-    this._mode = r;
+    this._mode = mode;
     this._container.addEventListener(WindowMouseEvent.CLICK, this.buttonClicked);
   }
   buttonClicked = __name((...e) => {

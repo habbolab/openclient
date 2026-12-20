@@ -7,49 +7,50 @@ var NotificationPopup = class NotificationPopup {
   _modalDialog;
   _type;
   _parameters;
-  constructor(e, t, r) {
-    this._notifications = e;
-    this._type = t;
-    this._parameters = r;
-    let a = this.getNotificationPart("title", true);
+  constructor(notifications, type, parameters) {
+    this._notifications = notifications;
+    this._type = type;
+    this._parameters = parameters;
+    let notificationPart = this.getNotificationPart("title", true);
     let s = this.getNotificationPart("message", true).replace(/\\r/g, "\r");
-    let o = this.getNotificationPart("linkUrl", false);
-    let d = o != null && o.substring(0, 6) === "event:";
+    let notificationPart2 = this.getNotificationPart("linkUrl", false);
+    let d = notificationPart2 != null && notificationPart2.substring(0, 6) === "event:";
     let c = null;
-    if (o != null) {
-      c = this.getNotificationPart("linkTitle", false) ?? o;
+    if (notificationPart2 != null) {
+      c = this.getNotificationPart("linkTitle", false) ?? notificationPart2;
     }
-    let f = e.assets.getAssetByName("layout_notification_popup_xml");
-    let l = f != null ? (e.windowManager?.buildModalDialogFromXML(f.content) ?? null) : null;
+    let assetByName = notifications.assets.getAssetByName("layout_notification_popup_xml");
+    let l =
+      assetByName != null ? (notifications.windowManager?.buildModalDialogFromXML(assetByName.content) ?? null) : null;
     this._modalDialog = l;
-    let b = l?.rootWindow;
-    if (b == null) return;
+    let rootWindow = l?.rootWindow;
+    if (rootWindow == null) return;
     if (this._parameters.getValue("alertStyle") === "critical") {
-      b.color = NotificationPopup.CRITICAL_COLOR;
+      rootWindow.color = NotificationPopup.CRITICAL_COLOR;
     }
-    b.procedure = this.windowProcedure;
-    b.caption = a;
-    if (o != null)
+    rootWindow.procedure = this.windowProcedure;
+    rootWindow.caption = notificationPart;
+    if (notificationPart2 != null)
       if (d) {
-        let p = b.findChildByName("action");
-        if (p != null) {
-          p.visible = true;
-          p.caption = c ?? "";
+        let childByName = rootWindow.findChildByName("action");
+        if (childByName != null) {
+          childByName.visible = true;
+          childByName.caption = c ?? "";
         }
       } else {
-        let p = b.findChildByName("link");
-        if (p != null) {
-          p.visible = true;
-          p.caption = c ?? "";
+        let childByName = rootWindow.findChildByName("link");
+        if (childByName != null) {
+          childByName.visible = true;
+          childByName.caption = c ?? "";
         }
       }
-    let _ = b.findChildByName("message");
-    if (_ != null) {
-      _.caption = s;
+    let childByName = rootWindow.findChildByName("message");
+    if (childByName != null) {
+      childByName.caption = s;
     }
-    let u = b.findChildByName("illustration");
-    if (u != null) {
-      u.assetUri = e.getNotificationImageUrl(r, t);
+    let childByName2 = rootWindow.findChildByName("illustration");
+    if (childByName2 != null) {
+      childByName2.assetUri = notifications.getNotificationImageUrl(parameters, type);
     }
   }
   get disposed() {
@@ -83,9 +84,9 @@ var NotificationPopup = class NotificationPopup {
           break;
         case WindowEvent.WINDOW_EVENT_RESIZED:
           if (t.name === "illustration") {
-            let r = t.parent;
-            if (r?.limits != null) {
-              r.limits.minHeight = t.height;
+            let parent = t.parent;
+            if (parent?.limits != null) {
+              parent.limits.minHeight = t.height;
             }
           }
           break;

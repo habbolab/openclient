@@ -35,14 +35,14 @@ var Game2WeeklyGroupLeaderboardParser = class extends Game2LeaderboardParser {
     this._favouriteGroupId = -1;
     return super.flush();
   }
-  parse(e) {
-    this._year = e.readInteger();
-    this._week = e.readInteger();
-    this._maxOffset = e.readInteger();
-    this._currentOffset = e.readInteger();
-    this._minutesUntilReset = e.readInteger();
-    super.parse(e);
-    this._favouriteGroupId = e.readInteger();
+  parse(wrapper) {
+    this._year = wrapper.readInteger();
+    this._week = wrapper.readInteger();
+    this._maxOffset = wrapper.readInteger();
+    this._currentOffset = wrapper.readInteger();
+    this._minutesUntilReset = wrapper.readInteger();
+    super.parse(wrapper);
+    this._favouriteGroupId = wrapper.readInteger();
     return true;
   }
 };

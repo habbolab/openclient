@@ -15,7 +15,9 @@ var ExpressionMessageParser = class {
     this._expressionType = -1;
     return true;
   }
-  parse(e) {
-    return e ? ((this._userId = e.readInteger()), (this._expressionType = e.readInteger()), true) : false;
+  parse(wrapper) {
+    return wrapper
+      ? ((this._userId = wrapper.readInteger()), (this._expressionType = wrapper.readInteger()), true)
+      : false;
   }
 };

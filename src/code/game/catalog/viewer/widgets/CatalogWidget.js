@@ -1,6 +1,6 @@
 var CatalogWidget = class {
-  constructor(e) {
-    this._window = e;
+  constructor(window) {
+    this._window = window;
     this._isEmbedded = this._window?.tags.indexOf("EMBEDDED") !== -1;
   }
   static {
@@ -10,14 +10,14 @@ var CatalogWidget = class {
   _page = null;
   _previewerDisposed = false;
   _isEmbedded = false;
-  set page(e) {
-    this._page = e;
+  set page(page) {
+    this._page = page;
   }
   get page() {
     return this._page;
   }
-  set events(e) {
-    this._events = e;
+  set events(events) {
+    this._events = events;
   }
   get events() {
     return this._events;
@@ -39,25 +39,25 @@ var CatalogWidget = class {
   }
   closed() {}
   getAssetXML(e) {
-    let r = this.page?.viewer.catalog?.assets.getAssetByName(e) ?? null;
-    if (!(r instanceof XmlAsset)) return null;
-    let a = r.content;
-    return a instanceof xmlFactory ? a : null;
+    let assetByName = this.page?.viewer.catalog?.assets.getAssetByName(e) ?? null;
+    if (!(assetByName instanceof XmlAsset)) return null;
+    let content = assetByName.content;
+    return content instanceof xmlFactory ? content : null;
   }
   attachWidgetView(e) {
     if (this._isEmbedded || this._window == null) return;
-    let t = this.getAssetXML(e);
-    if (t == null || this.page == null) return;
-    let a = this.page.viewer.catalog.windowManager.buildFromXML(t);
+    let assetXML = this.getAssetXML(e);
+    if (assetXML == null || this.page == null) return;
+    let a = this.page.viewer.catalog.windowManager.buildFromXML(assetXML);
     if (a != null) {
       this._window.removeChildAt(0);
       this._window.addChild(a);
     }
   }
   getAssetBitmapData(e) {
-    let r = this.page?.viewer.catalog?.assets.getAssetByName(e) ?? null;
-    if (!(r instanceof BitmapDataAsset)) return null;
-    let a = r.content;
-    return a instanceof BitmapData ? a : null;
+    let assetByName = this.page?.viewer.catalog?.assets.getAssetByName(e) ?? null;
+    if (!(assetByName instanceof BitmapDataAsset)) return null;
+    let content = assetByName.content;
+    return content instanceof BitmapData ? content : null;
   }
 };

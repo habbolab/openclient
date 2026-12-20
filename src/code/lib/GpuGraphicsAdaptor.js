@@ -20,7 +20,7 @@ var initGpuGraphicsAdaptor = __esm(() => {
       this._maxTextures = 0;
     }
     contextChange(e) {
-      let t = new UniformGroupExport({
+      let uniformGroupExport = new UniformGroupExport({
         uTransformMatrix: { value: new Matrix(), type: "mat3x3<f32>" },
         uColor: { value: new Float32Array([1, 1, 1, 1]), type: "vec4<f32>" },
         uRound: { value: 0, type: "f32" },
@@ -30,36 +30,46 @@ var initGpuGraphicsAdaptor = __esm(() => {
         name: "graphics",
         bits: [colorBit, generateTextureBatchBit(this._maxTextures), localUniformBitGroup2, roundPixelsBit],
       });
-      this.shader = new Shader({ gpuProgram: r, resources: { localUniforms: t } });
+      this.shader = new Shader({ gpuProgram: r, resources: { localUniforms: uniformGroupExport } });
     }
     execute(e, t) {
-      let r = t.context;
-      let a = r.customShader || this.shader;
-      let s = e.renderer;
-      let o = s.graphicsContext;
-      let { batcher: d, instructions: c } = o.getContextRenderData(r);
-      let f = s.encoder;
-      f.setGeometry(d.geometry, a.gpuProgram);
-      let l = s.globalUniforms.bindGroup;
-      f.setBindGroup(0, l, a.gpuProgram);
-      let b = s.renderPipes.uniformBatch.getUniformBindGroup(a.resources.localUniforms, true);
-      f.setBindGroup(2, b, a.gpuProgram);
-      let _ = c.instructions;
+      let context = t.context;
+      let customShader = context.customShader || this.shader;
+      let renderer = e.renderer;
+      let graphicsContext = renderer.graphicsContext;
+      let { batcher: contextRenderData, instructions: contextRenderData2 } =
+        graphicsContext.getContextRenderData(context);
+      let encoder = renderer.encoder;
+      encoder.setGeometry(contextRenderData.geometry, customShader.gpuProgram);
+      let bindGroup = renderer.globalUniforms.bindGroup;
+      encoder.setBindGroup(0, bindGroup, customShader.gpuProgram);
+      let uniformBindGroup = renderer.renderPipes.uniformBatch.getUniformBindGroup(
+        customShader.resources.localUniforms,
+        true,
+      );
+      encoder.setBindGroup(2, uniformBindGroup, customShader.gpuProgram);
+      let instructions = contextRenderData2.instructions;
       let u = null;
-      for (let p = 0; p < c.instructionSize; p++) {
-        let m = _[p];
+      for (let i = 0; i < contextRenderData2.instructionSize; i++) {
+        let m = instructions[i];
         if (m.topology !== u) {
           u = m.topology;
-          f.setPipelineFromGeometryProgramAndState(d.geometry, a.gpuProgram, e.state, m.topology, a._overrides);
+          encoder.setPipelineFromGeometryProgramAndState(
+            contextRenderData.geometry,
+            customShader.gpuProgram,
+            e.state,
+            m.topology,
+            customShader._overrides,
+          );
         }
-        a.groups[1] = m.bindGroup;
+        customShader.groups[1] = m.bindGroup;
         if (!m.gpuBindGroup) {
-          let v = m.textures;
-          m.bindGroup = getTextureBatchBindGroup(v.textures, v.count, this._maxTextures);
-          m.gpuBindGroup = s.bindGroup.getBindGroup(m.bindGroup, a.gpuProgram, 1);
+          let textures = m.textures;
+          m.bindGroup = getTextureBatchBindGroup(textures.textures, textures.count, this._maxTextures);
+          m.gpuBindGroup = renderer.bindGroup.getBindGroup(m.bindGroup, customShader.gpuProgram, 1);
         }
-        f.setBindGroup(1, m.bindGroup, a.gpuProgram);
-        f.renderPassEncoder.drawIndexed(m.size, 1, m.start);
+        encoder.setBindGroup(1, m.bindGroup, customShader.gpuProgram);
+        encoder.renderPassEncoder.drawIndexed(m.size, 1, m.start);
       }
     }
     destroy() {

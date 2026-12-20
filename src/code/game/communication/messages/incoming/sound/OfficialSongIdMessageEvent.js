@@ -2,8 +2,8 @@ var OfficialSongIdMessageEvent = class extends CoreMessageEvent {
   static {
     __name(this, "OfficialSongIdMessageEvent");
   }
-  constructor(e) {
-    super(e, OfficialSongIdMessageParser);
+  constructor(callback) {
+    super(callback, OfficialSongIdMessageParser);
   }
   getParser() {
     return this._parser;

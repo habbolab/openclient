@@ -20,10 +20,10 @@ var RoomEntryTileMessageParser = class {
     this._dir = 0;
     return true;
   }
-  parse(e) {
-    this._x = e.readInteger();
-    this._y = e.readInteger();
-    this._dir = e.readInteger();
+  parse(wrapper) {
+    this._x = wrapper.readInteger();
+    this._y = wrapper.readInteger();
+    this._dir = wrapper.readInteger();
     return true;
   }
 };

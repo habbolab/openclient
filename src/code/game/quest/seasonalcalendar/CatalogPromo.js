@@ -1,6 +1,6 @@
 var CatalogPromo = class {
-  constructor(e) {
-    this._questEngine = e;
+  constructor(questEngine) {
+    this._questEngine = questEngine;
   }
   static {
     __name(this, "CatalogPromo");
@@ -41,12 +41,12 @@ var CatalogPromo = class {
       }
     }
   }
-  prepare(e) {
-    this._window = e.findChildByName("catalog_promo_cont");
-    let t = this._window?.findChildByName("buy_button") ?? null;
-    t?.disable();
-    if (t != null) {
-      t.procedure = this.onBuyButton;
+  prepare(frameController) {
+    this._window = frameController.findChildByName("catalog_promo_cont");
+    let childByName = this._window?.findChildByName("buy_button") ?? null;
+    childByName?.disable();
+    if (childByName != null) {
+      childByName.procedure = this.onBuyButton;
     }
     this._connection = this._questEngine?.communication?.connection ?? null;
     if (this._connection != null) {
@@ -58,19 +58,19 @@ var CatalogPromo = class {
     }
   }
   refresh() {
-    let e = this._window?.findChildByName("your_balance_txt");
-    let t = this._window?.findChildByName("currency_icon_cont");
-    if (e != null && t != null) {
-      t.x = e.x + e.width;
-      for (let s = 0; s < t.numChildren; s++) {
-        let o = t.getChildAt(s);
+    let childByName = this._window?.findChildByName("your_balance_txt");
+    let childByName2 = this._window?.findChildByName("currency_icon_cont");
+    if (childByName != null && childByName2 != null) {
+      childByName2.x = childByName.x + childByName.width;
+      for (let i = 0; i < childByName2.numChildren; i++) {
+        let o = childByName2.getChildAt(i);
         if (o != null) {
           o.visible = false;
         }
       }
-      let a = t.findChildByName(`currency_icon_${this.getActivityPointType()}`);
-      if (a != null) {
-        a.visible = true;
+      let childByName3 = childByName2.findChildByName(`currency_icon_${this.getActivityPointType()}`);
+      if (childByName3 != null) {
+        childByName3.visible = true;
       }
     }
     if (this._productData == null) return;
@@ -100,20 +100,20 @@ var CatalogPromo = class {
       this.setPromoFurniImage(r.data);
     }
   }
-  imageReady(e, t) {
-    this.setPromoFurniImage(t);
+  imageReady(e, bitmapData) {
+    this.setPromoFurniImage(bitmapData);
   }
   imageFailed(e) {}
   productDataReady() {
-    let e = this._pendingDailyOfferEvent;
+    let pendingDailyOfferEvent = this._pendingDailyOfferEvent;
     this._pendingDailyOfferEvent = null;
-    if (e != null) {
-      this.onDailyOfferMessage(e);
+    if (pendingDailyOfferEvent != null) {
+      this.onDailyOfferMessage(pendingDailyOfferEvent);
     }
   }
   getActivityPointType() {
-    let e = this._questEngine?.configuration?.getProperty("seasonalQuestCalendar.currency") ?? "";
-    let t = Number(e);
+    let property = this._questEngine?.configuration?.getProperty("seasonalQuestCalendar.currency") ?? "";
+    let t = Number(property);
     return Number.isNaN(t) ? 0 : t;
   }
   onBuyButton = __name((e, t) => {
@@ -121,22 +121,23 @@ var CatalogPromo = class {
       this._questEngine?.catalog?.openCatalogPageById(this._pageId, this._offerId, CatalogType.NORMAL);
     }
   }, "onBuyButton");
-  onDailyOfferMessage = __name((e) => {
+  onDailyOfferMessage = __name((pendingDailyOfferEvent) => {
     this._window?.findChildByName("buy_button")?.enable();
-    let t = this._questEngine?.sessionDataManager.getProductData(e.offer.localizationId) ?? null;
-    if (t != null) {
-      this.showDailyOffer(t, e);
+    let productData =
+      this._questEngine?.sessionDataManager.getProductData(pendingDailyOfferEvent.offer.localizationId) ?? null;
+    if (productData != null) {
+      this.showDailyOffer(productData, pendingDailyOfferEvent);
     } else {
       if (this._pendingDailyOfferEvent == null) {
-        this._pendingDailyOfferEvent = e;
+        this._pendingDailyOfferEvent = pendingDailyOfferEvent;
         this._questEngine?.sessionDataManager.addProductsReadyEventListener(this);
       }
     }
   }, "onDailyOfferMessage");
   showDailyOffer(e, t) {
-    let r = this._window?.findChildByName("promo_info");
-    if (r != null) {
-      r.text = e.name;
+    let childByName = this._window?.findChildByName("promo_info");
+    if (childByName != null) {
+      childByName.text = e.name;
     }
     this._pageId = t.pageId;
     this._offerId = t.offer.offerId;
@@ -145,28 +146,28 @@ var CatalogPromo = class {
       this.refresh();
     }
   }
-  setPromoFurniImage(e) {
-    let t = this._window?.findChildByName("furni_preview");
-    if (t == null) return;
-    let r = new BitmapData(t.width, t.height, true, 0);
-    let a = e.rect.clone();
-    if (a.width > r.rect.width) {
-      a.x = (a.width - r.rect.width) / 2;
-      a.width = r.rect.width;
+  setPromoFurniImage(bitmapData) {
+    let childByName = this._window?.findChildByName("furni_preview");
+    if (childByName == null) return;
+    let bitmapData2 = new BitmapData(childByName.width, childByName.height, true, 0);
+    let a = bitmapData.rect.clone();
+    if (a.width > bitmapData2.rect.width) {
+      a.x = (a.width - bitmapData2.rect.width) / 2;
+      a.width = bitmapData2.rect.width;
     }
-    if (a.height > r.rect.height) {
-      a.y = (a.height - r.rect.height) / 2;
-      a.height = r.rect.height;
+    if (a.height > bitmapData2.rect.height) {
+      a.y = (a.height - bitmapData2.rect.height) / 2;
+      a.height = bitmapData2.rect.height;
     }
-    let s = new FlashPoint(0, 0);
-    if (r.rect.width > a.width) {
-      s.x = (r.rect.width - a.width) / 2;
+    let flashPoint = new FlashPoint(0, 0);
+    if (bitmapData2.rect.width > a.width) {
+      flashPoint.x = (bitmapData2.rect.width - a.width) / 2;
     }
-    if (r.rect.height > a.height) {
-      s.y = (r.rect.height - a.height) / 2;
+    if (bitmapData2.rect.height > a.height) {
+      flashPoint.y = (bitmapData2.rect.height - a.height) / 2;
     }
-    r.copyPixels(e, a, s);
-    t.bitmap = r;
+    bitmapData2.copyPixels(bitmapData, a, flashPoint);
+    childByName.bitmap = bitmapData2;
   }
   onCatalogPublished = __name((e) => {
     this._connection?.send(new GetSeasonalCalendarDailyComposer());

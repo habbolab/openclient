@@ -2,8 +2,8 @@ var WiredLinkConfigurationInvalidatedMessageEvent = class extends CoreMessageEve
   static {
     __name(this, "WiredLinkConfigurationInvalidatedMessageEvent");
   }
-  constructor(e) {
-    super(e, WiredLinkConfigurationInvalidatedMessageParser);
+  constructor(callback) {
+    super(callback, WiredLinkConfigurationInvalidatedMessageParser);
   }
   getParser() {
     return TypeCast.as({ value: this._parser, classType: WiredLinkConfigurationInvalidatedMessageParser });

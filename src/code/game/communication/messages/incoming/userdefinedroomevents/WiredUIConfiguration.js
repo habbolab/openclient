@@ -20,12 +20,12 @@ var WiredUIConfiguration = class WiredUIConfiguration {
   repeatTriggerWhenPressed = true;
   uiId = "";
   options = [];
-  readFrom(e) {
+  readFrom(wrapper) {
     switch (
-      ((this.furniId = e.readInteger()),
-      (this.type = e.readShort()),
-      (this.uniqueGroupOverrideId = e.readString()),
-      (this.title = e.readString()),
+      ((this.furniId = wrapper.readInteger()),
+      (this.type = wrapper.readShort()),
+      (this.uniqueGroupOverrideId = wrapper.readString()),
+      (this.title = wrapper.readString()),
       (this.secondaryButtonLabel = ""),
       (this.showSecondaryButton = false),
       this.type)
@@ -33,28 +33,29 @@ var WiredUIConfiguration = class WiredUIConfiguration {
       case WiredUIConfiguration.NOTIFICATION:
       case WiredUIConfiguration._r78cb04ab0b45d7:
       case WiredUIConfiguration.WARNING:
-        this.body = e.readString();
-        this.primaryButtonLabel = e.readString();
+        this.body = wrapper.readString();
+        this.primaryButtonLabel = wrapper.readString();
         this.showSecondaryButton =
           this.type === WiredUIConfiguration._r78cb04ab0b45d7 ||
-          (this.type === WiredUIConfiguration.WARNING && e.readBoolean());
+          (this.type === WiredUIConfiguration.WARNING && wrapper.readBoolean());
         if (this.showSecondaryButton) {
-          this.secondaryButtonLabel = e.readString();
+          this.secondaryButtonLabel = wrapper.readString();
         }
         break;
       case WiredUIConfiguration._r83a50c55337c8a: {
         this.keys = [];
-        let t = e.readInteger();
-        for (let r = 0; r < t; r++) this.keys.push(e.readInteger());
-        this.bindWasdToArrows = e.readBoolean();
-        this.repeatTriggerWhenPressed = e.readBoolean();
+        let count = wrapper.readInteger();
+        for (let i = 0; i < count; i++) this.keys.push(wrapper.readInteger());
+        this.bindWasdToArrows = wrapper.readBoolean();
+        this.repeatTriggerWhenPressed = wrapper.readBoolean();
         break;
       }
       case WiredUIConfiguration._r8df93306724445: {
-        this.uiId = e.readString();
+        this.uiId = wrapper.readString();
         this.options = [];
-        let t = e.readInteger();
-        for (let r = 0; r < t; r++) this.options.push(new WiredUIOption(e.readString(), e.readString()));
+        let count = wrapper.readInteger();
+        for (let i = 0; i < count; i++)
+          this.options.push(new WiredUIOption(wrapper.readString(), wrapper.readString()));
         break;
       }
     }

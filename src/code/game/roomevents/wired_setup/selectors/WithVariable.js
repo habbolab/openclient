@@ -30,16 +30,16 @@ var WithVariable = class WithVariable extends DefaultSelectorType {
   get variableSource() {
     return -1;
   }
-  onEditStart(e) {
-    let t = e.intParams;
-    let r = e.variableIds[0];
-    let a = e.variableIds[1];
-    let s = t[0];
-    let o = t[1];
-    let d = t[3];
-    let c = t[4];
-    let f = t.length > 5 && t[5] !== 0;
-    this._picker.init(e.wiredContext.roomVariablesList, r, this.variableSource);
+  onEditStart(triggerable) {
+    let intParams = triggerable.intParams;
+    let r = triggerable.variableIds[0];
+    let a = triggerable.variableIds[1];
+    let s = intParams[0];
+    let o = intParams[1];
+    let d = intParams[3];
+    let c = intParams[4];
+    let f = intParams.length > 5 && intParams[5] !== 0;
+    this._picker.init(triggerable.wiredContext.roomVariablesList, r, this.variableSource);
     this._comparisonOperatorGroup.selected = s;
     if (o === 0 || this._picker.selected == null || !this._picker.selected.hasValue) {
       a = WiredVariable.NO_VARIABLE_ID;
@@ -55,7 +55,7 @@ var WithVariable = class WithVariable extends DefaultSelectorType {
         this._selectByValue.selected = true;
       }
     }
-    this._section4.init(e.wiredContext.roomVariablesList, a, c, o - 1, d, this.variableSource, f);
+    this._section4.init(triggerable.wiredContext.roomVariablesList, a, c, o - 1, d, this.variableSource, f);
     this.setValueSelectionVisibility(this._picker.selected != null && this._picker.selected.hasValue && o > 0);
     this.onVariableSelected(this._picker.selected);
   }
@@ -86,16 +86,16 @@ var WithVariable = class WithVariable extends DefaultSelectorType {
   get inputMode() {
     return DefaultSelectorType.INPUTS_TYPE_UI_BUILDER;
   }
-  buildInputs(e, t, r) {
-    this._picker = e.createVariablePicker(WithVariable.variableSelectionFilter, this.onVariableSelected);
-    this._section1 = e.createSection(this.l("variables.variable_selection"), this._picker);
-    let a = e.createCheckboxGroup(
+  buildInputs(presetManager, wiredStyle, wiredUIBuilder) {
+    this._picker = presetManager.createVariablePicker(WithVariable.variableSelectionFilter, this.onVariableSelected);
+    this._section1 = presetManager.createSection(this.l("variables.variable_selection"), this._picker);
+    let checkboxGroup = presetManager.createCheckboxGroup(
       [new CheckboxOptionParam(this.l("variables.value_settings.select_by_value"))],
       this.onSelectByValueChange,
     );
-    this._selectByValue = a.get(0);
-    this._section2 = e.createSection(this.l("choose_type"), this._selectByValue);
-    this._comparisonOperatorGroup = e.createRadioGroup(
+    this._selectByValue = checkboxGroup.get(0);
+    this._section2 = presetManager.createSection(this.l("choose_type"), this._selectByValue);
+    this._comparisonOperatorGroup = presetManager.createRadioGroup(
       [
         new RadioButtonParam(2, ">"),
         new RadioButtonParam(5, "\u2265"),
@@ -107,8 +107,8 @@ var WithVariable = class WithVariable extends DefaultSelectorType {
       null,
       6,
     );
-    this._section3 = e.createSection(this.l("comparison_selection"), this._comparisonOperatorGroup);
-    this._section4 = e.createValueOrVariableSection(
+    this._section3 = presetManager.createSection(this.l("comparison_selection"), this._comparisonOperatorGroup);
+    this._section4 = presetManager.createValueOrVariableSection(
       0,
       this.mergedSourceOptions(0),
       this.l("variables.reference_value"),
@@ -116,7 +116,7 @@ var WithVariable = class WithVariable extends DefaultSelectorType {
       2147483647,
       true,
     );
-    r.addElements(this._section1, this._section2, this._section3, this._section4);
+    wiredUIBuilder.addElements(this._section1, this._section2, this._section3, this._section4);
   }
   mergedSelectionTitle(e) {
     return "wiredfurni.params.sources.merged.title.variables_reference";

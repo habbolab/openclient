@@ -13,11 +13,11 @@ var PagedTableView = class PagedTableView {
   _lastPageRequestTime = 0;
   _loadingIcon;
   _samePageTimeout = false;
-  constructor(e, t, r, a = true) {
-    this._samePageTimeout = a;
-    this._windowManager = t;
-    this._localizations = r;
-    this._window = this._windowManager.buildFromXML(e.content, PagedTableView.DESKTOP_WINDOW_LAYER);
+  constructor(soundAsset, windowManager, localizations, samePageTimeout = true) {
+    this._samePageTimeout = samePageTimeout;
+    this._windowManager = windowManager;
+    this._localizations = localizations;
+    this._window = this._windowManager.buildFromXML(soundAsset.content, PagedTableView.DESKTOP_WINDOW_LAYER);
     this._loadingIcon = new LoadingIcon();
     this.pageNumberInput.restrict = "0-9";
     this.createTable();
@@ -38,14 +38,14 @@ var PagedTableView = class PagedTableView {
   }, "onClose");
   hide() {
     if (!this.isShowing()) return;
-    let e = this._windowManager.getDesktop(PagedTableView.DESKTOP_WINDOW_LAYER);
-    e?.removeChild(this._window);
+    let desktop = this._windowManager.getDesktop(PagedTableView.DESKTOP_WINDOW_LAYER);
+    desktop?.removeChild(this._window);
   }
   show() {
     if (this.isShowing()) return;
-    let e = this._windowManager.getDesktop(PagedTableView.DESKTOP_WINDOW_LAYER);
-    if (e != null) {
-      e.addChild(this._window);
+    let desktop = this._windowManager.getDesktop(PagedTableView.DESKTOP_WINDOW_LAYER);
+    if (desktop != null) {
+      desktop.addChild(this._window);
       this._window.center();
     }
   }
@@ -105,10 +105,10 @@ var PagedTableView = class PagedTableView {
     }
   }
   canRequestNewPage(e) {
-    let t = getTimer();
+    let timer = getTimer();
     return !(
-      this._lastPageRequestTime > t - this.requestPageRatelimit() ||
-      (this._samePageTimeout && e && this._lastPageRequestTime > t - PagedTableView.REQUEST_SAME_PAGE_TIMEOUT)
+      this._lastPageRequestTime > timer - this.requestPageRatelimit() ||
+      (this._samePageTimeout && e && this._lastPageRequestTime > timer - PagedTableView.REQUEST_SAME_PAGE_TIMEOUT)
     );
   }
   loc(e) {
@@ -153,10 +153,10 @@ var PagedTableView = class PagedTableView {
   totalEntries() {
     return 0;
   }
-  requestPage(e) {
-    let t = getTimer();
-    return this.canRequestNewPage(e === this._pendingPageIndex)
-      ? ((this._pendingPageIndex = e), (this._lastPageRequestTime = t), true)
+  requestPage(pendingPageIndex) {
+    let timer = getTimer();
+    return this.canRequestNewPage(pendingPageIndex === this._pendingPageIndex)
+      ? ((this._pendingPageIndex = pendingPageIndex), (this._lastPageRequestTime = timer), true)
       : false;
   }
   dispose() {

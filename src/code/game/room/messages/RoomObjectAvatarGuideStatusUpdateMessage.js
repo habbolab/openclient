@@ -1,7 +1,7 @@
 var RoomObjectAvatarGuideStatusUpdateMessage = class extends RoomObjectUpdateStateMessage {
-  constructor(t) {
+  constructor(guideStatus) {
     super();
-    this._guideStatus = t;
+    this._guideStatus = guideStatus;
   }
   static {
     __name(this, "RoomObjectAvatarGuideStatusUpdateMessage");

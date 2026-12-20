@@ -1,7 +1,7 @@
 var PurchaseConfirmationDialog = class PurchaseConfirmationDialog {
-  constructor(e, t) {
-    this._localization = e;
-    this._assets = t;
+  constructor(localization, assets) {
+    this._localization = localization;
+    this._assets = assets;
   }
   static {
     __name(this, "PurchaseConfirmationDialog");
@@ -38,30 +38,48 @@ var PurchaseConfirmationDialog = class PurchaseConfirmationDialog {
   _raffleTimer = null;
   _window = null;
   _disposed = false;
-  showOffer(e, t, r, a, s, o, d, c, f, l) {
-    this._catalog = e;
-    this._roomEngine = t;
-    this._offerId = r.offerId;
-    this._pageId = a;
-    this._extraParameter = s;
-    this._stuffData = d;
-    this._friends = c;
-    this._userName = f;
-    this._quantity = o;
-    if (r instanceof Offer && r.product != null) {
-      this._productType = r.product.productType;
+  showOffer(
+    catalog,
+    roomEngine,
+    unknownIHabboCatalog1,
+    pageId,
+    extraParameter,
+    quantity,
+    stuffData,
+    friends,
+    userName,
+    bitmapData,
+  ) {
+    this._catalog = catalog;
+    this._roomEngine = roomEngine;
+    this._offerId = unknownIHabboCatalog1.offerId;
+    this._pageId = pageId;
+    this._extraParameter = extraParameter;
+    this._stuffData = stuffData;
+    this._friends = friends;
+    this._userName = userName;
+    this._quantity = quantity;
+    if (unknownIHabboCatalog1 instanceof Offer && unknownIHabboCatalog1.product != null) {
+      this._productType = unknownIHabboCatalog1.product.productType;
       this._habbiconId =
-        this._productType === ProductTypeEnum.PRODUCT_TYPE_HABBICON ? Number(r.product.extraParam) | 0 : 0;
-    } else if (r instanceof ClubBuyOfferData || HabboCatalogUtils.buildersClub(r.localizationId))
+        this._productType === ProductTypeEnum.PRODUCT_TYPE_HABBICON
+          ? Number(unknownIHabboCatalog1.product.extraParam) | 0
+          : 0;
+    } else if (
+      unknownIHabboCatalog1 instanceof ClubBuyOfferData ||
+      HabboCatalogUtils.buildersClub(unknownIHabboCatalog1.localizationId)
+    )
       this._productType = ProductTypeEnum.PRODUCT_TYPE_CLUB;
-    else if (r instanceof GameTokensOffer) this._productType = ProductTypeEnum.PRODUCT_TYPE_GAME_TOKEN;
-    else if (r instanceof MintTokenPurchaseOffer) this._productType = ProductTypeEnum.PRODUCT_TYPE_MINT_TOKEN;
-    else if (r instanceof NftStorePurchaseOffer) {
+    else if (unknownIHabboCatalog1 instanceof GameTokensOffer)
+      this._productType = ProductTypeEnum.PRODUCT_TYPE_GAME_TOKEN;
+    else if (unknownIHabboCatalog1 instanceof MintTokenPurchaseOffer)
+      this._productType = ProductTypeEnum.PRODUCT_TYPE_MINT_TOKEN;
+    else if (unknownIHabboCatalog1 instanceof NftStorePurchaseOffer) {
       this._productType = ProductTypeEnum.PRODUCT_TYPE_NFT;
-      this._nftProductCode = r.productCode;
+      this._nftProductCode = unknownIHabboCatalog1.productCode;
     } else return;
-    this.showConfirmationDialog(r, l);
-    this._catalog.syncPlacedOfferWithPurchase(r);
+    this.showConfirmationDialog(unknownIHabboCatalog1, bitmapData);
+    this._catalog.syncPlacedOfferWithPurchase(unknownIHabboCatalog1);
   }
   dispose() {
     if (!this.disposed) {
@@ -100,20 +118,20 @@ var PurchaseConfirmationDialog = class PurchaseConfirmationDialog {
   isGiftPurchase() {
     return this._receiverName !== "";
   }
-  imageReady(e, t) {
+  imageReady(e, bitmapData) {
     if (e === this._pendingImageId) {
       this._pendingImageId = 0;
-      this.setImage(t, true);
+      this.setImage(bitmapData, true);
     }
   }
   imageFailed(e) {}
   getAvatarFaceBitmap(e) {
     if (this._catalog == null || this._catalog.avatarRenderManager_ == null) return null;
     let t = null;
-    let r = this._catalog.avatarRenderManager_.createAvatarImage(e, AvatarScaleType.LARGE, null, this);
-    if (r != null) {
-      t = r.getCroppedImage(AvatarSetType.HEAD);
-      r.dispose();
+    let avatarImage = this._catalog.avatarRenderManager_.createAvatarImage(e, AvatarScaleType.LARGE, null, this);
+    if (avatarImage != null) {
+      t = avatarImage.getCroppedImage(AvatarSetType.HEAD);
+      avatarImage.dispose();
     }
     return t;
   }
@@ -122,19 +140,19 @@ var PurchaseConfirmationDialog = class PurchaseConfirmationDialog {
     if (e === this._catalog.sessionDataManager.figure) {
       this.updateGiftDialogAvatarImage();
     }
-    let t = this._catalog.avatarRenderManager_.createAvatarImage(e, AvatarScaleType.LARGE, null, this);
-    if (t == null) return;
-    t.setDirection(AvatarSetType.FULL, 3);
-    t.appendAction(AvatarAction.EXPRESSION_WAVE);
-    t.appendAction(AvatarAction.GESTURE, AvatarAction.GESTURE_SMILE);
-    let r = t.getImage(AvatarSetType.FULL, true);
-    t.dispose();
-    this.setImage(r, true);
+    let avatarImage = this._catalog.avatarRenderManager_.createAvatarImage(e, AvatarScaleType.LARGE, null, this);
+    if (avatarImage == null) return;
+    avatarImage.setDirection(AvatarSetType.FULL, 3);
+    avatarImage.appendAction(AvatarAction.EXPRESSION_WAVE);
+    avatarImage.appendAction(AvatarAction.GESTURE, AvatarAction.GESTURE_SMILE);
+    let image = avatarImage.getImage(AvatarSetType.FULL, true);
+    avatarImage.dispose();
+    this.setImage(image, true);
   }
   ltdRaffleStarted() {
-    let e = this._window?.findChildByName("raffle_container");
-    if (e != null) {
-      e.visible = true;
+    let childByName = this._window?.findChildByName("raffle_container");
+    if (childByName != null) {
+      childByName.visible = true;
     }
     this._raffleDotCount = 1;
     this.updateDots();
@@ -144,9 +162,9 @@ var PurchaseConfirmationDialog = class PurchaseConfirmationDialog {
   }
   ltdRaffleEnded() {
     if (!this._disposed) {
-      let e = this._window?.findChildByName("raffle_container");
-      if (e != null) {
-        e.visible = false;
+      let childByName = this._window?.findChildByName("raffle_container");
+      if (childByName != null) {
+        childByName.visible = false;
       }
       if (this._raffleTimer != null && this._raffleTimer.running) {
         this._raffleTimer.stop();
@@ -175,29 +193,29 @@ var PurchaseConfirmationDialog = class PurchaseConfirmationDialog {
     }
   }
   turnIntoGifting() {
-    let e = this._window?.findChildByName("buy_button");
-    if (!(e == null || this._window == null)) {
-      e.removeEventListener(WindowMouseEvent.CLICK, this.onBuyButtonClick);
-      e.addEventListener(WindowMouseEvent.CLICK, this.onGiftButtonClick);
-      e.caption = "${catalog.purchase_confirmation.gift}";
+    let childByName = this._window?.findChildByName("buy_button");
+    if (!(childByName == null || this._window == null)) {
+      childByName.removeEventListener(WindowMouseEvent.CLICK, this.onBuyButtonClick);
+      childByName.addEventListener(WindowMouseEvent.CLICK, this.onGiftButtonClick);
+      childByName.caption = "${catalog.purchase_confirmation.gift}";
       this._window.caption = "${catalog.purchase_confirmation.gift.title}";
     }
   }
-  setImage(e, t) {
-    if (this._window == null || e == null || this.disposed) return;
-    let r = this.getIconWrapper();
-    if (r == null) return;
-    r.bitmap?.dispose();
-    r.bitmap = null;
-    r.bitmap = new BitmapData(r.width, r.height, true, 0);
-    let a = Math.trunc((r.width - e.width) * 0.5);
-    let s = Math.trunc((r.height - e.height) * 0.5);
-    r.bitmap.draw(e, new FlashMatrix(1, 0, 0, 1, a, s));
+  setImage(bitmapData, t) {
+    if (this._window == null || bitmapData == null || this.disposed) return;
+    let iconWrapper = this.getIconWrapper();
+    if (iconWrapper == null) return;
+    iconWrapper.bitmap?.dispose();
+    iconWrapper.bitmap = null;
+    iconWrapper.bitmap = new BitmapData(iconWrapper.width, iconWrapper.height, true, 0);
+    let a = Math.trunc((iconWrapper.width - bitmapData.width) * 0.5);
+    let s = Math.trunc((iconWrapper.height - bitmapData.height) * 0.5);
+    iconWrapper.bitmap.draw(bitmapData, new FlashMatrix(1, 0, 0, 1, a, s));
     if (t) {
-      e.dispose();
+      bitmapData.dispose();
     }
   }
-  showConfirmationDialog(e, t) {
+  showConfirmationDialog(unknownIHabboCatalog1, bitmapData) {
     if (
       this._catalog == null ||
       (this._window?.dispose(),
@@ -205,11 +223,14 @@ var PurchaseConfirmationDialog = class PurchaseConfirmationDialog {
       this._window == null)
     )
       return;
-    this._window.color = e instanceof MintTokenPurchaseOffer || e instanceof NftStorePurchaseOffer ? 2763306 : 4296112;
-    this.updateLocalizations(e);
-    let r = this._window.findChildByName("purchase_cost_box");
-    if (r != null) {
-      this._catalog.utils.showPriceInContainer(r, e, this._quantity);
+    this._window.color =
+      unknownIHabboCatalog1 instanceof MintTokenPurchaseOffer || unknownIHabboCatalog1 instanceof NftStorePurchaseOffer
+        ? 2763306
+        : 4296112;
+    this.updateLocalizations(unknownIHabboCatalog1);
+    let childByName = this._window.findChildByName("purchase_cost_box");
+    if (childByName != null) {
+      this._catalog.utils.showPriceInContainer(childByName, unknownIHabboCatalog1, this._quantity);
     }
     this.addClickListener("buy_button", this.onBuyButtonClick);
     this.addClickListener("cancel_button", this.onClose);
@@ -228,56 +249,56 @@ var PurchaseConfirmationDialog = class PurchaseConfirmationDialog {
       this._window.findChildByName("disclaimer")?.dispose();
       this.setDisclaimerAccepted(true);
     }
-    let a = this._window.findChildByName("product_name");
-    if (a != null) {
-      let b = this._catalog.getProductData(e.localizationId);
-      a.text = b == null ? e.localizationId : b.name;
+    let childByName2 = this._window.findChildByName("product_name");
+    if (childByName2 != null) {
+      let productData = this._catalog.getProductData(unknownIHabboCatalog1.localizationId);
+      childByName2.text = productData == null ? unknownIHabboCatalog1.localizationId : productData.name;
     }
-    let s = this._window.findChildByName("quantity");
-    if (s != null) {
+    let childByName3 = this._window.findChildByName("quantity");
+    if (childByName3 != null) {
       if (this._catalog.multiplePurchaseEnabled && this._quantity > 1) {
-        s.text = `X ${this._quantity}`;
+        childByName3.text = `X ${this._quantity}`;
       } else {
-        this._window.findChildByName("properties_itemlist")?.removeListItem(s);
+        this._window.findChildByName("properties_itemlist")?.removeListItem(childByName3);
       }
     }
     let o = this._window.findChildByName("freeQuantity");
     if (o != null && ((o.visible = false), this._catalog.bundleDiscountEnabled)) {
-      let b = this._catalog.utils.getDiscountItemsCount(this._quantity);
-      o.visible = b > 0;
-      this._catalog.localization?.registerParameter("shop.bonus.items.count", "amount", b.toString());
+      let discountItemsCount = this._catalog.utils.getDiscountItemsCount(this._quantity);
+      o.visible = discountItemsCount > 0;
+      this._catalog.localization?.registerParameter("shop.bonus.items.count", "amount", discountItemsCount.toString());
     }
     let d = this._window.findChildByName("nft_image");
-    let c = d?.widget;
-    if (e instanceof NftStorePurchaseOffer) {
-      c.productInfo = new RenderableShopNftItem(e.productInfo);
+    let widget = d?.widget;
+    if (unknownIHabboCatalog1 instanceof NftStorePurchaseOffer) {
+      widget.productInfo = new RenderableShopNftItem(unknownIHabboCatalog1.productInfo);
       return;
     } else {
       if (d != null) {
         d.visible = false;
       }
-      c?.clearPreviewer();
+      widget?.clearPreviewer();
     }
     if (this.getIconWrapper() == null) return;
     let l = false;
-    if (ProductImageConfiguration.hasProductImage(e.localizationId)) {
-      let b = ProductImageConfiguration.PRODUCT_IMAGES[e.localizationId];
-      let _ = this._assets.getAssetByName(b);
-      if (_ != null) {
-        this.setImage(_.content, false);
+    if (ProductImageConfiguration.hasProductImage(unknownIHabboCatalog1.localizationId)) {
+      let b = ProductImageConfiguration.PRODUCT_IMAGES[unknownIHabboCatalog1.localizationId];
+      let assetByName = this._assets.getAssetByName(b);
+      if (assetByName != null) {
+        this.setImage(assetByName.content, false);
         l = true;
       }
     }
-    if (!l && (e.product != null || e instanceof MintTokenPurchaseOffer)) {
+    if (!l && (unknownIHabboCatalog1.product != null || unknownIHabboCatalog1 instanceof MintTokenPurchaseOffer)) {
       let b = null;
       let _ = null;
       let u = 0;
       let p = "";
-      if (e instanceof Offer && e.product != null) {
-        u = e.product.productClassId;
-        p = e.product.extraParam;
+      if (unknownIHabboCatalog1 instanceof Offer && unknownIHabboCatalog1.product != null) {
+        u = unknownIHabboCatalog1.product.productClassId;
+        p = unknownIHabboCatalog1.product.extraParam;
       }
-      if (t == null) {
+      if (bitmapData == null) {
         switch (this.productType) {
           case ProductTypeEnum.PRODUCT_TYPE_STUFF:
             b =
@@ -313,21 +334,21 @@ var PurchaseConfirmationDialog = class PurchaseConfirmationDialog {
           _ = b.data;
           this._pendingImageId = b.id;
         }
-      } else _ = t;
+      } else _ = bitmapData;
       this.setImage(_, true);
-      RentUtils.updateBuyCaption(e, this._window.findChildByName("buy_button"));
+      RentUtils.updateBuyCaption(unknownIHabboCatalog1, this._window.findChildByName("buy_button"));
     }
   }
   getFigureImage(e) {
     if (this._catalog == null) return null;
-    let t = this._catalog.avatarRenderManager_.createAvatarImage(e, AvatarScaleType.LARGE, null, this);
-    if (t == null) return null;
-    t.setDirection(AvatarSetType.FULL, 3);
-    t.appendAction(AvatarAction.EXPRESSION_WAVE);
-    t.appendAction(AvatarAction.GESTURE, AvatarAction.GESTURE_SMILE);
-    let r = t.getImage(AvatarSetType.FULL, true);
-    t.dispose();
-    return r;
+    let avatarImage = this._catalog.avatarRenderManager_.createAvatarImage(e, AvatarScaleType.LARGE, null, this);
+    if (avatarImage == null) return null;
+    avatarImage.setDirection(AvatarSetType.FULL, 3);
+    avatarImage.appendAction(AvatarAction.EXPRESSION_WAVE);
+    avatarImage.appendAction(AvatarAction.GESTURE, AvatarAction.GESTURE_SMILE);
+    let image = avatarImage.getImage(AvatarSetType.FULL, true);
+    avatarImage.dispose();
+    return image;
   }
   enableGiftDialogAvatarImage(e) {
     if (this._window?.findChildByName("avatar_image") != null) {
@@ -337,38 +358,38 @@ var PurchaseConfirmationDialog = class PurchaseConfirmationDialog {
         this.updateUnknownSenderAvatarImage();
       }
     }
-    let r = this._window?.findChildByName("message_from");
-    if (r != null) {
-      r.visible = e;
+    let childByName = this._window?.findChildByName("message_from");
+    if (childByName != null) {
+      childByName.visible = e;
     }
   }
   updateGiftDialogAvatarImage() {
     if (this._catalog == null) return;
-    let e = this.getAvatarFaceBitmap(this._catalog.sessionDataManager.figure);
-    if (e != null) {
-      this.updateAvatarImage(e);
+    let avatarFaceBitmap = this.getAvatarFaceBitmap(this._catalog.sessionDataManager.figure);
+    if (avatarFaceBitmap != null) {
+      this.updateAvatarImage(avatarFaceBitmap);
     }
   }
   updateUnknownSenderAvatarImage() {
-    let t = this._assets.getAssetByName("gift_incognito")?.content;
-    if (t != null) {
-      this.updateAvatarImage(t.clone());
+    let content = this._assets.getAssetByName("gift_incognito")?.content;
+    if (content != null) {
+      this.updateAvatarImage(content.clone());
     }
   }
-  updateAvatarImage(e) {
-    let t = this._window?.findChildByName("avatar_image");
-    if (t != null) {
-      t.bitmap = e;
-      t.width = e.width;
-      t.height = e.height;
+  updateAvatarImage(bitmapData) {
+    let childByName = this._window?.findChildByName("avatar_image");
+    if (childByName != null) {
+      childByName.bitmap = bitmapData;
+      childByName.width = bitmapData.width;
+      childByName.height = bitmapData.height;
     }
   }
   showGiftDialog() {
     this._window?.dispose();
-    let e = this._catalog?.giftWrappingConfiguration ?? null;
+    let giftWrappingConfiguration = this._catalog?.giftWrappingConfiguration ?? null;
     if (
       this._catalog == null ||
-      e == null ||
+      giftWrappingConfiguration == null ||
       ((this._window = this._catalog.utils.createWindow("gift_wrapping")), this._window == null)
     )
       return;
@@ -376,36 +397,36 @@ var PurchaseConfirmationDialog = class PurchaseConfirmationDialog {
     this.addClickListener("give_gift_button", this.onGiveGiftButtonClick);
     this.addClickListener("cancel_link_region", this.onCancelGift);
     this.addClickListener("header_button_close", this.onCancelGift);
-    let t = this._window.findChildByName("name_input");
-    if (t != null) {
+    let childByName = this._window.findChildByName("name_input");
+    if (childByName != null) {
       if (this._userName != null) {
         this.setReceiverName(this._userName);
       } else {
         this.focusNameField();
       }
       this.updateNameHint();
-      t.addEventListener(WindowEvent.WINDOW_EVENT_CHANGE, this.onNameInputChange);
-      t.addEventListener(WindowMouseEvent.DOWN, this.onNameInputMouseDown);
-      t.addEventListener(WindowKeyboardEvent.WINDOW_EVENT_KEY_UP, this.onNameInputKeyUp);
-      t.addEventListener(WindowEvent.WINDOW_EVENT_FOCUSED, this.onNameInputFocus);
-      t.addEventListener(WindowEvent.WINDOW_EVENT_UNFOCUSED, this.onNameInputUnfocus);
+      childByName.addEventListener(WindowEvent.WINDOW_EVENT_CHANGE, this.onNameInputChange);
+      childByName.addEventListener(WindowMouseEvent.DOWN, this.onNameInputMouseDown);
+      childByName.addEventListener(WindowKeyboardEvent.WINDOW_EVENT_KEY_UP, this.onNameInputKeyUp);
+      childByName.addEventListener(WindowEvent.WINDOW_EVENT_FOCUSED, this.onNameInputFocus);
+      childByName.addEventListener(WindowEvent.WINDOW_EVENT_UNFOCUSED, this.onNameInputUnfocus);
     }
-    let r = this._window.findChildByName("gift_card");
-    if (r != null) {
-      let c = this._catalog.getProperty("catalog.gift_wrapping_new.gift_card");
-      if (c !== "") {
-        r.assetUri = `${this._catalog.getProperty("image.library.url")}Giftcards/${c}.png`;
+    let childByName2 = this._window.findChildByName("gift_card");
+    if (childByName2 != null) {
+      let property = this._catalog.getProperty("catalog.gift_wrapping_new.gift_card");
+      if (property !== "") {
+        childByName2.assetUri = `${this._catalog.getProperty("image.library.url")}Giftcards/${property}.png`;
       }
     }
-    let a = this._window.findChildByName("show_face_checkbox");
-    if (a != null) {
+    let childByName3 = this._window.findChildByName("show_face_checkbox");
+    if (childByName3 != null) {
       if (this.isModerator()) {
-        a.visible = true;
-        a.select();
-        a.addEventListener(WindowEvent.WINDOW_EVENT_SELECT, this.onShowFaceSelected);
-        a.addEventListener(WindowEvent.WINDOW_EVENT_UNSELECT, this.onShowFaceUnselected);
+        childByName3.visible = true;
+        childByName3.select();
+        childByName3.addEventListener(WindowEvent.WINDOW_EVENT_SELECT, this.onShowFaceSelected);
+        childByName3.addEventListener(WindowEvent.WINDOW_EVENT_UNSELECT, this.onShowFaceUnselected);
       } else {
-        a.visible = false;
+        childByName3.visible = false;
       }
     }
     let s = this._window.findChildByName("show_face_checkbox_title");
@@ -422,23 +443,27 @@ var PurchaseConfirmationDialog = class PurchaseConfirmationDialog {
     }
     let d = this._window.findChildByName("message_from");
     if (d != null) {
-      let c = this._catalog.sessionDataManager?.userName ?? "";
+      let userName = this._catalog.sessionDataManager?.userName ?? "";
       let f = "catalog.gift_wrapping_new.message_from";
-      this._localization.registerParameter(f, "name", c);
-      d.caption = this._localization.getLocalization(f, c);
+      this._localization.registerParameter(f, "name", userName);
+      d.caption = this._localization.getLocalization(f, userName);
     }
     this.addClickListener("ribbon_prev", this.onPreviousGiftWrap);
     this.addClickListener("ribbon_next", this.onNextGiftWrap);
     this.addClickListener("box_prev", this.onPreviousGiftBox);
     this.addClickListener("box_next", this.onNextGiftBox);
-    this._localization.registerParameter("catalog.gift_wrapping_new.price", "price", e.price.toString());
+    this._localization.registerParameter(
+      "catalog.gift_wrapping_new.price",
+      "price",
+      giftWrappingConfiguration.price.toString(),
+    );
     this._defaultStuffType = 0;
-    this._stuffTypes = e.stuffTypes.slice();
-    this._boxTypes = e.boxTypes.slice();
-    this._ribbonTypes = e.ribbonTypes.slice();
-    if (e.defaultStuffTypes.length > 0) {
-      let c = Math.floor(Math.random() * e.defaultStuffTypes.length);
-      this._defaultStuffType = e.defaultStuffTypes[c];
+    this._stuffTypes = giftWrappingConfiguration.stuffTypes.slice();
+    this._boxTypes = giftWrappingConfiguration.boxTypes.slice();
+    this._ribbonTypes = giftWrappingConfiguration.ribbonTypes.slice();
+    if (giftWrappingConfiguration.defaultStuffTypes.length > 0) {
+      let c = Math.floor(Math.random() * giftWrappingConfiguration.defaultStuffTypes.length);
+      this._defaultStuffType = giftWrappingConfiguration.defaultStuffTypes[c];
     }
     this._boxTypes.push(this._defaultStuffType);
     this._selectedStuffType = this._stuffTypes[0] ?? 0;
@@ -466,23 +491,23 @@ var PurchaseConfirmationDialog = class PurchaseConfirmationDialog {
   updateGiftDialogLabels() {
     if (this._window == null || this._window.disposed) return;
     let e = this.isDefaultBoxSelected();
-    let t = this._window.findChildByName("pick_box_title");
-    if (t != null) {
+    let childByName = this._window.findChildByName("pick_box_title");
+    if (childByName != null) {
       let d = e
         ? "catalog.gift_wrapping_new.box.default"
         : `catalog.gift_wrapping_new.box.${this._boxTypes[this._boxIndex]}`;
-      t.text = this._localization.getLocalizationRaw(d)?.value ?? d;
+      childByName.text = this._localization.getLocalizationRaw(d)?.value ?? d;
     }
-    let r = this._window.findChildByName("pick_box_price_title");
-    if (r != null) {
+    let childByName2 = this._window.findChildByName("pick_box_price_title");
+    if (childByName2 != null) {
       let d = e ? "catalog.gift_wrapping_new.freeprice" : "catalog.gift_wrapping_new.price";
-      r.text = this._localization.getLocalizationRaw(d)?.value ?? d;
+      childByName2.text = this._localization.getLocalizationRaw(d)?.value ?? d;
     }
-    let a = this._window.findChildByName("price_box_container");
-    let s = a?.getListItemByName("small_coin") ?? null;
-    if (s != null && a != null) {
-      s.visible = !e;
-      a.arrangeListItems();
+    let childByName3 = this._window.findChildByName("price_box_container");
+    let listItemByName = childByName3?.getListItemByName("small_coin") ?? null;
+    if (listItemByName != null && childByName3 != null) {
+      listItemByName.visible = !e;
+      childByName3.arrangeListItems();
     }
     let o = this._window.findChildByName("pick_ribbon_title");
     if (o != null) {
@@ -533,46 +558,46 @@ var PurchaseConfirmationDialog = class PurchaseConfirmationDialog {
         }
       }
     }
-    let s = this._roomEngine.getFurnitureImage(r, new Vector3d(180), 64, this, 0, t);
-    if (s != null) {
-      this._pendingImageId = s.id;
-      this.setImage(s.data, true);
+    let furnitureImage = this._roomEngine.getFurnitureImage(r, new Vector3d(180), 64, this, 0, t);
+    if (furnitureImage != null) {
+      this._pendingImageId = furnitureImage.id;
+      this.setImage(furnitureImage.data, true);
       this.showSuggestions(false);
       this.updateGiftDialogLabels();
     }
   }
   initColorGrid() {
     if (this._window == null || this._catalog == null) return;
-    let e = this._window.findChildByName("color_grid");
-    if (e == null) return;
-    e.destroyGridItems();
-    let t = this._catalog.utils.createWindow("gift_palette_item");
-    if (t != null)
+    let childByName = this._window.findChildByName("color_grid");
+    if (childByName == null) return;
+    childByName.destroyGridItems();
+    let window = this._catalog.utils.createWindow("gift_palette_item");
+    if (window != null)
       for (let r of this._stuffTypes) {
-        let a = this._catalog.getFurnitureData(r, ProductTypeEnum.PRODUCT_TYPE_STUFF);
-        let s = t.clone();
-        if (a == null || s == null) continue;
+        let furnitureData = this._catalog.getFurnitureData(r, ProductTypeEnum.PRODUCT_TYPE_STUFF);
+        let s = window.clone();
+        if (furnitureData == null || s == null) continue;
         s.addEventListener(WindowMouseEvent.CLICK, this.onColorItemClick);
-        let o = s.findChildByName("color");
-        if (o != null) {
-          o.color = a.colours[0];
+        let childByName2 = s.findChildByName("color");
+        if (childByName2 != null) {
+          childByName2.color = furnitureData.colours[0];
           s.id = r;
-          e.addGridItem(s);
+          childByName.addGridItem(s);
         }
       }
   }
   giveGift() {
     if (this._window == null) return;
-    let e = this._window.findChildByName("name_input");
-    if (e == null) return;
-    let t = this._window.findChildByName("message_input");
+    let childByName = this._window.findChildByName("name_input");
+    if (childByName == null) return;
+    let childByName2 = this._window.findChildByName("message_input");
     let r = this.isDefaultBoxSelected();
     this._catalog.purchaseProductAsGift(
       this._pageId,
       this._offerId,
       this._extraParameter,
-      e.caption,
-      t?.caption ?? "",
+      childByName.caption,
+      childByName2?.caption ?? "",
       r ? this._defaultStuffType : this._selectedStuffType,
       r ? 0 : this._boxTypes[this._boxIndex],
       r ? 0 : this._ribbonTypes[this._selectedRibbonType],
@@ -580,33 +605,33 @@ var PurchaseConfirmationDialog = class PurchaseConfirmationDialog {
     );
   }
   onSpendingDisclaimerClicked = __name((e) => {
-    let t = e.target;
-    if (t != null) {
-      this.setDisclaimerAccepted(t.isSelected);
+    let target = e.target;
+    if (target != null) {
+      this.setDisclaimerAccepted(target.isSelected);
     }
   }, "onSpendingDisclaimerClicked");
   setDisclaimerAccepted(e) {
-    let t = this._window?.findChildByName("buy_button");
-    if (t != null) {
+    let childByName = this._window?.findChildByName("buy_button");
+    if (childByName != null) {
       if (e) {
-        t.enable();
+        childByName.enable();
       } else {
-        t.disable();
+        childByName.disable();
       }
     }
   }
-  updateLocalizations(e) {
+  updateLocalizations(unknownIHabboCatalog1) {
     if (this._catalog == null) return;
-    let t = this._catalog.getProductData(e.localizationId);
-    let r = t == null ? "" : t.name;
+    let productData = this._catalog.getProductData(unknownIHabboCatalog1.localizationId);
+    let r = productData == null ? "" : productData.name;
     this._catalog.windowManager.registerLocalizationParameter(
       "catalog.purchase.confirmation.dialog.costs",
       "offer_name",
       r,
     );
   }
-  addClickListener(e, t) {
-    this._window?.findChildByName(e)?.addEventListener(WindowMouseEvent.CLICK, t);
+  addClickListener(e, callback) {
+    this._window?.findChildByName(e)?.addEventListener(WindowMouseEvent.CLICK, callback);
   }
   safeDisable(e) {
     this._window?.findChildByName(e)?.disable();
@@ -682,14 +707,14 @@ var PurchaseConfirmationDialog = class PurchaseConfirmationDialog {
     this.updatePreview();
   }, "onNextGiftBox");
   onNameInputChange = __name((e) => {
-    let t = e.target;
-    if (t == null || (this.updateNameHint(), this._receiverName === t.caption)) return;
-    let r = t.caption.toLowerCase();
+    let target = e.target;
+    if (target == null || (this.updateNameHint(), this._receiverName === target.caption)) return;
+    let r = target.caption.toLowerCase();
     let a = [];
     for (let s of this._friends ?? [])
       if ((s.toLowerCase().search(r) !== -1 && a.push(s), a.length >= PurchaseConfirmationDialog.MAX_SUGGESTIONS))
         break;
-    this._receiverName = t.caption;
+    this._receiverName = target.caption;
     this.updateSuggestions(a);
   }, "onNameInputChange");
   onNameInputMouseDown = __name((e) => {
@@ -697,7 +722,7 @@ var PurchaseConfirmationDialog = class PurchaseConfirmationDialog {
   }, "onNameInputMouseDown");
   onNameInputKeyUp = __name((e) => {
     let t = e;
-    let r = e.target;
+    let target = e.target;
     switch (t.keyCode) {
       case 38:
         this.highlightSuggestion(this._highlightIndex - 1);
@@ -705,8 +730,8 @@ var PurchaseConfirmationDialog = class PurchaseConfirmationDialog {
       case 40:
         this.highlightSuggestion(this._highlightIndex + 1);
         if (
-          r != null &&
-          r.caption.length === 0 &&
+          target != null &&
+          target.caption.length === 0 &&
           (this._suggestionContainer == null || !this._suggestionContainer.visible) &&
           this.showAllFriendSuggestions()
         ) {
@@ -730,27 +755,27 @@ var PurchaseConfirmationDialog = class PurchaseConfirmationDialog {
     return true;
   }
   focusNameField() {
-    let e = this._window?.findChildByName("name_input");
-    if (e != null) {
-      e.visible = true;
-      e.focus();
+    let childByName = this._window?.findChildByName("name_input");
+    if (childByName != null) {
+      childByName.visible = true;
+      childByName.focus();
     }
   }
   focusMessageField() {
-    let e = this._window?.findChildByName("message_input");
-    if (e != null) {
-      e.visible = true;
-      e.focus();
+    let childByName = this._window?.findChildByName("message_input");
+    if (childByName != null) {
+      childByName.visible = true;
+      childByName.focus();
     }
   }
   selectHighlighted() {
     if (this._suggestionContainer == null || !this._suggestionContainer.visible) return;
-    let r = this._suggestionContainer
+    let childByName = this._suggestionContainer
       .findChildByName("suggestion_list")
       ?.getListItemAt(this._highlightIndex)
       ?.findChildByName("name_text");
-    if (r != null) {
-      this.setReceiverName(r.caption);
+    if (childByName != null) {
+      this.setReceiverName(childByName.caption);
       this.showSuggestions(false);
     }
   }
@@ -763,9 +788,9 @@ var PurchaseConfirmationDialog = class PurchaseConfirmationDialog {
     }
   }
   showMessageInput(e) {
-    let t = this._window?.findChildByName("message_input");
-    if (t != null) {
-      t.visible = e;
+    let childByName = this._window?.findChildByName("message_input");
+    if (childByName != null) {
+      childByName.visible = e;
     }
   }
   onMessageInputChange = __name((e) => {
@@ -785,30 +810,30 @@ var PurchaseConfirmationDialog = class PurchaseConfirmationDialog {
     this.updateMessageHint();
   }, "onMessageInputUnfocus");
   updateNameHint() {
-    let e = this._window?.findChildByName("name_input");
-    if (e != null) {
+    let childByName = this._window?.findChildByName("name_input");
+    if (childByName != null) {
       this.enableHint(
-        e.caption == null || e.caption.length === 0,
+        childByName.caption == null || childByName.caption.length === 0,
         "name_input_hint",
         "catalog.gift_wrapping_new.name_hint",
       );
     }
   }
   updateMessageHint() {
-    let e = this._window?.findChildByName("message_input");
-    if (e != null) {
+    let childByName = this._window?.findChildByName("message_input");
+    if (childByName != null) {
       this.enableHint(
-        e.caption == null || e.caption.length === 0,
+        childByName.caption == null || childByName.caption.length === 0,
         "message_input_hint",
         "catalog.gift_wrapping_new.message_hint",
       );
     }
   }
   enableHint(e, t, r) {
-    let a = this._window?.findChildByName(t);
-    if (a != null) {
-      a.text = this._localization.getLocalization(r);
-      a.visible = e;
+    let childByName = this._window?.findChildByName(t);
+    if (childByName != null) {
+      childByName.text = this._localization.getLocalization(r);
+      childByName.visible = e;
     }
   }
   enableRibbonSelectors(e) {
@@ -828,10 +853,10 @@ var PurchaseConfirmationDialog = class PurchaseConfirmationDialog {
       this.enableWindow(this._window.findChildByName("color_picker_container"), e);
     }
   }
-  enableWindow(e, t) {
-    if (e != null && (this.enableElement(e, t), !!this.isWindowContainer(e)))
-      for (let r = 0; r < e.numChildren; r++) {
-        let a = e.getChildAt(r);
+  enableWindow(windowModel, t) {
+    if (windowModel != null && (this.enableElement(windowModel, t), !!this.isWindowContainer(windowModel)))
+      for (let i = 0; i < windowModel.numChildren; i++) {
+        let a = windowModel.getChildAt(i);
         if (a != null) {
           this.enableElement(a, t);
           if (this.isWindowContainer(a)) {
@@ -840,13 +865,13 @@ var PurchaseConfirmationDialog = class PurchaseConfirmationDialog {
         }
       }
   }
-  enableElement(e, t) {
+  enableElement(windowModel, t) {
     if (t) {
-      e.blend = 1;
-      e.enable();
+      windowModel.blend = 1;
+      windowModel.enable();
     } else {
-      e.blend = 0.5;
-      e.disable();
+      windowModel.blend = 0.5;
+      windowModel.disable();
     }
   }
   updateSuggestions(e) {
@@ -860,9 +885,9 @@ var PurchaseConfirmationDialog = class PurchaseConfirmationDialog {
       this._suggestionContainer == null || this._suggestionTemplate == null)
     )
       return;
-    let t = this._suggestionContainer.findChildByName("suggestion_list");
-    if (t == null) return;
-    t.removeListItems();
+    let childByName = this._suggestionContainer.findChildByName("suggestion_list");
+    if (childByName == null) return;
+    childByName.removeListItems();
     if (e.length === 0) {
       this.showSuggestions(false);
       return;
@@ -874,18 +899,18 @@ var PurchaseConfirmationDialog = class PurchaseConfirmationDialog {
       if (s == null) continue;
       s.addEventListener(WindowMouseEvent.CLICK, this.onSuggestionsClick);
       s.addEventListener(WindowMouseEvent.OVER, this.onSuggestionsMouseOver);
-      let o = s.findChildByName("name_text");
-      if (o != null) {
-        o.text = a;
+      let childByName2 = s.findChildByName("name_text");
+      if (childByName2 != null) {
+        childByName2.text = a;
         if (this._receiverName.length > 0) {
           let d = a.toLowerCase().search(this._receiverName.toLowerCase());
           if (d !== -1) {
-            let c = o.getTextFormat();
-            c.bold = true;
-            o.setTextFormat(c, d, Math.min(d + this._receiverName.length, a.length));
+            let textFormat = childByName2.getTextFormat();
+            textFormat.bold = true;
+            childByName2.setTextFormat(textFormat, d, Math.min(d + this._receiverName.length, a.length));
           }
         }
-        t.addListItem(s);
+        childByName.addListItem(s);
       }
       s.color = this.getColor(r);
       r++;
@@ -894,35 +919,35 @@ var PurchaseConfirmationDialog = class PurchaseConfirmationDialog {
     this.highlightSuggestion(0);
   }
   onSuggestionsClick = __name((e) => {
-    let t = e.target?.findChildByName("name_text");
-    if (t != null) {
-      this.setReceiverName(t.text);
+    let childByName = e.target?.findChildByName("name_text");
+    if (childByName != null) {
+      this.setReceiverName(childByName.text);
       this.showSuggestions(false);
     }
   }, "onSuggestionsClick");
   onSuggestionsMouseOver = __name((e) => {
-    let t = e.target;
-    let r = this._suggestionContainer?.findChildByName("suggestion_list");
-    if (!(t == null || r == null)) {
-      this.highlightSuggestion(r.getListItemIndex(t));
+    let target = e.target;
+    let childByName = this._suggestionContainer?.findChildByName("suggestion_list");
+    if (!(target == null || childByName == null)) {
+      this.highlightSuggestion(childByName.getListItemIndex(target));
     }
   }, "onSuggestionsMouseOver");
-  highlightSuggestion(e) {
+  highlightSuggestion(highlightIndex) {
     if (this._suggestionContainer == null) return;
-    let t = this._suggestionContainer.findChildByName("suggestion_list");
-    if (t == null) return;
-    let r = t.getListItemAt(this._highlightIndex);
+    let childByName = this._suggestionContainer.findChildByName("suggestion_list");
+    if (childByName == null) return;
+    let r = childByName.getListItemAt(this._highlightIndex);
     if (r != null) {
       r.color = this.getColor(this._highlightIndex);
     }
-    this._highlightIndex = e;
+    this._highlightIndex = highlightIndex;
     if (this._highlightIndex < 0) {
-      this._highlightIndex = t.numListItems - 1;
+      this._highlightIndex = childByName.numListItems - 1;
     }
-    if (this._highlightIndex >= t.numListItems) {
+    if (this._highlightIndex >= childByName.numListItems) {
       this._highlightIndex = 0;
     }
-    let a = t.getListItemAt(this._highlightIndex);
+    let a = childByName.getListItemAt(this._highlightIndex);
     if (a != null) {
       a.color = PurchaseConfirmationDialog.SUGGESTION_COLOR_HIGHLIGHT;
     }
@@ -933,29 +958,29 @@ var PurchaseConfirmationDialog = class PurchaseConfirmationDialog {
       : PurchaseConfirmationDialog.SUGGESTION_COLOR_ODD;
   }
   setReceiverName(e) {
-    let t = this._window?.findChildByName("name_input");
-    if (t != null) {
-      t.caption = e;
+    let childByName = this._window?.findChildByName("name_input");
+    if (childByName != null) {
+      childByName.caption = e;
       this.updateNameHint();
       this.focusMessageField();
     }
   }
   onColorItemClick = __name((e) => {
-    let t = e.target;
-    if (t != null) {
-      this._selectedStuffType = t.id;
+    let target = e.target;
+    if (target != null) {
+      this._selectedStuffType = target.id;
       this.updateColorGrid();
       this.updatePreview();
     }
   }, "onColorItemClick");
   updateColorGrid() {
-    let e = this._window?.findChildByName("color_grid");
-    if (e != null)
-      for (let t = 0; t < e.numGridItems; t++) {
-        let r = e.getGridItemAt(t);
-        let a = r?.findChildByName("selection");
-        if (a != null && r != null) {
-          a.visible = r.id === this._selectedStuffType;
+    let childByName = this._window?.findChildByName("color_grid");
+    if (childByName != null)
+      for (let i = 0; i < childByName.numGridItems; i++) {
+        let r = childByName.getGridItemAt(i);
+        let childByName2 = r?.findChildByName("selection");
+        if (childByName2 != null && r != null) {
+          childByName2.visible = r.id === this._selectedStuffType;
         }
       }
   }
@@ -971,12 +996,12 @@ var PurchaseConfirmationDialog = class PurchaseConfirmationDialog {
     this.enableGiftButton(true);
   }, "alertHandler");
   enableGiftButton(e) {
-    let t = this._window?.findChildByName("give_gift_button");
-    if (t != null) {
+    let childByName = this._window?.findChildByName("give_gift_button");
+    if (childByName != null) {
       if (e) {
-        t.enable();
+        childByName.enable();
       } else {
-        t.disable();
+        childByName.disable();
       }
     }
   }
@@ -984,9 +1009,9 @@ var PurchaseConfirmationDialog = class PurchaseConfirmationDialog {
     return typeof e.numChildren == "number";
   }
   hideRaffle() {
-    let e = this._window?.findChildByName("raffle_container");
-    if (e != null && e.visible) {
-      e.visible = false;
+    let childByName = this._window?.findChildByName("raffle_container");
+    if (childByName != null && childByName.visible) {
+      childByName.visible = false;
       if (this._raffleTimer != null) {
         this._catalog?.notifications?.addItem("${notification.raffle.ongoing}", NotificationType.LTD);
       }
@@ -1000,14 +1025,14 @@ var PurchaseConfirmationDialog = class PurchaseConfirmationDialog {
     this.updateDots();
   }, "onRaffleTimerTick");
   updateDots() {
-    let e = this._window?.findChildByName("raffle_text");
-    if (e == null) return;
+    let childByName = this._window?.findChildByName("raffle_text");
+    if (childByName == null) return;
     let t = this._localization.getLocalization("catalog.purchase.confirmation.dialog.raffling");
-    for (let r = 0; r < this._raffleDotCount; r++) t += ".";
-    e.text = t;
+    for (let i = 0; i < this._raffleDotCount; i++) t += ".";
+    childByName.text = t;
   }
   getHabbiconPreviewBitmap(e) {
-    let t = HabbiconAssetManager.getPreviewBitmap(Number(e) | 0, false);
-    return t != null ? t.clone() : null;
+    let previewBitmap = HabbiconAssetManager.getPreviewBitmap(Number(e) | 0, false);
+    return previewBitmap != null ? previewBitmap.clone() : null;
   }
 };

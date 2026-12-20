@@ -1,7 +1,7 @@
 var ExtraInfoPromoItem = class ExtraInfoPromoItem extends UpdateableExtraInfoListItem {
-  constructor(t, r, a, s) {
-    super(t, r, a, ExtraInfoListItem.ALIGN_TOP);
-    this._catalog = s;
+  constructor(bundlePurchaseExtraInfoWidget, r, extraInfoItemData, catalog) {
+    super(bundlePurchaseExtraInfoWidget, r, extraInfoItemData, ExtraInfoListItem.ALIGN_TOP);
+    this._catalog = catalog;
     this.createNextDiscountMap();
     this.resolveNextDiscountLevel();
     this._effectTimer = new Timer(50);
@@ -29,11 +29,11 @@ var ExtraInfoPromoItem = class ExtraInfoPromoItem extends UpdateableExtraInfoLis
     }
     super.dispose();
   }
-  update(t) {
-    super.update(t);
-    let r = this._nextDiscountLevel;
+  update(extraInfoItemData) {
+    super.update(extraInfoItemData);
+    let nextDiscountLevel = this._nextDiscountLevel;
     this.resolveNextDiscountLevel();
-    if (this._nextDiscountLevel !== r) {
+    if (this._nextDiscountLevel !== nextDiscountLevel) {
       this._effectBlend = 1;
     }
     this._dirty = true;
@@ -51,10 +51,10 @@ var ExtraInfoPromoItem = class ExtraInfoPromoItem extends UpdateableExtraInfoLis
   createWindow() {
     this._window = this._catalog.utils.createWindow("discountPromoItem");
     this._window.procedure = this.windowProcedure;
-    let t = this._window?.findChildByName("icon_bitmap");
-    let r = this._catalog.assets.getAssetByName("thumb_up")?.content;
-    if (t != null && r != null) {
-      HabboCatalogUtils.replaceCenteredImage(t, r.clone());
+    let childByName = this._window?.findChildByName("icon_bitmap");
+    let content = this._catalog.assets.getAssetByName("thumb_up")?.content;
+    if (childByName != null && content != null) {
+      HabboCatalogUtils.replaceCenteredImage(childByName, content.clone());
     }
   }
   render() {
@@ -69,14 +69,14 @@ var ExtraInfoPromoItem = class ExtraInfoPromoItem extends UpdateableExtraInfoLis
       "discount",
       String(this._nextDiscountMap.get(this._nextDiscountLevel) ?? 0),
     );
-    let t = this._catalog.localization?.getLocalization(ExtraInfoPromoItem.PROMO_LOCALIZATION_KEY, "") ?? "";
-    let r = this._window.findChildByName("promo_text");
-    let a = this._window.findChildByName("promo_text_effect");
-    if (r != null) {
-      r.caption = t;
+    let localization = this._catalog.localization?.getLocalization(ExtraInfoPromoItem.PROMO_LOCALIZATION_KEY, "") ?? "";
+    let childByName = this._window.findChildByName("promo_text");
+    let childByName2 = this._window.findChildByName("promo_text_effect");
+    if (childByName != null) {
+      childByName.caption = localization;
     }
-    if (a != null) {
-      a.caption = t;
+    if (childByName2 != null) {
+      childByName2.caption = localization;
     }
     this._dirty = false;
   }
@@ -91,11 +91,11 @@ var ExtraInfoPromoItem = class ExtraInfoPromoItem extends UpdateableExtraInfoLis
   }
   createNextDiscountMap() {
     let t = 0;
-    for (let r = 1; r <= 100; r++) {
-      let a = this._catalog.utils.calculateBundlePrice(true, 1, r);
-      let s = r - a;
-      if (s > t && this._catalog.utils.bundleDiscountFlatPriceSteps.indexOf(r) === -1) {
-        this._nextDiscountMap.set(r, s);
+    for (let i = 1; i <= 100; i++) {
+      let a = this._catalog.utils.calculateBundlePrice(true, 1, i);
+      let s = i - a;
+      if (s > t && this._catalog.utils.bundleDiscountFlatPriceSteps.indexOf(i) === -1) {
+        this._nextDiscountMap.set(i, s);
         t = s;
       }
     }
@@ -103,9 +103,9 @@ var ExtraInfoPromoItem = class ExtraInfoPromoItem extends UpdateableExtraInfoLis
   onEffectTimer = __name((t) => {
     if (this._effectBlend <= 0 || this._window == null) return;
     this._effectBlend = Math.max(0, this._effectBlend - 0.1);
-    let r = this._window.findChildByName("promo_text_effect");
-    if (r != null) {
-      r.blend = this._effectBlend;
+    let childByName = this._window.findChildByName("promo_text_effect");
+    if (childByName != null) {
+      childByName.blend = this._effectBlend;
     }
   }, "onEffectTimer");
   windowProcedure = __name((t, r) => {
@@ -121,16 +121,16 @@ var ExtraInfoPromoItem = class ExtraInfoPromoItem extends UpdateableExtraInfoLis
           );
           break;
         case WindowMouseEvent.OVER: {
-          let a = this._window?.findChildByName("promo_text");
-          if (a != null) {
-            a.textColor = 12582911;
+          let childByName = this._window?.findChildByName("promo_text");
+          if (childByName != null) {
+            childByName.textColor = 12582911;
           }
           break;
         }
         case WindowMouseEvent.OUT: {
-          let a = this._window?.findChildByName("promo_text");
-          if (a != null) {
-            a.textColor = 16777215;
+          let childByName = this._window?.findChildByName("promo_text");
+          if (childByName != null) {
+            childByName.textColor = 16777215;
           }
           break;
         }

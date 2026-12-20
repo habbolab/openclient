@@ -10,9 +10,9 @@ var SnowmanFinishEventData = class extends SnowWarGameEventData {
   get outcome() {
     return this._outcome;
   }
-  parse(e) {
-    this._snowmanGameObjectId = e.readInteger();
-    this._outcome = parseSnowmanOutcome(e.readInteger());
+  parse(wrapper) {
+    this._snowmanGameObjectId = wrapper.readInteger();
+    this._outcome = parseSnowmanOutcome(wrapper.readInteger());
     if (this._outcome === 0) throw new Error("SnowStorm finish event needs a terminal outcome.");
   }
 };

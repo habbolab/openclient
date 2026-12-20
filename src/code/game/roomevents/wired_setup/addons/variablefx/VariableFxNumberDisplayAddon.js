@@ -8,18 +8,18 @@ var VariableFxNumberDisplayAddon = class extends AbstractVariableFxAddon {
   get categoryId() {
     return VariableFxIdResolver.CATEGORY_NUMBER_DISPLAY_ID;
   }
-  readIntParams(e, t) {
-    super.readIntParams(e, t);
-    t.iconAlignment = e[21] | 0;
+  readIntParams(e, variableFxEditorState) {
+    super.readIntParams(e, variableFxEditorState);
+    variableFxEditorState.iconAlignment = e[21] | 0;
   }
-  writeIntParams(e, t) {
-    super.writeIntParams(e, t);
-    e[21] = t.iconAlignment;
+  writeIntParams(e, variableFxEditorState) {
+    super.writeIntParams(e, variableFxEditorState);
+    e[21] = variableFxEditorState.iconAlignment;
   }
-  readStringParam(e, t) {
-    t.icon = e.stringParam;
+  readStringParam(triggerable, variableFxEditorState) {
+    variableFxEditorState.icon = triggerable.stringParam;
   }
-  writeStringParam(e) {
-    return e.icon;
+  writeStringParam(variableFxEditorState) {
+    return variableFxEditorState.icon;
   }
 };

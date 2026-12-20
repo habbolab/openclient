@@ -1,12 +1,13 @@
 var CinematicSpeechController = class CinematicSpeechController {
-  constructor(e, t, r, a) {
-    this._desktop = e;
-    this._category = a.getInt(0);
-    this._objectId = a.getInt(1);
-    this._r0f93318da18fb3 = "cinematic.speech." + e.roomSession.roomId + "." + this._category + "." + this._objectId;
-    this._view = CinematicSpeechView.obtain(t, r, e.windowManager);
-    this._operation = a;
-    this.begin(a);
+  constructor(desktop, t, r, operation) {
+    this._desktop = desktop;
+    this._category = operation.getInt(0);
+    this._objectId = operation.getInt(1);
+    this._r0f93318da18fb3 =
+      "cinematic.speech." + desktop.roomSession.roomId + "." + this._category + "." + this._objectId;
+    this._view = CinematicSpeechView.obtain(t, r, desktop.windowManager);
+    this._operation = operation;
+    this.begin(operation);
   }
   static {
     __name(this, "CinematicSpeechController");
@@ -39,8 +40,8 @@ var CinematicSpeechController = class CinematicSpeechController {
   get complete() {
     return this._complete;
   }
-  replace(e) {
-    this._purchasePending = e;
+  replace(purchasePending) {
+    this._purchasePending = purchasePending;
     this._r0e7b04ec51806e = true;
     this._view._r7482004aecf242 = false;
   }
@@ -76,31 +77,37 @@ var CinematicSpeechController = class CinematicSpeechController {
       );
     }
   }
-  begin(e) {
-    this._operation = e;
+  begin(operation) {
+    this._operation = operation;
     this._purchasePending = null;
     this._animationTimeMs = this._rdf0453decf6eb1 = 0;
     this._r0e7b04ec51806e = this._complete = this._r4a5f7b374dc046 = this._rfeae510e62e3f9 = false;
-    this._view.setText(e.text ?? "");
-    this._view._rc31fecd32dee06(e.getInt(4) >= 0, this.next);
-    this._view._r2cc8b39753f764 = e.getBoolean(6);
-    let t = this._desktop.roomSession;
+    this._view.setText(operation.text ?? "");
+    this._view._rc31fecd32dee06(operation.getInt(4) >= 0, this.next);
+    this._view._r2cc8b39753f764 = operation.getBoolean(6);
+    let roomSession = this._desktop.roomSession;
     if (this._category === RoomObjectCategoryEnum.OBJECT_CATEGORY_USER) {
-      let r = t.userDataManager.getUserDataByIndex(this._objectId);
-      if (r != null) {
-        this._view._r0bc6dd91242ca9(r);
+      let userDataByIndex = roomSession.userDataManager.getUserDataByIndex(this._objectId);
+      if (userDataByIndex != null) {
+        this._view._r0bc6dd91242ca9(userDataByIndex);
         return;
       }
     } else {
-      let r = this._desktop.roomEngine;
-      let a = r.getRoomObject(t.roomId, this._objectId, this._category);
-      if (a != null) {
-        let s = a.getModel()?.getNumber(RoomObjectVariableEnum.FURNITURE_TYPE_ID) ?? 0;
+      let roomEngine = this._desktop.roomEngine;
+      let roomObject = roomEngine.getRoomObject(roomSession.roomId, this._objectId, this._category);
+      if (roomObject != null) {
+        let number = roomObject.getModel()?.getNumber(RoomObjectVariableEnum.FURNITURE_TYPE_ID) ?? 0;
         let o =
           this._category === RoomObjectCategoryEnum.OBJECT_CATEGORY_FURNITURE
-            ? this._desktop.sessionDataManager?.getFloorItemData(s)
-            : this._desktop.sessionDataManager?.getWallItemData(s);
-        this._view._rb698bfd61f085b(o?.localizedName ?? a.getType(), r, t.roomId, this._objectId, this._category);
+            ? this._desktop.sessionDataManager?.getFloorItemData(number)
+            : this._desktop.sessionDataManager?.getWallItemData(number);
+        this._view._rb698bfd61f085b(
+          o?.localizedName ?? roomObject.getType(),
+          roomEngine,
+          roomSession.roomId,
+          this._objectId,
+          this._category,
+        );
         return;
       }
     }
@@ -124,57 +131,67 @@ var CinematicSpeechController = class CinematicSpeechController {
       this._animationTimeMs += e;
     }
     this._view.measure(t);
-    let a = this._view.text;
-    let s = this._operation.getBoolean(3);
-    let o = s ? a.length * CinematicSpeechController._rdce985e0d7ac0a : 0;
-    let d = this._operation.getInt(2);
+    let text = this._view.text;
+    let boolean = this._operation.getBoolean(3);
+    let o = boolean ? text.length * CinematicSpeechController._rdce985e0d7ac0a : 0;
+    let int = this._operation.getInt(2);
     let c = CinematicSpeechController._rb0aab4df952a86 + o;
-    if (!this._r0e7b04ec51806e && d > 0 && this._animationTimeMs >= c + d) {
+    if (!this._r0e7b04ec51806e && int > 0 && this._animationTimeMs >= c + int) {
       this._r95bd88f7373c8c(WiredCinematicSpeechResultMessageComposer.TIMEOUT);
       this.close();
     }
-    let f = this._operation.getInt(4);
-    this._rfeae510e62e3f9 = !this._r0e7b04ec51806e && f >= 0 && this._animationTimeMs >= c + f;
+    let int2 = this._operation.getInt(4);
+    this._rfeae510e62e3f9 = !this._r0e7b04ec51806e && int2 >= 0 && this._animationTimeMs >= c + int2;
     this._view._r7482004aecf242 = this._rfeae510e62e3f9;
-    let l = s
+    let l = boolean
       ? Math.min(
-          a.length,
+          text.length,
           Math.trunc(
             Math.max(0, this._animationTimeMs - CinematicSpeechController._rb0aab4df952a86) /
               CinematicSpeechController._rdce985e0d7ac0a,
           ),
         )
-      : a.length;
-    if (l > 0 && l < a.length && a.charCodeAt(l - 1) >= 55296 && a.charCodeAt(l - 1) <= 56319) {
+      : text.length;
+    if (l > 0 && l < text.length && text.charCodeAt(l - 1) >= 55296 && text.charCodeAt(l - 1) <= 56319) {
       l--;
     }
     this._view.reveal(l);
-    let b = this._desktop.roomSession.roomId;
-    let _ = this._desktop.getFirstCanvasId();
-    let u = this._desktop.roomEngine;
-    let p = u.getRoomObjectScreenLocation(b, this._objectId, this._category, _);
-    let m = u.getRoomCanvasIsFlipped(b, _);
-    let v = u.getRoomCanvasScale(b, _);
-    let w = this._rf68b254523dbb9(p, m ? -v : v);
-    if ((!w || !p) && this._r0e7b04ec51806e && this._rc31a25a62faff1 != null && this._rf73e2707490621 != null) {
+    let roomId = this._desktop.roomSession.roomId;
+    let firstCanvasId = this._desktop.getFirstCanvasId();
+    let roomEngine = this._desktop.roomEngine;
+    let roomObjectScreenLocation = roomEngine.getRoomObjectScreenLocation(
+      roomId,
+      this._objectId,
+      this._category,
+      firstCanvasId,
+    );
+    let roomCanvasIsFlipped = roomEngine.getRoomCanvasIsFlipped(roomId, firstCanvasId);
+    let roomCanvasScale = roomEngine.getRoomCanvasScale(roomId, firstCanvasId);
+    let w = this._rf68b254523dbb9(roomObjectScreenLocation, roomCanvasIsFlipped ? -roomCanvasScale : roomCanvasScale);
+    if (
+      (!w || !roomObjectScreenLocation) &&
+      this._r0e7b04ec51806e &&
+      this._rc31a25a62faff1 != null &&
+      this._rf73e2707490621 != null
+    ) {
       this._view.render(this._rc31a25a62faff1, this._rf73e2707490621, this._rdf0453decf6eb1);
       this._rdf9301320c65f0();
       r.push(this._rc31a25a62faff1);
       return;
     }
-    let I = u.getRoomCanvasGeometry(b, _);
-    if (!w || !p || w.isEmpty() || !t.intersects(w) || !I) {
+    let roomCanvasGeometry = roomEngine.getRoomCanvasGeometry(roomId, firstCanvasId);
+    if (!w || !roomObjectScreenLocation || w.isEmpty() || !t.intersects(w) || !roomCanvasGeometry) {
       this._view.hide();
-      u.removeMouseEventsDisabledRect(this._r0f93318da18fb3);
+      roomEngine.removeMouseEventsDisabledRect(this._r0f93318da18fb3);
       return;
     }
-    let C = v * I.scale;
-    let W = this._r5950b55a25951b((w.top - p.y) / C, m, e);
-    let T = new FlashPoint(p.x, Math.max(t.top, p.y + W * C));
-    let k = this.place(T, w, t, r);
+    let C = roomCanvasScale * roomCanvasGeometry.scale;
+    let W = this._r5950b55a25951b((w.top - roomObjectScreenLocation.y) / C, roomCanvasIsFlipped, e);
+    let flashPoint = new FlashPoint(roomObjectScreenLocation.x, Math.max(t.top, roomObjectScreenLocation.y + W * C));
+    let k = this.place(flashPoint, w, t, r);
     this._rc31a25a62faff1 = k;
-    this._rf73e2707490621 = T;
-    this._view.render(k, T, this._rdf0453decf6eb1);
+    this._rf73e2707490621 = flashPoint;
+    this._view.render(k, flashPoint, this._rdf0453decf6eb1);
     this._rdf9301320c65f0();
     r.push(k);
   }
@@ -185,21 +202,21 @@ var CinematicSpeechController = class CinematicSpeechController {
       this._desktop.roomEngine?.removeMouseEventsDisabledRect(this._r0f93318da18fb3);
     }
   }
-  _r5950b55a25951b(e, t, r) {
-    if (t !== this._flipped) {
+  _r5950b55a25951b(e, flipped, r) {
+    if (flipped !== this._flipped) {
       this._r2caa87e4120084.length = 0;
       this._r1ca7ebab28fc63 = NaN;
-      this._flipped = t;
+      this._flipped = flipped;
     }
-    let a = getTimer();
+    let timer = getTimer();
     for (
       ;
-      this._r2caa87e4120084.length && a - this._r2caa87e4120084[0].x >= CinematicSpeechController._ree712fe1953312;
+      this._r2caa87e4120084.length && timer - this._r2caa87e4120084[0].x >= CinematicSpeechController._ree712fe1953312;
     )
       this._r2caa87e4120084.shift();
     for (; this._r2caa87e4120084.length && this._r2caa87e4120084[this._r2caa87e4120084.length - 1].y >= e;)
       this._r2caa87e4120084.pop();
-    this._r2caa87e4120084.push(new FlashPoint(a, e));
+    this._r2caa87e4120084.push(new FlashPoint(timer, e));
     let s = this._r2caa87e4120084[0].y;
     let o = (CinematicSpeechController._r3bc30efcbc06ba * Math.min(r, 50)) / 1e3;
     this._r1ca7ebab28fc63 = Number.isNaN(this._r1ca7ebab28fc63) ? s : Math.min(s, this._r1ca7ebab28fc63 + o);
@@ -207,10 +224,11 @@ var CinematicSpeechController = class CinematicSpeechController {
   }
   _rf68b254523dbb9(e, t) {
     if (!e) return null;
-    let r = this._desktop.roomEngine
+    let visualization = this._desktop.roomEngine
       ?.getRoomObject(this._desktop.roomSession.roomId, this._objectId, this._category)
       ?.getVisualization();
-    let a = r instanceof AvatarVisualization ? r._r0de73ce13c98cb : r?.boundingRectangle;
+    let a =
+      visualization instanceof AvatarVisualization ? visualization._r0de73ce13c98cb : visualization?.boundingRectangle;
     return a
       ? new FlashRectangle(
           e.x + (t < 0 ? a.right : a.left) * t,
@@ -221,18 +239,18 @@ var CinematicSpeechController = class CinematicSpeechController {
       : null;
   }
   place(e, t, r, a) {
-    let { width: s, height: o } = this._view;
+    let { width: view, height: view2 } = this._view;
     let d = [
-      new FlashRectangle(e.x - s / 2, e.y - o - 10, s, o),
-      new FlashRectangle(e.x - s / 2, t.bottom + 10, s, o),
-      new FlashRectangle(t.left - s - 10, e.y - o - 10, s, o),
-      new FlashRectangle(t.right + 10, e.y - o - 10, s, o),
+      new FlashRectangle(e.x - view / 2, e.y - view2 - 10, view, view2),
+      new FlashRectangle(e.x - view / 2, t.bottom + 10, view, view2),
+      new FlashRectangle(t.left - view - 10, e.y - view2 - 10, view, view2),
+      new FlashRectangle(t.right + 10, e.y - view2 - 10, view, view2),
     ];
     let c = d[0];
     let f = 1 / 0;
     for (let l of d) {
-      l.x = Math.max(r.left, Math.min(r.right - s, l.x));
-      l.y = Math.max(r.top, Math.min(r.bottom - o, l.y));
+      l.x = Math.max(r.left, Math.min(r.right - view, l.x));
+      l.y = Math.max(r.top, Math.min(r.bottom - view2, l.y));
       let b = l.intersection(t);
       let _ = b.width * b.height;
       for (let u of a) {

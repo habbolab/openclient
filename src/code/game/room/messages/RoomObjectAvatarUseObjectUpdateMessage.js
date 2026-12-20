@@ -1,7 +1,7 @@
 var RoomObjectAvatarUseObjectUpdateMessage = class extends RoomObjectUpdateStateMessage {
-  constructor(t) {
+  constructor(itemType) {
     super();
-    this._itemType = t;
+    this._itemType = itemType;
   }
   static {
     __name(this, "RoomObjectAvatarUseObjectUpdateMessage");

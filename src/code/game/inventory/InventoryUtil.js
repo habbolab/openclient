@@ -14,22 +14,22 @@ var InventoryUtil = class InventoryUtil {
     let r = t ? 0.5 : 1;
     if (!(e instanceof ButtonController || e instanceof DropListItemController))
       if (InventoryUtil.isWindowContainer(e))
-        for (let a = 0; a < e.numChildren; a++) {
-          let s = e.getChildAt(a);
+        for (let i = 0; i < e.numChildren; i++) {
+          let s = e.getChildAt(i);
           if (s != null) {
             InventoryUtil.disableSection(s, t);
           }
         }
       else if (InventoryUtil.isItemListWindow(e))
-        for (let a = 0; a < e.numListItems; a++) {
-          let s = e.getListItemAt(a);
+        for (let i = 0; i < e.numListItems; i++) {
+          let s = e.getListItemAt(i);
           if (s != null) {
             InventoryUtil.disableSection(s, t);
           }
         }
       else if (InventoryUtil.isSelectorWindow(e))
-        for (let a = 0; a < e.numSelectables; a++) {
-          let s = e.getSelectableAt(a);
+        for (let i = 0; i < e.numSelectables; i++) {
+          let s = e.getSelectableAt(i);
           if (s != null) {
             InventoryUtil.disableSection(s, t);
           }
@@ -42,8 +42,8 @@ var InventoryUtil = class InventoryUtil {
     }
   }
   static moveAllChildrenToColumn(e, t, r = false, a = 0) {
-    for (let s = 0; s < e.numChildren; s++) {
-      let o = e.getChildAt(s);
+    for (let i = 0; i < e.numChildren; i++) {
+      let o = e.getChildAt(i);
       if (o != null && o.visible && o.height > 0) {
         if (a < o.y && r) {
           a = o.y;
@@ -56,8 +56,8 @@ var InventoryUtil = class InventoryUtil {
   }
   static getLowestPoint(e) {
     let t = 0;
-    for (let r = 0; r < e.numChildren; r++) {
-      let a = e.getChildAt(r);
+    for (let i = 0; i < e.numChildren; i++) {
+      let a = e.getChildAt(i);
       if (a != null && a.visible && a.height > 0) {
         t = Math.max(t, a.y + a.height);
       }

@@ -84,11 +84,11 @@ var initRectangle = __esm(() => {
         let X = this.y < e.y ? e.y : this.y;
         return (this.bottom > e.bottom ? e.bottom : this.bottom) > X;
       }
-      let r = this.left;
-      let a = this.right;
-      let s = this.top;
-      let o = this.bottom;
-      if (a <= r || o <= s) return false;
+      let left = this.left;
+      let right = this.right;
+      let top = this.top;
+      let bottom = this.bottom;
+      if (right <= left || bottom <= top) return false;
       let d = rectangleTempPoints[0].set(e.left, e.top);
       let c = rectangleTempPoints[1].set(e.left, e.bottom);
       let f = rectangleTempPoints[2].set(e.right, e.top);
@@ -101,25 +101,25 @@ var initRectangle = __esm(() => {
         t.apply(c, c),
         t.apply(f, f),
         t.apply(l, l),
-        Math.max(d.x, c.x, f.x, l.x) <= r ||
-          Math.min(d.x, c.x, f.x, l.x) >= a ||
-          Math.max(d.y, c.y, f.y, l.y) <= s ||
-          Math.min(d.y, c.y, f.y, l.y) >= o)
+        Math.max(d.x, c.x, f.x, l.x) <= left ||
+          Math.min(d.x, c.x, f.x, l.x) >= right ||
+          Math.max(d.y, c.y, f.y, l.y) <= top ||
+          Math.min(d.y, c.y, f.y, l.y) >= bottom)
       )
         return false;
       let _ = b * (c.y - d.y);
       let u = b * (d.x - c.x);
-      let p = _ * r + u * s;
-      let m = _ * a + u * s;
-      let v = _ * r + u * o;
-      let w = _ * a + u * o;
+      let p = _ * left + u * top;
+      let m = _ * right + u * top;
+      let v = _ * left + u * bottom;
+      let w = _ * right + u * bottom;
       if (Math.max(p, m, v, w) <= _ * d.x + u * d.y || Math.min(p, m, v, w) >= _ * l.x + u * l.y) return false;
       let I = b * (d.y - f.y);
       let C = b * (f.x - d.x);
-      let W = I * r + C * s;
-      let T = I * a + C * s;
-      let k = I * r + C * o;
-      let S = I * a + C * o;
+      let W = I * left + C * top;
+      let T = I * right + C * top;
+      let k = I * left + C * bottom;
+      let S = I * right + C * bottom;
       return !(Math.max(W, T, k, S) <= I * d.x + C * d.y || Math.min(W, T, k, S) >= I * l.x + C * l.y);
     }
     pad(e = 0, t = e) {
@@ -191,11 +191,11 @@ var initRectangle = __esm(() => {
         s <= this.y + this.height
       );
     }
-    set(e, t, r, a) {
+    set(e, t, width, height) {
       this.x = e;
       this.y = t;
-      this.width = r;
-      this.height = a;
+      this.width = width;
+      this.height = height;
       return this;
     }
     toString() {

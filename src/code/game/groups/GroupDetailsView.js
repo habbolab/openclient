@@ -1,7 +1,7 @@
 var GroupDetailsView = class {
-  constructor(e, t) {
-    this._manager = e;
-    this._window = t;
+  constructor(manager, window) {
+    this._manager = manager;
+    this._window = window;
     WindowUtils.disableSection(this._r78446114aff017);
   }
   static {
@@ -26,14 +26,19 @@ var GroupDetailsView = class {
     this.description.visible = this.description.caption.length > 0;
     this._rbbbe17c28758d4.caption = "${groups.detail.type." + e.type + "}";
     this._r2fbbb098b4c428.visible = e.membersCanDecorate;
-    let r = this._manager.localization;
-    this._r4ff3c75e3729cc.caption = r.getLocalizationWithParams("groups.detail.created", "", "date", e.creationDate);
+    let localization = this._manager.localization;
+    this._r4ff3c75e3729cc.caption = localization.getLocalizationWithParams(
+      "groups.detail.created",
+      "",
+      "date",
+      e.creationDate,
+    );
     this.ownerName.caption = e.ownerName;
     this._r125fbc5b606819.visible = e.ownerName.length > 0;
     this._r125fbc5b606819.toolTipCaption = e.ownerName;
-    let a = this._rc1a214228965e1.widget;
-    a.badgeId = e.badgeCode;
-    a.groupId = e.groupId;
+    let widget = this._rc1a214228965e1.widget;
+    widget.badgeId = e.badgeCode;
+    widget.groupId = e.groupId;
     this._r0ef66379b7db6f.visible = e.roomId > -1;
     this._rf70e53fc7f80f5.visible = e.isGuild && (e.isOwner || e.isAdmin);
     this._r11f2e848750756.visible = e.joiningAllowed;
@@ -41,10 +46,15 @@ var GroupDetailsView = class {
     this._r78446114aff017.visible =
       e.status === HabboGroupDetailsData.STATUS_NOT_MEMBER && e.type === HabboGroupDetailsData.TYPE_PRIVATE;
     this._r0ec5396ab851ab(false);
-    this._r752b05f5bffb75.caption = r.getLocalizationWithParams("groups.members", "", "count", String(e.totalMembers));
+    this._r752b05f5bffb75.caption = localization.getLocalizationWithParams(
+      "groups.members",
+      "",
+      "count",
+      String(e.totalMembers),
+    );
     WindowUtils.disableSection(this._r5524f298379d5d, !e.hasBoard);
     this._r606b31685f4a3e.visible = e.pendingMemberCount > 0;
-    this._r902de41ebd2181.caption = r.getLocalizationWithParams(
+    this._r902de41ebd2181.caption = localization.getLocalizationWithParams(
       "groups.detail.pending",
       "",
       "count",

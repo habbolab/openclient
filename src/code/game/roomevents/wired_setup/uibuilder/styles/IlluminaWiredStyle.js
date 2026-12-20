@@ -4,9 +4,9 @@ var IlluminaWiredStyle = class IlluminaWiredStyle extends WiredStyle {
   }
   static NAME = "illumina";
   _styleTemplate;
-  constructor(e) {
-    super(e);
-    this._styleTemplate = e.getXmlWindow("wired_style_illumina");
+  constructor(userDefinedRoomEvents) {
+    super(userDefinedRoomEvents);
+    this._styleTemplate = userDefinedRoomEvents.getXmlWindow("wired_style_illumina");
   }
   get styleTemplate() {
     return this._styleTemplate;

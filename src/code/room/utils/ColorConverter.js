@@ -146,10 +146,10 @@ var ColorConverter = class ColorConverter {
       t * 0.0193 + r * 0.1192 + a * 0.9505,
     );
   }
-  static xyz2CieLab(e) {
-    let t = e.x / 95.047;
-    let r = e.y / 100;
-    let a = e.z / 108.883;
+  static xyz2CieLab(vector3d) {
+    let t = vector3d.x / 95.047;
+    let r = vector3d.y / 100;
+    let a = vector3d.z / 108.883;
     t = t > 0.008856 ? Math.pow(t, 1 / 3) : 7.787 * t + 16 / 116;
     r = r > 0.008856 ? Math.pow(r, 1 / 3) : 7.787 * r + 16 / 116;
     a = a > 0.008856 ? Math.pow(a, 1 / 3) : 7.787 * a + 16 / 116;

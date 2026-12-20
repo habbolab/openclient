@@ -12,8 +12,8 @@ var RoomEventsUtil = class RoomEventsUtil {
   }
   static getLowestPoint(e) {
     let t = 0;
-    for (let r = 0; r < e.numChildren; r += 1) {
-      let a = e.getChildAt(r);
+    for (let i = 0; i < e.numChildren; i += 1) {
+      let a = e.getChildAt(i);
       if (a != null && a.visible && a.height > 0) {
         t = Math.max(t, a.y + a.height);
       }
@@ -22,8 +22,8 @@ var RoomEventsUtil = class RoomEventsUtil {
   }
   static getLowestPointList(e) {
     let t = 0;
-    for (let r = 0; r < e.numListItems; r += 1) {
-      let a = e.getListItemAt(r);
+    for (let i = 0; i < e.numListItems; i += 1) {
+      let a = e.getListItemAt(i);
       if (a != null && a.visible && a.height > 0) {
         t = Math.max(t, a.y + a.height);
       }
@@ -31,8 +31,8 @@ var RoomEventsUtil = class RoomEventsUtil {
     return t;
   }
   static hideChildren(e, t = false) {
-    for (let r = 0; r < e.numChildren; r += 1) {
-      let a = e.getChildAt(r);
+    for (let i = 0; i < e.numChildren; i += 1) {
+      let a = e.getChildAt(i);
       if (a != null) {
         if (!(t && a.name === "ruler")) {
           a.visible = false;
@@ -41,20 +41,20 @@ var RoomEventsUtil = class RoomEventsUtil {
     }
   }
   static showChildren(e) {
-    for (let t = 0; t < e.numChildren; t += 1) e.getChildAt(t).visible = true;
+    for (let i = 0; i < e.numChildren; i += 1) e.getChildAt(i).visible = true;
   }
   static moveChildrenToColumn(e, t, r, a) {
     for (let s of t) {
-      let o = e.getChildByName(s);
-      if (o != null && o.visible && o.height > 0) {
-        o.y = r;
-        r += o.height + a;
+      let childByName = e.getChildByName(s);
+      if (childByName != null && childByName.visible && childByName.height > 0) {
+        childByName.y = r;
+        r += childByName.height + a;
       }
     }
   }
   static moveAllChildrenToColumn(e, t, r) {
-    for (let a = 0; a < e.numChildren; a += 1) {
-      let s = e.getChildAt(a);
+    for (let i = 0; i < e.numChildren; i += 1) {
+      let s = e.getChildAt(i);
       if (s != null && s.visible && s.height > 0) {
         s.y = t;
         t += s.height + r;
@@ -77,15 +77,15 @@ var RoomEventsUtil = class RoomEventsUtil {
   static variableValueWithString(e, t) {
     if (!e.hasValue) return null;
     if (t === RoomEventsUtil.INT_MAX_VALUE || t === RoomEventsUtil.INT_MIN_VALUE) return "Hidden";
-    let a = RoomEventsUtil.getConnectedText(e, t);
-    return `${t}${a == null ? "" : ` (${a})`}`;
+    let connectedText = RoomEventsUtil.getConnectedText(e, t);
+    return `${t}${connectedText == null ? "" : ` (${connectedText})`}`;
   }
   static getConnectedText(e, t) {
     t |= 0;
-    let r = e.textConnector;
-    if (r == null) return null;
-    let a = this.getPackedVariableText(e, t);
-    return a ?? r.getValue(t) ?? e.textConnectorFallback;
+    let textConnector = e.textConnector;
+    if (textConnector == null) return null;
+    let packedVariableText = this.getPackedVariableText(e, t);
+    return packedVariableText ?? textConnector.getValue(t) ?? e.textConnectorFallback;
   }
   static getPackedVariableText(e, t) {
     t |= 0;
@@ -151,8 +151,8 @@ var RoomEventsUtil = class RoomEventsUtil {
       ) {
         if (RoomEventsUtil.hasChildren(e)) for (let o of e.children) RoomEventsUtil.disableSection(o, t);
         else if (RoomEventsUtil.isWindowContainer(e))
-          for (let o = 0; o < e.numChildren; o += 1) {
-            let d = e.getChildAt(o);
+          for (let i = 0; i < e.numChildren; i += 1) {
+            let d = e.getChildAt(i);
             if (d != null) {
               RoomEventsUtil.disableSection(d, t);
             }
@@ -186,7 +186,7 @@ var RoomEventsUtil = class RoomEventsUtil {
   }
   static compareIntArrays(e, t) {
     if (e.length !== t.length) return false;
-    for (let r = 0; r < e.length; r += 1) if (e[r] !== t[r]) return false;
+    for (let i = 0; i < e.length; i += 1) if (e[i] !== t[i]) return false;
     return true;
   }
   static findVariableById(e, t) {

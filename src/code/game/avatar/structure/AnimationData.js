@@ -13,10 +13,10 @@ var AnimationData = class {
     for (let t of getXmlChildren(e, "action")) this._actions.set(getXmlAttribute(t, "id"), new AnimationAction(t));
     return true;
   }
-  getAction(e) {
-    return this._actions.get(e.id) ?? null;
+  getAction(actionDefinition) {
+    return this._actions.get(actionDefinition.id) ?? null;
   }
-  getFrameCount(e) {
-    return this.getAction(e)?.frameCount ?? 0;
+  getFrameCount(actionDefinition) {
+    return this.getAction(actionDefinition)?.frameCount ?? 0;
   }
 };

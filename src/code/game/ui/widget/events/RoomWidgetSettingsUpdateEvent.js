@@ -1,10 +1,10 @@
 var RoomWidgetSettingsUpdateEvent = class extends RoomWidgetUpdateEvent {
-  constructor(t, r, a, s, o, d = false, c = false) {
+  constructor(t, traxVolume, furniVolume, uiVolume, r9d1c425126fae4, d = false, c = false) {
     super(t, d, c);
-    this.traxVolume = r;
-    this.furniVolume = a;
-    this.uiVolume = s;
-    this._r9d1c425126fae4 = o;
+    this.traxVolume = traxVolume;
+    this.furniVolume = furniVolume;
+    this.uiVolume = uiVolume;
+    this._r9d1c425126fae4 = r9d1c425126fae4;
   }
   static {
     __name(this, "RoomWidgetSettingsUpdateEvent");

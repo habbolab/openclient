@@ -6,7 +6,7 @@ var PostQuizAnswersComposer = class {
   constructor(e, t) {
     this._data.push(e);
     this._data.push(t.length);
-    for (let r = 0; r < t.length; r++) this._data.push(t[r]);
+    for (let i = 0; i < t.length; i++) this._data.push(t[i]);
   }
   getMessageArray() {
     return this._data ?? [];

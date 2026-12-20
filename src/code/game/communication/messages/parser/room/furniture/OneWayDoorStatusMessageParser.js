@@ -15,7 +15,7 @@ var OneWayDoorStatusMessageParser = class {
     this._status = 0;
     return true;
   }
-  parse(e) {
-    return e ? ((this._id = e.readInteger()), (this._status = e.readInteger()), true) : false;
+  parse(wrapper) {
+    return wrapper ? ((this._id = wrapper.readInteger()), (this._status = wrapper.readInteger()), true) : false;
   }
 };

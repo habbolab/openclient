@@ -12,16 +12,16 @@ var RewardTrackPrizeLayout = class RewardTrackPrizeLayout {
   _distancePerPoint = 1;
   _pageCount = 1;
   _minRequiredPoints = 0;
-  rebuild(e, t, r, a) {
-    this._visibleWidth = t;
-    this._prizeWidth = r;
-    this._prizeSpacing = a;
+  rebuild(rewardTrack, visibleWidth, prizeWidth, prizeSpacing) {
+    this._visibleWidth = visibleWidth;
+    this._prizeWidth = prizeWidth;
+    this._prizeSpacing = prizeSpacing;
     this._firstPrizeCenterOffset = this._prizeWidth / 2 + this._prizeSpacing;
-    this._minRequiredPoints = this.findMinRequiredPoints(e.prizes);
-    let s = this.findMinimumGap(e.prizes);
-    let o = this.findMaxRequiredPoints(e.prizes);
+    this._minRequiredPoints = this.findMinRequiredPoints(rewardTrack.prizes);
+    let s = this.findMinimumGap(rewardTrack.prizes);
+    let maxRequiredPoints = this.findMaxRequiredPoints(rewardTrack.prizes);
     if (s <= 0) {
-      s = Math.max(1, o);
+      s = Math.max(1, maxRequiredPoints);
     }
     this._distancePerPoint = (this._prizeWidth + this._prizeSpacing) / s;
     if (this._distancePerPoint <= 0) {
@@ -30,7 +30,7 @@ var RewardTrackPrizeLayout = class RewardTrackPrizeLayout {
     this._pagePointSpan = this.calculatePagePointSpan(this._distancePerPoint, s);
     this._distancePerPoint = this.findMaxDistancePerPoint(this._distancePerPoint, this._pagePointSpan);
     this._zeroOffset = this.zeroOffsetFor(this._distancePerPoint);
-    this._pageCount = this.calculatePageCount(e.prizes);
+    this._pageCount = this.calculatePageCount(rewardTrack.prizes);
   }
   xForPoints(e, t) {
     let r = Math.max(0, t * this._pagePointSpan);
@@ -61,7 +61,7 @@ var RewardTrackPrizeLayout = class RewardTrackPrizeLayout {
     let r = e;
     let a = e;
     for (let s = 0; s < 32 && ((a *= 2), !!this.pagePointSpanFits(a, t)); s++) r = a;
-    for (let s = 0; s < 24; s++) {
+    for (let i = 0; i < 24; i++) {
       let o = (r + a) / 2;
       if (this.pagePointSpanFits(o, t)) {
         r = o;
@@ -75,9 +75,13 @@ var RewardTrackPrizeLayout = class RewardTrackPrizeLayout {
     return t * e <= this.usableWidthFor(e) + RewardTrackPrizeLayout.PAGE_BOUNDARY_EPSILON;
   }
   findMinimumGap(e) {
-    let t = this.findMinimumGapForPremium(e, false);
-    let r = this.findMinimumGapForPremium(e, true);
-    return t <= 0 ? r : r <= 0 ? t : Math.min(t, r);
+    let minimumGapForPremium = this.findMinimumGapForPremium(e, false);
+    let minimumGapForPremium2 = this.findMinimumGapForPremium(e, true);
+    return minimumGapForPremium <= 0
+      ? minimumGapForPremium2
+      : minimumGapForPremium2 <= 0
+        ? minimumGapForPremium
+        : Math.min(minimumGapForPremium, minimumGapForPremium2);
   }
   findMinimumGapForPremium(e, t) {
     let r = -1;

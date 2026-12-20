@@ -2,8 +2,8 @@ var RoomDimmerGetPresetsMessageComposer = class {
   static {
     __name(this, "RoomDimmerGetPresetsMessageComposer");
   }
-  constructor(e) {
-    this._objectId = e;
+  constructor(objectId) {
+    this._objectId = objectId;
   }
   getMessageArray() {
     return [this._objectId];

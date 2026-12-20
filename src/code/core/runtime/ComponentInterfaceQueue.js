@@ -1,6 +1,6 @@
 var ComponentInterfaceQueue = class {
-  constructor(e) {
-    this._identifier = e;
+  constructor(identifier) {
+    this._identifier = identifier;
   }
   static {
     __name(this, "ComponentInterfaceQueue");

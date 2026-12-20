@@ -2,8 +2,8 @@ var NftCollectionsScoreMessageEvent = class extends CoreMessageEvent {
   static {
     __name(this, "NftCollectionsScoreMessageEvent");
   }
-  constructor(e) {
-    super(e, NftCollectionsScoreMessageEventParser);
+  constructor(callback) {
+    super(callback, NftCollectionsScoreMessageEventParser);
   }
   getParser() {
     return this._parser;

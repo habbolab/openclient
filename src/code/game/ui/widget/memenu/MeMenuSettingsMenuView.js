@@ -4,8 +4,8 @@ var MeMenuSettingsMenuView = class {
   }
   _widget = null;
   _window = null;
-  init(e, t) {
-    this._widget = e;
+  init(widget, t) {
+    this._widget = widget;
     this.createWindow(t);
   }
   dispose() {
@@ -18,9 +18,9 @@ var MeMenuSettingsMenuView = class {
   }
   updateUnseenItemCount(e, t) {}
   createWindow(e) {
-    let t = this._widget?.assets?.getAssetByName("memenu_settings_menu");
-    if (t != null) {
-      this._window = this._widget?.windowManager?.buildFromXML(t.content);
+    let assetByName = this._widget?.assets?.getAssetByName("memenu_settings_menu");
+    if (assetByName != null) {
+      this._window = this._widget?.windowManager?.buildFromXML(assetByName.content);
     }
     if (this._window == null) throw new Error("Failed to construct settings window from XML!");
     this._window.name = e;
@@ -28,9 +28,9 @@ var MeMenuSettingsMenuView = class {
     if (!ExternalInterface.available || this._widget?.config?.getProperty("has.identity") !== "1")
       this._window.findChildByName("character_settings")?.disable();
     else {
-      let r = this._window.findChildByName("identity_text");
-      if (r != null) {
-        r.visible = false;
+      let childByName = this._window.findChildByName("identity_text");
+      if (childByName != null) {
+        childByName.visible = false;
       }
     }
   }

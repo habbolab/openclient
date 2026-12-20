@@ -7,23 +7,23 @@ var FurnitureClothingChangeLogic = class extends FurnitureLogic {
   }
   initialize(e) {
     super.initialize(e);
-    let t = this.object?.getModel()?.getString(RoomObjectVariableEnum.FURNITURE_DATA) ?? "";
-    this.updateClothingData(t);
+    let string = this.object?.getModel()?.getString(RoomObjectVariableEnum.FURNITURE_DATA) ?? "";
+    this.updateClothingData(string);
   }
-  processUpdateMessage(e) {
-    super.processUpdateMessage(e);
-    let t = e instanceof RoomObjectDataUpdateMessage ? e : null;
+  processUpdateMessage(roomObjectUpdateMessage) {
+    super.processUpdateMessage(roomObjectUpdateMessage);
+    let t = roomObjectUpdateMessage instanceof RoomObjectDataUpdateMessage ? roomObjectUpdateMessage : null;
     if (t?.data != null) {
       this.updateClothingData(t.data.getLegacyString());
     }
   }
-  mouseEvent(e, t) {
-    if (!(e == null || t == null || this.object == null)) {
-      if (e.type === FlashMouseEvent.DOUBLE_CLICK) {
+  mouseEvent(roomSpriteMouseEvent, roomGeometry) {
+    if (!(roomSpriteMouseEvent == null || roomGeometry == null || this.object == null)) {
+      if (roomSpriteMouseEvent.type === FlashMouseEvent.DOUBLE_CLICK) {
         this.useObject();
         return;
       }
-      super.mouseEvent(e, t);
+      super.mouseEvent(roomSpriteMouseEvent, roomGeometry);
     }
   }
   useObject() {
@@ -36,12 +36,12 @@ var FurnitureClothingChangeLogic = class extends FurnitureLogic {
   updateClothingData(e) {
     if (this.object == null || e.length === 0) return;
     let t = e.split(",");
-    let r = this.object.getModelController();
+    let modelController = this.object.getModelController();
     if (t.length > 0) {
-      r.setString(RoomObjectVariableEnum.FURNITURE_CLOTHING_BOY, t[0]);
+      modelController.setString(RoomObjectVariableEnum.FURNITURE_CLOTHING_BOY, t[0]);
     }
     if (t.length > 1) {
-      r.setString(RoomObjectVariableEnum.FURNITURE_CLOTHING_GIRL, t[1]);
+      modelController.setString(RoomObjectVariableEnum.FURNITURE_CLOTHING_GIRL, t[1]);
     }
   }
 };

@@ -10,18 +10,18 @@ var UsernamePlaceholderAddon = class extends DefaultAddonType {
   get inputMode() {
     return DefaultAddonType.INPUTS_TYPE_UI_BUILDER;
   }
-  buildInputs(e, t, r) {
-    this._placeholderNameSection = e.createPlaceholderNameSection(this.l("texts.placeholder_name"), "$");
-    this._placeholderTypeSection = e.createPlaceholderTypeSection("user");
-    r.addElements(this._placeholderNameSection, this._placeholderTypeSection);
+  buildInputs(presetManager, wiredStyle, wiredUIBuilder) {
+    this._placeholderNameSection = presetManager.createPlaceholderNameSection(this.l("texts.placeholder_name"), "$");
+    this._placeholderTypeSection = presetManager.createPlaceholderTypeSection("user");
+    wiredUIBuilder.addElements(this._placeholderNameSection, this._placeholderTypeSection);
   }
-  onEditStart(e) {
-    let t = e.stringParam.split("	");
-    let r = e.getBoolean(0);
+  onEditStart(triggerable) {
+    let t = triggerable.stringParam.split("	");
+    let boolean = triggerable.getBoolean(0);
     let a = t[0] ?? "";
     let s = t.length > 1 ? t[1] : "";
     this._placeholderNameSection.placeholderName = a;
-    this._placeholderTypeSection.isShowMultiple = r;
+    this._placeholderTypeSection.isShowMultiple = boolean;
     this._placeholderTypeSection.delimiter = s;
   }
   readIntParamsFromForm() {

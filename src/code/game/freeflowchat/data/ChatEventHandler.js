@@ -1,6 +1,6 @@
 var ChatEventHandler = class ChatEventHandler {
-  constructor(e) {
-    this._component = e;
+  constructor(component) {
+    this._component = component;
     this._component?.roomSessionManager?.events.addEventListener?.(
       RoomSessionChatEvent.ROOM_SESSION_CHAT_EVENT,
       this.onRoomChat,
@@ -30,32 +30,34 @@ var ChatEventHandler = class ChatEventHandler {
     return this._component == null;
   }
   onRoomChat = __name((e) => {
-    let t = this._component;
-    let a =
-      (t?.roomSessionManager?.getSession(e.session.roomId) ?? null)?.userDataManager.getUserDataByIndex(e.userId) ??
+    let component = this._component;
+    let userDataByIndex =
+      (component?.roomSessionManager?.getSession(e.session.roomId) ?? null)?.userDataManager.getUserDataByIndex(
+        e.userId,
+      ) ?? null;
+    if (userDataByIndex != null && component?.sessionDataManager?.isBlocked(userDataByIndex.webID) === true) return;
+    let roomObject =
+      component?.roomEngine?.getRoomObject(e.session.roomId, e.userId, RoomObjectCategoryEnum.OBJECT_CATEGORY_USER) ??
       null;
-    if (a != null && t?.sessionDataManager?.isBlocked(a.webID) === true) return;
-    let s =
-      t?.roomEngine?.getRoomObject(e.session.roomId, e.userId, RoomObjectCategoryEnum.OBJECT_CATEGORY_USER) ?? null;
     let o = e.location == null ? null : new Vector3d(e.location.x, e.location.y);
-    if (o == null && s != null) {
-      o = s.getLocation();
+    if (o == null && roomObject != null) {
+      o = roomObject.getLocation();
     }
-    let d = getTimer();
-    if (d === this._lastChatTime) {
+    let timer = getTimer();
+    if (timer === this._lastChatTime) {
       this._sameTimeChatCount++;
     } else {
       this._sameTimeChatCount = 0;
     }
-    t?.insertChat(new ChatItem(e, d + this._sameTimeChatCount, o, e.extraParam));
+    component?.insertChat(new ChatItem(e, timer + this._sameTimeChatCount, o, e.extraParam));
     false;
-    this._lastChatTime = d;
+    this._lastChatTime = timer;
   }, "onRoomChat");
   gameEventHandler = __name((e) => {
-    let t = this._component;
-    if (t == null) return;
+    let component = this._component;
+    if (component == null) return;
     let r = e.teamId === 1 ? ChatEventHandler.CHAT_STYLE_SNOWWAR_BLUE : ChatEventHandler.CHAT_STYLE_SNOWWAR_RED;
-    let a = new RoomSessionChatEvent(
+    let roomSessionChatEvent = new RoomSessionChatEvent(
       RoomSessionChatEvent.ROOM_SESSION_CHAT_EVENT,
       null,
       e.userId,
@@ -63,6 +65,6 @@ var ChatEventHandler = class ChatEventHandler {
       RoomSessionChatEvent.CHAT_TYPE_SPEAK,
       r,
     );
-    t.insertChat(new ChatItem(a, getTimer(), null, 0, e.locX, e.color, e.figure, e.name));
+    component.insertChat(new ChatItem(roomSessionChatEvent, getTimer(), null, 0, e.locX, e.color, e.figure, e.name));
   }, "gameEventHandler");
 };

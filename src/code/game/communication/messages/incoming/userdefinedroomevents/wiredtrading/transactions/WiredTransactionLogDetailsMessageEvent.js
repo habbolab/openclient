@@ -2,8 +2,8 @@ var WiredTransactionLogDetailsMessageEvent = class extends CoreMessageEvent {
   static {
     __name(this, "WiredTransactionLogDetailsMessageEvent");
   }
-  constructor(e) {
-    super(e, WiredTransactionLogDetailsMessageParser);
+  constructor(callback) {
+    super(callback, WiredTransactionLogDetailsMessageParser);
   }
   getParser() {
     return this._parser;

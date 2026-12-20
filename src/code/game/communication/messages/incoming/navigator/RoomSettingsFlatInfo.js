@@ -21,14 +21,14 @@ var RoomSettingsFlatInfo = class {
   get allowFurniMoving() {
     return this._allowFurniMoving;
   }
-  set allowFurniMoving(e) {
-    this._allowFurniMoving = e;
+  set allowFurniMoving(allowFurniMoving) {
+    this._allowFurniMoving = allowFurniMoving;
   }
   get doorMode() {
     return this._doorMode;
   }
-  set doorMode(e) {
-    this._doorMode = e;
+  set doorMode(doorMode) {
+    this._doorMode = doorMode;
   }
   get id() {
     return this._id;
@@ -39,49 +39,49 @@ var RoomSettingsFlatInfo = class {
   get ownerName() {
     return this._ownerName;
   }
-  set ownerName(e) {
-    this._ownerName = e;
+  set ownerName(ownerName) {
+    this._ownerName = ownerName;
   }
   get type() {
     return this._type;
   }
-  set type(e) {
-    this._type = e;
+  set type(type) {
+    this._type = type;
   }
   get name() {
     return this._name;
   }
-  set name(e) {
-    this._name = e;
+  set name(name) {
+    this._name = name;
   }
   get description() {
     return this._description;
   }
-  set description(e) {
-    this._description = e;
+  set description(description) {
+    this._description = description;
   }
   get showOwnerName() {
     return this._showOwnerName;
   }
-  set showOwnerName(e) {
-    this._showOwnerName = e;
+  set showOwnerName(showOwnerName) {
+    this._showOwnerName = showOwnerName;
   }
   get allowTrading() {
     return this._allowTrading;
   }
-  set allowTrading(e) {
-    this._allowTrading = e;
+  set allowTrading(allowTrading) {
+    this._allowTrading = allowTrading;
   }
   get categoryAlertKey() {
     return this._categoryAlertKey;
   }
-  set categoryAlertKey(e) {
-    this._categoryAlertKey = e;
+  set categoryAlertKey(categoryAlertKey) {
+    this._categoryAlertKey = categoryAlertKey;
   }
   get password() {
     return this._password;
   }
-  set password(e) {
-    this._password = e;
+  set password(password) {
+    this._password = password;
   }
 };

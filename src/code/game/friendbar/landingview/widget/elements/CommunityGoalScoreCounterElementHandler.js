@@ -20,23 +20,23 @@ var CommunityGoalScoreCounterElementHandler = class {
     this._pollTimer?.removeEventListener(TimerEvent.TIMER, this.onPollTimer);
     this._pollTimer = null;
   }
-  initialize(e, t, r, a) {
-    this._landingView = e;
-    this._window = t;
+  initialize(landingView, window, r, genericWidget) {
+    this._landingView = landingView;
+    this._window = window;
     let s = Number.parseInt(r[1] ?? "0");
     let o = Number.parseInt(r[2] ?? "50");
     let d = Number.parseInt(r[3] ?? "1000");
     this._isFloating = r[4] === "true";
-    let f = this._window.findChildByName("running_number_widget")?.widget;
-    if (f != null) {
-      f.digits = s;
-      f.updateFrequency = o;
+    let widget = this._window.findChildByName("running_number_widget")?.widget;
+    if (widget != null) {
+      widget.digits = s;
+      widget.updateFrequency = o;
     }
     if (this._isFloating) {
       this._window.x = Number.parseInt(r[5] ?? "0");
       this._window.y = Number.parseInt(r[6] ?? "0");
     }
-    e.communicationManager?.addHabboConnectionMessageEvent(
+    landingView.communicationManager?.addHabboConnectionMessageEvent(
       new CommunityGoalProgressMessageEvent((l) => {
         this.onCommunityGoalProgress(l);
       }),
@@ -55,14 +55,14 @@ var CommunityGoalScoreCounterElementHandler = class {
   isFloating(e) {
     return this._isFloating;
   }
-  onCommunityGoalProgress(e) {
-    let t = e.getParser()?.data;
-    let a = this._window?.findChildByName("running_number_widget")?.widget;
-    if (!(t == null || a == null)) {
+  onCommunityGoalProgress(communityGoalProgressMessageEvent) {
+    let data = communityGoalProgressMessageEvent.getParser()?.data;
+    let widget = this._window?.findChildByName("running_number_widget")?.widget;
+    if (!(data == null || widget == null)) {
       if (this._initialNumberSet) {
-        a.number = t.communityTotalScore;
+        widget.number = data.communityTotalScore;
       } else {
-        a.initialNumber = t.communityTotalScore;
+        widget.initialNumber = data.communityTotalScore;
         this._initialNumberSet = true;
       }
     }

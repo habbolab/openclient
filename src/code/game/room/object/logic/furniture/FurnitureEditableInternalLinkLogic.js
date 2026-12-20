@@ -28,11 +28,11 @@ var FurnitureEditableInternalLinkLogic = class extends FurnitureLogic {
       }
     }
   }
-  mouseEvent(e, t) {
-    if (e != null && e.type === FlashMouseEvent.DOUBLE_CLICK) {
+  mouseEvent(roomSpriteMouseEvent, roomGeometry) {
+    if (roomSpriteMouseEvent != null && roomSpriteMouseEvent.type === FlashMouseEvent.DOUBLE_CLICK) {
       this.setAnimationState(0);
     }
-    super.mouseEvent(e, t);
+    super.mouseEvent(roomSpriteMouseEvent, roomGeometry);
   }
   useObject() {
     if (this.object != null) {

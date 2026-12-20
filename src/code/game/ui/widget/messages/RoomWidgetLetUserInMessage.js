@@ -5,10 +5,10 @@ var RoomWidgetLetUserInMessage = class RoomWidgetLetUserInMessage extends RoomWi
   static LET_USER_IN = "RWLUIM_LET_USER_IN";
   _userName;
   _canEnter;
-  constructor(e, t) {
+  constructor(userName, canEnter) {
     super(RoomWidgetLetUserInMessage.LET_USER_IN);
-    this._userName = e;
-    this._canEnter = t;
+    this._userName = userName;
+    this._canEnter = canEnter;
   }
   get userName() {
     return this._userName;

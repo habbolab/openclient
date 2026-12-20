@@ -30,20 +30,20 @@ var ConcurrentUsersInfoElementHandler = class ConcurrentUsersInfoElementHandler 
     this._window = null;
     this._disposed = true;
   }
-  initialize(e, t, r, a) {
-    this._widget = a;
-    this._landingView = e;
-    this._window = t;
+  initialize(landingView, window, r, widget) {
+    this._widget = widget;
+    this._landingView = landingView;
+    this._window = window;
     this._localizationKey = r[1] ?? "";
     this._window.findChildByName("users_desc").caption = "${" + this._localizationKey + "}";
-    let s = this._window.findChildByName("badge_image");
+    let childByName = this._window.findChildByName("badge_image");
     let o = r.length > 2 ? (r[2] ?? "ConcurrentUsersReward") : "ConcurrentUsersReward";
-    if (s != null) {
-      s.assetUri = "${image.library.url}album1584/" + o + ".png";
+    if (childByName != null) {
+      childByName.assetUri = "${image.library.url}album1584/" + o + ".png";
     }
     this.updateLocalization();
-    t.procedure = this.onButton;
-    e.communicationManager?.addHabboConnectionMessageEvent(
+    window.procedure = this.onButton;
+    landingView.communicationManager?.addHabboConnectionMessageEvent(
       new ConcurrentUsersGoalProgressMessageEvent((d) => {
         this.onConcurrentUsersGoalProgress(d);
       }),
@@ -113,20 +113,20 @@ var ConcurrentUsersInfoElementHandler = class ConcurrentUsersInfoElementHandler 
         this._window.findChildByName("action_button").visible = false;
         break;
     }
-    let r = this._widget?.getElementByName("bodytext");
-    if (r != null) {
-      r.localizationKey = t;
+    let elementByName = this._widget?.getElementByName("bodytext");
+    if (elementByName != null) {
+      elementByName.localizationKey = t;
     }
-    let a = this._widget?.getElementByName("caption");
-    if (a != null) {
-      a.localizationKey = e;
+    let elementByName2 = this._widget?.getElementByName("caption");
+    if (elementByName2 != null) {
+      elementByName2.localizationKey = e;
     }
   }
-  onConcurrentUsersGoalProgress(e) {
-    let t = e.getParser();
-    this._state = t?.state ?? this._state;
-    this._userCount = t?.userCount ?? this._userCount;
-    this._userCountGoal = t?.userCountGoal ?? this._userCountGoal;
+  onConcurrentUsersGoalProgress(concurrentUsersGoalProgressMessageEvent) {
+    let parser = concurrentUsersGoalProgressMessageEvent.getParser();
+    this._state = parser?.state ?? this._state;
+    this._userCount = parser?.userCount ?? this._userCount;
+    this._userCountGoal = parser?.userCountGoal ?? this._userCountGoal;
     this.updateLocalization();
   }
   onButton = __name((e) => {

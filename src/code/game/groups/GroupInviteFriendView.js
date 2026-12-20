@@ -12,31 +12,36 @@ var GroupInviteFriendView = class {
     this._window = e.clone();
     this.faceBitmap.disposesBitmap = false;
   }
-  initialize(e, t, r) {
-    this._controller = e;
-    this._groupId = t;
+  initialize(controller, groupId, r) {
+    this._controller = controller;
+    this._groupId = groupId;
     this._rcee9042fc6cc1a(r);
     this.profileRegion.addEventListener(WindowMouseEvent.CLICK, this.onProfile);
     this._rf70e53fc7f80f5.addEventListener(WindowMouseEvent.CLICK, this.onInvite);
     this.updateState();
   }
-  _rcee9042fc6cc1a(e) {
-    this._friend = e;
-    this.nameText.text = e.name;
-    if (this._figure !== e.figure || this.faceBitmap.bitmap == null) {
-      this._figure = e.figure;
+  _rcee9042fc6cc1a(friend) {
+    this._friend = friend;
+    this.nameText.text = friend.name;
+    if (this._figure !== friend.figure || this.faceBitmap.bitmap == null) {
+      this._figure = friend.figure;
       this.renderFace();
     }
   }
   renderFace() {
     this.clearFace();
     if (!this._figure) return;
-    let e = this._controller.avatarRenderManager_.createAvatarImage(this._figure, AvatarScaleType.LARGE, null, this);
-    if (e) {
+    let avatarImage = this._controller.avatarRenderManager_.createAvatarImage(
+      this._figure,
+      AvatarScaleType.LARGE,
+      null,
+      this,
+    );
+    if (avatarImage) {
       try {
-        this.faceBitmap.bitmap = HabboFaceFocuser.focusUserFace(e, AvatarSetType.HEAD, 2, 1);
+        this.faceBitmap.bitmap = HabboFaceFocuser.focusUserFace(avatarImage, AvatarSetType.HEAD, 2, 1);
       } finally {
-        e.dispose();
+        avatarImage.dispose();
       }
       this.faceBitmap.invalidate();
     }

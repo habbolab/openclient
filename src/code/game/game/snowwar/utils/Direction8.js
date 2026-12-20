@@ -1,10 +1,10 @@
 var Direction8 = class Direction8 {
-  constructor(e, t, r, a) {
-    this._direction = e;
-    this._stringValue = t;
-    this._unitVectorXcomponent = r;
-    this._unitVectorYcomponent = a;
-    Direction8.ALL_DIRECTIONS[e] = this;
+  constructor(direction, stringValue, unitVectorXcomponent, unitVectorYcomponent) {
+    this._direction = direction;
+    this._stringValue = stringValue;
+    this._unitVectorXcomponent = unitVectorXcomponent;
+    this._unitVectorYcomponent = unitVectorYcomponent;
+    Direction8.ALL_DIRECTIONS[direction] = this;
   }
   static {
     __name(this, "Direction8");

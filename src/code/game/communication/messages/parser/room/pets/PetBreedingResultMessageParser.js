@@ -13,19 +13,19 @@ var PetBreedingResultMessageParser = class {
   flush() {
     return true;
   }
-  parseResultData(e) {
-    let t = e.readInteger();
-    let r = e.readInteger();
-    let a = e.readString();
-    let s = e.readInteger();
-    let o = e.readString();
-    let d = e.readInteger();
-    let c = e.readBoolean();
+  parseResultData(wrapper) {
+    let t = wrapper.readInteger();
+    let r = wrapper.readInteger();
+    let a = wrapper.readString();
+    let s = wrapper.readInteger();
+    let o = wrapper.readString();
+    let d = wrapper.readInteger();
+    let c = wrapper.readBoolean();
     return new PetBreedingResultData(t, r, a, s, o, d, c);
   }
-  parse(e) {
-    this._resultData = this.parseResultData(e);
-    this._otherResultData = this.parseResultData(e);
+  parse(wrapper) {
+    this._resultData = this.parseResultData(wrapper);
+    this._otherResultData = this.parseResultData(wrapper);
     return true;
   }
 };

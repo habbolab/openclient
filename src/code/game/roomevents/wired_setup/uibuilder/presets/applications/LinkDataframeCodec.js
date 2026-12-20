@@ -59,9 +59,9 @@ var LinkDataframeCodec = class {
     return /^-?\d+$/.test(e) && t >= -2147483648 && t <= 2147483647 && t === Math.floor(t);
   }
   static utf8Length(e) {
-    let t = new ByteArray();
-    t.writeUTFBytes(e);
-    return t.length;
+    let byteArray = new ByteArray();
+    byteArray.writeUTFBytes(e);
+    return byteArray.length;
   }
   static storageError(e, t, r) {
     return this.utf8Length(e) > this.MAX_TEXT_BYTES || t.join("|").length > 400 || r.join("|").length > 240

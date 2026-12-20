@@ -7,12 +7,12 @@ var WiredLinkConnection = class {
   _furniId;
   _isBuildersClub;
   _receiveLocal;
-  constructor(e) {
-    this._roomId = e.readInteger();
-    this._roomName = e.readString();
-    this._furniId = e.readInteger();
-    this._isBuildersClub = e.readBoolean();
-    this._receiveLocal = e.readBoolean();
+  constructor(wrapper) {
+    this._roomId = wrapper.readInteger();
+    this._roomName = wrapper.readString();
+    this._furniId = wrapper.readInteger();
+    this._isBuildersClub = wrapper.readBoolean();
+    this._receiveLocal = wrapper.readBoolean();
   }
   get roomId() {
     return this._roomId;

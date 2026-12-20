@@ -1,6 +1,6 @@
 var MyReportStatus = class MyReportStatus {
-  constructor(e) {
-    this._habboHelp = e;
+  constructor(habboHelp) {
+    this._habboHelp = habboHelp;
   }
   static {
     __name(this, "MyReportStatus");
@@ -31,7 +31,7 @@ var MyReportStatus = class MyReportStatus {
   get disposed() {
     return this._disposed;
   }
-  openWindow(e) {
+  openWindow(myCfhReportStatusMessageEvent) {
     this.dispose();
     this._disposed = false;
     this._window = this._habboHelp?.getXmlWindow("my_reports");
@@ -45,7 +45,7 @@ var MyReportStatus = class MyReportStatus {
     this._window.center();
     this._window.procedure = this.windowEventHandler;
     this.createTable();
-    let t = ClassUtils.getParserAs(e, MyCfhReportStatusMessageParser);
+    let t = ClassUtils.getParserAs(myCfhReportStatusMessageEvent, MyCfhReportStatusMessageParser);
     if (t != null) {
       this.setTableObjects(t?.messages ?? null);
     }
@@ -92,9 +92,9 @@ var MyReportStatus = class MyReportStatus {
   localize(e, t) {
     return this._habboHelp?.localization?.getLocalization(e, t ?? e) ?? t ?? e;
   }
-  clickInfoButton(e) {
+  clickInfoButton(reportStatusTableObject) {
     this._infoPinned = !this._infoPinned;
-    this.setFocusRow(this._infoPinned ? e : null);
+    this.setFocusRow(this._infoPinned ? reportStatusTableObject : null);
   }
   windowEventHandler = __name((e, t) => {
     if (!(this._disposed || this._window == null || e.type !== WindowMouseEvent.CLICK || t == null)) {
@@ -108,9 +108,9 @@ var MyReportStatus = class MyReportStatus {
       this.setFocusRow(e);
     }
   }, "onRowHover");
-  setFocusRow(e) {
-    if (e !== this._shownObject) {
-      this._shownObject = e;
+  setFocusRow(shownObject) {
+    if (shownObject !== this._shownObject) {
+      this._shownObject = shownObject;
       if (this._statusInfoBubble != null) {
         this._statusInfoBubble.visible = this._shownObject != null;
         if (this._statusInfoBubble.visible) {
@@ -122,22 +122,22 @@ var MyReportStatus = class MyReportStatus {
   }
   refreshBubbleUI() {
     if (this._shownObject == null) return;
-    let e = this._shownObject.message;
-    let t = e.appealStatus !== CfhReportMessage.APPEAL_STATUS_NONE;
-    let r = t ? e.appealResolutionTime !== -1 : e.closeTime !== -1;
+    let message = this._shownObject.message;
+    let t = message.appealStatus !== CfhReportMessage.APPEAL_STATUS_NONE;
+    let r = t ? message.appealResolutionTime !== -1 : message.closeTime !== -1;
     let a = t
       ? r
-        ? formatReportStatusDate(e.appealResolutionTime)
+        ? formatReportStatusDate(message.appealResolutionTime)
         : "-"
       : r
-        ? formatReportStatusDate(e.closeTime)
+        ? formatReportStatusDate(message.closeTime)
         : "-";
     let s = t ? "report.status.info.appealed" : "report.status.info.reported";
     let o = "";
     if (r) {
-      o = e.sanctioned ? "report.status.info.action" : "report.status.info.no_action";
+      o = message.sanctioned ? "report.status.info.action" : "report.status.info.no_action";
       this.actionDescText.text = this.localize(
-        this.getActionExplanation(e.sanctioned, e.sanctionGivenByAutoModeration, e.appealStatus),
+        this.getActionExplanation(message.sanctioned, message.sanctionGivenByAutoModeration, message.appealStatus),
       );
     } else {
       o = "report.status.info.sanction_pending";
@@ -145,19 +145,23 @@ var MyReportStatus = class MyReportStatus {
     }
     this.actionText.text = this.localize(o);
     this.createdKeyText.text = this.localize(s);
-    this.reportedDateText.text = formatReportStatusDate(t ? e.appealCreationTime : e.creationTime);
+    this.reportedDateText.text = formatReportStatusDate(t ? message.appealCreationTime : message.creationTime);
     this.decisionDateText.text = a;
-    if (e.appealStatus === CfhReportMessage.APPEAL_STATUS_NONE && r && !e.sanctioned) {
+    if (message.appealStatus === CfhReportMessage.APPEAL_STATUS_NONE && r && !message.sanctioned) {
       this.appealButton?.enable();
     } else {
       this.appealButton?.disable();
     }
     if (this.sanctionInfoText != null)
-      if (e.sanctioned) {
-        let c = this._habboHelp?.getProperty("zendesk.url") ?? "";
+      if (message.sanctioned) {
+        let property = this._habboHelp?.getProperty("zendesk.url") ?? "";
         this.sanctionInfoText.text =
-          this._habboHelp?.localization?.getLocalizationWithParams("report.status.info.sanction_help", "", "url", c) ??
-          "";
+          this._habboHelp?.localization?.getLocalizationWithParams(
+            "report.status.info.sanction_help",
+            "",
+            "url",
+            property,
+          ) ?? "";
         this.sanctionInfoText.initializeLinkStyle();
         this.sanctionInfoText.addEventListener(WindowLinkEvent.WINDOW_EVENT_LINK, this.onClickHtmlLink);
       } else this.sanctionInfoText.text = "";
@@ -188,11 +192,11 @@ var MyReportStatus = class MyReportStatus {
   }
   relocateBubbleAndFocus() {
     if (this._tableView == null || this._shownObject == null || this._statusInfoBubble == null) return;
-    let e = this._tableView.getGlobalRowRectangle(this._shownObject);
-    if (e != null) {
+    let globalRowRectangle = this._tableView.getGlobalRowRectangle(this._shownObject);
+    if (globalRowRectangle != null) {
       this._statusInfoBubble.position = new FlashPoint(
-        e.x + e.width - 2,
-        e.y + e.height / 2 - this._statusInfoBubble.height / 2,
+        globalRowRectangle.x + globalRowRectangle.width - 2,
+        globalRowRectangle.y + globalRowRectangle.height / 2 - this._statusInfoBubble.height / 2,
       );
       this._statusInfoBubble.activate();
     }

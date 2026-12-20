@@ -4,22 +4,22 @@ var WeeklyFriendLeaderboardTable = class extends LeaderboardTable {
   }
   _offset = 0;
   _maxOffset = 0;
-  constructor(e) {
-    super(e);
+  constructor(snowWarEngine) {
+    super(snowWarEngine);
   }
   get offset() {
     return this._offset;
   }
-  set offset(e) {
-    if (e >= 0 && e <= this._maxOffset) {
-      this._offset = e;
+  set offset(offset) {
+    if (offset >= 0 && offset <= this._maxOffset) {
+      this._offset = offset;
     }
   }
   get maxOffset() {
     return this._maxOffset;
   }
-  set maxOffset(e) {
-    this._maxOffset = e;
+  set maxOffset(maxOffset) {
+    this._maxOffset = maxOffset;
   }
   getMessageComposer(e, t, r) {
     return new Game2GetWeeklyFriendsLeaderboardComposer(e, this._offset, t, r, this._viewSize, this._windowSize);

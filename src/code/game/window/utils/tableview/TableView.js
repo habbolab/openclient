@@ -1,11 +1,13 @@
 var TableView = class TableView {
-  constructor(e, t, r = false, a = false) {
-    this._parent = t;
+  constructor(windowManagerComponent, parent, r = false, minimalResourcesMode = false) {
+    this._parent = parent;
     this._manageRowViewsDebouncer = new DeBouncer(150, 300, () => {
       this.manageRowViews();
     });
-    this._minimalResourcesMode = a;
-    this._container = e.buildFromXML(e.assets.getAssetByName("table_view_xml")?.content);
+    this._minimalResourcesMode = minimalResourcesMode;
+    this._container = windowManagerComponent.buildFromXML(
+      windowManagerComponent.assets.getAssetByName("table_view_xml")?.content,
+    );
     this._parent.addChild(this._container);
     this._tableTitlerow = this._container.findChildByName("table_titlerow");
     this._splitterWindow = this._container.findChildByName("splitter");
@@ -60,14 +62,14 @@ var TableView = class TableView {
   _forceUpdate = false;
   _minimalResourcesMode = false;
   _resetScrollingNextUpdate = false;
-  initialize(e, t = true, r = true) {
+  initialize(e, hasTitleRow = true, canSelect = true) {
     if (!this._initialized) {
-      this._canSelect = r;
+      this._canSelect = canSelect;
       this._recycledRowViews = [];
       this._rowModels = [];
       this._rowModelsByIdentifier = new Map();
-      this._hasTitleRow = t;
-      if (t) {
+      this._hasTitleRow = hasTitleRow;
+      if (hasTitleRow) {
         this.tableContents.addListItemAt(this._tableTitlerow, 0);
         this.tableContents.addListItemAt(this._splitterWindow, 1);
       } else {
@@ -85,16 +87,16 @@ var TableView = class TableView {
       return;
     }
     this._ignoreListeners = true;
-    let r = this._rowModels.length;
+    let length = this._rowModels.length;
     let a = false;
     let s = new Set();
     let o = [];
     for (let f of e) {
-      let l = this.getRowForObject(f);
-      if (l != null) {
-        l.update(f);
-        s.add(l);
-        o.push(l);
+      let rowForObject = this.getRowForObject(f);
+      if (rowForObject != null) {
+        rowForObject.update(f);
+        s.add(rowForObject);
+        o.push(rowForObject);
       } else {
         o.push(null);
       }
@@ -120,16 +122,16 @@ var TableView = class TableView {
         f.dispose();
       }
     this._rowModelsByIdentifier = new Map();
-    for (let f = 0; f < e.length; f += 1) {
-      let l = e[f];
-      let b = o[f];
+    for (let i = 0; i < e.length; i += 1) {
+      let l = e[i];
+      let b = o[i];
       if (b == null) {
-        b = new TableRowModel(l, f);
-        o[f] = b;
+        b = new TableRowModel(l, i);
+        o[i] = b;
         a = true;
       }
       this._rowModelsByIdentifier.set(l.identifier, b);
-      if (b.i !== f) {
+      if (b.i !== i) {
         a = true;
       }
     }
@@ -140,12 +142,12 @@ var TableView = class TableView {
       if (this._hoveredRow != null && this._rowModels[this._hoveredRow.i] !== this._hoveredRow) {
         this.onHover(null);
       }
-      for (let f = 0; f < this._rowModels.length; f += 1) this._rowModels[f].index = f;
+      for (let i = 0; i < this._rowModels.length; i += 1) this._rowModels[i].index = i;
     }
     if (a || this._resetScrollingNextUpdate) {
       this.manageRowViewsWithDebounce();
     }
-    if (r !== this._rowModels.length) {
+    if (length !== this._rowModels.length) {
       this.itemListAmountChanged();
     }
     if (d) {
@@ -208,10 +210,10 @@ var TableView = class TableView {
       this._container.width = this._parent.width;
       this._tableTitlerow.width = this.rowWidth;
       this._splitterWindow.width = this.rowWidth;
-      for (let e = 0; e < this._tableTitlerow.numListItems; e += 1) {
-        let t = this._tableTitlerow.getListItemAt(e);
+      for (let i = 0; i < this._tableTitlerow.numListItems; i += 1) {
+        let t = this._tableTitlerow.getListItemAt(i);
         if (t != null) {
-          t.width = this.getCellWidth(this._columns[e].id);
+          t.width = this.getCellWidth(this._columns[i].id);
         }
       }
       for (let e of this._rowModels) e.view?.updateWidth();
@@ -221,28 +223,32 @@ var TableView = class TableView {
     for (let t of this._columns) if (t.id === e) return t;
     return null;
   }
-  getIndexOfObject(e) {
-    return e == null ? -1 : (this.getRowForObject(e)?.i ?? -1);
+  getIndexOfObject(tableObject) {
+    return tableObject == null ? -1 : (this.getRowForObject(tableObject)?.i ?? -1);
   }
   getObjectByIndex(e) {
     return e < 0 || e >= this._rowModels.length ? null : (this._rowModels[e]?.object ?? null);
   }
-  trySelect(e, t = false) {
+  trySelect(tableObject, t = false) {
     if (t) {
-      this._onRowClickedCallback?.(e);
+      this._onRowClickedCallback?.(tableObject);
     }
-    if (!this._canSelect || (this._selectedRow != null && e != null && this._selectedRow.object === e)) return;
+    if (
+      !this._canSelect ||
+      (this._selectedRow != null && tableObject != null && this._selectedRow.object === tableObject)
+    )
+      return;
     let r = false;
     if (this._selectedRow != null) {
       this._selectedRow.selected = false;
       this._selectedRow = null;
       r = true;
     }
-    if (e != null) {
-      let a = this.getRowForObject(e);
-      if (a != null) {
-        a.selected = true;
-        this._selectedRow = a;
+    if (tableObject != null) {
+      let rowForObject = this.getRowForObject(tableObject);
+      if (rowForObject != null) {
+        rowForObject.selected = true;
+        this._selectedRow = rowForObject;
         r = true;
       }
     }
@@ -250,19 +256,19 @@ var TableView = class TableView {
       this._onRowSelectedCallback?.(this._selectedRow?.object ?? null);
     }
   }
-  onHover(e) {
-    if (this._hoveredRow != null && e != null && this._hoveredRow.object === e) return;
+  onHover(tableObject) {
+    if (this._hoveredRow != null && tableObject != null && this._hoveredRow.object === tableObject) return;
     let t = false;
     if (this._hoveredRow != null) {
       this._hoveredRow.hovered = false;
       this._hoveredRow = null;
       t = true;
     }
-    if (e != null) {
-      let r = this.getRowForObject(e);
-      if (r != null) {
-        r.hovered = true;
-        this._hoveredRow = r;
+    if (tableObject != null) {
+      let rowForObject = this.getRowForObject(tableObject);
+      if (rowForObject != null) {
+        rowForObject.hovered = true;
+        this._hoveredRow = rowForObject;
         t = true;
       }
     }
@@ -270,12 +276,12 @@ var TableView = class TableView {
       this._onRowHoverCallback?.(this._hoveredRow?.object ?? null);
     }
   }
-  getGlobalRowRectangle(e) {
-    let t = this.getRowForObject(e);
-    if (t?.view == null) return null;
-    let r = new FlashRectangle();
-    t.view.container.getGlobalRectangle(r);
-    return r;
+  getGlobalRowRectangle(tableObject) {
+    let rowForObject = this.getRowForObject(tableObject);
+    if (rowForObject?.view == null) return null;
+    let flashRectangle = new FlashRectangle();
+    rowForObject.view.container.getGlobalRectangle(flashRectangle);
+    return flashRectangle;
   }
   get selected() {
     return this._selectedRow?.object ?? null;
@@ -283,8 +289,8 @@ var TableView = class TableView {
   get size() {
     return this._rowModels.length;
   }
-  onEnterNewCellValue(e, t, r) {
-    this._onCellEditCallback?.(t, r, e);
+  onEnterNewCellValue(e, tableObject, r) {
+    this._onCellEditCallback?.(tableObject, r, e);
   }
   get rowWidth() {
     return this.tableContents.width - (this._scrollBarVisible ? TableView.SCROLLBAR_OFFSET : 0);
@@ -301,17 +307,17 @@ var TableView = class TableView {
   get cellTemplate() {
     return this._cellTemplate;
   }
-  set onRowSelectedCallback(e) {
-    this._onRowSelectedCallback = e;
+  set onRowSelectedCallback(onRowSelectedCallback) {
+    this._onRowSelectedCallback = onRowSelectedCallback;
   }
-  set onRowClickedCallback(e) {
-    this._onRowClickedCallback = e;
+  set onRowClickedCallback(onRowClickedCallback) {
+    this._onRowClickedCallback = onRowClickedCallback;
   }
-  set onRowHoveredCallback(e) {
-    this._onRowHoverCallback = e;
+  set onRowHoveredCallback(onRowHoverCallback) {
+    this._onRowHoverCallback = onRowHoverCallback;
   }
-  set onCellEditCallback(e) {
-    this._onCellEditCallback = e;
+  set onCellEditCallback(onCellEditCallback) {
+    this._onCellEditCallback = onCellEditCallback;
   }
   get rowCount() {
     return this._rowModels.length;
@@ -368,9 +374,9 @@ var TableView = class TableView {
       this.manageRowViewsWithDebounce();
     }
   }, "onScrolled");
-  initializeColumns(e) {
-    this._columns = e;
-    for (let t of e) {
+  initializeColumns(columns) {
+    this._columns = columns;
+    for (let t of columns) {
       let r = this._titleCellTemplate.clone();
       r.text = t.columnName;
       r.width = this.getCellWidth(t.id);
@@ -386,21 +392,21 @@ var TableView = class TableView {
     }
     let t = this.tableItems.getListItemAt(0);
     let r = this.tableItems.getListItemAt(this.tableItems.numListItems - 1);
-    let a = this.visibleRangeFirstIndex;
-    let s = this.visibleRangeLastIndex;
-    let o = this._rowTemplate.height;
+    let visibleRangeFirstIndex = this.visibleRangeFirstIndex;
+    let visibleRangeLastIndex = this.visibleRangeLastIndex;
+    let height = this._rowTemplate.height;
     let d = [];
     if (t != null) {
       d.push(t);
     }
-    let c = a * o;
-    let f = Math.max(0, this._rowModels.length - 1 - s) * o;
+    let c = visibleRangeFirstIndex * height;
+    let f = Math.max(0, this._rowModels.length - 1 - visibleRangeLastIndex) * height;
     let l =
       this._forceUpdate ||
       (this._rowModels.length < TableView.SKIP_SCROLL_RESIZE && (c !== (t?.height ?? 0) || f !== (r?.height ?? 0)));
     if (l && e) return true;
     for (let b of this._rowModels)
-      if (this.shouldBeVisible(b, a, s)) {
+      if (this.shouldBeVisible(b, visibleRangeFirstIndex, visibleRangeLastIndex)) {
         if (b.view == null) {
           if (!e) {
             b.view = this.createOrReuseTableRowView(b);
@@ -430,9 +436,9 @@ var TableView = class TableView {
     this._ignoreListeners = true;
     if (l) {
       this.tableItems.autoArrangeItems = false;
-      let b = this.tableItems.scrollableRegion.height;
+      let height = this.tableItems.scrollableRegion.height;
       let _ = this.tableItems.visibleRegion.y;
-      let u = this.tableItems.scrollV;
+      let scrollV = this.tableItems.scrollV;
       this.tableItems.removeListItems();
       if (t != null) {
         t.height = c;
@@ -446,7 +452,7 @@ var TableView = class TableView {
         this.tableItems.addListItem(m);
         p += m.height;
       }
-      if (p !== b) {
+      if (p !== height) {
         if (p > this.tableItems.height) {
           this.tableItems.scrollV = _ / (p - this.tableItems.height);
         } else {
@@ -456,7 +462,7 @@ var TableView = class TableView {
           this.tableItems.scrollV = 0;
         }
       } else {
-        this.tableItems.scrollV = u;
+        this.tableItems.scrollV = scrollV;
       }
       this.tableItems.autoArrangeItems = true;
       this.onScrollBarVisibilityMayHaveChanged();
@@ -464,22 +470,22 @@ var TableView = class TableView {
     this._ignoreListeners = false;
     return l;
   }, "manageRowViews");
-  shouldBeVisible(e, t, r) {
-    return e.i >= t && e.i <= r;
+  shouldBeVisible(tableRowModel, t, r) {
+    return tableRowModel.i >= t && tableRowModel.i <= r;
   }
   get visibleRangeFirstIndex() {
-    let e = this._rowTemplate.height;
+    let height = this._rowTemplate.height;
     let r = this.tableItems.visibleRegion.y;
-    let a = Math.trunc(r / e);
-    let s = Math.min(a - 1, this._rowModels.length - this.tableItems.height / e);
+    let a = Math.trunc(r / height);
+    let s = Math.min(a - 1, this._rowModels.length - this.tableItems.height / height);
     s -= this.scrollBuffer + (s % this.lazyChunking);
     return Math.max(0, s);
   }
   get visibleRangeLastIndex() {
-    let e = this._rowTemplate.height;
-    let t = this.tableItems.visibleRegion;
-    let r = t.y + t.height;
-    let a = Math.trunc(r / e);
+    let height = this._rowTemplate.height;
+    let visibleRegion = this.tableItems.visibleRegion;
+    let r = visibleRegion.y + visibleRegion.height;
+    let a = Math.trunc(r / height);
     let s = Math.min(a + 1, this._rowModels.length - 1);
     s += this.scrollBuffer + this.lazyChunking - (s % this.lazyChunking);
     return s;
@@ -490,18 +496,18 @@ var TableView = class TableView {
   get scrollBuffer() {
     return this._minimalResourcesMode ? TableView.SCROLL_BUFFER : TableView.SCROLL_BUFFER_MINIMAL;
   }
-  recycleRowView(e) {
-    e.recycle();
-    this._recycledRowViews.push(e);
+  recycleRowView(tableRowView) {
+    tableRowView.recycle();
+    this._recycledRowViews.push(tableRowView);
   }
-  createOrReuseTableRowView(e) {
+  createOrReuseTableRowView(tableRowModel) {
     let t;
     if (this._recycledRowViews.length > 0) {
       t = this._recycledRowViews.pop();
-      t.reuse(e);
+      t.reuse(tableRowModel);
       t.updateWidth();
     } else {
-      t = new TableRowView(this, e);
+      t = new TableRowView(this, tableRowModel);
     }
     return t;
   }
@@ -510,14 +516,14 @@ var TableView = class TableView {
     this.updateEmptyText();
   }
   onScrollBarVisibilityMayHaveChanged() {
-    let e = this._scrollBarVisible;
+    let scrollBarVisible = this._scrollBarVisible;
     this._scrollBarVisible = this.tableItems.isScrollBarVisible;
-    if (e !== this._scrollBarVisible) {
+    if (scrollBarVisible !== this._scrollBarVisible) {
       this.resizeHorizontally();
     }
   }
-  getRowForObject(e) {
-    return this._rowModelsByIdentifier.get(e.identifier) ?? null;
+  getRowForObject(tableObject) {
+    return this._rowModelsByIdentifier.get(tableObject.identifier) ?? null;
   }
   get border() {
     return this._container.findChildByName("table_border");

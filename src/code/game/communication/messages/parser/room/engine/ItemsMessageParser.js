@@ -18,16 +18,16 @@ var ItemsMessageParser = class {
     }
     return t;
   }
-  parse(e) {
-    if (!e) return false;
+  parse(wrapper) {
+    if (!wrapper) return false;
     this._items = [];
-    let t = new HabboMap();
-    let r = e.readInteger();
-    for (let s = 0; s < r; s++) t.add(e.readInteger(), e.readString());
-    let a = e.readInteger();
-    for (let s = 0; s < a; s++) {
-      let o = ItemDataParser.parseItemData(e);
-      o.ownerName = t.getValue(o.ownerId) ?? "";
+    let habboMap = new HabboMap();
+    let count = wrapper.readInteger();
+    for (let i = 0; i < count; i++) habboMap.add(wrapper.readInteger(), wrapper.readString());
+    let count2 = wrapper.readInteger();
+    for (let i = 0; i < count2; i++) {
+      let o = ItemDataParser.parseItemData(wrapper);
+      o.ownerName = habboMap.getValue(o.ownerId) ?? "";
       this._items.push(o);
     }
     return true;

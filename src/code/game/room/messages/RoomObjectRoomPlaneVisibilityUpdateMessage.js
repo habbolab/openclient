@@ -1,8 +1,8 @@
 var RoomObjectRoomPlaneVisibilityUpdateMessage = class extends RoomObjectUpdateMessage {
-  constructor(t, r) {
+  constructor(type, visible) {
     super(null, null);
-    this._type = t;
-    this._visible = r;
+    this._type = type;
+    this._visible = visible;
   }
   static {
     __name(this, "RoomObjectRoomPlaneVisibilityUpdateMessage");

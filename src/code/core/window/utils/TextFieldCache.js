@@ -24,62 +24,62 @@ var TextFieldCache = class TextFieldCache {
     TextFieldCache._instance = null;
     this._disposed = true;
   }
-  static getTextFieldByStyle(e) {
-    if (e == null) {
-      e = TextStyleManager.getStyle(TextStyleManager.REGULAR);
+  static getTextFieldByStyle(textStyle) {
+    if (textStyle == null) {
+      textStyle = TextStyleManager.getStyle(TextStyleManager.REGULAR);
     }
-    if (e == null) return new TextField();
-    let t = this._textFieldCache.getValue(e.name) ?? null;
+    if (textStyle == null) return new TextField();
+    let t = this._textFieldCache.getValue(textStyle.name) ?? null;
     if (t != null) return t;
     t = new TextField();
     let r = t.defaultTextFormat.clone();
-    r.font = e.fontFamily;
-    r.size = e.fontSize;
-    r.color = e.color;
-    r.bold = e.fontWeight === FontStyleName.BOLD ? true : null;
-    r.italic = e.fontStyle === FontStyleName.ITALIC ? true : null;
-    r.underline = e.textDecoration === TextStyle.UNDERLINE ? true : null;
-    r.indent = e.textIndent;
-    r.leading = e.leading;
-    r.kerning = e.kerning;
-    r.letterSpacing = e.letterSpacing;
-    t.antiAliasType = e.antiAliasType === ___i.NORMAL ? ___i.NORMAL : ___i.ADVANCED;
+    r.font = textStyle.fontFamily;
+    r.size = textStyle.fontSize;
+    r.color = textStyle.color;
+    r.bold = textStyle.fontWeight === FontStyleName.BOLD ? true : null;
+    r.italic = textStyle.fontStyle === FontStyleName.ITALIC ? true : null;
+    r.underline = textStyle.textDecoration === TextStyle.UNDERLINE ? true : null;
+    r.indent = textStyle.textIndent;
+    r.leading = textStyle.leading;
+    r.kerning = textStyle.kerning;
+    r.letterSpacing = textStyle.letterSpacing;
+    t.antiAliasType = textStyle.antiAliasType === ___i.NORMAL ? ___i.NORMAL : ___i.ADVANCED;
     t.gridFitType = GridFitType.PIXEL;
-    t.sharpness = e.sharpness ? Number(e.sharpness) : 0;
-    t.thickness = e.thickness ? Number(e.thickness) : 0;
-    if (!e.fontWeight) {
+    t.sharpness = textStyle.sharpness ? Number(textStyle.sharpness) : 0;
+    t.thickness = textStyle.thickness ? Number(textStyle.thickness) : 0;
+    if (!textStyle.fontWeight) {
       r.bold = false;
     }
-    if (!e.fontStyle) {
+    if (!textStyle.fontStyle) {
       r.italic = false;
     }
-    if (!e.textDecoration) {
+    if (!textStyle.textDecoration) {
       r.underline = false;
     }
-    if (!e.textIndent) {
+    if (!textStyle.textIndent) {
       r.indent = 0;
     }
-    if (!e.leading) {
+    if (!textStyle.leading) {
       r.leading = 0;
     }
-    if (!e.kerning) {
+    if (!textStyle.kerning) {
       r.kerning = false;
     }
-    if (!e.letterSpacing) {
+    if (!textStyle.letterSpacing) {
       r.letterSpacing = 0;
     }
-    if (!e.antiAliasType) {
+    if (!textStyle.antiAliasType) {
       t.antiAliasType = ___i.ADVANCED;
     }
     t.autoSize = TextFieldAutoSize.LEFT;
     t.setTextFormat(r);
     t.embedFonts = r.font != null ? FontEnum.isEmbeddedFont(r.font) : false;
     t.defaultTextFormat = r;
-    this._textFieldCache.setProperty(e.name, t);
+    this._textFieldCache.setProperty(textStyle.name, t);
     return t;
   }
   static getTextFieldByStyleName(e) {
-    let t = TextStyleManager.getStyle(e);
-    return t == null ? null : this.getTextFieldByStyle(t);
+    let style = TextStyleManager.getStyle(e);
+    return style == null ? null : this.getTextFieldByStyle(style);
   }
 };

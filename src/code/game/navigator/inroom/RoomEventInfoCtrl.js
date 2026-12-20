@@ -1,6 +1,6 @@
 var RoomEventInfoCtrl = class RoomEventInfoCtrl {
-  constructor(e) {
-    this._navigator = e;
+  constructor(navigator) {
+    this._navigator = navigator;
   }
   static {
     __name(this, "RoomEventInfoCtrl");
@@ -12,8 +12,8 @@ var RoomEventInfoCtrl = class RoomEventInfoCtrl {
   get disposed() {
     return this._navigator == null;
   }
-  set expanded(e) {
-    this._expanded = e;
+  set expanded(expanded) {
+    this._expanded = expanded;
   }
   dispose() {
     this.detachExtension();
@@ -22,25 +22,28 @@ var RoomEventInfoCtrl = class RoomEventInfoCtrl {
     this._window = null;
   }
   refresh() {
-    let e = this._navigator?.toolbar?.extensionView;
-    if (!this._navigator || !e || !this.enabled) return;
+    let extensionView = this._navigator?.toolbar?.extensionView;
+    if (!this._navigator || !extensionView || !this.enabled) return;
     let t = this._navigator.data.roomEventData != null;
-    let r = this._navigator.data.currentRoomId;
-    let a = this._navigator.roomSessionManager.getSession(r);
-    if (a == null) return;
-    let s = this._navigator.data.currentRoomOwner;
-    let o = a.roomControllerLevel;
-    let d = s || this._navigator.data.eventMod || o === RoomControllerLevelEnum.ROOM_CONTROLLER;
-    let c = d || o === RoomControllerLevelEnum.GUILD_ADMIN;
+    let currentRoomId = this._navigator.data.currentRoomId;
+    let session = this._navigator.roomSessionManager.getSession(currentRoomId);
+    if (session == null) return;
+    let currentRoomOwner = this._navigator.data.currentRoomOwner;
+    let roomControllerLevel = session.roomControllerLevel;
+    let d =
+      currentRoomOwner ||
+      this._navigator.data.eventMod ||
+      roomControllerLevel === RoomControllerLevelEnum.ROOM_CONTROLLER;
+    let c = d || roomControllerLevel === RoomControllerLevelEnum.GUILD_ADMIN;
     if (!t && !c) {
       this.detachExtension();
       return;
     }
     this.prepareWindow();
     if (this._window == null) return;
-    let f = this._expanded && t && s;
+    let f = this._expanded && t && currentRoomOwner;
     this._window.findChildByName("event_bg_owner").visible = f;
-    let l = this._expanded && t && !s;
+    let l = this._expanded && t && !currentRoomOwner;
     this._window.findChildByName("event_bg_visitor").visible = l;
     let b = !this._expanded || !t;
     this._window.findChildByName("event_bg_contracted").visible = b;
@@ -60,15 +63,15 @@ var RoomEventInfoCtrl = class RoomEventInfoCtrl {
       this._window.findChildByName("header_txt").caption = this._navigator.data.roomEventData.eventName;
       this._window.findChildByName("desc_txt").caption = this._navigator.data.roomEventData.eventDescription;
     }
-    if (this._extensionView !== e) {
+    if (this._extensionView !== extensionView) {
       this.detachExtension();
     }
-    if (!e.hasExtension(RoomEventInfoCtrl.TOOLBAR_EXTENSION_ID)) {
-      e.attachExtension(RoomEventInfoCtrl.TOOLBAR_EXTENSION_ID, this._window, -1, [
+    if (!extensionView.hasExtension(RoomEventInfoCtrl.TOOLBAR_EXTENSION_ID)) {
+      extensionView.attachExtension(RoomEventInfoCtrl.TOOLBAR_EXTENSION_ID, this._window, -1, [
         "next_quest_timer",
         "quest_tracker",
       ]);
-      this._extensionView = e;
+      this._extensionView = extensionView;
     }
     this._window.x = 0;
     this._window.y = 0;
@@ -93,13 +96,13 @@ var RoomEventInfoCtrl = class RoomEventInfoCtrl {
     return !!this._navigator?.getBoolean("eventinfo.enabled") && e;
   }
   canExtend() {
-    let e = this._navigator?.data.roomEventData ?? null;
-    if (e == null) return false;
+    let roomEventData = this._navigator?.data.roomEventData ?? null;
+    if (roomEventData == null) return false;
     if (!this._navigator?.getBoolean("roomad.limit_total_time")) return true;
     let t = Date.now();
-    let r = this._navigator.getInteger("room_ad.duration.minutes", 120);
-    let a = this._navigator.getInteger("room_ad.maximum_total_time.minutes", 10080);
-    return e.expirationDate.getTime() + r * 60 * 1e3 < t + a * 60 * 1e3;
+    let integer = this._navigator.getInteger("room_ad.duration.minutes", 120);
+    let integer2 = this._navigator.getInteger("room_ad.maximum_total_time.minutes", 10080);
+    return roomEventData.expirationDate.getTime() + integer * 60 * 1e3 < t + integer2 * 60 * 1e3;
   }
   onGetEventClick = __name((e) => {
     if (this._navigator != null) {
@@ -129,7 +132,12 @@ var RoomEventInfoCtrl = class RoomEventInfoCtrl {
   }, "onModify");
   onExtend = __name((e, t) => {
     if (e.type !== WindowMouseEvent.CLICK || this._navigator?.data.roomEventData == null) return;
-    let r = this._navigator.data.roomEventData;
-    this._navigator.openCatalogRoomAdsExtendPage(r.eventName, r.eventDescription, r.expirationDate, r.categoryId);
+    let roomEventData = this._navigator.data.roomEventData;
+    this._navigator.openCatalogRoomAdsExtendPage(
+      roomEventData.eventName,
+      roomEventData.eventDescription,
+      roomEventData.expirationDate,
+      roomEventData.categoryId,
+    );
   }, "onExtend");
 };

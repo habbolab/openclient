@@ -94,8 +94,8 @@ var VariableFxVisualizationSettingsPreset = class VariableFxVisualizationSetting
   _iconDropdown;
   _iconAlignmentDropdown;
   _namedSelectors;
-  setupPreset(e) {
-    this._messageListener = e;
+  setupPreset(messageListener) {
+    this._messageListener = messageListener;
     this._styleDropdown = this._presetManager.createHierarchicalDropdownPreset(this.onDropdownChange);
     this._previewPreset = this._presetManager.createVariableFxPreview();
     this._previewBlock = this._presetManager.createVariableFxPreviewPreset(
@@ -143,13 +143,16 @@ var VariableFxVisualizationSettingsPreset = class VariableFxVisualizationSetting
     ];
     this._settingsContainer = this._presetManager.createSimpleListView(true, this._namedSelectors);
     this._settingsContainer.spacing = this._presetWiredStyle.genericVerticalSpacing;
-    let t = new TextParam(TextParam.MODE_MULTILINE, true);
-    t.textColor = this._presetWiredStyle.softTextColor;
-    this._borderContainer = this._presetManager.createText("${wiredfurni.params.variablefx.visualization}", t);
-    let r = this._presetManager.createSimpleListView(true, [this._borderContainer, this._settingsContainer]);
-    r.spacing = this._presetWiredStyle.genericVerticalSpacing;
+    let textParam = new TextParam(TextParam.MODE_MULTILINE, true);
+    textParam.textColor = this._presetWiredStyle.softTextColor;
+    this._borderContainer = this._presetManager.createText("${wiredfurni.params.variablefx.visualization}", textParam);
+    let simpleListView = this._presetManager.createSimpleListView(true, [
+      this._borderContainer,
+      this._settingsContainer,
+    ]);
+    simpleListView.spacing = this._presetWiredStyle.genericVerticalSpacing;
     this._settingsBox = this._presetManager.createPaddedContainerPreset(
-      r,
+      simpleListView,
       6,
       5,
       6,
@@ -159,86 +162,87 @@ var VariableFxVisualizationSettingsPreset = class VariableFxVisualizationSetting
     this._content = this._presetManager.createSimpleListView(true, [this._previewBlock, this._settingsBox]);
     this._content.spacing = this._presetWiredStyle.genericVerticalSpacing;
     this._sectionContent = this._presetManager.createSurroundingBorderContainerPreset(this._content, 5, 5, 5, 5);
-    let a = new SectionParam();
-    a.headerOptionLeft = this._styleDropdown;
-    a.titleYOffset = this._presetWiredStyle.namedDropdownOffset;
+    let sectionParam = new SectionParam();
+    sectionParam.headerOptionLeft = this._styleDropdown;
+    sectionParam.titleYOffset = this._presetWiredStyle.namedDropdownOffset;
     this._section = this._presetManager.createSection(
       "${wiredfurni.params.variablefx.visualization.style}",
       this._sectionContent,
-      a,
+      sectionParam,
     );
   }
-  init(e) {
-    this._state = e;
-    this._styleDropdown.setOptions(this.styleOptions(VariableFxEditorMetadata.getCategory(e.categoryId)));
-    if (VariableFxEditorMetadata.categoryUsesIconSelector(e.categoryId)) {
+  init(state) {
+    this._state = state;
+    this._styleDropdown.setOptions(this.styleOptions(VariableFxEditorMetadata.getCategory(state.categoryId)));
+    if (VariableFxEditorMetadata.categoryUsesIconSelector(state.categoryId)) {
       this._iconSelector.setOptions(this.iconOptions());
       this._iconSelector.select(
-        VariableFxVisualizationSettingsPreset.CAMPAIGN_ICONS_ENABLED_KEY.includes(e.icon) ? e.icon : "",
+        VariableFxVisualizationSettingsPreset.CAMPAIGN_ICONS_ENABLED_KEY.includes(state.icon) ? state.icon : "",
       );
     }
-    this._previewPreset.init(e);
+    this._previewPreset.init(state);
     this.refreshForStyle();
     this.refreshPreview();
   }
-  applyToState(e) {
-    e.styleId = Number(this._styleDropdown.value) | 0;
+  applyToState(variableFxEditorState) {
+    variableFxEditorState.styleId = Number(this._styleDropdown.value) | 0;
     if (this._visualizationLabel.visible && !this._visualizationLabel.disabled) {
-      e.colorId = this._visualizationLabel.selectedId;
+      variableFxEditorState.colorId = this._visualizationLabel.selectedId;
     }
     if (this._widthDropdown.visible && !this._widthDropdown.disabled) {
-      e.widthId = this._widthDropdown.selectedId;
+      variableFxEditorState.widthId = this._widthDropdown.selectedId;
     }
     if (this._rendererDropdown.visible && !this._rendererDropdown.disabled) {
-      e.rendererId = this._rendererDropdown.selectedId;
+      variableFxEditorState.rendererId = this._rendererDropdown.selectedId;
     }
     if (this._subRendererDropdown.visible && !this._subRendererDropdown.disabled) {
-      e.subRendererId = this._subRendererDropdown.selectedId;
+      variableFxEditorState.subRendererId = this._subRendererDropdown.selectedId;
     }
     if (this._segmentsDropdown.visible) {
-      e.segments = this._segmentsDropdown.disabled ? 0 : this._segmentsDropdown.selectedId;
+      variableFxEditorState.segments = this._segmentsDropdown.disabled ? 0 : this._segmentsDropdown.selectedId;
     }
-    e.icon = this._iconDropdown.visible && !this._iconDropdown.disabled ? this._iconSelector.value : "";
+    variableFxEditorState.icon =
+      this._iconDropdown.visible && !this._iconDropdown.disabled ? this._iconSelector.value : "";
     if (this._iconAlignmentDropdown.visible && !this._iconAlignmentDropdown.disabled) {
-      e.iconAlignment = this._iconAlignmentDropdown.selectedId;
+      variableFxEditorState.iconAlignment = this._iconAlignmentDropdown.selectedId;
     }
   }
   refreshForStyle() {
-    let e = this._state;
-    let t = e.currentStyle();
+    let state = this._state;
+    let t = state.currentStyle();
     this._refreshing = true;
-    this._styleDropdown.select(String(e.styleId));
-    this._visualizationLabel.reinit(this.colorOptionVectorWithDefault(t.colorOptions, t.defaultColor), e.colorId);
-    this._widthDropdown.reinit(this.optionVectorWithDefault(t.widthOptions, t.defaultWidth), e.widthId);
-    this._rendererDropdown.reinit(this.optionVectorWithDefault(t.rendererOptions, t.defaultRenderer), e.rendererId);
-    let r = VariableFxEditorMetadata.getSubRendererOptions(t);
+    this._styleDropdown.select(String(state.styleId));
+    this._visualizationLabel.reinit(this.colorOptionVectorWithDefault(t.colorOptions, t.defaultColor), state.colorId);
+    this._widthDropdown.reinit(this.optionVectorWithDefault(t.widthOptions, t.defaultWidth), state.widthId);
+    this._rendererDropdown.reinit(this.optionVectorWithDefault(t.rendererOptions, t.defaultRenderer), state.rendererId);
+    let subRendererOptions = VariableFxEditorMetadata.getSubRendererOptions(t);
     this._subRendererDropdown.reinit(
-      r.length > 0 ? this.optionVector(r) : this.notApplicableOptions(),
-      r.length > 0 ? e.subRendererId : -1,
+      subRendererOptions.length > 0 ? this.optionVector(subRendererOptions) : this.notApplicableOptions(),
+      subRendererOptions.length > 0 ? state.subRendererId : -1,
     );
     this._iconAlignmentDropdown.reinit(
       t.supportsIcon ? this.iconAlignmentOptions() : this.notApplicableOptions(),
-      t.supportsIcon ? e.iconAlignment : -1,
+      t.supportsIcon ? state.iconAlignment : -1,
     );
     let a =
-      e.categoryId === VariableFxIdResolver.CATEGORY_LEVELLING_PROGRESS_ID &&
-      e.rendererId === VariableFxRendererType.LEVEL_WITH_PROGRESS_ID
-        ? e.subRendererId
-        : e.rendererId;
+      state.categoryId === VariableFxIdResolver.CATEGORY_LEVELLING_PROGRESS_ID &&
+      state.rendererId === VariableFxRendererType.LEVEL_WITH_PROGRESS_ID
+        ? state.subRendererId
+        : state.rendererId;
     let s = VariableFxEditorMetadata.rendererSupportsSegments(a);
-    let o = s && e.segments > 0;
-    this._segmentsDropdown.reinit(s ? this.segmentsOptions() : this.notApplicableOptions(), s ? e.segments : -1);
-    this._visualizationLabel.visible = VariableFxEditorMetadata.categoryUsesColorSelector(e.categoryId);
-    this._widthDropdown.visible = VariableFxEditorMetadata.categoryUsesWidthSelector(e.categoryId);
-    this._rendererDropdown.visible = VariableFxEditorMetadata.categoryUsesRendererSelector(e.categoryId);
-    this._subRendererDropdown.visible = VariableFxEditorMetadata.categoryUsesSubRendererSelector(e.categoryId);
-    this._segmentsDropdown.visible = VariableFxEditorMetadata.categoryUsesSegmentsSelector(e.categoryId);
-    this._iconDropdown.visible = VariableFxEditorMetadata.categoryUsesIconSelector(e.categoryId);
+    let o = s && state.segments > 0;
+    this._segmentsDropdown.reinit(s ? this.segmentsOptions() : this.notApplicableOptions(), s ? state.segments : -1);
+    this._visualizationLabel.visible = VariableFxEditorMetadata.categoryUsesColorSelector(state.categoryId);
+    this._widthDropdown.visible = VariableFxEditorMetadata.categoryUsesWidthSelector(state.categoryId);
+    this._rendererDropdown.visible = VariableFxEditorMetadata.categoryUsesRendererSelector(state.categoryId);
+    this._subRendererDropdown.visible = VariableFxEditorMetadata.categoryUsesSubRendererSelector(state.categoryId);
+    this._segmentsDropdown.visible = VariableFxEditorMetadata.categoryUsesSegmentsSelector(state.categoryId);
+    this._iconDropdown.visible = VariableFxEditorMetadata.categoryUsesIconSelector(state.categoryId);
     this._iconAlignmentDropdown.visible = this._iconDropdown.visible;
     this._visualizationLabel.disabled = !this.selectorHasEditableOptions(t.colorOptions, t.defaultColor.id);
     this._widthDropdown.disabled = !this.selectorHasEditableOptions(t.widthOptions, t.defaultWidth.id) || o;
     this._rendererDropdown.disabled = !this.selectorHasEditableOptions(t.rendererOptions, t.defaultRenderer.id);
-    this._subRendererDropdown.disabled = !this.selectorHasEditableOptions(r, e.subRendererId);
+    this._subRendererDropdown.disabled = !this.selectorHasEditableOptions(subRendererOptions, state.subRendererId);
     this._segmentsDropdown.disabled = !s;
     this._iconDropdown.disabled = !t.supportsIcon;
     this._iconAlignmentDropdown.disabled = !t.supportsIcon;
@@ -279,23 +283,23 @@ var VariableFxVisualizationSettingsPreset = class VariableFxVisualizationSetting
     }
     this._settingsContainer.resize();
   }
-  static maxVisibleNameWidth(e, t) {
-    return e.visible && e instanceof NamedDropdownPreset ? Math.max(t, e.nameWidth) : t;
+  static maxVisibleNameWidth(e, wiredUIPreset) {
+    return e.visible && e instanceof NamedDropdownPreset ? Math.max(wiredUIPreset, e.nameWidth) : wiredUIPreset;
   }
-  static applyVisibleNameWidth(e, t) {
-    if (e.visible && e instanceof NamedDropdownPreset) {
-      e.nameWidth = t;
+  static applyVisibleNameWidth(wiredUIPreset, t) {
+    if (wiredUIPreset.visible && wiredUIPreset instanceof NamedDropdownPreset) {
+      wiredUIPreset.nameWidth = t;
     }
   }
   styleOptions(e) {
     let t = [];
-    let r = new Map();
+    let map = new Map();
     for (let a of e.styles) {
-      let s = a.extra.getValue("icon");
+      let value = a.extra.getValue("icon");
       this.iconDisplayString(
         t,
-        r,
-        typeof s == "string" ? s : "",
+        map,
+        typeof value == "string" ? value : "",
         new HierarchicalDropdownOption(this.localized(a.localizationKey), String(a.id)),
       );
     }
@@ -304,8 +308,8 @@ var VariableFxVisualizationSettingsPreset = class VariableFxVisualizationSetting
   optionVectorWithDefault(e, t) {
     return this.optionVector(e.length > 0 ? e : [t]);
   }
-  colorOptionVectorWithDefault(e, t) {
-    return this.colorOptionVector(e.length > 0 ? e : [t]);
+  colorOptionVectorWithDefault(e, variableFxOption) {
+    return this.colorOptionVector(e.length > 0 ? e : [variableFxOption]);
   }
   selectorHasEditableOptions(e, t) {
     return e.length > 1 && t !== VariableFxVisualizationSettingsPreset.NOT_APPLICABLE_OPTION_ID;
@@ -319,16 +323,21 @@ var VariableFxVisualizationSettingsPreset = class VariableFxVisualizationSetting
   colorOptionVector(e) {
     return e.map((t) => new ExpandableDropdownOption(t.id, this.colorDisplayString(t)));
   }
-  colorDisplayString(e) {
+  colorDisplayString(variableFxOption) {
     let t = null;
-    if (this.isDynamicColor(e)) {
+    if (this.isDynamicColor(variableFxOption)) {
       t = VariableFxVisualizationSettingsPreset.DYNAMIC_COLOR_PREFIX_KEY;
     } else {
-      if (this.isMetallicColor(e) && this._state.categoryId !== VariableFxIdResolver.CATEGORY_NUMBER_DISPLAY_ID) {
+      if (
+        this.isMetallicColor(variableFxOption) &&
+        this._state.categoryId !== VariableFxIdResolver.CATEGORY_NUMBER_DISPLAY_ID
+      ) {
         t = VariableFxVisualizationSettingsPreset.METALLIC_COLOR_PREFIX_KEY;
       }
     }
-    return t == null ? this.localized(e.key) : this.localized(t) + " " + this.localized(e.key);
+    return t == null
+      ? this.localized(variableFxOption.key)
+      : this.localized(t) + " " + this.localized(variableFxOption.key);
   }
   localized(e) {
     return this.localizations.getLocalization(e, e);
@@ -345,25 +354,25 @@ var VariableFxVisualizationSettingsPreset = class VariableFxVisualizationSetting
   }
   segmentsOptions() {
     let e = [new ExpandableDropdownOption(0, "${wiredfurni.params.variablefx.visualization.segments.not_specified}")];
-    for (let t = 1; t <= 100; t++) e.push(new ExpandableDropdownOption(t, String(t)));
+    for (let i = 1; i <= 100; i++) e.push(new ExpandableDropdownOption(i, String(i)));
     return e;
   }
   iconOptions() {
     let e = [];
-    let t = new Map();
+    let map = new Map();
     for (let r of VariableFxVisualizationSettingsPreset.CAMPAIGN_ICONS_ENABLED_KEY) {
       let a = this.localized(VariableFxVisualizationSettingsPreset.ICON_LOCALIZATION_PREFIX + (r || "none"));
-      this.iconDisplayString(e, t, r, new HierarchicalDropdownOption(a, r));
+      this.iconDisplayString(e, map, r, new HierarchicalDropdownOption(a, r));
     }
     return e;
   }
   iconDisplayString(e, t, r, a) {
-    let s = r.indexOf(".");
-    if (s < 0) {
+    let index = r.indexOf(".");
+    if (index < 0) {
       e.push(a);
       return;
     }
-    let o = r.substring(0, s);
+    let o = r.substring(0, index);
     let d = t.get(o);
     if (d == null) {
       d = new HierarchicalDropdownOption(

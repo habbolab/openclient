@@ -1,9 +1,9 @@
 var TraxSequencer = class TraxSequencer {
-  constructor(e, t, r, a) {
-    this._songId = e;
-    this._traxData = t;
-    this._samplesById = r;
-    this._events = a;
+  constructor(songId, traxData, samplesById, events) {
+    this._songId = songId;
+    this._traxData = traxData;
+    this._samplesById = samplesById;
+    this._events = events;
   }
   static {
     __name(this, "TraxSequencer");
@@ -42,8 +42,8 @@ var TraxSequencer = class TraxSequencer {
   get ready() {
     return this._ready;
   }
-  set ready(e) {
-    this._ready = e;
+  set ready(ready) {
+    this._ready = ready;
   }
   get finished() {
     return this._isFinished;
@@ -63,8 +63,8 @@ var TraxSequencer = class TraxSequencer {
   get traxData() {
     return this._traxData;
   }
-  set volume(e) {
-    this._volume = e;
+  set volume(volume) {
+    this._volume = volume;
     if (this._soundChannel != null) {
       this._soundChannel.soundTransform = new SoundTransform(this._volume);
     }
@@ -98,28 +98,28 @@ var TraxSequencer = class TraxSequencer {
     if (this._channelSequences == null) return false;
     let e = Date.now();
     for (let t of this._traxData.channels) {
-      let r = new HabboMap();
+      let habboMap = new HabboMap();
       let a = 0;
       let s = 0;
-      for (let o = 0; o < t.itemCount; o++) {
-        let d = t.getItem(o);
-        let c = d == null ? null : this._samplesById.getValue(d.id);
-        if (c == null || d == null) return false;
+      for (let i = 0; i < t.itemCount; i++) {
+        let item = t.getItem(i);
+        let c = item == null ? null : this._samplesById.getValue(item.id);
+        if (c == null || item == null) return false;
         c.setUsageFromSong(this._songId, e);
-        let f = this.getSampleBars(c.length);
-        let l = Math.floor(d.length / f);
-        for (let b = 0; b < l; b++) {
-          if (d.id !== 0) {
-            r.add(a, c);
+        let sampleBars = this.getSampleBars(c.length);
+        let l = Math.floor(item.length / sampleBars);
+        for (let j = 0; j < l; j++) {
+          if (item.id !== 0) {
+            habboMap.add(a, c);
           }
-          s += f;
+          s += sampleBars;
           a = s * TraxSequencer.LEGACY_SAMPLES_PER_BAR;
         }
         if (this._lengthSamples < a) {
           this._lengthSamples = a;
         }
       }
-      this._channelSequences.push(r);
+      this._channelSequences.push(habboMap);
     }
     this._prepared = true;
     return true;
@@ -128,37 +128,37 @@ var TraxSequencer = class TraxSequencer {
     if (this._channelSequences == null) return false;
     let e = Date.now();
     for (let t of this._traxData.channels) {
-      let r = new HabboMap();
+      let habboMap = new HabboMap();
       let a = 0;
       let s = 0;
       let o = false;
-      for (let d = 0; d < t.itemCount; d++) {
-        let c = t.getItem(d);
-        let f = c == null ? null : this._samplesById.getValue(c.id);
-        if (f == null || c == null) return false;
+      for (let i = 0; i < t.itemCount; i++) {
+        let item = t.getItem(i);
+        let f = item == null ? null : this._samplesById.getValue(item.id);
+        if (f == null || item == null) return false;
         f.setUsageFromSong(this._songId, e);
         let l = s;
         let b = a;
-        let _ = this.getSampleBars(f.length);
-        let u = c.length;
-        for (; l < s + u;) {
-          if (c.id !== 0 || o) {
-            r.add(b, f);
+        let sampleBars = this.getSampleBars(f.length);
+        let length = item.length;
+        for (; l < s + length;) {
+          if (item.id !== 0 || o) {
+            habboMap.add(b, f);
             o = false;
           }
-          l += _;
+          l += sampleBars;
           b = l * TraxSequencer.LEGACY_SAMPLES_PER_BAR;
-          if (l > s + u) {
+          if (l > s + length) {
             o = true;
           }
         }
-        s += c.length;
+        s += item.length;
         a = s * TraxSequencer.LEGACY_SAMPLES_PER_BAR;
         if (this._lengthSamples < a) {
           this._lengthSamples = a;
         }
       }
-      this._channelSequences.push(r);
+      this._channelSequences.push(habboMap);
     }
     this._prepared = true;
     return true;
@@ -188,12 +188,12 @@ var TraxSequencer = class TraxSequencer {
         true)
       : false;
   }
-  render(e) {
+  render(sampleDataEvent) {
     if (!this.prepare()) return false;
-    let t = this._positionSamples;
+    let positionSamples = this._positionSamples;
     let r = this.renderSamples();
-    for (r.bytes.position = 0; r.bytes.bytesAvailable >= 4;) e.data.writeFloat(r.bytes.readFloat());
-    this._positionSamples = t;
+    for (r.bytes.position = 0; r.bytes.bytesAvailable >= 4;) sampleDataEvent.data.writeFloat(r.bytes.readFloat());
+    this._positionSamples = positionSamples;
     return true;
   }
   stop() {
@@ -220,10 +220,10 @@ var TraxSequencer = class TraxSequencer {
   collectChannelSequences() {
     return (this._channelSequences ?? []).map((e) => {
       let t = [];
-      for (let r = 0; r < e.length; r++) {
-        let a = e.getWithIndex(r);
-        if (a != null) {
-          t.push({ start: e.getKey(r) ?? 0, sample: a });
+      for (let i = 0; i < e.length; i++) {
+        let withIndex = e.getWithIndex(i);
+        if (withIndex != null) {
+          t.push({ start: e.getKey(i) ?? 0, sample: withIndex });
         }
       }
       return t;
@@ -231,13 +231,13 @@ var TraxSequencer = class TraxSequencer {
   }
   createWorkletOptions() {
     let e = [];
-    let t = new Map();
+    let map = new Map();
     let r = this.collectChannelSequences().map((a) =>
       a.map(({ start: s, sample: o }) => {
-        let d = t.get(o);
+        let d = map.get(o);
         if (d == null) {
           d = e.length;
-          t.set(o, d);
+          map.set(o, d);
           e.push(o.snapshot());
         }
         return [s, d];
@@ -254,12 +254,12 @@ var TraxSequencer = class TraxSequencer {
     };
   }
   renderSamples() {
-    let e = new ByteArray();
+    let byteArray = new ByteArray();
     let t =
       this._playLengthSamples > 0
         ? Math.min(this._lengthSamples, this._positionSamples + this._playLengthSamples)
         : this._lengthSamples;
-    let r = new TraxMixer(
+    let traxMixer = new TraxMixer(
       this.collectChannelSequences(),
       this._lengthSamples,
       this._positionSamples,
@@ -267,15 +267,15 @@ var TraxSequencer = class TraxSequencer {
       this._fadeInLengthSamples,
       this._fadeOutLengthSamples,
     );
-    let a = new Float32Array(TraxMixer.BUFFER_LENGTH);
+    let float32Array = new Float32Array(TraxMixer.BUFFER_LENGTH);
     let s;
-    for (; (s = r.read(a, false)) > 0;)
-      for (let o = 0; o < s; o++) {
-        e.writeFloat(a[o]);
-        e.writeFloat(a[o]);
+    for (; (s = traxMixer.read(float32Array, false)) > 0;)
+      for (let j = 0; j < s; j++) {
+        byteArray.writeFloat(float32Array[j]);
+        byteArray.writeFloat(float32Array[j]);
       }
-    e.position = 0;
-    return { bytes: e, samples: Math.max(0, t - this._positionSamples) };
+    byteArray.position = 0;
+    return { bytes: byteArray, samples: Math.max(0, t - this._positionSamples) };
   }
   onSoundComplete = __name((e) => {
     if (!this._isFinished) {

@@ -10,11 +10,11 @@ var initSpritesheetClass = __esm(() => {
     static {
       __name(this, "_Spritesheet");
     }
-    constructor(e, t) {
+    constructor(e, data) {
       this.linkedSheets = [];
       let r = e;
       if (e?.source instanceof TextureSourceRef) {
-        r = { texture: e, data: t };
+        r = { texture: e, data };
       }
       let { texture: a, data: s, cachePrefix: o = "" } = r;
       this.cachePrefix = o;
@@ -36,8 +36,8 @@ var initSpritesheetClass = __esm(() => {
       this._callback = null;
     }
     parse() {
-      return new Promise((e) => {
-        this._callback = e;
+      return new Promise((callback) => {
+        this._callback = callback;
         this._batchIndex = 0;
         if (this._frameKeys.length <= Spritesheet.BATCH_SIZE) {
           this._processFrames(0);
@@ -59,39 +59,39 @@ var initSpritesheetClass = __esm(() => {
       for (; r - e < a && r < this._frameKeys.length;) {
         let s = this._frameKeys[r];
         let o = this._frames[s];
-        let d = o.frame;
-        if (d) {
+        let frame = o.frame;
+        if (frame) {
           let c = null;
           let f = null;
           let l = o.trimmed !== false && o.sourceSize ? o.sourceSize : o.frame;
-          let b = new Rectangle(0, 0, Math.floor(l.w) / this.resolution, Math.floor(l.h) / this.resolution);
+          let rectangle = new Rectangle(0, 0, Math.floor(l.w) / this.resolution, Math.floor(l.h) / this.resolution);
           if (o.rotated) {
             c = new Rectangle(
-              Math.floor(d.x) / this.resolution,
-              Math.floor(d.y) / this.resolution,
-              Math.floor(d.h) / this.resolution,
-              Math.floor(d.w) / this.resolution,
+              Math.floor(frame.x) / this.resolution,
+              Math.floor(frame.y) / this.resolution,
+              Math.floor(frame.h) / this.resolution,
+              Math.floor(frame.w) / this.resolution,
             );
           } else {
             c = new Rectangle(
-              Math.floor(d.x) / this.resolution,
-              Math.floor(d.y) / this.resolution,
-              Math.floor(d.w) / this.resolution,
-              Math.floor(d.h) / this.resolution,
+              Math.floor(frame.x) / this.resolution,
+              Math.floor(frame.y) / this.resolution,
+              Math.floor(frame.w) / this.resolution,
+              Math.floor(frame.h) / this.resolution,
             );
           }
           if (o.trimmed !== false && o.spriteSourceSize) {
             f = new Rectangle(
               Math.floor(o.spriteSourceSize.x) / this.resolution,
               Math.floor(o.spriteSourceSize.y) / this.resolution,
-              Math.floor(d.w) / this.resolution,
-              Math.floor(d.h) / this.resolution,
+              Math.floor(frame.w) / this.resolution,
+              Math.floor(frame.h) / this.resolution,
             );
           }
           this.textures[s] = new Texture({
             source: this.textureSource,
             frame: c,
-            orig: b,
+            orig: rectangle,
             trim: f,
             rotate: o.rotated ? 2 : 0,
             defaultAnchor: o.anchor,
@@ -103,20 +103,20 @@ var initSpritesheetClass = __esm(() => {
       }
     }
     _processAnimations() {
-      let e = this.data.animations || {};
-      for (let t in e) {
+      let animations = this.data.animations || {};
+      for (let t in animations) {
         this.animations[t] = [];
-        for (let r = 0; r < e[t].length; r++) {
-          let a = e[t][r];
+        for (let i = 0; i < animations[t].length; i++) {
+          let a = animations[t][i];
           this.animations[t].push(this.textures[a]);
         }
       }
     }
     _parseComplete() {
-      let e = this._callback;
+      let callback = this._callback;
       this._callback = null;
       this._batchIndex = 0;
-      e.call(this, this.textures);
+      callback.call(this, this.textures);
     }
     _nextBatch() {
       this._processFrames(this._batchIndex * Spritesheet.BATCH_SIZE);

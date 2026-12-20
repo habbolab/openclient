@@ -2,8 +2,8 @@ var FlatControllerAddedEvent = class extends CoreMessageEvent {
   static {
     __name(this, "FlatControllerAddedEvent");
   }
-  constructor(e) {
-    super(e, FlatControllerAddedMessageParser);
+  constructor(callback) {
+    super(callback, FlatControllerAddedMessageParser);
   }
   getParser() {
     return this._parser;

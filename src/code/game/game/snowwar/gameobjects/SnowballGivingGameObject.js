@@ -5,12 +5,12 @@ var SnowballGivingGameObject = class extends SnowWarGameObject {
   _fuseObjectId;
   _snowballCount;
   _currentTile;
-  constructor(e, t, r, a) {
+  constructor(e, snowballCount, currentTile, fuseObjectId) {
     super(e, false);
     this._active = true;
-    this._snowballCount = t;
-    this._currentTile = r;
-    this._fuseObjectId = a;
+    this._snowballCount = snowballCount;
+    this._currentTile = currentTile;
+    this._fuseObjectId = fuseObjectId;
   }
   dispose() {
     super.dispose();
@@ -31,7 +31,7 @@ var SnowballGivingGameObject = class extends SnowWarGameObject {
   get snowballCount() {
     return this._snowballCount;
   }
-  subturn(e) {}
+  subturn(synchronizedGameStage) {}
   pickupSnowballs(e) {
     if (this._snowballCount < e) {
       e = this._snowballCount;
@@ -40,6 +40,6 @@ var SnowballGivingGameObject = class extends SnowWarGameObject {
     this.onSnowballPickup();
     return e;
   }
-  onSnowBallHit(e, t) {}
+  onSnowBallHit(snowWarGameStage, snowBallGameObject) {}
   onSnowballPickup() {}
 };

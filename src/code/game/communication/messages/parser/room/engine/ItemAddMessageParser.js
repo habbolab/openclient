@@ -4,17 +4,19 @@ var ItemAddMessageParser = class {
   }
   _item = null;
   get data() {
-    let e = this._item;
-    if (e) {
-      e.setReadOnly();
+    let item = this._item;
+    if (item) {
+      item.setReadOnly();
     }
-    return e;
+    return item;
   }
   flush() {
     this._item = null;
     return true;
   }
-  parse(e) {
-    return e ? ((this._item = ItemDataParser.parseItemData(e)), (this._item.ownerName = e.readString()), true) : false;
+  parse(wrapper) {
+    return wrapper
+      ? ((this._item = ItemDataParser.parseItemData(wrapper)), (this._item.ownerName = wrapper.readString()), true)
+      : false;
   }
 };

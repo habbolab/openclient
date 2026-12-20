@@ -5,50 +5,50 @@ var HabboLandingView = class extends AbstractView {
   _landingViewLayout = null;
   _isInitialized = false;
   _toolbarExtraMarginEnabled = false;
-  constructor(e, t, r) {
-    super(e, t, r);
+  constructor(e, t, assetLibraryCollection) {
+    super(e, t, assetLibraryCollection);
   }
   get dependencies() {
     return super.dependencies.concat([
-      new ComponentDependency(new IIDHabboCommunicationManager(), (e) => {
-        this._communicationManager = e;
+      new ComponentDependency(new IIDHabboCommunicationManager(), (communicationManager) => {
+        this._communicationManager = communicationManager;
       }),
-      new ComponentDependency(new IIDHabboRoomSessionManager(), (e) => {
-        this._roomSessionManager = e;
+      new ComponentDependency(new IIDHabboRoomSessionManager(), (roomSessionManager) => {
+        this._roomSessionManager = roomSessionManager;
       }),
-      new ComponentDependency(new IIDHabboCatalog(), (e) => {
-        this._catalog = e;
+      new ComponentDependency(new IIDHabboCatalog(), (catalog) => {
+        this._catalog = catalog;
       }),
-      new ComponentDependency(new IIDHabboHelp(), (e) => {
-        this._habboHelp = e;
+      new ComponentDependency(new IIDHabboHelp(), (habboHelp) => {
+        this._habboHelp = habboHelp;
       }),
-      new ComponentDependency(new IIDHabboAvatarEditor(), (e) => {
-        this._avatarEditor = e;
+      new ComponentDependency(new IIDHabboAvatarEditor(), (avatarEditor) => {
+        this._avatarEditor = avatarEditor;
       }),
       new ComponentDependency(
         new IIDAvatarRenderManager(),
-        (e) => {
-          this._avatarRenderManager = e;
+        (avatarRenderManager) => {
+          this._avatarRenderManager = avatarRenderManager;
         },
         true,
         [
           {
             type: AvatarRenderEvent.AVATAR_RENDER_READY,
-            callback: __name((e) => this.onAvatarRendererReady(e), "callback"),
+            callback: __name((event) => this.onAvatarRendererReady(event), "callback"),
           },
         ],
       ),
-      new ComponentDependency(new IIDHabboQuestEngine(), (e) => {
-        this._questEngine = e;
+      new ComponentDependency(new IIDHabboQuestEngine(), (questEngine) => {
+        this._questEngine = questEngine;
       }),
-      new ComponentDependency(new IIDHabboNavigator(), (e) => {
-        this._navigator = e;
+      new ComponentDependency(new IIDHabboNavigator(), (navigator) => {
+        this._navigator = navigator;
       }),
-      new ComponentDependency(new IIDRoomEngine(), (e) => {
-        this._roomEngine = e;
+      new ComponentDependency(new IIDRoomEngine(), (roomEngine) => {
+        this._roomEngine = roomEngine;
       }),
-      new ComponentDependency(new IIDHabboToolbar(), (e) => {
-        this._toolbar = e;
+      new ComponentDependency(new IIDHabboToolbar(), (toolbar) => {
+        this._toolbar = toolbar;
       }),
     ]);
   }
@@ -94,10 +94,12 @@ var HabboLandingView = class extends AbstractView {
   get localizationEvents() {
     return this._localizationManager?.events ?? null;
   }
-  set toolbarExtraMarginEnabled(e) {
-    this._toolbarExtraMarginEnabled = e;
+  set toolbarExtraMarginEnabled(toolbarExtraMarginEnabled) {
+    this._toolbarExtraMarginEnabled = toolbarExtraMarginEnabled;
     if (this._toolbar?.extensionView != null) {
-      this._toolbar.extensionView.extraMargin = e ? HabboToolbarEnum.TOOLBAR_EXTENSION_EXTRA_MARGIN_LANDING_VIEW : 0;
+      this._toolbar.extensionView.extraMargin = toolbarExtraMarginEnabled
+        ? HabboToolbarEnum.TOOLBAR_EXTENSION_EXTRA_MARGIN_LANDING_VIEW
+        : 0;
     }
   }
   get isLandingViewVisible() {
@@ -166,22 +168,27 @@ var HabboLandingView = class extends AbstractView {
     this._landingViewLayout?.activate();
   }
   isOnboardingRequired() {
-    let e = this._communicationManager?.suggestedLoginActions;
+    let suggestedLoginActions = this._communicationManager?.suggestedLoginActions;
     return (
       !this._newUserReceptionFinished &&
-      e != null &&
-      (e.includes(OnBoardingHcFlow.AVATAR_NAME_CHANGE) || e.includes(OnBoardingHcFlow.NEW_ROOM_SELECT))
+      suggestedLoginActions != null &&
+      (suggestedLoginActions.includes(OnBoardingHcFlow.AVATAR_NAME_CHANGE) ||
+        suggestedLoginActions.includes(OnBoardingHcFlow.NEW_ROOM_SELECT))
     );
   }
-  onAvatarRendererReady(e) {
+  onAvatarRendererReady(event) {
     if (!this.isOnboardingRequired()) return;
-    let t = new OnBoardingHcFlow(this._avatarRenderManager, this._localizationManager, this._communicationManager);
-    this._onBoardingFlow = t;
+    let onBoardingHcFlow = new OnBoardingHcFlow(
+      this._avatarRenderManager,
+      this._localizationManager,
+      this._communicationManager,
+    );
+    this._onBoardingFlow = onBoardingHcFlow;
     this._newUserFlowFinishedListener ??= () => this.onNewUserReceptionFinished();
-    t.addEventListener(OnBoardingHcFlow.NEW_USER_FLOW_FINISHED_EVENT, this._newUserFlowFinishedListener);
-    t.setHcVisibility(false);
-    this.context.displayObjectContainer_?.addChild(t);
-    t.init(this._communicationManager?.suggestedLoginActions);
+    onBoardingHcFlow.addEventListener(OnBoardingHcFlow.NEW_USER_FLOW_FINISHED_EVENT, this._newUserFlowFinishedListener);
+    onBoardingHcFlow.setHcVisibility(false);
+    this.context.displayObjectContainer_?.addChild(onBoardingHcFlow);
+    onBoardingHcFlow.init(this._communicationManager?.suggestedLoginActions);
   }
   onNewUserReceptionFinished() {
     this._newUserReceptionFinished = true;
@@ -198,21 +205,21 @@ var HabboLandingView = class extends AbstractView {
   }
   initialize() {
     this._isInitialized = true;
-    let e = this._windowManager?.getDesktop(0);
-    let t = e?.getChildByName("hotel_view_welcome_window") ?? null;
-    if (e != null && t != null) {
-      e.removeChild(t);
-      t.dispose();
+    let desktop = this._windowManager?.getDesktop(0);
+    let childByName = desktop?.getChildByName("hotel_view_welcome_window") ?? null;
+    if (desktop != null && childByName != null) {
+      desktop.removeChild(childByName);
+      childByName.dispose();
     }
     if (this.newIdentity && this.getBoolean("landing.view.new_identity_override_enabled")) {
       let r = this.getProperty("landing.view.new_identity_widgets").split(",");
-      for (let a = 1; a <= 6; a++) {
-        let s = `landing.view.dynamic.slot.${a}.`;
-        if (a === 1 || a === 6) {
+      for (let i = 1; i <= 6; i++) {
+        let s = `landing.view.dynamic.slot.${i}.`;
+        if (i === 1 || i === 6) {
           this.setProperty(s + "widget", "");
         } else {
           this.setProperty(s + "widget", "widgetcontainer");
-          this.setProperty(s + "conf", `2001-01-01 00:00,${r[a - 2] ?? ""}`);
+          this.setProperty(s + "conf", `2001-01-01 00:00,${r[i - 2] ?? ""}`);
         }
       }
       this.setProperty("landing.view.dynamic.leftPaneWidth", "400");
@@ -230,23 +237,23 @@ var HabboLandingView = class extends AbstractView {
     return this.getInteger("landing.view.dynamic.rightPaneWidth", 250);
   }
   static positionAfterAndStretch(e, t, r) {
-    let a = e.findChildByName(t);
-    let s = e.findChildByName(r);
-    if (a == null || s == null) return;
-    let o = s.x;
-    s.x = a.x + a.width + 5;
-    s.width += o - s.x;
+    let childByName = e.findChildByName(t);
+    let childByName2 = e.findChildByName(r);
+    if (childByName == null || childByName2 == null) return;
+    let o = childByName2.x;
+    childByName2.x = childByName.x + childByName.width + 5;
+    childByName2.width += o - childByName2.x;
   }
-  send(e) {
-    this._communicationManager?.connection.send(e);
+  send(messageComposer) {
+    this._communicationManager?.connection.send(messageComposer);
   }
   requestCurrentTimingCode(e) {
     this.send(new GetCurrentTimingCodeMessageComposer(e));
   }
   getXmlWindow(e, t = 1) {
-    let r = this.assets.getAssetByName(`${e}_xml`);
-    let s = r?.content ?? r?.content ?? null;
-    return s == null || this._windowManager == null ? null : this._windowManager.buildFromXML(s, t);
+    let assetByName = this.assets.getAssetByName(`${e}_xml`);
+    let content = assetByName?.content ?? assetByName?.content ?? null;
+    return content == null || this._windowManager == null ? null : this._windowManager.buildFromXML(content, t);
   }
   goToRoom(e = null) {
     let t = e ?? this.getProperty("landing.view.roomcategory");
@@ -254,8 +261,10 @@ var HabboLandingView = class extends AbstractView {
       this.send(new ForwardToARandomPromotedRoomMessageComposer(t));
     }
   }
-  getProductData(e, t) {
-    return this._sessionDataManager?.loadProductData(t) ? this._sessionDataManager.getProductData(e) : null;
+  getProductData(e, unknownIHabboSessionProduct1) {
+    return this._sessionDataManager?.loadProductData(unknownIHabboSessionProduct1)
+      ? this._sessionDataManager.getProductData(e)
+      : null;
   }
   requestBadge(e) {
     this.send(new RequestABadgeComposer(e));
@@ -266,8 +275,8 @@ var HabboLandingView = class extends AbstractView {
   tryInitialize() {
     try {
       this.initialize();
-    } catch (e) {
-      this.context.error("Landing view initialization failed.", false, 0, e);
+    } catch (error) {
+      this.context.error("Landing view initialization failed.", false, 0, error);
     }
   }
   onCatalogInvisiblePageVisited = __name((e) => {
@@ -275,8 +284,8 @@ var HabboLandingView = class extends AbstractView {
       this.activate();
     }
   }, "onCatalogInvisiblePageVisited");
-  onNavigatorSettings(e) {
-    if ((e.getParser()?.roomIdToEnter ?? 0) <= 0) {
+  onNavigatorSettings(navigatorSettingsEvent) {
+    if ((navigatorSettingsEvent.getParser()?.roomIdToEnter ?? 0) <= 0) {
       this.tryInitialize();
     }
   }

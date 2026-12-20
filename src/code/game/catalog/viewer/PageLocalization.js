@@ -1,7 +1,7 @@
 var PageLocalization = class PageLocalization {
-  constructor(e, t) {
-    this._images = e;
-    this._texts = t;
+  constructor(images, texts) {
+    this._images = images;
+    this._texts = texts;
   }
   static {
     __name(this, "PageLocalization");

@@ -1,7 +1,7 @@
 var RoomWidgetFloodControlEvent = class RoomWidgetFloodControlEvent extends RoomWidgetUpdateEvent {
-  constructor(t) {
+  constructor(seconds) {
     super(RoomWidgetFloodControlEvent.FLOOD_CONTROL, false, false);
-    this.seconds = t;
+    this.seconds = seconds;
   }
   static {
     __name(this, "RoomWidgetFloodControlEvent");

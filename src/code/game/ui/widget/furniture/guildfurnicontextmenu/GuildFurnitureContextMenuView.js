@@ -1,8 +1,8 @@
 var GuildFurnitureContextMenuView = class extends FurnitureContextInfoView {
-  constructor(t, r, a) {
-    super(t);
-    this._groupsManager = r;
-    this._windowManager = a;
+  constructor(unknownIHabboUiWidgetContextmenu1, groupsManager, windowManager) {
+    super(unknownIHabboUiWidgetContextmenu1);
+    this._groupsManager = groupsManager;
+    this._windowManager = windowManager;
     this._fadeAfterDelay = false;
   }
   static {
@@ -24,8 +24,12 @@ var GuildFurnitureContextMenuView = class extends FurnitureContextInfoView {
       return;
     }
     if (this._window == null) {
-      let r = this._widget.assets.getAssetByName("guild_furni_menu")?.content ?? null;
-      if (r == null || ((this._window = this._widget.windowManager.buildFromXML(r, 0)), this._window == null)) return;
+      let content = this._widget.assets.getAssetByName("guild_furni_menu")?.content ?? null;
+      if (
+        content == null ||
+        ((this._window = this._widget.windowManager.buildFromXML(content, 0)), this._window == null)
+      )
+        return;
       this._window.addEventListener(WindowMouseEvent.OVER, this.onMouseHoverEvent);
       this._window.addEventListener(WindowMouseEvent.OUT, this.onMouseHoverEvent);
       this._window.findChildByName("minimize")?.addEventListener(WindowMouseEvent.CLICK, this.onMinimize);
@@ -36,13 +40,13 @@ var GuildFurnitureContextMenuView = class extends FurnitureContextInfoView {
     if (this._buttons != null) {
       this._buttons.procedure = this.buttonEventProcBound;
     }
-    let t = this._window.findChildByName("profile_link");
-    if (t != null) {
-      t.procedure = this.buttonEventProcBound;
-      t.toolTipCaption =
+    let childByName = this._window.findChildByName("profile_link");
+    if (childByName != null) {
+      childByName.procedure = this.buttonEventProcBound;
+      childByName.toolTipCaption =
         this.widget?.localizations?.getLocalization("infostand.profile.link.tooltip", "Click to view profile") ??
         "Click to view profile";
-      t.toolTipDelay = 100;
+      childByName.toolTipDelay = 100;
     }
     this._window.findChildByName("name").caption = this._title;
     this._window.visible = false;
@@ -59,12 +63,12 @@ var GuildFurnitureContextMenuView = class extends FurnitureContextInfoView {
       this._buttons.visible = true;
     }
   }
-  buttonEventProc(t, r) {
+  buttonEventProc(windowEvent, windowModel) {
     if (this.disposed || this._window?.disposed !== false) return;
     let a = false;
-    if (t.type === WindowMouseEvent.CLICK) {
-      if (r.name === "button")
-        switch (r.parent?.name) {
+    if (windowEvent.type === WindowMouseEvent.CLICK) {
+      if (windowModel.name === "button")
+        switch (windowModel.parent?.name) {
           case "join":
             this.widget?.handler.sendJoinToGroupMessage(this._guildId);
             this.showButton("join", !this._userIsMember, false);
@@ -77,11 +81,11 @@ var GuildFurnitureContextMenuView = class extends FurnitureContextInfoView {
             break;
           }
         }
-      if (r.name === "profile_link") {
+      if (windowModel.name === "profile_link") {
         this._groupsManager?.openGroupInfo(this._guildId);
       }
       a = true;
-    } else super.buttonEventProc(t, r);
+    } else super.buttonEventProc(windowEvent, windowModel);
     if (a) {
       this._widget?.removeView(this, false);
     }

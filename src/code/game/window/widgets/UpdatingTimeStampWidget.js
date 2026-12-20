@@ -1,7 +1,7 @@
 var UpdatingTimeStampWidget = class UpdatingTimeStampWidget {
-  constructor(e, t) {
-    this._widgetWindow = e;
-    this._windowManager = t;
+  constructor(widgetWindow, windowManager) {
+    this._widgetWindow = widgetWindow;
+    this._windowManager = windowManager;
     this._widgetRoot = this._windowManager?.create(
       "",
       WindowType.WINDOW_TYPE_LABEL,
@@ -23,9 +23,9 @@ var UpdatingTimeStampWidget = class UpdatingTimeStampWidget {
   }
   static TYPE = "updating_timestamp";
   static UPDATE_TIMER = (() => {
-    let e = new Timer(6e4);
-    e.start();
-    return e;
+    let timer = new Timer(6e4);
+    timer.start();
+    return timer;
   })();
   _disposed = false;
   _widgetRoot = null;
@@ -39,9 +39,9 @@ var UpdatingTimeStampWidget = class UpdatingTimeStampWidget {
   }
   set properties(e) {}
   set align(e) {
-    let t = this._widgetRoot;
-    if (t?.defaultTextFormat != null) {
-      t.defaultTextFormat.align = e;
+    let widgetRoot = this._widgetRoot;
+    if (widgetRoot?.defaultTextFormat != null) {
+      widgetRoot.defaultTextFormat.align = e;
     }
   }
   dispose() {
@@ -66,8 +66,8 @@ var UpdatingTimeStampWidget = class UpdatingTimeStampWidget {
   get timeStamp() {
     return this._timeStamp;
   }
-  set timeStamp(e) {
-    this._timeStamp = e;
+  set timeStamp(timeStamp) {
+    this._timeStamp = timeStamp;
     this.onTimeStampTimerTick();
   }
   onTimeStampTimerTick = __name((e = null) => {

@@ -11,22 +11,22 @@ var PlaneDrawingData = class {
   _maskAssetFlipHs;
   _maskAssetFlipVs;
   _assetNameColumns = [];
-  constructor(e = null, t = 0, r = false) {
-    this._maskAssetNames = e?.maskAssetNames ?? [];
-    this._maskAssetLocations = e?.maskAssetLocations ?? [];
-    this._maskAssetFlipHs = e?.maskAssetFlipHs ?? [];
-    this._maskAssetFlipVs = e?.maskAssetFlipVs ?? [];
-    this._color = t;
-    this._bottomAligned = r;
+  constructor(planeDrawingData = null, color = 0, bottomAligned = false) {
+    this._maskAssetNames = planeDrawingData?.maskAssetNames ?? [];
+    this._maskAssetLocations = planeDrawingData?.maskAssetLocations ?? [];
+    this._maskAssetFlipHs = planeDrawingData?.maskAssetFlipHs ?? [];
+    this._maskAssetFlipVs = planeDrawingData?.maskAssetFlipVs ?? [];
+    this._color = color;
+    this._bottomAligned = bottomAligned;
   }
-  addMask(e, t, r, a) {
-    this._maskAssetNames.push(e);
-    this._maskAssetLocations.push(t);
-    this._maskAssetFlipHs.push(r);
-    this._maskAssetFlipVs.push(a);
+  addMask(maskAssetName, maskAssetLocation, maskAssetFlipH, maskAssetFlipV) {
+    this._maskAssetNames.push(maskAssetName);
+    this._maskAssetLocations.push(maskAssetLocation);
+    this._maskAssetFlipHs.push(maskAssetFlipH);
+    this._maskAssetFlipVs.push(maskAssetFlipV);
   }
-  addAssetColumn(e) {
-    this._assetNameColumns.push(e);
+  addAssetColumn(assetNameColumn) {
+    this._assetNameColumns.push(assetNameColumn);
   }
   set z(e) {
     this._z = e;
@@ -34,8 +34,8 @@ var PlaneDrawingData = class {
   get z() {
     return this._z;
   }
-  set cornerPoints(e) {
-    this._cornerPoints = e;
+  set cornerPoints(cornerPoints) {
+    this._cornerPoints = cornerPoints;
   }
   get cornerPoints() {
     return this._cornerPoints;

@@ -1,7 +1,7 @@
 var PermanentVariableHolderPreviewer = class PermanentVariableHolderPreviewer {
-  constructor(e, t) {
-    this._container = e;
-    this._controller = t;
+  constructor(container, controller) {
+    this._container = container;
+    this._controller = controller;
     this.clearPreviewer();
     this.previewAvatarRegion.addEventListener(WindowMouseEvent.CLICK, this.onPreviewAvatarClicked);
   }
@@ -23,15 +23,15 @@ var PermanentVariableHolderPreviewer = class PermanentVariableHolderPreviewer {
     this.previewPetWidget.widget.figure = e;
     PermanentVariableHolderPreviewer.centerContainer(this.previewPetWidget);
   }
-  setUserPreview(e, t = -1) {
+  setUserPreview(e, userId = -1) {
     this.clearPreviewer();
     this.previewAvatarWidget.visible = true;
     this.previewAvatarWidget.widget.figure = e;
     PermanentVariableHolderPreviewer.centerContainer(this.previewAvatarWidget);
-    this._userId = t;
-    this.previewAvatarRegion.visible = t !== -1;
+    this._userId = userId;
+    this.previewAvatarRegion.visible = userId !== -1;
   }
-  imageReady(e, t) {}
+  imageReady(e, bitmapData) {}
   imageFailed(e) {}
   dispose() {
     if (!this._disposed) {
@@ -42,9 +42,9 @@ var PermanentVariableHolderPreviewer = class PermanentVariableHolderPreviewer {
       this._disposed = true;
     }
   }
-  static centerContainer(e) {
-    e.x = e.parent.width / 2 - e.width / 2;
-    e.y = e.parent.height / 2 - e.height / 2;
+  static centerContainer(windowModel) {
+    windowModel.x = windowModel.parent.width / 2 - windowModel.width / 2;
+    windowModel.y = windowModel.parent.height / 2 - windowModel.height / 2;
   }
   onPreviewAvatarClicked = __name((e) => {
     this._controller?.send(new GetExtendedProfileMessageComposer(this._userId, true));

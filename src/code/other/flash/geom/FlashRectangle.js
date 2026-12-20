@@ -1,9 +1,9 @@
 var FlashRectangle = class FlashRectangle {
-  constructor(e = 0, t = 0, r = 0, a = 0) {
+  constructor(e = 0, t = 0, width = 0, height = 0) {
     this.x = e;
     this.y = t;
-    this.width = r;
-    this.height = a;
+    this.width = width;
+    this.height = height;
   }
   static {
     __name(this, "Rectangle");

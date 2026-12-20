@@ -3,9 +3,9 @@ var CraftingRecipeMessageParser = class {
     __name(this, "CraftingRecipeMessageParser");
   }
   _ingredients = [];
-  parse(e) {
-    let t = e.readInteger();
-    for (let r = 0; r < t; r++) this._ingredients.push(new OutgoingIngredient(e));
+  parse(wrapper) {
+    let count = wrapper.readInteger();
+    for (let i = 0; i < count; i++) this._ingredients.push(new OutgoingIngredient(wrapper));
     return true;
   }
   flush() {

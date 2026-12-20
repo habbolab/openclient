@@ -8,13 +8,13 @@ var GroupsOverviewListItem = class {
   constructor(e) {
     this._window = e.clone();
   }
-  initialize(e, t) {
-    this._entry = t;
-    this._controller = e;
-    this._ra95c81d45e15ff(t);
-    this.actions.visible = t._reaf86645649809 !== 0;
+  initialize(controller, entry) {
+    this._entry = entry;
+    this._controller = controller;
+    this._ra95c81d45e15ff(entry);
+    this.actions.visible = entry._reaf86645649809 !== 0;
     this._r87a37725906256(true);
-    this._rc89e32e6426729(e._re290057eafffdf || e._r1e2c504e096f51(t._reaf86645649809));
+    this._rc89e32e6426729(controller._re290057eafffdf || controller._r1e2c504e096f51(entry._reaf86645649809));
   }
   _r87a37725906256(e) {
     let t = e ? "addEventListener" : "removeEventListener";
@@ -25,73 +25,74 @@ var GroupsOverviewListItem = class {
     this._r3faeb746e119f2[t](WindowMouseEvent.CLICK, this.onReject);
   }
   _ra95c81d45e15ff(e) {
-    let t = this._entry;
-    let r = this._controller;
-    t.name = e.name;
-    t.description = e.description;
-    t.badgeCode = e.badgeCode;
-    t._r752b05f5bffb75 = e._r752b05f5bffb75;
-    t._re057951240c6b4 = e._re057951240c6b4;
-    t.homeRoomId = e.homeRoomId;
+    let entry = this._entry;
+    let controller = this._controller;
+    entry.name = e.name;
+    entry.description = e.description;
+    entry.badgeCode = e.badgeCode;
+    entry._r752b05f5bffb75 = e._r752b05f5bffb75;
+    entry._re057951240c6b4 = e._re057951240c6b4;
+    entry.homeRoomId = e.homeRoomId;
     this.nameText.text = e.name;
     this.descriptionText.text = e.description;
     this._r8ad9824fe9b632.toolTipCaption = e.name;
     this.badge.groupId = e.groupId;
     this.badge.badgeId = e.badgeCode;
-    this._r752b05f5bffb75.text = r.localization.getLocalizationWithParams(
+    this._r752b05f5bffb75.text = controller.localization.getLocalizationWithParams(
       "groups.members",
       "",
       "count",
       String(e._r752b05f5bffb75),
     );
-    let a = t._reaf86645649809 !== 0;
-    let s = e._re057951240c6b4;
-    this._r89c78c061f86cb.visible = a || s !== HabboGroupSummaryData._r5c80184942f586;
+    let a = entry._reaf86645649809 !== 0;
+    let re057951240c6b4 = e._re057951240c6b4;
+    this._r89c78c061f86cb.visible = a || re057951240c6b4 !== HabboGroupSummaryData._r5c80184942f586;
     this._r86549eb40ac888.caption = this._r89c78c061f86cb.visible
       ? a
         ? "${groups.role.invited}"
-        : "${groups.role." + s + "}"
+        : "${groups.role." + re057951240c6b4 + "}"
       : "";
     this._r89c78c061f86cb.color = a
       ? 4294962643
-      : s === HabboGroupSummaryData._r627d0828d380e7
+      : re057951240c6b4 === HabboGroupSummaryData._r627d0828d380e7
         ? 4294963916
-        : s === HabboGroupSummaryData._rb2edc86f174236
+        : re057951240c6b4 === HabboGroupSummaryData._rb2edc86f174236
           ? 4293061880
-          : s === HabboGroupSummaryData._rb17f201f5a26d3
+          : re057951240c6b4 === HabboGroupSummaryData._rb17f201f5a26d3
             ? 4293127643
             : 4293914600;
-    this._r20b70c9e76bb07.visible = r._r29479b22697430 !== HabboGroupBrowser._r5d98e69577a1e4 && t.homeRoomId > 0;
-    this._r1abc04a4c65e1d.visible = r._r29479b22697430 === HabboGroupBrowser.NEW || a;
+    this._r20b70c9e76bb07.visible =
+      controller._r29479b22697430 !== HabboGroupBrowser._r5d98e69577a1e4 && entry.homeRoomId > 0;
+    this._r1abc04a4c65e1d.visible = controller._r29479b22697430 === HabboGroupBrowser.NEW || a;
     this._r1abc04a4c65e1d.x = a ? 140 : 174;
     this._r1abc04a4c65e1d.width = a ? 198 : 160;
     this._r98e895b27459ef.fontSize = a ? 11 : 12;
     this._r98e895b27459ef.textColor = a ? 6448215 : 5076293;
     this._r1abc04a4c65e1d.toolTipCaption = "";
-    if (r._r29479b22697430 === HabboGroupBrowser.NEW) {
-      this._r98e895b27459ef.text = r.localization.getLocalizationWithParams(
+    if (controller._r29479b22697430 === HabboGroupBrowser.NEW) {
+      this._r98e895b27459ef.text = controller.localization.getLocalizationWithParams(
         "groups.created",
         "",
         "date",
-        t.creationDate,
+        entry.creationDate,
       );
     } else {
       if (a) {
-        if (t._rb2032b854dff7d === 0) {
+        if (entry._rb2032b854dff7d === 0) {
           this._r98e895b27459ef.caption = "${groups.invitation.by_wired}";
         } else {
-          if (t._r1a3bb10bc46251.length) {
-            this._r98e895b27459ef.text = r.localization.getLocalizationWithParams(
+          if (entry._r1a3bb10bc46251.length) {
+            this._r98e895b27459ef.text = controller.localization.getLocalizationWithParams(
               "groups.invitation.by_user",
               "",
               "name",
-              t._r1a3bb10bc46251,
+              entry._r1a3bb10bc46251,
             );
-            this._r1abc04a4c65e1d.toolTipCaption = r.localization.getLocalizationWithParams(
+            this._r1abc04a4c65e1d.toolTipCaption = controller.localization.getLocalizationWithParams(
               "groups.invitation.by_user.tooltip",
               "",
               "name",
-              t._r1a3bb10bc46251,
+              entry._r1a3bb10bc46251,
             );
           } else {
             this._r98e895b27459ef.caption = "${groups.invitation.by_user_unavailable}";

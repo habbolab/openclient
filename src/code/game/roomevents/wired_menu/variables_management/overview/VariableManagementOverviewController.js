@@ -8,10 +8,10 @@ var VariableManagementOverviewController = class extends Component {
   _view = null;
   _page = null;
   _variable = null;
-  constructor(e, t, r = 0, a = null) {
-    super(t, r, a);
-    this._roomEvents = e;
-    this._messageEvents = [new WiredUserVariablesListEvent((s) => this.onGetPage(s))];
+  constructor(roomEvents, t, r = 0, assetLibraryCollection = null) {
+    super(t, r, assetLibraryCollection);
+    this._roomEvents = roomEvents;
+    this._messageEvents = [new WiredUserVariablesListEvent((event) => this.onGetPage(event))];
     for (let s of this._messageEvents) this.addMessageEvent(s);
   }
   get dependencies() {
@@ -20,24 +20,24 @@ var VariableManagementOverviewController = class extends Component {
     return super.dependencies.concat([
       new ComponentDependency(
         new IIDHabboCommunicationManager(),
-        (r) => {
-          this._communicationManager = r;
+        (communicationManager) => {
+          this._communicationManager = communicationManager;
         },
         true,
       ),
-      new ComponentDependency(new IIDSessionDataManager(), (r) => {
-        this._sessionDataManager = r;
+      new ComponentDependency(new IIDSessionDataManager(), (sessionDataManager) => {
+        this._sessionDataManager = sessionDataManager;
       }),
-      new ComponentDependency(new IIDHabboWindowManager(), (r) => {
-        this._windowManager = r;
+      new ComponentDependency(new IIDHabboWindowManager(), (windowManager) => {
+        this._windowManager = windowManager;
       }),
-      new ComponentDependency(new IIDHabboLocalizationManager(), (r) => {
-        this._localizationManager = r;
+      new ComponentDependency(new IIDHabboLocalizationManager(), (localizationManager) => {
+        this._localizationManager = localizationManager;
       }),
       new ComponentDependency(
         new IIDRoomEngine(),
-        (r) => {
-          this._roomEngine = r;
+        (roomEngine) => {
+          this._roomEngine = roomEngine;
         },
         false,
         [{ type: RoomEngineEvent.ROOM_DISPOSED, callback: e }],
@@ -65,17 +65,17 @@ var VariableManagementOverviewController = class extends Component {
   get roomEvents() {
     return this._roomEvents;
   }
-  send(e) {
-    this._communicationManager.connection.send(e);
+  send(messageComposer) {
+    this._communicationManager.connection.send(messageComposer);
   }
-  addMessageEvent(e) {
+  addMessageEvent(messageEvent) {
     if (this._communicationManager != null) {
-      this._communicationManager.addHabboConnectionMessageEvent(e);
+      this._communicationManager.addHabboConnectionMessageEvent(messageEvent);
     }
   }
-  removeMessageEvent(e) {
+  removeMessageEvent(messageEvent) {
     if (this._communicationManager != null) {
-      this._communicationManager.removeHabboConnectionMessageEvent(e);
+      this._communicationManager.removeHabboConnectionMessageEvent(messageEvent);
     }
   }
   dispose() {
@@ -96,19 +96,19 @@ var VariableManagementOverviewController = class extends Component {
       super.dispose();
     }
   }
-  onGetPage(e) {
-    let t = ClassUtils.getParserAs(e, WiredUserVariablesListMessageParser);
+  onGetPage(wiredUserVariablesListEvent) {
+    let t = ClassUtils.getParserAs(wiredUserVariablesListEvent, WiredUserVariablesListMessageParser);
     if (t == null) return;
-    let r = t.page;
-    if (!(r == null || r.amount !== VariableManagementConfig.PAGE_SIZE)) {
-      this._roomEvents.variablesSynchronizer.getAllVariables((a) => this.initializeData(a, r));
+    let page = t.page;
+    if (!(page == null || page.amount !== VariableManagementConfig.PAGE_SIZE)) {
+      this._roomEvents.variablesSynchronizer.getAllVariables((a) => this.initializeData(a, page));
     }
   }
-  initializeData(e, t) {
-    let r = this._roomEvents.variablesSynchronizer.getCachedVariableById(t.variableId);
-    if (r != null) {
-      this._page = t;
-      this._variable = r;
+  initializeData(e, page) {
+    let cachedVariableById = this._roomEvents.variablesSynchronizer.getCachedVariableById(page.variableId);
+    if (cachedVariableById != null) {
+      this._page = page;
+      this._variable = cachedVariableById;
       this.dataIsReady();
     }
   }

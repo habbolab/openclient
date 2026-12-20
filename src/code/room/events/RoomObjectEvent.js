@@ -1,7 +1,7 @@
 var RoomObjectEvent = class extends FlashEvent {
-  constructor(t, r, a = false, s = false) {
+  constructor(t, object, a = false, s = false) {
     super(t, a, s);
-    this._object = r;
+    this._object = object;
   }
   static {
     __name(this, "RoomObjectEvent");

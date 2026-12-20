@@ -1,7 +1,7 @@
 var TopViewSelector = class {
-  constructor(e, t) {
-    this._catalog = e;
-    this._tabContext = t;
+  constructor(catalog, tabContext) {
+    this._catalog = catalog;
+    this._tabContext = tabContext;
     let r = this._tabContext.getTabItemAt(0)?.clone();
     if (r == null) throw new Error("TopViewSelector requires a tab template.");
     this._template = r;
@@ -11,10 +11,10 @@ var TopViewSelector = class {
     __name(this, "TopViewSelector");
   }
   _template;
-  addTabItem(e) {
+  addTabItem(catalogNode) {
     let t = this._template.clone();
-    t.caption = e.localization;
-    t.name = e.pageName;
+    t.caption = catalogNode.localization;
+    t.name = catalogNode.pageName;
     t.procedure = this.topViewSelectorButtonProcedure;
     this._tabContext.addTabItem(t);
     this.alignTabs();
@@ -34,11 +34,11 @@ var TopViewSelector = class {
     }
   }
   alignTabs() {
-    for (let e = 0; e < this._tabContext.numTabItems; e++) {
-      let t = this._tabContext.getTabItemAt(e);
-      let r = t?.parent;
-      if (t != null && r != null) {
-        t.width = r.width / this._tabContext.numTabItems;
+    for (let i = 0; i < this._tabContext.numTabItems; i++) {
+      let t = this._tabContext.getTabItemAt(i);
+      let parent = t?.parent;
+      if (t != null && parent != null) {
+        t.width = parent.width / this._tabContext.numTabItems;
       }
     }
   }
@@ -50,10 +50,10 @@ var TopViewSelector = class {
       }
     }
   }, "topViewSelectorButtonProcedure");
-  selectTabButton(e) {
-    let t = this._catalog.getNodeByName(e.name);
-    if (t != null) {
-      this._catalog.showNodeContent(t);
+  selectTabButton(tabButtonWindow) {
+    let nodeByName = this._catalog.getNodeByName(tabButtonWindow.name);
+    if (nodeByName != null) {
+      this._catalog.showNodeContent(nodeByName);
     }
   }
 };

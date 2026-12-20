@@ -1,8 +1,8 @@
 var ProfilerAgent = class extends ProfilerAgentTask {
-  constructor(t) {
-    let r = t != null ? getQualifiedClassName(t) : "UnknownReceiver";
+  constructor(receiver) {
+    let r = receiver != null ? getQualifiedClassName(receiver) : "UnknownReceiver";
     super(r.slice(r.lastIndexOf(":") + 1));
-    this._receiver = t;
+    this._receiver = receiver;
   }
   static {
     __name(this, "ProfilerAgent");

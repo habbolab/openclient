@@ -8,9 +8,9 @@ var GlowRenderFilter = class extends FilterExport {
   _blurPasses = [];
   _owner;
   _displayAlpha = 1;
-  constructor(e, t) {
-    let r = new BlurFilter(e.blurX, e.blurY, e.quality);
-    let a = createGlowUniforms(e, false);
+  constructor(e, owner) {
+    let blurFilter = new BlurFilter(e.blurX, e.blurY, e.quality);
+    let glowUniforms = createGlowUniforms(e, false);
     let s = GlProgramExport.from({
       vertex: filterVertexSource,
       fragment: glowFragmentSource,
@@ -24,13 +24,13 @@ var GlowRenderFilter = class extends FilterExport {
     super({
       glProgram: s,
       gpuProgram: o,
-      resources: { glowUniforms: a, uSourceTexture: Texture.EMPTY.source },
-      padding: Math.ceil(Math.max(0, r.blurX - 1, r.blurY - 1) / 2) * r.quality,
+      resources: { glowUniforms, uSourceTexture: Texture.EMPTY.source },
+      padding: Math.ceil(Math.max(0, blurFilter.blurX - 1, blurFilter.blurY - 1) / 2) * blurFilter.quality,
       resolution: 1,
       antialias: "off",
     });
-    this._glowUniforms = a;
-    this._owner = t;
+    this._glowUniforms = glowUniforms;
+    this._owner = owner;
     this._normalizationUniforms = createGlowUniforms(e, true);
     this._normalizationFilter = new FilterExport({
       glProgram: s,
@@ -40,12 +40,12 @@ var GlowRenderFilter = class extends FilterExport {
       resolution: 1,
       antialias: "off",
     });
-    for (let d = 0; d < r.quality; d++) {
-      if (r.blurX > 1) {
-        this._blurPasses.push(new createBoxBlurFilter(r.blurX, true));
+    for (let i = 0; i < blurFilter.quality; i++) {
+      if (blurFilter.blurX > 1) {
+        this._blurPasses.push(new createBoxBlurFilter(blurFilter.blurX, true));
       }
-      if (r.blurY > 1) {
-        this._blurPasses.push(new createBoxBlurFilter(r.blurY, false));
+      if (blurFilter.blurY > 1) {
+        this._blurPasses.push(new createBoxBlurFilter(blurFilter.blurY, false));
       }
     }
     for (let d of this._blurPasses) d.blendMode = "none";
@@ -67,11 +67,11 @@ var GlowRenderFilter = class extends FilterExport {
       }
       let c = d;
       if (this._blurPasses.length > 0) {
-        let f = TexturePool.getSameSizeTexture(t);
-        let l = TexturePool.getSameSizeTexture(t);
-        o.push(f, l);
+        let sameSizeTexture = TexturePool.getSameSizeTexture(t);
+        let sameSizeTexture2 = TexturePool.getSameSizeTexture(t);
+        o.push(sameSizeTexture, sameSizeTexture2);
         for (let b of this._blurPasses) {
-          let _ = c === f ? l : f;
+          let _ = c === sameSizeTexture ? sameSizeTexture2 : sameSizeTexture;
           b.apply(e, c, _, true);
           c = _;
         }

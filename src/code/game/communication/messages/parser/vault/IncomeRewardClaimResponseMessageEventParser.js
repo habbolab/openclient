@@ -4,9 +4,9 @@ var IncomeRewardClaimResponseMessageEventParser = class {
   }
   _rewardCategory = 0;
   _result = false;
-  parse(e) {
-    this._rewardCategory = e.readByte();
-    this._result = e.readBoolean();
+  parse(wrapper) {
+    this._rewardCategory = wrapper.readByte();
+    this._result = wrapper.readBoolean();
     return true;
   }
   flush() {

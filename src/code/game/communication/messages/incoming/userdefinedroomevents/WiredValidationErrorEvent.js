@@ -2,8 +2,8 @@ var WiredValidationErrorEvent = class extends CoreMessageEvent {
   static {
     __name(this, "WiredValidationErrorEvent");
   }
-  constructor(e) {
-    super(e, WiredValidationErrorParser);
+  constructor(callback) {
+    super(callback, WiredValidationErrorParser);
   }
   getParser() {
     return this._parser;

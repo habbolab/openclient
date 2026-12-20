@@ -1,13 +1,13 @@
 var FurnitureLabelView = class FurnitureLabelView {
-  constructor(e, t, r, a, s) {
-    this._widget = e;
-    this._handler = t;
-    this._roomId = a;
-    this._furnitureId = s;
+  constructor(widget, handler, r, roomId, furnitureId) {
+    this._widget = widget;
+    this._handler = handler;
+    this._roomId = roomId;
+    this._furnitureId = furnitureId;
     this._roomId |= 0;
     this._furnitureId |= 0;
-    this._window = e.windowManager.buildFromXML(
-      xmlFactory(String(e.assets.getAssetByName("furniture_label_xml").content)),
+    this._window = widget.windowManager.buildFromXML(
+      xmlFactory(String(widget.assets.getAssetByName("furniture_label_xml").content)),
     );
     if (this.input instanceof TextFieldController) {
       this.input.textField._r50f488a3218447 = false;
@@ -53,31 +53,31 @@ var FurnitureLabelView = class FurnitureLabelView {
   get needsPositionUpdate() {
     return this._isOpen || this._isHoveredOver || this._alwaysOpen;
   }
-  setHovered(e) {
-    this._isHoveredOver = e;
+  setHovered(isHoveredOver) {
+    this._isHoveredOver = isHoveredOver;
     this.updatePresentation();
   }
-  setOpen(e) {
-    if (this._isOpen !== e) {
-      if (!e) {
+  setOpen(isOpen) {
+    if (this._isOpen !== isOpen) {
+      if (!isOpen) {
         this.saveIfChanged();
       }
-      this._isOpen = e;
+      this._isOpen = isOpen;
       this.updatePresentation();
-      if (e) {
+      if (isOpen) {
         this._scaledWindow.window.activate();
         this.input.unfocus();
         this.input.setSelection(0, 0);
       }
     }
   }
-  applyData(e, t) {
-    let r = this._confirmedText;
-    let a = this.input.focused && this.input.text !== r && this.input.text !== this._lastSubmittedText;
-    this._confirmedText = e.text;
-    this._alwaysOpen = e.alwaysOpen;
-    this._canModify = t;
-    this._window.color = e.bubbleColor;
+  applyData(furnitureLabelData, canModify) {
+    let confirmedText = this._confirmedText;
+    let a = this.input.focused && this.input.text !== confirmedText && this.input.text !== this._lastSubmittedText;
+    this._confirmedText = furnitureLabelData.text;
+    this._alwaysOpen = furnitureLabelData.alwaysOpen;
+    this._canModify = canModify;
+    this._window.color = furnitureLabelData.bubbleColor;
     this._lastSubmittedText = null;
     if (!a || !this._canModify) {
       this.input.text = this._confirmedText;
@@ -92,76 +92,82 @@ var FurnitureLabelView = class FurnitureLabelView {
       this.updatePlaceholder();
       return;
     }
-    let e = this.input.text;
-    if (!(e === this._confirmedText || e === this._lastSubmittedText)) {
-      this._handler.saveLabel(this._furnitureId, e);
-      this._lastSubmittedText = e;
+    let text = this.input.text;
+    if (!(text === this._confirmedText || text === this._lastSubmittedText)) {
+      this._handler.saveLabel(this._furnitureId, text);
+      this._lastSubmittedText = text;
     }
   }
-  updatePosition(e, t, r) {
-    let a = e.getRoomObjectBoundingRectangle(
+  updatePosition(roomEngine, t, r) {
+    let roomObjectBoundingRectangle = roomEngine.getRoomObjectBoundingRectangle(
       this._roomId,
       this._furnitureId,
       RoomObjectCategoryEnum.OBJECT_CATEGORY_FURNITURE,
       t,
     );
-    let s = e.getRoomObjectScreenLocation(
+    let roomObjectScreenLocation = roomEngine.getRoomObjectScreenLocation(
       this._roomId,
       this._furnitureId,
       RoomObjectCategoryEnum.OBJECT_CATEGORY_FURNITURE,
       t,
     );
-    if (a == null || s == null || r == null) {
+    if (roomObjectBoundingRectangle == null || roomObjectScreenLocation == null || r == null) {
       this._hasPosition = false;
       this._scaledWindow.window.visible = false;
       return;
     }
-    a.offset(r.x, r.y);
-    s.offset(r.x, r.y);
+    roomObjectBoundingRectangle.offset(r.x, r.y);
+    roomObjectScreenLocation.offset(r.x, r.y);
     this._scaledWindow.scale =
-      (e.getRoomCanvasGeometry(this._roomId, t).scale / FurnitureLabelView.BASE_GEOMETRY_SCALE) *
-      Math.abs(e.getRoomCanvasScale(this._roomId, t));
-    this._scaledWindow.window.x = Math.round(s.x - this._scaledWindow.window.width / 2);
+      (roomEngine.getRoomCanvasGeometry(this._roomId, t).scale / FurnitureLabelView.BASE_GEOMETRY_SCALE) *
+      Math.abs(roomEngine.getRoomCanvasScale(this._roomId, t));
+    this._scaledWindow.window.x = Math.round(roomObjectScreenLocation.x - this._scaledWindow.window.width / 2);
     this._scaledWindow.window.y = Math.round(
-      a.top - this._scaledWindow.window.height - FurnitureLabelView.LABEL_MARGIN_TOP * this._scaledWindow.scale,
+      roomObjectBoundingRectangle.top -
+        this._scaledWindow.window.height -
+        FurnitureLabelView.LABEL_MARGIN_TOP * this._scaledWindow.scale,
     );
     this._hasPosition = true;
     this.updatePresentation();
   }
   updatePresentation() {
-    let e = this._isOpen || this._alwaysOpen;
-    let t = this._isOpen || (this._alwaysOpen && (this._canModify || this.scrollbar.visible));
-    this._scaledWindow.window.visible = this._hasPosition && (e || this._isHoveredOver);
-    this._window.blend = e ? 1 : FurnitureLabelView.PREVIEW_BLEND;
-    this._window.ignoreMouseEvents = !t;
-    this.input.ignoreMouseEvents = !t;
-    this._scaledWindow.window.ignoreMouseEvents = !t;
-    this._scaledWindow.nativeMouseInput = t;
-    this.input.editable = t && this._canModify;
-    this.input.selectable = t;
+    let isOpen = this._isOpen || this._alwaysOpen;
+    let isOpen2 = this._isOpen || (this._alwaysOpen && (this._canModify || this.scrollbar.visible));
+    this._scaledWindow.window.visible = this._hasPosition && (isOpen || this._isHoveredOver);
+    this._window.blend = isOpen ? 1 : FurnitureLabelView.PREVIEW_BLEND;
+    this._window.ignoreMouseEvents = !isOpen2;
+    this.input.ignoreMouseEvents = !isOpen2;
+    this._scaledWindow.window.ignoreMouseEvents = !isOpen2;
+    this._scaledWindow.nativeMouseInput = isOpen2;
+    this.input.editable = isOpen2 && this._canModify;
+    this.input.selectable = isOpen2;
     this.updatePlaceholder();
   }
   updatePlaceholder() {
     this.placeholder.visible = (this._isOpen || this._alwaysOpen) && this._canModify && this.input.text.length === 0;
   }
   updateInputSize() {
-    let e = this.input;
-    if (e.wordWrap) {
-      e.wordWrap = false;
+    let input = this.input;
+    if (input.wordWrap) {
+      input.wordWrap = false;
     }
-    let t = (Math.ceil(e.textWidth) + e.margins.left + e.margins.right + FurnitureLabelView.TEXT_FIELD_PADDING) | 0;
-    let r = t > e.limits.maxWidth;
-    e.width = Math.max(e.limits.minWidth, Math.min(e.limits.maxWidth, t));
+    let t =
+      (Math.ceil(input.textWidth) + input.margins.left + input.margins.right + FurnitureLabelView.TEXT_FIELD_PADDING) |
+      0;
+    let r = t > input.limits.maxWidth;
+    input.width = Math.max(input.limits.minWidth, Math.min(input.limits.maxWidth, t));
     if (r) {
-      e.wordWrap = true;
+      input.wordWrap = true;
     }
-    e.scrollH = 0;
-    let a = (Math.ceil(e.textHeight) + e.margins.top + e.margins.bottom + FurnitureLabelView.TEXT_FIELD_PADDING) | 0;
-    e.height = Math.max(e.limits.minHeight, Math.min(e.limits.maxHeight, a));
-    let s = e.textField.maxScrollV > 1;
+    input.scrollH = 0;
+    let a =
+      (Math.ceil(input.textHeight) + input.margins.top + input.margins.bottom + FurnitureLabelView.TEXT_FIELD_PADDING) |
+      0;
+    input.height = Math.max(input.limits.minHeight, Math.min(input.limits.maxHeight, a));
+    let s = input.textField.maxScrollV > 1;
     this.scrollbar.visible = s;
     if (!s) {
-      e.scrollV = 0;
+      input.scrollV = 0;
     }
   }
   onInputChanged = __name((e) => {

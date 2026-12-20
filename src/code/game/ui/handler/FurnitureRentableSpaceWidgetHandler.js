@@ -10,12 +10,12 @@ var FurnitureRentableSpaceWidgetHandler = class {
   get type() {
     return RoomWidgetEnum.RENTABLESPACE;
   }
-  set widget(e) {
-    this._widget = e;
+  set widget(widget) {
+    this._widget = widget;
   }
-  set container(e) {
+  set container(container) {
     this.removeMessageEvents();
-    this._container = e;
+    this._container = container;
     if (this._container?.connection != null) {
       this._rentableSpaceStatusEvent = new RentableSpaceStatusMessageEvent(this.onRentableSpaceStatusMessage);
       this._container.connection.addMessageEvent(this._rentableSpaceStatusEvent);
@@ -36,24 +36,24 @@ var FurnitureRentableSpaceWidgetHandler = class {
   getWidgetMessages() {
     return [];
   }
-  processWidgetMessage(e) {
+  processWidgetMessage(roomWidgetMessage) {
     return null;
   }
   getProcessedEvents() {
     return [RoomEngineToWidgetEvent.REQUEST_OPEN_WIDGET, RoomEngineToWidgetEvent.REQUEST_CLOSE_WIDGET];
   }
-  processEvent(e) {
-    let t = e;
+  processEvent(event) {
+    let t = event;
     if (t == null || this._container?.roomEngine == null) return;
-    let r = this._container.roomEngine.getRoomObject(t.roomId, t.objectId, t.category);
-    switch (e.type) {
+    let roomObject = this._container.roomEngine.getRoomObject(t.roomId, t.objectId, t.category);
+    switch (event.type) {
       case RoomEngineToWidgetEvent.REQUEST_OPEN_WIDGET:
-        if (r != null) {
-          this._widget?.show(r);
+        if (roomObject != null) {
+          this._widget?.show(roomObject);
         }
         break;
       case RoomEngineToWidgetEvent.REQUEST_CLOSE_WIDGET:
-        this._widget?.hide(r);
+        this._widget?.hide(roomObject);
         break;
     }
   }
@@ -83,19 +83,19 @@ var FurnitureRentableSpaceWidgetHandler = class {
     this._widget?.updateWidgetState();
   }, "onRentableSpaceRentOkMessage");
   onRentableSpaceRentFailedMessage = __name((e) => {
-    let t = e.getParser();
-    this._widget?.showErrorView(t.reason);
+    let parser = e.getParser();
+    this._widget?.showErrorView(parser.reason);
   }, "onRentableSpaceRentFailedMessage");
   onRentableSpaceStatusMessage = __name((e) => {
-    let t = e.getParser();
+    let parser = e.getParser();
     this._widget?.populateRentInfo(
-      t.rented,
-      t.canRent,
-      t.canRentErrorCode,
-      t.renterId,
-      t.renterName,
-      t.timeRemaining,
-      t.price,
+      parser.rented,
+      parser.canRent,
+      parser.canRentErrorCode,
+      parser.renterId,
+      parser.renterName,
+      parser.timeRemaining,
+      parser.price,
     );
   }, "onRentableSpaceStatusMessage");
   removeMessageEvents() {

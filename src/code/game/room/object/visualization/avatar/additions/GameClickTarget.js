@@ -19,50 +19,51 @@ var GameClickTarget = class GameClickTarget {
       this._disposed = true;
     }
   }
-  animate(e) {
+  animate(roomObjectSprite) {
     return false;
   }
-  update(e, t) {
-    if (e == null) return;
-    let r = GameClickTarget.getTexture();
-    if (r == null) {
-      e.visible = false;
+  update(roomObjectSprite, t) {
+    if (roomObjectSprite == null) return;
+    let texture = GameClickTarget.getTexture();
+    if (texture == null) {
+      roomObjectSprite.visible = false;
       return;
     }
-    e.visible = true;
-    e.asset = null;
-    e.nativeTexture = r;
-    e.offsetX = GameClickTarget.CLICK_TARGET_OFFSET_X;
-    e.offsetY = GameClickTarget.CLICK_TARGET_OFFSET_Y;
-    e.alpha = 0;
-    e.alphaTolerance = AlphaTolerance.MATCH_ALL_PIXELS;
+    roomObjectSprite.visible = true;
+    roomObjectSprite.asset = null;
+    roomObjectSprite.nativeTexture = texture;
+    roomObjectSprite.offsetX = GameClickTarget.CLICK_TARGET_OFFSET_X;
+    roomObjectSprite.offsetY = GameClickTarget.CLICK_TARGET_OFFSET_Y;
+    roomObjectSprite.alpha = 0;
+    roomObjectSprite.alphaTolerance = AlphaTolerance.MATCH_ALL_PIXELS;
   }
   static getTexture() {
     if (this._texture != null) return this._texture;
-    let e = getApplicationRenderer();
-    if (e?.render == null) return null;
+    let applicationRenderer = getApplicationRenderer();
+    if (applicationRenderer?.render == null) return null;
     let t = RenderTexture.create({ width: GameClickTarget.WIDTH, height: GameClickTarget.HEIGHT });
-    let r = new Sprite(Texture.WHITE);
-    r.width = GameClickTarget.WIDTH;
-    r.height = GameClickTarget.HEIGHT;
-    e.render({ container: r, target: t, clear: true });
-    r.destroy();
-    let a = t.source;
-    if (a != null) {
-      a.hitMask = void 0;
-      a._alphaHitMaskProvider = () => GameClickTarget.createFilledHitMap(GameClickTarget.WIDTH, GameClickTarget.HEIGHT);
+    let sprite = new Sprite(Texture.WHITE);
+    sprite.width = GameClickTarget.WIDTH;
+    sprite.height = GameClickTarget.HEIGHT;
+    applicationRenderer.render({ container: sprite, target: t, clear: true });
+    sprite.destroy();
+    let source = t.source;
+    if (source != null) {
+      source.hitMask = void 0;
+      source._alphaHitMaskProvider = () =>
+        GameClickTarget.createFilledHitMap(GameClickTarget.WIDTH, GameClickTarget.HEIGHT);
     }
     this._texture = t;
     return this._texture;
   }
   static createFilledHitMap(e, t) {
     let r = Math.max(1, e) * Math.max(1, t);
-    let a = new Uint32Array(Math.ceil(r / 32));
-    for (let s = 0; s < r; s++) {
-      let o = s % 32;
-      let d = (s / 32) | 0;
-      a[d] |= 1 << o;
+    let uint32Array = new Uint32Array(Math.ceil(r / 32));
+    for (let i = 0; i < r; i++) {
+      let o = i % 32;
+      let d = (i / 32) | 0;
+      uint32Array[d] |= 1 << o;
     }
-    return a;
+    return uint32Array;
   }
 };

@@ -32,158 +32,158 @@ var PetInfo = class {
   get petId() {
     return this._petId;
   }
-  set petId(e) {
-    this._petId = e;
+  set petId(petId) {
+    this._petId = petId;
   }
   get level() {
     return this._level;
   }
-  set level(e) {
-    this._level = e;
+  set level(level) {
+    this._level = level;
   }
   get levelMax() {
     return this._levelMax;
   }
-  set levelMax(e) {
-    this._levelMax = e;
+  set levelMax(levelMax) {
+    this._levelMax = levelMax;
   }
   get experience() {
     return this._experience;
   }
-  set experience(e) {
-    this._experience = e;
+  set experience(experience) {
+    this._experience = experience;
   }
   get experienceMax() {
     return this._experienceMax;
   }
-  set experienceMax(e) {
-    this._experienceMax = e;
+  set experienceMax(experienceMax) {
+    this._experienceMax = experienceMax;
   }
   get energy() {
     return this._energy;
   }
-  set energy(e) {
-    this._energy = e;
+  set energy(energy) {
+    this._energy = energy;
   }
   get energyMax() {
     return this._energyMax;
   }
-  set energyMax(e) {
-    this._energyMax = e;
+  set energyMax(energyMax) {
+    this._energyMax = energyMax;
   }
   get nutrition() {
     return this._nutrition;
   }
-  set nutrition(e) {
-    this._nutrition = e;
+  set nutrition(nutrition) {
+    this._nutrition = nutrition;
   }
   get nutritionMax() {
     return this._nutritionMax;
   }
-  set nutritionMax(e) {
-    this._nutritionMax = e;
+  set nutritionMax(nutritionMax) {
+    this._nutritionMax = nutritionMax;
   }
   get ownerId() {
     return this._ownerId;
   }
-  set ownerId(e) {
-    this._ownerId = e;
+  set ownerId(ownerId) {
+    this._ownerId = ownerId;
   }
   get ownerName() {
     return this._ownerName;
   }
-  set ownerName(e) {
-    this._ownerName = e;
+  set ownerName(ownerName) {
+    this._ownerName = ownerName;
   }
   get respect() {
     return this._respect;
   }
-  set respect(e) {
-    this._respect = e;
+  set respect(respect) {
+    this._respect = respect;
   }
   get age() {
     return this._age;
   }
-  set age(e) {
-    this._age = e;
+  set age(age) {
+    this._age = age;
   }
   get breedId() {
     return this._breedId;
   }
-  set breedId(e) {
-    this._breedId = e;
+  set breedId(breedId) {
+    this._breedId = breedId;
   }
   get hasFreeSaddle() {
     return this._hasFreeSaddle;
   }
-  set hasFreeSaddle(e) {
-    this._hasFreeSaddle = e;
+  set hasFreeSaddle(hasFreeSaddle) {
+    this._hasFreeSaddle = hasFreeSaddle;
   }
   get isRiding() {
     return this._isRiding;
   }
-  set isRiding(e) {
-    this._isRiding = e;
+  set isRiding(isRiding) {
+    this._isRiding = isRiding;
   }
   get skillTresholds() {
     return this._skillTresholds;
   }
-  set skillTresholds(e) {
-    this._skillTresholds = e;
+  set skillTresholds(skillTresholds) {
+    this._skillTresholds = skillTresholds;
   }
   get accessRights() {
     return this._accessRights;
   }
-  set accessRights(e) {
-    this._accessRights = e;
+  set accessRights(accessRights) {
+    this._accessRights = accessRights;
   }
   get canBreed() {
     return this._canBreed;
   }
-  set canBreed(e) {
-    this._canBreed = e;
+  set canBreed(canBreed) {
+    this._canBreed = canBreed;
   }
   get canHarvest() {
     return this._canHarvest;
   }
-  set canHarvest(e) {
-    this._canHarvest = e;
+  set canHarvest(canHarvest) {
+    this._canHarvest = canHarvest;
   }
   get canRevive() {
     return this._canRevive;
   }
-  set canRevive(e) {
-    this._canRevive = e;
+  set canRevive(canRevive) {
+    this._canRevive = canRevive;
   }
   get maxWellBeingSeconds() {
     return this._maxWellBeingSeconds;
   }
-  set maxWellBeingSeconds(e) {
-    this._maxWellBeingSeconds = e;
+  set maxWellBeingSeconds(maxWellBeingSeconds) {
+    this._maxWellBeingSeconds = maxWellBeingSeconds;
   }
   get remainingWellBeingSeconds() {
     return this._remainingWellBeingSeconds;
   }
-  set remainingWellBeingSeconds(e) {
-    this._remainingWellBeingSeconds = e;
+  set remainingWellBeingSeconds(remainingWellBeingSeconds) {
+    this._remainingWellBeingSeconds = remainingWellBeingSeconds;
   }
   get remainingGrowingSeconds() {
     return this._remainingGrowingSeconds;
   }
-  set remainingGrowingSeconds(e) {
-    this._remainingGrowingSeconds = e;
+  set remainingGrowingSeconds(remainingGrowingSeconds) {
+    this._remainingGrowingSeconds = remainingGrowingSeconds;
   }
   get rarityLevel() {
     return this._rarityLevel;
   }
-  set rarityLevel(e) {
-    this._rarityLevel = e;
+  set rarityLevel(rarityLevel) {
+    this._rarityLevel = rarityLevel;
   }
   get hasBreedingPermission() {
     return this._hasBreedingPermission;
   }
-  set hasBreedingPermission(e) {
-    this._hasBreedingPermission = e;
+  set hasBreedingPermission(hasBreedingPermission) {
+    this._hasBreedingPermission = hasBreedingPermission;
   }
   get adultLevel() {
     return this._adultLevel;

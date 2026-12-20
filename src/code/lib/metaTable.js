@@ -168,12 +168,12 @@ function fontToSfntTable(i) {
   );
   var V = hmtxTable.make(i.glyphs);
   var z = cmap.make(i.glyphs);
-  var X = i.getEnglishName("fontFamily");
-  var Y = i.getEnglishName("fontSubfamily");
-  var te = X + " " + Y;
+  var englishName = i.getEnglishName("fontFamily");
+  var englishName2 = i.getEnglishName("fontSubfamily");
+  var te = englishName + " " + englishName2;
   var J = i.getEnglishName("postScriptName");
   if (!J) {
-    J = X.replace(/\s/g, "") + "-" + Y;
+    J = englishName.replace(/\s/g, "") + "-" + englishName2;
   }
   var ce = {};
   for (var Ue in i.names) ce[Ue] = i.names[Ue];
@@ -196,8 +196,8 @@ function fontToSfntTable(i) {
   var pe = cffTable.make(i.glyphs, {
     version: i.getEnglishName("version"),
     fullName: te,
-    familyName: X,
-    weightName: Y,
+    familyName: englishName,
+    weightName: englishName2,
     postScriptName: J,
     unitsPerEm: i.unitsPerEm,
     fontBBox: [0, C.yMin, C.ascender, C.advanceWidthMax],
@@ -214,12 +214,12 @@ function fontToSfntTable(i) {
     Oe.push(De);
   }
   for (
-    var Ae = makeSfntTable(Oe), wr = Ae.encode(), pr = computeCheckSum(wr), na = Ae.fields, Ws = false, Bo = 0;
-    Bo < na.length;
+    var Ae = makeSfntTable(Oe), wr = Ae.encode(), pr = computeCheckSum(wr), fields = Ae.fields, Ws = false, Bo = 0;
+    Bo < fields.length;
     Bo += 1
   )
-    if (na[Bo].name === "head table") {
-      na[Bo].value.checkSumAdjustment = 2981146554 - pr;
+    if (fields[Bo].name === "head table") {
+      fields[Bo].value.checkSumAdjustment = 2981146554 - pr;
       Ws = true;
       break;
     }

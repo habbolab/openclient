@@ -2,8 +2,8 @@ var PerkAllowancesMessageEvent = class extends CoreMessageEvent {
   static {
     __name(this, "PerkAllowancesMessageEvent");
   }
-  constructor(e) {
-    super(e, PerkAllowancesMessageParser);
+  constructor(callback) {
+    super(callback, PerkAllowancesMessageParser);
   }
   getParser() {
     return this._parser;

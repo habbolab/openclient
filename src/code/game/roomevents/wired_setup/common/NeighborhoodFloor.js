@@ -1,8 +1,8 @@
 var NeighborhoodFloor = class NeighborhoodFloor {
-  constructor(e, t, r) {
-    this._floorPlanCache = e;
-    this._smallMode = t;
-    this._onOccupationChanged = r;
+  constructor(floorPlanCache, smallMode, onOccupationChanged) {
+    this._floorPlanCache = floorPlanCache;
+    this._smallMode = smallMode;
+    this._onOccupationChanged = onOccupationChanged;
   }
   static {
     __name(this, "NeighborhoodFloor");
@@ -23,18 +23,18 @@ var NeighborhoodFloor = class NeighborhoodFloor {
   occupationHasChanged() {
     this._onOccupationChanged?.();
   }
-  set smallMode(e) {
-    this._smallMode = e;
+  set smallMode(smallMode) {
+    this._smallMode = smallMode;
   }
   smallModeAllowed() {
-    for (let e = -NeighborhoodFloor.RADIUS; e <= NeighborhoodFloor.RADIUS; e += 1)
-      for (let t = -NeighborhoodFloor.RADIUS; t <= NeighborhoodFloor.RADIUS; t += 1)
+    for (let i = -NeighborhoodFloor.RADIUS; i <= NeighborhoodFloor.RADIUS; i += 1)
+      for (let j = -NeighborhoodFloor.RADIUS; j <= NeighborhoodFloor.RADIUS; j += 1)
         if (
-          (e < -NeighborhoodFloor.SMALL_RADIUS ||
-            e > NeighborhoodFloor.SMALL_RADIUS ||
-            t < -NeighborhoodFloor.SMALL_RADIUS ||
-            t > NeighborhoodFloor.SMALL_RADIUS) &&
-          this.isOccupied(e + NeighborhoodFloor.RADIUS, t + NeighborhoodFloor.RADIUS)
+          (i < -NeighborhoodFloor.SMALL_RADIUS ||
+            i > NeighborhoodFloor.SMALL_RADIUS ||
+            j < -NeighborhoodFloor.SMALL_RADIUS ||
+            j > NeighborhoodFloor.SMALL_RADIUS) &&
+          this.isOccupied(i + NeighborhoodFloor.RADIUS, j + NeighborhoodFloor.RADIUS)
         )
           return false;
     return true;

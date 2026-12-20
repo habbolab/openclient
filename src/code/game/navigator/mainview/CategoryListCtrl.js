@@ -1,6 +1,6 @@
 var CategoryListCtrl = class CategoryListCtrl {
-  constructor(e) {
-    this._navigator = e;
+  constructor(navigator) {
+    this._navigator = navigator;
     this._userCountRenderer = new UserCountRenderer(this._navigator);
   }
   static {
@@ -16,25 +16,25 @@ var CategoryListCtrl = class CategoryListCtrl {
     this._navigator = null;
   }
   refresh() {
-    let e = this._navigator?.data.categoriesWithVisitorData;
+    let categoriesWithVisitorData = this._navigator?.data.categoriesWithVisitorData;
     let t = this._list?.getListItemAt(0);
-    if (this._navigator == null || e == null || t == null) return;
+    if (this._navigator == null || categoriesWithVisitorData == null || t == null) return;
     let r = 0;
-    let a = this._navigator.data.allCategories;
-    let s = e.categoryToCurrentUserCountMap;
-    let o = e.categoryToMaxUserCountMap;
-    for (let d = 0; d < a.length; d++) {
-      let c = a[d];
+    let allCategories = this._navigator.data.allCategories;
+    let categoryToCurrentUserCountMap = categoriesWithVisitorData.categoryToCurrentUserCountMap;
+    let categoryToMaxUserCountMap = categoriesWithVisitorData.categoryToMaxUserCountMap;
+    for (let i = 0; i < allCategories.length; i++) {
+      let c = allCategories[i];
       if (c.visible) {
-        let f = this.getCategoryContainer(t, d);
+        let f = this.getCategoryContainer(t, i);
         if (f == null) {
-          f = this.createEntry(d);
-          f.id = d;
+          f = this.createEntry(i);
+          f.id = i;
           t.addChild(f);
         }
-        let l = s.getValue(c.nodeId) ?? 0;
-        let b = o.getValue(c.nodeId) ?? 0;
-        this.refreshEntry(f, c, l, b);
+        let value = categoryToCurrentUserCountMap.getValue(c.nodeId) ?? 0;
+        let value2 = categoryToMaxUserCountMap.getValue(c.nodeId) ?? 0;
+        this.refreshEntry(f, c, value, value2);
         f.y = r;
         r += f.height + CategoryListCtrl.CATEGORY_SPACING;
         f.visible = true;
@@ -46,8 +46,8 @@ var CategoryListCtrl = class CategoryListCtrl {
       this._scrollV.visible = true;
     }
   }
-  refreshEntry(e, t, r, a) {
-    e.findChildByName("category_name_txt").caption = t.visibleName;
+  refreshEntry(e, flatCategory, r, a) {
+    e.findChildByName("category_name_txt").caption = flatCategory.visibleName;
     e.findChildByName("arrow_right_icon").visible = true;
     this._userCountRenderer.refreshUserCount(
       a,
@@ -59,14 +59,14 @@ var CategoryListCtrl = class CategoryListCtrl {
     );
   }
   createEntry(e) {
-    let t = this._navigator?.getXmlWindow("grs_category_selector");
-    if (t == null) throw new Error("Failed to build category selector");
-    this.setProcedureAndId(t, e, "enter_category_button", this.onSelectCategory);
-    this._navigator?.refreshButton(t, "navi_room_icon", true, null, 0);
-    return t;
+    let xmlWindow = this._navigator?.getXmlWindow("grs_category_selector");
+    if (xmlWindow == null) throw new Error("Failed to build category selector");
+    this.setProcedureAndId(xmlWindow, e, "enter_category_button", this.onSelectCategory);
+    this._navigator?.refreshButton(xmlWindow, "navi_room_icon", true, null, 0);
+    return xmlWindow;
   }
-  set content(e) {
-    this._content = e;
+  set content(content) {
+    this._content = content;
     this._list = this._content?.findChildByName("item_list_category");
     this._scrollV = this._content?.findChildByName("scroller");
   }
@@ -82,11 +82,11 @@ var CategoryListCtrl = class CategoryListCtrl {
   getCategoryContainer(e, t) {
     return e.getChildByID(t);
   }
-  setProcedureAndId(e, t, r, a) {
-    let s = e.findChildByName(r);
-    if (s != null) {
-      s.procedure = a;
-      s.id = t;
+  setProcedureAndId(e, t, r, callback) {
+    let childByName = e.findChildByName(r);
+    if (childByName != null) {
+      childByName.procedure = callback;
+      childByName.id = t;
     }
   }
 };

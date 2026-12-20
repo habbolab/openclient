@@ -15,15 +15,15 @@ var StateChange = class extends DefaultTriggerConf {
   get inputMode() {
     return DefaultTriggerConf.INPUTS_TYPE_UI_BUILDER;
   }
-  buildInputs(e, t, r) {
-    this._modeGroup = e.createRadioGroup([
+  buildInputs(presetManager, wiredStyle, wiredUIBuilder) {
+    this._modeGroup = presetManager.createRadioGroup([
       new RadioButtonParam(1, this.l("state_trigger.1")),
       new RadioButtonParam(0, this.l("state_trigger.0")),
     ]);
-    let a = e.createSection(this.l("select_options"), this._modeGroup);
-    r.addElements(a);
+    let section = presetManager.createSection(this.l("select_options"), this._modeGroup);
+    wiredUIBuilder.addElements(section);
   }
-  onEditStart(e) {
-    this._modeGroup.selected = e.intParams[0];
+  onEditStart(triggerable) {
+    this._modeGroup.selected = triggerable.intParams[0];
   }
 };

@@ -12,9 +12,9 @@ var initSortMixin = __esm(() => {
     get zIndex() {
       return this._zIndex;
     },
-    set zIndex(i) {
-      if (this._zIndex !== i) {
-        this._zIndex = i;
+    set zIndex(zIndex) {
+      if (this._zIndex !== zIndex) {
+        this._zIndex = zIndex;
         this.depthOfChildModified();
       }
     },

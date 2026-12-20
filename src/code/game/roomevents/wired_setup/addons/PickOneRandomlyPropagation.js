@@ -10,15 +10,15 @@ var PickOneRandomlyPropagation = class extends DefaultAddonType {
   readIntParamsFromForm() {
     return [this._skipActionsSlider.value, this._pickAmountSlider.value];
   }
-  onEditStart(e) {
-    this._skipActionsSlider.value = e.intParams[0] ?? 0;
-    this._pickAmountSlider.value = e.intParams[1] ?? 0;
+  onEditStart(triggerable) {
+    this._skipActionsSlider.value = triggerable.intParams[0] ?? 0;
+    this._pickAmountSlider.value = triggerable.intParams[1] ?? 0;
   }
   get inputMode() {
     return DefaultAddonType.INPUTS_TYPE_UI_BUILDER;
   }
-  buildInputs(e, t, r) {
-    this._skipActionsSlider = e.createSliderSection(
+  buildInputs(presetManager, wiredStyle, wiredUIBuilder) {
+    this._skipActionsSlider = presetManager.createSliderSection(
       "wiredfurni.params.skipactions",
       "skips",
       SliderSection.CONVERTER_ECHO,
@@ -27,7 +27,7 @@ var PickOneRandomlyPropagation = class extends DefaultAddonType {
       1,
       false,
     );
-    this._pickAmountSlider = e.createSliderSection(
+    this._pickAmountSlider = presetManager.createSliderSection(
       "wiredfurni.params.pickamount",
       "picks",
       SliderSection.CONVERTER_ECHO,
@@ -36,6 +36,6 @@ var PickOneRandomlyPropagation = class extends DefaultAddonType {
       1,
       false,
     );
-    r.addElements(this._pickAmountSlider, this._skipActionsSlider);
+    wiredUIBuilder.addElements(this._pickAmountSlider, this._skipActionsSlider);
   }
 };

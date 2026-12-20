@@ -1,7 +1,7 @@
 var RecyclerLogic = class RecyclerLogic {
-  constructor(e, t) {
-    this._catalog = e;
-    this._windowManager = t;
+  constructor(catalog, windowManager) {
+    this._catalog = catalog;
+    this._windowManager = windowManager;
     this._numberOfSlots = this._catalog?.getInteger("recycler.number_of_slots", 5) ?? 5;
   }
   static {
@@ -41,11 +41,11 @@ var RecyclerLogic = class RecyclerLogic {
     this._prizes = null;
     this._prizeTableCallback = null;
   }
-  init(e = null) {
+  init(view = null) {
     this._localStatus = RecyclerLogic.STATUS_WAITING_FOR_SERVER;
     this._furniSlotItems = new Array(this._numberOfSlots).fill(null);
-    if (e != null) {
-      this._view = e;
+    if (view != null) {
+      this._view = view;
       this._catalog?.getRecyclerStatus();
     }
   }
@@ -61,11 +61,11 @@ var RecyclerLogic = class RecyclerLogic {
   }
   releaseAllSlots() {
     if (this.ready) {
-      for (let e = 0; e < this._numberOfSlots; e++) {
-        let t = this._furniSlotItems[e];
+      for (let i = 0; i < this._numberOfSlots; i++) {
+        let t = this._furniSlotItems[i];
         if (t != null) {
           this._catalog?.returnInventoryFurniFromRecycler(t.id);
-          this._furniSlotItems[e] = null;
+          this._furniSlotItems[i] = null;
         }
       }
       this.updateRecyclerSlots();
@@ -73,7 +73,7 @@ var RecyclerLogic = class RecyclerLogic {
     }
   }
   empty() {
-    for (let e = 0; e < this._numberOfSlots; e++) this.releaseSlot(e);
+    for (let i = 0; i < this._numberOfSlots; i++) this.releaseSlot(i);
     this.updateRecyclerSlots();
     this.updateRecyclerButton();
   }
@@ -82,14 +82,14 @@ var RecyclerLogic = class RecyclerLogic {
       ? Math.max(0, Math.ceil((this._nextRecycleAllowedTimestamp - getTimer()) / 1e3))
       : 0;
   }
-  setNextRecycleAllowedTimestamp(e) {
-    this._nextRecycleAllowedTimestamp = e;
+  setNextRecycleAllowedTimestamp(nextRecycleAllowedTimestamp) {
+    this._nextRecycleAllowedTimestamp = nextRecycleAllowedTimestamp;
     if (this._nextRecycleAllowedTimestamp > getTimer()) {
       this._systemStatus = RecyclerStatusMessageEvent.SYSTEM_STATUS_TIMEOUT;
     }
   }
-  setSystemStatus(e, t) {
-    this._systemStatus = e;
+  setSystemStatus(systemStatus, t) {
+    this._systemStatus = systemStatus;
     this.setNextRecycleAllowedTimestamp(getTimer() + t * 1e3);
     if (!this.systemActive) {
       if (this._view == null || this._view.disposed) return;
@@ -200,9 +200,9 @@ var RecyclerLogic = class RecyclerLogic {
       this._prizeTableCallback = null;
     }
   }
-  getPrizeTable(e) {
+  getPrizeTable(prizeTableCallback) {
     return this._prizes == null
-      ? ((this._prizeTableCallback = e), this._catalog?.getRecyclerPrizes(), null)
+      ? ((this._prizeTableCallback = prizeTableCallback), this._catalog?.getRecyclerPrizes(), null)
       : this._prizes;
   }
   get statusActive() {

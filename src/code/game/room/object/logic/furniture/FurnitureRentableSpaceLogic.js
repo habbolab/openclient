@@ -11,17 +11,17 @@ var FurnitureRentableSpaceLogic = class extends FurnitureLogic {
   update(e) {
     super.update(e);
     if (this.object == null) return;
-    let t = this.object.getModel();
-    if (t == null) return;
-    if (!t.hasNumber(RoomObjectVariableEnum.SESSION_CURRENT_USER_ID)) {
+    let model = this.object.getModel();
+    if (model == null) return;
+    if (!model.hasNumber(RoomObjectVariableEnum.SESSION_CURRENT_USER_ID)) {
       this.eventDispatcher?.dispatchEvent?.(
         new RoomObjectDataRequestEvent(RoomObjectDataRequestEvent.CURRENT_USER_ID, this.object),
       );
     }
-    let r = t.getStringToStringMap(RoomObjectVariableEnum.FURNITURE_DATA)?.getValue("renterId");
-    let a = t.getNumber(RoomObjectVariableEnum.SESSION_CURRENT_USER_ID);
-    if (r != null) {
-      this.object.setState(Number(r) === a ? 2 : 1, 0);
+    let value = model.getStringToStringMap(RoomObjectVariableEnum.FURNITURE_DATA)?.getValue("renterId");
+    let number = model.getNumber(RoomObjectVariableEnum.SESSION_CURRENT_USER_ID);
+    if (value != null) {
+      this.object.setState(Number(value) === number ? 2 : 1, 0);
     } else {
       this.object.setState(0, 0);
     }

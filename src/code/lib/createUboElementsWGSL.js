@@ -1,15 +1,15 @@
 function createUboElementsWGSL(i) {
-  let e = i.map((r) => ({ data: r, offset: 0, size: 0 }));
+  let e = i.map((data) => ({ data, offset: 0, size: 0 }));
   let t = 0;
-  for (let r = 0; r < e.length; r++) {
-    let a = e[r];
+  for (let i = 0; i < e.length; i++) {
+    let a = e[i];
     let s = wgslAlignSizeData[a.data.type].size;
-    let o = wgslAlignSizeData[a.data.type].align;
+    let align = wgslAlignSizeData[a.data.type].align;
     if (!wgslAlignSizeData[a.data.type]) throw new Error(`[Pixi.js] WebGPU UniformBuffer: Unknown type ${a.data.type}`);
     if (a.data.size > 1) {
-      s = Math.max(s, o) * a.data.size;
+      s = Math.max(s, align) * a.data.size;
     }
-    t = Math.ceil(t / o) * o;
+    t = Math.ceil(t / align) * align;
     a.size = s;
     a.offset = t;
     t += s;

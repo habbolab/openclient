@@ -7,9 +7,9 @@ var IssueCloseNotificationMessageParser = class {
   flush() {
     return true;
   }
-  parse(e) {
-    this._closeReason = e.readInteger();
-    this._messageText = e.readString();
+  parse(wrapper) {
+    this._closeReason = wrapper.readInteger();
+    this._messageText = wrapper.readString();
     return true;
   }
   get closeReason() {

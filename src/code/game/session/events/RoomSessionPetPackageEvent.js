@@ -1,10 +1,10 @@
 var RoomSessionPetPackageEvent = class extends RoomSessionEvent {
-  constructor(t, r, a, s, o, d, c = false, f = false) {
-    super(t, r, c, f);
-    this._objectId = a;
-    this._figureData = s;
-    this._nameValidationStatus = o;
-    this._nameValidationInfo = d;
+  constructor(t, roomSession, objectId, figureData, nameValidationStatus, nameValidationInfo, c = false, f = false) {
+    super(t, roomSession, c, f);
+    this._objectId = objectId;
+    this._figureData = figureData;
+    this._nameValidationStatus = nameValidationStatus;
+    this._nameValidationInfo = nameValidationInfo;
   }
   static {
     __name(this, "RoomSessionPetPackageEvent");

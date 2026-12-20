@@ -28,37 +28,37 @@ var RoomSession = class RoomSession {
   _isGameSession = false;
   _isNuxNotComplete = false;
   _roomModerationSettings = null;
-  set connection(e) {
-    if (e != null) {
-      this._connection = e;
+  set connection(connection) {
+    if (connection != null) {
+      this._connection = connection;
       if (this._userDataManager != null) {
-        this._userDataManager.connection = e;
+        this._userDataManager.connection = connection;
       }
     }
   }
   get roomId() {
     return this._roomId;
   }
-  set roomId(e) {
-    this._roomId = e;
+  set roomId(roomId) {
+    this._roomId = roomId;
   }
   get roomPassword() {
     return this._password;
   }
-  set roomPassword(e) {
-    this._password = e;
+  set roomPassword(password) {
+    this._password = password;
   }
   get roomResources() {
     return this._roomResources;
   }
-  set roomResources(e) {
-    this._roomResources = e;
+  set roomResources(roomResources) {
+    this._roomResources = roomResources;
   }
   get openConnectionComposer() {
     return this._openConnectionComposer;
   }
-  set openConnectionComposer(e) {
-    this._openConnectionComposer = e;
+  set openConnectionComposer(openConnectionComposer) {
+    this._openConnectionComposer = openConnectionComposer;
   }
   get state() {
     return this._state;
@@ -66,26 +66,26 @@ var RoomSession = class RoomSession {
   get habboTracking() {
     return this._habboTracking;
   }
-  set habboTracking(e) {
-    this._habboTracking = e;
+  set habboTracking(habboTracking) {
+    this._habboTracking = habboTracking;
   }
   get isGameSession() {
     return this._isGameSession;
   }
-  set isGameSession(e) {
-    this._isGameSession = e;
+  set isGameSession(isGameSession) {
+    this._isGameSession = isGameSession;
   }
   get roomModerationSettings() {
     return this._roomModerationSettings;
   }
-  set roomModerationSettings(e) {
-    this._roomModerationSettings = e;
+  set roomModerationSettings(roomModerationSettings) {
+    this._roomModerationSettings = roomModerationSettings;
   }
   get playTestMode() {
     return this._playTestMode;
   }
-  set playTestMode(e) {
-    this._playTestMode = e;
+  set playTestMode(playTestMode) {
+    this._playTestMode = playTestMode;
   }
   get userDataManager() {
     return this._userDataManager;
@@ -93,44 +93,44 @@ var RoomSession = class RoomSession {
   get ownUserRoomId() {
     return this._ownUserRoomId;
   }
-  set ownUserRoomId(e) {
-    this._ownUserRoomId = e;
+  set ownUserRoomId(ownUserRoomId) {
+    this._ownUserRoomId = ownUserRoomId;
   }
   get isRoomOwner() {
     return this._isRoomOwner;
   }
-  set isRoomOwner(e) {
-    this._isRoomOwner = e;
+  set isRoomOwner(isRoomOwner) {
+    this._isRoomOwner = isRoomOwner;
   }
   get tradeMode() {
     return this._tradeMode;
   }
-  set tradeMode(e) {
-    this._tradeMode = e;
+  set tradeMode(tradeMode) {
+    this._tradeMode = tradeMode;
   }
   get isGuildRoom() {
     return this._isGuildRoom;
   }
-  set isGuildRoom(e) {
-    this._isGuildRoom = e;
+  set isGuildRoom(isGuildRoom) {
+    this._isGuildRoom = isGuildRoom;
   }
   get doorMode() {
     return this._doorMode;
   }
-  set doorMode(e) {
-    this._doorMode = e;
+  set doorMode(doorMode) {
+    this._doorMode = doorMode;
   }
   get isSpectatorMode() {
     return this._isSpectatorMode;
   }
-  set isSpectatorMode(e) {
-    this._isSpectatorMode = e;
+  set isSpectatorMode(isSpectatorMode) {
+    this._isSpectatorMode = isSpectatorMode;
   }
   get arePetsAllowed() {
     return this._arePetsAllowed;
   }
-  set arePetsAllowed(e) {
-    this._arePetsAllowed = e;
+  set arePetsAllowed(arePetsAllowed) {
+    this._arePetsAllowed = arePetsAllowed;
   }
   get areBotsAllowed() {
     return this._isRoomOwner;
@@ -138,17 +138,17 @@ var RoomSession = class RoomSession {
   get isUserDecorating() {
     return this._isUserDecorating;
   }
-  set isUserDecorating(e) {
-    this._isUserDecorating = e;
+  set isUserDecorating(isUserDecorating) {
+    this._isUserDecorating = isUserDecorating;
   }
   get isNuxNotComplete() {
     return this._isNuxNotComplete;
   }
-  set isNuxNotComplete(e) {
-    this._isNuxNotComplete = e;
+  set isNuxNotComplete(isNuxNotComplete) {
+    this._isNuxNotComplete = isNuxNotComplete;
   }
-  set skipOpc(e) {
-    this._skipOpc = e;
+  set skipOpc(skipOpc) {
+    this._skipOpc = skipOpc;
   }
   dispose() {
     this._connection = null;
@@ -172,11 +172,11 @@ var RoomSession = class RoomSession {
             ? this.sendPredefinedOpenConnection()
             : this.sendOpenFlatConnectionMessage());
   }
-  reset(e) {
+  reset(roomId) {
     this._ownUserRoomId = -1;
     this._userDataManager?._r3cc072a2aaaf13();
-    if (e !== this._roomId) {
-      this._roomId = e;
+    if (roomId !== this._roomId) {
+      this._roomId = roomId;
       this.isHanditemControlBlocked = false;
       this._isRoomOwner = false;
       this._roomControllerLevel = RoomControllerLevelEnum.NOT_CONTROLLER;
@@ -212,9 +212,9 @@ var RoomSession = class RoomSession {
   receivedChatWithTrackingId(e) {
     let t = this._chatSendTimes.remove(e);
     if (t != null) {
-      let r = getTimer();
-      if (r - t > RoomSession.CHAT_LAG_THRESHOLD_MS) {
-        this._habboTracking?.chatLagDetected(r);
+      let timer = getTimer();
+      if (timer - t > RoomSession.CHAT_LAG_THRESHOLD_MS) {
+        this._habboTracking?.chatLagDetected(timer);
       }
     }
   }
@@ -355,9 +355,9 @@ var RoomSession = class RoomSession {
   }
   sendUpdateClothingChangeFurniture(e, t, r) {
     if (this._connection == null) return;
-    let a = new SetClothingChangeDataMessageComposer(e, t, r);
-    this._connection.send(a);
-    a.dispose();
+    let setClothingChangeDataMessageComposer = new SetClothingChangeDataMessageComposer(e, t, r);
+    this._connection.send(setClothingChangeDataMessageComposer);
+    setClothingChangeDataMessageComposer.dispose();
   }
   get roomControllerLevel() {
     return this._playTestMode ? RoomControllerLevelEnum.NOT_CONTROLLER : this._roomControllerLevel;

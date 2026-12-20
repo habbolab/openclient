@@ -14,11 +14,11 @@ var RoomInviteErrorMessageParser = class {
     this._failedRecipients = [];
     return true;
   }
-  parse(e) {
-    this._errorCode = e.readInteger();
+  parse(wrapper) {
+    this._errorCode = wrapper.readInteger();
     if (this._errorCode === 1) {
-      let t = e.readInteger();
-      for (let r = 0; r < t; r++) this._failedRecipients.push(e.readInteger());
+      let count = wrapper.readInteger();
+      for (let i = 0; i < count; i++) this._failedRecipients.push(wrapper.readInteger());
     }
     return true;
   }

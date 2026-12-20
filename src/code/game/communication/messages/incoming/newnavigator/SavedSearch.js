@@ -6,11 +6,11 @@ var SavedSearch = class {
   _searchCode;
   _filter;
   _localization;
-  constructor(e) {
-    this._id = e.readInteger();
-    this._searchCode = e.readString();
-    this._filter = e.readString();
-    this._localization = e.readString();
+  constructor(wrapper) {
+    this._id = wrapper.readInteger();
+    this._searchCode = wrapper.readString();
+    this._filter = wrapper.readString();
+    this._localization = wrapper.readString();
   }
   get id() {
     return this._id;

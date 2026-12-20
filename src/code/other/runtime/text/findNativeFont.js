@@ -1,6 +1,6 @@
 function findNativeFont(i) {
-  let e = createFontKey(i.fontFamily, i.bold ? "700" : "400", i.italic ? "italic" : "normal");
-  let t = nativeFontsByKey.get(e);
+  let fontKey = createFontKey(i.fontFamily, i.bold ? "700" : "400", i.italic ? "italic" : "normal");
+  let t = nativeFontsByKey.get(fontKey);
   return (
     t ||
     (i.fontFamily.toLowerCase() === "ubuntucondensed" && !i.italic

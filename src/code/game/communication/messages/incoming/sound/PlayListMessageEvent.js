@@ -2,8 +2,8 @@ var PlayListMessageEvent = class extends CoreMessageEvent {
   static {
     __name(this, "PlayListMessageEvent");
   }
-  constructor(e) {
-    super(e, PlayListMessageParser);
+  constructor(callback) {
+    super(callback, PlayListMessageParser);
   }
   getParser() {
     return this._parser;

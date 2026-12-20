@@ -1,7 +1,7 @@
 var PlaceholderView = class {
-  constructor(e, t) {
-    this._assetSource = e;
-    this._windowManager = t;
+  constructor(assetSource, windowManager) {
+    this._assetSource = assetSource;
+    this._windowManager = windowManager;
   }
   static {
     __name(this, "PlaceholderView");
@@ -33,9 +33,10 @@ var PlaceholderView = class {
     }
   }
   createWindow() {
-    let e = this._assetSource?.getAssetByName("placeholder_xml") ?? this._assetSource?.getAssetByName("placeholder");
+    let assetByName =
+      this._assetSource?.getAssetByName("placeholder_xml") ?? this._assetSource?.getAssetByName("placeholder");
     if (
-      e?.content == null ||
+      assetByName?.content == null ||
       this._windowManager == null ||
       ((this._window = this._windowManager.createWindow(
         "habbohelp_window",
@@ -49,13 +50,13 @@ var PlaceholderView = class {
       this._window == null)
     )
       return;
-    this._window.buildFromXML(e.content);
+    this._window.buildFromXML(assetByName.content);
     this._window.tags.push("habbo_help_window");
     this._window.background = true;
     this._window.color = 33554431;
-    let t = this._window.findChildByTag("close");
-    if (t != null) {
-      t.procedure = this.onWindowClose;
+    let childByTag = this._window.findChildByTag("close");
+    if (childByTag != null) {
+      childByTag.procedure = this.onWindowClose;
     }
   }
   onWindowClose = __name((e, t) => {

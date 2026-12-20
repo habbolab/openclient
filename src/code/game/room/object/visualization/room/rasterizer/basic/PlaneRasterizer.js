@@ -37,24 +37,24 @@ var PlaneRasterizer = class PlaneRasterizer {
     for (let e of this._planes.getValues()) e.clearCache();
     for (let e of this._materials.getValues()) e.clearCache();
   }
-  initialize(e) {
-    this._data = e;
+  initialize(data) {
+    this._data = data;
   }
   reinitialize() {
     this.resetTextures();
     this.resetMaterials();
     this.initializeAll();
   }
-  initializeAssetCollection(e) {
-    if (!(this.data == null || e == null)) {
-      this._assetCollection = e;
+  initializeAssetCollection(assetCollection) {
+    if (!(this.data == null || assetCollection == null)) {
+      this._assetCollection = assetCollection;
       this.initializeAll();
     }
   }
-  render(e, t, r, a, s, o, d, c = 0, f = 0, l = 0, b = 0, _ = 0) {
+  render(bitmapData, t, r, a, s, vector3d, d, c = 0, f = 0, l = 0, b = 0, _ = 0) {
     return null;
   }
-  getTextureIdentifier(e, t) {
+  getTextureIdentifier(e, vector3d) {
     return String(e);
   }
   getLayers(e) {
@@ -73,8 +73,8 @@ var PlaneRasterizer = class PlaneRasterizer {
   getPlane(e) {
     return this._planes.getValue(e) ?? null;
   }
-  addPlane(e, t) {
-    return t == null || this._planes.getValue(e) != null ? false : (this._planes.add(e, t), true);
+  addPlane(e, plane) {
+    return plane == null || this._planes.getValue(e) != null ? false : (this._planes.add(e, plane), true);
   }
   initializePlanes() {}
   getGeometry(e, t, r) {
@@ -88,28 +88,32 @@ var PlaneRasterizer = class PlaneRasterizer {
     }
     return d;
   }
-  parseVisualizations(e, t) {
-    if (e != null)
+  parseVisualizations(plane, t) {
+    if (plane != null)
       for (let r of t) {
         if (!this.isXmlElement(r) || !XMLValidator.checkRequiredAttributes(r, ["size"])) continue;
-        let a = this.getIntAttribute(r, "size");
+        let intAttribute = this.getIntAttribute(r, "size");
         let s = this.parseNumberAttribute(r, "horizontalAngle", FloorPlane.HORIZONTAL_ANGLE_DEFAULT);
         let o = this.parseNumberAttribute(r, "verticalAngle", FloorPlane.VERTICAL_ANGLE_DEFAULT);
         let d = r.child("visualizationLayer").toArray();
-        let c = e.createPlaneVisualization(a, d.length, this.getGeometry(a, s, o));
-        if (c != null)
-          for (let f = 0; f < d.length; f++) {
-            let l = d[f];
+        let planeVisualization = plane.createPlaneVisualization(
+          intAttribute,
+          d.length,
+          this.getGeometry(intAttribute, s, o),
+        );
+        if (planeVisualization != null)
+          for (let i = 0; i < d.length; i++) {
+            let l = d[i];
             if (!this.isXmlElement(l)) continue;
             let b = String(l.attribute("materialId") ?? "");
             let _ = b.length > 0 ? this.getMaterial(b) : null;
-            let u = this.getIntAttribute(l, "offset", PlaneVisualizationLayer.DEFAULT_OFFSET);
-            let p = this.getIntAttribute(l, "color", FloorPlane.DEFAULT_COLOR);
+            let intAttribute = this.getIntAttribute(l, "offset", PlaneVisualizationLayer.DEFAULT_OFFSET);
+            let intAttribute2 = this.getIntAttribute(l, "color", FloorPlane.DEFAULT_COLOR);
             let v =
               String(l.attribute("align") ?? "") === "bottom"
                 ? PlaneVisualizationLayer.ALIGN_BOTTOM
                 : PlaneVisualizationLayer.ALIGN_TOP;
-            c.setLayer(f, _, p, v, u);
+            planeVisualization.setLayer(i, _, intAttribute2, v, intAttribute);
           }
       }
   }
@@ -137,33 +141,33 @@ var PlaneRasterizer = class PlaneRasterizer {
     for (let e of this._textures.getValues()) e.dispose();
     this._textures.reset();
   }
-  parseTextures(e, t) {
-    if (!(e == null || t == null))
+  parseTextures(e, graphicAssetCollection) {
+    if (!(e == null || graphicAssetCollection == null))
       for (let r of e.child("texture").toArray()) {
         if (!this.isXmlElement(r) || !XMLValidator.checkRequiredAttributes(r, ["id"])) continue;
         let a = String(r.attribute("id") ?? "");
         if (a.length === 0 || this._textures.getValue(a) != null) continue;
-        let s = new PlaneTexture();
+        let planeTexture = new PlaneTexture();
         for (let o of r.child("bitmap").toArray()) {
           if (!this.isXmlElement(o) || !XMLValidator.checkRequiredAttributes(o, ["assetName"])) continue;
           let d = String(o.attribute("assetName") ?? "");
-          let c = t.getAsset(d);
-          let f = c?.nativeTexture;
-          let l = c?.asset;
-          let b = f ?? null;
+          let asset = graphicAssetCollection.getAsset(d);
+          let nativeTexture = asset?.nativeTexture;
+          let asset2 = asset?.asset;
+          let b = nativeTexture ?? null;
           if (b == null) {
-            let _ = l?.content instanceof BitmapData ? l.content : null;
+            let _ = asset2?.content instanceof BitmapData ? asset2.content : null;
             if (_ != null) {
               b = _.texture;
             }
           }
           if (b != null) {
-            if (c?.flipH) {
-              let _ = l?.content instanceof BitmapData ? l.content : null;
+            if (asset?.flipH) {
+              let _ = asset2?.content instanceof BitmapData ? asset2.content : null;
               b = Rasterizer.getFlipHBitmapData(_)?.texture ?? b;
             }
             if (b != null) {
-              s.addBitmap(
+              planeTexture.addBitmap(
                 b,
                 this.parseNumberAttribute(o, "normalMinX", PlaneTexture.MIN_NORMAL_COORDINATE_VALUE),
                 this.parseNumberAttribute(o, "normalMaxX", PlaneTexture.MAX_NORMAL_COORDINATE_VALUE),
@@ -174,7 +178,7 @@ var PlaneRasterizer = class PlaneRasterizer {
             }
           }
         }
-        this._textures.add(a, s);
+        this._textures.add(a, planeTexture);
       }
   }
   parsePlaneMaterials(e) {
@@ -183,14 +187,14 @@ var PlaneRasterizer = class PlaneRasterizer {
         if (!this.isXmlElement(t) || !XMLValidator.checkRequiredAttributes(t, ["id"])) continue;
         let r = String(t.attribute("id") ?? "");
         if (r.length === 0) continue;
-        let a = new PlaneMaterial();
+        let planeMaterial = new PlaneMaterial();
         for (let s of t.child("materialCellMatrix").toArray()) {
           if (!this.isXmlElement(s)) continue;
           let o = this.parseMatrixRepeatMode(String(s.attribute("repeatMode") ?? ""));
           let d = this.parseMatrixAlign(String(s.attribute("align") ?? ""));
           let c = s.child("materialCellColumn").toArray();
           if (c.length === 0) continue;
-          let f = a.addMaterialCellMatrix(
+          let f = planeMaterial.addMaterialCellMatrix(
             c.length,
             o,
             d,
@@ -199,17 +203,17 @@ var PlaneRasterizer = class PlaneRasterizer {
             this.parseNumberAttribute(s, "normalMinY", PlaneMaterialCellMatrix.MIN_NORMAL_COORDINATE_VALUE),
             this.parseNumberAttribute(s, "normalMaxY", PlaneMaterialCellMatrix.MAX_NORMAL_COORDINATE_VALUE),
           );
-          for (let l = 0; l < c.length; l++) this.parseMaterialColumnElement(c[l], f, l);
+          for (let i = 0; i < c.length; i++) this.parseMaterialColumnElement(c[i], f, i);
         }
-        this._materials.add(r, a);
+        this._materials.add(r, planeMaterial);
       }
   }
   parseMaterialColumnElement(e, t, r) {
     if (e == null || t == null) return;
     let a = this.parsePlaneMaterialCellColumn(String(e.attribute("repeatMode") ?? ""));
-    let s = this.getIntAttribute(e, "width");
+    let intAttribute = this.getIntAttribute(e, "width");
     let o = this.parsePlaneMaterialCells(e);
-    t.createColumn(r, s, o, a);
+    t.createColumn(r, intAttribute, o, a);
   }
   parsePlaneMaterialCells(e) {
     if (e == null) return null;
@@ -236,16 +240,16 @@ var PlaneRasterizer = class PlaneRasterizer {
       }
       if (s != null) {
         o = [];
-        for (let b = 0; b < s.length; b++) {
-          let _ = s[b] ?? "";
-          let u = this.assetCollection?.getAsset(_) ?? null;
-          if (u != null) {
-            o.push(u);
+        for (let i = 0; i < s.length; i++) {
+          let _ = s[i] ?? "";
+          let asset = this.assetCollection?.getAsset(_) ?? null;
+          if (asset != null) {
+            o.push(asset);
           }
         }
       }
-      let l = this.getTexture(a);
-      t.push(new PlaneMaterialCell(l, o, d, c));
+      let texture = this.getTexture(a);
+      t.push(new PlaneMaterialCell(texture, o, d, c));
     }
     return t.length > 0 ? t : null;
   }

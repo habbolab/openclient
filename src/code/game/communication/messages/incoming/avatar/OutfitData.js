@@ -5,9 +5,9 @@ var OutfitData = class {
   slotId;
   figureString;
   gender;
-  constructor(e) {
-    this.slotId = e.readInteger();
-    this.figureString = e.readString();
-    this.gender = e.readString();
+  constructor(wrapper) {
+    this.slotId = wrapper.readInteger();
+    this.figureString = wrapper.readString();
+    this.gender = wrapper.readString();
   }
 };

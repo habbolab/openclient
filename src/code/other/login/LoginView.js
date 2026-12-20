@@ -1,7 +1,7 @@
 var LoginView = class extends FlashSprite {
-  constructor(t) {
+  constructor(context) {
     super();
-    this._context = t;
+    this._context = context;
     this.addEventListener(FlashEvent.ADDED_TO_STAGE, this.onAddedToStage);
     this.init();
   }
@@ -103,9 +103,9 @@ var LoginView = class extends FlashSprite {
     this._context.showScreen(LoginFlow.SCREEN_ENVIRONMENT);
   }, "onCancel");
   onAddedToStage = __name((t) => {
-    let r = new Timer(20, 1);
-    r.addEventListener(TimerEvent.TIMER_COMPLETE, this.onAlignElements);
-    r.start();
+    let timer = new Timer(20, 1);
+    timer.addEventListener(TimerEvent.TIMER_COMPLETE, this.onAlignElements);
+    timer.start();
   }, "onAddedToStage");
   onAlignElements = __name((t) => {
     if (!(

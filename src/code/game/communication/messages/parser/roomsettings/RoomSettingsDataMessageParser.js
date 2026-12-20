@@ -3,34 +3,34 @@ var RoomSettingsDataMessageParser = class {
     __name(this, "RoomSettingsDataMessageParser");
   }
   _data_ = null;
-  parse(e) {
+  parse(wrapper) {
     this._data_ = new RoomSettingsData();
-    this._data_.roomId = e.readInteger();
-    this._data_.name = e.readString();
-    this._data_.description = e.readString();
-    this._data_.doorMode = e.readInteger();
-    this._data_.categoryId = e.readInteger();
-    this._data_.maximumVisitors = e.readInteger();
-    this._data_.maximumVisitorsLimit = e.readInteger();
+    this._data_.roomId = wrapper.readInteger();
+    this._data_.name = wrapper.readString();
+    this._data_.description = wrapper.readString();
+    this._data_.doorMode = wrapper.readInteger();
+    this._data_.categoryId = wrapper.readInteger();
+    this._data_.maximumVisitors = wrapper.readInteger();
+    this._data_.maximumVisitorsLimit = wrapper.readInteger();
     this._data_.tags = [];
-    let t = e.readInteger();
-    for (let r = 0; r < t; r++) this._data_.tags.push(e.readString());
-    this._data_.tradeMode = e.readInteger();
-    this._data_.allowPets = e.readInteger() === 1;
-    this._data_.allowFoodConsume = e.readInteger() === 1;
-    this._data_.allowWalkThrough = e.readInteger() === 1;
-    this._data_.hideWalls = e.readInteger() === 1;
-    this._data_.wallThickness = e.readInteger();
-    this._data_.floorThickness = e.readInteger();
-    this._data_.chatSettings = RoomChatSettings.fromFloodSensitivity(e.readInteger());
-    this._data_.leaveOnDoorTileEnabled = e.readBoolean();
-    this._data_.idleSleepEnabled = e.readBoolean();
-    this._data_.idleSleepTimeoutSeconds = e.readInteger();
-    this._data_.idleAutokickEnabled = e.readBoolean();
-    this._data_.idleAutokickTimeoutSeconds = e.readInteger();
-    this._data_.muteAllPets = e.readBoolean();
-    this._data_.roomModerationSettings = new RoomModerationSettings(e);
-    this._data_.hiddenByBc = e.readBoolean();
+    let count = wrapper.readInteger();
+    for (let i = 0; i < count; i++) this._data_.tags.push(wrapper.readString());
+    this._data_.tradeMode = wrapper.readInteger();
+    this._data_.allowPets = wrapper.readInteger() === 1;
+    this._data_.allowFoodConsume = wrapper.readInteger() === 1;
+    this._data_.allowWalkThrough = wrapper.readInteger() === 1;
+    this._data_.hideWalls = wrapper.readInteger() === 1;
+    this._data_.wallThickness = wrapper.readInteger();
+    this._data_.floorThickness = wrapper.readInteger();
+    this._data_.chatSettings = RoomChatSettings.fromFloodSensitivity(wrapper.readInteger());
+    this._data_.leaveOnDoorTileEnabled = wrapper.readBoolean();
+    this._data_.idleSleepEnabled = wrapper.readBoolean();
+    this._data_.idleSleepTimeoutSeconds = wrapper.readInteger();
+    this._data_.idleAutokickEnabled = wrapper.readBoolean();
+    this._data_.idleAutokickTimeoutSeconds = wrapper.readInteger();
+    this._data_.muteAllPets = wrapper.readBoolean();
+    this._data_.roomModerationSettings = new RoomModerationSettings(wrapper);
+    this._data_.hiddenByBc = wrapper.readBoolean();
     return true;
   }
   flush() {

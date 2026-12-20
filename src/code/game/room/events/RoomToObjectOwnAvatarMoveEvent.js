@@ -1,7 +1,7 @@
 var RoomToObjectOwnAvatarMoveEvent = class extends RoomToObjectEvent {
-  constructor(t, r, a = false, s = false) {
+  constructor(t, targetLoc, a = false, s = false) {
     super(t, a, s);
-    this._targetLoc = r;
+    this._targetLoc = targetLoc;
   }
   static {
     __name(this, "RoomToObjectOwnAvatarMoveEvent");

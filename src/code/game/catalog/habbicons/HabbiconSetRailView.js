@@ -1,7 +1,7 @@
 var HabbiconSetRailView = class {
-  constructor(e, t) {
-    this._window = e;
-    this._selectCallback = t;
+  constructor(window, selectCallback) {
+    this._window = window;
+    this._selectCallback = selectCallback;
     this._setRowTemplate = this.setRailList.removeListItem(this.setRailList.getListItemByName("set_row_template"));
   }
   static {
@@ -14,20 +14,20 @@ var HabbiconSetRailView = class {
   setSets(e) {
     this.clearRows();
     for (let t of e) {
-      let r = new HabbiconSetRailRowView(this._setRowTemplate, this._selectCallback);
-      r.initialize(t);
-      r.setActive(r.set === this._selectedSet);
-      this.setRailList.addListItem(r.window);
-      this._rows.push(r);
+      let habbiconSetRailRowView = new HabbiconSetRailRowView(this._setRowTemplate, this._selectCallback);
+      habbiconSetRailRowView.initialize(t);
+      habbiconSetRailRowView.setActive(habbiconSetRailRowView.set === this._selectedSet);
+      this.setRailList.addListItem(habbiconSetRailRowView.window);
+      this._rows.push(habbiconSetRailRowView);
     }
   }
-  setActiveSet(e) {
-    this._selectedSet = e;
-    for (let t of this._rows) t.setActive(t.set === e);
+  setActiveSet(selectedSet) {
+    this._selectedSet = selectedSet;
+    for (let t of this._rows) t.setActive(t.set === selectedSet);
   }
-  refreshSet(e, t) {
+  refreshSet(habbiconSetModel, t) {
     for (let r of this._rows)
-      if (r.set === e || r.set.collectionId === e.collectionId) {
+      if (r.set === habbiconSetModel || r.set.collectionId === habbiconSetModel.collectionId) {
         r.refreshProgress(t);
         return;
       }

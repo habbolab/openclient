@@ -42,7 +42,7 @@ var HeightMapUpdateMessageParser = class {
     this._data = null;
     return true;
   }
-  parse(e) {
-    return e ? ((this._data = e), (this._count = e.readByte()), true) : false;
+  parse(data) {
+    return data ? ((this._data = data), (this._count = data.readByte()), true) : false;
   }
 };

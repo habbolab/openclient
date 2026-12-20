@@ -55,8 +55,8 @@ function generateUpdateFunction(i, e) {
     if (e !== o.dynamic) continue;
     t.push(`offset = index + ${r}`);
     t.push(o.code);
-    let d = getAttributeInfoFromFormat(o.format);
-    r += d.stride / 4;
+    let attributeInfoFromFormat = getAttributeInfoFromFormat(o.format);
+    r += attributeInfoFromFormat.stride / 4;
   }
   t.push(`
             index += stride * 4;

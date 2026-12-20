@@ -1,6 +1,6 @@
 var WelcomeScreenController = class {
-  constructor(e) {
-    this._habboHelp = e;
+  constructor(habboHelp) {
+    this._habboHelp = habboHelp;
   }
   static {
     __name(this, "WelcomeScreenController");
@@ -25,18 +25,18 @@ var WelcomeScreenController = class {
     this._habboHelp = null;
     this._disposed = true;
   }
-  showWelcomeScreen(e, t, r, a) {
+  showWelcomeScreen(targetIconId, t, alignment, toolbarWindowId) {
     if (this._disposed) return;
-    this._targetIconId = e;
-    this._alignment = r;
-    this._toolbarWindowId = a;
+    this._targetIconId = targetIconId;
+    this._alignment = alignment;
+    this._toolbarWindowId = toolbarWindowId;
     if (this._window == null) {
       this.initializeWindow();
     }
-    let s = this._window?.findChildByName("text");
-    if (s != null) {
-      s.caption = `\${${t}}`;
-      s.height = s.textHeight + 5;
+    let childByName = this._window?.findChildByName("text");
+    if (childByName != null) {
+      childByName.caption = `\${${t}}`;
+      childByName.height = childByName.textHeight + 5;
     }
     this.updatePosition();
     this.registerUpdates();
@@ -61,13 +61,13 @@ var WelcomeScreenController = class {
       this._habboHelp.removeUpdateReceiver(this);
     }
   }
-  onHabboToolbarEvent(e) {
+  onHabboToolbarEvent(toolbarEvent) {
     if (!(this._disposed || this._window == null))
-      switch (e.type) {
+      switch (toolbarEvent.type) {
         case HabboToolbarEvent.RESIZED: {
-          let t = this._habboHelp?.toolbar?.getIconLocation(this._targetIconId);
-          if (t != null) {
-            this._targetLoc.y = t.y + t.height / 2 - this._window.height / 2;
+          let iconLocation = this._habboHelp?.toolbar?.getIconLocation(this._targetIconId);
+          if (iconLocation != null) {
+            this._targetLoc.y = iconLocation.y + iconLocation.height / 2 - this._window.height / 2;
             this._window.y = this._targetLoc.y;
           }
           break;
@@ -79,59 +79,59 @@ var WelcomeScreenController = class {
       }
   }
   initializeWindow() {
-    let e = this._habboHelp?.assets?.getAssetByName("welcome_screen_xml");
+    let assetByName = this._habboHelp?.assets?.getAssetByName("welcome_screen_xml");
     if (
-      e?.content == null ||
-      ((this._window = this._habboHelp?.windowManager?.buildFromXML(e.content, 2)), this._window == null)
+      assetByName?.content == null ||
+      ((this._window = this._habboHelp?.windowManager?.buildFromXML(assetByName.content, 2)), this._window == null)
     )
       return;
-    let t = this._window.findChildByName("frame");
-    if (t?.header) {
-      t.header.visible = false;
+    let childByName = this._window.findChildByName("frame");
+    if (childByName?.header) {
+      childByName.header.visible = false;
     }
-    if (t?.content != null) {
-      t.content.y -= 20;
-      t.content.setParamFlag(WindowParam.WINDOW_PARAM_RELATIVE_VERTICAL_SCALE_STRECH, false);
+    if (childByName?.content != null) {
+      childByName.content.y -= 20;
+      childByName.content.setParamFlag(WindowParam.WINDOW_PARAM_RELATIVE_VERTICAL_SCALE_STRECH, false);
     }
-    let r = this._window.findChildByName("text");
-    if (r != null) {
-      r.height = r.textHeight + 5;
+    let childByName2 = this._window.findChildByName("text");
+    if (childByName2 != null) {
+      childByName2.height = childByName2.textHeight + 5;
     }
-    if (t != null) {
-      t.height -= 20;
+    if (childByName != null) {
+      childByName.height -= 20;
     }
     this._window.findChildByName("close")?.addEventListener(WindowMouseEvent.CLICK, this.onCloseButton);
     this._window.findChildByName("click")?.addEventListener(WindowMouseEvent.CLICK, this.onRegionClick);
   }
   updatePosition() {
     if (this._window == null) return;
-    let e =
+    let iconLocation =
       this._habboHelp?.toolbar?.getIconLocation(this._targetIconId) ??
       new FlashRectangle(0, 0, this._window.width, this._window.height);
-    let t = this._window.findChildByName("arrow");
-    let r = this._window.findChildByName("arrow_right");
+    let childByName = this._window.findChildByName("arrow");
+    let childByName2 = this._window.findChildByName("arrow_right");
     if (this._alignment === WelcomeScreenAlignmentEnum.LEFT) {
       this._targetLoc.x = 72;
       this._window.x = -this._window.width;
-      if (t != null) {
-        t.y = (this._window.height - t.height) / 2;
-        t.visible = true;
+      if (childByName != null) {
+        childByName.y = (this._window.height - childByName.height) / 2;
+        childByName.visible = true;
       }
-      if (r != null) {
-        r.visible = false;
+      if (childByName2 != null) {
+        childByName2.visible = false;
       }
     } else {
-      this._targetLoc.x = e.x - this._window.width;
-      this._window.x = e.x + e.width + this._window.width;
-      if (r != null && t != null) {
-        r.y = (this._window.height - t.height) / 2;
-        r.visible = true;
+      this._targetLoc.x = iconLocation.x - this._window.width;
+      this._window.x = iconLocation.x + iconLocation.width + this._window.width;
+      if (childByName2 != null && childByName != null) {
+        childByName2.y = (this._window.height - childByName.height) / 2;
+        childByName2.visible = true;
       }
-      if (t != null) {
-        t.visible = false;
+      if (childByName != null) {
+        childByName.visible = false;
       }
     }
-    this._targetLoc.y = e.y + e.height / 2 - this._window.height / 2;
+    this._targetLoc.y = iconLocation.y + iconLocation.height / 2 - this._window.height / 2;
     this._window.y = this._targetLoc.y;
   }
   onCloseButton = __name(() => {

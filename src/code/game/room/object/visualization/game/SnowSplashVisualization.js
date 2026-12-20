@@ -8,28 +8,28 @@ var SnowSplashVisualization = class SnowSplashVisualization extends RoomObjectSp
   get isDone() {
     return this._frameNumber >= SnowSplashVisualization.FRAME_ASSET_NAMES.length;
   }
-  initialize(e) {
-    return e instanceof SnowballVisualizationData
-      ? ((this._snowballData = e), this.createSprites(1), this.updateFrame(), true)
+  initialize(snowballData) {
+    return snowballData instanceof SnowballVisualizationData
+      ? ((this._snowballData = snowballData), this.createSprites(1), this.updateFrame(), true)
       : false;
   }
   dispose() {
     this._snowballData = null;
     super.dispose();
   }
-  update(e, t, r, a) {
+  update(roomGeometry, t, r, a) {
     this._frameNumber++;
     this.updateFrame();
   }
   updateFrame() {
-    let e = this.getSprite(0);
-    if (e == null) return;
+    let sprite = this.getSprite(0);
+    if (sprite == null) return;
     if (this.isDone) {
-      e.asset = null;
+      sprite.asset = null;
       return;
     }
     let t = SnowSplashVisualization.FRAME_ASSET_NAMES[this._frameNumber] ?? "";
-    let r = this._snowballData?.assets?.getAssetByName(t);
-    e.asset = r?.content instanceof BitmapData ? r.content : null;
+    let assetByName = this._snowballData?.assets?.getAssetByName(t);
+    sprite.asset = assetByName?.content instanceof BitmapData ? assetByName.content : null;
   }
 };

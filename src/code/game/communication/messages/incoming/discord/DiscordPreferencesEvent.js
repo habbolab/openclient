@@ -2,8 +2,8 @@ var DiscordPreferencesEvent = class extends CoreMessageEvent {
   static {
     __name(this, "DiscordPreferencesEvent");
   }
-  constructor(e) {
-    super(e, DiscordPreferencesParser);
+  constructor(callback) {
+    super(callback, DiscordPreferencesParser);
   }
   get preferences() {
     return this._parser.preferences;

@@ -10,8 +10,8 @@ var AlphaFilter = class AlphaFilter extends FilterExport {
     });
     let r = GlProgramExport.from({ vertex: defaultFilterVertex, fragment: alphaFragment, name: "alpha-filter" });
     let { alpha: a, ...s } = e;
-    let o = new UniformGroupExport({ uAlpha: { value: a, type: "f32" } });
-    super({ ...s, gpuProgram: t, glProgram: r, resources: { alphaUniforms: o } });
+    let uniformGroupExport = new UniformGroupExport({ uAlpha: { value: a, type: "f32" } });
+    super({ ...s, gpuProgram: t, glProgram: r, resources: { alphaUniforms: uniformGroupExport } });
   }
   get alpha() {
     return this.resources.alphaUniforms.uniforms.uAlpha;

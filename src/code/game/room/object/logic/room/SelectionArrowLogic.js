@@ -3,15 +3,15 @@ var SelectionArrowLogic = class extends ObjectLogicBase {
     __name(this, "SelectionArrowLogic");
   }
   initialize(e) {
-    let t = this.object?.getModelController();
-    if (this.object != null && t != null) {
-      t.setNumber(RoomObjectVariableEnum.FURNITURE_ALPHA_MULTIPLIER, 1);
+    let modelController = this.object?.getModelController();
+    if (this.object != null && modelController != null) {
+      modelController.setNumber(RoomObjectVariableEnum.FURNITURE_ALPHA_MULTIPLIER, 1);
       this.object.setState(1, 0);
     }
   }
-  processUpdateMessage(e) {
-    super.processUpdateMessage(e);
-    let t = e instanceof RoomObjectVisibilityUpdateMessage ? e : null;
+  processUpdateMessage(roomObjectUpdateMessage) {
+    super.processUpdateMessage(roomObjectUpdateMessage);
+    let t = roomObjectUpdateMessage instanceof RoomObjectVisibilityUpdateMessage ? roomObjectUpdateMessage : null;
     if (!(t == null || this.object == null)) {
       if (t.type === RoomObjectVisibilityUpdateMessage.ENABLED) {
         this.object.setState(0, 0);

@@ -1,6 +1,6 @@
 var ChestItemTypeRenderableWrapper = class {
-  constructor(e) {
-    this._chestItemType = e;
+  constructor(chestItemType) {
+    this._chestItemType = chestItemType;
   }
   static {
     __name(this, "ChestItemTypeRenderableWrapper");

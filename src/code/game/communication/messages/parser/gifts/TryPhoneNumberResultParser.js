@@ -14,9 +14,9 @@ var TryPhoneNumberResultParser = class {
     this._resultCode = -1;
     return true;
   }
-  parse(e) {
-    this._resultCode = e.readInteger();
-    this._millisToAllowProcessReset = e.readInteger();
+  parse(wrapper) {
+    this._resultCode = wrapper.readInteger();
+    this._millisToAllowProcessReset = wrapper.readInteger();
     return true;
   }
 };

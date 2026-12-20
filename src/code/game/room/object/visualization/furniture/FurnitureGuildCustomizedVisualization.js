@@ -13,19 +13,19 @@ var FurnitureGuildCustomizedVisualization = class FurnitureGuildCustomizedVisual
   _badgeAssetNameSmallScale = "";
   updateModel(e) {
     let t = super.updateModel(e);
-    let r = this.object?.getModel();
-    if (r != null) {
+    let model = this.object?.getModel();
+    if (model != null) {
       if (this._badgeAssetNameNormalScale.length === 0) {
-        let o = r.getString(RoomObjectVariableEnum.FURNITURE_GUILD_CUSTOMIZED_BADGE_ASSET_NAME);
-        if (o != null) {
-          this._badgeAssetNameNormalScale = o;
-          this._badgeAssetNameSmallScale = `${o}_32`;
+        let string = model.getString(RoomObjectVariableEnum.FURNITURE_GUILD_CUSTOMIZED_BADGE_ASSET_NAME);
+        if (string != null) {
+          this._badgeAssetNameNormalScale = string;
+          this._badgeAssetNameSmallScale = `${string}_32`;
         }
       }
-      let a = r.getNumber(RoomObjectVariableEnum.FURNITURE_GUILD_CUSTOMIZED_COLOR_1);
-      this._color1 = Number.isNaN(a) ? FurnitureGuildCustomizedVisualization.DEFAULT_COLOR_1 : a;
-      let s = r.getNumber(RoomObjectVariableEnum.FURNITURE_GUILD_CUSTOMIZED_COLOR_2);
-      this._color2 = Number.isNaN(s) ? FurnitureGuildCustomizedVisualization.DEFAULT_COLOR_2 : s;
+      let number = model.getNumber(RoomObjectVariableEnum.FURNITURE_GUILD_CUSTOMIZED_COLOR_1);
+      this._color1 = Number.isNaN(number) ? FurnitureGuildCustomizedVisualization.DEFAULT_COLOR_1 : number;
+      let number2 = model.getNumber(RoomObjectVariableEnum.FURNITURE_GUILD_CUSTOMIZED_COLOR_2);
+      this._color2 = Number.isNaN(number2) ? FurnitureGuildCustomizedVisualization.DEFAULT_COLOR_2 : number2;
     }
     return t;
   }
@@ -46,9 +46,9 @@ var FurnitureGuildCustomizedVisualization = class FurnitureGuildCustomizedVisual
         : this._badgeAssetNameNormalScale
       : super.getSpriteAssetName(e, t);
   }
-  getLibraryAssetNameForSprite(e, t) {
-    return t.tag === FurnitureGuildCustomizedVisualization.BADGE_SPRITE_TAG
-      ? `%group.badge.url%${t.assetName.replace("badge_", "")}`
-      : super.getLibraryAssetNameForSprite(e, t);
+  getLibraryAssetNameForSprite(graphicAsset, roomObjectSprite) {
+    return roomObjectSprite.tag === FurnitureGuildCustomizedVisualization.BADGE_SPRITE_TAG
+      ? `%group.badge.url%${roomObjectSprite.assetName.replace("badge_", "")}`
+      : super.getLibraryAssetNameForSprite(graphicAsset, roomObjectSprite);
   }
 };

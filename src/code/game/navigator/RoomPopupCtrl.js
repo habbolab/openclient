@@ -1,9 +1,9 @@
 var RoomPopupCtrl = class extends PopupCtrl {
-  constructor(t, r, a) {
-    super(t, r, a, "grs_guest_room_details_long");
-    this._habboNavigator = t;
-    this._tagRenderer = new TagRenderer(t, this.hideInstantly.bind(this));
-    this._guildInfoCtrl = new GuildInfoCtrl(t);
+  constructor(habboNavigator, r, a) {
+    super(habboNavigator, r, a, "grs_guest_room_details_long");
+    this._habboNavigator = habboNavigator;
+    this._tagRenderer = new TagRenderer(habboNavigator, this.hideInstantly.bind(this));
+    this._guildInfoCtrl = new GuildInfoCtrl(habboNavigator);
   }
   static {
     __name(this, "RoomPopupCtrl");
@@ -12,8 +12,8 @@ var RoomPopupCtrl = class extends PopupCtrl {
   _room = null;
   _tagRenderer;
   _guildInfoCtrl;
-  set room(t) {
-    this._room = t;
+  set room(room) {
+    this._room = room;
   }
   refreshContent(t) {
     if (
@@ -38,8 +38,8 @@ var RoomPopupCtrl = class extends PopupCtrl {
     this.refreshInfo(this._details, "doormode_invisible", this._room.doorMode === 3);
     if (this._room.doorMode === RoomSettingsData.DOORMODE_FRIENDS_ONLY) {
       let a = "roomsettings.access_rights.friends";
-      let s = this._habboNavigator.getText(a);
-      this.refreshInfo(this._details, "doormode_friends", true, s === a ? "Friends Only" : s);
+      let text = this._habboNavigator.getText(a);
+      this.refreshInfo(this._details, "doormode_friends", true, text === a ? "Friends Only" : text);
     }
     NavigatorUtil.moveChildrenToColumn(
       this._details,
@@ -61,113 +61,119 @@ var RoomPopupCtrl = class extends PopupCtrl {
       0,
       0,
     );
-    let r = this._details.findChildByName("guild_info");
-    if (r != null) {
-      r.x = 2;
+    let childByName = this._details.findChildByName("guild_info");
+    if (childByName != null) {
+      childByName.x = 2;
     }
     this._details.height = NavigatorUtil.getLowestPoint(this._details);
   }
   refreshOwnerName() {
     if (this._details == null || this._room == null) return;
-    let t = this._details.findChildByName("roomowner");
-    let r = this._details.findChildByName("roomowner_cont");
-    if (!(t == null || r == null)) {
-      r.procedure = this.onOwnerName;
-      t.caption = this._room.showOwner ? this._room.ownerName : "";
-      r.visible = this._room.showOwner && this._room.ownerName !== "" && this._room.ownerName !== "-";
-      ExtendedProfileIcon.setUserInfoState(false, r);
-      NavigatorUtil.layoutChildrenInArea(r, 1e3, 10, 2);
+    let childByName = this._details.findChildByName("roomowner");
+    let childByName2 = this._details.findChildByName("roomowner_cont");
+    if (!(childByName == null || childByName2 == null)) {
+      childByName2.procedure = this.onOwnerName;
+      childByName.caption = this._room.showOwner ? this._room.ownerName : "";
+      childByName2.visible = this._room.showOwner && this._room.ownerName !== "" && this._room.ownerName !== "-";
+      ExtendedProfileIcon.setUserInfoState(false, childByName2);
+      NavigatorUtil.layoutChildrenInArea(childByName2, 1e3, 10, 2);
     }
   }
   refreshRoomSettings() {
     if (this._details == null || this._room == null) return;
-    let t = this._details.findChildByName("roomsettings_cont");
-    if (t != null) {
-      t.procedure = this.onRoomSettings;
-      t.visible = this._habboNavigator.sessionData.userId === this._room.ownerId;
-      NavigatorUtil.layoutChildrenInArea(t, 1e3, 10, 2);
+    let childByName = this._details.findChildByName("roomsettings_cont");
+    if (childByName != null) {
+      childByName.procedure = this.onRoomSettings;
+      childByName.visible = this._habboNavigator.sessionData.userId === this._room.ownerId;
+      NavigatorUtil.layoutChildrenInArea(childByName, 1e3, 10, 2);
     }
   }
   refreshExtraCont() {
     if (this._details == null || this._room == null) return;
-    let t = this._details.findChildByName("extra_cont");
-    if (t != null) {
-      NavigatorUtil.hideChildren(t);
-      this._tagRenderer.refreshTags(t, this._room.tags);
+    let childByName = this._details.findChildByName("extra_cont");
+    if (childByName != null) {
+      NavigatorUtil.hideChildren(childByName);
+      this._tagRenderer.refreshTags(childByName, this._room.tags);
       if (this._room.score > 0) {
-        this.refreshTextWithCaption("rating", t, `${this._room.score}`);
-        let r = t.findChildByName("rating_cont");
-        if (r != null) {
-          r.visible = true;
+        this.refreshTextWithCaption("rating", childByName, `${this._room.score}`);
+        let childByName2 = childByName.findChildByName("rating_cont");
+        if (childByName2 != null) {
+          childByName2.visible = true;
         }
       }
-      if (NavigatorUtil.hasVisibleChildren(t)) {
-        NavigatorUtil.moveChildrenToColumn(t, ["tags", "startedat_cont", "rating_cont"], 0, 3);
-        t.height = NavigatorUtil.getLowestPoint(t) + 4;
-        t.visible = true;
+      if (NavigatorUtil.hasVisibleChildren(childByName)) {
+        NavigatorUtil.moveChildrenToColumn(childByName, ["tags", "startedat_cont", "rating_cont"], 0, 3);
+        childByName.height = NavigatorUtil.getLowestPoint(childByName) + 4;
+        childByName.visible = true;
       }
     }
   }
-  refreshEventInfo(t) {
-    if (this._details == null || t.roomAdName == null || t.roomAdName.length === 0) return;
-    let r = this._details.findChildByName("eventinfo_cont");
-    if (r == null) return;
-    NavigatorUtil.hideChildren(r);
-    let a = r.findChildByName("eventinfo_name");
-    let s = r.findChildByName("eventinfo_desc");
-    let o = r.findChildByName("eventinfo_expirationtime");
-    let d = r.findChildByName("eventinfo.caption");
-    let c = r.findChildByName("eventinfo_child_container");
-    if (!(a == null || s == null || o == null || d == null || c == null)) {
-      a.caption = t.roomAdName;
-      s.caption = t.roomAdDescription;
-      o.caption = FriendlyTime.getFriendlyTime(this._habboNavigator.localization, t.roomAdExpiresInMin * 60);
-      s.height = s.textHeight + 10;
-      o.y = s.y + s.height;
-      r.height = a.height + s.height + o.height + 20;
+  refreshEventInfo(guestRoomData) {
+    if (this._details == null || guestRoomData.roomAdName == null || guestRoomData.roomAdName.length === 0) return;
+    let childByName = this._details.findChildByName("eventinfo_cont");
+    if (childByName == null) return;
+    NavigatorUtil.hideChildren(childByName);
+    let childByName2 = childByName.findChildByName("eventinfo_name");
+    let childByName3 = childByName.findChildByName("eventinfo_desc");
+    let o = childByName.findChildByName("eventinfo_expirationtime");
+    let d = childByName.findChildByName("eventinfo.caption");
+    let c = childByName.findChildByName("eventinfo_child_container");
+    if (!(childByName2 == null || childByName3 == null || o == null || d == null || c == null)) {
+      childByName2.caption = guestRoomData.roomAdName;
+      childByName3.caption = guestRoomData.roomAdDescription;
+      o.caption = FriendlyTime.getFriendlyTime(
+        this._habboNavigator.localization,
+        guestRoomData.roomAdExpiresInMin * 60,
+      );
+      childByName3.height = childByName3.textHeight + 10;
+      o.y = childByName3.y + childByName3.height;
+      childByName.height = childByName2.height + childByName3.height + o.height + 20;
       c.x = d.textWidth + 5;
       c.height = NavigatorUtil.getLowestPoint(c) + 5;
-      r.visible = true;
+      childByName.visible = true;
       d.visible = true;
       c.visible = true;
     }
   }
-  refreshRoomName(t, r) {
-    let a = t.getChildByName("roomname");
-    if (a != null) {
-      a.visible = true;
-      a.text = r.roomName;
-      a.height = a.textHeight + 3;
+  refreshRoomName(t, guestRoomData) {
+    let childByName = t.getChildByName("roomname");
+    if (childByName != null) {
+      childByName.visible = true;
+      childByName.text = guestRoomData.roomName;
+      childByName.height = childByName.textHeight + 3;
     }
   }
-  refreshRoomDesc(t, r) {
-    if (r.description === "") return;
-    let a = t.getChildByName("roomdesc");
-    if (a != null) {
-      a.text = r.description;
-      a.height = a.textHeight + 10;
-      a.y = NavigatorUtil.getLowestPoint(t);
-      a.visible = true;
+  refreshRoomDesc(t, guestRoomData) {
+    if (guestRoomData.description === "") return;
+    let childByName = t.getChildByName("roomdesc");
+    if (childByName != null) {
+      childByName.text = guestRoomData.description;
+      childByName.height = childByName.textHeight + 10;
+      childByName.y = NavigatorUtil.getLowestPoint(t);
+      childByName.visible = true;
     }
   }
   refreshTextWithCaption(t, r, a) {
-    let s = r.findChildByName(`${t}_cont`);
-    if (s == null) return;
-    let o = s.getChildByName(t);
-    let d = s.getChildByName(`${t}.caption`);
-    if (!(o == null || d == null)) {
-      s.visible = true;
-      o.text = a;
-      NavigatorUtil.moveChildrenToRow(s, [`${t}.caption`, t], d.x, 0, 2);
+    let childByName = r.findChildByName(`${t}_cont`);
+    if (childByName == null) return;
+    let childByName2 = childByName.getChildByName(t);
+    let childByName3 = childByName.getChildByName(`${t}.caption`);
+    if (!(childByName2 == null || childByName3 == null)) {
+      childByName.visible = true;
+      childByName2.text = a;
+      NavigatorUtil.moveChildrenToRow(childByName, [`${t}.caption`, t], childByName3.x, 0, 2);
     }
   }
   refreshInfo(t, r, a, s) {
     if (!a) return;
-    let o = t.findChildByName(r);
-    if (o != null && ((o.visible = true), this.navigator?.refreshButton(o, r, true, null, 0), s != null)) {
-      let d = o.getChildByName("infotxt");
-      if (d != null) {
-        d.caption = s;
+    let childByName = t.findChildByName(r);
+    if (
+      childByName != null &&
+      ((childByName.visible = true), this.navigator?.refreshButton(childByName, r, true, null, 0), s != null)
+    ) {
+      let childByName2 = childByName.getChildByName("infotxt");
+      if (childByName2 != null) {
+        childByName2.caption = s;
       }
     }
   }

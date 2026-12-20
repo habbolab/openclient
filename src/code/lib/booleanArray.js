@@ -1,6 +1,6 @@
 function booleanArray(i) {
   let e = new Array(i);
-  for (let t = 0; t < e.length; t++) e[t] = false;
+  for (let i = 0; i < e.length; i++) e[i] = false;
   return e;
 }
 function defaultValue(i, e) {

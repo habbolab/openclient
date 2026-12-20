@@ -1,7 +1,7 @@
 var AchievementResolutionTrophyFurniWidget = class extends RoomWidgetBase {
-  constructor(t, r, a, s, o) {
-    super(t, r, a, s);
-    this._configuration = o;
+  constructor(roomWidgetHandler, windowManagerComponent, assetLibraryCollection, localizationManager, configuration) {
+    super(roomWidgetHandler, windowManagerComponent, assetLibraryCollection, localizationManager);
+    this._configuration = configuration;
   }
   static {
     __name(this, "AchievementResolutionTrophyFurniWidget");
@@ -45,17 +45,17 @@ var AchievementResolutionTrophyFurniWidget = class extends RoomWidgetBase {
     this._configuration = null;
     super.dispose();
   }
-  registerUpdateEvents(t) {
-    if (t != null) {
-      t.addEventListener?.(
+  registerUpdateEvents(eventDispatcher) {
+    if (eventDispatcher != null) {
+      eventDispatcher.addEventListener?.(
         RoomWidgetAchievementResolutionTrophyDataUpdateEvent.UPDATE_TROPHY_DATA,
         this.onObjectUpdate,
       );
-      super.registerUpdateEvents(t);
+      super.registerUpdateEvents(eventDispatcher);
     }
   }
-  unregisterUpdateEvents(t) {
-    t?.removeEventListener?.(
+  unregisterUpdateEvents(eventDispatcher) {
+    eventDispatcher?.removeEventListener?.(
       RoomWidgetAchievementResolutionTrophyDataUpdateEvent.UPDATE_TROPHY_DATA,
       this.onObjectUpdate,
     );

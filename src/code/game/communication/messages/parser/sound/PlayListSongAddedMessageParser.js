@@ -10,11 +10,11 @@ var PlayListSongAddedMessageParser = class {
     this._entry = null;
     return true;
   }
-  parse(e) {
-    let t = e.readInteger();
-    let r = e.readInteger();
-    let a = e.readString();
-    let s = e.readString();
+  parse(wrapper) {
+    let t = wrapper.readInteger();
+    let r = wrapper.readInteger();
+    let a = wrapper.readString();
+    let s = wrapper.readString();
     this._entry = new PlayListEntry(t, r, a, s);
     return true;
   }

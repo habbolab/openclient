@@ -1,9 +1,9 @@
 var PopupCtrl = class {
-  constructor(e, t, r, a) {
-    this._navigator = e;
-    this._popupOffsetRight = t;
-    this._popupOffsetLeft = r;
-    this._xmlFileName = a;
+  constructor(navigator, popupOffsetRight, popupOffsetLeft, xmlFileName) {
+    this._navigator = navigator;
+    this._popupOffsetRight = popupOffsetRight;
+    this._popupOffsetLeft = popupOffsetLeft;
+    this._xmlFileName = xmlFileName;
     this._displayTimer.addEventListener(TimerEvent.TIMER, this.onDisplayTimer);
     this._hideTimer.addEventListener(TimerEvent.TIMER, this.onHideTimer);
   }
@@ -26,7 +26,7 @@ var PopupCtrl = class {
     this._hideTimer.removeEventListener(TimerEvent.TIMER, this.onHideTimer);
     this._hideTimer.reset();
   }
-  showPopup(e) {
+  showPopup(windowModel) {
     if (this._popup == null) {
       this._popup = this._navigator?.getXmlWindow(this._xmlFileName);
       if (this._popup == null) return;
@@ -37,14 +37,14 @@ var PopupCtrl = class {
     NavigatorUtil.hideChildren(this._popup);
     this.refreshContent(this._popup);
     this._popup.height = NavigatorUtil.getLowestPoint(this._popup) + 5;
-    let t = new FlashPoint();
-    e.getGlobalPosition(t);
-    this._popup.x = t.x + this._popupOffsetRight + e.width;
-    this._popup.y = t.y - this._popup.height * 0.5 + e.height * 0.5;
-    let r = new FlashPoint();
-    this._popup.getGlobalPosition(r);
-    if (r.x + this._popup.width > this._popup.desktop.width) {
-      this._popup.x = -this._popup.width + t.x + this._popupOffsetLeft;
+    let flashPoint = new FlashPoint();
+    windowModel.getGlobalPosition(flashPoint);
+    this._popup.x = flashPoint.x + this._popupOffsetRight + windowModel.width;
+    this._popup.y = flashPoint.y - this._popup.height * 0.5 + windowModel.height * 0.5;
+    let flashPoint2 = new FlashPoint();
+    this._popup.getGlobalPosition(flashPoint2);
+    if (flashPoint2.x + this._popup.width > this._popup.desktop.width) {
+      this._popup.x = -this._popup.width + flashPoint.x + this._popupOffsetLeft;
       this.refreshPopupArrows(this._popup, false);
     } else {
       this.refreshPopupArrows(this._popup, true);

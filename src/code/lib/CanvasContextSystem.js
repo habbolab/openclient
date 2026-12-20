@@ -12,7 +12,7 @@ var initCanvasContextSystem = __esm(() => {
     static {
       __name(this, "CanvasContextSystem");
     }
-    constructor(e) {
+    constructor(renderer) {
       this.activeResolution = 1;
       this.smoothProperty = "imageSmoothingEnabled";
       this.blendModes = mapCanvasBlendModesToPixi();
@@ -20,10 +20,10 @@ var initCanvasContextSystem = __esm(() => {
       this._projTransform = null;
       this._outerBlend = false;
       this._warnedBlendModes = new Set();
-      this._renderer = e;
+      this._renderer = renderer;
     }
-    resolutionChange(e) {
-      this.activeResolution = e;
+    resolutionChange(activeResolution) {
+      this.activeResolution = activeResolution;
     }
     init() {
       let e = this._renderer.background.alpha < 1;
@@ -31,17 +31,17 @@ var initCanvasContextSystem = __esm(() => {
       this.activeContext = this.rootContext;
       this.activeResolution = this._renderer.resolution;
       if (!this.rootContext.imageSmoothingEnabled) {
-        let t = this.rootContext;
-        if (t.webkitImageSmoothingEnabled) {
+        let rootContext = this.rootContext;
+        if (rootContext.webkitImageSmoothingEnabled) {
           this.smoothProperty = "webkitImageSmoothingEnabled";
         } else {
-          if (t.mozImageSmoothingEnabled) {
+          if (rootContext.mozImageSmoothingEnabled) {
             this.smoothProperty = "mozImageSmoothingEnabled";
           } else {
-            if (t.oImageSmoothingEnabled) {
+            if (rootContext.oImageSmoothingEnabled) {
               this.smoothProperty = "oImageSmoothingEnabled";
             } else {
-              if (t.msImageSmoothingEnabled) {
+              if (rootContext.msImageSmoothingEnabled) {
                 this.smoothProperty = "msImageSmoothingEnabled";
               }
             }
@@ -56,44 +56,61 @@ var initCanvasContextSystem = __esm(() => {
       let o = canvasContextTempMatrix;
       o.copyFrom(s);
       o.append(e);
-      let d = this._projTransform;
-      let c = this.activeResolution;
-      r = r || c;
-      if (d) {
-        let f = Matrix.shared;
-        f.copyFrom(o);
-        f.prepend(d);
-        o = f;
+      let projTransform = this._projTransform;
+      let activeResolution = this.activeResolution;
+      r = r || activeResolution;
+      if (projTransform) {
+        let shared = Matrix.shared;
+        shared.copyFrom(o);
+        shared.prepend(projTransform);
+        o = shared;
       }
       if (t) {
-        this.activeContext.setTransform(o.a * r, o.b * r, o.c * r, o.d * r, (o.tx * c) | 0, (o.ty * c) | 0);
+        this.activeContext.setTransform(
+          o.a * r,
+          o.b * r,
+          o.c * r,
+          o.d * r,
+          (o.tx * activeResolution) | 0,
+          (o.ty * activeResolution) | 0,
+        );
       } else {
-        this.activeContext.setTransform(o.a * r, o.b * r, o.c * r, o.d * r, o.tx * c, o.ty * c);
+        this.activeContext.setTransform(
+          o.a * r,
+          o.b * r,
+          o.c * r,
+          o.d * r,
+          o.tx * activeResolution,
+          o.ty * activeResolution,
+        );
       }
     }
     clear(e, t) {
-      let r = this.activeContext;
-      let a = this._renderer;
-      r.clearRect(0, 0, a.width, a.height);
+      let activeContext = this.activeContext;
+      let renderer = this._renderer;
+      activeContext.clearRect(0, 0, renderer.width, renderer.height);
       if (e) {
         let s = ___a.shared.setValue(e);
-        r.globalAlpha = t ?? s.alpha;
-        r.fillStyle = s.toHex();
-        r.fillRect(0, 0, a.width, a.height);
-        r.globalAlpha = 1;
+        activeContext.globalAlpha = t ?? s.alpha;
+        activeContext.fillStyle = s.toHex();
+        activeContext.fillRect(0, 0, renderer.width, renderer.height);
+        activeContext.globalAlpha = 1;
       }
     }
-    setBlendMode(e) {
-      let t = this.blendModes[e];
-      if (!(this._activeBlendMode === e && this.activeContext.globalCompositeOperation === (t || "source-over"))) {
-        this._activeBlendMode = e;
+    setBlendMode(activeBlendMode) {
+      let t = this.blendModes[activeBlendMode];
+      if (!(
+        this._activeBlendMode === activeBlendMode &&
+        this.activeContext.globalCompositeOperation === (t || "source-over")
+      )) {
+        this._activeBlendMode = activeBlendMode;
         this._outerBlend = false;
         if (!t) {
-          if (!this._warnedBlendModes.has(e)) {
+          if (!this._warnedBlendModes.has(activeBlendMode)) {
             console.warn(
-              `CanvasRenderer: blend mode "${e}" is not supported in Canvas2D; falling back to "source-over".`,
+              `CanvasRenderer: blend mode "${activeBlendMode}" is not supported in Canvas2D; falling back to "source-over".`,
             );
-            this._warnedBlendModes.add(e);
+            this._warnedBlendModes.add(activeBlendMode);
           }
           this.activeContext.globalCompositeOperation = "source-over";
           return;

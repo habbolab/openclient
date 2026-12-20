@@ -9,8 +9,8 @@ var ModeratorRoomInfoMessageParser = class {
   flush() {
     return true;
   }
-  parse(e) {
-    this._data = new RoomModerationData(e);
+  parse(wrapper) {
+    this._data = new RoomModerationData(wrapper);
     return true;
   }
 };

@@ -1,16 +1,16 @@
 var WaitIndicator = class WaitIndicator extends FlashSprite {
-  constructor(t) {
+  constructor(style) {
     super();
-    this._style = t;
+    this._style = style;
     let r = 4294967295;
-    let a = new BitmapData(4, 4, true, 0);
-    a.setVector(new FlashRectangle(0, 0, 4, 4), [0, r, r, 0, r, r, r, r, r, r, r, r, 0, r, r, 0]);
-    for (let s = 0; s < WaitIndicator.DOT_COUNT; s++) {
-      let o = new Bitmap(a);
+    let bitmapData = new BitmapData(4, 4, true, 0);
+    bitmapData.setVector(new FlashRectangle(0, 0, 4, 4), [0, r, r, 0, r, r, r, r, r, r, r, r, 0, r, r, 0]);
+    for (let i = 0; i < WaitIndicator.DOT_COUNT; i++) {
+      let bitmap = new Bitmap(bitmapData);
       let d = this._style === LoaderUI.STYLE_ILLUMINA ? 12 : 8;
-      this.addChild(o);
-      o.x = Math.trunc(d * Math.sin((s * Math.PI * 2) / WaitIndicator.DOT_COUNT)) - 3;
-      o.y = Math.trunc(d * Math.cos((s * Math.PI * 2) / WaitIndicator.DOT_COUNT)) - 3;
+      this.addChild(bitmap);
+      bitmap.x = Math.trunc(d * Math.sin((i * Math.PI * 2) / WaitIndicator.DOT_COUNT)) - 3;
+      bitmap.y = Math.trunc(d * Math.cos((i * Math.PI * 2) / WaitIndicator.DOT_COUNT)) - 3;
     }
     this.addEventListener(FlashEvent.ADDED_TO_STAGE, this.onAddedToStage);
   }
@@ -31,7 +31,7 @@ var WaitIndicator = class WaitIndicator extends FlashSprite {
   }, "onAddedToStage");
   onEnterFrame = __name((t) => {
     this.graphics.clear();
-    for (let r = 0; r < WaitIndicator.DOT_COUNT; r++) this.getChildAt(r).transform.colorTransform = this.circleShade(r);
+    for (let i = 0; i < WaitIndicator.DOT_COUNT; i++) this.getChildAt(i).transform.colorTransform = this.circleShade(i);
   }, "onEnterFrame");
   dispose() {
     if (!this._disposed) {

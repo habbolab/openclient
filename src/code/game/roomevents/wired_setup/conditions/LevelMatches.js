@@ -10,8 +10,8 @@ var LevelMatches = class extends DefaultConditionType {
   get inputMode() {
     return DefaultConditionType.INPUTS_TYPE_UI_BUILDER;
   }
-  buildInputs(e, t, r) {
-    this._levelSlider = e.createSliderSection(
+  buildInputs(presetManager, wiredStyle, wiredUIBuilder) {
+    this._levelSlider = presetManager.createSliderSection(
       "wiredfurni.params.level_selection",
       "level",
       new SliderValueInteger(),
@@ -20,16 +20,19 @@ var LevelMatches = class extends DefaultConditionType {
       1,
     );
     this._levelSlider.value = 1;
-    this._comparisonGroup = e.createRadioGroup([
+    this._comparisonGroup = presetManager.createRadioGroup([
       new RadioButtonParam(0, this.l("comparison.0")),
       new RadioButtonParam(1, this.l("comparison.1")),
       new RadioButtonParam(2, this.l("comparison.2")),
     ]);
-    r.addElements(this._levelSlider, e.createSection(this.l("comparison_selection"), this._comparisonGroup));
+    wiredUIBuilder.addElements(
+      this._levelSlider,
+      presetManager.createSection(this.l("comparison_selection"), this._comparisonGroup),
+    );
   }
-  onEditStart(e) {
-    this._levelSlider.value = e.intParams[0];
-    this._comparisonGroup.selected = e.intParams[1];
+  onEditStart(triggerable) {
+    this._levelSlider.value = triggerable.intParams[0];
+    this._comparisonGroup.selected = triggerable.intParams[1];
   }
   readIntParamsFromForm() {
     return [this._levelSlider.value, this._comparisonGroup.selected];

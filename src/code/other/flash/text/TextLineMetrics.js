@@ -1,11 +1,11 @@
 var TextLineMetrics = class {
-  constructor(e = 0, t = 0, r = 0, a = 0, s = 0, o = 0) {
+  constructor(e = 0, width = 0, height = 0, ascent = 0, descent = 0, leading = 0) {
     this.x = e;
-    this.width = t;
-    this.height = r;
-    this.ascent = a;
-    this.descent = s;
-    this.leading = o;
+    this.width = width;
+    this.height = height;
+    this.ascent = ascent;
+    this.descent = descent;
+    this.leading = leading;
   }
   static {
     __name(this, "TextLineMetrics");

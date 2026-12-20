@@ -1,6 +1,6 @@
 var NewVariablePickerHelper = class NewVariablePickerHelper {
-  constructor(e) {
-    this._roomEvents = e;
+  constructor(roomEvents) {
+    this._roomEvents = roomEvents;
   }
   static {
     __name(this, "NewVariablePickerHelper");
@@ -9,49 +9,49 @@ var NewVariablePickerHelper = class NewVariablePickerHelper {
   _historyByRoom = new HabboMap();
   _windowTemplates = new HabboMap();
   _nodeViewPool = new HabboMap();
-  addToHistory(e) {
-    let t = e.variableTarget;
-    let r = e.variableId;
-    let a = this._roomEvents.roomId;
-    if (a === 0) return;
-    if (!this._historyByRoom.hasKey(a)) {
-      this._historyByRoom.add(a, new HabboMap());
+  addToHistory(wiredVariable) {
+    let variableTarget = wiredVariable.variableTarget;
+    let variableId = wiredVariable.variableId;
+    let roomId = this._roomEvents.roomId;
+    if (roomId === 0) return;
+    if (!this._historyByRoom.hasKey(roomId)) {
+      this._historyByRoom.add(roomId, new HabboMap());
     }
-    let s = this._historyByRoom.getValue(a);
-    if (!s.hasKey(t)) {
-      s.add(t, []);
+    let value = this._historyByRoom.getValue(roomId);
+    if (!value.hasKey(variableTarget)) {
+      value.add(variableTarget, []);
     }
-    let o = s.getValue(t);
-    let d = o.indexOf(r);
-    if (d >= 0) {
-      o.splice(d, 1);
+    let value2 = value.getValue(variableTarget);
+    let index = value2.indexOf(variableId);
+    if (index >= 0) {
+      value2.splice(index, 1);
     }
-    o.splice(0, 0, r);
-    if (o.length > NewVariablePickerHelper.MAX_HISTORY) {
-      o.pop();
+    value2.splice(0, 0, variableId);
+    if (value2.length > NewVariablePickerHelper.MAX_HISTORY) {
+      value2.pop();
     }
   }
   getHistory(e) {
-    let t = this._roomEvents.roomId;
-    if (t === 0 || !this._historyByRoom.hasKey(t)) return [];
-    let r = this._historyByRoom.getValue(t);
-    return r.hasKey(e) ? r.getValue(e) : [];
+    let roomId = this._roomEvents.roomId;
+    if (roomId === 0 || !this._historyByRoom.hasKey(roomId)) return [];
+    let value = this._historyByRoom.getValue(roomId);
+    return value.hasKey(e) ? value.getValue(e) : [];
   }
-  acquireNodeView(e) {
-    if (this._nodeViewPool.hasKey(e)) {
-      let r = this._nodeViewPool.getValue(e);
-      if (r.length > 0) return r.pop();
+  acquireNodeView(wiredStyle) {
+    if (this._nodeViewPool.hasKey(wiredStyle)) {
+      let value = this._nodeViewPool.getValue(wiredStyle);
+      if (value.length > 0) return value.pop();
     }
-    if (!this._windowTemplates.hasKey(e)) {
-      let r = this._roomEvents.wiredCtrl.presetManager.createLayout("search_tree_dropdown");
-      this._windowTemplates.add(e, r.findChildByName("node_template"));
+    if (!this._windowTemplates.hasKey(wiredStyle)) {
+      let layout = this._roomEvents.wiredCtrl.presetManager.createLayout("search_tree_dropdown");
+      this._windowTemplates.add(wiredStyle, layout.findChildByName("node_template"));
     }
-    return this._windowTemplates.getValue(e).clone();
+    return this._windowTemplates.getValue(wiredStyle).clone();
   }
-  releaseNodeView(e, t) {
-    if (!this._nodeViewPool.hasKey(e)) {
-      this._nodeViewPool.add(e, []);
+  releaseNodeView(wiredStyle, regionWindow) {
+    if (!this._nodeViewPool.hasKey(wiredStyle)) {
+      this._nodeViewPool.add(wiredStyle, []);
     }
-    this._nodeViewPool.getValue(e).push(t);
+    this._nodeViewPool.getValue(wiredStyle).push(regionWindow);
   }
 };

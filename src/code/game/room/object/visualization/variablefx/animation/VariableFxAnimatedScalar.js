@@ -20,16 +20,16 @@ var VariableFxAnimatedScalar = class VariableFxAnimatedScalar {
   get value() {
     return this._value;
   }
-  snapTo(e, t) {
-    this._lastUpdateTimeMs = t;
+  snapTo(e, lastUpdateTimeMs) {
+    this._lastUpdateTimeMs = lastUpdateTimeMs;
     this._currentSpeed = 0;
     this._target = e;
     this._value = e;
   }
-  setTarget(e, t) {
-    this.update(t);
-    this._target = e;
-    this._lastUpdateTimeMs = t;
+  setTarget(target, lastUpdateTimeMs) {
+    this.update(lastUpdateTimeMs);
+    this._target = target;
+    this._lastUpdateTimeMs = lastUpdateTimeMs;
     let r = this.resolveDirectionToTarget();
     if (r === 0) {
       this.settle();
@@ -43,20 +43,20 @@ var VariableFxAnimatedScalar = class VariableFxAnimatedScalar {
       : Math.abs(this._target - this._value) > this._settleEpsilon ||
           Math.abs(this._currentSpeed) > this._settleEpsilon;
   }
-  update(e) {
-    let t = Math.max(0, e - this._lastUpdateTimeMs);
+  update(lastUpdateTimeMs) {
+    let t = Math.max(0, lastUpdateTimeMs - this._lastUpdateTimeMs);
     if (t <= 0 || this.isSettled()) {
-      this._lastUpdateTimeMs = e;
+      this._lastUpdateTimeMs = lastUpdateTimeMs;
       return false;
     }
-    let r = this._value;
+    let value = this._value;
     for (; t > 0 && !this.isSettled();) {
       let a = Math.min(t, VariableFxAnimatedScalar.MAX_INTEGRATION_STEP_MS);
       this.integrateStep(a);
       t -= a;
     }
-    this._lastUpdateTimeMs = e;
-    return this._value !== r;
+    this._lastUpdateTimeMs = lastUpdateTimeMs;
+    return this._value !== value;
   }
   settle() {
     let e = this._value !== this._target || this._currentSpeed !== 0;

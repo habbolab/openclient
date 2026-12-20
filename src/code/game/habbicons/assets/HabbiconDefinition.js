@@ -1,12 +1,12 @@
 var HabbiconDefinition = class {
-  constructor(e, t, r, a, s, o, d) {
-    this.previewWidth = e;
-    this.previewHeight = t;
-    this.direction = r;
-    this.animated = a;
-    this.loop = s;
-    this.frames = o;
-    this.steps = d;
+  constructor(previewWidth, previewHeight, direction, animated, loop, frames, steps) {
+    this.previewWidth = previewWidth;
+    this.previewHeight = previewHeight;
+    this.direction = direction;
+    this.animated = animated;
+    this.loop = loop;
+    this.frames = frames;
+    this.steps = steps;
   }
   static {
     __name(this, "HabbiconDefinition");

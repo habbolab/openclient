@@ -1,9 +1,9 @@
 function createTextureFromImageUrl(i) {
   if (typeof Image < "u") {
-    let e = new Image();
-    e.decoding = "sync";
-    e.src = i;
-    return new Texture({ source: new ImageSource({ resource: e }) });
+    let image = new Image();
+    image.decoding = "sync";
+    image.src = i;
+    return new Texture({ source: new ImageSource({ resource: image }) });
   }
   return Texture.from(i);
 }

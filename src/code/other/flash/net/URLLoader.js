@@ -14,9 +14,9 @@ var URLLoader = class extends EventDispatcher {
     this.dispatchEvent(new FlashEvent(FlashEvent.OPEN));
     try {
       t?.throwIfAborted();
-      let r = new Headers();
-      for (let f of e.requestHeaders) r.set(f.name, f.value);
-      let a = { method: e.method, headers: r, signal: t, credentials: e.manageCookies ? "include" : "same-origin" };
+      let headers = new Headers();
+      for (let f of e.requestHeaders) headers.set(f.name, f.value);
+      let a = { method: e.method, headers, signal: t, credentials: e.manageCookies ? "include" : "same-origin" };
       if (e.method !== URLRequestMethod.GET && e.data != null) {
         if (typeof e.data == "string") {
           a.body = e.data;
@@ -47,11 +47,16 @@ var URLLoader = class extends EventDispatcher {
       if (!c.ok) throw new IOErrorEvent(IOErrorEvent.IO_ERROR, false, false, `Failed to load ${d}: ${c.status}`);
       this.dispatchEvent(new FlashProgressEvent(FlashProgressEvent.PROGRESS, false, false, 1, 1));
       this.dispatchEvent(new FlashEvent(FlashEvent.COMPLETE));
-    } catch (r) {
+    } catch (error) {
       let a =
-        r instanceof IOErrorEvent
-          ? r
-          : new IOErrorEvent(IOErrorEvent.IO_ERROR, false, false, r instanceof Error ? r.message : String(r));
+        error instanceof IOErrorEvent
+          ? error
+          : new IOErrorEvent(
+              IOErrorEvent.IO_ERROR,
+              false,
+              false,
+              error instanceof Error ? error.message : String(error),
+            );
       this.dispatchEvent(a);
       this.dispatchEvent(new FlashErrorEvent(FlashErrorEvent.ERROR, false, false, a.text));
     }

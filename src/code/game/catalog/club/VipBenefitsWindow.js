@@ -4,8 +4,8 @@ var VipBenefitsWindow = class {
   }
   _disposed = false;
   _window = null;
-  constructor(e) {
-    this._window = e.utils.createWindow("vip_benefits");
+  constructor(catalog) {
+    this._window = catalog.utils.createWindow("vip_benefits");
     this._window?.findChildByName("header_button_close")?.addEventListener(WindowMouseEvent.CLICK, this.onClose);
     this._window?.center();
   }

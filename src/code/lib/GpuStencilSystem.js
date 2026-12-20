@@ -7,28 +7,28 @@ var initGpuStencilSystem = __esm(() => {
     static {
       __name(this, "GpuStencilSystem");
     }
-    constructor(e) {
-      this._renderer = e;
-      e.renderTarget.onRenderTargetChange.add(this);
+    constructor(renderer) {
+      this._renderer = renderer;
+      renderer.renderTarget.onRenderTargetChange.add(this);
     }
     contextChange() {
       this._activeGpuRenderTarget = null;
     }
-    onRenderTargetChange(e) {
-      let t = this._renderer.renderTarget.getGpuRenderTarget(e);
-      this._activeRenderTarget = e;
-      this._activeGpuRenderTarget = t;
-      this.setStencilMode(t.stencilMode, t.stencilReference);
+    onRenderTargetChange(activeRenderTarget) {
+      let gpuRenderTarget = this._renderer.renderTarget.getGpuRenderTarget(activeRenderTarget);
+      this._activeRenderTarget = activeRenderTarget;
+      this._activeGpuRenderTarget = gpuRenderTarget;
+      this.setStencilMode(gpuRenderTarget.stencilMode, gpuRenderTarget.stencilReference);
     }
     setStencilMode(e, t) {
-      let r =
+      let activeGpuRenderTarget =
         this._activeGpuRenderTarget ??
         (this._activeGpuRenderTarget = this._renderer.renderTarget.getGpuRenderTarget(this._activeRenderTarget));
-      r.stencilMode = e;
-      r.stencilReference = t;
-      let a = this._renderer;
-      a.pipeline.setStencilMode(e);
-      a.encoder.setStencilReference(t);
+      activeGpuRenderTarget.stencilMode = e;
+      activeGpuRenderTarget.stencilReference = t;
+      let renderer = this._renderer;
+      renderer.pipeline.setStencilMode(e);
+      renderer.encoder.setStencilReference(t);
     }
     destroy() {
       this._renderer.renderTarget.onRenderTargetChange.remove(this);

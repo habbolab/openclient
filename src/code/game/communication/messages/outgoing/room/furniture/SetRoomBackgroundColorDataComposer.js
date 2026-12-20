@@ -2,11 +2,11 @@ var SetRoomBackgroundColorDataComposer = class {
   static {
     __name(this, "SetRoomBackgroundColorDataComposer");
   }
-  constructor(e, t, r, a) {
-    this._furniId = e;
-    this._hue = t;
-    this._saturation = r;
-    this._lightness = a;
+  constructor(furniId, hue, saturation, lightness) {
+    this._furniId = furniId;
+    this._hue = hue;
+    this._saturation = saturation;
+    this._lightness = lightness;
   }
   getMessageArray() {
     return [this._furniId, this._hue, this._saturation, this._lightness];

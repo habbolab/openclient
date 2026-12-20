@@ -1,14 +1,24 @@
 var ChatEntry = class {
-  constructor(e, t, r, a, s = 0, o = null, d = null, c = "", f = 0) {
-    this._type = e;
-    this._chatId = t;
-    this._message = r;
-    this._secondsSinceSent = a;
-    this._senderId = s;
-    this._senderName = o;
-    this._senderFigure = d;
-    this._messageId = c;
-    this._awaitConfirmationId = f;
+  constructor(
+    type,
+    chatId,
+    message,
+    secondsSinceSent,
+    senderId = 0,
+    senderName = null,
+    senderFigure = null,
+    messageId = "",
+    awaitConfirmationId = 0,
+  ) {
+    this._type = type;
+    this._chatId = chatId;
+    this._message = message;
+    this._secondsSinceSent = secondsSinceSent;
+    this._senderId = senderId;
+    this._senderName = senderName;
+    this._senderFigure = senderFigure;
+    this._messageId = messageId;
+    this._awaitConfirmationId = awaitConfirmationId;
     this._clientReceiveTime = getTimer();
   }
   static {
@@ -63,9 +73,9 @@ ${this.messageText}`);
   isAwaitingConfirmation() {
     return this._awaitConfirmationId !== 0;
   }
-  isConfirmed(e, t) {
+  isConfirmed(message, messageId) {
     this._awaitConfirmationId = 0;
-    this._message = e;
-    this._messageId = t;
+    this._message = message;
+    this._messageId = messageId;
   }
 };

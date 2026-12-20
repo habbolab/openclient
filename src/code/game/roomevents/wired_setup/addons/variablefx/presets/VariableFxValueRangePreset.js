@@ -8,42 +8,46 @@ var VariableFxValueRangePreset = class extends WiredUIPreset {
   _section;
   _minValueInput;
   _maxValueInput;
-  setupPreset(e) {
-    this._messageListener = e;
+  setupPreset(messageListener) {
+    this._messageListener = messageListener;
     this._minValueInput = this._presetManager.createNumberInput(new NumberInputParam(0, -2147483648, 2147483647, -1));
     this._maxValueInput = this._presetManager.createNumberInput(new NumberInputParam(100, -2147483648, 2147483647, -1));
     this._minValueInput.onValueChange = this.onRangeValueChange;
     this._maxValueInput.onValueChange = this.onRangeValueChange;
-    let t = new TextParam(TextParam.MODE_MULTILINE);
-    t.textColor = this._presetWiredStyle.softTextColor;
-    let r = this._presetManager.createText("${wiredfurni.params.variablefx.value_range.info}", t);
-    let a = this._presetManager.createText("Min:", new TextParam(TextParam.MODE_STRETCH, false));
-    a.window.width = 26;
-    let s = this._presetManager.createText("-", new TextParam(TextParam.MODE_STRETCH, false));
-    s.window.width = 8;
+    let textParam = new TextParam(TextParam.MODE_MULTILINE);
+    textParam.textColor = this._presetWiredStyle.softTextColor;
+    let text = this._presetManager.createText("${wiredfurni.params.variablefx.value_range.info}", textParam);
+    let text2 = this._presetManager.createText("Min:", new TextParam(TextParam.MODE_STRETCH, false));
+    text2.window.width = 26;
+    let text3 = this._presetManager.createText("-", new TextParam(TextParam.MODE_STRETCH, false));
+    text3.window.width = 8;
     let o = this._presetManager.createText("Max:", new TextParam(TextParam.MODE_STRETCH, false));
     o.window.width = 30;
-    let d = this._presetManager.createSimpleListView(false, [a, this._minValueInput, s, o, this._maxValueInput], true);
+    let simpleListView = this._presetManager.createSimpleListView(
+      false,
+      [text2, this._minValueInput, text3, o, this._maxValueInput],
+      true,
+    );
     this._section = this._presetManager.createSection(
       "${wiredfurni.params.variablefx.value_range}",
-      this._presetManager.createSimpleListView(true, [r, d]),
+      this._presetManager.createSimpleListView(true, [text, simpleListView]),
     );
   }
-  init(e) {
-    this._state = e;
-    this.refreshForState(e);
+  init(state) {
+    this._state = state;
+    this.refreshForState(state);
   }
-  applyToState(e) {
+  applyToState(variableFxEditorState) {
     if (this.visible) {
-      e.defaultMinValue = this._minValueInput.value;
-      e.defaultMaxValue = this._maxValueInput.value;
+      variableFxEditorState.defaultMinValue = this._minValueInput.value;
+      variableFxEditorState.defaultMaxValue = this._maxValueInput.value;
     }
   }
-  refreshForState(e) {
+  refreshForState(variableFxEditorState) {
     this._refreshing = true;
-    this.visible = VariableFxEditorMetadata.categoryUsesValueRange(e.categoryId);
-    this._minValueInput.value = e.defaultMinValue;
-    this._maxValueInput.value = e.defaultMaxValue;
+    this.visible = VariableFxEditorMetadata.categoryUsesValueRange(variableFxEditorState.categoryId);
+    this._minValueInput.value = variableFxEditorState.defaultMinValue;
+    this._maxValueInput.value = variableFxEditorState.defaultMaxValue;
     this._refreshing = false;
   }
   onRangeValueChange = __name((e) => {

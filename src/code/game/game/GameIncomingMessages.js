@@ -1,18 +1,18 @@
 var gameIncomingMessagesDefineProperty = Object.defineProperty;
 var gameIncomingMessagesSetName = __name(
-  (i, e) => gameIncomingMessagesDefineProperty(i, "name", { value: e, configurable: true }),
+  (i, value) => gameIncomingMessagesDefineProperty(i, "name", { value, configurable: true }),
   "__name",
 );
 var GameIncomingMessages = class {
   static {
     __name(this, "IncomingMessages");
   }
-  constructor(e) {
-    this._gameManager = e;
-    let t = this._gameManager?.communication;
-    t?.addHabboConnectionMessageEvent(new InfoHotelClosingMessageEvent(this.onHotelClosed));
-    t?.addHabboConnectionMessageEvent(new InfoHotelClosedMessageEvent(this.onHotelClosed));
-    t?.addHabboConnectionMessageEvent(new MaintenanceStatusMessageEvent(this.onHotelClosed));
+  constructor(gameManager) {
+    this._gameManager = gameManager;
+    let communication = this._gameManager?.communication;
+    communication?.addHabboConnectionMessageEvent(new InfoHotelClosingMessageEvent(this.onHotelClosed));
+    communication?.addHabboConnectionMessageEvent(new InfoHotelClosedMessageEvent(this.onHotelClosed));
+    communication?.addHabboConnectionMessageEvent(new MaintenanceStatusMessageEvent(this.onHotelClosed));
   }
   static {
     gameIncomingMessagesSetName(this, "IncomingMessages");

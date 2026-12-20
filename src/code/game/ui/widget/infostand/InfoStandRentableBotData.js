@@ -10,29 +10,29 @@ var InfoStandRentableBotData = class {
   _amIOwner = false;
   _amIAnyRoomController = false;
   _botSkills = [];
-  set userId(e) {
-    this._userId = e;
+  set userId(userId) {
+    this._userId = userId;
   }
-  set name(e) {
-    this._name = e;
+  set name(name) {
+    this._name = name;
   }
-  set badges(e) {
-    this._badges = e;
+  set badges(badges) {
+    this._badges = badges;
   }
-  set carryItem(e) {
-    this._carryItem = e;
+  set carryItem(carryItem) {
+    this._carryItem = carryItem;
   }
-  set userRoomId(e) {
-    this._userRoomId = e;
+  set userRoomId(userRoomId) {
+    this._userRoomId = userRoomId;
   }
-  set amIOwner(e) {
-    this._amIOwner = e;
+  set amIOwner(amIOwner) {
+    this._amIOwner = amIOwner;
   }
-  set amIAnyRoomController(e) {
-    this._amIAnyRoomController = e;
+  set amIAnyRoomController(amIAnyRoomController) {
+    this._amIAnyRoomController = amIAnyRoomController;
   }
-  set botSkills(e) {
-    this._botSkills = e;
+  set botSkills(botSkills) {
+    this._botSkills = botSkills;
   }
   get userId() {
     return this._userId;
@@ -58,14 +58,14 @@ var InfoStandRentableBotData = class {
   get botSkills() {
     return this._botSkills;
   }
-  setData(e) {
-    this.userId = e.webID;
-    this.name = e.name;
-    this.badges = e.badges;
-    this.carryItem = e.carryItem;
-    this.userRoomId = e.userRoomId;
-    this.amIOwner = e.amIOwner;
-    this.amIAnyRoomController = e.amIAnyRoomController;
-    this.botSkills = e.botSkills;
+  setData(roomWidgetRentableBotInfoUpdateEvent) {
+    this.userId = roomWidgetRentableBotInfoUpdateEvent.webID;
+    this.name = roomWidgetRentableBotInfoUpdateEvent.name;
+    this.badges = roomWidgetRentableBotInfoUpdateEvent.badges;
+    this.carryItem = roomWidgetRentableBotInfoUpdateEvent.carryItem;
+    this.userRoomId = roomWidgetRentableBotInfoUpdateEvent.userRoomId;
+    this.amIOwner = roomWidgetRentableBotInfoUpdateEvent.amIOwner;
+    this.amIAnyRoomController = roomWidgetRentableBotInfoUpdateEvent.amIAnyRoomController;
+    this.botSkills = roomWidgetRentableBotInfoUpdateEvent.botSkills;
   }
 };

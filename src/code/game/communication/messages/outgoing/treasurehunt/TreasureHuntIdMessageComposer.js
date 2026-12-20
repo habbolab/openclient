@@ -2,8 +2,8 @@ var TreasureHuntIdMessageComposer = class {
   static {
     __name(this, "TreasureHuntIdMessageComposer");
   }
-  constructor(e) {
-    this._huntId = e;
+  constructor(huntId) {
+    this._huntId = huntId;
   }
   dispose() {}
   getMessageArray() {

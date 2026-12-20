@@ -13,18 +13,18 @@ var SynchronizedGameStage = class extends DefaultGameStage {
     this._gameObjectsToBeDeleted = [];
     this._removedGameObjects = [];
   }
-  addGameObject(e, t) {
-    this._gameObjects.add(e, t);
-    t.isActive = true;
+  addGameObject(e, synchronizedGameObject) {
+    this._gameObjects.add(e, synchronizedGameObject);
+    synchronizedGameObject.isActive = true;
   }
-  addInactiveGameObject(e, t) {
-    this._gameObjects.add(e, t);
-    t.isActive = false;
+  addInactiveGameObject(e, synchronizedGameObject) {
+    this._gameObjects.add(e, synchronizedGameObject);
+    synchronizedGameObject.isActive = false;
   }
-  addGameObjectById(e, t) {
-    this._gameObjects.add(e, t);
-    t.isActive = true;
-    if (t.gameObjectId !== e) throw new Error(`Could not add gameobject with id:${String(e)}`);
+  addGameObjectById(e, synchronizedGameObject) {
+    this._gameObjects.add(e, synchronizedGameObject);
+    synchronizedGameObject.isActive = true;
+    if (synchronizedGameObject.gameObjectId !== e) throw new Error(`Could not add gameobject with id:${String(e)}`);
   }
   removeGameObject(e) {
     let t = this._gameObjects.remove(e);
@@ -40,10 +40,10 @@ var SynchronizedGameStage = class extends DefaultGameStage {
     }
     this._gameObjects = new HabboMap();
   }
-  putGameObjectOnDeleteList(e) {
-    if (e != null) {
-      this._gameObjectsToBeDeleted.push(e);
-      e.isActive = false;
+  putGameObjectOnDeleteList(synchronizedGameObject) {
+    if (synchronizedGameObject != null) {
+      this._gameObjectsToBeDeleted.push(synchronizedGameObject);
+      synchronizedGameObject.isActive = false;
     }
   }
   getGameObject(e) {
@@ -68,9 +68,9 @@ var SynchronizedGameStage = class extends DefaultGameStage {
       }
       if (!r.isActive || r.isGhost) continue;
       let a = 1;
-      let s = r.numberOfVariables;
-      for (let o = 0; o < s; o++) {
-        t += r.getVariable(o) * a;
+      let numberOfVariables = r.numberOfVariables;
+      for (let i = 0; i < numberOfVariables; i++) {
+        t += r.getVariable(i) * a;
         a++;
       }
     }
@@ -84,8 +84,8 @@ var SynchronizedGameStage = class extends DefaultGameStage {
       }
   }
   resetRemovedGameObjects() {
-    let e = this._removedGameObjects;
+    let removedGameObjects = this._removedGameObjects;
     this._removedGameObjects = [];
-    return e;
+    return removedGameObjects;
   }
 };

@@ -7,8 +7,8 @@ var CryptoFactory = class CryptoFactory {
     switch (a[0]) {
       case "simple": {
         a.shift();
-        let s = CryptoFactory.getCipher(a.join("-"), t, r);
-        return s instanceof IVMode ? new SimpleIVMode(s) : s;
+        let cipher = CryptoFactory.getCipher(a.join("-"), t, r);
+        return cipher instanceof IVMode ? new SimpleIVMode(cipher) : cipher;
       }
       case "aes":
       case "aes128":
@@ -107,8 +107,8 @@ var CryptoFactory = class CryptoFactory {
       t.shift();
     }
     let r = t.length > 1 ? parseInt(t[1] ?? "0", 10) : 0;
-    let a = CryptoFactory.getHash(t[0] ?? "");
-    return a != null ? new HMAC(a, r) : null;
+    let hash = CryptoFactory.getHash(t[0] ?? "");
+    return hash != null ? new HMAC(hash, r) : null;
   }
   static getMAC(e) {
     let t = e.split("-");
@@ -116,8 +116,8 @@ var CryptoFactory = class CryptoFactory {
       t.shift();
     }
     let r = t.length > 1 ? parseInt(t[1] ?? "0", 10) : 0;
-    let a = CryptoFactory.getHash(t[0] ?? "");
-    return a != null ? new MAC(a, r) : null;
+    let hash = CryptoFactory.getHash(t[0] ?? "");
+    return hash != null ? new MAC(hash, r) : null;
   }
   static getPad(e) {
     switch (e) {

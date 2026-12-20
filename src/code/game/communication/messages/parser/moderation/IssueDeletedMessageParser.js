@@ -9,8 +9,8 @@ var IssueDeletedMessageParser = class {
   flush() {
     return true;
   }
-  parse(e) {
-    this._issueId = e.readInteger();
+  parse(wrapper) {
+    this._issueId = wrapper.readInteger();
     return true;
   }
 };

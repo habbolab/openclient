@@ -11,10 +11,10 @@ var RaidProtectionSettingsResultParser = class {
   static RAID_SETTINGS_RESULT_FAILED = 6;
   _resultCode = 0;
   _settings = null;
-  parse(e) {
-    let t = e.readInteger();
-    this._resultCode = e.readInteger();
-    this._settings = RaidProtectionSettingsSnapshot.readAfterRoomId(t, e);
+  parse(wrapper) {
+    let t = wrapper.readInteger();
+    this._resultCode = wrapper.readInteger();
+    this._settings = RaidProtectionSettingsSnapshot.readAfterRoomId(t, wrapper);
     return true;
   }
   flush() {

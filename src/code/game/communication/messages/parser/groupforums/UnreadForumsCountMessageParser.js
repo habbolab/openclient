@@ -9,8 +9,8 @@ var UnreadForumsCountMessageParser = class {
   flush() {
     return true;
   }
-  parse(e) {
-    this._unreadForumsCount = e.readInteger();
+  parse(wrapper) {
+    this._unreadForumsCount = wrapper.readInteger();
     return true;
   }
 };

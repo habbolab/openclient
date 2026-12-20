@@ -7,35 +7,35 @@ var VoteResultStuffData = class VoteResultStuffData extends StuffDataBase {
   static INTERNAL_RESULT_KEY = "r";
   _state = "";
   _result = 0;
-  initializeFromIncomingMessage(e) {
-    this._state = e.readString();
-    this._result = e.readInteger();
-    super.initializeFromIncomingMessage(e);
+  initializeFromIncomingMessage(wrapper) {
+    this._state = wrapper.readString();
+    this._result = wrapper.readInteger();
+    super.initializeFromIncomingMessage(wrapper);
   }
-  writeRoomObjectModel(e) {
-    super.writeRoomObjectModel(e);
-    e.setNumber(RoomObjectVariableEnum.FURNITURE_DATA_FORMAT, VoteResultStuffData.FORMAT_KEY);
-    let t = new HabboMap();
-    t.add(VoteResultStuffData.INTERNAL_STATE_KEY, this._state);
-    t.add(VoteResultStuffData.INTERNAL_RESULT_KEY, this._result.toString());
-    e.setStringToStringMap(RoomObjectVariableEnum.FURNITURE_DATA, t);
+  writeRoomObjectModel(roomObjectModelController) {
+    super.writeRoomObjectModel(roomObjectModelController);
+    roomObjectModelController.setNumber(RoomObjectVariableEnum.FURNITURE_DATA_FORMAT, VoteResultStuffData.FORMAT_KEY);
+    let habboMap = new HabboMap();
+    habboMap.add(VoteResultStuffData.INTERNAL_STATE_KEY, this._state);
+    habboMap.add(VoteResultStuffData.INTERNAL_RESULT_KEY, this._result.toString());
+    roomObjectModelController.setStringToStringMap(RoomObjectVariableEnum.FURNITURE_DATA, habboMap);
   }
-  initializeFromRoomObjectModel(e) {
-    super.initializeFromRoomObjectModel(e);
-    let t = e.getStringToStringMap(RoomObjectVariableEnum.FURNITURE_DATA);
-    this._state = t?.getValue(VoteResultStuffData.INTERNAL_STATE_KEY) ?? "";
-    this._result = parseInt(t?.getValue(VoteResultStuffData.INTERNAL_RESULT_KEY) ?? "0", 10);
+  initializeFromRoomObjectModel(roomObjectModel) {
+    super.initializeFromRoomObjectModel(roomObjectModel);
+    let stringToStringMap = roomObjectModel.getStringToStringMap(RoomObjectVariableEnum.FURNITURE_DATA);
+    this._state = stringToStringMap?.getValue(VoteResultStuffData.INTERNAL_STATE_KEY) ?? "";
+    this._result = parseInt(stringToStringMap?.getValue(VoteResultStuffData.INTERNAL_RESULT_KEY) ?? "0", 10);
   }
   getLegacyString() {
     return this._state;
   }
-  setString(e) {
-    this._state = e;
+  setString(state) {
+    this._state = state;
   }
   get result() {
     return this._result;
   }
-  compare(e) {
+  compare(stuffData) {
     return true;
   }
 };

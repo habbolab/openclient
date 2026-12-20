@@ -11,24 +11,24 @@ var requireEventemitter3 = __commonJS((JQr, rVe) => {
       vl = false;
     }
   }
-  function X0t(i, e, t) {
+  function X0t(i, context, t) {
     this.fn = i;
-    this.context = e;
+    this.context = context;
     this.once = t || false;
   }
   __name(X0t, "EE");
   function SKe(i, e, t, r, a) {
     if (typeof t != "function") throw new TypeError("The listener must be a function");
-    var s = new X0t(t, r || i, a);
+    var x0t = new X0t(t, r || i, a);
     var o = vl ? vl + e : e;
     if (i._events[o]) {
       if (i._events[o].fn) {
-        i._events[o] = [i._events[o], s];
+        i._events[o] = [i._events[o], x0t];
       } else {
-        i._events[o].push(s);
+        i._events[o].push(x0t);
       }
     } else {
-      i._events[o] = s;
+      i._events[o] = x0t;
       i._eventsCount++;
     }
     return i;
@@ -63,7 +63,7 @@ var requireEventemitter3 = __commonJS((JQr, rVe) => {
     var r = this._events[t];
     if (!r) return [];
     if (r.fn) return [r.fn];
-    for (var a = 0, s = r.length, o = new Array(s); a < s; a++) o[a] = r[a].fn;
+    for (var i = 0, length = r.length, o = new Array(length); i < length; i++) o[i] = r[i].fn;
     return o;
   }, "listeners");
   Bf.prototype.listenerCount = __name(function (e) {
@@ -75,11 +75,11 @@ var requireEventemitter3 = __commonJS((JQr, rVe) => {
     var d = vl ? vl + e : e;
     if (!this._events[d]) return false;
     var c = this._events[d];
-    var f = arguments.length;
+    var length = arguments.length;
     var l;
     var b;
     if (c.fn) {
-      switch ((c.once && this.removeListener(e, c.fn, void 0, true), f)) {
+      switch ((c.once && this.removeListener(e, c.fn, void 0, true), length)) {
         case 1:
           c.fn.call(c.context);
           return true;
@@ -99,13 +99,13 @@ var requireEventemitter3 = __commonJS((JQr, rVe) => {
           c.fn.call(c.context, t, r, a, s, o);
           return true;
       }
-      for (b = 1, l = new Array(f - 1); b < f; b++) l[b - 1] = arguments[b];
+      for (b = 1, l = new Array(length - 1); b < length; b++) l[b - 1] = arguments[b];
       c.fn.apply(c.context, l);
     } else {
-      var _ = c.length;
+      var length2 = c.length;
       var u;
-      for (b = 0; b < _; b++)
-        switch ((c[b].once && this.removeListener(e, c[b].fn, void 0, true), f)) {
+      for (b = 0; b < length2; b++)
+        switch ((c[b].once && this.removeListener(e, c[b].fn, void 0, true), length)) {
           case 1:
             c[b].fn.call(c[b].context);
             break;
@@ -119,7 +119,7 @@ var requireEventemitter3 = __commonJS((JQr, rVe) => {
             c[b].fn.call(c[b].context, t, r, a);
             break;
           default:
-            if (!l) for (u = 1, l = new Array(f - 1); u < f; u++) l[u - 1] = arguments[u];
+            if (!l) for (u = 1, l = new Array(length - 1); u < length; u++) l[u - 1] = arguments[u];
             c[b].fn.apply(c[b].context, l);
         }
     }
@@ -144,9 +144,9 @@ var requireEventemitter3 = __commonJS((JQr, rVe) => {
         Gse(this, s);
       }
     } else {
-      for (var d = 0, c = [], f = o.length; d < f; d++)
-        if (o[d].fn !== t || (a && !o[d].once) || (r && o[d].context !== r)) {
-          c.push(o[d]);
+      for (var i = 0, c = [], length = o.length; i < length; i++)
+        if (o[i].fn !== t || (a && !o[i].once) || (r && o[i].context !== r)) {
+          c.push(o[i]);
         }
       if (c.length) {
         this._events[s] = c.length === 1 ? c[0] : c;

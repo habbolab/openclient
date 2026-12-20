@@ -23,16 +23,16 @@ var Button = class extends LocalizedSprite {
   _currentlyEditing = false;
   _alignRight = false;
   _icon;
-  constructor(e, t, r, a, s = 16777215) {
+  constructor(e, rectangle, fitWidthToText, action, glowColour = 16777215) {
     super();
     this.removeOldLocalization(e);
     this._caption = e;
     this._localizedText = e;
     this.checkLocalization(this._caption);
-    this._rectangle = t;
-    this._fitWidthToText = r;
-    this._action = a;
-    this._glowColour = s;
+    this._rectangle = rectangle;
+    this._fitWidthToText = fitWidthToText;
+    this._action = action;
+    this._glowColour = glowColour;
     this._icon = this.icon;
     this.active = true;
     this.mouseChildren = false;
@@ -42,8 +42,8 @@ var Button = class extends LocalizedSprite {
   get centred() {
     return this._centred;
   }
-  set centred(e) {
-    this._centred = e;
+  set centred(centred) {
+    this._centred = centred;
   }
   set x(e) {
     super.x = e;
@@ -62,8 +62,8 @@ var Button = class extends LocalizedSprite {
   get active() {
     return this._active;
   }
-  set active(e) {
-    this._active = e;
+  set active(active) {
+    this._active = active;
     this.buttonMode = this._active;
     this.refresh();
   }
@@ -80,8 +80,8 @@ var Button = class extends LocalizedSprite {
     this._selected = true;
     this.refresh();
   }
-  set alignRight(e) {
-    this._alignRight = e;
+  set alignRight(alignRight) {
+    this._alignRight = alignRight;
   }
   onAddedToStage = __name((e = null) => {
     for (
@@ -266,17 +266,17 @@ var Button = class extends LocalizedSprite {
   get localizedText() {
     return this._localizedText;
   }
-  set localizedText(e) {
-    this._localizedText = e;
+  set localizedText(localizedText) {
+    this._localizedText = localizedText;
     if (this._captionElement != null) {
-      this._captionElement.text = e;
+      this._captionElement.text = localizedText;
       this.onAddedToStage();
     }
   }
   getLocalizationKey() {
     return this.label;
   }
-  setLocalizedText(e) {
-    this.localizedText = e;
+  setLocalizedText(localizedText) {
+    this.localizedText = localizedText;
   }
 };

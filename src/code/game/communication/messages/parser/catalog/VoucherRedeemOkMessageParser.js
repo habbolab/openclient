@@ -9,9 +9,9 @@ var VoucherRedeemOkMessageParser = class {
     this.productName = "";
     return true;
   }
-  parse(e) {
-    this.productDescription = e.readString();
-    this.productName = e.readString();
+  parse(wrapper) {
+    this.productDescription = wrapper.readString();
+    this.productName = wrapper.readString();
     return true;
   }
 };

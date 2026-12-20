@@ -1,8 +1,8 @@
 var RegisteredHintWindow = class {
-  constructor(e, t, r) {
-    this._window = e;
-    this._key = t;
-    this._style = r;
+  constructor(window, key, style) {
+    this._window = window;
+    this._key = key;
+    this._style = style;
   }
   static {
     __name(this, "RegisteredHintWindow");
@@ -10,19 +10,19 @@ var RegisteredHintWindow = class {
   get window() {
     return this._window;
   }
-  set window(e) {
-    this._window = e;
+  set window(window) {
+    this._window = window;
   }
   get key() {
     return this._key;
   }
-  set key(e) {
-    this._key = e;
+  set key(key) {
+    this._key = key;
   }
   get style() {
     return this._style;
   }
-  set style(e) {
-    this._style = e;
+  set style(style) {
+    this._style = style;
   }
 };

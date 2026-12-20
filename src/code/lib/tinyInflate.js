@@ -137,26 +137,26 @@ Path.prototype.extend = function (i) {
   Array.prototype.push.apply(this.commands, i);
 };
 Path.prototype.getBoundingBox = function () {
-  for (var i = new BoundingBox(), e = 0, t = 0, r = 0, a = 0, s = 0; s < this.commands.length; s++) {
-    var o = this.commands[s];
+  for (var boundingBox = new BoundingBox(), e = 0, t = 0, r = 0, a = 0, i = 0; i < this.commands.length; i++) {
+    var o = this.commands[i];
     switch (o.type) {
       case "M":
-        i.addPoint(o.x, o.y);
+        boundingBox.addPoint(o.x, o.y);
         e = r = o.x;
         t = a = o.y;
         break;
       case "L":
-        i.addPoint(o.x, o.y);
+        boundingBox.addPoint(o.x, o.y);
         r = o.x;
         a = o.y;
         break;
       case "Q":
-        i.addQuad(r, a, o.x1, o.y1, o.x, o.y);
+        boundingBox.addQuad(r, a, o.x1, o.y1, o.x, o.y);
         r = o.x;
         a = o.y;
         break;
       case "C":
-        i.addBezier(r, a, o.x1, o.y1, o.x2, o.y2, o.x, o.y);
+        boundingBox.addBezier(r, a, o.x1, o.y1, o.x2, o.y2, o.x, o.y);
         r = o.x;
         a = o.y;
         break;
@@ -168,10 +168,10 @@ Path.prototype.getBoundingBox = function () {
         throw new Error("Unexpected path command " + o.type);
     }
   }
-  if (i.isEmpty()) {
-    i.addPoint(0, 0);
+  if (boundingBox.isEmpty()) {
+    boundingBox.addPoint(0, 0);
   }
-  return i;
+  return boundingBox;
 };
 Path.prototype.draw = function (i) {
   i.beginPath();
@@ -214,9 +214,9 @@ Path.prototype.toPathData = function (i) {
   }
   __name(e, "floatToString");
   function t() {
-    for (var o = arguments, d = "", c = 0; c < arguments.length; c += 1) {
-      var f = o[c];
-      if (f >= 0 && c > 0) {
+    for (var o = arguments, d = "", i = 0; i < arguments.length; i += 1) {
+      var f = o[i];
+      if (f >= 0 && i > 0) {
         d += " ";
       }
       d += e(f);
@@ -267,9 +267,9 @@ Path.prototype.toSVG = function (i) {
 };
 Path.prototype.toDOMElement = function (i) {
   var e = this.toPathData(i);
-  var t = document.createElementNS("http://www.w3.org/2000/svg", "path");
-  t.setAttribute("d", e);
-  return t;
+  var elementNS = document.createElementNS("http://www.w3.org/2000/svg", "path");
+  elementNS.setAttribute("d", e);
+  return elementNS;
 };
 function fail(i) {
   throw new Error(i);

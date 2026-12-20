@@ -19,8 +19,8 @@ var StartCinematic = class extends DefaultActionType {
     return "wiredfurni.params.cinematic.viewers";
   }
   buildInputs(e, t, r) {
-    let a = new TextParam(TextParam.MODE_MULTILINE);
-    a.textColor = t.softTextColor;
+    let textParam = new TextParam(TextParam.MODE_MULTILINE);
+    textParam.textColor = t.softTextColor;
     this._r3afb096f5dd8e3 = e.createCheckboxOption(new CheckboxOptionParam(this.l("cinematic.allow_chat")), true);
     this._permissions = e.createCheckboxGroup(
       [
@@ -28,7 +28,7 @@ var StartCinematic = class extends DefaultActionType {
           this.l("cinematic.allow_skip"),
           4,
           null,
-          e.createText(this.l("cinematic.allow_skip.info"), a),
+          e.createText(this.l("cinematic.allow_skip.info"), textParam),
         ),
         new CheckboxOptionParam(this.l("cinematic.allow_walking"), 0),
         new CheckboxOptionParam(this.l("cinematic.keep_room_speech_visible"), 1, null, this._r3afb096f5dd8e3),
@@ -50,17 +50,17 @@ var StartCinematic = class extends DefaultActionType {
       e.createSection(this.l("cinematic.camera"), e.createSimpleListView(true, [this._zoom, this._duration])),
     );
   }
-  onEditStart(e) {
-    this._permissions.get(0).selected = e.getBoolean(0);
-    this._permissions.get(1).selected = e.getBoolean(7);
-    this._r3afb096f5dd8e3.selected = this._permissions.get(1).selected && e.getBoolean(1);
-    this._permissions.get(2).selected = e.getBoolean(2);
-    this._permissions.get(3).selected = e.getBoolean(5);
-    this._permissions.get(4).selected = e.getBoolean(6);
-    this._permissions.get(5).selected = e.getBoolean(8);
-    this._permissions.get(6).selected = e.getBoolean(9);
-    this._zoom.value = e.getInt(3);
-    this._duration.value = e.getInt(4);
+  onEditStart(event) {
+    this._permissions.get(0).selected = event.getBoolean(0);
+    this._permissions.get(1).selected = event.getBoolean(7);
+    this._r3afb096f5dd8e3.selected = this._permissions.get(1).selected && event.getBoolean(1);
+    this._permissions.get(2).selected = event.getBoolean(2);
+    this._permissions.get(3).selected = event.getBoolean(5);
+    this._permissions.get(4).selected = event.getBoolean(6);
+    this._permissions.get(5).selected = event.getBoolean(8);
+    this._permissions.get(6).selected = event.getBoolean(9);
+    this._zoom.value = event.getInt(3);
+    this._duration.value = event.getInt(4);
   }
   readIntParamsFromForm() {
     return [

@@ -2,44 +2,44 @@ var ExtendedProfileIcon = class ExtendedProfileIcon {
   static {
     __name(this, "ExtendedProfileIcon");
   }
-  static setup(e, t) {
-    let r = e.findChildByName("user_info_region");
-    r?.addEventListener(WindowMouseEvent.OVER, ExtendedProfileIcon.onUserInfoMouseOverBound);
-    r?.addEventListener(WindowMouseEvent.OUT, ExtendedProfileIcon.onUserInfoMouseOutBound);
-    r?.addEventListener(WindowMouseEvent.CLICK, t);
+  static setup(e, callback) {
+    let childByName = e.findChildByName("user_info_region");
+    childByName?.addEventListener(WindowMouseEvent.OVER, ExtendedProfileIcon.onUserInfoMouseOverBound);
+    childByName?.addEventListener(WindowMouseEvent.OUT, ExtendedProfileIcon.onUserInfoMouseOutBound);
+    childByName?.addEventListener(WindowMouseEvent.CLICK, callback);
   }
   static setUserInfoState(e, t) {
-    let r = t.findChildByName("icon_eye_off");
-    let a = t.findChildByName("icon_eye_over");
-    if (r) {
-      r.visible = !e;
+    let childByName = t.findChildByName("icon_eye_off");
+    let childByName2 = t.findChildByName("icon_eye_over");
+    if (childByName) {
+      childByName.visible = !e;
     }
-    if (a) {
-      a.visible = e;
+    if (childByName2) {
+      childByName2.visible = e;
     }
   }
-  static onEntry(e, t) {
-    let r = t.parent;
-    if (r != null) {
-      if (e.type === WindowMouseEvent.OVER) {
-        ExtendedProfileIcon.setUserInfoState(true, r);
+  static onEntry(windowEvent, windowModel) {
+    let parent = windowModel.parent;
+    if (parent != null) {
+      if (windowEvent.type === WindowMouseEvent.OVER) {
+        ExtendedProfileIcon.setUserInfoState(true, parent);
       } else {
-        if (e.type === WindowMouseEvent.OUT) {
-          ExtendedProfileIcon.setUserInfoState(false, r);
+        if (windowEvent.type === WindowMouseEvent.OUT) {
+          ExtendedProfileIcon.setUserInfoState(false, parent);
         }
       }
     }
   }
   static onUserInfoMouseOver = __name((e) => {
-    let t = e.target;
-    if (t != null) {
-      ExtendedProfileIcon.setUserInfoState(true, t);
+    let target = e.target;
+    if (target != null) {
+      ExtendedProfileIcon.setUserInfoState(true, target);
     }
   }, "onUserInfoMouseOver");
   static onUserInfoMouseOut = __name((e) => {
-    let t = e.target;
-    if (t != null) {
-      ExtendedProfileIcon.setUserInfoState(false, t);
+    let target = e.target;
+    if (target != null) {
+      ExtendedProfileIcon.setUserInfoState(false, target);
     }
   }, "onUserInfoMouseOut");
   static onUserInfoMouseOverBound = __name((...e) => {

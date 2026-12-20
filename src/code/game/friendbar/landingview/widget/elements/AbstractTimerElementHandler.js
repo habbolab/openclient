@@ -20,9 +20,9 @@ var AbstractTimerElementHandler = class {
     this._landingView = null;
     this._window = null;
   }
-  initialize(e, t, r, a) {
-    this._landingView = e;
-    this._window = t;
+  initialize(landingView, window, r, genericWidget) {
+    this._landingView = landingView;
+    this._window = window;
     this._isFloating = r[1] === "true";
     this._timeRemainingKey = r[4] ?? "";
     this._expiredKey = r[5] ?? "";
@@ -37,23 +37,23 @@ var AbstractTimerElementHandler = class {
     return this._isFloating;
   }
   setTimer(e) {
-    let t = this._window?.findChildByName("countdown_widget");
-    let r = t?.widget;
-    if (t != null) {
-      t.visible = e > 0;
+    let childByName = this._window?.findChildByName("countdown_widget");
+    let widget = childByName?.widget;
+    if (childByName != null) {
+      childByName.visible = e > 0;
     }
-    if (r != null) {
-      r.seconds = e;
+    if (widget != null) {
+      widget.seconds = e;
     }
     this.setCaption(e > 0 ? this._timeRemainingKey : this._expiredKey);
   }
   setCaption(e) {
-    let t = this._window?.findChildByName("timer_caption_txt");
+    let childByName = this._window?.findChildByName("timer_caption_txt");
     let r = e != null && e !== "";
-    if (t != null) {
-      t.visible = r;
+    if (childByName != null) {
+      childByName.visible = r;
       if (r) {
-        t.caption = "${" + e + "}";
+        childByName.caption = "${" + e + "}";
       }
     }
   }

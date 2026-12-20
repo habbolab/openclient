@@ -4,12 +4,12 @@ var FriendList = class {
   }
   _friendNamesById = new Map();
   _list = null;
-  onFriendsListFragment(e) {
-    let t = ClassUtils.getParserAs(e, FriendsListFragmentMessageParser);
+  onFriendsListFragment(messageEvent) {
+    let t = ClassUtils.getParserAs(messageEvent, FriendsListFragmentMessageParser);
     if (t != null && t != null) for (let r of t.friendFragment) this._friendNamesById.set(r.id, r.name);
   }
-  onFriendListUpdate(e) {
-    let t = ClassUtils.getParserAs(e, FriendListUpdateMessageParser);
+  onFriendListUpdate(messageEvent) {
+    let t = ClassUtils.getParserAs(messageEvent, FriendListUpdateMessageParser);
     if (t != null && t != null) {
       for (let r of t.removedFriendIds) this._friendNamesById.set(r, null);
       for (let r of t.addedFriends) this._friendNamesById.set(r.id, r.name);

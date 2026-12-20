@@ -9,7 +9,7 @@ var CustomUserNotificationMessageParser = class {
   flush() {
     return true;
   }
-  parse(e) {
-    return e ? ((this._code = e.readInteger()), true) : false;
+  parse(wrapper) {
+    return wrapper ? ((this._code = wrapper.readInteger()), true) : false;
   }
 };

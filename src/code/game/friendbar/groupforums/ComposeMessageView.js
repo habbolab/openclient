@@ -19,21 +19,21 @@ var ComposeMessageView = class ComposeMessageView {
   _threadData;
   _hasErrors = false;
   _postPending = false;
-  constructor(e, t, r, a, s, o) {
-    this._mainView = e;
+  constructor(mainView, t, r, forumData, threadData, messageData) {
+    this._mainView = mainView;
     this._controller = this._mainView.controller;
-    this._forumData = a;
-    this._threadData = s;
+    this._forumData = forumData;
+    this._threadData = threadData;
     this._window = this._controller.windowManager.buildFromXML(
       this._controller.assets.getAssetByName("groupforum_compose_message_xml")?.content,
     );
     this._window.x = t;
-    let d = this._controller.windowManager.getDesktop(1)?.width ?? this._window.width;
-    if (this._window.x + this._window.width > d) {
-      this._window.x = d - this._window.width;
+    let width = this._controller.windowManager.getDesktop(1)?.width ?? this._window.width;
+    if (this._window.x + this._window.width > width) {
+      this._window.x = width - this._window.width;
     }
     this._window.y = r;
-    this.initControls(o);
+    this.initControls(messageData);
     if ((this._status.caption?.length ?? 0) === 0) {
       this._status.caption = this._controller.localizationManager.getLocalization("groupforum.compose.reply_hint");
     }
@@ -41,14 +41,14 @@ var ComposeMessageView = class ComposeMessageView {
     this._timer.addEventListener(TimerEvent.TIMER, this.onTimerEvent);
     this._timer.start();
   }
-  focus(e, t, r) {
+  focus(forumData, threadData, messageData) {
     if (!this._postPending) {
-      this._forumData = e;
-      if (this._threadData != null && t == null) {
+      this._forumData = forumData;
+      if (this._threadData != null && threadData == null) {
         this._subjectText.text = "";
       }
-      this._threadData = t;
-      this.initControls(r);
+      this._threadData = threadData;
+      this.initControls(messageData);
     }
     this._window.activate();
   }
@@ -58,18 +58,20 @@ var ComposeMessageView = class ComposeMessageView {
     this._controller.composeMessageView = null;
     this._window.dispose();
   }
-  initControls(e) {
+  initControls(messageData) {
     let t = GroupForumView.initTopAreaForForum(this._window, this._forumData);
     t.removeEventListener(WindowMouseEvent.CLICK, this.onTopAreaClick);
     t.addEventListener(WindowMouseEvent.CLICK, this.onTopAreaClick);
-    let r = this._window.findChildByName("thread_subject_header");
+    let childByName = this._window.findChildByName("thread_subject_header");
     this._subjectText = this._window.findChildByName("thread_subject");
     if (this._threadData != null) {
-      r.caption = this._controller.localizationManager.getLocalization("groupforum.compose.subject_replying_to");
+      childByName.caption = this._controller.localizationManager.getLocalization(
+        "groupforum.compose.subject_replying_to",
+      );
       this._subjectText.text = this._threadData.header;
       this._subjectText.disable();
     } else {
-      r.caption = this._controller.localizationManager.getLocalization("groupforum.compose.subject");
+      childByName.caption = this._controller.localizationManager.getLocalization("groupforum.compose.subject");
       this._subjectText.removeEventListener(WindowKeyboardEvent.WINDOW_EVENT_KEY_UP, this.onHeaderKeyUpEvent);
       this._subjectText.addEventListener(WindowKeyboardEvent.WINDOW_EVENT_KEY_UP, this.onHeaderKeyUpEvent);
       this._subjectText.maxChars = ComposeMessageView.SUBJECT_MAX_LENGTH;
@@ -79,54 +81,55 @@ var ComposeMessageView = class ComposeMessageView {
     this._messageText.removeEventListener(WindowKeyboardEvent.WINDOW_EVENT_KEY_UP, this.onMessageKeyUpEvent);
     this._messageText.addEventListener(WindowKeyboardEvent.WINDOW_EVENT_KEY_UP, this.onMessageKeyUpEvent);
     this._messageText.maxChars = ComposeMessageView.MESSAGE_MAX_LENGTH;
-    if (e != null) {
-      this.addQuote(e);
+    if (messageData != null) {
+      this.addQuote(messageData);
     }
-    let a = this._window.findChildByName("cancel_btn");
-    a?.removeEventListener(WindowMouseEvent.CLICK, this.onCancelButtonClick);
-    a?.addEventListener(WindowMouseEvent.CLICK, this.onCancelButtonClick);
-    let s = this._window.findChildByName("header_button_close");
-    s?.removeEventListener(WindowMouseEvent.CLICK, this.onCancelButtonClick);
-    s?.addEventListener(WindowMouseEvent.CLICK, this.onCancelButtonClick);
+    let childByName2 = this._window.findChildByName("cancel_btn");
+    childByName2?.removeEventListener(WindowMouseEvent.CLICK, this.onCancelButtonClick);
+    childByName2?.addEventListener(WindowMouseEvent.CLICK, this.onCancelButtonClick);
+    let childByName3 = this._window.findChildByName("header_button_close");
+    childByName3?.removeEventListener(WindowMouseEvent.CLICK, this.onCancelButtonClick);
+    childByName3?.addEventListener(WindowMouseEvent.CLICK, this.onCancelButtonClick);
     this._postButton = this._window.findChildByName("post_btn");
     this._postButton.removeEventListener(WindowMouseEvent.CLICK, this.onPostButtonClick);
     this._postButton.addEventListener(WindowMouseEvent.CLICK, this.onPostButtonClick);
     this._status = this._window.findChildByName("status_text");
     this.validateInputs();
   }
-  addQuote(e) {
-    let t = new StringBuffer();
-    t.add(this._messageText.text);
-    if (t.length > 0) {
-      t.add("\r\r");
+  addQuote(messageData) {
+    let stringBuffer = new StringBuffer();
+    stringBuffer.add(this._messageText.text);
+    if (stringBuffer.length > 0) {
+      stringBuffer.add("\r\r");
     }
-    t.add(
+    stringBuffer.add(
       this._controller.localizationManager.getLocalizationWithParams(
         "groupforum.compose.reply_template",
         "",
         "author_name",
-        e.authorName,
+        messageData.authorName,
         "creation_time",
-        this._mainView.getAsDaysHoursMinutes(e.creationTimeAsSecondsAgo),
+        this._mainView.getAsDaysHoursMinutes(messageData.creationTimeAsSecondsAgo),
       ),
     );
-    t.add("\r");
-    let r = e.messageText.split("\r");
+    stringBuffer.add("\r");
+    let r = messageData.messageText.split("\r");
     let a = false;
     for (let s of r)
       if (MessageListView.QUOTE_PATTERN.exec(s) != null) {
         if (!a) {
           a = true;
-          t.add("> ")
+          stringBuffer
+            .add("> ")
             .add(this._controller.localizationManager.getLocalization("groupforum.compose.skipped_quote"))
             .add("\r");
         }
       } else {
-        t.add("> ").add(s).add("\r");
+        stringBuffer.add("> ").add(s).add("\r");
         a = false;
       }
-    t.add("\r");
-    this._messageText.text = t.toString();
+    stringBuffer.add("\r");
+    this._messageText.text = stringBuffer.toString();
   }
   validateInputs() {
     this._hasErrors = false;

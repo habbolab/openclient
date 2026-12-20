@@ -14,14 +14,14 @@ var initCanvasObserver = __esm(() => {
       this._tickerAttached = false;
       this.updateTranslation = () => {
         if (!this._canvas) return;
-        let t = this._canvas.getBoundingClientRect();
-        let r = this._canvas.width;
-        let a = this._canvas.height;
-        let s = (t.width / r) * this._renderer.resolution;
-        let o = (t.height / a) * this._renderer.resolution;
-        let d = t.left;
-        let c = t.top;
-        let f = `translate(${d}px, ${c}px) scale(${s}, ${o})`;
+        let boundingClientRect = this._canvas.getBoundingClientRect();
+        let width = this._canvas.width;
+        let height = this._canvas.height;
+        let s = (boundingClientRect.width / width) * this._renderer.resolution;
+        let o = (boundingClientRect.height / height) * this._renderer.resolution;
+        let left = boundingClientRect.left;
+        let top = boundingClientRect.top;
+        let f = `translate(${left}px, ${top}px) scale(${s}, ${o})`;
         if (f !== this._lastTransform) {
           this._domElement.style.transform = f;
           this._lastTransform = f;
@@ -50,10 +50,10 @@ var initCanvasObserver = __esm(() => {
         this._observer = new ResizeObserver((e) => {
           for (let t of e) {
             if (t.target !== this._canvas) continue;
-            let r = this.canvas.width;
-            let a = this.canvas.height;
-            let s = (t.contentRect.width / r) * this._renderer.resolution;
-            let o = (t.contentRect.height / a) * this._renderer.resolution;
+            let width = this.canvas.width;
+            let height = this.canvas.height;
+            let s = (t.contentRect.width / width) * this._renderer.resolution;
+            let o = (t.contentRect.height / height) * this._renderer.resolution;
             if (this._lastScaleX !== s || this._lastScaleY !== o) {
               this.updateTranslation();
               this._lastScaleX = s;

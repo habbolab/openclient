@@ -1,6 +1,6 @@
 var PerkManager = class {
-  constructor(e) {
-    this._sessionDataManager = e;
+  constructor(sessionDataManager) {
+    this._sessionDataManager = sessionDataManager;
     if (this._sessionDataManager?.communication != null) {
       this._perkAllowancesMessageEvent = this._sessionDataManager.communication.addHabboConnectionMessageEvent(
         new PerkAllowancesMessageEvent(this.onPerkAllowances),

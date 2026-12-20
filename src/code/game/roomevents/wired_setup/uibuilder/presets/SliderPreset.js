@@ -10,13 +10,13 @@ var SliderPreset = class extends WiredUIPreset {
   }
   setupPreset(e = 0, t = 1, r = 0) {
     this._container = this._presetManager.createLayout("container_view");
-    let a = this._presetWiredStyle.createSlider();
-    this._slider = new SliderWindowControllerNew(a, e, t, r);
+    let slider = this._presetWiredStyle.createSlider();
+    this._slider = new SliderWindowControllerNew(slider, e, t, r);
     this._listViewPreset = this._presetManager.createSimpleListView(
       false,
       [
         this._presetManager.createIconButtonPreset("left", this._slider.moveSliderToLeft.bind(this._slider)),
-        this.wrapWindow(a),
+        this.wrapWindow(slider),
         this._presetManager.createIconButtonPreset("right", this._slider.moveSliderToRight.bind(this._slider)),
       ],
       true,
@@ -32,8 +32,8 @@ var SliderPreset = class extends WiredUIPreset {
   get value() {
     return this._slider.getValue();
   }
-  addEventListener(e, t) {
-    this._slider.addEventListener(e, t);
+  addEventListener(e, callback) {
+    this._slider.addEventListener(e, callback);
   }
   get window() {
     return this._container;

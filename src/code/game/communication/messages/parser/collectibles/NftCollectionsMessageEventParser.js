@@ -10,10 +10,10 @@ var NftCollectionsMessageEventParser = class {
     this._nftCollections = [];
     return true;
   }
-  parse(e) {
+  parse(wrapper) {
     this._nftCollections = [];
-    let t = e.readInteger();
-    for (let r = 0; r < t; r++) this._nftCollections.push(new NftCollection(e));
+    let count = wrapper.readInteger();
+    for (let i = 0; i < count; i++) this._nftCollections.push(new NftCollection(wrapper));
     return true;
   }
 };

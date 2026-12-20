@@ -8,26 +8,26 @@ var LandscapePlane = class extends Plane {
   _widthValue = 0;
   _heightValue = 0;
   isStatic(e) {
-    let t = this.getPlaneVisualization(e);
-    return t != null ? !t.hasAnimationLayers : super.isStatic(e);
+    let planeVisualization = this.getPlaneVisualization(e);
+    return planeVisualization != null ? !planeVisualization.hasAnimationLayers : super.isStatic(e);
   }
   initializeDimensions(e, t) {
     this._widthValue = Math.max(0, e);
     this._heightValue = Math.max(0, t);
   }
-  render(e, t, r, a, s, o, d, c, f, l, b) {
-    let _ = this.getPlaneVisualization(a);
-    if (_?.geometry == null) return null;
-    let u = _.geometry.getScreenPoint(new Vector3d(0, 0, 0));
-    let p = _.geometry.getScreenPoint(new Vector3d(0, 0, 1));
-    let m = _.geometry.getScreenPoint(new Vector3d(0, 1, 0));
-    if (u == null || p == null || m == null) return null;
-    t = Math.round((Math.abs(u.x - m.x) * t) / _.geometry.scale);
-    r = Math.round((Math.abs(u.y - p.y) * r) / _.geometry.scale);
-    let v = d * Math.abs(u.x - m.x);
-    let w = c * Math.abs(u.y - p.y);
-    let I = f * Math.abs(u.x - m.x);
-    let C = l * Math.abs(u.y - p.y);
-    return _.render(e, t, r, s, o, v, w, I, C, f, l, b);
+  render(bitmapData, t, r, a, vector3d, o, d, c, f, l, b) {
+    let planeVisualization = this.getPlaneVisualization(a);
+    if (planeVisualization?.geometry == null) return null;
+    let screenPoint = planeVisualization.geometry.getScreenPoint(new Vector3d(0, 0, 0));
+    let screenPoint2 = planeVisualization.geometry.getScreenPoint(new Vector3d(0, 0, 1));
+    let screenPoint3 = planeVisualization.geometry.getScreenPoint(new Vector3d(0, 1, 0));
+    if (screenPoint == null || screenPoint2 == null || screenPoint3 == null) return null;
+    t = Math.round((Math.abs(screenPoint.x - screenPoint3.x) * t) / planeVisualization.geometry.scale);
+    r = Math.round((Math.abs(screenPoint.y - screenPoint2.y) * r) / planeVisualization.geometry.scale);
+    let v = d * Math.abs(screenPoint.x - screenPoint3.x);
+    let w = c * Math.abs(screenPoint.y - screenPoint2.y);
+    let I = f * Math.abs(screenPoint.x - screenPoint3.x);
+    let C = l * Math.abs(screenPoint.y - screenPoint2.y);
+    return planeVisualization.render(bitmapData, t, r, vector3d, o, v, w, I, C, f, l, b);
   }
 };

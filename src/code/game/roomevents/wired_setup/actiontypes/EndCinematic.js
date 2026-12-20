@@ -29,9 +29,9 @@ var EndCinematic = class extends DefaultActionType {
       ),
     );
   }
-  onEditStart(e) {
-    this._duration.value = e.getInt(0);
-    this._r977fd1cf0ba888.selected = e.getBoolean(1);
+  onEditStart(event) {
+    this._duration.value = event.getInt(0);
+    this._r977fd1cf0ba888.selected = event.getBoolean(1);
   }
   readIntParamsFromForm() {
     return [this._duration.value, Number(this._r977fd1cf0ba888.selected)];

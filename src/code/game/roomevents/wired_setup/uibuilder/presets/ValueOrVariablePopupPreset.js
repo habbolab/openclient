@@ -29,51 +29,59 @@ var ValueOrVariablePopupPreset = class ValueOrVariablePopupPreset extends WiredU
   _referenceOnTargetOption = null;
   _referenceOnTargetContainer = null;
   _referenceOnTargetSplitter = null;
-  setupPreset(e, t, r, a, s = null, o = false, d = null) {
-    o = !!o;
-    this._anchor = e;
-    this._variableFilter = t;
-    this._onChangeVariable = r;
-    this._onChangeSourceType = a;
-    this._targetTitle = s;
-    this._referenceOnTargetSupported = o;
-    this._onReferenceOnTargetChange = d;
-    let c = this._presetManager;
-    let f = this._presetWiredStyle;
-    this._externalPopupContent = c.createLayout("vertical_list_view");
-    this._externalPopupContent.spacing = f.genericVerticalSpacing;
-    if (o) {
-      this._referenceVariableOnTargetGroup = c.createCheckboxGroup(
+  setupPreset(
+    anchor,
+    variableFilter,
+    onChangeVariable,
+    onChangeSourceType,
+    targetTitle = null,
+    referenceOnTargetSupported = false,
+    onReferenceOnTargetChange = null,
+  ) {
+    referenceOnTargetSupported = !!referenceOnTargetSupported;
+    this._anchor = anchor;
+    this._variableFilter = variableFilter;
+    this._onChangeVariable = onChangeVariable;
+    this._onChangeSourceType = onChangeSourceType;
+    this._targetTitle = targetTitle;
+    this._referenceOnTargetSupported = referenceOnTargetSupported;
+    this._onReferenceOnTargetChange = onReferenceOnTargetChange;
+    let presetManager = this._presetManager;
+    let presetWiredStyle = this._presetWiredStyle;
+    this._externalPopupContent = presetManager.createLayout("vertical_list_view");
+    this._externalPopupContent.spacing = presetWiredStyle.genericVerticalSpacing;
+    if (referenceOnTargetSupported) {
+      this._referenceVariableOnTargetGroup = presetManager.createCheckboxGroup(
         [new CheckboxOptionParam("${wiredfurni.params.variables.reference_value.same_holder}")],
         this.onReferenceVariableOnTargetChanged,
       );
       this._referenceOnTargetOption = this._referenceVariableOnTargetGroup.get(0);
-      this._referenceOnTargetContainer = c.createPaddedContainerPreset(
+      this._referenceOnTargetContainer = presetManager.createPaddedContainerPreset(
         this._referenceVariableOnTargetGroup,
-        f.genericHorizontalSpacing,
+        presetWiredStyle.genericHorizontalSpacing,
         0,
-        f.genericHorizontalSpacing,
+        presetWiredStyle.genericHorizontalSpacing,
         0,
       );
-      this._referenceOnTargetSplitter = c.createSplitter();
+      this._referenceOnTargetSplitter = presetManager.createSplitter();
       this._externalPopupContent.addListItem(this._referenceOnTargetContainer.window);
       this._externalPopupContent.addListItem(this._referenceOnTargetSplitter.window);
     }
     this._picker = new NewVariablePicker(
       this._roomEvents,
-      c.createLayout("search_tree_dropdown"),
-      t,
+      presetManager.createLayout("search_tree_dropdown"),
+      variableFilter,
       this.onVariableChanged,
-      f,
+      presetWiredStyle,
     );
-    this._picker.configureExternalPopup(e, this._externalPopupContent, false);
+    this._picker.configureExternalPopup(anchor, this._externalPopupContent, false);
   }
-  init(e, t, r) {
+  init(unknownHabboCommunicationMessagesIncomingUserdefinedroomeventsWiredcontextParams1, t, r) {
     r |= 0;
     this._suppressCallbacks = true;
     try {
       this._selectedSourceType = r | 0;
-      this._picker.init(e, t, r);
+      this._picker.init(unknownHabboCommunicationMessagesIncomingUserdefinedroomeventsWiredcontextParams1, t, r);
       this._targetSelector?.select(r);
     } finally {
       this._suppressCallbacks = false;
@@ -94,21 +102,21 @@ var ValueOrVariablePopupPreset = class ValueOrVariablePopupPreset extends WiredU
     this.resizeHeader();
     this.refreshSourceVisibility();
   }
-  attachInputSource(e, t) {
+  attachInputSource(e, inputSourceControl) {
     if (this._variableSourceSection != null) return;
-    this._inputSourceControl = t;
-    let r = new SectionParam();
-    r.titleTextColor = this._presetWiredStyle.softTextColor;
-    for (let s of t.dualPickHeaderOptions) r.addHeaderOption(s);
-    let a = t.staticHeight(
+    this._inputSourceControl = inputSourceControl;
+    let sectionParam = new SectionParam();
+    sectionParam.titleTextColor = this._presetWiredStyle.softTextColor;
+    for (let s of inputSourceControl.dualPickHeaderOptions) sectionParam.addHeaderOption(s);
+    let a = inputSourceControl.staticHeight(
       this._presetWiredStyle.inputSourceListMinHeight + 2 * this._presetWiredStyle.LRContainerTopBottomPadding,
     );
     this._variableSourceSection = this._presetManager.createSection(
       ValueOrVariablePopupPreset.VARIABLE_SOURCE_TITLE,
       a,
-      r,
+      sectionParam,
     );
-    t.layoutRefreshCallback = () => this._variableSourceSection.refreshAlignments();
+    inputSourceControl.layoutRefreshCallback = () => this._variableSourceSection.refreshAlignments();
     this._variableSourceSection.splitterVisible = false;
     this._variableSourceContainer = this._presetManager.createPaddedContainerPreset(
       this._variableSourceSection,
@@ -177,27 +185,27 @@ var ValueOrVariablePopupPreset = class ValueOrVariablePopupPreset extends WiredU
       }
     return e;
   }
-  selectSilently(e) {
+  selectSilently(wiredVariable) {
     this._suppressCallbacks = true;
     try {
-      this._picker.select(e, true);
+      this._picker.select(wiredVariable, true);
     } finally {
       this._suppressCallbacks = false;
     }
   }
   get finalizeSelection() {
-    let e = this.selected;
+    let selected = this.selected;
     this._picker.finalize();
-    return e == null ? WiredVariable.NO_VARIABLE_ID : e.variableId;
+    return selected == null ? WiredVariable.NO_VARIABLE_ID : selected.variableId;
   }
-  set sourceType(e) {
-    e |= 0;
-    if (!(this._suppressCallbacks || this._referenceSourceLocked || e === this._selectedSourceType)) {
-      this._selectedSourceType = e;
-      this._onChangeSourceType?.(e);
+  set sourceType(selectedSourceType) {
+    selectedSourceType |= 0;
+    if (!(this._suppressCallbacks || this._referenceSourceLocked || selectedSourceType === this._selectedSourceType)) {
+      this._selectedSourceType = selectedSourceType;
+      this._onChangeSourceType?.(selectedSourceType);
       this._suppressCallbacks = true;
       try {
-        this._picker.variableTarget = e;
+        this._picker.variableTarget = selectedSourceType;
       } finally {
         this._suppressCallbacks = false;
       }
@@ -220,12 +228,12 @@ var ValueOrVariablePopupPreset = class ValueOrVariablePopupPreset extends WiredU
   }, "onReferenceVariableOnTargetChanged");
   applyReferenceVariableOnTargetState() {
     if (!this._referenceOnTargetSupported) return;
-    let e = this._suppressCallbacks;
+    let suppressCallbacks = this._suppressCallbacks;
     this._suppressCallbacks = true;
     try {
       this._referenceOnTargetOption.selected = this._referenceOnTargetSelected;
     } finally {
-      this._suppressCallbacks = e;
+      this._suppressCallbacks = suppressCallbacks;
     }
     this._referenceVariableOnTargetGroup.disabled = !this._referenceOnTargetAvailable;
     if (this._targetSelector != null) {
@@ -297,8 +305,8 @@ var ValueOrVariablePopupPreset = class ValueOrVariablePopupPreset extends WiredU
       this._referenceOnTargetSplitter.resizeToWidth(this._anchor.width);
     }
   }
-  static isEffectivelyAvailable(e) {
-    let t = e;
+  static isEffectivelyAvailable(windowModel) {
+    let t = windowModel;
     for (; t != null;) {
       if (!t.visible || !t.isEnabled()) return false;
       if (t === t.desktop) return true;

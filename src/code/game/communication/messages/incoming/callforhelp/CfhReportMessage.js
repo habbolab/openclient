@@ -17,17 +17,17 @@ var CfhReportMessage = class {
   appealStatus;
   appealCreationTime;
   appealResolutionTime;
-  constructor(e) {
-    this.id = Number(e.readLong());
-    this.creationTime = Number(e.readLong());
-    this.userMessage = e.readString();
-    this.userCategory = e.readInteger();
-    this.reportedAccountName = e.readString();
-    this.closeTime = Number(e.readLong());
-    this.sanctioned = e.readBoolean();
-    this.sanctionGivenByAutoModeration = e.readBoolean();
-    this.appealStatus = e.readByte();
-    this.appealCreationTime = Number(e.readLong());
-    this.appealResolutionTime = Number(e.readLong());
+  constructor(wrapper) {
+    this.id = Number(wrapper.readLong());
+    this.creationTime = Number(wrapper.readLong());
+    this.userMessage = wrapper.readString();
+    this.userCategory = wrapper.readInteger();
+    this.reportedAccountName = wrapper.readString();
+    this.closeTime = Number(wrapper.readLong());
+    this.sanctioned = wrapper.readBoolean();
+    this.sanctionGivenByAutoModeration = wrapper.readBoolean();
+    this.appealStatus = wrapper.readByte();
+    this.appealCreationTime = Number(wrapper.readLong());
+    this.appealResolutionTime = Number(wrapper.readLong());
   }
 };

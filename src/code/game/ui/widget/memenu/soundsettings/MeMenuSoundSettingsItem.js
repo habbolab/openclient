@@ -11,10 +11,10 @@ var MeMenuSoundSettingsItem = class MeMenuSoundSettingsItem {
   _window;
   _slider;
   _meMenuSoundSettingsItemSoundSettingsView;
-  constructor(e, t, r) {
-    this._type = t;
-    this._meMenuSoundSettingsItemSoundSettingsView = e;
-    this._window = r;
+  constructor(meMenuSoundSettingsItemSoundSettingsView, type, window) {
+    this._type = type;
+    this._meMenuSoundSettingsItemSoundSettingsView = meMenuSoundSettingsItemSoundSettingsView;
+    this._window = window;
     this._slider = new MeMenuSoundSettingsSlider(
       this,
       this._window?.findChildByName("volume_container"),
@@ -48,19 +48,19 @@ var MeMenuSoundSettingsItem = class MeMenuSoundSettingsItem {
   get disposed() {
     return this._meMenuSoundSettingsItemSoundSettingsView == null;
   }
-  saveVolume(e, t) {
-    switch (((this._volume = e), this._type)) {
+  saveVolume(volume, t) {
+    switch (((this._volume = volume), this._type)) {
       case MeMenuSoundSettingsItem.TYPE_UI_VOLUME:
-        this._meMenuSoundSettingsItemSoundSettingsView?.saveVolume(e, -1, -1, -1, t);
+        this._meMenuSoundSettingsItemSoundSettingsView?.saveVolume(volume, -1, -1, -1, t);
         break;
       case MeMenuSoundSettingsItem.TYPE_FURNI_VOLUME:
-        this._meMenuSoundSettingsItemSoundSettingsView?.saveVolume(-1, e, -1, -1, t);
+        this._meMenuSoundSettingsItemSoundSettingsView?.saveVolume(-1, volume, -1, -1, t);
         break;
       case MeMenuSoundSettingsItem.TYPE_TRAX_VOLUME:
-        this._meMenuSoundSettingsItemSoundSettingsView?.saveVolume(-1, -1, e, -1, t);
+        this._meMenuSoundSettingsItemSoundSettingsView?.saveVolume(-1, -1, volume, -1, t);
         break;
       case MeMenuSoundSettingsItem._r8fb193e054d9b3:
-        this._meMenuSoundSettingsItemSoundSettingsView?.saveVolume(-1, -1, -1, e, t);
+        this._meMenuSoundSettingsItemSoundSettingsView?.saveVolume(-1, -1, -1, volume, t);
         break;
     }
     this.updateSoundIcons();
@@ -140,10 +140,10 @@ var MeMenuSoundSettingsItem = class MeMenuSoundSettingsItem {
         break;
     }
   }, "onButtonClicked");
-  setBitmapWrapperContent(e, t) {
-    let r = this._window?.findChildByName(e);
-    if (r != null && t != null) {
-      r.bitmap = t.clone();
+  setBitmapWrapperContent(e, bitmapData) {
+    let childByName = this._window?.findChildByName(e);
+    if (childByName != null && bitmapData != null) {
+      childByName.bitmap = bitmapData.clone();
     }
   }
 };

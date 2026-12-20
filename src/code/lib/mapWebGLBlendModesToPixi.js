@@ -13,10 +13,10 @@ function mapWebGLBlendModesToPixi(i) {
     e.min = [i.ONE, i.ONE, i.ONE, i.ONE, i.MIN, i.MIN];
     e.max = [i.ONE, i.ONE, i.ONE, i.ONE, i.MAX, i.MAX];
   } else {
-    let r = i.getExtension("EXT_blend_minmax");
-    if (r) {
-      e.min = [i.ONE, i.ONE, i.ONE, i.ONE, r.MIN_EXT, r.MIN_EXT];
-      e.max = [i.ONE, i.ONE, i.ONE, i.ONE, r.MAX_EXT, r.MAX_EXT];
+    let extension = i.getExtension("EXT_blend_minmax");
+    if (extension) {
+      e.min = [i.ONE, i.ONE, i.ONE, i.ONE, extension.MIN_EXT, extension.MIN_EXT];
+      e.max = [i.ONE, i.ONE, i.ONE, i.ONE, extension.MAX_EXT, extension.MAX_EXT];
     }
   }
   return e;

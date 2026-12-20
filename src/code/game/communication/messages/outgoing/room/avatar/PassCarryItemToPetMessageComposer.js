@@ -2,8 +2,8 @@ var PassCarryItemToPetMessageComposer = class {
   static {
     __name(this, "PassCarryItemToPetMessageComposer");
   }
-  constructor(e) {
-    this._petId = e;
+  constructor(petId) {
+    this._petId = petId;
   }
   getMessageArray() {
     return [this._petId];

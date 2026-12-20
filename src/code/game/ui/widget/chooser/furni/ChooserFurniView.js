@@ -1,7 +1,7 @@
 var ChooserFurniView = class ChooserFurniView {
-  constructor(e, t) {
-    this._widget = e;
-    this._title = t;
+  constructor(widget, title) {
+    this._widget = widget;
+    this._title = title;
   }
   static {
     __name(this, "FurniView");
@@ -29,9 +29,9 @@ var ChooserFurniView = class ChooserFurniView {
     this.populateWithFilters();
   }
   createWindow() {
-    let e = this._widget.assets?.getAssetByName("new_furni_chooser_view");
-    if (e?.content != null) {
-      this._window = this._widget.windowManager?.buildFromXML(e.content);
+    let assetByName = this._widget.assets?.getAssetByName("new_furni_chooser_view");
+    if (assetByName?.content != null) {
+      this._window = this._widget.windowManager?.buildFromXML(assetByName.content);
       if (this._window != null) {
         this._window.caption = this._title;
         this.createTable();
@@ -59,20 +59,20 @@ var ChooserFurniView = class ChooserFurniView {
   }, "onUsernameChanged");
   onSearchChanged = __name((e) => {
     if (this._ignoreListeners || this.searchTextInput == null) return;
-    let t = this.searchTextInput.text ?? "";
+    let text = this.searchTextInput.text ?? "";
     if (this.clearButton != null) {
-      this.clearButton.visible = t.length > 0;
+      this.clearButton.visible = text.length > 0;
     }
     if (this.textPlaceholder != null) {
-      this.textPlaceholder.visible = t.length === 0;
+      this.textPlaceholder.visible = text.length === 0;
     }
     this.populateWithFilters();
   }, "onSearchChanged");
   populateWithFilters() {
     let e = (this.searchTextInput?.text ?? "").toLowerCase().split(" ");
-    let t = this.usernameDropDown?.selection ?? 0;
+    let selection = this.usernameDropDown?.selection ?? 0;
     let r = this.usernameDropDown?.enumerateSelection() ?? [];
-    let a = t > 0 ? String(r[t]) : null;
+    let a = selection > 0 ? String(r[selection]) : null;
     let s = [];
     e: for (let o of this._widget.items ?? []) {
       for (let d of e) if (o.lowerCaseName.indexOf(d) === -1) continue e;
@@ -92,8 +92,8 @@ var ChooserFurniView = class ChooserFurniView {
     }
   }
   constructOwners() {
-    let e = this.usernameDropDown;
-    if (e == null) return;
+    let usernameDropDown = this.usernameDropDown;
+    if (usernameDropDown == null) return;
     this._ignoreListeners = true;
     let t = new Set();
     let r = [];
@@ -103,16 +103,19 @@ var ChooserFurniView = class ChooserFurniView {
         r.push(s.owner ?? "");
         t.add(s.owner);
       }
-    let a = e.enumerateSelection();
-    if (e.numMenuItems !== r.length || (e.numMenuItems === 1 && String(a[0] ?? "") === "")) {
-      e.populate(r);
-      e.selection = 0;
+    let a = usernameDropDown.enumerateSelection();
+    if (
+      usernameDropDown.numMenuItems !== r.length ||
+      (usernameDropDown.numMenuItems === 1 && String(a[0] ?? "") === "")
+    ) {
+      usernameDropDown.populate(r);
+      usernameDropDown.selection = 0;
       if (r.length <= 2) {
-        e.disable();
-        e.blend = 0.5;
+        usernameDropDown.disable();
+        usernameDropDown.blend = 0.5;
       } else {
-        e.enable();
-        e.blend = 1;
+        usernameDropDown.enable();
+        usernameDropDown.blend = 1;
       }
     }
     this._ignoreListeners = false;
@@ -123,9 +126,9 @@ var ChooserFurniView = class ChooserFurniView {
     this._tableView?.setObjects(t);
   }
   createTable() {
-    let e = this.tableViewContainer;
-    if (e == null || this._widget.windowManager == null) return;
-    this._tableView = new TableView(this._widget.windowManager, e, true);
+    let tableViewContainer = this.tableViewContainer;
+    if (tableViewContainer == null || this._widget.windowManager == null) return;
+    this._tableView = new TableView(this._widget.windowManager, tableViewContainer, true);
     let t = [
       new TableColumn(
         ChooserFurniView.COLUMN_FURNI_NAME,
@@ -148,8 +151,8 @@ var ChooserFurniView = class ChooserFurniView {
     ];
     this._tableView.initialize(t, true, true);
     this._tableView.onRowClickedCallback = this.onListItemClicked;
-    this._tableView.onRowHoveredCallback = (r) => {
-      this._widget.itemHoverCallback?.(this, r?.chooserItem ?? null);
+    this._tableView.onRowHoveredCallback = (event) => {
+      this._widget.itemHoverCallback?.(this, event?.chooserItem ?? null);
     };
   }
   hideWindow() {
@@ -162,9 +165,9 @@ var ChooserFurniView = class ChooserFurniView {
     }
   }
   onListItemClicked = __name((e) => {
-    let t = e?.chooserItem ?? null;
-    if (t != null) {
-      this._widget.choose(t.id, t.category);
+    let chooserItem = e?.chooserItem ?? null;
+    if (chooserItem != null) {
+      this._widget.choose(chooserItem.id, chooserItem.category);
     }
   }, "onListItemClicked");
   onClose = __name((e) => {

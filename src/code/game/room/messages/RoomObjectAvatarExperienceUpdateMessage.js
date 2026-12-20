@@ -1,7 +1,7 @@
 var RoomObjectAvatarExperienceUpdateMessage = class extends RoomObjectUpdateStateMessage {
-  constructor(t) {
+  constructor(gainedExperience) {
     super();
-    this._gainedExperience = t;
+    this._gainedExperience = gainedExperience;
   }
   static {
     __name(this, "RoomObjectAvatarExperienceUpdateMessage");

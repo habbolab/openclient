@@ -7,9 +7,9 @@ var IsBadgeRequestFulfilledParser = class {
   flush() {
     return true;
   }
-  parse(e) {
-    this._requestCode = e.readString();
-    this._fulfilled = e.readBoolean();
+  parse(wrapper) {
+    this._requestCode = wrapper.readString();
+    this._fulfilled = wrapper.readBoolean();
     return true;
   }
   get requestCode() {

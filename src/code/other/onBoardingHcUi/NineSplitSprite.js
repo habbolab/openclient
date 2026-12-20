@@ -1,8 +1,8 @@
 var NineSplitSprite = class NineSplitSprite {
-  constructor(e, t, r) {
-    this._bitmapData = e;
-    this._widths = t;
-    this._heights = r;
+  constructor(bitmapData, widths, heights) {
+    this._bitmapData = bitmapData;
+    this._widths = widths;
+    this._heights = heights;
   }
   static {
     __name(this, "NineSplitSprite");
@@ -108,31 +108,39 @@ var NineSplitSprite = class NineSplitSprite {
     ));
   }
   render(e, t) {
-    let r = new Bitmap(new BitmapData(e, t, true, 16777215));
-    this.renderOn(r, new FlashRectangle(0, 0, e, t));
-    return r;
+    let bitmap = new Bitmap(new BitmapData(e, t, true, 16777215));
+    this.renderOn(bitmap, new FlashRectangle(0, 0, e, t));
+    return bitmap;
   }
-  renderOn(e, t) {
+  renderOn(bitmap, t) {
     let r = t.x;
     let a = t.y;
-    let s = t.width;
-    let o = t.height;
+    let width = t.width;
+    let height = t.height;
     let d = [0, this._widths[0], this._widths[0] + this._widths[1]];
     let c = [0, this._heights[0], this._heights[0] + this._heights[1]];
-    let f = this._widths;
-    let l = this._heights;
-    let b = [r, r + this._widths[0], r + s - this._widths[2]];
-    let _ = [a, a + this._heights[0], a + o - this._heights[2]];
-    let u = [this._widths[0], s - this._widths[0] - this._widths[2], this._widths[2]];
-    let p = [this._heights[0], o - this._heights[0] - this._heights[2], this._heights[2]];
-    for (let m = 0; m < 3; m++)
-      for (let v = 0; v < 3; v++) {
-        if (u[m] < 1 || p[v] < 1 || f[m] < 1 || l[v] < 1) continue;
-        let w = new FlashRectangle(d[m], c[v], f[m], l[v]);
-        if (m !== 1 && v !== 1) e.bitmapData?.copyPixels(this._bitmapData, w, new FlashPoint(b[m], _[v]));
+    let widths = this._widths;
+    let heights = this._heights;
+    let b = [r, r + this._widths[0], r + width - this._widths[2]];
+    let _ = [a, a + this._heights[0], a + height - this._heights[2]];
+    let u = [this._widths[0], width - this._widths[0] - this._widths[2], this._widths[2]];
+    let p = [this._heights[0], height - this._heights[0] - this._heights[2], this._heights[2]];
+    for (let i = 0; i < 3; i++)
+      for (let j = 0; j < 3; j++) {
+        if (u[i] < 1 || p[j] < 1 || widths[i] < 1 || heights[j] < 1) continue;
+        let flashRectangle = new FlashRectangle(d[i], c[j], widths[i], heights[j]);
+        if (i !== 1 && j !== 1)
+          bitmap.bitmapData?.copyPixels(this._bitmapData, flashRectangle, new FlashPoint(b[i], _[j]));
         else {
-          let I = new FlashRectangle(b[m], _[v], u[m], p[v]);
-          e.bitmapData?.draw(this._bitmapData, MathUtil.rectangleTransformMatrix(w, I), null, null, I, false);
+          let flashRectangle2 = new FlashRectangle(b[i], _[j], u[i], p[j]);
+          bitmap.bitmapData?.draw(
+            this._bitmapData,
+            MathUtil.rectangleTransformMatrix(flashRectangle, flashRectangle2),
+            null,
+            null,
+            flashRectangle2,
+            false,
+          );
         }
       }
   }

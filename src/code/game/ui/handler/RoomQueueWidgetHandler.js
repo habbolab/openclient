@@ -10,8 +10,8 @@ var RoomQueueWidgetHandler = class {
   get type() {
     return RoomWidgetEnum.ROOM_QUEUE;
   }
-  set container(e) {
-    this._container = e;
+  set container(container) {
+    this._container = container;
   }
   dispose() {
     this._previewerDisposed = true;
@@ -25,10 +25,13 @@ var RoomQueueWidgetHandler = class {
       RoomWidgetRoomQueueMessage.CLUB_LINK,
     ];
   }
-  processWidgetMessage(e) {
-    if (this._container?.roomSession == null || (e instanceof RoomWidgetRoomQueueMessage ? e : null) == null)
+  processWidgetMessage(roomWidgetMessage) {
+    if (
+      this._container?.roomSession == null ||
+      (roomWidgetMessage instanceof RoomWidgetRoomQueueMessage ? roomWidgetMessage : null) == null
+    )
       return null;
-    switch (e.type) {
+    switch (roomWidgetMessage.type) {
       case RoomWidgetRoomQueueMessage.EXIT_QUEUE:
         this._container.roomSession.quit();
         break;
@@ -47,11 +50,11 @@ var RoomQueueWidgetHandler = class {
   getProcessedEvents() {
     return [RoomSessionQueueEvent.QUEUE_STATUS];
   }
-  processEvent(e) {
+  processEvent(event) {
     if (this._container?.events != null)
-      switch (e.type) {
+      switch (event.type) {
         case RoomSessionQueueEvent.QUEUE_STATUS: {
-          let t = e;
+          let t = event;
           if (t == null) return;
           let r = null;
           switch (t.queueSetTarget) {
@@ -67,10 +70,10 @@ var RoomQueueWidgetHandler = class {
           if (this._container.inventory != null) {
             a = this._container.inventory.clubDays > 0;
           }
-          let s = t.queueTypes;
+          let queueTypes = t.queueTypes;
           let o = 0;
           let d = false;
-          if (s.length > 1) {
+          if (queueTypes.length > 1) {
             if (a && t.queueTypes.indexOf(RoomSessionQueueEvent.QUEUE_TYPE_CLUB) !== -1) {
               o = t.getQueueSize(RoomSessionQueueEvent.QUEUE_TYPE_CLUB) + 1;
               d = true;
@@ -78,7 +81,7 @@ var RoomQueueWidgetHandler = class {
               o = t.getQueueSize(RoomSessionQueueEvent.QUEUE_TYPE_NORMAL) + 1;
             }
           } else {
-            o = t.getQueueSize(s[0]) + 1;
+            o = t.getQueueSize(queueTypes[0]) + 1;
           }
           this._container.events.dispatchEvent?.(new RoomWidgetRoomQueueUpdateEvent(r, o, a, t.isActive, d));
           break;

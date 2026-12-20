@@ -6,10 +6,10 @@ var NewDefaultVariableType = class extends DefaultElement {
   static isVariableStored(e) {
     return e === VariableAvailabilityType.PERMANENT_SHARED || e === VariableAvailabilityType.PERMANENT;
   }
-  set initialVariableName(e) {
-    this._initialVariableName = e;
+  set initialVariableName(initialVariableName) {
+    this._initialVariableName = initialVariableName;
     if (this.variableNameSection != null) {
-      this.variableNameSection.variableName = e;
+      this.variableNameSection.variableName = initialVariableName;
     }
   }
   get initialVariableName() {

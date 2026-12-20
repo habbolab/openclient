@@ -12,24 +12,30 @@ var VariableCapturerAddon = class VariableCapturerAddon extends DefaultAddonType
   get inputMode() {
     return DefaultAddonType.INPUTS_TYPE_UI_BUILDER;
   }
-  buildInputs(e, t, r) {
-    this._placeholderNameSection = e.createPlaceholderNameSection(this.l("texts.capturer_name"), "#");
-    this._chooseVariableSection = e.createChooseVariableSection(
+  buildInputs(presetManager, wiredStyle, wiredUIBuilder) {
+    this._placeholderNameSection = presetManager.createPlaceholderNameSection(this.l("texts.capturer_name"), "#");
+    this._chooseVariableSection = presetManager.createChooseVariableSection(
       0,
       null,
       VariableCapturerAddon.variableSelectionFilter,
       this.onChangeVariable,
     );
-    this._placeholderModeSection = e.createVariablePlaceholderModeSection(this.l("texts.variable_input_type"));
-    r.addElements(this._placeholderNameSection, this._chooseVariableSection, this._placeholderModeSection);
+    this._placeholderModeSection = presetManager.createVariablePlaceholderModeSection(
+      this.l("texts.variable_input_type"),
+    );
+    wiredUIBuilder.addElements(this._placeholderNameSection, this._chooseVariableSection, this._placeholderModeSection);
   }
-  onEditStart(e) {
-    let r = e.stringParam.split("	")[0] ?? "";
-    let a = e.variableIds[0] ?? "";
-    let s = e.getBoolean(0);
-    this._placeholderModeSection.isTextMode = s;
+  onEditStart(triggerable) {
+    let r = triggerable.stringParam.split("	")[0] ?? "";
+    let a = triggerable.variableIds[0] ?? "";
+    let boolean = triggerable.getBoolean(0);
+    this._placeholderModeSection.isTextMode = boolean;
     this._placeholderNameSection.placeholderName = r;
-    this._chooseVariableSection.init(e.wiredContext.roomVariablesList, a, VariableExtraSourceTypes.CONTEXT_SOURCE);
+    this._chooseVariableSection.init(
+      triggerable.wiredContext.roomVariablesList,
+      a,
+      VariableExtraSourceTypes.CONTEXT_SOURCE,
+    );
     this._latestSelectedVariable = this._chooseVariableSection.selected;
     this.onChangeVariable(this._chooseVariableSection.selected);
   }
@@ -45,11 +51,11 @@ var VariableCapturerAddon = class VariableCapturerAddon extends DefaultAddonType
   readVariableIdsFromForm() {
     return [this._chooseVariableSection.finalizeSelection];
   }
-  static variableSelectionFilter(e) {
-    return e.hasValue && e.canCreateAndDelete && e.canWriteValue;
+  static variableSelectionFilter(wiredVariable) {
+    return wiredVariable.hasValue && wiredVariable.canCreateAndDelete && wiredVariable.canWriteValue;
   }
-  onChangeVariable = __name((e) => {
-    let t = e == null || !e.hasTextConnector;
+  onChangeVariable = __name((latestSelectedVariable) => {
+    let t = latestSelectedVariable == null || !latestSelectedVariable.hasTextConnector;
     this._placeholderModeSection.get(1).disabled = t;
     if (t) {
       this._placeholderModeSection.isTextMode = false;
@@ -60,11 +66,11 @@ var VariableCapturerAddon = class VariableCapturerAddon extends DefaultAddonType
         VariableCapturerAddon.prettifiedName(this._latestSelectedVariable) ===
           this._placeholderNameSection.placeholderName)
     ) {
-      this._placeholderNameSection.placeholderName = VariableCapturerAddon.prettifiedName(e);
+      this._placeholderNameSection.placeholderName = VariableCapturerAddon.prettifiedName(latestSelectedVariable);
     }
-    this._latestSelectedVariable = e;
+    this._latestSelectedVariable = latestSelectedVariable;
   }, "onChangeVariable");
-  static prettifiedName(e) {
-    return e == null ? "" : RoomEventsUtil.flatVariableName(e);
+  static prettifiedName(wiredVariable) {
+    return wiredVariable == null ? "" : RoomEventsUtil.flatVariableName(wiredVariable);
   }
 };

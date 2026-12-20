@@ -16,8 +16,8 @@ var VariableFxAudienceVariablePopup = class VariableFxAudienceVariablePopup exte
   _buttonRowPreset;
   _listViewPreset;
   _paddedListContainer;
-  setupPreset(e) {
-    this.onSave = e;
+  setupPreset(onSave) {
+    this.onSave = onSave;
     this._audienceVariablePicker = this._presetManager.createVariablePicker(
       VariableFxAudienceVariablePopup.variableSelectionFilter,
       this.onVariableSelected,
@@ -52,9 +52,13 @@ var VariableFxAudienceVariablePopup = class VariableFxAudienceVariablePopup exte
     this._framePreset.resizeToWidth(VariableFxAudienceVariablePopup.WIDTH);
     this._framePreset.window.visible = false;
   }
-  open(e, t, r, a) {
+  open(unknownHabboCommunicationMessagesIncomingUserdefinedroomeventsWiredcontextParams1, t, r, a) {
     this._refreshing = true;
-    this._audienceVariablePicker.init(e, t, WiredInputSourcePicker.USER_SOURCE);
+    this._audienceVariablePicker.init(
+      unknownHabboCommunicationMessagesIncomingUserdefinedroomeventsWiredcontextParams1,
+      t,
+      WiredInputSourcePicker.USER_SOURCE,
+    );
     this._selectValueOption.selected = r;
     this._audienceValueInput.value = a;
     this._refreshing = false;
@@ -80,11 +84,11 @@ var VariableFxAudienceVariablePopup = class VariableFxAudienceVariablePopup exte
     this._framePreset.window.visible = false;
   }, "hide");
   onSaveClicked = __name(() => {
-    let e = this._audienceVariablePicker.selected;
-    if (e != null) {
+    let selected = this._audienceVariablePicker.selected;
+    if (selected != null) {
       this.onSave?.(
         this._audienceVariablePicker.finalizeSelection,
-        this._selectValueOption.selected && e.hasValue,
+        this._selectValueOption.selected && selected.hasValue,
         this._audienceValueInput.value,
       );
       this.hide();
@@ -101,8 +105,8 @@ var VariableFxAudienceVariablePopup = class VariableFxAudienceVariablePopup exte
     }
   }, "onSelectValueChange");
   refreshValueControls() {
-    let e = this._audienceVariablePicker.selected;
-    let t = e != null && e.hasValue;
+    let selected = this._audienceVariablePicker.selected;
+    let t = selected != null && selected.hasValue;
     if (!t && this._selectValueOption.selected) {
       this._refreshing = true;
       this._selectValueOption.selected = false;
@@ -110,10 +114,10 @@ var VariableFxAudienceVariablePopup = class VariableFxAudienceVariablePopup exte
     }
     this._selectValueOption.disabled = !t;
     this._audienceValueInput.disabled = !t || !this._selectValueOption.selected;
-    this._saveButton.disabled = e == null;
+    this._saveButton.disabled = selected == null;
   }
-  static variableSelectionFilter(e) {
-    return !e.requiresExecutionContext;
+  static variableSelectionFilter(wiredVariable) {
+    return !wiredVariable.requiresExecutionContext;
   }
   get window() {
     return this._framePreset.window;

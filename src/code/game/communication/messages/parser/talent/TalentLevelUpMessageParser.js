@@ -12,15 +12,15 @@ var TalentLevelUpMessageParser = class {
     this._rewardProducts = null;
     return true;
   }
-  parse(e) {
-    this._talentTrackName = e.readString();
-    this._level = e.readInteger();
+  parse(wrapper) {
+    this._talentTrackName = wrapper.readString();
+    this._level = wrapper.readInteger();
     this._rewardPerks = [];
-    let t = e.readInteger();
-    for (let a = 0; a < t; a++) this._rewardPerks.push(new TalentTrackRewardPerk(e));
+    let count = wrapper.readInteger();
+    for (let i = 0; i < count; i++) this._rewardPerks.push(new TalentTrackRewardPerk(wrapper));
     this._rewardProducts = [];
-    let r = e.readInteger();
-    for (let a = 0; a < r; a++) this._rewardProducts.push(new TalentTrackRewardProduct(e));
+    let count2 = wrapper.readInteger();
+    for (let i = 0; i < count2; i++) this._rewardProducts.push(new TalentTrackRewardProduct(wrapper));
     return true;
   }
   get talentTrackName() {

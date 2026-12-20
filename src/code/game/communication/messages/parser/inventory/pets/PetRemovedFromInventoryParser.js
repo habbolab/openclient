@@ -6,8 +6,8 @@ var PetRemovedFromInventoryParser = class {
   flush() {
     return true;
   }
-  parse(e) {
-    this._petId = e.readInteger();
+  parse(wrapper) {
+    this._petId = wrapper.readInteger();
     return true;
   }
   get petId() {

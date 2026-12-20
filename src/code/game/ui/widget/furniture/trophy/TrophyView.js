@@ -1,6 +1,6 @@
 var TrophyView = class {
-  constructor(e) {
-    this._widget = e;
+  constructor(widget) {
+    this._widget = widget;
   }
   static {
     __name(this, "TrophyView");
@@ -12,24 +12,24 @@ var TrophyView = class {
     this._widget = null;
   }
   showInterface() {
-    let e = this._widget?.assets?.getAssetByName("trophy");
-    if (e?.content == null) return false;
+    let assetByName = this._widget?.assets?.getAssetByName("trophy");
+    if (assetByName?.content == null) return false;
     if (this._window == null) {
-      this._window = this._widget?.windowManager?.buildFromXML(e.content);
+      this._window = this._widget?.windowManager?.buildFromXML(assetByName.content);
     }
     this._window?.center();
     this._window?.findChildByName("close")?.addEventListener(WindowMouseEvent.CLICK, this.onMouseEvent);
-    let r = this._window?.findChildByName("title_bg");
-    if (r != null && this._widget != null) {
-      r.color = this._widget.headerColor;
+    let childByName = this._window?.findChildByName("title_bg");
+    if (childByName != null && this._widget != null) {
+      childByName.color = this._widget.headerColor;
     }
-    let a = this._window?.findChildByName("title");
-    if (a != null && this._widget != null) {
-      a.text = this._widget.frameTitle;
+    let childByName2 = this._window?.findChildByName("title");
+    if (childByName2 != null && this._widget != null) {
+      childByName2.text = this._widget.frameTitle;
     }
-    let s = this._window?.findChildByName("greeting");
-    if (s != null && this._widget != null) {
-      s.text = this._widget.message.replace(
+    let childByName3 = this._window?.findChildByName("greeting");
+    if (childByName3 != null && this._widget != null) {
+      childByName3.text = this._widget.message.replace(
         /\\r/g,
         `
 `,
@@ -43,17 +43,17 @@ var TrophyView = class {
     if (d != null && this._widget != null) {
       d.text = this._widget.name;
     }
-    let c = this._widget?.assets?.getAssetByName(
+    let assetByName2 = this._widget?.assets?.getAssetByName(
       TrophyTheme.getBackgroundAssetName(this._widget?.backgroundTheme ?? TrophyTheme.GOLD),
     );
     let f = this._window?.findChildByName("trophy_bg");
     if (f != null && this._widget != null) {
       f.color = this._widget.color;
     }
-    if (c != null && f != null) {
-      let l = c.content;
-      if (l != null) {
-        f.bitmap = l;
+    if (assetByName2 != null && f != null) {
+      let content = assetByName2.content;
+      if (content != null) {
+        f.bitmap = content;
       }
     }
     return true;

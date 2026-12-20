@@ -12,23 +12,23 @@ var SetFurniStateTo = class extends DefaultActionType {
   get inputMode() {
     return DefaultActionType.INPUTS_TYPE_UI_BUILDER;
   }
-  buildInputs(e, t, r) {
+  buildInputs(presetManager, wiredStyle, wiredUIBuilder) {
     let a = [
       new CheckboxOptionParam(this.loc("wiredfurni.params.condition.state")),
       new CheckboxOptionParam(this.loc("wiredfurni.params.condition.direction")),
       new CheckboxOptionParam(this.loc("wiredfurni.params.condition.position")),
       new CheckboxOptionParam(this.loc("wiredfurni.params.condition.altitude")),
     ];
-    this._stateOptions = e.createCheckboxGroup(a);
-    let s = e.createSection(this.loc("wiredfurni.params.conditions"), this._stateOptions);
-    r.addElements(s);
+    this._stateOptions = presetManager.createCheckboxGroup(a);
+    let section = presetManager.createSection(this.loc("wiredfurni.params.conditions"), this._stateOptions);
+    wiredUIBuilder.addElements(section);
   }
-  onEditStart(e) {
-    for (let t = 0; t < 4; t += 1) this._stateOptions.get(t).selected = e.getBoolean(t);
+  onEditStart(triggerable) {
+    for (let i = 0; i < 4; i += 1) this._stateOptions.get(i).selected = triggerable.getBoolean(i);
   }
   readIntParamsFromForm() {
     let e = [];
-    for (let t = 0; t < 4; t += 1) e.push(this._stateOptions.get(t).selected ? 1 : 0);
+    for (let i = 0; i < 4; i += 1) e.push(this._stateOptions.get(i).selected ? 1 : 0);
     return e;
   }
 };

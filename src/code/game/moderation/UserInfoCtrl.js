@@ -1,10 +1,10 @@
 var UserInfoCtrl = class UserInfoCtrl {
-  constructor(e, t, r, a = null, s = false) {
-    this._callerFrame = e;
-    this._main = t;
-    this._relatedIssue = r;
-    this._issueHandler = a;
-    this._openToolsBelow = s;
+  constructor(callerFrame, main, relatedIssue, issueHandler = null, openToolsBelow = false) {
+    this._callerFrame = callerFrame;
+    this._main = main;
+    this._relatedIssue = relatedIssue;
+    this._issueHandler = issueHandler;
+    this._openToolsBelow = openToolsBelow;
   }
   static {
     __name(this, "UserInfoCtrl");
@@ -20,17 +20,17 @@ var UserInfoCtrl = class UserInfoCtrl {
   get disposed() {
     return this._disposed;
   }
-  load(e, t) {
-    this._hostWindow = e;
-    this._userId = t;
+  load(hostWindow, userId) {
+    this._hostWindow = hostWindow;
+    this._userId = userId;
     this._data = null;
     this.refresh();
     this._main.messageHandler.addUserInfoListener(this);
-    this._main.connection?.send(new GetModeratorUserInfoMessageComposer(t));
+    this._main.connection?.send(new GetModeratorUserInfoMessageComposer(userId));
   }
-  onUserInfo(e) {
-    if (e.userId === this._userId) {
-      this._data = e;
+  onUserInfo(data) {
+    if (data.userId === this._userId) {
+      this._data = data;
       this.refresh();
     }
   }
@@ -68,9 +68,9 @@ var UserInfoCtrl = class UserInfoCtrl {
     this.setTxt(e, "id_bans_txt", `${this._data.identityRelatedBanCount}`);
     this.setTxt(e, "user_class_txt", this._data.userClassification, "-");
     this.setTxt(e, "last_sanction_time_txt", this._data.lastSanctionTime);
-    let t = e.findChildByName("last_sanction_time_txt");
-    if (t != null && this._data.sanctionAgeHours <= 48) {
-      t.textColor = ((255 * (48 - this._data.sanctionAgeHours)) / 48) << 16;
+    let childByName = e.findChildByName("last_sanction_time_txt");
+    if (childByName != null && this._data.sanctionAgeHours <= 48) {
+      childByName.textColor = ((255 * (48 - this._data.sanctionAgeHours)) / 48) << 16;
     }
     if (this._data.primaryEmailAddress === "No identity") {
       e.findChildByName("modaction_but")?.disable();
@@ -163,19 +163,19 @@ var UserInfoCtrl = class UserInfoCtrl {
     return e;
   }
   setAlertTxt(e, t, r) {
-    let a = e.findChildByName(t);
-    let s = e.findChildByName(`view_${t}`);
-    if (s != null) {
-      s.visible = r > 0;
+    let childByName = e.findChildByName(t);
+    let childByName2 = e.findChildByName(`view_${t}`);
+    if (childByName2 != null) {
+      childByName2.visible = r > 0;
     }
-    if (a != null) {
-      a.caption = `${r}`;
+    if (childByName != null) {
+      childByName.caption = `${r}`;
     }
   }
   setTxt(e, t, r, a = "") {
-    let s = e.findChildByName(t);
-    if (s != null) {
-      s.caption = r == null || r.length === 0 ? a : r;
+    let childByName = e.findChildByName(t);
+    if (childByName != null) {
+      childByName.caption = r == null || r.length === 0 ? a : r;
     }
   }
   onChatlogButton = __name((e) => {

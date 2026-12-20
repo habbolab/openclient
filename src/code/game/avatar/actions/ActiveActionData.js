@@ -7,10 +7,10 @@ var ActiveActionData = class {
   _definition = null;
   _startFrame = 0;
   _overridingAction = "";
-  constructor(e, t = "", r = 0) {
-    this._actionType = e;
-    this._actionParameter = t;
-    this._startFrame = r;
+  constructor(actionType, actionParameter = "", startFrame = 0) {
+    this._actionType = actionType;
+    this._actionParameter = actionParameter;
+    this._startFrame = startFrame;
   }
   get actionType() {
     return this._actionType;
@@ -18,14 +18,14 @@ var ActiveActionData = class {
   get actionParameter() {
     return this._actionParameter;
   }
-  set actionParameter(e) {
-    this._actionParameter = e;
+  set actionParameter(actionParameter) {
+    this._actionParameter = actionParameter;
   }
   get definition() {
     return this._definition;
   }
-  set definition(e) {
-    this._definition = e;
+  set definition(definition) {
+    this._definition = definition;
   }
   get id() {
     return this._definition == null ? "" : `${this._definition.id}_${this._actionParameter}`;
@@ -36,8 +36,8 @@ var ActiveActionData = class {
   get overridingAction() {
     return this._overridingAction;
   }
-  set overridingAction(e) {
-    this._overridingAction = e;
+  set overridingAction(overridingAction) {
+    this._overridingAction = overridingAction;
   }
   dispose() {
     this._actionType = "";

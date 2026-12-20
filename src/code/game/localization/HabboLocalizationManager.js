@@ -36,8 +36,8 @@ var HabboLocalizationManager = class extends CoreLocalizationManager {
     "XXIX",
     "XXX",
   ];
-  constructor(e, t = 0, r = null) {
-    super(e, t, r);
+  constructor(e, t = 0, assetLibraryCollection = null) {
+    super(e, t, assetLibraryCollection);
     this._skipExternals = this.isSkipExternalsFlagSet();
   }
   dispose() {
@@ -51,7 +51,7 @@ var HabboLocalizationManager = class extends CoreLocalizationManager {
   initComponent() {
     super.initComponent();
     this._skipExternals = this.isSkipExternalsFlagSet();
-    this.onAuthenticated ??= (e) => this.handleAuthenticated(e);
+    this.onAuthenticated ??= (event) => this.handleAuthenticated(event);
     this.configureLocalizationLocations();
     if (this._skipExternals) {
       this.events.dispatchEvent?.(new FlashEvent(FlashEvent.COMPLETE));
@@ -61,27 +61,27 @@ var HabboLocalizationManager = class extends CoreLocalizationManager {
   }
   loadDefaultEmbedLocalizations(e, t = true) {
     let r = `default_localizations_${e}`;
-    let a = this.assets.getAssetByName(r);
-    if (a == null && e !== "en" && t) return this.loadDefaultEmbedLocalizations("en", false);
-    let s = this.assets.getAssetByName("default_localizations");
-    if (s != null) {
-      this.parseLocalizationData(String(s.content ?? ""));
+    let assetByName = this.assets.getAssetByName(r);
+    if (assetByName == null && e !== "en" && t) return this.loadDefaultEmbedLocalizations("en", false);
+    let assetByName2 = this.assets.getAssetByName("default_localizations");
+    if (assetByName2 != null) {
+      this.parseLocalizationData(String(assetByName2.content ?? ""));
     }
-    return a != null ? (this.parseLocalizationData(String(a.content ?? "")), true) : false;
+    return assetByName != null ? (this.parseLocalizationData(String(assetByName.content ?? "")), true) : false;
   }
   getLocalizationWithParams(e, t = "", ...r) {
     if (r.length > 0) {
       let a = Math.floor(r.length / 2);
-      for (let s = 0; s < a; s++) this.registerParameter(e, r[s * 2], r[s * 2 + 1]);
+      for (let i = 0; i < a; i++) this.registerParameter(e, r[i * 2], r[i * 2 + 1]);
     }
     return this.getLocalization(e, t);
   }
-  getLocalizationWithParamMap(e, t = "", r = null) {
-    if (r != null)
-      for (let a = 0; a < r.length; a++) {
-        let s = r.getKey(a);
-        if (s != null) {
-          this.registerParameter(e, String(s), String(r.getWithIndex(a) ?? ""));
+  getLocalizationWithParamMap(e, t = "", map = null) {
+    if (map != null)
+      for (let i = 0; i < map.length; i++) {
+        let key = map.getKey(i);
+        if (key != null) {
+          this.registerParameter(e, String(key), String(map.getWithIndex(i) ?? ""));
         }
       }
     return this.getLocalization(e, t);
@@ -105,55 +105,55 @@ var HabboLocalizationManager = class extends CoreLocalizationManager {
     return this.interpolate(super.getLocalization(e, t));
   }
   getAchievementName(e) {
-    let t = new BadgeBaseAndLevel(e);
-    let r = this.getExistingKey([
+    let badgeBaseAndLevel = new BadgeBaseAndLevel(e);
+    let existingKey = this.getExistingKey([
       `badge_name_al_${e}`,
-      `badge_name_al_${t.base}`,
+      `badge_name_al_${badgeBaseAndLevel.base}`,
       `badge_name_${e}`,
-      `badge_name_${t.base}`,
+      `badge_name_${badgeBaseAndLevel.base}`,
     ]);
-    this.registerParameter(r, "roman", this.getRomanNumeral(t.level));
-    return this.getLocalization(r) ?? "";
+    this.registerParameter(existingKey, "roman", this.getRomanNumeral(badgeBaseAndLevel.level));
+    return this.getLocalization(existingKey) ?? "";
   }
   getAchievementDesc(e, t) {
-    let r = new BadgeBaseAndLevel(e);
-    let a = this.getExistingKey([
+    let badgeBaseAndLevel = new BadgeBaseAndLevel(e);
+    let existingKey = this.getExistingKey([
       `badge_desc_al_${e}`,
-      `badge_desc_al_${r.base}`,
+      `badge_desc_al_${badgeBaseAndLevel.base}`,
       `badge_desc_${e}`,
-      `badge_desc_${r.base}`,
+      `badge_desc_${badgeBaseAndLevel.base}`,
     ]);
-    this.registerParameter(a, "limit", `${t}`);
-    this.registerParameter(a, "roman", this.getRomanNumeral(r.level));
-    return this.getLocalization(a);
+    this.registerParameter(existingKey, "limit", `${t}`);
+    this.registerParameter(existingKey, "roman", this.getRomanNumeral(badgeBaseAndLevel.level));
+    return this.getLocalization(existingKey);
   }
   getAchievementInstruction(e) {
-    let t = new BadgeBaseAndLevel(e);
-    let r = this.getExistingKey([`badge_instruction_${t.base}`]);
-    this.registerParameter(r, "limit", `${this.getBadgePointLimit(e)}`);
-    return this.getLocalization(r) ?? "";
+    let badgeBaseAndLevel = new BadgeBaseAndLevel(e);
+    let existingKey = this.getExistingKey([`badge_instruction_${badgeBaseAndLevel.base}`]);
+    this.registerParameter(existingKey, "limit", `${this.getBadgePointLimit(e)}`);
+    return this.getLocalization(existingKey) ?? "";
   }
   getBadgeBaseName(e) {
     return new BadgeBaseAndLevel(e).base;
   }
   getBadgeName(e) {
-    let t = new BadgeBaseAndLevel(e);
-    let r = this.fixBadLocalization(this.getExistingKey([`badge_name_${e}`, `badge_name_${t.base}`]));
-    this.registerParameter(r, "roman", this.getRomanNumeral(t.level));
+    let badgeBaseAndLevel = new BadgeBaseAndLevel(e);
+    let r = this.fixBadLocalization(this.getExistingKey([`badge_name_${e}`, `badge_name_${badgeBaseAndLevel.base}`]));
+    this.registerParameter(r, "roman", this.getRomanNumeral(badgeBaseAndLevel.level));
     return this.getLocalization(r);
   }
   getBadgeDesc(e) {
-    let t = new BadgeBaseAndLevel(e);
-    let r = this.fixBadLocalization(this.getExistingKey([`badge_desc_${e}`, `badge_desc_${t.base}`]));
+    let badgeBaseAndLevel = new BadgeBaseAndLevel(e);
+    let r = this.fixBadLocalization(this.getExistingKey([`badge_desc_${e}`, `badge_desc_${badgeBaseAndLevel.base}`]));
     this.registerParameter(r, "limit", `${this.getBadgePointLimit(e)}`);
-    this.registerParameter(r, "roman", this.getRomanNumeral(t.level));
-    let a = this.getLocalization(r);
-    return r === a ? "" : a;
+    this.registerParameter(r, "roman", this.getRomanNumeral(badgeBaseAndLevel.level));
+    let localization = this.getLocalization(r);
+    return r === localization ? "" : localization;
   }
   getPreviousLevelBadgeId(e) {
-    let t = new BadgeBaseAndLevel(e);
-    t.level -= 1;
-    return t.badgeId;
+    let badgeBaseAndLevel = new BadgeBaseAndLevel(e);
+    badgeBaseAndLevel.level -= 1;
+    return badgeBaseAndLevel.badgeId;
   }
   setBadgePointLimit(e, t) {
     this._badgePointLimits.set(e, t);
@@ -161,24 +161,24 @@ var HabboLocalizationManager = class extends CoreLocalizationManager {
   requestLocalizationInit() {
     if (!this._localizationInitRequested) {
       this._localizationInitRequested = true;
-      this.onLocalizationLoaded ??= (e) => this.handleLocalizationLoaded(e);
-      this.onManagerLocalizationFailed ??= (e) => this.handleLocalizationFailed(e);
+      this.onLocalizationLoaded ??= (event) => this.handleLocalizationLoaded(event);
+      this.onManagerLocalizationFailed ??= (event) => this.handleLocalizationFailed(event);
       this.events.addEventListener?.(LocalizationEventType.LOCALIZATION_LOADED, this.onLocalizationLoaded);
       this.events.addEventListener?.(LocalizationEventType.LOCALIZATION_FAILED, this.onManagerLocalizationFailed);
       super.loadLocalizationFromURL(this.getGameDataHashesUrl(), this.getProperty(HabboProperty.ENVIRONMENT_ID));
     }
   }
-  handleAuthenticated(e) {
+  handleAuthenticated(event) {
     this.requestLocalizationInit();
   }
   configureLocalizationLocations() {
     let e = 1;
     for (; this.propertyExists(`localization.${e}`);) {
-      let t = this.getProperty(`localization.${e}`);
-      let r = this.getProperty(`localization.${e}.code`);
-      let a = this.getProperty(`localization.${e}.name`);
+      let property = this.getProperty(`localization.${e}`);
+      let property2 = this.getProperty(`localization.${e}.code`);
+      let property3 = this.getProperty(`localization.${e}.name`);
       let s = this.getProperty(`localization.${e}.url`);
-      this.registerLocalizationDefinition(t, a, s, r);
+      this.registerLocalizationDefinition(property, property3, s, property2);
       e += 1;
     }
   }
@@ -197,37 +197,37 @@ var HabboLocalizationManager = class extends CoreLocalizationManager {
   }
   parseEmbeddedLocalizations() {
     for (let t of ["development_localizations", "default_localizations"]) {
-      let r = this.assets.getAssetByName(t);
-      if (r != null) {
-        this.parseLocalizationData(String(r.content ?? ""));
-        r.dispose();
+      let assetByName = this.assets.getAssetByName(t);
+      if (assetByName != null) {
+        this.parseLocalizationData(String(assetByName.content ?? ""));
+        assetByName.dispose();
       }
     }
-    let e = this.assets.getAssetByName("development_localizations");
-    if (e != null) {
-      this.assets.removeAsset(e);
+    let assetByName = this.assets.getAssetByName("development_localizations");
+    if (assetByName != null) {
+      this.assets.removeAsset(assetByName);
     }
   }
   fixBadLocalization(e) {
     return e.replace("${", "$").replace("{", "$").replace("}", "$");
   }
-  handleLocalizationFailed(e) {
+  handleLocalizationFailed(event) {
     this._localizationInitRequested = false;
     Core.crash("Failed loading gamedata hashes", Core.ERROR_CATEGORY_DOWNLOAD_LOCALIZATION);
   }
-  handleLocalizationLoaded(e) {
+  handleLocalizationLoaded(event) {
     this._localizationInitRequested = false;
     this.events.removeEventListener?.(LocalizationEventType.LOCALIZATION_LOADED, this.onLocalizationLoaded);
     this.events.removeEventListener?.(LocalizationEventType.LOCALIZATION_FAILED, this.onManagerLocalizationFailed);
     this.localizationsReady();
   }
   getGameDataHashesUrl() {
-    let e = this.getProperty("gamedata.hashes2.url");
-    if (e.length > 0) return e;
-    let t = this.getProperty("gamedata.hashes.url");
-    return t.includes("/gamedata/hashes") && !t.includes("/gamedata/hashes2")
-      ? t.replace("/gamedata/hashes", "/gamedata/hashes2")
-      : t;
+    let property = this.getProperty("gamedata.hashes2.url");
+    if (property.length > 0) return property;
+    let property2 = this.getProperty("gamedata.hashes.url");
+    return property2.includes("/gamedata/hashes") && !property2.includes("/gamedata/hashes2")
+      ? property2.replace("/gamedata/hashes", "/gamedata/hashes2")
+      : property2;
   }
   localizationsReady() {
     this.events.dispatchEvent?.(new FlashEvent(FlashEvent.COMPLETE));

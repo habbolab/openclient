@@ -1,8 +1,8 @@
 var NewSourceTypePicker = class {
-  constructor(e, t, r) {
-    this._roomEvents = e;
-    this._container = t;
-    this._messageListener = r;
+  constructor(roomEvents, container, messageListener) {
+    this._roomEvents = roomEvents;
+    this._container = container;
+    this._messageListener = messageListener;
     this._firstOptionTemplate = this._container.getListItemAt(0);
     this._splitterTemplate = this._container.getListItemAt(1);
     this._splitterBaseColor = this._splitterTemplate.getChildAt(0).color & 16777215;
@@ -35,25 +35,25 @@ var NewSourceTypePicker = class {
     this.clear();
     this._options = new HabboMap();
     this._splitters = [];
-    for (let r = 0; r < e.length; r += 1) {
-      let a = e[r];
+    for (let i = 0; i < e.length; i += 1) {
+      let a = e[i];
       let s;
-      if (r === 0) {
+      if (i === 0) {
         s = this._firstOptionTemplate.clone();
       } else {
-        if (r === e.length - 1) {
+        if (i === e.length - 1) {
           s = this._lastOptionTemplate.clone();
         } else {
           s = this._middleOptionTemplate.clone();
         }
       }
-      let o = new NewSourceTypeOption(this, s, a);
-      this._options.add(a, o);
-      this._container.addListItem(o.container);
+      let newSourceTypeOption = new NewSourceTypeOption(this, s, a);
+      this._options.add(a, newSourceTypeOption);
+      this._container.addListItem(newSourceTypeOption.container);
       if (a === t) {
-        this._activeOption = o;
+        this._activeOption = newSourceTypeOption;
       }
-      if (r !== e.length - 1) {
+      if (i !== e.length - 1) {
         let d = this._splitterTemplate.clone();
         this._container.addListItem(d);
         this._splitters.push(d);
@@ -75,14 +75,14 @@ var NewSourceTypePicker = class {
         this.onClick(t);
       }
   }
-  onClick(e) {
-    if (e !== this._activeOption) {
+  onClick(activeOption) {
+    if (activeOption !== this._activeOption) {
       if (this._activeOption != null) {
         this._activeOption.deactivate();
         this._activeOption = null;
       }
-      if (e != null) {
-        this._activeOption = e;
+      if (activeOption != null) {
+        this._activeOption = activeOption;
         this._activeOption.activate();
         this._messageListener.sourceType = this._activeOption.option;
       }
@@ -90,16 +90,16 @@ var NewSourceTypePicker = class {
   }
   updateColorings() {
     if (!this._initializing)
-      for (let e = 0; e < this._splitters.length; e += 1) {
-        let t = this._splitters[e];
-        let r = this._options.getValueByIndex(e);
-        let a = this._options.getValueByIndex(e + 1);
+      for (let i = 0; i < this._splitters.length; i += 1) {
+        let t = this._splitters[i];
+        let valueByIndex = this._options.getValueByIndex(i);
+        let valueByIndex2 = this._options.getValueByIndex(i + 1);
         let s = 16777215;
-        if (r.active || (!a.active && r.hovered)) {
-          s = r.color;
+        if (valueByIndex.active || (!valueByIndex2.active && valueByIndex.hovered)) {
+          s = valueByIndex.color;
         } else {
-          if (a.active || a.hovered) {
-            s = a.color;
+          if (valueByIndex2.active || valueByIndex2.hovered) {
+            s = valueByIndex2.color;
           }
         }
         s = this.multiplyColors(this._splitterBaseColor, s);

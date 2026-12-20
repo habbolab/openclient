@@ -22,12 +22,12 @@ var MessengerInitMessageParser = class {
     this._categories = [];
     return true;
   }
-  parse(e) {
-    this._userFriendLimit = e.readInteger();
-    this._normalFriendLimit = e.readInteger();
-    this._extendedFriendLimit = e.readInteger();
-    let t = e.readInteger();
-    for (let r = 0; r < t; r++) this._categories.push(new FriendCategoryData(e));
+  parse(wrapper) {
+    this._userFriendLimit = wrapper.readInteger();
+    this._normalFriendLimit = wrapper.readInteger();
+    this._extendedFriendLimit = wrapper.readInteger();
+    let count = wrapper.readInteger();
+    for (let i = 0; i < count; i++) this._categories.push(new FriendCategoryData(wrapper));
     return true;
   }
 };

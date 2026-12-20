@@ -14,7 +14,7 @@ var SleepMessageParser = class {
     this._userId = 0;
     return true;
   }
-  parse(e) {
-    return e ? ((this._userId = e.readInteger()), (this._sleeping = e.readBoolean()), true) : false;
+  parse(wrapper) {
+    return wrapper ? ((this._userId = wrapper.readInteger()), (this._sleeping = wrapper.readBoolean()), true) : false;
   }
 };

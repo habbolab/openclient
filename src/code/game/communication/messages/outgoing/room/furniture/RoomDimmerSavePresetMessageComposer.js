@@ -2,14 +2,14 @@ var RoomDimmerSavePresetMessageComposer = class {
   static {
     __name(this, "RoomDimmerSavePresetMessageComposer");
   }
-  constructor(e, t, r, a, s, o, d = false) {
-    this._presetNumber = e;
-    this._effectTypeId = t;
-    this._presetColor = r;
-    this._presetBrightness = a;
-    this._applyPreset = s;
-    this._objectId = o;
-    this._lighting = d;
+  constructor(presetNumber, effectTypeId, presetColor, presetBrightness, applyPreset, objectId, lighting = false) {
+    this._presetNumber = presetNumber;
+    this._effectTypeId = effectTypeId;
+    this._presetColor = presetColor;
+    this._presetBrightness = presetBrightness;
+    this._applyPreset = applyPreset;
+    this._objectId = objectId;
+    this._lighting = lighting;
   }
   getMessageArray() {
     return [

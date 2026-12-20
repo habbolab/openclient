@@ -1,8 +1,8 @@
 var RoomObjectVariableFxStatusRemoveMessage = class extends RoomObjectUpdateMessage {
-  constructor(t, r) {
+  constructor(configId, variableId) {
     super(null, null);
-    this._configId = t;
-    this._variableId = r;
+    this._configId = configId;
+    this._variableId = variableId;
   }
   static {
     __name(this, "RoomObjectVariableFxStatusRemoveMessage");

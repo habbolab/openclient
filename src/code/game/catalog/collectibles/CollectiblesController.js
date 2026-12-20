@@ -7,50 +7,50 @@ var CollectiblesController = class extends Component {
   _lastProductTypeId = -1;
   _lastItemTypeId = "";
   _sameProductCount = 0;
-  constructor(e, t = 0, r = null) {
-    super(e, t, r);
+  constructor(e, t = 0, assetLibraryCollection = null) {
+    super(e, t, assetLibraryCollection);
   }
   get dependencies() {
     return super.dependencies.concat([
       new ComponentDependency(
         new IIDHabboCommunicationManager(),
-        (e) => {
-          this._communicationManager = e;
+        (communicationManager) => {
+          this._communicationManager = communicationManager;
         },
         true,
       ),
-      new ComponentDependency(new IIDSessionDataManager(), (e) => {
-        this._sessionDataManager = e;
+      new ComponentDependency(new IIDSessionDataManager(), (sessionDataManager) => {
+        this._sessionDataManager = sessionDataManager;
       }),
-      new ComponentDependency(new IIDHabboWindowManager(), (e) => {
-        this._windowManager = e;
+      new ComponentDependency(new IIDHabboWindowManager(), (windowManager) => {
+        this._windowManager = windowManager;
       }),
-      new ComponentDependency(new IIDHabboLocalizationManager(), (e) => {
-        this._localizationManager = e;
+      new ComponentDependency(new IIDHabboLocalizationManager(), (localizationManager) => {
+        this._localizationManager = localizationManager;
       }),
       new ComponentDependency(
         new IIDRoomEngine(),
-        (e) => {
-          this._roomEngine = e;
+        (roomEngine) => {
+          this._roomEngine = roomEngine;
         },
         false,
       ),
-      new ComponentDependency(new IIDHabboCatalog(), (e) => {
-        this._catalog = e;
+      new ComponentDependency(new IIDHabboCatalog(), (catalog) => {
+        this._catalog = catalog;
       }),
-      new ComponentDependency(new IIDAvatarRenderManager(), (e) => {
-        this._avatarRenderManager = e;
+      new ComponentDependency(new IIDAvatarRenderManager(), (avatarRenderManager) => {
+        this._avatarRenderManager = avatarRenderManager;
       }),
-      new ComponentDependency(new IIDHabboFreeFlowChat(), (e) => {
-        this._freeFlowChat = e;
+      new ComponentDependency(new IIDHabboFreeFlowChat(), (freeFlowChat) => {
+        this._freeFlowChat = freeFlowChat;
       }),
-      new ComponentDependency(new IIDHabboNotifications(), (e) => {
-        this._notifications = e;
+      new ComponentDependency(new IIDHabboNotifications(), (notifications) => {
+        this._notifications = notifications;
       }),
       new ComponentDependency(
         new IIDHabboInventory(),
-        (e) => {
-          this._inventory = e;
+        (inventory) => {
+          this._inventory = inventory;
         },
         true,
         [
@@ -66,8 +66,8 @@ var CollectiblesController = class extends Component {
     this.context.addLinkEventTracker(this);
     this._purseUpdateListener ??= () => this.handlePurseUpdate();
     this._catalog?.events?.addEventListener?.(PurseUpdateEvent.CATALOG_PURSE_UPDATE, this._purseUpdateListener);
-    this.addMessageEvent(new RedeemNftLootBoxStateMessageEvent((e) => this.onRedeemLootBoxStateEvent(e)));
-    this.addMessageEvent(new RedeemNftLootBoxResultMessageEvent((e) => this.onRedeemLootBoxResultEvent(e)));
+    this.addMessageEvent(new RedeemNftLootBoxStateMessageEvent((event) => this.onRedeemLootBoxStateEvent(event)));
+    this.addMessageEvent(new RedeemNftLootBoxResultMessageEvent((event) => this.onRedeemLootBoxResultEvent(event)));
   }
   dispose() {
     if (!this.disposed) {
@@ -99,18 +99,18 @@ var CollectiblesController = class extends Component {
       this.showCollectibleHub();
     }
   }
-  send(e) {
-    this._communicationManager?.connection?.send(e);
+  send(messageComposer) {
+    this._communicationManager?.connection?.send(messageComposer);
   }
-  addMessageEvent(e) {
-    this._communicationManager?.addHabboConnectionMessageEvent(e);
+  addMessageEvent(messageEvent) {
+    this._communicationManager?.addHabboConnectionMessageEvent(messageEvent);
   }
-  removeMessageEvent(e) {
-    this._communicationManager?.removeHabboConnectionMessageEvent(e);
+  removeMessageEvent(messageEvent) {
+    this._communicationManager?.removeHabboConnectionMessageEvent(messageEvent);
   }
-  getProductType(e) {
-    if (e == null) return "unknown";
-    switch (e.productTypeId) {
+  getProductType(productDisplayInfo) {
+    if (productDisplayInfo == null) return "unknown";
+    switch (productDisplayInfo.productTypeId) {
       case ProductCategoryEnum.FLOOR_ITEM:
         return this.localizationManager.getLocalization("product.type.room");
       case ProductCategoryEnum.WALL_ITEM:
@@ -129,81 +129,88 @@ var CollectiblesController = class extends Component {
         return "Unknown";
     }
   }
-  getProductName(e) {
-    if (e == null) return "unknown";
-    switch (e.productTypeId) {
+  getProductName(productDisplayInfo) {
+    if (productDisplayInfo == null) return "unknown";
+    switch (productDisplayInfo.productTypeId) {
       case ProductCategoryEnum.UNKNOWN:
         return "unknown";
       case ProductCategoryEnum.CLOTHING:
       case ProductCategoryEnum.FLOOR_ITEM:
         return (
-          (this._sessionDataManager?.getFloorItemData(Number(e.itemTypeId)) ?? null)?.localizedName ??
+          (this._sessionDataManager?.getFloorItemData(Number(productDisplayInfo.itemTypeId)) ?? null)?.localizedName ??
           "(missing floor item)"
         );
       case ProductCategoryEnum.WALL_ITEM:
         return (
-          (this._sessionDataManager?.getWallItemData(Number(e.itemTypeId)) ?? null)?.localizedName ??
+          (this._sessionDataManager?.getWallItemData(Number(productDisplayInfo.itemTypeId)) ?? null)?.localizedName ??
           "(missing wall item)"
         );
       case ProductCategoryEnum.AVATAR_EFFECT:
-        return this.localizationManager.getLocalization(`fx_${e.itemTypeId}`);
+        return this.localizationManager.getLocalization(`fx_${productDisplayInfo.itemTypeId}`);
       case ProductCategoryEnum.BADGE:
-        return this.localizationManager.getBadgeName(e.itemTypeId);
+        return this.localizationManager.getBadgeName(productDisplayInfo.itemTypeId);
       case ProductCategoryEnum.PET:
-        return this.localizationManager.getLocalization(`pet.type.${e.itemTypeId}`);
+        return this.localizationManager.getLocalization(`pet.type.${productDisplayInfo.itemTypeId}`);
       case ProductCategoryEnum.CHAT_STYLE:
         return this.localizationManager.getLocalization("product.type.chatstyle");
       default:
         return "(missing)";
     }
   }
-  previewIcon(e, t) {
-    let r = t;
+  previewIcon(productDisplayInfo, unknownIHabboCatalogCollectibles1) {
+    let r = unknownIHabboCatalogCollectibles1;
     if (r != null) {
-      if (e == null) {
+      if (productDisplayInfo == null) {
         r.setUnknownImage();
         return;
       }
-      switch (e.productTypeId) {
+      switch (productDisplayInfo.productTypeId) {
         case ProductCategoryEnum.UNKNOWN:
           r.setUnknownImage();
           break;
         case ProductCategoryEnum.CLOTHING:
         case ProductCategoryEnum.FLOOR_ITEM: {
-          let a = this._sessionDataManager?.getFloorItemData(Number(e.itemTypeId)) ?? null;
-          if (a == null) {
+          let floorItemData = this._sessionDataManager?.getFloorItemData(Number(productDisplayInfo.itemTypeId)) ?? null;
+          if (floorItemData == null) {
             r.clearPreviewer();
             break;
           }
-          r.imageResult = this._roomEngine?.getFurnitureIcon(a.id, t) ?? null;
+          r.imageResult =
+            this._roomEngine?.getFurnitureIcon(floorItemData.id, unknownIHabboCatalogCollectibles1) ?? null;
           break;
         }
         case ProductCategoryEnum.WALL_ITEM: {
-          let a = this._sessionDataManager?.getWallItemData(Number(e.itemTypeId)) ?? null;
-          if (a == null) {
+          let wallItemData = this._sessionDataManager?.getWallItemData(Number(productDisplayInfo.itemTypeId)) ?? null;
+          if (wallItemData == null) {
             r.clearPreviewer();
             break;
           }
-          if (this.tempCategoryMapping("I", a.id) === 1) {
-            r.imageResult = this._roomEngine?.getWallItemIcon(a.id, t) ?? null;
+          if (this.tempCategoryMapping("I", wallItemData.id) === 1) {
+            r.imageResult =
+              this._roomEngine?.getWallItemIcon(wallItemData.id, unknownIHabboCatalogCollectibles1) ?? null;
           } else {
             r.clearPreviewer();
           }
           break;
         }
         case ProductCategoryEnum.AVATAR_EFFECT:
-          r.imageResult = { id: 0, data: this._catalog?.getPixelEffectIcon(Number(e.itemTypeId)) ?? null };
+          r.imageResult = {
+            id: 0,
+            data: this._catalog?.getPixelEffectIcon(Number(productDisplayInfo.itemTypeId)) ?? null,
+          };
           break;
         case ProductCategoryEnum.BADGE:
-          r.badgeResult = e.itemTypeId;
+          r.badgeResult = productDisplayInfo.itemTypeId;
           break;
         case ProductCategoryEnum.PET:
-          r.petResult = e.petFigureString;
+          r.petResult = productDisplayInfo.petFigureString;
           break;
         case ProductCategoryEnum.CHAT_STYLE:
           r.imageResult = {
             id: 0,
-            data: this._freeFlowChat?.chatStyleLibrary?.getStyle(Number(e.itemTypeId))?.selectorPreview ?? null,
+            data:
+              this._freeFlowChat?.chatStyleLibrary?.getStyle(Number(productDisplayInfo.itemTypeId))?.selectorPreview ??
+              null,
           };
           break;
         default:
@@ -212,15 +219,15 @@ var CollectiblesController = class extends Component {
       }
     }
   }
-  previewImage(e, t) {
-    let r = t;
+  previewImage(productDisplayInfo, unknownIHabboCatalogCollectibles1) {
+    let r = unknownIHabboCatalogCollectibles1;
     if (r != null) {
-      if (e == null) {
+      if (productDisplayInfo == null) {
         r.setUnknownImage();
         return;
       }
-      if (!this.handlePreviewImageEasterEgg(e, r))
-        switch (e.productTypeId) {
+      if (!this.handlePreviewImageEasterEgg(productDisplayInfo, r))
+        switch (productDisplayInfo.productTypeId) {
           case ProductCategoryEnum.UNKNOWN:
             r.setUnknownImage();
             break;
@@ -229,46 +236,59 @@ var CollectiblesController = class extends Component {
               this._avatarRenderManager?.getFigureStringWithFigureIds(
                 this._sessionDataManager?.figure ?? "",
                 this._sessionDataManager?.gender ?? "",
-                e.figureSetIds,
+                productDisplayInfo.figureSetIds,
               ) ?? "";
             break;
           case ProductCategoryEnum.FLOOR_ITEM: {
-            let a = this._sessionDataManager?.getFloorItemData(Number(e.itemTypeId)) ?? null;
-            if (a == null) {
+            let floorItemData =
+              this._sessionDataManager?.getFloorItemData(Number(productDisplayInfo.itemTypeId)) ?? null;
+            if (floorItemData == null) {
               r.clearPreviewer();
               break;
             }
-            r.imageResult = this._roomEngine?.getFurnitureImage(a.id, new Vector3d(90, 0, 0), 64, t) ?? null;
+            r.imageResult =
+              this._roomEngine?.getFurnitureImage(
+                floorItemData.id,
+                new Vector3d(90, 0, 0),
+                64,
+                unknownIHabboCatalogCollectibles1,
+              ) ?? null;
             break;
           }
           case ProductCategoryEnum.WALL_ITEM: {
-            let a = this._sessionDataManager?.getWallItemData(Number(e.itemTypeId)) ?? null;
-            if (a == null) {
+            let wallItemData = this._sessionDataManager?.getWallItemData(Number(productDisplayInfo.itemTypeId)) ?? null;
+            if (wallItemData == null) {
               r.clearPreviewer();
               break;
             }
-            if (this.tempCategoryMapping("I", a.id) === 1) {
-              r.imageResult = this._roomEngine?.getWallItemImage(a.id, new Vector3d(90), 64, t) ?? null;
+            if (this.tempCategoryMapping("I", wallItemData.id) === 1) {
+              r.imageResult =
+                this._roomEngine?.getWallItemImage(
+                  wallItemData.id,
+                  new Vector3d(90),
+                  64,
+                  unknownIHabboCatalogCollectibles1,
+                ) ?? null;
             } else {
               r.clearPreviewer();
             }
             break;
           }
           case ProductCategoryEnum.BADGE:
-            r.badgeResult = e.itemTypeId;
+            r.badgeResult = productDisplayInfo.itemTypeId;
             break;
           case ProductCategoryEnum.PET:
-            r.petResult = e.petFigureString;
+            r.petResult = productDisplayInfo.petFigureString;
             break;
           case ProductCategoryEnum.CHAT_STYLE:
-            r.imageResult = { id: 0, data: this.createChatItemPreview(Number(e.itemTypeId)) };
+            r.imageResult = { id: 0, data: this.createChatItemPreview(Number(productDisplayInfo.itemTypeId)) };
             break;
           case ProductCategoryEnum.AVATAR_EFFECT:
-            if (e.itemTypeId === "") {
+            if (productDisplayInfo.itemTypeId === "") {
               r.clearPreviewer();
               break;
             }
-            r.setEffectResult?.(this._sessionDataManager?.figure ?? "", Number(e.itemTypeId));
+            r.setEffectResult?.(this._sessionDataManager?.figure ?? "", Number(productDisplayInfo.itemTypeId));
             break;
           default:
             r.clearPreviewer();
@@ -276,8 +296,8 @@ var CollectiblesController = class extends Component {
         }
     }
   }
-  onInventoryInitialize(e) {
-    this._view?.mintInventoryListWidget?.onInventoryInitialize(e);
+  onInventoryInitialize(inventoryCategoryInitializeEvent) {
+    this._view?.mintInventoryListWidget?.onInventoryInitialize(inventoryCategoryInitializeEvent);
   }
   itemAddedToInventory(e, t, r) {
     this._view?.mintInventoryListWidget?.amountChangedForItem(InventoryCategory.FURNITURE, e, r);
@@ -325,7 +345,7 @@ var CollectiblesController = class extends Component {
       this.showLootBoxReward(a);
       return;
     }
-    let s = this.localizationManager.getLocalizationWithParams(
+    let localizationWithParams = this.localizationManager.getLocalizationWithParams(
       "collectibles.reward_box.notif.desc",
       "",
       "name",
@@ -333,7 +353,7 @@ var CollectiblesController = class extends Component {
       "item",
       this.getProductName(a),
     );
-    this.notifications.addItem(s, NotificationType.NFT_OPENING, null, null, [
+    this.notifications.addItem(localizationWithParams, NotificationType.NFT_OPENING, null, null, [
       a,
       t?.reward?.rarity,
       CollectibleRarity.getRarityColor(t?.reward?.rarity ?? ""),
@@ -363,15 +383,18 @@ var CollectiblesController = class extends Component {
       this._view.updateBalances(this._catalog.getPurse());
     }
   }
-  handlePreviewImageEasterEgg(e, t) {
-    if (e.productTypeId === this._lastProductTypeId && e.itemTypeId === this._lastItemTypeId) {
+  handlePreviewImageEasterEgg(productDisplayInfo, unknownIHabboCatalogCollectibles1) {
+    if (
+      productDisplayInfo.productTypeId === this._lastProductTypeId &&
+      productDisplayInfo.itemTypeId === this._lastItemTypeId
+    ) {
       this._sameProductCount += 1;
     } else {
       this._sameProductCount = 1;
     }
-    this._lastProductTypeId = e.productTypeId;
-    this._lastItemTypeId = e.itemTypeId;
-    if (e.productTypeId !== ProductCategoryEnum.CHAT_STYLE) return false;
+    this._lastProductTypeId = productDisplayInfo.productTypeId;
+    this._lastItemTypeId = productDisplayInfo.itemTypeId;
+    if (productDisplayInfo.productTypeId !== ProductCategoryEnum.CHAT_STYLE) return false;
     let r = "";
     if (this._sameProductCount === 7) {
       r = "Evil Frank";
@@ -395,11 +418,11 @@ var CollectiblesController = class extends Component {
       r = "Bobba filtered";
     }
     if (r === "") return false;
-    let a = this.createChatItemPreview(Number(e.itemTypeId), r);
-    if (a == null) return false;
-    t.imageResult = { id: 0, data: a };
+    let chatItemPreview = this.createChatItemPreview(Number(productDisplayInfo.itemTypeId), r);
+    if (chatItemPreview == null) return false;
+    unknownIHabboCatalogCollectibles1.imageResult = { id: 0, data: chatItemPreview };
     let s = r.substring(0, 3);
-    if (r.indexOf("red") === 8 && e.itemTypeId === "1020") {
+    if (r.indexOf("red") === 8 && productDisplayInfo.itemTypeId === "1020") {
       this.send(new ProgressTreasureHuntMessageComposer("wf15", `${s}${s}${s}${s}${s}`));
     }
     return true;
@@ -430,14 +453,14 @@ var CollectiblesController = class extends Component {
       this._view.showWindow();
     }
   }
-  showLootBoxReward(e) {
+  showLootBoxReward(baseItemWrapper) {
     if (this._windowManager != null) {
       if (this._rewardBoxView == null || this._rewardBoxView.disposed) {
         this._rewardBoxView = new CollectiblesRewardBoxView(this, this._windowManager);
-        this._rewardBoxView.showReward(e, true);
+        this._rewardBoxView.showReward(baseItemWrapper, true);
         return;
       }
-      this._rewardBoxView.showReward(e, false);
+      this._rewardBoxView.showReward(baseItemWrapper, false);
     }
   }
 };

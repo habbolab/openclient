@@ -1,8 +1,8 @@
 var ExpressionAddition = class {
-  constructor(e, t, r) {
+  constructor(e, type, avatar) {
     this.id = e;
-    this.type = t;
-    this.avatar = r;
+    this.type = type;
+    this.avatar = avatar;
   }
   static {
     __name(this, "ExpressionAddition");
@@ -13,8 +13,8 @@ var ExpressionAddition = class {
   dispose() {
     this.avatar = null;
   }
-  update(e, t) {}
-  animate(e) {
+  update(roomObjectSprite, t) {}
+  animate(roomObjectSprite) {
     return false;
   }
 };

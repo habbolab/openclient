@@ -52,17 +52,17 @@ var TraxSample = class TraxSample extends TraxSampleData {
     e.position = 0;
     let f = 0;
     let l = d / this._sampleRepeats;
-    for (let b = 0; b < l; b++) {
+    for (let i = 0; i < l; i++) {
       let _ = e.readFloat();
       e.readFloat();
-      for (let p = 2; p <= this._sampleRepeats; p++) {
+      for (let j = 2; j <= this._sampleRepeats; j++) {
         let m = e.readFloat();
         e.readFloat();
-        let v = Number(p);
+        let v = Number(j);
         _ = (_ * (v - 1)) / v + Number(m) / v;
       }
-      if (b >= l - 1 - TraxSample.FADEOUT_LENGTH) {
-        _ *= (l - b - 1) / Number(TraxSample.FADEOUT_LENGTH);
+      if (i >= l - 1 - TraxSample.FADEOUT_LENGTH) {
+        _ *= (l - i - 1) / Number(TraxSample.FADEOUT_LENGTH);
       }
       let u = Math.trunc((_ + 1) / c);
       if (u < 0) {
@@ -73,8 +73,8 @@ var TraxSample = class TraxSample extends TraxSampleData {
         }
       }
       f = (Math.imul(f, s) + u) | 0;
-      if (b % this._samplesPerValue === this._samplesPerValue - 1) {
-        this._sampleData[Math.floor(b / this._samplesPerValue)] = f;
+      if (i % this._samplesPerValue === this._samplesPerValue - 1) {
+        this._sampleData[Math.floor(i / this._samplesPerValue)] = f;
         f = 0;
       }
     }
@@ -86,12 +86,12 @@ var TraxSample = class TraxSample extends TraxSampleData {
       this._disposed = true;
     }
   }
-  setUsageFromSong(e, t) {
+  setUsageFromSong(usedInSong, usageTimeStamp) {
     if (this._usedInSongs != null) {
-      if (!this._usedInSongs.includes(e)) {
-        this._usedInSongs.push(e);
+      if (!this._usedInSongs.includes(usedInSong)) {
+        this._usedInSongs.push(usedInSong);
       }
-      this._usageTimeStamp = t;
+      this._usageTimeStamp = usageTimeStamp;
     }
   }
   isUsedFromSong(e) {

@@ -1,6 +1,6 @@
 var HabbiconProgressBarView = class HabbiconProgressBarView {
-  constructor(e) {
-    this._container = e;
+  constructor(container) {
+    this._container = container;
     this.mProgress = this._container.findChildByName("progress");
     this._fill = this.mProgress.findChildByName("fill");
     this._highlight = this.mProgress.findChildByName("highlight");

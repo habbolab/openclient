@@ -1,13 +1,22 @@
 var CollectibleProductPreviewer = class {
-  constructor(e, t, r, a, s = null, o = null, d = null, c = null) {
-    this._productPreviewBitmap = e;
-    this._badgeImageWidget = t;
-    this._petImageWidget = r;
-    this._unknownImageWindow = a;
-    this._hostWidgetWindow = s;
-    this._placeholderImage = o;
-    if (d != null && c != null) {
-      this._effectPreviewer = new CollectibleEffectPreviewer(d, c);
+  constructor(
+    productPreviewBitmap,
+    badgeImageWidget,
+    petImageWidget,
+    unknownImageWindow,
+    hostWidgetWindow = null,
+    placeholderImage = null,
+    d = null,
+    avatarRenderManager = null,
+  ) {
+    this._productPreviewBitmap = productPreviewBitmap;
+    this._badgeImageWidget = badgeImageWidget;
+    this._petImageWidget = petImageWidget;
+    this._unknownImageWindow = unknownImageWindow;
+    this._hostWidgetWindow = hostWidgetWindow;
+    this._placeholderImage = placeholderImage;
+    if (d != null && avatarRenderManager != null) {
+      this._effectPreviewer = new CollectibleEffectPreviewer(d, avatarRenderManager);
     }
     this.clearPreviewer();
   }
@@ -41,35 +50,35 @@ var CollectibleProductPreviewer = class {
       this._unknownImageWindow.visible = false;
     }
   }
-  set imageResult(e) {
+  set imageResult(unknownHabboRoom1) {
     this.clearPreviewer();
-    if (this._productPreviewBitmap != null && e != null) {
-      this._imageRequestId = e.id;
-      this.setPreviewImage(e.data);
+    if (this._productPreviewBitmap != null && unknownHabboRoom1 != null) {
+      this._imageRequestId = unknownHabboRoom1.id;
+      this.setPreviewImage(unknownHabboRoom1.data);
     }
   }
   set avatarResult(e) {
     this.clearPreviewer();
-    let t = this._hostWidgetWindow?.widget;
-    if (!(this._hostWidgetWindow == null || t == null)) {
+    let widget = this._hostWidgetWindow?.widget;
+    if (!(this._hostWidgetWindow == null || widget == null)) {
       this._hostWidgetWindow.visible = true;
-      t.figure = e;
+      widget.figure = e;
     }
   }
   set badgeResult(e) {
     this.clearPreviewer();
-    let t = this._badgeImageWidget?.widget;
-    if (!(this._badgeImageWidget == null || t == null)) {
+    let widget = this._badgeImageWidget?.widget;
+    if (!(this._badgeImageWidget == null || widget == null)) {
       this._badgeImageWidget.visible = true;
-      t.badgeId = e;
+      widget.badgeId = e;
     }
   }
   set petResult(e) {
     this.clearPreviewer();
-    let t = this._petImageWidget?.widget;
-    if (!(this._petImageWidget == null || t == null)) {
+    let widget = this._petImageWidget?.widget;
+    if (!(this._petImageWidget == null || widget == null)) {
       this._petImageWidget.visible = true;
-      t.figure = e;
+      widget.figure = e;
     }
   }
   setEffectResult(e, t) {
@@ -91,9 +100,9 @@ var CollectibleProductPreviewer = class {
       this._placeholderImage.visible = true;
     }
   }
-  imageReady(e, t) {
+  imageReady(e, bitmapData) {
     if (this._imageRequestId === e && this._productPreviewBitmap != null) {
-      this.setPreviewImage(t);
+      this.setPreviewImage(bitmapData);
     }
   }
   imageFailed(e) {}
@@ -114,13 +123,13 @@ var CollectibleProductPreviewer = class {
   get disposed() {
     return this._disposed;
   }
-  setPreviewImage(e) {
+  setPreviewImage(bitmapData) {
     if (this._productPreviewBitmap != null) {
-      if (e == null) {
+      if (bitmapData == null) {
         this._productPreviewBitmap.visible = false;
         return;
       }
-      this._productPreviewBitmap.bitmap = e.clone();
+      this._productPreviewBitmap.bitmap = bitmapData.clone();
       this._productPreviewBitmap.visible = true;
     }
   }

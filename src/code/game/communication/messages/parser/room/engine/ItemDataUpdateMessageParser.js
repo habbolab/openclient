@@ -15,7 +15,9 @@ var ItemDataUpdateMessageParser = class {
     this._itemData = "";
     return true;
   }
-  parse(e) {
-    return e ? ((this._id = Number.parseInt(e.readString(), 10)), (this._itemData = e.readString()), true) : false;
+  parse(wrapper) {
+    return wrapper
+      ? ((this._id = Number.parseInt(wrapper.readString(), 10)), (this._itemData = wrapper.readString()), true)
+      : false;
   }
 };

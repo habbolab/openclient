@@ -6,9 +6,9 @@ var UserNameView = class UserNameView extends AvatarContextInfoView {
   static DEFAULT_FADE_DELAY_MS = 8e3;
   _objectId = 0;
   _isGameRoomMode = false;
-  constructor(e, t = false) {
-    super(e);
-    this._isGameRoomMode = t;
+  constructor(avatarInfoWidget, isGameRoomMode = false) {
+    super(avatarInfoWidget);
+    this._isGameRoomMode = isGameRoomMode;
   }
   get objectId() {
     return this._objectId;
@@ -17,7 +17,7 @@ var UserNameView = class UserNameView extends AvatarContextInfoView {
     return this._isGameRoomMode;
   }
   static setup(
-    e,
+    userNameView,
     t,
     r,
     a,
@@ -27,11 +27,11 @@ var UserNameView = class UserNameView extends AvatarContextInfoView {
     c = UserNameView.DEFAULT_FADE_DELAY_MS,
     f = false,
   ) {
-    e._objectId = typeof o == "number" ? o : 0;
-    e._fadeStartDelay = c;
-    AvatarContextInfoView.setup(e, t, r, a, s, false, typeof d == "boolean" ? d : f);
-    if (e.window != null) {
-      e.window.color = typeof d == "number" ? d : UserNameView.DEFAULT_BG_COLOR;
+    userNameView._objectId = typeof o == "number" ? o : 0;
+    userNameView._fadeStartDelay = c;
+    AvatarContextInfoView.setup(userNameView, t, r, a, s, false, typeof d == "boolean" ? d : f);
+    if (userNameView.window != null) {
+      userNameView.window.color = typeof d == "number" ? d : UserNameView.DEFAULT_BG_COLOR;
     }
   }
   get maximumBlend() {

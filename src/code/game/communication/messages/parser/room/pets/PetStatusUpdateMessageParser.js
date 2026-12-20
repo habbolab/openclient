@@ -29,13 +29,13 @@ var PetStatusUpdateMessageParser = class {
   flush() {
     return true;
   }
-  parse(e) {
-    this._roomIndex = e.readInteger();
-    this._petId = e.readInteger();
-    this._canBreed = e.readBoolean();
-    this._canHarvest = e.readBoolean();
-    this._canRevive = e.readBoolean();
-    this._hasBreedingPermission = e.readBoolean();
+  parse(wrapper) {
+    this._roomIndex = wrapper.readInteger();
+    this._petId = wrapper.readInteger();
+    this._canBreed = wrapper.readBoolean();
+    this._canHarvest = wrapper.readBoolean();
+    this._canRevive = wrapper.readBoolean();
+    this._hasBreedingPermission = wrapper.readBoolean();
     return true;
   }
 };

@@ -8,9 +8,9 @@ var MAC = class {
   _outerPad = null;
   _innerHashInput = new ByteArray();
   _outerHashInput = new ByteArray();
-  constructor(e, t = 0) {
-    this._macHash = e;
-    this._macBits = t;
+  constructor(macHash, macBits = 0) {
+    this._macHash = macHash;
+    this._macBits = macBits;
     this.initMacPads();
   }
   setPadSize(e) {}
@@ -49,10 +49,10 @@ var MAC = class {
   }
   initMacPads() {
     if (this._macHash == null || this._innerPad != null || this._outerPad != null) return;
-    let e = this._macHash.getPadSize();
+    let padSize = this._macHash.getPadSize();
     this._innerPad = new ByteArray();
     this._outerPad = new ByteArray();
-    for (let t = 0; t < e; t++) {
+    for (let i = 0; i < padSize; i++) {
       this._innerPad.writeByte(54);
       this._outerPad.writeByte(92);
     }

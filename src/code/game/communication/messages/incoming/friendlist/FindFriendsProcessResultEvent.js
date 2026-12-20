@@ -5,7 +5,7 @@ var FindFriendsProcessResultEvent = class extends CoreMessageEvent {
   get success() {
     return this._parser.success;
   }
-  constructor(e) {
-    super(e, FindFriendsProcessResultMessageParser);
+  constructor(callback) {
+    super(callback, FindFriendsProcessResultMessageParser);
   }
 };

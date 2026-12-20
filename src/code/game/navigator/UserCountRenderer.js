@@ -1,6 +1,6 @@
 var UserCountRenderer = class UserCountRenderer {
-  constructor(e) {
-    this._navigator = e;
+  constructor(navigator) {
+    this._navigator = navigator;
   }
   static {
     __name(this, "UserCountRenderer");
@@ -20,9 +20,9 @@ var UserCountRenderer = class UserCountRenderer {
       t.addChild(d);
     }
     d.toolTipCaption = a;
-    let c = d.findChildByName("txt");
-    if (c != null) {
-      c.text = `${r}`;
+    let childByName = d.findChildByName("txt");
+    if (childByName != null) {
+      childByName.text = `${r}`;
     }
     this.refreshBg(d, this.getBgColor(e, r));
     d.visible = true;
@@ -40,18 +40,18 @@ var UserCountRenderer = class UserCountRenderer {
   }
   isOverBgColorLimit(e, t, r, a) {
     let s = `navigator.colorlimit.${r}`;
-    let o = this._navigator?.getInteger(s, a) ?? a;
-    let d = (e * o) / 100;
+    let integer = this._navigator?.getInteger(s, a) ?? a;
+    let d = (e * integer) / 100;
     return t >= d;
   }
   refreshBg(e, t) {
-    let r = e.findChildByName("usercount_bg");
-    if (!(r == null || r.tags[0] === t)) {
-      r.tags.splice(0, r.tags.length);
-      r.tags.push(t);
-      r.bitmap = this._navigator?.getButtonImage(`usercount_fixed_${t}`) ?? null;
-      r.disposesBitmap = false;
-      r.invalidate();
+    let childByName = e.findChildByName("usercount_bg");
+    if (!(childByName == null || childByName.tags[0] === t)) {
+      childByName.tags.splice(0, childByName.tags.length);
+      childByName.tags.push(t);
+      childByName.bitmap = this._navigator?.getButtonImage(`usercount_fixed_${t}`) ?? null;
+      childByName.disposesBitmap = false;
+      childByName.invalidate();
     }
   }
 };

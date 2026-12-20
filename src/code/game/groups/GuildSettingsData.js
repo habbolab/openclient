@@ -7,29 +7,29 @@ var GuildSettingsData = class GuildSettingsData {
   _guildType = GuildSettingsData.TYPE_REGULAR;
   _rightsLevel = GuildSettingsData.RIGHTS_MEMBERS;
   _isModified = false;
-  constructor(e = null) {
-    if (e != null) {
-      this._guildType = e.guildType;
-      this._rightsLevel = e.guildRightsLevel;
+  constructor(guildEditData = null) {
+    if (guildEditData != null) {
+      this._guildType = guildEditData.guildType;
+      this._rightsLevel = guildEditData.guildRightsLevel;
     }
   }
   get guildType() {
     return this._guildType;
   }
-  set guildType(e) {
-    if (e !== this._guildType) {
+  set guildType(guildType) {
+    if (guildType !== this._guildType) {
       this._isModified = true;
     }
-    this._guildType = e;
+    this._guildType = guildType;
   }
   get rightsLevel() {
     return this._rightsLevel;
   }
-  set rightsLevel(e) {
-    if (e !== this._rightsLevel) {
+  set rightsLevel(rightsLevel) {
+    if (rightsLevel !== this._rightsLevel) {
       this._isModified = true;
     }
-    this._rightsLevel = e;
+    this._rightsLevel = rightsLevel;
   }
   get isModified() {
     return this._isModified;

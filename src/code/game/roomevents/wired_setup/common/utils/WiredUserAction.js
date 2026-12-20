@@ -1,10 +1,10 @@
 var WiredUserAction = class WiredUserAction {
-  constructor(e, t, r = false, a = null, s = null) {
-    this._name = e;
-    this._code = t;
-    this._hasExtra = r;
-    this._extraIdToString = a;
-    this._extraStringToId = s;
+  constructor(name, code, hasExtra = false, extraIdToString = null, extraStringToId = null) {
+    this._name = name;
+    this._code = code;
+    this._hasExtra = hasExtra;
+    this._extraIdToString = extraIdToString;
+    this._extraStringToId = extraStringToId;
   }
   static {
     __name(this, "WiredUserAction");

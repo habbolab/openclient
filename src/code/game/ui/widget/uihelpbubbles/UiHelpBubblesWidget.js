@@ -1,14 +1,23 @@
 var UiHelpBubblesWidget = class extends RoomWidgetBase {
-  constructor(t, r, a, s, o, d, c, f) {
-    super(t, r, a, s);
-    this._friendBar = o;
-    this._toolBar = d;
-    this._component = f;
-    if (c != null) {
-      this._roomTools = c.getWidget(RoomWidgetEnum.ROOM_TOOLS);
-      this._chatInput = c.getWidget(RoomWidgetEnum.CHAT_INPUT_WIDGET);
+  constructor(
+    roomWidgetHandler,
+    windowManagerComponent,
+    assetLibraryCollection,
+    localizationManager,
+    friendBar,
+    toolBar,
+    roomDesktop,
+    component,
+  ) {
+    super(roomWidgetHandler, windowManagerComponent, assetLibraryCollection, localizationManager);
+    this._friendBar = friendBar;
+    this._toolBar = toolBar;
+    this._component = component;
+    if (roomDesktop != null) {
+      this._roomTools = roomDesktop.getWidget(RoomWidgetEnum.ROOM_TOOLS);
+      this._chatInput = roomDesktop.getWidget(RoomWidgetEnum.CHAT_INPUT_WIDGET);
     }
-    r.context.addLinkEventTracker(this);
+    windowManagerComponent.context.addLinkEventTracker(this);
   }
   static {
     __name(this, "UiHelpBubblesWidget");
@@ -53,51 +62,51 @@ var UiHelpBubblesWidget = class extends RoomWidgetBase {
     if (this._bubbleDataList.length === 0 || this._bubbleDataList.length < this._nextBubbleIndex + 1) return;
     let t = this._bubbleDataList[this._nextBubbleIndex];
     let r = this._bubbleDataList.length > this._nextBubbleIndex + 1;
-    let a = t.name;
-    let s = new UiHelpBubble(this, t, r);
-    if (this._bubbles.hasKey(a)) {
-      this.removeHelpBubble(a);
+    let name = t.name;
+    let uiHelpBubble = new UiHelpBubble(this, t, r);
+    if (this._bubbles.hasKey(name)) {
+      this.removeHelpBubble(name);
     }
-    let o = this.checkElementPosition(s);
+    let o = this.checkElementPosition(uiHelpBubble);
     this._nextBubbleIndex++;
     if (o != null) {
-      s.setPosition(new FlashPoint(o.x, o.y));
-      s.getWindow()?.desktop.addEventListener(WindowEvent.WINDOW_EVENT_RESIZED, this.onDesktopResized);
-      s.setModal(this.checkElementPosition(s, true));
-      this.addHelpBubble(a, s);
+      uiHelpBubble.setPosition(new FlashPoint(o.x, o.y));
+      uiHelpBubble.getWindow()?.desktop.addEventListener(WindowEvent.WINDOW_EVENT_RESIZED, this.onDesktopResized);
+      uiHelpBubble.setModal(this.checkElementPosition(uiHelpBubble, true));
+      this.addHelpBubble(name, uiHelpBubble);
     } else {
-      s.dispose();
+      uiHelpBubble.dispose();
       this.addNextBubble();
     }
   }
   removeHelpBubble(t) {
-    let r = this._bubbles.getValue(t) ?? null;
-    if (r != null) {
+    let value = this._bubbles.getValue(t) ?? null;
+    if (value != null) {
       this._bubbles.remove(t);
-      r.dispose();
+      value.dispose();
       this.addNextBubble();
     }
   }
   sendScriptProceedMessage() {
-    let t = new RoomWidgetScriptProceedMessage(RoomWidgetScriptProceedMessage.ANSWER);
-    this.messageListener?.processWidgetMessage(t);
+    let roomWidgetScriptProceedMessage = new RoomWidgetScriptProceedMessage(RoomWidgetScriptProceedMessage.ANSWER);
+    this.messageListener?.processWidgetMessage(roomWidgetScriptProceedMessage);
   }
   linkReceived(t) {
     let r = t.split("/");
-    let a = r.length;
-    if (!(a < 3))
+    let length = r.length;
+    if (!(length < 3))
       if (r[1] === "add") {
         let s = 0;
         let o = null;
-        for (let d = 2; d < a; d++)
+        for (let i = 2; i < length; i++)
           if ((s++, s === 1)) {
             o = new HelpBubbleItem();
-            let c = r[d];
+            let c = r[i];
             let f = UiHelpBubbleIconEnum[c];
             o.name = f ?? c;
             o.modal = true;
           } else if (s === 2 && o != null) {
-            o.text = this.localizations?.getLocalization(r[d], r[d]) ?? r[d];
+            o.text = this.localizations?.getLocalization(r[i], r[i]) ?? r[i];
             s = 0;
             this._bubbleDataList.push(o);
           }
@@ -106,113 +115,113 @@ var UiHelpBubblesWidget = class extends RoomWidgetBase {
         this.removeHelpBubble(r[2] ?? "");
       }
   }
-  checkElementPosition(t, r = false) {
-    let a = t.getWindow();
-    if (a == null) return null;
-    let s = t.getName();
-    if (s === "") return null;
-    let o = a.height;
-    let d = a.width;
+  checkElementPosition(uiHelpBubble, r = false) {
+    let window = uiHelpBubble.getWindow();
+    if (window == null) return null;
+    let name = uiHelpBubble.getName();
+    if (name === "") return null;
+    let height = window.height;
+    let width = window.width;
     let c = Direction.DOWN;
     let f = -1;
     let l = null;
     if (this._toolBar != null) {
-      let b = this._toolBar.getIcon(s);
-      if (b != null) {
+      let icon = this._toolBar.getIcon(name);
+      if (icon != null) {
         l = new FlashRectangle();
-        b.getGlobalRectangle(l);
-        t.setCallback(b);
+        icon.getGlobalRectangle(l);
+        uiHelpBubble.setCallback(icon);
       }
     }
     if (this._friendBar != null && l == null) {
-      let b = this._friendBar.getIconLocation(s);
-      if (b != null) {
+      let iconLocation = this._friendBar.getIconLocation(name);
+      if (iconLocation != null) {
         l = new FlashRectangle();
-        b.getGlobalRectangle(l);
-        t.setCallback(b);
+        iconLocation.getGlobalRectangle(l);
+        uiHelpBubble.setCallback(iconLocation);
       }
     }
     if (this._roomTools != null && l == null) {
-      let b = this._roomTools.getIconLocation(s);
-      if (b != null) {
+      let iconLocation = this._roomTools.getIconLocation(name);
+      if (iconLocation != null) {
         l = new FlashRectangle();
-        b.getGlobalRectangle(l);
-        t.setCallback(b);
+        iconLocation.getGlobalRectangle(l);
+        uiHelpBubble.setCallback(iconLocation);
       }
     }
-    if (l == null && this._chatInput != null && s === UiHelpBubbleIconEnum.CHAT_INPUT) {
-      let b = this._chatInput.getChatInputElements();
+    if (l == null && this._chatInput != null && name === UiHelpBubbleIconEnum.CHAT_INPUT) {
+      let chatInputElements = this._chatInput.getChatInputElements();
       let _ = null;
       let u = null;
-      if (b.length > 1) {
-        _ = b[0];
-        u = b[1];
+      if (chatInputElements.length > 1) {
+        _ = chatInputElements[0];
+        u = chatInputElements[1];
       }
       l = _?.rectangle ?? null;
       if (l != null) {
         if (!r) {
-          l.y -= o - 40;
+          l.y -= height - 40;
           l.x += l.width / 2 - 10;
           if (u != null) {
-            t.onLastBubble(u);
+            uiHelpBubble.onLastBubble(u);
           }
-          t.setArrowPos(c, f);
+          uiHelpBubble.setArrowPos(c, f);
         }
         return l;
       }
     }
     if (l != null) {
       if (r) return l;
-      let b = new FlashRectangle(l.x, l.y, l.width, l.height);
+      let flashRectangle = new FlashRectangle(l.x, l.y, l.width, l.height);
       let _ = 15;
-      let u = a.desktop.width;
-      if (l.y - (o + _) < 50) {
+      let width2 = window.desktop.width;
+      if (l.y - (height + _) < 50) {
         _ = 0;
       }
       c = Direction.DOWN;
       f = 0;
       l.x += l.width / 2;
-      l.y -= o + _;
-      let p = l.right - b.right;
-      if (p >= d / 2) {
-        p = d / 2 - 25;
+      l.y -= height + _;
+      let p = l.right - flashRectangle.right;
+      if (p >= width / 2) {
+        p = width / 2 - 25;
       }
-      if (l.y < o) {
-        l.y += l.height + o + 10;
+      if (l.y < height) {
+        l.y += l.height + height + 10;
         c = Direction.UP;
         if (p <= 30) {
           p = p / 3;
         }
         f = p;
-        t.setArrowPos(c, f);
+        uiHelpBubble.setArrowPos(c, f);
       }
-      if (l.x < d / 2) {
+      if (l.x < width / 2) {
         l.x = 10;
-        f -= d / 2 - 30;
-        t.setArrowPos(c, f);
+        f -= width / 2 - 30;
+        uiHelpBubble.setArrowPos(c, f);
         return l;
       }
-      if (l.x + d / 2 > u) {
-        l.x = u - d / 2;
-        f = d / 4;
-        t.setArrowPos(c, f);
+      if (l.x + width / 2 > width2) {
+        l.x = width2 - width / 2;
+        f = width / 4;
+        uiHelpBubble.setArrowPos(c, f);
         return l;
       }
-      t.setArrowPos(c, f);
+      uiHelpBubble.setArrowPos(c, f);
     }
     return l;
   }
-  addHelpBubble(t, r) {
-    this._bubbles.add(t, r);
+  addHelpBubble(t, uiHelpBubble) {
+    this._bubbles.add(t, uiHelpBubble);
   }
   onDesktopResized = __name((t) => {
     for (let r of this._bubbles.getKeys()) {
-      let a = this._bubbles.getValue(r);
-      if (a == null) continue;
-      let s = this.checkElementPosition(a);
+      let value = this._bubbles.getValue(r);
+      if (value == null) continue;
+      let s = this.checkElementPosition(value);
       if (s != null) {
-        a.setPosition(new FlashPoint(s.x, s.y));
-        a.setModal(this.checkElementPosition(a, true));
+        value.setPosition(new FlashPoint(s.x, s.y));
+        value.setModal(this.checkElementPosition(value, true));
       }
     }
   }, "onDesktopResized");

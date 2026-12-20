@@ -2,8 +2,8 @@ var ChangeMottoMessageComposer = class {
   static {
     __name(this, "ChangeMottoMessageComposer");
   }
-  constructor(e) {
-    this._motto = e;
+  constructor(motto) {
+    this._motto = motto;
   }
   getMessageArray() {
     return [this._motto];

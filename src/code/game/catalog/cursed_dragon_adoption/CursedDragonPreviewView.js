@@ -1,8 +1,8 @@
 var CursedDragonPreviewView = class CursedDragonPreviewView {
-  constructor(e, t) {
-    this._controller = e;
-    this._window = t;
-    this._roomEngine = e.roomEngine;
+  constructor(controller, window) {
+    this._controller = controller;
+    this._window = window;
+    this._roomEngine = controller.roomEngine;
     this._previewer = this.previewWidget.widget.roomPreviewer;
     this._previewer.disableUpdate = true;
     this.previewWidget.visible = false;
@@ -77,8 +77,8 @@ var CursedDragonPreviewView = class CursedDragonPreviewView {
           ))));
   }
   initializeCanvas() {
-    let r = this.previewWidget.rootWindow.findChildByName("room_canvas").getDisplayObject();
-    let a = r instanceof FlashSprite ? r : null;
+    let displayObject = this.previewWidget.rootWindow.findChildByName("room_canvas").getDisplayObject();
+    let a = displayObject instanceof FlashSprite ? displayObject : null;
     if (
       a === null ||
       this._roomEngine.getRoomCanvasGeometry(this._previewer.previewRoomId, CursedDragonPreviewView.CANVAS_ID) ===
@@ -101,35 +101,50 @@ var CursedDragonPreviewView = class CursedDragonPreviewView {
     );
     a.scaleX = a.scaleY = CursedDragonPreviewView.ZOOM;
     a.mouseEnabled = a.mouseChildren = false;
-    let s = new BitmapData(this.previewWidget.width, this.previewWidget.height, false, 0);
-    this.drawWindowBitmap(s, this.sceneBackground);
-    this.drawWindowBitmap(s, this.bluePackage);
-    this.drawWindowBitmap(s, this.purplePackage);
-    this._background = new Bitmap(s);
+    let bitmapData = new BitmapData(this.previewWidget.width, this.previewWidget.height, false, 0);
+    this.drawWindowBitmap(bitmapData, this.sceneBackground);
+    this.drawWindowBitmap(bitmapData, this.bluePackage);
+    this.drawWindowBitmap(bitmapData, this.purplePackage);
+    this._background = new Bitmap(bitmapData);
     this._background._pixelSnapping = "auto";
     this._background.scaleX = this._background.scaleY = 1 / CursedDragonPreviewView.ZOOM;
     a.addChildAt(this._background, 0);
     a.blendMode = BlendMode.LAYER;
     return true;
   }
-  drawWindowBitmap(e, t) {
-    let r = this.relativePosition(t);
-    e.draw(t.bitmapData, new FlashMatrix(t.zoomX, 0, 0, t.zoomY, r.x, r.y), null, null, null, false);
+  drawWindowBitmap(bitmapData, staticBitmapWrapperWindow) {
+    let r = this.relativePosition(staticBitmapWrapperWindow);
+    bitmapData.draw(
+      staticBitmapWrapperWindow.bitmapData,
+      new FlashMatrix(staticBitmapWrapperWindow.zoomX, 0, 0, staticBitmapWrapperWindow.zoomY, r.x, r.y),
+      null,
+      null,
+      null,
+      false,
+    );
   }
-  addPet(e, t, r, a) {
-    let s = this.relativePosition(a);
-    s.x += a.width / 2;
-    s.y += CursedDragonPreviewView.PERCH_Y * a.zoomY;
-    let o = this._roomEngine.getRoomCanvasGeometry(this._previewer.previewRoomId, CursedDragonPreviewView.CANVAS_ID);
-    let d = new FlashPoint(
+  addPet(e, t, r, staticBitmapWrapperWindow) {
+    let s = this.relativePosition(staticBitmapWrapperWindow);
+    s.x += staticBitmapWrapperWindow.width / 2;
+    s.y += CursedDragonPreviewView.PERCH_Y * staticBitmapWrapperWindow.zoomY;
+    let roomCanvasGeometry = this._roomEngine.getRoomCanvasGeometry(
+      this._previewer.previewRoomId,
+      CursedDragonPreviewView.CANVAS_ID,
+    );
+    let flashPoint = new FlashPoint(
       s.x / CursedDragonPreviewView.ZOOM - ((this.previewWidget.width / CursedDragonPreviewView.ZOOM / 2) | 0),
       s.y / CursedDragonPreviewView.ZOOM - ((this.previewWidget.height / CursedDragonPreviewView.ZOOM / 2) | 0),
     );
-    let c = o.getPlanePosition(d, new Vector3d(), new Vector3d(1, 0, 0), new Vector3d(0, 1, 0));
+    let planePosition = roomCanvasGeometry.getPlanePosition(
+      flashPoint,
+      new Vector3d(),
+      new Vector3d(1, 0, 0),
+      new Vector3d(0, 1, 0),
+    );
     this._roomEngine.addObjectUser(
       this._previewer.previewRoomId,
       e,
-      new Vector3d(c.x, c.y, 0),
+      new Vector3d(planePosition.x, planePosition.y, 0),
       new Vector3d(r * 45),
       r * 45,
       RoomObjectUserTypes.getTypeId(RoomObjectUserTypes.PET),
@@ -143,12 +158,12 @@ var CursedDragonPreviewView = class CursedDragonPreviewView {
       this._roomEngine.updateObjectUserPosture(this._previewer.previewRoomId, e, t);
     }
   }
-  relativePosition(e) {
-    let t = new FlashPoint();
-    let r = new FlashPoint();
-    e.getGlobalPosition(t);
-    this.previewWidget.getGlobalPosition(r);
-    return t.subtract(r);
+  relativePosition(windowModel) {
+    let flashPoint = new FlashPoint();
+    let flashPoint2 = new FlashPoint();
+    windowModel.getGlobalPosition(flashPoint);
+    this.previewWidget.getGlobalPosition(flashPoint2);
+    return flashPoint.subtract(flashPoint2);
   }
   get disposed() {
     return this._disposed;

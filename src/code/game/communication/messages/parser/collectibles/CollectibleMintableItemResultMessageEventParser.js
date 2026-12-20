@@ -13,8 +13,8 @@ var CollectibleMintableItemResultMessageEventParser = class {
     this._mintResult = 0;
     return true;
   }
-  parse(e) {
-    this._mintResult = e.readShort();
+  parse(wrapper) {
+    this._mintResult = wrapper.readShort();
     return true;
   }
 };

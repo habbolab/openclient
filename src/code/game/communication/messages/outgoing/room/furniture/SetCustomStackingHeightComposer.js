@@ -3,8 +3,8 @@ var SetCustomStackingHeightComposer = class {
     __name(this, "SetCustomStackingHeightComposer");
   }
   _data;
-  constructor(e) {
-    this._data = e;
+  constructor(data) {
+    this._data = data;
   }
   getMessageArray() {
     return this._data ?? [];

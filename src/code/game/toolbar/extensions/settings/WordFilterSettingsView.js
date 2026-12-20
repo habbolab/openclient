@@ -9,8 +9,8 @@ var WordFilterSettingsView = class {
   _badWordList = null;
   _addWordInput = null;
   _messageEvents = [];
-  constructor(e) {
-    this._toolbar = e;
+  constructor(toolbar) {
+    this._toolbar = toolbar;
     this.addMessageEvent(new ModifyCustomFilterResultMessageEvent(this.onModifyCustomFilter));
     this.addMessageEvent(new GetCustomFilterResultMessageEvent(this.onCustomWords));
     this.prepareWindow();
@@ -46,8 +46,8 @@ var WordFilterSettingsView = class {
   }
   prepareWindow() {
     if (this._toolbar == null || this._window != null) return;
-    let e = this._toolbar.assets.getAssetByName("custom_word_filter_settings_xml");
-    this._window = this._toolbar.windowManager.buildFromXML(e?.content);
+    let assetByName = this._toolbar.assets.getAssetByName("custom_word_filter_settings_xml");
+    this._window = this._toolbar.windowManager.buildFromXML(assetByName?.content);
     if (this._window == null) throw new Error("Failed to construct word filter settings window from XML.");
     this._window.findChildByName("remove_btn")?.addEventListener(WindowMouseEvent.CLICK, this.onRemoveWordClick);
     this._window.findChildByName("add_btn")?.addEventListener(WindowMouseEvent.CLICK, this.onAddWordClick);
@@ -64,9 +64,9 @@ var WordFilterSettingsView = class {
           this._badWords.push(t.word);
         }
       } else if (t.result === ModifyCustomFilterResultMessageEvent.RESULT_WORD_REMOVED) {
-        let r = this._badWords.indexOf(t.word);
-        if (r !== -1) {
-          this._badWords.splice(r, 1);
+        let index = this._badWords.indexOf(t.word);
+        if (index !== -1) {
+          this._badWords.splice(index, 1);
         }
       }
       this.refreshBadWords();
@@ -115,38 +115,38 @@ var WordFilterSettingsView = class {
   }, "onCloseButtonClick");
   onAddWordClick = __name((e) => {
     if (this._toolbar == null || this._addWordInput == null) return;
-    let t = this._addWordInput.text;
-    if (t.length > 0 && !this._badWords.includes(t)) {
-      this._toolbar.connection?.send(new AddToCustomFilterMessageComposer(t));
+    let text = this._addWordInput.text;
+    if (text.length > 0 && !this._badWords.includes(text)) {
+      this._toolbar.connection?.send(new AddToCustomFilterMessageComposer(text));
       this._addWordInput.text = "";
       this._selectedRow = -1;
     }
   }, "onAddWordClick");
   onRemoveWordClick = __name((e) => {
     if (this._toolbar == null || this._badWordList == null || this._selectedRow < 0) return;
-    let r = this._badWordList.getListItemAt(this._selectedRow)?.findChildByName("text")?.caption ?? "";
-    if (r.length !== 0) {
+    let caption = this._badWordList.getListItemAt(this._selectedRow)?.findChildByName("text")?.caption ?? "";
+    if (caption.length !== 0) {
       this._selectedRow = -1;
-      this._toolbar.connection?.send(new RemoveFromCustomFilterMessageComposer(r));
+      this._toolbar.connection?.send(new RemoveFromCustomFilterMessageComposer(caption));
     }
   }, "onRemoveWordClick");
-  refreshColorsAfterClick(e) {
-    for (let t = 0; t < this._badWords.length; t++) {
-      let r = e.getListItemAt(t);
+  refreshColorsAfterClick(itemListWindow) {
+    for (let i = 0; i < this._badWords.length; i++) {
+      let r = itemListWindow.getListItemAt(i);
       if (r != null) {
-        r.color = this.getBgColor(t, false);
+        r.color = this.getBgColor(i, false);
       }
     }
   }
   getListEntry(e) {
     if (this._toolbar == null) throw new Error("Toolbar is not available.");
-    let t = this._toolbar.assets.getAssetByName("custom_word_filter_item_xml");
-    let r = this._toolbar.windowManager.buildFromXML(t?.content);
+    let assetByName = this._toolbar.assets.getAssetByName("custom_word_filter_item_xml");
+    let r = this._toolbar.windowManager.buildFromXML(assetByName?.content);
     if (r == null) throw new Error(`Failed to construct custom word filter item ${e}.`);
-    let a = r.findChildByName("bg_region");
-    a?.addEventListener(WindowMouseEvent.CLICK, this.onBgMouseClick);
-    a?.addEventListener(WindowMouseEvent.OVER, this.onBgMouseOver);
-    a?.addEventListener(WindowMouseEvent.OUT, this.onBgMouseOut);
+    let childByName = r.findChildByName("bg_region");
+    childByName?.addEventListener(WindowMouseEvent.CLICK, this.onBgMouseClick);
+    childByName?.addEventListener(WindowMouseEvent.OVER, this.onBgMouseOver);
+    childByName?.addEventListener(WindowMouseEvent.OUT, this.onBgMouseOut);
     r.id = e;
     return r;
   }
@@ -154,28 +154,28 @@ var WordFilterSettingsView = class {
     return e === this._selectedRow ? 4288329945 : t ? 4290173439 : e % 2 !== 0 ? 4294967295 : 4293519841;
   }
   onBgMouseClick = __name((e) => {
-    let t = e.target?.parent;
-    let r = e.target?.findParentByName("wordlist");
-    this._selectedRow = t?.id ?? -1;
-    if (r != null) {
-      this.refreshColorsAfterClick(r);
+    let parent = e.target?.parent;
+    let parentByName = e.target?.findParentByName("wordlist");
+    this._selectedRow = parent?.id ?? -1;
+    if (parentByName != null) {
+      this.refreshColorsAfterClick(parentByName);
     }
   }, "onBgMouseClick");
   onBgMouseOver = __name((e) => {
-    let t = e.target?.parent;
-    if (t != null) {
-      t.color = this.getBgColor(-1, true);
+    let parent = e.target?.parent;
+    if (parent != null) {
+      parent.color = this.getBgColor(-1, true);
     }
   }, "onBgMouseOver");
   onBgMouseOut = __name((e) => {
-    let t = e.target?.parent;
-    if (t != null) {
-      t.color = this.getBgColor(t.id, false);
+    let parent = e.target?.parent;
+    if (parent != null) {
+      parent.color = this.getBgColor(parent.id, false);
     }
   }, "onBgMouseOut");
-  addMessageEvent(e) {
+  addMessageEvent(messageEvent) {
     if (this._toolbar != null) {
-      this._messageEvents.push(this._toolbar.communicationManager.addHabboConnectionMessageEvent(e));
+      this._messageEvents.push(this._toolbar.communicationManager.addHabboConnectionMessageEvent(messageEvent));
     }
   }
   removeMessageEvents() {

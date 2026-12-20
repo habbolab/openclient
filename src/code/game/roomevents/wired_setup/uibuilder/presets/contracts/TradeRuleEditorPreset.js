@@ -17,16 +17,16 @@ var TradeRuleEditorPreset = class TradeRuleEditorPreset extends WiredUIPreset {
   constructor(e, t, r) {
     super(e, t, r);
   }
-  setupPreset(e, t, r, a = null, s = null) {
+  setupPreset(e, onEditNode, onAddNode, onRemoveRule = null, onChange = null) {
     this._container = this._presetWiredStyle.createTradeRequirementRule();
     this._nodeViews = [];
-    this._onEditNode = t;
-    this._onAddNode = r;
-    this._onRemoveRule = a;
-    this._onChange = s;
+    this._onEditNode = onEditNode;
+    this._onAddNode = onAddNode;
+    this._onRemoveRule = onRemoveRule;
+    this._onChange = onChange;
     this.updateTitle(e);
-    let o = this.itemGrid;
-    this._nodeTemplate = o.removeGridItemAt(0);
+    let itemGrid = this.itemGrid;
+    this._nodeTemplate = itemGrid.removeGridItemAt(0);
     this.addMoreButton.addEventListener(WindowMouseEvent.CLICK, this.onAddMoreClick);
     this._container.addEventListener(WindowMouseEvent.OVER, this.onHover);
     this._container.addEventListener(WindowMouseEvent.OUT, this.onHoverEnd);
@@ -34,7 +34,7 @@ var TradeRuleEditorPreset = class TradeRuleEditorPreset extends WiredUIPreset {
     this.closeRegion.addEventListener(WindowMouseEvent.OUT, this.onCloseHoverEnd);
     this.closeRegion.addEventListener(WindowMouseEvent.CLICK, this.onCloseClick);
     if (this.isOneLineMode) {
-      o.setParamFlag(134217728, false);
+      itemGrid.setParamFlag(134217728, false);
     }
     this.updateCloseButtonVisibility();
   }
@@ -44,16 +44,16 @@ var TradeRuleEditorPreset = class TradeRuleEditorPreset extends WiredUIPreset {
   get showNodeCloseButton() {
     return true;
   }
-  set rule(e) {
+  set rule(tradeRequirementRule) {
     this.removaAllNodes();
-    for (let t of e.nodes) this.addNode(t);
+    for (let t of tradeRequirementRule.nodes) this.addNode(t);
   }
   onAddMoreClick = __name((...e) => {
     this._onAddNode?.(this);
   }, "onAddMoreClick");
-  editNode(e) {
-    if (this.itemGrid.getGridItemIndex(e.window) !== -1) {
-      this._onEditNode?.(this, e.uniqueID, e.node);
+  editNode(tradeRuleNodeView) {
+    if (this.itemGrid.getGridItemIndex(tradeRuleNodeView.window) !== -1) {
+      this._onEditNode?.(this, tradeRuleNodeView.uniqueID, tradeRuleNodeView.node);
     }
   }
   updateTitle(e) {
@@ -62,42 +62,42 @@ var TradeRuleEditorPreset = class TradeRuleEditorPreset extends WiredUIPreset {
   fireOnChange() {
     this._onChange?.();
   }
-  addNode(e) {
+  addNode(tradeRequirementNode) {
     if (this.disposed) return;
-    let t = this.itemGrid;
-    let r = this.createNodeView(e.deepCopy(), this.showNodeCloseButton);
-    t.addGridItemAt(r.window, t.numGridItems - 1);
-    this._nodeViews.push(r);
+    let itemGrid = this.itemGrid;
+    let nodeView = this.createNodeView(tradeRequirementNode.deepCopy(), this.showNodeCloseButton);
+    itemGrid.addGridItemAt(nodeView.window, itemGrid.numGridItems - 1);
+    this._nodeViews.push(nodeView);
     this.onNodeCountChange();
   }
-  createNodeView(e, t = true) {
-    let r = this._presetWiredStyle;
-    if (!TradeRuleEditorPreset.NODE_VIEW_POOL.hasKey(r.name)) {
-      TradeRuleEditorPreset.NODE_VIEW_POOL.add(r.name, []);
+  createNodeView(tradeRequirementNode, t = true) {
+    let presetWiredStyle = this._presetWiredStyle;
+    if (!TradeRuleEditorPreset.NODE_VIEW_POOL.hasKey(presetWiredStyle.name)) {
+      TradeRuleEditorPreset.NODE_VIEW_POOL.add(presetWiredStyle.name, []);
     }
-    let a = TradeRuleEditorPreset.NODE_VIEW_POOL.getValue(r.name);
-    let s = a.length > 0 ? a.pop() : new TradeRuleNodeView(this.nodeTemplate);
-    s.initialize(this, e, t);
+    let value = TradeRuleEditorPreset.NODE_VIEW_POOL.getValue(presetWiredStyle.name);
+    let s = value.length > 0 ? value.pop() : new TradeRuleNodeView(this.nodeTemplate);
+    s.initialize(this, tradeRequirementNode, t);
     return s;
   }
-  releaseNodeView(e) {
-    let t = this._presetWiredStyle;
-    if (!TradeRuleEditorPreset.NODE_VIEW_POOL.hasKey(t.name)) {
-      TradeRuleEditorPreset.NODE_VIEW_POOL.add(t.name, []);
+  releaseNodeView(tradeRuleNodeView) {
+    let presetWiredStyle = this._presetWiredStyle;
+    if (!TradeRuleEditorPreset.NODE_VIEW_POOL.hasKey(presetWiredStyle.name)) {
+      TradeRuleEditorPreset.NODE_VIEW_POOL.add(presetWiredStyle.name, []);
     }
-    let r = TradeRuleEditorPreset.NODE_VIEW_POOL.getValue(t.name);
-    if (r.length >= TradeRuleEditorPreset.NODE_VIEW_POOL_MAX_SIZE) {
-      e.dispose();
+    let value = TradeRuleEditorPreset.NODE_VIEW_POOL.getValue(presetWiredStyle.name);
+    if (value.length >= TradeRuleEditorPreset.NODE_VIEW_POOL_MAX_SIZE) {
+      tradeRuleNodeView.dispose();
     } else {
-      e.release();
-      r.push(e);
+      tradeRuleNodeView.release();
+      value.push(tradeRuleNodeView);
     }
   }
-  updateNode(e, t) {
+  updateNode(e, tradeRequirementNode) {
     if (this.disposed) return;
-    let r = this.getNodeViewByUniqueId(e);
-    if (r != null) {
-      r.node = t;
+    let nodeViewByUniqueId = this.getNodeViewByUniqueId(e);
+    if (nodeViewByUniqueId != null) {
+      nodeViewByUniqueId.node = tradeRequirementNode;
       this.fireOnChange();
     }
   }
@@ -110,12 +110,12 @@ var TradeRuleEditorPreset = class TradeRuleEditorPreset extends WiredUIPreset {
     for (let t of this._nodeViews) if (t.uniqueID === e) return t;
     return null;
   }
-  removeNode(e) {
-    let t = this._nodeViews.indexOf(e);
-    if (t !== -1) {
-      this._nodeViews.splice(t, 1);
-      this.itemGrid.removeGridItem(e.window);
-      this.releaseNodeView(e);
+  removeNode(tradeRuleNodeView) {
+    let index = this._nodeViews.indexOf(tradeRuleNodeView);
+    if (index !== -1) {
+      this._nodeViews.splice(index, 1);
+      this.itemGrid.removeGridItem(tradeRuleNodeView.window);
+      this.releaseNodeView(tradeRuleNodeView);
       this.onNodeCountChange();
     }
   }

@@ -2,8 +2,8 @@ var InitCameraMessageEvent = class extends CoreMessageEvent {
   static {
     __name(this, "InitCameraMessageEvent");
   }
-  constructor(e) {
-    super(e, InitCameraMessageParser);
+  constructor(callback) {
+    super(callback, InitCameraMessageParser);
   }
   getParser() {
     return this._parser;

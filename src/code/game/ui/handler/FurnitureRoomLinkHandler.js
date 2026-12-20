@@ -11,10 +11,10 @@ var FurnitureRoomLinkHandler = class FurnitureRoomLinkHandler {
   get type() {
     return RoomWidgetEnum.ROOM_LINK;
   }
-  set container(e) {
-    if (this._container !== e) {
+  set container(container) {
+    if (this._container !== container) {
       this.unregisterMessageEvents();
-      this._container = e;
+      this._container = container;
       this.registerMessageEvents();
     }
   }
@@ -24,21 +24,21 @@ var FurnitureRoomLinkHandler = class FurnitureRoomLinkHandler {
   getWidgetMessages() {
     return [];
   }
-  processWidgetMessage(e) {
+  processWidgetMessage(roomWidgetMessage) {
     return null;
   }
   getProcessedEvents() {
     return [RoomEngineToWidgetEvent.REQUEST_ROOM_LINK];
   }
-  processEvent(e) {
-    if (e.type !== RoomEngineToWidgetEvent.REQUEST_ROOM_LINK) return;
-    let t = e;
+  processEvent(event) {
+    if (event.type !== RoomEngineToWidgetEvent.REQUEST_ROOM_LINK) return;
+    let t = event;
     if (this._container?.roomEngine == null) return;
-    let r = this._container.roomEngine.getRoomObject(t.roomId, t.objectId, t.category);
-    if (r == null) return;
-    let a = r.getModel();
-    let s = this.getLink(a);
-    if (s != null) {
+    let roomObject = this._container.roomEngine.getRoomObject(t.roomId, t.objectId, t.category);
+    if (roomObject == null) return;
+    let model = roomObject.getModel();
+    let link = this.getLink(model);
+    if (link != null) {
       if (
         this._container.navigator != null &&
         this._container.localization != null &&
@@ -46,11 +46,11 @@ var FurnitureRoomLinkHandler = class FurnitureRoomLinkHandler {
       ) {
         this._confirmDialog?.dispose();
         this._confirmDialog = null;
-        this._link = s;
-        this._roomIdToEnter = Number.parseInt(s, 10);
+        this._link = link;
+        this._roomIdToEnter = Number.parseInt(link, 10);
         this._container.connection.send(new GetGuestRoomMessageComposer(this._roomIdToEnter, false, false));
       } else {
-        this.createGotoLinkEvent(s);
+        this.createGotoLinkEvent(link);
       }
     }
   }
@@ -65,9 +65,9 @@ var FurnitureRoomLinkHandler = class FurnitureRoomLinkHandler {
   }
   registerMessageEvents() {
     if (this._container?.connection == null) return;
-    let e = new GetGuestRoomResultEvent(this.onRoomInfo);
-    this._container.connection.addMessageEvent(e);
-    this._messageEvents.push(e);
+    let getGuestRoomResultEvent = new GetGuestRoomResultEvent(this.onRoomInfo);
+    this._container.connection.addMessageEvent(getGuestRoomResultEvent);
+    this._messageEvents.push(getGuestRoomResultEvent);
   }
   unregisterMessageEvents() {
     if (this._container?.connection != null)
@@ -88,17 +88,17 @@ var FurnitureRoomLinkHandler = class FurnitureRoomLinkHandler {
   onRoomInfo = __name((e) => {
     let t = ClassUtils.getParserAs(e, GetGuestRoomResultMessageParser);
     if (t == null) return;
-    let r = t.data;
-    if (r == null || r.flatId !== this._roomIdToEnter || this._container == null) return;
+    let data = t.data;
+    if (data == null || data.flatId !== this._roomIdToEnter || this._container == null) return;
     this._roomIdToEnter = 0;
     let a =
       this._container.localization?.getLocalization("room.link.confirmation.message") ??
       "${room.link.confirmation.message}";
     if (a.indexOf("%%room_name%%") > -1) {
-      a = a.replace("%%room_name%%", r.roomName);
+      a = a.replace("%%room_name%%", data.roomName);
     }
     if (a.indexOf("%%room_owner%%") > -1) {
-      a = a.replace("%%room_owner%%", r.ownerName);
+      a = a.replace("%%room_owner%%", data.ownerName);
     }
     this._confirmDialog =
       this._container.windowManager?.confirm(

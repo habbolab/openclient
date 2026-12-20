@@ -4,189 +4,229 @@ var NewIncomingMessages = class {
   }
   _navigator;
   _messageListeners = [];
-  constructor(e) {
-    this._navigator = e;
+  constructor(navigator) {
+    this._navigator = navigator;
     this.addMessageListeners(true);
   }
   addMessageListeners(e = false) {
-    let t = this._navigator.communication;
+    let communication = this._navigator.communication;
     if (e) {
-      t.connection.addMessageEvent(new NavigatorMetaDataEvent(this.wrapCallback(this.onNavigatorMetaData.bind(this))));
-      t.connection.addMessageEvent(
+      communication.connection.addMessageEvent(
+        new NavigatorMetaDataEvent(this.wrapCallback(this.onNavigatorMetaData.bind(this))),
+      );
+      communication.connection.addMessageEvent(
         new NavigatorLiftedRoomsEvent(this.wrapCallback(this.onNavigatorLiftedRooms.bind(this))),
       );
-      t.connection.addMessageEvent(
+      communication.connection.addMessageEvent(
         new NavigatorSearchResultBlocksEvent(this.wrapCallback(this.onNavigatorSearchResultBlocks.bind(this))),
       );
-      t.connection.addMessageEvent(
+      communication.connection.addMessageEvent(
         new NewNavigatorPreferencesEvent(this.wrapCallback(this.onNavigatorPreferences.bind(this))),
       );
-      t.connection.addMessageEvent(new NavigatorSavedSearchesEvent(this.wrapCallback(this.onSavedSearches.bind(this))));
-      t.connection.addMessageEvent(
+      communication.connection.addMessageEvent(
+        new NavigatorSavedSearchesEvent(this.wrapCallback(this.onSavedSearches.bind(this))),
+      );
+      communication.connection.addMessageEvent(
         new HabboGroupDetailsMessageEvent(this.wrapCallback(this.onGroupDetails.bind(this))),
       );
-      t.connection.addMessageEvent(
+      communication.connection.addMessageEvent(
         new NavigatorCollapsedCategoriesMessageEvent(this.wrapCallback(this.onCollapsedCategories.bind(this))),
       );
     }
     this._messageListeners.push(
-      t.addHabboConnectionMessageEvent(new OfficialRoomsEvent(this.wrapCallback(this.onOfficialRooms.bind(this)))),
+      communication.addHabboConnectionMessageEvent(
+        new OfficialRoomsEvent(this.wrapCallback(this.onOfficialRooms.bind(this))),
+      ),
     );
     this._messageListeners.push(
-      t.addHabboConnectionMessageEvent(
+      communication.addHabboConnectionMessageEvent(
         new GuestRoomSearchResultEvent(this.wrapCallback(this.onGuestRoomSearchResult.bind(this))),
       ),
     );
     this._messageListeners.push(
-      t.addHabboConnectionMessageEvent(
+      communication.addHabboConnectionMessageEvent(
         new PopularRoomTagsResultEvent(this.wrapCallback(this.onPopularRoomTagsResult.bind(this))),
       ),
     );
     this._messageListeners.push(
-      t.addHabboConnectionMessageEvent(
+      communication.addHabboConnectionMessageEvent(
         new CategoriesWithVisitorCountEvent(this.wrapCallback(this.onCategoriesWithVisitorCount.bind(this))),
       ),
     );
     this._messageListeners.push(
-      t.addHabboConnectionMessageEvent(new RoomEventEvent(this.wrapCallback(this.onRoomEventEvent.bind(this)))),
+      communication.addHabboConnectionMessageEvent(
+        new RoomEventEvent(this.wrapCallback(this.onRoomEventEvent.bind(this))),
+      ),
     );
     this._messageListeners.push(
-      t.addHabboConnectionMessageEvent(new RoomEventCancelEvent(this.wrapCallback(this.onRoomEventCancel.bind(this)))),
+      communication.addHabboConnectionMessageEvent(
+        new RoomEventCancelEvent(this.wrapCallback(this.onRoomEventCancel.bind(this))),
+      ),
     );
     this._messageListeners.push(
-      t.addHabboConnectionMessageEvent(
+      communication.addHabboConnectionMessageEvent(
         new CanCreateRoomEventEvent(this.wrapCallback(this.onCanCreateRoomEventEvent.bind(this))),
       ),
     );
     this._messageListeners.push(
-      t.addHabboConnectionMessageEvent(new RoomEntryInfoMessageEvent(this.wrapCallback(this.onRoomEnter.bind(this)))),
+      communication.addHabboConnectionMessageEvent(
+        new RoomEntryInfoMessageEvent(this.wrapCallback(this.onRoomEnter.bind(this))),
+      ),
     );
     this._messageListeners.push(
-      t.addHabboConnectionMessageEvent(new CloseConnectionMessageEvent(this.wrapCallback(this.onRoomExit.bind(this)))),
+      communication.addHabboConnectionMessageEvent(
+        new CloseConnectionMessageEvent(this.wrapCallback(this.onRoomExit.bind(this))),
+      ),
     );
     this._messageListeners.push(
-      t.addHabboConnectionMessageEvent(new FlatCreatedEvent(this.wrapCallback(this.onFlatCreated.bind(this)))),
+      communication.addHabboConnectionMessageEvent(
+        new FlatCreatedEvent(this.wrapCallback(this.onFlatCreated.bind(this))),
+      ),
     );
     this._messageListeners.push(
-      t.addHabboConnectionMessageEvent(new UserFlatCatsEvent(this.wrapCallback(this.onUserFlatCats.bind(this)))),
+      communication.addHabboConnectionMessageEvent(
+        new UserFlatCatsEvent(this.wrapCallback(this.onUserFlatCats.bind(this))),
+      ),
     );
     this._messageListeners.push(
-      t.addHabboConnectionMessageEvent(new UserEventCatsEvent(this.wrapCallback(this.onUserEventCats.bind(this)))),
+      communication.addHabboConnectionMessageEvent(
+        new UserEventCatsEvent(this.wrapCallback(this.onUserEventCats.bind(this))),
+      ),
     );
     this._messageListeners.push(
-      t.addHabboConnectionMessageEvent(
+      communication.addHabboConnectionMessageEvent(
         new RoomSettingsDataEvent(this.wrapCallback(this.onRoomSettingsData.bind(this))),
       ),
     );
     this._messageListeners.push(
-      t.addHabboConnectionMessageEvent(
+      communication.addHabboConnectionMessageEvent(
         new RoomSettingsErrorEvent(this.wrapCallback(this.onRoomSettingsError.bind(this))),
       ),
     );
     this._messageListeners.push(
-      t.addHabboConnectionMessageEvent(
+      communication.addHabboConnectionMessageEvent(
         new RoomSettingsSavedEvent(this.wrapCallback(this.onRoomSettingsSaved.bind(this))),
       ),
     );
     this._messageListeners.push(
-      t.addHabboConnectionMessageEvent(
+      communication.addHabboConnectionMessageEvent(
         new RoomSettingsSaveErrorEvent(this.wrapCallback(this.onRoomSettingsSaveError.bind(this))),
       ),
     );
     this._messageListeners.push(
-      t.addHabboConnectionMessageEvent(new RoomInfoUpdatedEvent(this.wrapCallback(this.onRoomInfoUpdated.bind(this)))),
+      communication.addHabboConnectionMessageEvent(
+        new RoomInfoUpdatedEvent(this.wrapCallback(this.onRoomInfoUpdated.bind(this))),
+      ),
     );
     this._messageListeners.push(
-      t.addHabboConnectionMessageEvent(
+      communication.addHabboConnectionMessageEvent(
         new RoomFilterSettingsMessageEvent(this.wrapCallback(this.onRoomFilterSettings.bind(this))),
       ),
     );
     this._messageListeners.push(
-      t.addHabboConnectionMessageEvent(new FavouritesEvent(this.wrapCallback(this.onFavourites.bind(this)))),
+      communication.addHabboConnectionMessageEvent(
+        new FavouritesEvent(this.wrapCallback(this.onFavourites.bind(this))),
+      ),
     );
     this._messageListeners.push(
-      t.addHabboConnectionMessageEvent(
+      communication.addHabboConnectionMessageEvent(
         new FavouriteChangedEvent(this.wrapCallback(this.onFavouriteChanged.bind(this))),
       ),
     );
     this._messageListeners.push(
-      t.addHabboConnectionMessageEvent(
+      communication.addHabboConnectionMessageEvent(
         new NavigatorSettingsEvent(this.wrapCallback(this.onNavigatorSettings.bind(this))),
       ),
     );
     this._messageListeners.push(
-      t.addHabboConnectionMessageEvent(new FlatControllersEvent(this.wrapCallback(this.onFlatControllers.bind(this)))),
+      communication.addHabboConnectionMessageEvent(
+        new FlatControllersEvent(this.wrapCallback(this.onFlatControllers.bind(this))),
+      ),
     );
     this._messageListeners.push(
-      t.addHabboConnectionMessageEvent(
+      communication.addHabboConnectionMessageEvent(
         new FlatControllerAddedEvent(this.wrapCallback(this.onFlatControllerAdded.bind(this))),
       ),
     );
     this._messageListeners.push(
-      t.addHabboConnectionMessageEvent(
+      communication.addHabboConnectionMessageEvent(
         new FlatControllerRemovedEvent(this.wrapCallback(this.onFlatControllerRemoved.bind(this))),
       ),
     );
     this._messageListeners.push(
-      t.addHabboConnectionMessageEvent(
+      communication.addHabboConnectionMessageEvent(
         new BannedUsersFromRoomEvent(this.wrapCallback(this.onBannedUsersFromRoom.bind(this))),
       ),
     );
     this._messageListeners.push(
-      t.addHabboConnectionMessageEvent(
+      communication.addHabboConnectionMessageEvent(
         new UserUnbannedFromRoomEvent(this.wrapCallback(this.onUserUnbannedFromRoom.bind(this))),
       ),
     );
     this._messageListeners.push(
-      t.addHabboConnectionMessageEvent(new NoSuchFlatEvent(this.wrapCallback(this.onNoSuchFlat.bind(this)))),
+      communication.addHabboConnectionMessageEvent(
+        new NoSuchFlatEvent(this.wrapCallback(this.onNoSuchFlat.bind(this))),
+      ),
     );
     this._messageListeners.push(
-      t.addHabboConnectionMessageEvent(new RoomRatingEvent(this.wrapCallback(this.onRoomRating.bind(this)))),
+      communication.addHabboConnectionMessageEvent(
+        new RoomRatingEvent(this.wrapCallback(this.onRoomRating.bind(this))),
+      ),
     );
     this._messageListeners.push(
-      t.addHabboConnectionMessageEvent(new DoorbellMessageEvent(this.wrapCallback(this.onDoorbell.bind(this)))),
+      communication.addHabboConnectionMessageEvent(
+        new DoorbellMessageEvent(this.wrapCallback(this.onDoorbell.bind(this))),
+      ),
     );
     this._messageListeners.push(
-      t.addHabboConnectionMessageEvent(new FlatAccessibleMessageEvent(this.wrapCallback(this.onDoorOpened.bind(this)))),
+      communication.addHabboConnectionMessageEvent(
+        new FlatAccessibleMessageEvent(this.wrapCallback(this.onDoorOpened.bind(this))),
+      ),
     );
     this._messageListeners.push(
-      t.addHabboConnectionMessageEvent(
+      communication.addHabboConnectionMessageEvent(
         new FlatAccessDeniedMessageEvent(this.wrapCallback(this.onFlatAccessDenied.bind(this))),
       ),
     );
     this._messageListeners.push(
-      t.addHabboConnectionMessageEvent(new CantConnectMessageEvent(this.wrapCallback(this.onCantConnect.bind(this)))),
+      communication.addHabboConnectionMessageEvent(
+        new CantConnectMessageEvent(this.wrapCallback(this.onCantConnect.bind(this))),
+      ),
     );
     this._messageListeners.push(
-      t.addHabboConnectionMessageEvent(
+      communication.addHabboConnectionMessageEvent(
         new FriendListUpdateEvent(this.wrapCallback(this.onFriendListUpdate.bind(this))),
       ),
     );
     this._messageListeners.push(
-      t.addHabboConnectionMessageEvent(
+      communication.addHabboConnectionMessageEvent(
         new FriendListFragmentMessageEvent(this.wrapCallback(this.onFriendsListFragment.bind(this))),
       ),
     );
     this._messageListeners.push(
-      t.addHabboConnectionMessageEvent(
+      communication.addHabboConnectionMessageEvent(
         new CompetitionRoomsDataMessageEvent(this.wrapCallback(this.onCompetitionData.bind(this))),
       ),
     );
     this._messageListeners.push(
-      t.addHabboConnectionMessageEvent(
+      communication.addHabboConnectionMessageEvent(
         new NoOwnedRoomsAlertMessageEvent(this.wrapCallback(this.onNoOwnedRoomsAlert.bind(this))),
       ),
     );
     this._messageListeners.push(
-      t.addHabboConnectionMessageEvent(new MuteAllInRoomEvent(this.wrapCallback(this.onMuteAllEvent.bind(this)))),
+      communication.addHabboConnectionMessageEvent(
+        new MuteAllInRoomEvent(this.wrapCallback(this.onMuteAllEvent.bind(this))),
+      ),
     );
     this._messageListeners.push(
-      t.addHabboConnectionMessageEvent(new GetGuestRoomResultEvent(this.wrapCallback(this.onRoomInfo.bind(this)))),
+      communication.addHabboConnectionMessageEvent(
+        new GetGuestRoomResultEvent(this.wrapCallback(this.onRoomInfo.bind(this))),
+      ),
     );
   }
   removeLegacyMessageListeners() {
-    let e = this._navigator.communication;
-    for (let t of this._messageListeners) e.removeHabboConnectionMessageEvent(t);
+    let communication = this._navigator.communication;
+    for (let t of this._messageListeners) communication.removeHabboConnectionMessageEvent(t);
     this._messageListeners = [];
   }
   get data() {
@@ -195,48 +235,48 @@ var NewIncomingMessages = class {
   get legacyNavigator() {
     return this._navigator.legacyNavigator;
   }
-  onNavigatorMetaData(e) {
-    this._navigator.initialize(e.getParser());
+  onNavigatorMetaData(navigatorMetaDataEvent) {
+    this._navigator.initialize(navigatorMetaDataEvent.getParser());
   }
-  onNavigatorSearchResultBlocks(e) {
-    let t = e.getParser().searchResult;
-    if (t != null) {
-      this._navigator.onSearchResult(new SearchResultContainer(t));
+  onNavigatorSearchResultBlocks(navigatorSearchResultBlocksEvent) {
+    let searchResult = navigatorSearchResultBlocksEvent.getParser().searchResult;
+    if (searchResult != null) {
+      this._navigator.onSearchResult(new SearchResultContainer(searchResult));
     }
   }
-  onNavigatorLiftedRooms(e) {
-    this._navigator.onLiftedRooms(e.getParser());
+  onNavigatorLiftedRooms(navigatorLiftedRoomsEvent) {
+    this._navigator.onLiftedRooms(navigatorLiftedRoomsEvent.getParser());
   }
-  onNavigatorPreferences(e) {
-    this._navigator.onPreferences(e.getParser());
+  onNavigatorPreferences(newNavigatorPreferencesEvent) {
+    this._navigator.onPreferences(newNavigatorPreferencesEvent.getParser());
   }
-  onSavedSearches(e) {
-    this._navigator.onSavedSearches(e.getParser());
+  onSavedSearches(navigatorSavedSearchesEvent) {
+    this._navigator.onSavedSearches(navigatorSavedSearchesEvent.getParser());
   }
-  onGroupDetails(e) {
-    this._navigator.onGroupDetails(e.data);
+  onGroupDetails(groupDetailsMessageEvent) {
+    this._navigator.onGroupDetails(groupDetailsMessageEvent.data);
   }
-  onCollapsedCategories(e) {
-    this._navigator.onCollapsedCategories(e.getParser().collapsedCategories);
+  onCollapsedCategories(navigatorCollapsedCategoriesMessageEvent) {
+    this._navigator.onCollapsedCategories(navigatorCollapsedCategoriesMessageEvent.getParser().collapsedCategories);
   }
-  onMuteAllEvent(e) {
-    let t = ClassUtils.getParserAs(e, MuteAllInRoomParser);
+  onMuteAllEvent(messageEvent) {
+    let t = ClassUtils.getParserAs(messageEvent, MuteAllInRoomParser);
     if (t == null) return;
-    let r = this._navigator.data.enteredGuestRoom;
-    if (r != null) {
-      r.allInRoomMuted = t.allMuted;
-      this.legacyNavigator.roomInfoViewCtrl?.refreshButtons(r);
+    let enteredGuestRoom = this._navigator.data.enteredGuestRoom;
+    if (enteredGuestRoom != null) {
+      enteredGuestRoom.allInRoomMuted = t.allMuted;
+      this.legacyNavigator.roomInfoViewCtrl?.refreshButtons(enteredGuestRoom);
     }
   }
-  onNoSuchFlat(e) {}
-  onCategoriesWithVisitorCount(e) {
-    let t = ClassUtils.getParserAs(e, CategoriesWithVisitorCountParser);
+  onNoSuchFlat(messageEvent) {}
+  onCategoriesWithVisitorCount(event) {
+    let t = ClassUtils.getParserAs(event, CategoriesWithVisitorCountParser);
     if (t != null && t.data != null) {
       this.data.categoriesWithVisitorData = t.data;
     }
   }
-  onOfficialRooms(e) {
-    let t = ClassUtils.getParserAs(e, OfficialRoomsMessageParser);
+  onOfficialRooms(messageEvent) {
+    let t = ClassUtils.getParserAs(messageEvent, OfficialRoomsMessageParser);
     if (t != null) {
       if (t.data != null) {
         this.data.officialRooms = t.data;
@@ -245,31 +285,31 @@ var NewIncomingMessages = class {
       this.data.promotedRooms = t.promotedRooms;
     }
   }
-  onGuestRoomSearchResult(e) {
-    let t = ClassUtils.getParserAs(e, GuestRoomSearchResultMessageParser);
+  onGuestRoomSearchResult(messageEvent) {
+    let t = ClassUtils.getParserAs(messageEvent, GuestRoomSearchResultMessageParser);
     if (t == null) return;
-    let r = t.data;
-    this.data.guestRoomSearchResults = r;
+    let data = t.data;
+    this.data.guestRoomSearchResults = data;
   }
-  onPopularRoomTagsResult(e) {
-    let t = ClassUtils.getParserAs(e, PopularRoomTagsResultMessageParser);
+  onPopularRoomTagsResult(messageEvent) {
+    let t = ClassUtils.getParserAs(messageEvent, PopularRoomTagsResultMessageParser);
     if (t == null) return;
-    let r = t.data;
-    this.data.popularTags = r;
+    let data = t.data;
+    this.data.popularTags = data;
   }
-  onRoomEventEvent(e) {
-    let t = ClassUtils.getParserAs(e, RoomEventMessageParser);
+  onRoomEventEvent(messageEvent) {
+    let t = ClassUtils.getParserAs(messageEvent, RoomEventMessageParser);
     if (t != null) {
       this.data.roomEventData = t.data != null && t.data.ownerAvatarId > 0 ? t.data : null;
       this.legacyNavigator.roomEventInfoCtrl.refresh();
     }
   }
-  onRoomEventCancel(e) {
+  onRoomEventCancel(messageEvent) {
     this.data.roomEventData = null;
     this.legacyNavigator.roomEventInfoCtrl.refresh();
   }
-  onCanCreateRoomEventEvent(e) {
-    let t = ClassUtils.getParserAs(e, CanCreateRoomEventMessageParser);
+  onCanCreateRoomEventEvent(messageEvent) {
+    let t = ClassUtils.getParserAs(messageEvent, CanCreateRoomEventMessageParser);
     if (t == null) return;
     if (t.canCreateEvent) {
       this.legacyNavigator.roomEventViewCtrl.show();
@@ -281,14 +321,14 @@ var NewIncomingMessages = class {
       `\${navigator.cannotcreateevent.error.${t.errorCode}}`,
     ).show();
   }
-  onRoomInfo(e) {
-    let t = ClassUtils.getParserAs(e, GetGuestRoomResultMessageParser);
+  onRoomInfo(getGuestRoomResultEvent) {
+    let t = ClassUtils.getParserAs(getGuestRoomResultEvent, GetGuestRoomResultMessageParser);
     if (t != null && !t.enterRoom && !t.roomForward && t.data != null) {
       this._navigator.onRoomInfo(t.data);
     }
   }
-  onFlatCreated(e) {
-    let t = ClassUtils.getParserAs(e, FlatCreatedMessageParser);
+  onFlatCreated(messageEvent) {
+    let t = ClassUtils.getParserAs(messageEvent, FlatCreatedMessageParser);
     if (t != null) {
       ErrorReportStorage.addDebugData("IncomingEvent", `Flat created: ${t.flatId}, ${t.flatName}`);
       this.data.createdFlatId = t.flatId;
@@ -297,11 +337,11 @@ var NewIncomingMessages = class {
       this.legacyNavigator.closeNavigator();
     }
   }
-  onRoomEnter(e) {
+  onRoomEnter(event) {
     this.legacyNavigator.roomInfoViewCtrl.close();
     this.legacyNavigator.roomSettingsCtrl.close();
   }
-  onRoomExit(e) {
+  onRoomExit(messageEvent) {
     this.data.onRoomExit();
     this.legacyNavigator.roomInfoViewCtrl.close();
     this.legacyNavigator.roomEventInfoCtrl.close();
@@ -312,69 +352,69 @@ var NewIncomingMessages = class {
       HabboWebTools.openNews();
     }
   }
-  onUserFlatCats(e) {
-    let t = ClassUtils.getParserAs(e, UserFlatCatsMessageParser);
+  onUserFlatCats(messageEvent) {
+    let t = ClassUtils.getParserAs(messageEvent, UserFlatCatsMessageParser);
     if (t == null) return;
     this._navigator.data.categories = t.nodes ?? [];
     this.legacyNavigator.tabs.getTab(Tabs.TAB_ROOMS)?.tabPageDecorator?.prepareRoomCategories();
   }
-  onUserEventCats(e) {
-    let t = ClassUtils.getParserAs(e, UserEventCatsMessageParser);
+  onUserEventCats(messageEvent) {
+    let t = ClassUtils.getParserAs(messageEvent, UserEventCatsMessageParser);
     if (t != null) {
       this._navigator.data.eventCategories = t.eventCategories ?? [];
     }
   }
-  onRoomSettingsData(e) {
+  onRoomSettingsData(messageEvent) {
     try {
-      let t = ClassUtils.getParserAs(e, RoomSettingsDataMessageParser);
+      let t = ClassUtils.getParserAs(messageEvent, RoomSettingsDataMessageParser);
       if (t == null) return;
       if (t.data != null) {
         this.legacyNavigator.roomSettingsCtrl.onRoomSettings(t.data);
       }
     } catch {}
   }
-  onRoomFilterSettings(e) {
-    let t = ClassUtils.getParserAs(e, RoomFilterSettingsMessageParser);
+  onRoomFilterSettings(messageEvent) {
+    let t = ClassUtils.getParserAs(messageEvent, RoomFilterSettingsMessageParser);
     if (t != null) {
       this.legacyNavigator.roomFilterCtrl.onRoomFilterSettings(t.badWords);
     }
   }
-  onRoomSettingsError(e) {}
-  onRoomSettingsSaved(e) {
-    let t = ClassUtils.getParserAs(e, RoomSettingsSavedMessageParser);
+  onRoomSettingsError(messageEvent) {}
+  onRoomSettingsSaved(messageEvent) {
+    let t = ClassUtils.getParserAs(messageEvent, RoomSettingsSavedMessageParser);
     if (t != null) {
       ErrorReportStorage.addDebugData("IncomingEvent", `Room settings saved: ${t.roomId}`);
       this.legacyNavigator.mainViewCtrl.reloadRoomList(Tabs.SEARCHTYPE_MY_ROOMS);
     }
   }
-  onRoomSettingsSaveError(e) {
-    let t = ClassUtils.getParserAs(e, RoomSettingsSaveErrorMessageParser);
+  onRoomSettingsSaveError(messageEvent) {
+    let t = ClassUtils.getParserAs(messageEvent, RoomSettingsSaveErrorMessageParser);
     if (t != null) {
       this.legacyNavigator.roomSettingsCtrl.onRoomSettingsSaveError(t.roomId, t.errorCode, t.info);
     }
   }
-  onRoomInfoUpdated(e) {
-    let t = ClassUtils.getParserAs(e, RoomInfoUpdatedMessageParser);
+  onRoomInfoUpdated(messageEvent) {
+    let t = ClassUtils.getParserAs(messageEvent, RoomInfoUpdatedMessageParser);
     if (t != null) {
       this.legacyNavigator.send(new GetGuestRoomMessageComposer(t.flatId, false, false));
     }
   }
-  onFavourites(e) {
-    let t = ClassUtils.getParserAs(e, FavouritesMessageParser);
+  onFavourites(messageEvent) {
+    let t = ClassUtils.getParserAs(messageEvent, FavouritesMessageParser);
     if (t != null) {
       this._navigator.data.onFavourites(t);
     }
   }
-  onFavouriteChanged(e) {
-    let t = ClassUtils.getParserAs(e, FavouriteChangedMessageParser);
+  onFavouriteChanged(messageEvent) {
+    let t = ClassUtils.getParserAs(messageEvent, FavouriteChangedMessageParser);
     if (t != null) {
       this.data.favouriteChanged(t.flatId, t.added);
       this.legacyNavigator.roomInfoViewCtrl.reload();
       this.legacyNavigator.mainViewCtrl.refresh();
     }
   }
-  onNavigatorSettings(e) {
-    let t = ClassUtils.getParserAs(e, NavigatorSettingsMessageParser);
+  onNavigatorSettings(messageEvent) {
+    let t = ClassUtils.getParserAs(messageEvent, NavigatorSettingsMessageParser);
     if (t != null) {
       this.data.homeRoomId = t.homeRoomId;
       this.data.settingsReceived = true;
@@ -382,79 +422,79 @@ var NewIncomingMessages = class {
       this.legacyNavigator.roomInfoViewCtrl.reload();
     }
   }
-  onFlatControllers(e) {
-    let t = ClassUtils.getParserAs(e, FlatControllersMessageParser);
+  onFlatControllers(messageEvent) {
+    let t = ClassUtils.getParserAs(messageEvent, FlatControllersMessageParser);
     if (t != null) {
       this.legacyNavigator.roomSettingsCtrl.onFlatControllers(t.roomId, t.controllers);
     }
   }
-  onFlatControllerAdded(e) {
-    let t = ClassUtils.getParserAs(e, FlatControllerAddedMessageParser);
+  onFlatControllerAdded(messageEvent) {
+    let t = ClassUtils.getParserAs(messageEvent, FlatControllerAddedMessageParser);
     if (t != null && t.data != null) {
       this.legacyNavigator.roomSettingsCtrl.onFlatControllerAdded(t.flatId, t.data);
     }
   }
-  onFlatControllerRemoved(e) {
-    let t = ClassUtils.getParserAs(e, FlatControllerRemovedMessageParser);
+  onFlatControllerRemoved(messageEvent) {
+    let t = ClassUtils.getParserAs(messageEvent, FlatControllerRemovedMessageParser);
     if (t != null) {
       this.legacyNavigator.roomSettingsCtrl.onFlatControllerRemoved(t.flatId, t.userId);
     }
   }
-  onBannedUsersFromRoom(e) {
-    let t = ClassUtils.getParserAs(e, BannedUsersFromRoomParser);
+  onBannedUsersFromRoom(messageEvent) {
+    let t = ClassUtils.getParserAs(messageEvent, BannedUsersFromRoomParser);
     if (t != null) {
       this.legacyNavigator.roomSettingsCtrl.onBannedUsersFromRoom(t.roomId, t.bannedUsers);
     }
   }
-  onUserUnbannedFromRoom(e) {
-    let t = ClassUtils.getParserAs(e, UserUnbannedFromRoomParser);
+  onUserUnbannedFromRoom(messageEvent) {
+    let t = ClassUtils.getParserAs(messageEvent, UserUnbannedFromRoomParser);
     if (t != null) {
       this.legacyNavigator.roomSettingsCtrl.onUserUnbannedFromRoom(t.roomId, t.userId);
     }
   }
-  onDoorbell(e) {
-    if (e.userName === "") {
+  onDoorbell(messageEvent) {
+    if (messageEvent.userName === "") {
       this.legacyNavigator.doorbell.showWaiting();
     }
   }
-  onDoorOpened(e) {
-    let t = ClassUtils.getParserAs(e, FlatAccessibleMessageParser);
+  onDoorOpened(messageEvent) {
+    let t = ClassUtils.getParserAs(messageEvent, FlatAccessibleMessageParser);
     if (t != null && (t.userName == null || t.userName.length === 0)) {
       this.legacyNavigator.doorbell.hide();
     }
   }
-  onRoomRating(e) {
-    let t = ClassUtils.getParserAs(e, RoomRatingMessageParser);
+  onRoomRating(messageEvent) {
+    let t = ClassUtils.getParserAs(messageEvent, RoomRatingMessageParser);
     if (t != null) {
       this.data.currentRoomRating = t.rating;
       this.data.canRate = t.canRate;
       this.legacyNavigator.roomInfoViewCtrl.reload();
     }
   }
-  onFlatAccessDenied(e) {
-    let t = ClassUtils.getParserAs(e, FlatAccessDeniedMessageParser);
+  onFlatAccessDenied(messageEvent) {
+    let t = ClassUtils.getParserAs(messageEvent, FlatAccessDeniedMessageParser);
     if (t != null && (t.userName == null || t.userName === "")) {
       this.legacyNavigator.doorbell.showNoAnswer();
     }
   }
-  onFriendsListFragment(e) {
-    this.data.friendList.onFriendsListFragment(e);
+  onFriendsListFragment(messageEvent) {
+    this.data.friendList.onFriendsListFragment(messageEvent);
   }
-  onFriendListUpdate(e) {
-    this.data.friendList.onFriendListUpdate(e);
+  onFriendListUpdate(messageEvent) {
+    this.data.friendList.onFriendListUpdate(messageEvent);
     this.legacyNavigator.roomSettingsCtrl.onFriendListUpdate();
   }
-  onCompetitionData(e) {
-    let t = e.getParser().data;
-    if (t != null) {
-      this.data.competitionRoomsData = t;
+  onCompetitionData(competitionRoomsDataMessageEvent) {
+    let data = competitionRoomsDataMessageEvent.getParser().data;
+    if (data != null) {
+      this.data.competitionRoomsData = data;
     }
   }
-  onNoOwnedRoomsAlert(e) {
+  onNoOwnedRoomsAlert(noOwnedRoomsAlertMessageEvent) {
     this.legacyNavigator.startRoomCreation();
   }
-  onCantConnect(e) {
-    let t = ClassUtils.getParserAs(e, CantConnectMessageParser);
+  onCantConnect(messageEvent) {
+    let t = ClassUtils.getParserAs(messageEvent, CantConnectMessageParser);
     if (t == null) return;
     let r;
     switch (t.reason) {
@@ -492,11 +532,11 @@ var NewIncomingMessages = class {
     }
     r.show();
     this.legacyNavigator.send(new QuitMessageComposer());
-    let a = new HabboToolbarEvent(HabboToolbarEvent.TOOLBAR_CLICK);
-    a.iconId = HabboToolbarIconEnum.RECEPTION;
-    let o = this.legacyNavigator.toolbar?.events;
-    if (o?.dispatchEvent != null) {
-      o.dispatchEvent(a);
+    let habboToolbarEvent = new HabboToolbarEvent(HabboToolbarEvent.TOOLBAR_CLICK);
+    habboToolbarEvent.iconId = HabboToolbarIconEnum.RECEPTION;
+    let events = this.legacyNavigator.toolbar?.events;
+    if (events?.dispatchEvent != null) {
+      events.dispatchEvent(habboToolbarEvent);
     }
   }
   wrapCallback(e) {

@@ -1,9 +1,9 @@
 var RoomSessionQueueEvent = class RoomSessionQueueEvent extends RoomSessionEvent {
-  constructor(t, r, a, s = false, o = false, d = false) {
-    super(RoomSessionQueueEvent.QUEUE_STATUS, t, o, d);
-    this._name = r;
-    this._target = a;
-    this._isActive = s;
+  constructor(roomSession, name, target, isActive = false, o = false, d = false) {
+    super(RoomSessionQueueEvent.QUEUE_STATUS, roomSession, o, d);
+    this._name = name;
+    this._target = target;
+    this._isActive = isActive;
   }
   static {
     __name(this, "RoomSessionQueueEvent");

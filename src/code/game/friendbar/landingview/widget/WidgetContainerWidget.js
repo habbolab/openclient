@@ -1,6 +1,6 @@
 var WidgetContainerWidget = class WidgetContainerWidget {
-  constructor(e) {
-    this._landingView = e;
+  constructor(landingView) {
+    this._landingView = landingView;
   }
   static {
     __name(this, "WidgetContainerWidget");
@@ -11,8 +11,8 @@ var WidgetContainerWidget = class WidgetContainerWidget {
   _slot = 0;
   _schedulingStr = "";
   _widgetContainer = null;
-  set slot(e) {
-    this._slot = e;
+  set slot(slot) {
+    this._slot = slot;
   }
   get container() {
     return this._container;
@@ -38,8 +38,8 @@ var WidgetContainerWidget = class WidgetContainerWidget {
     this._landingView?.send(new GetCurrentTimingCodeMessageComposer(this._schedulingStr));
   }
   static hideChildren(e) {
-    for (let t = 0; t < e.numChildren; t++) {
-      let r = e.getChildAt(t);
+    for (let i = 0; i < e.numChildren; i++) {
+      let r = e.getChildAt(i);
       if (r != null) {
         r.visible = false;
       }
@@ -60,21 +60,21 @@ var WidgetContainerWidget = class WidgetContainerWidget {
   }
   createWidgetContainer(e) {
     if (this._landingView == null || this._container == null) return null;
-    let t = this._landingView.getProperty(`landing.view.${e}.widget`);
-    let r = LandingViewWidgetType.getWidgetForType(t, this._landingView);
-    if (r == null) return null;
-    if ("slot" in r) {
-      r.slot = this._slot;
+    let property = this._landingView.getProperty(`landing.view.${e}.widget`);
+    let widgetForType = LandingViewWidgetType.getWidgetForType(property, this._landingView);
+    if (widgetForType == null) return null;
+    if ("slot" in widgetForType) {
+      widgetForType.slot = this._slot;
     }
-    if ("configurationCode" in r) {
-      r.configurationCode = e;
+    if ("configurationCode" in widgetForType) {
+      widgetForType.configurationCode = e;
     }
-    let a = new WidgetContainer(r, null, this._commonWidgetSettings, this._container);
-    this._widgets.set(e, a);
-    return a;
+    let widgetContainer = new WidgetContainer(widgetForType, null, this._commonWidgetSettings, this._container);
+    this._widgets.set(e, widgetContainer);
+    return widgetContainer;
   }
-  onTimingCode(e) {
-    let t = ClassUtils.getParserAs(e, CurrentTimingCodeMessageParser);
+  onTimingCode(currentTimingCodeMessageEvent) {
+    let t = ClassUtils.getParserAs(currentTimingCodeMessageEvent, CurrentTimingCodeMessageParser);
     if (t != null && t?.schedulingStr === this._schedulingStr && !this.disposed) {
       this.switchCurrentWidget(t.code);
       this.refreshContent();

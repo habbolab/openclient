@@ -10,10 +10,10 @@ var StaticAnimatedBackgroundObject = class extends BackgroundObject {
   _currentY;
   _resetObjectIds;
   _animationStartTime = 0;
-  constructor(e, t, r, a, s) {
-    super(e, t, r, a, s);
+  constructor(e, t, eventDispatcher, landingView, s) {
+    super(e, t, eventDispatcher, landingView, s);
     let o = s.split(";");
-    this._imageBaseUri = `${a.getProperty("image.library.url")}reception/${o[0] ?? ""}`;
+    this._imageBaseUri = `${landingView.getProperty("image.library.url")}reception/${o[0] ?? ""}`;
     this._frameCount = Number(o[2] ?? 0);
     this._fps = Number(o[3] ?? 1);
     this._currentX = Number(o[4] ?? 0);
@@ -30,8 +30,8 @@ var StaticAnimatedBackgroundObject = class extends BackgroundObject {
     super.dispose();
   }
   update(e) {
-    let t = this.sprite;
-    if (t == null || this._fps <= 0 || this._frameCount <= 0) return;
+    let sprite = this.sprite;
+    if (sprite == null || this._fps <= 0 || this._frameCount <= 0) return;
     let r = 1e3 / this._fps;
     let a = this._elapsedTime - this._animationStartTime;
     let s = this._frameCount - 1;
@@ -42,7 +42,7 @@ var StaticAnimatedBackgroundObject = class extends BackgroundObject {
     } else {
       s = Math.trunc(this._elapsedTime / r) % this._frameCount;
     }
-    t.assetUri = `${this._imageBaseUri}${s + 1}.png`;
+    sprite.assetUri = `${this._imageBaseUri}${s + 1}.png`;
     this._elapsedTime += e;
   }
   onPathResetEvent = __name((e) => {

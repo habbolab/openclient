@@ -1,8 +1,8 @@
 var BadgeLeaderboardEntryView = class {
-  constructor(e, t = true, r = "rank_number") {
-    this._window = e;
-    this._disposeWindow = t;
-    this._rankTextName = r;
+  constructor(window, disposeWindow = true, rankTextName = "rank_number") {
+    this._window = window;
+    this._disposeWindow = disposeWindow;
+    this._rankTextName = rankTextName;
   }
   static {
     __name(this, "BadgeLeaderboardEntryView");

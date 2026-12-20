@@ -118,35 +118,35 @@ var InfoStandPetData = class {
   get hasBreedingPermission() {
     return this._hasBreedingPermission;
   }
-  setData(e) {
-    this._name = e.name;
-    this._petId = e.id;
-    this._type = e.petType;
-    this._race = e.petRace;
-    this._image = e.image;
-    this._isOwnPet = e.isOwnPet;
-    this._canRevive = e.canRevive;
-    this._ownerId = e.ownerId;
-    this._ownerName = e.ownerName;
-    this._canRemovePet = e.canRemovePet;
-    this._level = e.level;
-    this._levelMax = e.levelMax;
-    this._experience = e.experience;
-    this._experienceMax = e.experienceMax;
-    this._energy = e.energy;
-    this._energyMax = e.energyMax;
-    this._nutrition = e.nutrition;
-    this._nutritionMax = e.nutritionMax;
-    this._petRespect = e.petRespect;
-    this._roomIndex = e.roomIndex;
-    this._age = e.age;
-    this._breedId = e.breedId;
-    this._skillTresholds = e.skillTresholds;
-    this._accessRights = e.accessRights;
-    this._maxWellBeingSeconds = e.maxWellBeingSeconds;
-    this._remainingWellBeingSeconds = e.remainingWellBeingSeconds;
-    this._remainingGrowingSeconds = e.remainingGrowingSeconds;
-    this._rarityLevel = e.rarityLevel;
-    this._hasBreedingPermission = e.hasBreedingPermission;
+  setData(roomWidgetPetInfoUpdateEvent) {
+    this._name = roomWidgetPetInfoUpdateEvent.name;
+    this._petId = roomWidgetPetInfoUpdateEvent.id;
+    this._type = roomWidgetPetInfoUpdateEvent.petType;
+    this._race = roomWidgetPetInfoUpdateEvent.petRace;
+    this._image = roomWidgetPetInfoUpdateEvent.image;
+    this._isOwnPet = roomWidgetPetInfoUpdateEvent.isOwnPet;
+    this._canRevive = roomWidgetPetInfoUpdateEvent.canRevive;
+    this._ownerId = roomWidgetPetInfoUpdateEvent.ownerId;
+    this._ownerName = roomWidgetPetInfoUpdateEvent.ownerName;
+    this._canRemovePet = roomWidgetPetInfoUpdateEvent.canRemovePet;
+    this._level = roomWidgetPetInfoUpdateEvent.level;
+    this._levelMax = roomWidgetPetInfoUpdateEvent.levelMax;
+    this._experience = roomWidgetPetInfoUpdateEvent.experience;
+    this._experienceMax = roomWidgetPetInfoUpdateEvent.experienceMax;
+    this._energy = roomWidgetPetInfoUpdateEvent.energy;
+    this._energyMax = roomWidgetPetInfoUpdateEvent.energyMax;
+    this._nutrition = roomWidgetPetInfoUpdateEvent.nutrition;
+    this._nutritionMax = roomWidgetPetInfoUpdateEvent.nutritionMax;
+    this._petRespect = roomWidgetPetInfoUpdateEvent.petRespect;
+    this._roomIndex = roomWidgetPetInfoUpdateEvent.roomIndex;
+    this._age = roomWidgetPetInfoUpdateEvent.age;
+    this._breedId = roomWidgetPetInfoUpdateEvent.breedId;
+    this._skillTresholds = roomWidgetPetInfoUpdateEvent.skillTresholds;
+    this._accessRights = roomWidgetPetInfoUpdateEvent.accessRights;
+    this._maxWellBeingSeconds = roomWidgetPetInfoUpdateEvent.maxWellBeingSeconds;
+    this._remainingWellBeingSeconds = roomWidgetPetInfoUpdateEvent.remainingWellBeingSeconds;
+    this._remainingGrowingSeconds = roomWidgetPetInfoUpdateEvent.remainingGrowingSeconds;
+    this._rarityLevel = roomWidgetPetInfoUpdateEvent.rarityLevel;
+    this._hasBreedingPermission = roomWidgetPetInfoUpdateEvent.hasBreedingPermission;
   }
 };

@@ -1,19 +1,19 @@
 var CreditTradingItem = class CreditTradingItem extends GroupItem {
-  constructor(t, r, a, s) {
+  constructor(furniModel, assets, roomEngine, creditValue) {
     super(
-      t,
+      furniModel,
       0,
       FurniCategory.CREDIT_FURNI,
-      a,
+      roomEngine,
       false,
       new LegacyStuffData(),
       Number.NaN,
-      CreditTradingItem.getCreditItemIcon(r),
+      CreditTradingItem.getCreditItemIcon(assets),
       false,
       "center",
     );
-    this._assets = r;
-    this._creditValue = s;
+    this._assets = assets;
+    this._creditValue = creditValue;
   }
   static {
     __name(this, "CreditTradingItem");

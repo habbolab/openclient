@@ -8,12 +8,12 @@ var JumpBy = class extends Interval {
   _deltaY;
   _height;
   _numJumps;
-  constructor(e, t, r, a, s, o) {
-    super(e, t);
-    this._deltaX = r;
-    this._deltaY = a;
+  constructor(windowModel, t, deltaX, deltaY, s, numJumps) {
+    super(windowModel, t);
+    this._deltaX = deltaX;
+    this._deltaY = deltaY;
     this._height = -s;
-    this._numJumps = o;
+    this._numJumps = numJumps;
   }
   start() {
     super.start();

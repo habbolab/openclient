@@ -5,7 +5,7 @@ var InfoFeedEnableMessageEvent = class extends CoreMessageEvent {
   get enabled() {
     return this._parser.enabled;
   }
-  constructor(e) {
-    super(e, InfoFeedEnableMessageParser);
+  constructor(callback) {
+    super(callback, InfoFeedEnableMessageParser);
   }
 };

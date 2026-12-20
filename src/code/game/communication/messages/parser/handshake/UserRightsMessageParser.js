@@ -8,10 +8,10 @@ var UserRightsMessageParser = class {
   flush() {
     return true;
   }
-  parse(e) {
-    this._clubLevel = e.readInteger();
-    this._securityLevel = e.readInteger();
-    this._isAmbassador = e.readBoolean();
+  parse(wrapper) {
+    this._clubLevel = wrapper.readInteger();
+    this._securityLevel = wrapper.readInteger();
+    this._isAmbassador = wrapper.readBoolean();
     return true;
   }
   get clubLevel() {

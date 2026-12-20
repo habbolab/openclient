@@ -6,9 +6,9 @@ var DetailsWindowCtrl = class {
   _window = null;
   _groupDetailsCtrl;
   _groupId = 0;
-  constructor(e) {
-    this._manager = e;
-    this._groupDetailsCtrl = new GroupDetailsCtrl(e, true);
+  constructor(manager) {
+    this._manager = manager;
+    this._groupDetailsCtrl = new GroupDetailsCtrl(manager, true);
   }
   dispose() {
     this._manager = null;
@@ -23,19 +23,22 @@ var DetailsWindowCtrl = class {
   isDisplayingGroup(e) {
     return this._window != null && this._window.visible && e === this._groupId;
   }
-  onGroupDetails(e) {
-    if ((this._window != null && this._window.visible && e.groupId === this._groupId) || e.openDetails) {
-      this._groupId = e.groupId;
+  onGroupDetails(groupDetailsData) {
+    if (
+      (this._window != null && this._window.visible && groupDetailsData.groupId === this._groupId) ||
+      groupDetailsData.openDetails
+    ) {
+      this._groupId = groupDetailsData.groupId;
       let t = this._window == null;
       this.prepareWindow();
-      let r = this._window?.findChildByName("group_cont");
-      if (r == null) return;
-      this._groupDetailsCtrl?.onGroupDetails(r, e);
+      let childByName = this._window?.findChildByName("group_cont");
+      if (childByName == null) return;
+      this._groupDetailsCtrl?.onGroupDetails(childByName, groupDetailsData);
       this._window?.resizeToFitContent();
       if (t) {
         this._window?.center();
       }
-      if (e.openDetails && this._window != null) {
+      if (groupDetailsData.openDetails && this._window != null) {
         this._window.visible = true;
         this._window.activate();
       }
@@ -50,8 +53,8 @@ var DetailsWindowCtrl = class {
       this._window.visible = false;
     }
   }
-  onGroupDeactivated(e) {
-    if (this._groupId === e) {
+  onGroupDeactivated(event) {
+    if (this._groupId === event) {
       this.close();
     }
   }

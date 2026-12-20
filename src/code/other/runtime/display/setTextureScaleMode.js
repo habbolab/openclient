@@ -1,12 +1,12 @@
 function setTextureScaleMode(i, e) {
-  let t = i?.source;
-  if (t == null) return;
-  let r = t.scaleMode !== e || (t.style != null && t.style.scaleMode !== e);
-  t.scaleMode = e;
-  if (t.style != null) {
-    t.style.scaleMode = e;
+  let source = i?.source;
+  if (source == null) return;
+  let r = source.scaleMode !== e || (source.style != null && source.style.scaleMode !== e);
+  source.scaleMode = e;
+  if (source.style != null) {
+    source.style.scaleMode = e;
     if (r) {
-      t.style.update?.();
+      source.style.update?.();
     }
   }
 }

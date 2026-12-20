@@ -1,8 +1,8 @@
 var RoomObjectGroupBadgeUpdateMessage = class extends RoomObjectUpdateMessage {
-  constructor(t, r) {
+  constructor(badgeId, assetName) {
     super(null, null);
-    this._badgeId = t;
-    this._assetName = r;
+    this._badgeId = badgeId;
+    this._assetName = assetName;
   }
   static {
     __name(this, "RoomObjectGroupBadgeUpdateMessage");

@@ -7,14 +7,14 @@ var UnseenItemsParser = class {
     this._items = null;
     return true;
   }
-  parse(e) {
+  parse(wrapper) {
     this._items = new HabboMap();
-    let t = e.readInteger();
-    for (let r = 0; r < t; r++) {
-      let a = e.readInteger();
+    let count = wrapper.readInteger();
+    for (let i = 0; i < count; i++) {
+      let a = wrapper.readInteger();
       let s = [];
-      let o = e.readInteger();
-      for (let d = 0; d < o; d++) s.push(e.readInteger());
+      let count = wrapper.readInteger();
+      for (let j = 0; j < count; j++) s.push(wrapper.readInteger());
       this._items.add(a, s);
     }
     return true;

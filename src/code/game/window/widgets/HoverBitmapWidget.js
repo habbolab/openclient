@@ -1,9 +1,9 @@
 var HoverBitmapWidget = class HoverBitmapWidget {
-  constructor(e, t) {
-    this._widgetWindow = e;
-    this._windowManager = t;
-    let r = this._windowManager?.assets.getAssetByName("hover_bitmap_xml")?.content;
-    this._bitmap_ = r != null && this._windowManager != null ? this._windowManager.buildFromXML(r) : null;
+  constructor(widgetWindow, windowManager) {
+    this._widgetWindow = widgetWindow;
+    this._windowManager = windowManager;
+    let content = this._windowManager?.assets.getAssetByName("hover_bitmap_xml")?.content;
+    this._bitmap_ = content != null && this._windowManager != null ? this._windowManager.buildFromXML(content) : null;
     this._bitmap_?.addEventListener(WindowMouseEvent.OVER, this.onWindowMouseOver);
     this._bitmap_?.addEventListener(WindowMouseEvent.OUT, this.onWindowMouseOut);
     if (this._widgetWindow != null) {
@@ -66,8 +66,8 @@ var HoverBitmapWidget = class HoverBitmapWidget {
   get normalAsset() {
     return this._normalAsset;
   }
-  set normalAsset(e) {
-    this._normalAsset = e;
+  set normalAsset(normalAsset) {
+    this._normalAsset = normalAsset;
     if (!this._isHovering && this._bitmap_ != null) {
       this._bitmap_.assetUri = this._normalAsset;
     }
@@ -75,8 +75,8 @@ var HoverBitmapWidget = class HoverBitmapWidget {
   get hoverAsset() {
     return this._hoverAsset;
   }
-  set hoverAsset(e) {
-    this._hoverAsset = e;
+  set hoverAsset(hoverAsset) {
+    this._hoverAsset = hoverAsset;
     if (this._isHovering && this._bitmap_ != null) {
       this._bitmap_.assetUri = this._hoverAsset;
     }

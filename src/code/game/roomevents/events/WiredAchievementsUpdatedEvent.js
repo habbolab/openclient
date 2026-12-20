@@ -4,9 +4,9 @@ var WiredAchievementsUpdatedEvent = class extends FlashEvent {
   }
   static WIRED_ACHIEVEMENTS_UPDATED = "WIRED_ACHIEVEMENTS_UPDATED";
   _achievements;
-  constructor(e, t, r = false, a = false) {
+  constructor(e, achievements, r = false, a = false) {
     super(e, r, a);
-    this._achievements = t;
+    this._achievements = achievements;
   }
   get achievements() {
     return this._achievements;

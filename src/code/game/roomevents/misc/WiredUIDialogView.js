@@ -1,8 +1,8 @@
 var WiredUIDialogView = class extends WiredUIDialogBaseView {
-  constructor(t, r) {
-    super(t.roomEvents);
-    this._controller = t;
-    this._furniId = r;
+  constructor(controller, furniId) {
+    super(controller.roomEvents);
+    this._controller = controller;
+    this._furniId = furniId;
   }
   static {
     __name(this, "WiredUIDialogView");
@@ -33,10 +33,10 @@ var WiredUIDialogView = class extends WiredUIDialogBaseView {
       };
     }
   }
-  show(t) {
-    this._data = t;
+  show(data) {
+    this._data = data;
     this._r797845b6f7611b = 0;
-    this.render(t);
+    this.render(data);
     this._r0e7b04ec51806e = false;
     this.window.center();
     this.window.visible = true;
@@ -52,8 +52,8 @@ var WiredUIDialogView = class extends WiredUIDialogBaseView {
       this.window.visible = false;
     }
   }
-  _r2f6d5f4740ea8a(t, r) {
-    return this._r3e23d925cd6b52() ? ((this._r797845b6f7611b = t), true) : false;
+  _r2f6d5f4740ea8a(r797845b6f7611b, r) {
+    return this._r3e23d925cd6b52() ? ((this._r797845b6f7611b = r797845b6f7611b), true) : false;
   }
   _r1cc67b248d60eb(t, r, a, s) {
     if (this._r797845b6f7611b === t) {

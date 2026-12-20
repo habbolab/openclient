@@ -6,8 +6,8 @@ var DeclineFriendMessageComposer = class {
   get disposed() {
     return false;
   }
-  addDeclinedRequest(e) {
-    this._declinedRequests.push(e);
+  addDeclinedRequest(declinedRequest) {
+    this._declinedRequests.push(declinedRequest);
   }
   dispose() {
     this._declinedRequests = [];

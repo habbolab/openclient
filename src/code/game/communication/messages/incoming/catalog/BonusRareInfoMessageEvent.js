@@ -2,8 +2,8 @@ var BonusRareInfoMessageEvent = class extends CoreMessageEvent {
   static {
     __name(this, "BonusRareInfoMessageEvent");
   }
-  constructor(e) {
-    super(e, BonusRareInfoMessageParser);
+  constructor(callback) {
+    super(callback, BonusRareInfoMessageParser);
   }
   getParser() {
     return this._parser;

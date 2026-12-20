@@ -9,25 +9,25 @@ var ActorFacingDirection = class extends DefaultConditionType {
   get inputMode() {
     return DefaultConditionType.INPUTS_TYPE_UI_BUILDER;
   }
-  buildInputs(e, t, r) {
+  buildInputs(presetManager, wiredStyle, wiredUIBuilder) {
     let a = [];
-    for (let s = 0; s < 8; s += 1) {
-      let o = new CheckboxOptionParam("");
-      o.iconAssetName = `move_${s}`;
-      a.push(o);
+    for (let i = 0; i < 8; i += 1) {
+      let checkboxOptionParam = new CheckboxOptionParam("");
+      checkboxOptionParam.iconAssetName = `move_${i}`;
+      a.push(checkboxOptionParam);
     }
-    this._directions = e.createCheckboxGroup(a, null, 4);
-    r.addElements(e.createSection(this.l("direction_selection"), this._directions));
+    this._directions = presetManager.createCheckboxGroup(a, null, 4);
+    wiredUIBuilder.addElements(presetManager.createSection(this.l("direction_selection"), this._directions));
   }
-  onEditStart(e) {
-    let t = e.intParams[0];
-    for (let r = 0; r < 8; r += 1) this._directions.get(r).selected = (t & (1 << r)) > 0;
+  onEditStart(triggerable) {
+    let t = triggerable.intParams[0];
+    for (let i = 0; i < 8; i += 1) this._directions.get(i).selected = (t & (1 << i)) > 0;
   }
   readIntParamsFromForm() {
     let e = 0;
-    for (let t = 0; t < this._directions.numCheckboxes; t += 1)
-      if (this._directions.get(t).selected) {
-        e |= 1 << t;
+    for (let i = 0; i < this._directions.numCheckboxes; i += 1)
+      if (this._directions.get(i).selected) {
+        e |= 1 << i;
       }
     return [e];
   }

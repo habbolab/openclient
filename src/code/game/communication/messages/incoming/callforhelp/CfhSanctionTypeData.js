@@ -7,12 +7,12 @@ var CfhSanctionTypeData = class {
   avatarOnly;
   tradeLockInfo;
   machineBanInfo;
-  constructor(e) {
-    this.name = e.readString();
-    this.sanctionLengthInHours = e.readInteger();
-    e.readInteger();
-    this.avatarOnly = e.readBoolean();
-    this.tradeLockInfo = e.bytesAvailable ? e.readString() : "";
-    this.machineBanInfo = e.bytesAvailable ? e.readString() : "";
+  constructor(wrapper) {
+    this.name = wrapper.readString();
+    this.sanctionLengthInHours = wrapper.readInteger();
+    wrapper.readInteger();
+    this.avatarOnly = wrapper.readBoolean();
+    this.tradeLockInfo = wrapper.bytesAvailable ? wrapper.readString() : "";
+    this.machineBanInfo = wrapper.bytesAvailable ? wrapper.readString() : "";
   }
 };

@@ -2,8 +2,8 @@ var TreasureHuntUpdateMessageEvent = class extends CoreMessageEvent {
   static {
     __name(this, "TreasureHuntUpdateMessageEvent");
   }
-  constructor(e) {
-    super(e, TreasureHuntUpdateMessageParser);
+  constructor(callback) {
+    super(callback, TreasureHuntUpdateMessageParser);
   }
   getParser() {
     return this._parser;

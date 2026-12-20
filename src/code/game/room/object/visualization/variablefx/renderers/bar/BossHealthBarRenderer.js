@@ -33,13 +33,15 @@ var BossHealthBarRenderer = class BossHealthBarRenderer extends ClassicProgressB
         return 150;
     }
   }
-  resolveIconOverlayLayout(e, t) {
+  resolveIconOverlayLayout(e, variableFxConfiguredIcon) {
     let r = VariableFxConfiguredIcon.resolveAlignment(this.context);
     return r === VariableFxIconAlignment.LEFT
-      ? super.resolveIconOverlayLayout(e, t)
-      : VariableFxConfiguredIcon.resolveBarIconOverlayLayout(e.width | 0, e.height | 0, t, r, 0);
+      ? super.resolveIconOverlayLayout(e, variableFxConfiguredIcon)
+      : VariableFxConfiguredIcon.resolveBarIconOverlayLayout(e.width | 0, e.height | 0, variableFxConfiguredIcon, r, 0);
   }
-  drawIconOverlay(e, t, r, a) {
-    if (a != null) for (let s of r.iconPlacements) e.drawLayer(a.bitmapData, s.x, s.y, BlendMode.NORMAL, 255);
+  drawIconOverlay(variableFxBitmapComposer, t, variableFxIconOverlayLayout, variableFxConfiguredIcon) {
+    if (variableFxConfiguredIcon != null)
+      for (let s of variableFxIconOverlayLayout.iconPlacements)
+        variableFxBitmapComposer.drawLayer(variableFxConfiguredIcon.bitmapData, s.x, s.y, BlendMode.NORMAL, 255);
   }
 };

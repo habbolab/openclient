@@ -6,16 +6,16 @@ var VariableFxVisualizationManager = class {
   _configUpdateIds = new HabboMap();
   _updateId = 0;
   _disposed = false;
-  upsertConfig(e, t) {
-    let r = this.getConfig(e);
+  upsertConfig(e, variableFxConfigData) {
+    let config = this.getConfig(e);
     let a = ++this._updateId;
-    if (r != null && r !== t) {
-      this.disposeConfig(r);
+    if (config != null && config !== variableFxConfigData) {
+      this.disposeConfig(config);
     }
     if (this._configs.hasKey(e)) {
-      this._configs.replace(e, t);
+      this._configs.replace(e, variableFxConfigData);
     } else {
-      this._configs.add(e, t);
+      this._configs.add(e, variableFxConfigData);
     }
     if (this._configUpdateIds.hasKey(e)) {
       this._configUpdateIds.replace(e, a);
@@ -61,7 +61,7 @@ var VariableFxVisualizationManager = class {
   get disposed() {
     return this._disposed;
   }
-  disposeConfig(e) {
-    VariableFxConfigRendererPrebake.disposeConfigPrebake(e);
+  disposeConfig(variableFxConfigData) {
+    VariableFxConfigRendererPrebake.disposeConfigPrebake(variableFxConfigData);
   }
 };

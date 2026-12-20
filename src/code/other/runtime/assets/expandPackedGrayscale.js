@@ -1,5 +1,5 @@
 function expandPackedGrayscale(i, e, t, r) {
-  let a = new Uint8Array(e * t);
+  let uint8Array = new Uint8Array(e * t);
   let s = (1 << r) - 1;
   let o = Math.floor(8 / r);
   let d = 0;
@@ -11,11 +11,11 @@ function expandPackedGrayscale(i, e, t, r) {
       for (let _ = 0; _ < o && l < e; _++) {
         let u = 8 - (_ + 1) * r;
         let p = (b >> u) & s;
-        a[c++] = Math.round((p / s) * 255);
+        uint8Array[c++] = Math.round((p / s) * 255);
         l++;
       }
     }
   }
-  return a;
+  return uint8Array;
 }
 __name(expandPackedGrayscale, "expandPackedGrayscale_");

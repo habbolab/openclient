@@ -25,10 +25,10 @@ var AvatarAnimation = class AvatarAnimation {
     this._description = getXmlAttribute(t, "desc", this._id);
     this._resetOnToggle = getXmlBooleanAttribute(t, "resetOnToggle");
     for (let s of getXmlChildren(t, "sprite")) {
-      let o = new SpriteDataContainer(this, s);
-      this._rbd41a463c47afe.push(o);
-      if (o.id === "avatar") {
-        this._rb354dea5fb084c = o;
+      let spriteDataContainer = new SpriteDataContainer(this, s);
+      this._rbd41a463c47afe.push(spriteDataContainer);
+      if (spriteDataContainer.id === "avatar") {
+        this._rb354dea5fb084c = spriteDataContainer;
       }
     }
     let r = getXmlChildren(t, "avatar")[0];
@@ -45,14 +45,14 @@ var AvatarAnimation = class AvatarAnimation {
       this._overrideFrameDirectionMap ??= new HabboMap();
       this._overrideFrameMap ??= new HabboMap();
       this._overrideFrameDirections ??= new HabboMap();
-      let o = getXmlAttribute(s, "name");
-      let d = getXmlAttribute(s, "override");
+      let xmlAttribute = getXmlAttribute(s, "name");
+      let xmlAttribute2 = getXmlAttribute(s, "override");
       let c = [];
       let f = [];
-      this._overrideFrameDirections.add(d, o);
+      this._overrideFrameDirections.add(xmlAttribute2, xmlAttribute);
       this.parseFrames(c, f, getXmlChildren(s, "frame"), e);
-      this._overrideFrameMap.add(o, c);
-      this._overrideFrameDirectionMap.add(o, f);
+      this._overrideFrameMap.add(xmlAttribute, c);
+      this._overrideFrameDirectionMap.add(xmlAttribute, f);
     }
     this.parseFrames(this._frames, this._frameDirectionData, getXmlChildren(t, "frame"), e);
   }
@@ -67,15 +67,15 @@ var AvatarAnimation = class AvatarAnimation {
       if (c < 1) {
         c = 1;
       }
-      for (let f = 0; f < c; f++) {
+      for (let i = 0; i < c; i++) {
         let l = [];
         for (let b of getXmlChildren(s, "bodypart")) {
-          let _ = a.getActionDefinition(getXmlAttribute(b, "action"));
-          l.push(new AnimationLayerData(b, AnimationLayerData.TYPE_BODYPART, _));
+          let actionDefinition = a.getActionDefinition(getXmlAttribute(b, "action"));
+          l.push(new AnimationLayerData(b, AnimationLayerData.TYPE_BODYPART, actionDefinition));
         }
         for (let b of getXmlChildren(s, "fx")) {
-          let _ = a.getActionDefinition(getXmlAttribute(b, "action"));
-          l.push(new AnimationLayerData(b, AnimationLayerData.TYPE_FX, _));
+          let actionDefinition = a.getActionDefinition(getXmlAttribute(b, "action"));
+          l.push(new AnimationLayerData(b, AnimationLayerData.TYPE_FX, actionDefinition));
         }
         e.push(l);
         t.push(d);
@@ -101,9 +101,9 @@ var AvatarAnimation = class AvatarAnimation {
         r = this._frames[e % this._frames.length];
       }
     } else {
-      let a = this._overrideFrameMap?.getValue(t);
-      if (a != null && a.length > 0) {
-        r = a[e % a.length];
+      let value = this._overrideFrameMap?.getValue(t);
+      if (value != null && value.length > 0) {
+        r = value[e % value.length];
       }
     }
     return r;
@@ -165,10 +165,10 @@ var AvatarAnimation = class AvatarAnimation {
         AvatarAnimation._ra6d0ea0145081b(this._frames, AnimationLayerData.TYPE_BODYPART, AvatarBodyPartType.HEAD),
       );
       for (let s of this._overrideFrameMap?.getKeys() ?? []) {
-        let o = this._overrideFrameMap.getValue(s);
+        let value = this._overrideFrameMap.getValue(s);
         this._spriteData.set(
           s,
-          AvatarAnimation._ra6d0ea0145081b(o, AnimationLayerData.TYPE_BODYPART, AvatarBodyPartType.HEAD),
+          AvatarAnimation._ra6d0ea0145081b(value, AnimationLayerData.TYPE_BODYPART, AvatarBodyPartType.HEAD),
         );
       }
       if (this._rb354dea5fb084c != null) {

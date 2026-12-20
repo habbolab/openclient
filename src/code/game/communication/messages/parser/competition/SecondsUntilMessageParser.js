@@ -7,9 +7,9 @@ var SecondsUntilMessageParser = class {
   flush() {
     return true;
   }
-  parse(e) {
-    this._timeStr = e.readString();
-    this._secondsUntil = e.readInteger();
+  parse(wrapper) {
+    this._timeStr = wrapper.readString();
+    this._secondsUntil = wrapper.readInteger();
     return true;
   }
   get timeStr() {

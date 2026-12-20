@@ -11,11 +11,12 @@ var ModalDialog = class ModalDialog {
   _disposed = false;
   _rootWindow = null;
   _background = null;
-  constructor(e, t) {
-    ModalDialog.initialiseStaticMembers(e);
-    let r = ModalDialog.modalContext;
-    if (r == null || ModalDialog._container == null) throw new Error("Modal dialog context is not available.");
-    this._background = r.create(
+  constructor(windowManagerComponent, t) {
+    ModalDialog.initialiseStaticMembers(windowManagerComponent);
+    let modalContext = ModalDialog.modalContext;
+    if (modalContext == null || ModalDialog._container == null)
+      throw new Error("Modal dialog context is not available.");
+    this._background = modalContext.create(
       "",
       "",
       WindowType.WINDOW_TYPE_BITMAP_WRAPPER,
@@ -26,7 +27,7 @@ var ModalDialog = class ModalDialog {
       ModalDialog._container,
       0,
     );
-    this._rootWindow = e.buildFromXML(t, ModalDialog.MODAL_DIALOG_LAYER);
+    this._rootWindow = windowManagerComponent.buildFromXML(t, ModalDialog.MODAL_DIALOG_LAYER);
     if (this._rootWindow == null) throw new Error("Failed to build modal dialog window.");
     ModalDialog._container.addChild(this._rootWindow);
     this._rootWindow.center();
@@ -55,12 +56,12 @@ var ModalDialog = class ModalDialog {
       this._disposed = true;
     }
   }
-  static initialiseStaticMembers(e) {
+  static initialiseStaticMembers(windowManagerComponent) {
     if (ModalDialog._windowManager != null) return;
-    ModalDialog._windowManager = e;
-    let t = e.getWindowContext(ModalDialog.MODAL_DIALOG_LAYER);
-    if (t == null) return;
-    ModalDialog._container = t.create(
+    ModalDialog._windowManager = windowManagerComponent;
+    let windowContext = windowManagerComponent.getWindowContext(ModalDialog.MODAL_DIALOG_LAYER);
+    if (windowContext == null) return;
+    ModalDialog._container = windowContext.create(
       "",
       "",
       WindowType.WINDOW_TYPE_CONTAINER,
@@ -71,10 +72,10 @@ var ModalDialog = class ModalDialog {
       null,
       0,
     );
-    let r = e.context.displayObjectContainer_?.stage ?? null;
-    if (r != null && !ModalDialog._modalDialogStageListenersAdded) {
-      r.addEventListener(FlashEvent.RESIZE, ModalDialog.onResize);
-      r.addEventListener(FlashEvent.ENTER_FRAME, ModalDialog.onEnterFrame);
+    let stage = windowManagerComponent.context.displayObjectContainer_?.stage ?? null;
+    if (stage != null && !ModalDialog._modalDialogStageListenersAdded) {
+      stage.addEventListener(FlashEvent.RESIZE, ModalDialog.onResize);
+      stage.addEventListener(FlashEvent.ENTER_FRAME, ModalDialog.onEnterFrame);
       ModalDialog._modalDialogStageListenersAdded = true;
     }
   }
@@ -82,59 +83,60 @@ var ModalDialog = class ModalDialog {
     return ModalDialog._windowManager?.getWindowContext(ModalDialog.MODAL_DIALOG_LAYER) ?? null;
   }
   static refresh() {
-    let e = ModalDialog._windowManager;
-    let t = ModalDialog._container;
-    let r = e?.context.displayObjectContainer_?.stage ?? null;
-    if (e == null || t == null || r == null) return;
-    let a = t.numChildren === 0;
-    for (let d = 0; d < ModalDialog.MODAL_DIALOG_LAYER; d++) {
-      let c = e.getWindowContext(d)?.getDesktopWindow();
-      if (c != null && ((c.visible = a), a)) for (let f = 0; f < c.numChildren; f++) c.getChildAt(f)?.invalidate();
+    let windowManager = ModalDialog._windowManager;
+    let container = ModalDialog._container;
+    let stage = windowManager?.context.displayObjectContainer_?.stage ?? null;
+    if (windowManager == null || container == null || stage == null) return;
+    let a = container.numChildren === 0;
+    for (let i = 0; i < ModalDialog.MODAL_DIALOG_LAYER; i++) {
+      let desktopWindow = windowManager.getWindowContext(i)?.getDesktopWindow();
+      if (desktopWindow != null && ((desktopWindow.visible = a), a))
+        for (let j = 0; j < desktopWindow.numChildren; j++) desktopWindow.getChildAt(j)?.invalidate();
     }
     if (a) return;
-    let s = new FlashRectangle(0, 0, Math.max(1, r.stageWidth), Math.max(1, r.stageHeight));
-    t.rectangle = s;
-    for (let d = 0; d < t.numChildren; d++) {
-      let c = t.getChildAt(d);
+    let flashRectangle = new FlashRectangle(0, 0, Math.max(1, stage.stageWidth), Math.max(1, stage.stageHeight));
+    container.rectangle = flashRectangle;
+    for (let i = 0; i < container.numChildren; i++) {
+      let c = container.getChildAt(i);
       if (c != null) {
-        if (d % 2 === 0) {
-          c.rectangle = s;
+        if (i % 2 === 0) {
+          c.rectangle = flashRectangle;
           c.bitmap = null;
         } else {
           c.center();
         }
       }
     }
-    let o = new BitmapData(s.width, s.height, false, 0);
-    for (let d = 0; d < ModalDialog.MODAL_DIALOG_LAYER; d++) {
-      let c = e.getWindowContext(d);
-      if (c != null)
+    let o = new BitmapData(flashRectangle.width, flashRectangle.height, false, 0);
+    for (let i = 0; i < ModalDialog.MODAL_DIALOG_LAYER; i++) {
+      let windowContext = windowManager.getWindowContext(i);
+      if (windowContext != null)
         try {
-          let f = c.getDesktopWindow().getDisplayObject();
-          if (f != null) {
-            o.draw(f);
+          let displayObject = windowContext.getDesktopWindow().getDisplayObject();
+          if (displayObject != null) {
+            o.draw(displayObject);
           }
         } catch {}
     }
     o.colorTransform(o.rect, ModalDialog.COLOR_TRANSFORM);
-    for (let d = 0; d < t.numChildren; d++) {
-      let c = t.getChildAt(d);
+    for (let i = 0; i < container.numChildren; i++) {
+      let c = container.getChildAt(i);
       if (c != null) {
-        if (d % 2 === 0) {
+        if (i % 2 === 0) {
           let f = c;
-          if (d >= 2) {
+          if (i >= 2) {
             f.bitmap = o.clone();
             o = f.bitmap ?? o;
-            let l = t.getChildAt(d - 1);
+            let l = container.getChildAt(i - 1);
             if (l != null) {
-              let b = l.getGraphicContext(true);
-              if (b != null) {
-                o.draw(b, new FlashMatrix(1, 0, 0, 1, l.x, l.y), ModalDialog.COLOR_TRANSFORM);
+              let graphicContext = l.getGraphicContext(true);
+              if (graphicContext != null) {
+                o.draw(graphicContext, new FlashMatrix(1, 0, 0, 1, l.x, l.y), ModalDialog.COLOR_TRANSFORM);
               }
             }
           } else f.bitmap = o;
         }
-        c.visible = d >= t.numChildren - 2;
+        c.visible = i >= container.numChildren - 2;
         c.invalidate();
       }
     }

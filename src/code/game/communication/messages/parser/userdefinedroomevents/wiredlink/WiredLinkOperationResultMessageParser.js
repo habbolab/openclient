@@ -23,18 +23,18 @@ var WiredLinkOperationResultMessageParser = class {
     this._networks = [];
     return true;
   }
-  parse(e) {
-    this._roomId = e.readInteger();
-    this._furniId = e.readInteger();
-    this._operation = e.readInteger();
-    this._resultCode = e.readInteger();
-    this._hasConfiguration = e.readBoolean();
-    this._selectedNetworkId = this._hasConfiguration ? e.readString() : "0";
-    this._receiveLocal = this._hasConfiguration ? e.readBoolean() : false;
-    this._removedNetworkId = e.readString();
+  parse(wrapper) {
+    this._roomId = wrapper.readInteger();
+    this._furniId = wrapper.readInteger();
+    this._operation = wrapper.readInteger();
+    this._resultCode = wrapper.readInteger();
+    this._hasConfiguration = wrapper.readBoolean();
+    this._selectedNetworkId = this._hasConfiguration ? wrapper.readString() : "0";
+    this._receiveLocal = this._hasConfiguration ? wrapper.readBoolean() : false;
+    this._removedNetworkId = wrapper.readString();
     this._networks = [];
-    let t = e.readInteger();
-    for (let r = 0; r < t; r++) this._networks.push(new WiredLinkNetwork(e));
+    let count = wrapper.readInteger();
+    for (let i = 0; i < count; i++) this._networks.push(new WiredLinkNetwork(wrapper));
     return true;
   }
   get roomId() {

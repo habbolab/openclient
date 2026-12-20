@@ -1,10 +1,10 @@
 function getBatchSamplersUniformGroup(i) {
   let e = batchSamplersUniformGroupCache[i];
   if (e) return e;
-  let t = new Int32Array(i);
-  for (let r = 0; r < i; r++) t[r] = r;
+  let int32Array = new Int32Array(i);
+  for (let r = 0; r < i; r++) int32Array[r] = r;
   e = batchSamplersUniformGroupCache[i] = new UniformGroupExport(
-    { uTextures: { value: t, type: "i32", size: i } },
+    { uTextures: { value: int32Array, type: "i32", size: i } },
     { isStatic: true },
   );
   return e;

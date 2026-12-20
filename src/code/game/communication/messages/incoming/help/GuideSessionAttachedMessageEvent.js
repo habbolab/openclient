@@ -2,8 +2,8 @@ var GuideSessionAttachedMessageEvent = class extends CoreMessageEvent {
   static {
     __name(this, "GuideSessionAttachedMessageEvent");
   }
-  constructor(e) {
-    super(e, GuideSessionAttachedMessageParser);
+  constructor(callback) {
+    super(callback, GuideSessionAttachedMessageParser);
   }
   getParser() {
     return this._parser;

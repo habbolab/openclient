@@ -1,11 +1,13 @@
 var TradingNameScamWarningView = class TradingNameScamWarningView {
-  constructor(e, t, r, a) {
-    this._controller = e;
-    this._windowManager = t;
-    this._localization = a;
-    let s = r?.getAssetByName("inventory_trading_name_scam_warning_xml")?.content;
+  constructor(controller, windowManager, assetLibraryCollection, localization) {
+    this._controller = controller;
+    this._windowManager = windowManager;
+    this._localization = localization;
+    let content = assetLibraryCollection?.getAssetByName("inventory_trading_name_scam_warning_xml")?.content;
     this._window =
-      s != null ? this._windowManager?.buildFromXML(s, TradingNameScamWarningView.DESKTOP_WINDOW_LAYER) : null;
+      content != null
+        ? this._windowManager?.buildFromXML(content, TradingNameScamWarningView.DESKTOP_WINDOW_LAYER)
+        : null;
     this._window?.enableLookupCache();
     this._closeLockTimer = new Timer(1e3, TradingNameScamWarningView.CLOSE_LOCK_SECONDS);
     this._closeLockTimer.addEventListener(TimerEvent.TIMER, this.onCloseLockTimer);
@@ -26,15 +28,16 @@ var TradingNameScamWarningView = class TradingNameScamWarningView {
   get disposed() {
     return this._disposed;
   }
-  show(e) {
-    if (this._disposed || e == null || this._window == null || this._localization == null) return;
+  show(tradingNameScamWarningData) {
+    if (this._disposed || tradingNameScamWarningData == null || this._window == null || this._localization == null)
+      return;
     this._window.caption = this._localization.getLocalization("inventory.trading.namescam.title");
     if (this.warningText != null) {
       this.warningText.text = this._localization.getLocalizationWithParams(
         "inventory.trading.namescam.warning",
         "",
         "trader_name",
-        e.tradedUserName,
+        tradingNameScamWarningData.tradedUserName,
       );
       this.warningText.height = this.warningText.textHeight + TradingNameScamWarningView.SECTION_PADDING;
     }
@@ -42,29 +45,29 @@ var TradingNameScamWarningView = class TradingNameScamWarningView {
       this.traderLabel.text = this._localization.getLocalization("inventory.trading.namescam.trader");
     }
     if (this.traderNameText != null) {
-      this.traderNameText.text = e.tradedUserName;
+      this.traderNameText.text = tradingNameScamWarningData.tradedUserName;
     }
     if (this.openProfileButton != null) {
-      this.openProfileButton.id = e.tradedUserId;
+      this.openProfileButton.id = tradingNameScamWarningData.tradedUserId;
     }
-    let t = this.traderAvatar?.widget;
-    if (t != null) {
-      t.figure = e.tradedUserFigure;
-      t.userId = e.tradedUserId;
+    let widget = this.traderAvatar?.widget;
+    if (widget != null) {
+      widget.figure = tradingNameScamWarningData.tradedUserFigure;
+      widget.userId = tradingNameScamWarningData.tradedUserId;
     }
     this.updateMatchesSection(
       this.roomMatchesSection,
       this.roomMatchesHeader,
       this.roomMatchesText,
       "inventory.trading.namescam.similar_in_room",
-      e.similarInRoom,
+      tradingNameScamWarningData.similarInRoom,
     );
     this.updateMatchesSection(
       this.friendMatchesSection,
       this.friendMatchesHeader,
       this.friendMatchesText,
       "inventory.trading.namescam.similar_in_friends",
-      e.similarInFriends,
+      tradingNameScamWarningData.similarInFriends,
     );
     this.startCloseLockCountdown();
     if (this._window.parent == null) {

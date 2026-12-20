@@ -5,12 +5,12 @@ var NumberBank = class {
   _size = 0;
   _reservedNumbers = [];
   _freeNumbers = [];
-  constructor(e) {
-    if (e < 0) {
-      e = 0;
+  constructor(size) {
+    if (size < 0) {
+      size = 0;
     }
-    this._size = e;
-    for (let t = 0; t < e; t++) this._freeNumbers.push(t);
+    this._size = size;
+    for (let i = 0; i < size; i++) this._freeNumbers.push(i);
   }
   dispose() {
     this._reservedNumbers = null;
@@ -26,9 +26,9 @@ var NumberBank = class {
     return -1;
   }
   freeNumber(e) {
-    let t = this._reservedNumbers?.indexOf(e) ?? -1;
-    if (t >= 0) {
-      this._reservedNumbers.splice(t, 1);
+    let index = this._reservedNumbers?.indexOf(e) ?? -1;
+    if (index >= 0) {
+      this._reservedNumbers.splice(index, 1);
       this._freeNumbers.push(e);
     }
   }

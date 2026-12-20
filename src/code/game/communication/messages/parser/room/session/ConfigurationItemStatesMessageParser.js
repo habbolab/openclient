@@ -30,22 +30,22 @@ var ConfigurationItemStatesMessageParser = class {
     this._ra806327305daaf = false;
     return true;
   }
-  parse(e) {
-    this._isHanditemControlBlocked = e.readBoolean();
-    if (e.bytesAvailable > 0) {
-      this._chooserDisabled = e.readBoolean();
+  parse(wrapper) {
+    this._isHanditemControlBlocked = wrapper.readBoolean();
+    if (wrapper.bytesAvailable > 0) {
+      this._chooserDisabled = wrapper.readBoolean();
     }
-    if (e.bytesAvailable > 0) {
-      this._freeFurniMovementsEnabled = e.readBoolean();
+    if (wrapper.bytesAvailable > 0) {
+      this._freeFurniMovementsEnabled = wrapper.readBoolean();
     }
-    if (e.bytesAvailable > 0) {
-      this._invisibleFurni = e.readBoolean();
+    if (wrapper.bytesAvailable > 0) {
+      this._invisibleFurni = wrapper.readBoolean();
     }
-    if (e.bytesAvailable > 0) {
-      e.readBoolean();
+    if (wrapper.bytesAvailable > 0) {
+      wrapper.readBoolean();
     }
-    if (e.bytesAvailable > 0) {
-      this._ra806327305daaf = e.readBoolean();
+    if (wrapper.bytesAvailable > 0) {
+      this._ra806327305daaf = wrapper.readBoolean();
     }
     return true;
   }

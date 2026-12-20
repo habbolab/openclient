@@ -1,7 +1,7 @@
 var WiredMenuDefaultTab = class {
-  constructor(e, t) {
-    this._controller = e;
-    this._container = t;
+  constructor(controller, container) {
+    this._controller = controller;
+    this._container = container;
     let r = this;
     if (typeof r.update == "function") {
       this._controller?.context.registerUpdateReceiver(r, 1);
@@ -75,9 +75,9 @@ var WiredMenuDefaultTab = class {
       this.initializeInterface();
     }
     this._isLoading = !e;
-    let t = this._controller.view.loadingContainer;
-    if (this._isViewing && t.visible !== this._isLoading) {
-      t.visible = this._isLoading;
+    let loadingContainer = this._controller.view.loadingContainer;
+    if (this._isViewing && loadingContainer.visible !== this._isLoading) {
+      loadingContainer.visible = this._isLoading;
       this._controller.view.window.caption = this._controller.localizationManager.getLocalization(
         this._isLoading ? "wiredmenu.title.loading" : "wiredmenu.title",
       );
@@ -87,9 +87,9 @@ var WiredMenuDefaultTab = class {
     return true;
   }
   initializeInterface() {}
-  addMessageEvent(e) {
-    this._messageEvents.push(e);
-    this._controller.addMessageEvent(e);
+  addMessageEvent(messageEvent) {
+    this._messageEvents.push(messageEvent);
+    this._controller.addMessageEvent(messageEvent);
   }
   removeMessageEvents() {
     if (this._messageEvents != null) {

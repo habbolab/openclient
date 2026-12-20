@@ -21,9 +21,9 @@ var BadgeLeaderboardController = class BadgeLeaderboardController extends Compon
   _currentRarity = -1;
   _currentPage = 0;
   _currentPageData = null;
-  constructor(e, t, r = 0, a = null) {
+  constructor(groupsManager, t, r = 0, assetLibraryCollection = null) {
     super(t, r);
-    this._groupsManager = e;
+    this._groupsManager = groupsManager;
     this._messageEvents ??= [];
     this._dataServer = new BadgeLeaderboardDataServer(this.sendMessage);
   }
@@ -34,22 +34,22 @@ var BadgeLeaderboardController = class BadgeLeaderboardController extends Compon
     return super.dependencies.concat([
       new ComponentDependency(
         new IIDHabboCommunicationManager(),
-        (e) => {
-          this._communicationManager = e;
+        (communicationManager) => {
+          this._communicationManager = communicationManager;
           this.registerMessageEvents();
         },
         true,
       ),
-      new ComponentDependency(new IIDHabboWindowManager(), (e) => {
-        this._windowManager = e;
+      new ComponentDependency(new IIDHabboWindowManager(), (windowManager) => {
+        this._windowManager = windowManager;
       }),
-      new ComponentDependency(new IIDHabboLocalizationManager(), (e) => {
-        this._localizationManager = e;
+      new ComponentDependency(new IIDHabboLocalizationManager(), (localizationManager) => {
+        this._localizationManager = localizationManager;
       }),
       new ComponentDependency(
         new IIDAvatarRenderManager(),
-        (e) => {
-          this._avatarRenderManager = e;
+        (avatarRenderManager) => {
+          this._avatarRenderManager = avatarRenderManager;
         },
         false,
       ),
@@ -87,8 +87,8 @@ var BadgeLeaderboardController = class BadgeLeaderboardController extends Compon
   onDropdownOpenClicked() {
     this._view?.openDropdownMenu();
   }
-  onDropdownSelectionChanged(e) {
-    this.showBadgeLeaderboard(this.getTypeByDropdownIndex(e), this.getRarityByDropdownIndex(e), 0);
+  onDropdownSelectionChanged(event) {
+    this.showBadgeLeaderboard(this.getTypeByDropdownIndex(event), this.getRarityByDropdownIndex(event), 0);
   }
   onPreviousPageClicked() {
     if (this._currentPage > 0) {
@@ -103,14 +103,14 @@ var BadgeLeaderboardController = class BadgeLeaderboardController extends Compon
       this.showBadgeLeaderboard(this._currentType, this._currentRarity, this._currentPage + 1);
     }
   }
-  onProfileRegionClicked(e) {
+  onProfileRegionClicked(event) {
     if (this._currentPageData == null) return;
     let t = null;
-    if (e === -1) {
+    if (event === -1) {
       t = this._currentPageData.ownEntry;
     } else {
-      if (e >= 0 && e < this._currentPageData.entries.length) {
-        t = this._currentPageData.entries[e] ?? null;
+      if (event >= 0 && event < this._currentPageData.entries.length) {
+        t = this._currentPageData.entries[event] ?? null;
       }
     }
     if (t != null) {
@@ -149,7 +149,7 @@ var BadgeLeaderboardController = class BadgeLeaderboardController extends Compon
       !(this._messageEvents.length > 0) &&
         this._messageEvents.push(
           this._communicationManager.addHabboConnectionMessageEvent(
-            new BadgeLeaderboardResultMessageEvent((e) => this.onBadgeLeaderboardResult(e)),
+            new BadgeLeaderboardResultMessageEvent((event) => this.onBadgeLeaderboardResult(event)),
           ),
         );
     }
@@ -157,9 +157,9 @@ var BadgeLeaderboardController = class BadgeLeaderboardController extends Compon
   onBadgeLeaderboardResult = __name((e) => {
     this._dataServer?.onBadgeLeaderboardResult(e.getParser());
   }, "onBadgeLeaderboardResult");
-  onPageData = __name((e) => {
+  onPageData = __name((currentPageData) => {
     if (!this.disposed) {
-      this._currentPageData = e;
+      this._currentPageData = currentPageData;
       this.updateChrome();
       this.renderEntries();
     }
@@ -183,17 +183,17 @@ var BadgeLeaderboardController = class BadgeLeaderboardController extends Compon
   renderEntries() {
     if (this._view == null) return;
     let e = this._currentPageData == null ? [] : this._currentPageData.entries;
-    let t = this.getRowAssetUri(this._currentType, this._currentRarity);
-    for (let a = 0; a < this._view.entryViews.length; a++) {
-      let s = this._view.entryViews[a];
-      let o = a < e.length ? (e[a] ?? null) : null;
+    let rowAssetUri = this.getRowAssetUri(this._currentType, this._currentRarity);
+    for (let i = 0; i < this._view.entryViews.length; i++) {
+      let s = this._view.entryViews[i];
+      let o = i < e.length ? (e[i] ?? null) : null;
       if (o == null) {
-        this._view.setEntryVisible(a, false);
+        this._view.setEntryVisible(i, false);
         this.clearFaceBitmap(s.profileCanvas);
         continue;
       }
-      let d = (this._currentPage * BadgeLeaderboardController.PAGE_SIZE + a) % 2 === 0;
-      this._view.setEntryVisible(a, true);
+      let d = (this._currentPage * BadgeLeaderboardController.PAGE_SIZE + i) % 2 === 0;
+      this._view.setEntryVisible(i, true);
       if (s.evenBackground != null) {
         s.evenBackground.visible = d;
       }
@@ -211,24 +211,24 @@ var BadgeLeaderboardController = class BadgeLeaderboardController extends Compon
       }
       this.applyRankBorderColor(s, o.rank);
       if (s.rankTypeImage != null) {
-        s.rankTypeImage.assetUri = t;
+        s.rankTypeImage.assetUri = rowAssetUri;
       }
     }
-    let r = this._currentPageData?.ownEntry ?? null;
-    this._view.setOwnEntryVisible(r != null);
-    if (r != null && this._view.ownEntryView != null) {
+    let ownEntry = this._currentPageData?.ownEntry ?? null;
+    this._view.setOwnEntryVisible(ownEntry != null);
+    if (ownEntry != null && this._view.ownEntryView != null) {
       if (this._view.ownEntryView.rankText != null) {
-        this._view.ownEntryView.rankText.text = this.getRankText(r.rank);
+        this._view.ownEntryView.rankText.text = this.getRankText(ownEntry.rank);
       }
       if (this._view.ownEntryView.usernameText != null) {
-        this._view.ownEntryView.usernameText.text = r.userName;
+        this._view.ownEntryView.usernameText.text = ownEntry.userName;
       }
       if (this._view.ownEntryView.scoreText != null) {
-        this._view.ownEntryView.scoreText.text = String(r.score);
+        this._view.ownEntryView.scoreText.text = String(ownEntry.score);
       }
-      this.applyRankBorderColor(this._view.ownEntryView, r.rank);
+      this.applyRankBorderColor(this._view.ownEntryView, ownEntry.rank);
       if (this._view.ownEntryView.rankTypeImage != null) {
-        this._view.ownEntryView.rankTypeImage.assetUri = t;
+        this._view.ownEntryView.rankTypeImage.assetUri = rowAssetUri;
       }
     } else {
       this.clearFaceBitmap(this._view.ownEntryView?.profileCanvas ?? null);
@@ -239,65 +239,73 @@ var BadgeLeaderboardController = class BadgeLeaderboardController extends Compon
   renderEntryFaces() {
     if (this._view == null) return;
     let e = this._currentPageData == null ? [] : this._currentPageData.entries;
-    for (let t = 0; t < this._view.entryViews.length; t++) {
-      let r = t < e.length ? (e[t] ?? null) : null;
-      this.renderEntryFace(this._view.entryViews[t], r);
+    for (let i = 0; i < this._view.entryViews.length; i++) {
+      let r = i < e.length ? (e[i] ?? null) : null;
+      this.renderEntryFace(this._view.entryViews[i], r);
     }
     this.renderEntryFace(this._view.ownEntryView, this._currentPageData?.ownEntry ?? null);
   }
   renderEntryFacesForFigure(e) {
     let t = this._currentPageData == null ? [] : this._currentPageData.entries;
     if (this._view == null || e == null) return;
-    for (let a = 0; a < this._view.entryViews.length; a++) {
-      let s = a < t.length ? (t[a] ?? null) : null;
+    for (let i = 0; i < this._view.entryViews.length; i++) {
+      let s = i < t.length ? (t[i] ?? null) : null;
       if (s != null && s.figureString === e) {
-        this.renderEntryFace(this._view.entryViews[a], s);
+        this.renderEntryFace(this._view.entryViews[i], s);
       }
     }
-    let r = this._currentPageData?.ownEntry ?? null;
-    if (r != null && r.figureString === e) {
-      this.renderEntryFace(this._view.ownEntryView, r);
+    let ownEntry = this._currentPageData?.ownEntry ?? null;
+    if (ownEntry != null && ownEntry.figureString === e) {
+      this.renderEntryFace(this._view.ownEntryView, ownEntry);
     }
   }
-  renderEntryFace(e, t) {
+  renderEntryFace(badgeLeaderboardEntryView, badgeLeaderboardEntryData) {
     if (
-      e == null ||
-      (this.clearFaceBitmap(e.profileCanvas),
-      t == null || this._avatarRenderManager == null || t.figureString == null || t.figureString.length === 0)
+      badgeLeaderboardEntryView == null ||
+      (this.clearFaceBitmap(badgeLeaderboardEntryView.profileCanvas),
+      badgeLeaderboardEntryData == null ||
+        this._avatarRenderManager == null ||
+        badgeLeaderboardEntryData.figureString == null ||
+        badgeLeaderboardEntryData.figureString.length === 0)
     )
       return;
-    let r = this._avatarRenderManager.createAvatarImage(t.figureString, AvatarScaleType.LARGE, null, this);
-    if (r == null) return;
-    let a = HabboFaceFocuser.focusUserFace(r, AvatarSetType.HEAD, 2, 1);
-    r.dispose();
+    let avatarImage = this._avatarRenderManager.createAvatarImage(
+      badgeLeaderboardEntryData.figureString,
+      AvatarScaleType.LARGE,
+      null,
+      this,
+    );
+    if (avatarImage == null) return;
+    let a = HabboFaceFocuser.focusUserFace(avatarImage, AvatarSetType.HEAD, 2, 1);
+    avatarImage.dispose();
     if (a != null) {
-      this.setFaceBitmap(e.profileCanvas, a);
+      this.setFaceBitmap(badgeLeaderboardEntryView.profileCanvas, a);
     }
   }
-  setFaceBitmap(e, t) {
-    this.clearFaceBitmap(e);
-    if (e != null) {
-      e.bitmap = t;
-      e.width = t.width;
-      e.height = t.height;
-      e.invalidate();
+  setFaceBitmap(bitmapWrapperController, bitmapData) {
+    this.clearFaceBitmap(bitmapWrapperController);
+    if (bitmapWrapperController != null) {
+      bitmapWrapperController.bitmap = bitmapData;
+      bitmapWrapperController.width = bitmapData.width;
+      bitmapWrapperController.height = bitmapData.height;
+      bitmapWrapperController.invalidate();
     }
   }
-  clearFaceBitmap(e) {
-    if (e != null) {
-      if (e.bitmap != null) {
-        e.bitmap.dispose();
-        e.bitmap = null;
+  clearFaceBitmap(bitmapWrapperController) {
+    if (bitmapWrapperController != null) {
+      if (bitmapWrapperController.bitmap != null) {
+        bitmapWrapperController.bitmap.dispose();
+        bitmapWrapperController.bitmap = null;
       }
-      e.invalidate();
+      bitmapWrapperController.invalidate();
     }
   }
   clearVisibleData() {
     this._currentPageData = null;
     if (this._view != null) {
-      for (let e = 0; e < this._view.entryViews.length; e++) {
-        this._view.setEntryVisible(e, false);
-        this.clearFaceBitmap(this._view.entryViews[e].profileCanvas);
+      for (let i = 0; i < this._view.entryViews.length; i++) {
+        this._view.setEntryVisible(i, false);
+        this.clearFaceBitmap(this._view.entryViews[i].profileCanvas);
       }
       this._view.setOwnEntryVisible(false);
       this.clearFaceBitmap(this._view.ownEntryView?.profileCanvas ?? null);
@@ -356,8 +364,8 @@ var BadgeLeaderboardController = class BadgeLeaderboardController extends Compon
   getDropdownSelectionIndex(e, t) {
     if (e === BadgeLeaderboardType.TOTAL_BADGES) return 0;
     if (e === BadgeLeaderboardType.ACHIEVEMENT_LEVEL) return 1;
-    let r = this.getSupportedRarities().indexOf(t);
-    return r < 0 ? 0 : r + 2;
+    let index = this.getSupportedRarities().indexOf(t);
+    return index < 0 ? 0 : index + 2;
   }
   getTypeByDropdownIndex(e) {
     return e <= 0
@@ -484,9 +492,9 @@ var BadgeLeaderboardController = class BadgeLeaderboardController extends Compon
   getRankText(e) {
     return e < 0 ? "--" : String(e);
   }
-  applyRankBorderColor(e, t) {
-    if (e?.rankBorder != null) {
-      e.rankBorder.color = this.getRankBorderColor(t);
+  applyRankBorderColor(badgeLeaderboardEntryView, t) {
+    if (badgeLeaderboardEntryView?.rankBorder != null) {
+      badgeLeaderboardEntryView.rankBorder.color = this.getRankBorderColor(t);
     }
   }
   getRankBorderColor(e) {

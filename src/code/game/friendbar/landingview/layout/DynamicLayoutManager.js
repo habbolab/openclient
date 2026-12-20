@@ -1,13 +1,13 @@
 var DynamicLayoutManager = class DynamicLayoutManager {
-  constructor(e, t) {
-    this._layout = e;
-    this._commonWidgetSettings = t;
+  constructor(layout, commonWidgetSettings) {
+    this._layout = layout;
+    this._commonWidgetSettings = commonWidgetSettings;
     this._window = this._layout.landingView.getXmlWindow("dynamic_widget_grid");
-    let r = this._layout.window?.findChildByName(DynamicLayoutManager.PLACEHOLDER_NAME);
-    let a = r?.parent;
-    if (a != null && r != null) {
-      a.addChildAt(this._window, a.getChildIndex(r));
-      a.removeChild(r);
+    let childByName = this._layout.window?.findChildByName(DynamicLayoutManager.PLACEHOLDER_NAME);
+    let parent = childByName?.parent;
+    if (parent != null && childByName != null) {
+      parent.addChildAt(this._window, parent.getChildIndex(childByName));
+      parent.removeChild(childByName);
     }
     this._widgetlistFromtop = this._window.findChildByName("widgetlist_fromtop");
     this._centerSlotsContainer = this._window.findChildByName("center_slots_container");
@@ -18,20 +18,20 @@ var DynamicLayoutManager = class DynamicLayoutManager {
     this._widgetSlot4Root = this._window.findChildByName("widget_slot_4_root");
     this._widgetSlot5Root = this._window.findChildByName("widget_slot_5_root");
     this._separatorTemplate = this._layout.landingView.getXmlWindow("dynamic_widget_grid_separator");
-    for (let d = 0; d < 6; d++) {
-      let c = this._window.findChildByName(`widget_slot_${d + 1}`);
-      this._slots[d] = c;
-      c?.addEventListener(WindowEvent.WINDOW_EVENT_RESIZED, this.contractCenterContainer);
+    for (let i = 0; i < 6; i++) {
+      let childByName = this._window.findChildByName(`widget_slot_${i + 1}`);
+      this._slots[i] = childByName;
+      childByName?.addEventListener(WindowEvent.WINDOW_EVENT_RESIZED, this.contractCenterContainer);
     }
-    let s = this._layout.landingView.dynamicLayoutLeftPaneWidth;
-    let o = this._layout.landingView.dynamicLayoutRightPaneWidth;
-    this._widgetSlotsCenterLeft.width = s;
-    this._widgetSlotsCenterLeft.limits.maxWidth = s;
-    this._widgetSlot4Root.width = s;
-    this._widgetSlotsCenterRight.width = o;
-    this._widgetSlotsRight.width = o;
-    this._widgetSlotsRight.limits.maxWidth = o;
-    this._widgetSlot5Root.width = o;
+    let dynamicLayoutLeftPaneWidth = this._layout.landingView.dynamicLayoutLeftPaneWidth;
+    let dynamicLayoutRightPaneWidth = this._layout.landingView.dynamicLayoutRightPaneWidth;
+    this._widgetSlotsCenterLeft.width = dynamicLayoutLeftPaneWidth;
+    this._widgetSlotsCenterLeft.limits.maxWidth = dynamicLayoutLeftPaneWidth;
+    this._widgetSlot4Root.width = dynamicLayoutLeftPaneWidth;
+    this._widgetSlotsCenterRight.width = dynamicLayoutRightPaneWidth;
+    this._widgetSlotsRight.width = dynamicLayoutRightPaneWidth;
+    this._widgetSlotsRight.limits.maxWidth = dynamicLayoutRightPaneWidth;
+    this._widgetSlot5Root.width = dynamicLayoutRightPaneWidth;
     this._center.arrangeListItems();
   }
   static {
@@ -67,9 +67,9 @@ var DynamicLayoutManager = class DynamicLayoutManager {
   }
   dispose() {
     if (!this.disposed) {
-      for (let e = 0; e < this._slots.length; e++) {
-        this._slots[e]?.dispose();
-        this._slots[e] = null;
+      for (let i = 0; i < this._slots.length; i++) {
+        this._slots[i]?.dispose();
+        this._slots[i] = null;
       }
       this._window.dispose();
       this._layout = null;
@@ -84,17 +84,17 @@ var DynamicLayoutManager = class DynamicLayoutManager {
     if (r.numListItems < 2) {
       r.addListItemAt(this._separatorTemplate.clone(), 0);
     }
-    let a = r.getListItemAt(0)?.getListItemByName("separator_title");
-    if (a != null) {
-      a.caption = "${" + t + "}";
+    let listItemByName = r.getListItemAt(0)?.getListItemByName("separator_title");
+    if (listItemByName != null) {
+      listItemByName.caption = "${" + t + "}";
       if (this._commonWidgetSettings?.isTextColorSet) {
-        a.textColor = this._commonWidgetSettings.textColor;
+        listItemByName.textColor = this._commonWidgetSettings.textColor;
       }
       if (this._commonWidgetSettings?.isEtchingColorSet) {
-        a.etchingColor = this._commonWidgetSettings.etchingColor;
+        listItemByName.etchingColor = this._commonWidgetSettings.etchingColor;
       }
       if (this._commonWidgetSettings?.isEtchingPositionSet) {
-        a.etchingPosition = this._commonWidgetSettings.etchingPosition;
+        listItemByName.etchingPosition = this._commonWidgetSettings.etchingPosition;
       }
     }
   }
@@ -119,8 +119,8 @@ var DynamicLayoutManager = class DynamicLayoutManager {
     }
     return this._topItemListInitialWidth;
   }
-  set ignoreBottomRightSlot(e) {
-    this._ignoreBottomRightSlot = e;
+  set ignoreBottomRightSlot(ignoreBottomRightSlot) {
+    this._ignoreBottomRightSlot = ignoreBottomRightSlot;
   }
   applyVerticalSize() {
     this.clearEmptySlotsForSpace();
@@ -145,9 +145,9 @@ var DynamicLayoutManager = class DynamicLayoutManager {
     if (!this.isSlotOccupied(0) && this._slots[0] != null) {
       this._slots[0].height = 0;
     }
-    for (let e = 1; e <= 4; e++) {
-      let t = this._slots[e];
-      if (!this.isSlotOccupied(e) && t != null) {
+    for (let i = 1; i <= 4; i++) {
+      let t = this._slots[i];
+      if (!this.isSlotOccupied(i) && t != null) {
         t.height = 1;
       }
     }
@@ -247,9 +247,9 @@ var DynamicLayoutManager = class DynamicLayoutManager {
   }
   get topItemListContentHeight() {
     let e = 0;
-    for (let t = 0; t < this._widgetlistFromtop.numListItems; t++) {
-      e += this._widgetlistFromtop.getListItemAt(t)?.height ?? 0;
-      if (t > 0) {
+    for (let i = 0; i < this._widgetlistFromtop.numListItems; i++) {
+      e += this._widgetlistFromtop.getListItemAt(i)?.height ?? 0;
+      if (i > 0) {
         e += this._widgetlistFromtop.spacing;
       }
     }

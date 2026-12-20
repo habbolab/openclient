@@ -13,13 +13,13 @@ var SkinParserUtil = class SkinParserUtil {
   static RENDERER_TYPE_STROKE = "stroke";
   static RENDERER_TYPE_UNKNOWN = "unknown";
   static RENDERER_TYPE_NULL = "null";
-  static parse(e, t, r) {
+  static parse(e, assetLibraryCollection, skinContainer) {
     let a = {};
     let s = {};
     TypeCodeTable.fillTables(a, s);
-    let o = new Map();
-    let d = new Map();
-    StateCodeTable.fillTables(o, d);
+    let map = new Map();
+    let map2 = new Map();
+    StateCodeTable.fillTables(map, map2);
     let c = {
       [SkinParserUtil.RENDERER_TYPE_SKIN]: BitmapSkinRenderer,
       [SkinParserUtil.RENDERER_TYPE_BITMAP]: BitmapDataRenderer,
@@ -50,30 +50,33 @@ var SkinParserUtil = class SkinParserUtil {
       let T = null;
       if (W != null) {
         T = new W(v);
-        let V = t.getAssetByName(m);
-        if (V != null) {
-          T.parse(V, C, t);
+        let assetByName = assetLibraryCollection.getAssetByName(m);
+        if (assetByName != null) {
+          T.parse(assetByName, C, assetLibraryCollection);
         }
       }
-      let k = new DefaultAttStruct();
-      k.threshold = b.attribute("treshold").length() > 0 ? Number(b.attribute("treshold")) : 10;
-      k.background = b.attribute("background").length() > 0 ? String(b.attribute("background")) === "true" : false;
-      k.blend = b.attribute("blend").length() > 0 ? Number(b.attribute("blend")) : 1;
-      k.color = b.attribute("color").length() > 0 ? Number(b.attribute("color")) : 16777215;
-      k.width_min = b.attribute("width_min").length() > 0 ? Number(b.attribute("width_min")) : Number.MIN_SAFE_INTEGER;
-      k.width_max = b.attribute("width_max").length() > 0 ? Number(b.attribute("width_max")) : Number.MAX_SAFE_INTEGER;
-      k.height_min =
+      let defaultAttStruct = new DefaultAttStruct();
+      defaultAttStruct.threshold = b.attribute("treshold").length() > 0 ? Number(b.attribute("treshold")) : 10;
+      defaultAttStruct.background =
+        b.attribute("background").length() > 0 ? String(b.attribute("background")) === "true" : false;
+      defaultAttStruct.blend = b.attribute("blend").length() > 0 ? Number(b.attribute("blend")) : 1;
+      defaultAttStruct.color = b.attribute("color").length() > 0 ? Number(b.attribute("color")) : 16777215;
+      defaultAttStruct.width_min =
+        b.attribute("width_min").length() > 0 ? Number(b.attribute("width_min")) : Number.MIN_SAFE_INTEGER;
+      defaultAttStruct.width_max =
+        b.attribute("width_max").length() > 0 ? Number(b.attribute("width_max")) : Number.MAX_SAFE_INTEGER;
+      defaultAttStruct.height_min =
         b.attribute("height_min").length() > 0 ? Number(b.attribute("height_min")) : Number.MIN_SAFE_INTEGER;
-      k.height_max =
+      defaultAttStruct.height_max =
         b.attribute("height_max").length() > 0 ? Number(b.attribute("height_max")) : Number.MAX_SAFE_INTEGER;
       let S = null;
       if (w.length > 0) {
-        let V = t.getAssetByName(w);
-        if (V != null) {
-          S = V.content;
+        let assetByName = assetLibraryCollection.getAssetByName(w);
+        if (assetByName != null) {
+          S = assetByName.content;
         }
       }
-      r.addSkinRenderer(a[_], p, u, T, S, k);
+      skinContainer.addSkinRenderer(a[_], p, u, T, S, defaultAttStruct);
     }
   }
 };

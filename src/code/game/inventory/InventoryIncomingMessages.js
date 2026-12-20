@@ -1,6 +1,6 @@
 var inventoryIncomingMessagesDefineProperty = Object.defineProperty;
 var inventoryIncomingMessagesSetName = __name(
-  (i, e) => inventoryIncomingMessagesDefineProperty(i, "name", { value: e, configurable: true }),
+  (i, value) => inventoryIncomingMessagesDefineProperty(i, "name", { value, configurable: true }),
   "__name",
 );
 var creditGroupItemTypeIdKey = "credit_groupitem_type_id";
@@ -8,8 +8,8 @@ var InventoryIncomingMessages = class {
   static {
     __name(this, "IncomingMessages");
   }
-  constructor(e) {
-    this._inventory = e;
+  constructor(inventory) {
+    this._inventory = inventory;
     this._com = this._inventory.communication;
     this._com?.addHabboConnectionMessageEvent(new FurniListEvent(this.onFurniList));
     this._com?.addHabboConnectionMessageEvent(new FurniListAddOrUpdateEvent(this.onFurnitureAddOrUpdate));
@@ -50,9 +50,9 @@ var InventoryIncomingMessages = class {
     this._com?.addHabboConnectionMessageEvent(new RoomEntryInfoMessageEvent(this.onRoomEnter));
     this._com?.addHabboConnectionMessageEvent(
       new RenamePetResultEvent((t) => {
-        let r = this._inventory.petsModel;
-        if (t instanceof RenamePetResultEvent && t.getParser().success && r?.isListInitialized()) {
-          r.requestPetInventory();
+        let petsModel = this._inventory.petsModel;
+        if (t instanceof RenamePetResultEvent && t.getParser().success && petsModel?.isListInitialized()) {
+          petsModel.requestPetInventory();
         }
       }),
     );
@@ -66,8 +66,8 @@ var InventoryIncomingMessages = class {
     this._com?.addHabboConnectionMessageEvent(
       new SendPetToHolidayResultEvent((t) => {
         if (t instanceof SendPetToHolidayResultEvent) {
-          let r = t.getParser();
-          this._inventory.petsModel?.onSendPetToHolidayResult(r.petId, r.success);
+          let parser = t.getParser();
+          this._inventory.petsModel?.onSendPetToHolidayResult(parser.petId, parser.success);
         }
       }),
     );
@@ -107,19 +107,19 @@ var InventoryIncomingMessages = class {
   onFurniList = inventoryIncomingMessagesSetName((e) => {
     let t = ClassUtils.getParserAs(e, FurniListParser);
     if (t == null) return;
-    let r = this._inventory.furniModel;
-    if (t == null || r == null) return;
+    let furniModel = this._inventory.furniModel;
+    if (t == null || furniModel == null) return;
     if (!this._inventory.isMainViewInitialized) {
       this._inventory.initializeFurniturePage();
     }
     if (this._furniFragments == null) {
       this._furniFragments = new Array(t.totalFragments).fill(null);
     }
-    let a = new HabboMap();
-    a.concatenate(t.furniFragment ?? new HabboMap());
-    let s = this.addMessageFragment(a, t.totalFragments, t.fragmentNo, this._furniFragments);
+    let habboMap = new HabboMap();
+    habboMap.concatenate(t.furniFragment ?? new HabboMap());
+    let s = this.addMessageFragment(habboMap, t.totalFragments, t.fragmentNo, this._furniFragments);
     if (s != null) {
-      r.insertFurniture(s);
+      furniModel.insertFurniture(s);
       this._furniFragments = null;
       this._inventory.events.dispatchEvent?.(new HabboInventoryFurniListParsedEvent(InventoryCategory.FURNITURE));
     }
@@ -127,27 +127,27 @@ var InventoryIncomingMessages = class {
   onFurnitureAddOrUpdate = inventoryIncomingMessagesSetName((e) => {
     let t = ClassUtils.getParserAs(e, FurniListAddOrUpdateParser);
     if (t == null) return;
-    let r = this._inventory.furniModel;
-    if (t == null || r == null || !r.isListInited()) return;
+    let furniModel = this._inventory.furniModel;
+    if (t == null || furniModel == null || !furniModel.isListInited()) return;
     let a = [];
     for (let s of t.getFurni() ?? []) {
-      let o = r.getItemWithStripId(s.itemId);
+      let o = furniModel.getItemWithStripId(s.itemId);
       if (o != null) {
-        let d = o.getItem(s.itemId);
-        if (d != null) {
-          d.update(s);
+        let item = o.getItem(s.itemId);
+        if (item != null) {
+          item.update(s);
           o.hasUnseenItems = true;
         }
       } else {
-        o = r.addOrUpdateItem(new FurnitureItem(s), false);
+        o = furniModel.addOrUpdateItem(new FurnitureItem(s), false);
         a.push(o);
       }
     }
     if (a.length > 0) {
-      r.updateUnseenItemsThumbs(a, false);
+      furniModel.updateUnseenItemsThumbs(a, false);
     }
-    r.setViewToState();
-    r.updateView();
+    furniModel.setViewToState();
+    furniModel.updateView();
   }, "onFurnitureAddOrUpdate");
   onFurniListRemove = inventoryIncomingMessagesSetName((e) => {
     let t = ClassUtils.getParserAs(e, FurniListRemoveParser);
@@ -170,71 +170,71 @@ var InventoryIncomingMessages = class {
     if (t == null) return;
     let r = t != null ? (this._inventory.furniModel?.getItemWithStripId(t.id) ?? null) : null;
     if (r == null || t == null) return;
-    let a = r.getItem(t.id);
-    if (a != null) {
+    let item = r.getItem(t.id);
+    if (item != null) {
       r.remove(t.id);
       if (t.itemsLeft > 0) {
-        a.stuffData = a.stuffData;
-        r.unshift(a);
+        item.stuffData = item.stuffData;
+        r.unshift(item);
       }
       this._inventory.furniModel?.updateView();
     }
   }, "onPostItPlaced");
   onAvatarEffects = inventoryIncomingMessagesSetName((e) => {
-    let t = this._inventory.effectsModel;
+    let effectsModel = this._inventory.effectsModel;
     let r = ClassUtils.getParserAs(e, AvatarEffectsMessageParser);
-    if (r != null && !(t == null || r == null)) {
+    if (r != null && !(effectsModel == null || r == null)) {
       for (let a of r.effects ?? []) {
-        let s = new Effect();
-        s.type = a.type;
-        s.subType = a.subType;
-        s.duration = a.duration;
-        s.isPermanent = a.isPermanent;
-        s.amountInInventory = a.inactiveEffectsInInventory;
+        let effect = new Effect();
+        effect.type = a.type;
+        effect.subType = a.subType;
+        effect.duration = a.duration;
+        effect.isPermanent = a.isPermanent;
+        effect.amountInInventory = a.inactiveEffectsInInventory;
         if (a.secondsLeftIfActive >= 0) {
-          s.isActive = true;
-          s.secondsLeft = a.secondsLeftIfActive;
-          s.amountInInventory += 1;
+          effect.isActive = true;
+          effect.secondsLeft = a.secondsLeftIfActive;
+          effect.amountInInventory += 1;
         } else {
           if (a.secondsLeftIfActive === -1) {
-            s.isActive = false;
-            s.secondsLeft = a.duration;
+            effect.isActive = false;
+            effect.secondsLeft = a.duration;
           }
         }
-        t.addEffect(s, false);
+        effectsModel.addEffect(effect, false);
       }
       this._inventory.setInventoryCategoryInit(InventoryCategory.EFFECTS);
-      t.refreshViews();
+      effectsModel.refreshViews();
       this._inventory.notifyChangedEffects();
     }
   }, "onAvatarEffects");
   onAvatarEffectActivated = inventoryIncomingMessagesSetName((e) => {
     let t = ClassUtils.getParserAs(e, AvatarEffectActivatedMessageParser);
-    let r = this._inventory.effectsModel;
-    if (!(t == null || r == null)) {
-      r.setEffectActivated(t.type);
+    let effectsModel = this._inventory.effectsModel;
+    if (!(t == null || effectsModel == null)) {
+      effectsModel.setEffectActivated(t.type);
       this._inventory.notifyChangedEffects();
     }
   }, "onAvatarEffectActivated");
   onAvatarEffectAdded = inventoryIncomingMessagesSetName((e) => {
     let t = ClassUtils.getParserAs(e, AvatarEffectAddedMessageParser);
-    let r = this._inventory.effectsModel;
-    if (t == null || r == null) return;
-    let a = new Effect();
-    a.type = t.type;
-    a.subType = t.subType;
-    a.duration = t.duration;
-    a.secondsLeft = t.duration;
-    a.isPermanent = t.isPermanent;
-    a.amountInInventory = 1;
-    r.addEffect(a);
+    let effectsModel = this._inventory.effectsModel;
+    if (t == null || effectsModel == null) return;
+    let effect = new Effect();
+    effect.type = t.type;
+    effect.subType = t.subType;
+    effect.duration = t.duration;
+    effect.secondsLeft = t.duration;
+    effect.isPermanent = t.isPermanent;
+    effect.amountInInventory = 1;
+    effectsModel.addEffect(effect);
     this._inventory.notifyChangedEffects();
   }, "onAvatarEffectAdded");
   onAvatarEffectExpired = inventoryIncomingMessagesSetName((e) => {
     let t = ClassUtils.getParserAs(e, AvatarEffectExpiredMessageParser);
-    let r = this._inventory.effectsModel;
-    if (!(t == null || r == null)) {
-      r.setEffectExpired(t.type);
+    let effectsModel = this._inventory.effectsModel;
+    if (!(t == null || effectsModel == null)) {
+      effectsModel.setEffectExpired(t.type);
       this._inventory.notifyChangedEffects();
     }
   }, "onAvatarEffectExpired");
@@ -256,19 +256,19 @@ var InventoryIncomingMessages = class {
     }
   }, "onClubStatus");
   onBadges = inventoryIncomingMessagesSetName((e) => {
-    let t = this._inventory.badgesModel;
+    let badgesModel = this._inventory.badgesModel;
     let r = ClassUtils.getParserAs(e, BadgesParser);
-    if (r == null || t == null || r == null) return;
+    if (r == null || badgesModel == null || r == null) return;
     if (this._badgeFragments == null) {
       this._badgeFragments = new Array(r.totalFragments).fill(null);
     }
-    let a = new HabboMap();
-    a.concatenate(r.currentFragment ?? new HabboMap());
-    let s = this.addMessageFragment(a, r.totalFragments, r.fragmentNo, this._badgeFragments);
+    let habboMap = new HabboMap();
+    habboMap.concatenate(r.currentFragment ?? new HabboMap());
+    let s = this.addMessageFragment(habboMap, r.totalFragments, r.fragmentNo, this._badgeFragments);
     if (s != null) {
-      t.initBadges(s);
+      badgesModel.initBadges(s);
       this._inventory.setInventoryCategoryInit(InventoryCategory.BADGES);
-      t.updateView();
+      badgesModel.updateView();
       this._badgeFragments = null;
     }
   }, "onBadges");
@@ -279,30 +279,30 @@ var InventoryIncomingMessages = class {
   onUserBadges = inventoryIncomingMessagesSetName((e) => {
     let t = e;
     if (t.userId !== this._inventory.sessionData?.userId) return;
-    let r = this._inventory.badgesModel;
-    if (r != null) {
-      for (let a of t.selectedBadges) r.updateBadge(a.badgeCode, true, 0, a.ownerCount, a.badgeRarityId);
-      r.updateView();
+    let badgesModel = this._inventory.badgesModel;
+    if (badgesModel != null) {
+      for (let a of t.selectedBadges) badgesModel.updateBadge(a.badgeCode, true, 0, a.ownerCount, a.badgeRarityId);
+      badgesModel.updateView();
     }
   }, "onUserBadges");
   onAchievementReceived = inventoryIncomingMessagesSetName((e) => {
-    let t = this._inventory.badgesModel;
+    let badgesModel = this._inventory.badgesModel;
     let r = ClassUtils.getParserAs(e, HabboAchievementNotificationMessageParser);
     if (r == null) return;
-    let a = r?.data ?? null;
-    if (!(t == null || a == null)) {
-      t.updateBadge(a.badgeCode, false, a.badgeId, a.ownerCount, a.badgeRarityId);
-      t.removeBadge(a.removedBadgeCode);
-      t.updateView();
+    let data = r?.data ?? null;
+    if (!(badgesModel == null || data == null)) {
+      badgesModel.updateBadge(data.badgeCode, false, data.badgeId, data.ownerCount, data.badgeRarityId);
+      badgesModel.removeBadge(data.removedBadgeCode);
+      badgesModel.updateView();
     }
   }, "onAchievementReceived");
   onBadgeReceived = inventoryIncomingMessagesSetName((e) => {
-    let t = this._inventory.badgesModel;
+    let badgesModel = this._inventory.badgesModel;
     let r = ClassUtils.getParserAs(e, BadgeReceivedParser);
     if (r != null) {
-      if (!(t == null || r == null)) {
-        t.updateBadge(r.badgeCode, false, r.badgeId, r.ownerCount, r.badgeRarityId);
-        t.updateView();
+      if (!(badgesModel == null || r == null)) {
+        badgesModel.updateBadge(r.badgeCode, false, r.badgeId, r.ownerCount, r.badgeRarityId);
+        badgesModel.updateView();
       }
     }
   }, "onBadgeReceived");
@@ -313,56 +313,56 @@ var InventoryIncomingMessages = class {
     }
   }, "onAchievementsScore");
   onCollectibles = inventoryIncomingMessagesSetName((e) => {
-    let t = this._inventory.collectiblesModel;
+    let collectiblesModel = this._inventory.collectiblesModel;
     let r = ClassUtils.getParserAs(e, TradeNftAssetInventoryMessageParser);
-    if (r == null || t == null || r == null) return;
-    let a = new HabboMap();
-    for (let s of r.items ?? []) a.add(s.assetId, s);
-    t.initCollectibles(a);
+    if (r == null || collectiblesModel == null || r == null) return;
+    let habboMap = new HabboMap();
+    for (let s of r.items ?? []) habboMap.add(s.assetId, s);
+    collectiblesModel.initCollectibles(habboMap);
   }, "onCollectibles");
   onTradeNfts = inventoryIncomingMessagesSetName((e) => {
     let t = ClassUtils.getParserAs(e, TradeNftAssetsMessageParser);
     if (t == null) return;
-    let r = this._inventory.collectiblesModel;
-    if (t == null || r == null) return;
-    let a = this.parseNftTradeMap(t.myItems ?? [], r);
-    let s = this.parseNftTradeMap(t.theirItems ?? [], r);
-    let o = this._inventory.tradingModel;
-    o?.updateNftItems(a, s, t.myItems?.length ?? 0, t.theirItems?.length ?? 0);
+    let collectiblesModel = this._inventory.collectiblesModel;
+    if (t == null || collectiblesModel == null) return;
+    let a = this.parseNftTradeMap(t.myItems ?? [], collectiblesModel);
+    let s = this.parseNftTradeMap(t.theirItems ?? [], collectiblesModel);
+    let tradingModel = this._inventory.tradingModel;
+    tradingModel?.updateNftItems(a, s, t.myItems?.length ?? 0, t.theirItems?.length ?? 0);
   }, "onTradeNfts");
   parseNftTradeMap(e, t) {
-    let r = new HabboMap();
+    let habboMap = new HabboMap();
     for (let a of e ?? []) {
-      let s = a.productCode;
-      let o = r.getValue(s) ?? null;
+      let productCode = a.productCode;
+      let o = habboMap.getValue(productCode) ?? null;
       if (o == null) {
         o = new CollectibleGroupedItem(a, [a.assetId], t);
-        r.add(s, o);
+        habboMap.add(productCode, o);
         o.initializeImage();
       } else {
         o.addAssetId(a.assetId);
       }
     }
-    return r;
+    return habboMap;
   }
   onTradingOpen = inventoryIncomingMessagesSetName((e) => {
-    let t = this._inventory.sessionData;
-    let r = this._inventory.roomSession;
-    if (t == null || r == null) return;
+    let sessionData = this._inventory.sessionData;
+    let roomSession = this._inventory.roomSession;
+    if (sessionData == null || roomSession == null) return;
     this._inventory.toggleInventorySubPage(InventorySubCategory.TRADING);
     let a = e;
     let s = a.userID;
-    let o = r.userDataManager.getUserData(s);
-    if (o == null) return;
-    let d = o.name;
+    let userData = roomSession.userDataManager.getUserData(s);
+    if (userData == null) return;
+    let d = userData.name;
     let c = a.userCanTrade;
     let f = a.otherUserID;
-    let l = r.userDataManager.getUserData(f);
-    if (l == null) return;
-    let b = l.name;
+    let userData2 = roomSession.userDataManager.getUserData(f);
+    if (userData2 == null) return;
+    let b = userData2.name;
     let _ = a.otherUserCanTrade;
-    let u = f === t.userId;
-    if (f === t.userId) {
+    let u = f === sessionData.userId;
+    if (f === sessionData.userId) {
       let p = s;
       let m = d;
       let v = c;
@@ -398,41 +398,41 @@ var InventoryIncomingMessages = class {
   }, "onTradingConfirmation");
   onTradingItemList = inventoryIncomingMessagesSetName((e) => {
     let t = e;
-    let r = new HabboMap();
-    let a = new HabboMap();
-    let s = this._inventory.sessionData?.userId ?? -1;
-    let o = this._inventory.furniModel;
-    if (o != null) {
+    let habboMap = new HabboMap();
+    let habboMap2 = new HabboMap();
+    let userId = this._inventory.sessionData?.userId ?? -1;
+    let furniModel = this._inventory.furniModel;
+    if (furniModel != null) {
       if (this._inventory.getBoolean("trading.warning.enabled") && t.secondUserNumCredits > 0) {
-        let d = o.createCreditGroupItem(t.secondUserNumCredits);
-        a.add(creditGroupItemTypeIdKey, d);
+        let creditGroupItem = furniModel.createCreditGroupItem(t.secondUserNumCredits);
+        habboMap2.add(creditGroupItemTypeIdKey, creditGroupItem);
       }
-      this.populateItemGroups(t.firstUserItemArray ?? [], r, t.firstUserID === s);
-      this.populateItemGroups(t.secondUserItemArray ?? [], a, t.secondUserID === s);
-      this._inventory.tradingModel?.updateItemGroupMaps(t, r, a);
+      this.populateItemGroups(t.firstUserItemArray ?? [], habboMap, t.firstUserID === userId);
+      this.populateItemGroups(t.secondUserItemArray ?? [], habboMap2, t.secondUserID === userId);
+      this._inventory.tradingModel?.updateItemGroupMaps(t, habboMap, habboMap2);
     }
   }, "onTradingItemList");
   populateItemGroups(e, t, r) {
-    let a = this._inventory.furniModel;
-    if (a != null)
+    let furniModel = this._inventory.furniModel;
+    if (furniModel != null)
       for (let s of e) {
-        let o = s.itemTypeId;
-        let d = s.category;
-        let c = s.itemType + String(o);
+        let itemTypeId = s.itemTypeId;
+        let category = s.category;
+        let c = s.itemType + String(itemTypeId);
         let f = this.isFurniExternalImage(s.itemTypeId);
         if (!s.isGroupable || f) {
           c = `itemid${s.itemId}`;
         }
         if (s.category === FurniCategory.POSTER) {
-          c = `${o}poster${s.stuffData.getLegacyString()}`;
+          c = `${itemTypeId}poster${s.stuffData.getLegacyString()}`;
         } else {
           if (s.category === FurniCategory.GUILD_FURNI) {
-            c = TradingModel.getGuildFurniType(o, s.stuffData);
+            c = TradingModel.getGuildFurniType(itemTypeId, s.stuffData);
           }
         }
         let l = s.isGroupable && !f ? (t.getValue(c) ?? null) : null;
         if (l == null) {
-          l = a.createGroupItem(o, d, s.stuffData);
+          l = furniModel.createGroupItem(itemTypeId, category, s.stuffData);
           t.add(c, l);
         }
         l.push(new FurnitureItem(s));
@@ -453,13 +453,13 @@ var InventoryIncomingMessages = class {
   onWiredTradeInitiate = inventoryIncomingMessagesSetName((e) => {
     let t = ClassUtils.getParserAs(e, WiredTradeInitiateMessageParser);
     if (t == null || t == null) return;
-    let r = t.requirement;
-    if (r?.rules != null && r.rules.youGiveRule == null) {
+    let requirement = t.requirement;
+    if (requirement?.rules != null && requirement.rules.youGiveRule == null) {
       console.debug("Initiated a trade where the user gives nothing - not possible");
       return;
     }
     this._inventory.wiredTradingModel?.onWiredTradeInitiate(
-      r,
+      requirement,
       t.showRequirementsImmediate,
       t.overridePreviousTrade,
       t.timeoutSeconds,
@@ -475,168 +475,168 @@ var InventoryIncomingMessages = class {
     this._inventory.wiredTradingModel?.tradeIsCompleted();
   }, "onWiredTradeCompleted");
   onWiredTradeItemsUpdate = inventoryIncomingMessagesSetName((e) => {
-    let t = new HabboMap();
-    let r = new HabboMap();
-    let a = this._inventory.furniModel;
+    let habboMap = new HabboMap();
+    let habboMap2 = new HabboMap();
+    let furniModel = this._inventory.furniModel;
     let s = ClassUtils.getParserAs(e, WiredTradeItemsUpdateMessageParser);
-    if (s == null || a == null || s == null) return;
-    let o = s.tradingItems;
-    if (o.secondUserNumCredits > 0) {
-      let d = a.createCreditGroupItem(o.secondUserNumCredits);
-      r.add(creditGroupItemTypeIdKey, d);
+    if (s == null || furniModel == null || s == null) return;
+    let tradingItems = s.tradingItems;
+    if (tradingItems.secondUserNumCredits > 0) {
+      let creditGroupItem = furniModel.createCreditGroupItem(tradingItems.secondUserNumCredits);
+      habboMap2.add(creditGroupItemTypeIdKey, creditGroupItem);
     }
-    this.populateItemGroups(o.firstUserItemArray ?? [], t, true);
-    this.populateItemGroups(o.secondUserItemArray ?? [], r, false);
-    this._inventory.wiredTradingModel?.updateItemGroupMaps(o, t, r, s.canAccept, s.extra);
+    this.populateItemGroups(tradingItems.firstUserItemArray ?? [], habboMap, true);
+    this.populateItemGroups(tradingItems.secondUserItemArray ?? [], habboMap2, false);
+    this._inventory.wiredTradingModel?.updateItemGroupMaps(tradingItems, habboMap, habboMap2, s.canAccept, s.extra);
   }, "onWiredTradeItemsUpdate");
   onPets = inventoryIncomingMessagesSetName((e) => {
-    let t = this._inventory.petsModel;
+    let petsModel = this._inventory.petsModel;
     let r = ClassUtils.getParserAs(e, PetInventoryMessageParser);
-    if (r == null || t == null || r == null) return;
+    if (r == null || petsModel == null || r == null) return;
     if (this._petFragments == null) {
       this._petFragments = new Array(r.totalFragments).fill(null);
     }
-    let a = new HabboMap();
-    a.concatenate(r.petListFragment);
-    let s = this.addMessageFragment(a, r.totalFragments, r.fragmentNo, this._petFragments);
+    let habboMap = new HabboMap();
+    habboMap.concatenate(r.petListFragment);
+    let s = this.addMessageFragment(habboMap, r.totalFragments, r.fragmentNo, this._petFragments);
     if (s != null) {
-      t.updatePets(s);
+      petsModel.updatePets(s);
       this._petFragments = null;
     }
   }, "onPets");
   onPetAdded = inventoryIncomingMessagesSetName((e) => {
-    let t = this._inventory.petsModel;
+    let petsModel = this._inventory.petsModel;
     let r = ClassUtils.getParserAs(e, PetAddedToInventoryParser);
     if (r != null) {
-      if (!(t == null || r == null)) {
+      if (!(petsModel == null || r == null)) {
         if (r.pet != null) {
-          t.addPet(r.pet);
+          petsModel.addPet(r.pet);
         }
         r.openInventory();
       }
     }
   }, "onPetAdded");
   onPetRemoved = inventoryIncomingMessagesSetName((e) => {
-    let t = this._inventory.petsModel;
+    let petsModel = this._inventory.petsModel;
     let r = ClassUtils.getParserAs(e, PetRemovedFromInventoryParser);
     if (r != null) {
-      if (!(t == null || r == null)) {
-        t.onPetRemovedFromInventory(r.petId);
+      if (!(petsModel == null || r == null)) {
+        petsModel.onPetRemovedFromInventory(r.petId);
       }
     }
   }, "onPetRemoved");
   onBots = inventoryIncomingMessagesSetName((e) => {
-    let t = this._inventory.botsModel;
+    let botsModel = this._inventory.botsModel;
     let r = ClassUtils.getParserAs(e, BotInventoryMessageParser);
     if (r != null) {
-      if (!(t == null || r == null)) {
-        t.updateItems(r.items ?? new HabboMap());
+      if (!(botsModel == null || r == null)) {
+        botsModel.updateItems(r.items ?? new HabboMap());
         this._inventory.setInventoryCategoryInit(InventoryCategory.BOTS);
-        t.setListInitialized();
+        botsModel.setListInitialized();
       }
     }
   }, "onBots");
   onBotRemoved = inventoryIncomingMessagesSetName((e) => {
-    let t = this._inventory.botsModel;
+    let botsModel = this._inventory.botsModel;
     let r = ClassUtils.getParserAs(e, BotRemovedFromInventoryParser);
     if (r != null) {
-      if (!(t == null || r == null)) {
-        t.removeItem(r.itemId);
+      if (!(botsModel == null || r == null)) {
+        botsModel.removeItem(r.itemId);
       }
     }
   }, "onBotRemoved");
   onBotAdded = inventoryIncomingMessagesSetName((e) => {
-    let t = this._inventory.botsModel;
+    let botsModel = this._inventory.botsModel;
     let r = ClassUtils.getParserAs(e, BotAddedToInventoryParser);
     if (r != null) {
-      if (!(t == null || r == null || t.items.length >= this._inventory.botsMax)) {
+      if (!(botsModel == null || r == null || botsModel.items.length >= this._inventory.botsMax)) {
         if (r.item != null) {
-          t.addItem(r.item);
+          botsModel.addItem(r.item);
         }
       }
     }
   }, "onBotAdded");
   onMarketplaceConfiguration = inventoryIncomingMessagesSetName((e) => {
-    let t = this._inventory.marketplaceModel;
+    let marketplaceModel = this._inventory.marketplaceModel;
     let r = ClassUtils.getParserAs(e, MarketplaceConfigurationParser);
     if (r != null) {
-      if (!(t == null || r == null)) {
-        t.isEnabled = r.isEnabled;
-        t.commission = r.commission;
-        t.tokenBatchPrice = r.tokenBatchPrice;
-        t.tokenBatchSize = r.tokenBatchSize;
-        t.offerMinPrice = r.offerMinPrice;
-        t.offerMaxPrice = r.offerMaxPrice;
-        t.expirationHours = r.expirationHours;
-        t.averagePricePeriod = r.averagePricePeriod;
-        t.sellingFeePercentage = r.sellingFeePercentage;
-        t.revenueLimit = r.revenueLimit;
-        t.halfTaxLimit = r.halfTaxLimit;
-        t.nftEnabled = r.nftEnabled;
-        t.nftOfferMinPrice = r.nftOfferMinPrice;
-        t.nftOfferMaxPrice = r.nftOfferMaxPrice;
-        t.nftExpirationMinutes = r.nftExpirationMinutes;
-        t.nftSellingFeePercentage = r.nftSellingFeePercentage;
-        t.nftHalfTaxLimit = r.nftHalfTaxLimit;
+      if (!(marketplaceModel == null || r == null)) {
+        marketplaceModel.isEnabled = r.isEnabled;
+        marketplaceModel.commission = r.commission;
+        marketplaceModel.tokenBatchPrice = r.tokenBatchPrice;
+        marketplaceModel.tokenBatchSize = r.tokenBatchSize;
+        marketplaceModel.offerMinPrice = r.offerMinPrice;
+        marketplaceModel.offerMaxPrice = r.offerMaxPrice;
+        marketplaceModel.expirationHours = r.expirationHours;
+        marketplaceModel.averagePricePeriod = r.averagePricePeriod;
+        marketplaceModel.sellingFeePercentage = r.sellingFeePercentage;
+        marketplaceModel.revenueLimit = r.revenueLimit;
+        marketplaceModel.halfTaxLimit = r.halfTaxLimit;
+        marketplaceModel.nftEnabled = r.nftEnabled;
+        marketplaceModel.nftOfferMinPrice = r.nftOfferMinPrice;
+        marketplaceModel.nftOfferMaxPrice = r.nftOfferMaxPrice;
+        marketplaceModel.nftExpirationMinutes = r.nftExpirationMinutes;
+        marketplaceModel.nftSellingFeePercentage = r.nftSellingFeePercentage;
+        marketplaceModel.nftHalfTaxLimit = r.nftHalfTaxLimit;
         this._inventory.setInventoryCategoryInit(InventoryCategory.MARKETPLACE);
         this._inventory.furniModel?.updateView();
       }
     }
   }, "onMarketplaceConfiguration");
   onMarketplaceCanMakeOfferResult = inventoryIncomingMessagesSetName((e) => {
-    let t = this._inventory.marketplaceModel;
+    let marketplaceModel = this._inventory.marketplaceModel;
     let r = ClassUtils.getParserAs(e, MarketplaceCanMakeOfferResultParser);
     if (r != null) {
-      if (!(t == null || r == null)) {
-        t.proceedOfferMaking(r.resultCode, r.tokenCount);
+      if (!(marketplaceModel == null || r == null)) {
+        marketplaceModel.proceedOfferMaking(r.resultCode, r.tokenCount);
       }
     }
   }, "onMarketplaceCanMakeOfferResult");
   onMarketplaceMakeOfferResult = inventoryIncomingMessagesSetName((e) => {
-    let t = this._inventory.marketplaceModel;
+    let marketplaceModel = this._inventory.marketplaceModel;
     let r = ClassUtils.getParserAs(e, MarketplaceMakeOfferResultParser);
     if (r != null) {
-      if (!(t == null || r == null)) {
-        t.endOfferMaking(r.result);
+      if (!(marketplaceModel == null || r == null)) {
+        marketplaceModel.endOfferMaking(r.result);
       }
     }
   }, "onMarketplaceMakeOfferResult");
   onNftMarketplaceMakeOfferResult = inventoryIncomingMessagesSetName((e) => {
-    let t = e.getParser();
-    if (t != null) {
-      this._inventory.marketplaceModel?.endOfferMaking(t.result);
+    let parser = e.getParser();
+    if (parser != null) {
+      this._inventory.marketplaceModel?.endOfferMaking(parser.result);
     }
   }, "onNftMarketplaceMakeOfferResult");
   onNftMarketplaceItemStats = inventoryIncomingMessagesSetName((e) => {
-    let t = e.getParser();
-    if (t == null) return;
-    let r = new MarketplaceItemStats();
-    r.averagePrice = t.averagePrice;
-    r.offerCount = t.offerCount;
-    r.historyLength = t.historyLength;
-    r.dayOffsets = t.dayOffsets ?? [];
-    r.averagePrices = t.averagePrices ?? [];
-    r.soldAmounts = t.soldAmounts ?? [];
-    r.lowestCurrentPrice = t.lowestCurrentPrice;
-    r.suggestedPrice = t.suggestedPrice;
-    this._inventory.marketplaceModel?.setNftItemStats(r);
+    let parser = e.getParser();
+    if (parser == null) return;
+    let marketplaceItemStats = new MarketplaceItemStats();
+    marketplaceItemStats.averagePrice = parser.averagePrice;
+    marketplaceItemStats.offerCount = parser.offerCount;
+    marketplaceItemStats.historyLength = parser.historyLength;
+    marketplaceItemStats.dayOffsets = parser.dayOffsets ?? [];
+    marketplaceItemStats.averagePrices = parser.averagePrices ?? [];
+    marketplaceItemStats.soldAmounts = parser.soldAmounts ?? [];
+    marketplaceItemStats.lowestCurrentPrice = parser.lowestCurrentPrice;
+    marketplaceItemStats.suggestedPrice = parser.suggestedPrice;
+    this._inventory.marketplaceModel?.setNftItemStats(marketplaceItemStats);
   }, "onNftMarketplaceItemStats");
   onMarketplaceItemStats = inventoryIncomingMessagesSetName((e) => {
-    let t = this._inventory.marketplaceModel;
+    let marketplaceModel = this._inventory.marketplaceModel;
     let r = ClassUtils.getParserAs(e, MarketplaceItemStatsParser);
-    if (r == null || t == null || r == null) return;
-    let a = new MarketplaceItemStats();
-    a.averagePrice = r.averagePrice;
-    a.offerCount = r.offerCount;
-    a.historyLength = r.historyLength;
-    a.dayOffsets = r.dayOffsets;
-    a.averagePrices = r.averagePrices;
-    a.soldAmounts = r.soldAmounts;
-    a.furniCategoryId = r.furniCategoryId;
-    a.furniTypeId = r.furniTypeId;
-    a.lowestCurrentPrice = r.lowestCurrentPrice;
-    a.suggestedPrice = r.suggestedPrice;
-    t.setItemStats(a);
+    if (r == null || marketplaceModel == null || r == null) return;
+    let marketplaceItemStats = new MarketplaceItemStats();
+    marketplaceItemStats.averagePrice = r.averagePrice;
+    marketplaceItemStats.offerCount = r.offerCount;
+    marketplaceItemStats.historyLength = r.historyLength;
+    marketplaceItemStats.dayOffsets = r.dayOffsets;
+    marketplaceItemStats.averagePrices = r.averagePrices;
+    marketplaceItemStats.soldAmounts = r.soldAmounts;
+    marketplaceItemStats.furniCategoryId = r.furniCategoryId;
+    marketplaceItemStats.furniTypeId = r.furniTypeId;
+    marketplaceItemStats.lowestCurrentPrice = r.lowestCurrentPrice;
+    marketplaceItemStats.suggestedPrice = r.suggestedPrice;
+    marketplaceModel.setItemStats(marketplaceItemStats);
   }, "onMarketplaceItemStats");
   onNotEnoughCredits = inventoryIncomingMessagesSetName((e) => {
     this._inventory.marketplaceModel?.onNotEnoughCredits();
@@ -663,12 +663,12 @@ var InventoryIncomingMessages = class {
     if (t === 1) return e;
     a[r] = e;
     for (let o of a) if (o == null) return null;
-    let s = new HabboMap();
+    let habboMap = new HabboMap();
     for (let o of a)
       if (o != null) {
-        s.concatenate(o);
+        habboMap.concatenate(o);
         o.dispose();
       }
-    return s;
+    return habboMap;
   }
 };

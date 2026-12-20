@@ -1,6 +1,6 @@
 var EventDispatcher = class {
-  constructor(e = null) {
-    this._dispatchTarget = e;
+  constructor(dispatchTarget = null) {
+    this._dispatchTarget = dispatchTarget;
   }
   static {
     __name(this, "EventDispatcher");
@@ -17,9 +17,9 @@ var EventDispatcher = class {
   removeEventListener(e, t, r = false) {
     let a = this._listeners.get(e);
     if (!a) return;
-    let s = a.findIndex((o) => o.listener === t && o.useCapture === r);
-    if (s >= 0) {
-      a.splice(s, 1);
+    let index = a.findIndex((o) => o.listener === t && o.useCapture === r);
+    if (index >= 0) {
+      a.splice(index, 1);
     }
     if (a.length === 0) {
       this._listeners.delete(e);
@@ -45,8 +45,8 @@ var EventDispatcher = class {
     e.currentTarget = this._dispatchTarget ?? this;
     for (let r of [...(this._listeners.get(e.type) ?? [])]) {
       if (r.useCapture !== t) continue;
-      let a = r.listener;
-      a(e);
+      let listener = r.listener;
+      listener(e);
       if (e.isImmediatePropagationStopped) break;
     }
     return !e.isDefaultPrevented();

@@ -37,14 +37,14 @@ var FurnitureAnimationFrame = class FurnitureAnimationFrame {
   get remainingFrameRepeats() {
     return this._frameRepeats < 0 ? FurnitureAnimationFrame.FRAME_REPEAT_FOREVER : this._remainingFrameRepeats;
   }
-  set remainingFrameRepeats(e) {
-    if (e < 0) {
-      e = 0;
+  set remainingFrameRepeats(remainingFrameRepeats) {
+    if (remainingFrameRepeats < 0) {
+      remainingFrameRepeats = 0;
     }
-    if (this._frameRepeats > 0 && e > this._frameRepeats) {
-      e = this._frameRepeats;
+    if (this._frameRepeats > 0 && remainingFrameRepeats > this._frameRepeats) {
+      remainingFrameRepeats = this._frameRepeats;
     }
-    this._remainingFrameRepeats = e;
+    this._remainingFrameRepeats = remainingFrameRepeats;
   }
   get activeSequence() {
     return this._activeSequence;

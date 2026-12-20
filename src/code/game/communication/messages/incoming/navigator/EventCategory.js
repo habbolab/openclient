@@ -5,10 +5,10 @@ var EventCategory = class {
   _categoryId;
   _categoryName;
   _visible;
-  constructor(e) {
-    this._categoryId = e.readInteger();
-    this._categoryName = e.readString();
-    this._visible = e.readBoolean();
+  constructor(wrapper) {
+    this._categoryId = wrapper.readInteger();
+    this._categoryName = wrapper.readString();
+    this._visible = wrapper.readBoolean();
   }
   get categoryId() {
     return this._categoryId;

@@ -61,12 +61,12 @@ var WidgetWindowController = class extends WindowController {
   get rootWindow() {
     return this.getChildAt(0);
   }
-  set rootWindow(e) {
+  set rootWindow(windowModel) {
     this.removeChildAt(0);
-    if (e != null) {
-      this.addChild(e);
-      if (e.tags.indexOf(WindowController.TAG_EXCLUDE) < 0) {
-        e.tags.push(WindowController.TAG_EXCLUDE);
+    if (windowModel != null) {
+      this.addChild(windowModel);
+      if (windowModel.tags.indexOf(WindowController.TAG_EXCLUDE) < 0) {
+        windowModel.tags.push(WindowController.TAG_EXCLUDE);
       }
     }
   }

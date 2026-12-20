@@ -7,27 +7,27 @@ var VariableFxStatusMessageParser = class {
     this._statuses = [];
     return true;
   }
-  parse(e) {
-    let t = e.readBoolean();
-    let r = e.readInteger();
+  parse(wrapper) {
+    let t = wrapper.readBoolean();
+    let count = wrapper.readInteger();
     this._statuses = [];
-    for (let a = 0; a < r; a++) {
-      let s = e.readString();
-      let o = e.readBoolean() || t;
-      let d = e.readBoolean();
-      let c = e.readInteger();
-      let f = e.readLong();
-      let l = e.readBoolean();
+    for (let i = 0; i < count; i++) {
+      let s = wrapper.readString();
+      let o = wrapper.readBoolean() || t;
+      let d = wrapper.readBoolean();
+      let c = wrapper.readInteger();
+      let f = wrapper.readLong();
+      let l = wrapper.readBoolean();
       let b = null;
       let _ = null;
       if (l) {
-        b = e.readLong();
-        _ = e.readLong();
+        b = wrapper.readLong();
+        _ = wrapper.readLong();
       }
-      let u = new HabboMap();
-      let p = e.readInteger();
-      for (let m = 0; m < p; m++) u.add(e.readString(), e.readString());
-      this._statuses.push(new VariableFxStatusUpdateData(s, o, d, c, f, b, _, u));
+      let habboMap = new HabboMap();
+      let count = wrapper.readInteger();
+      for (let j = 0; j < count; j++) habboMap.add(wrapper.readString(), wrapper.readString());
+      this._statuses.push(new VariableFxStatusUpdateData(s, o, d, c, f, b, _, habboMap));
     }
     return true;
   }

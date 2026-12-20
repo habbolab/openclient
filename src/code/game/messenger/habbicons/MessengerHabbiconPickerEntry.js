@@ -1,9 +1,9 @@
 var MessengerHabbiconPickerEntry = class {
-  constructor(e, t, r) {
-    this.habbiconId = e;
-    this.name = t;
-    this.favorite = r;
-    this.searchName = t != null ? t.toLowerCase() : "";
+  constructor(habbiconId, name, favorite) {
+    this.habbiconId = habbiconId;
+    this.name = name;
+    this.favorite = favorite;
+    this.searchName = name != null ? name.toLowerCase() : "";
   }
   static {
     __name(this, "MessengerHabbiconPickerEntry");

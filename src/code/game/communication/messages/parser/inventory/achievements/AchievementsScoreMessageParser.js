@@ -6,8 +6,8 @@ var AchievementsScoreMessageParser = class {
   flush() {
     return true;
   }
-  parse(e) {
-    this._score = e.readInteger();
+  parse(wrapper) {
+    this._score = wrapper.readInteger();
     return true;
   }
   get score() {

@@ -17,20 +17,20 @@ var FriendData = class {
   vipMember;
   pocketHabboUser;
   relationshipStatus;
-  constructor(e) {
-    this.id = e.readInteger();
-    this.name = e.readString();
-    this.gender = e.readInteger();
-    this.online = e.readBoolean();
-    this.followingAllowed = e.readBoolean();
-    this.figure = e.readString();
-    this.categoryId = e.readInteger();
-    this.motto = e.readString();
-    this.realName = e.readString();
-    this.facebookId = e.readString();
-    this.persistedMessageUser = e.readBoolean();
-    this.vipMember = e.readBoolean();
-    this.pocketHabboUser = e.readBoolean();
-    this.relationshipStatus = e.readShort();
+  constructor(wrapper) {
+    this.id = wrapper.readInteger();
+    this.name = wrapper.readString();
+    this.gender = wrapper.readInteger();
+    this.online = wrapper.readBoolean();
+    this.followingAllowed = wrapper.readBoolean();
+    this.figure = wrapper.readString();
+    this.categoryId = wrapper.readInteger();
+    this.motto = wrapper.readString();
+    this.realName = wrapper.readString();
+    this.facebookId = wrapper.readString();
+    this.persistedMessageUser = wrapper.readBoolean();
+    this.vipMember = wrapper.readBoolean();
+    this.pocketHabboUser = wrapper.readBoolean();
+    this.relationshipStatus = wrapper.readShort();
   }
 };

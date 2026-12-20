@@ -12,14 +12,14 @@ var initLRU = __esm(() => {
     static {
       __name(this, "LRU");
     }
-    constructor(e = 0, t = 0, r = false) {
+    constructor(max = 0, ttl = 0, resetTtl = false) {
       this.first = null;
       this.items = Object.create(null);
       this.last = null;
-      this.max = e;
-      this.resetTtl = r;
+      this.max = max;
+      this.resetTtl = resetTtl;
       this.size = 0;
-      this.ttl = t;
+      this.ttl = ttl;
     }
     clear() {
       this.first = null;
@@ -50,21 +50,21 @@ var initLRU = __esm(() => {
     }
     entries(e = this.keys()) {
       let t = new Array(e.length);
-      for (let r = 0; r < e.length; r++) {
-        let a = e[r];
-        t[r] = [a, this.get(a)];
+      for (let i = 0; i < e.length; i++) {
+        let a = e[i];
+        t[i] = [a, this.get(a)];
       }
       return t;
     }
     evict(e = false) {
       if (e || this.size > 0) {
-        let t = this.first;
-        delete this.items[t.key];
+        let first = this.first;
+        delete this.items[first.key];
         if (--this.size === 0) {
           this.first = null;
           this.last = null;
         } else {
-          this.first = t.next;
+          this.first = first.next;
           this.first.prev = null;
         }
       }
@@ -177,7 +177,7 @@ var initLRU = __esm(() => {
     }
     values(e = this.keys()) {
       let t = new Array(e.length);
-      for (let r = 0; r < e.length; r++) t[r] = this.get(e[r]);
+      for (let i = 0; i < e.length; i++) t[i] = this.get(e[i]);
       return t;
     }
   };

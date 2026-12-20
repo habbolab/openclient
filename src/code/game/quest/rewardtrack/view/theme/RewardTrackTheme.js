@@ -1,10 +1,10 @@
 var RewardTrackTheme = class RewardTrackTheme {
-  constructor(e, t, r, a, s) {
-    this._key = e;
-    this._darkColor = t;
-    this._mediumColor = r;
-    this._lightColor = a;
-    this._activeColor = s;
+  constructor(key, darkColor, mediumColor, lightColor, activeColor) {
+    this._key = key;
+    this._darkColor = darkColor;
+    this._mediumColor = mediumColor;
+    this._lightColor = lightColor;
+    this._activeColor = activeColor;
   }
   static {
     __name(this, "RewardTrackTheme");
@@ -31,22 +31,22 @@ var RewardTrackTheme = class RewardTrackTheme {
         return new RewardTrackTheme(RewardTrackTheme.BLUE, 3503801, 13624057, 14543865, 12441327);
     }
   }
-  applyTo(e) {
-    this.applyColor(e);
-    if ("numChildren" in e && typeof e.getChildAt == "function") {
-      let t = e;
-      for (let r = 0; r < t.numChildren; r++) this.applyTo(t.getChildAt(r));
+  applyTo(windowModel) {
+    this.applyColor(windowModel);
+    if ("numChildren" in windowModel && typeof windowModel.getChildAt == "function") {
+      let t = windowModel;
+      for (let i = 0; i < t.numChildren; i++) this.applyTo(t.getChildAt(i));
     }
   }
-  applyColor(e) {
-    if (e.tags.indexOf(RewardTrackTheme.RECOLORABLE_LIGHT) >= 0) {
-      e.color = this._lightColor;
+  applyColor(windowModel) {
+    if (windowModel.tags.indexOf(RewardTrackTheme.RECOLORABLE_LIGHT) >= 0) {
+      windowModel.color = this._lightColor;
     } else {
-      if (e.tags.indexOf(RewardTrackTheme.RECOLORABLE_MEDIUM) >= 0) {
-        e.color = this._mediumColor;
+      if (windowModel.tags.indexOf(RewardTrackTheme.RECOLORABLE_MEDIUM) >= 0) {
+        windowModel.color = this._mediumColor;
       } else {
-        if (e.tags.indexOf(RewardTrackTheme.RECOLORABLE_DARK) >= 0) {
-          e.color = this._darkColor;
+        if (windowModel.tags.indexOf(RewardTrackTheme.RECOLORABLE_DARK) >= 0) {
+          windowModel.color = this._darkColor;
         }
       }
     }

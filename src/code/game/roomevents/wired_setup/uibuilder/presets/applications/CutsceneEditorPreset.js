@@ -12,37 +12,39 @@ var CutsceneEditorPreset = class CutsceneEditorPreset extends AbstractWiredUIEdi
   _count = 1;
   _editable = true;
   setupPreset() {
-    let e = this._presetManager;
-    this._rc5eb5c6f6a6f43 = e.createTextInput(new TextInputParam("", 40, "question1", -1, "a-zA-Z_0-9 "));
-    this._title = e.createTextInput(new TextInputParam("", 80, "${wired.ui.cutscene.default_title}"));
+    let presetManager = this._presetManager;
+    this._rc5eb5c6f6a6f43 = presetManager.createTextInput(new TextInputParam("", 40, "question1", -1, "a-zA-Z_0-9 "));
+    this._title = presetManager.createTextInput(new TextInputParam("", 80, "${wired.ui.cutscene.default_title}"));
     this._rc5eb5c6f6a6f43.addListener((s) => {
       let o = s.replaceAll(" ", "_").toLowerCase();
       if (s !== o) {
         this._rc5eb5c6f6a6f43.text = o;
       }
     });
-    let t = new TextParam(TextParam.MODE_STRETCH, true);
-    let r = new TextParam(TextParam.MODE_MULTILINE);
-    r.textColor = this._presetWiredStyle.softTextColor;
+    let textParam = new TextParam(TextParam.MODE_STRETCH, true);
+    let textParam2 = new TextParam(TextParam.MODE_MULTILINE);
+    textParam2.textColor = this._presetWiredStyle.softTextColor;
     let a = [
-      e.createText("${wired.ui.cutscene.identifier}", t),
+      presetManager.createText("${wired.ui.cutscene.identifier}", textParam),
       this._rc5eb5c6f6a6f43,
-      e.createText("${wired.ui.cutscene.identifier.description}", r),
-      e.createSpacer(4),
-      e.createText("${wired.ui.title}", t),
+      presetManager.createText("${wired.ui.cutscene.identifier.description}", textParam2),
+      presetManager.createSpacer(4),
+      presetManager.createText("${wired.ui.title}", textParam),
       this._title,
-      e.createSpacer(4),
-      e.createText("${wired.ui.cutscene.options}", t),
+      presetManager.createSpacer(4),
+      presetManager.createText("${wired.ui.cutscene.options}", textParam),
     ];
-    for (let s = 0; s < CutsceneEditorPreset._rb3bc210b9e63e3; s++) {
-      let o = e._r84d3b6347e8da2(s, () => this._rc93fcef51df33e(s));
+    for (let i = 0; i < CutsceneEditorPreset._rb3bc210b9e63e3; i++) {
+      let o = presetManager._r84d3b6347e8da2(i, () => this._rc93fcef51df33e(i));
       this._rows.push(o);
       a.push(o);
-      o.visible = s === 0;
+      o.visible = i === 0;
     }
-    this._r9ae7b73cff2da1 = e.createButton("${wired.ui.cutscene.add_option}", () => this.iconDisplayString());
+    this._r9ae7b73cff2da1 = presetManager.createButton("${wired.ui.cutscene.add_option}", () =>
+      this.iconDisplayString(),
+    );
     a.push(this._r9ae7b73cff2da1);
-    this._content = e.createSimpleListView(true, a);
+    this._content = presetManager.createSimpleListView(true, a);
   }
   show(e) {
     this._data = e.clone();
@@ -60,7 +62,7 @@ var CutsceneEditorPreset = class CutsceneEditorPreset extends AbstractWiredUIEdi
   }
   _rc93fcef51df33e(e) {
     if (!(!this._editable || this._count <= 1)) {
-      for (let t = e; t < this._count - 1; t++) this._rows[t].initialize(this._rows[t + 1]._ra319a1625a25c6());
+      for (let i = e; i < this._count - 1; i++) this._rows[i].initialize(this._rows[i + 1]._ra319a1625a25c6());
       this._rows[--this._count].initialize(new WiredUIOption());
       this._r232e852804ab17();
     }
@@ -79,9 +81,9 @@ var CutsceneEditorPreset = class CutsceneEditorPreset extends AbstractWiredUIEdi
     e.options = this._rows.slice(0, this._count).map((t) => t._ra319a1625a25c6());
     return e;
   }
-  set editable(e) {
-    this._editable = e;
-    this._content.disabled = !e;
+  set editable(editable) {
+    this._editable = editable;
+    this._content.disabled = !editable;
     this._r232e852804ab17();
   }
   get window() {

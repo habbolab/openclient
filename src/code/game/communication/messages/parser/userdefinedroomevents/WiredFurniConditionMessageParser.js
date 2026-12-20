@@ -7,8 +7,8 @@ var WiredFurniConditionMessageParser = class {
     this._def = null;
     return true;
   }
-  parse(e) {
-    this._def = new ConditionDefinition(e);
+  parse(wrapper) {
+    this._def = new ConditionDefinition(wrapper);
     return true;
   }
   get def() {

@@ -11,12 +11,19 @@ var TriggerPeriodicLong = class extends TriggerPeriodically {
   get inputMode() {
     return TriggerPeriodically.INPUTS_TYPE_UI_BUILDER;
   }
-  buildInputs(e, t, r) {
-    this._timeSlider = e.createSliderSection("wiredfurni.params.settime3", "", new SliderValueSeconds5(), 1, 120, 1);
+  buildInputs(presetManager, wiredStyle, wiredUIBuilder) {
+    this._timeSlider = presetManager.createSliderSection(
+      "wiredfurni.params.settime3",
+      "",
+      new SliderValueSeconds5(),
+      1,
+      120,
+      1,
+    );
     this._timeSlider.value = 1;
-    r.addElements(this._timeSlider);
+    wiredUIBuilder.addElements(this._timeSlider);
   }
-  onEditStart(e) {
-    this._timeSlider.value = e.intParams[0];
+  onEditStart(triggerable) {
+    this._timeSlider.value = triggerable.intParams[0];
   }
 };

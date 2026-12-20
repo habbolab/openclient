@@ -9,9 +9,9 @@ var UserUnbannedFromRoomParser = class {
     this._userId = 0;
     return true;
   }
-  parse(e) {
-    this._roomId = e.readInteger();
-    this._userId = e.readInteger();
+  parse(wrapper) {
+    this._roomId = wrapper.readInteger();
+    this._userId = wrapper.readInteger();
     return true;
   }
   get roomId() {

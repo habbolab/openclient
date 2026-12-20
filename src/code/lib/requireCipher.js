@@ -2,14 +2,14 @@ var requireCipher = __commonJS((sVi, pbt) => {
   "use strict";
 
   var Ayt = requireMinimalisticAssert();
-  function Ju(i) {
-    this.options = i;
+  function Ju(options) {
+    this.options = options;
     this.type = this.options.type;
     this.blockSize = 8;
     this._init();
     this.buffer = new Array(this.blockSize);
     this.bufferOff = 0;
-    this.padding = i.padding !== false;
+    this.padding = options.padding !== false;
   }
   __name(Ju, "Cipher");
   pbt.exports = Ju;
@@ -18,8 +18,8 @@ var requireCipher = __commonJS((sVi, pbt) => {
     return e.length === 0 ? [] : this.type === "decrypt" ? this._updateDecrypt(e) : this._updateEncrypt(e);
   }, "update");
   Ju.prototype._buffer = __name(function (e, t) {
-    for (var r = Math.min(this.buffer.length - this.bufferOff, e.length - t), a = 0; a < r; a++)
-      this.buffer[this.bufferOff + a] = e[t + a];
+    for (var r = Math.min(this.buffer.length - this.bufferOff, e.length - t), i = 0; i < r; i++)
+      this.buffer[this.bufferOff + i] = e[t + i];
     this.bufferOff += r;
     return r;
   }, "_buffer");
@@ -50,10 +50,10 @@ var requireCipher = __commonJS((sVi, pbt) => {
     for (
       var t = 0,
         r = 0,
-        a = Math.ceil((this.bufferOff + e.length) / this.blockSize) - 1,
-        s = new Array(a * this.blockSize);
-      a > 0;
-      a--
+        i = Math.ceil((this.bufferOff + e.length) / this.blockSize) - 1,
+        s = new Array(i * this.blockSize);
+      i > 0;
+      i--
     ) {
       t += this._buffer(e, t);
       r += this._flushBuffer(s, r);

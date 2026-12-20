@@ -1,7 +1,7 @@
 var MintableItemWrapper = class {
-  constructor(e, t) {
-    this._productItem = e;
-    this._amount = t;
+  constructor(productItem, amount) {
+    this._productItem = productItem;
+    this._amount = amount;
   }
   static {
     __name(this, "MintableItemWrapper");
@@ -27,8 +27,8 @@ var MintableItemWrapper = class {
   get amount() {
     return this._amount;
   }
-  set amount(e) {
-    this._amount = e;
+  set amount(amount) {
+    this._amount = amount;
   }
   get petFigureString() {
     return "";

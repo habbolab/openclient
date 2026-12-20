@@ -20,10 +20,10 @@ var PostMessageMessageParser = class {
     this._message = null;
     return true;
   }
-  parse(e) {
-    this._groupId = e.readInteger();
-    this._threadId = e.readInteger();
-    this._message = MessageData.readFromMessage(e);
+  parse(wrapper) {
+    this._groupId = wrapper.readInteger();
+    this._threadId = wrapper.readInteger();
+    this._message = MessageData.readFromMessage(wrapper);
     return true;
   }
 };

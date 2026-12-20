@@ -6,11 +6,11 @@ var CatalogObjectMover = class CatalogObjectMover {
   _roomEngine = null;
   _mainContainer = null;
   _state = false;
-  set roomEngine(e) {
-    this._roomEngine = e;
+  set roomEngine(roomEngine) {
+    this._roomEngine = roomEngine;
   }
-  set mainContainer(e) {
-    this._mainContainer = e;
+  set mainContainer(mainContainer) {
+    this._mainContainer = mainContainer;
   }
   get state() {
     return this._state;
@@ -21,26 +21,32 @@ var CatalogObjectMover = class CatalogObjectMover {
     this._roomEngine = null;
     this._state = false;
   }
-  imageReady(e, t) {}
+  imageReady(e, bitmapData) {}
   imageFailed(e) {}
-  onMainContainerEvent(e, t, r) {
+  onMainContainerEvent(windowEvent, windowModel, selectedRoomObjectData) {
     if (this._roomEngine == null) return;
-    let a = e;
-    switch (e.type) {
+    let a = windowEvent;
+    switch (windowEvent.type) {
       case WindowMouseEvent.MOVE:
-        if (a == null || r == null || r.operation !== RoomObjectOperationEnum.OBJECT_PLACE) return;
+        if (
+          a == null ||
+          selectedRoomObjectData == null ||
+          selectedRoomObjectData.operation !== RoomObjectOperationEnum.OBJECT_PLACE
+        )
+          return;
         if (this.getIconSprite() == null) {
-          let s = this.getFurniImageResult(r);
-          if (s?.data == null) return;
-          this.createOverlaySprite(s.data);
+          let furniImageResult = this.getFurniImageResult(selectedRoomObjectData);
+          if (furniImageResult?.data == null) return;
+          this.createOverlaySprite(furniImageResult.data);
         }
         this._state = true;
         this.moveOverlaySprite(a.stageX, a.stageY);
         break;
       case WindowMouseEvent.OUT:
         if (a != null && this._state) {
-          let s = e.target;
-          if (s != null && a.localX >= 0 && a.localX < s.width && a.localY >= 0 && a.localY < s.height) return;
+          let target = windowEvent.target;
+          if (target != null && a.localX >= 0 && a.localX < target.width && a.localY >= 0 && a.localY < target.height)
+            return;
           this.resetIcon();
         }
         break;
@@ -54,49 +60,49 @@ var CatalogObjectMover = class CatalogObjectMover {
       this._state = false;
     }
   }
-  getFurniImageResult(e) {
+  getFurniImageResult(selectedRoomObjectData) {
     return this._roomEngine == null
       ? null
-      : e.category === RoomObjectCategoryEnum.OBJECT_CATEGORY_FURNITURE
-        ? this._roomEngine.getFurnitureIcon(e.typeId, this)
-        : e.category === RoomObjectCategoryEnum.OBJECT_CATEGORY_WALLITEM
-          ? this._roomEngine.getWallItemIcon(e.typeId, this, e.instanceData)
+      : selectedRoomObjectData.category === RoomObjectCategoryEnum.OBJECT_CATEGORY_FURNITURE
+        ? this._roomEngine.getFurnitureIcon(selectedRoomObjectData.typeId, this)
+        : selectedRoomObjectData.category === RoomObjectCategoryEnum.OBJECT_CATEGORY_WALLITEM
+          ? this._roomEngine.getWallItemIcon(selectedRoomObjectData.typeId, this, selectedRoomObjectData.instanceData)
           : null;
   }
-  createOverlaySprite(e) {
-    let t = this.getDesktopSprite();
-    if (t == null || this.getIconSprite() != null) return;
-    let r = new FlashSprite();
-    r.name = CatalogObjectMover.OVERLAY_SPRITE_NAME;
-    r.mouseEnabled = false;
-    r.visible = true;
-    let a = new Bitmap();
-    a.bitmapData = e;
-    r.addChild(a);
-    t.addChild(r);
+  createOverlaySprite(bitmapData) {
+    let desktopSprite = this.getDesktopSprite();
+    if (desktopSprite == null || this.getIconSprite() != null) return;
+    let flashSprite = new FlashSprite();
+    flashSprite.name = CatalogObjectMover.OVERLAY_SPRITE_NAME;
+    flashSprite.mouseEnabled = false;
+    flashSprite.visible = true;
+    let bitmap = new Bitmap();
+    bitmap.bitmapData = bitmapData;
+    flashSprite.addChild(bitmap);
+    desktopSprite.addChild(flashSprite);
   }
   getDesktopSprite() {
-    let e = this._mainContainer?.desktop?.getDisplayObject() ?? null;
-    return e instanceof FlashSprite ? e : null;
+    let displayObject = this._mainContainer?.desktop?.getDisplayObject() ?? null;
+    return displayObject instanceof FlashSprite ? displayObject : null;
   }
   getIconSprite() {
     return this.getDesktopSprite()?.getChildByName(CatalogObjectMover.OVERLAY_SPRITE_NAME);
   }
   moveOverlaySprite(e, t) {
-    let r = this.getIconSprite();
-    if (r != null) {
-      r.x = e - Math.round(r.width / 2);
-      r.y = t - Math.round(r.height / 2);
+    let iconSprite = this.getIconSprite();
+    if (iconSprite != null) {
+      iconSprite.x = e - Math.round(iconSprite.width / 2);
+      iconSprite.y = t - Math.round(iconSprite.height / 2);
     }
   }
   releaseOverlaySprite() {
-    let e = this.getDesktopSprite();
-    let t = this.getIconSprite();
-    if (e == null || t == null) return;
-    let r = t.numChildren > 0 ? t.removeChildAt(0) : null;
+    let desktopSprite = this.getDesktopSprite();
+    let iconSprite = this.getIconSprite();
+    if (desktopSprite == null || iconSprite == null) return;
+    let r = iconSprite.numChildren > 0 ? iconSprite.removeChildAt(0) : null;
     if (r?.bitmapData != null) {
       r.bitmapData.dispose();
     }
-    e.removeChild(t);
+    desktopSprite.removeChild(iconSprite);
   }
 };

@@ -18,8 +18,8 @@ var PartDefinition = class {
   get staticId() {
     return this._staticId;
   }
-  set staticId(e) {
-    this._staticId = e;
+  set staticId(staticId) {
+    this._staticId = staticId;
   }
   get setType() {
     return this._setType;
@@ -27,8 +27,8 @@ var PartDefinition = class {
   get flippedSetType() {
     return this._flippedSetType;
   }
-  set flippedSetType(e) {
-    this._flippedSetType = e;
+  set flippedSetType(flippedSetType) {
+    this._flippedSetType = flippedSetType;
   }
   get removeSetType() {
     return this._removeSetType;
@@ -36,7 +36,7 @@ var PartDefinition = class {
   get appendToFigure() {
     return this._appendToFigure;
   }
-  set appendToFigure(e) {
-    this._appendToFigure = e;
+  set appendToFigure(appendToFigure) {
+    this._appendToFigure = appendToFigure;
   }
 };

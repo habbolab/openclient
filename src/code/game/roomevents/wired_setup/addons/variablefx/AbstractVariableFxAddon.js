@@ -16,11 +16,11 @@ var AbstractVariableFxAddon = class extends DefaultAddonType {
   get widthModifier() {
     return 1.45;
   }
-  getHeaderSourceTypeSelectorParam(e) {
+  getHeaderSourceTypeSelectorParam(triggerable) {
     return new SourceTypeSelectorParam(
       [WiredInputSourcePicker.FURNI_SOURCE, WiredInputSourcePicker.USER_SOURCE],
       this,
-      e.getInt(0),
+      triggerable.getInt(0),
     );
   }
   get headerSourceType() {
@@ -39,52 +39,52 @@ var AbstractVariableFxAddon = class extends DefaultAddonType {
     }
   }
   _stackOrderInput = null;
-  buildInputs(e, t, r) {
-    let a = this.createTopInfoPreset(e);
-    this._visualizationSettingsPreset = e.createVariableFxVisualizationSettingsPreset(this);
-    this._valueRangePreset = e.createVariableFxValueRangePreset(this);
-    this._visibilitySettingsPreset = e.createVariableFxVisibilitySettingsPreset(this);
-    this._advancedRangePreset = e.createVariableFxAdvancedRangePreset(this);
-    if (a != null) {
-      r.addElements(a);
+  buildInputs(presetManager, wiredStyle, wiredUIBuilder) {
+    let topInfoPreset = this.createTopInfoPreset(presetManager);
+    this._visualizationSettingsPreset = presetManager.createVariableFxVisualizationSettingsPreset(this);
+    this._valueRangePreset = presetManager.createVariableFxValueRangePreset(this);
+    this._visibilitySettingsPreset = presetManager.createVariableFxVisibilitySettingsPreset(this);
+    this._advancedRangePreset = presetManager.createVariableFxAdvancedRangePreset(this);
+    if (topInfoPreset != null) {
+      wiredUIBuilder.addElements(topInfoPreset);
     }
-    r.addElements(
+    wiredUIBuilder.addElements(
       this._visualizationSettingsPreset,
       this._valueRangePreset,
       this._visibilitySettingsPreset,
       this._advancedRangePreset,
     );
-    this._stackOrderInput = e.createNumberInput(new NumberInputParam(0, -2147483648, 2147483647, -1));
-    let s = new TextParam(TextParam.MODE_MULTILINE);
-    s.textColor = t.softTextColor;
-    r.addElements(
-      e.createSection(
+    this._stackOrderInput = presetManager.createNumberInput(new NumberInputParam(0, -2147483648, 2147483647, -1));
+    let textParam = new TextParam(TextParam.MODE_MULTILINE);
+    textParam.textColor = wiredStyle.softTextColor;
+    wiredUIBuilder.addElements(
+      presetManager.createSection(
         "${wiredfurni.params.variablefx.stack_order}",
-        e.createSimpleListView(true, [
-          e.createText("${wiredfurni.params.variablefx.stack_order.info}", s),
+        presetManager.createSimpleListView(true, [
+          presetManager.createText("${wiredfurni.params.variablefx.stack_order.info}", textParam),
           this._stackOrderInput,
         ]),
         SectionParam.COLLAPSED,
       ),
     );
   }
-  createTopInfoPreset(e) {
+  createTopInfoPreset(presetManager) {
     return null;
   }
-  onEditStart(e) {
+  onEditStart(triggerable) {
     let t = (this._state = new VariableFxEditorState());
     t.categoryId = this.categoryId;
-    this.readIntParams(e.intParams, t);
-    this.readStringParam(e, t);
-    t.overrideMinVariableId = e.variableIds[0];
-    t.overrideMaxVariableId = e.variableIds[1];
-    t.audienceVariableId = e.variableIds[2];
+    this.readIntParams(triggerable.intParams, t);
+    this.readStringParam(triggerable, t);
+    t.overrideMinVariableId = triggerable.variableIds[0];
+    t.overrideMaxVariableId = triggerable.variableIds[1];
+    t.audienceVariableId = triggerable.variableIds[2];
     t.sanitize();
     if (this._visualizationSettingsPreset != null) {
       this._visualizationSettingsPreset.init(t);
       this._valueRangePreset.init(t);
-      this._visibilitySettingsPreset.init(t, e.wiredContext.roomVariablesList);
-      this._advancedRangePreset.init(t, e.wiredContext.roomVariablesList);
+      this._visibilitySettingsPreset.init(t, triggerable.wiredContext.roomVariablesList);
+      this._advancedRangePreset.init(t, triggerable.wiredContext.roomVariablesList);
       this._stackOrderInput.value = t.stackOrder;
     }
   }
@@ -97,47 +97,52 @@ var AbstractVariableFxAddon = class extends DefaultAddonType {
     this.writeIntParams(e, this.currentState());
     return e;
   }
-  readIntParams(e, t) {
-    t.sourceType = e[0] | 0;
-    t.visibility = e[1] | 0;
-    t.showMode = e[2] | 0;
-    t.showOnChangeMask = e[3] | 0;
-    t.showOnMouseHover = e[4] !== 0;
-    t.showDuration = e[5] | 0;
-    t.styleId = e[6] | 0;
-    t.colorId = e[7] | 0;
-    t.widthId = e[8] | 0;
-    t.rendererId = e[9] | 0;
-    t.defaultMinValue = e[11] | 0;
-    t.defaultMaxValue = e[13] | 0;
-    t.overrideMinEnabled = e[14] !== 0;
-    t.overrideMaxEnabled = e[15] !== 0;
-    t.overrideMinTarget = e[16] | 0;
-    t.overrideMaxTarget = e[17] | 0;
-    t.audienceVariableValue = e[19] | 0;
-    t.segments = e[20] | 0;
-    t.stackOrder = e[22] | 0;
+  readIntParams(e, variableFxEditorState) {
+    variableFxEditorState.sourceType = e[0] | 0;
+    variableFxEditorState.visibility = e[1] | 0;
+    variableFxEditorState.showMode = e[2] | 0;
+    variableFxEditorState.showOnChangeMask = e[3] | 0;
+    variableFxEditorState.showOnMouseHover = e[4] !== 0;
+    variableFxEditorState.showDuration = e[5] | 0;
+    variableFxEditorState.styleId = e[6] | 0;
+    variableFxEditorState.colorId = e[7] | 0;
+    variableFxEditorState.widthId = e[8] | 0;
+    variableFxEditorState.rendererId = e[9] | 0;
+    variableFxEditorState.defaultMinValue = e[11] | 0;
+    variableFxEditorState.defaultMaxValue = e[13] | 0;
+    variableFxEditorState.overrideMinEnabled = e[14] !== 0;
+    variableFxEditorState.overrideMaxEnabled = e[15] !== 0;
+    variableFxEditorState.overrideMinTarget = e[16] | 0;
+    variableFxEditorState.overrideMaxTarget = e[17] | 0;
+    variableFxEditorState.audienceVariableValue = e[19] | 0;
+    variableFxEditorState.segments = e[20] | 0;
+    variableFxEditorState.stackOrder = e[22] | 0;
   }
-  writeIntParams(e, t) {
+  writeIntParams(e, variableFxEditorState) {
     e.push(
-      t.sourceType,
-      t.visibility,
-      t.showMode,
-      t.showOnChangeMask,
-      t.showOnMouseHover ? 1 : 0,
-      t.showDuration,
-      t.styleId,
-      t.colorId,
-      t.widthId,
-      t.rendererId,
+      variableFxEditorState.sourceType,
+      variableFxEditorState.visibility,
+      variableFxEditorState.showMode,
+      variableFxEditorState.showOnChangeMask,
+      variableFxEditorState.showOnMouseHover ? 1 : 0,
+      variableFxEditorState.showDuration,
+      variableFxEditorState.styleId,
+      variableFxEditorState.colorId,
+      variableFxEditorState.widthId,
+      variableFxEditorState.rendererId,
     );
-    RoomEventsUtil.pushIntAsLong(e, t.defaultMinValue);
-    RoomEventsUtil.pushIntAsLong(e, t.defaultMaxValue);
-    e.push(t.overrideMinEnabled ? 1 : 0, t.overrideMaxEnabled ? 1 : 0, t.overrideMinTarget, t.overrideMaxTarget);
-    RoomEventsUtil.pushIntAsLong(e, t.audienceVariableValue);
-    e.push(t.segments);
+    RoomEventsUtil.pushIntAsLong(e, variableFxEditorState.defaultMinValue);
+    RoomEventsUtil.pushIntAsLong(e, variableFxEditorState.defaultMaxValue);
+    e.push(
+      variableFxEditorState.overrideMinEnabled ? 1 : 0,
+      variableFxEditorState.overrideMaxEnabled ? 1 : 0,
+      variableFxEditorState.overrideMinTarget,
+      variableFxEditorState.overrideMaxTarget,
+    );
+    RoomEventsUtil.pushIntAsLong(e, variableFxEditorState.audienceVariableValue);
+    e.push(variableFxEditorState.segments);
     e.push(0);
-    e.push(t.stackOrder);
+    e.push(variableFxEditorState.stackOrder);
   }
   readVariableIdsFromForm() {
     let e = this.currentState(true);
@@ -146,8 +151,8 @@ var AbstractVariableFxAddon = class extends DefaultAddonType {
   readStringParamFromForm() {
     return this.writeStringParam(this.currentState());
   }
-  readStringParam(e, t) {}
-  writeStringParam(e) {
+  readStringParam(triggerable, variableFxEditorState) {}
+  writeStringParam(variableFxEditorState) {
     return "";
   }
   validate() {
@@ -160,8 +165,8 @@ var AbstractVariableFxAddon = class extends DefaultAddonType {
         )
       : null;
   }
-  variableFxStateChanged(e, t = true) {
-    this._state = e;
+  variableFxStateChanged(state, t = true) {
+    this._state = state;
     if (t) {
       this._visualizationSettingsPreset?.refreshPreview();
     }

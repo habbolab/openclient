@@ -1,7 +1,7 @@
 var ShopNavigationNodeRenderer = class {
-  constructor(e, t) {
-    this._shopWidget = e;
-    this._category = t;
+  constructor(shopWidget, category) {
+    this._shopWidget = shopWidget;
+    this._category = category;
     this.createWindow();
   }
   static {
@@ -35,15 +35,15 @@ var ShopNavigationNodeRenderer = class {
   }
   createWindow() {
     this._window = this._shopWidget.navigationItemTemplate?.clone();
-    let e = this._window?.findChildByTag("ITEM_TITLE");
-    if (e != null) {
-      e.caption = this._category;
-      this._itemNormalColor = e.textColor;
-      this._itemSelectedEtchingColor = e.etchingColor;
+    let childByTag = this._window?.findChildByTag("ITEM_TITLE");
+    if (childByTag != null) {
+      childByTag.caption = this._category;
+      this._itemNormalColor = childByTag.textColor;
+      this._itemSelectedEtchingColor = childByTag.etchingColor;
     }
-    let t = this._window?.findChildByTag("SELECTION_HILIGHT");
-    if (t != null) {
-      t.visible = false;
+    let childByTag2 = this._window?.findChildByTag("SELECTION_HILIGHT");
+    if (childByTag2 != null) {
+      childByTag2.visible = false;
     }
     this._window?.addEventListener(WindowMouseEvent.CLICK, this.onButtonClicked);
     this._window?.addEventListener(WindowMouseEvent.OVER, this.onOver);
@@ -65,25 +65,25 @@ var ShopNavigationNodeRenderer = class {
     }
   }
   setInactiveLook() {
-    let e = this._window?.findChildByTag("SELECTION_COLOR");
-    if (e != null) {
-      e.textColor = this._itemNormalColor;
-      e.etchingColor = 0;
+    let childByTag = this._window?.findChildByTag("SELECTION_COLOR");
+    if (childByTag != null) {
+      childByTag.textColor = this._itemNormalColor;
+      childByTag.etchingColor = 0;
     }
-    let t = this._window?.findChildByTag("SELECTION_HILIGHT");
-    if (t != null) {
-      t.visible = false;
+    let childByTag2 = this._window?.findChildByTag("SELECTION_HILIGHT");
+    if (childByTag2 != null) {
+      childByTag2.visible = false;
     }
   }
   setActiveLook() {
-    let e = this._window?.findChildByTag("SELECTION_COLOR");
-    if (e != null) {
-      e.textColor = 4294967295;
-      e.etchingColor = this._itemSelectedEtchingColor;
+    let childByTag = this._window?.findChildByTag("SELECTION_COLOR");
+    if (childByTag != null) {
+      childByTag.textColor = 4294967295;
+      childByTag.etchingColor = this._itemSelectedEtchingColor;
     }
-    let t = this._window?.findChildByTag("SELECTION_HILIGHT");
-    if (t != null) {
-      t.visible = true;
+    let childByTag2 = this._window?.findChildByTag("SELECTION_HILIGHT");
+    if (childByTag2 != null) {
+      childByTag2.visible = true;
     }
   }
   onButtonClicked = __name((e) => {

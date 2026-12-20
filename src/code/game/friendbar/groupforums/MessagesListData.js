@@ -7,12 +7,12 @@ var MessagesListData = class {
   _totalMessages = 0;
   _messages = [];
   _messagesById = new HabboMap();
-  constructor(e, t, r, a) {
-    this._threadId = e;
-    this._startIndex = r;
-    this._totalMessages = t;
-    this._messages = a;
-    for (let s of a) this._messagesById.add(s.messageId, s);
+  constructor(threadId, totalMessages, startIndex, messages) {
+    this._threadId = threadId;
+    this._startIndex = startIndex;
+    this._totalMessages = totalMessages;
+    this._messages = messages;
+    for (let s of messages) this._messagesById.add(s.messageId, s);
   }
   get threadId() {
     return this._threadId;

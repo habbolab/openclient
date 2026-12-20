@@ -7,18 +7,22 @@ var CutsceneOptionRowPreset = class extends WiredUIPreset {
   _id;
   _r780cdba7cd895a;
   setupPreset(e, t) {
-    let r = this._presetManager;
-    let a = r.createText(String(e + 1), new TextParam(TextParam.MODE_STRETCH, true));
-    a.width = 20;
-    this._text = r.createTextInput(new TextInputParam("", 120, "${wired.ui.cutscene.option_text}"));
-    this._id = r.createTextInput(new TextInputParam("", 40, String(e + 1), 110, "a-zA-Z_0-9 "));
-    this._r780cdba7cd895a = r.createAssetButtonPreset("input_remove", "${wired.ui.cutscene.remove_option}", t);
-    this._row = r.createSimpleListView(
+    let presetManager = this._presetManager;
+    let text = presetManager.createText(String(e + 1), new TextParam(TextParam.MODE_STRETCH, true));
+    text.width = 20;
+    this._text = presetManager.createTextInput(new TextInputParam("", 120, "${wired.ui.cutscene.option_text}"));
+    this._id = presetManager.createTextInput(new TextInputParam("", 40, String(e + 1), 110, "a-zA-Z_0-9 "));
+    this._r780cdba7cd895a = presetManager.createAssetButtonPreset(
+      "input_remove",
+      "${wired.ui.cutscene.remove_option}",
+      t,
+    );
+    this._row = presetManager.createSimpleListView(
       false,
       [
-        a,
+        text,
         this._text,
-        r.createText("${wired.ui.cutscene.option_id}", new TextParam(TextParam.MODE_STRETCH)),
+        presetManager.createText("${wired.ui.cutscene.option_id}", new TextParam(TextParam.MODE_STRETCH)),
         this._id,
         this._r780cdba7cd895a,
       ],

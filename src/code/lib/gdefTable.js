@@ -79,22 +79,22 @@ gposSubtableParsers[9] = __name(function () {
 }, "parseLookup9");
 function parseGposTable(i, e) {
   e = e || 0;
-  var t = new Parser(i, e);
-  var r = t.parseVersion(1);
+  var parser = new Parser(i, e);
+  var r = parser.parseVersion(1);
   check.argument(r === 1 || r === 1.1, "Unsupported GPOS table version " + r);
   return r === 1
     ? {
         version: r,
-        scripts: t.parseScriptList(),
-        features: t.parseFeatureList(),
-        lookups: t.parseLookupList(gposSubtableParsers),
+        scripts: parser.parseScriptList(),
+        features: parser.parseFeatureList(),
+        lookups: parser.parseLookupList(gposSubtableParsers),
       }
     : {
         version: r,
-        scripts: t.parseScriptList(),
-        features: t.parseFeatureList(),
-        lookups: t.parseLookupList(gposSubtableParsers),
-        variations: t.parseFeatureVariationsList(),
+        scripts: parser.parseScriptList(),
+        features: parser.parseFeatureList(),
+        lookups: parser.parseLookupList(gposSubtableParsers),
+        variations: parser.parseFeatureVariationsList(),
       };
 }
 __name(parseGposTable, "parseGposTable");

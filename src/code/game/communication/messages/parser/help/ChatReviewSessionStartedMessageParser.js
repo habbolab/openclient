@@ -9,9 +9,9 @@ var ChatReviewSessionStartedMessageParser = class {
     this._chatRecord = null;
     return true;
   }
-  parse(e) {
-    this._votingTimeout = e.readInteger();
-    this._chatRecord = e.readString();
+  parse(wrapper) {
+    this._votingTimeout = wrapper.readInteger();
+    this._chatRecord = wrapper.readString();
     return true;
   }
   get votingTimeout() {

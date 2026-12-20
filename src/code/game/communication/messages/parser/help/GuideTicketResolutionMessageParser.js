@@ -10,8 +10,8 @@ var GuideTicketResolutionMessageParser = class GuideTicketResolutionMessageParse
     this._resolution = -1;
     return true;
   }
-  parse(e) {
-    this._resolution = e.readInteger();
+  parse(wrapper) {
+    this._resolution = wrapper.readInteger();
     return true;
   }
   get localizationCode() {

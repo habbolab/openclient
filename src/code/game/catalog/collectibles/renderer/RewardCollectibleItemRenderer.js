@@ -1,11 +1,11 @@
 var RewardCollectibleItemRenderer = class extends AbstractCollectibleItemRenderer {
-  constructor(t, r, a, s) {
-    let o = new BaseItemWrapper(r.claimItem);
-    super(t, o, a);
-    this._collectiblesController = t;
-    this._rewardClaim = r;
-    this._rewardClaimsTab = s;
-    this._itemWrapper = o;
+  constructor(collectiblesController, rewardClaim, a, rewardClaimsTab) {
+    let baseItemWrapper = new BaseItemWrapper(rewardClaim.claimItem);
+    super(collectiblesController, baseItemWrapper, a);
+    this._collectiblesController = collectiblesController;
+    this._rewardClaim = rewardClaim;
+    this._rewardClaimsTab = rewardClaimsTab;
+    this._itemWrapper = baseItemWrapper;
     this.refreshVisuals();
   }
   static {
@@ -37,7 +37,7 @@ var RewardCollectibleItemRenderer = class extends AbstractCollectibleItemRendere
   get rewardClaim() {
     return this._rewardClaim;
   }
-  onClick(t) {}
+  onClick(windowMouseEvent) {}
   get borderOutline() {
     return this.container?.findChildByName("border_outline");
   }
@@ -78,7 +78,7 @@ var RewardCollectibleItemRenderer = class extends AbstractCollectibleItemRendere
     return this._collectiblesController.localizationManager;
   }
   get collectionName() {
-    let t = this.localization.getLocalization(`collectibles.set.${this._rewardClaim.claimItem.setId}`, "");
-    return t !== "" ? t : this._rewardClaim.claimItem.defaultCollectionName;
+    let localization = this.localization.getLocalization(`collectibles.set.${this._rewardClaim.claimItem.setId}`, "");
+    return localization !== "" ? localization : this._rewardClaim.claimItem.defaultCollectionName;
   }
 };

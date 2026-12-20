@@ -15,11 +15,11 @@ var MathUtil = class MathUtil {
     return MathUtil.lerp(MathUtil.normalize(e, t, r), a, s);
   }
   static rectangleTransformMatrix(e, t) {
-    let r = new FlashMatrix();
-    r.a = t.width / e.width;
-    r.d = t.height / e.height;
-    r.tx = t.x - e.x * r.a;
-    r.ty = t.y - e.y * r.d;
-    return r;
+    let flashMatrix = new FlashMatrix();
+    flashMatrix.a = t.width / e.width;
+    flashMatrix.d = t.height / e.height;
+    flashMatrix.tx = t.x - e.x * flashMatrix.a;
+    flashMatrix.ty = t.y - e.y * flashMatrix.d;
+    return flashMatrix;
   }
 };

@@ -10,8 +10,8 @@ var HabboAchievementNotificationMessageParser = class {
     this._data = null;
     return true;
   }
-  parse(e) {
-    this._data = new AchievementLevelUpData(e);
+  parse(wrapper) {
+    this._data = new AchievementLevelUpData(wrapper);
     return true;
   }
 };

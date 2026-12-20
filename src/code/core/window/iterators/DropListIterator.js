@@ -3,9 +3,9 @@ var DropListIterator = class extends FlashProxy {
     __name(this, "DropListIterator");
   }
   _iteratedWindow;
-  constructor(e) {
+  constructor(iteratedWindow) {
     super();
-    this._iteratedWindow = e;
+    this._iteratedWindow = iteratedWindow;
   }
   get length() {
     return this._iteratedWindow.numMenuItems;
@@ -18,9 +18,9 @@ var DropListIterator = class extends FlashProxy {
   }
   setProperty(e, t) {
     let r = t;
-    let a = this._iteratedWindow.getMenuItemIndex(r);
-    if (a !== e) {
-      if (a > -1) {
+    let menuItemIndex = this._iteratedWindow.getMenuItemIndex(r);
+    if (menuItemIndex !== e) {
+      if (menuItemIndex > -1) {
         this._iteratedWindow.removeMenuItem(r);
       }
       this._iteratedWindow.addMenuItemAt(r, Number(e));

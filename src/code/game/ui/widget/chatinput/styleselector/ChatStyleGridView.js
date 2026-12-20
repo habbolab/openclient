@@ -1,8 +1,8 @@
 var ChatStyleGridView = class ChatStyleGridView {
-  constructor(e) {
-    this._selector = e;
-    let r = this._selector?.chatInputView.widget.assets?.getAssetByName("styleselector_menu_new_xml")?.content;
-    this._window = r != null ? this._selector?.chatInputView.widget.windowManager?.buildFromXML(r) : null;
+  constructor(selector) {
+    this._selector = selector;
+    let content = this._selector?.chatInputView.widget.assets?.getAssetByName("styleselector_menu_new_xml")?.content;
+    this._window = content != null ? this._selector?.chatInputView.widget.windowManager?.buildFromXML(content) : null;
     if (this._window != null) {
       this._window.visible = false;
     }
@@ -33,24 +33,29 @@ var ChatStyleGridView = class ChatStyleGridView {
   }
   alignToSelector(e) {
     if (this._window == null || this._window.parent == null) return;
-    let t = this._window.findChildByName("font_size_title");
-    let r = this.fontSizeList;
-    let a = this.grid;
-    if (t && r && a && r.x < t.right + ChatStyleGridView._r6015a853ce0cd6) {
-      this._window.width += t.right + ChatStyleGridView._r6015a853ce0cd6 - r.x;
-      a.x = Math.floor((this._window.width - a.width) / 2);
+    let childByName = this._window.findChildByName("font_size_title");
+    let fontSizeList = this.fontSizeList;
+    let grid = this.grid;
+    if (
+      childByName &&
+      fontSizeList &&
+      grid &&
+      fontSizeList.x < childByName.right + ChatStyleGridView._r6015a853ce0cd6
+    ) {
+      this._window.width += childByName.right + ChatStyleGridView._r6015a853ce0cd6 - fontSizeList.x;
+      grid.x = Math.floor((this._window.width - grid.width) / 2);
     }
-    let s = new FlashRectangle();
-    e.getGlobalRectangle(s);
-    let o = this._window.parent;
-    o.x = s.right - this._window.width;
-    o.y = s.bottom - this._window.height;
-    let d = new FlashPoint();
-    o.getGlobalPosition(d);
-    if (d.x < ChatStyleGridView.SCREEN_LEFT_BORDER) {
-      o.x += ChatStyleGridView.SCREEN_LEFT_BORDER - d.x;
+    let flashRectangle = new FlashRectangle();
+    e.getGlobalRectangle(flashRectangle);
+    let parent = this._window.parent;
+    parent.x = flashRectangle.right - this._window.width;
+    parent.y = flashRectangle.bottom - this._window.height;
+    let flashPoint = new FlashPoint();
+    parent.getGlobalPosition(flashPoint);
+    if (flashPoint.x < ChatStyleGridView.SCREEN_LEFT_BORDER) {
+      parent.x += ChatStyleGridView.SCREEN_LEFT_BORDER - flashPoint.x;
     }
-    o.x = s.x;
-    o.y = s.bottom - ChatStyleGridView.CHAT_BAR_POPUP_OFFSET - this._window.height;
+    parent.x = flashRectangle.x;
+    parent.y = flashRectangle.bottom - ChatStyleGridView.CHAT_BAR_POPUP_OFFSET - this._window.height;
   }
 };

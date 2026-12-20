@@ -6,8 +6,8 @@ var FurnitureRoomBillboardLogic = class extends FurnitureRoomBrandingLogic {
     super();
     this._hasClickUrl = true;
   }
-  getAdClickUrl(e) {
-    return e.getString(RoomObjectVariableEnum.FURNITURE_BRANDING_URL);
+  getAdClickUrl(roomObjectModelController) {
+    return roomObjectModelController.getString(RoomObjectVariableEnum.FURNITURE_BRANDING_URL);
   }
   handleAdClick(e, t, r) {
     if (r.startsWith("http")) {

@@ -12,11 +12,11 @@ var FriendFurniConfirmWidgetHandler = class {
   get disposed() {
     return this._disposed;
   }
-  set container(e) {
-    this._container = e;
+  set container(container) {
+    this._container = container;
   }
-  set widget(e) {
-    this._widget = e;
+  set widget(widget) {
+    this._widget = widget;
   }
   dispose() {
     if (!this._disposed) {
@@ -26,9 +26,9 @@ var FriendFurniConfirmWidgetHandler = class {
       this._disposed = true;
     }
   }
-  set connection(e) {
+  set connection(connection) {
     this.removeMessageEvents();
-    this._connection = e;
+    this._connection = connection;
     if (this._connection != null) {
       this._startConfirmationEvent = new FriendFurniStartConfirmationMessageEvent(this.onStartConfirmation);
       this._otherLockConfirmedEvent = new FriendFurniOtherLockConfirmedMessageEvent(this.onOtherLockConfirmed);
@@ -47,17 +47,17 @@ var FriendFurniConfirmWidgetHandler = class {
   getProcessedEvents() {
     return [];
   }
-  processEvent(e) {}
+  processEvent(event) {}
   getWidgetMessages() {
     return [];
   }
-  processWidgetMessage(e) {
+  processWidgetMessage(roomWidgetMessage) {
     return null;
   }
   update() {}
   onStartConfirmation = __name((e) => {
-    let t = e.getParser();
-    this._widget?.open(t.stuffId, t.isOwner);
+    let parser = e.getParser();
+    this._widget?.open(parser.stuffId, parser.isOwner);
   }, "onStartConfirmation");
   onOtherLockConfirmed = __name((e) => {
     this._widget?.otherConfirmed(e.getParser().stuffId);

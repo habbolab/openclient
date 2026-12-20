@@ -1,6 +1,6 @@
 var BotSkillConfigurationViewBase = class {
-  constructor(e) {
-    this._widget = e;
+  constructor(widget) {
+    this._widget = widget;
   }
   static {
     __name(this, "BotSkillConfigurationViewBase");
@@ -11,9 +11,9 @@ var BotSkillConfigurationViewBase = class {
   dispose() {
     this._window?.dispose();
     this._window = null;
-    let e = this._widget?.handler?.container?.connection ?? null;
-    if (e != null && this._botCommandConfigurationEvent != null) {
-      e.removeMessageEvent(this._botCommandConfigurationEvent);
+    let connection = this._widget?.handler?.container?.connection ?? null;
+    if (connection != null && this._botCommandConfigurationEvent != null) {
+      connection.removeMessageEvent(this._botCommandConfigurationEvent);
       this._botCommandConfigurationEvent = null;
     }
     this._widget = null;
@@ -22,22 +22,22 @@ var BotSkillConfigurationViewBase = class {
   get disposed() {
     return this._widget == null;
   }
-  open(e, t = null) {
-    this._botId = e;
-    let r = this._widget?.handler?.container?.connection ?? null;
-    if (r != null && this._botCommandConfigurationEvent == null) {
+  open(botId, t = null) {
+    this._botId = botId;
+    let connection = this._widget?.handler?.container?.connection ?? null;
+    if (connection != null && this._botCommandConfigurationEvent == null) {
       this._botCommandConfigurationEvent = new BotCommandConfigurationEvent(this.onBotCommandConfigurationEvent);
-      r.addMessageEvent(this._botCommandConfigurationEvent);
+      connection.addMessageEvent(this._botCommandConfigurationEvent);
     }
-    r?.send(new GetBotCommandConfigurationDataComposer(this._botId, this.skillType));
+    connection?.send(new GetBotCommandConfigurationDataComposer(this._botId, this.skillType));
     if (this._window == null && this._widget?.assets != null && this._widget.windowManager != null) {
-      let a = this._widget.assets.getAssetByName(this.windowAssetName)?.content;
-      this._window = a != null ? this._widget.windowManager.buildFromXML(a, 1) : null;
+      let content = this._widget.assets.getAssetByName(this.windowAssetName)?.content;
+      this._window = content != null ? this._widget.windowManager.buildFromXML(content, 1) : null;
     }
     if (t != null && this._window != null) {
-      let a = this._window.rectangle;
-      this._window.x = t.x - a.width / 2;
-      this._window.y = t.y - a.height;
+      let rectangle = this._window.rectangle;
+      this._window.x = t.x - rectangle.width / 2;
+      this._window.y = t.y - rectangle.height;
     }
     this.fitToScreen();
     if (this._window != null) {
@@ -58,26 +58,26 @@ var BotSkillConfigurationViewBase = class {
     return -1;
   }
   onBotCommandConfigurationEvent = __name((e) => {
-    let t = e.getParser();
-    if (t.botId === this._botId && t.commandId === this.skillType) {
-      this.parseConfiguration(t.data);
+    let parser = e.getParser();
+    if (parser.botId === this._botId && parser.commandId === this.skillType) {
+      this.parseConfiguration(parser.data);
     }
   }, "onBotCommandConfigurationEvent");
   fitToScreen() {
     if (this._window == null) return;
-    let e = new FlashRectangle();
-    this._window.getGlobalRectangle(e);
-    if (e.top < 0) {
-      this._window.y += -e.top;
+    let flashRectangle = new FlashRectangle();
+    this._window.getGlobalRectangle(flashRectangle);
+    if (flashRectangle.top < 0) {
+      this._window.y += -flashRectangle.top;
     }
-    if (e.left < 0) {
-      this._window.x += -e.left;
+    if (flashRectangle.left < 0) {
+      this._window.x += -flashRectangle.left;
     }
-    if (e.right > this._window.desktop.width) {
-      this._window.x -= e.right - this._window.desktop.width;
+    if (flashRectangle.right > this._window.desktop.width) {
+      this._window.x -= flashRectangle.right - this._window.desktop.width;
     }
-    if (e.bottom > this._window.desktop.height) {
-      this._window.y -= e.bottom - this._window.desktop.height;
+    if (flashRectangle.bottom > this._window.desktop.height) {
+      this._window.y -= flashRectangle.bottom - this._window.desktop.height;
     }
   }
 };

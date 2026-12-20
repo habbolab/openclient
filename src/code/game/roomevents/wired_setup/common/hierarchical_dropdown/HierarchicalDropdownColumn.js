@@ -1,7 +1,7 @@
 var HierarchicalDropdownColumn = class {
-  constructor(e, t, r) {
-    this._dropdown = e;
-    this.depth = r;
+  constructor(dropdown, t, depth) {
+    this._dropdown = dropdown;
+    this.depth = depth;
     this.window = t.clone();
     this.nodes.scrollableWindow.addEventListener(WindowEvent.WINDOW_EVENT_SCROLL, this.onScroll);
   }
@@ -13,37 +13,37 @@ var HierarchicalDropdownColumn = class {
   _path = [];
   _hovered = null;
   _disposed = false;
-  show(e, t, r, a, s, o) {
+  show(e, path, r, a, s, o) {
     this.clear();
-    this._path = t;
+    this._path = path;
     this.window.width = a;
-    let d = this.nodes;
-    d.width = a - 4;
-    d.height = Math.min(e.length * r.height, Math.max(r.height, s - 4));
-    this.window.height = d.height + 4;
-    d.autoArrangeItems = false;
+    let nodes = this.nodes;
+    nodes.width = a - 4;
+    nodes.height = Math.min(e.length * r.height, Math.max(r.height, s - 4));
+    this.window.height = nodes.height + 4;
+    nodes.autoArrangeItems = false;
     for (let [c, f] of e.entries()) {
       let l = HierarchicalDropdownRow.obtain(r, this, f, c, o != null && f.value === o);
       this._rows.push(l);
-      d.addListItem(l.window);
+      nodes.addListItem(l.window);
     }
-    d.autoArrangeItems = true;
-    d.scrollV = 0;
-    if (!d.isScrollBarVisible) {
-      d.scrollableWindow.width = d.width;
+    nodes.autoArrangeItems = true;
+    nodes.scrollV = 0;
+    if (!nodes.isScrollBarVisible) {
+      nodes.scrollableWindow.width = nodes.width;
     }
-    d.arrangeListItems();
-    for (let c of this._rows) c.resizeToWidth(d.scrollableWindow.width);
+    nodes.arrangeListItems();
+    for (let c of this._rows) c.resizeToWidth(nodes.scrollableWindow.width);
     this.window.visible = true;
   }
-  hover(e) {
-    if (this._hovered !== e) {
+  hover(hovered) {
+    if (this._hovered !== hovered) {
       if (this._hovered) {
         this._hovered.hovered = false;
       }
-      this._hovered = e;
-      e.hovered = true;
-      this._dropdown.expand(this, e);
+      this._hovered = hovered;
+      hovered.hovered = true;
+      this._dropdown.expand(this, hovered);
     }
   }
   choose(e) {
@@ -63,13 +63,13 @@ var HierarchicalDropdownColumn = class {
     }
   }, "onScroll");
   clear() {
-    let e = this.nodes;
-    e.autoArrangeItems = false;
+    let nodes = this.nodes;
+    nodes.autoArrangeItems = false;
     for (let t of this._rows) {
-      e.removeListItem(t.window);
+      nodes.removeListItem(t.window);
       t.recycle();
     }
-    e.autoArrangeItems = true;
+    nodes.autoArrangeItems = true;
     this._rows.length = 0;
     this._hovered = null;
     this._path = [];

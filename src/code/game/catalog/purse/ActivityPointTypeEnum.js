@@ -18,29 +18,29 @@ var ActivityPointTypeEnum = class ActivityPointTypeEnum {
   static TREASURE = 3;
   static SEASONAL_CURRENCY_ICONS = ActivityPointTypeEnum.createSeasonalCurrencyIconMap();
   static createSeasonalCurrencyIconMap() {
-    let e = new HabboMap();
-    e.add("snowflakes", [88, 27]);
-    e.add("horseshoes", [31, 30]);
-    e.add("nuts", [39, 38]);
-    e.add("stars", [45, 44]);
-    e.add("clouds", [46, 47]);
-    e.add("plain_pumpkins", [49, 50]);
-    e.add("seashells", [55, 55]);
-    e.add("flowers", [59, 58]);
-    e.add("candy", [61, 60]);
-    e.add("popsicles", [63, 62]);
-    e.add("golden_fishes", [65, 64]);
-    e.add("balloons", [67, 66]);
-    e.add("pumpkins", [69, 68]);
-    e.add("easter_eggs", [73, 72]);
-    e.add("truffles", [75, 74]);
-    e.add("blue_balloons", [77, 76]);
-    e.add("mushrooms", [79, 78]);
-    e.add("acorn", [81, 80]);
-    e.add("coconuts", [83, 82]);
-    e.add("cards", [85, 84]);
-    e.add("letter", [87, 86]);
-    return e;
+    let habboMap = new HabboMap();
+    habboMap.add("snowflakes", [88, 27]);
+    habboMap.add("horseshoes", [31, 30]);
+    habboMap.add("nuts", [39, 38]);
+    habboMap.add("stars", [45, 44]);
+    habboMap.add("clouds", [46, 47]);
+    habboMap.add("plain_pumpkins", [49, 50]);
+    habboMap.add("seashells", [55, 55]);
+    habboMap.add("flowers", [59, 58]);
+    habboMap.add("candy", [61, 60]);
+    habboMap.add("popsicles", [63, 62]);
+    habboMap.add("golden_fishes", [65, 64]);
+    habboMap.add("balloons", [67, 66]);
+    habboMap.add("pumpkins", [69, 68]);
+    habboMap.add("easter_eggs", [73, 72]);
+    habboMap.add("truffles", [75, 74]);
+    habboMap.add("blue_balloons", [77, 76]);
+    habboMap.add("mushrooms", [79, 78]);
+    habboMap.add("acorn", [81, 80]);
+    habboMap.add("coconuts", [83, 82]);
+    habboMap.add("cards", [85, 84]);
+    habboMap.add("letter", [87, 86]);
+    return habboMap;
   }
   static values() {
     return [
@@ -63,10 +63,10 @@ var ActivityPointTypeEnum = class ActivityPointTypeEnum {
     if (e === ActivityPointTypeEnum.SILVER) return r ? 56 : 57;
     if (e === ActivityPointTypeEnum.EMERALD) return r ? 70 : 71;
     if (ActivityPointTypeEnum.isSeasonal(e)) {
-      let o = t?.getProperty(`seasonalcurrency.id.${e}`) ?? "";
-      if (ActivityPointTypeEnum.SEASONAL_CURRENCY_ICONS.hasKey(o)) {
-        let d = ActivityPointTypeEnum.SEASONAL_CURRENCY_ICONS.getValue(o) ?? [0, 0];
-        return r ? d[1] : d[0];
+      let property = t?.getProperty(`seasonalcurrency.id.${e}`) ?? "";
+      if (ActivityPointTypeEnum.SEASONAL_CURRENCY_ICONS.hasKey(property)) {
+        let value = ActivityPointTypeEnum.SEASONAL_CURRENCY_ICONS.getValue(property) ?? [0, 0];
+        return r ? value[1] : value[0];
       }
     }
     let s = `currencyiconstyle.${r ? "big" : "small"}.${e}${a ? ".combo" : ""}`;

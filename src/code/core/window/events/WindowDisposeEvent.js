@@ -4,8 +4,8 @@ var WindowDisposeEvent = class WindowDisposeEvent extends WindowEvent {
   }
   static WINDOW_EVENT_DISPOSE = "WINDOW_DISPOSE_EVENT";
   static DISPOSE_EVENT_POOL = [];
-  static allocate(...e) {
-    let t = e[0] ?? null;
+  static allocate(...windowModel) {
+    let t = windowModel[0] ?? null;
     let r = WindowDisposeEvent.DISPOSE_EVENT_POOL.pop() ?? new WindowDisposeEvent();
     r._window = t;
     r._recycled = false;

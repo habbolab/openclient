@@ -10,7 +10,7 @@ var PetPlacingErrorParser = class {
     this._errorCode = -1;
     return true;
   }
-  parse(e) {
-    return e ? ((this._errorCode = e.readInteger()), true) : false;
+  parse(wrapper) {
+    return wrapper ? ((this._errorCode = wrapper.readInteger()), true) : false;
   }
 };

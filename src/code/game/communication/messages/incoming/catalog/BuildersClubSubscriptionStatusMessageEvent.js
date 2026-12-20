@@ -2,8 +2,8 @@ var BuildersClubSubscriptionStatusMessageEvent = class extends CoreMessageEvent 
   static {
     __name(this, "BuildersClubSubscriptionStatusMessageEvent");
   }
-  constructor(e) {
-    super(e, BuildersClubSubscriptionStatusMessageParser);
+  constructor(callback) {
+    super(callback, BuildersClubSubscriptionStatusMessageParser);
   }
   getParser() {
     return this._parser;

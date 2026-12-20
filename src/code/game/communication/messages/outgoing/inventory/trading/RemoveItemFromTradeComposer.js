@@ -2,8 +2,8 @@ var RemoveItemFromTradeComposer = class {
   static {
     __name(this, "RemoveItemFromTradeComposer");
   }
-  constructor(e) {
-    this._tradeItemId = e;
+  constructor(tradeItemId) {
+    this._tradeItemId = tradeItemId;
   }
   getMessageArray() {
     return [this._tradeItemId];

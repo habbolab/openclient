@@ -1,6 +1,6 @@
 var CalendarItemWiggle = class CalendarItemWiggle {
-  constructor(e) {
-    this._window = e;
+  constructor(window) {
+    this._window = window;
     if (this._window != null) {
       this._originalY = this._window.y;
       this._window.y -= CalendarItemWiggle.JUMP_HEIGHT;

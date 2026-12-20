@@ -3,8 +3,8 @@ var TabletEventQueue = class extends GenericEventQueue {
     __name(this, "TabletEventQueue");
   }
   _touchPosition;
-  constructor(e) {
-    super(e);
+  constructor(eventDispatcher) {
+    super(eventDispatcher);
     this._touchPosition = new FlashPoint();
     this._eventDispatcher?.addEventListener?.(TransformGestureEvent.GESTURE_PAN, this.onGestureEvent, false);
     this._eventDispatcher?.addEventListener?.(TransformGestureEvent.GESTURE_ROTATE, this.onGestureEvent, false);

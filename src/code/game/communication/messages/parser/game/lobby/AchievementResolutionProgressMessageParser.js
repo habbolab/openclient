@@ -17,13 +17,13 @@ var AchievementResolutionProgressMessageParser = class {
     this._endTime = 0;
     return true;
   }
-  parse(e) {
-    this._stuffId = e.readInteger();
-    this._achievementId = e.readInteger();
-    this._requiredLevelBadgeCode = e.readString();
-    this._userProgress = e.readInteger();
-    this._totalProgress = e.readInteger();
-    this._endTime = e.readInteger();
+  parse(wrapper) {
+    this._stuffId = wrapper.readInteger();
+    this._achievementId = wrapper.readInteger();
+    this._requiredLevelBadgeCode = wrapper.readString();
+    this._userProgress = wrapper.readInteger();
+    this._totalProgress = wrapper.readInteger();
+    this._endTime = wrapper.readInteger();
     return true;
   }
   get stuffId() {

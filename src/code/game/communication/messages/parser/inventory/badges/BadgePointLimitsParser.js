@@ -7,12 +7,12 @@ var BadgePointLimitsParser = class {
     this._data = [];
     return true;
   }
-  parse(e) {
-    let t = e.readInteger();
-    for (let r = 0; r < t; r++) {
-      let a = e.readString();
-      let s = e.readInteger();
-      for (let o = 0; o < s; o++) this._data.push(new BadgeAndPointLimit(a, e));
+  parse(wrapper) {
+    let count = wrapper.readInteger();
+    for (let i = 0; i < count; i++) {
+      let a = wrapper.readString();
+      let count = wrapper.readInteger();
+      for (let j = 0; j < count; j++) this._data.push(new BadgeAndPointLimit(a, wrapper));
     }
     return true;
   }

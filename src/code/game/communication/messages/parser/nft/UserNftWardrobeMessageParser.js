@@ -7,9 +7,9 @@ var UserNftWardrobeMessageParser = class {
     this._nftAvatars = [];
     return true;
   }
-  parse(e) {
-    let t = e.readInteger();
-    for (let r = 0; r < t; r++) this._nftAvatars.push(new NftWardrobeItem(e));
+  parse(wrapper) {
+    let count = wrapper.readInteger();
+    for (let i = 0; i < count; i++) this._nftAvatars.push(new NftWardrobeItem(wrapper));
     return true;
   }
   get nftAvatars() {

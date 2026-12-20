@@ -1,12 +1,12 @@
 var Badge = class Badge {
-  constructor(e, t, r, a, s, o, d) {
-    this._model = e;
-    this._badgeId = t;
-    this._name = r;
-    this._desc = a;
-    this._isUnseen = s;
-    this._ownerCount = o;
-    this._badgeRarityId = d;
+  constructor(model, badgeId, name, desc, isUnseen, ownerCount, badgeRarityId) {
+    this._model = model;
+    this._badgeId = badgeId;
+    this._name = name;
+    this._desc = desc;
+    this._isUnseen = isUnseen;
+    this._ownerCount = ownerCount;
+    this._badgeRarityId = badgeRarityId;
     this.isSelected = false;
   }
   static {
@@ -45,33 +45,33 @@ var Badge = class Badge {
   get isInUse() {
     return this._isInUse;
   }
-  set isInUse(e) {
-    this._isInUse = e;
+  set isInUse(isInUse) {
+    this._isInUse = isInUse;
   }
   get isSelected() {
     return this._isSelected;
   }
-  set isSelected(e) {
-    this._isSelected = e;
+  set isSelected(isSelected) {
+    this._isSelected = isSelected;
     if (this._bGCOLOR == null || this._window == null) return;
     this._bGCOLOR.color = this._isUnseen ? Badge.THUMB_COLOR_UNSEEN : Badge.THUMB_COLOR_NORMAL;
-    let t = this._window.findChildByName("outline");
-    if (t != null) {
-      t.visible = e;
+    let childByName = this._window.findChildByName("outline");
+    if (childByName != null) {
+      childByName.visible = isSelected;
     }
   }
   get isUnseen() {
     return this._isUnseen;
   }
-  set isUnseen(e) {
-    if (this._isUnseen !== e) {
-      this._isUnseen = e;
+  set isUnseen(isUnseen) {
+    if (this._isUnseen !== isUnseen) {
+      this._isUnseen = isUnseen;
       this.isSelected = this._isSelected;
     }
   }
-  updateMetadata(e, t) {
-    this._ownerCount = e;
-    this._badgeRarityId = t;
+  updateMetadata(ownerCount, badgeRarityId) {
+    this._ownerCount = ownerCount;
+    this._badgeRarityId = badgeRarityId;
   }
   get window() {
     if (!this._isInitialized) {
@@ -82,20 +82,20 @@ var Badge = class Badge {
   initWindow() {
     this._window = Badge._badgeItemTemplate?.clone();
     if (this._window == null) return;
-    let e = this._window.findChildByName("badge");
-    let t = e?.widget;
-    if (t != null) {
-      t.badgeId = this.badgeId;
+    let childByName = this._window.findChildByName("badge");
+    let widget = childByName?.widget;
+    if (widget != null) {
+      widget.badgeId = this.badgeId;
     }
-    if (e != null) {
-      e.visible = true;
+    if (childByName != null) {
+      childByName.visible = true;
     }
     this._bGCOLOR = this._window.findChildByTag("BG_COLOR");
     this._window.procedure = (r, a) => this.itemEventProc(r, a);
     this._isInitialized = true;
   }
-  itemEventProc(e, t) {
-    if (e.type === WindowMouseEvent.CLICK) {
+  itemEventProc(windowEvent, windowModel) {
+    if (windowEvent.type === WindowMouseEvent.CLICK) {
       this._model.setBadgeSelected(this.badgeId);
     }
   }

@@ -1,7 +1,7 @@
 var AvatarView = class extends FlashSprite {
-  constructor(t) {
+  constructor(context) {
     super();
-    this._context = t;
+    this._context = context;
     this.init();
     this.addEventListener(FlashEvent.ADDED_TO_STAGE, this.onAddedToStage);
   }
@@ -22,8 +22,8 @@ var AvatarView = class extends FlashSprite {
   _avatarImages = [];
   _avatarHalo = null;
   _avatarGlow = null;
-  set baseUrl(t) {
-    this._baseUrl = t;
+  set baseUrl(baseUrl) {
+    this._baseUrl = baseUrl;
   }
   dispose() {
     this._saveButton?.dispose();
@@ -35,8 +35,8 @@ var AvatarView = class extends FlashSprite {
     this._initialized = true;
     this._infoContainer = new FlashSprite();
     this.addChild(this._infoContainer);
-    let t = LoaderUI.createBalloon(640, 100, 0, false, 995918, "none");
-    this._infoContainer.addChild(t);
+    let balloon = LoaderUI.createBalloon(640, 100, 0, false, 995918, "none");
+    this._infoContainer.addChild(balloon);
     this._infoContainer.y = 180;
     this._descriptionField = LoaderUI.createTextField("", 18, LoaderUI.HITCH_TEXT_BODY_COLOUR, false);
     this._avatarName = LoaderUI.createTextField("", 20, 16777215, false, true, false, false);
@@ -46,7 +46,7 @@ var AvatarView = class extends FlashSprite {
     this._descriptionField.width = 260;
     this._infoContainer.addChild(this._descriptionField);
     this._infoContainer.addChild(this._avatarName);
-    LoaderUI.lineUpVertically(t, 15 - t.height, this._avatarName, 20, this._descriptionField);
+    LoaderUI.lineUpVertically(balloon, 15 - balloon.height, this._avatarName, 20, this._descriptionField);
     this._avatarGlow = new Bitmap(getAirAssetBitmap("avatar_glow_png"));
     this._avatarGlow.blendMode = BlendMode.ADD;
     this._avatarGlow.visible = false;
@@ -58,24 +58,24 @@ var AvatarView = class extends FlashSprite {
     this.addChild(this._avatarGlow);
     this.addButtons();
   }
-  populateAvatars(t) {
+  populateAvatars(accounts) {
     this._avatarImages = [];
-    this._accounts = t;
-    for (let r = 0; r < t.length; r++) {
-      let a = t[r];
-      if (r > 6) break;
-      let s = new FlashSprite();
-      let o = new Bitmap(getAirAssetBitmap("placeholder_avatar_png"));
-      s.addChild(o);
-      this._avatarImages.push(s);
-      this.addChild(s);
-      s.name = String(r);
-      s.addEventListener(FlashMouseEvent.CLICK, this.onAvatarClick);
-      s.x = (r + 1) * this._spaceBetweenImages + r * 100;
-      s.y = 50;
-      this.loadAvatarImage(s, o, a);
+    this._accounts = accounts;
+    for (let i = 0; i < accounts.length; i++) {
+      let a = accounts[i];
+      if (i > 6) break;
+      let flashSprite = new FlashSprite();
+      let bitmap = new Bitmap(getAirAssetBitmap("placeholder_avatar_png"));
+      flashSprite.addChild(bitmap);
+      this._avatarImages.push(flashSprite);
+      this.addChild(flashSprite);
+      flashSprite.name = String(i);
+      flashSprite.addEventListener(FlashMouseEvent.CLICK, this.onAvatarClick);
+      flashSprite.x = (i + 1) * this._spaceBetweenImages + i * 100;
+      flashSprite.y = 50;
+      this.loadAvatarImage(flashSprite, bitmap, a);
     }
-    if (t.length > 0) {
+    if (accounts.length > 0) {
       this.updateDescription();
       this._selectedAvatarIndex = 0;
       if (this._saveButton != null) {
@@ -96,12 +96,12 @@ var AvatarView = class extends FlashSprite {
   }
   async loadAvatarImage(t, r, a) {
     try {
-      let s = await ImageLoader.loadBitmapDataFromUrl(this.getAvatarUrl(a));
-      if (s == null) return;
+      let bitmapDataFromUrl = await ImageLoader.loadBitmapDataFromUrl(this.getAvatarUrl(a));
+      if (bitmapDataFromUrl == null) return;
       if (t.contains(r)) {
         t.removeChild(r);
       }
-      t.addChild(new Bitmap(s));
+      t.addChild(new Bitmap(bitmapDataFromUrl));
       if (this._avatarGlow != null) {
         this._avatarGlow.visible = true;
       }
@@ -109,9 +109,14 @@ var AvatarView = class extends FlashSprite {
         this._avatarHalo.visible = true;
       }
       this.hilightAvatar(this._avatarImages[this._selectedAvatarIndex]);
-    } catch (s) {
+    } catch (error) {
       this.onAvatarImageError(
-        new FlashErrorEvent(FlashErrorEvent.ERROR, false, false, s instanceof Error ? s.message : String(s)),
+        new FlashErrorEvent(
+          FlashErrorEvent.ERROR,
+          false,
+          false,
+          error instanceof Error ? error.message : String(error),
+        ),
       );
     }
   }
@@ -156,7 +161,7 @@ var AvatarView = class extends FlashSprite {
     this._saveButton.active = false;
     this.addChild(this._saveButton);
   }
-  onAvatarImageError(t) {}
+  onAvatarImageError(event) {}
   updateDescription() {
     if (this._accounts.length === 0 || this._avatarName == null || this._descriptionField == null) return;
     let t = this._accounts[this._selectedAvatarIndex];
@@ -165,25 +170,25 @@ var AvatarView = class extends FlashSprite {
       this._descriptionField.text = t.motto;
     }
   }
-  hilightAvatar(t) {
+  hilightAvatar(displayObject) {
     if (this._avatarGlow == null || this._avatarHalo == null) return;
-    let r = t.x + t.width / 2;
-    let a = t.y + t.height / 2;
+    let r = displayObject.x + displayObject.width / 2;
+    let a = displayObject.y + displayObject.height / 2;
     this._avatarGlow.x = r - this._avatarGlow.width / 2;
     this._avatarGlow.y = a - this._avatarGlow.height / 2 + 15;
     this._avatarHalo.x = r - this._avatarHalo.width / 2;
     this._avatarHalo.y = a + this._avatarHalo.height - 40;
   }
-  getAvatarUrl(t) {
-    let r = `${this._baseUrl}/habbo-imaging/avatarimage?user=${t.name}`;
+  getAvatarUrl(avatarData) {
+    let r = `${this._baseUrl}/habbo-imaging/avatarimage?user=${avatarData.name}`;
     if (this._baseUrl.includes("local") || this._baseUrl.includes("127.0.0.1")) {
-      r = `https://www.habbo.com/habbo-imaging/avatarimage?size=m&figure=${t.figure}&direction=2`;
+      r = `https://www.habbo.com/habbo-imaging/avatarimage?size=m&figure=${avatarData.figure}&direction=2`;
     }
     return r;
   }
   onAvatarClick = __name((t) => {
-    let r = t.currentTarget;
-    this._selectedAvatarIndex = Number.parseInt(r?.name ?? "0", 10) || 0;
+    let currentTarget = t.currentTarget;
+    this._selectedAvatarIndex = Number.parseInt(currentTarget?.name ?? "0", 10) || 0;
     this.updateDescription();
     this.hilightAvatar(this._avatarImages[this._selectedAvatarIndex]);
     if (this._saveButton != null) {
@@ -200,9 +205,9 @@ var AvatarView = class extends FlashSprite {
     }
   }, "onChooseAvatar");
   onAddedToStage = __name((t) => {
-    let r = new Timer(20, 1);
-    r.addEventListener(TimerEvent.TIMER_COMPLETE, this.onAlignElements);
-    r.start();
+    let timer = new Timer(20, 1);
+    timer.addEventListener(TimerEvent.TIMER_COMPLETE, this.onAlignElements);
+    timer.start();
   }, "onAddedToStage");
   onAlignElements = __name((t) => {
     if (!(this._saveButton == null || this._cancelButton == null || this._infoContainer == null)) {

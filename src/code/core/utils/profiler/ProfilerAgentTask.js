@@ -1,7 +1,7 @@
 var ProfilerAgentTask = class {
-  constructor(e, t = "") {
-    this._name = e;
-    this._caption = t;
+  constructor(name, caption = "") {
+    this._name = name;
+    this._caption = caption;
   }
   static {
     __name(this, "ProfilerAgentTask");
@@ -33,8 +33,8 @@ var ProfilerAgentTask = class {
   get caption() {
     return this._caption;
   }
-  set caption(e) {
-    this._caption = e;
+  set caption(caption) {
+    this._caption = caption;
   }
   get running() {
     return this._running;
@@ -45,8 +45,8 @@ var ProfilerAgentTask = class {
   get paused() {
     return this._paused;
   }
-  set paused(e) {
-    this._paused = e;
+  set paused(paused) {
+    this._paused = paused;
   }
   get numSubTasks() {
     return this._children.length;
@@ -69,17 +69,17 @@ var ProfilerAgentTask = class {
       this._running = false;
     }
   }
-  addSubTask(e) {
-    if (this.getSubTaskByName(e.name) != null)
-      throw new Error(`Component profiler task with name "${e.name}" already exists!`);
-    this._children.push(e);
+  addSubTask(profilerAgentTask) {
+    if (this.getSubTaskByName(profilerAgentTask.name) != null)
+      throw new Error(`Component profiler task with name "${profilerAgentTask.name}" already exists!`);
+    this._children.push(profilerAgentTask);
   }
-  removeSubTask(e) {
-    let t = this._children.indexOf(e);
-    if (t >= 0) {
-      this._children.splice(t, 1);
+  removeSubTask(profilerAgentTask) {
+    let index = this._children.indexOf(profilerAgentTask);
+    if (index >= 0) {
+      this._children.splice(index, 1);
     }
-    return e;
+    return profilerAgentTask;
   }
   getSubTaskAt(e) {
     return this._children[e];

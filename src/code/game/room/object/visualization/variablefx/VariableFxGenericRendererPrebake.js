@@ -1,7 +1,7 @@
 var VariableFxGenericRendererPrebake = class {
-  constructor(e, t) {
-    this.data = e;
-    this._disposeCallback = t;
+  constructor(data, disposeCallback) {
+    this.data = data;
+    this._disposeCallback = disposeCallback;
   }
   static {
     __name(this, "VariableFxGenericRendererPrebake");

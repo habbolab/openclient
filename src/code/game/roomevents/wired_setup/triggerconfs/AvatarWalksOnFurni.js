@@ -13,8 +13,8 @@ var AvatarWalksOnFurni = class extends DefaultTriggerConf {
     this._rf38a69da3ad9c4 = e.createCheckboxGroup([new CheckboxOptionParam(this.l("walk_on.each_step"))]);
     r.addElements(e.createSection(this.l("select_options"), this._rf38a69da3ad9c4));
   }
-  onEditStart(e) {
-    this._rf38a69da3ad9c4.get(0).selected = e.getBoolean(0);
+  onEditStart(event) {
+    this._rf38a69da3ad9c4.get(0).selected = event.getBoolean(0);
   }
   readIntParamsFromForm() {
     return [this._rf38a69da3ad9c4.get(0).selected ? 1 : 0];

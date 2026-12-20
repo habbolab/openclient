@@ -7,12 +7,12 @@ var initEllipse = __esm(() => {
     static {
       __name(this, "Ellipse");
     }
-    constructor(e = 0, t = 0, r = 0, a = 0) {
+    constructor(e = 0, t = 0, halfWidth = 0, halfHeight = 0) {
       this.type = "ellipse";
       this.x = e;
       this.y = t;
-      this.halfWidth = r;
-      this.halfHeight = a;
+      this.halfWidth = halfWidth;
+      this.halfHeight = halfHeight;
     }
     clone() {
       return new Ellipse(this.x, this.y, this.halfWidth, this.halfHeight);

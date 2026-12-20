@@ -3,20 +3,20 @@ var GameObjectsData = class {
     __name(this, "GameObjectsData");
   }
   _gameObjects = [];
-  constructor(e) {
-    this.parse(e);
+  constructor(wrapper) {
+    this.parse(wrapper);
   }
   get gameObjects() {
     return this._gameObjects;
   }
-  parse(e) {
-    let t = e.readInteger();
+  parse(wrapper) {
+    let count = wrapper.readInteger();
     this._gameObjects = [];
-    for (let r = 0; r < t; r++) {
-      let a = e.readInteger();
-      let s = e.readInteger();
+    for (let i = 0; i < count; i++) {
+      let a = wrapper.readInteger();
+      let s = wrapper.readInteger();
       let o = SnowWarGameObjectData.create(a, s);
-      o?.parse(e);
+      o?.parse(wrapper);
       if (o) {
         this._gameObjects.push(o);
       }

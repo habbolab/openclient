@@ -7,8 +7,8 @@ var TradingNameScamWarningData = class {
   _tradedUserFigure;
   _similarInRoom;
   _similarInFriends;
-  constructor(e, t, r, a, s) {
-    this._tradedUserId = e;
+  constructor(tradedUserId, t, r, a, s) {
+    this._tradedUserId = tradedUserId;
     this._tradedUserName = t ?? "";
     this._tradedUserFigure = r ?? "";
     this._similarInRoom = a != null ? a.slice() : [];

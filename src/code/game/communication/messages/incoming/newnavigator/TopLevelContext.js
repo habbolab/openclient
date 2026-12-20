@@ -4,10 +4,10 @@ var TopLevelContext = class {
   }
   _searchCode;
   _quickLinks = [];
-  constructor(e) {
-    this._searchCode = e.readString();
-    let t = e.readInteger();
-    for (let r = 0; r < t; r++) this._quickLinks.push(new SavedSearch(e));
+  constructor(wrapper) {
+    this._searchCode = wrapper.readString();
+    let count = wrapper.readInteger();
+    for (let i = 0; i < count; i++) this._quickLinks.push(new SavedSearch(wrapper));
   }
   get searchCode() {
     return this._searchCode;

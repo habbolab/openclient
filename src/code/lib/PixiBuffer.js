@@ -55,26 +55,26 @@ var initBuffer = __esm(() => {
         this.descriptor.usage &= ~BufferUsage.STATIC;
       }
     }
-    setDataWithSize(e, t, r) {
+    setDataWithSize(data, t, r) {
       this._updateID++;
-      this._updateSize = t * e.BYTES_PER_ELEMENT;
+      this._updateSize = t * data.BYTES_PER_ELEMENT;
       this._updateOffset = 0;
-      if (this._data === e) {
+      if (this._data === data) {
         if (r) {
           this.emit("update", this);
         }
         return;
       }
-      let a = this._data;
-      this._data = e;
+      let data2 = this._data;
+      this._data = data;
       this._dataInt32 = null;
-      if (!a || a.length !== e.length) {
-        if (!this.shrinkToFit && a && e.byteLength < a.byteLength) {
+      if (!data2 || data2.length !== data.length) {
+        if (!this.shrinkToFit && data2 && data.byteLength < data2.byteLength) {
           if (r) {
             this.emit("update", this);
           }
         } else {
-          this.descriptor.size = e.byteLength;
+          this.descriptor.size = data.byteLength;
           this._resourceId = uid("resource");
           this.emit("change", this);
         }

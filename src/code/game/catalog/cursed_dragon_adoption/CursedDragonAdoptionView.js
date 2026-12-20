@@ -1,16 +1,16 @@
 var CursedDragonAdoptionView = class CursedDragonAdoptionView {
-  constructor(e, t) {
-    this._controller = e;
-    this._windowManager = t;
-    this._window = t.buildFromXML(
-      xmlFactory(String(e.assets.getAssetByName("cursed_dragon_adoption_xml").content)),
+  constructor(controller, windowManager) {
+    this._controller = controller;
+    this._windowManager = windowManager;
+    this._window = windowManager.buildFromXML(
+      xmlFactory(String(controller.assets.getAssetByName("cursed_dragon_adoption_xml").content)),
       CursedDragonAdoptionView.DESKTOP_WINDOW_LAYER,
     );
     this._window.findChildByName("header_button_help").visible = false;
     this.closeButton.addEventListener(WindowMouseEvent.CLICK, this.onClose);
     this.blueAdoptButton.addEventListener(WindowMouseEvent.CLICK, this.onBlueAdopt);
     this.purpleAdoptButton.addEventListener(WindowMouseEvent.CLICK, this.onPurpleAdopt);
-    this._preview = new CursedDragonPreviewView(e, this._window);
+    this._preview = new CursedDragonPreviewView(controller, this._window);
     this._window.center();
     this._window.visible = false;
   }
@@ -56,11 +56,11 @@ var CursedDragonAdoptionView = class CursedDragonAdoptionView {
   onPurpleAdopt = __name((e) => {
     this.confirmAdoption(CursedDragonAdoptionController.ADOPT_PURPLE);
   }, "onPurpleAdopt");
-  confirmAdoption(e) {
+  confirmAdoption(selectedAdoptionType) {
     if (!this._controller.canClaim || this._confirmWindow !== null) return;
-    this._selectedAdoptionType = e;
+    this._selectedAdoptionType = selectedAdoptionType;
     let t =
-      e === CursedDragonAdoptionController.ADOPT_BLUE
+      selectedAdoptionType === CursedDragonAdoptionController.ADOPT_BLUE
         ? "cursed_dragon_adoption.blue.name"
         : "cursed_dragon_adoption.purple.name";
     this._confirmWindow = this._windowManager.confirm(
@@ -78,10 +78,10 @@ var CursedDragonAdoptionView = class CursedDragonAdoptionView {
   }
   onAdoptionConfirmed = __name((...e) => {
     let t = e[1];
-    let r = this._selectedAdoptionType;
+    let selectedAdoptionType = this._selectedAdoptionType;
     this.closeConfirmation();
     if (t.type === WindowEvent.WINDOW_EVENT_OK) {
-      this._controller.makeClaim(r);
+      this._controller.makeClaim(selectedAdoptionType);
     }
     this.updateButtons();
   }, "onAdoptionConfirmed");

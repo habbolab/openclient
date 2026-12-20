@@ -4,12 +4,12 @@ function fontStringFromTextStyle(i) {
   if (!Array.isArray(i.fontFamily)) {
     t = i.fontFamily.split(",");
   }
-  for (let r = t.length - 1; r >= 0; r--) {
-    let a = t[r].trim();
+  for (let i = t.length - 1; i >= 0; i--) {
+    let a = t[i].trim();
     if (!/([\"\'])[^\'\"]+\1/.test(a) && !genericFontFamilies.includes(a)) {
       a = `"${a}"`;
     }
-    t[r] = a;
+    t[i] = a;
   }
   return `${i.fontStyle} ${i.fontVariant} ${i.fontWeight} ${e} ${t.join(",")}`;
 }

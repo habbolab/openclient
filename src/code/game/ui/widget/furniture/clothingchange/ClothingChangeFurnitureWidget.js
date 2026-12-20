@@ -10,24 +10,24 @@ var ClothingChangeFurnitureWidget = class ClothingChangeFurnitureWidget extends 
   _objectId = 0;
   _objectCategory = 0;
   _roomId = 0;
-  constructor(e, t, r = null, a = null) {
-    super(e, t, r, a);
+  constructor(roomWidgetHandler, windowManagerComponent, assetLibraryCollection = null, localizationManager = null) {
+    super(roomWidgetHandler, windowManagerComponent, assetLibraryCollection, localizationManager);
   }
   dispose() {
     this.hideGenderSelectionInterface();
     super.dispose();
   }
-  registerUpdateEvents(e) {
-    if (e != null) {
-      e.addEventListener?.(RoomWidgetClothingChangeUpdateEvent.SHOW_GENDER_SELECTION, this.onUpdate);
-      e.addEventListener?.(RoomWidgetClothingChangeUpdateEvent.SHOW_CLOTHING_EDITOR, this.onUpdate);
-      super.registerUpdateEvents(e);
+  registerUpdateEvents(eventDispatcher) {
+    if (eventDispatcher != null) {
+      eventDispatcher.addEventListener?.(RoomWidgetClothingChangeUpdateEvent.SHOW_GENDER_SELECTION, this.onUpdate);
+      eventDispatcher.addEventListener?.(RoomWidgetClothingChangeUpdateEvent.SHOW_CLOTHING_EDITOR, this.onUpdate);
+      super.registerUpdateEvents(eventDispatcher);
     }
   }
-  unregisterUpdateEvents(e) {
-    if (e != null) {
-      e.removeEventListener?.(RoomWidgetClothingChangeUpdateEvent.SHOW_GENDER_SELECTION, this.onUpdate);
-      e.removeEventListener?.(RoomWidgetClothingChangeUpdateEvent.SHOW_CLOTHING_EDITOR, this.onUpdate);
+  unregisterUpdateEvents(eventDispatcher) {
+    if (eventDispatcher != null) {
+      eventDispatcher.removeEventListener?.(RoomWidgetClothingChangeUpdateEvent.SHOW_GENDER_SELECTION, this.onUpdate);
+      eventDispatcher.removeEventListener?.(RoomWidgetClothingChangeUpdateEvent.SHOW_CLOTHING_EDITOR, this.onUpdate);
     }
   }
   onUpdate = __name((e) => {
@@ -37,13 +37,13 @@ var ClothingChangeFurnitureWidget = class ClothingChangeFurnitureWidget extends 
         break;
     }
   }, "onUpdate");
-  showGenderSelectionInterface(e) {
+  showGenderSelectionInterface(roomWidgetClothingChangeUpdateEvent) {
     this.hideGenderSelectionInterface();
-    this._objectId = e.objectId;
-    this._objectCategory = e.objectCategory;
-    this._roomId = e.roomId;
-    let t = this.assets?.getAssetByName("boygirl");
-    if (t?.content == null) return;
+    this._objectId = roomWidgetClothingChangeUpdateEvent.objectId;
+    this._objectCategory = roomWidgetClothingChangeUpdateEvent.objectCategory;
+    this._roomId = roomWidgetClothingChangeUpdateEvent.roomId;
+    let assetByName = this.assets?.getAssetByName("boygirl");
+    if (assetByName?.content == null) return;
     this._genderSelectionWindow = this.windowManager?.createWindow(
       "clothing change gender selection",
       "",
@@ -57,7 +57,7 @@ var ClothingChangeFurnitureWidget = class ClothingChangeFurnitureWidget extends 
       null,
       0,
     );
-    this._genderSelectionWindow?.buildFromXML(t.content);
+    this._genderSelectionWindow?.buildFromXML(assetByName.content);
     this._genderSelectionWindow?.addEventListener(WindowMouseEvent.CLICK, this.onGenderSelectionMouseEvent);
     this._genderSelectionWindow?.center();
     let r = this._genderSelectionWindow?.findChildByTag("close");

@@ -1,9 +1,9 @@
 var PetsModel = class {
-  constructor(e, t, r, a, s) {
-    this._controller = e;
-    this._communication = r;
-    this._assets = a;
-    this._roomEngine = s;
+  constructor(controller, t, communication, assets, roomEngine) {
+    this._controller = controller;
+    this._communication = communication;
+    this._assets = assets;
+    this._roomEngine = roomEngine;
     this._roomEngine?.events.addEventListener?.(RoomEngineObjectEvent.PLACED, this.onObjectPlaced);
     this._view = new PetsView(this, t, this._assets, this._roomEngine);
   }
@@ -85,19 +85,19 @@ var PetsModel = class {
       this._petInventoryRefreshQueued = true;
       return;
     }
-    let e = this._communication?.connection;
-    this._petInventoryRequestPending = e?.send(new GetPetInventoryComposer()) ?? false;
+    let connection = this._communication?.connection;
+    this._petInventoryRequestPending = connection?.send(new GetPetInventoryComposer()) ?? false;
   }
-  addPet(e) {
-    this._cachedPetRooms.delete(e.id);
-    this.addOrUpdatePet(e);
+  addPet(petData) {
+    this._cachedPetRooms.delete(petData.id);
+    this.addOrUpdatePet(petData);
     if (this._petInventoryRequestPending) {
       this._petInventoryRefreshQueued = true;
     }
     this._view?.updateState();
     this._view?.update();
   }
-  updatePets(e) {
+  updatePets(map) {
     this._petInventoryRequestPending = false;
     if (this._petInventoryRefreshQueued) {
       this._petInventoryRefreshQueued = false;
@@ -105,12 +105,12 @@ var PetsModel = class {
       return;
     }
     for (let t of this._pets.getKeys())
-      if (e.getValue(t) == null) {
+      if (map.getValue(t) == null) {
         this._pets.remove(t);
         this._cachedPetRooms.delete(t);
         this._view?.removePet(t);
       }
-    for (let t of e.getValues()) {
+    for (let t of map.getValues()) {
       if (t.room == null) {
         t.room = this.resolveCurrentRoom(t) ?? this._cachedPetRooms.get(t.id) ?? null;
       } else {
@@ -130,43 +130,45 @@ var PetsModel = class {
       this._view?.addPet(e);
     }
   }
-  onPetRemovedFromInventory(e) {
-    let t = this._pets.getValue(e);
-    if (t != null) {
-      let r = this.resolveCurrentRoom(t);
+  onPetRemovedFromInventory(event) {
+    let value = this._pets.getValue(event);
+    if (value != null) {
+      let r = this.resolveCurrentRoom(value);
       if (r != null) {
-        t.room = r;
+        value.room = r;
         this._view?.update();
       }
     }
     this.requestPetInventory();
   }
   resolveCurrentRoom(e) {
-    let t = this.roomSession;
-    if (t == null || t.userDataManager.getPetUserData(e.id) == null) return null;
-    let r = { id: t.roomId, name: "", description: "" };
-    if (!t.isRoomOwner && e.typeId === PetTypeEnum.MONSTERPLANT) {
+    let roomSession = this.roomSession;
+    if (roomSession == null || roomSession.userDataManager.getPetUserData(e.id) == null) return null;
+    let r = { id: roomSession.roomId, name: "", description: "" };
+    if (!roomSession.isRoomOwner && e.typeId === PetTypeEnum.MONSTERPLANT) {
       this._cachedPetRooms.set(e.id, r);
     }
     return r;
   }
   goToPetRoom(e) {
-    let t = this._pets.getValue(e)?.room;
-    if (t != null && this._controller != null) {
+    let room = this._pets.getValue(e)?.room;
+    if (room != null && this._controller != null) {
       this._controller.closeView();
-      this._controller.goToRoom(t.id);
+      this._controller.goToRoom(room.id);
     }
   }
   get holidayCreditValue() {
     return this._holidayCreditValue;
   }
-  setHolidayCreditValue(e) {
-    this._holidayCreditValue = e;
+  setHolidayCreditValue(holidayCreditValue) {
+    this._holidayCreditValue = holidayCreditValue;
     this._view?.update();
   }
   canSendToHoliday(e) {
-    let t = this._pets.getValue(e);
-    return this._holidayCreditValue != null && t != null && t.room == null && !this._pendingHolidayPetIds.has(e);
+    let value = this._pets.getValue(e);
+    return (
+      this._holidayCreditValue != null && value != null && value.room == null && !this._pendingHolidayPetIds.has(e)
+    );
   }
   sendPetToHoliday(e) {
     if (!this.canSendToHoliday(e)) return;
@@ -195,21 +197,21 @@ var PetsModel = class {
     this._view?.updateState();
   }
   placePetToRoom(e, t = false) {
-    let r = this.getPetById(e);
-    if (r == null || r.room != null || this._pendingHolidayPetIds.has(e)) return false;
+    let petById = this.getPetById(e);
+    if (petById == null || petById.room != null || this._pendingHolidayPetIds.has(e)) return false;
     let a = null;
-    if (r.typeId === PetTypeEnum.MONSTERPLANT) {
-      a = r.level >= 7 ? "std" : `grw${r.level}`;
+    if (petById.typeId === PetTypeEnum.MONSTERPLANT) {
+      a = petById.level >= 7 ? "std" : `grw${petById.level}`;
     }
     if (this._controller?.roomSession?.isRoomOwner) {
-      let s = r.id * -1;
+      let s = petById.id * -1;
       this._isPlacing =
         this._roomEngine?.initializeRoomObjectInsert(
           RoomObjectPlacementSource.INVENTORY,
           s,
           RoomObjectCategoryEnum.OBJECT_CATEGORY_USER,
           RoomObjectTypeEnum.OBJECT_TYPE_PET,
-          r.figureString,
+          petById.figureString,
           null,
           -1,
           -1,
@@ -219,7 +221,7 @@ var PetsModel = class {
       return this._isPlacing;
     }
     return this._controller?.roomSession?.arePetsAllowed
-      ? (t || this._communication?.connection.send(new PlacePetMessageComposer(r.id, 0, 0)), true)
+      ? (t || this._communication?.connection.send(new PlacePetMessageComposer(petById.id, 0, 0)), true)
       : false;
   }
   updatePetsAllowed() {

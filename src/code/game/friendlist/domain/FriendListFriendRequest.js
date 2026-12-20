@@ -42,10 +42,10 @@ var FriendListFriendRequest = class FriendListFriendRequest {
   get state() {
     return this._state;
   }
-  set view(e) {
-    this._view = e;
+  set view(view) {
+    this._view = view;
   }
-  set state(e) {
-    this._state = e;
+  set state(state) {
+    this._state = state;
   }
 };

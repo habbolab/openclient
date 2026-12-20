@@ -30,9 +30,9 @@ var BitmapFillController = class BitmapFillController extends StaticBitmapWrappe
   get tint() {
     return this._tint;
   }
-  set tint(e) {
-    if (this._tint !== e) {
-      this._tint = e;
+  set tint(tint) {
+    if (this._tint !== tint) {
+      this._tint = tint;
       this.invalidate();
     }
   }
@@ -47,10 +47,14 @@ var BitmapFillController = class BitmapFillController extends StaticBitmapWrappe
     }
   }
   constructWindow(e, t, r, a, s, o, d, c = null, f = null, l = null, b = 0, _ = "") {
-    let u = s.getWindowFactory().getThemeManager().getPropertyDefaults(r);
-    this._fillMode = BitmapFillController.normalizeFillMode(String(u.get(PropertyKeys.BITMAP_FILL_MODE).value));
-    this._tint = BitmapFillController.parseBoolean(u.get(PropertyKeys.TINT).value);
-    this._spacing = BitmapFillController.normalizeSpacing(Number(u.get(PropertyKeys.ITEM_SPACING).value));
+    let propertyDefaults = s.getWindowFactory().getThemeManager().getPropertyDefaults(r);
+    this._fillMode = BitmapFillController.normalizeFillMode(
+      String(propertyDefaults.get(PropertyKeys.BITMAP_FILL_MODE).value),
+    );
+    this._tint = BitmapFillController.parseBoolean(propertyDefaults.get(PropertyKeys.TINT).value);
+    this._spacing = BitmapFillController.normalizeSpacing(
+      Number(propertyDefaults.get(PropertyKeys.ITEM_SPACING).value),
+    );
     super.constructWindow(e, t, r, a, s, o, d, c, f, l, b, _);
   }
   static normalizeFillMode(e) {

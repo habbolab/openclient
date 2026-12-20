@@ -4,9 +4,9 @@ var SearchTypeUserCountData = class {
   }
   _searchType;
   _userCount;
-  constructor(e) {
-    this._searchType = e.readInteger();
-    this._userCount = e.readInteger();
+  constructor(wrapper) {
+    this._searchType = wrapper.readInteger();
+    this._userCount = wrapper.readInteger();
   }
   get searchType() {
     return this._searchType;
@@ -14,7 +14,7 @@ var SearchTypeUserCountData = class {
   get userCount() {
     return this._userCount;
   }
-  set userCount(e) {
-    this._userCount = e;
+  set userCount(userCount) {
+    this._userCount = userCount;
   }
 };

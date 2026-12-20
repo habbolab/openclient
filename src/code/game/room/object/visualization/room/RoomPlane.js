@@ -1,12 +1,25 @@
 var RoomPlane = class RoomPlane {
-  constructor(e, t, r, a, s, o, d, c, f = 0, l = 0, b = 0, _ = 0) {
-    this._type = s;
-    this._useMask = o;
-    this._randomSeed = c;
-    this._textureOffsetX = f;
-    this._textureOffsetY = l;
-    this._textureMaxX = b;
-    this._textureMaxY = _;
+  constructor(
+    e,
+    t,
+    r,
+    a,
+    type,
+    useMask,
+    d,
+    randomSeed,
+    textureOffsetX = 0,
+    textureOffsetY = 0,
+    textureMaxX = 0,
+    textureMaxY = 0,
+  ) {
+    this._type = type;
+    this._useMask = useMask;
+    this._randomSeed = randomSeed;
+    this._textureOffsetX = textureOffsetX;
+    this._textureOffsetY = textureOffsetY;
+    this._textureMaxX = textureMaxX;
+    this._textureMaxY = textureMaxY;
     this._planeOrigin.assign(e);
     this._planeLocation.assign(t);
     this._leftSide.assign(r);
@@ -21,9 +34,9 @@ var RoomPlane = class RoomPlane {
     if (d != null)
       for (let p of d) {
         if (p == null) continue;
-        let m = new Vector3d();
-        m.assign(p);
-        this._secondaryNormals.push(m);
+        let vector3d = new Vector3d();
+        vector3d.assign(p);
+        this._secondaryNormals.push(vector3d);
       }
   }
   static {
@@ -90,8 +103,8 @@ var RoomPlane = class RoomPlane {
   get relativeDepth() {
     return this._relativeDepth + this._extraDepth;
   }
-  set extraDepth(e) {
-    this._extraDepth = e;
+  set extraDepth(extraDepth) {
+    this._extraDepth = extraDepth;
   }
   get color() {
     return this._color;
@@ -117,28 +130,28 @@ var RoomPlane = class RoomPlane {
   get hasTexture() {
     return this._hasTexture;
   }
-  set hasTexture(e) {
-    if (e !== this._hasTexture) {
+  set hasTexture(hasTexture) {
+    if (hasTexture !== this._hasTexture) {
       this.invalidateSharedTexture();
     }
-    this._hasTexture = e;
+    this._hasTexture = hasTexture;
   }
-  set rasterizer(e) {
-    if (e !== this._rasterizer) {
+  set rasterizer(rasterizer) {
+    if (rasterizer !== this._rasterizer) {
       this.invalidateSharedTexture();
     }
-    this._rasterizer = e;
+    this._rasterizer = rasterizer;
   }
-  set textureCache(e) {
-    if (e !== this._textureCache) {
+  set textureCache(textureCache) {
+    if (textureCache !== this._textureCache) {
       this.invalidateSharedTexture();
       this._maskScratchTexture?.clear();
       this._maskScratchTexture = null;
     }
-    this._textureCache = e;
+    this._textureCache = textureCache;
   }
-  set maskManager(e) {
-    this._maskManager = e;
+  set maskManager(maskManager) {
+    this._maskManager = maskManager;
   }
   set id(e) {
     if (e !== this._id) {
@@ -149,22 +162,22 @@ var RoomPlane = class RoomPlane {
   get canBeVisible() {
     return this._canBeVisible;
   }
-  set canBeVisible(e) {
-    if (e !== this._canBeVisible) {
+  set canBeVisible(canBeVisible) {
+    if (canBeVisible !== this._canBeVisible) {
       if (!this._canBeVisible) {
         this.resetTextureCache();
       }
-      this._canBeVisible = e;
+      this._canBeVisible = canBeVisible;
     }
   }
   get isHighlighter() {
     return this._isHighlighter;
   }
-  set isHighlighter(e) {
-    if (e !== this._isHighlighter) {
+  set isHighlighter(isHighlighter) {
+    if (isHighlighter !== this._isHighlighter) {
       this.invalidateSharedTexture();
     }
-    this._isHighlighter = e;
+    this._isHighlighter = isHighlighter;
   }
   get bitmapData() {
     return !this.visible || this._planeRenderTexture == null
@@ -180,10 +193,10 @@ var RoomPlane = class RoomPlane {
     return this.visible ? (this.ensureHitMaskProvider(), this._planeRenderTexture) : null;
   }
   cloneBitmapData() {
-    let e = this.bitmapData;
-    if (!this.visible || e == null) return null;
+    let bitmapData = this.bitmapData;
+    if (!this.visible || bitmapData == null) return null;
     try {
-      return e.clone();
+      return bitmapData.clone();
     } catch {
       return null;
     }
@@ -200,12 +213,12 @@ var RoomPlane = class RoomPlane {
       this._retiredTextures.length > 0;
     )
       this._retiredTextures.shift()?.destroy(true);
-    for (let e = 0; e < this._textures.length; e++) {
-      let t = this._textures.getWithIndex(e);
-      if (t?.texture instanceof RenderTexture) {
-        t.texture.destroy(true);
+    for (let i = 0; i < this._textures.length; i++) {
+      let withIndex = this._textures.getWithIndex(i);
+      if (withIndex?.texture instanceof RenderTexture) {
+        withIndex.texture.destroy(true);
       }
-      t?.dispose();
+      withIndex?.dispose();
     }
     this._textures.dispose();
     this._activeTexture = null;
@@ -214,36 +227,40 @@ var RoomPlane = class RoomPlane {
     this._rectangleMasksOld = [];
     this._isDisposed = true;
   }
-  copyBitmapData(e) {
-    let t = this.bitmapData;
-    return !this.visible || t == null || e == null || t.width !== e.width || t.height !== e.height
+  copyBitmapData(bitmapData) {
+    let bitmapData2 = this.bitmapData;
+    return !this.visible ||
+      bitmapData2 == null ||
+      bitmapData == null ||
+      bitmapData2.width !== bitmapData.width ||
+      bitmapData2.height !== bitmapData.height
       ? null
-      : (e.copyPixels(t, t.rect, RoomPlane.ZERO_POINT), e);
+      : (bitmapData.copyPixels(bitmapData2, bitmapData2.rect, RoomPlane.ZERO_POINT), bitmapData);
   }
-  getDrawingDatas(e) {
+  getDrawingDatas(roomGeometry) {
     let t = [];
     if (!this._isVisible) return t;
     let r = null;
     try {
-      r = this.resolveMasks(e);
-      let a = this._rasterizer?.getLayers(this._id ?? "") ?? [];
-      for (let s of a) {
+      r = this.resolveMasks(roomGeometry);
+      let layers = this._rasterizer?.getLayers(this._id ?? "") ?? [];
+      for (let s of layers) {
         if (!(s instanceof PlaneVisualizationLayer)) continue;
         let o;
         if (this._hasTexture && s.getMaterial() != null) {
-          let d = e.getCoordinatePosition(this._normal);
-          let c = s.getMaterial()?.getMaterialCellMatrix(d) ?? null;
-          if (c == null) continue;
-          o = new PlaneDrawingData(r, RoomPlane.blend(this._color, s.getColor()), c.isBottomAligned());
+          let coordinatePosition = roomGeometry.getCoordinatePosition(this._normal);
+          let materialCellMatrix = s.getMaterial()?.getMaterialCellMatrix(coordinatePosition) ?? null;
+          if (materialCellMatrix == null) continue;
+          o = new PlaneDrawingData(r, RoomPlane.blend(this._color, s.getColor()), materialCellMatrix.isBottomAligned());
           Randomizer.setSeed(this._randomSeed);
-          for (let f of c.getColumns(this.screenWidth(e))) {
+          for (let f of materialCellMatrix.getColumns(this.screenWidth(roomGeometry))) {
             if (!(f instanceof PlaneMaterialCellColumn)) continue;
             let l = [];
             for (let b of f.getCells()) {
               if (!(b instanceof PlaneMaterialCell)) continue;
-              let _ = b.getAssetName(d);
-              if (_ != null) {
-                l.push(_);
+              let assetName = b.getAssetName(coordinatePosition);
+              if (assetName != null) {
+                l.push(assetName);
               }
             }
             if (l.length > 0) {
@@ -267,32 +284,32 @@ var RoomPlane = class RoomPlane {
     }
     return t;
   }
-  update(e, t) {
-    if (e == null || this._isDisposed) return false;
-    let r = getRendererContextGeneration();
-    if (r !== this._rendererContextGeneration) {
+  update(roomGeometry, t) {
+    if (roomGeometry == null || this._isDisposed) return false;
+    let rendererContextGeneration = getRendererContextGeneration();
+    if (rendererContextGeneration !== this._rendererContextGeneration) {
       this.resetTextureCache();
       this.retireTexture(this._planeRenderTexture);
       this._planeRenderTexture = null;
       this._textureOwnerCache = null;
       this.disposeMaskTextures();
       this.resetCachedBitmapData();
-      this._rendererContextGeneration = r;
+      this._rendererContextGeneration = rendererContextGeneration;
     }
     let a = false;
-    if (this._geometryUpdateId !== e.updateId) {
+    if (this._geometryUpdateId !== roomGeometry.updateId) {
       a = true;
     }
     if ((!a || !this._canBeVisible) && !this.visible) return false;
     if (a) {
       this._activeTexture = null;
-      let s = Vector3d.cosAngle(e.directionAxis, this._normal);
+      let s = Vector3d.cosAngle(roomGeometry.directionAxis, this._normal);
       if (s > -0.001) return this._isVisible ? ((this._isVisible = false), true) : false;
       for (let f of this._secondaryNormals)
-        if (((s = Vector3d.cosAngle(e.directionAxis, f)), s > -0.001))
+        if (((s = Vector3d.cosAngle(roomGeometry.directionAxis, f)), s > -0.001))
           return this._isVisible ? ((this._isVisible = false), true) : false;
-      this.updateCorners(e);
-      let d = e.getScreenPosition(this._planeOrigin)?.z ?? 0;
+      this.updateCorners(roomGeometry);
+      let d = roomGeometry.getScreenPosition(this._planeOrigin)?.z ?? 0;
       let c = Math.max(this._cornerA.z, this._cornerB.z, this._cornerC.z, this._cornerD.z) - d;
       if (this._type === RoomPlane.TYPE_FLOOR) {
         c -= (this._planeLocation.z + Math.min(0, this._leftSide.z, this._rightSide.z)) * 8;
@@ -302,18 +319,18 @@ var RoomPlane = class RoomPlane {
       }
       this._relativeDepth = c;
       this._isVisible = true;
-      this._geometryUpdateId = e.updateId;
+      this._geometryUpdateId = roomGeometry.updateId;
     }
-    if (a || this.needsNewTexture(e, t)) {
+    if (a || this.needsNewTexture(roomGeometry, t)) {
       if (this._widthValue < 1 || this._heightValue < 1) {
         this.retireTexture(this._planeRenderTexture);
         this._planeRenderTexture = null;
         this.resetCachedBitmapData();
         return a;
       }
-      let s = this.getSharedTextureKey(e);
-      let o = s == null ? null : (this._textureCache?.get(s) ?? null);
-      if (o != null && s != null) {
+      let sharedTextureKey = this.getSharedTextureKey(roomGeometry);
+      let o = sharedTextureKey == null ? null : (this._textureCache?.get(sharedTextureKey) ?? null);
+      if (o != null && sharedTextureKey != null) {
         if (this._planeRenderTexture !== o) {
           this.retireTexture(this._planeRenderTexture);
           this._planeRenderTexture = o;
@@ -325,7 +342,7 @@ var RoomPlane = class RoomPlane {
         this._maskChanged = false;
         this.disposeMaskTextures();
         this._textureIsShared = true;
-        this.storeSharedTextureInfo(s, e);
+        this.storeSharedTextureInfo(sharedTextureKey, roomGeometry);
         return true;
       }
       if (this._planeRenderTexture != null && this._textureOwnerCache?.owns(this._planeRenderTexture)) {
@@ -343,26 +360,26 @@ var RoomPlane = class RoomPlane {
       } else if (!clearRenderTexture(this._planeRenderTexture)) return false;
       this.resetCachedBitmapData();
       Randomizer.setSeed(this._randomSeed);
-      let d = this.getTexture(e, t);
-      if (d != null) {
-        this.renderTexture(e, d);
+      let texture = this.getTexture(roomGeometry, t);
+      if (texture != null) {
+        this.renderTexture(roomGeometry, texture);
         if (
-          s != null &&
+          sharedTextureKey != null &&
           this._planeRenderTexture != null &&
           this._activeTexture != null &&
           this._activeTexture.timeStamp < 0
         ) {
-          this._textureIsShared = this._textureCache?.add(s, this._planeRenderTexture) ?? false;
+          this._textureIsShared = this._textureCache?.add(sharedTextureKey, this._planeRenderTexture) ?? false;
           if (this._textureIsShared) {
             this._textureOwnerCache = this._textureCache;
-            this.storeSharedTextureInfo(s, e);
+            this.storeSharedTextureInfo(sharedTextureKey, roomGeometry);
           }
         }
       } else {
         this.dispose();
         return false;
       }
-      return d != null || a;
+      return texture != null || a;
     }
     return false;
   }
@@ -396,26 +413,26 @@ var RoomPlane = class RoomPlane {
     this._maskChanged = true;
     return true;
   }
-  cacheTexture(e, t) {
+  cacheTexture(e, activeTexture) {
     let r = this._textures.remove(e);
     if (r != null) {
-      if (t.texture !== r.texture && r.texture instanceof RenderTexture) {
+      if (activeTexture.texture !== r.texture && r.texture instanceof RenderTexture) {
         r.texture.destroy(true);
       }
       r.dispose();
     }
-    this._activeTexture = t;
-    this._textures.add(e, t);
+    this._activeTexture = activeTexture;
+    this._textures.add(e, activeTexture);
     return true;
   }
-  resetTextureCache(e = null) {
+  resetTextureCache(bitmapData = null) {
     this._textureIsShared = false;
-    for (let t = 0; t < this._textures.length; t++) {
-      let r = this._textures.getWithIndex(t);
-      if (r?.texture instanceof RenderTexture && r.texture !== e) {
-        r.texture.destroy(true);
+    for (let i = 0; i < this._textures.length; i++) {
+      let withIndex = this._textures.getWithIndex(i);
+      if (withIndex?.texture instanceof RenderTexture && withIndex.texture !== bitmapData) {
+        withIndex.texture.destroy(true);
       }
-      r?.dispose();
+      withIndex?.dispose();
     }
     this._textures.reset();
     this._activeTexture = null;
@@ -432,16 +449,16 @@ var RoomPlane = class RoomPlane {
     let t = e?.texture instanceof RenderTexture ? e.texture : null;
     return t != null && t.source == null;
   }
-  needsNewTexture(e, t) {
+  needsNewTexture(roomGeometry, t) {
     if (
-      e == null ||
+      roomGeometry == null ||
       (this.updateMaskChangeStatus(),
       this._textureIsShared && this._planeRenderTexture?.source != null && !this._maskChanged)
     )
       return false;
     let r = this._activeTexture;
     if (r == null) {
-      r = this._textures.getValue(this.getTextureIdentifier(e.scale)) ?? null;
+      r = this._textures.getValue(this.getTextureIdentifier(roomGeometry.scale)) ?? null;
     }
     return (
       this._canBeVisible &&
@@ -460,16 +477,16 @@ var RoomPlane = class RoomPlane {
       this._rightSide.length > 1
     )
       return null;
-    let t = e.getCoordinatePosition(this._normal);
+    let coordinatePosition = e.getCoordinatePosition(this._normal);
     let r =
       this._textureIsShared && this._planeRenderTexture != null
         ? RoomPlane._sharedTextureInfos.get(this._planeRenderTexture)
         : null;
     return r != null &&
       r.scale === e.scale &&
-      r.normalX === t?.x &&
-      r.normalY === t?.y &&
-      r.normalZ === t?.z &&
+      r.normalX === coordinatePosition?.x &&
+      r.normalY === coordinatePosition?.y &&
+      r.normalZ === coordinatePosition?.z &&
       r.cachedLeftSideLength === this._leftSide.length &&
       r.cachedRightSideLength === this._rightSide.length &&
       r.width === this._widthValue &&
@@ -483,7 +500,7 @@ var RoomPlane = class RoomPlane {
       r.corners[6] === this._cornerD.x &&
       r.corners[7] === this._cornerD.y
       ? r.key
-      : this._rasterizer.isStaticForNormal(this._id ?? "", e.scale, t, this._hasTexture)
+      : this._rasterizer.isStaticForNormal(this._id ?? "", e.scale, coordinatePosition, this._hasTexture)
         ? [
             this._textureCache.getCacheObjectId(this._rasterizer),
             this._id ?? "",
@@ -491,9 +508,9 @@ var RoomPlane = class RoomPlane {
             this._hasTexture,
             this._leftSide.length,
             this._rightSide.length,
-            t?.x,
-            t?.y,
-            t?.z,
+            coordinatePosition?.x,
+            coordinatePosition?.y,
+            coordinatePosition?.z,
             this._textureOffsetX,
             this._textureOffsetY,
             this._widthValue,
@@ -509,16 +526,16 @@ var RoomPlane = class RoomPlane {
           ].join("|")
         : null;
   }
-  storeSharedTextureInfo(e, t) {
-    let r = this._planeRenderTexture;
-    if (r == null || RoomPlane._sharedTextureInfos.has(r)) return;
-    let a = t.getCoordinatePosition(this._normal);
-    RoomPlane._sharedTextureInfos.set(r, {
-      key: e,
+  storeSharedTextureInfo(key, t) {
+    let planeRenderTexture = this._planeRenderTexture;
+    if (planeRenderTexture == null || RoomPlane._sharedTextureInfos.has(planeRenderTexture)) return;
+    let coordinatePosition = t.getCoordinatePosition(this._normal);
+    RoomPlane._sharedTextureInfos.set(planeRenderTexture, {
+      key,
       scale: t.scale,
-      normalX: a?.x,
-      normalY: a?.y,
-      normalZ: a?.z,
+      normalX: coordinatePosition?.x,
+      normalY: coordinatePosition?.y,
+      normalZ: coordinatePosition?.z,
       cachedLeftSideLength: this._leftSide.length,
       cachedRightSideLength: this._rightSide.length,
       width: this._widthValue,
@@ -535,15 +552,15 @@ var RoomPlane = class RoomPlane {
       ],
     });
   }
-  getTexture(e, t) {
-    if (e == null) return null;
-    let r = this.getTextureIdentifier(e.scale);
+  getTexture(roomGeometry, t) {
+    if (roomGeometry == null) return null;
+    let textureIdentifier = this.getTextureIdentifier(roomGeometry.scale);
     let a = null;
-    if (this.needsNewTexture(e, t)) {
-      let s = this._leftSide.length * e.scale;
-      let o = this._rightSide.length * e.scale;
-      let d = e.getCoordinatePosition(this._normal);
-      a = this._activeTexture ?? this._textures.getValue(r) ?? null;
+    if (this.needsNewTexture(roomGeometry, t)) {
+      let s = this._leftSide.length * roomGeometry.scale;
+      let o = this._rightSide.length * roomGeometry.scale;
+      let coordinatePosition = roomGeometry.getCoordinatePosition(this._normal);
+      a = this._activeTexture ?? this._textures.getValue(textureIdentifier) ?? null;
       if (this.isTextureDestroyed(a)) {
         a = null;
       }
@@ -554,8 +571,8 @@ var RoomPlane = class RoomPlane {
           this._id ?? "",
           s,
           o,
-          e.scale,
-          d,
+          roomGeometry.scale,
+          coordinatePosition,
           this._hasTexture,
           this._textureOffsetX,
           this._textureOffsetY,
@@ -564,68 +581,70 @@ var RoomPlane = class RoomPlane {
           t,
         );
       else {
-        let f = createNearestRenderTexture(Math.max(1, Math.round(s)), Math.max(1, Math.round(o)));
-        if (f != null) {
-          fillRenderTexture(f, this._color | 4278190080, 1);
+        let nearestRenderTexture = createNearestRenderTexture(Math.max(1, Math.round(s)), Math.max(1, Math.round(o)));
+        if (nearestRenderTexture != null) {
+          fillRenderTexture(nearestRenderTexture, this._color | 4278190080, 1);
         }
-        a = new PlaneBitmapData(f, -1);
+        a = new PlaneBitmapData(nearestRenderTexture, -1);
       }
       if (a != null) {
-        this.updateMask(a.texture, e);
-        this.cacheTexture(r, a);
+        this.updateMask(a.texture, roomGeometry);
+        this.cacheTexture(textureIdentifier, a);
       }
-    } else a = this._activeTexture ?? this._textures.getValue(r) ?? null;
+    } else a = this._activeTexture ?? this._textures.getValue(textureIdentifier) ?? null;
     return a != null ? ((this._activeTexture = a), a.texture) : null;
   }
-  resolveMasks(e) {
+  resolveMasks(roomGeometry) {
     if (!this._useMask || this._maskTexture == null) return null;
     let t = null;
     let r = 0;
     let a = 0;
-    let s = new PlaneDrawingData();
+    let planeDrawingData = new PlaneDrawingData();
     for (let o of this._bitmapMasks) {
       t = o;
       if (t == null) continue;
-      let d = this._maskManager?.getMask(t.type) ?? null;
-      if (!(d instanceof PlaneMask)) continue;
-      let c = d.getAssetName(e.scale) ?? null;
-      if (c == null) continue;
-      let f = e.getCoordinatePosition(this._normal);
-      let l = d.getGraphicAsset(e.scale, f);
-      if (l == null) continue;
+      let mask = this._maskManager?.getMask(t.type) ?? null;
+      if (!(mask instanceof PlaneMask)) continue;
+      let assetName = mask.getAssetName(roomGeometry.scale) ?? null;
+      if (assetName == null) continue;
+      let coordinatePosition = roomGeometry.getCoordinatePosition(this._normal);
+      let graphicAsset = mask.getGraphicAsset(roomGeometry.scale, coordinatePosition);
+      if (graphicAsset == null) continue;
       r = Math.trunc(this._maskTexture.width * (1 - t.leftSideLoc / this._leftSide.length));
       a = Math.trunc(this._maskTexture.height * (1 - t.rightSideLoc / this._rightSide.length));
-      let b = new FlashPoint(r + l.offsetX, a + l.offsetY);
-      s.addMask(c, b, l.flipH, l.flipV);
+      let flashPoint = new FlashPoint(r + graphicAsset.offsetX, a + graphicAsset.offsetY);
+      planeDrawingData.addMask(assetName, flashPoint, graphicAsset.flipH, graphicAsset.flipV);
     }
-    return s;
+    return planeDrawingData;
   }
-  screenWidth(e) {
-    let t = e.getScreenPoint(new Vector3d(0, 0, 0));
-    let r = e.getScreenPoint(new Vector3d(0, 1, 0));
-    return t == null || r == null ? 0 : Math.round(this._leftSide.length * Math.abs(t.x - r.x));
+  screenWidth(roomGeometry) {
+    let screenPoint = roomGeometry.getScreenPoint(new Vector3d(0, 0, 0));
+    let screenPoint2 = roomGeometry.getScreenPoint(new Vector3d(0, 1, 0));
+    return screenPoint == null || screenPoint2 == null
+      ? 0
+      : Math.round(this._leftSide.length * Math.abs(screenPoint.x - screenPoint2.x));
   }
   static blend(e, t) {
     return Canvas.colorize(t, (e | 4278190080) >>> 0) & 16777215;
   }
-  updateCorners(e) {
+  updateCorners(roomGeometry) {
     let t = Vector3d.sum(this._planeLocation, this._rightSide);
     let r = Vector3d.sum(Vector3d.sum(this._planeLocation, this._leftSide), this._rightSide);
     let a = Vector3d.sum(this._planeLocation, this._leftSide);
-    this._cornerA.assign(e.getScreenPosition(this._planeLocation));
+    this._cornerA.assign(roomGeometry.getScreenPosition(this._planeLocation));
     if (t != null) {
-      this._cornerB.assign(e.getScreenPosition(t));
+      this._cornerB.assign(roomGeometry.getScreenPosition(t));
     }
     if (r != null) {
-      this._cornerC.assign(e.getScreenPosition(r));
+      this._cornerC.assign(roomGeometry.getScreenPosition(r));
     }
     if (a != null) {
-      this._cornerD.assign(e.getScreenPosition(a));
+      this._cornerD.assign(roomGeometry.getScreenPosition(a));
     }
-    let s = e.getScreenPoint(this._planeOrigin);
-    if (s != null) {
-      this._offset.x = s.x;
-      this._offset.y = s.y;
+    let screenPoint = roomGeometry.getScreenPoint(this._planeOrigin);
+    if (screenPoint != null) {
+      this._offset.x = screenPoint.x;
+      this._offset.y = screenPoint.y;
     }
     this._cornerA.x = Math.round(this._cornerA.x);
     this._cornerA.y = Math.round(this._cornerA.y);
@@ -656,37 +675,37 @@ var RoomPlane = class RoomPlane {
     this._widthValue = d;
     this._heightValue = f;
   }
-  renderTexture(e, t) {
+  renderTexture(roomGeometry, bitmapData) {
     if (this._planeRenderTexture == null) return;
     let r = this._cornerD.x - this._cornerC.x;
     let a = this._cornerD.y - this._cornerC.y;
     let s = this._cornerB.x - this._cornerC.x;
     let o = this._cornerB.y - this._cornerC.y;
     if (this._type === RoomPlane.TYPE_WALL || this._type === RoomPlane.TYPE_LANDSCAPE) {
-      if (Math.abs(s - t.width) <= 1) {
-        s = t.width;
+      if (Math.abs(s - bitmapData.width) <= 1) {
+        s = bitmapData.width;
       }
-      if (Math.abs(o - t.width) <= 1) {
-        o = t.width;
+      if (Math.abs(o - bitmapData.width) <= 1) {
+        o = bitmapData.width;
       }
-      if (Math.abs(r - t.height) <= 1) {
-        r = t.height;
+      if (Math.abs(r - bitmapData.height) <= 1) {
+        r = bitmapData.height;
       }
-      if (Math.abs(a - t.height) <= 1) {
-        a = t.height;
+      if (Math.abs(a - bitmapData.height) <= 1) {
+        a = bitmapData.height;
       }
     }
-    let d = new FlashMatrix();
-    d.a = s / t.width;
-    d.b = o / t.width;
-    d.c = r / t.height;
-    d.d = a / t.height;
-    d.translate(this._cornerC.x, this._cornerC.y);
-    this.draw(t, d);
+    let flashMatrix = new FlashMatrix();
+    flashMatrix.a = s / bitmapData.width;
+    flashMatrix.b = o / bitmapData.width;
+    flashMatrix.c = r / bitmapData.height;
+    flashMatrix.d = a / bitmapData.height;
+    flashMatrix.translate(this._cornerC.x, this._cornerC.y);
+    this.draw(bitmapData, flashMatrix);
   }
-  draw(e, t) {
+  draw(bitmapData, t) {
     if (this._planeRenderTexture != null) {
-      drawTextureWithMatrix(this._planeRenderTexture, e, t, true);
+      drawTextureWithMatrix(this._planeRenderTexture, bitmapData, t, true);
     }
   }
   updateMaskChangeStatus() {
@@ -719,8 +738,8 @@ var RoomPlane = class RoomPlane {
       this._maskChanged = false;
     }
   }
-  updateMask(e, t) {
-    if (!this._useMask || e == null || t == null) return;
+  updateMask(bitmapData, roomGeometry) {
+    if (!this._useMask || bitmapData == null || roomGeometry == null) return;
     let r = this._bitmapMasks.length > 0 || this._rectangleMasks.length > 0;
     if (!r && !this._maskChanged) return;
     if (!r) {
@@ -732,25 +751,25 @@ var RoomPlane = class RoomPlane {
     }
     if (this._maskManager == null) return;
     this.updateMaskChangeStatus();
-    let a = e.width;
-    let s = e.height;
-    if (this._maskTexture == null || this._maskTexture.width !== a || this._maskTexture.height !== s) {
+    let width = bitmapData.width;
+    let height = bitmapData.height;
+    if (this._maskTexture == null || this._maskTexture.width !== width || this._maskTexture.height !== height) {
       this._maskTexture?.destroy(true);
-      this._maskTexture = createNearestRenderTexture(a, s);
+      this._maskTexture = createNearestRenderTexture(width, height);
       this._maskChanged = true;
     }
     if (this._maskChanged) {
       this._bitmapMasksOld = [];
       this._rectangleMasksOld = [];
       clearRenderTexture(this._maskTexture);
-      this.resetTextureCache(e);
-      let o = t.getCoordinatePosition(this._normal);
+      this.resetTextureCache(bitmapData);
+      let coordinatePosition = roomGeometry.getCoordinatePosition(this._normal);
       for (let d of this._bitmapMasks) {
         let c = Math.trunc(this._maskTexture.width - (this._maskTexture.width * d.leftSideLoc) / this._leftSide.length);
         let f = Math.trunc(
           this._maskTexture.height - (this._maskTexture.height * d.rightSideLoc) / this._rightSide.length,
         );
-        this._maskManager?.updateMask(this._maskTexture, d.type, t.scale, o, c, f);
+        this._maskManager?.updateMask(this._maskTexture, d.type, roomGeometry.scale, coordinatePosition, c, f);
         this._bitmapMasksOld.push(new RoomPlaneBitmapMask(d.type, d.leftSideLoc, d.rightSideLoc));
       }
       for (let d of this._rectangleMasks) {
@@ -760,22 +779,22 @@ var RoomPlane = class RoomPlane {
         );
         let l = Math.trunc((this._maskTexture.width * d.leftSideLength) / this._leftSide.length);
         let b = Math.trunc((this._maskTexture.height * d.rightSideLength) / this._rightSide.length);
-        let _ = new Sprite(Texture.WHITE);
-        _.tint = 0;
-        _.width = l;
-        _.height = b;
-        _.position.set(c - l, f - b);
-        renderContainerToTexture(this._maskTexture, _, false);
-        _.destroy();
+        let sprite = new Sprite(Texture.WHITE);
+        sprite.tint = 0;
+        sprite.width = l;
+        sprite.height = b;
+        sprite.position.set(c - l, f - b);
+        renderContainerToTexture(this._maskTexture, sprite, false);
+        sprite.destroy();
         this._rectangleMasksOld.push(
           new RoomPlaneRectangleMask(d.leftSideLength, d.rightSideLoc, d.leftSideLength, d.rightSideLength),
         );
       }
       this._maskChanged = false;
     }
-    if (e instanceof RenderTexture) {
+    if (bitmapData instanceof RenderTexture) {
       (this._textureCache?.maskApplier ?? (this._maskScratchTexture ??= new applyPlaneMaskToTexture())).applyMask(
-        e,
+        bitmapData,
         this._maskTexture,
       );
     }
@@ -783,9 +802,9 @@ var RoomPlane = class RoomPlane {
   resetCachedBitmapData(e = true) {
     this._cachedBitmapData?.dispose();
     this._cachedBitmapData = null;
-    let t = this._planeRenderTexture?.source;
-    if (t != null && e) {
-      t.hitMask = void 0;
+    let source = this._planeRenderTexture?.source;
+    if (source != null && e) {
+      source.hitMask = void 0;
     }
   }
   retireTexture(e) {
@@ -794,21 +813,21 @@ var RoomPlane = class RoomPlane {
         this._retiredTextures.shift()?.destroy(true);
   }
   ensureHitMaskProvider() {
-    let e = this._planeRenderTexture?.source;
-    if (!(e == null || e._alphaHitMaskProvider != null)) {
-      e._alphaHitMaskProvider = () => {
+    let source = this._planeRenderTexture?.source;
+    if (!(source == null || source._alphaHitMaskProvider != null)) {
+      source._alphaHitMaskProvider = () => {
         if (this._cachedBitmapData == null && this.visible && this._planeRenderTexture != null)
           return readTextureAlphaHitMask(this._planeRenderTexture);
-        let t = this._cachedBitmapData;
-        let r = this.bitmapData;
+        let cachedBitmapData = this._cachedBitmapData;
+        let bitmapData = this.bitmapData;
         try {
-          return r?.createAlphaHitMask() ?? null;
+          return bitmapData?.createAlphaHitMask() ?? null;
         } finally {
-          if (r != null && r !== t) {
-            if (this._cachedBitmapData === r) {
+          if (bitmapData != null && bitmapData !== cachedBitmapData) {
+            if (this._cachedBitmapData === bitmapData) {
               this._cachedBitmapData = null;
             }
-            r.dispose();
+            bitmapData.dispose();
           }
         }
       };

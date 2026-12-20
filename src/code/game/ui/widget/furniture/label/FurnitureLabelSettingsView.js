@@ -1,9 +1,9 @@
 var FurnitureLabelSettingsView = class FurnitureLabelSettingsView {
-  constructor(e, t) {
-    this._widget = e;
-    this._handler = t;
-    this._window = e.windowManager.buildFromXML(
-      xmlFactory(String(e.assets.getAssetByName("furniture_label_settings_xml").content)),
+  constructor(widget, handler) {
+    this._widget = widget;
+    this._handler = handler;
+    this._window = widget.windowManager.buildFromXML(
+      xmlFactory(String(widget.assets.getAssetByName("furniture_label_settings_xml").content)),
     );
     this._window.procedure = this.windowProcedure;
     this.colorDropdown.populate(
@@ -30,12 +30,13 @@ var FurnitureLabelSettingsView = class FurnitureLabelSettingsView {
   get disposed() {
     return this._disposed;
   }
-  open(e, t) {
+  open(e, furnitureLabelData) {
     this._furnitureId = e | 0;
-    let r = FurnitureLabelSettingsView.COLORS.indexOf(t.bubbleColor);
-    this.colorDropdown.selection = r < 0 ? 0 : r;
-    this.visibilityDropdown.selection = t.visibility === FurnitureLabelData.VISIBILITY_EVERYONE ? 0 : 1;
-    this.alwaysOpenCheckbox.isSelected = t.alwaysOpen;
+    let index = FurnitureLabelSettingsView.COLORS.indexOf(furnitureLabelData.bubbleColor);
+    this.colorDropdown.selection = index < 0 ? 0 : index;
+    this.visibilityDropdown.selection =
+      furnitureLabelData.visibility === FurnitureLabelData.VISIBILITY_EVERYONE ? 0 : 1;
+    this.alwaysOpenCheckbox.isSelected = furnitureLabelData.alwaysOpen;
     this.updateColorPreview();
     this.updateAlwaysOpenAvailability();
     this._window.visible = true;
@@ -62,9 +63,11 @@ var FurnitureLabelSettingsView = class FurnitureLabelSettingsView {
     this.close();
   }
   updateColorPreview() {
-    let e = this.colorDropdown.selection;
+    let selection = this.colorDropdown.selection;
     this.colorPreview.color =
-      FurnitureLabelSettingsView.COLORS[e < 0 || e >= FurnitureLabelSettingsView.COLORS.length ? 0 : e];
+      FurnitureLabelSettingsView.COLORS[
+        selection < 0 || selection >= FurnitureLabelSettingsView.COLORS.length ? 0 : selection
+      ];
   }
   updateAlwaysOpenAvailability() {
     WindowUtils.disableSection(this.alwaysOpenSection, this.visibilityDropdown.selection !== 0);

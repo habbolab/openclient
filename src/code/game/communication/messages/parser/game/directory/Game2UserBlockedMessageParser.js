@@ -7,8 +7,8 @@ var Game2UserBlockedMessageParser = class {
     this._playerBlockLength = 0;
     return true;
   }
-  parse(e) {
-    this._playerBlockLength = e.readInteger();
+  parse(wrapper) {
+    this._playerBlockLength = wrapper.readInteger();
     return true;
   }
   get playerBlockLength() {

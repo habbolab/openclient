@@ -7,11 +7,11 @@ var PlayListEntry = class {
   _songName;
   _creator;
   _startPlayHeadPos = 0;
-  constructor(e, t, r, a) {
-    this._songId = e;
-    this._songLength = t;
-    this._songName = r;
-    this._creator = a;
+  constructor(songId, songLength, songName, creator) {
+    this._songId = songId;
+    this._songLength = songLength;
+    this._songName = songName;
+    this._creator = creator;
   }
   get id() {
     return this._songId;
@@ -28,7 +28,7 @@ var PlayListEntry = class {
   get startPlayHeadPos() {
     return this._startPlayHeadPos;
   }
-  set startPlayHeadPos(e) {
-    this._startPlayHeadPos = e;
+  set startPlayHeadPos(startPlayHeadPos) {
+    this._startPlayHeadPos = startPlayHeadPos;
   }
 };

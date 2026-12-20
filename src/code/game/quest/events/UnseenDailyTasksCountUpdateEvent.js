@@ -1,7 +1,7 @@
 var UnseenDailyTasksCountUpdateEvent = class UnseenDailyTasksCountUpdateEvent extends FlashEvent {
-  constructor(t, r = false, a = false) {
+  constructor(count, r = false, a = false) {
     super(UnseenDailyTasksCountUpdateEvent.TYPE, r, a);
-    this._count = t;
+    this._count = count;
   }
   static {
     __name(this, "UnseenDailyTasksCountUpdateEvent");

@@ -3,18 +3,18 @@ var FlatInfoMessageParser = class {
     __name(this, "FlatInfoMessageParser");
   }
   _flatInfo = null;
-  parse(e) {
+  parse(wrapper) {
     this._flatInfo = new RoomSettingsFlatInfo();
-    this._flatInfo.allowFurniMoving = e.readInteger() === 1;
-    this._flatInfo.doorMode = e.readInteger();
-    this._flatInfo.id = e.readInteger();
-    this._flatInfo.ownerName = e.readString();
-    this._flatInfo.type = e.readString();
-    this._flatInfo.name = e.readString();
-    this._flatInfo.description = e.readString();
-    this._flatInfo.showOwnerName = e.readInteger() === 1;
-    this._flatInfo.allowTrading = e.readInteger() === 1;
-    this._flatInfo.categoryAlertKey = e.readInteger() === 1;
+    this._flatInfo.allowFurniMoving = wrapper.readInteger() === 1;
+    this._flatInfo.doorMode = wrapper.readInteger();
+    this._flatInfo.id = wrapper.readInteger();
+    this._flatInfo.ownerName = wrapper.readString();
+    this._flatInfo.type = wrapper.readString();
+    this._flatInfo.name = wrapper.readString();
+    this._flatInfo.description = wrapper.readString();
+    this._flatInfo.showOwnerName = wrapper.readInteger() === 1;
+    this._flatInfo.allowTrading = wrapper.readInteger() === 1;
+    this._flatInfo.categoryAlertKey = wrapper.readInteger() === 1;
     return true;
   }
   flush() {

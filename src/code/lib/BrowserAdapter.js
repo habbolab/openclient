@@ -4,10 +4,10 @@ var initBrowserAdapter = __esm(() => {
 
   BrowserAdapter = {
     createCanvas: __name((i, e) => {
-      let t = document.createElement("canvas");
-      t.width = i;
-      t.height = e;
-      return t;
+      let element = document.createElement("canvas");
+      element.width = i;
+      element.height = e;
+      return element;
     }, "createCanvas"),
     createImage: __name(() => new Image(), "createImage"),
     getCanvasRenderingContext2D: __name(() => CanvasRenderingContext2D, "getCanvasRenderingContext2D"),

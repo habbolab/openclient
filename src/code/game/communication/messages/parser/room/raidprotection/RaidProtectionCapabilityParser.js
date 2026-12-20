@@ -4,9 +4,9 @@ var RaidProtectionCapabilityParser = class {
   }
   _roomId = 0;
   _canManage = false;
-  parse(e) {
-    this._roomId = e.readInteger();
-    this._canManage = e.readBoolean();
+  parse(wrapper) {
+    this._roomId = wrapper.readInteger();
+    this._canManage = wrapper.readBoolean();
     return true;
   }
   flush() {

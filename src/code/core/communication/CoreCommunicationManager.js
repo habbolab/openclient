@@ -13,10 +13,10 @@ var CoreCommunicationManager = class extends Component {
     this._connections = [];
     super.dispose();
   }
-  createConnection(e = null) {
-    let t = new SocketConnection(this, e);
-    this._connections.push(t);
-    return t;
+  createConnection(unknownICoreCommunicationConnection1 = null) {
+    let socketConnection = new SocketConnection(this, unknownICoreCommunicationConnection1);
+    this._connections.push(socketConnection);
+    return socketConnection;
   }
   update(e) {
     for (let t = 0; t < this._connections.length;) {

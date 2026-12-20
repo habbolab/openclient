@@ -74,8 +74,8 @@ var GiveCredits = class GiveCredits extends AbstractModToolTab {
   ];
   static PLAY_SOUND_DELAY = 250;
   _originalVolume = 0;
-  constructor(e, t) {
-    super(e, t);
+  constructor(newModerationTool, t) {
+    super(newModerationTool, t);
     this.plusButton.addEventListener(WindowMouseEvent.CLICK, this.onPlusButtonClick);
     this.minusButton.addEventListener(WindowMouseEvent.CLICK, this.onMinusButtonClick);
     this.donateCoinsButton.addEventListener(WindowMouseEvent.CLICK, this.onDonateCoinsClick);
@@ -98,8 +98,8 @@ var GiveCredits = class GiveCredits extends AbstractModToolTab {
         this.tool.soundManager.genericVolume = 0.6;
       }
     }
-    for (let e = 0; e < GiveCredits.PLAY_SOUNDS.length; e++)
-      setTimeout(() => this.playSound(GiveCredits.PLAY_SOUNDS[e]), e * GiveCredits.PLAY_SOUND_DELAY);
+    for (let i = 0; i < GiveCredits.PLAY_SOUNDS.length; i++)
+      setTimeout(() => this.playSound(GiveCredits.PLAY_SOUNDS[i]), i * GiveCredits.PLAY_SOUND_DELAY);
     setTimeout(() => this.halfWay(), (GiveCredits.PLAY_SOUNDS.length * GiveCredits.PLAY_SOUND_DELAY) / 2);
     setTimeout(() => this.soundsFinished(), GiveCredits.PLAY_SOUNDS.length * GiveCredits.PLAY_SOUND_DELAY);
   }

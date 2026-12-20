@@ -1,8 +1,8 @@
 var OpenRoomInSpectatorMode = class {
-  constructor(e, t, r) {
-    this._main = e;
-    this._roomId = r;
-    t.procedure = this.onClick;
+  constructor(main, windowModel, roomId) {
+    this._main = main;
+    this._roomId = roomId;
+    windowModel.procedure = this.onClick;
   }
   static {
     __name(this, "OpenRoomInSpectatorMode");

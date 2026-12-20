@@ -2,8 +2,8 @@ var CatalogPromoWidgetSmall = class extends CatalogPromoWidget {
   static {
     __name(this, "CatalogPromoWidgetSmall");
   }
-  constructor(e) {
-    super(e);
+  constructor(landingView) {
+    super(landingView);
   }
   get xmlAssetName() {
     return "catalog_promo_small";

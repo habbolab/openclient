@@ -1,9 +1,9 @@
 var RewardTrackProgressBarViewBase = class RewardTrackProgressBarViewBase {
-  constructor(e, t = false) {
-    this._hasCompletionColor = t;
-    this._container = e;
-    this.mProgress = e.findChildByName("progress");
-    this._maxWidth = e.width;
+  constructor(container, hasCompletionColor = false) {
+    this._hasCompletionColor = hasCompletionColor;
+    this._container = container;
+    this.mProgress = container.findChildByName("progress");
+    this._maxWidth = container.width;
     this._animatedRatio = new AnimatedScalar(
       RewardTrackProgressBarViewBase.ACCELERATION_PER_MS,
       RewardTrackProgressBarViewBase.MAX_SPEED_PER_MS,

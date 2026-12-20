@@ -4,18 +4,18 @@ var ChestItemIconPreviewerPreset = class extends WiredUIPreset {
   }
   _window;
   _item = null;
-  constructor(e, t, r) {
-    super(e, t, r);
+  constructor(userDefinedRoomEvents, presetManager, wiredStyle) {
+    super(userDefinedRoomEvents, presetManager, wiredStyle);
   }
   setupPreset() {
     this._window = this._presetWiredStyle.createProductIconPreviewer();
     this.widgetWindow.widget.unknownImageUri = "";
   }
-  set item(e) {
-    this._item = e;
+  set item(item) {
+    this._item = item;
     let t = null;
-    if (e != null) {
-      t = new ChestItemTypeRenderableWrapper(e);
+    if (item != null) {
+      t = new ChestItemTypeRenderableWrapper(item);
     }
     this.widgetWindow.widget.productInfo = t;
   }

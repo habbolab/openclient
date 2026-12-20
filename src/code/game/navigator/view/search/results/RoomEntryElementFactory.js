@@ -8,55 +8,55 @@ var RoomEntryElementFactory = class {
   _tileEntryTemplate = null;
   _tileContainerTemplate = null;
   _viewMode;
-  constructor(e) {
-    this._navigator = e;
+  constructor(navigator) {
+    this._navigator = navigator;
     this._viewMode = ViewMode.getViewMode(ViewMode.HOTEL_VIEW_CODE);
   }
-  set viewMode(e) {
-    this._viewMode = e;
+  set viewMode(viewMode) {
+    this._viewMode = viewMode;
   }
-  set rowEntryTemplate(e) {
-    this._rowEntryTemplate = e;
+  set rowEntryTemplate(rowEntryTemplate) {
+    this._rowEntryTemplate = rowEntryTemplate;
   }
-  set tileEntryTemplate(e) {
-    this._tileEntryTemplate = e;
+  set tileEntryTemplate(tileEntryTemplate) {
+    this._tileEntryTemplate = tileEntryTemplate;
   }
-  set tileContainerTemplate(e) {
-    this._tileContainerTemplate = e;
+  set tileContainerTemplate(tileContainerTemplate) {
+    this._tileContainerTemplate = tileContainerTemplate;
   }
   get rowEntryTemplateHeight() {
     return this._rowEntryTemplate?.height ?? 0;
   }
-  getNewRowElement(e, t, r = -1) {
+  getNewRowElement(guestRoomData, t, r = -1) {
     if (!this._rowEntryTemplate) throw new Error("Row entry template must be set before rendering.");
     let a = this._rowEntryTemplate.clone();
     if (r !== -1) {
       a.width = r;
     }
     a.color = RoomEntryUtils.getModulatedBackgroundColor(t, a.color);
-    this.updateCommonEntryElements(a, e, false);
-    this.requireChildWindow(a, "grouphome_icon").visible = e.groupBadgeCode !== "";
+    this.updateCommonEntryElements(a, guestRoomData, false);
+    this.requireChildWindow(a, "grouphome_icon").visible = guestRoomData.groupBadgeCode !== "";
     return a;
   }
-  getNewTileElement(e, t) {
+  getNewTileElement(guestRoomData, t) {
     if (!this._tileEntryTemplate) throw new Error("Tile entry template must be set before rendering.");
     let r = this._tileEntryTemplate.clone();
-    this.updateCommonEntryElements(r, e, true);
-    if (e.groupBadgeCode !== "") {
+    this.updateCommonEntryElements(r, guestRoomData, true);
+    if (guestRoomData.groupBadgeCode !== "") {
       this.requireChildWindow(r, "room_group_badge").visible = true;
-      this.requireChildWindow(r, "room_group_badge").widget.badgeId = e.groupBadgeCode;
+      this.requireChildWindow(r, "room_group_badge").widget.badgeId = guestRoomData.groupBadgeCode;
     }
-    if (e.officialRoomPicRef != null) {
+    if (guestRoomData.officialRoomPicRef != null) {
       if (this._navigator.getBoolean("new.navigator.official.room.thumbnails.in.amazon")) {
         this.requireChildWindow(r, "room_pic_placeholder").assetUri =
-          this._navigator.getProperty("navigator.thumbnail.url_base") + e.officialRoomPicRef;
+          this._navigator.getProperty("navigator.thumbnail.url_base") + guestRoomData.officialRoomPicRef;
       } else {
         this.requireChildWindow(r, "room_pic_placeholder").assetUri =
-          this._navigator.getProperty("image.library.url") + e.officialRoomPicRef;
+          this._navigator.getProperty("image.library.url") + guestRoomData.officialRoomPicRef;
       }
     } else {
       this.requireChildWindow(r, "room_pic_placeholder").assetUri =
-        this._navigator.getProperty("navigator.thumbnail.url_base") + e.flatId + ".png";
+        this._navigator.getProperty("navigator.thumbnail.url_base") + guestRoomData.flatId + ".png";
     }
     return r;
   }
@@ -64,81 +64,100 @@ var RoomEntryElementFactory = class {
     if (!this._tileContainerTemplate) throw new Error("Tile container template must be set before rendering.");
     return this._tileContainerTemplate.clone();
   }
-  updateCommonEntryElements(e, t, r) {
+  updateCommonEntryElements(e, guestRoomData, r) {
     let a = this.requireChildWindow(e, "room_usercount");
     let s = this.requireChildWindow(e, "room_name");
     let o = this.requireChildWindow(e, "go_to_room_region");
     let d = this.requireChildWindow(e, "info_popup_click_region");
-    a.caption = t.userCount.toString();
-    s.caption = ViewMode.isEventViewMode(this._viewMode) ? t.roomAdName : t.roomName;
-    o.id = t.flatId;
+    a.caption = guestRoomData.userCount.toString();
+    s.caption = ViewMode.isEventViewMode(this._viewMode) ? guestRoomData.roomAdName : guestRoomData.roomName;
+    o.id = guestRoomData.flatId;
     o.addEventListener(WindowMouseEvent.CLICK, this.wrapCallback(this.onGoButtonClicked.bind(this)));
     o.addEventListener(
       WindowMouseEvent.OVER,
       this.wrapCallback(r ? this.onGoToRoomMouseOver.bind(this) : this.onGoToRoomRowMouseOver.bind(this)),
     );
-    d.id = t.flatId;
+    d.id = guestRoomData.flatId;
     d.addEventListener(WindowMouseEvent.CLICK, this.wrapCallback(this.onRoomInfoClick.bind(this)));
     d.addEventListener(WindowMouseEvent.OVER, this.wrapCallback(this.onRoomInfoMouseOver.bind(this)));
     this.requireChildWindow(e, "room_info_usercount_border").color = UserCountColorUtil.getUserCountColor(
-      t.userCount,
-      t.maxUserCount,
+      guestRoomData.userCount,
+      guestRoomData.maxUserCount,
     );
-    this.requireChildWindow(e, "doormode_icon").assetUri = RoomEntryUtils.getDoorModeIconAsset(t.doorMode);
+    this.requireChildWindow(e, "doormode_icon").assetUri = RoomEntryUtils.getDoorModeIconAsset(guestRoomData.doorMode);
   }
-  onGoButtonClicked(e) {
-    let t = e.window;
-    if (t != null) {
-      this._navigator.goToRoom(t.id);
+  onGoButtonClicked(windowEvent) {
+    let window = windowEvent.window;
+    if (window != null) {
+      this._navigator.goToRoom(window.id);
     }
   }
-  onRoomInfoClick(e) {
-    let t = e.window;
-    if (t == null) return;
-    let r = new FlashRectangle();
-    let a = this._navigator.currentResults?.findGuestRoom(t.id);
-    t.getGlobalRectangle(r);
-    if (a) {
-      this._navigator.view.showRoomInfoBubbleAt(a, r.right, (r.bottom - r.top) / 2 + r.top);
+  onRoomInfoClick(event) {
+    let window = event.window;
+    if (window == null) return;
+    let flashRectangle = new FlashRectangle();
+    let guestRoom = this._navigator.currentResults?.findGuestRoom(window.id);
+    window.getGlobalRectangle(flashRectangle);
+    if (guestRoom) {
+      this._navigator.view.showRoomInfoBubbleAt(
+        guestRoom,
+        flashRectangle.right,
+        (flashRectangle.bottom - flashRectangle.top) / 2 + flashRectangle.top,
+      );
     }
   }
-  onRoomInfoMouseOver(e) {
+  onRoomInfoMouseOver(event) {
     if (!this._navigator.view.isRoomInfoBubbleVisible) return;
-    let t = e.window;
-    if (t == null) return;
-    let r = new FlashRectangle();
-    let a = this._navigator.currentResults?.findGuestRoom(t.id);
-    t.getGlobalRectangle(r);
-    if (a) {
-      this._navigator.view.showRoomInfoBubbleAt(a, r.right, (r.bottom - r.top) / 2 + r.top, true);
+    let window = event.window;
+    if (window == null) return;
+    let flashRectangle = new FlashRectangle();
+    let guestRoom = this._navigator.currentResults?.findGuestRoom(window.id);
+    window.getGlobalRectangle(flashRectangle);
+    if (guestRoom) {
+      this._navigator.view.showRoomInfoBubbleAt(
+        guestRoom,
+        flashRectangle.right,
+        (flashRectangle.bottom - flashRectangle.top) / 2 + flashRectangle.top,
+        true,
+      );
     }
   }
-  onGoToRoomMouseOver(e) {
+  onGoToRoomMouseOver(windowEvent) {
     if (!this._navigator.view.isRoomInfoBubbleVisible) return;
-    let t = e.window;
-    if (t == null) return;
-    let r = new FlashRectangle();
-    let a = this._navigator.currentResults?.findGuestRoom(t.id);
-    t.getGlobalRectangle(r);
-    if (a) {
-      this._navigator.view.showRoomInfoBubbleAt(a, r.right - 6, (r.bottom - r.top) / 2 + r.top + 56, true);
+    let window = windowEvent.window;
+    if (window == null) return;
+    let flashRectangle = new FlashRectangle();
+    let guestRoom = this._navigator.currentResults?.findGuestRoom(window.id);
+    window.getGlobalRectangle(flashRectangle);
+    if (guestRoom) {
+      this._navigator.view.showRoomInfoBubbleAt(
+        guestRoom,
+        flashRectangle.right - 6,
+        (flashRectangle.bottom - flashRectangle.top) / 2 + flashRectangle.top + 56,
+        true,
+      );
     }
   }
-  onGoToRoomRowMouseOver(e) {
+  onGoToRoomRowMouseOver(event) {
     if (!this._navigator.view.isRoomInfoBubbleVisible) return;
-    let t = e.window;
-    if (t == null) return;
-    let r = new FlashRectangle();
-    let a = this._navigator.currentResults?.findGuestRoom(t.id);
-    t.getGlobalRectangle(r);
-    if (a) {
-      this._navigator.view.showRoomInfoBubbleAt(a, r.right + 20, (r.bottom - r.top) / 2 + r.top, true);
+    let window = event.window;
+    if (window == null) return;
+    let flashRectangle = new FlashRectangle();
+    let guestRoom = this._navigator.currentResults?.findGuestRoom(window.id);
+    window.getGlobalRectangle(flashRectangle);
+    if (guestRoom) {
+      this._navigator.view.showRoomInfoBubbleAt(
+        guestRoom,
+        flashRectangle.right + 20,
+        (flashRectangle.bottom - flashRectangle.top) / 2 + flashRectangle.top,
+        true,
+      );
     }
   }
   requireChildWindow(e, t) {
-    let r = e.findChildByName(t);
-    if (r == null) throw new Error(`Missing room entry child window: ${t}`);
-    return r;
+    let childByName = e.findChildByName(t);
+    if (childByName == null) throw new Error(`Missing room entry child window: ${t}`);
+    return childByName;
   }
   wrapCallback(e) {
     return e;

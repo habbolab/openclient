@@ -13,13 +13,13 @@ var initGpuStateSystem = __esm(() => {
       this.defaultState = new StateExport();
       this.defaultState.blend = true;
     }
-    contextChange(e) {
-      this.gpu = e;
+    contextChange(gpu) {
+      this.gpu = gpu;
     }
-    getColorTargets(e, t, r) {
+    getColorTargets(e, t, format) {
       let a = e.blend ? GpuBlendModesToPixi[e.blendMode] || GpuBlendModesToPixi.normal : void 0;
       let s = [];
-      for (let o = 0; o < t; o++) s[o] = { format: r, writeMask: 0, blend: a };
+      for (let i = 0; i < t; i++) s[i] = { format, writeMask: 0, blend: a };
       return s;
     }
     destroy() {

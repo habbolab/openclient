@@ -252,8 +252,8 @@ var PhoneNumberCollectView = class PhoneNumberCollectView {
   _window = null;
   _inputTextNeedsClearing = true;
   _locales = [];
-  constructor(e, t) {
-    this._component = e;
+  constructor(component, t) {
+    this._component = component;
     this.createWindow(t);
   }
   dispose() {
@@ -262,10 +262,10 @@ var PhoneNumberCollectView = class PhoneNumberCollectView {
     this._component = null;
     this._locales = [];
   }
-  handleSubmitFailure(e) {
-    let t = this._window?.findChildByName("phone_number_input");
-    if (t != null) {
-      t.caption = "";
+  handleSubmitFailure(event) {
+    let childByName = this._window?.findChildByName("phone_number_input");
+    if (childByName != null) {
+      childByName.caption = "";
     }
     this._inputTextNeedsClearing = true;
     this.setInputStates(true);
@@ -281,19 +281,19 @@ var PhoneNumberCollectView = class PhoneNumberCollectView {
       this._window == null)
     )
       return;
-    let t = this._window.findChildByName("never_link");
-    let r = this._window.findChildByName("skip_link");
-    let a = this._window.findChildByName("ok_button");
+    let childByName = this._window.findChildByName("never_link");
+    let childByName2 = this._window.findChildByName("skip_link");
+    let childByName3 = this._window.findChildByName("ok_button");
     let s = this._window.findChildByName("header_button_close");
     let o = this._window.findChildByName("phone_number_input");
-    if (t != null) {
-      t.procedure = this.onInput;
+    if (childByName != null) {
+      childByName.procedure = this.onInput;
     }
-    if (r != null) {
-      r.procedure = this.onInput;
+    if (childByName2 != null) {
+      childByName2.procedure = this.onInput;
     }
-    if (a != null) {
-      a.procedure = this.onInput;
+    if (childByName3 != null) {
+      childByName3.procedure = this.onInput;
     }
     if (s != null) {
       s.procedure = this.onInput;
@@ -302,21 +302,21 @@ var PhoneNumberCollectView = class PhoneNumberCollectView {
       o.procedure = this.onInput;
       o.maxChars = PhoneNumberCollectView.INPUT_MAX_CHARS;
     }
-    let d = this._component.localizationManager.getLocalization("phone.number.collect.countries") ?? "{}";
-    let c = new JSONDecoder(d, false).getValue();
+    let localization = this._component.localizationManager.getLocalization("phone.number.collect.countries") ?? "{}";
+    let value = new JSONDecoder(localization, false).getValue();
     let f = PhoneNumberCollectView.ALL_COUNTRY_CODES.concat();
     this._locales = [];
     for (let b of f) {
-      let _ = c[b];
+      let _ = value[b];
       if (_ != null && _.length > 0) {
         this._locales.push({ code: b, name: _ });
       }
     }
     this._locales.sort((b, _) => b.name.localeCompare(_.name));
-    for (let b = e.length - 1; b >= 0; b--) {
-      let _ = e[b];
+    for (let i = e.length - 1; i >= 0; i--) {
+      let _ = e[i];
       if (PhoneNumberCollectView.ALL_COUNTRY_CODES.includes(_)) {
-        let u = c[_];
+        let u = value[_];
         this._locales.unshift({ code: _, name: u });
       }
     }
@@ -337,16 +337,16 @@ var PhoneNumberCollectView = class PhoneNumberCollectView {
     );
     if (r == null) throw new Error("Unable to build phone number country menu item.");
     r.name = e;
-    let a = r.findChildByName("country_code");
-    if (a != null) {
-      a.caption = t;
+    let childByName = r.findChildByName("country_code");
+    if (childByName != null) {
+      childByName.caption = t;
     }
     return r;
   }
   get selectedCountryCode() {
-    let e = this._window?.findChildByName("country_list");
-    if (e == null || e.selection === -1) return "NOT_SELECTED";
-    let t = this._locales[e.selection];
+    let childByName = this._window?.findChildByName("country_list");
+    if (childByName == null || childByName.selection === -1) return "NOT_SELECTED";
+    let t = this._locales[childByName.selection];
     return t != null ? t.code : "--";
   }
   onNeverAgainConfirmClose = __name((e, t) => {
@@ -357,28 +357,28 @@ var PhoneNumberCollectView = class PhoneNumberCollectView {
   }, "onNeverAgainConfirmClose");
   setInputStates(e) {
     this._window?.findChildByName("ok_button")?.disable();
-    let t = this._window?.findChildByName("phone_number_input");
-    let r = this._window?.findChildByName("never_link");
-    let a = this._window?.findChildByName("skip_link");
+    let childByName = this._window?.findChildByName("phone_number_input");
+    let childByName2 = this._window?.findChildByName("never_link");
+    let childByName3 = this._window?.findChildByName("skip_link");
     let s = this._window?.findChildByName("header_button_close");
     let o = this._window?.findChildByName("country_list");
     if (e) {
-      t?.enable();
-      if (r != null) {
-        r.visible = true;
+      childByName?.enable();
+      if (childByName2 != null) {
+        childByName2.visible = true;
       }
-      if (a != null) {
-        a.visible = true;
+      if (childByName3 != null) {
+        childByName3.visible = true;
       }
       s?.enable();
       o?.enable();
     } else {
-      t?.disable();
-      if (r != null) {
-        r.visible = false;
+      childByName?.disable();
+      if (childByName2 != null) {
+        childByName2.visible = false;
       }
-      if (a != null) {
-        a.visible = false;
+      if (childByName3 != null) {
+        childByName3.visible = false;
       }
       s?.disable();
       o?.disable();
@@ -408,15 +408,15 @@ var PhoneNumberCollectView = class PhoneNumberCollectView {
           break;
         case "phone_number_input":
           if (this._inputTextNeedsClearing) {
-            let a = this._window?.findChildByName("phone_number_input");
-            if (a != null) {
-              a.caption = "";
+            let childByName = this._window?.findChildByName("phone_number_input");
+            if (childByName != null) {
+              childByName.caption = "";
             }
             this._inputTextNeedsClearing = false;
           }
-          let r = this._window?.findChildByName("phone_number_input");
-          if (r != null) {
-            r.textColor = 0;
+          let childByName = this._window?.findChildByName("phone_number_input");
+          if (childByName != null) {
+            childByName.textColor = 0;
           }
           break;
       }

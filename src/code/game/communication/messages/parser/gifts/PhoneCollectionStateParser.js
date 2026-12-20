@@ -19,10 +19,10 @@ var PhoneCollectionStateParser = class {
     this._millisecondsToAllowProcessReset = -1;
     return true;
   }
-  parse(e) {
-    this._phoneStatusCode = e.readInteger();
-    this._collectionStatusCode = e.readInteger();
-    this._millisecondsToAllowProcessReset = e.readInteger();
+  parse(wrapper) {
+    this._phoneStatusCode = wrapper.readInteger();
+    this._collectionStatusCode = wrapper.readInteger();
+    this._millisecondsToAllowProcessReset = wrapper.readInteger();
     return true;
   }
 };

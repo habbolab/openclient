@@ -9,8 +9,8 @@ var RentableSpaceRentOkMessageParser = class {
   flush() {
     return true;
   }
-  parse(e) {
-    this._expiryTime = e.readInteger();
+  parse(wrapper) {
+    this._expiryTime = wrapper.readInteger();
     return true;
   }
 };

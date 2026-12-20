@@ -2,8 +2,8 @@ var BuildersClubPlacementWarningMessageEvent = class extends CoreMessageEvent {
   static {
     __name(this, "BuildersClubPlacementWarningMessageEvent");
   }
-  constructor(e) {
-    super(e, BuildersClubPlacementWarningMessageParser);
+  constructor(callback) {
+    super(callback, BuildersClubPlacementWarningMessageParser);
   }
   getParser() {
     return this._parser;

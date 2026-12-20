@@ -38,8 +38,8 @@ var WindowMouseOperator = class {
   get disposed() {
     return this._disposed;
   }
-  constructor(e) {
-    this._widgetRoot = e;
+  constructor(widgetRoot) {
+    this._widgetRoot = widgetRoot;
     this._delta = new FlashPoint();
     this._mouse = new FlashPoint();
     this._offset = new FlashPoint();
@@ -57,28 +57,28 @@ var WindowMouseOperator = class {
     this._widgetRoot = null;
     this._disposed = true;
   }
-  begin(e, t = 0) {
-    this._flags = t;
-    let r = this._window;
+  begin(window, flags = 0) {
+    this._flags = flags;
+    let window2 = this._window;
     if (this._window !== null) {
       this.end(this._window);
     }
-    if (!e.disposed && this._widgetRoot !== null && this._mouse !== null && this._offset !== null) {
+    if (!window.disposed && this._widgetRoot !== null && this._mouse !== null && this._offset !== null) {
       this._widgetRoot.addEventListener(FlashMouseEvent.MOUSE_DOWN, this.handler);
       this._widgetRoot.addEventListener(FlashMouseEvent.MOUSE_UP, this.handler);
       this._widgetRoot.addEventListener(FlashEvent.ENTER_FRAME, this.handler);
       this._mouse.x = this._widgetRoot.mouseX;
       this._mouse.y = this._widgetRoot.mouseY;
-      this._window = e;
-      this.getMousePositionRelativeTo(e, this._mouse, this._offset);
+      this._window = window;
+      this.getMousePositionRelativeTo(window, this._mouse, this._offset);
       this._window.addEventListener(WindowEvent.WINDOW_EVENT_DESTROYED, this.clientWindowDestroyed);
       this._working = true;
     }
-    return r;
+    return window2;
   }
-  end(e) {
-    let t = this._window;
-    if (this._working && this._window === e && this._widgetRoot !== null) {
+  end(windowModel) {
+    let window = this._window;
+    if (this._working && this._window === windowModel && this._widgetRoot !== null) {
       this._widgetRoot.removeEventListener(FlashMouseEvent.MOUSE_DOWN, this.handler);
       this._widgetRoot.removeEventListener(FlashMouseEvent.MOUSE_UP, this.handler);
       this._widgetRoot.removeEventListener(FlashEvent.ENTER_FRAME, this.handler);
@@ -88,7 +88,7 @@ var WindowMouseOperator = class {
       this._window = null;
       this._working = false;
     }
-    return t;
+    return window;
   }
   operate(e, t) {
     if (!(this._mouse === null || this._delta === null || this._offset === null || this._window === null)) {
@@ -98,8 +98,8 @@ var WindowMouseOperator = class {
       this._window.offset(this._delta.x - this._offset.x, this._delta.y - this._offset.y);
     }
   }
-  getMousePositionRelativeTo(e, t, r) {
-    e.getGlobalPosition(r);
+  getMousePositionRelativeTo(windowModel, t, r) {
+    windowModel.getGlobalPosition(r);
     r.x = t.x - r.x;
     r.y = t.y - r.y;
   }

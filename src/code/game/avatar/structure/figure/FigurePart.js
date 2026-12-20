@@ -13,13 +13,13 @@ var FigurePart = class {
     this._type = getXmlAttribute(e, "type");
     this._index = getXmlIntAttribute(e, "index");
     this._colorLayerIndex = getXmlIntAttribute(e, "colorindex");
-    let t = getXmlAttribute(e, "palettemapid");
-    if (t !== "") {
-      this._paletteMapId = Number.parseInt(t, 10);
+    let xmlAttribute = getXmlAttribute(e, "palettemapid");
+    if (xmlAttribute !== "") {
+      this._paletteMapId = Number.parseInt(xmlAttribute, 10);
     }
-    let r = getXmlAttribute(e, "breed");
-    if (r !== "") {
-      this._breed = Number.parseInt(r, 10);
+    let xmlAttribute2 = getXmlAttribute(e, "breed");
+    if (xmlAttribute2 !== "") {
+      this._breed = Number.parseInt(xmlAttribute2, 10);
     }
   }
   dispose() {}

@@ -27,11 +27,11 @@ var Transitions = class Transitions {
     }
     return Transitions._transitionsByName?.get(e) ?? null;
   }
-  static register(e, t) {
+  static register(e, callback) {
     if (Transitions._transitionsByName == null) {
       Transitions.registerDefaults();
     }
-    Transitions._transitionsByName?.set(e, t);
+    Transitions._transitionsByName?.set(e, callback);
   }
   static registerDefaults() {
     Transitions._transitionsByName = new Map();

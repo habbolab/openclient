@@ -1,11 +1,11 @@
 var ProductDataParser = class ProductDataParser extends EventDispatcherWrapper {
-  constructor(t, r, a = false) {
+  constructor(dataUrl, products, includeDescriptions = false) {
     super();
-    this._products = r;
-    this._includeDescriptions = a;
-    this._dataUrl = t;
+    this._products = products;
+    this._includeDescriptions = includeDescriptions;
+    this._dataUrl = dataUrl;
     this._downloadRetriesLeft = ProductDataParser.MAX_DOWNLOAD_RETRIES;
-    this.requestData(t);
+    this.requestData(dataUrl);
   }
   static {
     __name(this, "ProductDataParser");
@@ -16,10 +16,11 @@ var ProductDataParser = class ProductDataParser extends EventDispatcherWrapper {
   _dataUrl = null;
   _downloadRetriesLeft = 0;
   requestData(t) {
-    let r = this._dataAssetLibrary?.loadAssetFromFile("productdata", new URLRequest(t), "text/plain") ?? null;
-    if (r != null) {
-      r.addEventListener(AssetLoaderEvent.ASSET_LOADER_EVENT_COMPLETE, this.parseProductsData);
-      r.addEventListener(AssetLoaderEvent.ASSET_LOADER_EVENT_ERROR, this.productsDataError);
+    let assetFromFile =
+      this._dataAssetLibrary?.loadAssetFromFile("productdata", new URLRequest(t), "text/plain") ?? null;
+    if (assetFromFile != null) {
+      assetFromFile.addEventListener(AssetLoaderEvent.ASSET_LOADER_EVENT_COMPLETE, this.parseProductsData);
+      assetFromFile.addEventListener(AssetLoaderEvent.ASSET_LOADER_EVENT_ERROR, this.productsDataError);
     }
   }
   dispose() {
@@ -28,10 +29,10 @@ var ProductDataParser = class ProductDataParser extends EventDispatcherWrapper {
     this._dataAssetLibrary = null;
     this._products = null;
   }
-  removeLoaderListeners(t) {
-    if (t != null) {
-      t.removeEventListener(AssetLoaderEvent.ASSET_LOADER_EVENT_COMPLETE, this.parseProductsData);
-      t.removeEventListener(AssetLoaderEvent.ASSET_LOADER_EVENT_ERROR, this.productsDataError);
+  removeLoaderListeners(assetLoaderStruct) {
+    if (assetLoaderStruct != null) {
+      assetLoaderStruct.removeEventListener(AssetLoaderEvent.ASSET_LOADER_EVENT_COMPLETE, this.parseProductsData);
+      assetLoaderStruct.removeEventListener(AssetLoaderEvent.ASSET_LOADER_EVENT_ERROR, this.productsDataError);
     }
   }
   retryLoadIfPossible() {
@@ -44,34 +45,34 @@ var ProductDataParser = class ProductDataParser extends EventDispatcherWrapper {
   static appendRetryParam(t, r) {
     return t.indexOf("?") > 0 ? `${t}&retry=${r}` : `${t}?retry=${r}`;
   }
-  onMalformedData(t) {
+  onMalformedData(event) {
     if (!this.retryLoadIfPossible()) {
-      HabboWebTools.logEventLog(`productdata malformed data ${t}`);
+      HabboWebTools.logEventLog(`productdata malformed data ${event}`);
       Core.error("XML Product data was malformed", true, Core.ERROR_CATEGORY_PRODUCT_DATA);
     }
   }
   parseProductsData = __name((t) => {
-    let r = t.target;
-    this.removeLoaderListeners(r);
-    if (r == null) {
+    let target = t.target;
+    this.removeLoaderListeners(target);
+    if (target == null) {
       this.onMalformedData(t.status);
       return;
     }
-    let a = r.assetLoader?.content ?? null;
-    let s = this._dataAssetLibrary?.getAssetByName("productdata");
-    if (s != null) {
-      this._dataAssetLibrary?.removeAsset(s)?.dispose();
+    let content = target.assetLoader?.content ?? null;
+    let assetByName = this._dataAssetLibrary?.getAssetByName("productdata");
+    if (assetByName != null) {
+      this._dataAssetLibrary?.removeAsset(assetByName)?.dispose();
     }
-    if (a == null) {
+    if (content == null) {
       this.onMalformedData(t.status);
       return;
     }
     let o;
-    if (a instanceof ByteArray) {
-      a.position = 0;
-      o = a.readUTFBytes(a.length);
+    if (content instanceof ByteArray) {
+      content.position = 0;
+      o = content.readUTFBytes(content.length);
     } else {
-      o = String(a);
+      o = String(content);
     }
     if (o.length === 0) {
       this.onMalformedData(t.status);
@@ -123,9 +124,9 @@ var ProductDataParser = class ProductDataParser extends EventDispatcherWrapper {
     }
     if (r == null || this._products == null) return false;
     for (let a of iterateChildElementsByTag(r, "product")) {
-      let s = ProductDataParser.getAttribute(a, "code");
-      this._products[s] = new ProductData(
-        s,
+      let attribute = ProductDataParser.getAttribute(a, "code");
+      this._products[attribute] = new ProductData(
+        attribute,
         ProductDataParser.getChildText(a, "name"),
         this._includeDescriptions ? ProductDataParser.getChildText(a, "description") : "",
       );
@@ -149,8 +150,8 @@ var ProductDataParser = class ProductDataParser extends EventDispatcherWrapper {
     this.dispatchEvent(new FlashEvent(ProductDataParser.READY));
   }
   productsDataError = __name((t) => {
-    let r = t.target;
-    this.removeLoaderListeners(r);
+    let target = t.target;
+    this.removeLoaderListeners(target);
     !this.retryLoadIfPossible() &&
       (HabboWebTools.logEventLog(`productdata download error ${t.status}`),
       Core.error("Could not download productdata", true, Core.ERROR_CATEGORY_PRODUCT_DATA));

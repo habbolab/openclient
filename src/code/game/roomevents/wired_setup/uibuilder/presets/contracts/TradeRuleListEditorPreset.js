@@ -11,9 +11,9 @@ var TradeRuleListEditorPreset = class TradeRuleListEditorPreset extends WiredUIP
   constructor(e, t, r) {
     super(e, t, r);
   }
-  setupPreset(e, t) {
-    this._onEditNode = e;
-    this._onAddNode = t;
+  setupPreset(onEditNode, onAddNode) {
+    this._onEditNode = onEditNode;
+    this._onAddNode = onAddNode;
     this._list = this._presetManager.createLayout("vertical_list_view");
     this._list.spacing = this._presetWiredStyle.genericVerticalSpacing;
     this._addMoreButton = this._presetManager.createButton("${wiredcontracts.payment_add_more}", this.onAddMore);
@@ -29,16 +29,16 @@ var TradeRuleListEditorPreset = class TradeRuleListEditorPreset extends WiredUIP
     }
     let r = 1;
     for (let a of t) {
-      let s = this._presetManager.createRuleEditorPreset(
+      let ruleEditorPreset = this._presetManager.createRuleEditorPreset(
         "-",
         this._onEditNode,
         this._onAddNode,
         r === 1 ? null : this.onRuleRemoved,
       );
-      s.rule = a.deepCopy();
-      this._ruleEditors.push(s);
-      this._list.addListItemAt(s.window, this._list.numListItems - 1);
-      s.resizeToWidth(this._list.width);
+      ruleEditorPreset.rule = a.deepCopy();
+      this._ruleEditors.push(ruleEditorPreset);
+      this._list.addListItemAt(ruleEditorPreset.window, this._list.numListItems - 1);
+      ruleEditorPreset.resizeToWidth(this._list.width);
       r += 1;
     }
     this.fixNames();
@@ -55,18 +55,18 @@ var TradeRuleListEditorPreset = class TradeRuleListEditorPreset extends WiredUIP
     return e;
   }
   onAddMore = __name(() => {
-    let e = this._list.numListItems;
-    let t = new TradeRequirementRule([]);
-    let r = this._presetManager.createRuleEditorPreset(
+    let numListItems = this._list.numListItems;
+    let tradeRequirementRule = new TradeRequirementRule([]);
+    let ruleEditorPreset = this._presetManager.createRuleEditorPreset(
       "",
       this._onEditNode,
       this._onAddNode,
-      e === 1 ? null : this.onRuleRemoved,
+      numListItems === 1 ? null : this.onRuleRemoved,
     );
-    r.rule = t;
-    this._ruleEditors.push(r);
-    this._list.addListItemAt(r.window, e - 1);
-    r.resizeToWidth(this._list.width);
+    ruleEditorPreset.rule = tradeRequirementRule;
+    this._ruleEditors.push(ruleEditorPreset);
+    this._list.addListItemAt(ruleEditorPreset.window, numListItems - 1);
+    ruleEditorPreset.resizeToWidth(this._list.width);
     this.fixNames();
     this.refreshAddMoreVisibility();
   }, "onAddMore");
@@ -74,10 +74,10 @@ var TradeRuleListEditorPreset = class TradeRuleListEditorPreset extends WiredUIP
     this._addMoreButton.disabled = this._ruleEditors.length >= TradeRuleListEditorPreset.MAX_RULES;
   }
   onRuleRemoved = __name((e) => {
-    let t = this._ruleEditors.indexOf(e);
-    if (t !== -1) {
-      this._list.removeListItemAt(t);
-      this._ruleEditors.splice(t, 1);
+    let index = this._ruleEditors.indexOf(e);
+    if (index !== -1) {
+      this._list.removeListItemAt(index);
+      this._ruleEditors.splice(index, 1);
       e.dispose();
       this.fixNames();
       this.refreshAddMoreVisibility();

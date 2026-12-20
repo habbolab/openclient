@@ -1,16 +1,16 @@
 var VariablePredicateListPreset = class VariablePredicateListPreset extends WiredUIPreset {
-  constructor(t, r, a, s, o, d) {
+  constructor(t, r, a, claimedSourceId, o, r81689d722ae387) {
     super(t, r, a);
-    this._claimedSourceId = s;
-    this._r81689d722ae387 = d;
-    let c = new TextParam(TextParam.MODE_MULTILINE);
-    c.textColor = a.softTextColor;
-    this._hint = r.createText(d, c);
+    this._claimedSourceId = claimedSourceId;
+    this._r81689d722ae387 = r81689d722ae387;
+    let textParam = new TextParam(TextParam.MODE_MULTILINE);
+    textParam.textColor = a.softTextColor;
+    this._hint = r.createText(r81689d722ae387, textParam);
     this._counter = r.createText("", new TextParam(TextParam.MODE_STRETCH));
     this._rows = [
-      r._rb221244412ad14(s, o, this._rdc463d5cad5d6c(0)),
-      r._rb221244412ad14(s + 4, o, this._rdc463d5cad5d6c(1)),
-      r._rb221244412ad14(s + 8, o, this._rdc463d5cad5d6c(2)),
+      r._rb221244412ad14(claimedSourceId, o, this._rdc463d5cad5d6c(0)),
+      r._rb221244412ad14(claimedSourceId + 4, o, this._rdc463d5cad5d6c(1)),
+      r._rb221244412ad14(claimedSourceId + 8, o, this._rdc463d5cad5d6c(2)),
     ];
     this._r9ae7b73cff2da1 = r.createButton(
       "${wiredfurni.context_menu.conditions.add}",
@@ -24,9 +24,9 @@ var VariablePredicateListPreset = class VariablePredicateListPreset extends Wire
       this._r9ae7b73cff2da1,
     ]);
     this._content.spacing = 5;
-    let f = new SectionParam();
-    f.addHeaderOption(this._counter);
-    this._section = r.createSection(o, this._content, f);
+    let sectionParam = new SectionParam();
+    sectionParam.addHeaderOption(this._counter);
+    this._section = r.createSection(o, this._content, sectionParam);
     this.refresh();
   }
   static {
@@ -40,8 +40,8 @@ var VariablePredicateListPreset = class VariablePredicateListPreset extends Wire
   _content;
   _section;
   initialize(t) {
-    for (let r = 0; r < VariablePredicateListPreset._r3e285c48db3d99; r++)
-      this._rows[r].init(t, 1 + (this._claimedSourceId / 2 + r * 2) * 7);
+    for (let i = 0; i < VariablePredicateListPreset._r3e285c48db3d99; i++)
+      this._rows[i].init(t, 1 + (this._claimedSourceId / 2 + i * 2) * 7);
     this.refresh();
   }
   condition(t) {
@@ -52,19 +52,19 @@ var VariablePredicateListPreset = class VariablePredicateListPreset extends Wire
   }
   get validationError() {
     for (let t of this._rows) {
-      let r = t.validationError;
-      if (r != null) return r;
+      let validationError = t.validationError;
+      if (validationError != null) return validationError;
     }
     return null;
   }
   _rf083df82c7bf3f() {
-    for (let t = 0; t < VariablePredicateListPreset._r3e285c48db3d99; t++) {
-      let r = this._rows[t];
+    for (let i = 0; i < VariablePredicateListPreset._r3e285c48db3d99; i++) {
+      let r = this._rows[i];
       if (!r.enabled) {
         r.reset();
         r.enabled = true;
         this.refresh();
-        this._r11d78ba396a65d(t);
+        this._r11d78ba396a65d(i);
         this._roomEvents.wiredCtrl.resizeFrame();
         r.open();
         return;

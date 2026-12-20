@@ -1,6 +1,6 @@
 var ClubExtendController = class {
-  constructor(e) {
-    this._catalog = e;
+  constructor(catalog) {
+    this._catalog = catalog;
   }
   static {
     __name(this, "ClubExtendController");
@@ -16,10 +16,10 @@ var ClubExtendController = class {
       this._disposed = true;
     }
   }
-  onOffer(e) {
+  onOffer(clubExtendOfferMessageEvent) {
     if (this._disposed) return;
-    let t = e.getParser();
-    this._offer = t.offer();
+    let parser = clubExtendOfferMessageEvent.getParser();
+    this._offer = parser.offer();
     this.showConfirmation();
     !(this._catalog?.connection == null || this._offer == null) &&
       this._catalog.connection.send(

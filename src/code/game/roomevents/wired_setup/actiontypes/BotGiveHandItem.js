@@ -14,38 +14,41 @@ var BotGiveHandItem = class BotGiveHandItem extends DefaultBotActionType {
   get inputMode() {
     return DefaultActionType.INPUTS_TYPE_UI_BUILDER;
   }
-  buildInputs(e, t, r) {
-    this._botUsageCheckbox = e.createCheckboxGroup(
+  buildInputs(presetManager, wiredStyle, wiredUIBuilder) {
+    this._botUsageCheckbox = presetManager.createCheckboxGroup(
       [new CheckboxOptionParam(this.l("bot.usage"))],
       this.onBotUsageChange,
     );
-    this._botName = e.createTextInput(
+    this._botName = presetManager.createTextInput(
       new TextInputParam("", 32, null, -1, null, true, this.loc("wiredfurni.tooltip.bot.name")),
     );
-    let a = e.createSimpleListView(true, [this._botUsageCheckbox, this._botName]);
+    let simpleListView = presetManager.createSimpleListView(true, [this._botUsageCheckbox, this._botName]);
     this._options = this.createOptions(BotGiveHandItem.DEFAULT_CODES);
-    this._handItemDropdown = e.createDropdown(
+    this._handItemDropdown = presetManager.createDropdown(
       new DropdownParam(this.loc("wiredfurni.tooltip.bot.handitem"), this._options),
     );
-    this._captureButton = e.createButton(this.l("capture.handitem"), this.captureHanditem);
-    r.addElements(
-      e.createSection(this.l("bot.name"), a),
-      e.createSection(this.l("handitem"), e.createSimpleListView(true, [this._handItemDropdown, this._captureButton])),
+    this._captureButton = presetManager.createButton(this.l("capture.handitem"), this.captureHanditem);
+    wiredUIBuilder.addElements(
+      presetManager.createSection(this.l("bot.name"), simpleListView),
+      presetManager.createSection(
+        this.l("handitem"),
+        presetManager.createSimpleListView(true, [this._handItemDropdown, this._captureButton]),
+      ),
     );
   }
-  onEditStart(e) {
-    let t = e.stringParam !== "";
-    this._botName.text = e.stringParam;
+  onEditStart(triggerable) {
+    let t = triggerable.stringParam !== "";
+    this._botName.text = triggerable.stringParam;
     this._botUsageCheckbox.get(0).selected = t;
     this._botName.window.visible = t;
-    this.setSelectedHandItemByCode(e.intParams[0] ?? 0);
+    this.setSelectedHandItemByCode(triggerable.intParams[0] ?? 0);
   }
   readStringParamFromForm() {
     return this._botUsageCheckbox.get(0).selected ? this._botName.text : "";
   }
   readIntParamsFromForm() {
-    let e = this._handItemDropdown.selectedId;
-    return [e === -1 ? 0 : e];
+    let selectedId = this._handItemDropdown.selectedId;
+    return [selectedId === -1 ? 0 : selectedId];
   }
   setSelectedHandItemByCode(e) {
     this.ensureOptionExists(e);
@@ -75,7 +78,7 @@ var BotGiveHandItem = class BotGiveHandItem extends DefaultBotActionType {
     this._handItemDropdown.reinit(this._options, e);
   }
   captureHanditem = __name(() => {
-    let r =
+    let number =
       this.roomEvents.roomEngine
         .getRoomObject(
           this.roomEvents.roomSession.roomId,
@@ -84,6 +87,6 @@ var BotGiveHandItem = class BotGiveHandItem extends DefaultBotActionType {
         )
         ?.getModel()
         ?.getNumber(RoomObjectVariableEnum.AVATAR_CARRY_OBJECT) ?? 0;
-    this.setSelectedHandItemByCode(r);
+    this.setSelectedHandItemByCode(number);
   }, "captureHanditem");
 };

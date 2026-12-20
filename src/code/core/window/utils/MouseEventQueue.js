@@ -3,8 +3,8 @@ var MouseEventQueue = class extends GenericEventQueue {
     __name(this, "MouseEventQueue");
   }
   _mousePosition;
-  constructor(e) {
-    super(e);
+  constructor(eventDispatcher) {
+    super(eventDispatcher);
     this._mousePosition = new FlashPoint();
     this._eventDispatcher?.addEventListener?.(FlashMouseEvent.CLICK, this.mouseEventListener, false);
     this._eventDispatcher?.addEventListener?.(FlashMouseEvent.RIGHT_CLICK, this.mouseEventListener, false);

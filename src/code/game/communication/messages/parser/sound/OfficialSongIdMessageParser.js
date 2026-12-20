@@ -9,9 +9,9 @@ var OfficialSongIdMessageParser = class {
     this._officialSongId = "";
     return true;
   }
-  parse(e) {
-    this._officialSongId = e.readString();
-    this._songId = e.readInteger();
+  parse(wrapper) {
+    this._officialSongId = wrapper.readString();
+    this._songId = wrapper.readInteger();
     return true;
   }
   get songId() {

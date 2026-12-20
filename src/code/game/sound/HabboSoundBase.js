@@ -15,16 +15,16 @@ var HabboSoundBase = class {
   getSoundChannel() {
     return this._soundChannel;
   }
-  setSoundChannel(e) {
-    this._soundChannel = e;
+  setSoundChannel(soundChannel) {
+    this._soundChannel = soundChannel;
   }
-  setComplete(e) {
-    this._complete = e;
+  setComplete(complete) {
+    this._complete = complete;
   }
-  constructor(e, t = 0) {
-    this._soundObject = e;
+  constructor(soundObject, loopCount = 0) {
+    this._soundObject = soundObject;
     this._soundObject.addEventListener(FlashEvent.COMPLETE, this.onComplete);
-    this._loopCount = t;
+    this._loopCount = loopCount;
   }
   dispose() {
     this.stop();
@@ -49,9 +49,9 @@ var HabboSoundBase = class {
   get volume() {
     return this._volume;
   }
-  set volume(e) {
-    this._volume = e;
-    this.setChannelVolume(e);
+  set volume(volume) {
+    this._volume = volume;
+    this.setChannelVolume(volume);
   }
   setChannelVolume(e) {
     if (this._soundChannel != null) {
@@ -81,14 +81,14 @@ var HabboSoundBase = class {
   get fadeOutSeconds() {
     return this._fadeOutSeconds;
   }
-  set fadeOutSeconds(e) {
-    this._fadeOutSeconds = e;
+  set fadeOutSeconds(fadeOutSeconds) {
+    this._fadeOutSeconds = fadeOutSeconds;
   }
   get fadeInSeconds() {
     return this._fadeInSeconds;
   }
-  set fadeInSeconds(e) {
-    this._fadeInSeconds = e;
+  set fadeInSeconds(fadeInSeconds) {
+    this._fadeInSeconds = fadeInSeconds;
   }
   onComplete = __name((e) => {
     this._complete = true;

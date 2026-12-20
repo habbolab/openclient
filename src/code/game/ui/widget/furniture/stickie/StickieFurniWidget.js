@@ -24,8 +24,8 @@ var StickieFurniWidget = class StickieFurniWidget extends RoomWidgetBase {
   get window() {
     return this._window;
   }
-  constructor(e, t, r = null) {
-    super(e, t, r);
+  constructor(roomWidgetHandler, windowManagerComponent, assetLibraryCollection = null) {
+    super(roomWidgetHandler, windowManagerComponent, assetLibraryCollection);
   }
   dispose() {
     if (!this.disposed) {
@@ -35,28 +35,34 @@ var StickieFurniWidget = class StickieFurniWidget extends RoomWidgetBase {
       super.dispose();
     }
   }
-  registerUpdateEvents(e) {
-    if (e != null) {
-      e.addEventListener?.(RoomWidgetStickieDataUpdateEvent.UPDATE_STICKIE_DATA, this.onObjectUpdateBound);
-      super.registerUpdateEvents(e);
+  registerUpdateEvents(eventDispatcher) {
+    if (eventDispatcher != null) {
+      eventDispatcher.addEventListener?.(
+        RoomWidgetStickieDataUpdateEvent.UPDATE_STICKIE_DATA,
+        this.onObjectUpdateBound,
+      );
+      super.registerUpdateEvents(eventDispatcher);
     }
   }
-  unregisterUpdateEvents(e) {
-    e?.removeEventListener?.(RoomWidgetStickieDataUpdateEvent.UPDATE_STICKIE_DATA, this.onObjectUpdateBound);
+  unregisterUpdateEvents(eventDispatcher) {
+    eventDispatcher?.removeEventListener?.(
+      RoomWidgetStickieDataUpdateEvent.UPDATE_STICKIE_DATA,
+      this.onObjectUpdateBound,
+    );
   }
-  onObjectUpdate(e) {
+  onObjectUpdate(roomWidgetStickieDataUpdateEvent) {
     this.hideInterface(false);
-    this._objectId = e.objectId;
-    this._objectType = e.objectType;
-    this._text = e.text;
-    this._colorHex = e.colorHex;
-    this._controller = e.controller;
+    this._objectId = roomWidgetStickieDataUpdateEvent.objectId;
+    this._objectType = roomWidgetStickieDataUpdateEvent.objectType;
+    this._text = roomWidgetStickieDataUpdateEvent.text;
+    this._colorHex = roomWidgetStickieDataUpdateEvent.colorHex;
+    this._controller = roomWidgetStickieDataUpdateEvent.controller;
     this.showInterface();
   }
   showInterface() {
     if (this._objectId === -1) return;
-    let e = this.assets?.getAssetByName("stickie");
-    if (e?.content == null) return;
+    let assetByName = this.assets?.getAssetByName("stickie");
+    if (assetByName?.content == null) return;
     if (this._window == null) {
       this._window = this.windowManager?.createWindow(
         this._windowName,
@@ -68,20 +74,20 @@ var StickieFurniWidget = class StickieFurniWidget extends RoomWidgetBase {
         null,
         0,
       );
-      this._window?.buildFromXML(e.content);
+      this._window?.buildFromXML(assetByName.content);
     }
-    let t = this._window?.findChildByName("text");
-    if (t != null) {
-      t.text = this._text;
-      t.addEventListener(WindowEvent.WINDOW_EVENT_CHANGE, this.onTextWindowEvent);
+    let childByName = this._window?.findChildByName("text");
+    if (childByName != null) {
+      childByName.text = this._text;
+      childByName.addEventListener(WindowEvent.WINDOW_EVENT_CHANGE, this.onTextWindowEvent);
     }
     let r = this._window?.findChildByTag("bg");
     if (r != null) {
       let a = null;
       let s = this._objectType.replace("post_it", "stickie");
-      let o = this.assets?.getAssetByName(s) ?? null;
-      if (o instanceof BitmapDataAsset) {
-        a = o;
+      let assetByName = this.assets?.getAssetByName(s) ?? null;
+      if (assetByName instanceof BitmapDataAsset) {
+        a = assetByName;
       } else {
         a = this.assets?.getAssetByName("stickie_blanco");
         r.color = Number.parseInt(`0xFF${this._colorHex}`, 16);
@@ -98,21 +104,21 @@ var StickieFurniWidget = class StickieFurniWidget extends RoomWidgetBase {
     }
     r = this._window?.findChildByTag("close_button");
     if (r != null) {
-      let s = this.assets?.getAssetByName("stickie_close")?.content;
-      if (s != null) {
+      let content = this.assets?.getAssetByName("stickie_close")?.content;
+      if (content != null) {
         r.bitmap?.dispose();
         r.bitmap = new BitmapData(r.width, r.height, true, 0);
-        r.bitmap.copyPixels(s, s.rect, new FlashPoint(0, 0));
+        r.bitmap.copyPixels(content, content.rect, new FlashPoint(0, 0));
       }
       r.addEventListener(WindowMouseEvent.CLICK, this.onMouseEventBound);
     }
     r = this._window?.findChildByTag("delete_button");
     if (r != null && this._controller) {
-      let s = this.assets?.getAssetByName("stickie_remove")?.content;
-      if (s != null) {
+      let content = this.assets?.getAssetByName("stickie_remove")?.content;
+      if (content != null) {
         r.bitmap?.dispose();
         r.bitmap = new BitmapData(r.width, r.height, true, 0);
-        r.bitmap.copyPixels(s, s.rect, new FlashPoint(0, 0));
+        r.bitmap.copyPixels(content, content.rect, new FlashPoint(0, 0));
       }
       r.addEventListener(WindowMouseEvent.CLICK, this.onMouseEventBound);
     }
@@ -129,8 +135,8 @@ var StickieFurniWidget = class StickieFurniWidget extends RoomWidgetBase {
     this._controller = false;
   }
   storeTextFromField() {
-    let e = this._window?.findChildByName("text");
-    return e == null || this._text === e.text ? false : ((this._text = e.text), true);
+    let childByName = this._window?.findChildByName("text");
+    return childByName == null || this._text === childByName.text ? false : ((this._text = childByName.text), true);
   }
   sendUpdate() {
     if (!(this._objectId === -1 || !this.storeTextFromField())) {
@@ -171,14 +177,14 @@ var StickieFurniWidget = class StickieFurniWidget extends RoomWidgetBase {
       );
     }
   }
-  onMouseEvent(e) {
-    let t = e.target;
-    let r = t?.name ?? "";
-    if (StickieFurniWidget.COLOR_BUTTON_NAMES.indexOf(r) !== -1) {
-      this.sendSetColor(t?.color ?? 0);
+  onMouseEvent(windowMouseEvent) {
+    let target = windowMouseEvent.target;
+    let name = target?.name ?? "";
+    if (StickieFurniWidget.COLOR_BUTTON_NAMES.indexOf(name) !== -1) {
+      this.sendSetColor(target?.color ?? 0);
       return;
     }
-    switch (r) {
+    switch (name) {
       case "close":
         this.hideInterface();
         break;
@@ -190,21 +196,22 @@ var StickieFurniWidget = class StickieFurniWidget extends RoomWidgetBase {
   }
   setColorButtons(e) {
     for (let t of StickieFurniWidget.COLOR_BUTTON_NAMES) {
-      let r = this._window?.findChildByName(t);
-      if (r != null) {
-        r.visible = e;
+      let childByName = this._window?.findChildByName(t);
+      if (childByName != null) {
+        childByName.visible = e;
         if (e) {
-          r.addEventListener(WindowMouseEvent.CLICK, this.onMouseEventBound);
+          childByName.addEventListener(WindowMouseEvent.CLICK, this.onMouseEventBound);
         }
       }
     }
   }
   onTextWindowEvent = __name((e) => {
-    let t = this._window?.findChildByName("text");
-    if (t != null) {
-      t.maxChars = StickieFurniWidget.FIELD_MAX_CHARS;
-      !(t.numLines < StickieFurniWidget.FIELD_MAX_LINES) &&
-        ((t.text = t.text.slice(0, t.text.length - 1)), (t.maxChars = t.length));
+    let childByName = this._window?.findChildByName("text");
+    if (childByName != null) {
+      childByName.maxChars = StickieFurniWidget.FIELD_MAX_CHARS;
+      !(childByName.numLines < StickieFurniWidget.FIELD_MAX_LINES) &&
+        ((childByName.text = childByName.text.slice(0, childByName.text.length - 1)),
+        (childByName.maxChars = childByName.length));
     }
   }, "onTextWindowEvent");
 };

@@ -1,6 +1,6 @@
 var AchievementResolutionCompletedView = class AchievementResolutionCompletedView {
-  constructor(e) {
-    this._controller = e;
+  constructor(controller) {
+    this._controller = controller;
   }
   static {
     __name(this, "AchievementResolutionCompletedView");
@@ -21,14 +21,14 @@ var AchievementResolutionCompletedView = class AchievementResolutionCompletedVie
   get visible() {
     return this._window?.visible === true;
   }
-  show(e, t) {
+  show(stuffCode, badgeCode) {
     if (this._window == null) {
       this.createWindow();
     }
     if (this._window != null) {
       this.initializeWindow();
-      this._stuffCode = e;
-      this._badgeCode = t;
+      this._stuffCode = stuffCode;
+      this._badgeCode = badgeCode;
       this.setBadge(this._badgeCode);
       this._window.visible = true;
     }
@@ -48,11 +48,11 @@ var AchievementResolutionCompletedView = class AchievementResolutionCompletedVie
     }
   }
   addClickListener(e) {
-    let t = this._window?.findChildByName(e);
-    t?.addEventListener(WindowMouseEvent.CLICK, (...r) => this.onMouseClick(r[0]));
+    let childByName = this._window?.findChildByName(e);
+    childByName?.addEventListener(WindowMouseEvent.CLICK, (...r) => this.onMouseClick(r[0]));
   }
-  onMouseClick(e) {
-    switch (e.target?.name) {
+  onMouseClick(windowMouseEvent) {
+    switch (windowMouseEvent.target?.name) {
       case AchievementResolutionCompletedView.ELEM_CLOSE_BUTTON:
       case AchievementResolutionCompletedView.ELEM_CANCEL_BUTTON:
         this.close();
@@ -64,17 +64,17 @@ var AchievementResolutionCompletedView = class AchievementResolutionCompletedVie
   }
   setBadge(e) {
     if (this._window == null) return;
-    let t = this._window.findChildByName("achievement_badge");
-    let r = t?.widget;
-    let s = t?.rootWindow?.findChildByName("bitmap");
-    if (s != null) {
-      s.assetUri = "common_loading_icon";
+    let childByName = this._window.findChildByName("achievement_badge");
+    let widget = childByName?.widget;
+    let childByName2 = childByName?.rootWindow?.findChildByName("bitmap");
+    if (childByName2 != null) {
+      childByName2.assetUri = "common_loading_icon";
     }
-    if (r != null) {
-      r.badgeId = e;
+    if (widget != null) {
+      widget.badgeId = e;
     }
-    if (t != null) {
-      t.visible = true;
+    if (childByName != null) {
+      childByName.visible = true;
     }
   }
 };

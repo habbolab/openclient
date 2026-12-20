@@ -8,10 +8,10 @@ var ResizeTo = class extends Interval {
   _endHeight;
   _deltaWidth = 0;
   _deltaHeight = 0;
-  constructor(e, t, r, a) {
-    super(e, t);
-    this._endWidth = r;
-    this._endHeight = a;
+  constructor(windowModel, t, endWidth, endHeight) {
+    super(windowModel, t);
+    this._endWidth = endWidth;
+    this._endHeight = endHeight;
   }
   start() {
     super.start();

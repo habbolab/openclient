@@ -9,8 +9,8 @@ var TalentLevelUpController = class {
   _rewardProductTemplate = null;
   _rewardVipTemplate = null;
   _rewardPerkTemplate = null;
-  constructor(e) {
-    this._habboTalent = e;
+  constructor(habboTalent) {
+    this._habboTalent = habboTalent;
   }
   get disposed() {
     return this._disposed;
@@ -35,30 +35,30 @@ var TalentLevelUpController = class {
       }),
     );
   }
-  showWindow(e, t, r, a) {
+  showWindow(track, t, r, a) {
     this.closeWindow();
-    this._track = e;
+    this._track = track;
     this._window = this._habboTalent?.getXmlWindow("level_up");
     if (this._window == null) return;
     this._window.center();
     this._window.procedure = (_, u) => {
       this.onWindowEvent(_, u);
     };
-    let s = this._window.findChildByName("level_decoration");
-    if (s != null) {
-      s.assetUri = "${image.library.url}talent/" + e + "_levelup_" + t + ".png";
+    let childByName = this._window.findChildByName("level_decoration");
+    if (childByName != null) {
+      childByName.assetUri = "${image.library.url}talent/" + track + "_levelup_" + t + ".png";
     }
-    let o = this._window.findChildByName("level_up_message");
-    let d = this._window.findChildByName("level_title");
+    let childByName2 = this._window.findChildByName("level_up_message");
+    let childByName3 = this._window.findChildByName("level_title");
     let c = this._window.findChildByName("level_description");
-    if (o != null) {
-      o.caption = "${talent.track." + e + ".levelup.message}";
+    if (childByName2 != null) {
+      childByName2.caption = "${talent.track." + track + ".levelup.message}";
     }
-    if (d != null) {
-      d.caption = "${talent.track." + e + ".level." + t + ".title}";
+    if (childByName3 != null) {
+      childByName3.caption = "${talent.track." + track + ".level." + t + ".title}";
     }
     if (c != null) {
-      c.caption = "${talent.track." + e + ".level." + t + ".description}";
+      c.caption = "${talent.track." + track + ".level." + t + ".description}";
     }
     let f = this._window.findChildByName("reward_list");
     if (f == null) return;
@@ -71,9 +71,9 @@ var TalentLevelUpController = class {
       if (b && l != null) {
         f.addListItem(l.clone());
       }
-      let u = this.createRewardPerk(_);
-      if (u != null) {
-        f.addListItem(u);
+      let rewardPerk = this.createRewardPerk(_);
+      if (rewardPerk != null) {
+        f.addListItem(rewardPerk);
       }
       b = true;
     }
@@ -81,63 +81,63 @@ var TalentLevelUpController = class {
       if (b && l != null) {
         f.addListItem(l.clone());
       }
-      let u = this.createRewardProduct(_);
-      if (u != null) {
-        f.addListItem(u);
+      let rewardProduct = this.createRewardProduct(_);
+      if (rewardProduct != null) {
+        f.addListItem(rewardProduct);
       }
       b = true;
     }
     if (f.numListItems < 1) {
-      let _ = this._window.findChildByName("level_rewards");
-      let u = this._window.findChildByName("level_up_layout");
-      if (_ != null) {
-        _.visible = false;
+      let childByName = this._window.findChildByName("level_rewards");
+      let childByName2 = this._window.findChildByName("level_up_layout");
+      if (childByName != null) {
+        childByName.visible = false;
       }
-      u?.arrangeListItems();
+      childByName2?.arrangeListItems();
     }
   }
-  onTalentLevelUp(e) {
-    let t = ClassUtils.getParserAs(e, TalentLevelUpMessageParser);
+  onTalentLevelUp(talentLevelUpMessageEvent) {
+    let t = ClassUtils.getParserAs(talentLevelUpMessageEvent, TalentLevelUpMessageParser);
     if (t != null) {
       if (!(t.level === 1 && t.talentTrackName === TalentEnum.HELPER && this._habboTalent?.citizenshipEnabled)) {
         this.showWindow(t.talentTrackName ?? "", t.level, t.rewardPerks ?? [], t.rewardProducts ?? []);
       }
     }
   }
-  createRewardPerk(e) {
+  createRewardPerk(talentTrackRewardPerk) {
     let t = this._rewardPerkTemplate?.clone();
     if (t == null) return null;
-    let r = t.findChildByName("perk_image");
-    let a = t.findChildByName("perk_name");
-    if (r?.widget != null) {
-      r.widget.badgeId = e.perkId;
+    let childByName = t.findChildByName("perk_image");
+    let childByName2 = t.findChildByName("perk_name");
+    if (childByName?.widget != null) {
+      childByName.widget.badgeId = talentTrackRewardPerk.perkId;
     }
-    if (a != null) {
-      a.caption = "${perk." + e.perkId + ".name}";
+    if (childByName2 != null) {
+      childByName2.caption = "${perk." + talentTrackRewardPerk.perkId + ".name}";
     }
     return t;
   }
-  createRewardProduct(e) {
+  createRewardProduct(talentTrackRewardProduct) {
     let t = null;
-    if (e.vipDays === 0) {
+    if (talentTrackRewardProduct.vipDays === 0) {
       t = this._rewardProductTemplate?.clone() ?? null;
       let r = t;
       if (r != null) {
         r.assetUri =
           "${image.library.url}talent/reward_product_" +
-          (e.productCode ?? "").toLowerCase().replaceAll(" ", "_") +
+          (talentTrackRewardProduct.productCode ?? "").toLowerCase().replaceAll(" ", "_") +
           ".png";
       }
     } else {
       t = this._rewardVipTemplate?.clone() ?? null;
-      let a = t?.findChildByName("vip_length");
-      if (a != null) {
-        a.caption =
+      let childByName = t?.findChildByName("vip_length");
+      if (childByName != null) {
+        childByName.caption =
           this._habboTalent?.localizationManager?.getLocalizationWithParams(
             "catalog.vip.item.header.days",
             "",
             "num_days",
-            String(e.vipDays),
+            String(talentTrackRewardProduct.vipDays),
           ) ?? "";
       }
     }
@@ -147,9 +147,9 @@ var TalentLevelUpController = class {
     this._window?.dispose();
     this._window = null;
   }
-  onWindowEvent(e, t) {
-    if (!(this._window == null || this._window.disposed || e.type !== WindowMouseEvent.CLICK))
-      switch (t.name) {
+  onWindowEvent(windowEvent, windowModel) {
+    if (!(this._window == null || this._window.disposed || windowEvent.type !== WindowMouseEvent.CLICK))
+      switch (windowModel.name) {
         case "header_button_close":
         case "close_button":
           this.closeWindow();

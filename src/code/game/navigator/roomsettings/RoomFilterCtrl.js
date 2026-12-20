@@ -1,6 +1,6 @@
 var RoomFilterCtrl = class {
-  constructor(e) {
-    this._navigator = e;
+  constructor(navigator) {
+    this._navigator = navigator;
   }
   static {
     __name(this, "RoomFilterCtrl");
@@ -14,13 +14,13 @@ var RoomFilterCtrl = class {
   get disposed() {
     return this._navigator == null;
   }
-  startRoomFilterEdit(e) {
-    this._flatId = e;
+  startRoomFilterEdit(flatId) {
+    this._flatId = flatId;
     this._navigator?.send(new GetCustomRoomFilterMessageComposer(this._flatId));
     this.refreshWindow();
   }
-  onRoomFilterSettings(e) {
-    for (let t of e)
+  onRoomFilterSettings(event) {
+    for (let t of event)
       if (!this._badWords.includes(t)) {
         this._badWords.push(t);
       }
@@ -126,57 +126,57 @@ var RoomFilterCtrl = class {
     if (this._selectedRow < 0 || this._badWordList == null) return;
     let t = this._badWordList.getListItemAt(this._selectedRow);
     if (t == null) return;
-    let r = t.findChildByName("badword_txt")?.caption ?? "";
+    let caption = t.findChildByName("badword_txt")?.caption ?? "";
     t.height = 0;
     t.visible = false;
-    let a = this._badWords.indexOf(r);
-    if (a >= 0) {
-      this._badWords.splice(a, 1);
+    let index = this._badWords.indexOf(caption);
+    if (index >= 0) {
+      this._badWords.splice(index, 1);
     }
     this._navigator?.send(
-      new UpdateRoomFilterMessageComposer(this._flatId, UpdateRoomFilterMessageComposer.REMOVE_BAD_WORD, r),
+      new UpdateRoomFilterMessageComposer(this._flatId, UpdateRoomFilterMessageComposer.REMOVE_BAD_WORD, caption),
     );
   }, "onRemoveWordClick");
-  refreshColorsAfterClick(e) {
-    for (let t = 0; t < this._badWords.length; t++) {
-      let r = e.getListItemAt(t);
+  refreshColorsAfterClick(itemListWindow) {
+    for (let i = 0; i < this._badWords.length; i++) {
+      let r = itemListWindow.getListItemAt(i);
       if (r != null) {
-        r.color = this.getBgColor(t, false);
+        r.color = this.getBgColor(i, false);
       }
     }
   }
   getListEntry(e) {
-    let t = this._navigator?.getXmlWindow("ros_badword");
-    if (t == null) return null;
-    let r = t.findChildByName("bg_region");
-    r?.addEventListener(WindowMouseEvent.CLICK, this.onBgMouseClick);
-    r?.addEventListener(WindowMouseEvent.OVER, this.onBgMouseOver);
-    r?.addEventListener(WindowMouseEvent.OUT, this.onBgMouseOut);
-    t.id = e;
-    return t;
+    let xmlWindow = this._navigator?.getXmlWindow("ros_badword");
+    if (xmlWindow == null) return null;
+    let childByName = xmlWindow.findChildByName("bg_region");
+    childByName?.addEventListener(WindowMouseEvent.CLICK, this.onBgMouseClick);
+    childByName?.addEventListener(WindowMouseEvent.OVER, this.onBgMouseOver);
+    childByName?.addEventListener(WindowMouseEvent.OUT, this.onBgMouseOut);
+    xmlWindow.id = e;
+    return xmlWindow;
   }
   getBgColor(e, t) {
     return e === this._selectedRow ? 4288329945 : t ? 4290173439 : e % 2 !== 0 ? 4294967295 : 4293519841;
   }
   onBgMouseClick = __name((e) => {
-    let t = e.target;
-    let r = t?.parent;
-    let a = t?.findParentByName("badwords_itemlist");
-    if (!(r == null || a == null)) {
-      this._selectedRow = r.id;
-      this.refreshColorsAfterClick(a);
+    let target = e.target;
+    let parent = target?.parent;
+    let parentByName = target?.findParentByName("badwords_itemlist");
+    if (!(parent == null || parentByName == null)) {
+      this._selectedRow = parent.id;
+      this.refreshColorsAfterClick(parentByName);
     }
   }, "onBgMouseClick");
   onBgMouseOver = __name((e) => {
-    let t = e.target?.parent;
-    if (t != null) {
-      t.color = this.getBgColor(-1, true);
+    let parent = e.target?.parent;
+    if (parent != null) {
+      parent.color = this.getBgColor(-1, true);
     }
   }, "onBgMouseOver");
   onBgMouseOut = __name((e) => {
-    let t = e.target?.parent;
-    if (t != null) {
-      t.color = this.getBgColor(t.id, false);
+    let parent = e.target?.parent;
+    if (parent != null) {
+      parent.color = this.getBgColor(parent.id, false);
     }
   }, "onBgMouseOut");
 };

@@ -2,17 +2,17 @@ var DecorateModeView = class extends AvatarContextInfoButtonView {
   static {
     __name(this, "DecorateModeView");
   }
-  constructor(e, t, r, a) {
-    super(e);
+  constructor(avatarInfoWidget, t, r, a) {
+    super(avatarInfoWidget);
     this._fadeAfterDelay = false;
     AvatarContextInfoButtonView.setup(this, t, r, a, RoomObjectTypeEnum.OBJECT_TYPE_USER);
   }
   updateWindow() {
-    let e = this.widget;
-    if (!(e?.assets == null || e.windowManager == null)) {
+    let widget = this.widget;
+    if (!(widget?.assets == null || widget.windowManager == null)) {
       if (this._window == null) {
-        let t = e.assets.getAssetByName("own_avatar_decorating")?.content ?? null;
-        this._window = t != null ? e.windowManager.buildFromXML(t, 0) : null;
+        let content = widget.assets.getAssetByName("own_avatar_decorating")?.content ?? null;
+        this._window = content != null ? widget.windowManager.buildFromXML(content, 0) : null;
         if (this._window == null) return;
         this._window.addEventListener(WindowMouseEvent.OVER, this.onMouseHoverEvent);
         this._window.addEventListener(WindowMouseEvent.OUT, this.onMouseHoverEvent);
@@ -37,9 +37,9 @@ var DecorateModeView = class extends AvatarContextInfoButtonView {
     }
     this._isMouseOver = false;
   }
-  set activeView(e) {
-    if (e != null) {
-      this._activeView = e;
+  set activeView(activeView) {
+    if (activeView != null) {
+      this._activeView = activeView;
     }
   }
   isVisible() {

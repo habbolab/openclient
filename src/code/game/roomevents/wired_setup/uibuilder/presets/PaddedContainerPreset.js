@@ -14,15 +14,15 @@ var PaddedContainerPreset = class extends WiredUIPreset {
   constructor(e, t, r) {
     super(e, t, r);
   }
-  setupPreset(e, t, r, a, s, o = null, d = false) {
-    this._left = t;
-    this._top = r;
-    this._right = a;
-    this._bottom = s;
-    this._stretchMode = d;
+  setupPreset(child, left, top, right, bottom, o = null, stretchMode = false) {
+    this._left = left;
+    this._top = top;
+    this._right = right;
+    this._bottom = bottom;
+    this._stretchMode = stretchMode;
     this._window = o ?? this._presetManager.createLayout("growing_container_view");
-    this._window.addChild(e.window);
-    this._child = e;
+    this._window.addChild(child.window);
+    this._child = child;
     this._child.window.x = this._left;
     this._child.window.y = this._top;
     this._child.window.addEventListener(WindowEvent.WINDOW_EVENT_RESIZED, this.onResizeListener);
@@ -44,15 +44,15 @@ var PaddedContainerPreset = class extends WiredUIPreset {
   get staticWidth() {
     return this._stretchMode ? this._child.window.width + this._left + this._right : -1;
   }
-  resizeToWidth(e) {
-    this._cachedWidth = e;
+  resizeToWidth(cachedWidth) {
+    this._cachedWidth = cachedWidth;
     this._ignoreListeners = true;
     if (this._stretchMode) {
-      e = this.staticWidth;
+      cachedWidth = this.staticWidth;
     }
-    super.resizeToWidth(e);
-    this._window.width = e;
-    this._child.resizeToWidth(e - this._left - this._right);
+    super.resizeToWidth(cachedWidth);
+    this._window.width = cachedWidth;
+    this._child.resizeToWidth(cachedWidth - this._left - this._right);
     this._window.height = this._child.window.height + this._top + this._bottom;
     this._ignoreListeners = false;
   }

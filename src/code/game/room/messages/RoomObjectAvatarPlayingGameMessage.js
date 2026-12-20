@@ -1,7 +1,7 @@
 var RoomObjectAvatarPlayingGameMessage = class extends RoomObjectUpdateStateMessage {
-  constructor(t = false) {
+  constructor(isPlayingGame = false) {
     super();
-    this._isPlayingGame = t;
+    this._isPlayingGame = isPlayingGame;
   }
   static {
     __name(this, "RoomObjectAvatarPlayingGameMessage");

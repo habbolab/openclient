@@ -18,24 +18,29 @@ var ReferenceVariable = class extends NewDefaultVariableType {
   }
   readVariableIdsFromForm() {
     if (this._listedVariableIds == null) return [WiredVariable.NO_VARIABLE_ID];
-    let e = this._variableDropdown.selectedId;
-    return e < 0 || e >= this._listedVariableIds.length ? [WiredVariable.NO_VARIABLE_ID] : [this._listedVariableIds[e]];
+    let selectedId = this._variableDropdown.selectedId;
+    return selectedId < 0 || selectedId >= this._listedVariableIds.length
+      ? [WiredVariable.NO_VARIABLE_ID]
+      : [this._listedVariableIds[selectedId]];
   }
   readIntParamsFromForm() {
     return [this._readOnlyCheckbox.get(0).selected ? 1 : 0];
   }
-  onEditStart(e) {
-    super.onEditStart(e);
-    let t = e.variableIds != null && e.variableIds.length > 0 ? e.variableIds[0] : WiredVariable.NO_VARIABLE_ID;
-    this._readOnlyCheckbox.get(0).selected = e.intParams[0] !== 0;
+  onEditStart(triggerable) {
+    super.onEditStart(triggerable);
+    let t =
+      triggerable.variableIds != null && triggerable.variableIds.length > 0
+        ? triggerable.variableIds[0]
+        : WiredVariable.NO_VARIABLE_ID;
+    this._readOnlyCheckbox.get(0).selected = triggerable.intParams[0] !== 0;
     this._formInitialized = false;
-    let r = e.wiredContext.referenceVariablesList;
-    this.initRooms(t, r);
+    let referenceVariablesList = triggerable.wiredContext.referenceVariablesList;
+    this.initRooms(t, referenceVariablesList);
     this.refreshVariables(t);
     this._latestSelectedVariable = this.findVariableById(t);
-    this.initialVariableName = e.stringParam;
+    this.initialVariableName = triggerable.stringParam;
     this._formInitialized = true;
-    this.setEditable(r != null);
+    this.setEditable(referenceVariablesList != null);
   }
   readStringParamFromForm() {
     return this._variableName.variableName;
@@ -43,19 +48,21 @@ var ReferenceVariable = class extends NewDefaultVariableType {
   get inputMode() {
     return NewDefaultVariableType.INPUTS_TYPE_UI_BUILDER;
   }
-  buildInputs(e, t, r) {
-    this._variableName = e.createVariableNameSection();
-    this._roomDropdown = e.createDropdown(
+  buildInputs(presetManager, wiredStyle, wiredUIBuilder) {
+    this._variableName = presetManager.createVariableNameSection();
+    this._roomDropdown = presetManager.createDropdown(
       new DropdownParam(this.l("variables.room_selection.tooltip"), null, this.onRoomSelected),
     );
-    let a = e.createSection(this.l("variables.room_selection"), this._roomDropdown);
-    this._variableDropdown = e.createDropdown(
+    let section = presetManager.createSection(this.l("variables.room_selection"), this._roomDropdown);
+    this._variableDropdown = presetManager.createDropdown(
       new DropdownParam(this.l("variables.variable_selection.tooltip"), null, this.onVariableDropdownSelected),
     );
-    let s = e.createSection(this.l("variables.variable_ref_selection"), this._variableDropdown);
-    this._readOnlyCheckbox = e.createCheckboxGroup([new CheckboxOptionParam(this.l("variables.settings.read_only"))]);
-    let o = e.createSection(this.l("variables.settings"), this._readOnlyCheckbox);
-    r.addElements(this._variableName, a, s, o);
+    let section2 = presetManager.createSection(this.l("variables.variable_ref_selection"), this._variableDropdown);
+    this._readOnlyCheckbox = presetManager.createCheckboxGroup([
+      new CheckboxOptionParam(this.l("variables.settings.read_only")),
+    ]);
+    let section3 = presetManager.createSection(this.l("variables.settings"), this._readOnlyCheckbox);
+    wiredUIBuilder.addElements(this._variableName, section, section2, section3);
   }
   setEditable(e) {
     this._variableName.disabled = !e;
@@ -63,18 +70,18 @@ var ReferenceVariable = class extends NewDefaultVariableType {
     this._variableDropdown.disabled = !e;
     this._readOnlyCheckbox.disabled = !e;
   }
-  initRooms(e, t) {
+  initRooms(e, sharedVariableList) {
     this._variablesByRoom = new Map();
     this._rooms = [];
     let r = null;
-    let a = new Map();
+    let map = new Map();
     this._selectedRoomId = -1;
-    if (t != null) {
-      for (let o of t.sharedVariables) {
-        let d = a.get(o.roomId) ?? null;
+    if (sharedVariableList != null) {
+      for (let o of sharedVariableList.sharedVariables) {
+        let d = map.get(o.roomId) ?? null;
         if (d == null) {
           d = { id: o.roomId, name: o.roomName };
-          a.set(o.roomId, d);
+          map.set(o.roomId, d);
           this._rooms.push(d);
         }
         if (!this._variablesByRoom.has(o.roomId)) {
@@ -132,15 +139,15 @@ var ReferenceVariable = class extends NewDefaultVariableType {
         : null;
     this.onVariableSelected(r);
   }, "applyVariableSelection");
-  onVariableSelected(e) {
+  onVariableSelected(latestSelectedVariable) {
     if (
       this._variableName.variableName.length === 0 ||
       (this._latestSelectedVariable != null &&
         this._latestSelectedVariable.variableName === this._variableName.variableName)
     ) {
-      this._variableName.variableName = e == null ? "" : e.variableName;
+      this._variableName.variableName = latestSelectedVariable == null ? "" : latestSelectedVariable.variableName;
     }
-    this._latestSelectedVariable = e;
+    this._latestSelectedVariable = latestSelectedVariable;
   }
   onRoomSelected = __name((...e) => {
     this.applyRoomSelection(e[0] ?? null);

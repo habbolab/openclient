@@ -10,8 +10,8 @@ var UiHelpBubbleWidgetHandler = class {
   get type() {
     return RoomWidgetEnum.UI_HELP_BUBBLE;
   }
-  set container(e) {
-    this._container = e;
+  set container(container) {
+    this._container = container;
   }
   dispose() {
     this._disposed = true;
@@ -20,9 +20,9 @@ var UiHelpBubbleWidgetHandler = class {
   getWidgetMessages() {
     return [RoomWidgetScriptProceedMessage.ANSWER];
   }
-  processWidgetMessage(e) {
-    if ((e instanceof RoomWidgetScriptProceedMessage ? e : null) == null) return null;
-    switch (e.type) {
+  processWidgetMessage(roomWidgetMessage) {
+    if ((roomWidgetMessage instanceof RoomWidgetScriptProceedMessage ? roomWidgetMessage : null) == null) return null;
+    switch (roomWidgetMessage.type) {
       case RoomWidgetScriptProceedMessage.ANSWER:
         this._container?.roomSession?.sendScriptProceed();
         break;
@@ -32,6 +32,6 @@ var UiHelpBubbleWidgetHandler = class {
   getProcessedEvents() {
     return [];
   }
-  processEvent(e) {}
+  processEvent(event) {}
   update() {}
 };

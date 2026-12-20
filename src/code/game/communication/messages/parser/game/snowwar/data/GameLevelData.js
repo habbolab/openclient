@@ -6,8 +6,8 @@ var GameLevelData = class {
   _height = 0;
   _heightMap = "";
   _fuseObjects = [];
-  constructor(e) {
-    this.parse(e);
+  constructor(wrapper) {
+    this.parse(wrapper);
   }
   get width() {
     return this._width;
@@ -21,16 +21,16 @@ var GameLevelData = class {
   get fuseObjects() {
     return this._fuseObjects;
   }
-  parse(e) {
-    this._width = e.readInteger();
-    this._height = e.readInteger();
-    this._heightMap = e.readString();
-    let t = e.readInteger();
+  parse(wrapper) {
+    this._width = wrapper.readInteger();
+    this._height = wrapper.readInteger();
+    this._heightMap = wrapper.readString();
+    let count = wrapper.readInteger();
     this._fuseObjects = [];
-    for (let r = 0; r < t; r++) {
-      let a = new FuseObjectData();
-      a.parse(e);
-      this._fuseObjects.push(a);
+    for (let i = 0; i < count; i++) {
+      let fuseObjectData = new FuseObjectData();
+      fuseObjectData.parse(wrapper);
+      this._fuseObjects.push(fuseObjectData);
     }
   }
 };

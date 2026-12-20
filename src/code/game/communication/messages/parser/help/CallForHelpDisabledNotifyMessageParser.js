@@ -6,8 +6,8 @@ var CallForHelpDisabledNotifyMessageParser = class {
   flush() {
     return false;
   }
-  parse(e) {
-    this._infoUrl = e.readString();
+  parse(wrapper) {
+    this._infoUrl = wrapper.readString();
     return true;
   }
   get infoUrl() {

@@ -1,19 +1,19 @@
 var ChatHistoryScrollBar = class {
-  constructor(e, t) {
-    this._scrollView = e;
-    let r = t.assets?.getAssetByName("scrollbar_thumb")?.content;
-    let a = t.assets?.getAssetByName("scrollbar_back")?.content;
+  constructor(scrollView, freeFlowChat) {
+    this._scrollView = scrollView;
+    let content = freeFlowChat.assets?.getAssetByName("scrollbar_thumb")?.content;
+    let content2 = freeFlowChat.assets?.getAssetByName("scrollbar_back")?.content;
     this._thumbSprite = create9SliceSprite(
       new FlashRectangle(2, 2, 1, 1),
-      r ?? new BitmapData(5, 5, true, 4294967295),
-      r == null,
+      content ?? new BitmapData(5, 5, true, 4294967295),
+      content == null,
     );
     this._thumbSprite.x = 2;
     this._thumbSprite.y = 2;
     this._background = create9SliceSprite(
       new FlashRectangle(2, 2, 5, 5),
-      a ?? new BitmapData(9, 9, true, 4283782485),
-      a == null,
+      content2 ?? new BitmapData(9, 9, true, 4283782485),
+      content2 == null,
     );
     this._displayObject = new FlashSprite();
     this._displayObject.addChild(this._background);

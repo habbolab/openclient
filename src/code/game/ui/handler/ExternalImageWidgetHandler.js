@@ -5,36 +5,39 @@ var ExternalImageWidgetHandler = class {
   _disposed = false;
   _container = null;
   _widget = null;
-  set container(e) {
-    this._container = e;
+  set container(container) {
+    this._container = container;
   }
   get container() {
     return this._container;
   }
-  set widget(e) {
-    this._widget = e;
+  set widget(widget) {
+    this._widget = widget;
   }
   getWidgetMessages() {
     return [];
   }
-  processWidgetMessage(e) {
+  processWidgetMessage(roomWidgetMessage) {
     return null;
   }
   getProcessedEvents() {
     return [RoomEngineUseProductEvent.USE_PRODUCT_FROM_INVENTORY];
   }
-  processEvent(e) {
+  processEvent(event) {
     if (this._container?.roomEngine == null) return;
-    if (e instanceof RoomEngineUseProductEvent && e.type === RoomEngineUseProductEvent.USE_PRODUCT_FROM_INVENTORY) {
-      this._widget?.showWithFurniID(e.objectId);
+    if (
+      event instanceof RoomEngineUseProductEvent &&
+      event.type === RoomEngineUseProductEvent.USE_PRODUCT_FROM_INVENTORY
+    ) {
+      this._widget?.showWithFurniID(event.objectId);
     }
-    let t = e;
+    let t = event;
     if (t == null) return;
-    let r = this._container.roomEngine.getRoomObject(t.roomId, t.objectId, t.category);
-    switch (e.type) {
+    let roomObject = this._container.roomEngine.getRoomObject(t.roomId, t.objectId, t.category);
+    switch (event.type) {
       case RoomEngineToWidgetEvent.REQUEST_OPEN_WIDGET:
-        if (r != null) {
-          this._widget?.showWithRoomObject(r);
+        if (roomObject != null) {
+          this._widget?.showWithRoomObject(roomObject);
         }
         break;
       case RoomEngineToWidgetEvent.REQUEST_CLOSE_WIDGET:
@@ -51,8 +54,8 @@ var ExternalImageWidgetHandler = class {
   hasRightsToRemove() {
     return (this._container?.roomSession?.roomControllerLevel ?? 0) >= RoomControllerLevelEnum.ROOM_OWNER;
   }
-  sendMessage(e) {
-    this._container?.connection?.send(e);
+  sendMessage(messageComposer) {
+    this._container?.connection?.send(messageComposer);
   }
   update() {}
   dispose() {

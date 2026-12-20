@@ -1,8 +1,8 @@
 var ErrorDataTableObject = class ErrorDataTableObject {
-  constructor(e, t, r) {
-    this._monitorTab = e;
-    this._data = t;
-    this._localization = r;
+  constructor(monitorTab, data, localization) {
+    this._monitorTab = monitorTab;
+    this._data = data;
+    this._localization = localization;
   }
   static {
     __name(this, "ErrorDataTableObject");
@@ -14,19 +14,19 @@ var ErrorDataTableObject = class ErrorDataTableObject {
     return String(this._data.errorId);
   }
   isPropertyUpdated(e, t) {
-    let r = t.data;
+    let data = t.data;
     switch (e) {
       case WiredMenuMonitorTab.LOG_COLUMN_QUANTITY:
-        return this._data.throwCount !== r.throwCount;
+        return this._data.throwCount !== data.throwCount;
       case WiredMenuMonitorTab.LOG_COLUMN_LATEST:
-        return this._data.msSinceLastOccurrence !== r.msSinceLastOccurrence;
+        return this._data.msSinceLastOccurrence !== data.msSinceLastOccurrence;
       default:
         return false;
     }
   }
   isUpdated(e) {
-    let t = e.data;
-    return this._data.msSinceLastOccurrence !== t.msSinceLastOccurrence || this._data.throwCount !== t.throwCount;
+    let data = e.data;
+    return this._data.msSinceLastOccurrence !== data.msSinceLastOccurrence || this._data.throwCount !== data.throwCount;
   }
   getTableCell(e) {
     switch (e) {
@@ -62,14 +62,14 @@ var ErrorDataTableObject = class ErrorDataTableObject {
     return ErrorDataTableObject.convertTimestamp(e);
   }
   static convertTimestamp(e) {
-    let t = new Date(e);
-    let r = t.getFullYear();
-    let a = t.getMonth() + 1;
-    let s = t.getDate();
-    let o = t.getHours();
-    let d = t.getMinutes();
-    let c = t.getSeconds();
-    return `${r}-${ErrorDataTableObject.addLeadingZero(a)}-${ErrorDataTableObject.addLeadingZero(s)} ${ErrorDataTableObject.addLeadingZero(o)}:${ErrorDataTableObject.addLeadingZero(d)}:${ErrorDataTableObject.addLeadingZero(c)}`;
+    let date = new Date(e);
+    let fullYear = date.getFullYear();
+    let a = date.getMonth() + 1;
+    let date2 = date.getDate();
+    let hours = date.getHours();
+    let minutes = date.getMinutes();
+    let seconds = date.getSeconds();
+    return `${fullYear}-${ErrorDataTableObject.addLeadingZero(a)}-${ErrorDataTableObject.addLeadingZero(date2)} ${ErrorDataTableObject.addLeadingZero(hours)}:${ErrorDataTableObject.addLeadingZero(minutes)}:${ErrorDataTableObject.addLeadingZero(seconds)}`;
   }
   static addLeadingZero(e) {
     return e < 10 ? `0${e}` : String(e);

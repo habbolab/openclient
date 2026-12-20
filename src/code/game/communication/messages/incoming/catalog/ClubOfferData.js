@@ -15,20 +15,20 @@ var ClubOfferData = class {
   month;
   day;
   isGiftable;
-  constructor(e) {
-    this.offerId = e.readInteger();
-    this.productCode = e.readString();
-    e.readBoolean();
-    this.priceCredits = e.readInteger();
-    this.priceActivityPoints = e.readInteger();
-    this.priceActivityPointType = e.readInteger();
-    this.vip = e.readBoolean();
-    this.months = e.readInteger();
-    this.extraDays = e.readInteger();
-    this.isGiftable = e.readBoolean();
-    this.daysLeftAfterPurchase = e.readInteger();
-    this.year = e.readInteger();
-    this.month = e.readInteger();
-    this.day = e.readInteger();
+  constructor(wrapper) {
+    this.offerId = wrapper.readInteger();
+    this.productCode = wrapper.readString();
+    wrapper.readBoolean();
+    this.priceCredits = wrapper.readInteger();
+    this.priceActivityPoints = wrapper.readInteger();
+    this.priceActivityPointType = wrapper.readInteger();
+    this.vip = wrapper.readBoolean();
+    this.months = wrapper.readInteger();
+    this.extraDays = wrapper.readInteger();
+    this.isGiftable = wrapper.readBoolean();
+    this.daysLeftAfterPurchase = wrapper.readInteger();
+    this.year = wrapper.readInteger();
+    this.month = wrapper.readInteger();
+    this.day = wrapper.readInteger();
   }
 };

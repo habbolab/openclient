@@ -13,20 +13,20 @@ var UserUpdateMessageParser = class {
   getUserUpdateData(e) {
     return e < 0 || e >= this.userUpdateCount ? null : (this._users[e] ?? null);
   }
-  parse(e) {
-    if (!e) return false;
-    let t = e.readInteger();
-    for (let r = 0; r < t; r++) {
-      let a = e.readInteger();
-      let s = e.readInteger();
-      let o = e.readInteger();
-      let d = Number(e.readString());
+  parse(wrapper) {
+    if (!wrapper) return false;
+    let count = wrapper.readInteger();
+    for (let i = 0; i < count; i++) {
+      let a = wrapper.readInteger();
+      let s = wrapper.readInteger();
+      let o = wrapper.readInteger();
+      let d = Number(wrapper.readString());
       let c = 0;
-      let f = e.readInteger();
-      let l = e.readInteger();
-      let b = e.readInteger();
-      let _ = e.readString();
-      let u = e.readInteger();
+      let f = wrapper.readInteger();
+      let l = wrapper.readInteger();
+      let b = wrapper.readInteger();
+      let _ = wrapper.readString();
+      let u = wrapper.readInteger();
       let p = false;
       let m = (f % 8) * 45;
       let v = (l % 8) * 45;

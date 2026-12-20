@@ -3,8 +3,8 @@ var WiredUpdateContractMessageComposer = class {
     __name(this, "WiredUpdateContractMessageComposer");
   }
   _data = [];
-  constructor(e) {
-    this._data = e;
+  constructor(data) {
+    this._data = data;
   }
   get disposed() {
     return false;

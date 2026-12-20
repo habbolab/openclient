@@ -1,14 +1,23 @@
 var RoomObjectFurnitureRegionUpdateMessage = class extends RoomObjectUpdateMessage {
-  constructor(t, r = null, a = 0, s = 0, o = 0, d = 0, c = null, f = null) {
+  constructor(
+    title,
+    description = null,
+    xOffset = 0,
+    yOffset = 0,
+    minWidth = 0,
+    minHeight = 0,
+    color = null,
+    areas = null,
+  ) {
     super(null, null);
-    this._title = t;
-    this._description = r;
-    this._xOffset = a;
-    this._yOffset = s;
-    this._minWidth = o;
-    this._minHeight = d;
-    this._color = c;
-    this._areas = f;
+    this._title = title;
+    this._description = description;
+    this._xOffset = xOffset;
+    this._yOffset = yOffset;
+    this._minWidth = minWidth;
+    this._minHeight = minHeight;
+    this._color = color;
+    this._areas = areas;
     this._xOffset |= 0;
     this._yOffset |= 0;
     this._minWidth |= 0;

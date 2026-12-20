@@ -1,26 +1,26 @@
 function createSpriteDisplayObject(i = true) {
-  let e = new Sprite(Texture.EMPTY);
-  let t = new DisplayObject(e);
-  e.roundPixels = i;
-  t.mouseEnabled = false;
-  t.visible = false;
-  return t;
+  let sprite = new Sprite(Texture.EMPTY);
+  let displayObject = new DisplayObject(sprite);
+  sprite.roundPixels = i;
+  displayObject.mouseEnabled = false;
+  displayObject.visible = false;
+  return displayObject;
 }
 __name(createSpriteDisplayObject, "createSpriteDisplayObject");
 function setDisplayObjectTexture(i, e) {
-  let t = i.getPixiContainer();
-  t.texture = e ?? Texture.EMPTY;
-  applyNearestScaleMode(t.texture);
+  let pixiContainer = i.getPixiContainer();
+  pixiContainer.texture = e ?? Texture.EMPTY;
+  applyNearestScaleMode(pixiContainer.texture);
 }
 __name(setDisplayObjectTexture, "setDisplayObjectTexture");
-function renderDisplayObject(i, e, t = true, r) {
-  let a = getApplicationRenderer();
-  return a == null
+function renderDisplayObject(i, target, clear = true, r) {
+  let applicationRenderer = getApplicationRenderer();
+  return applicationRenderer == null
     ? false
-    : (a.render({
+    : (applicationRenderer.render({
         container: i.getPixiContainer(),
-        target: e,
-        clear: t,
+        target,
+        clear,
         ...(r == null ? {} : { transform: new Matrix(r.a, r.b, r.c, r.d, r.tx, r.ty) }),
       }),
       true);

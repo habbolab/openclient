@@ -1,9 +1,9 @@
 var NowPlayingEvent = class extends FlashEvent {
-  constructor(t, r, a, s, o = false, d = false) {
+  constructor(t, priority, a, position, o = false, d = false) {
     super(t, o, d);
-    this._priority = r;
+    this._priority = priority;
     this._id = a;
-    this._position = s;
+    this._position = position;
   }
   static {
     __name(this, "NowPlayingEvent");

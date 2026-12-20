@@ -1,10 +1,10 @@
 var DropdownParam = class {
-  constructor(e, t = null, r = null, a = "", s = -1) {
-    this._caption = e;
-    this._options = t;
-    this._onChangeCallback = r;
-    this._showMoreLocalization = a;
-    this._staticWidth = s;
+  constructor(caption, options = null, onChangeCallback = null, showMoreLocalization = "", staticWidth = -1) {
+    this._caption = caption;
+    this._options = options;
+    this._onChangeCallback = onChangeCallback;
+    this._showMoreLocalization = showMoreLocalization;
+    this._staticWidth = staticWidth;
   }
   static {
     __name(this, "DropdownParam");

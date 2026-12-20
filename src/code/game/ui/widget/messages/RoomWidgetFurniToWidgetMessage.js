@@ -1,9 +1,9 @@
 var RoomWidgetFurniToWidgetMessage = class extends RoomWidgetMessage {
-  constructor(t, r, a, s) {
+  constructor(t, r, category, roomId) {
     super(t);
     this.id = r;
-    this.category = a;
-    this.roomId = s;
+    this.category = category;
+    this.roomId = roomId;
   }
   static {
     __name(this, "RoomWidgetFurniToWidgetMessage");

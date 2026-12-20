@@ -2,22 +2,22 @@ function init() {
   for (let i = 0; i < 16; i++) {
     let e = [];
     rotationCayley.push(e);
-    for (let t = 0; t < 16; t++) {
-      let r = signum(groupD8Ux[i] * groupD8Ux[t] + groupD8Vx[i] * groupD8Uy[t]);
-      let a = signum(groupD8Uy[i] * groupD8Ux[t] + groupD8Vy[i] * groupD8Uy[t]);
-      let s = signum(groupD8Ux[i] * groupD8Vx[t] + groupD8Vx[i] * groupD8Vy[t]);
-      let o = signum(groupD8Uy[i] * groupD8Vx[t] + groupD8Vy[i] * groupD8Vy[t]);
-      for (let d = 0; d < 16; d++)
-        if (groupD8Ux[d] === r && groupD8Uy[d] === a && groupD8Vx[d] === s && groupD8Vy[d] === o) {
-          e.push(d);
+    for (let j = 0; j < 16; j++) {
+      let r = signum(groupD8Ux[i] * groupD8Ux[j] + groupD8Vx[i] * groupD8Uy[j]);
+      let a = signum(groupD8Uy[i] * groupD8Ux[j] + groupD8Vy[i] * groupD8Uy[j]);
+      let s = signum(groupD8Ux[i] * groupD8Vx[j] + groupD8Vx[i] * groupD8Vy[j]);
+      let o = signum(groupD8Uy[i] * groupD8Vx[j] + groupD8Vy[i] * groupD8Vy[j]);
+      for (let k = 0; k < 16; k++)
+        if (groupD8Ux[k] === r && groupD8Uy[k] === a && groupD8Vx[k] === s && groupD8Vy[k] === o) {
+          e.push(k);
           break;
         }
     }
   }
   for (let i = 0; i < 16; i++) {
-    let e = new Matrix();
-    e.set(groupD8Ux[i], groupD8Uy[i], groupD8Vx[i], groupD8Vy[i], 0, 0);
-    rotationMatrices.push(e);
+    let matrix = new Matrix();
+    matrix.set(groupD8Ux[i], groupD8Uy[i], groupD8Vx[i], groupD8Vy[i], 0, 0);
+    rotationMatrices.push(matrix);
   }
 }
 var groupD8Ux;

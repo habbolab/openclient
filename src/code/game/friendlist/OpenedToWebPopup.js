@@ -5,8 +5,8 @@ var OpenedToWebPopup = class {
   _friendList;
   _alertWindow = null;
   _timer = null;
-  constructor(e) {
-    this._friendList = e;
+  constructor(friendList) {
+    this._friendList = friendList;
   }
   show(e, t) {
     if (this._alertWindow != null) {
@@ -20,14 +20,14 @@ var OpenedToWebPopup = class {
     this._alertWindow.x = e;
     this._alertWindow.y = t;
   }
-  close(e) {
+  close(event) {
     this._alertWindow?.destroy();
     this._alertWindow = null;
   }
   getOpenedToWebAlert() {
-    let e = this._friendList.getXmlWindow("opened_to_web_popup");
-    if (e == null) throw new Error("Missing opened_to_web_popup xml window.");
-    this._friendList.refreshButton(e, "opened_to_web", true, null, 0);
-    return e;
+    let xmlWindow = this._friendList.getXmlWindow("opened_to_web_popup");
+    if (xmlWindow == null) throw new Error("Missing opened_to_web_popup xml window.");
+    this._friendList.refreshButton(xmlWindow, "opened_to_web", true, null, 0);
+    return xmlWindow;
   }
 };

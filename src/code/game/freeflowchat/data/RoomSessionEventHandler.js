@@ -1,6 +1,6 @@
 var RoomSessionEventHandler = class {
-  constructor(e) {
-    this._component = e;
+  constructor(component) {
+    this._component = component;
     this._component?.roomSessionManager?.events.addEventListener?.(RoomSessionEvent.CREATED, this.onRoomSessionCreated);
     this._component?.roomSessionManager?.events.addEventListener?.(RoomSessionEvent.ENDED, this.onRoomSessionEnded);
   }

@@ -26,13 +26,13 @@ var GetForumsListMessageParser = class {
     this._forums = null;
     return true;
   }
-  parse(e) {
-    this._listCode = e.readInteger();
-    this._totalAmount = e.readInteger();
-    this._startIndex = e.readInteger();
-    this._amount = e.readInteger();
+  parse(wrapper) {
+    this._listCode = wrapper.readInteger();
+    this._totalAmount = wrapper.readInteger();
+    this._startIndex = wrapper.readInteger();
+    this._amount = wrapper.readInteger();
     this._forums = [];
-    for (let t = 0; t < this.amount; t++) this._forums.push(ForumData.readFromMessage(e));
+    for (let i = 0; i < this.amount; i++) this._forums.push(ForumData.readFromMessage(wrapper));
     return true;
   }
 };

@@ -25,9 +25,9 @@ var RoomPropertyMessageParser = class {
     this._animatedLandscapeType = null;
     return true;
   }
-  parse(e) {
-    let t = e.readString();
-    let r = e.readString();
+  parse(wrapper) {
+    let t = wrapper.readString();
+    let r = wrapper.readString();
     switch (t) {
       case "floor":
         this._floorType = r;

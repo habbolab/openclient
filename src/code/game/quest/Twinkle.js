@@ -1,7 +1,7 @@
 var Twinkle = class Twinkle {
-  constructor(e, t) {
-    this._twinkleImages = e;
-    this._startDelayInMsecs = t;
+  constructor(twinkleImages, startDelayInMsecs) {
+    this._twinkleImages = twinkleImages;
+    this._startDelayInMsecs = startDelayInMsecs;
   }
   static {
     __name(this, "Twinkle");
@@ -32,8 +32,8 @@ var Twinkle = class Twinkle {
     return this.getFrame(e) === Twinkle.FRAME_FINISHED;
   }
   getBitmap(e) {
-    let t = this.getFrame(e);
-    return t >= 0 ? (this._twinkleImages?.getImage(Twinkle.FRAME_SEQUENCE[t]) ?? null) : null;
+    let frame = this.getFrame(e);
+    return frame >= 0 ? (this._twinkleImages?.getImage(Twinkle.FRAME_SEQUENCE[frame]) ?? null) : null;
   }
   getFrame(e) {
     let t = e - this._startDelayInMsecs;

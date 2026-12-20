@@ -8,13 +8,13 @@ var WiredVariableStorageParameter = class {
   _lastUpdateTimeStr;
   _value;
   _variableId;
-  constructor(e, t = false) {
-    this._variableId = t ? e.readString() : null;
-    this._value = e.readInteger();
-    this._creationTime = e.readLong();
-    this._creationTimeStr = e.readString();
-    this._lastUpdateTime = e.readLong();
-    this._lastUpdateTimeStr = e.readString();
+  constructor(wrapper, t = false) {
+    this._variableId = t ? wrapper.readString() : null;
+    this._value = wrapper.readInteger();
+    this._creationTime = wrapper.readLong();
+    this._creationTimeStr = wrapper.readString();
+    this._lastUpdateTime = wrapper.readLong();
+    this._lastUpdateTimeStr = wrapper.readString();
   }
   get variableId() {
     return this._variableId;

@@ -1,6 +1,6 @@
 var NameChangeView = class NameChangeView {
-  constructor(e) {
-    this._controller = e;
+  constructor(controller) {
+    this._controller = controller;
   }
   static {
     __name(this, "NameChangeView");
@@ -21,8 +21,8 @@ var NameChangeView = class NameChangeView {
   get id() {
     return NameChangeController.NAME_CHANGE;
   }
-  set checkedName(e) {
-    this._checkedName = e;
+  set checkedName(checkedName) {
+    this._checkedName = checkedName;
     if (this._pendingName === this._checkedName) {
       this.showConfirmationView();
       return;
@@ -54,13 +54,13 @@ var NameChangeView = class NameChangeView {
     this.showView(this._mainView);
   }
   setNormalView() {
-    let e = this._window?.findChildByName("info_text");
-    if (e != null) {
-      e.text = this._controller?.localization?.getLocalization("help.tutorial.name.info") ?? "";
+    let childByName = this._window?.findChildByName("info_text");
+    if (childByName != null) {
+      childByName.text = this._controller?.localization?.getLocalization("help.tutorial.name.info") ?? "";
     }
-    let t = this._window?.findChildByName("suggestions");
-    if (t != null) {
-      t.visible = false;
+    let childByName2 = this._window?.findChildByName("suggestions");
+    if (childByName2 != null) {
+      childByName2.visible = false;
     }
   }
   setNameAvailableView() {
@@ -69,17 +69,17 @@ var NameChangeView = class NameChangeView {
     if (this._checkedName != null) {
       this._controller?.localization?.registerParameter("help.tutorial.name.available", "name", this._checkedName);
     }
-    let e = this._window.findChildByName("info_text");
-    if (e != null) {
-      e.text = this._controller?.localization?.getLocalization("help.tutorial.name.available") ?? "";
+    let childByName = this._window.findChildByName("info_text");
+    if (childByName != null) {
+      childByName.text = this._controller?.localization?.getLocalization("help.tutorial.name.available") ?? "";
     }
-    let t = this._window.findChildByName("input");
-    if (t != null && this._checkedName != null) {
-      t.text = this._checkedName;
+    let childByName2 = this._window.findChildByName("input");
+    if (childByName2 != null && this._checkedName != null) {
+      childByName2.text = this._checkedName;
     }
-    let r = this._window.findChildByName("suggestions");
-    if (r != null) {
-      r.visible = false;
+    let childByName3 = this._window.findChildByName("suggestions");
+    if (childByName3 != null) {
+      childByName3.visible = false;
     }
   }
   setNameNotAvailableView(e, t, r) {
@@ -90,45 +90,47 @@ var NameChangeView = class NameChangeView {
     this._pendingName = null;
     this._checkedName = null;
     if (this._window == null) return;
-    let a = this._window.findChildByName("info_text");
-    if (a != null)
+    let childByName = this._window.findChildByName("info_text");
+    if (childByName != null)
       switch (e) {
         case ChangeUserNameResultMessageEvent.ERROR_NAME_IN_USE:
           this._controller?.localization?.registerParameter("help.tutorial.name.taken", "name", t);
-          a.text = this._controller?.localization?.getLocalization("help.tutorial.name.taken") ?? "";
+          childByName.text = this._controller?.localization?.getLocalization("help.tutorial.name.taken") ?? "";
           break;
         case ChangeUserNameResultMessageEvent.ERROR_NAME_NOT_VALID:
           this._controller?.localization?.registerParameter("help.tutorial.name.invalid", "name", t);
-          a.text = this._controller?.localization?.getLocalization("help.tutorial.name.invalid") ?? "";
+          childByName.text = this._controller?.localization?.getLocalization("help.tutorial.name.invalid") ?? "";
           break;
         case ChangeUserNameResultMessageEvent.ERROR_NAME_TOO_LONG:
-          a.text = this._controller?.localization?.getLocalization("help.tutorial.name.long") ?? "";
+          childByName.text = this._controller?.localization?.getLocalization("help.tutorial.name.long") ?? "";
           break;
         case ChangeUserNameResultMessageEvent.ERROR_NAME_TOO_SHORT:
-          a.text = this._controller?.localization?.getLocalization("help.tutorial.name.short") ?? "";
+          childByName.text = this._controller?.localization?.getLocalization("help.tutorial.name.short") ?? "";
           break;
         case ChangeUserNameResultMessageEvent.ERROR_NAME_CHANGE_NOT_ALLOWED:
-          a.text = this._controller?.localization?.getLocalization("help.tutorial.name.change_not_allowed") ?? "";
+          childByName.text =
+            this._controller?.localization?.getLocalization("help.tutorial.name.change_not_allowed") ?? "";
           break;
         case ChangeUserNameResultMessageEvent.ERROR_MERGE_HOTEL_DOWN:
-          a.text = this._controller?.localization?.getLocalization("help.tutorial.name.merge_hotel_down") ?? "";
+          childByName.text =
+            this._controller?.localization?.getLocalization("help.tutorial.name.merge_hotel_down") ?? "";
           break;
       }
-    let s = this._window.findChildByName("suggestions");
-    if (s != null) {
+    let childByName2 = this._window.findChildByName("suggestions");
+    if (childByName2 != null) {
       if (
         e === ChangeUserNameResultMessageEvent.ERROR_MERGE_HOTEL_DOWN ||
         e === ChangeUserNameResultMessageEvent.ERROR_NAME_CHANGE_NOT_ALLOWED
       ) {
-        s.visible = false;
+        childByName2.visible = false;
         return;
       }
-      s.visible = true;
+      childByName2.visible = true;
       this._nameSuggestionListRenderer?.dispose();
       this._nameSuggestionListRenderer = new NameSuggestionListRenderer(this._controller);
-      this._nameSuggestionListRenderer.render(r ?? [], s);
-      for (let o = 0; o < s.numChildren; o += 1) {
-        let d = s.getChildAt(o);
+      this._nameSuggestionListRenderer.render(r ?? [], childByName2);
+      for (let i = 0; i < childByName2.numChildren; i += 1) {
+        let d = childByName2.getChildAt(i);
         if (d != null) {
           d.color = NameChangeView.NAME_SUGGESTION_BG_COLOR;
           d.addEventListener(WindowMouseEvent.CLICK, this.nameSelected);
@@ -143,9 +145,10 @@ var NameChangeView = class NameChangeView {
       this._window.findChildByName("select_name_button")?.disable();
       this._window.findChildByName("check_name_button")?.disable();
       this._window.findChildByName("input")?.disable();
-      let e = this._window.findChildByName("info_text");
-      if (e != null) {
-        e.caption = this._controller?.localization?.getLocalization("help.tutorial.name.wait_while_checking") ?? "";
+      let childByName = this._window.findChildByName("info_text");
+      if (childByName != null) {
+        childByName.caption =
+          this._controller?.localization?.getLocalization("help.tutorial.name.wait_while_checking") ?? "";
       }
     }
     this._nameCheckPending = true;
@@ -168,12 +171,12 @@ var NameChangeView = class NameChangeView {
     this._window?.dispose();
     this._window = null;
   }
-  showView(e) {
+  showView(currentView) {
     this._nameCheckPending = false;
     if (this._currentView != null) {
       this._currentView.visible = false;
     }
-    this._currentView = e;
+    this._currentView = currentView;
     if (this._currentView != null) {
       this._currentView.visible = true;
     }
@@ -203,9 +206,9 @@ var NameChangeView = class NameChangeView {
       this._window.content?.addChild(this._confirmationView);
     }
     this._window.caption = this._controller?.localization?.getLocalization("tutorial.name_change.title.confirm") ?? "";
-    let e = this._confirmationView.findChildByName("final_name");
-    if (e != null) {
-      e.text = this._checkedName ?? "";
+    let childByName = this._confirmationView.findChildByName("final_name");
+    if (childByName != null) {
+      childByName.text = this._checkedName ?? "";
     }
     this.showView(this._confirmationView);
     if (ExternalInterface.available) {
@@ -214,24 +217,24 @@ var NameChangeView = class NameChangeView {
   }
   nameSelected = __name((e) => {
     this.nameCheckWaitEnd(true);
-    let t = e.target;
-    if (t == null) return;
+    let target = e.target;
+    if (target == null) return;
     this.setNormalView();
-    let r = this._window?.findChildByName("input");
-    if (r != null) {
-      r.text = t.text;
+    let childByName = this._window?.findChildByName("input");
+    if (childByName != null) {
+      childByName.text = target.text;
     }
   }, "nameSelected");
   nameOver = __name((e) => {
-    let t = e.target;
-    if (t != null) {
-      t.color = NameChangeView.NAME_SUGGESTION_BG_COLOR_OVER;
+    let target = e.target;
+    if (target != null) {
+      target.color = NameChangeView.NAME_SUGGESTION_BG_COLOR_OVER;
     }
   }, "nameOver");
   nameOut = __name((e) => {
-    let t = e.target;
-    if (t != null) {
-      t.color = NameChangeView.NAME_SUGGESTION_BG_COLOR;
+    let target = e.target;
+    if (target != null) {
+      target.color = NameChangeView.NAME_SUGGESTION_BG_COLOR;
     }
   }, "nameOut");
   windowEventHandler = __name((e, t) => {
@@ -259,11 +262,11 @@ var NameChangeView = class NameChangeView {
           this.nameCheckWaitBegin();
           break;
         case "select_name_button": {
-          let r = this.getName();
-          if (r.length < 1) return;
-          if (this._checkedName !== r) {
-            this._pendingName = r;
-            this._controller?.checkName(r);
+          let name = this.getName();
+          if (name.length < 1) return;
+          if (this._checkedName !== name) {
+            this._pendingName = name;
+            this._controller?.checkName(name);
             this.nameCheckWaitBegin();
           } else {
             this.showConfirmationView();

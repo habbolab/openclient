@@ -7,8 +7,8 @@ var WiredVariablesForObjectMessageParser = class {
     this._data = null;
     return true;
   }
-  parse(e) {
-    this._data = new WiredObjectInspectionData(e);
+  parse(wrapper) {
+    this._data = new WiredObjectInspectionData(wrapper);
     return true;
   }
   get data() {

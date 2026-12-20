@@ -1,8 +1,8 @@
 var GuideHelpAnimationData = class {
-  constructor(e, t, r) {
-    this.window = e;
-    this.asset = t;
-    this.frameCount = r;
+  constructor(window, asset, frameCount) {
+    this.window = window;
+    this.asset = asset;
+    this.frameCount = frameCount;
   }
   static {
     __name(this, "AnimationData");

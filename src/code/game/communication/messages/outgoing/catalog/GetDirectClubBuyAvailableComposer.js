@@ -3,8 +3,8 @@ var GetDirectClubBuyAvailableComposer = class {
     __name(this, "GetDirectClubBuyAvailableComposer");
   }
   _days;
-  constructor(e) {
-    this._days = e;
+  constructor(days) {
+    this._days = days;
   }
   getMessageArray() {
     return [this._days];

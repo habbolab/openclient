@@ -1,6 +1,6 @@
 var CategoriesTabPageDecorator = class {
-  constructor(e) {
-    this._navigator = e;
+  constructor(navigator) {
+    this._navigator = navigator;
   }
   static {
     __name(this, "CategoriesTabPageDecorator");

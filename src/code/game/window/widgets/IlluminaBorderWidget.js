@@ -1,16 +1,16 @@
 var IlluminaBorderWidget = class IlluminaBorderWidget {
-  constructor(e, t) {
-    this._widgetWindow = e;
-    this._windowManager = t;
+  constructor(widgetWindow, windowManager) {
+    this._widgetWindow = widgetWindow;
+    this._windowManager = windowManager;
     this._widgetRoot = this._windowManager?.buildFromXML(
       this._windowManager.assets.getAssetByName("illumina_border_xml")?.content,
     );
     this._canvas = this._widgetRoot?.getChildByName("canvas");
     this._children = this._widgetRoot?.getChildByName("children");
-    let r =
+    let defaultProperty =
       this._widgetWindow?.getDefaultProperty(IlluminaBorderWidget.BORDER_STYLE_KEY) ??
       IlluminaBorderWidget.BORDER_STYLE_DEFAULT;
-    this.borderStyle = String(r.value);
+    this.borderStyle = String(defaultProperty.value);
     this._widgetWindow?.addEventListener(WindowEvent.WINDOW_EVENT_RESIZE, this.onChange);
     this._widgetWindow?.addEventListener(WindowEvent.WINDOW_EVENT_RESIZED, this.onChange);
     this._children?.addEventListener(WindowEvent.WINDOW_EVENT_CHILD_ADDED, this.onChange);
@@ -206,8 +206,8 @@ var IlluminaBorderWidget = class IlluminaBorderWidget {
   get borderStyle() {
     return this._borderStyle;
   }
-  set borderStyle(e) {
-    this._borderStyle = e;
+  set borderStyle(borderStyle) {
+    this._borderStyle = borderStyle;
     this._borderPieces = new Map();
     for (let t of IlluminaBorderWidget.BORDER_PIECES)
       this._borderPieces.set(t, this._windowManager?.assets.getAssetByName(`${this._borderStyle}_border_${t}`));
@@ -286,8 +286,8 @@ var IlluminaBorderWidget = class IlluminaBorderWidget {
   get landingViewMode() {
     return this._landingViewMode;
   }
-  set landingViewMode(e) {
-    this._landingViewMode = e;
+  set landingViewMode(landingViewMode) {
+    this._landingViewMode = landingViewMode;
     this.refresh();
   }
   dispose() {
@@ -355,10 +355,10 @@ var IlluminaBorderWidget = class IlluminaBorderWidget {
       this._widgetRoot.width = this._widgetWindow.width;
       this._widgetRoot.height = this._widgetWindow.height;
     }
-    let e = this._children.getChildByName(this._contentChild);
-    if (e != null && this._widgetWindow != null) {
-      let s = Math.max(1, e.width + 2 * this._contentPadding);
-      let o = Math.max(1, e.height + 2 * this._contentPadding + this.topPadding + this.bottomPadding);
+    let childByName = this._children.getChildByName(this._contentChild);
+    if (childByName != null && this._widgetWindow != null) {
+      let s = Math.max(1, childByName.width + 2 * this._contentPadding);
+      let o = Math.max(1, childByName.height + 2 * this._contentPadding + this.topPadding + this.bottomPadding);
       this._isResizing = true;
       if (this._widgetWindow.testParamFlag(WindowParam.WINDOW_PARAM_EXPAND_TO_ACCOMMODATE_CHILDREN)) {
         this._widgetRoot.limits.minWidth = s;
@@ -391,63 +391,63 @@ var IlluminaBorderWidget = class IlluminaBorderWidget {
     this._canvasBitmap.lock();
     this._canvasBitmap.fillRect(new FlashRectangle(0, 0, this._canvas.width, this._canvas.height), 0);
     for (let s of IlluminaBorderWidget.BORDER_PIECES) {
-      let o = this.getPiece(s);
+      let piece = this.getPiece(s);
       if (
-        o == null ||
+        piece == null ||
         (this._landingViewMode &&
           (s === IlluminaBorderWidget.TOP_LEFT ||
             s === IlluminaBorderWidget.LEFT ||
             s === IlluminaBorderWidget.BOTTOM_LEFT))
       )
         continue;
-      let d = o.content;
-      let c = o.rectangle;
-      if (d == null || c.width <= 0 || c.height <= 0) continue;
-      let f = new FlashRectangle(t.x, t.y, c.width, c.height);
+      let content = piece.content;
+      let rectangle = piece.rectangle;
+      if (content == null || rectangle.width <= 0 || rectangle.height <= 0) continue;
+      let flashRectangle = new FlashRectangle(t.x, t.y, rectangle.width, rectangle.height);
       switch (s) {
         case IlluminaBorderWidget.TOP_LEFT:
           break;
         case IlluminaBorderWidget.TOP:
-          f.x += this.getPiece(IlluminaBorderWidget.TOP_LEFT)?.rectangle.width ?? 0;
-          f.width =
+          flashRectangle.x += this.getPiece(IlluminaBorderWidget.TOP_LEFT)?.rectangle.width ?? 0;
+          flashRectangle.width =
             t.width -
             (this.getPiece(IlluminaBorderWidget.TOP_LEFT)?.rectangle.width ?? 0) -
             (this.getPiece(IlluminaBorderWidget.TOP_RIGHT)?.rectangle.width ?? 0);
           break;
         case IlluminaBorderWidget.TOP_RIGHT:
-          f.x += t.width - c.width;
+          flashRectangle.x += t.width - rectangle.width;
           break;
         case IlluminaBorderWidget.RIGHT:
-          f.x += t.width - c.width;
-          f.y += this.getPiece(IlluminaBorderWidget.TOP_RIGHT)?.rectangle.height ?? 0;
-          f.height =
+          flashRectangle.x += t.width - rectangle.width;
+          flashRectangle.y += this.getPiece(IlluminaBorderWidget.TOP_RIGHT)?.rectangle.height ?? 0;
+          flashRectangle.height =
             t.height -
             (this.getPiece(IlluminaBorderWidget.TOP_RIGHT)?.rectangle.height ?? 0) -
             (this.getPiece(IlluminaBorderWidget.BOTTOM_RIGHT)?.rectangle.height ?? 0);
           break;
         case IlluminaBorderWidget.BOTTOM_RIGHT:
-          f.x += t.width - c.width;
-          f.y += t.height - c.height;
+          flashRectangle.x += t.width - rectangle.width;
+          flashRectangle.y += t.height - rectangle.height;
           break;
         case IlluminaBorderWidget.BOTTOM:
-          f.x += this.getPiece(IlluminaBorderWidget.BOTTOM_LEFT)?.rectangle.width ?? 0;
-          f.y += t.height - c.height;
-          f.width =
+          flashRectangle.x += this.getPiece(IlluminaBorderWidget.BOTTOM_LEFT)?.rectangle.width ?? 0;
+          flashRectangle.y += t.height - rectangle.height;
+          flashRectangle.width =
             t.width -
             (this.getPiece(IlluminaBorderWidget.BOTTOM_LEFT)?.rectangle.width ?? 0) -
             (this.getPiece(IlluminaBorderWidget.BOTTOM_RIGHT)?.rectangle.width ?? 0);
           if (this._landingViewMode) {
-            let l = Math.trunc(f.width / 2);
-            f.x += l;
-            f.width -= l;
+            let l = Math.trunc(flashRectangle.width / 2);
+            flashRectangle.x += l;
+            flashRectangle.width -= l;
           }
           break;
         case IlluminaBorderWidget.BOTTOM_LEFT:
-          f.y += t.height - c.height;
+          flashRectangle.y += t.height - rectangle.height;
           break;
         case IlluminaBorderWidget.LEFT:
-          f.y += this.getPiece(IlluminaBorderWidget.TOP_LEFT)?.rectangle.height ?? 0;
-          f.height =
+          flashRectangle.y += this.getPiece(IlluminaBorderWidget.TOP_LEFT)?.rectangle.height ?? 0;
+          flashRectangle.height =
             t.height -
             (this.getPiece(IlluminaBorderWidget.TOP_LEFT)?.rectangle.height ?? 0) -
             (this.getPiece(IlluminaBorderWidget.BOTTOM_LEFT)?.rectangle.height ?? 0);
@@ -455,11 +455,11 @@ var IlluminaBorderWidget = class IlluminaBorderWidget {
         default:
           continue;
       }
-      IlluminaBorderWidget.MATRIX.a = f.width / c.width;
-      IlluminaBorderWidget.MATRIX.d = f.height / c.height;
-      IlluminaBorderWidget.MATRIX.tx = f.x - c.x * IlluminaBorderWidget.MATRIX.a;
-      IlluminaBorderWidget.MATRIX.ty = f.y - c.y * IlluminaBorderWidget.MATRIX.d;
-      this._canvasBitmap.draw(d, IlluminaBorderWidget.MATRIX, null, null, f, false);
+      IlluminaBorderWidget.MATRIX.a = flashRectangle.width / rectangle.width;
+      IlluminaBorderWidget.MATRIX.d = flashRectangle.height / rectangle.height;
+      IlluminaBorderWidget.MATRIX.tx = flashRectangle.x - rectangle.x * IlluminaBorderWidget.MATRIX.a;
+      IlluminaBorderWidget.MATRIX.ty = flashRectangle.y - rectangle.y * IlluminaBorderWidget.MATRIX.d;
+      this._canvasBitmap.draw(content, IlluminaBorderWidget.MATRIX, null, null, flashRectangle, false);
     }
     let r = [
       this._topLeftChild,
@@ -469,13 +469,13 @@ var IlluminaBorderWidget = class IlluminaBorderWidget {
       this._bottomCenterChild,
       this._bottomRightChild,
     ];
-    let a = this._children.iterator;
-    for (let s = 0; s < a.length; s += 1) {
-      let o = a[s] ?? null;
+    let iterator = this._children.iterator;
+    for (let i = 0; i < iterator.length; i += 1) {
+      let o = iterator[i] ?? null;
       if (o != null)
         if (o.name.length > 0) {
-          let d = r.indexOf(o.name);
-          if (d < 0) {
+          let index = r.indexOf(o.name);
+          if (index < 0) {
             if (o.name === this._contentChild) {
               o.x = t.x + this._contentPadding;
               o.y = t.y + this._contentPadding;
@@ -484,7 +484,7 @@ var IlluminaBorderWidget = class IlluminaBorderWidget {
               o.visible = false;
             }
           } else {
-            switch (d % 3) {
+            switch (index % 3) {
               case 0:
                 o.x = Math.min(this._sidePadding, this._canvas.width - o.width);
                 break;
@@ -495,7 +495,7 @@ var IlluminaBorderWidget = class IlluminaBorderWidget {
                 o.x = Math.max(this._canvas.width - o.width - this._sidePadding, 0);
                 break;
             }
-            if (d < 3) {
+            if (index < 3) {
               o.y = this.topPadding - Math.trunc(o.height / 2);
             } else {
               o.y = this._canvas.height - (this.bottomPadding + Math.trunc(o.height / 2));

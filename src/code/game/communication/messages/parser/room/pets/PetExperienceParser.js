@@ -17,11 +17,11 @@ var PetExperienceParser = class {
   flush() {
     return true;
   }
-  parse(e) {
-    return e
-      ? ((this._petId = e.readInteger()),
-        (this._petRoomIndex = e.readInteger()),
-        (this._gainedExperience = e.readInteger()),
+  parse(wrapper) {
+    return wrapper
+      ? ((this._petId = wrapper.readInteger()),
+        (this._petRoomIndex = wrapper.readInteger()),
+        (this._gainedExperience = wrapper.readInteger()),
         true)
       : false;
   }

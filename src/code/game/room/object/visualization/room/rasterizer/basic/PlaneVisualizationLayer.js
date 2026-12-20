@@ -1,9 +1,9 @@
 var PlaneVisualizationLayer = class PlaneVisualizationLayer {
-  constructor(e, t, r, a = PlaneVisualizationLayer.DEFAULT_OFFSET) {
-    this._material = e;
-    this._color = t;
-    this._align = r;
-    this._offset = a;
+  constructor(material, color, align, offset = PlaneVisualizationLayer.DEFAULT_OFFSET) {
+    this._material = material;
+    this._color = color;
+    this._align = align;
+    this._offset = offset;
   }
   static {
     __name(this, "PlaneVisualizationLayer");
@@ -38,20 +38,20 @@ var PlaneVisualizationLayer = class PlaneVisualizationLayer {
         this._align === PlaneVisualizationLayer.ALIGN_TOP,
       );
       if (u != null) {
-        let p = new Sprite(u);
+        let sprite = new Sprite(u);
         if (_) {
-          p.tint = this._color >>> 0;
+          sprite.tint = this._color >>> 0;
         }
-        renderContainerToTexture(t, p, false);
-        p.destroy();
+        renderContainerToTexture(t, sprite, false);
+        sprite.destroy();
       }
     } else {
-      let u = new Sprite(Texture.WHITE);
-      u.tint = this._color >>> 0;
-      u.width = r;
-      u.height = a;
-      renderContainerToTexture(t, u, false);
-      u.destroy();
+      let sprite = new Sprite(Texture.WHITE);
+      sprite.tint = this._color >>> 0;
+      sprite.width = r;
+      sprite.height = a;
+      renderContainerToTexture(t, sprite, false);
+      sprite.destroy();
     }
     return t;
   }

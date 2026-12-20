@@ -4,8 +4,8 @@ var CommunityGoalVsModeWidgetWithVoting = class extends CommunityGoalVsModeWidge
   }
   _voteOneButton = null;
   _voteTwoButton = null;
-  constructor(e) {
-    super(e, true);
+  constructor(landingView) {
+    super(landingView, true);
   }
   initialize() {
     super.initialize();
@@ -49,8 +49,8 @@ var CommunityGoalVsModeWidgetWithVoting = class extends CommunityGoalVsModeWidge
       this._landingView?.tracking?.trackGoogle("landingView", "click_voteoption_two");
     }
   }, "onVoteOptionTwoClick");
-  onInfo(e) {
-    if (e.getParser()?.acknowledged) {
+  onInfo(communityVoteReceivedEvent) {
+    if (communityVoteReceivedEvent.getParser()?.acknowledged) {
       this.hideVoteButtons();
     }
   }

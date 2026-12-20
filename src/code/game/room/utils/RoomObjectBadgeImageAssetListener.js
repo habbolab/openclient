@@ -4,9 +4,9 @@ var RoomObjectBadgeImageAssetListener = class {
   }
   _object;
   _groupBadge;
-  constructor(e, t) {
-    this._object = e;
-    this._groupBadge = t;
+  constructor(object, groupBadge) {
+    this._object = object;
+    this._groupBadge = groupBadge;
   }
   get object() {
     return this._object;

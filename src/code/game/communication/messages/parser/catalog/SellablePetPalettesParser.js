@@ -12,10 +12,10 @@ var SellablePetPalettesParser = class {
     this._sellablePalettes = [];
     return true;
   }
-  parse(e) {
-    this.productCode = e.readString();
-    let t = e.readInteger();
-    for (let r = 0; r < t; r++) this._sellablePalettes.push(new SellablePetPaletteData(e));
+  parse(wrapper) {
+    this.productCode = wrapper.readString();
+    let count = wrapper.readInteger();
+    for (let i = 0; i < count; i++) this._sellablePalettes.push(new SellablePetPaletteData(wrapper));
     return true;
   }
 };

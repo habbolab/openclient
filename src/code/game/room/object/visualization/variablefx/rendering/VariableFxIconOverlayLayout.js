@@ -11,7 +11,7 @@ var VariableFxIconOverlayLayout = class VariableFxIconOverlayLayout {
   iconX = 0;
   iconY = 0;
   static resolve(e) {
-    let t = new VariableFxIconOverlayLayout();
+    let variableFxIconOverlayLayout = new VariableFxIconOverlayLayout();
     let r = Math.max(0, e.contentWidth | 0);
     let a = Math.max(0, e.contentHeight | 0);
     let s = Math.max(0, e.iconWidth | 0);
@@ -21,11 +21,11 @@ var VariableFxIconOverlayLayout = class VariableFxIconOverlayLayout {
     let f = e.iconOffsetX == null ? 0 : e.iconOffsetX | 0;
     let l = e.iconOffsetY == null ? 0 : e.iconOffsetY | 0;
     let b = e.alignment == null ? VariableFxIconAlignment.LEFT : String(e.alignment);
-    t.hasIcon = s > 0 && o > 0;
-    if (!t.hasIcon) {
-      t.frameHeight = a;
-      t.frameWidth = r;
-      return t;
+    variableFxIconOverlayLayout.hasIcon = s > 0 && o > 0;
+    if (!variableFxIconOverlayLayout.hasIcon) {
+      variableFxIconOverlayLayout.frameHeight = a;
+      variableFxIconOverlayLayout.frameWidth = r;
+      return variableFxIconOverlayLayout;
     }
     let _ = Math.max(0, s - d);
     let u = b === VariableFxIconAlignment.RIGHT ? 0 : _;
@@ -35,26 +35,33 @@ var VariableFxIconOverlayLayout = class VariableFxIconOverlayLayout {
     let w = this.resolveDefaultIconPlacements(b, u, r, f, v, d);
     let I = Math.max(0, -Math.min(u, this.minPlacementX(w)));
     let C = Math.max(0, -Math.min(m, this.minPlacementY(w)));
-    t.contentX = u + I;
-    t.contentY = m + C;
-    for (let T of w) t.iconPlacements.push(new VariableFxIconOverlayPlacement(T.x + I, T.y + C));
-    let W = t.iconPlacements[0];
-    t.iconX = W.x;
-    t.iconY = W.y;
-    t.frameHeight = Math.max(t.contentY + a, this.maxPlacementBottom(t.iconPlacements, o));
-    t.frameWidth = Math.max(t.contentX + r, this.maxPlacementRight(t.iconPlacements, s));
-    return t;
+    variableFxIconOverlayLayout.contentX = u + I;
+    variableFxIconOverlayLayout.contentY = m + C;
+    for (let T of w)
+      variableFxIconOverlayLayout.iconPlacements.push(new VariableFxIconOverlayPlacement(T.x + I, T.y + C));
+    let W = variableFxIconOverlayLayout.iconPlacements[0];
+    variableFxIconOverlayLayout.iconX = W.x;
+    variableFxIconOverlayLayout.iconY = W.y;
+    variableFxIconOverlayLayout.frameHeight = Math.max(
+      variableFxIconOverlayLayout.contentY + a,
+      this.maxPlacementBottom(variableFxIconOverlayLayout.iconPlacements, o),
+    );
+    variableFxIconOverlayLayout.frameWidth = Math.max(
+      variableFxIconOverlayLayout.contentX + r,
+      this.maxPlacementRight(variableFxIconOverlayLayout.iconPlacements, s),
+    );
+    return variableFxIconOverlayLayout;
   }
   static resolveDefaultIconPlacements(e, t, r, a, s, o) {
-    let d = new VariableFxIconOverlayPlacement(a, s);
-    let c = new VariableFxIconOverlayPlacement(t + r - o - a, s);
+    let variableFxIconOverlayPlacement = new VariableFxIconOverlayPlacement(a, s);
+    let variableFxIconOverlayPlacement2 = new VariableFxIconOverlayPlacement(t + r - o - a, s);
     switch (e) {
       case VariableFxIconAlignment.RIGHT:
-        return [c];
+        return [variableFxIconOverlayPlacement2];
       case VariableFxIconAlignment.DOUBLE:
-        return [d, c];
+        return [variableFxIconOverlayPlacement, variableFxIconOverlayPlacement2];
       default:
-        return [d];
+        return [variableFxIconOverlayPlacement];
     }
   }
   static minPlacementX(e) {

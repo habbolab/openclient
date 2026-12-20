@@ -24,11 +24,11 @@ var NamedTextInputPreset = class extends WiredUIPreset {
   set text(e) {
     this._textInputPreset.text = e;
   }
-  addEventListener(e, t) {
-    this._textInputPreset.addEventListener(e, t);
+  addEventListener(e, callback) {
+    this._textInputPreset.addEventListener(e, callback);
   }
-  removeEventListener(e, t) {
-    this._textInputPreset.removeEventListener(e, t);
+  removeEventListener(e, callback) {
+    this._textInputPreset.removeEventListener(e, callback);
   }
   hasStaticWidth() {
     return this._textInputPreset.hasStaticWidth();

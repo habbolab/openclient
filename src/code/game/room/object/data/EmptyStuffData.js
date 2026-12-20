@@ -2,19 +2,19 @@ var EmptyStuffData = class extends StuffDataBase {
   static {
     __name(this, "EmptyStuffData");
   }
-  initializeFromIncomingMessage(e) {
-    super.initializeFromIncomingMessage(e);
+  initializeFromIncomingMessage(wrapper) {
+    super.initializeFromIncomingMessage(wrapper);
   }
-  initializeFromRoomObjectModel(e) {
-    super.initializeFromRoomObjectModel(e);
+  initializeFromRoomObjectModel(roomObjectModel) {
+    super.initializeFromRoomObjectModel(roomObjectModel);
   }
-  writeRoomObjectModel(e) {
-    super.writeRoomObjectModel(e);
+  writeRoomObjectModel(roomObjectModelController) {
+    super.writeRoomObjectModel(roomObjectModelController);
   }
   getLegacyString() {
     return "";
   }
-  compare(e) {
-    return super.compare(e);
+  compare(stuffData) {
+    return super.compare(stuffData);
   }
 };

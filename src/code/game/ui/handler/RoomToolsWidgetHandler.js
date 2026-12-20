@@ -7,13 +7,13 @@ var RoomToolsWidgetHandler = class {
   _container = null;
   _navigator = null;
   _guestRoomResultEvent = null;
-  set widget(e) {
-    this._widget = e;
+  set widget(widget) {
+    this._widget = widget;
   }
   get type() {
     return RoomWidgetEnum.ROOM_TOOLS;
   }
-  set container(e) {
+  set container(container) {
     this._container?.sessionDataManager?.events.removeEventListener?.(
       SessionDataPreferencesEvent.UPDATED,
       this.onSessionDataPreferences,
@@ -21,8 +21,8 @@ var RoomToolsWidgetHandler = class {
     if (this._container?.connection != null && this._guestRoomResultEvent != null) {
       this._container.connection.removeMessageEvent(this._guestRoomResultEvent);
     }
-    this._container = e;
-    this._navigator = e?.navigator ?? null;
+    this._container = container;
+    this._navigator = container?.navigator ?? null;
     if (this._container == null) {
       this._guestRoomResultEvent = null;
       return;
@@ -49,13 +49,13 @@ var RoomToolsWidgetHandler = class {
   getWidgetMessages() {
     return [RoomWidgetZoomToggleMessage.ZOOM_TOGGLE];
   }
-  processWidgetMessage(e) {
+  processWidgetMessage(roomWidgetMessage) {
     return null;
   }
   getProcessedEvents() {
     return [];
   }
-  processEvent(e) {}
+  processEvent(event) {}
   update() {}
   dispose() {
     this._disposed = true;
@@ -86,18 +86,18 @@ var RoomToolsWidgetHandler = class {
   onRoomInfo = __name((e) => {
     let t = ClassUtils.getParserAs(e, GetGuestRoomResultMessageParser);
     if (t == null) return;
-    let r = t?.data;
-    if (r != null) {
-      this._widget?.updateRoomData(r);
+    let data = t?.data;
+    if (data != null) {
+      this._widget?.updateRoomData(data);
     }
-    if (t?.enterRoom === true && r != null && this._widget != null) {
-      let a = r.showOwner
-        ? `${this._widget.localizations?.getLocalizationWithParams("room.tool.room.owner.prefix", "By") ?? "By"} ${r.ownerName}`
+    if (t?.enterRoom === true && data != null && this._widget != null) {
+      let a = data.showOwner
+        ? `${this._widget.localizations?.getLocalizationWithParams("room.tool.room.owner.prefix", "By") ?? "By"} ${data.ownerName}`
         : (this._widget.localizations?.getLocalizationWithParams("room.tool.public.room", "Public room") ??
           "Public room");
-      this._widget.showRoomInfo(true, r.roomName, a, r.tags);
-      this._widget.storeRoomData(r);
-      this._widget.enterNewRoom(r.flatId);
+      this._widget.showRoomInfo(true, data.roomName, a, data.tags);
+      this._widget.storeRoomData(data);
+      this._widget.enterNewRoom(data.flatId);
     }
   }, "onRoomInfo");
   onSessionDataPreferences = __name((e) => {}, "onSessionDataPreferences");

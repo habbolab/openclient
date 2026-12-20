@@ -39,7 +39,7 @@ var FurnitureVisualizationData = class {
   _lastSizeScale = -1;
   _typeTag = "";
   dispose() {
-    for (let e = 0; e < this._sizeDatas.length; e++) this._sizeDatas.getWithIndex(e)?.dispose();
+    for (let i = 0; i < this._sizeDatas.length; i++) this._sizeDatas.getWithIndex(i)?.dispose();
     this._sizeDatas.dispose();
     this._lastSizeData = null;
     this._sizes = null;
@@ -53,11 +53,11 @@ var FurnitureVisualizationData = class {
   getType() {
     return this._typeTag;
   }
-  getSize(e) {
-    if (e === this._lastSizeScale) return this._lastSize;
-    let t = this.getSizeIndex(e);
-    let r = t < this._sizes.length ? (this._sizes[t] ?? -1) : -1;
-    this._lastSizeScale = e;
+  getSize(lastSizeScale) {
+    if (lastSizeScale === this._lastSizeScale) return this._lastSize;
+    let sizeIndex = this.getSizeIndex(lastSizeScale);
+    let r = sizeIndex < this._sizes.length ? (this._sizes[sizeIndex] ?? -1) : -1;
+    this._lastSizeScale = lastSizeScale;
     this._lastSize = r;
     return r;
   }
@@ -94,29 +94,30 @@ var FurnitureVisualizationData = class {
   createSizeData(e, t, r) {
     return new SizeData(t, r);
   }
-  processVisualizationElement(e, t) {
-    if (e == null || t == null) return false;
+  processVisualizationElement(sizeData, t) {
+    if (sizeData == null || t == null) return false;
     switch (String(t.name())) {
       case "layers":
-        return e.defineLayers(t);
+        return sizeData.defineLayers(t);
       case "directions":
-        return e.defineDirections(t);
+        return sizeData.defineDirections(t);
       case "colors":
-        return e.defineColors(t);
+        return sizeData.defineColors(t);
       default:
         return true;
     }
   }
-  getSizeData(e) {
-    if (e === this._lastSizeDataScale) return this._lastSizeData;
-    let t = this.getSizeIndex(e);
-    this._lastSizeData = t < this._sizes.length ? (this._sizeDatas.getValue(String(this._sizes[t])) ?? null) : null;
-    this._lastSizeDataScale = e;
+  getSizeData(lastSizeDataScale) {
+    if (lastSizeDataScale === this._lastSizeDataScale) return this._lastSizeData;
+    let sizeIndex = this.getSizeIndex(lastSizeDataScale);
+    this._lastSizeData =
+      sizeIndex < this._sizes.length ? (this._sizeDatas.getValue(String(this._sizes[sizeIndex])) ?? null) : null;
+    this._lastSizeDataScale = lastSizeDataScale;
     return this._lastSizeData;
   }
   reset() {
     this._typeTag = "";
-    for (let e = 0; e < this._sizeDatas.length; e++) this._sizeDatas.getWithIndex(e)?.dispose();
+    for (let i = 0; i < this._sizeDatas.length; i++) this._sizeDatas.getWithIndex(i)?.dispose();
     this._sizeDatas.reset();
     this._sizes = [];
     this._lastSizeData = null;
@@ -142,14 +143,14 @@ var FurnitureVisualizationData = class {
         s = 1;
       }
       if (this._sizeDatas.getValue(String(s)) != null) return false;
-      let c = this.createSizeData(s, o, d);
-      if (c == null) return false;
+      let sizeData = this.createSizeData(s, o, d);
+      if (sizeData == null) return false;
       for (let f of a.children().toArray())
-        if (!(f == null || typeof f != "object") && !this.processVisualizationElement(c, f)) {
-          c.dispose();
+        if (!(f == null || typeof f != "object") && !this.processVisualizationElement(sizeData, f)) {
+          sizeData.dispose();
           return false;
         }
-      this._sizeDatas.add(String(s), c);
+      this._sizeDatas.add(String(s), sizeData);
       this._sizes.push(s);
       this._sizes.sort((f, l) => f - l);
     }
@@ -158,16 +159,16 @@ var FurnitureVisualizationData = class {
   getSizeIndex(e) {
     let t = 0;
     if (e > 0)
-      for (let r = 1; r < this._sizes.length; r++) {
-        let a = this._sizes[r] ?? 0;
-        let s = this._sizes[r - 1] ?? 0;
+      for (let i = 1; i < this._sizes.length; i++) {
+        let a = this._sizes[i] ?? 0;
+        let s = this._sizes[i - 1] ?? 0;
         if (a > e) {
           if (a / e < e / s) {
-            t = r;
+            t = i;
           }
           break;
         }
-        t = r;
+        t = i;
       }
     return t;
   }

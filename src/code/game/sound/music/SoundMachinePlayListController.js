@@ -1,10 +1,10 @@
 var SoundMachinePlayListController = class SoundMachinePlayListController {
-  constructor(e, t, r, a, s) {
-    this._soundManager = e;
-    this._musicController = t;
-    this._events = r;
-    this._roomEvents = a;
-    this._connection = s;
+  constructor(soundManager, musicController, events, roomEvents, connection) {
+    this._soundManager = soundManager;
+    this._musicController = musicController;
+    this._events = events;
+    this._roomEvents = roomEvents;
+    this._connection = connection;
     this._messageEvents = [
       new PlayListMessageEvent(SoundMachinePlayListController.wrapMessageListener(this.onPlayListMessage)),
       new PlayListSongAddedMessageEvent(
@@ -120,9 +120,9 @@ var SoundMachinePlayListController = class SoundMachinePlayListController {
   checkSongPlayState(e) {
     if (this._nowPlayingSongId === e) {
       this.playCurrentSongAndNotify(this._nowPlayingSongId);
-      let t = this.getNextEntry();
-      if (t != null) {
-        this._musicController?.addSongInfoRequest(t.id);
+      let nextEntry = this.getNextEntry();
+      if (nextEntry != null) {
+        this._musicController?.addSongInfoRequest(nextEntry.id);
       }
     }
   }
@@ -133,7 +133,7 @@ var SoundMachinePlayListController = class SoundMachinePlayListController {
     this._musicController?.stop(HabboMusicPrioritiesEnum.PRIORITY_ROOM_PLAYLIST);
   }
   updateVolume(e) {}
-  addItem(e, t = 0) {
+  addItem(songInfo, t = 0) {
     return -1;
   }
   moveItem(e, t) {}
@@ -145,36 +145,36 @@ var SoundMachinePlayListController = class SoundMachinePlayListController {
   }, "onSongFinishedPlayingEvent");
   onSongInfoReceivedEvent = __name((e) => {
     if (this._playListEntries.length !== 0) {
-      for (let t = 0; t < this._playListEntries.length; t++)
-        if (this._playListEntries[t].id === e.id) {
-          let a = this._musicController?.getSongInfo(e.id);
-          if (a != null) {
-            this._playListEntries[t] = a;
+      for (let i = 0; i < this._playListEntries.length; i++)
+        if (this._playListEntries[i].id === e.id) {
+          let songInfo = this._musicController?.getSongInfo(e.id);
+          if (songInfo != null) {
+            this._playListEntries[i] = songInfo;
           }
           return;
         }
     }
   }, "onSongInfoReceivedEvent");
   playNextSong() {
-    let e = this.getNextEntry();
-    if (e != null) {
-      this._nowPlayingSongId = e.id;
+    let nextEntry = this.getNextEntry();
+    if (nextEntry != null) {
+      this._nowPlayingSongId = nextEntry.id;
       this.playCurrentSongAndNotify(this._nowPlayingSongId);
     }
   }
   playCurrentSongAndNotify(e) {
-    let t = this.getEntryWithId(e);
-    if (t == null) return;
-    let r = t.startPlayHeadPos;
-    t.startPlayHeadPos = 0;
-    this._musicController?.playSong(e, HabboMusicPrioritiesEnum.PRIORITY_ROOM_PLAYLIST, r, 0, 0, 0);
+    let entryWithId = this.getEntryWithId(e);
+    if (entryWithId == null) return;
+    let startPlayHeadPos = entryWithId.startPlayHeadPos;
+    entryWithId.startPlayHeadPos = 0;
+    this._musicController?.playSong(e, HabboMusicPrioritiesEnum.PRIORITY_ROOM_PLAYLIST, startPlayHeadPos, 0, 0, 0);
   }
   getNextEntry() {
     if (this._playListEntries.length === 0) return null;
     let e = 0;
-    for (let t = 0; t < this._playListEntries.length; t++)
-      if (this._playListEntries[t].id === this._nowPlayingSongId) {
-        e = t + 1;
+    for (let i = 0; i < this._playListEntries.length; i++)
+      if (this._playListEntries[i].id === this._nowPlayingSongId) {
+        e = i + 1;
       }
     if (e >= this._playListEntries.length) {
       e = 0;
@@ -231,16 +231,16 @@ var SoundMachinePlayListController = class SoundMachinePlayListController {
     let t = e;
     let r = ClassUtils.getParserAs(t, PlayListSongAddedMessageParser);
     if (r == null) return;
-    let a = r.entry;
-    if (a == null) return;
-    let s = new SongDataEntry(a.id, a.length, a.name, a.creator, null);
-    this._playListEntries.push(s);
+    let entry = r.entry;
+    if (entry == null) return;
+    let songDataEntry = new SongDataEntry(entry.id, entry.length, entry.name, entry.creator, null);
+    this._playListEntries.push(songDataEntry);
     this._events?.dispatchEvent?.(new PlayListStatusEvent(PlayListStatusEvent.PLAY_LIST_UPDATED));
     if (this._isPlaying) {
       if (this._playListEntries.length === 1) {
-        this.playCurrentSongAndNotify(s.id);
+        this.playCurrentSongAndNotify(songDataEntry.id);
       } else {
-        this.checkSongPlayState(s.id);
+        this.checkSongPlayState(songDataEntry.id);
       }
     }
   }, "onPlayListSongAddedMessage");

@@ -70,8 +70,8 @@ var initBuildCircle = __esm(() => {
         e[--u] = W;
         e[--u] = v;
       }
-      for (let W = 1; W < c; W++) {
-        let T = (Math.PI / 2) * (W / c);
+      for (let i = 1; i < c; i++) {
+        let T = (Math.PI / 2) * (i / c);
         let k = a + Math.cos(T) * o;
         let S = s + Math.sin(T) * d;
         let V = t + k;

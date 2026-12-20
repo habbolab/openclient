@@ -14,20 +14,20 @@ var UsersInGroup = class UsersInGroup extends DefaultSelectorType {
   get inputMode() {
     return DefaultSelectorType.INPUTS_TYPE_UI_BUILDER;
   }
-  buildInputs(e, t, r) {
-    this._groupDropdown = e.createDropdown(new DropdownParam(this.loc("wiredfurni.tooltip.group"), []));
-    this._groupSelection = e.createRadioGroup([
+  buildInputs(presetManager, wiredStyle, wiredUIBuilder) {
+    this._groupDropdown = presetManager.createDropdown(new DropdownParam(this.loc("wiredfurni.tooltip.group"), []));
+    this._groupSelection = presetManager.createRadioGroup([
       new RadioButtonParam(0, this.l("grouptype.0")),
       new RadioButtonParam(1, this.l("grouptype.1"), null, this._groupDropdown),
     ]);
-    let a = e.createSection(this.l("groupselection"), this._groupSelection);
-    r.addElements(a);
+    let section = presetManager.createSection(this.l("groupselection"), this._groupSelection);
+    wiredUIBuilder.addElements(section);
   }
-  onEditStart(e) {
-    this._selectedGroupId = e.stringParam === "" ? -1 : Number.parseInt(e.stringParam, 10);
+  onEditStart(triggerable) {
+    this._selectedGroupId = triggerable.stringParam === "" ? -1 : Number.parseInt(triggerable.stringParam, 10);
     this.initGuilds(this._guilds ?? []);
     this.maybeGetGuildMemberships();
-    if (e.stringParam !== "") {
+    if (triggerable.stringParam !== "") {
       this._groupSelection.selected = 1;
     } else {
       this._groupSelection.selected = 0;
@@ -35,11 +35,11 @@ var UsersInGroup = class UsersInGroup extends DefaultSelectorType {
   }
   readStringParamFromForm() {
     if (this._groupSelection.selected !== 1) return "";
-    let e = this._groupDropdown.selected;
-    return e == null ? "" : e.id.toString();
+    let selected = this._groupDropdown.selected;
+    return selected == null ? "" : selected.id.toString();
   }
-  onGuildMemberships(e) {
-    this.initGuilds(e.guilds);
+  onGuildMemberships(guildMembershipsMessageEvent) {
+    this.initGuilds(guildMembershipsMessageEvent.guilds);
   }
   maybeGetGuildMemberships() {
     let e = Date.now();
@@ -48,9 +48,9 @@ var UsersInGroup = class UsersInGroup extends DefaultSelectorType {
       this.roomEvents.send(new GetGuildMembershipsMessageComposer());
     }
   }
-  initGuilds(e) {
+  initGuilds(guilds) {
     let t = [];
-    this._guilds = e;
+    this._guilds = guilds;
     for (let r of this._guilds) t.push(new ExpandableDropdownOption(r.groupId, r.groupName));
     this._groupDropdown.reinit(t, this._selectedGroupId);
   }

@@ -6,12 +6,12 @@ var ClubOfferExtendData = class extends ClubOfferData {
   _originalActivityPointPrice;
   _originalActivityPointType;
   _subscriptionDaysLeft;
-  constructor(e) {
-    super(e);
-    this._originalPrice = e.readInteger();
-    this._originalActivityPointPrice = e.readInteger();
-    this._originalActivityPointType = e.readInteger();
-    this._subscriptionDaysLeft = e.readInteger();
+  constructor(wrapper) {
+    super(wrapper);
+    this._originalPrice = wrapper.readInteger();
+    this._originalActivityPointPrice = wrapper.readInteger();
+    this._originalActivityPointType = wrapper.readInteger();
+    this._subscriptionDaysLeft = wrapper.readInteger();
   }
   get originalPrice() {
     return this._originalPrice * this.months;

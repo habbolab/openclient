@@ -10,18 +10,20 @@ var ResetRewardTrack = class ResetRewardTrack extends DefaultActionType {
   get inputMode() {
     return DefaultElement.INPUTS_TYPE_UI_BUILDER;
   }
-  buildInputs(e, t, r) {
-    this._trackIdInput = e.createNamedTextInput(
+  buildInputs(presetManager, wiredStyle, wiredUIBuilder) {
+    this._trackIdInput = presetManager.createNamedTextInput(
       new TextInputParam("", 100, null, -1, ResetRewardTrack.ID_RESTRICT),
       "${wiredfurni.params.reward_track.track_id}",
     );
-    r.addElements(e.createSection("${wiredfurni.params.reward_track.reset.track}", this._trackIdInput));
+    wiredUIBuilder.addElements(
+      presetManager.createSection("${wiredfurni.params.reward_track.reset.track}", this._trackIdInput),
+    );
   }
   readStringParamFromForm() {
     return this._trackIdInput.text;
   }
-  onEditStart(e) {
-    this._trackIdInput.text = e.stringParam;
+  onEditStart(triggerable) {
+    this._trackIdInput.text = triggerable.stringParam;
   }
   advancedAlwaysVisible() {
     return true;

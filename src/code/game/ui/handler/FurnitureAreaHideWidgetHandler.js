@@ -11,14 +11,14 @@ var FurnitureAreaHideWidgetHandler = class {
   get type() {
     return RoomWidgetEnum.AREA_HIDE;
   }
-  set widget(e) {
-    this._widget = e;
+  set widget(widget) {
+    this._widget = widget;
   }
   get container() {
     return this._container;
   }
-  set container(e) {
-    this._container = e;
+  set container(container) {
+    this._container = container;
   }
   dispose() {
     if (!this._previewerDisposed) {
@@ -29,33 +29,33 @@ var FurnitureAreaHideWidgetHandler = class {
   getWidgetMessages() {
     return [];
   }
-  processWidgetMessage(e) {
+  processWidgetMessage(roomWidgetMessage) {
     return null;
   }
   getProcessedEvents() {
     return [RoomEngineToWidgetEvent.REQUEST_AREA_HIDE, RoomEngineAreaHideStateWidgetEvent.UPDATE_STATE_AREA_HIDE];
   }
-  processEvent(e) {
-    switch (e.type) {
+  processEvent(event) {
+    switch (event.type) {
       case RoomEngineToWidgetEvent.REQUEST_AREA_HIDE: {
         if (!this.validateRights()) return;
-        let t = e;
-        let r = this._container?.roomEngine?.getRoomObject(t.roomId, t.objectId, t.category);
-        let a = r?.getModel();
-        if (r == null || a == null) return;
-        let s = r.getState(0) !== 0;
-        let o = a.getNumber(RoomObjectVariableEnum.FURNITURE_AREA_HIDE_ROOT_X);
-        let d = a.getNumber(RoomObjectVariableEnum.FURNITURE_AREA_HIDE_ROOT_Y);
-        let c = a.getNumber(RoomObjectVariableEnum.FURNITURE_AREA_HIDE_WIDTH);
-        let f = a.getNumber(RoomObjectVariableEnum.FURNITURE_AREA_HIDE_LENGTH);
-        let l = a.getNumber(RoomObjectVariableEnum.FURNITURE_AREA_HIDE_INVISIBILITY) === 1;
-        let b = a.getNumber(RoomObjectVariableEnum.FURNITURE_AREA_HIDE_WALL_ITEMS) === 1;
-        let _ = a.getNumber(RoomObjectVariableEnum.FURNITURE_AREA_HIDE_INVERT) === 1;
-        this._widget?.open(r.getId(), s, o, d, c, f, l, b, _);
+        let t = event;
+        let roomObject = this._container?.roomEngine?.getRoomObject(t.roomId, t.objectId, t.category);
+        let model = roomObject?.getModel();
+        if (roomObject == null || model == null) return;
+        let s = roomObject.getState(0) !== 0;
+        let number = model.getNumber(RoomObjectVariableEnum.FURNITURE_AREA_HIDE_ROOT_X);
+        let number2 = model.getNumber(RoomObjectVariableEnum.FURNITURE_AREA_HIDE_ROOT_Y);
+        let number3 = model.getNumber(RoomObjectVariableEnum.FURNITURE_AREA_HIDE_WIDTH);
+        let f = model.getNumber(RoomObjectVariableEnum.FURNITURE_AREA_HIDE_LENGTH);
+        let l = model.getNumber(RoomObjectVariableEnum.FURNITURE_AREA_HIDE_INVISIBILITY) === 1;
+        let b = model.getNumber(RoomObjectVariableEnum.FURNITURE_AREA_HIDE_WALL_ITEMS) === 1;
+        let _ = model.getNumber(RoomObjectVariableEnum.FURNITURE_AREA_HIDE_INVERT) === 1;
+        this._widget?.open(roomObject.getId(), s, number, number2, number3, f, l, b, _);
         break;
       }
       case RoomEngineAreaHideStateWidgetEvent.UPDATE_STATE_AREA_HIDE: {
-        let t = e;
+        let t = event;
         this._widget?.updateStatus(t.objectId, t.isOn);
         break;
       }
@@ -63,12 +63,13 @@ var FurnitureAreaHideWidgetHandler = class {
   }
   update() {}
   validateRights() {
-    let e = this._container?.roomSession ?? null;
-    let t = this._container?.sessionDataManager ?? null;
-    let r = e?.isRoomOwner ?? false;
+    let roomSession = this._container?.roomSession ?? null;
+    let sessionDataManager = this._container?.sessionDataManager ?? null;
+    let isRoomOwner = roomSession?.isRoomOwner ?? false;
     let a =
-      (e?.roomControllerLevel ?? RoomControllerLevelEnum.NOT_CONTROLLER) >= RoomControllerLevelEnum.ROOM_CONTROLLER;
-    let s = t?.isAnyRoomController ?? false;
-    return r || s || a;
+      (roomSession?.roomControllerLevel ?? RoomControllerLevelEnum.NOT_CONTROLLER) >=
+      RoomControllerLevelEnum.ROOM_CONTROLLER;
+    let isAnyRoomController = sessionDataManager?.isAnyRoomController ?? false;
+    return isRoomOwner || isAnyRoomController || a;
   }
 };

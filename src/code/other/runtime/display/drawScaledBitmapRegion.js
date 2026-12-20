@@ -4,9 +4,9 @@ function drawScaledBitmapRegion(i, e, t, r) {
     i.copyPixels(e, t, new FlashPoint(r.x, r.y));
     return;
   }
-  let a = new BitmapData(t.width, t.height, true, 0);
-  a.copyPixels(e, t, new FlashPoint(0, 0));
-  i.draw(a, new FlashMatrix(r.width / t.width, 0, 0, r.height / t.height, r.x, r.y));
-  a.dispose();
+  let bitmapData = new BitmapData(t.width, t.height, true, 0);
+  bitmapData.copyPixels(e, t, new FlashPoint(0, 0));
+  i.draw(bitmapData, new FlashMatrix(r.width / t.width, 0, 0, r.height / t.height, r.x, r.y));
+  bitmapData.dispose();
 }
 __name(drawScaledBitmapRegion, "drawScaledBitmapRegion");

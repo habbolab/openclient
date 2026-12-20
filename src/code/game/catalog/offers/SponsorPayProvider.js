@@ -1,6 +1,6 @@
 var SponsorPayProvider = class SponsorPayProvider {
-  constructor(e) {
-    this._offerCenter = e;
+  constructor(offerCenter) {
+    this._offerCenter = offerCenter;
     if (this.enabled) {
       ExternalInterface.addCallback(SponsorPayProvider.LOADED_CALLBACK, this.sponsorPayLoaded);
       ExternalInterface.addCallback(SponsorPayProvider.ON_START_CALLBACK, this.sponsorPayOnStart);

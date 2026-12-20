@@ -10,8 +10,8 @@ var WordQuizWidgetHandler = class {
   get type() {
     return RoomWidgetEnum.WORD_QUIZZ;
   }
-  set container(e) {
-    this._container = e;
+  set container(container) {
+    this._container = container;
   }
   get containerRef() {
     return this._container;
@@ -33,7 +33,7 @@ var WordQuizWidgetHandler = class {
       RoomWidgetWordQuizUpdateEvent.NEW_QUESTION,
     ];
   }
-  processWidgetMessage(e) {
+  processWidgetMessage(roomWidgetMessage) {
     return null;
   }
   getProcessedEvents() {
@@ -43,24 +43,28 @@ var WordQuizWidgetHandler = class {
       RoomSessionWordQuizEvent.NEW_QUESTION,
     ];
   }
-  processEvent(e) {
+  processEvent(event) {
     if (this._container?.events == null || this._container.roomSession == null) return;
-    let t = e;
+    let t = event;
     if (t == null) return;
     let r = null;
-    switch (e.type) {
+    switch (event.type) {
       case RoomSessionWordQuizEvent.QUESTION_ANSWERED: {
         r = new RoomWidgetWordQuizUpdateEvent(t.id, RoomWidgetWordQuizUpdateEvent.QUESTION_ANSWERED);
         r.value = t.value;
         r.userId = t.userId;
         r.answerCounts = t.answerCounts;
-        let a = this._container.roomSession.userDataManager.getUserData(t.userId);
-        if (a == null) return;
+        let userData = this._container.roomSession.userDataManager.getUserData(t.userId);
+        if (userData == null) return;
         let s =
           r.value === "0"
             ? AvatarAction.getGestureId(AvatarAction.GESTURE_SAD)
             : AvatarAction.getGestureId(AvatarAction.GESTURE_SMILE);
-        this._container.roomEngine?.updateObjectUserGesture(this._container.roomSession.roomId, a.roomObjectId, s);
+        this._container.roomEngine?.updateObjectUserGesture(
+          this._container.roomSession.roomId,
+          userData.roomObjectId,
+          s,
+        );
         break;
       }
       case RoomSessionWordQuizEvent.FINISHED:

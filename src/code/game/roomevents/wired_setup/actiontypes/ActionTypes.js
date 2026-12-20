@@ -95,8 +95,8 @@ var ActionTypes = class {
   getElementByCode(e) {
     return this.getByCode(e);
   }
-  acceptTriggerable(e) {
-    return e instanceof ActionDefinition;
+  acceptTriggerable(triggerable) {
+    return triggerable instanceof ActionDefinition;
   }
   getKey() {
     return "action";

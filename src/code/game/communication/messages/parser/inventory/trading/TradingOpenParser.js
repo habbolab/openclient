@@ -13,11 +13,11 @@ var TradingOpenParser = class {
     this._otherUserCanTrade = false;
     return true;
   }
-  parse(e) {
-    this._userID = e.readInteger();
-    this._userCanTrade = e.readInteger() === 1;
-    this._otherUserID = e.readInteger();
-    this._otherUserCanTrade = e.readInteger() === 1;
+  parse(wrapper) {
+    this._userID = wrapper.readInteger();
+    this._userCanTrade = wrapper.readInteger() === 1;
+    this._otherUserID = wrapper.readInteger();
+    this._otherUserCanTrade = wrapper.readInteger() === 1;
     return true;
   }
   get userID() {

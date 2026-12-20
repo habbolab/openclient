@@ -1,10 +1,10 @@
 var VariableFxStatusData = class {
-  constructor(e, t = null, r = null, a = null, s = false) {
-    this.value = e;
-    this.overrideMinValue = t;
-    this.overrideMaxValue = r;
-    this.isInitialize = s;
-    this.extra = a ?? new HabboMap();
+  constructor(value, overrideMinValue = null, overrideMaxValue = null, map = null, isInitialize = false) {
+    this.value = value;
+    this.overrideMinValue = overrideMinValue;
+    this.overrideMaxValue = overrideMaxValue;
+    this.isInitialize = isInitialize;
+    this.extra = map ?? new HabboMap();
   }
   static {
     __name(this, "VariableFxStatusData");

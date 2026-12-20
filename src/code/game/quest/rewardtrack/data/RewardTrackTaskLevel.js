@@ -5,10 +5,10 @@ var RewardTrackTaskLevel = class {
   _requiredCount;
   _pointsReward;
   _premium;
-  constructor(e) {
-    this._requiredCount = e.requiredCount;
-    this._pointsReward = e.pointsReward;
-    this._premium = e.premium;
+  constructor(rewardTrackTaskLevelData) {
+    this._requiredCount = rewardTrackTaskLevelData.requiredCount;
+    this._pointsReward = rewardTrackTaskLevelData.pointsReward;
+    this._premium = rewardTrackTaskLevelData.premium;
   }
   get requiredCount() {
     return this._requiredCount;

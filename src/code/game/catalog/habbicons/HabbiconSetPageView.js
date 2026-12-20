@@ -1,10 +1,10 @@
 var HabbiconSetPageView = class HabbiconSetPageView {
-  constructor(e, t, r, a, s) {
-    this._controller = e;
-    this._window = t;
-    this._tileTemplate = r;
-    this._emptyTileTemplate = a;
-    this._tileClickCallback = s;
+  constructor(controller, window, tileTemplate, emptyTileTemplate, tileClickCallback) {
+    this._controller = controller;
+    this._window = window;
+    this._tileTemplate = tileTemplate;
+    this._emptyTileTemplate = emptyTileTemplate;
+    this._tileClickCallback = tileClickCallback;
     this._progressView = new HabbiconProgressBarView(this.setProgressBar);
     this._rewardPanelView = new HabbiconRewardPanelView(this._controller, this._window, this._tileClickCallback);
   }
@@ -18,8 +18,8 @@ var HabbiconSetPageView = class HabbiconSetPageView {
   _tiles = [];
   _emptySlots = [];
   _disposed = false;
-  refresh(e, t) {
-    this._set = e;
+  refresh(habbiconSetModel, t) {
+    this._set = habbiconSetModel;
     this.recycleTiles();
     if (this._set == null) {
       this._window.visible = false;
@@ -51,17 +51,17 @@ var HabbiconSetPageView = class HabbiconSetPageView {
     this.addEmptySlots(this._tiles.length);
     this._rewardPanelView.refresh(this._set, t);
   }
-  refreshEntry(e) {
-    if (e != null) {
+  refreshEntry(habbiconEntryModel) {
+    if (habbiconEntryModel != null) {
       for (let t of this._tiles)
-        if (t.item != null && t.item.habbiconId === e.habbiconId) {
-          t.refresh(e);
+        if (t.item != null && t.item.habbiconId === habbiconEntryModel.habbiconId) {
+          t.refresh(habbiconEntryModel);
           return;
         }
     }
   }
-  refreshProgress(e, t) {
-    this._set = e;
+  refreshProgress(habbiconSetModel, t) {
+    this._set = habbiconSetModel;
     if (this._set == null) {
       this._progressView.setRatio(0, false);
       this.setProgressText.text = "";
@@ -77,8 +77,8 @@ var HabbiconSetPageView = class HabbiconSetPageView {
       String(this._set.total),
     );
   }
-  refreshReward(e, t) {
-    this._rewardPanelView.refresh(e, t);
+  refreshReward(habbiconSetModel, t) {
+    this._rewardPanelView.refresh(habbiconSetModel, t);
   }
   update(e) {
     this._progressView.update(e);
@@ -118,7 +118,7 @@ var HabbiconSetPageView = class HabbiconSetPageView {
   }
   addEmptySlots(e) {
     let t = Math.max(0, HabbiconSetPageView.VISIBLE_SLOT_COUNT - e);
-    for (let r = 0; r < t; r++) {
+    for (let i = 0; i < t; i++) {
       let a = this._emptyTileTemplate.clone();
       a.visible = true;
       this.setGrid.addGridItem(a);

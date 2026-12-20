@@ -1,6 +1,6 @@
 var ElementPointerHandler = class {
-  constructor(e) {
-    this._windowManager = e;
+  constructor(windowManager) {
+    this._windowManager = windowManager;
     if (this._windowManager?.communication != null) {
       this._elementPointerMessageEvent = new ElementPointerMessageEvent((t) => {
         this.onElementPointerMessage(t);
@@ -19,12 +19,12 @@ var ElementPointerHandler = class {
     this._windowManager = null;
     this._elementPointerMessageEvent = null;
   }
-  onElementPointerMessage(e) {
-    let t = e.getParser().key;
-    if (t == null || t === "") {
+  onElementPointerMessage(elementPointerMessageEvent) {
+    let key = elementPointerMessageEvent.getParser().key;
+    if (key == null || key === "") {
       this._windowManager?.hideHint();
     } else {
-      this._windowManager?.showHint(t);
+      this._windowManager?.showHint(key);
     }
   }
 };

@@ -1,7 +1,7 @@
 var RewardTrackPremiumPurchaseConfirmationView = class RewardTrackPremiumPurchaseConfirmationView {
-  constructor(e, t) {
-    this._controller = e;
-    this._track = t;
+  constructor(controller, track) {
+    this._controller = controller;
+    this._track = track;
     this._window = this._controller.windowManager.buildFromXML(
       xmlFactory(this._controller.assets.getAssetByName("reward_track_premium_purchase_confirmation_xml").content),
       RewardTrackController.DESKTOP_WINDOW_LAYER,
@@ -48,9 +48,9 @@ var RewardTrackPremiumPurchaseConfirmationView = class RewardTrackPremiumPurchas
   }
   show() {
     if (this._window.parent === null) {
-      let e = this._controller.windowManager.getDesktop(RewardTrackController.DESKTOP_WINDOW_LAYER);
-      if (e !== null) {
-        e.addChild(this._window);
+      let desktop = this._controller.windowManager.getDesktop(RewardTrackController.DESKTOP_WINDOW_LAYER);
+      if (desktop !== null) {
+        desktop.addChild(this._window);
       }
     }
     this._window.center();
@@ -79,8 +79,8 @@ var RewardTrackPremiumPurchaseConfirmationView = class RewardTrackPremiumPurchas
       this._controller.closePremiumPurchaseConfirmation();
     }
   }, "onCloseOrCancelClick");
-  setPending(e) {
-    this._purchasePending = e;
+  setPending(purchasePending) {
+    this._purchasePending = purchasePending;
     if (this._purchasePending) {
       this.confirmButton.disable();
       this.cancelButton.disable();

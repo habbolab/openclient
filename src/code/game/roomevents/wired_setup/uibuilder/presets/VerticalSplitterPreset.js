@@ -8,8 +8,8 @@ var VerticalSplitterPreset = class VerticalSplitterPreset extends WiredUIPreset 
   constructor(e, t, r) {
     super(e, t, r);
   }
-  setupPreset(e) {
-    this._height = e;
+  setupPreset(height) {
+    this._height = height;
     this._window = this._presetManager.createLayout("container_view");
     this._window.width = VerticalSplitterPreset.SPLITTER_WIDTH;
     this._window.height = this._height;

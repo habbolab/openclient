@@ -8,8 +8,8 @@ var TransactionCompleted = class extends DefaultTriggerConf {
   get inputMode() {
     return DefaultTriggerConf.INPUTS_TYPE_UI_BUILDER;
   }
-  buildInputs(e, t, r) {
-    let a = e.createUsageInfoSection("${wiredfurni.params.transaction_complete.usage_info}");
-    r.addElements(a);
+  buildInputs(presetManager, wiredStyle, wiredUIBuilder) {
+    let usageInfoSection = presetManager.createUsageInfoSection("${wiredfurni.params.transaction_complete.usage_info}");
+    wiredUIBuilder.addElements(usageInfoSection);
   }
 };

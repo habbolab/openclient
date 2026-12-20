@@ -14,11 +14,11 @@ var MiniAssetIconButtonPreset = class MiniAssetIconButtonPreset extends WiredUIP
   constructor(e, t, r) {
     super(e, t, r);
   }
-  setupPreset(e, t, r) {
-    this._assetName = e;
+  setupPreset(assetName, t, onClick) {
+    this._assetName = assetName;
     this._container = this._presetWiredStyle.createMiniButton();
-    this._onClick = r;
-    this.iconWrapper.assetUri = this.resolveAssetFullName(e);
+    this._onClick = onClick;
+    this.iconWrapper.assetUri = this.resolveAssetFullName(assetName);
     this.clickArea.addEventListener(WindowMouseEvent.OVER, this.onHoverStart);
     this.clickArea.addEventListener(WindowMouseEvent.OUT, this.onHoverEnd);
     this.clickArea.addEventListener(WindowMouseEvent.CLICK, this.iconClicked);
@@ -36,14 +36,14 @@ var MiniAssetIconButtonPreset = class MiniAssetIconButtonPreset extends WiredUIP
   get selected() {
     return this._selected;
   }
-  set selected(e) {
-    this._selected = e;
+  set selected(selected) {
+    this._selected = selected;
     this.updateUI();
   }
-  set assetName(e) {
-    if (this._assetName !== e) {
-      this._assetName = e;
-      this.iconWrapper.assetUri = this.resolveAssetFullName(e);
+  set assetName(assetName) {
+    if (this._assetName !== assetName) {
+      this._assetName = assetName;
+      this.iconWrapper.assetUri = this.resolveAssetFullName(assetName);
       this.updateUI();
     }
   }

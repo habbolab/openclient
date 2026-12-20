@@ -6,14 +6,14 @@ var TableColumn = class {
   _columnName;
   _widthFactor;
   _alignment;
-  constructor(e, t, r, a = "center") {
+  constructor(e, columnName, widthFactor, alignment = "center") {
     this._id = e;
-    this._columnName = t;
-    this._widthFactor = r;
-    if (a === TextFieldAutoSize.LEFT) {
-      a = TextFieldAutoSize.NONE;
+    this._columnName = columnName;
+    this._widthFactor = widthFactor;
+    if (alignment === TextFieldAutoSize.LEFT) {
+      alignment = TextFieldAutoSize.NONE;
     }
-    this._alignment = a;
+    this._alignment = alignment;
   }
   get id() {
     return this._id;

@@ -8,21 +8,21 @@ var FurnitureMannequinLogic = class FurnitureMannequinLogic extends FurnitureLog
   getEventTypes() {
     return this.getAllEventTypes(super.getEventTypes(), [RoomObjectWidgetRequestEvent.MANNEQUIN]);
   }
-  processUpdateMessage(e) {
-    super.processUpdateMessage(e);
-    let t = e instanceof RoomObjectDataUpdateMessage ? e : null;
+  processUpdateMessage(roomObjectUpdateMessage) {
+    super.processUpdateMessage(roomObjectUpdateMessage);
+    let t = roomObjectUpdateMessage instanceof RoomObjectDataUpdateMessage ? roomObjectUpdateMessage : null;
     if (t != null && t.data != null && this.object != null) {
       t.data.writeRoomObjectModel(this.object.getModelController());
       this.setObjectVariables();
     }
   }
-  mouseEvent(e, t) {
-    if (!(e == null || t == null || this.object == null)) {
-      if (e.type === FlashMouseEvent.DOUBLE_CLICK) {
+  mouseEvent(roomSpriteMouseEvent, roomGeometry) {
+    if (!(roomSpriteMouseEvent == null || roomGeometry == null || this.object == null)) {
+      if (roomSpriteMouseEvent.type === FlashMouseEvent.DOUBLE_CLICK) {
         this.useObject();
         return;
       }
-      super.mouseEvent(e, t);
+      super.mouseEvent(roomSpriteMouseEvent, roomGeometry);
     }
   }
   useObject() {
@@ -34,22 +34,22 @@ var FurnitureMannequinLogic = class FurnitureMannequinLogic extends FurnitureLog
   }
   setObjectVariables() {
     if (this.object == null) return;
-    let e = this.object.getModel();
-    if (e == null) return;
-    let t = new MapStuffData();
-    t.initializeFromRoomObjectModel(e);
-    let r = this.object.getModelController();
-    r.setString(
+    let model = this.object.getModel();
+    if (model == null) return;
+    let mapStuffData = new MapStuffData();
+    mapStuffData.initializeFromRoomObjectModel(model);
+    let modelController = this.object.getModelController();
+    modelController.setString(
       RoomObjectVariableEnum.FURNITURE_MANNEQUIN_GENDER,
-      t.getValue(FurnitureMannequinLogic.KEY_GENDER) ?? "",
+      mapStuffData.getValue(FurnitureMannequinLogic.KEY_GENDER) ?? "",
     );
-    r.setString(
+    modelController.setString(
       RoomObjectVariableEnum.FURNITURE_MANNEQUIN_FIGURE,
-      t.getValue(FurnitureMannequinLogic.KEY_FIGURE) ?? "",
+      mapStuffData.getValue(FurnitureMannequinLogic.KEY_FIGURE) ?? "",
     );
-    r.setString(
+    modelController.setString(
       RoomObjectVariableEnum.FURNITURE_MANNEQUIN_NAME,
-      t.getValue(FurnitureMannequinLogic.KEY_OUTFIT_NAME) ?? "",
+      mapStuffData.getValue(FurnitureMannequinLogic.KEY_OUTFIT_NAME) ?? "",
     );
   }
 };

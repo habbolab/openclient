@@ -13,11 +13,11 @@ var OutfitView = class {
   _gradientColor = 0;
   _activeGradientColor = 0;
   _active = false;
-  constructor(e, t, r) {
-    this._assetSource = t;
-    this._windowManager = e;
-    let a = this._assetSource.getAssetByName("Outfit");
-    this._window = a != null ? e.buildFromXML(a.content) : null;
+  constructor(windowManager, assetSource, r) {
+    this._assetSource = assetSource;
+    this._windowManager = windowManager;
+    let assetByName = this._assetSource.getAssetByName("Outfit");
+    this._window = assetByName != null ? windowManager.buildFromXML(assetByName.content) : null;
     if (this._window != null) {
       this._bitmap_2 = this._window.findChildByName("bitmap");
       this._gradient = this._window.findChildByName("outfit_gradient");
@@ -39,23 +39,23 @@ var OutfitView = class {
     this._gradient = null;
     this._button = null;
   }
-  update(e) {
+  update(bitmapData) {
     if (this._bitmap_2 == null) return;
     this._bitmap_2.bitmap?.dispose();
     this._bitmap_2.bitmap = new BitmapData(this._bitmap_2.width, this._bitmap_2.height, true, 16777215);
-    let t = Math.floor((this._bitmap_2.width - e.width) / 2);
-    let r = this._bitmap_2.height - e.height;
-    this._bitmap_2.bitmap.copyPixels(e, e.rect, new FlashPoint(t, r));
+    let t = Math.floor((this._bitmap_2.width - bitmapData.width) / 2);
+    let r = this._bitmap_2.height - bitmapData.height;
+    this._bitmap_2.bitmap.copyPixels(bitmapData, bitmapData.rect, new FlashPoint(t, r));
   }
-  setColors(e, t, r, a) {
-    this._bgColor = e;
-    this._activeBgColor = t;
-    this._gradientColor = r;
-    this._activeGradientColor = a;
+  setColors(bgColor, activeBgColor, gradientColor, activeGradientColor) {
+    this._bgColor = bgColor;
+    this._activeBgColor = activeBgColor;
+    this._gradientColor = gradientColor;
+    this._activeGradientColor = activeGradientColor;
     this.updateBackgroundColors();
   }
-  toggleActive(e) {
-    this._active = e;
+  toggleActive(active) {
+    this._active = active;
     this.updateBackgroundColors();
   }
   get window() {

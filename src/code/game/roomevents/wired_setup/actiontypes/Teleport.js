@@ -9,14 +9,16 @@ var Teleport = class extends DefaultActionType {
   get inputMode() {
     return DefaultActionType.INPUTS_TYPE_UI_BUILDER;
   }
-  buildInputs(e, t, r) {
-    this._teleportOptions = e.createCheckboxGroup([
+  buildInputs(presetManager, wiredStyle, wiredUIBuilder) {
+    this._teleportOptions = presetManager.createCheckboxGroup([
       new CheckboxOptionParam(this.loc("wiredfurni.params.teleport.options.0")),
     ]);
-    r.addElements(e.createSection(this.loc("wiredfurni.params.teleport.options"), this._teleportOptions));
+    wiredUIBuilder.addElements(
+      presetManager.createSection(this.loc("wiredfurni.params.teleport.options"), this._teleportOptions),
+    );
   }
-  onEditStart(e) {
-    this._teleportOptions.get(0).selected = e.getBoolean(0);
+  onEditStart(triggerable) {
+    this._teleportOptions.get(0).selected = triggerable.getBoolean(0);
   }
   readIntParamsFromForm() {
     return [this._teleportOptions.get(0).selected ? 1 : 0];

@@ -7,11 +7,11 @@ var ThreadsListData = class {
   _startIndex = 0;
   _threads = [];
   _threadsById = new HabboMap();
-  constructor(e, t, r) {
-    this._totalThreads = e;
-    this._startIndex = t;
-    this._threads = r;
-    for (let a of r) this._threadsById.add(a.threadId, a);
+  constructor(totalThreads, startIndex, threads) {
+    this._totalThreads = totalThreads;
+    this._startIndex = startIndex;
+    this._threads = threads;
+    for (let a of threads) this._threadsById.add(a.threadId, a);
   }
   get totalThreads() {
     return this._totalThreads;
@@ -28,13 +28,13 @@ var ThreadsListData = class {
   get size() {
     return this._threads.length;
   }
-  updateThread(e) {
-    if (!this._threadsById.replace(e.threadId, e)) {
-      this._threadsById.add(e.threadId, e);
+  updateThread(threadData) {
+    if (!this._threadsById.replace(threadData.threadId, threadData)) {
+      this._threadsById.add(threadData.threadId, threadData);
     }
-    for (let t = 0; t < this._threads.length; t++)
-      if (this._threads[t].threadId === e.threadId) {
-        this._threads[t] = e;
+    for (let i = 0; i < this._threads.length; i++)
+      if (this._threads[i].threadId === threadData.threadId) {
+        this._threads[i] = threadData;
         return true;
       }
     return false;

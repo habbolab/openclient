@@ -6,32 +6,32 @@ var particleUpdateFunctions = {
     let c = 0;
     for (let f = 0; f < i.length; ++f) {
       let l = i[f];
-      let b = l.texture;
-      let _ = l.scaleX;
-      let u = l.scaleY;
-      let p = l.anchorX;
-      let m = l.anchorY;
-      let v = b.trim;
-      let w = b.orig;
-      if (v) {
-        o = v.x - p * w.width;
-        s = o + v.width;
-        c = v.y - m * w.height;
-        d = c + v.height;
+      let texture = l.texture;
+      let scaleX = l.scaleX;
+      let scaleY = l.scaleY;
+      let anchorX = l.anchorX;
+      let anchorY = l.anchorY;
+      let trim = texture.trim;
+      let orig = texture.orig;
+      if (trim) {
+        o = trim.x - anchorX * orig.width;
+        s = o + trim.width;
+        c = trim.y - anchorY * orig.height;
+        d = c + trim.height;
       } else {
-        s = w.width * (1 - p);
-        o = w.width * -p;
-        d = w.height * (1 - m);
-        c = w.height * -m;
+        s = orig.width * (1 - anchorX);
+        o = orig.width * -anchorX;
+        d = orig.height * (1 - anchorY);
+        c = orig.height * -anchorY;
       }
-      e[r] = o * _;
-      e[r + 1] = c * u;
-      e[r + a] = s * _;
-      e[r + a + 1] = c * u;
-      e[r + a * 2] = s * _;
-      e[r + a * 2 + 1] = d * u;
-      e[r + a * 3] = o * _;
-      e[r + a * 3 + 1] = d * u;
+      e[r] = o * scaleX;
+      e[r + 1] = c * scaleY;
+      e[r + a] = s * scaleX;
+      e[r + a + 1] = c * scaleY;
+      e[r + a * 2] = s * scaleX;
+      e[r + a * 2 + 1] = d * scaleY;
+      e[r + a * 3] = o * scaleX;
+      e[r + a * 3 + 1] = d * scaleY;
       r += a * 4;
     }
   }, "aVertex"),
@@ -53,35 +53,35 @@ var particleUpdateFunctions = {
   }, "aPosition"),
   aRotation: __name((i, e, t, r, a) => {
     for (let s = 0; s < i.length; ++s) {
-      let o = i[s].rotation;
-      e[r] = o;
-      e[r + a] = o;
-      e[r + a * 2] = o;
-      e[r + a * 3] = o;
+      let rotation = i[s].rotation;
+      e[r] = rotation;
+      e[r + a] = rotation;
+      e[r + a * 2] = rotation;
+      e[r + a * 3] = rotation;
       r += a * 4;
     }
   }, "aRotation"),
   aUV: __name((i, e, t, r, a) => {
     for (let s = 0; s < i.length; ++s) {
-      let o = i[s].texture.uvs;
-      e[r] = o.x0;
-      e[r + 1] = o.y0;
-      e[r + a] = o.x1;
-      e[r + a + 1] = o.y1;
-      e[r + a * 2] = o.x2;
-      e[r + a * 2 + 1] = o.y2;
-      e[r + a * 3] = o.x3;
-      e[r + a * 3 + 1] = o.y3;
+      let uvs = i[s].texture.uvs;
+      e[r] = uvs.x0;
+      e[r + 1] = uvs.y0;
+      e[r + a] = uvs.x1;
+      e[r + a + 1] = uvs.y1;
+      e[r + a * 2] = uvs.x2;
+      e[r + a * 2 + 1] = uvs.y2;
+      e[r + a * 3] = uvs.x3;
+      e[r + a * 3 + 1] = uvs.y3;
       r += a * 4;
     }
   }, "aUV"),
   aColor: __name((i, e, t, r, a) => {
     for (let s = 0; s < i.length; ++s) {
-      let o = i[s].color;
-      t[r] = o;
-      t[r + a] = o;
-      t[r + a * 2] = o;
-      t[r + a * 3] = o;
+      let color = i[s].color;
+      t[r] = color;
+      t[r + a] = color;
+      t[r + a * 2] = color;
+      t[r + a * 3] = color;
       r += a * 4;
     }
   }, "aColor"),
@@ -104,8 +104,8 @@ function generatePolyfillUpdateFunction(i) {
   }
   return (r, a, s) => {
     let o = 0;
-    for (let d = 0; d < t.length; d++) {
-      let c = t[d];
+    for (let i = 0; i < t.length; i++) {
+      let c = t[i];
       c.updateFunction(r, a, s, o, e);
       o += c.stride;
     }
@@ -123,19 +123,19 @@ function generateShaderSyncPolyfill() {
 __name(generateShaderSyncPolyfill, "generateShaderSyncPolyfill");
 function syncShader(i, e, t) {
   let r = i.gl;
-  let a = i.shader;
-  let s = a._getProgramData(e.glProgram);
+  let shader = i.shader;
+  let s = shader._getProgramData(e.glProgram);
   for (let o in e.groups) {
     let d = e.groups[o];
     for (let c in d.resources) {
       let f = d.resources[c];
       if (f instanceof UniformGroupExport) {
         if (f.ubo) {
-          a.bindUniformBlock(f, e._uniformBindMap[o][c], t.blockIndex++);
+          shader.bindUniformBlock(f, e._uniformBindMap[o][c], t.blockIndex++);
         } else {
-          a.updateUniformGroup(f);
+          shader.updateUniformGroup(f);
         }
-      } else if (f instanceof BufferResource) a.bindUniformBlock(f, e._uniformBindMap[o][c], t.blockIndex++);
+      } else if (f instanceof BufferResource) shader.bindUniformBlock(f, e._uniformBindMap[o][c], t.blockIndex++);
       else if (f instanceof TextureSourceRef || f instanceof TextureView) {
         i.texture.bind(f, t.textureCount);
         let l = e._uniformBindMap[o][c];

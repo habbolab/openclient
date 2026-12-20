@@ -7,9 +7,9 @@ var NavigatorLiftedRoomsParser = class {
     this._liftedRooms = [];
     return true;
   }
-  parse(e) {
-    let t = e.readInteger();
-    for (let r = 0; r < t; r++) this._liftedRooms.push(new LiftedRoomData(e));
+  parse(wrapper) {
+    let count = wrapper.readInteger();
+    for (let i = 0; i < count; i++) this._liftedRooms.push(new LiftedRoomData(wrapper));
     return true;
   }
   get liftedRooms() {

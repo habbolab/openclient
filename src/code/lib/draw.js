@@ -41,11 +41,11 @@ Glyph.prototype.bindConstructorValues = function (i) {
   }
   Object.defineProperty(this, "path", getPathDefinition(this, i.path));
 };
-Glyph.prototype.addUnicode = function (i) {
+Glyph.prototype.addUnicode = function (unicode) {
   if (this.unicodes.length === 0) {
-    this.unicode = i;
+    this.unicode = unicode;
   }
-  this.unicodes.push(i);
+  this.unicodes.push(unicode);
 };
 Glyph.prototype.getBoundingBox = function () {
   return this.path.getBoundingBox();
@@ -79,29 +79,29 @@ Glyph.prototype.getPath = function (i, e, t, r, a) {
       c = f;
     }
   }
-  for (var l = new Path(), b = 0; b < s.length; b += 1) {
+  for (var path = new Path(), b = 0; b < s.length; b += 1) {
     var _ = s[b];
     if (_.type === "M") {
-      l.moveTo(i + _.x * d, e + -_.y * c);
+      path.moveTo(i + _.x * d, e + -_.y * c);
     } else {
       if (_.type === "L") {
-        l.lineTo(i + _.x * d, e + -_.y * c);
+        path.lineTo(i + _.x * d, e + -_.y * c);
       } else {
         if (_.type === "Q") {
-          l.quadraticCurveTo(i + _.x1 * d, e + -_.y1 * c, i + _.x * d, e + -_.y * c);
+          path.quadraticCurveTo(i + _.x1 * d, e + -_.y1 * c, i + _.x * d, e + -_.y * c);
         } else {
           if (_.type === "C") {
-            l.curveTo(i + _.x1 * d, e + -_.y1 * c, i + _.x2 * d, e + -_.y2 * c, i + _.x * d, e + -_.y * c);
+            path.curveTo(i + _.x1 * d, e + -_.y1 * c, i + _.x2 * d, e + -_.y2 * c, i + _.x * d, e + -_.y * c);
           } else {
             if (_.type === "Z") {
-              l.closePath();
+              path.closePath();
             }
           }
         }
       }
     }
   }
-  return l;
+  return path;
 };
 Glyph.prototype.getContours = function () {
   if (this.points === void 0) return [];
@@ -117,8 +117,8 @@ Glyph.prototype.getContours = function () {
   return i;
 };
 Glyph.prototype.getMetrics = function () {
-  for (var i = this.path.commands, e = [], t = [], r = 0; r < i.length; r += 1) {
-    var a = i[r];
+  for (var commands = this.path.commands, e = [], t = [], i = 0; i < commands.length; i += 1) {
+    var a = commands[i];
     if (a.type !== "Z") {
       e.push(a.x);
       t.push(a.y);
@@ -171,8 +171,12 @@ Glyph.prototype.drawPoints = function (i, e, t, r) {
   e = e !== void 0 ? e : 0;
   t = t !== void 0 ? t : 0;
   r = r !== void 0 ? r : 24;
-  for (var s = (1 / this.path.unitsPerEm) * r, o = [], d = [], c = this.path, f = 0; f < c.commands.length; f += 1) {
-    var l = c.commands[f];
+  for (
+    var s = (1 / this.path.unitsPerEm) * r, o = [], d = [], path = this.path, f = 0;
+    f < path.commands.length;
+    f += 1
+  ) {
+    var l = path.commands[f];
     if (l.x !== void 0) {
       o.push({ x: l.x, y: -l.y });
     }
@@ -198,18 +202,18 @@ Glyph.prototype.drawMetrics = function (i, e, t, r) {
   i.strokeStyle = "black";
   draw.line(i, e, -1e4, e, 1e4);
   draw.line(i, -1e4, t, 1e4, t);
-  var s = this.xMin || 0;
-  var o = this.yMin || 0;
-  var d = this.xMax || 0;
-  var c = this.yMax || 0;
-  var f = this.advanceWidth || 0;
+  var xMin = this.xMin || 0;
+  var yMin = this.yMin || 0;
+  var xMax = this.xMax || 0;
+  var yMax = this.yMax || 0;
+  var advanceWidth = this.advanceWidth || 0;
   i.strokeStyle = "blue";
-  draw.line(i, e + s * a, -1e4, e + s * a, 1e4);
-  draw.line(i, e + d * a, -1e4, e + d * a, 1e4);
-  draw.line(i, -1e4, t + -o * a, 1e4, t + -o * a);
-  draw.line(i, -1e4, t + -c * a, 1e4, t + -c * a);
+  draw.line(i, e + xMin * a, -1e4, e + xMin * a, 1e4);
+  draw.line(i, e + xMax * a, -1e4, e + xMax * a, 1e4);
+  draw.line(i, -1e4, t + -yMin * a, 1e4, t + -yMin * a);
+  draw.line(i, -1e4, t + -yMax * a, 1e4, t + -yMax * a);
   i.strokeStyle = "green";
-  draw.line(i, e + f * a, -1e4, e + f * a, 1e4);
+  draw.line(i, e + advanceWidth * a, -1e4, e + advanceWidth * a, 1e4);
 };
 function defineDependentProperty(i, e, t) {
   Object.defineProperty(i, e, {
@@ -225,14 +229,14 @@ function defineDependentProperty(i, e, t) {
   });
 }
 __name(defineDependentProperty, "defineDependentProperty");
-function GlyphSet(i, e) {
-  this.font = i;
+function GlyphSet(font, e) {
+  this.font = font;
   this.glyphs = {};
   if (Array.isArray(e))
-    for (var t = 0; t < e.length; t++) {
-      var r = e[t];
-      r.path.unitsPerEm = i.unitsPerEm;
-      this.glyphs[t] = r;
+    for (var i = 0; i < e.length; i++) {
+      var r = e[i];
+      r.path.unitsPerEm = font.unitsPerEm;
+      this.glyphs[i] = r;
     }
   this.length = (e && e.length) || 0;
 }
@@ -268,36 +272,36 @@ GlyphSet.prototype.push = function (i, e) {
   this.glyphs[i] = e;
   this.length++;
 };
-function glyphLoader(i, e) {
-  return new Glyph({ index: e, font: i });
+function glyphLoader(font, index) {
+  return new Glyph({ index, font });
 }
 __name(glyphLoader, "glyphLoader");
-function ttfGlyphLoader(i, e, t, r, a, s) {
+function ttfGlyphLoader(i, index, t, r, a, s) {
   return function () {
-    var o = new Glyph({ index: e, font: i });
-    o.path = function () {
-      t(o, r, a);
-      var d = s(i.glyphs, o);
+    var glyph = new Glyph({ index, font: i });
+    glyph.path = function () {
+      t(glyph, r, a);
+      var d = s(i.glyphs, glyph);
       d.unitsPerEm = i.unitsPerEm;
       return d;
     };
-    defineDependentProperty(o, "xMin", "_xMin");
-    defineDependentProperty(o, "xMax", "_xMax");
-    defineDependentProperty(o, "yMin", "_yMin");
-    defineDependentProperty(o, "yMax", "_yMax");
-    return o;
+    defineDependentProperty(glyph, "xMin", "_xMin");
+    defineDependentProperty(glyph, "xMax", "_xMax");
+    defineDependentProperty(glyph, "yMin", "_yMin");
+    defineDependentProperty(glyph, "yMax", "_yMax");
+    return glyph;
   };
 }
 __name(ttfGlyphLoader, "ttfGlyphLoader");
-function cffGlyphLoader(i, e, t, r) {
+function cffGlyphLoader(i, index, t, r) {
   return function () {
-    var a = new Glyph({ index: e, font: i });
-    a.path = function () {
-      var s = t(i, a, r);
+    var glyph = new Glyph({ index, font: i });
+    glyph.path = function () {
+      var s = t(i, glyph, r);
       s.unitsPerEm = i.unitsPerEm;
       return s;
     };
-    return a;
+    return glyph;
   };
 }
 __name(cffGlyphLoader, "cffGlyphLoader");

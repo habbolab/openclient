@@ -9,8 +9,8 @@ var RemainingMutePeriodParser = class {
   flush() {
     return true;
   }
-  parse(e) {
-    this._secondsRemaining = e.readInteger();
+  parse(wrapper) {
+    this._secondsRemaining = wrapper.readInteger();
     return true;
   }
 };

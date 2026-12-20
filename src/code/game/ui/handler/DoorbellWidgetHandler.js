@@ -10,8 +10,8 @@ var DoorbellWidgetHandler = class {
   get type() {
     return RoomWidgetEnum.DOORBELL;
   }
-  set container(e) {
-    this._container = e;
+  set container(container) {
+    this._container = container;
   }
   dispose() {
     this._disposed = true;
@@ -20,9 +20,9 @@ var DoorbellWidgetHandler = class {
   getWidgetMessages() {
     return [RoomWidgetLetUserInMessage.LET_USER_IN];
   }
-  processWidgetMessage(e) {
-    if (e.type === RoomWidgetLetUserInMessage.LET_USER_IN) {
-      let t = e instanceof RoomWidgetLetUserInMessage ? e : null;
+  processWidgetMessage(roomWidgetMessage) {
+    if (roomWidgetMessage.type === RoomWidgetLetUserInMessage.LET_USER_IN) {
+      let t = roomWidgetMessage instanceof RoomWidgetLetUserInMessage ? roomWidgetMessage : null;
       if (t == null) return null;
       this._container?.roomSession?.letUserIn(t.userName, t.canEnter);
     }
@@ -31,23 +31,23 @@ var DoorbellWidgetHandler = class {
   getProcessedEvents() {
     return [RoomSessionDoorbellEvent.DOORBELL, RoomSessionDoorbellEvent.REJECTED, RoomSessionDoorbellEvent.ACCEPTED];
   }
-  processEvent(e) {
+  processEvent(event) {
     let t = null;
-    switch (e.type) {
+    switch (event.type) {
       case RoomSessionDoorbellEvent.DOORBELL:
-        t = e;
+        t = event;
         this._container?.events?.dispatchEvent?.(
           new RoomWidgetDoorbellEvent(RoomWidgetDoorbellEvent.RINGING, t.userName),
         );
         break;
       case RoomSessionDoorbellEvent.REJECTED:
-        t = e;
+        t = event;
         this._container?.events?.dispatchEvent?.(
           new RoomWidgetDoorbellEvent(RoomWidgetDoorbellEvent.REJECTED, t.userName),
         );
         break;
       case RoomSessionDoorbellEvent.ACCEPTED:
-        t = e;
+        t = event;
         this._container?.events?.dispatchEvent?.(
           new RoomWidgetDoorbellEvent(RoomWidgetDoorbellEvent.ACCEPTED, t.userName),
         );

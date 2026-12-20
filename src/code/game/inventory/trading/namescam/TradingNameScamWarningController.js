@@ -1,19 +1,19 @@
 var TradingNameScamWarningController = class {
-  constructor(e, t, r, a) {
-    this._windowManager = e;
-    this._assetSource = t;
-    this._localization = r;
-    this._communication = a;
+  constructor(windowManager, assetSource, localization, communication) {
+    this._windowManager = windowManager;
+    this._assetSource = assetSource;
+    this._localization = localization;
+    this._communication = communication;
   }
   static {
     __name(this, "TradingNameScamWarningController");
   }
   _view = null;
   _disposed = false;
-  show(e) {
+  show(tradingNameScamWarningData) {
     if (!(
       this._disposed ||
-      e == null ||
+      tradingNameScamWarningData == null ||
       this._windowManager == null ||
       this._assetSource == null ||
       this._localization == null
@@ -21,7 +21,7 @@ var TradingNameScamWarningController = class {
       if (this._view == null || this._view.disposed) {
         this._view = new TradingNameScamWarningView(this, this._windowManager, this._assetSource, this._localization);
       }
-      this._view.show(e);
+      this._view.show(tradingNameScamWarningData);
     }
   }
   hide() {

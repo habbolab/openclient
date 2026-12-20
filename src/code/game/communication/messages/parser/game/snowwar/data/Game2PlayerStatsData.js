@@ -12,17 +12,17 @@ var Game2PlayerStatsData = class {
   _snowballsFromMachine;
   _friendlyHits;
   _friendlyKills;
-  constructor(e) {
-    this._score = e.readInteger();
-    this._kills = e.readInteger();
-    this._deaths = e.readInteger();
-    this._snowballHits = e.readInteger();
-    this._snowballHitsTaken = e.readInteger();
-    this._snowballsThrown = e.readInteger();
-    this._snowballsCreated = e.readInteger();
-    this._snowballsFromMachine = e.readInteger();
-    this._friendlyHits = e.readInteger();
-    this._friendlyKills = e.readInteger();
+  constructor(wrapper) {
+    this._score = wrapper.readInteger();
+    this._kills = wrapper.readInteger();
+    this._deaths = wrapper.readInteger();
+    this._snowballHits = wrapper.readInteger();
+    this._snowballHitsTaken = wrapper.readInteger();
+    this._snowballsThrown = wrapper.readInteger();
+    this._snowballsCreated = wrapper.readInteger();
+    this._snowballsFromMachine = wrapper.readInteger();
+    this._friendlyHits = wrapper.readInteger();
+    this._friendlyKills = wrapper.readInteger();
   }
   get score() {
     return this._score;

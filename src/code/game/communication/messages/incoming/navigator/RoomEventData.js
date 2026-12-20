@@ -13,23 +13,31 @@ var RoomEventData = class {
   _creationTime;
   _expirationDate;
   _disposed = false;
-  constructor(e) {
-    this._adId = e.readInteger();
-    this._ownerAvatarId = e.readInteger();
-    this._ownerAvatarName = e.readString();
-    this._flatId = e.readInteger();
-    this._eventType = e.readInteger();
-    this._eventName = e.readString();
-    this._eventDescription = e.readString();
-    let t = e.readInteger();
-    let r = e.readInteger();
-    let a = new Date();
-    let s = a.getTime() - t * 60 * 1e3;
-    let o = new Date(s);
+  constructor(wrapper) {
+    this._adId = wrapper.readInteger();
+    this._ownerAvatarId = wrapper.readInteger();
+    this._ownerAvatarName = wrapper.readString();
+    this._flatId = wrapper.readInteger();
+    this._eventType = wrapper.readInteger();
+    this._eventName = wrapper.readString();
+    this._eventDescription = wrapper.readString();
+    let t = wrapper.readInteger();
+    let r = wrapper.readInteger();
+    let date = new Date();
+    let s = date.getTime() - t * 60 * 1e3;
+    let date2 = new Date(s);
     this._creationTime =
-      o.getDate() + "-" + o.getMonth() + "-" + o.getFullYear() + " " + o.getHours() + ":" + o.getMinutes();
-    this._expirationDate = new Date(a.getTime() + r * 60 * 1e3);
-    this._categoryId = e.readInteger();
+      date2.getDate() +
+      "-" +
+      date2.getMonth() +
+      "-" +
+      date2.getFullYear() +
+      " " +
+      date2.getHours() +
+      ":" +
+      date2.getMinutes();
+    this._expirationDate = new Date(date.getTime() + r * 60 * 1e3);
+    this._categoryId = wrapper.readInteger();
   }
   get disposed() {
     return this._disposed;

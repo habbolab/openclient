@@ -11,8 +11,8 @@ var NftStorePurchaseMessageEventParser = class {
   flush() {
     return true;
   }
-  parse(e) {
-    this._result = e.readShort();
+  parse(wrapper) {
+    this._result = wrapper.readShort();
     return true;
   }
 };

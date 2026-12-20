@@ -12,16 +12,16 @@ var ActorIsWearingEffect = class extends DefaultConditionType {
   get inputMode() {
     return DefaultConditionType.INPUTS_TYPE_UI_BUILDER;
   }
-  buildInputs(e, t, r) {
-    this._effectIdInput = e.createNumberInput(
+  buildInputs(presetManager, wiredStyle, wiredUIBuilder) {
+    this._effectIdInput = presetManager.createNumberInput(
       new NumberInputParam(0, -2147483648, 2147483647, 200, 0, false, false, this.loc("wiredfurni.tooltip.effectid")),
     );
-    r.addElements(e.createSection(this.l("effectid"), this._effectIdInput));
+    wiredUIBuilder.addElements(presetManager.createSection(this.l("effectid"), this._effectIdInput));
   }
   readIntParamsFromForm() {
     return [this._effectIdInput.value];
   }
-  onEditStart(e) {
-    this._effectIdInput.value = e.intParams[0];
+  onEditStart(triggerable) {
+    this._effectIdInput.value = triggerable.intParams[0];
   }
 };

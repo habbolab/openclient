@@ -9,8 +9,8 @@ var UsersInTeam = class extends DefaultSelectorType {
   get inputMode() {
     return DefaultSelectorType.INPUTS_TYPE_UI_BUILDER;
   }
-  buildInputs(e, t, r) {
-    this._teamSelection = e.createRadioGroup(
+  buildInputs(presetManager, wiredStyle, wiredUIBuilder) {
+    this._teamSelection = presetManager.createRadioGroup(
       [
         new RadioButtonParam(0, this.l("team.any"), null, null, true),
         new RadioButtonParam(1, this.l("team.1")),
@@ -21,11 +21,11 @@ var UsersInTeam = class extends DefaultSelectorType {
       null,
       2,
     );
-    let a = e.createSection(this.l("team"), this._teamSelection);
-    r.addElements(a);
+    let section = presetManager.createSection(this.l("team"), this._teamSelection);
+    wiredUIBuilder.addElements(section);
   }
-  onEditStart(e) {
-    this._teamSelection.selected = e.intParams[0];
+  onEditStart(triggerable) {
+    this._teamSelection.selected = triggerable.intParams[0];
   }
   readIntParamsFromForm() {
     return [this._teamSelection.selected];

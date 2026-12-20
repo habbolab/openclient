@@ -13,9 +13,9 @@ var PetRespectFailedParser = class {
   flush() {
     return true;
   }
-  parse(e) {
-    this._requiredDays = e.readInteger();
-    this._avatarAgeInDays = e.readInteger();
+  parse(wrapper) {
+    this._requiredDays = wrapper.readInteger();
+    this._avatarAgeInDays = wrapper.readInteger();
     return true;
   }
 };

@@ -15,9 +15,9 @@ var CompetitionStatusMessageParser = class {
     this._errorReason = null;
     return true;
   }
-  parse(e) {
-    this._isOk = e.readBoolean();
-    this._errorReason = e.readString();
+  parse(wrapper) {
+    this._isOk = wrapper.readBoolean();
+    this._errorReason = wrapper.readString();
     return true;
   }
 };

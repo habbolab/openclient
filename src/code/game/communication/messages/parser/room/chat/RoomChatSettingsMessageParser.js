@@ -7,8 +7,8 @@ var RoomChatSettingsMessageParser = class {
     this._chatSettings = null;
     return true;
   }
-  parse(e) {
-    this._chatSettings = RoomChatSettings.fromFloodSensitivity(e.readInteger());
+  parse(wrapper) {
+    this._chatSettings = RoomChatSettings.fromFloodSensitivity(wrapper.readInteger());
     return true;
   }
   get chatSettings() {

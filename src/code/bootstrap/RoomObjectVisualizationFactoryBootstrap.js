@@ -3,7 +3,7 @@ var RoomObjectVisualizationFactoryBootstrap = class extends RoomObjectVisualizat
   static {
     __name(this, "RoomObjectVisualizationFactoryBootstrap");
   }
-  constructor(e, t = 0, r = null) {
-    super(e, t, r);
+  constructor(e, t = 0, assetLibraryCollection = null) {
+    super(e, t, assetLibraryCollection);
   }
 };

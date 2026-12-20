@@ -8,18 +8,18 @@ var ARC4 = class {
   _poolSize = 256;
   constructor(e = null) {
     if (e != null) this.init(e);
-    else for (let t = 0; t < this._poolSize; t++) this._stateBox[t] = t;
+    else for (let i = 0; i < this._poolSize; i++) this._stateBox[i] = i;
   }
   getPoolSize() {
     return this._poolSize;
   }
   init(e) {
     let t = e.toUint8Array();
-    for (let a = 0; a < this._poolSize; a++) this._stateBox[a] = a;
+    for (let i = 0; i < this._poolSize; i++) this._stateBox[i] = i;
     let r = 0;
-    for (let a = 0; a < this._poolSize; a++) {
-      r = (r + (this._stateBox[a] ?? 0) + (t[a % t.length] ?? 0)) & 255;
-      this.swap(a, r);
+    for (let i = 0; i < this._poolSize; i++) {
+      r = (r + (this._stateBox[i] ?? 0) + (t[i % t.length] ?? 0)) & 255;
+      this.swap(i, r);
     }
     this._i_ = 0;
     this._j_ = 0;
@@ -35,7 +35,7 @@ var ARC4 = class {
   }
   encrypt(e) {
     let t = Array.from(e.toUint8Array(), (r) => r & 255);
-    for (let r = 0; r < t.length; r++) t[r] = (t[r] ?? 0) ^ this.next();
+    for (let i = 0; i < t.length; i++) t[i] = (t[i] ?? 0) ^ this.next();
     e.clear();
     e.writeBytes(ByteArray.fromBytesCopy(Uint8Array.from(t)));
     e.position = 0;
@@ -44,7 +44,7 @@ var ARC4 = class {
     this.encrypt(e);
   }
   dispose() {
-    for (let e = 0; e < this._stateBox.length; e++) this._stateBox[e] = Math.floor(Math.random() * 256);
+    for (let i = 0; i < this._stateBox.length; i++) this._stateBox[i] = Math.floor(Math.random() * 256);
     this._stateBox.length = 0;
     this._i_ = 0;
     this._j_ = 0;

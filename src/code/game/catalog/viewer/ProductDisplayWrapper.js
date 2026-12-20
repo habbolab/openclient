@@ -1,6 +1,6 @@
 var ProductDisplayWrapper = class {
-  constructor(e) {
-    this._product = e;
+  constructor(product) {
+    this._product = product;
   }
   static {
     __name(this, "ProductDisplayWrapper");

@@ -1,8 +1,8 @@
 var LevelDetailsConfigPrebake = class {
-  constructor(e, t, r) {
-    this.background = e;
-    this.badgePainter = t;
-    this.numberPainter = r;
+  constructor(background, badgePainter, numberPainter) {
+    this.background = background;
+    this.badgePainter = badgePainter;
+    this.numberPainter = numberPainter;
   }
   static {
     __name(this, "LevelDetailsConfigPrebake");
@@ -23,9 +23,9 @@ var LevelDetailsConfigPrebake = class {
     }
     return { bitmapData: o, ownsPrebake: false };
   }
-  getOrCreateProgressRendererConfig(e) {
+  getOrCreateProgressRendererConfig(callback) {
     if (this._progressRendererConfig == null) {
-      this._progressRendererConfig = e();
+      this._progressRendererConfig = callback();
     }
     return this._progressRendererConfig;
   }
@@ -46,12 +46,12 @@ var LevelDetailsConfigPrebake = class {
     }
   }
   createBackgroundPrebake(e) {
-    let t = new BitmapData(e, LevelDetailsRenderer.FRAME_HEIGHT, true, 0);
-    t.lock();
+    let bitmapData = new BitmapData(e, LevelDetailsRenderer.FRAME_HEIGHT, true, 0);
+    bitmapData.lock();
     try {
-      let r = new VariableFxBitmapComposer(t);
-      r.clear(0);
-      r.drawThreeSlice(
+      let variableFxBitmapComposer = new VariableFxBitmapComposer(bitmapData);
+      variableFxBitmapComposer.clear(0);
+      variableFxBitmapComposer.drawThreeSlice(
         this.background,
         LevelDetailsRenderer.BACKGROUND_SLICE_LEFT_WIDTH,
         LevelDetailsRenderer.BACKGROUND_SLICE_RIGHT_WIDTH,
@@ -62,8 +62,8 @@ var LevelDetailsConfigPrebake = class {
         255,
       );
     } finally {
-      t.unlock();
+      bitmapData.unlock();
     }
-    return t;
+    return bitmapData;
   }
 };

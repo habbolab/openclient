@@ -1,10 +1,10 @@
 var ChooserItem = class {
-  constructor(e, t, r, a = null, s = Number.NaN) {
+  constructor(e, category, name, owner = null, type = Number.NaN) {
     this._id = e;
-    this._category = t;
-    this._name = r;
-    this._owner = a;
-    this._type = s;
+    this._category = category;
+    this._name = name;
+    this._owner = owner;
+    this._type = type;
     this._lowerCaseName = this._name.toLowerCase();
   }
   static {

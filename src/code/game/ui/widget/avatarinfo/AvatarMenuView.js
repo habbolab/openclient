@@ -12,8 +12,8 @@ var AvatarMenuView = class AvatarMenuView extends AvatarContextInfoButtonView {
   _data = null;
   _mode = AvatarMenuView.MODE_ACTIONS;
   _modeSwitched = false;
-  constructor(e) {
-    super(e);
+  constructor(avatarInfoWidget) {
+    super(avatarInfoWidget);
     this._fadeAfterDelay = false;
   }
   dispose() {
@@ -24,39 +24,51 @@ var AvatarMenuView = class AvatarMenuView extends AvatarContextInfoButtonView {
     this._data = null;
     super.dispose();
   }
-  static setup(e, t, r, a, s, o = false) {
-    e._data = o instanceof AvatarInfoData ? o : null;
-    e._mode = AvatarMenuView.MODE_ACTIONS;
-    AvatarContextInfoButtonView.setup(e, t, r, a, s, false, false, e._data?.isBlocked ?? false);
+  static setup(avatarMenuView, t, r, a, s, avatarInfoData = false) {
+    avatarMenuView._data = avatarInfoData instanceof AvatarInfoData ? avatarInfoData : null;
+    avatarMenuView._mode = AvatarMenuView.MODE_ACTIONS;
+    AvatarContextInfoButtonView.setup(
+      avatarMenuView,
+      t,
+      r,
+      a,
+      s,
+      false,
+      false,
+      avatarMenuView._data?.isBlocked ?? false,
+    );
   }
   updateButtons() {
-    let e = this.widget;
+    let widget = this.widget;
     if (this._window == null || this._data == null) return;
-    let t = this._window.findChildByName("buttons");
-    if (t == null) return;
-    t.procedure = this.buttonEventProcBound;
-    t.autoArrangeItems = false;
-    for (let a = 0; a < t.numListItems; a++) {
-      let s = t.getListItemAt(a);
+    let childByName = this._window.findChildByName("buttons");
+    if (childByName == null) return;
+    childByName.procedure = this.buttonEventProcBound;
+    childByName.autoArrangeItems = false;
+    for (let i = 0; i < childByName.numListItems; i++) {
+      let s = childByName.getListItemAt(i);
       if (s != null) {
         s.visible = false;
       }
     }
-    let r = this._data.isBlocked;
+    let isBlocked = this._data.isBlocked;
     if (this._mode === AvatarMenuView.MODE_ACTIONS) {
-      this.showButton("open_profile", r);
+      this.showButton("open_profile", isBlocked);
       this.showButton("moderate", this.moderateMenuHasContent());
-      this.showButton("friend", this._data.canBeAskedAsFriend && !r);
-      this.showButton("ignore", !this._data.isIgnored && !r);
-      this.showButton("unignore", this._data.isIgnored && !r);
-      this.showButton("report", e?.configuration?.getBoolean("infostand.report.show") === true && !r);
-      e?.localization?.registerParameter("infostand.button.respect", "count", this._data.respectLeft.toString());
-      this.showButton("respect", this._data.respectLeft > 0 && !r);
-      this.showButton("replenish_respect", this._data.respectLeft <= 0 && this._data.respectReplenishesLeft > 0 && !r);
-      let a = e?.handler?.container?.sessionDataManager?.isAccountSafetyLocked?.() ?? false;
-      this.showButton("trade", this.citizenshipTalentTrackEnabled || (!a && this._data.canTrade && !r));
-      let s = t.getListItemByName("trade")?.getChildByName("button");
-      if (s != null) {
+      this.showButton("friend", this._data.canBeAskedAsFriend && !isBlocked);
+      this.showButton("ignore", !this._data.isIgnored && !isBlocked);
+      this.showButton("unignore", this._data.isIgnored && !isBlocked);
+      this.showButton("report", widget?.configuration?.getBoolean("infostand.report.show") === true && !isBlocked);
+      widget?.localization?.registerParameter("infostand.button.respect", "count", this._data.respectLeft.toString());
+      this.showButton("respect", this._data.respectLeft > 0 && !isBlocked);
+      this.showButton(
+        "replenish_respect",
+        this._data.respectLeft <= 0 && this._data.respectReplenishesLeft > 0 && !isBlocked,
+      );
+      let a = widget?.handler?.container?.sessionDataManager?.isAccountSafetyLocked?.() ?? false;
+      this.showButton("trade", this.citizenshipTalentTrackEnabled || (!a && this._data.canTrade && !isBlocked));
+      let childByName2 = childByName.getListItemByName("trade")?.getChildByName("button");
+      if (childByName2 != null) {
         let o = "";
         switch (this._data.canTradeReason) {
           case RoomWidgetUserInfoUpdateEvent.TRADE_REASON_SHUTDOWN:
@@ -66,30 +78,30 @@ var AvatarMenuView = class AvatarMenuView extends AvatarContextInfoButtonView {
             o = "${infostand.button.trade.tooltip.tradingroom}";
             break;
         }
-        s.toolTipCaption = o;
+        childByName2.toolTipCaption = o;
       }
-      this.showButton("whisper", !r);
+      this.showButton("whisper", !isBlocked);
       if (
-        e?.configuration?.getBoolean("handitem.give.enabled") === true &&
-        !(e?.handler?.roomEngine?.activeRoomHasHanditemControlBlocked ?? false)
+        widget?.configuration?.getBoolean("handitem.give.enabled") === true &&
+        !(widget?.handler?.roomEngine?.activeRoomHasHanditemControlBlocked ?? false)
       ) {
-        let o = e?.handler?.container?.roomSession?.ownUserRoomId ?? 0;
-        let d = e?.handler?.roomSession?.roomId ?? 0;
-        let f =
-          e?.handler?.roomEngine
-            ?.getRoomObject(d, o, RoomObjectCategoryEnum.OBJECT_CATEGORY_USER)
+        let ownUserRoomId = widget?.handler?.container?.roomSession?.ownUserRoomId ?? 0;
+        let roomId = widget?.handler?.roomSession?.roomId ?? 0;
+        let number =
+          widget?.handler?.roomEngine
+            ?.getRoomObject(roomId, ownUserRoomId, RoomObjectCategoryEnum.OBJECT_CATEGORY_USER)
             ?.getModel()
             ?.getNumber(RoomObjectVariableEnum.AVATAR_CARRY_OBJECT) ?? 0;
-        if (f > 0 && f < 999999) {
+        if (number > 0 && number < 999999) {
           this.showButton("pass_handitem");
         }
       }
       this.showButton(
         "relationship",
-        e?.configuration?.getBoolean("relationship.status.enabled") === true && this._data.isFriend && !r,
+        widget?.configuration?.getBoolean("relationship.status.enabled") === true && this._data.isFriend && !isBlocked,
       );
       this.showButton("ambassador", this.ambassadorMenuHasContent());
-      this.showButton("wired_inspect", e?.handler?.container?.userDefinedRoomEvents?.showInspectButton() ?? false);
+      this.showButton("wired_inspect", widget?.handler?.container?.userDefinedRoomEvents?.showInspectButton() ?? false);
     }
     if (this._mode === AvatarMenuView.MODE_MODERATE) {
       this.showButton("invite_to_group", this._rcece0eed624b3b());
@@ -128,21 +140,21 @@ var AvatarMenuView = class AvatarMenuView extends AvatarContextInfoButtonView {
       this.showButton("ambassador_unmute");
       this.showButton("actions");
     }
-    t.autoArrangeItems = true;
-    t.visible = true;
+    childByName.autoArrangeItems = true;
+    childByName.visible = true;
     AvatarMenuView.lastViewMode = this._mode;
     this._modeSwitched = false;
   }
   updateWindow() {
-    let e = this.widget;
-    if (e == null || e.assets == null || e.windowManager == null) return;
+    let widget = this.widget;
+    if (widget == null || widget.assets == null || widget.windowManager == null) return;
     if (this.isMinimized) {
       this.activeView = this.getMinimizedView();
       return;
     }
     if (this._window == null) {
-      let s = e.assets.getAssetByName("avatar_menu_widget")?.content ?? null;
-      this._window = s != null ? e.windowManager.buildFromXML(s, 0) : null;
+      let content = widget.assets.getAssetByName("avatar_menu_widget")?.content ?? null;
+      this._window = content != null ? widget.windowManager.buildFromXML(content, 0) : null;
       if (this._window == null) return;
       this._window.addEventListener(WindowMouseEvent.OVER, this.onMouseHoverEvent);
       this._window.addEventListener(WindowMouseEvent.OUT, this.onMouseHoverEvent);
@@ -154,41 +166,41 @@ var AvatarMenuView = class AvatarMenuView extends AvatarContextInfoButtonView {
     if (this._buttons != null) {
       this._buttons.procedure = this.buttonEventProcBound;
     }
-    let t = this._window.findChildByName("profile_link");
-    if (t != null) {
-      t.procedure = this.buttonEventProcBound;
+    let childByName = this._window.findChildByName("profile_link");
+    if (childByName != null) {
+      childByName.procedure = this.buttonEventProcBound;
     }
-    let r = this._window.findChildByName("name");
-    if (r != null) {
+    let childByName2 = this._window.findChildByName("name");
+    if (childByName2 != null) {
       if (this._data?.isBlocked) {
-        r.italic = true;
-        r.caption = "${infostand.blocked_user}";
+        childByName2.italic = true;
+        childByName2.caption = "${infostand.blocked_user}";
       } else {
-        r.italic = false;
-        r.caption = this._userName;
+        childByName2.italic = false;
+        childByName2.caption = this._userName;
       }
     }
     this._window.visible = false;
     this.activeView = this._window;
     this.updateButtons();
     this.updateRelationshipStatus();
-    let a = this._window.findChildByName("relationship_grid");
-    if (a != null)
-      for (let s = 0; s < a.numGridItems; s++) {
-        let d = a.getGridItemAt(s)?.findChildByName("button");
-        if (d != null) {
-          d.procedure = this.buttonEventProcBound;
+    let childByName3 = this._window.findChildByName("relationship_grid");
+    if (childByName3 != null)
+      for (let i = 0; i < childByName3.numGridItems; i++) {
+        let childByName = childByName3.getGridItemAt(i)?.findChildByName("button");
+        if (childByName != null) {
+          childByName.procedure = this.buttonEventProcBound;
         }
       }
   }
-  buttonEventProc(e, t) {
+  buttonEventProc(windowEvent, windowModel) {
     if (this.disposed || this._window?.disposed !== false || this._data == null) return;
     let r = false;
     let a = null;
-    if (e.type === WindowMouseEvent.CLICK) {
+    if (windowEvent.type === WindowMouseEvent.CLICK) {
       let s = null;
-      if (t.name === "button")
-        switch (((r = true), t.parent?.name)) {
+      if (windowModel.name === "button")
+        switch (((r = true), windowModel.parent?.name)) {
           case "whisper":
             s = RoomWidgetUserActionMessage.WHISPER_USER;
             break;
@@ -223,7 +235,7 @@ var AvatarMenuView = class AvatarMenuView extends AvatarContextInfoButtonView {
             s = RoomWidgetUserActionMessage.OPEN_PROFILE;
             break;
           case "ignore":
-            t.parent.visible = false;
+            windowModel.parent.visible = false;
             if (this._window.findChildByName("unignore")) {
               this._window.findChildByName("unignore").visible = true;
             }
@@ -231,7 +243,7 @@ var AvatarMenuView = class AvatarMenuView extends AvatarContextInfoButtonView {
             s = RoomWidgetUserActionMessage.IGNORE_USER;
             break;
           case "unignore":
-            t.parent.visible = false;
+            windowModel.parent.visible = false;
             if (this._window.findChildByName("ignore")) {
               this._window.findChildByName("ignore").visible = true;
             }
@@ -270,7 +282,7 @@ var AvatarMenuView = class AvatarMenuView extends AvatarContextInfoButtonView {
             r = false;
             break;
           case "give_rights":
-            t.parent.visible = false;
+            windowModel.parent.visible = false;
             if (this._window.findChildByName("remove_rights")) {
               this._window.findChildByName("remove_rights").visible = true;
             }
@@ -278,7 +290,7 @@ var AvatarMenuView = class AvatarMenuView extends AvatarContextInfoButtonView {
             s = RoomWidgetUserActionMessage.GIVE_RIGHTS;
             break;
           case "remove_rights":
-            t.parent.visible = false;
+            windowModel.parent.visible = false;
             if (this._window.findChildByName("give_rights")) {
               this._window.findChildByName("give_rights").visible = true;
             }
@@ -357,7 +369,7 @@ var AvatarMenuView = class AvatarMenuView extends AvatarContextInfoButtonView {
             s = RoomWidgetUserActionMessage.AMBASSADOR_UNMUTE_USER;
             break;
         }
-      if (t.name === "profile_link") {
+      if (windowModel.name === "profile_link") {
         r = true;
         a = new RoomWidgetOpenProfileMessage(
           RoomWidgetOpenProfileMessage.OPEN_USER_PROFILE,
@@ -373,9 +385,9 @@ var AvatarMenuView = class AvatarMenuView extends AvatarContextInfoButtonView {
         this._widget?.messageListener?.processWidgetMessage(a);
       }
       this.updateButtons();
-    } else if (e.type === WindowMouseEvent.OVER) {
-      if (t.name === "button")
-        switch (t.parent?.name) {
+    } else if (windowEvent.type === WindowMouseEvent.OVER) {
+      if (windowModel.name === "button")
+        switch (windowModel.parent?.name) {
           case "kick":
             this.widget?.handler?.container?.habboTracking?.trackEventLogOncePerSession(
               "InterfaceExplorer",
@@ -412,7 +424,7 @@ var AvatarMenuView = class AvatarMenuView extends AvatarContextInfoButtonView {
             );
             break;
         }
-    } else super.buttonEventProc(e, t);
+    } else super.buttonEventProc(windowEvent, windowModel);
     if (r) {
       this._widget?.removeView(this, false);
     }

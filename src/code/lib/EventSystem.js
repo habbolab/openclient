@@ -22,12 +22,12 @@ var initEventSystem = __esm(() => {
     static {
       __name(this, "_EventSystem");
     }
-    constructor(e) {
+    constructor(renderer) {
       this.supportsTouchEvents = "ontouchstart" in globalThis;
       this.supportsPointerEvents = !!globalThis.PointerEvent;
       this.domElement = null;
       this.resolution = 1;
-      this.renderer = e;
+      this.renderer = renderer;
       this.rootBoundary = new EventBoundary(null);
       EventsTicker.init(this);
       this.autoPreventDefault = true;
@@ -59,15 +59,15 @@ var initEventSystem = __esm(() => {
       return this._defaultEventMode;
     }
     init(e) {
-      let { canvas: t, resolution: r } = this.renderer;
-      this.setTargetElement(t);
-      this.resolution = r;
+      let { canvas: renderer, resolution: renderer2 } = this.renderer;
+      this.setTargetElement(renderer);
+      this.resolution = renderer2;
       EventSystem._defaultEventMode = e.eventMode ?? "passive";
       Object.assign(this.features, e.eventFeatures ?? {});
       this.rootBoundary.enableGlobalMoveEvents = this.features.globalMove;
     }
-    resolutionChange(e) {
-      this.resolution = e;
+    resolutionChange(resolution) {
+      this.resolution = resolution;
     }
     destroy() {
       EventsTicker.destroy();
@@ -75,17 +75,17 @@ var initEventSystem = __esm(() => {
       this.renderer = null;
       this._currentCursor = null;
     }
-    setCursor(e) {
-      if (!e) {
-        e = "default";
+    setCursor(currentCursor) {
+      if (!currentCursor) {
+        currentCursor = "default";
       }
       let t = true;
       if (globalThis.OffscreenCanvas && this.domElement instanceof OffscreenCanvas) {
         t = false;
       }
-      if (this._currentCursor === e) return;
-      this._currentCursor = e;
-      let r = this.cursorStyles[e];
+      if (this._currentCursor === currentCursor) return;
+      this._currentCursor = currentCursor;
+      let r = this.cursorStyles[currentCursor];
       if (r)
         switch (typeof r) {
           case "string":
@@ -94,7 +94,7 @@ var initEventSystem = __esm(() => {
             }
             break;
           case "function":
-            r(e);
+            r(currentCursor);
             break;
           case "object":
             if (t) {
@@ -102,8 +102,12 @@ var initEventSystem = __esm(() => {
             }
             break;
         }
-      else if (t && typeof e == "string" && !Object.prototype.hasOwnProperty.call(this.cursorStyles, e)) {
-        this.domElement.style.cursor = e;
+      else if (
+        t &&
+        typeof currentCursor == "string" &&
+        !Object.prototype.hasOwnProperty.call(this.cursorStyles, currentCursor)
+      ) {
+        this.domElement.style.cursor = currentCursor;
       }
     }
     get pointer() {
@@ -116,8 +120,8 @@ var initEventSystem = __esm(() => {
       if (this.autoPreventDefault && t[0].isNormalized && (e.cancelable || !("cancelable" in e))) {
         e.preventDefault();
       }
-      for (let r = 0, a = t.length; r < a; r++) {
-        let s = t[r];
+      for (let i = 0, length = t.length; i < length; i++) {
+        let s = t[i];
         let o = this._bootstrapEvent(this._rootPointerEvent, s);
         this.rootBoundary.mapEvent(o);
       }
@@ -128,8 +132,8 @@ var initEventSystem = __esm(() => {
       this.rootBoundary.rootTarget = this.renderer.lastObjectRendered;
       EventsTicker.pointerMoved();
       let t = this._normalizeToPointerData(e);
-      for (let r = 0, a = t.length; r < a; r++) {
-        let s = this._bootstrapEvent(this._rootPointerEvent, t[r]);
+      for (let i = 0, length = t.length; i < length; i++) {
+        let s = this._bootstrapEvent(this._rootPointerEvent, t[i]);
         this.rootBoundary.mapEvent(s);
       }
       this.setCursor(this.rootBoundary.cursor);
@@ -143,8 +147,8 @@ var initEventSystem = __esm(() => {
       }
       let r = t !== this.domElement ? "outside" : "";
       let a = this._normalizeToPointerData(e);
-      for (let s = 0, o = a.length; s < o; s++) {
-        let d = this._bootstrapEvent(this._rootPointerEvent, a[s]);
+      for (let i = 0, length = a.length; i < length; i++) {
+        let d = this._bootstrapEvent(this._rootPointerEvent, a[i]);
         d.type += r;
         this.rootBoundary.mapEvent(d);
       }
@@ -154,8 +158,8 @@ var initEventSystem = __esm(() => {
       if (!this.features.click) return;
       this.rootBoundary.rootTarget = this.renderer.lastObjectRendered;
       let t = this._normalizeToPointerData(e);
-      for (let r = 0, a = t.length; r < a; r++) {
-        let s = this._bootstrapEvent(this._rootPointerEvent, t[r]);
+      for (let i = 0, length = t.length; i < length; i++) {
+        let s = this._bootstrapEvent(this._rootPointerEvent, t[i]);
         this.rootBoundary.mapEvent(s);
       }
       this.setCursor(this.rootBoundary.cursor);
@@ -164,35 +168,35 @@ var initEventSystem = __esm(() => {
       if (!this.features.click) return;
       this.rootBoundary.rootTarget = this.renderer.lastObjectRendered;
       let t = this._normalizeToPointerData(e);
-      for (let r = 0, a = t.length; r < a; r++) {
-        let s = this._bootstrapEvent(this._rootContextMenuEvent, t[r]);
+      for (let i = 0, length = t.length; i < length; i++) {
+        let s = this._bootstrapEvent(this._rootContextMenuEvent, t[i]);
         this.rootBoundary.mapEvent(s);
       }
       this.setCursor(this.rootBoundary.cursor);
     }
-    onWheel(e) {
+    onWheel(event) {
       if (!this.features.wheel) return;
-      let t = this.normalizeWheelEvent(e);
+      let t = this.normalizeWheelEvent(event);
       this.rootBoundary.rootTarget = this.renderer.lastObjectRendered;
       this.rootBoundary.mapEvent(t);
     }
-    setTargetElement(e) {
+    setTargetElement(domElement) {
       this._removeEvents();
-      this.domElement = e;
-      EventsTicker.domElement = e;
+      this.domElement = domElement;
+      EventsTicker.domElement = domElement;
       this._addEvents();
     }
     _addEvents() {
       if (this._eventsAdded || !this.domElement) return;
       EventsTicker.addTickerListener();
-      let e = this.domElement.style;
-      if (e) {
+      let style = this.domElement.style;
+      if (style) {
         if (globalThis.navigator.msPointerEnabled) {
-          e.msContentZooming = "none";
-          e.msTouchAction = "none";
+          style.msContentZooming = "none";
+          style.msTouchAction = "none";
         } else {
           if (this.supportsPointerEvents) {
-            e.touchAction = "none";
+            style.touchAction = "none";
           }
         }
       }
@@ -221,14 +225,14 @@ var initEventSystem = __esm(() => {
     _removeEvents() {
       if (!this._eventsAdded || !this.domElement) return;
       EventsTicker.removeTickerListener();
-      let e = this.domElement.style;
-      if (e) {
+      let style = this.domElement.style;
+      if (style) {
         if (globalThis.navigator.msPointerEnabled) {
-          e.msContentZooming = "";
-          e.msTouchAction = "";
+          style.msContentZooming = "";
+          style.msTouchAction = "";
         } else {
           if (this.supportsPointerEvents) {
-            e.touchAction = "";
+            style.touchAction = "";
           }
         }
       }
@@ -266,8 +270,8 @@ var initEventSystem = __esm(() => {
     _normalizeToPointerData(e) {
       let t = [];
       if (this.supportsTouchEvents && e instanceof TouchEvent)
-        for (let r = 0, a = e.changedTouches.length; r < a; r++) {
-          let s = e.changedTouches[r];
+        for (let i = 0, length = e.changedTouches.length; i < length; i++) {
+          let s = e.changedTouches[i];
           if (typeof s.button > "u") {
             s.button = 0;
           }
@@ -359,18 +363,18 @@ var initEventSystem = __esm(() => {
       return t;
     }
     normalizeWheelEvent(e) {
-      let t = this._rootWheelEvent;
-      this._transferMouseData(t, e);
-      t.deltaX = e.deltaX;
-      t.deltaY = e.deltaY;
-      t.deltaZ = e.deltaZ;
-      t.deltaMode = e.deltaMode;
-      this.mapPositionToPoint(t.screen, e.clientX, e.clientY);
-      t.global.copyFrom(t.screen);
-      t.offset.copyFrom(t.screen);
-      t.nativeEvent = e;
-      t.type = e.type;
-      return t;
+      let rootWheelEvent = this._rootWheelEvent;
+      this._transferMouseData(rootWheelEvent, e);
+      rootWheelEvent.deltaX = e.deltaX;
+      rootWheelEvent.deltaY = e.deltaY;
+      rootWheelEvent.deltaZ = e.deltaZ;
+      rootWheelEvent.deltaMode = e.deltaMode;
+      this.mapPositionToPoint(rootWheelEvent.screen, e.clientX, e.clientY);
+      rootWheelEvent.global.copyFrom(rootWheelEvent.screen);
+      rootWheelEvent.offset.copyFrom(rootWheelEvent.screen);
+      rootWheelEvent.nativeEvent = e;
+      rootWheelEvent.type = e.type;
+      return rootWheelEvent;
     }
     _bootstrapEvent(e, t) {
       e.originalEvent = null;

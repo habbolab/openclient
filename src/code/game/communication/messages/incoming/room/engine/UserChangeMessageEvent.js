@@ -2,8 +2,8 @@ var UserChangeMessageEvent = class extends CoreMessageEvent {
   static {
     __name(this, "UserChangeMessageEvent");
   }
-  constructor(e) {
-    super(e, UserChangeMessageParser);
+  constructor(callback) {
+    super(callback, UserChangeMessageParser);
   }
   get id() {
     return this._parser.id;

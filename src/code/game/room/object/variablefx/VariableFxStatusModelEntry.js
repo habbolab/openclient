@@ -1,15 +1,26 @@
 var VariableFxStatusModelEntry = class VariableFxStatusModelEntry {
-  constructor(e, t, r, a, s, o, d, c, f, l = false) {
-    this.configId = e;
-    this.variableId = t;
+  constructor(
+    configId,
+    variableId,
+    r,
+    updateId,
+    value,
+    overrideMinValue,
+    overrideMaxValue,
+    extra,
+    isInitialize,
+    invisible = false,
+  ) {
+    this.configId = configId;
+    this.variableId = variableId;
     this.createdAt = r;
-    this.updateId = a;
-    this.value = s;
-    this.overrideMinValue = o;
-    this.overrideMaxValue = d;
-    this.extra = c;
-    this.isInitialize = f;
-    this.invisible = l;
+    this.updateId = updateId;
+    this.value = value;
+    this.overrideMinValue = overrideMinValue;
+    this.overrideMaxValue = overrideMaxValue;
+    this.extra = extra;
+    this.isInitialize = isInitialize;
+    this.invisible = invisible;
   }
   static {
     __name(this, "VariableFxStatusModelEntry");

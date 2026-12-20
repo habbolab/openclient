@@ -1,9 +1,9 @@
 var WidgetContainer = class {
-  constructor(e, t, r, a = null) {
-    this._widget = e;
-    this._placeholderName = t;
-    this._commonWidgetSettings = r;
-    this._slotContainer = a;
+  constructor(widget, placeholderName, commonWidgetSettings, slotContainer = null) {
+    this._widget = widget;
+    this._placeholderName = placeholderName;
+    this._commonWidgetSettings = commonWidgetSettings;
+    this._slotContainer = slotContainer;
   }
   static {
     __name(this, "WidgetContainer");
@@ -21,19 +21,19 @@ var WidgetContainer = class {
     this._commonWidgetSettings = null;
   }
   refresh(e) {
-    let t = e.findChildByName("content_background");
+    let childByName = e.findChildByName("content_background");
     if (this._widget != null) {
       if (!this._initialized)
         if (((this._initialized = true), this._placeholderName != null)) {
-          if (t == null) return;
-          let r = t.getChildByName(this._placeholderName);
-          if (r == null) return;
+          if (childByName == null) return;
+          let childByName2 = childByName.getChildByName(this._placeholderName);
+          if (childByName2 == null) return;
           this._widget.initialize();
-          t.addChildAt(this._widget.container, t.getChildIndex(r));
-          this._widget.container.x = r.x;
-          this._widget.container.y = r.y;
-          t.removeChild(r);
-          r.dispose();
+          childByName.addChildAt(this._widget.container, childByName.getChildIndex(childByName2));
+          this._widget.container.x = childByName2.x;
+          this._widget.container.y = childByName2.y;
+          childByName.removeChild(childByName2);
+          childByName2.dispose();
         } else if (this._slotContainer != null) {
           this._widget.initialize();
           this._slotContainer.addChild(this._widget.container);

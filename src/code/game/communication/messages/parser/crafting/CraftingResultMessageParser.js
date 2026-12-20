@@ -4,10 +4,10 @@ var CraftingResultMessageParser = class {
   }
   _success = false;
   _productData = null;
-  parse(e) {
-    this._success = e.readBoolean();
+  parse(wrapper) {
+    this._success = wrapper.readBoolean();
     if (this._success) {
-      this._productData = new FurnitureProductItem(e);
+      this._productData = new FurnitureProductItem(wrapper);
     }
     return true;
   }

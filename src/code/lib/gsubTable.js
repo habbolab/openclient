@@ -16,14 +16,14 @@ function parseMetaTable(i, e) {
 }
 __name(parseMetaTable, "parseMetaTable");
 function makeMetaTable(i) {
-  var e = Object.keys(i).length;
+  var length = Object.keys(i).length;
   var t = "";
-  var r = 16 + e * 12;
+  var r = 16 + length * 12;
   var a = new table.Table("meta", [
     { name: "version", type: "ULONG", value: 1 },
     { name: "flags", type: "ULONG", value: 0 },
     { name: "offset", type: "ULONG", value: r },
-    { name: "numTags", type: "ULONG", value: e },
+    { name: "numTags", type: "ULONG", value: length },
   ]);
   for (var s in i) {
     var o = t.length;

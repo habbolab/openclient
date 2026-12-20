@@ -6,9 +6,9 @@ var CoreMessageEvent = class {
   _connection = null;
   _parserClass;
   _parser = null;
-  constructor(e, t) {
-    this._callback = e;
-    this._parserClass = t;
+  constructor(callback, parserClass) {
+    this._callback = callback;
+    this._parserClass = parserClass;
   }
   dispose() {
     this._callback = null;
@@ -19,8 +19,8 @@ var CoreMessageEvent = class {
   get callback() {
     return this._callback ?? (() => {});
   }
-  set connection(e) {
-    this._connection = e;
+  set connection(connection) {
+    this._connection = connection;
   }
   get connection() {
     return this._connection;
@@ -31,7 +31,7 @@ var CoreMessageEvent = class {
   get parser() {
     return this._parser;
   }
-  set parser(e) {
-    this._parser = e;
+  set parser(parser) {
+    this._parser = parser;
   }
 };

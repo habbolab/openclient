@@ -12,22 +12,22 @@ var CursedDragonAdoptionController = class CursedDragonAdoptionController extend
   static CLAIM_STATE_UNAVAILABLE = 5;
   _view = null;
   _claimState = CursedDragonAdoptionController.CLAIM_STATE_UNKNOWN;
-  constructor(e, t = 0, r = null) {
-    super(e, t, r);
+  constructor(e, t = 0, assetLibraryCollection = null) {
+    super(e, t, assetLibraryCollection);
   }
   get dependencies() {
     return super.dependencies.concat([
-      new ComponentDependency(new IIDHabboCommunicationManager(), (e) => {
-        this._communicationManager = e;
+      new ComponentDependency(new IIDHabboCommunicationManager(), (communicationManager) => {
+        this._communicationManager = communicationManager;
       }),
-      new ComponentDependency(new IIDHabboWindowManager(), (e) => {
-        this._windowManager = e;
+      new ComponentDependency(new IIDHabboWindowManager(), (windowManager) => {
+        this._windowManager = windowManager;
       }),
-      new ComponentDependency(new IIDRoomEngine(), (e) => {
-        this._roomEngine = e;
+      new ComponentDependency(new IIDRoomEngine(), (roomEngine) => {
+        this._roomEngine = roomEngine;
       }),
-      new ComponentDependency(new IIDHabboLocalizationManager(), (e) => {
-        this._localizationManager = e;
+      new ComponentDependency(new IIDHabboLocalizationManager(), (localizationManager) => {
+        this._localizationManager = localizationManager;
       }),
     ]);
   }
@@ -37,8 +37,8 @@ var CursedDragonAdoptionController = class CursedDragonAdoptionController extend
       this._claimId = "cursed_dragon_adoption";
     }
     this._messageEvents = [
-      new HasClaimedProductResponseMessageEvent((e) => this.onHasClaimedProductResponse(e)),
-      new ClaimProductResultMessageEvent((e) => this.onClaimProductResult(e)),
+      new HasClaimedProductResponseMessageEvent((event) => this.onHasClaimedProductResponse(event)),
+      new ClaimProductResultMessageEvent((event) => this.onClaimProductResult(event)),
     ];
     for (let e of this._messageEvents) this._communicationManager.addHabboConnectionMessageEvent(e);
     this.context.addLinkEventTracker(this);
@@ -77,19 +77,23 @@ var CursedDragonAdoptionController = class CursedDragonAdoptionController extend
       this._view.updateClaimState(),
       this.send(new ClaimProductMessageComposer(this._claimId, e)));
   }
-  onHasClaimedProductResponse(e) {
-    let t = e.getParser();
-    if (!(t.claimId !== this._claimId || this._claimState !== CursedDragonAdoptionController.CLAIM_STATE_FETCHING)) {
-      this._claimState = t.hasClaimed
+  onHasClaimedProductResponse(hasClaimedProductResponseMessageEvent) {
+    let parser = hasClaimedProductResponseMessageEvent.getParser();
+    if (!(
+      parser.claimId !== this._claimId || this._claimState !== CursedDragonAdoptionController.CLAIM_STATE_FETCHING
+    )) {
+      this._claimState = parser.hasClaimed
         ? CursedDragonAdoptionController.CLAIM_STATE_CLAIMED
         : CursedDragonAdoptionController.CLAIM_STATE_AVAILABLE;
       this._view.updateClaimState();
     }
   }
-  onClaimProductResult(e) {
-    let t = e.getParser();
-    if (!(t.claimId !== this._claimId || this._claimState !== CursedDragonAdoptionController.CLAIM_STATE_CLAIMING)) {
-      switch (t.result) {
+  onClaimProductResult(claimProductResultMessageEvent) {
+    let parser = claimProductResultMessageEvent.getParser();
+    if (!(
+      parser.claimId !== this._claimId || this._claimState !== CursedDragonAdoptionController.CLAIM_STATE_CLAIMING
+    )) {
+      switch (parser.result) {
         case 0:
         case 1:
           this._claimState = CursedDragonAdoptionController.CLAIM_STATE_CLAIMED;
@@ -105,8 +109,8 @@ var CursedDragonAdoptionController = class CursedDragonAdoptionController extend
       this._view.updateClaimState();
     }
   }
-  send(e) {
-    this._communicationManager.connection.send(e);
+  send(messageComposer) {
+    this._communicationManager.connection.send(messageComposer);
   }
   get roomEngine() {
     return this._roomEngine;

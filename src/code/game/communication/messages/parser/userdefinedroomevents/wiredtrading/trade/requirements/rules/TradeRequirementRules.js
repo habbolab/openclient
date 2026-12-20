@@ -6,16 +6,16 @@ var TradeRequirementRules = class {
   _definition;
   _multiplier;
   _type;
-  constructor(e) {
-    this._definition = TradeRequirementRulesDefinition.readFromMessage(e);
-    this._type = e.readInteger();
+  constructor(wrapper) {
+    this._definition = TradeRequirementRulesDefinition.readFromMessage(wrapper);
+    this._type = wrapper.readInteger();
     let t = 1;
     let r = 1;
     if (this._type === TradeRequirementRulesType.MULTIPLIER) {
-      t = e.readInteger();
+      t = wrapper.readInteger();
     } else {
       if (this._type === TradeRequirementRulesType.AUTO_MULTIPLIER) {
-        r = e.readInteger();
+        r = wrapper.readInteger();
       }
     }
     this._multiplier = t;

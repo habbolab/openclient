@@ -11,10 +11,10 @@ var CfhSanctionMessageParser = class {
     this.sanctionType = null;
     return true;
   }
-  parse(e) {
-    this.issueId = e.readInteger();
-    this.accountId = e.readInteger();
-    this.sanctionType = new CfhSanctionTypeData(e);
+  parse(wrapper) {
+    this.issueId = wrapper.readInteger();
+    this.accountId = wrapper.readInteger();
+    this.sanctionType = new CfhSanctionTypeData(wrapper);
     return true;
   }
 };

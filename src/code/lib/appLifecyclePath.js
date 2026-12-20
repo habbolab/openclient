@@ -2,10 +2,10 @@ var appLifecyclePath = "/__habbo_air_app_lifecycle__";
 var launchTokenParam = "habbo_air_launch_token";
 function installAppLifecycleBridge() {
   if (typeof window > "u") return () => {};
-  let i = new URLSearchParams(window.location.search);
-  if (i.get("habbo_air_host") !== "app") return () => {};
-  let e = i.get(launchTokenParam) ?? "";
-  let t = new URL(appLifecyclePath, window.location.href);
+  let urlSearchParams = new URLSearchParams(window.location.search);
+  if (urlSearchParams.get("habbo_air_host") !== "app") return () => {};
+  let e = urlSearchParams.get(launchTokenParam) ?? "";
+  let url = new URL(appLifecyclePath, window.location.href);
   let r = false;
   let a = false;
   let s = 0;
@@ -27,16 +27,16 @@ function installAppLifecycleBridge() {
     }
   }, "closeStaleLaunch");
   let c = __name((l) => {
-    let b = new URL(t);
-    b.searchParams.set("action", l);
+    let url2 = new URL(url);
+    url2.searchParams.set("action", l);
     if (e !== "") {
-      b.searchParams.set(launchTokenParam, e);
+      url2.searchParams.set(launchTokenParam, e);
     }
     if (l === "close" && typeof navigator.sendBeacon == "function") {
-      navigator.sendBeacon(b, "");
+      navigator.sendBeacon(url2, "");
       return;
     }
-    fetch(b, { method: "POST", cache: "no-store", keepalive: l === "close" })
+    fetch(url2, { method: "POST", cache: "no-store", keepalive: l === "close" })
       .then(async (_) => {
         if (!_.ok && _.status !== 409) return;
         let u = null;

@@ -2,8 +2,8 @@ var ObjectRemoveMultipleMessageEvent = class extends CoreMessageEvent {
   static {
     __name(this, "ObjectRemoveMultipleMessageEvent");
   }
-  constructor(e) {
-    super(e, ObjectRemoveMultipleMessageParser);
+  constructor(callback) {
+    super(callback, ObjectRemoveMultipleMessageParser);
   }
   getParser() {
     return this._parser;

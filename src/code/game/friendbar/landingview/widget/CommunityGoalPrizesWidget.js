@@ -1,6 +1,6 @@
 var CommunityGoalPrizesWidget = class {
-  constructor(e) {
-    this._landingView = e;
+  constructor(landingView) {
+    this._landingView = landingView;
   }
   static {
     __name(this, "CommunityGoalPrizesWidget");
@@ -40,8 +40,8 @@ var CommunityGoalPrizesWidget = class {
   refresh() {
     this.refreshContent();
   }
-  set settings(e) {
-    WidgetContainerLayout.applyCommonWidgetSettings(this._container, e);
+  set settings(commonWidgetSettings) {
+    WidgetContainerLayout.applyCommonWidgetSettings(this._container, commonWidgetSettings);
   }
   refreshContent() {
     if (this._container == null) return;
@@ -82,22 +82,22 @@ var CommunityGoalPrizesWidget = class {
     this._container.findChildByName("user_rank_info_txt").caption = this.getCompetitionSpecificText(
       this._data.personalContributionRank > 0 ? "yourrankinfo" : "youarenotrankedinfo",
     );
-    let t = this._container.findChildByName("reward_image");
-    if (t != null) {
-      t.assetUri = "${image.library.url}reception/" + this._data.goalCode + "Reward.png";
+    let childByName = this._container.findChildByName("reward_image");
+    if (childByName != null) {
+      childByName.assetUri = "${image.library.url}reception/" + this._data.goalCode + "Reward.png";
     }
   }
   setPrizeRankLimits(e) {
     if (this._data == null || this._container == null) return;
     let t = 1;
-    for (let o = 0; o < e; o++) t += this.resolveStartRank(e - o);
+    for (let i = 0; i < e; i++) t += this.resolveStartRank(e - i);
     let r = 0;
-    for (let o = 0; o < e; o++) r += this.resolveEndRank(e - o);
+    for (let i = 0; i < e; i++) r += this.resolveEndRank(e - i);
     let a = t === r ? this.getKey("rank") : this.getKey("ranks");
-    let s =
+    let localizationWithParams =
       this._landingView?.localizationManager?.getLocalizationWithParams(a, "", "start", String(t), "end", String(r)) ??
       "";
-    this._container.findChildByName("rank_" + e + "_info_txt").caption = s;
+    this._container.findChildByName("rank_" + e + "_info_txt").caption = localizationWithParams;
   }
   resolveStartRank(e) {
     return this._data?.rewardUserLimits?.[e - 2] ?? 0;
@@ -105,8 +105,8 @@ var CommunityGoalPrizesWidget = class {
   resolveEndRank(e) {
     return this._data?.rewardUserLimits?.[e - 1] ?? 0;
   }
-  onCommunityGoalProgress(e) {
-    this._data = e.getParser()?.data ?? null;
+  onCommunityGoalProgress(communityGoalProgressMessageEvent) {
+    this._data = communityGoalProgressMessageEvent.getParser()?.data ?? null;
     this.refreshContent();
   }
   getKey(e) {
@@ -121,20 +121,20 @@ var CommunityGoalPrizesWidget = class {
   getText(e) {
     return "${" + this.getKey(e) + "}";
   }
-  onUserObject(e) {
-    this._figure = e.getParser()?.figure ?? "";
+  onUserObject(userObjectEvent) {
+    this._figure = userObjectEvent.getParser()?.figure ?? "";
     this.refreshAvatarInfo();
   }
-  onUserChange(e) {
-    if (e.id === -1) {
-      this._figure = e.figure;
+  onUserChange(userChangeMessageEvent) {
+    if (userChangeMessageEvent.id === -1) {
+      this._figure = userChangeMessageEvent.figure;
       this.refreshAvatarInfo();
     }
   }
   refreshAvatarInfo() {
-    let t = this._container?.findChildByName("avatar_image")?.widget;
-    if (t != null) {
-      t.figure = this._figure;
+    let widget = this._container?.findChildByName("avatar_image")?.widget;
+    if (widget != null) {
+      widget.figure = this._figure;
     }
   }
 };

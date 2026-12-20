@@ -4,8 +4,8 @@ var CraftingMixerController = class CraftingMixerController extends CraftingGrid
   }
   static MAX_ITEMS = 10;
   _renderers = [];
-  constructor(e) {
-    super(e);
+  constructor(craftingWidget) {
+    super(craftingWidget);
   }
   dispose() {
     this.returnItemsToInventory();
@@ -24,24 +24,28 @@ var CraftingMixerController = class CraftingMixerController extends CraftingGrid
   canAdd() {
     return this._renderers.length < CraftingMixerController.MAX_ITEMS;
   }
-  addItemToMixer(e, t) {
+  addItemToMixer(craftingFurnitureItem, t) {
     if (this.container == null || this._widget == null) return false;
-    let r = this.getItemTemplate();
-    if (r == null) return false;
-    let a = new CraftingMixerItemRenderer(e, r.clone(), this._widget);
-    a.inventoryId = t;
-    this.container.addGridItem(a.window);
-    this._renderers.push(a);
+    let itemTemplate = this.getItemTemplate();
+    if (itemTemplate == null) return false;
+    let craftingMixerItemRenderer = new CraftingMixerItemRenderer(
+      craftingFurnitureItem,
+      itemTemplate.clone(),
+      this._widget,
+    );
+    craftingMixerItemRenderer.inventoryId = t;
+    this.container.addGridItem(craftingMixerItemRenderer.window);
+    this._renderers.push(craftingMixerItemRenderer);
     if (this._widget.inSecretRecipeMode) {
       this._widget.mixerContentChanged(this.collectSelectedFurnitureIds());
     }
     return true;
   }
-  removeListItem(e) {
+  removeListItem(craftingMixerItemRenderer) {
     if (this.container == null || this._widget == null) return;
-    let t = this._renderers.indexOf(e);
-    if (t < 0) return;
-    let r = this._renderers.splice(t, 1)[0] ?? null;
+    let index = this._renderers.indexOf(craftingMixerItemRenderer);
+    if (index < 0) return;
+    let r = this._renderers.splice(index, 1)[0] ?? null;
     if (r?.window != null) {
       this.container.removeGridItem(r.window);
       this.container.rebuildGridStructure();

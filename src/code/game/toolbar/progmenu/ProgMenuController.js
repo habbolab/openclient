@@ -7,36 +7,36 @@ var ProgMenuController = class ProgMenuController extends AbstractSubMenuControl
   _rewardTrackItems = [];
   _rewardTrackUnseenCounts = new HabboMap();
   _messageEvents;
-  constructor(e, t) {
-    super(e, t, "prog_menu_view_xml", HabboToolbarIconEnum.PROGRESSION);
+  constructor(toolbar, bottomBarLeft) {
+    super(toolbar, bottomBarLeft, "prog_menu_view_xml", HabboToolbarIconEnum.PROGRESSION);
     this._introductionTemplate = this.window.findChildByName("introduction").clone();
-    this._messageEvents = [new RewardTracksMessageEvent((r) => this.onRewardTracks(r))];
-    for (let r of this._messageEvents) e.communicationManager.addHabboConnectionMessageEvent(r);
-    if (e.getBoolean("toolbar.hide.quests")) {
+    this._messageEvents = [new RewardTracksMessageEvent((event) => this.onRewardTracks(event))];
+    for (let r of this._messageEvents) toolbar.communicationManager.addHabboConnectionMessageEvent(r);
+    if (toolbar.getBoolean("toolbar.hide.quests")) {
       this.setQuestsVisibility(false);
     }
-    if (!e.getBoolean("dailytasks.enabled")) {
+    if (!toolbar.getBoolean("dailytasks.enabled")) {
       this.setDailyTasksVisibility(false);
     }
   }
   set unseenAchievementsCount(e) {
     this.setUnseenItemCount("achievements", e);
   }
-  set unseenRewardTrackRewardsCounts(e) {
-    this._rewardTrackUnseenCounts = e;
+  set unseenRewardTrackRewardsCounts(rewardTrackUnseenCounts) {
+    this._rewardTrackUnseenCounts = rewardTrackUnseenCounts;
     this.refreshRewardTrackUnseenCounts();
   }
   set unseenDailyTaskCount(e) {
     this.setUnseenItemCount("dailytasks", e);
   }
-  onSubMenuItemClick(e) {
-    if (e.indexOf(ProgMenuController.REWARD_TRACK_ITEM_PREFIX) === 0) {
+  onSubMenuItemClick(event) {
+    if (event.indexOf(ProgMenuController.REWARD_TRACK_ITEM_PREFIX) === 0) {
       this.toolbar.context.createLinkEvent(
-        "reward_track/open/" + e.substr(ProgMenuController.REWARD_TRACK_ITEM_PREFIX.length),
+        "reward_track/open/" + event.substr(ProgMenuController.REWARD_TRACK_ITEM_PREFIX.length),
       );
       return;
     }
-    switch (e) {
+    switch (event) {
       case "achievements":
         this.toolbar.questEngine?.showAchievements();
         break;
@@ -60,20 +60,20 @@ var ProgMenuController = class ProgMenuController extends AbstractSubMenuControl
         break;
     }
   }
-  onRewardTracks(e) {
-    let t = e.getParser();
+  onRewardTracks(rewardTracksMessageEvent) {
+    let parser = rewardTracksMessageEvent.getParser();
     let r = [];
-    if (!t.disabled)
-      for (let a of t.tracks)
+    if (!parser.disabled)
+      for (let a of parser.tracks)
         if (a.id !== "introduction") {
           r.push(a.id);
         }
-    for (let a = this._rewardTrackItems.length - 1; a >= 0; a--) {
-      let s = this._rewardTrackItems[a];
+    for (let i = this._rewardTrackItems.length - 1; i >= 0; i--) {
+      let s = this._rewardTrackItems[i];
       if (r.indexOf(s.name.substr(ProgMenuController.REWARD_TRACK_ITEM_PREFIX.length)) === -1) {
         this.unseenItemCounters.remove(s.name);
         s.dispose();
-        this._rewardTrackItems.splice(a, 1);
+        this._rewardTrackItems.splice(i, 1);
       }
     }
     for (let a of r) {
@@ -117,15 +117,15 @@ var ProgMenuController = class ProgMenuController extends AbstractSubMenuControl
     return this.window.findChildByName("menu_items");
   }
   setQuestsVisibility(e) {
-    let t = this.window.findChildByName("quests");
-    if (t != null) {
-      t.visible = e;
+    let childByName = this.window.findChildByName("quests");
+    if (childByName != null) {
+      childByName.visible = e;
     }
   }
   setDailyTasksVisibility(e) {
-    let t = this.window.findChildByName("dailytasks");
-    if (t != null) {
-      t.visible = e;
+    let childByName = this.window.findChildByName("dailytasks");
+    if (childByName != null) {
+      childByName.visible = e;
     }
   }
 };

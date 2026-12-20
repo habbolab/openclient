@@ -23,12 +23,12 @@ var BadgeResolver = class BadgeResolver {
       }
     return t;
   }
-  static resolveBadgeBitmap(e, t, r) {
-    if (e == null || r == null) return null;
-    let a = r.requestBadgeImage(e);
-    if (a == null && t != null) {
-      r.events.addEventListener?.(BadgeImageReadyEvent.BADGE_READY, t);
+  static resolveBadgeBitmap(e, callback, sessionDataManager) {
+    if (e == null || sessionDataManager == null) return null;
+    let badgeImage = sessionDataManager.requestBadgeImage(e);
+    if (badgeImage == null && callback != null) {
+      sessionDataManager.events.addEventListener?.(BadgeImageReadyEvent.BADGE_READY, callback);
     }
-    return a;
+    return badgeImage;
   }
 };

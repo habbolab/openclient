@@ -8,9 +8,9 @@ var __gGr = 100;
 var __vGr = 500;
 var __wGr = 100;
 var WiredUIKeyboardView = class {
-  constructor(e, t) {
-    this._roomEvents = e;
-    this._rf7c1d7a0791d24 = t;
+  constructor(roomEvents, rf7c1d7a0791d24) {
+    this._roomEvents = roomEvents;
+    this._rf7c1d7a0791d24 = rf7c1d7a0791d24;
   }
   static {
     __name(this, "WiredUIKeyboardView");
@@ -30,9 +30,9 @@ var WiredUIKeyboardView = class {
     if (this._window) return;
     this._window = this._roomEvents.getXmlWindow("wired_ui_keyboard");
     this._window.visible = false;
-    let e = this._window.findChildByName("keyboard_background");
-    e.etching = [0, 0, 0];
-    this._window.addChildAt(e, 0);
+    let childByName = this._window.findChildByName("keyboard_background");
+    childByName.etching = [0, 0, 0];
+    this._window.addChildAt(childByName, 0);
     this._window.procedure = (a, s) => {
       if (a instanceof WindowEvent && a.type === WindowMouseEvent.DOWN && this._displayStage) {
         this._r5dcfdcc5e0f215();
@@ -42,14 +42,14 @@ var WiredUIKeyboardView = class {
         }
       }
     };
-    let t = this._window.findChildByTag("close");
-    t.visible = false;
+    let childByTag = this._window.findChildByTag("close");
+    childByTag.visible = false;
     this._window.addChild(this._r5e641fd6fa5663);
-    this._r5e641fd6fa5663.rectangle = t.rectangle;
-    let r = this._window.findChildByName("header_icon");
-    r.assetUri = "dialog_icons_keyboard";
-    r.width = 38;
-    r.x -= 4;
+    this._r5e641fd6fa5663.rectangle = childByTag.rectangle;
+    let childByName2 = this._window.findChildByName("header_icon");
+    childByName2.assetUri = "dialog_icons_keyboard";
+    childByName2.width = 38;
+    childByName2.x -= 4;
     this._re2f2f32f5192da = this._window.content.removeChild(this._window.findChildByName("key_template"));
     this._r13fe84ed1e3c4a.addEventListener(WindowEvent.WINDOW_EVENT_UNFOCUSED, this._r037c7cb16833bf);
     this._roomEvents.sessionDataManager.events?.addEventListener?.(
@@ -57,19 +57,19 @@ var WiredUIKeyboardView = class {
       this._r3c1878e9f7cae7,
     );
   }
-  show(e) {
+  show(data) {
     this.initialize();
     this._r0374f22650bc8d();
-    this._data = e;
+    this._data = data;
     this._r45bfdf35620222 = this._roomEvents.sessionDataManager.keyboardLayout;
-    this._window.caption = e.title || "${wired.ui.default.title.3}";
+    this._window.caption = data.title || "${wired.ui.default.title.3}";
     for (let r of this._keys.values()) r.window.visible = false;
-    let t = this._r5f4d003b001309;
+    let r5f4d003b001309 = this._r5f4d003b001309;
     for (let r of WiredUIKeyboardLayout.ROWS.flat()) {
       let a =
         WiredUIKeyboardLayout._rff3a15b3ae1621.includes(r) ||
-        (e.bindWasdToArrows && WiredUIKeyboardLayout._rc3db095599e7a1.includes(r));
-      if (!this.hasKey(r) && !(t && a)) continue;
+        (data.bindWasdToArrows && WiredUIKeyboardLayout._rc3db095599e7a1.includes(r));
+      if (!this.hasKey(r) && !(r5f4d003b001309 && a)) continue;
       let s = this._keys.get(r);
       if (!s) {
         s = new WiredUIKeyboardKey(this._re2f2f32f5192da, r, this.press, this.release);
@@ -98,8 +98,8 @@ var WiredUIKeyboardView = class {
   layout() {
     let e = this.hasKey(32);
     let t = this.hasKey(13);
-    let r = this._r5f4d003b001309;
-    let a = this._data.bindWasdToArrows && r;
+    let r5f4d003b001309 = this._r5f4d003b001309;
+    let a = this._data.bindWasdToArrows && r5f4d003b001309;
     let s = 3 * __wM + 2 * __s0;
     let o = a ? 2 * s + __Nht : s;
     let d = [];
@@ -122,7 +122,7 @@ var WiredUIKeyboardView = class {
       b += __eKe;
     }
     b = this._r9220538472ca52(d, l, b);
-    if (r) {
+    if (r5f4d003b001309) {
       if (c.length || d.length) {
         b += __eKe;
       }
@@ -135,7 +135,7 @@ var WiredUIKeyboardView = class {
       b += 2 * (__sDe + __s0);
     }
     if (e || t) {
-      if (c.length || d.length || r) {
+      if (c.length || d.length || r5f4d003b001309) {
         b += __eKe;
       }
       let _ = t ? __wM * WiredUIKeyboardLayout.units(13) : 0;
@@ -155,10 +155,10 @@ var WiredUIKeyboardView = class {
   _r9220538472ca52(e, t, r) {
     let a = __wM + __s0;
     let s = Math.max(1, Math.min(__Dht, Math.floor((t - 20 + __s0) / a)));
-    for (let o = 0; o < e.length; o += s) {
-      let d = Math.min(s, e.length - o);
+    for (let i = 0; i < e.length; i += s) {
+      let d = Math.min(s, e.length - i);
       let c = Math.floor((t - d * a + __s0) / 2);
-      for (let f = 0; f < d; f++) this._r5ee778bf3c9645(e[o + f], c + f * a, r, __wM);
+      for (let j = 0; j < d; j++) this._r5ee778bf3c9645(e[i + j], c + j * a, r, __wM);
       r += __sDe + __s0;
     }
     return r;
@@ -193,10 +193,10 @@ var WiredUIKeyboardView = class {
     return this._data.bindWasdToArrows ? WiredUIKeyboardLayout._r58c2b118c0f1c3(e, this._r45bfdf35620222) : e;
   }
   _r3c1878e9f7cae7 = __name(() => {
-    let e = this._roomEvents.sessionDataManager.keyboardLayout;
-    if (e !== this._r45bfdf35620222) {
+    let keyboardLayout = this._roomEvents.sessionDataManager.keyboardLayout;
+    if (keyboardLayout !== this._r45bfdf35620222) {
       this._r0374f22650bc8d();
-      this._r45bfdf35620222 = e;
+      this._r45bfdf35620222 = keyboardLayout;
       this._rb2240f16f1d924();
     }
   }, "_r3c1878e9f7cae7");
@@ -226,16 +226,16 @@ var WiredUIKeyboardView = class {
     this._r87c4285e54ae0d.registerFocusWindow(this._r13fe84ed1e3c4a);
   }
   _r1a52cd4b4c544a() {
-    let e = this._roomEvents.roomDesktop?.getWidget(RoomWidgetEnum.CHAT_INPUT_WIDGET)?.mainWindow;
-    if (!e?.visible) return;
-    let t = e.findChildByName("chat_input");
-    if (!(!t?.visible || t.getStateFlag(WindowState.WINDOW_STATE_DISABLED))) {
+    let mainWindow = this._roomEvents.roomDesktop?.getWidget(RoomWidgetEnum.CHAT_INPUT_WIDGET)?.mainWindow;
+    if (!mainWindow?.visible) return;
+    let childByName = mainWindow.findChildByName("chat_input");
+    if (!(!childByName?.visible || childByName.getStateFlag(WindowState.WINDOW_STATE_DISABLED))) {
       this._r0374f22650bc8d();
-      this._chatInput = t;
-      t.addEventListener(WindowKeyboardEvent.WINDOW_EVENT_KEY_UP, this._rb78ec62328e06e);
-      t.addEventListener(WindowEvent.WINDOW_EVENT_UNFOCUSED, this._rae12514ded87f0);
-      t.addEventListener(WindowMouseEvent.DOWN, this._rae12514ded87f0);
-      t.focus();
+      this._chatInput = childByName;
+      childByName.addEventListener(WindowKeyboardEvent.WINDOW_EVENT_KEY_UP, this._rb78ec62328e06e);
+      childByName.addEventListener(WindowEvent.WINDOW_EVENT_UNFOCUSED, this._rae12514ded87f0);
+      childByName.addEventListener(WindowMouseEvent.DOWN, this._rae12514ded87f0);
+      childByName.focus();
     }
   }
   _rb78ec62328e06e = __name((e) => {
@@ -320,9 +320,9 @@ var WiredUIKeyboardView = class {
     }
   }, "press");
   release = __name((e, t) => {
-    let r = e.held;
+    let held = e.held;
     e.release(t);
-    !(!r || e.held) &&
+    !(!held || e.held) &&
       (this._r2d9a48cff143b7.splice(this._r2d9a48cff143b7.indexOf(e), 1),
       this._r6009bcbe949fb0(e),
       this._r2d9a48cff143b7.length || this._r7cc7c96d7b02be());
@@ -355,7 +355,7 @@ var WiredUIKeyboardView = class {
     this._r1d56d79e9a2278 = null;
   }
   _r26d144ec03dc2b = __name(() => {
-    for (let e = this._r2d9a48cff143b7.length - 1; e >= 0; e--) this.release(this._r2d9a48cff143b7[e], false);
+    for (let i = this._r2d9a48cff143b7.length - 1; i >= 0; i--) this.release(this._r2d9a48cff143b7[i], false);
   }, "_r26d144ec03dc2b");
   _r0374f22650bc8d = __name(() => {
     this._r7cc7c96d7b02be();

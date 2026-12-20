@@ -1,7 +1,7 @@
 var VariableNode = class {
-  constructor(e, t) {
-    this._variable = e;
-    this._name = t;
+  constructor(variable, name) {
+    this._variable = variable;
+    this._name = name;
   }
   static {
     __name(this, "VariableNode");
@@ -10,8 +10,8 @@ var VariableNode = class {
   get name() {
     return this._name;
   }
-  set variable(e) {
-    this._variable = e;
+  set variable(variable) {
+    this._variable = variable;
   }
   get variable() {
     return this._variable;
@@ -25,8 +25,8 @@ var VariableNode = class {
   getChildNodeByName(e) {
     return this._children.getValue(e) ?? null;
   }
-  addChildNode(e) {
-    this._children.add(e.name, e);
+  addChildNode(variableNode) {
+    this._children.add(variableNode.name, variableNode);
   }
   flatten(e = false) {
     if (this._children.length === 1 && this._variable == null) {
@@ -42,12 +42,15 @@ var VariableNode = class {
     }
     return t;
   }
-  canBeSelected(e) {
-    return !(this._variable == null || (e.variableFilter != null && !e.variableFilter(this._variable)));
+  canBeSelected(newVariablePicker) {
+    return !(
+      this._variable == null ||
+      (newVariablePicker.variableFilter != null && !newVariablePicker.variableFilter(this._variable))
+    );
   }
-  isDisabled(e) {
-    if (this.canBeSelected(e)) return false;
-    for (let t of this._children.getValues()) if (!t.isDisabled(e)) return false;
+  isDisabled(newVariablePicker) {
+    if (this.canBeSelected(newVariablePicker)) return false;
+    for (let t of this._children.getValues()) if (!t.isDisabled(newVariablePicker)) return false;
     return true;
   }
 };

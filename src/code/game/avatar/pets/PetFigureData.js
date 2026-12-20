@@ -15,14 +15,14 @@ var PetFigureData = class {
     this._paletteId = this.getPaletteId(e);
     this._color = this.getColor(e);
     this._headOnly = this.getHeadOnly(e);
-    let t = this.getCustomData(e);
-    this._customLayerIds = this.getCustomLayerIds(t);
-    this._customPartIds = this.getCustomPartIds(t);
-    this._customPaletteIds = this.getCustomPaletteIds(t);
+    let customData = this.getCustomData(e);
+    this._customLayerIds = this.getCustomLayerIds(customData);
+    this._customPartIds = this.getCustomPartIds(customData);
+    this._customPaletteIds = this.getCustomPaletteIds(customData);
     this._customParts = [];
-    for (let r = 0; r < this._customLayerIds.length; ++r)
+    for (let i = 0; i < this._customLayerIds.length; ++i)
       this._customParts.push(
-        new PetCustomPart(this._customLayerIds[r], this._customPartIds[r], this._customPaletteIds[r]),
+        new PetCustomPart(this._customLayerIds[i], this._customPartIds[i], this._customPaletteIds[i]),
       );
   }
   get typeId() {
@@ -76,17 +76,17 @@ var PetFigureData = class {
   }
   getCustomLayerIds(e) {
     let t = [];
-    for (let r = 0; r < e.length; r += 3) t.push(parseInt(e[r] ?? "0", 10));
+    for (let i = 0; i < e.length; i += 3) t.push(parseInt(e[i] ?? "0", 10));
     return t;
   }
   getCustomPartIds(e) {
     let t = [];
-    for (let r = 0; r < e.length; r += 3) t.push(parseInt(e[r + 1] ?? "0", 10));
+    for (let i = 0; i < e.length; i += 3) t.push(parseInt(e[i + 1] ?? "0", 10));
     return t;
   }
   getCustomPaletteIds(e) {
     let t = [];
-    for (let r = 0; r < e.length; r += 3) t.push(parseInt(e[r + 2] ?? "0", 10));
+    for (let i = 0; i < e.length; i += 3) t.push(parseInt(e[i + 2] ?? "0", 10));
     return t;
   }
   getTypeId(e) {

@@ -9,37 +9,37 @@ var WindowEventDispatcher = class WindowEventDispatcher {
   static EVENT_RESULT_DEFAULT = 0;
   static EVENT_RESULT_PREVENTED = 1;
   static EVENT_RESULT_ERROR = 2;
-  constructor(e) {}
+  constructor(windowModel) {}
   get disposed() {
     return this._disposed;
   }
   get error() {
     return this._error;
   }
-  addEventListener(e, t, r = 0) {
+  addEventListener(e, callback, r = 0) {
     let a = this._eventListenerTable.get(e);
-    let s = new EventListenerStruct(t, false, r);
+    let eventListenerStruct = new EventListenerStruct(callback, false, r);
     if (!a) {
-      a = [s];
+      a = [eventListenerStruct];
       this._eventListenerTable.set(e, a);
       return;
     }
     for (let o of a) {
-      if (o.callback === t) return;
+      if (o.callback === callback) return;
       if (r > o.priority) {
-        a.splice(a.indexOf(o), 0, s);
+        a.splice(a.indexOf(o), 0, eventListenerStruct);
         return;
       }
     }
-    a.push(s);
+    a.push(eventListenerStruct);
   }
-  removeEventListener(e, t) {
+  removeEventListener(e, callback) {
     if (this._disposed) return;
     let r = this._eventListenerTable.get(e);
     if (!r) return;
     let a = 0;
     for (let s of r) {
-      if (s.callback === t) {
+      if (s.callback === callback) {
         r.splice(a, 1);
         s.callback = null;
         if (r.length === 0) {
@@ -50,10 +50,10 @@ var WindowEventDispatcher = class WindowEventDispatcher {
       a++;
     }
   }
-  dispatchEvent(e) {
+  dispatchEvent(windowEvent) {
     if (this._disposed) return false;
     this._result = WindowEventDispatcher.EVENT_RESULT_DEFAULT;
-    let t = this._eventListenerTable.get(e.type);
+    let t = this._eventListenerTable.get(windowEvent.type);
     if (t) {
       let r = [];
       for (let a of t) r.push(a.callback);
@@ -61,15 +61,15 @@ var WindowEventDispatcher = class WindowEventDispatcher {
         let a = r.shift();
         if (a)
           try {
-            a(e);
-          } catch (s) {
+            a(windowEvent);
+          } catch (error) {
             this._result = WindowEventDispatcher.EVENT_RESULT_ERROR;
-            this._error = s instanceof Error ? s : new Error(String(s));
+            this._error = error instanceof Error ? error : new Error(String(error));
             return false;
           }
       }
     }
-    this._result = e.isDefaultPrevented()
+    this._result = windowEvent.isDefaultPrevented()
       ? WindowEventDispatcher.EVENT_RESULT_PREVENTED
       : WindowEventDispatcher.EVENT_RESULT_DEFAULT;
     return this._result === WindowEventDispatcher.EVENT_RESULT_DEFAULT;

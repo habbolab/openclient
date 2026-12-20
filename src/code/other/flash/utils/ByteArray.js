@@ -18,17 +18,17 @@ var ByteArray = class ByteArray {
       return;
     }
     if (isByteTypedArray(e)) {
-      let r = new Uint8Array(e.buffer, e.byteOffset, e.byteLength);
-      this._bytes = r.slice();
-      this._length = r.length;
+      let uint8Array = new Uint8Array(e.buffer, e.byteOffset, e.byteLength);
+      this._bytes = uint8Array.slice();
+      this._length = uint8Array.length;
       return;
     }
     if (isArrayLike(e)) {
       let r = toNonNegativeInt(Number(e.length ?? 0));
-      let a = new Uint8Array(r);
-      for (let s = 0; s < r; s++) a[s] = clampByte(Number(e[s] ?? 0));
-      this._bytes = a;
-      this._length = a.length;
+      let uint8Array = new Uint8Array(r);
+      for (let i = 0; i < r; i++) uint8Array[i] = clampByte(Number(e[i] ?? 0));
+      this._bytes = uint8Array;
+      this._length = uint8Array.length;
       return;
     }
     let t = Array.from(e, (r) => clampByte(Number(r)));
@@ -65,12 +65,12 @@ var ByteArray = class ByteArray {
     return this.getBytesView()[Symbol.iterator]();
   }
   push(...e) {
-    let t = this._length;
-    let r = e.length;
-    if (r === 0) return this._length;
-    this.ensureCapacity(t + r);
-    for (let a = 0; a < r; a++) this._bytes[t + a] = clampByte(e[a] ?? 0);
-    this._length = t + r;
+    let length = this._length;
+    let length2 = e.length;
+    if (length2 === 0) return this._length;
+    this.ensureCapacity(length + length2);
+    for (let i = 0; i < length2; i++) this._bytes[length + i] = clampByte(e[i] ?? 0);
+    this._length = length + length2;
     return this._length;
   }
   clear() {
@@ -223,9 +223,9 @@ var ByteArray = class ByteArray {
   readBytesView(e) {
     let t = Math.min(this.position, this.length);
     let r = Math.min(this.length, t + Math.max(0, e));
-    let a = this.getBytesView(t, r);
+    let bytesView = this.getBytesView(t, r);
     this.position = r;
-    return a;
+    return bytesView;
   }
   ensureWritableLength(e) {
     let t = Math.max(0, this.position | 0);
@@ -239,13 +239,13 @@ var ByteArray = class ByteArray {
     if (e <= this._bytes.length) return;
     let t = Math.max(8, this._bytes.length);
     for (; t < e;) t *= 2;
-    let r = new Uint8Array(t);
-    r.set(this.getBytesView());
-    this._bytes = r;
+    let uint8Array = new Uint8Array(t);
+    uint8Array.set(this.getBytesView());
+    this._bytes = uint8Array;
     this._view = null;
   }
   assignBytes(e, t) {
-    let r = this.position;
+    let position = this.position;
     let a = Math.max(0, e | 0);
     let s = a + t.length;
     if (a > this._length) {
@@ -256,15 +256,15 @@ var ByteArray = class ByteArray {
     if (s > this._length) {
       this._length = s;
     }
-    this.position = r;
+    this.position = position;
   }
   writeRawBytes(e) {
-    let t = e.length;
-    let r = this.ensureWritableLength(t);
+    let length = e.length;
+    let r = this.ensureWritableLength(length);
     if (e instanceof Uint8Array) this._bytes.set(e, r);
     else if (isByteTypedArray(e)) this._bytes.set(new Uint8Array(e.buffer, e.byteOffset, e.byteLength), r);
-    else for (let a = 0; a < t; a++) this._bytes[r + a] = clampByte(Number(e[a] ?? 0));
-    this.position = r + t;
+    else for (let i = 0; i < length; i++) this._bytes[r + i] = clampByte(Number(e[i] ?? 0));
+    this.position = r + length;
   }
   getDataView() {
     if (

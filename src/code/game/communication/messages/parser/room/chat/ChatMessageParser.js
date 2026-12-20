@@ -60,33 +60,33 @@ var ChatMessageParser = class {
     this._r0552acefbd38e5 = -1;
     return true;
   }
-  parse(e) {
-    if (!e) return false;
-    this._userId = e.readInteger();
-    this._text = e.readString();
-    this._gesture = e.readInteger();
-    this._styleId = e.readInteger();
-    let t = e.readInteger();
+  parse(wrapper) {
+    if (!wrapper) return false;
+    this._userId = wrapper.readInteger();
+    this._text = wrapper.readString();
+    this._gesture = wrapper.readInteger();
+    this._styleId = wrapper.readInteger();
+    let t = wrapper.readInteger();
     if (t > 0) {
       this._links = [];
-      for (let r = 0; r < t; r++) this._links.push([e.readString(), e.readString(), e.readBoolean()]);
+      for (let i = 0; i < t; i++) this._links.push([wrapper.readString(), wrapper.readString(), wrapper.readBoolean()]);
     }
-    this._trackingId = e.readInteger();
-    if (e.bytesAvailable) {
-      this._receiverRoomIndex = e.readInteger();
+    this._trackingId = wrapper.readInteger();
+    if (wrapper.bytesAvailable) {
+      this._receiverRoomIndex = wrapper.readInteger();
     }
-    if (e.bytesAvailable) {
-      this._chatBubbleWidthOverride = e.readInteger();
+    if (wrapper.bytesAvailable) {
+      this._chatBubbleWidthOverride = wrapper.readInteger();
     }
-    if (e.bytesAvailable) {
-      this._hideUsername = e.readBoolean();
+    if (wrapper.bytesAvailable) {
+      this._hideUsername = wrapper.readBoolean();
     }
-    if (e.bytesAvailable >= 8) {
-      let r = e.readInteger();
-      let a = e.readInteger();
-      let s = e.bytesAvailable >= 4;
+    if (wrapper.bytesAvailable >= 8) {
+      let r = wrapper.readInteger();
+      let a = wrapper.readInteger();
+      let s = wrapper.bytesAvailable >= 4;
       if (s) {
-        this._r0552acefbd38e5 = e.readInteger();
+        this._r0552acefbd38e5 = wrapper.readInteger();
       }
       if (!s || r !== -1 || a !== -1) {
         this._location = new FlashPoint(r, a);

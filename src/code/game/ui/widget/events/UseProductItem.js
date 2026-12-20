@@ -1,12 +1,20 @@
 var UseProductItem = class {
-  constructor(e, t, r, a, s, o = -1, d = false) {
+  constructor(
+    e,
+    category,
+    name,
+    requestRoomObjectId,
+    targetRoomObjectId,
+    requestInventoryStripId = -1,
+    replace = false,
+  ) {
     this._id = e;
-    this._category = t;
-    this._name = r;
-    this._requestRoomObjectId = a;
-    this._targetRoomObjectId = s;
-    this._requestInventoryStripId = o;
-    this._replace = d;
+    this._category = category;
+    this._name = name;
+    this._requestRoomObjectId = requestRoomObjectId;
+    this._targetRoomObjectId = targetRoomObjectId;
+    this._requestInventoryStripId = requestInventoryStripId;
+    this._replace = replace;
   }
   static {
     __name(this, "UseProductItem");

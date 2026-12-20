@@ -1,7 +1,7 @@
 var SeparatorWidget = class SeparatorWidget {
-  constructor(e, t) {
-    this._widgetWindow = e;
-    this._windowManager = t;
+  constructor(widgetWindow, windowManager) {
+    this._widgetWindow = widgetWindow;
+    this._windowManager = windowManager;
     this._widgetRoot = this._windowManager?.buildFromXML(
       this._windowManager.assets.getAssetByName("separator_xml")?.content,
     );
@@ -76,8 +76,8 @@ var SeparatorWidget = class SeparatorWidget {
   get vertical() {
     return this._vertical;
   }
-  set vertical(e) {
-    this._vertical = e;
+  set vertical(vertical) {
+    this._vertical = vertical;
     this.refresh();
   }
   onChange = __name(() => {
@@ -96,27 +96,27 @@ var SeparatorWidget = class SeparatorWidget {
     }
     this._canvasBitmap.lock();
     this._canvasBitmap.fillRect(new FlashRectangle(0, 0, this._canvas.width, this._canvas.height), 0);
-    let e = this._windowManager?.assets.getAssetByName(
+    let assetByName = this._windowManager?.assets.getAssetByName(
       this._vertical ? SeparatorWidget.BORDER_IMAGE_VERTICAL : SeparatorWidget.BORDER_IMAGE_HORIZONTAL,
     );
-    let t = e?.content;
-    if (e != null && t != null) {
+    let content = assetByName?.content;
+    if (assetByName != null && content != null) {
       let r = this._vertical
         ? new FlashPoint(Math.trunc(this._canvas.width / 2) - 1, 0)
         : new FlashPoint(0, Math.trunc(this._canvas.height / 2) - 1);
       if (this._vertical)
         for (; r.y < this._canvas.height;) {
-          this._canvasBitmap.copyPixels(t, e.rectangle, r);
-          r.y += e.rectangle.height;
+          this._canvasBitmap.copyPixels(content, assetByName.rectangle, r);
+          r.y += assetByName.rectangle.height;
         }
       else
         for (; r.x < this._canvas.width;) {
-          this._canvasBitmap.copyPixels(t, e.rectangle, r);
-          r.x += e.rectangle.width;
+          this._canvasBitmap.copyPixels(content, assetByName.rectangle, r);
+          r.x += assetByName.rectangle.width;
         }
     }
-    for (let r = 0; r < this._children.numChildren; r++) {
-      let a = this._children.getChildAt(r);
+    for (let i = 0; i < this._children.numChildren; i++) {
+      let a = this._children.getChildAt(i);
       if (a != null && a.visible) {
         this._canvasBitmap.fillRect(a.rectangle, 0);
       }

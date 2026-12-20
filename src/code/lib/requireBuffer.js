@@ -18,15 +18,15 @@ var requireBuffer = __commonJS((aB) => {
   }
   function Jvt() {
     try {
-      let i = new Uint8Array(1);
+      let uint8Array = new Uint8Array(1);
       let e = {
         foo: __name(function () {
           return 42;
         }, "foo"),
       };
       Object.setPrototypeOf(e, Uint8Array.prototype);
-      Object.setPrototypeOf(i, e);
-      return i.foo() === 42;
+      Object.setPrototypeOf(uint8Array, e);
+      return uint8Array.foo() === 42;
     } catch {
       return false;
     }
@@ -46,9 +46,9 @@ var requireBuffer = __commonJS((aB) => {
   });
   function A3(i) {
     if (i > bfe) throw new RangeError('The value "' + i + '" is invalid for option "size"');
-    let e = new Uint8Array(i);
-    Object.setPrototypeOf(e, et.prototype);
-    return e;
+    let uint8Array = new Uint8Array(i);
+    Object.setPrototypeOf(uint8Array, et.prototype);
+    return uint8Array;
   }
   __name(A3, "createBuffer");
   function et(i, e, t) {
@@ -141,8 +141,8 @@ var requireBuffer = __commonJS((aB) => {
   __name(KYe, "fromArrayLike");
   function rwt(i) {
     if (W4(i, Uint8Array)) {
-      let e = new Uint8Array(i);
-      return $Ye(e.buffer, e.byteOffset, e.byteLength);
+      let uint8Array = new Uint8Array(i);
+      return $Ye(uint8Array.buffer, uint8Array.byteOffset, uint8Array.byteLength);
     }
     return KYe(i);
   }
@@ -203,10 +203,10 @@ var requireBuffer = __commonJS((aB) => {
     if (e === t) return 0;
     let r = e.length;
     let a = t.length;
-    for (let s = 0, o = Math.min(r, a); s < o; ++s)
-      if (e[s] !== t[s]) {
-        r = e[s];
-        a = t[s];
+    for (let i = 0, o = Math.min(r, a); i < o; ++i)
+      if (e[i] !== t[i]) {
+        r = e[i];
+        a = t[i];
         break;
       }
     return r < a ? -1 : a < r ? 1 : 0;
@@ -260,16 +260,16 @@ var requireBuffer = __commonJS((aB) => {
       throw new TypeError(
         'The "string" argument must be one of type string, Buffer, or ArrayBuffer. Received type ' + typeof i,
       );
-    let t = i.length;
+    let length = i.length;
     let r = arguments.length > 2 && arguments[2] === true;
-    if (!r && t === 0) return 0;
+    if (!r && length === 0) return 0;
     let a = false;
     for (;;)
       switch (e) {
         case "ascii":
         case "latin1":
         case "binary":
-          return t;
+          return length;
         case "utf8":
         case "utf-8":
           return ZYe(i).length;
@@ -277,9 +277,9 @@ var requireBuffer = __commonJS((aB) => {
         case "ucs-2":
         case "utf16le":
         case "utf-16le":
-          return t * 2;
+          return length * 2;
         case "hex":
-          return t >>> 1;
+          return length >>> 1;
         case "base64":
           return Clt(i).length;
         default:
@@ -335,34 +335,34 @@ var requireBuffer = __commonJS((aB) => {
   }
   __name(yI, "swap");
   et.prototype.swap16 = __name(function () {
-    let e = this.length;
-    if (e % 2 !== 0) throw new RangeError("Buffer size must be a multiple of 16-bits");
-    for (let t = 0; t < e; t += 2) yI(this, t, t + 1);
+    let length = this.length;
+    if (length % 2 !== 0) throw new RangeError("Buffer size must be a multiple of 16-bits");
+    for (let i = 0; i < length; i += 2) yI(this, i, i + 1);
     return this;
   }, "swap16");
   et.prototype.swap32 = __name(function () {
-    let e = this.length;
-    if (e % 4 !== 0) throw new RangeError("Buffer size must be a multiple of 32-bits");
-    for (let t = 0; t < e; t += 4) {
-      yI(this, t, t + 3);
-      yI(this, t + 1, t + 2);
+    let length = this.length;
+    if (length % 4 !== 0) throw new RangeError("Buffer size must be a multiple of 32-bits");
+    for (let i = 0; i < length; i += 4) {
+      yI(this, i, i + 3);
+      yI(this, i + 1, i + 2);
     }
     return this;
   }, "swap32");
   et.prototype.swap64 = __name(function () {
-    let e = this.length;
-    if (e % 8 !== 0) throw new RangeError("Buffer size must be a multiple of 64-bits");
-    for (let t = 0; t < e; t += 8) {
-      yI(this, t, t + 7);
-      yI(this, t + 1, t + 6);
-      yI(this, t + 2, t + 5);
-      yI(this, t + 3, t + 4);
+    let length = this.length;
+    if (length % 8 !== 0) throw new RangeError("Buffer size must be a multiple of 64-bits");
+    for (let i = 0; i < length; i += 8) {
+      yI(this, i, i + 7);
+      yI(this, i + 1, i + 6);
+      yI(this, i + 2, i + 5);
+      yI(this, i + 3, i + 4);
     }
     return this;
   }, "swap64");
   et.prototype.toString = __name(function () {
-    let e = this.length;
-    return e === 0 ? "" : arguments.length === 0 ? mlt(this, 0, e) : nwt.apply(this, arguments);
+    let length = this.length;
+    return length === 0 ? "" : arguments.length === 0 ? mlt(this, 0, length) : nwt.apply(this, arguments);
   }, "toString");
   et.prototype.toLocaleString = et.prototype.toString;
   et.prototype.equals = __name(function (e) {
@@ -371,11 +371,11 @@ var requireBuffer = __commonJS((aB) => {
   }, "equals");
   et.prototype.inspect = __name(function () {
     let e = "";
-    let t = aB.INSPECT_MAX_BYTES;
-    e = this.toString("hex", 0, t)
+    let INSPECT_MAX_BYTES = aB.INSPECT_MAX_BYTES;
+    e = this.toString("hex", 0, INSPECT_MAX_BYTES)
       .replace(/(.{2})/g, "$1 ")
       .trim();
-    if (this.length > t) {
+    if (this.length > INSPECT_MAX_BYTES) {
       e += " ... ";
     }
     return "<Buffer " + e + ">";
@@ -415,10 +415,10 @@ var requireBuffer = __commonJS((aB) => {
     let c = Math.min(o, d);
     let f = this.slice(a, s);
     let l = e.slice(t, r);
-    for (let b = 0; b < c; ++b)
-      if (f[b] !== l[b]) {
-        o = f[b];
-        d = l[b];
+    for (let i = 0; i < c; ++i)
+      if (f[i] !== l[i]) {
+        o = f[i];
+        d = l[i];
         break;
       }
     return o < d ? -1 : d < o ? 1 : 0;
@@ -501,8 +501,8 @@ var requireBuffer = __commonJS((aB) => {
     } else
       for (t + d > o && (t = o - d), f = t; f >= 0; f--) {
         let l = true;
-        for (let b = 0; b < d; b++)
-          if (c(i, f + b) !== c(e, b)) {
+        for (let j = 0; j < d; j++)
+          if (c(i, f + j) !== c(e, j)) {
             l = false;
             break;
           }
@@ -531,9 +531,9 @@ var requireBuffer = __commonJS((aB) => {
     } else {
       r = a;
     }
-    let s = e.length;
-    if (r > s / 2) {
-      r = s / 2;
+    let length = e.length;
+    if (r > length / 2) {
+      r = length / 2;
     }
     let o;
     for (o = 0; o < r; ++o) {
@@ -690,11 +690,11 @@ var requireBuffer = __commonJS((aB) => {
   __name(mlt, "utf8Slice");
   var llt = 4096;
   function bwt(i) {
-    let e = i.length;
-    if (e <= llt) return String.fromCharCode.apply(String, i);
+    let length = i.length;
+    if (length <= llt) return String.fromCharCode.apply(String, i);
     let t = "";
     let r = 0;
-    for (; r < e;) t += String.fromCharCode.apply(String, i.slice(r, (r += llt)));
+    for (; r < length;) t += String.fromCharCode.apply(String, i.slice(r, (r += llt)));
     return t;
   }
   __name(bwt, "decodeCodePointsArray");
@@ -713,12 +713,12 @@ var requireBuffer = __commonJS((aB) => {
   }
   __name(uwt, "latin1Slice");
   function hwt(i, e, t) {
-    let r = i.length;
+    let length = i.length;
     if (!e || e < 0) {
       e = 0;
     }
-    if (!t || t < 0 || t > r) {
-      t = r;
+    if (!t || t < 0 || t > length) {
+      t = length;
     }
     let a = "";
     for (let s = e; s < t; ++s) a += Iwt[i[s]];
@@ -728,32 +728,32 @@ var requireBuffer = __commonJS((aB) => {
   function pwt(i, e, t) {
     let r = i.slice(e, t);
     let a = "";
-    for (let s = 0; s < r.length - 1; s += 2) a += String.fromCharCode(r[s] + r[s + 1] * 256);
+    for (let i = 0; i < r.length - 1; i += 2) a += String.fromCharCode(r[i] + r[i + 1] * 256);
     return a;
   }
   __name(pwt, "utf16leSlice");
   et.prototype.slice = __name(function (e, t) {
-    let r = this.length;
+    let length = this.length;
     e = ~~e;
-    t = t === void 0 ? r : ~~t;
+    t = t === void 0 ? length : ~~t;
     if (e < 0) {
-      e += r;
+      e += length;
       if (e < 0) {
         e = 0;
       }
     } else {
-      if (e > r) {
-        e = r;
+      if (e > length) {
+        e = length;
       }
     }
     if (t < 0) {
-      t += r;
+      t += length;
       if (t < 0) {
         t = 0;
       }
     } else {
-      if (t > r) {
-        t = r;
+      if (t > length) {
+        t = length;
       }
     }
     if (t < e) {
@@ -1329,9 +1329,9 @@ var requireBuffer = __commonJS((aB) => {
     if (typeof e == "number") for (s = t; s < r; ++s) this[s] = e;
     else {
       let o = et.isBuffer(e) ? e : et.from(e, a);
-      let d = o.length;
-      if (d === 0) throw new TypeError('The value "' + e + '" is invalid for argument "value"');
-      for (s = 0; s < r - t; ++s) this[s + t] = o[s % d];
+      let length = o.length;
+      if (length === 0) throw new TypeError('The value "' + e + '" is invalid for argument "value"');
+      for (s = 0; s < r - t; ++s) this[s + t] = o[s % length];
     }
     return this;
   }, "fill");
@@ -1351,8 +1351,8 @@ var requireBuffer = __commonJS((aB) => {
       get code() {
         return i;
       }
-      set code(a) {
-        Object.defineProperty(this, "code", { configurable: true, enumerable: true, value: a, writable: true });
+      set code(value) {
+        Object.defineProperty(this, "code", { configurable: true, enumerable: true, value, writable: true });
       }
       toString() {
         return `${this.name} [${i}]: ${this.message}`;
@@ -1450,10 +1450,10 @@ var requireBuffer = __commonJS((aB) => {
   function ZYe(i, e) {
     e = e || 1 / 0;
     let t;
-    let r = i.length;
+    let length = i.length;
     let a = null;
     let s = [];
-    for (let o = 0; o < r; ++o) {
+    for (let o = 0; o < length; ++o) {
       t = i.charCodeAt(o);
       if (t > 55295 && t < 57344) {
         if (!a) {
@@ -1462,7 +1462,7 @@ var requireBuffer = __commonJS((aB) => {
               s.push(239, 191, 189);
             }
             continue;
-          } else if (o + 1 === r) {
+          } else if (o + 1 === length) {
             if ((e -= 3) > -1) {
               s.push(239, 191, 189);
             }
@@ -1547,7 +1547,7 @@ var requireBuffer = __commonJS((aB) => {
     let e = new Array(256);
     for (let t = 0; t < 16; ++t) {
       let r = t * 16;
-      for (let a = 0; a < 16; ++a) e[r + a] = i[t] + i[a];
+      for (let j = 0; j < 16; ++j) e[r + j] = i[t] + i[j];
     }
     return e;
   })();

@@ -25,11 +25,11 @@ var BanInfoMessageParser = class {
     this._localizedReason = "";
     return true;
   }
-  parse(e) {
-    this._target = e.readShort();
-    this._reason = e.readString();
-    this._banExpirySeconds = e.readInteger();
-    this._localizedReason = e.readString();
+  parse(wrapper) {
+    this._target = wrapper.readShort();
+    this._reason = wrapper.readString();
+    this._banExpirySeconds = wrapper.readInteger();
+    this._localizedReason = wrapper.readString();
     return true;
   }
 };

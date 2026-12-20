@@ -3,8 +3,8 @@ var FriendCategoriesDeps = class {
     __name(this, "FriendCategoriesDeps");
   }
   _friendList;
-  constructor(e) {
-    this._friendList = e;
+  constructor(friendList) {
+    this._friendList = friendList;
   }
   get view() {
     return this._friendList.tabs.findTab(FriendListTabId.TABID_FRIENDS)?.tabView;

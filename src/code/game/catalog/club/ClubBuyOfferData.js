@@ -1,18 +1,32 @@
 var ClubBuyOfferData = class ClubBuyOfferData {
-  constructor(e, t, r, a, s, o, d, c, f, l, b, _, u = false) {
-    this._offerId = e;
-    this._productCode = t;
-    this._priceCredits = r;
-    this._priceActivityPoints = a;
-    this._priceActivityPointType = s;
-    this._vip = o;
-    this._months = d;
-    this._extraDays = c;
-    this._daysLeftAfterPurchase = f;
-    this._year = l;
-    this._month = b;
-    this._day = _;
-    this._giftable = u;
+  constructor(
+    offerId,
+    productCode,
+    priceCredits,
+    priceActivityPoints,
+    priceActivityPointType,
+    vip,
+    months,
+    extraDays,
+    daysLeftAfterPurchase,
+    year,
+    month,
+    day,
+    giftable = false,
+  ) {
+    this._offerId = offerId;
+    this._productCode = productCode;
+    this._priceCredits = priceCredits;
+    this._priceActivityPoints = priceActivityPoints;
+    this._priceActivityPointType = priceActivityPointType;
+    this._vip = vip;
+    this._months = months;
+    this._extraDays = extraDays;
+    this._daysLeftAfterPurchase = daysLeftAfterPurchase;
+    this._year = year;
+    this._month = month;
+    this._day = day;
+    this._giftable = giftable;
   }
   static {
     __name(this, "ClubBuyOfferData");
@@ -28,7 +42,7 @@ var ClubBuyOfferData = class ClubBuyOfferData {
     }
   }
   clone() {
-    let e = new ClubBuyOfferData(
+    let clubBuyOfferData = new ClubBuyOfferData(
       this._offerId,
       this._productCode,
       this._priceCredits,
@@ -43,10 +57,10 @@ var ClubBuyOfferData = class ClubBuyOfferData {
       this._day,
       this._giftable,
     );
-    e.page = this._page;
-    e.extraParameter = this._extraParameter;
-    e.upgradeHcPeriodToVip = this._upgradeHcPeriodToVip;
-    return e;
+    clubBuyOfferData.page = this._page;
+    clubBuyOfferData.extraParameter = this._extraParameter;
+    clubBuyOfferData.upgradeHcPeriodToVip = this._upgradeHcPeriodToVip;
+    return clubBuyOfferData;
   }
   get disposed() {
     return this._disposed;
@@ -54,8 +68,8 @@ var ClubBuyOfferData = class ClubBuyOfferData {
   get extraParameter() {
     return this._extraParameter;
   }
-  set extraParameter(e) {
-    this._extraParameter = e;
+  set extraParameter(extraParameter) {
+    this._extraParameter = extraParameter;
   }
   get offerId() {
     return this._offerId;
@@ -102,8 +116,8 @@ var ClubBuyOfferData = class ClubBuyOfferData {
   get page() {
     return this._page;
   }
-  set page(e) {
-    this._page = e;
+  set page(page) {
+    this._page = page;
   }
   get priceType() {
     return Offer.PRICE_TYPE_CREDITS;
@@ -123,8 +137,8 @@ var ClubBuyOfferData = class ClubBuyOfferData {
   get upgradeHcPeriodToVip() {
     return this._upgradeHcPeriodToVip;
   }
-  set upgradeHcPeriodToVip(e) {
-    this._upgradeHcPeriodToVip = e;
+  set upgradeHcPeriodToVip(upgradeHcPeriodToVip) {
+    this._upgradeHcPeriodToVip = upgradeHcPeriodToVip;
   }
   get bundlePurchaseAllowed() {
     return false;

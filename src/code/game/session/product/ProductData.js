@@ -1,8 +1,8 @@
 var ProductData = class {
-  constructor(e, t, r = "") {
-    this._type = e;
-    this._name = t;
-    this._description = r;
+  constructor(type, name, description = "") {
+    this._type = type;
+    this._name = name;
+    this._description = description;
   }
   static {
     __name(this, "ProductData");

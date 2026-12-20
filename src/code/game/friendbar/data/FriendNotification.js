@@ -1,8 +1,8 @@
 var FriendNotification = class FriendNotification {
-  constructor(e, t, r) {
-    this.typeCode = e;
-    this.message = t;
-    this.viewOnce = r;
+  constructor(typeCode, message, viewOnce) {
+    this.typeCode = typeCode;
+    this.message = message;
+    this.viewOnce = viewOnce;
   }
   static {
     __name(this, "FriendNotification");

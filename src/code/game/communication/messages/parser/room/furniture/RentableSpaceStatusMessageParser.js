@@ -33,14 +33,14 @@ var RentableSpaceStatusMessageParser = class {
   flush() {
     return true;
   }
-  parse(e) {
-    this._rented = e.readBoolean();
-    this._canRentErrorCode = e.readInteger();
+  parse(wrapper) {
+    this._rented = wrapper.readBoolean();
+    this._canRentErrorCode = wrapper.readInteger();
     this._canRent = this._canRentErrorCode === 0;
-    this._renterId = e.readInteger();
-    this._renterName = e.readString();
-    this._timeRemaining = e.readInteger();
-    this._price = e.readInteger();
+    this._renterId = wrapper.readInteger();
+    this._renterName = wrapper.readString();
+    this._timeRemaining = wrapper.readInteger();
+    this._price = wrapper.readInteger();
     if (!this._rented) {
       this._renterId = -1;
       this._renterName = "";

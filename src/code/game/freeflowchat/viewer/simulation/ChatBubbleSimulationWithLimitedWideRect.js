@@ -4,8 +4,8 @@ var ChatBubbleSimulationWithLimitedWideRect = class ChatBubbleSimulationWithLimi
   }
   static WIDERECT_WIDTH = ChatBubbleWidth.THIN;
   _wideRectOffset;
-  constructor(e) {
-    super(e, false);
+  constructor(pooledChatBubble) {
+    super(pooledChatBubble, false);
     this._collisionRect = new FlashRectangle();
     this._collisionRect.width = ChatBubbleSimulationWithLimitedWideRect.WIDERECT_WIDTH;
     this._collisionRect.height = this._visualRect.height / 2;
@@ -24,9 +24,9 @@ var ChatBubbleSimulationWithLimitedWideRect = class ChatBubbleSimulationWithLimi
     }
   }
   initializePosition(e, t) {
-    let r = this._visualization?.overlap;
-    this._x = e + (r?.x ?? 0);
-    this._y = t + (r?.y ?? 0);
+    let overlap = this._visualization?.overlap;
+    this._x = e + (overlap?.x ?? 0);
+    this._y = t + (overlap?.y ?? 0);
     this._visualRect.x = this._x;
     this._visualRect.y = this._y;
     if (this._collisionRect != null) {
@@ -37,7 +37,7 @@ var ChatBubbleSimulationWithLimitedWideRect = class ChatBubbleSimulationWithLimi
   get wideRectOffset() {
     return this._wideRectOffset;
   }
-  set wideRectOffset(e) {
-    this._wideRectOffset = e;
+  set wideRectOffset(wideRectOffset) {
+    this._wideRectOffset = wideRectOffset;
   }
 };

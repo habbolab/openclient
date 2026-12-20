@@ -9,20 +9,25 @@ var RewardNotificationView = class RewardNotificationView extends AbstractUbuntu
   _earningsHtml;
   _okButton;
   _viewIndex = 0;
-  constructor(e, t) {
-    super(e.roomEvents, t);
-    this._parentController = e;
-    this._textPreset = t.createText("", TextParam.DEFAULT);
-    this._nodeOverview = t.createNodeOverviewPreset("${wiredrewards.title}", this.onClickNode);
-    this._earningsHtml = t.createHtml(
+  constructor(parentController, presetManager) {
+    super(parentController.roomEvents, presetManager);
+    this._parentController = parentController;
+    this._textPreset = presetManager.createText("", TextParam.DEFAULT);
+    this._nodeOverview = presetManager.createNodeOverviewPreset("${wiredrewards.title}", this.onClickNode);
+    this._earningsHtml = presetManager.createHtml(
       this.localization.getLocalization("wiredrewards.earnings"),
       HtmlTextParam.DEFAULT,
     );
     this._earningsHtml.window.initializeLinkStyle();
-    this._okButton = t.createButton("${wiredrewards.ok}", this.onClickButton);
-    let r = t.createSimpleListView(true, [this._textPreset, this._nodeOverview, this._earningsHtml, this._okButton]);
-    let a = t.createPaddedContainerPreset(r, 7, 7, 7, 7);
-    this.framePreset = t.createFramePreset([a], this.onCloseClicked);
+    this._okButton = presetManager.createButton("${wiredrewards.ok}", this.onClickButton);
+    let simpleListView = presetManager.createSimpleListView(true, [
+      this._textPreset,
+      this._nodeOverview,
+      this._earningsHtml,
+      this._okButton,
+    ]);
+    let paddedContainerPreset = presetManager.createPaddedContainerPreset(simpleListView, 7, 7, 7, 7);
+    this.framePreset = presetManager.createFramePreset([paddedContainerPreset], this.onCloseClicked);
     this.framePreset.resizeToWidth(276);
     this.framePreset.title = "${wiredrewards.title}";
   }
@@ -41,21 +46,22 @@ var RewardNotificationView = class RewardNotificationView extends AbstractUbuntu
   get isBoundToParentRect() {
     return true;
   }
-  show(e, t, r, a) {
-    this._contents = e;
-    this._textPreset.text = (e.rewardText ?? "").length === 0 ? "${wiredrewards.desc_default}" : e.rewardText;
-    this._nodeOverview.rule = e.rewardContents;
-    this._earningsHtml.visible = RewardNotificationView.hasCreditNode(e.rewardContents);
+  show(contents, t, r, viewIndex) {
+    this._contents = contents;
+    this._textPreset.text =
+      (contents.rewardText ?? "").length === 0 ? "${wiredrewards.desc_default}" : contents.rewardText;
+    this._nodeOverview.rule = contents.rewardContents;
+    this._earningsHtml.visible = RewardNotificationView.hasCreditNode(contents.rewardContents);
     this.showFrame();
     this.window.x += t;
     this.window.y += r;
-    this._viewIndex = a;
+    this._viewIndex = viewIndex;
   }
   get viewIndex() {
     return this._viewIndex;
   }
-  static hasCreditNode(e) {
-    for (let t of e.nodes) if (t.type === TradeRequirementNode.TYPE_COIN) return true;
+  static hasCreditNode(tradeRequirementRule) {
+    for (let t of tradeRequirementRule.nodes) if (t.type === TradeRequirementNode.TYPE_COIN) return true;
     return false;
   }
   get contents() {

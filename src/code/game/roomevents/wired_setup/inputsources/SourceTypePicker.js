@@ -1,8 +1,8 @@
 var SourceTypePicker = class {
-  constructor(e, t, r) {
-    this._roomEvents = e;
-    this._container = t;
-    this._messageListener = r;
+  constructor(roomEvents, container, messageListener) {
+    this._roomEvents = roomEvents;
+    this._container = container;
+    this._messageListener = messageListener;
     this._optionItemTemplate = this.sourceOptionsList.getListItemAt(0);
     this.sourceOptionsList.removeListItems();
   }
@@ -30,8 +30,8 @@ var SourceTypePicker = class {
     this._lastOption = null;
     this.marginLeft.color = 4280427042;
     this.marginRight.color = 4280427042;
-    let r = this.sourceOptionsList;
-    r.removeListItems();
+    let sourceOptionsList = this.sourceOptionsList;
+    sourceOptionsList.removeListItems();
     for (let a of e) {
       let s;
       if (this._options.hasKey(a)) {
@@ -44,7 +44,7 @@ var SourceTypePicker = class {
         this._firstOption = s;
       }
       this._lastOption = s;
-      r.addListItem(s.container);
+      sourceOptionsList.addListItem(s.container);
       if (a === t) {
         this._activeOption = s;
       }
@@ -63,12 +63,12 @@ var SourceTypePicker = class {
         this.onClick(t);
       }
   }
-  colorHasUpdated(e) {
-    if (e === this._firstOption) {
-      this.marginLeft.color = 4278190080 | e.backgroundColor();
+  colorHasUpdated(sourceTypeOption) {
+    if (sourceTypeOption === this._firstOption) {
+      this.marginLeft.color = 4278190080 | sourceTypeOption.backgroundColor();
     }
-    if (e === this._lastOption) {
-      this.marginRight.color = 4278190080 | e.backgroundColor();
+    if (sourceTypeOption === this._lastOption) {
+      this.marginRight.color = 4278190080 | sourceTypeOption.backgroundColor();
     }
   }
   set disabled(e) {
@@ -80,14 +80,14 @@ var SourceTypePicker = class {
   set visible(e) {
     this._container.visible = e;
   }
-  onClick(e) {
-    if (e !== this._activeOption) {
+  onClick(activeOption) {
+    if (activeOption !== this._activeOption) {
       if (this._activeOption != null) {
         this._activeOption.deactivate();
         this._activeOption = null;
       }
-      if (e != null) {
-        this._activeOption = e;
+      if (activeOption != null) {
+        this._activeOption = activeOption;
         this._activeOption.activate();
         this._messageListener.sourceType = this._activeOption.option;
       }

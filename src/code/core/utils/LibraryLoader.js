@@ -1,8 +1,8 @@
 var LibraryLoader = class LibraryLoader extends EventDispatcherWrapper {
-  constructor(r = null, t = false, i = false) {
+  constructor(loaderContext = null, paused = false, debug = false) {
     super();
-    this._debug = i;
-    this._paused = t;
+    this._debug = debug;
+    this._paused = paused;
   }
   static {
     __name(this, "LibraryLoader");
@@ -92,9 +92,9 @@ var LibraryLoader = class LibraryLoader extends EventDispatcherWrapper {
       super.dispose();
     }
   }
-  load(r, t = LibraryLoader.DEFAULT_MAX_RETRIES) {
-    this._request = r;
-    this._name = LibraryLoader.parseNameFromUrl(r.url ?? "");
+  load(request, t = LibraryLoader.DEFAULT_MAX_RETRIES) {
+    this._request = request;
+    this._name = LibraryLoader.parseNameFromUrl(request.url ?? "");
     this._ready = false;
     this._status = 0;
     this._errorMsg = "";
@@ -139,25 +139,27 @@ var LibraryLoader = class LibraryLoader extends EventDispatcherWrapper {
       return;
     }
     try {
-      let i =
+      let preloadedBundle =
         this.getPreloadedBundle() ??
         (await LibraryLoader._bundleSource.load({ libraryName: this._name, sourceUrl: this._request.url, signal: r }));
       if (r.aborted || this.disposed) return;
-      this._manifest = xmlFactory(i.manifest);
-      this._resource = createResourceClass(i);
+      this._manifest = xmlFactory(preloadedBundle.manifest);
+      this._resource = createResourceClass(preloadedBundle);
       this._status = 200;
       this._ready = true;
       this._downloadEndTime = Date.now();
-      this._bytesLoaded = i.manifest.length;
-      this._bytesTotal = i.manifest.length;
+      this._bytesLoaded = preloadedBundle.manifest.length;
+      this._bytesTotal = preloadedBundle.manifest.length;
       this._definitions.set(this._name, this._resource);
       this._definitions.set("manifest", this._manifest);
-      for (let [s, o] of i.definitions) this._definitions.set(s, o);
+      for (let [s, o] of preloadedBundle.definitions) this._definitions.set(s, o);
       if (this._resource != null) {
-        let s = this._resource;
-        for (let o of Object.keys(s)) this._definitions.set(o, s[o]);
+        let resource = this._resource;
+        for (let o of Object.keys(resource)) this._definitions.set(o, resource[o]);
       }
-      this.debug(`Loaded asset library "${this._name}" from ${i.resolvedUrl} using ${i.sourceType}.`);
+      this.debug(
+        `Loaded asset library "${this._name}" from ${preloadedBundle.resolvedUrl} using ${preloadedBundle.sourceType}.`,
+      );
       LibraryLoader.throttle();
       this.dispatchEvent(
         new LibraryLoaderEvent(
@@ -169,11 +171,11 @@ var LibraryLoader = class LibraryLoader extends EventDispatcherWrapper {
         ),
       );
       this.dispatchEvent(new FlashEvent(LibraryLoader.LIBRARY_LOADER_FINALIZE));
-    } catch (t) {
+    } catch (error) {
       if (r.aborted || this.disposed) return;
       this.failure(
-        t instanceof Error
-          ? t.message
+        error instanceof Error
+          ? error.message
           : `Failed to load asset library "${this._name}" from ${this._request.url ?? "unknown url"}.`,
       );
     }
@@ -183,8 +185,8 @@ var LibraryLoader = class LibraryLoader extends EventDispatcherWrapper {
     let r = PreloadedResourceRegistry.get(this._name) ?? PreloadedResourceRegistry.get(this._request.url);
     return isLoadedDefinitionBundle(r) ? r : typeof r == "function" ? (r.__habBundle ?? null) : null;
   }
-  debug(r) {
-    this._debugMsg = r;
+  debug(debugMsg) {
+    this._debugMsg = debugMsg;
     if (this._debug) {
       this.dispatchEvent(
         new LibraryLoaderEvent(
@@ -197,7 +199,7 @@ var LibraryLoader = class LibraryLoader extends EventDispatcherWrapper {
       );
     }
   }
-  failure(r) {
+  failure(errorMsg) {
     // patch 060-quiet-asset-failures
     if (!this._ocRetried && !this.disposed && this._request?.url != null) {
       this._ocRetried = true;
@@ -210,7 +212,7 @@ var LibraryLoader = class LibraryLoader extends EventDispatcherWrapper {
       return;
     }
     // end patch 060-quiet-asset-failures
-    this._errorMsg = r;
+    this._errorMsg = errorMsg;
     this._ready = false;
     this._downloadEndTime = Date.now();
     this._abortController = null;
@@ -250,22 +252,22 @@ var LibraryLoader = class LibraryLoader extends EventDispatcherWrapper {
       this.loadBundle(this._abortController.signal);
     }
   }
-  static queue(r) {
+  static queue(libraryLoader) {
     if (LibraryLoader.USE_DOWNLOAD_THROTTLING) {
-      if (!LibraryLoader._queuedLoaders.includes(r)) {
-        LibraryLoader._queuedLoaders.push(r);
+      if (!LibraryLoader._queuedLoaders.includes(libraryLoader)) {
+        LibraryLoader._queuedLoaders.push(libraryLoader);
       }
       LibraryLoader.throttle();
       return;
     }
-    r.startBundleLoad();
+    libraryLoader.startBundleLoad();
   }
   static throttle() {
     if (LibraryLoader.USE_DOWNLOAD_THROTTLING) {
-      for (let r = LibraryLoader._activeLoaders.length - 1; r >= 0; r--) {
-        let t = LibraryLoader._activeLoaders[r];
+      for (let i = LibraryLoader._activeLoaders.length - 1; i >= 0; i--) {
+        let t = LibraryLoader._activeLoaders[i];
         if (t.ready || t.disposed) {
-          LibraryLoader._activeLoaders.splice(r, 1);
+          LibraryLoader._activeLoaders.splice(i, 1);
         }
       }
       for (
@@ -282,13 +284,13 @@ var LibraryLoader = class LibraryLoader extends EventDispatcherWrapper {
     }
   }
   static removeFromQueues(r) {
-    let t = LibraryLoader._queuedLoaders.indexOf(r);
-    if (t >= 0) {
-      LibraryLoader._queuedLoaders.splice(t, 1);
+    let index = LibraryLoader._queuedLoaders.indexOf(r);
+    if (index >= 0) {
+      LibraryLoader._queuedLoaders.splice(index, 1);
     }
-    let i = LibraryLoader._activeLoaders.indexOf(r);
-    if (i >= 0) {
-      LibraryLoader._activeLoaders.splice(i, 1);
+    let index2 = LibraryLoader._activeLoaders.indexOf(r);
+    if (index2 >= 0) {
+      LibraryLoader._activeLoaders.splice(index2, 1);
     }
   }
 };

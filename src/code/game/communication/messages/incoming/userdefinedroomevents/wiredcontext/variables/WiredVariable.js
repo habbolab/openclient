@@ -19,31 +19,31 @@ var WiredVariable = class {
   _variableName;
   _variableTarget;
   _variableType;
-  constructor(e) {
-    this._variableId = e.readString();
-    this._variableType = e.readInteger();
-    this._variableName = e.readString();
-    this._availabilityType = e.readInteger();
-    this._variableTarget = e.readInteger();
-    this._alwaysAvailable = e.readBoolean();
-    this._canCreateAndDelete = e.readBoolean();
-    this._hasValue = e.readBoolean();
-    this._canWriteValue = e.readBoolean();
-    this._canInterceptChanges = e.readBoolean();
-    this._isInvisible = e.readBoolean();
-    this._requiresExecutionContext = e.readBoolean();
-    this._canReadCreationTime = e.readBoolean();
-    this._canReadLastUpdateTime = e.readBoolean();
-    if (e.readBoolean()) {
+  constructor(wrapper) {
+    this._variableId = wrapper.readString();
+    this._variableType = wrapper.readInteger();
+    this._variableName = wrapper.readString();
+    this._availabilityType = wrapper.readInteger();
+    this._variableTarget = wrapper.readInteger();
+    this._alwaysAvailable = wrapper.readBoolean();
+    this._canCreateAndDelete = wrapper.readBoolean();
+    this._hasValue = wrapper.readBoolean();
+    this._canWriteValue = wrapper.readBoolean();
+    this._canInterceptChanges = wrapper.readBoolean();
+    this._isInvisible = wrapper.readBoolean();
+    this._requiresExecutionContext = wrapper.readBoolean();
+    this._canReadCreationTime = wrapper.readBoolean();
+    this._canReadLastUpdateTime = wrapper.readBoolean();
+    if (wrapper.readBoolean()) {
       this._textConnector = new HabboMap();
-      let t = e.readInteger();
-      for (let r = 0; r < t; r++) {
-        let a = e.readInteger();
-        let s = e.readString();
+      let count = wrapper.readInteger();
+      for (let i = 0; i < count; i++) {
+        let a = wrapper.readInteger();
+        let s = wrapper.readString();
         this._textConnector.add(a, s);
       }
-      if (e.readBoolean()) {
-        this._textConnectorFallback = e.readString();
+      if (wrapper.readBoolean()) {
+        this._textConnectorFallback = wrapper.readString();
       }
     } else this._textConnector = null;
   }

@@ -4,13 +4,13 @@ var SharedVariableList = class extends BaseVariableList {
   }
   _sharedVariables = [];
   _variables = [];
-  constructor(e) {
+  constructor(wrapper) {
     super();
-    let t = e.readInteger();
-    for (let r = 0; r < t; r++) {
-      let a = new SharedVariable(e);
-      this._sharedVariables.push(a);
-      this._variables.push(a.wiredVariable);
+    let count = wrapper.readInteger();
+    for (let i = 0; i < count; i++) {
+      let sharedVariable = new SharedVariable(wrapper);
+      this._sharedVariables.push(sharedVariable);
+      this._variables.push(sharedVariable.wiredVariable);
     }
   }
   get variables() {

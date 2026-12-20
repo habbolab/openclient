@@ -77,9 +77,9 @@ var FurniturePlane = class {
     for (let e of this._textures.getValues()) e.dispose();
     this._textures.dispose();
   }
-  setRotation(e) {
-    if (e !== this._isRotated) {
-      if (e) {
+  setRotation(isRotated) {
+    if (isRotated !== this._isRotated) {
+      if (isRotated) {
         this._leftSide.assign(this._origLeftSide);
         this._leftSide.mul(this._origRightSide.length / this._origLeftSide.length);
         this._rightSide.assign(this._origRightSide);
@@ -90,32 +90,32 @@ var FurniturePlane = class {
       }
       this._geometryUpdateId = -1;
       this._directionX -= 1;
-      this._isRotated = e;
+      this._isRotated = isRotated;
       this.resetTextureCache();
     }
   }
-  update(e, t) {
-    if (e == null) return false;
+  update(roomGeometry, t) {
+    if (roomGeometry == null) return false;
     let r = false;
-    if (e.updateId !== this._geometryUpdateId) {
-      this._geometryUpdateId = e.updateId;
-      let a = e.direction;
+    if (roomGeometry.updateId !== this._geometryUpdateId) {
+      this._geometryUpdateId = roomGeometry.updateId;
+      let direction = roomGeometry.direction;
       if (
-        a != null &&
-        (a.x !== this._directionX ||
-          a.y !== this._directionY ||
-          a.z !== this._directionZ ||
-          e.scale !== this._geometryScale)
+        direction != null &&
+        (direction.x !== this._directionX ||
+          direction.y !== this._directionY ||
+          direction.z !== this._directionZ ||
+          roomGeometry.scale !== this._geometryScale)
       ) {
-        this._directionX = a.x;
-        this._directionY = a.y;
-        this._directionZ = a.z;
-        this._geometryScale = e.scale;
+        this._directionX = direction.x;
+        this._directionY = direction.y;
+        this._directionZ = direction.z;
+        this._geometryScale = roomGeometry.scale;
         r = true;
-        if (Vector3d.cosAngle(e.directionAxis, this._normal) > -0.001)
+        if (Vector3d.cosAngle(roomGeometry.directionAxis, this._normal) > -0.001)
           return this._isVisible ? ((this._isVisible = false), true) : false;
-        this.updateCorners(e);
-        let d = e.getScreenPosition(this._origin)?.z ?? 0;
+        this.updateCorners(roomGeometry);
+        let d = roomGeometry.getScreenPosition(this._origin)?.z ?? 0;
         this._relativeDepth = Math.max(
           this._cornerA.z - d,
           this._cornerB.z - d,
@@ -125,7 +125,7 @@ var FurniturePlane = class {
         this._isVisible = true;
       }
     }
-    if (this.needsNewTexture(e) || r) {
+    if (this.needsNewTexture(roomGeometry) || r) {
       if (
         this._bitmapData == null ||
         this._widthValue !== this._bitmapData.width ||
@@ -141,43 +141,43 @@ var FurniturePlane = class {
         this._bitmapData.lock();
         this._bitmapData.fillRect(this._bitmapData.rect, 16777215);
       }
-      let a = this.getTexture(e, t);
-      if (a != null) {
-        this.renderTexture(e, a);
+      let texture = this.getTexture(roomGeometry, t);
+      if (texture != null) {
+        this.renderTexture(roomGeometry, texture);
       }
       this._bitmapData.unlock();
       return true;
     }
     return false;
   }
-  cacheTexture(e, t) {
+  cacheTexture(e, bitmapData) {
     let r = this._textures.remove(e);
-    if (r != null && r !== t) {
+    if (r != null && r !== bitmapData) {
       r.dispose();
     }
-    this._textures.add(e, t);
+    this._textures.add(e, bitmapData);
     return true;
   }
   resetTextureCache() {
     for (let e of this._textures.getValues()) e.dispose();
     this._textures.reset();
   }
-  getTextureIdentifier(e) {
-    return e != null ? String(e.scale) : null;
+  getTextureIdentifier(roomGeometry) {
+    return roomGeometry != null ? String(roomGeometry.scale) : null;
   }
-  needsNewTexture(e) {
-    let t = this.getTextureIdentifier(e);
-    if (t == null) return false;
-    let r = this._textures.getValue(t) ?? null;
-    return this._widthValue > 0 && this._heightValue > 0 && r == null;
+  needsNewTexture(roomGeometry) {
+    let textureIdentifier = this.getTextureIdentifier(roomGeometry);
+    if (textureIdentifier == null) return false;
+    let value = this._textures.getValue(textureIdentifier) ?? null;
+    return this._widthValue > 0 && this._heightValue > 0 && value == null;
   }
-  getTexture(e, t) {
-    let r = this.getTextureIdentifier(e);
-    if (r == null) return null;
-    let a = this._textures.getValue(r) ?? null;
-    if (this.needsNewTexture(e)) {
-      let s = this._leftSide.length * e.scale;
-      let o = this._rightSide.length * e.scale;
+  getTexture(roomGeometry, t) {
+    let textureIdentifier = this.getTextureIdentifier(roomGeometry);
+    if (textureIdentifier == null) return null;
+    let a = this._textures.getValue(textureIdentifier) ?? null;
+    if (this.needsNewTexture(roomGeometry)) {
+      let s = this._leftSide.length * roomGeometry.scale;
+      let o = this._rightSide.length * roomGeometry.scale;
       if (s < 1) {
         s = 1;
       }
@@ -186,30 +186,30 @@ var FurniturePlane = class {
       }
       if (a == null) {
         a = new BitmapData(s, o, true, 4278190080 | this._color);
-        this.cacheTexture(r, a);
+        this.cacheTexture(textureIdentifier, a);
       }
     }
     return a;
   }
-  updateCorners(e) {
+  updateCorners(roomGeometry) {
     let t = Vector3d.sum(this._loc, this._rightSide);
     let r = Vector3d.sum(this._loc, this._leftSide);
     let a = r != null ? Vector3d.sum(r, this._rightSide) : null;
     let s = Vector3d.sum(this._loc, this._leftSide);
-    this._cornerA.assign(e.getScreenPosition(this._loc));
+    this._cornerA.assign(roomGeometry.getScreenPosition(this._loc));
     if (t != null) {
-      this._cornerB.assign(e.getScreenPosition(t));
+      this._cornerB.assign(roomGeometry.getScreenPosition(t));
     }
     if (a != null) {
-      this._cornerC.assign(e.getScreenPosition(a));
+      this._cornerC.assign(roomGeometry.getScreenPosition(a));
     }
     if (s != null) {
-      this._cornerD.assign(e.getScreenPosition(s));
+      this._cornerD.assign(roomGeometry.getScreenPosition(s));
     }
-    let o = e.getScreenPoint(this._origin);
-    if (o != null) {
-      this._offset.x = Math.round(o.x);
-      this._offset.y = Math.round(o.y);
+    let screenPoint = roomGeometry.getScreenPoint(this._origin);
+    if (screenPoint != null) {
+      this._offset.x = Math.round(screenPoint.x);
+      this._offset.y = Math.round(screenPoint.y);
     }
     this._cornerA.x = Math.round(this._cornerA.x);
     this._cornerA.y = Math.round(this._cornerA.y);
@@ -236,46 +236,46 @@ var FurniturePlane = class {
     this._widthValue = c - d;
     this._heightValue = l - f;
   }
-  renderTexture(e, t) {
+  renderTexture(roomGeometry, bitmapData) {
     if (this._bitmapData == null) return;
     let r = this._cornerD.x - this._cornerC.x;
     let a = this._cornerD.y - this._cornerC.y;
     let s = this._cornerB.x - this._cornerC.x;
     let o = this._cornerB.y - this._cornerC.y;
-    if (Math.abs(s - t.width) <= 1) {
-      s = t.width;
+    if (Math.abs(s - bitmapData.width) <= 1) {
+      s = bitmapData.width;
     }
-    if (Math.abs(o - t.width) <= 1) {
-      o = t.width;
+    if (Math.abs(o - bitmapData.width) <= 1) {
+      o = bitmapData.width;
     }
-    if (Math.abs(r - t.height) <= 1) {
-      r = t.height;
+    if (Math.abs(r - bitmapData.height) <= 1) {
+      r = bitmapData.height;
     }
-    if (Math.abs(a - t.height) <= 1) {
-      a = t.height;
+    if (Math.abs(a - bitmapData.height) <= 1) {
+      a = bitmapData.height;
     }
-    let d = new FlashMatrix();
-    d.a = s / t.width;
-    d.b = o / t.width;
-    d.c = r / t.height;
-    d.d = a / t.height;
-    d.translate(this._cornerC.x, this._cornerC.y);
-    this.draw(t, d);
+    let flashMatrix = new FlashMatrix();
+    flashMatrix.a = s / bitmapData.width;
+    flashMatrix.b = o / bitmapData.width;
+    flashMatrix.c = r / bitmapData.height;
+    flashMatrix.d = a / bitmapData.height;
+    flashMatrix.translate(this._cornerC.x, this._cornerC.y);
+    this.draw(bitmapData, flashMatrix);
   }
-  draw(e, t) {
+  draw(bitmapData, t) {
     if (this._bitmapData != null) {
       if (t.a === 1 && t.d === 1 && t.c === 0 && t.b !== 0 && Math.abs(t.b) <= 1) {
         let r = 0;
         let a = 0;
         let s = 0;
         let o = 0;
-        for (t.b > 0 && t.ty++; r < e.width;) {
+        for (t.b > 0 && t.ty++; r < bitmapData.width;) {
           r++;
           s += Math.abs(t.b);
           if (s >= 1) {
             this._bitmapData.copyPixels(
-              e,
-              new FlashRectangle(a, 0, r - a, e.height),
+              bitmapData,
+              new FlashRectangle(a, 0, r - a, bitmapData.height),
               new FlashPoint(t.tx + a, t.ty + o),
               null,
               null,
@@ -292,8 +292,8 @@ var FurniturePlane = class {
         }
         if (s > 0) {
           this._bitmapData.copyPixels(
-            e,
-            new FlashRectangle(a, 0, r - a, e.height),
+            bitmapData,
+            new FlashRectangle(a, 0, r - a, bitmapData.height),
             new FlashPoint(t.tx + a, t.ty + o),
             null,
             null,
@@ -302,7 +302,7 @@ var FurniturePlane = class {
         }
         return;
       }
-      this._bitmapData.draw(e, t, null, null, null, false);
+      this._bitmapData.draw(bitmapData, t, null, null, null, false);
     }
   }
 };

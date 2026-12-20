@@ -1,12 +1,12 @@
 var componentStepCount = 35;
 var omittedComponentNames = Object.freeze(["HabboDiscordCom"]);
 async function installComponents(a, e = null) {
-  let r = getComponentInstallers();
+  let componentInstallers = getComponentInstallers();
   // patch 040-loader-progress
   let t = 0;
-  let h = r.filter((i) => i.preloadAssets != null).length * 2 + r.length;
+  let h = componentInstallers.filter((i) => i.preloadAssets != null).length * 2 + componentInstallers.length;
   let w = 0;
-  for (let i of r)
+  for (let i of componentInstallers)
     try {
       if (i.preloadAssets != null) {
         await i.preloadAssets();
@@ -14,11 +14,11 @@ async function installComponents(a, e = null) {
         e?.(t, h, i.name);
       }
       // end patch 040-loader-progress
-    } catch (s) {
-      throw (console.error(`[HabboAir] Failed while preloading component assets: ${i.name}`, s), s);
+    } catch (error) {
+      throw (console.error(`[HabboAir] Failed while preloading component assets: ${i.name}`, error), error);
     }
   // patch 040-loader-progress
-  for (let i of r) {
+  for (let i of componentInstallers) {
     if (performance.now() - w > 16) {
       await new Promise((f) => {
         let d = false;
@@ -36,16 +36,16 @@ async function installComponents(a, e = null) {
     // end patch 040-loader-progress
     try {
       i.install(a);
-    } catch (s) {
+    } catch (error) {
       throw (
         console.error(
           `[HabboAir] Failed while installing component: ${i.name}`,
-          s instanceof Error
-            ? `${s.message}
-${s.stack ?? ""}`
-            : String(s),
+          error instanceof Error
+            ? `${error.message}
+${error.stack ?? ""}`
+            : String(error),
         ),
-        s
+        error
       );
     }
     t++;

@@ -6,10 +6,10 @@ var RoomVisitData = class {
   roomName;
   enterHour;
   enterMinute;
-  constructor(e) {
-    this.roomId = e.readInteger();
-    this.roomName = e.readString();
-    this.enterHour = e.readInteger();
-    this.enterMinute = e.readInteger();
+  constructor(wrapper) {
+    this.roomId = wrapper.readInteger();
+    this.roomName = wrapper.readString();
+    this.enterHour = wrapper.readInteger();
+    this.enterMinute = wrapper.readInteger();
   }
 };

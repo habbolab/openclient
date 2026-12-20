@@ -13,15 +13,15 @@ var PlayTraxSound = class extends DefaultActionType {
   }
   buildInputs(e, t, r) {
     this._r21e887347bcd19 = e._r980a8884768755(this.mergedSourceOptions(0), this._r471f253d773a6a.bind(this));
-    let a = new TextParam(TextParam.MODE_MULTILINE);
-    a.textColor = t.softTextColor;
+    let textParam = new TextParam(TextParam.MODE_MULTILINE);
+    textParam.textColor = t.softTextColor;
     this._r777db4cfe592b1 = e.createRadioGroup(
       [
         new RadioButtonParam(
           0,
           "${wiredfurni.params.trax_sound.configured}",
           null,
-          e.createText("${wiredfurni.params.trax_sound.pack_required}", a),
+          e.createText("${wiredfurni.params.trax_sound.pack_required}", textParam),
         ),
         new RadioButtonParam(1, "${wiredfurni.params.trax_sound.custom_pack}"),
       ],
@@ -40,10 +40,10 @@ var PlayTraxSound = class extends DefaultActionType {
       e.createSection("${wiredfurni.params.trax_sound.audience}", this._r6c727d55952ee1),
     );
   }
-  onEditStart(e) {
-    this._r21e887347bcd19.init(e);
-    this._r777db4cfe592b1.selected = e.getInt(4);
-    this._r6c727d55952ee1.selected = e.getInt(5);
+  onEditStart(event) {
+    this._r21e887347bcd19.init(event);
+    this._r777db4cfe592b1.selected = event.getInt(4);
+    this._r6c727d55952ee1.selected = event.getInt(5);
   }
   onEditInitialized() {
     this._r21e887347bcd19.operand.onEditInitialized();
@@ -74,7 +74,7 @@ var PlayTraxSound = class extends DefaultActionType {
   _r4bbe151824f26e(e) {
     this.roomEvents.wiredCtrl.updateSourceContainer(WiredInputSourcePicker.FURNI_SOURCE, 0);
   }
-  onAudienceChanged(e) {
+  onAudienceChanged(event) {
     this.roomEvents.wiredCtrl.updateSourceContainer(WiredInputSourcePicker.USER_SOURCE, 0);
   }
   furniSelectionTitle(e) {

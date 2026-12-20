@@ -1,13 +1,13 @@
 var AchievementCategories = class AchievementCategories {
-  constructor(e, t) {
-    this._questEngine = t;
+  constructor(e, questEngine) {
+    this._questEngine = questEngine;
     let r = null;
-    let a = new AchievementCategory(AchievementCategories.ACHIEVEMENT_CATEGORY_ARCHIVED);
-    this._categoriesByCode.set(AchievementCategories.ACHIEVEMENT_CATEGORY_ARCHIVED, a);
-    let s = new AchievementCategory(AchievementCategories.ACHIEVEMENT_CATEGORY_WIRED_GAMES);
-    this._categoriesByCode.set(AchievementCategories.ACHIEVEMENT_CATEGORY_WIRED_GAMES, s);
+    let achievementCategory = new AchievementCategory(AchievementCategories.ACHIEVEMENT_CATEGORY_ARCHIVED);
+    this._categoriesByCode.set(AchievementCategories.ACHIEVEMENT_CATEGORY_ARCHIVED, achievementCategory);
+    let achievementCategory2 = new AchievementCategory(AchievementCategories.ACHIEVEMENT_CATEGORY_WIRED_GAMES);
+    this._categoriesByCode.set(AchievementCategories.ACHIEVEMENT_CATEGORY_WIRED_GAMES, achievementCategory2);
     let o = [];
-    let d = this.getNewAchievementCodes();
+    let newAchievementCodes = this.getNewAchievementCodes();
     for (let c of e) {
       if (
         c.category === "" ||
@@ -29,20 +29,20 @@ var AchievementCategories = class AchievementCategories {
         }
       }
       f.add(c);
-      if (this.achievementIsNew(d, c)) {
+      if (this.achievementIsNew(newAchievementCodes, c)) {
         o.push(c);
       }
     }
     if (r != null) {
       this._categoryList.push(r);
     }
-    this._categoryList.push(a);
-    this._categoryList.push(s);
+    this._categoryList.push(achievementCategory);
+    this._categoryList.push(achievementCategory2);
     if (o.length > 0) {
-      let c = new AchievementCategory(AchievementCategories.ACHIEVEMENT_CATEGORY_NEW);
-      this._categoriesByCode.set(AchievementCategories.ACHIEVEMENT_CATEGORY_NEW, c);
-      this._categoryList.push(c);
-      for (let f of o) c.add(f);
+      let achievementCategory = new AchievementCategory(AchievementCategories.ACHIEVEMENT_CATEGORY_NEW);
+      this._categoriesByCode.set(AchievementCategories.ACHIEVEMENT_CATEGORY_NEW, achievementCategory);
+      this._categoryList.push(achievementCategory);
+      for (let f of o) achievementCategory.add(f);
     }
   }
   static {
@@ -55,10 +55,10 @@ var AchievementCategories = class AchievementCategories {
   static ACHIEVEMENT_CATEGORY_WIRED_GAMES = "wired_games";
   _categoriesByCode = new Map();
   _categoryList = [];
-  update(e) {
-    if (!(e == null || e.category === "")) {
-      this._categoriesByCode.get(e.category)?.update(e);
-      this._categoriesByCode.get(AchievementCategories.ACHIEVEMENT_CATEGORY_NEW)?.update(e);
+  update(achievementData) {
+    if (!(achievementData == null || achievementData.category === "")) {
+      this._categoriesByCode.get(achievementData.category)?.update(achievementData);
+      this._categoriesByCode.get(AchievementCategories.ACHIEVEMENT_CATEGORY_NEW)?.update(achievementData);
     }
   }
   get categoryList() {
@@ -78,11 +78,11 @@ var AchievementCategories = class AchievementCategories {
     for (let t of this._categoryList) if (t.code === e) return t;
     return null;
   }
-  achievementIsNew(e, t) {
-    return e.indexOf(t.code) !== -1;
+  achievementIsNew(e, achievementData) {
+    return e.indexOf(achievementData.code) !== -1;
   }
   getNewAchievementCodes() {
-    let e = this._questEngine.getProperty("achievements.new");
-    return e === "" ? [] : e.split(",");
+    let property = this._questEngine.getProperty("achievements.new");
+    return property === "" ? [] : property.split(",");
   }
 };

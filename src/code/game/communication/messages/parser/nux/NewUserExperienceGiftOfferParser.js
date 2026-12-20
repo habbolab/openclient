@@ -9,10 +9,10 @@ var NewUserExperienceGiftOfferParser = class {
   flush() {
     return true;
   }
-  parse(e) {
-    let t = e.readInteger();
+  parse(wrapper) {
+    let count = wrapper.readInteger();
     this._giftOptions = [];
-    for (let r = 0; r < t; r++) this._giftOptions.push(new NewUserExperienceGiftOptions(e));
+    for (let i = 0; i < count; i++) this._giftOptions.push(new NewUserExperienceGiftOptions(wrapper));
     return true;
   }
 };

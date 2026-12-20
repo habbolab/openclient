@@ -1,6 +1,6 @@
 var OpenExternalLink = class {
-  constructor(e, t) {
-    this._url = t;
+  constructor(e, url) {
+    this._url = url;
     e.procedure = this.onClick;
   }
   static {

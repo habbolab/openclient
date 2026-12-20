@@ -11,11 +11,11 @@ var PointerVariable = class PointerVariable extends NewDefaultVariableType {
   get inputMode() {
     return DefaultElement.INPUTS_TYPE_UI_BUILDER;
   }
-  getHeaderSourceTypeSelectorParam(e) {
+  getHeaderSourceTypeSelectorParam(triggerable) {
     return new SourceTypeSelectorParam(
       [WiredVariableTarget.FURNI, WiredVariableTarget.USER, WiredVariableTarget.GLOBAL, WiredVariableTarget.CONTEXT],
       this,
-      e.getInt(0),
+      triggerable.getInt(0),
     );
   }
   get headerSourceType() {
@@ -24,22 +24,26 @@ var PointerVariable = class PointerVariable extends NewDefaultVariableType {
   set sourceType(e) {
     this._headerSourceType = e | 0;
   }
-  buildInputs(e, t, r) {
-    let a = e.createUsageInfoSection("${wiredfurni.params.variables.pointer.usage_info}");
-    this._variableName = e.createVariableNameSection();
-    this._accessorVariable = e.createChooseVariableSection(
+  buildInputs(presetManager, wiredStyle, wiredUIBuilder) {
+    let usageInfoSection = presetManager.createUsageInfoSection("${wiredfurni.params.variables.pointer.usage_info}");
+    this._variableName = presetManager.createVariableNameSection();
+    this._accessorVariable = presetManager.createChooseVariableSection(
       -1,
       null,
       PointerVariable.accessorVariableFilter,
       null,
       this.l("variables.pointer.accessor"),
     );
-    r.addElements(a, this._variableName, this._accessorVariable);
+    wiredUIBuilder.addElements(usageInfoSection, this._variableName, this._accessorVariable);
   }
-  onEditStart(e) {
-    this._accessorVariable.init(e.wiredContext.roomVariablesList, e.variableIds[0], WiredVariableTarget.CONTEXT);
-    this._headerSourceType = e.getInt(0);
-    this.initialVariableName = e.stringParam;
+  onEditStart(triggerable) {
+    this._accessorVariable.init(
+      triggerable.wiredContext.roomVariablesList,
+      triggerable.variableIds[0],
+      WiredVariableTarget.CONTEXT,
+    );
+    this._headerSourceType = triggerable.getInt(0);
+    this.initialVariableName = triggerable.stringParam;
   }
   onEditInitialized() {
     this._accessorVariable.onEditInitialized();
@@ -59,12 +63,12 @@ var PointerVariable = class PointerVariable extends NewDefaultVariableType {
   get variableNameSection() {
     return this._variableName;
   }
-  static accessorVariableFilter(e) {
+  static accessorVariableFilter(wiredVariable) {
     return (
-      e.variableType === WiredVariableType.VARIABLE_TYPE_CUSTOM &&
-      e.variableTarget === WiredVariableTarget.CONTEXT &&
-      e.hasValue &&
-      !e.requiresExecutionContext
+      wiredVariable.variableType === WiredVariableType.VARIABLE_TYPE_CUSTOM &&
+      wiredVariable.variableTarget === WiredVariableTarget.CONTEXT &&
+      wiredVariable.hasValue &&
+      !wiredVariable.requiresExecutionContext
     );
   }
 };

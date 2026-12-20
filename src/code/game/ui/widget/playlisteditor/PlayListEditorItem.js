@@ -1,13 +1,13 @@
 var PlayListEditorItem = class PlayListEditorItem {
-  constructor(e, t, r, a) {
-    this._widget = e;
-    this._colorTransform = a;
+  constructor(widget, trackName, trackAuthor, colorTransform) {
+    this._widget = widget;
+    this._colorTransform = colorTransform;
     this.createWindow();
     this.setIconState(PlayListEditorItem.ICON_STATE_NORMAL);
     this.deselect();
-    this.trackName = t;
-    this.trackAuthor = r;
-    this.diskColor = a;
+    this.trackName = trackName;
+    this.trackAuthor = trackAuthor;
+    this.diskColor = colorTransform;
   }
   static {
     __name(this, "PlayListEditorItem");
@@ -25,31 +25,31 @@ var PlayListEditorItem = class PlayListEditorItem {
     return this._removeButton;
   }
   select() {
-    let e = this._window?.getChildByName("background");
-    let t = this._window?.getChildByName("action_buttons");
-    let r = this._window?.getChildByName("selected");
-    if (e != null) {
-      e.color = PlayListEditorItem.BG_COLOR_SELECTED;
+    let childByName = this._window?.getChildByName("background");
+    let childByName2 = this._window?.getChildByName("action_buttons");
+    let childByName3 = this._window?.getChildByName("selected");
+    if (childByName != null) {
+      childByName.color = PlayListEditorItem.BG_COLOR_SELECTED;
     }
-    if (t != null) {
-      t.visible = true;
+    if (childByName2 != null) {
+      childByName2.visible = true;
     }
-    if (r != null) {
-      r.visible = true;
+    if (childByName3 != null) {
+      childByName3.visible = true;
     }
   }
   deselect() {
-    let e = this._window?.getChildByName("background");
-    let t = this._window?.getChildByName("action_buttons");
-    let r = this._window?.getChildByName("selected");
-    if (e != null) {
-      e.color = PlayListEditorItem.BG_COLOR_UNSELECTED;
+    let childByName = this._window?.getChildByName("background");
+    let childByName2 = this._window?.getChildByName("action_buttons");
+    let childByName3 = this._window?.getChildByName("selected");
+    if (childByName != null) {
+      childByName.color = PlayListEditorItem.BG_COLOR_UNSELECTED;
     }
-    if (t != null) {
-      t.visible = false;
+    if (childByName2 != null) {
+      childByName2.visible = false;
     }
-    if (r != null) {
-      r.visible = false;
+    if (childByName3 != null) {
+      childByName3.visible = false;
     }
   }
   setIconState(e) {
@@ -58,41 +58,41 @@ var PlayListEditorItem = class PlayListEditorItem {
         this.diskColor = this._colorTransform;
         break;
       case PlayListEditorItem.ICON_STATE_PLAYING: {
-        let r = this._widget.assets?.getAssetByName("icon_notes_small")?.content;
-        if (r != null) {
-          this.diskIconBitmap = r.clone();
+        let content = this._widget.assets?.getAssetByName("icon_notes_small")?.content;
+        if (content != null) {
+          this.diskIconBitmap = content.clone();
         }
         break;
       }
     }
   }
-  set diskColor(e) {
-    let r = this._widget.assets?.getAssetByName("icon_cd_small")?.content;
-    if (r == null) return;
-    let a = r.clone();
-    a.colorTransform(r.rect, e);
+  set diskColor(colorTransform) {
+    let content = this._widget.assets?.getAssetByName("icon_cd_small")?.content;
+    if (content == null) return;
+    let a = content.clone();
+    a.colorTransform(content.rect, colorTransform);
     this.diskIconBitmap = a;
   }
   set trackName(e) {
-    let t = this._window?.getChildByName("song_title_text");
-    if (t != null) {
-      t.text = e;
+    let childByName = this._window?.getChildByName("song_title_text");
+    if (childByName != null) {
+      childByName.text = e;
     }
   }
   set trackAuthor(e) {
-    let t = this._window?.getChildByName("song_author_text");
-    if (t != null) {
-      t.text = e;
+    let childByName = this._window?.getChildByName("song_author_text");
+    if (childByName != null) {
+      childByName.text = e;
     }
   }
   createWindow() {
-    let e = this._widget.assets?.getAssetByName("playlisteditor_playlist_item");
-    if (e?.content == null) throw new Error("Failed to construct window from XML!");
-    this._window = this._widget.windowManager?.buildFromXML(e.content);
+    let assetByName = this._widget.assets?.getAssetByName("playlisteditor_playlist_item");
+    if (assetByName?.content == null) throw new Error("Failed to construct window from XML!");
+    this._window = this._widget.windowManager?.buildFromXML(assetByName.content);
     if (this._window == null) throw new Error("Failed to construct window from XML!");
-    let r = this._widget.assets?.getAssetByName("icon_arrow_left")?.content;
-    if (r != null) {
-      this.buttonRemoveBitmap = r;
+    let content = this._widget.assets?.getAssetByName("icon_arrow_left")?.content;
+    if (content != null) {
+      this.buttonRemoveBitmap = content;
     }
     this.assignAssetByNameToElement("jb_icon_disc", this._window.getChildByName("song_name_icon_bitmap"));
     this.assignAssetByNameToElement("jb_icon_composer", this._window.getChildByName("author_name_icon_bitmap"));
@@ -104,28 +104,28 @@ var PlayListEditorItem = class PlayListEditorItem {
       }
     }
   }
-  set diskIconBitmap(e) {
-    let t = this._window?.getChildByName("disk_image");
-    if (t != null) {
-      t.bitmap = e;
+  set diskIconBitmap(bitmapData) {
+    let childByName = this._window?.getChildByName("disk_image");
+    if (childByName != null) {
+      childByName.bitmap = bitmapData;
     }
   }
-  set buttonRemoveBitmap(e) {
-    let s = this._window
+  set buttonRemoveBitmap(bitmapData) {
+    let childByName = this._window
       ?.getChildByName("action_buttons")
       ?.getChildByName("button_border")
       ?.getChildByName("button_remove_from_playlist")
       ?.getChildByName("button_remove_from_playlist_image");
-    if (s != null) {
-      s.bitmap = e.clone();
-      s.width = e.width;
-      s.height = e.height;
+    if (childByName != null) {
+      childByName.bitmap = bitmapData.clone();
+      childByName.width = bitmapData.width;
+      childByName.height = bitmapData.height;
     }
   }
-  assignAssetByNameToElement(e, t) {
-    let a = this._widget.assets?.getAssetByName(e)?.content;
-    if (t != null && a != null) {
-      t.bitmap = a.clone();
+  assignAssetByNameToElement(e, bitmapWrapperController) {
+    let content = this._widget.assets?.getAssetByName(e)?.content;
+    if (bitmapWrapperController != null && content != null) {
+      bitmapWrapperController.bitmap = content.clone();
     }
   }
 };

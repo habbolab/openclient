@@ -1,13 +1,25 @@
 var RoomSessionPresentEvent = class extends RoomSessionEvent {
-  constructor(t, r, a, s, o, d, c, f, l, b = false, _ = false) {
-    super(t, r, b, _);
-    this._classId = a;
-    this._itemType = s;
-    this._productCode = o;
-    this._placedItemId = d;
-    this._placedItemType = c;
-    this._placedInRoom = f;
-    this._petFigureString = l;
+  constructor(
+    t,
+    roomSession,
+    classId,
+    itemType,
+    productCode,
+    placedItemId,
+    placedItemType,
+    placedInRoom,
+    petFigureString,
+    b = false,
+    _ = false,
+  ) {
+    super(t, roomSession, b, _);
+    this._classId = classId;
+    this._itemType = itemType;
+    this._productCode = productCode;
+    this._placedItemId = placedItemId;
+    this._placedItemType = placedItemType;
+    this._placedInRoom = placedInRoom;
+    this._petFigureString = petFigureString;
   }
   static {
     __name(this, "RoomSessionPresentEvent");

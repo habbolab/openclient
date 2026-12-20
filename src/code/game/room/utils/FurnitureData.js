@@ -17,22 +17,38 @@ var FurnitureData = class {
   _synchronized = true;
   _realRoomObject = true;
   _sizeZ;
-  constructor(e, t, r, a, s, o, d, c = Number.NaN, f = -1, l = 0, b = 0, _ = "", u = true, p = true, m = -1) {
+  constructor(
+    e,
+    typeId,
+    type,
+    a,
+    s,
+    state,
+    data,
+    extra = Number.NaN,
+    expiryTime = -1,
+    usagePolicy = 0,
+    ownerId = 0,
+    ownerName = "",
+    synchronized = true,
+    realRoomObject = true,
+    sizeZ = -1,
+  ) {
     this._id = e;
-    this._typeId = t;
-    this._type = r;
+    this._typeId = typeId;
+    this._type = type;
     this._loc.assign(a);
     this._dir.assign(s);
-    this._state = o;
-    this._data = d;
-    this._extra = c;
-    this._expiryTime = f;
-    this._usagePolicy = l;
-    this._ownerId = b;
-    this._ownerName = _;
-    this._synchronized = u;
-    this._realRoomObject = p;
-    this._sizeZ = m;
+    this._state = state;
+    this._data = data;
+    this._extra = extra;
+    this._expiryTime = expiryTime;
+    this._usagePolicy = usagePolicy;
+    this._ownerId = ownerId;
+    this._ownerName = ownerName;
+    this._synchronized = synchronized;
+    this._realRoomObject = realRoomObject;
+    this._sizeZ = sizeZ;
   }
   get id() {
     return this._id;

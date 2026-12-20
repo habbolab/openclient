@@ -7,8 +7,8 @@ var ChatReviewSessionOfferedToGuideMessageParser = class {
     this._acceptanceTimeout = -1;
     return true;
   }
-  parse(e) {
-    this._acceptanceTimeout = e.readInteger();
+  parse(wrapper) {
+    this._acceptanceTimeout = wrapper.readInteger();
     return true;
   }
   get acceptanceTimeout() {

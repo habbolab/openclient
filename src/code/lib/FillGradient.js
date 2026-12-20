@@ -5,9 +5,9 @@ function addColorStops(i, e) {
   }
 }
 function getCanvas(i, e) {
-  let t = DOMAdapter.get().createCanvas(i, e);
-  let r = t.getContext("2d");
-  return { canvas: t, context: r };
+  let canvas = DOMAdapter.get().createCanvas(i, e);
+  let context = canvas.getContext("2d");
+  return { canvas, context };
 }
 function ensureGradientOptions(i) {
   let e = i[0] ?? {};
@@ -74,8 +74,8 @@ var initFillGradient = __esm(() => {
         this.addColorStop(a.offset, a.color);
       });
     }
-    addColorStop(e, t) {
-      this.colorStops.push({ offset: e, color: ___a.shared.setValue(t).toHexa() });
+    addColorStop(offset, t) {
+      this.colorStops.push({ offset, color: ___a.shared.setValue(t).toHexa() });
       return this;
     }
     buildLinearGradient() {
@@ -100,25 +100,25 @@ var initFillGradient = __esm(() => {
         }
       }
       let c = this.colorStops.length ? this.colorStops : emptyColorStops;
-      let f = this._textureSize;
-      let { canvas: l, context: b } = getCanvas(f, 1);
+      let textureSize = this._textureSize;
+      let { canvas, context: canvas2 } = getCanvas(textureSize, 1);
       let _ = d
-        ? b.createLinearGradient(this._textureSize, 0, 0, 0)
-        : b.createLinearGradient(0, 0, this._textureSize, 0);
+        ? canvas2.createLinearGradient(this._textureSize, 0, 0, 0)
+        : canvas2.createLinearGradient(0, 0, this._textureSize, 0);
       addColorStops(_, c);
-      b.fillStyle = _;
-      b.fillRect(0, 0, f, 1);
-      this.texture = new Texture({ source: new ImageSource({ resource: l, addressMode: this._wrapMode }) });
+      canvas2.fillStyle = _;
+      canvas2.fillRect(0, 0, textureSize, 1);
+      this.texture = new Texture({ source: new ImageSource({ resource: canvas, addressMode: this._wrapMode }) });
       let u = Math.sqrt(s * s + o * o);
       let p = Math.atan2(o, s);
-      let m = new Matrix();
-      m.scale(u / f, 1);
-      m.rotate(p);
-      m.translate(e, t);
+      let matrix = new Matrix();
+      matrix.scale(u / textureSize, 1);
+      matrix.rotate(p);
+      matrix.translate(e, t);
       if (this.textureSpace === "local") {
-        m.scale(f, f);
+        matrix.scale(textureSize, textureSize);
       }
-      this.transform = m;
+      this.transform = matrix;
     }
     buildGradient() {
       if (!this.texture) {
@@ -133,36 +133,43 @@ var initFillGradient = __esm(() => {
     buildRadialGradient() {
       if (this.texture) return;
       let e = this.colorStops.length ? this.colorStops : emptyColorStops;
-      let t = this._textureSize;
-      let { canvas: r, context: a } = getCanvas(t, t);
-      let { x: s, y: o } = this.center;
-      let { x: d, y: c } = this.outerCenter;
-      let f = this.innerRadius;
-      let l = this.outerRadius;
-      let b = d - l;
-      let _ = c - l;
-      let u = t / (l * 2);
-      let p = (s - b) * u;
-      let m = (o - _) * u;
-      let v = a.createRadialGradient(p, m, f * u, (d - b) * u, (c - _) * u, l * u);
-      addColorStops(v, e);
-      a.fillStyle = e[e.length - 1].color;
-      a.fillRect(0, 0, t, t);
-      a.fillStyle = v;
-      a.translate(p, m);
-      a.rotate(this.rotation);
-      a.scale(1, this.scale);
-      a.translate(-p, -m);
-      a.fillRect(0, 0, t, t);
-      this.texture = new Texture({ source: new ImageSource({ resource: r, addressMode: this._wrapMode }) });
-      let w = new Matrix();
+      let textureSize = this._textureSize;
+      let { canvas, context: canvas2 } = getCanvas(textureSize, textureSize);
+      let { x: center, y: center2 } = this.center;
+      let { x: outerCenter, y: outerCenter2 } = this.outerCenter;
+      let innerRadius = this.innerRadius;
+      let outerRadius = this.outerRadius;
+      let b = outerCenter - outerRadius;
+      let _ = outerCenter2 - outerRadius;
+      let u = textureSize / (outerRadius * 2);
+      let p = (center - b) * u;
+      let m = (center2 - _) * u;
+      let radialGradient = canvas2.createRadialGradient(
+        p,
+        m,
+        innerRadius * u,
+        (outerCenter - b) * u,
+        (outerCenter2 - _) * u,
+        outerRadius * u,
+      );
+      addColorStops(radialGradient, e);
+      canvas2.fillStyle = e[e.length - 1].color;
+      canvas2.fillRect(0, 0, textureSize, textureSize);
+      canvas2.fillStyle = radialGradient;
+      canvas2.translate(p, m);
+      canvas2.rotate(this.rotation);
+      canvas2.scale(1, this.scale);
+      canvas2.translate(-p, -m);
+      canvas2.fillRect(0, 0, textureSize, textureSize);
+      this.texture = new Texture({ source: new ImageSource({ resource: canvas, addressMode: this._wrapMode }) });
+      let matrix = new Matrix();
       if (this.textureSpace === "local") {
-        w.scale(2 * l, 2 * l);
+        matrix.scale(2 * outerRadius, 2 * outerRadius);
       } else {
-        w.scale(1 / u, 1 / u);
+        matrix.scale(1 / u, 1 / u);
       }
-      w.translate(b, _);
-      this.transform = w;
+      matrix.translate(b, _);
+      this.transform = matrix;
     }
     destroy() {
       this.texture?.destroy(true);

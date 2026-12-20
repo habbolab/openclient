@@ -1,11 +1,17 @@
 var RoomObjectRoomMaskUpdateMessage = class RoomObjectRoomMaskUpdateMessage extends RoomObjectUpdateMessage {
-  constructor(t, r, a = null, s = null, o = RoomObjectRoomMaskUpdateMessage.MASK_CATEGORY_WINDOW) {
+  constructor(
+    type,
+    maskId,
+    maskType = null,
+    vector3d = null,
+    maskCategory = RoomObjectRoomMaskUpdateMessage.MASK_CATEGORY_WINDOW,
+  ) {
     super(null, null);
-    this._type = t;
-    this._maskId = r;
-    this._maskType = a;
-    this._maskCategory = o;
-    this._maskLocation = s != null ? new Vector3d(s.x, s.y, s.z) : null;
+    this._type = type;
+    this._maskId = maskId;
+    this._maskType = maskType;
+    this._maskCategory = maskCategory;
+    this._maskLocation = vector3d != null ? new Vector3d(vector3d.x, vector3d.y, vector3d.z) : null;
   }
   static {
     __name(this, "RoomObjectRoomMaskUpdateMessage");

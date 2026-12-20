@@ -1,13 +1,29 @@
 var TradingModel = class TradingModel {
-  constructor(e, t, r, a, s, o, d, c) {
-    this._inventory = e;
-    this._communication = r;
-    this._localization = o;
-    this._notifications = c;
-    this._tradingView = new TradingView(this, t, a, s, this._localization, d);
+  constructor(
+    inventory,
+    windowManagerComponent,
+    communication,
+    assetLibraryCollection,
+    roomEngine,
+    localization,
+    soundManagerFlash10,
+    notifications,
+  ) {
+    this._inventory = inventory;
+    this._communication = communication;
+    this._localization = localization;
+    this._notifications = notifications;
+    this._tradingView = new TradingView(
+      this,
+      windowManagerComponent,
+      assetLibraryCollection,
+      roomEngine,
+      this._localization,
+      soundManagerFlash10,
+    );
     this._nameScamWarningController = new TradingNameScamWarningController(
-      t,
-      a,
+      windowManagerComponent,
+      assetLibraryCollection,
       this._localization,
       this._communication,
     );
@@ -150,23 +166,23 @@ var TradingModel = class TradingModel {
       this._disposed = true;
     }
   }
-  startTrading(e, t, r, a, s, o, d = false) {
-    this._ownUserId = e;
-    this._ownUserName = t;
+  startTrading(ownUserId, ownUserName, ownUserCanTrade, otherUserId, otherUserName, otherUserCanTrade, d = false) {
+    this._ownUserId = ownUserId;
+    this._ownUserName = ownUserName;
     this._ownUserItems.dispose();
     this._ownUserNftItems.dispose();
     this._ownUserItems = new HabboMap();
     this._ownUserNftItems = new HabboMap();
     this._ownUserAccepts = false;
-    this._ownUserCanTrade = r;
-    this._otherUserId = a;
-    this._otherUserName = s;
+    this._ownUserCanTrade = ownUserCanTrade;
+    this._otherUserId = otherUserId;
+    this._otherUserName = otherUserName;
     this._otherUserItems.dispose();
     this._otherUserNftItems.dispose();
     this._otherUserItems = new HabboMap();
     this._otherUserNftItems = new HabboMap();
     this._otherUserAccepts = false;
-    this._otherUserCanTrade = o;
+    this._otherUserCanTrade = otherUserCanTrade;
     this._requiredSilverFee = 0;
     this._playerSilver = 0;
     this._otherPlayerSilver = 0;
@@ -180,7 +196,7 @@ var TradingModel = class TradingModel {
     let c = this.detectNameScam(d);
     let f = c.nameScamDetected ? this.createNameScamWarningData(c) : null;
     this.state = TradingModel.TRADING_STATE_RUNNING;
-    this._tradingView?.setup(e, r, a, o);
+    this._tradingView?.setup(ownUserId, ownUserCanTrade, otherUserId, otherUserCanTrade);
     this._tradingView?.updateItemList(this._ownUserId);
     this._tradingView?.updateItemList(this._otherUserId);
     this._tradingView?.updateUserInterface();
@@ -214,39 +230,39 @@ var TradingModel = class TradingModel {
           this.getFriendNamesForNameScamDetection(),
         );
   }
-  createNameScamWarningData(e) {
+  createNameScamWarningData(tradingNameScamDetectionResult) {
     let t = "";
-    let r = this._inventory?.roomSession ?? null;
-    if (r?.userDataManager != null) {
-      let a = r.userDataManager.getUserData(this._otherUserId);
-      if (a?.figure != null) {
-        t = a.figure;
+    let roomSession = this._inventory?.roomSession ?? null;
+    if (roomSession?.userDataManager != null) {
+      let userData = roomSession.userDataManager.getUserData(this._otherUserId);
+      if (userData?.figure != null) {
+        t = userData.figure;
       }
     }
     return new TradingNameScamWarningData(
       this._otherUserId,
       this._otherUserName,
       t,
-      e.similarInRoom,
-      e.similarInFriends,
+      tradingNameScamDetectionResult.similarInRoom,
+      tradingNameScamDetectionResult.similarInFriends,
     );
   }
   getRoomUserNamesForNameScamDetection() {
-    let e = this._inventory?.roomSession ?? null;
-    if (e?.userDataManager == null) return [];
+    let roomSession = this._inventory?.roomSession ?? null;
+    if (roomSession?.userDataManager == null) return [];
     let t = [];
-    for (let r of e.userDataManager.getAllUserIds()) {
+    for (let r of roomSession.userDataManager.getAllUserIds()) {
       if (r === this._ownUserId || r === this._otherUserId) continue;
-      let a = e.userDataManager.getUserData(r);
-      if (!(a == null || a.name == null || a.name.length === 0)) {
-        t.push(a.name);
+      let userData = roomSession.userDataManager.getUserData(r);
+      if (!(userData == null || userData.name == null || userData.name.length === 0)) {
+        t.push(userData.name);
       }
     }
     return t;
   }
   getFriendNamesForNameScamDetection() {
-    let e = this._inventory?.friendList?.getFriendNames() ?? null;
-    return e ?? [];
+    let friendNames = this._inventory?.friendList?.getFriendNames() ?? null;
+    return friendNames ?? [];
   }
   isConfirmingWeb3Trade() {
     return this.isWeb3Trade() && this._state === TradingModel.TRADING_STATE_CONFIRMED;
@@ -258,42 +274,42 @@ var TradingModel = class TradingModel {
     this._tradingView?.setMinimized(e !== InventoryCategory.FURNITURE && e !== InventoryCategory.COLLECTIBLES);
     this._inventory?.updateSubView();
   }
-  set state(e) {
+  set state(state) {
     let t = false;
-    if (this._state !== e) {
+    if (this._state !== state) {
       switch (this._state) {
         case TradingModel.TRADING_STATE_READY:
-          if (e === TradingModel.TRADING_STATE_RUNNING || e === TradingModel.TRADING_STATE_COMPLETED) {
-            this._state = e;
+          if (state === TradingModel.TRADING_STATE_RUNNING || state === TradingModel.TRADING_STATE_COMPLETED) {
+            this._state = state;
             this._inventory?.onTradeActiveChanged();
             t = true;
           }
           break;
         case TradingModel.TRADING_STATE_RUNNING:
-          if (e === TradingModel.TRADING_STATE_COUNTDOWN) {
-            this._state = e;
+          if (state === TradingModel.TRADING_STATE_COUNTDOWN) {
+            this._state = state;
             t = true;
             this.startConfirmCountdown();
           } else {
-            if (e === TradingModel.TRADING_STATE_CANCELLED) {
-              this._state = e;
+            if (state === TradingModel.TRADING_STATE_CANCELLED) {
+              this._state = state;
               this._tradingView?.setMinimized(false);
               t = true;
             }
           }
           break;
         case TradingModel.TRADING_STATE_COUNTDOWN:
-          if (e === TradingModel.TRADING_STATE_CONFIRMING) {
-            this._state = e;
+          if (state === TradingModel.TRADING_STATE_CONFIRMING) {
+            this._state = state;
             t = true;
           } else {
-            if (e === TradingModel.TRADING_STATE_CANCELLED) {
-              this._state = e;
+            if (state === TradingModel.TRADING_STATE_CANCELLED) {
+              this._state = state;
               this._tradingView?.setMinimized(false);
               t = true;
             } else {
-              if (e === TradingModel.TRADING_STATE_RUNNING) {
-                this._state = e;
+              if (state === TradingModel.TRADING_STATE_RUNNING) {
+                this._state = state;
                 t = true;
                 this.cancelConfirmCountdown();
               }
@@ -301,17 +317,17 @@ var TradingModel = class TradingModel {
           }
           break;
         case TradingModel.TRADING_STATE_CONFIRMING:
-          if (e === TradingModel.TRADING_STATE_CONFIRMED) {
-            this._state = e;
+          if (state === TradingModel.TRADING_STATE_CONFIRMED) {
+            this._state = state;
             t = true;
           } else {
-            if (e === TradingModel.TRADING_STATE_COMPLETED) {
-              this._state = e;
+            if (state === TradingModel.TRADING_STATE_COMPLETED) {
+              this._state = state;
               t = true;
               this.close();
             } else {
-              if (e === TradingModel.TRADING_STATE_CANCELLED) {
-                this._state = e;
+              if (state === TradingModel.TRADING_STATE_CANCELLED) {
+                this._state = state;
                 this._tradingView?.setMinimized(false);
                 t = true;
                 this.close();
@@ -320,14 +336,14 @@ var TradingModel = class TradingModel {
           }
           break;
         case TradingModel.TRADING_STATE_CONFIRMED:
-          if (e === TradingModel.TRADING_STATE_COMPLETED) {
-            this._state = e;
+          if (state === TradingModel.TRADING_STATE_COMPLETED) {
+            this._state = state;
             this._tradingView?.setMinimized(false);
             t = true;
             this.close();
           } else {
-            if (e === TradingModel.TRADING_STATE_CANCELLED) {
-              this._state = e;
+            if (state === TradingModel.TRADING_STATE_CANCELLED) {
+              this._state = state;
               this._tradingView?.setMinimized(false);
               t = true;
               this.close();
@@ -335,20 +351,20 @@ var TradingModel = class TradingModel {
           }
           break;
         case TradingModel.TRADING_STATE_COMPLETED:
-          if (e === TradingModel.TRADING_STATE_READY) {
-            this._state = e;
+          if (state === TradingModel.TRADING_STATE_READY) {
+            this._state = state;
             this._inventory?.onTradeActiveChanged(true);
             t = true;
           }
           break;
         case TradingModel.TRADING_STATE_CANCELLED:
-          if (e === TradingModel.TRADING_STATE_READY) {
-            this._state = e;
+          if (state === TradingModel.TRADING_STATE_READY) {
+            this._state = state;
             this._inventory?.onTradeActiveChanged();
             t = true;
           } else {
-            if (e === TradingModel.TRADING_STATE_RUNNING) {
-              this._state = e;
+            if (state === TradingModel.TRADING_STATE_RUNNING) {
+              this._state = state;
               t = true;
             }
           }
@@ -359,7 +375,7 @@ var TradingModel = class TradingModel {
       if (t) this._tradingView?.updateUserInterface();
       else
         throw new Error(
-          `Error assigning trading process status! States does not match: (from) ${this._state} (to) ${e}`,
+          `Error assigning trading process status! States does not match: (from) ${this._state} (to) ${state}`,
         );
     }
   }
@@ -370,23 +386,23 @@ var TradingModel = class TradingModel {
     if (this._inventory == null) throw new Error("TradingModel has been disposed.");
     return this._inventory;
   }
-  updateItemGroupMaps(e, t, r) {
+  updateItemGroupMaps(tradingItemListEvent, t, r) {
     this._ownUserItems.dispose();
     this._otherUserItems.dispose();
-    if (e.firstUserID === this._ownUserId) {
+    if (tradingItemListEvent.firstUserID === this._ownUserId) {
       this._ownUserItems = t;
-      this._ownUserNumItems = e.firstUserNumItems;
-      this._ownUserNumCredits = e.firstUserNumCredits;
+      this._ownUserNumItems = tradingItemListEvent.firstUserNumItems;
+      this._ownUserNumCredits = tradingItemListEvent.firstUserNumCredits;
       this._otherUserItems = r;
-      this._otherUserNumItems = e.secondUserNumItems;
-      this._otherUserNumCredits = e.secondUserNumCredits;
+      this._otherUserNumItems = tradingItemListEvent.secondUserNumItems;
+      this._otherUserNumCredits = tradingItemListEvent.secondUserNumCredits;
     } else {
       this._ownUserItems = r;
-      this._ownUserNumItems = e.secondUserNumItems;
-      this._ownUserNumCredits = e.secondUserNumCredits;
+      this._ownUserNumItems = tradingItemListEvent.secondUserNumItems;
+      this._ownUserNumCredits = tradingItemListEvent.secondUserNumCredits;
       this._otherUserItems = t;
-      this._otherUserNumItems = e.firstUserNumItems;
-      this._otherUserNumCredits = e.firstUserNumCredits;
+      this._otherUserNumItems = tradingItemListEvent.firstUserNumItems;
+      this._otherUserNumCredits = tradingItemListEvent.firstUserNumCredits;
     }
     this._ownUserAccepts = false;
     this._otherUserAccepts = false;
@@ -395,15 +411,15 @@ var TradingModel = class TradingModel {
     this._tradingView?.updateUserInterface();
     this._inventory?.furniModel?.updateItemLocks();
   }
-  updateNftItems(e, t, r, a) {
+  updateNftItems(ownUserNftItems, otherUserNftItems, ownUserNumNftItems, otherUserNumNftItems) {
     this._ownUserNftItems.dispose();
     this._otherUserNftItems.dispose();
     this._ownUserAccepts = false;
     this._otherUserAccepts = false;
-    this._ownUserNftItems = e;
-    this._otherUserNftItems = t;
-    this._ownUserNumNftItems = r;
-    this._otherUserNumNftItems = a;
+    this._ownUserNftItems = ownUserNftItems;
+    this._otherUserNftItems = otherUserNftItems;
+    this._ownUserNumNftItems = ownUserNumNftItems;
+    this._otherUserNumNftItems = otherUserNumNftItems;
     this._tradingView?.updateItemList(this._ownUserId);
     this._tradingView?.updateItemList(this._otherUserId);
     this._tradingView?.updateUserInterface();
@@ -412,8 +428,8 @@ var TradingModel = class TradingModel {
   getOwnItemIdsInTrade() {
     let e = [];
     for (let t of this._ownUserItems.getValues())
-      for (let r = 0; r < t.getTotalCount(); r++) {
-        let a = t.getAt(r);
+      for (let i = 0; i < t.getTotalCount(); i++) {
+        let a = t.getAt(i);
         if (a != null) {
           e.push(a.ref);
         }
@@ -453,25 +469,25 @@ var TradingModel = class TradingModel {
       this.state = TradingModel.TRADING_STATE_CONFIRMING;
     }
   }
-  handleMessageEvent(e) {
-    if (e instanceof TradeOpenFailedEvent) {
+  handleMessageEvent(messageEvent) {
+    if (messageEvent instanceof TradeOpenFailedEvent) {
       if (
-        e.getParser().reason === TradeOpenFailedParser.REASON_YOU_ARE_ALREADY_TRADING ||
-        e.getParser().reason === TradeOpenFailedParser.REASON_OTHER_USER_ALREADY_TRADING
+        messageEvent.getParser().reason === TradeOpenFailedParser.REASON_YOU_ARE_ALREADY_TRADING ||
+        messageEvent.getParser().reason === TradeOpenFailedParser.REASON_OTHER_USER_ALREADY_TRADING
       ) {
         this._tradingView?.alertPopup(TradingView.ALERT_ALREADY_OPEN);
       } else {
-        this._tradingView?.alertTradeOpenFailed(e);
+        this._tradingView?.alertTradeOpenFailed(messageEvent);
       }
-    } else if (e instanceof TradingAcceptEvent) {
-      if (e.userID === this._ownUserId) {
-        this._ownUserAccepts = e.userAccepts;
+    } else if (messageEvent instanceof TradingAcceptEvent) {
+      if (messageEvent.userID === this._ownUserId) {
+        this._ownUserAccepts = messageEvent.userAccepts;
       } else {
-        this._otherUserAccepts = e.userAccepts;
+        this._otherUserAccepts = messageEvent.userAccepts;
       }
       this._tradingView?.updateUserInterface();
-    } else if (e instanceof TradingConfirmationEvent) this.state = TradingModel.TRADING_STATE_COUNTDOWN;
-    else if (e instanceof TradingCompletedEvent) {
+    } else if (messageEvent instanceof TradingConfirmationEvent) this.state = TradingModel.TRADING_STATE_COUNTDOWN;
+    else if (messageEvent instanceof TradingCompletedEvent) {
       if (this.isConfirmingWeb3Trade()) {
         this._notifications?.addItem(
           this._localization?.getLocalization("tradingdialog.done_messsage") ?? "tradingdialog.done_messsage",
@@ -480,9 +496,9 @@ var TradingModel = class TradingModel {
         );
       }
       this.state = TradingModel.TRADING_STATE_COMPLETED;
-    } else if (e instanceof TradingCloseEvent) {
+    } else if (messageEvent instanceof TradingCloseEvent) {
       if (!this.running) return;
-      if (e.getParser().reason === TradingCloseParser.REASON_COMMIT_ERROR) {
+      if (messageEvent.getParser().reason === TradingCloseParser.REASON_COMMIT_ERROR) {
         if (this._inventory?.getBoolean("trading.commiterror.enabled") ?? false) {
           this._tradingView?.windowManager.simpleAlert(
             "${inventory.trading.notification.title}",
@@ -491,24 +507,24 @@ var TradingModel = class TradingModel {
           );
         }
       } else {
-        if (e.getParser().userID !== this._ownUserId) {
+        if (messageEvent.getParser().userID !== this._ownUserId) {
           this._tradingView?.alertPopup(TradingView.ALERT_OTHER_CANCELLED);
         }
       }
       this.close();
-    } else if (e instanceof TradingOtherNotAllowedEvent)
+    } else if (messageEvent instanceof TradingOtherNotAllowedEvent)
       this._tradingView?.showOtherUserNotification("${inventory.trading.warning.others_account_disabled}");
-    else if (e instanceof TradingYouAreNotAllowedEvent)
+    else if (messageEvent instanceof TradingYouAreNotAllowedEvent)
       this._tradingView?.showOwnUserNotification("${inventory.trading.warning.own_account_disabled}");
-    else if (e instanceof TradeSilverSetMessageEvent) {
-      let t = e.getParser();
-      this._playerSilver = t.playerSilver;
-      this._otherPlayerSilver = t.otherPlayerSilver;
+    else if (messageEvent instanceof TradeSilverSetMessageEvent) {
+      let parser = messageEvent.getParser();
+      this._playerSilver = parser.playerSilver;
+      this._otherPlayerSilver = parser.otherPlayerSilver;
       this._tradingView?.updateUserInterface();
-    } else if (e instanceof TradeSilverFeeMessageEvent) {
-      this._requiredSilverFee = e.getParser().silverFee;
+    } else if (messageEvent instanceof TradeSilverFeeMessageEvent) {
+      this._requiredSilverFee = messageEvent.getParser().silverFee;
       this._tradingView?.updateUserInterface();
-    } else if (e instanceof TradingNotOpenEvent || e instanceof TradingItemListEvent) return;
+    } else if (messageEvent instanceof TradingNotOpenEvent || messageEvent instanceof TradingItemListEvent) return;
   }
   tradeFeeReached() {
     return this._playerSilver + this._otherPlayerSilver >= this._requiredSilverFee;
@@ -519,14 +535,14 @@ var TradingModel = class TradingModel {
   requestOpenTrading(e) {
     this._communication?.connection.send(new OpenTradingComposer(e));
   }
-  requestAddItemsToTrading(e, t, r, a, s, o) {
+  requestAddItemsToTrading(e, t, r, a, s, stuffData) {
     if (!s && e.length > 0) {
       this._communication?.connection.send(new AddItemToTradeComposer(e[e.length - 1]));
       return;
     }
     let d = [];
     for (let c of e)
-      if (this.canAddItemToTrade(t, r, a, s, o)) {
+      if (this.canAddItemToTrade(t, r, a, s, stuffData)) {
         d.push(c);
       }
     if (d.length === 1) {
@@ -540,22 +556,22 @@ var TradingModel = class TradingModel {
   requestAddNftsToTrading(e) {
     this._communication?.connection.send(new AddNftToTradeComposer(e.map((t) => Math.trunc(t))));
   }
-  canAddItemToTrade(e, t, r, a, s) {
+  canAddItemToTrade(e, t, r, a, stuffData) {
     return this._ownUserAccepts || this._ownUserItems == null
       ? false
       : this._ownUserItems.length < TradingModel.MAX_ITEMS_TO_TRADE
         ? true
         : a
-          ? this._ownUserItems.getValue(TradingModel.getItemGroupKey(e, t, r, s)) != null
+          ? this._ownUserItems.getValue(TradingModel.getItemGroupKey(e, t, r, stuffData)) != null
           : false;
   }
   requestRemoveItemFromTrading(e) {
     if (this._ownUserAccepts) return;
-    let t = this._ownUserItems.length;
-    if (e >= t) {
-      let s = this._ownUserNftItems.getWithIndex(e - t);
-      if (s != null) {
-        let o = s.pop(1);
+    let length = this._ownUserItems.length;
+    if (e >= length) {
+      let withIndex = this._ownUserNftItems.getWithIndex(e - length);
+      if (withIndex != null) {
+        let o = withIndex.pop(1);
         if (o.length === 1) {
           this._communication?.connection.send(new RemoveNftFromTradeComposer(o[0]));
         }
@@ -593,11 +609,11 @@ var TradingModel = class TradingModel {
   }
   updateView() {}
   selectItemById(e) {}
-  static getGuildFurniType(e, t) {
+  static getGuildFurniType(e, stuffData) {
     let r = String(e);
-    let a = t;
+    let a = stuffData;
     if (!(a instanceof StringArrayStuffData)) return r;
-    for (let s = 1; s < 5; s++) r += `,${a.getValue(s)}`;
+    for (let i = 1; i < 5; i++) r += `,${a.getValue(i)}`;
     return r;
   }
   static getItemGroupKey(e, t, r, a) {

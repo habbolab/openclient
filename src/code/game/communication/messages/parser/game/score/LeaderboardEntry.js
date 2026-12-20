@@ -8,13 +8,13 @@ var LeaderboardEntry = class {
   _name;
   _figure;
   _gender;
-  constructor(e) {
-    this._userId = e.readInteger();
-    this._score = e.readInteger();
-    this._rank = e.readInteger();
-    this._name = e.readString();
-    this._figure = e.readString();
-    this._gender = e.readString();
+  constructor(wrapper) {
+    this._userId = wrapper.readInteger();
+    this._score = wrapper.readInteger();
+    this._rank = wrapper.readInteger();
+    this._name = wrapper.readString();
+    this._figure = wrapper.readString();
+    this._gender = wrapper.readString();
   }
   get userId() {
     return this._userId;

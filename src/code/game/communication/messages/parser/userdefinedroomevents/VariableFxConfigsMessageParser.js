@@ -7,27 +7,27 @@ var VariableFxConfigsMessageParser = class {
     this._configs = [];
     return true;
   }
-  parse(e) {
-    let t = e.readInteger();
+  parse(wrapper) {
+    let count = wrapper.readInteger();
     this._configs = [];
-    for (let r = 0; r < t; r++) {
-      let a = new HabboMap();
-      let s = e.readInteger();
-      let o = e.readBoolean();
-      let d = e.readInteger();
-      let c = e.readInteger();
-      let f = e.readBoolean();
-      let l = e.readInteger();
-      let b = e.readInteger();
-      let _ = e.readInteger();
-      let u = e.readInteger();
-      let p = e.readInteger();
-      let m = e.readInteger();
-      let v = e.readLong();
-      let w = e.readLong();
-      let I = e.readInteger();
-      for (let C = 0; C < I; C++) a.add(e.readString(), e.readString());
-      this._configs.push(new VariableFxConfigUpdateData(s, o, d, c, f, l, b, _, u, p, m, v, w, a));
+    for (let i = 0; i < count; i++) {
+      let habboMap = new HabboMap();
+      let s = wrapper.readInteger();
+      let o = wrapper.readBoolean();
+      let d = wrapper.readInteger();
+      let c = wrapper.readInteger();
+      let f = wrapper.readBoolean();
+      let l = wrapper.readInteger();
+      let b = wrapper.readInteger();
+      let _ = wrapper.readInteger();
+      let u = wrapper.readInteger();
+      let p = wrapper.readInteger();
+      let m = wrapper.readInteger();
+      let v = wrapper.readLong();
+      let w = wrapper.readLong();
+      let count = wrapper.readInteger();
+      for (let j = 0; j < count; j++) habboMap.add(wrapper.readString(), wrapper.readString());
+      this._configs.push(new VariableFxConfigUpdateData(s, o, d, c, f, l, b, _, u, p, m, v, w, habboMap));
     }
     return true;
   }

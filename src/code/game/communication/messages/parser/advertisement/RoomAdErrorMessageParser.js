@@ -7,9 +7,9 @@ var RoomAdErrorMessageParser = class {
   flush() {
     return true;
   }
-  parse(e) {
-    this.errorCode = e.readInteger();
-    this.filteredText = e.readString();
+  parse(wrapper) {
+    this.errorCode = wrapper.readInteger();
+    this.filteredText = wrapper.readString();
     return true;
   }
 };

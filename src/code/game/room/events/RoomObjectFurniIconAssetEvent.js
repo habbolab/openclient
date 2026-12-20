@@ -1,9 +1,9 @@
 var RoomObjectFurniIconAssetEvent = class extends RoomObjectEvent {
-  constructor(t, r, a, s, o, d = false, c = false) {
-    super(t, r, d, c);
-    this._wallItem = a;
-    this._typeId = s;
-    this._extra = o;
+  constructor(t, roomObject, wallItem, typeId, extra, d = false, c = false) {
+    super(t, roomObject, d, c);
+    this._wallItem = wallItem;
+    this._typeId = typeId;
+    this._extra = extra;
   }
   static {
     __name(this, "RoomObjectFurniIconAssetEvent");

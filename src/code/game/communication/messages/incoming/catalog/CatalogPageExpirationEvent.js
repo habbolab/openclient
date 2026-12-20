@@ -2,8 +2,8 @@ var CatalogPageExpirationEvent = class extends CoreMessageEvent {
   static {
     __name(this, "CatalogPageExpirationEvent");
   }
-  constructor(e) {
-    super(e, CatalogPageExpirationParser);
+  constructor(callback) {
+    super(callback, CatalogPageExpirationParser);
   }
   getParser() {
     return this._parser;

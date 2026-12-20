@@ -45,49 +45,66 @@ var BitmapFillSkinRenderer = class BitmapFillSkinRenderer extends SkinRenderer {
     this._tileSource = null;
     super.dispose();
   }
-  draw(e, t, r, a, s) {
-    if (!(e instanceof BitmapFillController) || r.width <= 0 || r.height <= 0) return;
-    t.fillRect(r, 0);
-    let o = e.bitmapData;
+  draw(windowModel, bitmapData, r, a, s) {
+    if (!(windowModel instanceof BitmapFillController) || r.width <= 0 || r.height <= 0) return;
+    bitmapData.fillRect(r, 0);
+    let o = windowModel.bitmapData;
     if (!(o == null || o.width <= 0 || o.height <= 0))
-      switch (((o = this.prepareBitmapData(o, e)), e.fillMode)) {
+      switch (((o = this.prepareBitmapData(o, windowModel)), windowModel.fillMode)) {
         case BitmapFillController.FILL_MODE_TILE:
-          this.drawTile(e, t, r, o);
+          this.drawTile(windowModel, bitmapData, r, o);
           break;
         case BitmapFillController.FILL_MODE_CENTER:
-          this.drawScaled(e, t, r, o, this.scaleXForController(e), this.scaleYForController(e));
+          this.drawScaled(
+            windowModel,
+            bitmapData,
+            r,
+            o,
+            this.scaleXForController(windowModel),
+            this.scaleYForController(windowModel),
+          );
           break;
         case BitmapFillController.FILL_MODE_COVER:
-          this.drawFitted(e, t, r, o, BitmapFillController.FILL_MODE_COVER);
+          this.drawFitted(windowModel, bitmapData, r, o, BitmapFillController.FILL_MODE_COVER);
           break;
         case BitmapFillController.FILL_MODE_CONTAIN:
-          this.drawFitted(e, t, r, o, BitmapFillController.FILL_MODE_CONTAIN);
+          this.drawFitted(windowModel, bitmapData, r, o, BitmapFillController.FILL_MODE_CONTAIN);
           break;
         default:
-          BitmapFillSkinRenderer.drawStretch(e, t, r, o);
+          BitmapFillSkinRenderer.drawStretch(windowModel, bitmapData, r, o);
           break;
       }
   }
-  prepareBitmapData(e, t) {
-    if (!t.greyscale && !t.tint) {
+  prepareBitmapData(tintedSource, bitmapFillController) {
+    if (!bitmapFillController.greyscale && !bitmapFillController.tint) {
       this._tintedBitmap?.dispose();
       this._tintedBitmap = null;
       this._tintedSource = null;
       this.disposeTileBitmap();
-      return e;
+      return tintedSource;
     }
-    let r = t.tint ? t.color : 0;
+    let r = bitmapFillController.tint ? bitmapFillController.color : 0;
     return this._tintedBitmap != null &&
-      this._tintedSource === e &&
-      this._tintedGreyscale === t.greyscale &&
-      this._preparedTint === t.tint &&
+      this._tintedSource === tintedSource &&
+      this._tintedGreyscale === bitmapFillController.greyscale &&
+      this._preparedTint === bitmapFillController.tint &&
       this._preparedColor === r
       ? this._tintedBitmap
-      : (this._tintedBitmap == null || this._tintedBitmap.width !== e.width || this._tintedBitmap.height !== e.height
-          ? (this._tintedBitmap?.dispose(), (this._tintedBitmap = new BitmapData(e.width, e.height, true, 0)))
+      : (this._tintedBitmap == null ||
+        this._tintedBitmap.width !== tintedSource.width ||
+        this._tintedBitmap.height !== tintedSource.height
+          ? (this._tintedBitmap?.dispose(),
+            (this._tintedBitmap = new BitmapData(tintedSource.width, tintedSource.height, true, 0)))
           : this._tintedBitmap.fillRect(this._tintedBitmap.rect, 0),
-        this._tintedBitmap.copyPixels(e, e.rect, BitmapFillSkinRenderer.ZERO_POINT, null, null, true),
-        t.greyscale &&
+        this._tintedBitmap.copyPixels(
+          tintedSource,
+          tintedSource.rect,
+          BitmapFillSkinRenderer.ZERO_POINT,
+          null,
+          null,
+          true,
+        ),
+        bitmapFillController.greyscale &&
           ((BitmapFillSkinRenderer.GREYSCALE_FILTER.matrix = [
             BitmapFillSkinRenderer.R,
             BitmapFillSkinRenderer.G,
@@ -116,12 +133,15 @@ var BitmapFillSkinRenderer = class BitmapFillSkinRenderer extends SkinRenderer {
             BitmapFillSkinRenderer.ZERO_POINT,
             BitmapFillSkinRenderer.GREYSCALE_FILTER,
           )),
-        t.tint &&
-          this._tintedBitmap.colorTransform(this._tintedBitmap.rect, BitmapFillSkinRenderer.colorTransformFor(t)),
+        bitmapFillController.tint &&
+          this._tintedBitmap.colorTransform(
+            this._tintedBitmap.rect,
+            BitmapFillSkinRenderer.colorTransformFor(bitmapFillController),
+          ),
         this.disposeTileBitmap(),
-        (this._tintedSource = e),
-        (this._tintedGreyscale = t.greyscale),
-        (this._preparedTint = t.tint),
+        (this._tintedSource = tintedSource),
+        (this._tintedGreyscale = bitmapFillController.greyscale),
+        (this._preparedTint = bitmapFillController.tint),
         (this._preparedColor = r),
         this._tintedBitmap);
   }
@@ -130,9 +150,9 @@ var BitmapFillSkinRenderer = class BitmapFillSkinRenderer extends SkinRenderer {
     this._tileBitmap = null;
     this._tileSource = null;
   }
-  static drawStretch(e, t, r, a) {
-    let s = this.isFlippedX(e);
-    let o = this.isFlippedY(e);
+  static drawStretch(bitmapFillController, t, r, a) {
+    let s = this.isFlippedX(bitmapFillController);
+    let o = this.isFlippedY(bitmapFillController);
     this.MATRIX.identity();
     this.MATRIX.a = (r.width / a.width) * (s ? -1 : 1);
     this.MATRIX.d = (r.height / a.height) * (o ? -1 : 1);
@@ -140,14 +160,14 @@ var BitmapFillSkinRenderer = class BitmapFillSkinRenderer extends SkinRenderer {
     this.MATRIX.ty = o ? r.bottom : r.y;
     t.draw(a, this.MATRIX, null, null, r, false);
   }
-  drawTile(e, t, r, a) {
-    let s = this.scaleXForController(e);
-    let o = this.scaleYForController(e);
-    let d = BitmapFillController.normalizeSpacing(e.spacing);
+  drawTile(bitmapFillController, t, r, a) {
+    let s = this.scaleXForController(bitmapFillController);
+    let o = this.scaleYForController(bitmapFillController);
+    let d = BitmapFillController.normalizeSpacing(bitmapFillController.spacing);
     let c = BitmapFillSkinRenderer.tileStep(a.width, s, d);
     let f = BitmapFillSkinRenderer.tileStep(a.height, o, d);
-    let l = BitmapFillSkinRenderer.xForPivot(r, c, e.pivotPoint);
-    let b = BitmapFillSkinRenderer.yForPivot(r, f, e.pivotPoint);
+    let l = BitmapFillSkinRenderer.xForPivot(r, c, bitmapFillController.pivotPoint);
+    let b = BitmapFillSkinRenderer.yForPivot(r, f, bitmapFillController.pivotPoint);
     let _ = a;
     BitmapFillSkinRenderer.MATRIX.identity();
     if (d > 0) {
@@ -161,37 +181,37 @@ var BitmapFillSkinRenderer = class BitmapFillSkinRenderer extends SkinRenderer {
       BitmapFillSkinRenderer.MATRIX.tx = s < 0 ? l + c : l;
       BitmapFillSkinRenderer.MATRIX.ty = o < 0 ? b + f : b;
     }
-    let u = BitmapFillSkinRenderer.SHAPE.graphics;
-    u.clear();
-    u.beginBitmapFill(_, BitmapFillSkinRenderer.MATRIX, true, false);
-    u.drawRect(r.x, r.y, r.width, r.height);
-    u.endFill();
+    let graphics = BitmapFillSkinRenderer.SHAPE.graphics;
+    graphics.clear();
+    graphics.beginBitmapFill(_, BitmapFillSkinRenderer.MATRIX, true, false);
+    graphics.drawRect(r.x, r.y, r.width, r.height);
+    graphics.endFill();
     t.draw(BitmapFillSkinRenderer.SHAPE, void 0, null, null, r, false);
-    u.clear();
+    graphics.clear();
   }
-  tileBitmapFor(e, t, r, a) {
-    let s = Math.ceil(BitmapFillSkinRenderer.tileStep(e.width, t, a));
-    let o = Math.ceil(BitmapFillSkinRenderer.tileStep(e.height, r, a));
+  tileBitmapFor(tileSource, tileScaleX, tileScaleY, tileSpacing) {
+    let s = Math.ceil(BitmapFillSkinRenderer.tileStep(tileSource.width, tileScaleX, tileSpacing));
+    let o = Math.ceil(BitmapFillSkinRenderer.tileStep(tileSource.height, tileScaleY, tileSpacing));
     return this._tileBitmap != null &&
-      this._tileSource === e &&
-      this._tileScaleX === t &&
-      this._tileScaleY === r &&
-      this._tileSpacing === a &&
+      this._tileSource === tileSource &&
+      this._tileScaleX === tileScaleX &&
+      this._tileScaleY === tileScaleY &&
+      this._tileSpacing === tileSpacing &&
       this._tileBitmap.width === s &&
       this._tileBitmap.height === o
       ? this._tileBitmap
       : (this._tileBitmap?.dispose(),
         (this._tileBitmap = new BitmapData(s, o, true, 0)),
-        (this._tileSource = e),
-        (this._tileScaleX = t),
-        (this._tileScaleY = r),
-        (this._tileSpacing = a),
+        (this._tileSource = tileSource),
+        (this._tileScaleX = tileScaleX),
+        (this._tileScaleY = tileScaleY),
+        (this._tileSpacing = tileSpacing),
         BitmapFillSkinRenderer.MATRIX.identity(),
-        (BitmapFillSkinRenderer.MATRIX.a = t),
-        (BitmapFillSkinRenderer.MATRIX.d = r),
-        (BitmapFillSkinRenderer.MATRIX.tx = t < 0 ? e.width * Math.abs(t) : 0),
-        (BitmapFillSkinRenderer.MATRIX.ty = r < 0 ? e.height * Math.abs(r) : 0),
-        this._tileBitmap.draw(e, BitmapFillSkinRenderer.MATRIX, null, null, null, false),
+        (BitmapFillSkinRenderer.MATRIX.a = tileScaleX),
+        (BitmapFillSkinRenderer.MATRIX.d = tileScaleY),
+        (BitmapFillSkinRenderer.MATRIX.tx = tileScaleX < 0 ? tileSource.width * Math.abs(tileScaleX) : 0),
+        (BitmapFillSkinRenderer.MATRIX.ty = tileScaleY < 0 ? tileSource.height * Math.abs(tileScaleY) : 0),
+        this._tileBitmap.draw(tileSource, BitmapFillSkinRenderer.MATRIX, null, null, null, false),
         this._tileBitmap);
   }
   drawFitted(e, t, r, a, s) {
@@ -221,11 +241,11 @@ var BitmapFillSkinRenderer = class BitmapFillSkinRenderer extends SkinRenderer {
   static normalizeZoom(e) {
     return Number.isNaN(e) || e === 0 ? 1 : Math.abs(e);
   }
-  static isFlippedX(e) {
-    return e.zoomX < 0 !== e.flipX;
+  static isFlippedX(bitmapFillController) {
+    return bitmapFillController.zoomX < 0 !== bitmapFillController.flipX;
   }
-  static isFlippedY(e) {
-    return e.zoomY < 0 !== e.flipY;
+  static isFlippedY(bitmapFillController) {
+    return bitmapFillController.zoomY < 0 !== bitmapFillController.flipY;
   }
   static xForPivot(e, t, r) {
     switch (r) {
@@ -255,17 +275,19 @@ var BitmapFillSkinRenderer = class BitmapFillSkinRenderer extends SkinRenderer {
         return e.y;
     }
   }
-  static colorTransformFor(e) {
-    let t = this.COLOR_TRANSFORM;
-    t.redMultiplier = e.tint ? ((e.color & 16711680) >> 16) / 255 : 1;
-    t.greenMultiplier = e.tint ? ((e.color & 65280) >> 8) / 255 : 1;
-    t.blueMultiplier = e.tint ? (e.color & 255) / 255 : 1;
-    t.alphaMultiplier = 1;
-    t.redOffset = 0;
-    t.greenOffset = 0;
-    t.blueOffset = 0;
-    t.alphaOffset = 0;
-    return t;
+  static colorTransformFor(bitmapFillController) {
+    let COLOR_TRANSFORM = this.COLOR_TRANSFORM;
+    COLOR_TRANSFORM.redMultiplier = bitmapFillController.tint
+      ? ((bitmapFillController.color & 16711680) >> 16) / 255
+      : 1;
+    COLOR_TRANSFORM.greenMultiplier = bitmapFillController.tint ? ((bitmapFillController.color & 65280) >> 8) / 255 : 1;
+    COLOR_TRANSFORM.blueMultiplier = bitmapFillController.tint ? (bitmapFillController.color & 255) / 255 : 1;
+    COLOR_TRANSFORM.alphaMultiplier = 1;
+    COLOR_TRANSFORM.redOffset = 0;
+    COLOR_TRANSFORM.greenOffset = 0;
+    COLOR_TRANSFORM.blueOffset = 0;
+    COLOR_TRANSFORM.alphaOffset = 0;
+    return COLOR_TRANSFORM;
   }
   isStateDrawable(e) {
     return true;

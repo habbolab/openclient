@@ -90,14 +90,14 @@ var RoomWallData = class RoomWallData {
     }
   }
   checkIsNotDuplicate(e, t, r, a, s) {
-    for (let o = 0; o < this._count; o++)
+    for (let i = 0; i < this._count; i++)
       if (
-        this._corners[o].x === e.x &&
-        this._corners[o].y === e.y &&
-        this._directions[o] === t &&
-        this._lengths[o] === r &&
-        this._borders[o] === a &&
-        this._leftTurns[o] === s
+        this._corners[i].x === e.x &&
+        this._corners[i].y === e.y &&
+        this._directions[i] === t &&
+        this._lengths[i] === r &&
+        this._borders[i] === a &&
+        this._leftTurns[i] === s
       )
         return false;
     return true;
@@ -105,14 +105,14 @@ var RoomWallData = class RoomWallData {
   calculateWallEndPoints() {
     if (this._endPoints.length !== this.count) {
       this._endPoints = [];
-      for (let e = 0; e < this.count; e++) {
-        let t = this.getCorner(e);
-        let r = RoomWallData.WALL_DIRECTION_VECTORS[this.getDirection(e)];
-        let a = this.getLength(e);
-        let s = new FlashPoint(t.x, t.y);
-        s.x += r.x * a;
-        s.y += r.y * a;
-        this._endPoints.push(s);
+      for (let i = 0; i < this.count; i++) {
+        let corner = this.getCorner(i);
+        let r = RoomWallData.WALL_DIRECTION_VECTORS[this.getDirection(i)];
+        let length = this.getLength(i);
+        let flashPoint = new FlashPoint(corner.x, corner.y);
+        flashPoint.x += r.x * length;
+        flashPoint.y += r.y * length;
+        this._endPoints.push(flashPoint);
       }
     }
   }

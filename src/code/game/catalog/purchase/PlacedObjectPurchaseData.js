@@ -1,13 +1,13 @@
 var PlacedObjectPurchaseData = class {
-  constructor(e, t, r, a, s, o, d, c) {
-    this._roomId = e;
-    this._objectId = t;
-    this._category = r;
-    this._wallLocation = a;
+  constructor(roomId, objectId, category, wallLocation, s, o, direction, unknownIHabboCatalog1) {
+    this._roomId = roomId;
+    this._objectId = objectId;
+    this._category = category;
+    this._wallLocation = wallLocation;
     this._x = s;
     this._y = o;
-    this._direction = d;
-    this.setOfferData(c);
+    this._direction = direction;
+    this.setOfferData(unknownIHabboCatalog1);
   }
   static {
     __name(this, "PlacedObjectPurchaseData");
@@ -72,11 +72,11 @@ var PlacedObjectPurchaseData = class {
   get furniData() {
     return this._furniData;
   }
-  setOfferData(e) {
-    this._offerId = e.offerId;
-    this._productClassId = e.product?.productClassId ?? 0;
-    this._productData = e.product?.productData ?? null;
-    this._furniData = e.product?.furnitureData ?? null;
-    this._extraParameter = e.product?.extraParam ?? "";
+  setOfferData(unknownIHabboCatalog1) {
+    this._offerId = unknownIHabboCatalog1.offerId;
+    this._productClassId = unknownIHabboCatalog1.product?.productClassId ?? 0;
+    this._productData = unknownIHabboCatalog1.product?.productData ?? null;
+    this._furniData = unknownIHabboCatalog1.product?.furnitureData ?? null;
+    this._extraParameter = unknownIHabboCatalog1.product?.extraParam ?? "";
   }
 };

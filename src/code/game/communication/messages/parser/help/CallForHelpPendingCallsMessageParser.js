@@ -7,11 +7,15 @@ var CallForHelpPendingCallsMessageParser = class {
     this._callArray = [];
     return true;
   }
-  parse(e) {
+  parse(wrapper) {
     this._callArray = [];
-    let t = e.readInteger();
-    for (let r = 0; r < t; r++)
-      this._callArray.push({ callId: e.readString(), timeStamp: e.readString(), message: e.readString() });
+    let count = wrapper.readInteger();
+    for (let i = 0; i < count; i++)
+      this._callArray.push({
+        callId: wrapper.readString(),
+        timeStamp: wrapper.readString(),
+        message: wrapper.readString(),
+      });
     return true;
   }
   get callArray() {

@@ -1,6 +1,6 @@
 var HabbiconSetRailRowView = class HabbiconSetRailRowView {
-  constructor(e, t) {
-    this._selectCallback = t;
+  constructor(e, selectCallback) {
+    this._selectCallback = selectCallback;
     this._window = e.clone();
     this._progressView = new HabbiconProgressBarView(this.setRowProgressBar);
     this._window.addEventListener(WindowMouseEvent.CLICK, this.onClicked);
@@ -21,18 +21,18 @@ var HabbiconSetRailRowView = class HabbiconSetRailRowView {
   _active = false;
   _hovered = false;
   _disposed = false;
-  initialize(e) {
-    this._set = e;
+  initialize(habbiconSetModel) {
+    this._set = habbiconSetModel;
     this._window.visible = true;
-    this.setRowTitle.text = e.title;
+    this.setRowTitle.text = habbiconSetModel.title;
     this.updateIcon();
     this.refreshProgress(false);
     this._active = false;
     this._hovered = false;
     this.updateLook();
   }
-  setActive(e) {
-    this._active = e;
+  setActive(active) {
+    this._active = active;
     this.updateLook();
   }
   refreshProgress(e) {
@@ -72,28 +72,28 @@ var HabbiconSetRailRowView = class HabbiconSetRailRowView {
     return this._set;
   }
   updateIcon() {
-    let e = this.setIcon;
-    if (e == null) return;
+    let setIcon = this.setIcon;
+    if (setIcon == null) return;
     this.clearIcon();
     let t =
       this._set.habbicons?.length > 0
         ? HabbiconAssetManager.getPreviewBitmap(this._set.habbicons[0].habbiconId, false)
         : null;
     if (t != null) {
-      e.disposesBitmap = true;
-      e.bitmap = t.clone();
-      e.visible = true;
-      e.invalidate();
+      setIcon.disposesBitmap = true;
+      setIcon.bitmap = t.clone();
+      setIcon.visible = true;
+      setIcon.invalidate();
     } else {
-      e.visible = false;
+      setIcon.visible = false;
     }
   }
   clearIcon() {
-    let e = this.setIcon;
-    if (e != null && e.bitmap != null) {
-      e.bitmap.dispose();
-      e.bitmap = null;
-      e.invalidate();
+    let setIcon = this.setIcon;
+    if (setIcon != null && setIcon.bitmap != null) {
+      setIcon.bitmap.dispose();
+      setIcon.bitmap = null;
+      setIcon.invalidate();
     }
   }
   updateLook() {

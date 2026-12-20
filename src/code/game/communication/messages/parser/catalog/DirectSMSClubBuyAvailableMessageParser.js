@@ -10,11 +10,11 @@ var DirectSMSClubBuyAvailableMessageParser = class {
     this.available = false;
     return true;
   }
-  parse(e) {
-    this._pricePointUrl = e.readString();
+  parse(wrapper) {
+    this._pricePointUrl = wrapper.readString();
     this.available = this._pricePointUrl !== "";
-    this.market = e.readString();
-    this.lengthInDays = e.readInteger();
+    this.market = wrapper.readString();
+    this.lengthInDays = wrapper.readInteger();
     return true;
   }
 };

@@ -10,9 +10,9 @@ var RadioGroupPreset = class extends WiredUIPreset {
   constructor(e, t, r) {
     super(e, t, r);
   }
-  setupPreset(e, t, r = 1) {
+  setupPreset(e, onChange, columns = 1) {
     this._container = this._presetManager.createLayout("radio_group_view");
-    this._columns = r;
+    this._columns = columns;
     let a = null;
     if (this._columns > 0) {
       this._rowLists = [];
@@ -22,9 +22,9 @@ var RadioGroupPreset = class extends WiredUIPreset {
     let o = 0;
     for (let d of e) {
       let c = e[e.length - 1] === d;
-      let f = this._presetManager.createRadioButton(d, c);
-      this._radioButtons.push(f);
-      if (r > 1) {
+      let radioButton = this._presetManager.createRadioButton(d, c);
+      this._radioButtons.push(radioButton);
+      if (columns > 1) {
         if (o === 0) {
           a = this._presetManager.createLayout("horizontal_list_view");
           a.spacing = this._presetWiredStyle.genericHorizontalSpacing;
@@ -32,24 +32,24 @@ var RadioGroupPreset = class extends WiredUIPreset {
           this.itemList.addListItem(a);
           s += 1;
         }
-        a.addListItem(f.window);
-        f.layoutRowIndex = s;
-        f.layoutColumnIndex = o;
-        f.spanRemainingWidth = d.newLine;
-        if (d.newLine || o === r - 1) {
+        a.addListItem(radioButton.window);
+        radioButton.layoutRowIndex = s;
+        radioButton.layoutColumnIndex = o;
+        radioButton.spanRemainingWidth = d.newLine;
+        if (d.newLine || o === columns - 1) {
           o = 0;
         } else {
           o += 1;
         }
       } else {
-        this.itemList.addListItem(f.window);
+        this.itemList.addListItem(radioButton.window);
       }
-      if (t != null) {
-        f.radioButton.addEventListener(WindowEvent.WINDOW_EVENT_SELECTED, this.onSelectionChange);
+      if (onChange != null) {
+        radioButton.radioButton.addEventListener(WindowEvent.WINDOW_EVENT_SELECTED, this.onSelectionChange);
       }
     }
     this.selected = 0;
-    this._onChange = t;
+    this._onChange = onChange;
   }
   onSelectionChange = __name((...e) => {
     this._onChange?.(this.selected);
@@ -58,9 +58,9 @@ var RadioGroupPreset = class extends WiredUIPreset {
     return this._container.getSelected().id;
   }
   set selected(e) {
-    let t = this._container.findChildByName(RadioButtonPreset.OPTION_PREFIX + e);
-    if (t != null) {
-      this._container.setSelected(t);
+    let childByName = this._container.findChildByName(RadioButtonPreset.OPTION_PREFIX + e);
+    if (childByName != null) {
+      this._container.setSelected(childByName);
     }
   }
   setOptionDisabled(e, t) {

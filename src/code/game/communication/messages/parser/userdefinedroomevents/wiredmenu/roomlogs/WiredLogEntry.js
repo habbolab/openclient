@@ -8,13 +8,13 @@ var WiredLogEntry = class {
   _logSource;
   _timestamp;
   _timestampStr;
-  constructor(e) {
-    this._id = e.readLong();
-    this._logLevel = e.readByte();
-    this._logSource = e.readByte();
-    this._logMessage = e.readString();
-    this._timestamp = e.readLong();
-    this._timestampStr = e.readString();
+  constructor(wrapper) {
+    this._id = wrapper.readLong();
+    this._logLevel = wrapper.readByte();
+    this._logSource = wrapper.readByte();
+    this._logMessage = wrapper.readString();
+    this._timestamp = wrapper.readLong();
+    this._timestampStr = wrapper.readString();
   }
   get id() {
     return this._id;

@@ -1,7 +1,7 @@
 var AvatarRenderAssetErrorEvent = class AvatarRenderAssetErrorEvent extends FlashEvent {
-  constructor(t, r = false, a = false) {
+  constructor(assetName, r = false, a = false) {
     super(AvatarRenderAssetErrorEvent.AVATAR_RENDER_ASSET_ERROR, r, a);
-    this._assetName = t;
+    this._assetName = assetName;
   }
   static {
     __name(this, "AvatarRenderAssetErrorEvent");

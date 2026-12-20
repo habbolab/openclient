@@ -2,8 +2,8 @@ var LoginFailedHotelClosedMessageEvent = class extends CoreMessageEvent {
   static {
     __name(this, "LoginFailedHotelClosedMessageEvent");
   }
-  constructor(e) {
-    super(e, LoginFailedHotelClosedMessageParser);
+  constructor(callback) {
+    super(callback, LoginFailedHotelClosedMessageParser);
   }
   getParser() {
     return this._parser;

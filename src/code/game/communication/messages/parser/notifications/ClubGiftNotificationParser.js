@@ -9,8 +9,8 @@ var ClubGiftNotificationParser = class {
   flush() {
     return true;
   }
-  parse(e) {
-    this._numGifts = e.readInteger();
+  parse(wrapper) {
+    this._numGifts = wrapper.readInteger();
     return true;
   }
 };

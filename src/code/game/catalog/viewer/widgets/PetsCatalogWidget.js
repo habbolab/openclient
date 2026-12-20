@@ -1,7 +1,7 @@
 var PetsCatalogWidget = class extends CatalogWidget {
-  constructor(t, r) {
+  constructor(t, catalog) {
     super(t);
-    this._catalog = r;
+    this._catalog = catalog;
   }
   static {
     __name(this, "PetsCatalogWidget");
@@ -61,10 +61,10 @@ var PetsCatalogWidget = class extends CatalogWidget {
         this.events?.addEventListener?.(CatalogWidgetEventEnum.SELLABLE_PET_PALETTES, this.onSellablePetPalettes),
         true);
   }
-  imageReady(t, r) {
+  imageReady(t, bitmapData) {
     if (!this.disposed) {
       if (t === this._imageResultId) {
-        this.setPreviewImage(r, true);
+        this.setPreviewImage(bitmapData, true);
         this.onWidgetsInitialized();
       }
     }
@@ -107,9 +107,9 @@ var PetsCatalogWidget = class extends CatalogWidget {
   onWidgetsInitialized = __name((t = null) => {
     if (this._isWidgetDisposed) return;
     this.events?.dispatchEvent?.(new CatalogWidgetPurchaseOverrideEvent(this.onPurchase));
-    let r = this._offers?.getWithIndex(0) ?? null;
-    if (r != null) {
-      this.events?.dispatchEvent?.(new SelectProductEvent(r));
+    let withIndex = this._offers?.getWithIndex(0) ?? null;
+    if (withIndex != null) {
+      this.events?.dispatchEvent?.(new SelectProductEvent(withIndex));
     }
     this.events?.dispatchEvent?.(
       new CatalogWidgetColoursEvent(
@@ -128,9 +128,9 @@ var PetsCatalogWidget = class extends CatalogWidget {
   }, "onPurchase");
   onDropMenuEvent = __name((t, r) => {
     if (t.type !== WindowEvent.WINDOW_EVENT_SELECTED) return;
-    let s = r?.selection ?? -1;
-    if (!(this._availablePalettes == null || s < 0 || s >= this._availablePalettes.length)) {
-      this._selectedPaletteIndex = s;
+    let selection = r?.selection ?? -1;
+    if (!(this._availablePalettes == null || selection < 0 || selection >= this._availablePalettes.length)) {
+      this._selectedPaletteIndex = selection;
       this.updateImage();
     }
   }, "onDropMenuEvent");
@@ -147,27 +147,27 @@ var PetsCatalogWidget = class extends CatalogWidget {
   onApproveNameResult = __name((t) => {
     if (this._nameApprovalPending === false) return;
     this._nameApprovalPending = false;
-    let r = t.nameValidationInfo;
+    let nameValidationInfo = t.nameValidationInfo;
     switch ((t.result !== 0 && this._catalog?.purchaseWillBeGift(false), t.result)) {
       case 1:
-        this.showPurchaseErrorAlert("long", r);
+        this.showPurchaseErrorAlert("long", nameValidationInfo);
         return;
       case 2:
-        this.showPurchaseErrorAlert("short", r);
+        this.showPurchaseErrorAlert("short", nameValidationInfo);
         return;
       case 3:
-        this.showPurchaseErrorAlert("chars", r);
+        this.showPurchaseErrorAlert("chars", nameValidationInfo);
         return;
       case 4:
-        this.showPurchaseErrorAlert("bobba", r);
+        this.showPurchaseErrorAlert("bobba", nameValidationInfo);
         return;
     }
-    let a = this.getPurchaseParameters();
-    if (a !== "") {
+    let purchaseParameters = this.getPurchaseParameters();
+    if (purchaseParameters !== "") {
       this._catalog?.showPurchaseConfirmation(
         this._offers?.getWithIndex(0) ?? null,
         this.page?.pageId ?? -1,
-        a,
+        purchaseParameters,
         1,
         null,
         null,
@@ -194,24 +194,24 @@ var PetsCatalogWidget = class extends CatalogWidget {
     return r;
   }
   updatePaletteSelections() {
-    let t = this._catalog?.localization;
+    let localization = this._catalog?.localization;
     let r = [];
     for (let s of this._availablePalettes ?? [])
       r.push(
-        t?.getLocalization(
+        localization?.getLocalization(
           this.getRaceLocalizationKey(this._petTypeIndex, s.breedId),
           this.getRaceLocalizationKey(this._petTypeIndex, s.breedId),
         ) ?? this.getRaceLocalizationKey(this._petTypeIndex, s.breedId),
       );
-    let a = this.window?.findChildByName("type_drop_menu");
-    if (a != null) {
+    let childByName = this.window?.findChildByName("type_drop_menu");
+    if (childByName != null) {
       if (r.length > 1) {
-        a.populate(r);
-        a.selection = 0;
-        a.procedure = this.onDropMenuEvent;
-        a.visible = true;
+        childByName.populate(r);
+        childByName.selection = 0;
+        childByName.procedure = this.onDropMenuEvent;
+        childByName.visible = true;
       } else {
-        a.visible = false;
+        childByName.visible = false;
       }
       this.updateImage();
     }
@@ -229,25 +229,25 @@ var PetsCatalogWidget = class extends CatalogWidget {
     }
     let a = this._availablePalettes[this._selectedPaletteIndex] ?? null;
     if (a == null) return null;
-    let s =
+    let petImage =
       this._catalog?.roomEngine?.getPetImage(this._petTypeIndex, a.paletteId, r, new Vector3d(90, 0, 0), 64, this) ??
       null;
-    return s != null ? ((this._imageResultId = s.id), s.data) : null;
+    return petImage != null ? ((this._imageResultId = petImage.id), petImage.data) : null;
   }
   updateImage() {
-    let t = this._offers?.getWithIndex(0) ?? null;
-    if (t == null || this._selectedPaletteIndex < 0) return;
-    let r = this.getPetImage();
-    if (r != null) {
-      this.setPreviewImage(r, true);
+    let withIndex = this._offers?.getWithIndex(0) ?? null;
+    if (withIndex == null || this._selectedPaletteIndex < 0) return;
+    let petImage = this.getPetImage();
+    if (petImage != null) {
+      this.setPreviewImage(petImage, true);
     }
-    let a = this.window?.findChildByName("ctlg_teaserimg_1") ?? null;
+    let childByName = this.window?.findChildByName("ctlg_teaserimg_1") ?? null;
     if (this._catalog != null && this._window != null) {
       this._priceOnProductWindow = this._catalog.utils.showPriceOnProduct(
-        t,
+        withIndex,
         this._window,
         this._priceOnProductWindow,
-        a,
+        childByName,
         -6,
         false,
         6,
@@ -255,8 +255,8 @@ var PetsCatalogWidget = class extends CatalogWidget {
     }
   }
   getPurchaseParameters() {
-    let t = this._inputField?.caption ?? "";
-    if (t.length === 0) {
+    let caption = this._inputField?.caption ?? "";
+    if (caption.length === 0) {
       this._catalog?.windowManager.alert(
         "${catalog.alert.purchaseerror.title}",
         "${catalog.alert.petname.empty}",
@@ -277,34 +277,37 @@ var PetsCatalogWidget = class extends CatalogWidget {
     let a = this._availablePalettes[this._selectedPaletteIndex] ?? null;
     return a == null
       ? ""
-      : `${t}
+      : `${caption}
 ${a.paletteId}
 ${this.addZeroPadding(r.toString(16).toUpperCase(), 6)}`;
   }
-  setPreviewImage(t, r) {
+  setPreviewImage(bitmapData, r) {
     if (this.window == null || this.window.disposed) {
-      t?.dispose();
+      bitmapData?.dispose();
       return;
     }
-    let a = t;
+    let a = bitmapData;
     let s = r;
     if (a == null) {
       a = new BitmapData(1, 1);
       s = true;
     }
-    let o = this.window.findChildByName("ctlg_teaserimg_1");
-    if (o != null) {
-      if (o.bitmap == null) {
-        o.bitmap = new BitmapData(o.width, o.height, true, 16777215);
+    let childByName = this.window.findChildByName("ctlg_teaserimg_1");
+    if (childByName != null) {
+      if (childByName.bitmap == null) {
+        childByName.bitmap = new BitmapData(childByName.width, childByName.height, true, 16777215);
       }
-      o.bitmap.fillRect(o.bitmap.rect, 16777215);
+      childByName.bitmap.fillRect(childByName.bitmap.rect, 16777215);
       let d = 2;
-      let c = new BitmapData(a.width * d, a.height * d, true, 16777215);
-      c.draw(a, new FlashMatrix(d, 0, 0, d));
-      let f = new FlashPoint((o.width - c.width) / 2, (o.height - c.height) / 2);
-      o.bitmap.copyPixels(c, c.rect, f, null, null, true);
-      o.invalidate();
-      c.dispose();
+      let bitmapData = new BitmapData(a.width * d, a.height * d, true, 16777215);
+      bitmapData.draw(a, new FlashMatrix(d, 0, 0, d));
+      let flashPoint = new FlashPoint(
+        (childByName.width - bitmapData.width) / 2,
+        (childByName.height - bitmapData.height) / 2,
+      );
+      childByName.bitmap.copyPixels(bitmapData, bitmapData.rect, flashPoint, null, null, true);
+      childByName.invalidate();
+      bitmapData.dispose();
     }
     if (s) {
       a.dispose();
@@ -344,15 +347,15 @@ ${this.addZeroPadding(r.toString(16).toUpperCase(), 6)}`;
     );
   }
   constructErrorMessage(t, r) {
-    let a = this._catalog?.localization;
-    if (a == null) return "";
+    let localization = this._catalog?.localization;
+    if (localization == null) return "";
     let s = `catalog.alert.petname.${t}`;
     let o = `${s}.additionalInfo`;
-    a.registerParameter(o, "additional_info", r ?? "");
-    let d = a.getLocalization(s);
-    let c = a.getLocalization(o);
-    if ((r?.length ?? 0) > 0 && (c?.length ?? 0) > 0) {
-      d = c;
+    localization.registerParameter(o, "additional_info", r ?? "");
+    let d = localization.getLocalization(s);
+    let localization2 = localization.getLocalization(o);
+    if ((r?.length ?? 0) > 0 && (localization2?.length ?? 0) > 0) {
+      d = localization2;
     }
     return d;
   }

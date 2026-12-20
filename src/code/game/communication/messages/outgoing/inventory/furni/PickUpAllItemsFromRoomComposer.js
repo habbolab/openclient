@@ -2,8 +2,8 @@ var PickUpAllItemsFromRoomComposer = class {
   static {
     __name(this, "PickUpAllItemsFromRoomComposer");
   }
-  constructor(e) {
-    this._roomId = e;
+  constructor(roomId) {
+    this._roomId = roomId;
   }
   getMessageArray() {
     return [this._roomId];

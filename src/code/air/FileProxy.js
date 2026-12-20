@@ -6,8 +6,8 @@ var FileProxy = class FileProxy {
   _localFileCallbacks = new Map();
   _swappedObjects = new Map();
   #fileBridge;
-  constructor(e = null) {
-    this.#fileBridge = e;
+  constructor(fileBridge = null) {
+    this.#fileBridge = fileBridge;
   }
   dispose() {
     this._localFileCallbacks.clear();
@@ -28,8 +28,8 @@ var FileProxy = class FileProxy {
   cacheFilePath(e) {
     return this.#fileBridge != null ? (this.#fileBridge?.resolveCacheFileUrl?.(`${cachePathPrefix}${e}`) ?? "") : "";
   }
-  loadLocalBitmapData(e, t) {
-    this.addCallback(e, t);
+  loadLocalBitmapData(e, callback) {
+    this.addCallback(e, callback);
     this.loadLocalFileAsBitmapData(e);
   }
   cacheFileExists(e) {
@@ -56,23 +56,24 @@ var FileProxy = class FileProxy {
     } catch {}
     return null;
   }
-  readCacheAsync(e, t) {
+  readCacheAsync(e, callback) {
     if (this.#fileBridge == null) {
-      t(null);
+      callback(null);
       return;
     }
-    let r = this.#fileBridge;
-    if (r?.readCacheAsync != null) {
-      r.readCacheAsync(`${cachePathPrefix}${e}`)
+    let fileBridge = this.#fileBridge;
+    if (fileBridge?.readCacheAsync != null) {
+      fileBridge
+        .readCacheAsync(`${cachePathPrefix}${e}`)
         .then((a) => {
-          t(a == null ? null : ByteArray.fromBytesCopy(Uint8Array.from(a)));
+          callback(a == null ? null : ByteArray.fromBytesCopy(Uint8Array.from(a)));
         })
         .catch((a) => {
-          t(null);
+          callback(null);
         });
       return;
     }
-    t(this.readCache(e));
+    callback(this.readCache(e));
   }
   writeCache(e, t) {
     if (this.#fileBridge != null)
@@ -82,9 +83,9 @@ var FileProxy = class FileProxy {
   }
   writeCacheAsync(e, t) {
     if (this.#fileBridge == null) return;
-    let r = this.#fileBridge;
-    if (r?.writeCacheAsync != null) {
-      r.writeCacheAsync(`${cachePathPrefix}${e}`, t.toUint8Array()).catch((a) => {});
+    let fileBridge = this.#fileBridge;
+    if (fileBridge?.writeCacheAsync != null) {
+      fileBridge.writeCacheAsync(`${cachePathPrefix}${e}`, t.toUint8Array()).catch((a) => {});
       return;
     }
     this.writeCache(e, t);
@@ -115,9 +116,9 @@ var FileProxy = class FileProxy {
     this._swappedObjects.delete(e);
     return t;
   }
-  addCallback(e, t) {
+  addCallback(e, callback) {
     let r = this._localFileCallbacks.get(e) ?? [];
-    r.push(t);
+    r.push(callback);
     this._localFileCallbacks.set(e, r);
   }
   doLocalFileCallbacks(e, t) {
@@ -130,12 +131,12 @@ var FileProxy = class FileProxy {
   }
   async loadLocalFileAsBitmapData(e) {
     try {
-      let t = await loadBitmapDataFromUrl(this.localFilePath(e));
-      if (t == null) {
+      let bitmapDataFromUrl = await loadBitmapDataFromUrl(this.localFilePath(e));
+      if (bitmapDataFromUrl == null) {
         this.doLocalFileCallbacks(e, null);
         return;
       }
-      this.doLocalFileCallbacks(e, t);
+      this.doLocalFileCallbacks(e, bitmapDataFromUrl);
     } catch {
       this.doLocalFileCallbacks(e, null);
     }

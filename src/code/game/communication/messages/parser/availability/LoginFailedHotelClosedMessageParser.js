@@ -9,9 +9,9 @@ var LoginFailedHotelClosedMessageParser = class {
     this.openMinute = 0;
     return true;
   }
-  parse(e) {
-    this.openHour = e.readInteger();
-    this.openMinute = e.readInteger();
+  parse(wrapper) {
+    this.openHour = wrapper.readInteger();
+    this.openMinute = wrapper.readInteger();
     return true;
   }
 };

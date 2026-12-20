@@ -12,40 +12,40 @@ var VariableFxPreviewStatus = class VariableFxPreviewStatus {
   _randomized = false;
   _overrideMinValue = null;
   _overrideMaxValue = null;
-  randomize(e) {
-    if (e.colorId === VariableFxIdResolver.resolveColorId(VariableFxColorType.DYNAMIC_TEAM_COLOR)) {
+  randomize(variableFxEditorState) {
+    if (variableFxEditorState.colorId === VariableFxIdResolver.resolveColorId(VariableFxColorType.DYNAMIC_TEAM_COLOR)) {
       this._delegatedColor =
         VariableFxPreviewStatus.TEAM_COLORS[Math.floor(Math.random() * VariableFxPreviewStatus.TEAM_COLORS.length)];
     }
-    this.updateHealthPointPreviewOverrides(e);
-    if (e.categoryId === VariableFxIdResolver.CATEGORY_LEVELLING_PROGRESS_ID) {
-      this.randomizeLevel(e);
+    this.updateHealthPointPreviewOverrides(variableFxEditorState);
+    if (variableFxEditorState.categoryId === VariableFxIdResolver.CATEGORY_LEVELLING_PROGRESS_ID) {
+      this.randomizeLevel(variableFxEditorState);
     } else {
-      this.randomizeNormal(e);
+      this.randomizeNormal(variableFxEditorState);
     }
     this._randomized = true;
   }
-  randomizeNormal(e) {
-    let t = this._overrideMinValue != null ? this._overrideMinValue | 0 : e.defaultMinValue;
-    let r = this._overrideMaxValue != null ? this._overrideMaxValue | 0 : e.defaultMaxValue;
+  randomizeNormal(variableFxEditorState) {
+    let t = this._overrideMinValue != null ? this._overrideMinValue | 0 : variableFxEditorState.defaultMinValue;
+    let r = this._overrideMaxValue != null ? this._overrideMaxValue | 0 : variableFxEditorState.defaultMaxValue;
     if (r <= t) {
       t = 0;
       r = 100;
     }
-    let a = this._value;
+    let value = this._value;
     let s = this._valueRatio;
     let o = 0;
-    for (; (a === this._value || Math.abs(s - this._valueRatio) < 0.2) && o < 50;) {
+    for (; (value === this._value || Math.abs(s - this._valueRatio) < 0.2) && o < 50;) {
       this._value = t + Math.round(Math.random() * (r - t));
       s = (this._value - t) / (r - t);
       o++;
     }
     this._valueRatio = s;
   }
-  randomizeLevel(e) {
+  randomizeLevel(variableFxEditorState) {
     let t = Math.random();
     if (t < 0.25) {
-      this.randomizeNormal(e);
+      this.randomizeNormal(variableFxEditorState);
       return;
     }
     let r = VariableFxPreviewStatus.LEVEL_UPPER.currentLevel(this._value);
@@ -62,7 +62,7 @@ var VariableFxPreviewStatus = class VariableFxPreviewStatus {
         this._overrideMinValue = VariableFxPreviewStatus.LEVEL_UPPER.xpForLevel(r - 1);
         this._overrideMaxValue = VariableFxPreviewStatus.LEVEL_UPPER.xpForLevel(r);
       }
-      this.randomizeNormal(e);
+      this.randomizeNormal(variableFxEditorState);
       return;
     }
     let a = (-VariableFxPreviewStatus.MAX_LEVEL + Math.random() * (2 * VariableFxPreviewStatus.MAX_LEVEL)) | 0;
@@ -85,48 +85,49 @@ var VariableFxPreviewStatus = class VariableFxPreviewStatus {
     }
     this._overrideMinValue = VariableFxPreviewStatus.LEVEL_UPPER.xpForLevel(o);
     this._overrideMaxValue = VariableFxPreviewStatus.LEVEL_UPPER.xpForLevel(o + 1);
-    this.randomizeNormal(e);
+    this.randomizeNormal(variableFxEditorState);
   }
-  toStatusData(e = null) {
-    let t = new HabboMap();
-    if (e != null) {
-      VariableFxPreviewStatus.copyExtra(e.currentStyle().defaultStatusExtra, t);
-      this.updateHealthPointPreviewOverrides(e);
+  toStatusData(variableFxEditorState = null) {
+    let habboMap = new HabboMap();
+    if (variableFxEditorState != null) {
+      VariableFxPreviewStatus.copyExtra(variableFxEditorState.currentStyle().defaultStatusExtra, habboMap);
+      this.updateHealthPointPreviewOverrides(variableFxEditorState);
       if (
         this._delegatedColor === "#ffffff" &&
-        e.colorId === VariableFxIdResolver.resolveColorId(VariableFxColorType.DYNAMIC_TEAM_COLOR)
+        variableFxEditorState.colorId === VariableFxIdResolver.resolveColorId(VariableFxColorType.DYNAMIC_TEAM_COLOR)
       ) {
         this._delegatedColor = VariableFxPreviewStatus.TEAM_COLORS[0];
       }
     }
-    if (this._randomized || t.getValue("current_level") == null) {
-      t.setProperty("current_level", VariableFxPreviewStatus.LEVEL_UPPER.currentLevel(this._value));
+    if (this._randomized || habboMap.getValue("current_level") == null) {
+      habboMap.setProperty("current_level", VariableFxPreviewStatus.LEVEL_UPPER.currentLevel(this._value));
     }
-    if (this._randomized || t.getValue("is_maxed") == null) {
-      t.setProperty("is_maxed", VariableFxPreviewStatus.LEVEL_UPPER.isMaxed(this._value));
+    if (this._randomized || habboMap.getValue("is_maxed") == null) {
+      habboMap.setProperty("is_maxed", VariableFxPreviewStatus.LEVEL_UPPER.isMaxed(this._value));
     }
-    if (this._randomized || t.getValue("max_level") == null) {
-      t.setProperty("max_level", VariableFxPreviewStatus.LEVEL_UPPER.maxLevel);
+    if (this._randomized || habboMap.getValue("max_level") == null) {
+      habboMap.setProperty("max_level", VariableFxPreviewStatus.LEVEL_UPPER.maxLevel);
     }
-    if (this._randomized || t.getValue("delegated_color") == null) {
-      t.setProperty("delegated_color", this._delegatedColor);
+    if (this._randomized || habboMap.getValue("delegated_color") == null) {
+      habboMap.setProperty("delegated_color", this._delegatedColor);
     }
-    return new VariableFxStatusData(this._value, this._overrideMinValue, this._overrideMaxValue, t, false);
+    return new VariableFxStatusData(this._value, this._overrideMinValue, this._overrideMaxValue, habboMap, false);
   }
-  updateHealthPointPreviewOverrides(e) {
-    if (e.categoryId === VariableFxIdResolver.CATEGORY_HEALTH_POINTS_ID) {
-      if (e.rendererId === VariableFxRendererType.STACKED_HEALTH_POINTS_ID) {
-        this.applyStackedHeartPreviewOverrides(e);
+  updateHealthPointPreviewOverrides(variableFxEditorState) {
+    if (variableFxEditorState.categoryId === VariableFxIdResolver.CATEGORY_HEALTH_POINTS_ID) {
+      if (variableFxEditorState.rendererId === VariableFxRendererType.STACKED_HEALTH_POINTS_ID) {
+        this.applyStackedHeartPreviewOverrides(variableFxEditorState);
       } else {
         this._overrideMinValue = null;
         this._overrideMaxValue = null;
       }
     }
   }
-  applyStackedHeartPreviewOverrides(e) {
-    let t = e.defaultMaxValue - e.defaultMinValue;
+  applyStackedHeartPreviewOverrides(variableFxEditorState) {
+    let t = variableFxEditorState.defaultMaxValue - variableFxEditorState.defaultMinValue;
     this._overrideMinValue = 0;
-    this._overrideMaxValue = e.widthId === VariableFxIdResolver.resolveWidthId(VariableFxWidth.MEDIUM) ? 9 : 15;
+    this._overrideMaxValue =
+      variableFxEditorState.widthId === VariableFxIdResolver.resolveWidthId(VariableFxWidth.MEDIUM) ? 9 : 15;
     this._overrideMaxValue = MathUtil.clamp(Number(this._overrideMaxValue), 1, t);
   }
   static copyExtra(e, t) {

@@ -3,8 +3,8 @@ var SplitterPreset = class extends WiredUIPreset {
     __name(this, "SplitterPreset");
   }
   _window;
-  constructor(e, t, r) {
-    super(e, t, r);
+  constructor(userDefinedRoomEvents, presetManager, wiredStyle) {
+    super(userDefinedRoomEvents, presetManager, wiredStyle);
   }
   setupPreset() {
     this._window = this._presetWiredStyle.createSplitterView();

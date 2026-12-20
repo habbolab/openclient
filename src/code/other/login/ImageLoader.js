@@ -1,29 +1,29 @@
 var ImageLoader = class ImageLoader extends EventDispatcher {
-  constructor(t, r) {
+  constructor(loader, url) {
     super();
-    this._loader = t;
-    this._url = r;
+    this._loader = loader;
+    this._url = url;
     this.load();
   }
   static {
     __name(this, "ImageLoader");
   }
   static createLoader(t, r, a) {
-    let s = new ImageLoader(t, r);
-    s.addEventListener(FlashEvent.COMPLETE, a);
-    return s;
+    let imageLoader = new ImageLoader(t, r);
+    imageLoader.addEventListener(FlashEvent.COMPLETE, a);
+    return imageLoader;
   }
   static async loadBitmapDataFromUrl(t) {
     return loadImageUrlAsBitmapData(t);
   }
   async load() {
     try {
-      let t = await loadImageUrlAsBitmapData(this._url);
-      if (t == null) throw new Error("IOError: Missing runtime image loader");
-      this._loader.bitmapData = t;
+      let imageUrlAsBitmapData = await loadImageUrlAsBitmapData(this._url);
+      if (imageUrlAsBitmapData == null) throw new Error("IOError: Missing runtime image loader");
+      this._loader.bitmapData = imageUrlAsBitmapData;
       this.dispatchEvent(new ImageLoaderEvent(FlashEvent.COMPLETE, this._loader, this._url));
-    } catch (t) {
-      let r = t instanceof Error ? t.message : String(t);
+    } catch (error) {
+      let r = error instanceof Error ? error.message : String(error);
       this.dispatchEvent(new FlashErrorEvent(FlashErrorEvent.ERROR, false, false, r));
     }
   }

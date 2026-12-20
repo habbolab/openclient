@@ -2,8 +2,8 @@ var AchievementResolutionCompletedMessageEvent = class extends CoreMessageEvent 
   static {
     __name(this, "AchievementResolutionCompletedMessageEvent");
   }
-  constructor(e) {
-    super(e, AchievementResolutionCompletedMessageParser);
+  constructor(callback) {
+    super(callback, AchievementResolutionCompletedMessageParser);
   }
   getParser() {
     return this._parser;

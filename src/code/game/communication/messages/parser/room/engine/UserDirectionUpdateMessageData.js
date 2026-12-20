@@ -5,10 +5,10 @@ var UserDirectionUpdateMessageData = class {
   _userIndex;
   _bodyDirection;
   _headDirection;
-  constructor(e, t, r) {
-    this._userIndex = e;
-    this._bodyDirection = t;
-    this._headDirection = r;
+  constructor(userIndex, bodyDirection, headDirection) {
+    this._userIndex = userIndex;
+    this._bodyDirection = bodyDirection;
+    this._headDirection = headDirection;
   }
   get userIndex() {
     return this._userIndex;

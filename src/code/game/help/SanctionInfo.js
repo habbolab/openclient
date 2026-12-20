@@ -1,6 +1,6 @@
 var SanctionInfo = class {
-  constructor(e) {
-    this._habboHelp = e;
+  constructor(habboHelp) {
+    this._habboHelp = habboHelp;
   }
   static {
     __name(this, "SanctionInfo");
@@ -17,55 +17,55 @@ var SanctionInfo = class {
   get disposed() {
     return this._disposed;
   }
-  openWindow(e) {
+  openWindow(mySanctionStatusMessageEvent) {
     this.dispose();
     this._disposed = false;
     this._window = this._habboHelp?.getXmlWindow("sanction_info");
     if (this._window == null) return;
     this._window.center();
     this._window.procedure = this.windowEventHandler;
-    let t = ClassUtils.getParserAs(e, MySanctionStatusMessageParser);
+    let t = ClassUtils.getParserAs(mySanctionStatusMessageEvent, MySanctionStatusMessageParser);
     if (t == null) return;
-    let r = this._window.findChildByName("main_contents_list");
-    let a = this._window.findChildByName("sanction_info");
-    let s = this._window.findChildByName("divider");
-    if (r == null || a == null) return;
+    let childByName = this._window.findChildByName("main_contents_list");
+    let childByName2 = this._window.findChildByName("sanction_info");
+    let childByName3 = this._window.findChildByName("divider");
+    if (childByName == null || childByName2 == null) return;
     let o = this.buildSanctionDescriptions(t?.sanctions ?? null);
-    r.removeListItems();
+    childByName.removeListItems();
     if (o.length === 0) {
-      let d = a.clone();
+      let d = childByName2.clone();
       d.text = this.localize("settings.help.sanction_information.description");
       d.height = d.textHeight + 10;
-      r.addListItem(d);
+      childByName.addListItem(d);
     } else
-      for (let d = 0; d < o.length; d += 1) {
-        let c = a.clone();
-        let f = o[d];
-        if (d > 0) {
+      for (let i = 0; i < o.length; i += 1) {
+        let c = childByName2.clone();
+        let f = o[i];
+        if (i > 0) {
           f = `
 ${f}
 `;
         }
-        if (d < o.length - 1) {
+        if (i < o.length - 1) {
           f += `
 `;
         }
         c.text = f;
         c.height = c.textHeight + 10;
-        r.addListItem(c);
-        if (d < o.length - 1 && s != null) {
-          r.addListItem(s.clone());
+        childByName.addListItem(c);
+        if (i < o.length - 1 && childByName3 != null) {
+          childByName.addListItem(childByName3.clone());
         }
       }
-    r.arrangeListItems();
+    childByName.arrangeListItems();
   }
   buildSanctionDescriptions(e) {
     let t = [];
     if (e == null || e.length === 0) return t;
     for (let r of e) {
-      let a = r?.sanctionDescription ?? "";
-      if (StringUtil.isEmpty(a)) continue;
-      let s = [a];
+      let sanctionDescription = r?.sanctionDescription ?? "";
+      if (StringUtil.isEmpty(sanctionDescription)) continue;
+      let s = [sanctionDescription];
       if (r.isGradualSanction) {
         this.appendGradualSanctionDetails(s, r);
       }
@@ -76,25 +76,27 @@ ${f}
     }
     return t;
   }
-  appendGradualSanctionDetails(e, t) {
-    let r = t.probationHoursLeft > 0;
-    let a = t.nextSanction?.name ?? "";
-    if (!(!r && StringUtil.isEmpty(a))) {
+  appendGradualSanctionDetails(e, sanctionDTO) {
+    let r = sanctionDTO.probationHoursLeft > 0;
+    let name = sanctionDTO.nextSanction?.name ?? "";
+    if (!(!r && StringUtil.isEmpty(name))) {
       e.push("");
       e.push(this.localize("help.sanction.probation.reminder"));
       if (r) {
-        e.push(`${this.localize("help.sanction.probation.days.left")} ${Math.ceil(t.probationHoursLeft / 24)}`);
+        e.push(
+          `${this.localize("help.sanction.probation.days.left")} ${Math.ceil(sanctionDTO.probationHoursLeft / 24)}`,
+        );
       }
-      if (!StringUtil.isEmpty(a)) {
+      if (!StringUtil.isEmpty(name)) {
         e.push("");
-        e.push(this.getNextSanctionDescription(t.nextSanction));
+        e.push(this.getNextSanctionDescription(sanctionDTO.nextSanction));
         e.push("");
       }
     }
   }
-  getNextSanctionDescription(e) {
-    if (e == null || StringUtil.isEmpty(e.name)) return "";
-    switch (e.name) {
+  getNextSanctionDescription(sanctionType) {
+    if (sanctionType == null || StringUtil.isEmpty(sanctionType.name)) return "";
+    switch (sanctionType.name) {
       case "ALERT":
         return this.localize("help.sanction.next.alert");
       case "MUTE":
@@ -102,22 +104,22 @@ ${f}
           this._habboHelp?.localization?.registerParameter(
             "help.sanction.next.mute",
             "hours",
-            e.sanctionLengthHours.toString(),
+            sanctionType.sanctionLengthHours.toString(),
           ) ?? ""
         );
       case "BAN_PERMANENT":
         return this.localize("help.sanction.next.permban");
       default:
-        return e.sanctionLengthHours > 24
+        return sanctionType.sanctionLengthHours > 24
           ? (this._habboHelp?.localization?.registerParameter(
               "help.sanction.next.ban.days",
               "days",
-              Math.trunc(e.sanctionLengthHours / 24).toString(),
+              Math.trunc(sanctionType.sanctionLengthHours / 24).toString(),
             ) ?? "")
           : (this._habboHelp?.localization?.registerParameter(
               "help.sanction.next.ban",
               "hours",
-              e.sanctionLengthHours.toString(),
+              sanctionType.sanctionLengthHours.toString(),
             ) ?? "");
     }
   }

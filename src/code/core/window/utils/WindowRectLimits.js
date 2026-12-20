@@ -7,14 +7,14 @@ var WindowRectLimits = class WindowRectLimits {
   _minHeight = Number.MIN_SAFE_INTEGER;
   _maxHeight = Number.MAX_SAFE_INTEGER;
   _target;
-  constructor(e) {
-    this._target = e;
+  constructor(target) {
+    this._target = target;
   }
   get minWidth() {
     return this._minWidth;
   }
-  set minWidth(e) {
-    this._minWidth = e;
+  set minWidth(minWidth) {
+    this._minWidth = minWidth;
     if (this._minWidth > Number.MIN_SAFE_INTEGER && !this._target.disposed && this._target.width < this._minWidth) {
       this._target.width = this._minWidth;
     }
@@ -22,8 +22,8 @@ var WindowRectLimits = class WindowRectLimits {
   get maxWidth() {
     return this._maxWidth;
   }
-  set maxWidth(e) {
-    this._maxWidth = e;
+  set maxWidth(maxWidth) {
+    this._maxWidth = maxWidth;
     if (this._maxWidth < Number.MAX_SAFE_INTEGER && !this._target.disposed && this._target.width > this._maxWidth) {
       this._target.width = this._maxWidth;
     }
@@ -31,8 +31,8 @@ var WindowRectLimits = class WindowRectLimits {
   get minHeight() {
     return this._minHeight;
   }
-  set minHeight(e) {
-    this._minHeight = e;
+  set minHeight(minHeight) {
+    this._minHeight = minHeight;
     if (this._minHeight > Number.MIN_SAFE_INTEGER && !this._target.disposed && this._target.height < this._minHeight) {
       this._target.height = this._minHeight;
     }
@@ -40,8 +40,8 @@ var WindowRectLimits = class WindowRectLimits {
   get maxHeight() {
     return this._maxHeight;
   }
-  set maxHeight(e) {
-    this._maxHeight = e;
+  set maxHeight(maxHeight) {
+    this._maxHeight = maxHeight;
     if (this._maxHeight < Number.MAX_SAFE_INTEGER && !this._target.disposed && this._target.height > this._maxHeight) {
       this._target.height = this._maxHeight;
     }
@@ -78,19 +78,19 @@ var WindowRectLimits = class WindowRectLimits {
       }
     }
   }
-  assign(e, t, r, a) {
-    this._minWidth = e;
-    this._maxWidth = t;
-    this._minHeight = r;
-    this._maxHeight = a;
+  assign(minWidth, maxWidth, minHeight, maxHeight) {
+    this._minWidth = minWidth;
+    this._maxWidth = maxWidth;
+    this._minHeight = minHeight;
+    this._maxHeight = maxHeight;
     this.limit();
   }
-  clone(e) {
-    let t = new WindowRectLimits(e);
-    t._minWidth = this._minWidth;
-    t._maxWidth = this._maxWidth;
-    t._minHeight = this._minHeight;
-    t._maxHeight = this._maxHeight;
-    return t;
+  clone(windowModel) {
+    let windowRectLimits = new WindowRectLimits(windowModel);
+    windowRectLimits._minWidth = this._minWidth;
+    windowRectLimits._maxWidth = this._maxWidth;
+    windowRectLimits._minHeight = this._minHeight;
+    windowRectLimits._maxHeight = this._maxHeight;
+    return windowRectLimits;
   }
 };

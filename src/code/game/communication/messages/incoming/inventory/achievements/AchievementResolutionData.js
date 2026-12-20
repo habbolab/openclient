@@ -8,12 +8,12 @@ var AchievementResolutionData = class AchievementResolutionData {
   _badgeId;
   _requiredLevel;
   _state;
-  constructor(e) {
-    this._achievementId = e.readInteger();
-    this._level = e.readInteger();
-    this._badgeId = e.readString();
-    this._requiredLevel = e.readInteger();
-    this._state = e.readInteger();
+  constructor(wrapper) {
+    this._achievementId = wrapper.readInteger();
+    this._level = wrapper.readInteger();
+    this._badgeId = wrapper.readString();
+    this._requiredLevel = wrapper.readInteger();
+    this._state = wrapper.readInteger();
   }
   dispose() {
     this._achievementId = 0;

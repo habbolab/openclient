@@ -9,26 +9,31 @@ var WiredUserVisualizationStateMessageParser = class {
     this._highlights = [];
     return true;
   }
-  parse(e) {
-    let t = e.readInteger();
+  parse(wrapper) {
+    let t = wrapper.readInteger();
     if (t < 0) return false;
     this._transparencies = [];
-    for (let r = 0; r < t; r++)
+    for (let i = 0; i < t; i++)
       this._transparencies.push(
-        new UserTransparencyData(e.readInteger(), e.readInteger(), e.readBoolean(), e.readInteger()),
+        new UserTransparencyData(
+          wrapper.readInteger(),
+          wrapper.readInteger(),
+          wrapper.readBoolean(),
+          wrapper.readInteger(),
+        ),
       );
-    t = e.readInteger();
+    t = wrapper.readInteger();
     if (t < 0) return false;
     this._highlights = [];
-    for (let r = 0; r < t; r++)
+    for (let i = 0; i < t; i++)
       this._highlights.push(
         new UserHighlightData(
-          e.readInteger(),
-          e.readInteger(),
-          e.readInteger(),
-          e.readInteger(),
-          e.readInteger(),
-          e.readInteger(),
+          wrapper.readInteger(),
+          wrapper.readInteger(),
+          wrapper.readInteger(),
+          wrapper.readInteger(),
+          wrapper.readInteger(),
+          wrapper.readInteger(),
         ),
       );
     return true;

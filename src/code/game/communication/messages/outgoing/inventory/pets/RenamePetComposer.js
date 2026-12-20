@@ -2,9 +2,9 @@ var RenamePetComposer = class {
   static {
     __name(this, "RenamePetComposer");
   }
-  constructor(e, t) {
-    this._petId = e;
-    this._name = t;
+  constructor(petId, name) {
+    this._petId = petId;
+    this._name = name;
   }
   getMessageArray() {
     return [this._petId, this._name];

@@ -1,6 +1,6 @@
 var QuestTracker = class QuestTracker {
-  constructor(e) {
-    this._questEngine = e;
+  constructor(questEngine) {
+    this._questEngine = questEngine;
     this._trackerInstanceId = QuestTracker._trackerInstanceCount;
     QuestTracker._trackerInstanceCount += 1;
   }
@@ -65,10 +65,10 @@ var QuestTracker = class QuestTracker {
   get disposed() {
     return this._questEngine == null;
   }
-  onQuestCompleted(e, t) {
+  onQuestCompleted(trackedQuest, t) {
     if (this._window != null) {
       this.clearPrompt();
-      this._trackedQuest = e;
+      this._trackedQuest = trackedQuest;
       this._nudgeOffsetIndex = 0;
       this.refreshTrackerDetails();
       this._successFrame = 0;
@@ -85,33 +85,33 @@ var QuestTracker = class QuestTracker {
     }
   }
   startDefaultCampaign(e) {
-    let t = this._questEngine?.getInteger("new.identity", 0) ?? 0;
-    if (this._questEngine == null || t <= 0 || e === "" || this._startQuestTimeout != null) return;
-    let r = this._questEngine.getInteger("questing.startQuestDelayInSeconds", 30);
-    this._startQuestTimeout = setTimeout(() => this.onStartQuestTimer(), r * 1e3);
+    let integer = this._questEngine?.getInteger("new.identity", 0) ?? 0;
+    if (this._questEngine == null || integer <= 0 || e === "" || this._startQuestTimeout != null) return;
+    let integer2 = this._questEngine.getInteger("questing.startQuestDelayInSeconds", 30);
+    this._startQuestTimeout = setTimeout(() => this.onStartQuestTimer(), integer2 * 1e3);
   }
   onRoomExit() {
     if (this._window == null || !this._window.visible) return;
-    let e = this._window.findChildByName("more_info_txt");
-    let t = this._window.findChildByName("more_info_region");
-    if (e != null) {
-      e.visible = false;
+    let childByName = this._window.findChildByName("more_info_txt");
+    let childByName2 = this._window.findChildByName("more_info_region");
+    if (childByName != null) {
+      childByName.visible = false;
     }
-    if (t != null) {
-      t.visible = false;
+    if (childByName2 != null) {
+      childByName2.visible = false;
     }
   }
-  onQuest(e) {
+  onQuest(trackedQuest) {
     this.clearStartQuestTimeout();
     this.clearNewQuestNotReceivedTimeout();
     let t = this._window?.visible === true;
-    if (e.waitPeriodSeconds > 0) {
+    if (trackedQuest.waitPeriodSeconds > 0) {
       if (t) {
         this.setWindowVisible(false);
       }
       return;
     }
-    this._trackedQuest = e;
+    this._trackedQuest = trackedQuest;
     this.prepareTrackerWindow();
     this.refreshTrackerDetails();
     this.refreshPromptFrames();
@@ -146,26 +146,26 @@ var QuestTracker = class QuestTracker {
     if (this._window != null)
       switch ((this._progressBar?.updateView(e), this._trackerAnimationStatus)) {
         case QuestTracker.TRACKER_ANIMATION_STATUS_SLIDE_IN: {
-          let t = this.getDefaultLocationX();
-          let r = this._window.x - t;
+          let defaultLocationX = this.getDefaultLocationX();
+          let r = this._window.x - defaultLocationX;
           if (r > 0) {
             let a = Math.max(1, Math.round(r * e * QuestTracker.TRACKER_SLIDE_IN_SPEED));
             this._window.x -= a;
           } else {
             this._trackerAnimationStatus = QuestTracker.TRACKER_ANIMATION_STATUS_NONE;
-            this._window.x = t;
+            this._window.x = defaultLocationX;
           }
           break;
         }
         case QuestTracker.TRACKER_ANIMATION_STATUS_SLIDE_OUT: {
-          let t = this.getOutScreenLocationX();
+          let outScreenLocationX = this.getOutScreenLocationX();
           let r = this._window.width - this._window.x;
           if (r > 0) {
             let a = Math.max(1, Math.round((e * QuestTracker.TRACKER_SLIDE_OUT_SPEED) / r));
             this._window.x += a;
           } else {
             this._trackerAnimationStatus = QuestTracker.TRACKER_ANIMATION_STATUS_NONE;
-            this._window.x = t;
+            this._window.x = outScreenLocationX;
             this.setWindowVisible(false);
           }
           break;
@@ -173,9 +173,9 @@ var QuestTracker = class QuestTracker {
         case QuestTracker.TRACKER_ANIMATION_STATUS_COMPLETED_ANIMATION:
           this.hideSuccessFrames();
           {
-            let t = this.getSuccessFrame(QuestTracker.SUCCESS_FRAMES[this._successFrame]);
-            if (t != null) {
-              t.visible = true;
+            let successFrame = this.getSuccessFrame(QuestTracker.SUCCESS_FRAMES[this._successFrame]);
+            if (successFrame != null) {
+              successFrame.visible = true;
             }
           }
           this._successFrame += 1;
@@ -189,9 +189,9 @@ var QuestTracker = class QuestTracker {
           this.hidePromptFrames();
           this._msecsUntilNextPromptFrame -= e;
           {
-            let t = this.getPromptFrame(QuestTracker.PROMPT_FRAMES[this._promptFrameIndex]);
-            if (t != null) {
-              t.visible = true;
+            let promptFrame = this.getPromptFrame(QuestTracker.PROMPT_FRAMES[this._promptFrameIndex]);
+            if (promptFrame != null) {
+              promptFrame.visible = true;
             }
           }
           if (this._msecsUntilNextPromptFrame < 0) {
@@ -286,16 +286,16 @@ var QuestTracker = class QuestTracker {
       ((this._window = this._questEngine.getXmlWindow("QuestTracker")), this._window == null)
     )
       return;
-    let e = this._window.findChildByName("more_info_region");
-    if (e != null) {
-      e.procedure = (...r) => this.onMoreInfo(r[0], r[1]);
+    let childByName = this._window.findChildByName("more_info_region");
+    if (childByName != null) {
+      childByName.procedure = (...r) => this.onMoreInfo(r[0], r[1]);
     }
     this.hideSuccessFrames();
-    let t = this._window.findChildByName("content_cont");
-    if (t != null) {
+    let childByName2 = this._window.findChildByName("content_cont");
+    if (childByName2 != null) {
       this._progressBar = new ProgressBar(
         this._questEngine,
-        t,
+        childByName2,
         QuestTracker.PROGRESS_BAR_WIDTH,
         "quests.tracker.progress",
         false,
@@ -305,19 +305,19 @@ var QuestTracker = class QuestTracker {
   }
   hideSuccessFrames() {
     if (this._window != null)
-      for (let e = 1; e <= QuestTracker.MAX_SUCCESS_FRAME; e++) {
-        let t = this.getSuccessFrame(e);
-        if (t != null) {
-          t.visible = false;
+      for (let i = 1; i <= QuestTracker.MAX_SUCCESS_FRAME; i++) {
+        let successFrame = this.getSuccessFrame(i);
+        if (successFrame != null) {
+          successFrame.visible = false;
         }
       }
   }
   hidePromptFrames() {
     if (this._window != null)
       for (let e of QuestTracker.PROMPT_FRAMES) {
-        let t = this.getPromptFrame(e);
-        if (t != null) {
-          t.visible = false;
+        let promptFrame = this.getPromptFrame(e);
+        if (promptFrame != null) {
+          promptFrame.visible = false;
         }
       }
   }
@@ -329,23 +329,23 @@ var QuestTracker = class QuestTracker {
   }
   refreshTrackerDetails() {
     if (this._questEngine == null || this._window == null || this._trackedQuest == null) return;
-    let e = this._window.findChildByName("quest_header_txt");
-    let t = this._window.findChildByName("desc_txt");
-    let r = this._window.findChildByName("more_info_txt");
+    let childByName = this._window.findChildByName("quest_header_txt");
+    let childByName2 = this._window.findChildByName("desc_txt");
+    let childByName3 = this._window.findChildByName("more_info_txt");
     let a = this._window.findChildByName("more_info_region");
-    if (e != null) {
-      e.caption = this._questEngine.localization.getLocalizationWithParams(
+    if (childByName != null) {
+      childByName.caption = this._questEngine.localization.getLocalizationWithParams(
         "quests.tracker.caption",
         "",
         "quest_name",
         this._questEngine.getQuestName(this._trackedQuest),
       );
     }
-    if (t != null) {
-      t.caption = this._questEngine.getQuestDesc(this._trackedQuest);
+    if (childByName2 != null) {
+      childByName2.caption = this._questEngine.getQuestDesc(this._trackedQuest);
     }
-    if (r != null) {
-      r.visible = this._questEngine.currentlyInRoom;
+    if (childByName3 != null) {
+      childByName3.visible = this._questEngine.currentlyInRoom;
     }
     if (a != null) {
       a.visible = this._questEngine.currentlyInRoom;
@@ -354,8 +354,8 @@ var QuestTracker = class QuestTracker {
     this._progressBar?.refresh(s, 100, this._trackedQuest.id, 0);
     this._questEngine.setupQuestImage(this._window, this._trackedQuest);
   }
-  onMoreInfo(e, t) {
-    if (!(e.type !== WindowMouseEvent.CLICK || this._questEngine == null || this._trackedQuest == null)) {
+  onMoreInfo(windowEvent, windowModel) {
+    if (!(windowEvent.type !== WindowMouseEvent.CLICK || this._questEngine == null || this._trackedQuest == null)) {
       this._questEngine.questController.questDetails.showDetails(this._trackedQuest);
     }
   }
@@ -374,8 +374,8 @@ var QuestTracker = class QuestTracker {
     this._startQuestTimeout = null;
     if (this._questEngine != null) {
       if (this.hasBlockingWindow()) {
-        let e = this._questEngine.getInteger("questing.startQuestDelayInSeconds", 30);
-        this._startQuestTimeout = setTimeout(() => this.onStartQuestTimer(), e * 1e3);
+        let integer = this._questEngine.getInteger("questing.startQuestDelayInSeconds", 30);
+        this._startQuestTimeout = setTimeout(() => this.onStartQuestTimer(), integer * 1e3);
         return;
       }
       this._questEngine.questController.questDetails.openForNextQuest = this._questEngine.getBoolean(
@@ -386,15 +386,15 @@ var QuestTracker = class QuestTracker {
   }
   hasBlockingWindow() {
     if (this._questEngine == null) return false;
-    for (let e = 0; e <= 2; e++) {
-      let t = this._questEngine.windowManager.getDesktop(e);
-      if (t != null && this.hasBlockingWindowInLayer(t)) return true;
+    for (let i = 0; i <= 2; i++) {
+      let desktop = this._questEngine.windowManager.getDesktop(i);
+      if (desktop != null && this.hasBlockingWindowInLayer(desktop)) return true;
     }
     return false;
   }
   hasBlockingWindowInLayer(e) {
-    for (let t = 0; t < e.numChildren; t++) {
-      let r = e.getChildAt(t);
+    for (let i = 0; i < e.numChildren; i++) {
+      let r = e.getChildAt(i);
       if (!(r == null || !r.visible)) {
         if (r.header != null) {
           if (r.name !== "mod_start_panel" && r.name !== "_frame") return true;
@@ -404,20 +404,20 @@ var QuestTracker = class QuestTracker {
     return false;
   }
   setQuestImageVisible(e) {
-    let t = this._window?.findChildByName("quest_pic_bitmap");
-    if (t != null) {
-      t.visible = e;
+    let childByName = this._window?.findChildByName("quest_pic_bitmap");
+    if (childByName != null) {
+      childByName.visible = e;
     }
   }
   clearPrompt() {
     this.setupPrompt(QuestTracker.NO_PROMPT_DELAY, 0, false);
   }
-  setupPrompt(e, t, r) {
+  setupPrompt(msecsUntilPrompt, promptSequenceRepeatsLeft, promptWithNudge) {
     this.setQuestImageVisible(true);
     this.hidePromptFrames();
-    this._msecsUntilPrompt = e;
-    this._promptSequenceRepeatsLeft = t;
-    this._promptWithNudge = r;
+    this._msecsUntilPrompt = msecsUntilPrompt;
+    this._promptSequenceRepeatsLeft = promptSequenceRepeatsLeft;
+    this._promptWithNudge = promptWithNudge;
   }
   startNudge() {
     this._nudgeOffsetIndex = 0;
@@ -426,12 +426,12 @@ var QuestTracker = class QuestTracker {
   setWindowVisible(e) {
     if (this._window == null) return;
     this._window.visible = e;
-    let t = this._questEngine?.toolbar?.extensionView;
-    if (t != null) {
+    let extensionView = this._questEngine?.toolbar?.extensionView;
+    if (extensionView != null) {
       if (e) {
-        t.attachExtension(this.getToolbarExtensionId(), this._window);
+        extensionView.attachExtension(this.getToolbarExtensionId(), this._window);
       } else {
-        t.detachExtension(this.getToolbarExtensionId());
+        extensionView.detachExtension(this.getToolbarExtensionId());
       }
     }
   }

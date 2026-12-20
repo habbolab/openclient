@@ -32,8 +32,8 @@ var HierarchicalDropdownRow = class HierarchicalDropdownRow {
     this.labelTextField.width = Math.max(0, e - 30);
     this.arrow.x = e - 16;
   }
-  set hovered(e) {
-    this._hovered = e;
+  set hovered(hovered) {
+    this._hovered = hovered;
     this.updateColor();
   }
   updateColor() {

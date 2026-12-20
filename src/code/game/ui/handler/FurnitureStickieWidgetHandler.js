@@ -10,8 +10,8 @@ var FurnitureStickieWidgetHandler = class {
   get type() {
     return RoomWidgetEnum.FURNI_STICKIE_WIDGET;
   }
-  set container(e) {
-    this._container = e;
+  set container(container) {
+    this._container = container;
   }
   dispose() {
     this._previewerDisposed = true;
@@ -24,41 +24,41 @@ var FurnitureStickieWidgetHandler = class {
       RoomWidgetStickieSendUpdateMessage.STICKIE_SEND_UPDATE,
     ];
   }
-  processWidgetMessage(e) {
-    switch (e.type) {
+  processWidgetMessage(roomWidgetMessage) {
+    switch (roomWidgetMessage.type) {
       case RoomWidgetFurniToWidgetMessage.WIDGET_MESSAGE_REQUEST_STICKIE_WIDGET: {
-        if (!(e instanceof RoomWidgetFurniToWidgetMessage)) break;
-        let t = e;
-        let r = this._container?.roomEngine?.getRoomObject(t.roomId, t.id, t.category);
-        let a = r?.getModel();
-        if (a == null || r == null) return null;
-        let s = a.getString(RoomObjectVariableEnum.FURNITURE_ITEMDATA);
-        if (s.length < 6) return null;
-        let o = s;
+        if (!(roomWidgetMessage instanceof RoomWidgetFurniToWidgetMessage)) break;
+        let t = roomWidgetMessage;
+        let roomObject = this._container?.roomEngine?.getRoomObject(t.roomId, t.id, t.category);
+        let model = roomObject?.getModel();
+        if (model == null || roomObject == null) return null;
+        let string = model.getString(RoomObjectVariableEnum.FURNITURE_ITEMDATA);
+        if (string.length < 6) return null;
+        let o = string;
         let d = "";
-        let c = s.indexOf(" ");
-        if (c > 0) {
-          o = s.slice(0, c);
-          d = s.slice(c + 1);
+        let index = string.indexOf(" ");
+        if (index > 0) {
+          o = string.slice(0, index);
+          d = string.slice(index + 1);
         }
-        let f =
+        let isRoomOwner =
           (this._container?.roomSession?.isRoomOwner ?? false) ||
           (this._container?.sessionDataManager?.isAnyRoomController ?? false);
         this._container?.events?.dispatchEvent?.(
           new RoomWidgetStickieDataUpdateEvent(
             RoomWidgetStickieDataUpdateEvent.UPDATE_STICKIE_DATA,
             t.id,
-            r.getType(),
+            roomObject.getType(),
             d,
             o,
-            f,
+            isRoomOwner,
           ),
         );
         break;
       }
       case RoomWidgetStickieSendUpdateMessage.STICKIE_SEND_UPDATE: {
-        if (!(e instanceof RoomWidgetStickieSendUpdateMessage)) break;
-        let t = e;
+        if (!(roomWidgetMessage instanceof RoomWidgetStickieSendUpdateMessage)) break;
+        let t = roomWidgetMessage;
         this._container?.roomEngine?.modifyRoomObjectData(
           t.objectId,
           RoomObjectCategoryEnum.OBJECT_CATEGORY_WALLITEM,
@@ -68,8 +68,8 @@ var FurnitureStickieWidgetHandler = class {
         break;
       }
       case RoomWidgetStickieSendUpdateMessage.STICKIE_SEND_DELETE: {
-        if (!(e instanceof RoomWidgetStickieSendUpdateMessage)) break;
-        let t = e;
+        if (!(roomWidgetMessage instanceof RoomWidgetStickieSendUpdateMessage)) break;
+        let t = roomWidgetMessage;
         this._container?.roomEngine?.deleteRoomObject(t.objectId, RoomObjectCategoryEnum.OBJECT_CATEGORY_WALLITEM);
         break;
       }
@@ -79,6 +79,6 @@ var FurnitureStickieWidgetHandler = class {
   getProcessedEvents() {
     return [];
   }
-  processEvent(e) {}
+  processEvent(event) {}
   update() {}
 };

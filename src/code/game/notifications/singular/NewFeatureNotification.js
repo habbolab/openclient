@@ -1,14 +1,14 @@
 var NewFeatureNotification = class NewFeatureNotification {
-  constructor(e, t, r, a, s, o) {
-    this._assets = e;
-    this._windowManager = t;
-    this._toolbar = r;
-    this._localizations = a;
-    this._notifications = s;
-    this._key = o;
+  constructor(assets, windowManager, toolbar, localizations, notifications, key) {
+    this._assets = assets;
+    this._windowManager = windowManager;
+    this._toolbar = toolbar;
+    this._localizations = localizations;
+    this._notifications = notifications;
+    this._key = key;
     if (this._assets == null || this._windowManager == null) return;
-    let d = this.getString(`notifications.new_feature.internal_link.${this._key}`);
-    this._claimId = /^claim_product\/open\/([^/]+)$/.exec(d)?.[1] ?? null;
+    let string = this.getString(`notifications.new_feature.internal_link.${this._key}`);
+    this._claimId = /^claim_product\/open\/([^/]+)$/.exec(string)?.[1] ?? null;
     this._featureType =
       this.getString(`notifications.new_feature.type.${this._key}`) || NewFeatureNotification.FEATURE_TYPE_NORMAL;
     this._expiryTimeString = this.getString(`notifications.new_feature.expiry.${this._key}`);
@@ -76,12 +76,12 @@ var NewFeatureNotification = class NewFeatureNotification {
     }
     this._r083ea356eebdad?.dispose();
     this._r083ea356eebdad = null;
-    let e = this._notifications?.communication;
+    let communication = this._notifications?.communication;
     if (this._re70cf1a898eb45) {
-      e?.removeHabboConnectionMessageEvent(this._re70cf1a898eb45);
+      communication?.removeHabboConnectionMessageEvent(this._re70cf1a898eb45);
     }
     if (this._rb44a3fb46f7c13) {
-      e?.removeHabboConnectionMessageEvent(this._rb44a3fb46f7c13);
+      communication?.removeHabboConnectionMessageEvent(this._rb44a3fb46f7c13);
     }
     if (this._secondsUntilMessageEvent != null) {
       this._notifications?.communication?.removeHabboConnectionMessageEvent(this._secondsUntilMessageEvent);
@@ -101,20 +101,20 @@ var NewFeatureNotification = class NewFeatureNotification {
   }
   onTime = __name((e) => {
     if (this._disposed) return;
-    let { timeStr: t, secondsUntil: r } = e.getParser();
-    if (this._waitingForExpirySeconds && t === this._expiryTimeString) {
+    let { timeStr: parser, secondsUntil: parser2 } = e.getParser();
+    if (this._waitingForExpirySeconds && parser === this._expiryTimeString) {
       this._waitingForExpirySeconds = false;
-      if (r <= 0) {
+      if (parser2 <= 0) {
         this.dispose();
         return;
       }
       if (this._claimId) {
-        this._re86b19648ec9b9(Date.now() + r * 1e3);
+        this._re86b19648ec9b9(Date.now() + parser2 * 1e3);
       }
     }
-    if (this._waitingForCountdownSeconds && t === this._countDownToTimeString) {
+    if (this._waitingForCountdownSeconds && parser === this._countDownToTimeString) {
       this._waitingForCountdownSeconds = false;
-      this._countdownSecondsLeft = Math.max(0, r);
+      this._countdownSecondsLeft = Math.max(0, parser2);
     }
     this.tryInitialize();
   }, "onTime");
@@ -141,8 +141,12 @@ var NewFeatureNotification = class NewFeatureNotification {
       this._featureType === NewFeatureNotification.FEATURE_TYPE_NORMAL
         ? "new_feature_notification_xml"
         : `new_feature_notification_${this._featureType}_xml`;
-    let t = this._assets?.getAssetByName(e);
-    if (t == null || ((this._window = this._windowManager?.buildFromXML(t.content)), this._window == null)) return;
+    let assetByName = this._assets?.getAssetByName(e);
+    if (
+      assetByName == null ||
+      ((this._window = this._windowManager?.buildFromXML(assetByName.content)), this._window == null)
+    )
+      return;
     if (this._claimId) {
       this._window.visible = false;
     }
@@ -165,9 +169,9 @@ var NewFeatureNotification = class NewFeatureNotification {
       r.addEventListener(WindowMouseEvent.OUT, this.onMouseOut);
     }
     if (this._featureType === NewFeatureNotification.FEATURE_TYPE_COUNTDOWN) {
-      let a = this._window.findChildByName("cancel_link_region");
-      if (a != null && !a.visible) {
-        a.visible = true;
+      let childByName = this._window.findChildByName("cancel_link_region");
+      if (childByName != null && !childByName.visible) {
+        childByName.visible = true;
       }
     }
     this.initLayout();
@@ -190,14 +194,14 @@ var NewFeatureNotification = class NewFeatureNotification {
     }
   }
   _r5fb36127e92e46(e) {
-    let t = this._notifications?.communication;
-    if (t) {
+    let communication = this._notifications?.communication;
+    if (communication) {
       this._re70cf1a898eb45 = new HasClaimedProductResponseMessageEvent((r) => {
-        let a = r.getParser();
-        if (!(this._disposed || !this._re70cf1a898eb45 || a.claimId !== e)) {
-          t.removeHabboConnectionMessageEvent(this._re70cf1a898eb45);
+        let parser = r.getParser();
+        if (!(this._disposed || !this._re70cf1a898eb45 || parser.claimId !== e)) {
+          communication.removeHabboConnectionMessageEvent(this._re70cf1a898eb45);
           this._re70cf1a898eb45 = null;
-          if (a.hasClaimed) {
+          if (parser.hasClaimed) {
             this.dispose();
             return;
           }
@@ -208,17 +212,17 @@ var NewFeatureNotification = class NewFeatureNotification {
         }
       });
       this._rb44a3fb46f7c13 = new ClaimProductResultMessageEvent((r) => {
-        let { claimId: a, result: s } = r.getParser();
-        if (!(this._disposed || a !== e)) {
+        let { claimId: parser, result: parser2 } = r.getParser();
+        if (!(this._disposed || parser !== e)) {
           this._r931c1fce2ca8a2 = false;
-          if (s !== NewFeatureNotification.AUTO_OPEN_DELAY_MS) {
+          if (parser2 !== NewFeatureNotification.AUTO_OPEN_DELAY_MS) {
             this.dispose();
           }
         }
       });
-      t.addHabboConnectionMessageEvent(this._re70cf1a898eb45);
-      t.addHabboConnectionMessageEvent(this._rb44a3fb46f7c13);
-      t.connection.send(new HasClaimedProductMessageComposer(e));
+      communication.addHabboConnectionMessageEvent(this._re70cf1a898eb45);
+      communication.addHabboConnectionMessageEvent(this._rb44a3fb46f7c13);
+      communication.connection.send(new HasClaimedProductMessageComposer(e));
     }
   }
   _r3b45f2a68e6ca5(e) {
@@ -228,16 +232,16 @@ var NewFeatureNotification = class NewFeatureNotification {
       return;
     }
     let t = `claim_product.${e}`;
-    let r = this._localizations.getLocalization(`${t}.title`);
-    let a = this._localizations.getLocalization(`${t}.desc`);
-    let s = this._localizations.getLocalization("special_items.claim");
-    if (!r || !a || !s) return;
+    let localization = this._localizations.getLocalization(`${t}.title`);
+    let localization2 = this._localizations.getLocalization(`${t}.desc`);
+    let localization3 = this._localizations.getLocalization("special_items.claim");
+    if (!localization || !localization2 || !localization3) return;
     let o =
       HabboAlertDialogFlag.BUTTON_OK |
       HabboAlertDialogFlag.BUTTON_CANCEL |
       HabboAlertDialogFlag.TEXT_TITLE |
       HabboAlertDialogFlag.TEXT_SUMMARY;
-    this._r083ea356eebdad = this._windowManager.confirm(r, a, o, (f, l) => {
+    this._r083ea356eebdad = this._windowManager.confirm(localization, localization2, o, (f, l) => {
       if (!(!this._r083ea356eebdad || f !== this._r083ea356eebdad)) {
         this._r083ea356eebdad.dispose();
         this._r083ea356eebdad = null;
@@ -251,33 +255,33 @@ var NewFeatureNotification = class NewFeatureNotification {
     if (d) {
       this._r083ea356eebdad?._r2bd26f38bb7373?.(d);
     }
-    let c = this._r083ea356eebdad?.getButtonCaption(HabboAlertDialogFlag.BUTTON_OK);
-    if (c) {
-      c.text = s;
-      this._r083ea356eebdad?.setButtonCaption(HabboAlertDialogFlag.BUTTON_OK, c);
+    let buttonCaption = this._r083ea356eebdad?.getButtonCaption(HabboAlertDialogFlag.BUTTON_OK);
+    if (buttonCaption) {
+      buttonCaption.text = localization3;
+      this._r083ea356eebdad?.setButtonCaption(HabboAlertDialogFlag.BUTTON_OK, buttonCaption);
     }
   }
   _r1cd78be193e4cf() {
-    let e = this.getString("notifications.new_feature.auto_open_condition." + this._key);
-    if (e == null || e.length === 0) return;
-    let t = e.split(":");
+    let string = this.getString("notifications.new_feature.auto_open_condition." + this._key);
+    if (string == null || string.length === 0) return;
+    let t = string.split(":");
     if (!(t.length !== 2 || t[0] !== NewFeatureNotification.AUTO_OPEN_CONDITION_NOT_CLAIMED || t[1].length === 0)) {
       this._autoOpenClaimId = t[1];
       this._autoOpenTimer = new Timer(NewFeatureNotification._rcd904ba52f03a8, 1);
       this._autoOpenTimer.addEventListener(TimerEvent.TIMER_COMPLETE, this.onAutoOpenTimerComplete);
       this._autoOpenMessageEvents = [
-        new HasClaimedProductResponseMessageEvent((r) => this.onHasClaimedProductResponse(r)),
-        new ClaimProductResultMessageEvent((r) => this.onClaimProductResult(r)),
+        new HasClaimedProductResponseMessageEvent((event) => this.onHasClaimedProductResponse(event)),
+        new ClaimProductResultMessageEvent((event) => this.onClaimProductResult(event)),
       ];
       for (let r of this._autoOpenMessageEvents) this._notifications.communication.addHabboConnectionMessageEvent(r);
       this._toolbar.events.addEventListener(HabboToolbarEvent.RESIZED, this.onToolbarStateChanged);
       this._notifications.communication.connection.send(new HasClaimedProductMessageComposer(this._autoOpenClaimId));
     }
   }
-  onHasClaimedProductResponse(e) {
-    let t = e.getParser();
-    if (t.claimId === this._autoOpenClaimId) {
-      if (t.hasClaimed) {
+  onHasClaimedProductResponse(hasClaimedProductResponseMessageEvent) {
+    let parser = hasClaimedProductResponseMessageEvent.getParser();
+    if (parser.claimId === this._autoOpenClaimId) {
+      if (parser.hasClaimed) {
         this.stopAutoOpen();
         return;
       }
@@ -285,9 +289,9 @@ var NewFeatureNotification = class NewFeatureNotification {
       this.onToolbarStateChanged();
     }
   }
-  onClaimProductResult(e) {
-    let t = e.getParser();
-    if (t.claimId === this._autoOpenClaimId && (t.result === 0 || t.result === 1)) {
+  onClaimProductResult(claimProductResultMessageEvent) {
+    let parser = claimProductResultMessageEvent.getParser();
+    if (parser.claimId === this._autoOpenClaimId && (parser.result === 0 || parser.result === 1)) {
       this.stopAutoOpen();
     }
   }
@@ -318,23 +322,23 @@ var NewFeatureNotification = class NewFeatureNotification {
     }
   }
   initLayout() {
-    let e = this.getString(`notifications.new_feature.image.${this._key}`);
+    let string = this.getString(`notifications.new_feature.image.${this._key}`);
     let t = this.getString(`notifications.new_feature.color.${this._key}`);
     if (t.length === 0) {
       t = NewFeatureNotification.BG_COLOR_NORMAL;
     }
-    let r = this._window?.findChildByName("desc");
-    if (r != null) {
-      r.text = this._localizations?.getLocalization(`notifications.new_feature.${this._key}.desc`) ?? "";
+    let childByName = this._window?.findChildByName("desc");
+    if (childByName != null) {
+      childByName.text = this._localizations?.getLocalization(`notifications.new_feature.${this._key}.desc`) ?? "";
     }
-    let a = this._window?.findChildByName("static_bitmap");
-    if (a != null) {
-      a.assetUri = e;
+    let childByName2 = this._window?.findChildByName("static_bitmap");
+    if (childByName2 != null) {
+      childByName2.assetUri = string;
     }
     let s = ColorConverter.hexToUint(t);
-    let o = this._window?.findChildByName("border") ?? this._window;
-    if (o != null) {
-      o.color = s;
+    let childByName3 = this._window?.findChildByName("border") ?? this._window;
+    if (childByName3 != null) {
+      childByName3.color = s;
     }
     let d = ColorConverter.rgbToHSL(s);
     let c = this._window?.findChildByName("open_button");
@@ -343,11 +347,11 @@ var NewFeatureNotification = class NewFeatureNotification {
       c.color = ColorConverter.hslToRGB(f);
     }
     if (this._featureType === NewFeatureNotification.FEATURE_TYPE_COUNTDOWN) {
-      let f = this._window?.findChildByName("countdown_widget");
-      if (f != null) {
-        let l = f.widget;
-        l.seconds = this._countdownSecondsLeft;
-        l.running = true;
+      let childByName = this._window?.findChildByName("countdown_widget");
+      if (childByName != null) {
+        let widget = childByName.widget;
+        widget.seconds = this._countdownSecondsLeft;
+        widget.running = true;
       }
     }
   }
@@ -367,22 +371,22 @@ var NewFeatureNotification = class NewFeatureNotification {
   }, "eventHandler");
   openConfiguredLink() {
     this.stopAutoOpen();
-    let e = this._window.findChildByName("cancel_link_region");
-    if (e != null && !e.visible) {
-      e.visible = true;
+    let childByName = this._window.findChildByName("cancel_link_region");
+    if (childByName != null && !childByName.visible) {
+      childByName.visible = true;
     }
     if (this._claimId) {
       this._r3b45f2a68e6ca5(this._claimId);
       return;
     }
-    let t = this.getString(`notifications.new_feature.internal_link.${this._key}`);
-    if (t !== "") {
-      this._toolbar?.context.createLinkEvent(t);
+    let string = this.getString(`notifications.new_feature.internal_link.${this._key}`);
+    if (string !== "") {
+      this._toolbar?.context.createLinkEvent(string);
       return;
     }
-    let r = this.getString(`notifications.new_feature.external_link.${this._key}`);
-    if (r !== "") {
-      HabboWebTools.openWebPage(r, HabboWebTools.WINDOW_HABBO_MAIN);
+    let string2 = this.getString(`notifications.new_feature.external_link.${this._key}`);
+    if (string2 !== "") {
+      HabboWebTools.openWebPage(string2, HabboWebTools.WINDOW_HABBO_MAIN);
     }
   }
   onMouseOver = __name((e) => {

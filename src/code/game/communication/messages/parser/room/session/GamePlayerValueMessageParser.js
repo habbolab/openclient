@@ -13,9 +13,9 @@ var GamePlayerValueMessageParser = class {
   flush() {
     return true;
   }
-  parse(e) {
-    this._userId = e.readInteger();
-    this._value = e.readInteger();
+  parse(wrapper) {
+    this._userId = wrapper.readInteger();
+    this._value = wrapper.readInteger();
     return true;
   }
 };

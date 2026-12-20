@@ -13,17 +13,17 @@ var WiredEnvironmentMessageParser = class {
     this._raba0dca219790d = false;
     return true;
   }
-  parse(e) {
-    this._hasClickUserWired = e.readBoolean();
+  parse(wrapper) {
+    this._hasClickUserWired = wrapper.readBoolean();
     this._enabledAchievements = [];
-    if (e.bytesAvailable > 0) {
-      let r = e.readInteger();
-      for (let a = 0; a < r; a += 1) this._enabledAchievements.push(e.readString());
+    if (wrapper.bytesAvailable > 0) {
+      let count = wrapper.readInteger();
+      for (let i = 0; i < count; i += 1) this._enabledAchievements.push(wrapper.readString());
     }
     this._rc6e41dd9c81a9d = [];
-    let t = e.readInteger();
-    for (let r = 0; r < t; r++) this._rc6e41dd9c81a9d.push(e.readString());
-    this._raba0dca219790d = e.bytesAvailable > 0 && e.readBoolean();
+    let count = wrapper.readInteger();
+    for (let i = 0; i < count; i++) this._rc6e41dd9c81a9d.push(wrapper.readString());
+    this._raba0dca219790d = wrapper.bytesAvailable > 0 && wrapper.readBoolean();
     return true;
   }
   get _ra295a6edfaa362() {

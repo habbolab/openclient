@@ -8,8 +8,8 @@ var RewardRowPreset = class extends WiredUIPreset {
   _codeInput;
   _probabilityInput;
   _probabilityVisible = true;
-  constructor(e, t, r) {
-    super(e, t, r);
+  constructor(userDefinedRoomEvents, presetManager, wiredStyle) {
+    super(userDefinedRoomEvents, presetManager, wiredStyle);
   }
   setupPreset() {
     this._badgeCheckbox = this._presetWiredStyle.createCheckboxView();
@@ -60,8 +60,8 @@ var RewardRowPreset = class extends WiredUIPreset {
     this.probabilityText = "";
     this.isBadge = false;
   }
-  setProbabilityVisible(e) {
-    this._probabilityVisible = e;
+  setProbabilityVisible(probabilityVisible) {
+    this._probabilityVisible = probabilityVisible;
     this._probabilityInput.disabled = !this._probabilityVisible;
   }
   resizeToWidth(e) {

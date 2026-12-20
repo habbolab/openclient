@@ -8,9 +8,9 @@ var BotAddedToInventoryParser = class {
     this._item = null;
     return true;
   }
-  parse(e) {
-    this._item = new BotData(e);
-    this._openInventory = e.readBoolean();
+  parse(wrapper) {
+    this._item = new BotData(wrapper);
+    this._openInventory = wrapper.readBoolean();
     return true;
   }
   get item() {

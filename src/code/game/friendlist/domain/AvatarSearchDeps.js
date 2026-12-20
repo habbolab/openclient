@@ -3,8 +3,8 @@ var AvatarSearchDeps = class {
     __name(this, "AvatarSearchDeps");
   }
   _friendList;
-  constructor(e) {
-    this._friendList = e;
+  constructor(friendList) {
+    this._friendList = friendList;
   }
   get view() {
     return this._friendList.tabs.findTab(FriendListTabId.TABID_SEARCH)?.tabView;

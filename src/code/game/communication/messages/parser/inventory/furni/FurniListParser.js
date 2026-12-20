@@ -14,14 +14,14 @@ var FurniListParser = class {
   get furniFragment() {
     return this._furniFragment;
   }
-  parse(e) {
-    this._totalFragments = e.readInteger();
-    this._fragmentNo = e.readInteger();
+  parse(wrapper) {
+    this._totalFragments = wrapper.readInteger();
+    this._fragmentNo = wrapper.readInteger();
     this._furniFragment = new HabboMap();
-    let t = e.readInteger();
-    for (let r = 0; r < t; r++) {
-      let a = new FurniData(e);
-      this._furniFragment.add(a.itemId, a);
+    let count = wrapper.readInteger();
+    for (let i = 0; i < count; i++) {
+      let furniData = new FurniData(wrapper);
+      this._furniFragment.add(furniData.itemId, furniData);
     }
     return true;
   }

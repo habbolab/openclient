@@ -7,13 +7,13 @@ var RoomToolsInfoCtrl = class RoomToolsInfoCtrl extends RoomToolsCtrlBase {
   static TAG_COLOR_HOVER = 4696294;
   _roomToolsInfoCtrlRoomTags = [];
   _windowMotion = null;
-  constructor(e, t, r) {
-    super(e, t, r);
+  constructor(roomToolsWidget, windowManagerComponent, assetLibraryCollection) {
+    super(roomToolsWidget, windowManagerComponent, assetLibraryCollection);
   }
-  showRoomInfo(e, t, r, a) {
+  showRoomInfo(e, t, r, roomToolsInfoCtrlRoomTags) {
     if (this._window == null) {
-      let s = this._assets?.getAssetByName("room_tools_info_xml")?.content;
-      this._window = s != null ? this._widget?.windowManager?.buildFromXML(s) : null;
+      let content = this._assets?.getAssetByName("room_tools_info_xml")?.content;
+      this._window = content != null ? this._widget?.windowManager?.buildFromXML(content) : null;
       if (this._window == null) return;
       this._window.procedure = this.onWindowEvent;
       this._window.addEventListener(WindowMouseEvent.OVER, this.onWindowEvent);
@@ -25,15 +25,15 @@ var RoomToolsInfoCtrl = class RoomToolsInfoCtrl extends RoomToolsCtrlBase {
     this.updatePosition();
     this._window.findChildByName("room_name").caption = t;
     this._window.findChildByName("room_owner").caption = r;
-    if (a != null) {
-      this._roomToolsInfoCtrlRoomTags = a;
-      this._window.findChildByName("tag1_border").visible = a.length >= 1;
-      this._window.findChildByName("tag2_border").visible = a.length >= 2;
-      if (a.length >= 1) {
-        this._window.findChildByName("tag1").caption = `#${this.trimTag(a[0])}`;
+    if (roomToolsInfoCtrlRoomTags != null) {
+      this._roomToolsInfoCtrlRoomTags = roomToolsInfoCtrlRoomTags;
+      this._window.findChildByName("tag1_border").visible = roomToolsInfoCtrlRoomTags.length >= 1;
+      this._window.findChildByName("tag2_border").visible = roomToolsInfoCtrlRoomTags.length >= 2;
+      if (roomToolsInfoCtrlRoomTags.length >= 1) {
+        this._window.findChildByName("tag1").caption = `#${this.trimTag(roomToolsInfoCtrlRoomTags[0])}`;
       }
-      if (a.length >= 2) {
-        this._window.findChildByName("tag2").caption = `#${this.trimTag(a[1])}`;
+      if (roomToolsInfoCtrlRoomTags.length >= 2) {
+        this._window.findChildByName("tag2").caption = `#${this.trimTag(roomToolsInfoCtrlRoomTags[1])}`;
       }
       this.setCollapsed(false);
     }
@@ -43,9 +43,9 @@ var RoomToolsInfoCtrl = class RoomToolsInfoCtrl extends RoomToolsCtrlBase {
     let e =
       (this._isCollapsed ? -this._window.width : 0) + this._widget.getRoomToolbarRight() + RoomToolsInfoCtrl.MARGIN;
     let t = this._window.desktop.height - RoomToolsCtrlBase.DISTANCE_FROM_BOTTOM - this._window.height;
-    let r = this._widget.getChatInputY();
-    if (r < t + this._window.height) {
-      t = r - this._window.height - RoomToolsInfoCtrl.MARGIN;
+    let chatInputY = this._widget.getChatInputY();
+    if (chatInputY < t + this._window.height) {
+      t = chatInputY - this._window.height - RoomToolsInfoCtrl.MARGIN;
     }
     this._window.position = new FlashPoint(e, t);
   }
@@ -57,10 +57,10 @@ var RoomToolsInfoCtrl = class RoomToolsInfoCtrl extends RoomToolsCtrlBase {
       this._window.visible = false;
     }
   }
-  setCollapsed(e) {
+  setCollapsed(isCollapsed) {
     if (
-      this._isCollapsed === e ||
-      ((this._isCollapsed = e), this._isCollapsed || this.collapseAfterDelay(), this._window == null)
+      this._isCollapsed === isCollapsed ||
+      ((this._isCollapsed = isCollapsed), this._isCollapsed || this.collapseAfterDelay(), this._window == null)
     )
       return;
     this._window.visible = true;

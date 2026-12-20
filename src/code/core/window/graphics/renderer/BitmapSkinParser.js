@@ -14,78 +14,82 @@ var BitmapSkinParser = class BitmapSkinParser {
     let o = this.coerceToDomElement(e);
     if (o == null) return;
     let d = this.parseVariables(this.getFirstChildElement(o, "variables"));
-    let c = new Map();
-    let f = new Map();
-    let l = this.getFirstChildElement(o, "templates");
-    if (l != null) {
-      this.parseSkinTemplateList(r, l, c, d, s);
+    let map = new Map();
+    let map2 = new Map();
+    let firstChildElement = this.getFirstChildElement(o, "templates");
+    if (firstChildElement != null) {
+      this.parseSkinTemplateList(r, firstChildElement, map, d, s);
     }
-    let b = this.getFirstChildElement(o, "layouts");
-    if (b != null) {
-      if (a == null) this.parseSkinLayoutList(r, b, f, d);
+    let firstChildElement2 = this.getFirstChildElement(o, "layouts");
+    if (firstChildElement2 != null) {
+      if (a == null) this.parseSkinLayoutList(r, firstChildElement2, map2, d);
       else
-        for (let u of this.getChildren(b, "layout"))
+        for (let u of this.getChildren(firstChildElement2, "layout"))
           if (this.resolveSkinVariable(this.getAttribute(u, "name"), d) === a) {
-            this.parseSkinLayout(r, u, f, d);
+            this.parseSkinLayout(r, u, map2, d);
             break;
           }
     }
-    let _ = this.findStatesElement(o, t);
-    if (_ != null) {
+    let statesElement = this.findStatesElement(o, t);
+    if (statesElement != null) {
       if (a == null) {
-        this.parseSkinRenderStateList(r, _, f, d);
+        this.parseSkinRenderStateList(r, statesElement, map2, d);
         return;
       }
-      for (let u of this.getChildren(_, "state"))
+      for (let u of this.getChildren(statesElement, "state"))
         if (this.resolveSkinVariable(this.getAttribute(u, "layout"), d) === a) {
-          this.parseSkinRenderState(r, u, f, d);
+          this.parseSkinRenderState(r, u, map2, d);
         }
     }
   }
   static parseSkinLayout(e, t, r, a) {
     let s = this.resolveSkinVariable(this.getAttribute(t, "name"), a);
     let o = this.getAttribute(t, "transparent") === "true";
-    let d = this.getAttribute(t, "blendMode");
-    let c = new SkinLayout(s, o, d);
-    let f = this.getFirstChildElement(t, "entities");
-    if (f != null) {
-      this.parseSkinLayoutEntityList(c, this.getChildren(f, "entity"), a);
+    let attribute = this.getAttribute(t, "blendMode");
+    let skinLayout = new SkinLayout(s, o, attribute);
+    let firstChildElement = this.getFirstChildElement(t, "entities");
+    if (firstChildElement != null) {
+      this.parseSkinLayoutEntityList(skinLayout, this.getChildren(firstChildElement, "entity"), a);
     }
-    r.set(s, c);
-    e.addLayout(c);
+    r.set(s, skinLayout);
+    e.addLayout(skinLayout);
   }
   static parseSkinLayoutList(e, t, r, a) {
     for (let s of this.getChildren(t, "layout")) this.parseSkinLayout(e, s, r, a);
   }
   static parseSkinLayoutEntity(e, t) {
     let r = Number(this.getAttribute(e, "id") || 0);
-    let a = this.getAttribute(e, "name");
-    let s = new SkinLayoutEntity(r, a);
-    let o = this.getAttribute(e, "colorize");
-    s.colorize = o === "" ? true : o === "true";
+    let attribute = this.getAttribute(e, "name");
+    let skinLayoutEntity = new SkinLayoutEntity(r, attribute);
+    let attribute2 = this.getAttribute(e, "colorize");
+    skinLayoutEntity.colorize = attribute2 === "" ? true : attribute2 === "true";
     let d = this.resolveSkinVariable(this.getAttribute(e, "colorizeMethod"), t);
-    s.colorizeMethod = d === "" ? SkinLayoutEntity.COLORIZE_METHOD_MULTIPLY : d;
+    skinLayoutEntity.colorizeMethod = d === "" ? SkinLayoutEntity.COLORIZE_METHOD_MULTIPLY : d;
     let c = this.resolveSkinVariable(this.getAttribute(e, "shade"), t);
-    s.shade = c === "" ? 0 : Number(c);
+    skinLayoutEntity.shade = c === "" ? 0 : Number(c);
     let f = this.readResolvedElementText(this.getFirstChildElement(e, "color"), t);
-    s.color = f == null ? 0 : Number(f);
+    skinLayoutEntity.color = f == null ? 0 : Number(f);
     let l = this.readResolvedElementText(this.getFirstChildElement(e, "blend"), t);
-    s.blend = l == null ? 4294967295 : Number(l);
-    let b = this.getFirstChildElement(e, "scale");
-    if (b != null) {
-      s.scaleH = this.getScaleTypeByName(this.resolveSkinVariable(this.getAttribute(b, "horizontal").toLowerCase(), t));
-      s.scaleV = this.getScaleTypeByName(this.resolveSkinVariable(this.getAttribute(b, "vertical").toLowerCase(), t));
-    }
-    let _ = this.getRegionRectangleElement(e);
-    if (_ != null) {
-      s.region = new FlashRectangle(
-        Number(this.resolveSkinVariable(this.getAttribute(_, "x"), t) || 0),
-        Number(this.resolveSkinVariable(this.getAttribute(_, "y"), t) || 0),
-        Number(this.resolveSkinVariable(this.getAttribute(_, "width"), t) || 0),
-        Number(this.resolveSkinVariable(this.getAttribute(_, "height"), t) || 0),
+    skinLayoutEntity.blend = l == null ? 4294967295 : Number(l);
+    let firstChildElement = this.getFirstChildElement(e, "scale");
+    if (firstChildElement != null) {
+      skinLayoutEntity.scaleH = this.getScaleTypeByName(
+        this.resolveSkinVariable(this.getAttribute(firstChildElement, "horizontal").toLowerCase(), t),
+      );
+      skinLayoutEntity.scaleV = this.getScaleTypeByName(
+        this.resolveSkinVariable(this.getAttribute(firstChildElement, "vertical").toLowerCase(), t),
       );
     }
-    return s;
+    let regionRectangleElement = this.getRegionRectangleElement(e);
+    if (regionRectangleElement != null) {
+      skinLayoutEntity.region = new FlashRectangle(
+        Number(this.resolveSkinVariable(this.getAttribute(regionRectangleElement, "x"), t) || 0),
+        Number(this.resolveSkinVariable(this.getAttribute(regionRectangleElement, "y"), t) || 0),
+        Number(this.resolveSkinVariable(this.getAttribute(regionRectangleElement, "width"), t) || 0),
+        Number(this.resolveSkinVariable(this.getAttribute(regionRectangleElement, "height"), t) || 0),
+      );
+    }
+    return skinLayoutEntity;
   }
   static parseSkinLayoutEntityList(e, t, r) {
     for (let a of t) e.addChild(this.parseSkinLayoutEntity(a, r));
@@ -94,17 +98,17 @@ var BitmapSkinParser = class BitmapSkinParser {
     for (let o of this.getChildren(t, "template")) {
       let d = this.resolveSkinVariable(this.getAttribute(o, "name"), a);
       let c = this.resolveSkinVariable(this.getAttribute(o, "asset"), a);
-      let f = s.getAssetByName(c);
-      if (f == null) {
+      let assetByName = s.getAssetByName(c);
+      if (assetByName == null) {
         c.length > 0;
       }
-      let l = new BitmapSkinTemplate(d, f);
-      let b = this.getFirstChildElement(o, "entities");
-      if (b != null) {
-        this.parseSkinTemplateEntityList(l, this.getChildren(b, "entity"), a);
+      let bitmapSkinTemplate = new BitmapSkinTemplate(d, assetByName);
+      let firstChildElement = this.getFirstChildElement(o, "entities");
+      if (firstChildElement != null) {
+        this.parseSkinTemplateEntityList(bitmapSkinTemplate, this.getChildren(firstChildElement, "entity"), a);
       }
-      r.set(d, l);
-      e.addTemplate(l);
+      r.set(d, bitmapSkinTemplate);
+      e.addTemplate(bitmapSkinTemplate);
     }
   }
   static parseSkinTemplateEntityList(e, t, r) {
@@ -112,15 +116,15 @@ var BitmapSkinParser = class BitmapSkinParser {
       let s = this.resolveSkinVariable(this.getAttribute(a, "name"), r);
       let o = this.resolveSkinVariable(this.getAttribute(a, "type"), r);
       let d = Number(this.resolveSkinVariable(this.getAttribute(a, "id"), r) || 0);
-      let c = this.getRegionRectangleElement(a);
+      let regionRectangleElement = this.getRegionRectangleElement(a);
       let f =
-        c == null
+        regionRectangleElement == null
           ? new FlashRectangle()
           : new FlashRectangle(
-              Number(this.resolveSkinVariable(this.getAttribute(c, "x"), r) || 0),
-              Number(this.resolveSkinVariable(this.getAttribute(c, "y"), r) || 0),
-              Number(this.resolveSkinVariable(this.getAttribute(c, "width"), r) || 0),
-              Number(this.resolveSkinVariable(this.getAttribute(c, "height"), r) || 0),
+              Number(this.resolveSkinVariable(this.getAttribute(regionRectangleElement, "x"), r) || 0),
+              Number(this.resolveSkinVariable(this.getAttribute(regionRectangleElement, "y"), r) || 0),
+              Number(this.resolveSkinVariable(this.getAttribute(regionRectangleElement, "width"), r) || 0),
+              Number(this.resolveSkinVariable(this.getAttribute(regionRectangleElement, "height"), r) || 0),
             );
       e.addChild(new BitmapSkinTemplateEntity(s, o, d, f));
     }
@@ -130,32 +134,32 @@ var BitmapSkinParser = class BitmapSkinParser {
     let o = this.resolveSkinVariable(this.getAttribute(t, "layout"), a);
     let d = this.resolveSkinVariable(this.getAttribute(t, "template"), a);
     if ((r.get(o) ?? null) == null) throw new Error(`State ${s} has invalid layout reference ${o}!`);
-    let f = this.getStateFlagByName(s);
-    e.registerLayoutForRenderState(f, o);
-    e.registerTemplateForRenderState(f, d);
+    let stateFlagByName = this.getStateFlagByName(s);
+    e.registerLayoutForRenderState(stateFlagByName, o);
+    e.registerTemplateForRenderState(stateFlagByName, d);
   }
   static parseSkinRenderStateList(e, t, r, a) {
     for (let s of this.getChildren(t, "state")) this.parseSkinRenderState(e, s, r, a);
   }
   static parseVariables(e) {
-    let t = new Map();
-    if (e == null) return t;
-    let r = this.getChildren(e, "variable");
-    if (r.length === 0) return t;
-    let a = new HabboMap();
-    XMLVariableParser.parseVariableList(r, a);
-    for (let s of a.getKeys()) {
-      let o = a.getValue(s);
-      t.set(s, o);
+    let map = new Map();
+    if (e == null) return map;
+    let children = this.getChildren(e, "variable");
+    if (children.length === 0) return map;
+    let habboMap = new HabboMap();
+    XMLVariableParser.parseVariableList(children, habboMap);
+    for (let s of habboMap.getKeys()) {
+      let value = habboMap.getValue(s);
+      map.set(s, value);
     }
-    return t;
+    return map;
   }
   static findStatesElement(e, t) {
     let r = this.coerceToDomElement(t);
     if (r != null && r.tagName === "states") return r;
     if (r != null) {
-      let a = this.getFirstChildElement(r, "states");
-      if (a != null) return a;
+      let firstChildElement = this.getFirstChildElement(r, "states");
+      if (firstChildElement != null) return firstChildElement;
     }
     return this.getFirstChildElement(e, "states");
   }
@@ -214,8 +218,8 @@ var BitmapSkinParser = class BitmapSkinParser {
     return this.getChildren(e, t)[0] ?? null;
   }
   static getRegionRectangleElement(e) {
-    let t = this.getFirstChildElement(e, "region");
-    return t == null ? null : this.getFirstChildElement(t, "Rectangle");
+    let firstChildElement = this.getFirstChildElement(e, "region");
+    return firstChildElement == null ? null : this.getFirstChildElement(firstChildElement, "Rectangle");
   }
   static coerceToDomElement(e) {
     return e instanceof XML

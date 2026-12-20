@@ -2,8 +2,8 @@ var ModeratorRoomInfoEvent = class extends CoreMessageEvent {
   static {
     __name(this, "ModeratorRoomInfoEvent");
   }
-  constructor(e) {
-    super(e, ModeratorRoomInfoMessageParser);
+  constructor(callback) {
+    super(callback, ModeratorRoomInfoMessageParser);
   }
   getParser() {
     return this._parser;

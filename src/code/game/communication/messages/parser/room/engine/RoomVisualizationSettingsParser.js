@@ -20,11 +20,11 @@ var RoomVisualizationSettingsParser = class {
     this._floorThicknessMultiplier = 1;
     return true;
   }
-  parse(e) {
-    if (!e) return false;
-    this._wallsHidden = e.readBoolean();
-    let t = e.readInteger();
-    let r = e.readInteger();
+  parse(wrapper) {
+    if (!wrapper) return false;
+    this._wallsHidden = wrapper.readBoolean();
+    let t = wrapper.readInteger();
+    let r = wrapper.readInteger();
     if (t < -2) {
       t = -2;
     } else {

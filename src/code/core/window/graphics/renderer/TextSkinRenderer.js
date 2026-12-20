@@ -7,20 +7,20 @@ var TextSkinRenderer = class TextSkinRenderer extends SkinRenderer {
   constructor(e) {
     super(e);
   }
-  parse(e, t, r) {
-    TextStyleManager.setStyles(TextStyleManager.parseCSS(String(e.content)));
+  parse(soundAsset, t, assetLibraryCollection) {
+    TextStyleManager.setStyles(TextStyleManager.parseCSS(String(soundAsset.content)));
   }
-  draw(e, t, r, a, s) {
-    let o = e;
-    let d = e;
-    let c = o.textField;
+  draw(windowModel, bitmapData, r, a, s) {
+    let o = windowModel;
+    let d = windowModel;
+    let textField = o.textField;
     this._matrix.tx = o.margins.left;
     this._matrix.ty = o.margins.top;
     if (d.autoSize === TextFieldAutoSize.RIGHT) {
-      this._matrix.tx = Math.floor(e.width - c.width - o.margins.right);
+      this._matrix.tx = Math.floor(windowModel.width - textField.width - o.margins.right);
     } else {
       if (d.autoSize === TextFieldAutoSize.CENTER) {
-        this._matrix.tx = Math.floor(e.width / 2 - c.width / 2);
+        this._matrix.tx = Math.floor(windowModel.width / 2 - textField.width / 2);
       }
     }
     if ((Number(d.etchingColor) & 4278190080) !== 0) {
@@ -32,12 +32,12 @@ var TextSkinRenderer = class TextSkinRenderer extends SkinRenderer {
       if (f != null) {
         this._matrix.tx += f.x;
         this._matrix.ty += f.y;
-        t.draw(c, this._matrix, TextSkinRenderer.TEXT_ETCHING_COLOR_TRANSFORM, null, null, false);
+        bitmapData.draw(textField, this._matrix, TextSkinRenderer.TEXT_ETCHING_COLOR_TRANSFORM, null, null, false);
         this._matrix.tx -= f.x;
         this._matrix.ty -= f.y;
       }
     }
-    t.draw(c, this._matrix, e.dynamicStyleColor ?? null, null, null, false);
+    bitmapData.draw(textField, this._matrix, windowModel.dynamicStyleColor ?? null, null, null, false);
   }
   isStateDrawable(e) {
     return e === 0;

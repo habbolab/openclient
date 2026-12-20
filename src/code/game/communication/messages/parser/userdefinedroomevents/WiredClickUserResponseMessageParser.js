@@ -11,10 +11,10 @@ var WiredClickUserResponseMessageParser = class {
     this._openMenu = false;
     return true;
   }
-  parse(e) {
-    this._index = e.readInteger();
-    this._openMenu = e.readBoolean();
-    this.menu = WiredContextMenuParser._r1dc2661cafc9e2(e);
+  parse(wrapper) {
+    this._index = wrapper.readInteger();
+    this._openMenu = wrapper.readBoolean();
+    this.menu = WiredContextMenuParser._r1dc2661cafc9e2(wrapper);
     return true;
   }
   get index() {

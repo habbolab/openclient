@@ -1,7 +1,7 @@
 var RoomObjectAvatarExpressionUpdateMessage = class extends RoomObjectUpdateStateMessage {
-  constructor(t = -1) {
+  constructor(expressionType = -1) {
     super();
-    this._expressionType = t;
+    this._expressionType = expressionType;
   }
   static {
     __name(this, "RoomObjectAvatarExpressionUpdateMessage");

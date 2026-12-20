@@ -1,7 +1,7 @@
 var MachineCreatesSnowballEvent = class extends SnowWarGameEvent {
-  constructor(t) {
+  constructor(snowballGiver) {
     super();
-    this._snowballGiver = t;
+    this._snowballGiver = snowballGiver;
   }
   static {
     __name(this, "MachineCreatesSnowballEvent");
@@ -10,7 +10,7 @@ var MachineCreatesSnowballEvent = class extends SnowWarGameEvent {
     super.dispose();
     this._snowballGiver = null;
   }
-  apply(t) {
+  apply(synchronizedGameStage) {
     this._snowballGiver?.createSnowball();
   }
 };

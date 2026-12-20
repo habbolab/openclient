@@ -6,8 +6,8 @@ var CategoriesWithVisitorCountParser = class {
   flush() {
     return true;
   }
-  parse(e) {
-    this._data = new CategoriesWithVisitorCountData(e);
+  parse(wrapper) {
+    this._data = new CategoriesWithVisitorCountData(wrapper);
     return true;
   }
   get data() {

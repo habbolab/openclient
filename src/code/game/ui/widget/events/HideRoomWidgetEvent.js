@@ -1,7 +1,7 @@
 var HideRoomWidgetEvent = class HideRoomWidgetEvent extends FlashEvent {
-  constructor(t, r = false, a = false) {
+  constructor(widgetType, r = false, a = false) {
     super(HideRoomWidgetEvent.HIDE_ROOM_WIDGET, r, a);
-    this.widgetType = t;
+    this.widgetType = widgetType;
   }
   static {
     __name(this, "HideRoomWidgetEvent");

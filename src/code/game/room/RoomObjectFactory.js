@@ -10,17 +10,17 @@ var RoomObjectFactory = class extends Component {
   constructor(e, t = 0) {
     super(e, t);
   }
-  addObjectEventListener(e) {
-    if (!this._objectEventListeners.includes(e)) {
-      this._objectEventListeners.push(e);
-      for (let t of this._trackedEventTypes.getKeys()) this.events.addEventListener?.(t, e);
+  addObjectEventListener(callback) {
+    if (!this._objectEventListeners.includes(callback)) {
+      this._objectEventListeners.push(callback);
+      for (let t of this._trackedEventTypes.getKeys()) this.events.addEventListener?.(t, callback);
     }
   }
-  removeObjectEventListener(e) {
-    let t = this._objectEventListeners.indexOf(e);
-    if (!(t < 0)) {
-      this._objectEventListeners.splice(t, 1);
-      for (let r of this._trackedEventTypes.getKeys()) this.events.removeEventListener?.(r, e);
+  removeObjectEventListener(callback) {
+    let index = this._objectEventListeners.indexOf(callback);
+    if (!(index < 0)) {
+      this._objectEventListeners.splice(index, 1);
+      for (let r of this._trackedEventTypes.getKeys()) this.events.removeEventListener?.(r, callback);
     }
   }
   dispose() {
@@ -39,9 +39,9 @@ var RoomObjectFactory = class extends Component {
     }
   }
   createRoomObjectLogic(e, t = null) {
-    let r = this.createRoomObjectLogic_(e);
-    if (r == null) return null;
-    let a = new r();
+    let roomObjectLogic_ = this.createRoomObjectLogic_(e);
+    if (roomObjectLogic_ == null) return null;
+    let a = new roomObjectLogic_();
     if (a instanceof AvatarLogic && t != null) {
       a.roomData = this.getAvatarLogicRoomData(t);
     } else {
@@ -100,11 +100,11 @@ var RoomObjectFactory = class extends Component {
       );
   }
   removeVariableFxConfigs(e, t) {
-    let r = this.getAvatarLogicRoomData(e);
-    let a = this.getFurnitureLogicRoomData(e);
+    let avatarLogicRoomData = this.getAvatarLogicRoomData(e);
+    let furnitureLogicRoomData = this.getFurnitureLogicRoomData(e);
     for (let s of t) {
-      r.variableFxLogicManager.removeConfig(s | 0);
-      a.variableFxLogicManager.removeConfig(s | 0);
+      avatarLogicRoomData.variableFxLogicManager.removeConfig(s | 0);
+      furnitureLogicRoomData.variableFxLogicManager.removeConfig(s | 0);
     }
   }
   addTrackedEventType(e) {

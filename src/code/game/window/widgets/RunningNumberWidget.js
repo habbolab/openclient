@@ -1,9 +1,10 @@
 var RunningNumberWidget = class RunningNumberWidget {
-  constructor(e, t) {
-    this._widgetWindow = e;
-    this._windowManager = t;
-    let r = this._windowManager?.assets.getAssetByName("running_number_xml")?.content;
-    this._widgetRoot = r != null && this._windowManager != null ? this._windowManager.buildFromXML(r) : null;
+  constructor(widgetWindow, windowManager) {
+    this._widgetWindow = widgetWindow;
+    this._windowManager = windowManager;
+    let content = this._windowManager?.assets.getAssetByName("running_number_xml")?.content;
+    this._widgetRoot =
+      content != null && this._windowManager != null ? this._windowManager.buildFromXML(content) : null;
     this._windowManager?.registerUpdateReceiver(this, this._updateFrequency);
     this._widgetWindow?.setParamFlag(WindowParam.WINDOW_PARAM_RESIZE_TO_ACCOMMODATE_CHILDREN);
     if (this._widgetWindow != null) {
@@ -97,26 +98,26 @@ var RunningNumberWidget = class RunningNumberWidget {
   get digits() {
     return this._digits;
   }
-  set digits(e) {
-    this._digits = e;
+  set digits(digits) {
+    this._digits = digits;
   }
   get colorStyle() {
     return this._colorStyle;
   }
-  set colorStyle(e) {
-    this._colorStyle = e;
+  set colorStyle(colorStyle) {
+    this._colorStyle = colorStyle;
   }
   get updateFrequency() {
     return this._updateFrequency;
   }
-  set updateFrequency(e) {
-    this._updateFrequency = e;
+  set updateFrequency(updateFrequency) {
+    this._updateFrequency = updateFrequency;
   }
   get number() {
     return this._newNumber;
   }
-  set number(e) {
-    this._newNumber = e;
+  set number(newNumber) {
+    this._newNumber = newNumber;
   }
   set initialNumber(e) {
     this._displayedNumber = e;
@@ -126,10 +127,10 @@ var RunningNumberWidget = class RunningNumberWidget {
   set fieldValue(e) {
     let t = String(Math.trunc(e));
     for (; t.length < this._digits;) t = `0${t}`;
-    let r = this._widgetRoot?.findChildByName("number_field");
-    if (r != null) {
-      r.text = t;
-      r.invalidate();
+    let childByName = this._widgetRoot?.findChildByName("number_field");
+    if (childByName != null) {
+      childByName.text = t;
+      childByName.invalidate();
     }
   }
 };

@@ -2,8 +2,8 @@ var PurchaseOKMessageEvent = class extends CoreMessageEvent {
   static {
     __name(this, "PurchaseOKMessageEvent");
   }
-  constructor(e) {
-    super(e, PurchaseOKMessageParser);
+  constructor(callback) {
+    super(callback, PurchaseOKMessageParser);
   }
   getParser() {
     return this._parser;

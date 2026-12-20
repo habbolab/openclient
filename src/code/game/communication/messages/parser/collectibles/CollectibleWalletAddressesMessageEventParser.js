@@ -15,14 +15,14 @@ var CollectibleWalletAddressesMessageEventParser = class {
     this._walletAddresses = [];
     return true;
   }
-  parse(e) {
-    this._stardustWalletAddress = e.readString();
+  parse(wrapper) {
+    this._stardustWalletAddress = wrapper.readString();
     this._walletAddresses = [];
     if (this._stardustWalletAddress !== "") {
       this._walletAddresses.push(this._stardustWalletAddress);
     }
-    let t = e.readInteger();
-    for (let r = 0; r < t; r++) this._walletAddresses.push(e.readString());
+    let count = wrapper.readInteger();
+    for (let i = 0; i < count; i++) this._walletAddresses.push(wrapper.readString());
     return true;
   }
 };

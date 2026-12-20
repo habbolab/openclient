@@ -5,8 +5,8 @@ var GroupCreatedWindowCtrl = class {
   _manager;
   _window = null;
   _groupId = 0;
-  constructor(e) {
-    this._manager = e;
+  constructor(manager) {
+    this._manager = manager;
   }
   dispose() {
     this._manager = null;
@@ -16,8 +16,8 @@ var GroupCreatedWindowCtrl = class {
   get disposed() {
     return this._manager == null;
   }
-  show(e) {
-    this._groupId = e;
+  show(groupId) {
+    this._groupId = groupId;
     this.prepareWindow();
     this._window.visible = true;
     this._window.activate();

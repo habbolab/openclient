@@ -13,11 +13,11 @@ var LimitedOfferAppearingNextMessageParser = class {
     this.productType = "";
     return true;
   }
-  parse(e) {
-    this.appearsInSeconds = e.readInteger();
-    this.pageId = e.readInteger();
-    this.offerId = e.readInteger();
-    this.productType = e.readString();
+  parse(wrapper) {
+    this.appearsInSeconds = wrapper.readInteger();
+    this.pageId = wrapper.readInteger();
+    this.offerId = wrapper.readInteger();
+    this.productType = wrapper.readString();
     return true;
   }
 };

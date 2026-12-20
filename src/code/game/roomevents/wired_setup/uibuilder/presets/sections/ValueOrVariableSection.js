@@ -31,16 +31,16 @@ var ValueOrVariableSection = class ValueOrVariableSection extends AbstractSectio
   _applyingState = false;
   _variableOnlyOrEmpty = false;
   _variableFilter = null;
-  setupPreset(e, t, r, a, s, o = false, d = -1, c = null) {
+  setupPreset(e, t, r, a, s, referenceOnTargetSupported = false, d = -1, variableFilter = null) {
     d |= 0;
-    o = !!o;
+    referenceOnTargetSupported = !!referenceOnTargetSupported;
     this._claimedSourceId = e | 0;
-    this._referenceOnTargetSupported = o;
+    this._referenceOnTargetSupported = referenceOnTargetSupported;
     this._r3423639e7008b1 = t == null ? [] : t.concat();
     this._rc33f587ba8d9ef = this._r3423639e7008b1.concat();
     this._min = a | 0;
     this._max = s | 0;
-    this._variableFilter = c;
+    this._variableFilter = variableFilter;
     this._input = this._presetManager.createValueOrVariableInput(this.onVariableIconClicked, d === 0 ? -1 : d);
     this._popup = this._presetManager.createValueOrVariablePopup(
       this._input.anchorWindow,
@@ -48,7 +48,7 @@ var ValueOrVariableSection = class ValueOrVariableSection extends AbstractSectio
       this.onPopupVariableChanged,
       this.onPopupSourceTypeChanged,
       this.l("variables.reference_value.target"),
-      o,
+      referenceOnTargetSupported,
       this.onReferenceVariableOnTargetChanged,
     );
     this._input.addTextChangeListener(this.onInputTextChanged);
@@ -72,18 +72,26 @@ var ValueOrVariableSection = class ValueOrVariableSection extends AbstractSectio
   get staticWidth() {
     return this._section == null ? this._input.staticWidth : super.staticWidth;
   }
-  init(e, t, r, a, s, o = ValueOrVariableSection.NO_PRIMARY_TARGET, d = false) {
+  init(
+    unknownHabboCommunicationMessagesIncomingUserdefinedroomeventsWiredcontextParams1,
+    t,
+    r,
+    a,
+    s,
+    o = ValueOrVariableSection.NO_PRIMARY_TARGET,
+    referenceOnTargetSelected = false,
+  ) {
     r |= 0;
     a |= 0;
     s |= 0;
     o |= 0;
-    d = !!d;
+    referenceOnTargetSelected = !!referenceOnTargetSelected;
     this._applyingState = true;
     try {
       this._variableTarget = r | 0;
       this._independentTarget = r | 0;
       this._primaryTarget = o | 0;
-      this._referenceOnTargetSelected = d;
+      this._referenceOnTargetSelected = referenceOnTargetSelected;
       this._referenceVariableOnTarget = false;
       this._option =
         a === ValueOrVariableSection.OPTION_VARIABLE
@@ -93,7 +101,7 @@ var ValueOrVariableSection = class ValueOrVariableSection extends AbstractSectio
       this._valid = true;
       this._ambiguous = false;
       this.reinitializeTargetOptions(r);
-      this._popup.init(e, t, r);
+      this._popup.init(unknownHabboCommunicationMessagesIncomingUserdefinedroomeventsWiredcontextParams1, t, r);
       this._selectedVariable = this._popup.selected;
       this._valid =
         this._option === ValueOrVariableSection.OPTION_LITERAL ||
@@ -123,22 +131,22 @@ var ValueOrVariableSection = class ValueOrVariableSection extends AbstractSectio
     }
     this.refreshClaimedSourceVisibility();
   }
-  set target(e) {
-    e |= 0;
+  set target(independentTarget) {
+    independentTarget |= 0;
     if (this._referenceVariableOnTarget) {
       this.applyVariableTarget(this._primaryTarget, true);
       this.refreshClaimedSourceVisibility();
       return;
     }
-    if (this._variableTarget === e) {
-      this._popup.syncTarget(e);
+    if (this._variableTarget === independentTarget) {
+      this._popup.syncTarget(independentTarget);
       this.refreshClaimedSourceVisibility();
       return;
     }
     this._applyingState = true;
     try {
-      this._independentTarget = e;
-      this.applyVariableTarget(e, false);
+      this._independentTarget = independentTarget;
+      this.applyVariableTarget(independentTarget, false);
     } finally {
       this._applyingState = false;
     }
@@ -148,13 +156,13 @@ var ValueOrVariableSection = class ValueOrVariableSection extends AbstractSectio
   get target() {
     return this._variableTarget;
   }
-  set primaryTarget(e) {
-    e |= 0;
-    if (this._primaryTarget === e) {
+  set primaryTarget(primaryTarget) {
+    primaryTarget |= 0;
+    if (this._primaryTarget === primaryTarget) {
       this.updateReferenceVariableOnTargetState();
       return;
     }
-    this._primaryTarget = e;
+    this._primaryTarget = primaryTarget;
     this.updateReferenceVariableOnTargetState();
   }
   get referenceVariableOnTarget() {
@@ -198,12 +206,12 @@ var ValueOrVariableSection = class ValueOrVariableSection extends AbstractSectio
   get claimedSourceId() {
     return this._claimedSourceId;
   }
-  attachInputSourceControl(e, t) {
-    this._popup.attachInputSource(e, t);
+  attachInputSourceControl(e, inputSourceControlPreset) {
+    this._popup.attachInputSource(e, inputSourceControlPreset);
     this.refreshClaimedSourceVisibility();
   }
-  syncClaimedSourceType(e) {
-    this.target = e;
+  syncClaimedSourceType(target) {
+    this.target = target;
   }
   refreshClaimedSourceVisibility() {
     this._popup.refreshSourceVisibility();
@@ -277,9 +285,9 @@ var ValueOrVariableSection = class ValueOrVariableSection extends AbstractSectio
     this.updateInvalidState();
     this.refreshClaimedSourceVisibility();
   }, "onInputTextChanged");
-  onPopupVariableChanged = __name((e, t) => {
+  onPopupVariableChanged = __name((selectedVariable, t) => {
     if (!this._applyingState) {
-      this._selectedVariable = e;
+      this._selectedVariable = selectedVariable;
       if (t) {
         this._option = ValueOrVariableSection.OPTION_VARIABLE;
       }
@@ -295,34 +303,38 @@ var ValueOrVariableSection = class ValueOrVariableSection extends AbstractSectio
       this.refreshClaimedSourceVisibility();
     }
   }, "onPopupVariableChanged");
-  onPopupSourceTypeChanged = __name((e) => {
-    this.sourceType = e;
+  onPopupSourceTypeChanged = __name((sourceType) => {
+    this.sourceType = sourceType;
   }, "onPopupSourceTypeChanged");
-  onReferenceVariableOnTargetChanged = __name((e) => {
+  onReferenceVariableOnTargetChanged = __name((referenceOnTargetSelected) => {
     if (!this._applyingState) {
-      this._referenceOnTargetSelected = e;
-      this.onPopupVariableChanged(this._popup.selected, e);
+      this._referenceOnTargetSelected = referenceOnTargetSelected;
+      this.onPopupVariableChanged(this._popup.selected, referenceOnTargetSelected);
     }
   }, "onReferenceVariableOnTargetChanged");
   updateReferenceVariableOnTargetState(e = true) {
     if (!this._referenceOnTargetSupported) return;
-    let t = this._referenceVariableOnTarget;
-    let r = this._variableTarget;
+    let referenceVariableOnTarget = this._referenceVariableOnTarget;
+    let variableTarget = this._variableTarget;
     let a = this.isPrimaryTargetEligible && this._variableTarget === this._primaryTarget;
     let s = this._option === ValueOrVariableSection.OPTION_VARIABLE && this._referenceOnTargetSelected && a;
     if (s) {
-      if (!t) {
+      if (!referenceVariableOnTarget) {
         this._independentTarget = this._variableTarget;
       }
       this.applyVariableTarget(this._primaryTarget, true);
     } else {
-      if (t) {
+      if (referenceVariableOnTarget) {
         this.applyVariableTarget(this._independentTarget, true);
       }
     }
     this._referenceVariableOnTarget = s;
     this._popup.updateReferenceVariableOnTargetState(this._referenceOnTargetSelected, a, s);
-    if (e && !this._applyingState && (t !== s || (s && r !== this._variableTarget))) {
+    if (
+      e &&
+      !this._applyingState &&
+      (referenceVariableOnTarget !== s || (s && variableTarget !== this._variableTarget))
+    ) {
       this._roomEvents.wiredCtrl.updateSourceContainer(WiredInputSourcePicker.MERGED_SOURCE, this._claimedSourceId);
     }
   }
@@ -332,19 +344,19 @@ var ValueOrVariableSection = class ValueOrVariableSection extends AbstractSectio
       this._primaryTarget === WiredInputSourcePicker.USER_SOURCE
     );
   }
-  applyVariableTarget(e, t) {
-    return this._variableTarget === e
-      ? (this._popup.syncTarget(e), false)
-      : ((this._variableTarget = e),
+  applyVariableTarget(variableTarget, t) {
+    return this._variableTarget === variableTarget
+      ? (this._popup.syncTarget(variableTarget), false)
+      : ((this._variableTarget = variableTarget),
         t
-          ? this._rc33f587ba8d9ef.includes(e)
-            ? this._popup.syncTarget(e)
-            : this.reinitializeTargetsPreservingIndependentTarget(e)
-          : this._legacyTarget !== ValueOrVariableSection.NO_LEGACY_TARGET && e !== this._legacyTarget
+          ? this._rc33f587ba8d9ef.includes(variableTarget)
+            ? this._popup.syncTarget(variableTarget)
+            : this.reinitializeTargetsPreservingIndependentTarget(variableTarget)
+          : this._legacyTarget !== ValueOrVariableSection.NO_LEGACY_TARGET && variableTarget !== this._legacyTarget
             ? ((this._legacyTarget = ValueOrVariableSection.NO_LEGACY_TARGET),
               (this._rc33f587ba8d9ef = this._r3423639e7008b1.concat()),
-              this._popup.reinitTargets(this._rc33f587ba8d9ef, e))
-            : this._popup.syncTarget(e),
+              this._popup.reinitTargets(this._rc33f587ba8d9ef, variableTarget))
+            : this._popup.syncTarget(variableTarget),
         (this._selectedVariable = this._popup.selected),
         this._option === ValueOrVariableSection.OPTION_VARIABLE &&
           (this._input.setTextSilently(this._selectedVariable?.variableName ?? ""),
@@ -354,7 +366,7 @@ var ValueOrVariableSection = class ValueOrVariableSection extends AbstractSectio
         this.updateInvalidState(),
         true);
   }
-  reinitializeTargetsPreservingIndependentTarget(e) {
+  reinitializeTargetsPreservingIndependentTarget(legacyTarget) {
     let t = ValueOrVariableSection;
     this._rc33f587ba8d9ef = this._r3423639e7008b1.concat();
     this._legacyTarget = t.NO_LEGACY_TARGET;
@@ -362,22 +374,22 @@ var ValueOrVariableSection = class ValueOrVariableSection extends AbstractSectio
       this._rc33f587ba8d9ef.push(this._independentTarget);
       this._legacyTarget = this._independentTarget;
     }
-    if (!this._rc33f587ba8d9ef.includes(e)) {
-      this._rc33f587ba8d9ef.push(e);
+    if (!this._rc33f587ba8d9ef.includes(legacyTarget)) {
+      this._rc33f587ba8d9ef.push(legacyTarget);
       if (this._legacyTarget === t.NO_LEGACY_TARGET) {
-        this._legacyTarget = e;
+        this._legacyTarget = legacyTarget;
       }
     }
-    this._popup.reinitTargets(this._rc33f587ba8d9ef, e);
+    this._popup.reinitTargets(this._rc33f587ba8d9ef, legacyTarget);
   }
-  reinitializeTargetOptions(e) {
+  reinitializeTargetOptions(legacyTarget) {
     this._rc33f587ba8d9ef = this._r3423639e7008b1.concat();
     this._legacyTarget = ValueOrVariableSection.NO_LEGACY_TARGET;
-    if (!this._rc33f587ba8d9ef.includes(e)) {
-      this._rc33f587ba8d9ef.push(e);
-      this._legacyTarget = e;
+    if (!this._rc33f587ba8d9ef.includes(legacyTarget)) {
+      this._rc33f587ba8d9ef.push(legacyTarget);
+      this._legacyTarget = legacyTarget;
     }
-    this._popup.reinitTargets(this._rc33f587ba8d9ef, e);
+    this._popup.reinitTargets(this._rc33f587ba8d9ef, legacyTarget);
   }
   updateTargetIndicator() {
     this._input.setTargetIndicator(

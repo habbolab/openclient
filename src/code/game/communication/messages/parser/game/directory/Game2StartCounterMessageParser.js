@@ -6,8 +6,8 @@ var Game2StartCounterMessageParser = class {
   flush() {
     return false;
   }
-  parse(e) {
-    this._countDownLength = e.readInteger();
+  parse(wrapper) {
+    this._countDownLength = wrapper.readInteger();
     return true;
   }
   get countDownLength() {

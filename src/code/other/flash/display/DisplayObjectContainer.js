@@ -8,16 +8,16 @@ var DisplayObjectContainer = class extends DisplayObject {
   get mouseChildren() {
     return this._mouseChildren;
   }
-  set mouseChildren(e) {
-    this._mouseChildren = e;
-    this.getPixiContainer().interactiveChildren = e;
+  set mouseChildren(mouseChildren) {
+    this._mouseChildren = mouseChildren;
+    this.getPixiContainer().interactiveChildren = mouseChildren;
     this.updateEventMode();
   }
   get mouseEnabled() {
     return this._mouseEnabled;
   }
-  set mouseEnabled(e) {
-    this._mouseEnabled = e;
+  set mouseEnabled(mouseEnabled) {
+    this._mouseEnabled = mouseEnabled;
     this.updateEventMode();
   }
   resolveEventMode() {
@@ -49,9 +49,9 @@ var DisplayObjectContainer = class extends DisplayObject {
     }
     let a = Math.max(0, Math.min(t, this.children.length));
     let s = a + this.getGraphicsChildCount();
-    let o = this.getContentContainer();
+    let contentContainer = this.getContentContainer();
     this.children.splice(a, 0, e);
-    o.addChildAt(e.getPixiContainer(), s);
+    contentContainer.addChildAt(e.getPixiContainer(), s);
     e.parent = this;
     assignStage(e, this.resolveStage(), this._selfReparentDepth > 0);
     if (r) {
@@ -74,9 +74,9 @@ var DisplayObjectContainer = class extends DisplayObject {
     return this.getChildIndex(e) >= 0;
   }
   removeChild(e) {
-    let t = this.children.indexOf(e);
-    if (t < 0) throw new Error("Provided display object is not a child of this container");
-    return this.removeChildAt(t);
+    let index = this.children.indexOf(e);
+    if (index < 0) throw new Error("Provided display object is not a child of this container");
+    return this.removeChildAt(index);
   }
   removeChildAt(e) {
     let t = this.getChildAt(e);
@@ -87,21 +87,21 @@ var DisplayObjectContainer = class extends DisplayObject {
     return t;
   }
   setChildIndex(e, t) {
-    let r = this.getChildIndex(e);
-    if (r < 0) throw new Error("Provided display object is not a child of this container");
+    let childIndex = this.getChildIndex(e);
+    if (childIndex < 0) throw new Error("Provided display object is not a child of this container");
     let a = Math.max(0, Math.min(t, this.children.length - 1));
     let s = a + this.getGraphicsChildCount();
-    let o = this.getContentContainer();
-    this.children.splice(r, 1);
+    let contentContainer = this.getContentContainer();
+    this.children.splice(childIndex, 1);
     this.children.splice(a, 0, e);
-    o.setChildIndex(e.getPixiContainer(), s);
+    contentContainer.setChildIndex(e.getPixiContainer(), s);
   }
   swapChildren(e, t) {
-    let r = this.getChildIndex(e);
-    let a = this.getChildIndex(t);
-    if (r < 0 || a < 0) throw new Error("Provided display object is not a child of this container");
-    this.children[r] = t;
-    this.children[a] = e;
+    let childIndex = this.getChildIndex(e);
+    let childIndex2 = this.getChildIndex(t);
+    if (childIndex < 0 || childIndex2 < 0) throw new Error("Provided display object is not a child of this container");
+    this.children[childIndex] = t;
+    this.children[childIndex2] = e;
     this.getContentContainer().swapChildren(e.getPixiContainer(), t.getPixiContainer());
   }
   swapChildrenAt(e, t) {

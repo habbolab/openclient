@@ -1,39 +1,39 @@
 function buildObjectLogicXml(i) {
   if (i.logic == null && (i.logicType == null || i.logicType === "")) return null;
   let e = [];
-  let t = i.logic;
-  if (t?.model != null) {
-    e.push(buildLogicModelXml(t.model));
+  let logic = i.logic;
+  if (logic?.model != null) {
+    e.push(buildLogicModelXml(logic.model));
   }
-  if (t?.maskType != null && t.maskType !== "") {
-    e.push(`   <mask type="${escapeXmlAttribute(t.maskType)}" />`);
+  if (logic?.maskType != null && logic.maskType !== "") {
+    e.push(`   <mask type="${escapeXmlAttribute(logic.maskType)}" />`);
   }
-  if (t?.credits != null && t.credits !== "") {
-    e.push(`   <credits value="${escapeXmlAttribute(t.credits)}" />`);
+  if (logic?.credits != null && logic.credits !== "") {
+    e.push(`   <credits value="${escapeXmlAttribute(logic.credits)}" />`);
   }
-  let r = buildLogicSoundXml(t?.soundSample);
+  let r = buildLogicSoundXml(logic?.soundSample);
   if (r != null) {
     e.push(r);
   }
-  if (t?.action != null && (t.action.link != null || t.action.startState != null)) {
+  if (logic?.action != null && (logic.action.link != null || logic.action.startState != null)) {
     let c = [];
-    if (t.action.link != null && t.action.link !== "") {
-      c.push(`link="${escapeXmlAttribute(t.action.link)}"`);
+    if (logic.action.link != null && logic.action.link !== "") {
+      c.push(`link="${escapeXmlAttribute(logic.action.link)}"`);
     }
-    if (t.action.startState != null) {
-      c.push(`startState="${t.action.startState}"`);
+    if (logic.action.startState != null) {
+      c.push(`startState="${logic.action.startState}"`);
     }
     e.push(`   <action ${c.join(" ")} />`);
   }
-  let a = buildPlanetSystemXml(t?.planetSystems);
+  let a = buildPlanetSystemXml(logic?.planetSystems);
   if (a != null) {
     e.push(a);
   }
-  let s = buildParticleSystemsXml(t?.particleSystems);
+  let s = buildParticleSystemsXml(logic?.particleSystems);
   if (s != null) {
     e.push(s);
   }
-  let o = buildCustomVarsXml(t?.customVars);
+  let o = buildCustomVarsXml(logic?.customVars);
   if (o != null) {
     e.push(o);
   }

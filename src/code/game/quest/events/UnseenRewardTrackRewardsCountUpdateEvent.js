@@ -5,10 +5,10 @@ var UnseenRewardTrackRewardsCountUpdateEvent = class UnseenRewardTrackRewardsCou
   static TYPE = "qe_urtrcue";
   _count;
   _trackCounts;
-  constructor(e, t, r = false, a = false) {
+  constructor(e, trackCounts, r = false, a = false) {
     super(UnseenRewardTrackRewardsCountUpdateEvent.TYPE, r, a);
     this._count = e | 0;
-    this._trackCounts = t;
+    this._trackCounts = trackCounts;
   }
   get count() {
     return this._count;

@@ -3,10 +3,10 @@ var FurniListRemoveMultipleParser = class {
     __name(this, "FurniListRemoveMultipleParser");
   }
   _stripIds = null;
-  parse(e) {
+  parse(wrapper) {
     this._stripIds = [];
-    let t = e.readInteger();
-    for (let r = 0; r < t; r++) this._stripIds.push(e.readInteger());
+    let count = wrapper.readInteger();
+    for (let i = 0; i < count; i++) this._stripIds.push(wrapper.readInteger());
     return true;
   }
   flush() {

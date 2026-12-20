@@ -2,8 +2,8 @@ var VariableFxConfigsRemovedMessageEvent = class extends CoreMessageEvent {
   static {
     __name(this, "VariableFxConfigsRemovedMessageEvent");
   }
-  constructor(e) {
-    super(e, VariableFxConfigsRemovedMessageParser);
+  constructor(callback) {
+    super(callback, VariableFxConfigsRemovedMessageParser);
   }
   getParser() {
     return this._parser;

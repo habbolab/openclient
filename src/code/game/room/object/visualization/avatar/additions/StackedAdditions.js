@@ -1,7 +1,7 @@
 var StackedAdditions = class StackedAdditions {
-  constructor(e, t) {
+  constructor(e, avatar) {
     this._id = e;
-    this._avatar = t;
+    this._avatar = avatar;
   }
   static {
     __name(this, "StackedAdditions");
@@ -29,10 +29,10 @@ var StackedAdditions = class StackedAdditions {
   get stack() {
     return this._stack;
   }
-  setHabbicon(e) {
+  setHabbicon(habbicon) {
     this.clearHabbicon();
-    this._habbicon = e;
-    this.addStackedAddition(e, StackedAdditions.LAYER_HABBICON);
+    this._habbicon = habbicon;
+    this.addStackedAddition(habbicon, StackedAdditions.LAYER_HABBICON);
   }
   clearHabbicon() {
     if (this._habbicon != null) {
@@ -40,8 +40,8 @@ var StackedAdditions = class StackedAdditions {
       this._habbicon = null;
     }
   }
-  addStackedAddition(e, t, r = 0, a = 0, s = "") {
-    this._stack.add(e, t, r, a, s);
+  addStackedAddition(stackedAvatarAddition, t, r = 0, a = 0, s = "") {
+    this._stack.add(stackedAvatarAddition, t, r, a, s);
   }
   removeStackedAddition(e) {
     if (this._habbicon?.id === e) {
@@ -60,12 +60,12 @@ var StackedAdditions = class StackedAdditions {
   getVariableFxAdditions() {
     return this._stack.getAdditions().filter((e) => e instanceof VariableFxStackAddition);
   }
-  update(e, t) {
-    this._scale = t;
-    this._stack.update(e, t, this.resolveStackBottomY());
+  update(roomObjectSprite, scale) {
+    this._scale = scale;
+    this._stack.update(roomObjectSprite, scale, this.resolveStackBottomY());
   }
-  animate(e) {
-    let t = this._stack.animate(e, this.resolveStackBottomY());
+  animate(roomObjectSprite) {
+    let t = this._stack.animate(roomObjectSprite, this.resolveStackBottomY());
     if (this._habbicon != null && this._stack.get(this._habbicon.id) == null) {
       this._habbicon = null;
     }

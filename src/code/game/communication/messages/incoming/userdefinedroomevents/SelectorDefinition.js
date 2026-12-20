@@ -2,18 +2,18 @@ var SelectorDefinition = class extends Triggerable {
   static {
     __name(this, "SelectorDefinition");
   }
-  constructor(e) {
-    super(e);
+  constructor(wrapper) {
+    super(wrapper);
   }
-  readDefinitionSpecifics(e) {
-    this._isFilter = e.readBoolean();
-    this._isInvert = e.readBoolean();
+  readDefinitionSpecifics(wrapper) {
+    this._isFilter = wrapper.readBoolean();
+    this._isInvert = wrapper.readBoolean();
   }
-  set isFilter(e) {
-    this._isFilter = e;
+  set isFilter(isFilter) {
+    this._isFilter = isFilter;
   }
-  set isInvert(e) {
-    this._isInvert = e;
+  set isInvert(isInvert) {
+    this._isInvert = isInvert;
   }
   get isFilter() {
     return this._isFilter;

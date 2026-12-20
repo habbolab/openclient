@@ -1,7 +1,7 @@
 var RoomObjectAvatarHabbiconUpdateMessage = class extends RoomObjectUpdateStateMessage {
-  constructor(t) {
+  constructor(habbiconId) {
     super();
-    this._habbiconId = t;
+    this._habbiconId = habbiconId;
   }
   static {
     __name(this, "RoomObjectAvatarHabbiconUpdateMessage");

@@ -4,11 +4,11 @@ var RarityCategoryData = class {
   }
   _chance;
   _breeds;
-  constructor(e) {
-    this._chance = e.readInteger();
+  constructor(wrapper) {
+    this._chance = wrapper.readInteger();
     this._breeds = [];
-    let t = e.readInteger();
-    for (let r = 0; r < t; r++) this._breeds.push(e.readInteger());
+    let count = wrapper.readInteger();
+    for (let i = 0; i < count; i++) this._breeds.push(wrapper.readInteger());
   }
   dispose() {
     this._chance = -1;

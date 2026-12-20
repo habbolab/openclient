@@ -18,35 +18,35 @@ var NumberInputPreset = class NumberInputPreset extends WiredUIPreset {
   constructor(e, t, r) {
     super(e, t, r);
   }
-  setupPreset(e) {
+  setupPreset(param) {
     this._anchorWindow = this._presetWiredStyle.createTextInputView();
     this._anchorWindow.enableLookupCache();
     this._textField = this._anchorWindow.findChildByName("field");
-    this._param = e;
+    this._param = param;
     this._fieldMargin = this._anchorWindow.width - this._textField.width;
-    if (e.width >= 0) {
-      this._anchorWindow.width = e.width + this._fieldMargin;
+    if (param.width >= 0) {
+      this._anchorWindow.width = param.width + this._fieldMargin;
     }
-    this.setValidation(e.min, e.max, e.precision, e.endsWithFive);
-    if (e.tooltip != null) {
-      this._textField.toolTipCaption = e.tooltip;
+    this.setValidation(param.min, param.max, param.precision, param.endsWithFive);
+    if (param.tooltip != null) {
+      this._textField.toolTipCaption = param.tooltip;
     }
     this.captureOriginalInputState();
-    this.setValue(e.initialValue);
+    this.setValue(param.initialValue);
     this._textField.addEventListener(WindowEvent.WINDOW_EVENT_CHANGE, this.onTextChange);
   }
-  set onValueChange(e) {
-    this._onValueChange = e;
+  set onValueChange(onValueChange) {
+    this._onValueChange = onValueChange;
   }
-  setValidation(e, t, r, a) {
+  setValidation(e, t, precision, a) {
     e |= 0;
     t |= 0;
-    r |= 0;
+    precision |= 0;
     this._endsWithFive = !!a;
     this._min = (a ? e * 5 : e) | 0;
     this._max = (a ? t * 5 : t) | 0;
-    this._precision = r;
-    this._textField.restrict = `0123456789${e < 0 ? "\\-" : ""}${r > 0 ? ",." : ""}${this._param.nonDecimalNotations ? "xba-fA-F" : ""}`;
+    this._precision = precision;
+    this._textField.restrict = `0123456789${e < 0 ? "\\-" : ""}${precision > 0 ? ",." : ""}${this._param.nonDecimalNotations ? "xba-fA-F" : ""}`;
   }
   displayValue(e) {
     let t = e.toString();
@@ -61,13 +61,13 @@ var NumberInputPreset = class NumberInputPreset extends WiredUIPreset {
         t = t.substring(0, t.length - 1);
       }
     }
-    if (this._precision < 0) for (let r = 0; r > this._precision; r -= 1) t += "0";
+    if (this._precision < 0) for (let i = 0; i > this._precision; i -= 1) t += "0";
     return t;
   }
-  setValue(e) {
+  setValue(validValue) {
     this._ignoreListeners = true;
-    this._validValue = e;
-    this._latestValidValueStr = this.displayValue(this._endsWithFive ? e * 5 : e);
+    this._validValue = validValue;
+    this._latestValidValueStr = this.displayValue(this._endsWithFive ? validValue * 5 : validValue);
     this._textField.text = this._latestValidValueStr;
     this.updateInvalidState(null);
     this._ignoreListeners = false;
@@ -113,12 +113,12 @@ var NumberInputPreset = class NumberInputPreset extends WiredUIPreset {
         r = r.substring(0, r.length - 1);
       }
       if (!/^-?([0-9]*[.])?[0-9]+$/.test(r)) return NaN;
-      for (let s = 0; s < this._precision; s += 1) {
-        let o = r.indexOf(".");
-        if (o === -1) {
+      for (let i = 0; i < this._precision; i += 1) {
+        let index = r.indexOf(".");
+        if (index === -1) {
           r += "0";
         } else {
-          r = NumberInputPreset.swapChars(r, o, o + 1);
+          r = NumberInputPreset.swapChars(r, index, index + 1);
           if (r.endsWith(".")) {
             r = r.substring(0, r.length - 1);
           }
@@ -137,9 +137,9 @@ var NumberInputPreset = class NumberInputPreset extends WiredUIPreset {
   static isValidInt(e) {
     return /^-?\d+$/.test(e);
   }
-  setValidValueAndNotify(e) {
-    this._validValue = e;
-    this._onValueChange?.(e);
+  setValidValueAndNotify(validValue) {
+    this._validValue = validValue;
+    this._onValueChange?.(validValue);
   }
   captureOriginalInputState() {
     this._originalBorderColor = this._anchorWindow.color;

@@ -30,21 +30,21 @@ var initRenderGroup = __esm(() => {
       this.isCachedAsTexture = false;
       this._matrixDirty = 7;
     }
-    init(e) {
-      this.root = e;
-      if (e._onRender) {
-        this.addOnRender(e);
+    init(root) {
+      this.root = root;
+      if (root._onRender) {
+        this.addOnRender(root);
       }
-      e.didChange = true;
-      let t = e.children;
-      for (let r = 0; r < t.length; r++) {
-        let a = t[r];
+      root.didChange = true;
+      let children = root.children;
+      for (let i = 0; i < children.length; i++) {
+        let a = children[i];
         a._updateFlags = 15;
         this.addChild(a);
       }
     }
-    enableCacheAsTexture(e = {}) {
-      this.textureOptions = e;
+    enableCacheAsTexture(textureOptions = {}) {
+      this.textureOptions = textureOptions;
       this.isCachedAsTexture = true;
       this.textureNeedsUpdate = true;
     }
@@ -57,9 +57,9 @@ var initRenderGroup = __esm(() => {
     }
     updateCacheTexture() {
       this.textureNeedsUpdate = true;
-      let e = this._parentCacheAsTextureRenderGroup;
-      if (e && !e.textureNeedsUpdate) {
-        e.updateCacheTexture();
+      let parentCacheAsTextureRenderGroup = this._parentCacheAsTextureRenderGroup;
+      if (parentCacheAsTextureRenderGroup && !parentCacheAsTextureRenderGroup.textureNeedsUpdate) {
+        parentCacheAsTextureRenderGroup.updateCacheTexture();
       }
     }
     reset() {
@@ -90,9 +90,9 @@ var initRenderGroup = __esm(() => {
       this.renderGroupChildren.push(e);
     }
     _removeRenderGroupChild(e) {
-      let t = this.renderGroupChildren.indexOf(e);
-      if (t > -1) {
-        this.renderGroupChildren.splice(t, 1);
+      let index = this.renderGroupChildren.indexOf(e);
+      if (index > -1) {
+        this.renderGroupChildren.splice(index, 1);
       }
       e.renderGroupParent = null;
     }
@@ -114,8 +114,8 @@ var initRenderGroup = __esm(() => {
       if (e._onRender) {
         this.addOnRender(e);
       }
-      let t = e.children;
-      for (let r = 0; r < t.length; r++) this.addChild(t[r]);
+      let children = e.children;
+      for (let i = 0; i < children.length; i++) this.addChild(children[i]);
     }
     removeChild(e) {
       this.structureDidChange = true;
@@ -129,18 +129,18 @@ var initRenderGroup = __esm(() => {
         this._removeRenderGroupChild(e.renderGroup);
         return;
       }
-      let t = e.children;
-      for (let r = 0; r < t.length; r++) this.removeChild(t[r]);
+      let children = e.children;
+      for (let i = 0; i < children.length; i++) this.removeChild(children[i]);
     }
     removeChildren(e) {
-      for (let t = 0; t < e.length; t++) this.removeChild(e[t]);
+      for (let i = 0; i < e.length; i++) this.removeChild(e[i]);
     }
-    onChildUpdate(e) {
-      let t = this.childrenToUpdate[e.relativeRenderGroupDepth];
+    onChildUpdate(event) {
+      let t = this.childrenToUpdate[event.relativeRenderGroupDepth];
       if (!t) {
-        t = this.childrenToUpdate[e.relativeRenderGroupDepth] = { index: 0, list: [] };
+        t = this.childrenToUpdate[event.relativeRenderGroupDepth] = { index: 0, list: [] };
       }
-      t.list[t.index++] = e;
+      t.list[t.index++] = event;
     }
     updateRenderable(e) {
       if (!(e.globalDisplayStatus < 7)) {
@@ -148,25 +148,25 @@ var initRenderGroup = __esm(() => {
         e.didViewUpdate = false;
       }
     }
-    onChildViewUpdate(e) {
-      this.childrenRenderablesToUpdate.list[this.childrenRenderablesToUpdate.index++] = e;
+    onChildViewUpdate(event) {
+      this.childrenRenderablesToUpdate.list[this.childrenRenderablesToUpdate.index++] = event;
     }
     get isRenderable() {
       return this.root.localDisplayStatus === 7 && this.worldAlpha > 0;
     }
-    addOnRender(e) {
-      if (this._onRenderContainers.indexOf(e) === -1) {
-        this._onRenderContainers.push(e);
+    addOnRender(onRenderContainer) {
+      if (this._onRenderContainers.indexOf(onRenderContainer) === -1) {
+        this._onRenderContainers.push(onRenderContainer);
       }
     }
-    removeOnRender(e) {
-      let t = this._onRenderContainers.indexOf(e);
-      if (t !== -1) {
-        this._onRenderContainers.splice(t, 1);
+    removeOnRender(onRenderContainer) {
+      let index = this._onRenderContainers.indexOf(onRenderContainer);
+      if (index !== -1) {
+        this._onRenderContainers.splice(index, 1);
       }
     }
     runOnRender(e) {
-      for (let t = 0; t < this._onRenderContainers.length; t++) this._onRenderContainers[t]._onRender(e);
+      for (let i = 0; i < this._onRenderContainers.length; i++) this._onRenderContainers[i]._onRender(e);
     }
     destroy() {
       this.disableCacheAsTexture();
@@ -180,15 +180,15 @@ var initRenderGroup = __esm(() => {
       this.instructionSet = null;
     }
     getChildren(e = []) {
-      let t = this.root.children;
-      for (let r = 0; r < t.length; r++) this._getChildren(t[r], e);
+      let children = this.root.children;
+      for (let i = 0; i < children.length; i++) this._getChildren(children[i], e);
       return e;
     }
     _getChildren(e, t = []) {
       t.push(e);
       if (e.renderGroup) return t;
-      let r = e.children;
-      for (let a = 0; a < r.length; a++) this._getChildren(r[a], t);
+      let children = e.children;
+      for (let i = 0; i < children.length; i++) this._getChildren(children[i], t);
       return t;
     }
     invalidateMatrices() {
@@ -213,13 +213,16 @@ var initRenderGroup = __esm(() => {
     get inverseParentTextureTransform() {
       if ((this._matrixDirty & 4) === 0) return this._inverseParentTextureTransform;
       this._matrixDirty &= -5;
-      let e = this._parentCacheAsTextureRenderGroup;
-      return e
+      let parentCacheAsTextureRenderGroup = this._parentCacheAsTextureRenderGroup;
+      return parentCacheAsTextureRenderGroup
         ? (this._inverseParentTextureTransform || (this._inverseParentTextureTransform = new Matrix()),
           this._inverseParentTextureTransform
             .copyFrom(this.worldTransform)
-            .prepend(e.inverseWorldTransform)
-            .translate(-e._textureBounds.x, -e._textureBounds.y))
+            .prepend(parentCacheAsTextureRenderGroup.inverseWorldTransform)
+            .translate(
+              -parentCacheAsTextureRenderGroup._textureBounds.x,
+              -parentCacheAsTextureRenderGroup._textureBounds.y,
+            ))
         : this.worldTransform;
     }
     get cacheToLocalTransform() {

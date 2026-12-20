@@ -1,6 +1,6 @@
 var SupersonicProvider = class SupersonicProvider {
-  constructor(e) {
-    this._offerCenter = e;
+  constructor(offerCenter) {
+    this._offerCenter = offerCenter;
     if (this.enabled) {
       ExternalInterface.addCallback(SupersonicProvider.CAMPAIGN_READY_CALLBACK, this.onCampaignsReady);
       ExternalInterface.addCallback(SupersonicProvider.CAMPAIGN_COMPLETED_CALLBACK, this.onCampaignCompleted);

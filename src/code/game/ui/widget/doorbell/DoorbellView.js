@@ -5,8 +5,8 @@ var DoorbellView = class {
   _doorbell;
   _frame = null;
   _list = null;
-  constructor(e) {
-    this._doorbell = e;
+  constructor(doorbell) {
+    this._doorbell = doorbell;
   }
   dispose() {
     this._list = null;
@@ -24,20 +24,20 @@ var DoorbellView = class {
     }
     if (this._frame != null && ((this._frame.visible = true), this._list != null && this._doorbell != null)) {
       this._list.destroyListItems();
-      for (let e = 0; e < this._doorbell.users.length; e++)
-        this._list.addListItem(this.createListItem(this._doorbell.users[e], e));
+      for (let i = 0; i < this._doorbell.users.length; i++)
+        this._list.addListItem(this.createListItem(this._doorbell.users[i], i));
     }
   }
   get mainWindow() {
     return this._frame;
   }
   createListItem(e, t) {
-    let r = this._doorbell?.assets?.getAssetByName("doorbell_list_entry");
-    let a = this._doorbell?.windowManager?.buildFromXML(r?.content);
+    let assetByName = this._doorbell?.assets?.getAssetByName("doorbell_list_entry");
+    let a = this._doorbell?.windowManager?.buildFromXML(assetByName?.content);
     if (a == null) throw new Error("Failed to construct window from XML!");
-    let s = a.findChildByName("user_name");
-    if (s != null) {
-      s.caption = e;
+    let childByName = a.findChildByName("user_name");
+    if (childByName != null) {
+      childByName.caption = e;
     }
     a.name = e;
     if (t % 2 === 0) {
@@ -56,27 +56,27 @@ var DoorbellView = class {
   }
   createMainWindow() {
     if (this._frame != null) return;
-    let e = this._doorbell?.assets?.getAssetByName("doorbell");
-    this._frame = this._doorbell?.windowManager?.buildFromXML(e?.content);
+    let assetByName = this._doorbell?.assets?.getAssetByName("doorbell");
+    this._frame = this._doorbell?.windowManager?.buildFromXML(assetByName?.content);
     if (this._frame == null) throw new Error("Failed to construct window from XML!");
     this._list = this._frame.findChildByName("user_list");
     this._frame.visible = false;
-    let t = this._frame.findChildByTag("close");
-    t?.addEventListener(WindowMouseEvent.CLICK, this.onClose);
+    let childByTag = this._frame.findChildByTag("close");
+    childByTag?.addEventListener(WindowMouseEvent.CLICK, this.onClose);
   }
   onClose = __name((e) => {
     this._doorbell?.denyAll();
   }, "onClose");
   onButtonClicked = __name((e) => {
-    let t = e.window;
-    if (t == null) return;
-    let r = t.parent?.name ?? "";
-    switch (t.name) {
+    let window = e.window;
+    if (window == null) return;
+    let name = window.parent?.name ?? "";
+    switch (window.name) {
       case "accept":
-        this._doorbell?.accept(r);
+        this._doorbell?.accept(name);
         break;
       case "deny":
-        this._doorbell?.deny(r);
+        this._doorbell?.deny(name);
         break;
     }
   }, "onButtonClicked");

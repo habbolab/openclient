@@ -2,8 +2,8 @@ var MarketplaceCancelAllOffersResultEvent = class extends CoreMessageEvent {
   static {
     __name(this, "MarketplaceCancelAllOffersResultEvent");
   }
-  constructor(e) {
-    super(e, MarketplaceCancelAllOffersResultParser);
+  constructor(callback) {
+    super(callback, MarketplaceCancelAllOffersResultParser);
   }
   getParser() {
     return this._parser;

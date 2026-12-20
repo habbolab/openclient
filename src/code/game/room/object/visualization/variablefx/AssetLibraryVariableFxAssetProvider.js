@@ -1,16 +1,18 @@
 var AssetLibraryVariableFxAssetProvider = class {
-  constructor(e) {
-    this._assets = e;
+  constructor(assets) {
+    this._assets = assets;
   }
   static {
     __name(this, "AssetLibraryVariableFxAssetProvider");
   }
   getBitmapData(e) {
-    let t = this._assets.getAssetByName(e);
-    return t instanceof BitmapDataAsset && t.content instanceof BitmapData ? t.content : null;
+    let assetByName = this._assets.getAssetByName(e);
+    return assetByName instanceof BitmapDataAsset && assetByName.content instanceof BitmapData
+      ? assetByName.content
+      : null;
   }
   getXml(e) {
-    let t = this._assets.getAssetByName(e);
-    return t instanceof XmlAsset && t.content instanceof XML ? t.content : null;
+    let assetByName = this._assets.getAssetByName(e);
+    return assetByName instanceof XmlAsset && assetByName.content instanceof XML ? assetByName.content : null;
   }
 };

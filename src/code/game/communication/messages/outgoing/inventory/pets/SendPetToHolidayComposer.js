@@ -2,8 +2,8 @@ var SendPetToHolidayComposer = class {
   static {
     __name(this, "SendPetToHolidayComposer");
   }
-  constructor(e) {
-    this._petId = e;
+  constructor(petId) {
+    this._petId = petId;
   }
   getMessageArray() {
     return [this._petId];

@@ -1,7 +1,7 @@
 var FurniSamplePlaybackManager = class {
-  constructor(e, t) {
-    this._soundManager = e;
-    this._roomEvents = t;
+  constructor(soundManager, roomEvents) {
+    this._soundManager = soundManager;
+    this._roomEvents = roomEvents;
     this._roomEvents?.addEventListener?.(
       RoomEngineObjectSamplePlaybackEvent.ROOM_OBJECT_INITIALIZED,
       this.onRoomObjectInitializedEvent,
@@ -64,8 +64,8 @@ var FurniSamplePlaybackManager = class {
   get disposed() {
     return this._disposed;
   }
-  updateVolume(e) {
-    this._volume = e;
+  updateVolume(volume) {
+    this._volume = volume;
     for (let t of this._loadedSamples.getValues()) t.volume = this._volume;
   }
   onRoomObjectInitializedEvent = __name((e) => {
@@ -97,15 +97,15 @@ var FurniSamplePlaybackManager = class {
     } else {
       this._sampleIdByObject.add(e, t);
     }
-    let r = this._sampleCache.getValue(t);
-    if (r != null) {
-      this.onSampleLoadComplete(e, t, r);
+    let value = this._sampleCache.getValue(t);
+    if (value != null) {
+      this.onSampleLoadComplete(e, t, value);
       return;
     }
-    let a = this._objectsAwaitingSample.getValue(t);
-    if (a != null) {
-      if (!a.includes(e)) {
-        a.push(e);
+    let value2 = this._objectsAwaitingSample.getValue(t);
+    if (value2 != null) {
+      if (!value2.includes(e)) {
+        value2.push(e);
       }
       return;
     }
@@ -113,19 +113,19 @@ var FurniSamplePlaybackManager = class {
     this.loadSample(t);
   }
   removeSampleForFurni(e) {
-    let t = this._loadedSamples.getValue(e);
+    let value = this._loadedSamples.getValue(e);
     let r = this._sampleIdByObject.remove(e);
-    if (t != null) {
-      this._soundManager?.removeUpdateReceiver(t);
-      t.dispose();
+    if (value != null) {
+      this._soundManager?.removeUpdateReceiver(value);
+      value.dispose();
       this._loadedSamples.remove(e);
     }
     if (r != null) {
-      let a = this._objectsAwaitingSample.getValue(r);
-      if (a != null) {
-        let s = a.indexOf(e);
-        if (s >= 0) {
-          a.splice(s, 1);
+      let value = this._objectsAwaitingSample.getValue(r);
+      if (value != null) {
+        let index = value.indexOf(e);
+        if (index >= 0) {
+          value.splice(index, 1);
         }
       }
       if (!this._sampleIdByObject.hasValue(r)) {
@@ -137,10 +137,10 @@ var FurniSamplePlaybackManager = class {
     }
   }
   playSample(e) {
-    let t = this._loadedSamples.getValue(e);
-    if (t != null) {
-      t.stop();
-      t.play();
+    let value = this._loadedSamples.getValue(e);
+    if (value != null) {
+      value.stop();
+      value.play();
     }
   }
   changeSamplePitch(e, t) {
@@ -151,39 +151,39 @@ var FurniSamplePlaybackManager = class {
     let t = this._soundManager.getProperty("flash.dynamic.download.url");
     t += this._soundManager.getProperty("flash.dynamic.download.samples.template");
     t = t.replace(/%typeid%/, e.toString());
-    let r = new URLRequest(t);
-    let a = new Sound();
-    a.addEventListener(FlashEvent.COMPLETE, this.onSampleLoaded);
-    a.addEventListener(IOErrorEvent.IO_ERROR, this.ioErrorHandler);
-    a.load(r);
-    this._loadingSamples.add(a, e);
+    let urlRequest = new URLRequest(t);
+    let sound = new Sound();
+    sound.addEventListener(FlashEvent.COMPLETE, this.onSampleLoaded);
+    sound.addEventListener(IOErrorEvent.IO_ERROR, this.ioErrorHandler);
+    sound.load(urlRequest);
+    this._loadingSamples.add(sound, e);
   }
   onSampleLoaded = __name((e) => {
     if (this.disposed) return;
-    let t = e.target;
-    if (t == null) return;
-    let r = this._loadingSamples.remove(t);
-    this.removeSampleLoadListeners(t);
+    let target = e.target;
+    if (target == null) return;
+    let r = this._loadingSamples.remove(target);
+    this.removeSampleLoadListeners(target);
     if (r == null) return;
     let a = (this._objectsAwaitingSample.remove(r) ?? []).filter((s) => this._sampleIdByObject.getValue(s) === r);
     if (a.length !== 0) {
-      this._sampleCache.add(r, t);
-      for (let s of a) this.onSampleLoadComplete(s, r, t);
+      this._sampleCache.add(r, target);
+      for (let s of a) this.onSampleLoadComplete(s, r, target);
     }
   }, "onSampleLoaded");
   onSampleLoadComplete(e, t, r) {
     if (this._sampleIdByObject.getValue(e) !== t || this._loadedSamples.getValue(e) != null) return;
-    let a = new HabboSoundWithPitch(r, this._pitchByObject.getValue(e) ?? 1);
-    this._soundManager?.registerUpdateReceiver(a, 0);
-    a.volume = this._volume;
-    this._loadedSamples.add(e, a);
+    let habboSoundWithPitch = new HabboSoundWithPitch(r, this._pitchByObject.getValue(e) ?? 1);
+    this._soundManager?.registerUpdateReceiver(habboSoundWithPitch, 0);
+    habboSoundWithPitch.volume = this._volume;
+    this._loadedSamples.add(e, habboSoundWithPitch);
   }
   ioErrorHandler = __name((e) => {
     if (this.disposed) return;
-    let t = e.target;
-    if (t == null) return;
-    let r = this._loadingSamples.remove(t);
-    this.removeSampleLoadListeners(t);
+    let target = e.target;
+    if (target == null) return;
+    let r = this._loadingSamples.remove(target);
+    this.removeSampleLoadListeners(target);
     if (r != null) {
       this._objectsAwaitingSample.remove(r);
     }

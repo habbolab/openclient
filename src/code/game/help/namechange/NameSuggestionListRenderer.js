@@ -1,6 +1,6 @@
 var NameSuggestionListRenderer = class NameSuggestionListRenderer {
-  constructor(e) {
-    this._main = e;
+  constructor(main) {
+    this._main = main;
   }
   static {
     __name(this, "NameSuggestionListRenderer");
@@ -21,28 +21,30 @@ var NameSuggestionListRenderer = class NameSuggestionListRenderer {
     this._rect = t.rectangle.clone();
     this._rect.height = 150;
     for (let r of e) {
-      let a = this.createItem(r);
-      if (a != null) {
-        if (this.fit(a)) {
-          t.addChild(a);
+      let item = this.createItem(r);
+      if (item != null) {
+        if (this.fit(item)) {
+          t.addChild(item);
         } else {
-          a.dispose();
+          item.dispose();
         }
       }
     }
     return t.numChildren === 0 ? 0 : (t.getChildAt(t.numChildren - 1)?.bottom ?? 0);
   }
-  fit(e) {
+  fit(windowModel) {
     return this._rect == null ||
-      e.width > this._rect.width ||
-      e.width < 2 ||
-      this._offsetY + e.height > this._rect.height
+      windowModel.width > this._rect.width ||
+      windowModel.width < 2 ||
+      this._offsetY + windowModel.height > this._rect.height
       ? false
-      : this._offsetX + e.width > this._rect.width
-        ? ((this._offsetX = 0), (this._offsetY += e.height + NameSuggestionListRenderer.MARGIN_Y), this.fit(e))
-        : ((e.x += this._offsetX),
-          (e.y += this._offsetY),
-          (this._offsetX += e.width + NameSuggestionListRenderer.MARGIN_X),
+      : this._offsetX + windowModel.width > this._rect.width
+        ? ((this._offsetX = 0),
+          (this._offsetY += windowModel.height + NameSuggestionListRenderer.MARGIN_Y),
+          this.fit(windowModel))
+        : ((windowModel.x += this._offsetX),
+          (windowModel.y += this._offsetY),
+          (this._offsetX += windowModel.width + NameSuggestionListRenderer.MARGIN_X),
           true);
   }
   createItem(e) {

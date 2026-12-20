@@ -14,8 +14,8 @@ var ObjectLocationRequestHandler = class {
   get type() {
     return "";
   }
-  set container(e) {
-    this._container = e;
+  set container(container) {
+    this._container = container;
   }
   getWidgetMessages() {
     return [
@@ -23,30 +23,30 @@ var ObjectLocationRequestHandler = class {
       RoomWidgetGetObjectLocationMessage.WIDGET_MESSAGE_GET_GAME_OBJECT_LOCATION,
     ];
   }
-  processWidgetMessage(e) {
-    if (e == null || this._container == null) return null;
-    let t = e instanceof RoomWidgetGetObjectLocationMessage ? e : null;
+  processWidgetMessage(roomWidgetMessage) {
+    if (roomWidgetMessage == null || this._container == null) return null;
+    let t = roomWidgetMessage instanceof RoomWidgetGetObjectLocationMessage ? roomWidgetMessage : null;
     if (t == null) return null;
-    let r = this._container.roomSession;
+    let roomSession = this._container.roomSession;
     let a = null;
     let s = null;
     let o = null;
-    switch (e.type) {
+    switch (roomWidgetMessage.type) {
       case RoomWidgetGetObjectLocationMessage.WIDGET_MESSAGE_GET_OBJECT_LOCATION: {
-        if (r?.userDataManager == null) return null;
-        let d = r.userDataManager.getUserDataByType(t.objectId, t.objectType);
-        if (d != null) {
+        if (roomSession?.userDataManager == null) return null;
+        let userDataByType = roomSession.userDataManager.getUserDataByType(t.objectId, t.objectType);
+        if (userDataByType != null) {
           a =
             this._container.roomEngine?.getRoomObjectBoundingRectangle(
-              r.roomId,
-              d.roomObjectId,
+              roomSession.roomId,
+              userDataByType.roomObjectId,
               RoomObjectCategoryEnum.OBJECT_CATEGORY_USER,
               this._container.getFirstCanvasId(),
             ) ?? null;
           s =
             this._container.roomEngine?.getRoomObjectScreenLocation(
-              r.roomId,
-              d.roomObjectId,
+              roomSession.roomId,
+              userDataByType.roomObjectId,
               RoomObjectCategoryEnum.OBJECT_CATEGORY_USER,
               this._container.getFirstCanvasId(),
             ) ?? null;
@@ -59,18 +59,18 @@ var ObjectLocationRequestHandler = class {
         return new RoomWidgetUserLocationUpdateEvent(t.objectId, a, s);
       }
       case RoomWidgetGetObjectLocationMessage.WIDGET_MESSAGE_GET_GAME_OBJECT_LOCATION:
-        return r == null
+        return roomSession == null
           ? null
           : ((a =
               this._container.roomEngine?.getRoomObjectBoundingRectangle(
-                r.roomId,
+                roomSession.roomId,
                 t.objectId,
                 RoomObjectCategoryEnum.OBJECT_CATEGORY_USER,
                 this._container.getFirstCanvasId(),
               ) ?? null),
             (s =
               this._container.roomEngine?.getRoomObjectScreenLocation(
-                r.roomId,
+                roomSession.roomId,
                 t.objectId,
                 RoomObjectCategoryEnum.OBJECT_CATEGORY_USER,
                 this._container.getFirstCanvasId(),
@@ -84,6 +84,6 @@ var ObjectLocationRequestHandler = class {
   getProcessedEvents() {
     return [];
   }
-  processEvent(e) {}
+  processEvent(event) {}
   update() {}
 };

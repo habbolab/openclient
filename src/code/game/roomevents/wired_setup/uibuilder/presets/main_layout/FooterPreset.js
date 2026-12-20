@@ -13,8 +13,8 @@ var FooterPreset = class extends WiredUIPreset {
     this._container = this._presetManager.createLayout("vertical_list_view");
     this._splitter = this._presetManager.createSplitter();
     this._saveButton = this._presetManager.createButton(this.loc("wiredfurni.ready"), e);
-    let r = this._presetManager.createButton(this.loc("cancel"), t);
-    this._buttons = this._presetManager.createButtonRow([this._saveButton, r]);
+    let button = this._presetManager.createButton(this.loc("cancel"), t);
+    this._buttons = this._presetManager.createButtonRow([this._saveButton, button]);
     this._buttons.window.x = this._presetWiredStyle.sectionLeftRightMargin;
     this._container.spacing = this._presetWiredStyle.sectionSpacing;
     this._container.addListItem(this._splitter.window);

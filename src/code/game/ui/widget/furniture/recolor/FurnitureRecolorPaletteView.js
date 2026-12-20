@@ -1,8 +1,8 @@
 var FurnitureRecolorPaletteView = class FurnitureRecolorPaletteView {
-  constructor(e, t, r) {
-    this._grid = e;
-    this._template = t;
-    this._onColorSelected = r;
+  constructor(grid, template, onColorSelected) {
+    this._grid = grid;
+    this._template = template;
+    this._onColorSelected = onColorSelected;
   }
   static {
     __name(this, "FurnitureRecolorPaletteView");
@@ -39,14 +39,14 @@ var FurnitureRecolorPaletteView = class FurnitureRecolorPaletteView {
       FurnitureRecolorPaletteView.ITEM_POOL.push(t);
     }
   }
-  set selectedColor(e) {
-    e >>>= 0;
+  set selectedColor(selectedColor) {
+    selectedColor >>>= 0;
     let t = this._items.get(this._selectedColor);
     if (t != null) {
       t.selected = false;
     }
-    this._selectedColor = e;
-    let r = this._items.get(e);
+    this._selectedColor = selectedColor;
+    let r = this._items.get(selectedColor);
     if (r != null) {
       r.selected = true;
     }

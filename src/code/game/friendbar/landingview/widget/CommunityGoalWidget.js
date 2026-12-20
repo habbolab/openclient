@@ -1,7 +1,7 @@
 var CommunityGoalWidget = class CommunityGoalWidget {
-  constructor(e, t = false) {
-    this._landingView = e;
-    this._votingMode = t;
+  constructor(landingView, votingMode = false) {
+    this._landingView = landingView;
+    this._votingMode = votingMode;
   }
   static {
     __name(this, "CommunityGoalWidget");
@@ -41,11 +41,11 @@ var CommunityGoalWidget = class CommunityGoalWidget {
     );
     this._meterNeedle = this._goalContainer?.findChildByName("meter_needle");
     if (!this._votingMode) {
-      let e = this._goalContainer?.findChildByName("community_catalog_button");
+      let childByName = this._goalContainer?.findChildByName("community_catalog_button");
       this._isInteractive = this._landingView?.getBoolean("landing.view.community.interactive") ?? true;
-      if (e != null) {
-        e.visible = this._isInteractive;
-        e.procedure = this.onCommunityCatalogButtonClick;
+      if (childByName != null) {
+        childByName.visible = this._isInteractive;
+        childByName.procedure = this.onCommunityCatalogButtonClick;
       }
     }
     if (this._goalContainer != null) {
@@ -67,28 +67,29 @@ var CommunityGoalWidget = class CommunityGoalWidget {
       this.updateMeter(Math.floor(this.getCurrentNeedleFrame() * this._buildupProgress));
     }
   }
-  set settings(e) {
-    WidgetContainerLayout.applyCommonWidgetSettings(this._goalContainer, e);
+  set settings(commonWidgetSettings) {
+    WidgetContainerLayout.applyCommonWidgetSettings(this._goalContainer, commonWidgetSettings);
   }
   get communityProgress() {
     return this._communityProgress;
   }
   getCurrentNeedleFrame() {
     if (this._communityProgress == null) return 0;
-    let e = CommunityGoalWidget.CHALLENGE_LEVEL_NEEDLE_BASE_FRAMES;
-    if (this._communityProgress.communityHighestAchievedLevel >= e.length - 1) return e[e.length - 1] ?? 0;
-    let t = this._communityProgress.communityHighestAchievedLevel;
-    let r = e[t] ?? 0;
-    let s = (e[t + 1] ?? r) - r;
+    let CHALLENGE_LEVEL_NEEDLE_BASE_FRAMES = CommunityGoalWidget.CHALLENGE_LEVEL_NEEDLE_BASE_FRAMES;
+    if (this._communityProgress.communityHighestAchievedLevel >= CHALLENGE_LEVEL_NEEDLE_BASE_FRAMES.length - 1)
+      return CHALLENGE_LEVEL_NEEDLE_BASE_FRAMES[CHALLENGE_LEVEL_NEEDLE_BASE_FRAMES.length - 1] ?? 0;
+    let communityHighestAchievedLevel = this._communityProgress.communityHighestAchievedLevel;
+    let r = CHALLENGE_LEVEL_NEEDLE_BASE_FRAMES[communityHighestAchievedLevel] ?? 0;
+    let s = (CHALLENGE_LEVEL_NEEDLE_BASE_FRAMES[communityHighestAchievedLevel + 1] ?? r) - r;
     return r + Math.floor((this._communityProgress.percentCompletionTowardsNextLevel * (s + 0.001)) / 100);
   }
   updateMeter(e, t = true) {
     if (this._goalContainer != null) {
-      for (let r = 1; r < CommunityGoalWidget.CHALLENGE_LEVEL_NEEDLE_BASE_FRAMES.length; r++) {
-        let a = t && e >= (CommunityGoalWidget.CHALLENGE_LEVEL_NEEDLE_BASE_FRAMES[r] ?? 0);
-        this._goalContainer.findChildByName("meter_level_" + r).visible = a;
-        this._goalContainer.findChildByName("meter_level_" + r + "_icon").visible = a;
-        this._goalContainer.findChildByName("meter_level_" + r + "_icon_locked").visible = !a;
+      for (let i = 1; i < CommunityGoalWidget.CHALLENGE_LEVEL_NEEDLE_BASE_FRAMES.length; i++) {
+        let a = t && e >= (CommunityGoalWidget.CHALLENGE_LEVEL_NEEDLE_BASE_FRAMES[i] ?? 0);
+        this._goalContainer.findChildByName("meter_level_" + i).visible = a;
+        this._goalContainer.findChildByName("meter_level_" + i + "_icon").visible = a;
+        this._goalContainer.findChildByName("meter_level_" + i + "_icon_locked").visible = !a;
       }
       if (this._meterNeedle != null) {
         this._meterNeedle.assetUri = "landing_view_needle_meter_needle" + e;
@@ -96,27 +97,27 @@ var CommunityGoalWidget = class CommunityGoalWidget {
     }
   }
   setCampaignLocalization(e, t) {
-    let r = this._goalContainer?.findChildByName(e);
-    if (r != null && this._communityProgress != null) {
-      r.caption = "${" + t + "." + this._communityProgress.goalCode + "}";
+    let childByName = this._goalContainer?.findChildByName(e);
+    if (childByName != null && this._communityProgress != null) {
+      childByName.caption = "${" + t + "." + this._communityProgress.goalCode + "}";
     }
   }
-  campaignizeMeterElementAssetUri(e) {
-    let t = e;
+  campaignizeMeterElementAssetUri(windowModel) {
+    let t = windowModel;
     if (t == null || this._communityProgress == null) return;
-    let r = t.assetUri.indexOf(".png");
-    if (r >= 0) {
-      t.assetUri = t.assetUri.substring(0, r) + "_" + this._communityProgress.goalCode + ".png";
+    let index = t.assetUri.indexOf(".png");
+    if (index >= 0) {
+      t.assetUri = t.assetUri.substring(0, index) + "_" + this._communityProgress.goalCode + ".png";
     }
   }
   initializeLocalizations() {
     if (!(this._communityProgress?.goalCode == null || this._goalContainer == null)) {
-      for (let e = 0; e < CommunityGoalWidget.CHALLENGE_LEVEL_NEEDLE_BASE_FRAMES.length; e++) {
-        this.campaignizeMeterElementAssetUri(this._goalContainer.findChildByName("meter_level_" + e));
-        if (e > 0) {
-          this.campaignizeMeterElementAssetUri(this._goalContainer.findChildByName("meter_level_" + e + "_icon"));
+      for (let i = 0; i < CommunityGoalWidget.CHALLENGE_LEVEL_NEEDLE_BASE_FRAMES.length; i++) {
+        this.campaignizeMeterElementAssetUri(this._goalContainer.findChildByName("meter_level_" + i));
+        if (i > 0) {
+          this.campaignizeMeterElementAssetUri(this._goalContainer.findChildByName("meter_level_" + i + "_icon"));
           this.campaignizeMeterElementAssetUri(
-            this._goalContainer.findChildByName("meter_level_" + e + "_icon_locked"),
+            this._goalContainer.findChildByName("meter_level_" + i + "_icon_locked"),
           );
         }
       }
@@ -136,10 +137,10 @@ var CommunityGoalWidget = class CommunityGoalWidget {
     if (!this._isInitialized) {
       this.initializeLocalizations();
     }
-    for (let t = 1; t < CommunityGoalWidget.CHALLENGE_LEVEL_NEEDLE_BASE_FRAMES.length; t++) {
-      this._goalContainer.findChildByName("meter_level_" + t).visible = false;
-      this._goalContainer.findChildByName("meter_level_" + t + "_icon").visible = false;
-      this._goalContainer.findChildByName("meter_level_" + t + "_icon_locked").visible = false;
+    for (let i = 1; i < CommunityGoalWidget.CHALLENGE_LEVEL_NEEDLE_BASE_FRAMES.length; i++) {
+      this._goalContainer.findChildByName("meter_level_" + i).visible = false;
+      this._goalContainer.findChildByName("meter_level_" + i + "_icon").visible = false;
+      this._goalContainer.findChildByName("meter_level_" + i + "_icon_locked").visible = false;
     }
     this._landingView?.localizationManager?.registerParameter(
       "landing.view.community.meter",
@@ -168,9 +169,9 @@ var CommunityGoalWidget = class CommunityGoalWidget {
     } else {
       this._goalContainer.findChildByName("community_catalog_button").visible = this._isInteractive;
     }
-    let e = this._goalContainer.findChildByName("goal_info");
-    if (e != null) {
-      e.height = e.textHeight + 6;
+    let childByName = this._goalContainer.findChildByName("goal_info");
+    if (childByName != null) {
+      childByName.height = childByName.textHeight + 6;
     }
     this._goalContainer.visible = true;
     this._goalContainer.invalidate();
@@ -181,8 +182,8 @@ var CommunityGoalWidget = class CommunityGoalWidget {
       this._progressRequested = true;
     }
   }
-  onCommunityGoalProgress(e) {
-    this._communityProgress = e.getParser()?.data ?? null;
+  onCommunityGoalProgress(messageEvent) {
+    this._communityProgress = messageEvent.getParser()?.data ?? null;
     this._progressRequested = false;
     this.refreshContent();
     this._meterDelayElapsedMs = 0;
@@ -191,9 +192,9 @@ var CommunityGoalWidget = class CommunityGoalWidget {
   }
   onCommunityCatalogButtonClick = __name((e) => {
     if (e.type === WindowMouseEvent.CLICK) {
-      let t = this._landingView?.getProperty("landing.view.community.catalog.target") ?? "";
-      if (t.length > 0) {
-        this._landingView?.catalog?.openCatalogPage(t);
+      let property = this._landingView?.getProperty("landing.view.community.catalog.target") ?? "";
+      if (property.length > 0) {
+        this._landingView?.catalog?.openCatalogPage(property);
       }
       this._landingView?.tracking?.trackGoogle("landingView", "click_communityCatalogTarget");
     }

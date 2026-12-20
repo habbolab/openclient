@@ -6,9 +6,9 @@ var BaseHandler = class {
   _connection;
   _messageListener;
   _disposed = false;
-  constructor(e, t) {
-    this._connection = e;
-    this._messageListener = t;
+  constructor(connection, messageListener) {
+    this._connection = connection;
+    this._messageListener = messageListener;
   }
   dispose() {
     this._connection = null;

@@ -1,9 +1,9 @@
 var OpenDiscussionThread = class {
-  constructor(e, t, r, a) {
-    this._main = e;
-    this._groupId = r;
-    this._threadId = a;
-    t.procedure = this.onClick;
+  constructor(main, windowModel, groupId, threadId) {
+    this._main = main;
+    this._groupId = groupId;
+    this._threadId = threadId;
+    windowModel.procedure = this.onClick;
   }
   static {
     __name(this, "OpenDiscussionThread");

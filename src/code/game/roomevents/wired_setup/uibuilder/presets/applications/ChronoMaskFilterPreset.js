@@ -8,7 +8,7 @@ var ChronoMaskFilterPreset = class extends WiredUIPreset {
   }
   setupPreset(e, t = 1) {
     let r = [];
-    for (let a = 0; a < e.length; a += 1) r.push(new CheckboxOptionParam(e[a], a));
+    for (let i = 0; i < e.length; i += 1) r.push(new CheckboxOptionParam(e[i], i));
     this._checkboxGroup = this._presetManager.createCheckboxGroup(r, null, t);
   }
   get mask() {

@@ -18,22 +18,45 @@ var VariableLeaderboardConfig = class VariableLeaderboardConfig {
   _literal;
   _displayOverrides;
   _location;
-  constructor(e, t, r, a, s, o, d, c, f, l, b, _, u = 0) {
-    if (e == null || t == null || r == null || o == null || f == null || l == null || b == null || _ == null)
+  constructor(
+    title,
+    description,
+    r,
+    a,
+    s,
+    filterVariableId,
+    d,
+    c,
+    globalOperandVariableId,
+    literal,
+    b,
+    location,
+    u = 0,
+  ) {
+    if (
+      title == null ||
+      description == null ||
+      r == null ||
+      filterVariableId == null ||
+      globalOperandVariableId == null ||
+      literal == null ||
+      b == null ||
+      location == null
+    )
       throw new ArgumentError("Variable leaderboard configuration fields must not be null.");
-    this._title = e;
-    this._description = t;
+    this._title = title;
+    this._description = description;
     this._columns = r.slice();
     this._sortMode = a | 0;
     this._pageSizeOption = u | 0;
     this._filterEnabled = !!s;
-    this._filterVariableId = o;
+    this._filterVariableId = filterVariableId;
     this._comparisonEnabled = !!d;
     this._operandKind = c | 0;
-    this._globalOperandVariableId = f;
-    this._literal = l;
+    this._globalOperandVariableId = globalOperandVariableId;
+    this._literal = literal;
     this._displayOverrides = VariableLeaderboardConfig.copyDisplayOverrides(b);
-    this._location = _;
+    this._location = location;
   }
   get title() {
     return this._title;
@@ -85,9 +108,9 @@ var VariableLeaderboardConfig = class VariableLeaderboardConfig {
       ? null
       : this._displayOverrides[e];
   }
-  setInformation(e, t) {
-    this._title = e;
-    this._description = t;
+  setInformation(title, description) {
+    this._title = title;
+    this._description = description;
   }
   setColumns(e) {
     this._columns = e.slice();
@@ -95,19 +118,19 @@ var VariableLeaderboardConfig = class VariableLeaderboardConfig {
   setSortMode(e) {
     this._sortMode = e | 0;
   }
-  setFilter(e, t, r, a, s, o) {
+  setFilter(e, filterVariableId, r, a, globalOperandVariableId, literal) {
     this._filterEnabled = !!e;
-    this._filterVariableId = t;
+    this._filterVariableId = filterVariableId;
     this._comparisonEnabled = !!r;
     this._operandKind = a | 0;
-    this._globalOperandVariableId = s;
-    this._literal = o;
+    this._globalOperandVariableId = globalOperandVariableId;
+    this._literal = literal;
   }
   setDisplayOverrides(e) {
     this._displayOverrides = VariableLeaderboardConfig.copyDisplayOverrides(e);
   }
-  setLocation(e) {
-    this._location = e;
+  setLocation(location) {
+    this._location = location;
   }
   static copyDisplayOverrides(e) {
     let t = Object.create(null);

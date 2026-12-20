@@ -18,23 +18,23 @@ var Purse = class {
   get credits() {
     return this._credits;
   }
-  set credits(e) {
+  set credits(credits) {
     this._lastUpdated = getTimer();
-    this._credits = e;
+    this._credits = credits;
   }
   get clubDays() {
     return this._clubDays;
   }
-  set clubDays(e) {
+  set clubDays(clubDays) {
     this._lastUpdated = getTimer();
-    this._clubDays = e;
+    this._clubDays = clubDays;
   }
   get clubPeriods() {
     return this._clubPeriods;
   }
-  set clubPeriods(e) {
+  set clubPeriods(clubPeriods) {
     this._lastUpdated = getTimer();
-    this._clubPeriods = e;
+    this._clubPeriods = clubPeriods;
   }
   get hasClubLeft() {
     return this._clubDays > 0 || this._clubPeriods > 0;
@@ -42,35 +42,35 @@ var Purse = class {
   get isVIP() {
     return this._isVIP;
   }
-  set isVIP(e) {
-    this._isVIP = e;
+  set isVIP(isVIP) {
+    this._isVIP = isVIP;
   }
   get isExpiring() {
     return this._isExpiring;
   }
-  set isExpiring(e) {
-    this._isExpiring = e;
+  set isExpiring(isExpiring) {
+    this._isExpiring = isExpiring;
   }
   get pastClubDays() {
     return this._pastClubDays;
   }
-  set pastClubDays(e) {
+  set pastClubDays(pastClubDays) {
     this._lastUpdated = getTimer();
-    this._pastClubDays = e;
+    this._pastClubDays = pastClubDays;
   }
   get pastVipDays() {
     return this._pastVipDays;
   }
-  set pastVipDays(e) {
+  set pastVipDays(pastVipDays) {
     this._lastUpdated = getTimer();
-    this._pastVipDays = e;
+    this._pastVipDays = pastVipDays;
   }
   get activityPoints() {
     return this._activityPoints;
   }
-  set activityPoints(e) {
+  set activityPoints(activityPoints) {
     this._lastUpdated = getTimer();
-    this._activityPoints = e;
+    this._activityPoints = activityPoints;
   }
   getActivityPointsForType(e) {
     return this._activityPoints.get(e) ?? 0;
@@ -80,16 +80,16 @@ var Purse = class {
     let t = this._minutesUntilExpiration - e;
     return t > 0 ? t : 0;
   }
-  set minutesUntilExpiration(e) {
+  set minutesUntilExpiration(minutesUntilExpiration) {
     this._lastUpdated = getTimer();
-    this._minutesUntilExpiration = e;
+    this._minutesUntilExpiration = minutesUntilExpiration;
   }
   get minutesSinceLastModified() {
     return this._minutesSinceLastModified;
   }
-  set minutesSinceLastModified(e) {
+  set minutesSinceLastModified(minutesSinceLastModified) {
     this._lastUpdated = getTimer();
-    this._minutesSinceLastModified = e;
+    this._minutesSinceLastModified = minutesSinceLastModified;
   }
   get lastUpdated() {
     return this._lastUpdated;
@@ -97,13 +97,13 @@ var Purse = class {
   get emeraldBalance() {
     return this._emeraldBalance;
   }
-  set emeraldBalance(e) {
-    this._emeraldBalance = e;
+  set emeraldBalance(emeraldBalance) {
+    this._emeraldBalance = emeraldBalance;
   }
   get silverBalance() {
     return this._silverBalance;
   }
-  set silverBalance(e) {
-    this._silverBalance = e;
+  set silverBalance(silverBalance) {
+    this._silverBalance = silverBalance;
   }
 };

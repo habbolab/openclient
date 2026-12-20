@@ -1,11 +1,11 @@
 var RoomWidgetAvatarInfoEvent = class RoomWidgetAvatarInfoEvent extends RoomWidgetUpdateEvent {
-  constructor(t, r, a, s, o, d = false, c = false) {
+  constructor(userId, userName, userType, roomIndex, allowNameChange, d = false, c = false) {
     super(RoomWidgetAvatarInfoEvent.AVATAR_INFO, d, c);
-    this.userId = t;
-    this.userName = r;
-    this.userType = a;
-    this.roomIndex = s;
-    this.allowNameChange = o;
+    this.userId = userId;
+    this.userName = userName;
+    this.userType = userType;
+    this.roomIndex = roomIndex;
+    this.allowNameChange = allowNameChange;
   }
   static {
     __name(this, "RoomWidgetAvatarInfoEvent");

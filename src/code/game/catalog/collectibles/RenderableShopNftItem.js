@@ -3,8 +3,8 @@ var RenderableShopNftItem = class {
     __name(this, "RenderableShopNftItem");
   }
   _item;
-  constructor(e) {
-    this._item = e;
+  constructor(item) {
+    this._item = item;
   }
   get item() {
     return this._item;

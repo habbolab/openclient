@@ -9,8 +9,8 @@ var SnowballGameObjectData = class SnowballGameObjectData extends SnowWarGameObj
   constructor(e, t) {
     super(e, t);
   }
-  parse(e) {
-    this.parseVariables(e, SnowballGameObjectData.NUMBER_OF_VARIABLES);
+  parse(wrapper) {
+    this.parseVariables(wrapper, SnowballGameObjectData.NUMBER_OF_VARIABLES);
   }
   get locationX3D() {
     return this.getVariable(2);

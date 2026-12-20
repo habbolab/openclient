@@ -1,7 +1,7 @@
 var FreeFlowPooledChatBubble = class FreeFlowPooledChatBubble extends FlashSprite {
-  constructor(t) {
+  constructor(component) {
     super();
-    this._component = t;
+    this._component = component;
     this._pointer = new Bitmap();
     this._emblemBitmap = new Bitmap();
     this._face = new Bitmap();
@@ -56,13 +56,13 @@ var FreeFlowPooledChatBubble = class FreeFlowPooledChatBubble extends FlashSprit
     if (t.text.length === 0) return;
     let r = "highlight/";
     if (t.text.indexOf(r) > -1) {
-      let a = t.target;
-      let s = new FlashPoint(a?.mouseX ?? 0, a?.mouseY ?? 0);
-      let o = a?.localToGlobal(s) ?? s;
-      let d = new FlashRectangle(o.x, o.y);
+      let target = t.target;
+      let flashPoint = new FlashPoint(target?.mouseX ?? 0, target?.mouseY ?? 0);
+      let o = target?.localToGlobal(flashPoint) ?? flashPoint;
+      let flashRectangle = new FlashRectangle(o.x, o.y);
       let c = t.text.substring(t.text.indexOf(r) + r.length);
       this._component.windowManager?.hideHint();
-      this._component.windowManager?.showHint(c.toLocaleUpperCase(), d);
+      this._component.windowManager?.showHint(c.toLocaleUpperCase(), flashRectangle);
       return;
     }
     this._component.createLinkEvent(t.text);
@@ -78,20 +78,20 @@ var FreeFlowPooledChatBubble = class FreeFlowPooledChatBubble extends FlashSprit
       t.stopImmediatePropagation();
     }
   }, "onBubbleMouseClick");
-  set chatItem(t) {
-    this._chatItem = t;
+  set chatItem(chatItem) {
+    this._chatItem = chatItem;
   }
-  set face(t) {
-    this._faceBitmapData = t;
+  set face(faceBitmapData) {
+    this._faceBitmapData = faceBitmapData;
   }
-  set style(t) {
-    this._style = t;
+  set style(style) {
+    this._style = style;
   }
-  recreate(t, r, a = false, s = -1, o = 1 / 0) {
+  recreate(t, r, borderLimited = false, minHeight = -1, o = 1 / 0) {
     if (this._chatItem == null || this._style == null) return;
     this._background = this._style.getNewBackgroundSprite(r);
     this._pointer.bitmapData = this._style.isAnonymous ? null : this._style.pointer;
-    this._borderLimited = a;
+    this._borderLimited = borderLimited;
     let d = Math.trunc(FreeFlowPooledChatBubble.MAX_HEIGHT * this._component.chatFontSizeScale);
     let c = FreeFlowPooledChatBubble.MAX_WIDTH_DEFAULT;
     if (this._chatItem.chatBubbleWidthOverride !== RoomChatSettings.CHAT_BUBBLE_WIDTH_NO_OVERRIDE) {
@@ -114,7 +114,7 @@ var FreeFlowPooledChatBubble = class FreeFlowPooledChatBubble extends FlashSprit
     this._textField.gridFitType = "pixel";
     this._textField.cacheAsBitmap = !this._style.allowHTML;
     this._textField.styleSheet = null;
-    let l = this.createScaledTextFormat(this._style.textFormat, this._component.chatFontSizeScale);
+    let scaledTextFormat = this.createScaledTextFormat(this._style.textFormat, this._component.chatFontSizeScale);
     this._textField.addEventListener(FlashTextEvent.LINK, this.onTextLinkEvent);
     let b = this._chatItem.chatType === RoomSessionChatEvent.CHAT_TYPE_SPEAK;
     let _ = this._chatItem.chatType === RoomSessionChatEvent.CHAT_TYPE_SHOUT;
@@ -129,25 +129,25 @@ var FreeFlowPooledChatBubble = class FreeFlowPooledChatBubble extends FlashSprit
     v += `${_ ? "<b>" : ""}${this._chatItem.text}${_ ? "</b>" : ""}`;
     v += u ? "</i>" : "";
     if (this._chatItem.links != null && this._chatItem.links[0] != null)
-      for (let k = 0; k < this._chatItem.links.length; k++) {
-        let S = this._chatItem.links[k];
+      for (let i = 0; i < this._chatItem.links.length; i++) {
+        let S = this._chatItem.links[i];
         if (!Array.isArray(S) || !Array.isArray(S[0])) continue;
         let V = String(S[0][1] ?? "");
         if (this._chatItem.tableTabMarkupEnabled) {
           V = ChatMarkup.escapeTableTabMarker(V);
         }
-        v = v.replace(`{${k}}`, `<a href="${V}">${V}</a>`);
+        v = v.replace(`{${i}}`, `<a href="${V}">${V}</a>`);
       }
     ChatTabLayout.apply(
       this._textField,
       v,
-      l,
+      scaledTextFormat,
       this._style.styleSheet,
       f,
       this._component.chatFontSizeScale,
       this._chatItem.tableTabMarkupEnabled,
     );
-    this._minHeight = s;
+    this._minHeight = minHeight;
     let w = Math.min(
       c,
       this._textField.textWidth + this._style.textFieldMargins.x + this._style.textFieldMargins.width,
@@ -157,8 +157,8 @@ var FreeFlowPooledChatBubble = class FreeFlowPooledChatBubble extends FlashSprit
     if (!this._style.isSystemStyle) {
       I = Math.min(d, I);
     }
-    if (s !== -1) {
-      I = Math.max(s, I);
+    if (minHeight !== -1) {
+      I = Math.max(minHeight, I);
     }
     w = Math.max(w, this._background.width);
     I = Math.max(I, this._background.height);
@@ -168,12 +168,12 @@ var FreeFlowPooledChatBubble = class FreeFlowPooledChatBubble extends FlashSprit
     this._background.y = 0;
     this._background.cacheAsBitmap = true;
     this.addChild(this._background);
-    let W = this._style.getEmblem(C);
-    let T = this._style.getEmblemOffset(C);
-    if (W != null && T != null) {
-      this._emblemBitmap.bitmapData = W;
-      this._emblemBitmap.x = T.x;
-      this._emblemBitmap.y = T.y;
+    let emblem = this._style.getEmblem(C);
+    let emblemOffset = this._style.getEmblemOffset(C);
+    if (emblem != null && emblemOffset != null) {
+      this._emblemBitmap.bitmapData = emblem;
+      this._emblemBitmap.x = emblemOffset.x;
+      this._emblemBitmap.y = emblemOffset.y;
       this.addChild(this._emblemBitmap);
     } else {
       this._emblemBitmap.bitmapData = null;
@@ -286,15 +286,15 @@ var FreeFlowPooledChatBubble = class FreeFlowPooledChatBubble extends FlashSprit
       ? this.height
       : Math.min(Math.trunc(FreeFlowPooledChatBubble.MAX_HEIGHT * this._component.chatFontSizeScale), this.height);
   }
-  moveTo(t, r) {
-    if (this._moveTargetX !== t || this._moveTargetY !== r) {
+  moveTo(moveTargetX, moveTargetY) {
+    if (this._moveTargetX !== moveTargetX || this._moveTargetY !== moveTargetY) {
       this._moveStartTime = this._timeMs;
       this._moveStartX = this.proxyX;
       this._moveStartY = this.y;
-      this._moveTargetX = t;
-      this._moveTargetY = r;
-      this._moveSpeedX = (t - this.proxyX) / FreeFlowPooledChatBubble.LINEAR_INTERPOLATION_MS;
-      this._moveSpeedY = (r - this.y) / FreeFlowPooledChatBubble.LINEAR_INTERPOLATION_MS;
+      this._moveTargetX = moveTargetX;
+      this._moveTargetY = moveTargetY;
+      this._moveSpeedX = (moveTargetX - this.proxyX) / FreeFlowPooledChatBubble.LINEAR_INTERPOLATION_MS;
+      this._moveSpeedY = (moveTargetY - this.y) / FreeFlowPooledChatBubble.LINEAR_INTERPOLATION_MS;
     }
   }
   warpTo(t, r) {
@@ -324,8 +324,8 @@ var FreeFlowPooledChatBubble = class FreeFlowPooledChatBubble extends FlashSprit
   get proxyX() {
     return this._proxyX;
   }
-  set proxyX(t) {
-    this._proxyX = t;
+  set proxyX(proxyX) {
+    this._proxyX = proxyX;
     if (this._borderLimited && this.stage != null) {
       let r = this._proxyX + this._roomPanOffsetX;
       this._hasHitDesktopMargin = false;
@@ -359,25 +359,25 @@ var FreeFlowPooledChatBubble = class FreeFlowPooledChatBubble extends FlashSprit
   get readyToRecycle() {
     return this._readyToRecycle;
   }
-  set readyToRecycle(t) {
-    this._readyToRecycle = t;
-    if (t) {
+  set readyToRecycle(readyToRecycle) {
+    this._readyToRecycle = readyToRecycle;
+    if (readyToRecycle) {
       this.removeEventListener(FlashMouseEvent.CLICK, this.onBubbleMouseClick);
     }
   }
   get timeStamp() {
     return this._chatItem?.timeStamp ?? 0;
   }
-  set component(t) {
-    this._component = t;
+  set component(component) {
+    this._component = component;
   }
   get userScreenPos() {
     if (this._chatItem == null) return FreeFlowPooledChatBubble.ZERO_POINT;
     if (this._chatItem.forcedScreenLocation != null) {
-      let t = this._component.displayObject?.stage;
-      return t == null
+      let stage = this._component.displayObject?.stage;
+      return stage == null
         ? FreeFlowPooledChatBubble.ZERO_POINT
-        : new FlashPoint(t.stageWidth / 2 + Number(this._chatItem.forcedScreenLocation), 500);
+        : new FlashPoint(stage.stageWidth / 2 + Number(this._chatItem.forcedScreenLocation), 500);
     }
     return (
       this._component.getScreenPointFromRoomLocation(this._chatItem.roomId, this._chatItem.forcedColor) ??
@@ -386,27 +386,28 @@ var FreeFlowPooledChatBubble = class FreeFlowPooledChatBubble extends FlashSprit
   }
   get currentUserScreenPos() {
     if (this._chatItem == null || this._chatItem.forcedScreenLocation != null) return this.userScreenPos;
-    let t =
+    let roomObject =
       this._component.roomEngine?.getRoomObject(
         this._chatItem.roomId,
         this._chatItem.userId,
         RoomObjectCategoryEnum.OBJECT_CATEGORY_USER,
       ) ?? null;
-    return t != null
-      ? (this._component.getScreenPointFromRoomLocation(this._chatItem.roomId, t.getLocation()) ?? this.userScreenPos)
+    return roomObject != null
+      ? (this._component.getScreenPointFromRoomLocation(this._chatItem.roomId, roomObject.getLocation()) ??
+          this.userScreenPos)
       : this.userScreenPos;
   }
   get scrolledUserPositionX() {
     if (this._chatItem == null) return 0;
-    let t = this._component.roomEngine?.getRoomCanvasScreenOffset(this._chatItem.roomId) ?? null;
-    return this.userScreenPos.x - (t?.x ?? 0);
+    let roomCanvasScreenOffset = this._component.roomEngine?.getRoomCanvasScreenOffset(this._chatItem.roomId) ?? null;
+    return this.userScreenPos.x - (roomCanvasScreenOffset?.x ?? 0);
   }
   get roomId() {
     return this._chatItem?.roomId ?? 0;
   }
-  set roomPanOffsetX(t) {
-    if (this._roomPanOffsetX !== t) {
-      this._roomPanOffsetX = t;
+  set roomPanOffsetX(roomPanOffsetX) {
+    if (this._roomPanOffsetX !== roomPanOffsetX) {
+      this._roomPanOffsetX = roomPanOffsetX;
       this.warpTo(this._moveTargetX, this._moveTargetY);
     }
   }

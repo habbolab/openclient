@@ -7,9 +7,9 @@ var FloatVerticallyPreset = class extends WiredUIPreset {
   constructor(e, t, r) {
     super(e, t, r);
   }
-  setupPreset(e) {
+  setupPreset(wrappedPreset) {
     this._window = this._presetManager.createLayout("container_view");
-    this._wrappedPreset = e;
+    this._wrappedPreset = wrappedPreset;
     this._window.addChild(this._wrappedPreset.window);
     this._window.height = 1;
     this._window.width = this._wrappedPreset.window.width;

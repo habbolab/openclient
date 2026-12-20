@@ -1,11 +1,21 @@
 var RoomObjectMouseEvent = class extends RoomObjectEvent {
-  constructor(t, r, a, s = false, o = false, d = false, c = false, f = false, l = false) {
-    super(t, r, f, l);
-    this._eventId = a;
-    this._altKey = s;
-    this._ctrlKey = o;
-    this._shiftKey = d;
-    this._buttonDown = c;
+  constructor(
+    t,
+    roomObject,
+    eventId,
+    altKey = false,
+    ctrlKey = false,
+    shiftKey = false,
+    buttonDown = false,
+    f = false,
+    l = false,
+  ) {
+    super(t, roomObject, f, l);
+    this._eventId = eventId;
+    this._altKey = altKey;
+    this._ctrlKey = ctrlKey;
+    this._shiftKey = shiftKey;
+    this._buttonDown = buttonDown;
   }
   static {
     __name(this, "RoomObjectMouseEvent");
@@ -38,25 +48,25 @@ var RoomObjectMouseEvent = class extends RoomObjectEvent {
   get localX() {
     return this._localX;
   }
-  set localX(t) {
-    this._localX = t;
+  set localX(localX) {
+    this._localX = localX;
   }
   get localY() {
     return this._localY;
   }
-  set localY(t) {
-    this._localY = t;
+  set localY(localY) {
+    this._localY = localY;
   }
   get spriteOffsetX() {
     return this._spriteOffsetX;
   }
-  set spriteOffsetX(t) {
-    this._spriteOffsetX = t;
+  set spriteOffsetX(spriteOffsetX) {
+    this._spriteOffsetX = spriteOffsetX;
   }
   get spriteOffsetY() {
     return this._spriteOffsetY;
   }
-  set spriteOffsetY(t) {
-    this._spriteOffsetY = t;
+  set spriteOffsetY(spriteOffsetY) {
+    this._spriteOffsetY = spriteOffsetY;
   }
 };

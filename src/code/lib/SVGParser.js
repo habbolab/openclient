@@ -1,15 +1,15 @@
 function SVGParser(i, e) {
   if (typeof i == "string") {
-    let o = document.createElement("div");
-    o.innerHTML = i.trim();
-    i = o.querySelector("svg");
+    let element = document.createElement("div");
+    element.innerHTML = i.trim();
+    i = element.querySelector("svg");
   }
   let t = { context: e, defs: {}, path: new GraphicsPath() };
   parseSVGDefinitions(i, t);
-  let r = i.children;
+  let children = i.children;
   let { fillStyle: a, strokeStyle: s } = parseSVGStyle(i, t);
-  for (let o = 0; o < r.length; o++) {
-    let d = r[o];
+  for (let i = 0; i < children.length; i++) {
+    let d = children[i];
     if (d.nodeName.toLowerCase() !== "defs") {
       renderChildren(d, t, a, s);
     }
@@ -17,7 +17,7 @@ function SVGParser(i, e) {
   return e;
 }
 function renderChildren(i, e, t, r) {
-  let a = i.children;
+  let children = i.children;
   let { fillStyle: s, strokeStyle: o } = parseSVGStyle(i, e);
   if (s && t) {
     t = { ...t, ...s };
@@ -57,21 +57,21 @@ function renderChildren(i, e, t, r) {
   switch (i.nodeName.toLowerCase()) {
     case "path": {
       T = i.getAttribute("d");
-      let z = i.getAttribute("fill-rule");
+      let attribute = i.getAttribute("fill-rule");
       let X = extractSubpaths(T);
-      let Y = z === "evenodd";
+      let Y = attribute === "evenodd";
       let te = X.length > 1;
       if (Y && te) {
         let ce = X.map((me) => ({ path: me, area: calculatePathArea(me) }));
         ce.sort((me, Ye) => Ye.area - me.area);
         if (X.length > 3 || !checkForNestedPattern(ce))
-          for (let me = 0; me < ce.length; me++) {
-            let Ye = ce[me];
-            let Ct = me === 0;
+          for (let i = 0; i < ce.length; i++) {
+            let Ye = ce[i];
+            let Ct = i === 0;
             e.context.beginPath();
-            let q = new GraphicsPath(void 0, true);
-            appendSVGPath(Ye.path, q);
-            e.context.path(q);
+            let graphicsPath = new GraphicsPath(void 0, true);
+            appendSVGPath(Ye.path, graphicsPath);
+            e.context.path(graphicsPath);
             if (Ct) {
               if (t) {
                 e.context.fill(t);
@@ -84,13 +84,13 @@ function renderChildren(i, e, t, r) {
             }
           }
         else
-          for (let me = 0; me < ce.length; me++) {
-            let Ye = ce[me];
-            let Ct = me % 2 === 1;
+          for (let i = 0; i < ce.length; i++) {
+            let Ye = ce[i];
+            let Ct = i % 2 === 1;
             e.context.beginPath();
-            let q = new GraphicsPath(void 0, true);
-            appendSVGPath(Ye.path, q);
-            e.context.path(q);
+            let graphicsPath = new GraphicsPath(void 0, true);
+            appendSVGPath(Ye.path, graphicsPath);
+            e.context.path(graphicsPath);
             if (Ct) {
               e.context.cut();
             } else {
@@ -103,7 +103,7 @@ function renderChildren(i, e, t, r) {
             }
           }
       } else {
-        let ce = z ? z === "evenodd" : true;
+        let ce = attribute ? attribute === "evenodd" : true;
         k = new GraphicsPath(T, ce);
         e.context.path(k);
         if (t) {
@@ -202,7 +202,7 @@ function renderChildren(i, e, t, r) {
   if (d) {
     t = null;
   }
-  for (let z = 0; z < a.length; z++) renderChildren(a[z], e, t, r);
+  for (let i = 0; i < children.length; i++) renderChildren(children[i], e, t, r);
 }
 var initSVGParser = __esm(() => {
   "use strict";

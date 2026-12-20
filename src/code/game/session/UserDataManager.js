@@ -10,8 +10,8 @@ var UserDataManager = class UserDataManager {
   _userDataByRoomIndex = new HabboMap();
   _userSelectedBadges = new HabboMap();
   _connection = null;
-  set connection(e) {
-    this._connection = e;
+  set connection(connection) {
+    this._connection = connection;
   }
   _r3cc072a2aaaf13() {
     this._userDataByType.reset();
@@ -45,25 +45,25 @@ var UserDataManager = class UserDataManager {
     }
   }
   getUserSelectedBadgeCodes(e) {
-    let t = this.getUserSelectedBadges(e);
-    if (t.length === 0) return [];
+    let userSelectedBadges = this.getUserSelectedBadges(e);
+    if (userSelectedBadges.length === 0) return [];
     let r = [];
-    for (let a of t)
+    for (let a of userSelectedBadges)
       if (a != null && a.slotIndex >= 0) {
         r[a.slotIndex] = a.badgeCode;
       }
     return r;
   }
-  setUserData(e) {
-    if (e == null) return;
-    this.removeUserDataByRoomIndex(e.roomObjectId);
-    let t = this._userDataByType.getValue(e.type);
+  setUserData(userData) {
+    if (userData == null) return;
+    this.removeUserDataByRoomIndex(userData.roomObjectId);
+    let t = this._userDataByType.getValue(userData.type);
     if (t == null) {
       t = new HabboMap();
-      this._userDataByType.add(e.type, t);
+      this._userDataByType.add(userData.type, t);
     }
-    t.add(e.webID, e);
-    this._userDataByRoomIndex.add(e.roomObjectId, e);
+    t.add(userData.webID, userData);
+    this._userDataByRoomIndex.add(userData.roomObjectId, userData);
   }
   removeUserDataByRoomIndex(e) {
     let t = this._userDataByRoomIndex.remove(e);
@@ -73,14 +73,14 @@ var UserDataManager = class UserDataManager {
   }
   setUserSelectedBadges(e, t) {
     let r = [];
-    for (let a = 0; a < (t?.length ?? 0); a++) {
-      let s = t[a];
+    for (let i = 0; i < (t?.length ?? 0); i++) {
+      let s = t[i];
       if (s instanceof SelectedBadgeData) {
         r.push(s);
         continue;
       }
       if (typeof s == "string" && s.length > 0) {
-        r.push(new SelectedBadgeData(a + 1, s, 0, 0));
+        r.push(new SelectedBadgeData(i + 1, s, 0, 0));
       }
     }
     this._userSelectedBadges.remove(e);
@@ -90,57 +90,57 @@ var UserDataManager = class UserDataManager {
     this.setUserSelectedBadges(e, t);
   }
   updateFigure(e, t, r, a, s) {
-    let o = this.getUserDataByIndex(e);
-    if (o != null) {
-      o.figure = t;
-      o.sex = r;
-      o.hasSaddle = a;
-      o.isRiding = s;
+    let userDataByIndex = this.getUserDataByIndex(e);
+    if (userDataByIndex != null) {
+      userDataByIndex.figure = t;
+      userDataByIndex.sex = r;
+      userDataByIndex.hasSaddle = a;
+      userDataByIndex.isRiding = s;
     }
   }
   updatePetLevel(e, t) {
-    let r = this.getUserDataByIndex(e);
-    if (r != null) {
-      r.petLevel = t;
+    let userDataByIndex = this.getUserDataByIndex(e);
+    if (userDataByIndex != null) {
+      userDataByIndex.petLevel = t;
     }
   }
   updatePetBreedingStatus(e, t, r, a, s) {
-    let o = this.getUserDataByIndex(e);
-    if (o != null) {
-      o.canBreed = t;
-      o.canHarvest = r;
-      o.canRevive = a;
-      o.hasBreedingPermission = s;
+    let userDataByIndex = this.getUserDataByIndex(e);
+    if (userDataByIndex != null) {
+      userDataByIndex.canBreed = t;
+      userDataByIndex.canHarvest = r;
+      userDataByIndex.canRevive = a;
+      userDataByIndex.hasBreedingPermission = s;
     }
   }
   updateCustom(e, t) {
-    let r = this.getUserDataByIndex(e);
-    if (r != null) {
-      r.custom = t;
+    let userDataByIndex = this.getUserDataByIndex(e);
+    if (userDataByIndex != null) {
+      userDataByIndex.custom = t;
     }
   }
   updateAchievementScore(e, t) {
-    let r = this.getUserDataByIndex(e);
-    if (r != null) {
-      r.achievementScore = t;
+    let userDataByIndex = this.getUserDataByIndex(e);
+    if (userDataByIndex != null) {
+      userDataByIndex.achievementScore = t;
     }
   }
   updateBadgesRank(e, t) {
-    let r = this.getUserDataByIndex(e);
-    if (r != null) {
-      r.badgesRank = t;
+    let userDataByIndex = this.getUserDataByIndex(e);
+    if (userDataByIndex != null) {
+      userDataByIndex.badgesRank = t;
     }
   }
   updateNameByIndex(e, t) {
-    let r = this.getUserDataByIndex(e);
-    if (r != null) {
-      r.name = t;
+    let userDataByIndex = this.getUserDataByIndex(e);
+    if (userDataByIndex != null) {
+      userDataByIndex.name = t;
     }
   }
   markAsBlocked(e, t = true) {
-    let r = this.getUserDataByIndex(e);
-    if (r != null) {
-      r.isBlocked = t;
+    let userDataByIndex = this.getUserDataByIndex(e);
+    if (userDataByIndex != null) {
+      userDataByIndex.isBlocked = t;
     }
   }
   getPetUserData(e) {
@@ -150,9 +150,9 @@ var UserDataManager = class UserDataManager {
     return this.getUserDataByType(e, UserDataManager.TYPE_RENTABLE_BOT);
   }
   requestPetInfo(e) {
-    let t = this.getPetUserData(e);
-    if (t != null && this._connection != null) {
-      this._connection.send(new GetPetInfoMessageComposer(t.webID));
+    let petUserData = this.getPetUserData(e);
+    if (petUserData != null && this._connection != null) {
+      this._connection.send(new GetPetInfoMessageComposer(petUserData.webID));
     }
   }
   getAllUserIds() {

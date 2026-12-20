@@ -6,10 +6,10 @@ var FriendRequests = class {
   _requests = [];
   _limit;
   _clubLimit;
-  constructor(e, t, r) {
-    this._deps = e;
-    this._limit = t;
-    this._clubLimit = r;
+  constructor(deps, limit, clubLimit) {
+    this._deps = deps;
+    this._limit = limit;
+    this._clubLimit = clubLimit;
   }
   clearAndUpdateView(e) {
     let t = [];
@@ -25,18 +25,18 @@ var FriendRequests = class {
     this.refreshShading();
   }
   acceptFailed(e) {
-    let t = this.getRequestByRequesterId(e);
-    if (t != null) {
-      t.state = FriendListFriendRequest.STATE_FAILED;
-      this._deps.view?.refreshRequestEntry(t);
+    let requestByRequesterId = this.getRequestByRequesterId(e);
+    if (requestByRequesterId != null) {
+      requestByRequesterId.state = FriendListFriendRequest.STATE_FAILED;
+      this._deps.view?.refreshRequestEntry(requestByRequesterId);
     }
   }
-  addRequest(e) {
-    this._requests.push(e);
+  addRequest(friendRequest) {
+    this._requests.push(friendRequest);
   }
-  addRequestAndUpdateView(e) {
-    this._requests.push(e);
-    this._deps.view?.addRequest(e);
+  addRequestAndUpdateView(friendRequest) {
+    this._requests.push(friendRequest);
+    this._deps.view?.addRequest(friendRequest);
   }
   getRequest(e) {
     for (let t of this._requests) if (t.requestId === e) return t;
@@ -70,7 +70,7 @@ var FriendRequests = class {
   get clubLimit() {
     return this._clubLimit;
   }
-  set limit(e) {
-    this._limit = e;
+  set limit(limit) {
+    this._limit = limit;
   }
 };

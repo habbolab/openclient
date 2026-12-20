@@ -3,8 +3,8 @@ var TextElementHandler = class {
     __name(this, "TextElementHandler");
   }
   _window = null;
-  initialize(e, t, r, a) {
-    this._window = t;
+  initialize(landingView, window, r, genericWidget) {
+    this._window = window;
     this.localizationKey = r[1] ?? "";
     if (r.length > 2) {
       this._window.width = Number.parseInt(r[2]);

@@ -1,10 +1,10 @@
 function triangulateWithHoles(i, e, t, r, a, s, o) {
   let d = earcutDefault(i, e, 2);
   if (!d) return;
-  for (let f = 0; f < d.length; f += 3) {
-    s[o++] = d[f] + a;
-    s[o++] = d[f + 1] + a;
-    s[o++] = d[f + 2] + a;
+  for (let i = 0; i < d.length; i += 3) {
+    s[o++] = d[i] + a;
+    s[o++] = d[i + 1] + a;
+    s[o++] = d[i + 2] + a;
   }
   let c = a * r;
   for (let f = 0; f < i.length; f += 2) {

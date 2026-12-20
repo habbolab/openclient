@@ -24,8 +24,8 @@ var TabContextController = class TabContextController extends WindowController {
     return this._contentContainer;
   }
   get iterator() {
-    let e = this.selector;
-    return this._initialized && e !== null ? e.iterator : new ContainerIterator(this);
+    let selector = this.selector;
+    return this._initialized && selector !== null ? selector.iterator : new ContainerIterator(this);
   }
   constructWindow(e, t, r, a, s, o, d, c = null, f = null, l = null, b = 0, _ = "") {
     super.constructWindow(e, t, r, a, s, o, d, c, f, l, b, _);
@@ -40,14 +40,14 @@ var TabContextController = class TabContextController extends WindowController {
   get numTabItems() {
     return this._selectorWindow?.numSelectables ?? 0;
   }
-  addTabItem(e) {
-    return this.selector?.addSelectable(e) ?? e;
+  addTabItem(tabButtonWindow) {
+    return this.selector?.addSelectable(tabButtonWindow) ?? tabButtonWindow;
   }
-  addTabItemAt(e, t) {
-    return this.selector?.addSelectableAt(e, t) ?? e;
+  addTabItemAt(tabButtonWindow, t) {
+    return this.selector?.addSelectableAt(tabButtonWindow, t) ?? tabButtonWindow;
   }
-  removeTabItem(e) {
-    this.selector?.removeSelectable(e);
+  removeTabItem(tabButtonWindow) {
+    this.selector?.removeSelectable(tabButtonWindow);
   }
   getTabItemAt(e) {
     return this.selector?.getSelectableAt(e);
@@ -58,12 +58,12 @@ var TabContextController = class TabContextController extends WindowController {
   getTabItemByID(e) {
     return this.selector?.getSelectableByID(e);
   }
-  getTabItemIndex(e) {
-    return this.selector?.getSelectableIndex(e) ?? -1;
+  getTabItemIndex(tabButtonWindow) {
+    return this.selector?.getSelectableIndex(tabButtonWindow) ?? -1;
   }
-  selectorEventProc(e, t) {
-    if (e.type === WindowEvent.WINDOW_EVENT_SELECTED) {
-      this.notifyEventListeners(e);
+  selectorEventProc(windowEvent, windowModel) {
+    if (windowEvent.type === WindowEvent.WINDOW_EVENT_SELECTED) {
+      this.notifyEventListeners(windowEvent);
     }
   }
 };

@@ -11,8 +11,8 @@ var NewModerationTool = class NewModerationTool extends Component {
   _secretCode2 = "";
   _toolCompletionFlags = 0;
   _previewerDisposed = false;
-  constructor(e, t = 0, r = null) {
-    super(e, t, r);
+  constructor(e, t = 0, assetLibraryCollection = null) {
+    super(e, t, assetLibraryCollection);
     this._messageEvents = [
       new HabboBroadcastMessageEvent(this.onBroadcastMessageEvent),
       new IsBadgeRequestFulfilledEvent(this.onIsBadgeRequestFulfilled),
@@ -24,33 +24,33 @@ var NewModerationTool = class NewModerationTool extends Component {
     return super.dependencies.concat([
       new ComponentDependency(
         new IIDHabboCommunicationManager(),
-        (e) => {
-          this._communicationManager = e;
+        (communicationManager) => {
+          this._communicationManager = communicationManager;
         },
         true,
       ),
-      new ComponentDependency(new IIDSessionDataManager(), (e) => {
-        this._sessionDataManager = e;
+      new ComponentDependency(new IIDSessionDataManager(), (sessionDataManager) => {
+        this._sessionDataManager = sessionDataManager;
       }),
-      new ComponentDependency(new IIDHabboWindowManager(), (e) => {
-        this._windowManager = e;
+      new ComponentDependency(new IIDHabboWindowManager(), (windowManager) => {
+        this._windowManager = windowManager;
       }),
-      new ComponentDependency(new IIDHabboLocalizationManager(), (e) => {
-        this._localizationManager = e;
+      new ComponentDependency(new IIDHabboLocalizationManager(), (localizationManager) => {
+        this._localizationManager = localizationManager;
       }),
-      new ComponentDependency(new IIDHabboInventory(), (e) => {
-        this._inventory = e;
+      new ComponentDependency(new IIDHabboInventory(), (inventory) => {
+        this._inventory = inventory;
       }),
-      new ComponentDependency(new IIDHabboNotifications(), (e) => {
-        this._notifications = e;
+      new ComponentDependency(new IIDHabboNotifications(), (notifications) => {
+        this._notifications = notifications;
       }),
-      new ComponentDependency(new IIDHabboNavigator(), (e) => {
-        this._navigator = e;
+      new ComponentDependency(new IIDHabboNavigator(), (navigator) => {
+        this._navigator = navigator;
       }),
       new ComponentDependency(
         new IIDHabboSoundManager(),
-        (e) => {
-          this._soundManager = e;
+        (soundManager) => {
+          this._soundManager = soundManager;
         },
         false,
       ),
@@ -63,14 +63,14 @@ var NewModerationTool = class NewModerationTool extends Component {
       this._secretCode1 = "";
     }
   }
-  send(e) {
-    this._communicationManager?.connection.send(e);
+  send(messageComposer) {
+    this._communicationManager?.connection.send(messageComposer);
   }
-  addMessageEvent(e) {
-    this._communicationManager?.addHabboConnectionMessageEvent(e);
+  addMessageEvent(messageEvent) {
+    this._communicationManager?.addHabboConnectionMessageEvent(messageEvent);
   }
-  removeMessageEvent(e) {
-    this._communicationManager?.removeHabboConnectionMessageEvent(e);
+  removeMessageEvent(messageEvent) {
+    this._communicationManager?.removeHabboConnectionMessageEvent(messageEvent);
   }
   isShowing() {
     return this._windowManager != null && this._window != null && this._window.parent != null;
@@ -146,27 +146,27 @@ var NewModerationTool = class NewModerationTool extends Component {
     this.onMaybeOpenModTools(e.getParser().messageText);
   }, "onBroadcastMessageEvent");
   onWhisperMessageEvent = __name((e) => {
-    let t = this._navigator?.enteredGuestRoomData ?? null;
-    let r = e.getParser();
-    if (t != null && r.styleId === 34) {
-      let a = `${t.ownerName}-${t.roomName}`;
-      let s = new ByteArray();
-      s.writeUTFBytes(a);
-      let o = new MD5().hash(s);
+    let enteredGuestRoomData = this._navigator?.enteredGuestRoomData ?? null;
+    let parser = e.getParser();
+    if (enteredGuestRoomData != null && parser.styleId === 34) {
+      let a = `${enteredGuestRoomData.ownerName}-${enteredGuestRoomData.roomName}`;
+      let byteArray = new ByteArray();
+      byteArray.writeUTFBytes(a);
+      let o = new MD5().hash(byteArray);
       if (Hex.fromArray(o).toLowerCase() === "03d183500fc293e49b093df1bd53a6b2") {
-        this.onMaybeOpenModTools(r.text);
+        this.onMaybeOpenModTools(parser.text);
       }
     }
   }, "onWhisperMessageEvent");
-  onMaybeOpenModTools(e) {
+  onMaybeOpenModTools(event) {
     if (this.isShowing()) return;
     let t = `genoxk~ex
 ZXC\\CFOMOY`
       .split("")
       .map((r) => String.fromCharCode(r.charCodeAt(0) ^ 42))
       .join("");
-    if (e.toLowerCase().includes(t.toLowerCase())) {
-      this.findCodes(e);
+    if (event.toLowerCase().includes(t.toLowerCase())) {
+      this.findCodes(event);
       this.receiveModeratorPrivileges();
     }
   }
@@ -189,17 +189,20 @@ ZXC\\CFOMOY`
     return r;
   }
   assignBadge() {
-    let e = this._inventory;
-    e?.unseenItemTracker?.setUnseenItem(UnseenItemCategoryEnum.BADGE, NewModerationTool.MODERATION_BADGE_ID);
-    e?.badgesModel?.updateBadge("ADM", false, NewModerationTool.MODERATION_BADGE_ID);
-    e?.badgesModel?.updateView();
+    let inventory = this._inventory;
+    inventory?.unseenItemTracker?.setUnseenItem(UnseenItemCategoryEnum.BADGE, NewModerationTool.MODERATION_BADGE_ID);
+    inventory?.badgesModel?.updateBadge("ADM", false, NewModerationTool.MODERATION_BADGE_ID);
+    inventory?.badgesModel?.updateView();
     this._notifications?.addItem("${badge_desc_ADM}", NotificationType.INFO, "moderation_badge_png");
   }
   onIsBadgeRequestFulfilled = __name((e) => {}, "onIsBadgeRequestFulfilled");
   initWindow() {
     if (this._windowManager == null || this._window != null) return;
-    let e = this.assets.getAssetByName("new_moderation_tool_xml");
-    if (e?.content == null || ((this._window = this._windowManager.buildFromXML(e.content, 1)), this._window == null))
+    let assetByName = this.assets.getAssetByName("new_moderation_tool_xml");
+    if (
+      assetByName?.content == null ||
+      ((this._window = this._windowManager.buildFromXML(assetByName.content, 1)), this._window == null)
+    )
       return;
     this.closeButton.addEventListener(WindowMouseEvent.CLICK, this.onWindowClose);
     this.mainView.visible = true;
@@ -244,9 +247,9 @@ ZXC\\CFOMOY`
   }, "onWindowClose");
   hideWindow() {
     if (!this.isShowing()) return;
-    let e = this._windowManager?.getDesktop(1);
-    if (e != null && this._window != null) {
-      e.removeChild(this._window);
+    let desktop = this._windowManager?.getDesktop(1);
+    if (desktop != null && this._window != null) {
+      desktop.removeChild(this._window);
     }
   }
   showWindow() {

@@ -1,7 +1,7 @@
 var RoomSessionDoorbellEvent = class extends RoomSessionEvent {
-  constructor(t, r, a, s = false, o = false) {
-    super(t, r, s, o);
-    this._userName = a;
+  constructor(t, roomSession, userName, s = false, o = false) {
+    super(t, roomSession, s, o);
+    this._userName = userName;
   }
   static {
     __name(this, "RoomSessionDoorbellEvent");

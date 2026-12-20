@@ -20,24 +20,35 @@ var ChatItem = class {
   _tableTabMarkupEnabled = false;
   _hideUsername;
   _hasCustomLocation;
-  constructor(e, t, r = null, a = 0, s = null, o = null, d = null, c = null) {
-    this._timestamp = t;
-    this._userLocation = r != null ? new Vector3d(r.x, r.y, r.z) : null;
-    this._userId = e.userId;
-    this._roomId = e.session != null ? e.session.roomId : 1;
-    this._text = e.text;
-    this._chatType = e.chatType;
-    this._style = e.style;
-    this._links = Array.isArray(e.links) ? e.links.map((f) => (Array.isArray(f) ? [...f] : f)) : null;
-    this._forcedColor = o;
-    this._forcedScreenLocation = s;
-    this._forcedFigure = d;
-    this._forcedUserName = c;
-    this._extraParam = a;
-    this._chatBubbleWidthOverride = e.chatBubbleWidthOverride;
-    this._re501caddaed1ec = e._re501caddaed1ec;
-    this._hideUsername = e.hideUsername || e.userId < 0;
-    this._hasCustomLocation = e.location != null;
+  constructor(
+    roomSessionChatEvent,
+    timestamp,
+    vector3d = null,
+    extraParam = 0,
+    forcedScreenLocation = null,
+    forcedColor = null,
+    forcedFigure = null,
+    forcedUserName = null,
+  ) {
+    this._timestamp = timestamp;
+    this._userLocation = vector3d != null ? new Vector3d(vector3d.x, vector3d.y, vector3d.z) : null;
+    this._userId = roomSessionChatEvent.userId;
+    this._roomId = roomSessionChatEvent.session != null ? roomSessionChatEvent.session.roomId : 1;
+    this._text = roomSessionChatEvent.text;
+    this._chatType = roomSessionChatEvent.chatType;
+    this._style = roomSessionChatEvent.style;
+    this._links = Array.isArray(roomSessionChatEvent.links)
+      ? roomSessionChatEvent.links.map((f) => (Array.isArray(f) ? [...f] : f))
+      : null;
+    this._forcedColor = forcedColor;
+    this._forcedScreenLocation = forcedScreenLocation;
+    this._forcedFigure = forcedFigure;
+    this._forcedUserName = forcedUserName;
+    this._extraParam = extraParam;
+    this._chatBubbleWidthOverride = roomSessionChatEvent.chatBubbleWidthOverride;
+    this._re501caddaed1ec = roomSessionChatEvent._re501caddaed1ec;
+    this._hideUsername = roomSessionChatEvent.hideUsername || roomSessionChatEvent.userId < 0;
+    this._hasCustomLocation = roomSessionChatEvent.location != null;
   }
   get tableTabMarkupEnabled() {
     return this._tableTabMarkupEnabled;
@@ -60,8 +71,8 @@ var ChatItem = class {
   get text() {
     return this._text;
   }
-  set text(e) {
-    this._text = e;
+  set text(text) {
+    this._text = text;
   }
   get chatType() {
     return this._chatType;
@@ -72,8 +83,8 @@ var ChatItem = class {
   get style() {
     return this._style;
   }
-  set style(e) {
-    this._style = e;
+  set style(style) {
+    this._style = style;
   }
   get timeStamp() {
     return this._timestamp;

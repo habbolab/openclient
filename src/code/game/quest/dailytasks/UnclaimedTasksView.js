@@ -1,7 +1,7 @@
 var UnclaimedTasksView = class {
-  constructor(e, t) {
-    this._controller = e;
-    this._windowManager = t;
+  constructor(controller, windowManager) {
+    this._controller = controller;
+    this._windowManager = windowManager;
     this._window = this._windowManager.buildFromXML(
       this._controller.assets.getAssetByName("dailytasks_unclaimed_xml")?.content,
     );
@@ -23,10 +23,10 @@ var UnclaimedTasksView = class {
     for (let e of this._taskViews) e.dispose();
     this._taskViews = [];
   }
-  taskAdded(e) {
-    let t = new DailyTaskView(e, this._controller);
-    this._taskViews.push(t);
-    this.tasksList?.addListItem(t.window);
+  taskAdded(dailyTaskInfo) {
+    let dailyTaskView = new DailyTaskView(dailyTaskInfo, this._controller);
+    this._taskViews.push(dailyTaskView);
+    this.tasksList?.addListItem(dailyTaskView.window);
   }
   taskUpdated(e) {
     this.getTaskViewById(e)?.updateStatusAndRepeatsUI();

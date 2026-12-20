@@ -8,12 +8,12 @@ var OfficialRoomsMessageParser = class {
   flush() {
     return true;
   }
-  parse(e) {
-    this._data = new OfficialRoomsData(e);
-    if (e.readInteger() > 0) {
-      this._adRoom = new OfficialRoomEntryData(e);
+  parse(wrapper) {
+    this._data = new OfficialRoomsData(wrapper);
+    if (wrapper.readInteger() > 0) {
+      this._adRoom = new OfficialRoomEntryData(wrapper);
     }
-    this._promotedRooms = new PromotedRoomsData(e);
+    this._promotedRooms = new PromotedRoomsData(wrapper);
     return true;
   }
   get data() {

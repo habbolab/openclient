@@ -16,8 +16,8 @@ var SetFurniTransparency = class SetFurniTransparency extends DefaultActionType 
   get inputMode() {
     return DefaultElement.INPUTS_TYPE_UI_BUILDER;
   }
-  buildInputs(e, t, r) {
-    this._audienceDropdown = e.createDropdown(
+  buildInputs(presetManager, wiredStyle, wiredUIBuilder) {
+    this._audienceDropdown = presetManager.createDropdown(
       new DropdownParam(
         "${wiredfurni.params.furni_visualization.audience}",
         [
@@ -30,20 +30,29 @@ var SetFurniTransparency = class SetFurniTransparency extends DefaultActionType 
             "${wiredfurni.params.furni_visualization.audience.everyone}",
           ),
         ],
-        (d) => this.onAudienceChanged(d),
+        (event) => this.onAudienceChanged(event),
       ),
     );
-    let a = e.createSection("${wiredfurni.params.furni_visualization.audience}", this._audienceDropdown);
-    this._visibilityGroup = e.createRadioGroup([
+    let section = presetManager.createSection(
+      "${wiredfurni.params.furni_visualization.audience}",
+      this._audienceDropdown,
+    );
+    this._visibilityGroup = presetManager.createRadioGroup([
       new RadioButtonParam(0, "${wiredfurni.params.set_furni_transparency.visible}"),
       new RadioButtonParam(100, "${wiredfurni.params.set_furni_transparency.invisible}"),
     ]);
-    let s = e.createSection("${wiredfurni.params.set_furni_transparency.visibility}", this._visibilityGroup);
-    this._allowClickThrough = e.createCheckboxOption(
+    let section2 = presetManager.createSection(
+      "${wiredfurni.params.set_furni_transparency.visibility}",
+      this._visibilityGroup,
+    );
+    this._allowClickThrough = presetManager.createCheckboxOption(
       new CheckboxOptionParam("${wiredfurni.params.set_furni_transparency.allow_click_through}"),
     );
-    let o = e.createSection("${wiredfurni.params.set_furni_transparency.click_handling}", this._allowClickThrough);
-    this._easingDropdown = e.createDropdown(
+    let section3 = presetManager.createSection(
+      "${wiredfurni.params.set_furni_transparency.click_handling}",
+      this._allowClickThrough,
+    );
+    this._easingDropdown = presetManager.createDropdown(
       new DropdownParam("${wiredfurni.params.set_furni_transparency.easing}", [
         new ExpandableDropdownOption(
           FurniTransparencyEasingMode.INSTANT,
@@ -67,20 +76,25 @@ var SetFurniTransparency = class SetFurniTransparency extends DefaultActionType 
         ),
       ]),
     );
-    r.addElements(a, s, o, e.createSection("${wiredfurni.params.set_furni_transparency.easing}", this._easingDropdown));
+    wiredUIBuilder.addElements(
+      section,
+      section2,
+      section3,
+      presetManager.createSection("${wiredfurni.params.set_furni_transparency.easing}", this._easingDropdown),
+    );
   }
-  onEditStart(e) {
-    this._targetUsers = e.getBoolean(4);
-    let t = e.getBoolean(0);
-    if (t) {
+  onEditStart(triggerable) {
+    this._targetUsers = triggerable.getBoolean(4);
+    let boolean = triggerable.getBoolean(0);
+    if (boolean) {
       this._everyoneInfoShown = true;
     }
-    this._audienceDropdown.selectedId = t
+    this._audienceDropdown.selectedId = boolean
       ? SetFurniTransparency.AUDIENCE_EVERYONE
       : SetFurniTransparency.AUDIENCE_SELECTED_USERS;
-    this._visibilityGroup.selected = e.getInt(1) === 100 ? 100 : 0;
-    this._allowClickThrough.selected = e.getBoolean(2);
-    this._easingDropdown.selectedId = e.getInt(3);
+    this._visibilityGroup.selected = triggerable.getInt(1) === 100 ? 100 : 0;
+    this._allowClickThrough.selected = triggerable.getBoolean(2);
+    this._easingDropdown.selectedId = triggerable.getInt(3);
   }
   readIntParamsFromForm() {
     return [
@@ -91,9 +105,9 @@ var SetFurniTransparency = class SetFurniTransparency extends DefaultActionType 
       this._targetUsers ? 1 : 0,
     ];
   }
-  onAudienceChanged(e) {
+  onAudienceChanged(expandableDropdownOption) {
     this.roomEvents.wiredCtrl.updateSourceContainer(WiredInputSourcePicker.MERGED_SOURCE, 1);
-    if (e.id === SetFurniTransparency.AUDIENCE_EVERYONE && !this._everyoneInfoShown) {
+    if (expandableDropdownOption.id === SetFurniTransparency.AUDIENCE_EVERYONE && !this._everyoneInfoShown) {
       this._everyoneInfoShown = true;
       this.roomEvents.windowManager.alert(
         "${wiredfurni.params.furni_visualization.audience.everyone_info.title}",

@@ -38,20 +38,20 @@ var ShiftJisCodec = class {
     return Uint8Array.from(t);
   }
   static buildShiftJisEncodeTable() {
-    let e = new Map();
-    let t = new Uint8Array(2);
-    for (let r = 129; r <= 252; r++)
-      if (!(r > 159 && r < 224)) {
-        t[0] = r;
-        for (let a = 64; a <= 252; a++) {
-          if (a === 127) continue;
-          t[1] = a;
-          let s = this._shiftJisDecoder.decode(t);
-          if (s.length === 1 && s !== "\uFFFD" && !e.has(s)) {
-            e.set(s, (r << 8) | a);
+    let map = new Map();
+    let uint8Array = new Uint8Array(2);
+    for (let i = 129; i <= 252; i++)
+      if (!(i > 159 && i < 224)) {
+        uint8Array[0] = i;
+        for (let j = 64; j <= 252; j++) {
+          if (j === 127) continue;
+          uint8Array[1] = j;
+          let s = this._shiftJisDecoder.decode(uint8Array);
+          if (s.length === 1 && s !== "\uFFFD" && !map.has(s)) {
+            map.set(s, (i << 8) | j);
           }
         }
       }
-    return e;
+    return map;
   }
 };

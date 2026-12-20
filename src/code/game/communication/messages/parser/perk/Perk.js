@@ -8,19 +8,19 @@ var Perk = class {
   get code() {
     return this._code;
   }
-  set code(e) {
-    this._code = e;
+  set code(code) {
+    this._code = code;
   }
   get isAllowed() {
     return this._isAllowed;
   }
-  set isAllowed(e) {
-    this._isAllowed = e;
+  set isAllowed(isAllowed) {
+    this._isAllowed = isAllowed;
   }
   get errorMessage() {
     return this._errorMessage;
   }
-  set errorMessage(e) {
-    this._errorMessage = e;
+  set errorMessage(errorMessage) {
+    this._errorMessage = errorMessage;
   }
 };

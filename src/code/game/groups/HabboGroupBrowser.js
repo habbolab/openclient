@@ -1,7 +1,7 @@
 var HabboGroupBrowser = class HabboGroupBrowser extends Component {
-  constructor(t, r) {
+  constructor(manager, r) {
     super(r);
-    this._manager = t;
+    this._manager = manager;
     this._r0aa70290ff1bed = new GroupBrowserDataServer((a) => this.send(a));
     this._searchTimer.addEventListener(TimerEvent.TIMER, this.onSearchTimer);
   }
@@ -44,20 +44,20 @@ var HabboGroupBrowser = class HabboGroupBrowser extends Component {
   _rc1220133c46958 = new Set();
   get dependencies() {
     return super.dependencies.concat([
-      new ComponentDependency(new IIDHabboCommunicationManager(), (t) => {
-        this._communication = t;
+      new ComponentDependency(new IIDHabboCommunicationManager(), (communication) => {
+        this._communication = communication;
       }),
-      new ComponentDependency(new IIDHabboLocalizationManager(), (t) => {
-        this._localization = t;
+      new ComponentDependency(new IIDHabboLocalizationManager(), (localization) => {
+        this._localization = localization;
       }),
-      new ComponentDependency(new IIDHabboWindowManager(), (t) => {
-        this._windowManager = t;
+      new ComponentDependency(new IIDHabboWindowManager(), (windowManager) => {
+        this._windowManager = windowManager;
       }),
-      new ComponentDependency(new IIDHabboNotifications(), (t) => {
-        this._notifications = t;
+      new ComponentDependency(new IIDHabboNotifications(), (notifications) => {
+        this._notifications = notifications;
       }),
-      new ComponentDependency(new IIDAvatarRenderManager(), (t) => {
-        this._avatarRenderManager = t;
+      new ComponentDependency(new IIDAvatarRenderManager(), (avatarRenderManager) => {
+        this._avatarRenderManager = avatarRenderManager;
       }),
     ]);
   }
@@ -95,8 +95,8 @@ var HabboGroupBrowser = class HabboGroupBrowser extends Component {
     this.context.addLinkEventTracker(this);
   }
   createFrame(t) {
-    let r = this._manager.assets.getAssetByName(t).content;
-    return this._windowManager.buildFromXML(r);
+    let content = this._manager.assets.getAssetByName(t).content;
+    return this._windowManager.buildFromXML(content);
   }
   get linkPattern() {
     return "groups/";
@@ -127,9 +127,9 @@ var HabboGroupBrowser = class HabboGroupBrowser extends Component {
       this.requestPage();
     }
   }
-  _rf61bc14e417e21(t) {
-    if (t !== this._r3a04dac2dd688d) {
-      this._r3a04dac2dd688d = t;
+  _rf61bc14e417e21(r3a04dac2dd688d) {
+    if (r3a04dac2dd688d !== this._r3a04dac2dd688d) {
+      this._r3a04dac2dd688d = r3a04dac2dd688d;
       this._pageIndex = 0;
       this._r8c2c67631ebfcd = "";
       this._searchTimer.reset();
@@ -186,7 +186,7 @@ var HabboGroupBrowser = class HabboGroupBrowser extends Component {
       this.requestPage();
     }
   }
-  onPageData = __name((t, r, a) => {
+  onPageData = __name((entries, pageIndex, r8455a8b05fce49) => {
     this._pendingRequest = false;
     if (this._r7e8c83dda93458) {
       this._r0aa70290ff1bed.invalidate();
@@ -194,9 +194,9 @@ var HabboGroupBrowser = class HabboGroupBrowser extends Component {
       return;
     }
     this._view._r50f00f6bf9b58c(false);
-    this._entries = t;
-    this._pageIndex = r;
-    this._r8455a8b05fce49 = a;
+    this._entries = entries;
+    this._pageIndex = pageIndex;
+    this._r8455a8b05fce49 = r8455a8b05fce49;
     this._rcf7e718ff6a698 = true;
     this._view._r0c69eb42798070();
   }, "onPageData");
@@ -225,17 +225,17 @@ var HabboGroupBrowser = class HabboGroupBrowser extends Component {
     }
   }
   _re084a3559d3f95(t) {
-    let r = t.getParser();
-    if (r.action === 3) {
+    let parser = t.getParser();
+    if (parser.action === 3) {
       this._r6e6f09aee9f3c8 = false;
       if (this._r25470a40b3fa5d) {
         this._popup?._rc89e32e6426729(this._r1e2c504e096f51(this._r25470a40b3fa5d._reaf86645649809));
       }
-      if (r._r259bb35b19426e) {
-        this._r73aa3dbe56a6f7(r._r95e301e53ba056);
+      if (parser._r259bb35b19426e) {
+        this._r73aa3dbe56a6f7(parser._r95e301e53ba056);
       }
       this._view?._r2deaebabbb77e0();
-      if (r.resultCode === 0) {
+      if (parser.resultCode === 0) {
         this._rfb3edbc8895be2.length = 0;
         this._r25470a40b3fa5d = null;
         this._popup?.hide();
@@ -245,31 +245,31 @@ var HabboGroupBrowser = class HabboGroupBrowser extends Component {
         }
         this.notify("${groups.invitation.reject_all.done}");
       } else {
-        this._rd05cc6ca88ccb6(r.resultCode);
+        this._rd05cc6ca88ccb6(parser.resultCode);
       }
       return;
     }
-    this._rf7fa13e0afd543.delete(r._reaf86645649809);
-    this.updateActionState(r._reaf86645649809, false);
-    this._manager.guildMembersWindowCtrl?._r09ea3d71a1ee68(r._reaf86645649809, false);
-    if (r._r259bb35b19426e) {
-      this._r73aa3dbe56a6f7(r._r95e301e53ba056);
+    this._rf7fa13e0afd543.delete(parser._reaf86645649809);
+    this.updateActionState(parser._reaf86645649809, false);
+    this._manager.guildMembersWindowCtrl?._r09ea3d71a1ee68(parser._reaf86645649809, false);
+    if (parser._r259bb35b19426e) {
+      this._r73aa3dbe56a6f7(parser._r95e301e53ba056);
     }
-    if (!r._rd62d24a99e78c3) {
-      if (r.action === 2) {
-        this._manager.guildMembersWindowCtrl?._rd7154aa8614d1f(r.groupId, r._reaf86645649809);
+    if (!parser._rd62d24a99e78c3) {
+      if (parser.action === 2) {
+        this._manager.guildMembersWindowCtrl?._rd7154aa8614d1f(parser.groupId, parser._reaf86645649809);
       } else {
-        this._rde1a57a0731286(r._reaf86645649809);
+        this._rde1a57a0731286(parser._reaf86645649809);
       }
     }
-    if (r._r50844456676fa9 && r.group) {
-      this._view?._ra95c81d45e15ff(r.group);
+    if (parser._r50844456676fa9 && parser.group) {
+      this._view?._ra95c81d45e15ff(parser.group);
     }
-    if (r.resultCode !== 0) {
-      if (this._popup && this._r25470a40b3fa5d?._reaf86645649809 === r._reaf86645649809) {
-        this._popup.showError(r.resultCode);
+    if (parser.resultCode !== 0) {
+      if (this._popup && this._r25470a40b3fa5d?._reaf86645649809 === parser._reaf86645649809) {
+        this._popup.showError(parser.resultCode);
       } else {
-        this.notify("${groups.result." + r.resultCode + "}", "groups/invites");
+        this.notify("${groups.result." + parser.resultCode + "}", "groups/invites");
       }
     }
   }
@@ -280,25 +280,31 @@ var HabboGroupBrowser = class HabboGroupBrowser extends Component {
     }
   }
   _r3206be394577a4(t) {
-    let r = t.getParser();
-    this._r73aa3dbe56a6f7(r._r95e301e53ba056);
-    if (r.changeType === 1) {
-      this._rde1a57a0731286(r._reaf86645649809);
+    let parser = t.getParser();
+    this._r73aa3dbe56a6f7(parser._r95e301e53ba056);
+    if (parser.changeType === 1) {
+      this._rde1a57a0731286(parser._reaf86645649809);
       return;
     }
     if (
       !(
-        this._r25470a40b3fa5d?._reaf86645649809 === r._reaf86645649809 ||
-        this._rfb3edbc8895be2.some((a) => a._reaf86645649809 === r._reaf86645649809)
+        this._r25470a40b3fa5d?._reaf86645649809 === parser._reaf86645649809 ||
+        this._rfb3edbc8895be2.some((a) => a._reaf86645649809 === parser._reaf86645649809)
       ) &&
-      r.group
+      parser.group
     ) {
-      this._r9e46f6ed08fb4a(r._reaf86645649809, r.group, r._rb2032b854dff7d, r._r1a3bb10bc46251);
-      if (r._rdeb9381208b880 === 0 || this._r98124440fae749 || this._r749397bc4be456.has(r._rdeb9381208b880)) {
+      this._r9e46f6ed08fb4a(parser._reaf86645649809, parser.group, parser._rb2032b854dff7d, parser._r1a3bb10bc46251);
+      if (
+        parser._rdeb9381208b880 === 0 ||
+        this._r98124440fae749 ||
+        this._r749397bc4be456.has(parser._rdeb9381208b880)
+      ) {
         this.notify("${groups.invitation.notification}", "groups/invites");
         return;
       }
-      this._rfb3edbc8895be2.push(new PendingGroupInvitation(r._reaf86645649809, r._rdeb9381208b880, r.group));
+      this._rfb3edbc8895be2.push(
+        new PendingGroupInvitation(parser._reaf86645649809, parser._rdeb9381208b880, parser.group),
+      );
       this._r411e012d73f5fa();
     }
   }
@@ -328,9 +334,9 @@ var HabboGroupBrowser = class HabboGroupBrowser extends Component {
   _rde1a57a0731286(t) {
     if (this._r97a9dfe44d8c20.has(t)) return;
     this._r97a9dfe44d8c20.add(t);
-    for (let a = this._rfb3edbc8895be2.length - 1; a >= 0; a--)
-      if (this._rfb3edbc8895be2[a]._reaf86645649809 === t) {
-        this._rfb3edbc8895be2.splice(a, 1);
+    for (let i = this._rfb3edbc8895be2.length - 1; i >= 0; i--)
+      if (this._rfb3edbc8895be2[i]._reaf86645649809 === t) {
+        this._rfb3edbc8895be2.splice(i, 1);
       }
     if (this._r25470a40b3fa5d?._reaf86645649809 === t) {
       this._r25470a40b3fa5d = null;
@@ -343,9 +349,9 @@ var HabboGroupBrowser = class HabboGroupBrowser extends Component {
       return;
     }
     this._r0aa70290ff1bed.invalidate();
-    let r = this._entries.findIndex((a) => a._reaf86645649809 === t);
-    if (r !== -1) {
-      this._entries.splice(r, 1);
+    let index = this._entries.findIndex((a) => a._reaf86645649809 === t);
+    if (index !== -1) {
+      this._entries.splice(index, 1);
       this._r8455a8b05fce49 = Math.max(0, this._r8455a8b05fce49 - 1);
       this._view?._rde1a57a0731286(t);
       this._view?.updatePaging();
@@ -400,13 +406,13 @@ var HabboGroupBrowser = class HabboGroupBrowser extends Component {
       }
     }
   }
-  _r2f702155bda759(t) {
-    this._r98124440fae749 = t;
+  _r2f702155bda759(r98124440fae749) {
+    this._r98124440fae749 = r98124440fae749;
   }
-  _r73aa3dbe56a6f7(t) {
-    if (this._rb3c5ea2c6f681a !== t) {
-      this._rb3c5ea2c6f681a = t;
-      this._manager.events.dispatchEvent?.(new GroupInvitationCountUpdatedEvent(t));
+  _r73aa3dbe56a6f7(rb3c5ea2c6f681a) {
+    if (this._rb3c5ea2c6f681a !== rb3c5ea2c6f681a) {
+      this._rb3c5ea2c6f681a = rb3c5ea2c6f681a;
+      this._manager.events.dispatchEvent?.(new GroupInvitationCountUpdatedEvent(rb3c5ea2c6f681a));
       this._view?._r873d88e2ffb96e();
     }
   }
@@ -485,11 +491,11 @@ var HabboGroupBrowser = class HabboGroupBrowser extends Component {
     }
   }
   _r3b446218d92014(t) {
-    let r = t.getParser();
+    let parser = t.getParser();
     this._r167b4b75bc0707 = false;
-    this._labelSettingsView?._r5b727feb4a44b0(r.resultCode, r.mode);
-    if (r.resultCode !== 0) {
-      this._rd05cc6ca88ccb6(r.resultCode);
+    this._labelSettingsView?._r5b727feb4a44b0(parser.resultCode, parser.mode);
+    if (parser.resultCode !== 0) {
+      this._rd05cc6ca88ccb6(parser.resultCode);
     }
   }
   _rcaf31cac9864bf(t, r) {
@@ -513,8 +519,8 @@ var HabboGroupBrowser = class HabboGroupBrowser extends Component {
   _r7464a3eccd5be4(t) {
     if (this._rcc6ed80001c4ea?.isShowing) {
       if (t) {
-        let r = t.getParser();
-        if (!r.addedFriends.length && !r.removedFriendIds.length) {
+        let parser = t.getParser();
+        if (!parser.addedFriends.length && !parser.removedFriendIds.length) {
           this._rcc6ed80001c4ea._r11d5cf63dff6dc();
           return;
         }
@@ -536,18 +542,18 @@ var HabboGroupBrowser = class HabboGroupBrowser extends Component {
     }
   }
   _rf80328f56bcf81(t) {
-    let { groupId: r, userId: a, resultCode: s } = t.getParser();
-    this._rc1220133c46958.delete(a);
-    let o = r + ":" + a;
+    let { groupId: parser, userId: parser2, resultCode: parser3 } = t.getParser();
+    this._rc1220133c46958.delete(parser2);
+    let o = parser + ":" + parser2;
     if (this._r46668adcc72637.get(o) === 1) {
-      if (s === 0 || s === 12) {
+      if (parser3 === 0 || parser3 === 12) {
         this._r46668adcc72637.set(o, 2);
       } else {
         this._r46668adcc72637.delete(o);
       }
-      this._rcc6ed80001c4ea?._r2f31fc399e038c(r, a);
+      this._rcc6ed80001c4ea?._r2f31fc399e038c(parser, parser2);
     }
-    this.notify(s === 0 ? "${groups.invite_friends.success}" : "${groups.invite_friends.result." + s + "}");
+    this.notify(parser3 === 0 ? "${groups.invite_friends.success}" : "${groups.invite_friends.result." + parser3 + "}");
   }
   notify(t, r = null) {
     this._notifications.addItem(t, NotificationType.INFO, null, r);

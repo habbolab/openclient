@@ -10,9 +10,9 @@ var HotLooksMessageParser = class {
     this._hotLooks = [];
     return true;
   }
-  parse(e) {
-    let t = e.readInteger();
-    for (let r = 0; r < t; r++) this._hotLooks.push(new HotLookInfo(e));
+  parse(wrapper) {
+    let count = wrapper.readInteger();
+    for (let i = 0; i < count; i++) this._hotLooks.push(new HotLookInfo(wrapper));
     return true;
   }
 };

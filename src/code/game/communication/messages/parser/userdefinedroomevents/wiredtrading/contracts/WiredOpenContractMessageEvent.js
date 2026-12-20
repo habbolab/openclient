@@ -2,8 +2,8 @@ var WiredOpenContractMessageEvent = class extends CoreMessageEvent {
   static {
     __name(this, "WiredOpenContractMessageEvent");
   }
-  constructor(e) {
-    super(e, WiredOpenContractMessageParser);
+  constructor(callback) {
+    super(callback, WiredOpenContractMessageParser);
   }
   getParser() {
     return this._parser;

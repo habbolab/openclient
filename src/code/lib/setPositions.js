@@ -32,9 +32,9 @@ function applyMatrix(i, e, t, r) {
 }
 __name(applyMatrix, "applyMatrix");
 function setUvs(i, e) {
-  let t = i.texture;
-  let r = t.frame.width;
-  let a = t.frame.height;
+  let texture = i.texture;
+  let width = texture.frame.width;
+  let height = texture.frame.height;
   let s = 0;
   let o = 0;
   if (i.applyAnchorToTexture) {
@@ -45,17 +45,17 @@ function setUvs(i, e) {
   e[2] = e[4] = 1 - s;
   e[1] = e[3] = -o;
   e[5] = e[7] = 1 - o;
-  let d = i._tileTransform.matrix;
-  let c = Matrix.shared;
-  c.set(
-    (d.a * r) / i.width,
-    (d.b * r) / i.height,
-    (d.c * a) / i.width,
-    (d.d * a) / i.height,
-    d.tx / i.width,
-    d.ty / i.height,
+  let matrix = i._tileTransform.matrix;
+  let shared = Matrix.shared;
+  shared.set(
+    (matrix.a * width) / i.width,
+    (matrix.b * width) / i.height,
+    (matrix.c * height) / i.width,
+    (matrix.d * height) / i.height,
+    matrix.tx / i.width,
+    matrix.ty / i.height,
   );
-  c.invert();
-  applyMatrix(e, 2, 0, c);
+  shared.invert();
+  applyMatrix(e, 2, 0, shared);
 }
 __name(setUvs, "setUvs");

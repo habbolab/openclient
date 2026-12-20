@@ -11,16 +11,16 @@ var RewardTrackPrizeData = class {
   _premium;
   _available;
   _claimed;
-  constructor(e) {
-    this._id = e.readString();
-    this._requiredPoints = e.readInteger();
-    this._productItemTypeId = e.readShort();
-    this._rewardTypeId = e.readString();
-    this._extraParams = e.readString();
-    this._rewardAmount = e.readInteger();
-    this._premium = e.readBoolean();
-    this._available = e.readBoolean();
-    this._claimed = e.readBoolean();
+  constructor(wrapper) {
+    this._id = wrapper.readString();
+    this._requiredPoints = wrapper.readInteger();
+    this._productItemTypeId = wrapper.readShort();
+    this._rewardTypeId = wrapper.readString();
+    this._extraParams = wrapper.readString();
+    this._rewardAmount = wrapper.readInteger();
+    this._premium = wrapper.readBoolean();
+    this._available = wrapper.readBoolean();
+    this._claimed = wrapper.readBoolean();
   }
   get id() {
     return this._id;

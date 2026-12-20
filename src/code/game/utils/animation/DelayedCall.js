@@ -8,37 +8,37 @@ var DelayedCall = class DelayedCall extends EventDispatcher {
   mCall = null;
   mArgs = null;
   _repeatCount = 1;
-  constructor(e, t, r = null) {
+  constructor(callback, t, r = null) {
     super();
-    this.reset(e, t, r);
+    this.reset(callback, t, r);
   }
-  reset(e, t, r = null) {
+  reset(mCall, t, mArgs = null) {
     this._currentTime = 0;
     this.mTotalTime = Math.max(t, 1e-4);
-    this.mCall = e;
-    this.mArgs = r;
+    this.mCall = mCall;
+    this.mArgs = mArgs;
     this._repeatCount = 1;
     return this;
   }
   advanceTime(e) {
-    let t = this._currentTime;
+    let currentTime = this._currentTime;
     this._currentTime += e;
     if (this._currentTime > this.mTotalTime) {
       this._currentTime = this.mTotalTime;
     }
-    if (t < this.mTotalTime && this._currentTime >= this.mTotalTime)
+    if (currentTime < this.mTotalTime && this._currentTime >= this.mTotalTime)
       if (this._repeatCount === 0 || this._repeatCount > 1) {
         this.mCall?.apply(null, this.mArgs ?? []);
         if (this._repeatCount > 0) {
           this._repeatCount -= 1;
         }
         this._currentTime = 0;
-        this.advanceTime(t + e - this.mTotalTime);
+        this.advanceTime(currentTime + e - this.mTotalTime);
       } else {
-        let r = this.mCall;
-        let a = this.mArgs;
+        let mCall = this.mCall;
+        let mArgs = this.mArgs;
         this.dispatchEvent(new FlashEvent(Juggler.REMOVE_FROM_JUGGLER));
-        r?.apply(null, a ?? []);
+        mCall?.apply(null, mArgs ?? []);
       }
   }
   complete() {
@@ -59,16 +59,16 @@ var DelayedCall = class DelayedCall extends EventDispatcher {
   get repeatCount() {
     return this._repeatCount;
   }
-  set repeatCount(e) {
-    this._repeatCount = e;
+  set repeatCount(repeatCount) {
+    this._repeatCount = repeatCount;
   }
-  static fromPool(e, t, r = null) {
+  static fromPool(callback, t, r = null) {
     let a = DelayedCall._pool.pop();
-    return a ? a.reset(e, t, r) : new DelayedCall(e, t, r);
+    return a ? a.reset(callback, t, r) : new DelayedCall(callback, t, r);
   }
-  static toPool(e) {
-    e.mCall = null;
-    e.mArgs = null;
-    DelayedCall._pool.push(e);
+  static toPool(delayedCall) {
+    delayedCall.mCall = null;
+    delayedCall.mArgs = null;
+    DelayedCall._pool.push(delayedCall);
   }
 };

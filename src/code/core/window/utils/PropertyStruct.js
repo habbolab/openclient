@@ -18,17 +18,17 @@ var PropertyStruct = class PropertyStruct {
   _valid;
   _isStructuredType;
   _range;
-  constructor(e, t, r, a = false, s = null) {
-    this._key = e;
-    this._value = t;
-    this._type = r;
-    this._valid = a;
+  constructor(key, value, type, valid = false, range = null) {
+    this._key = key;
+    this._value = value;
+    this._type = type;
+    this._valid = valid;
     this._isStructuredType =
-      r === PropertyStruct.MAP ||
-      r === PropertyStruct.ARRAY ||
-      r === PropertyStruct.POINT ||
-      r === PropertyStruct.RECTANGLE;
-    this._range = s;
+      type === PropertyStruct.MAP ||
+      type === PropertyStruct.ARRAY ||
+      type === PropertyStruct.POINT ||
+      type === PropertyStruct.RECTANGLE;
+    this._range = range;
   }
   get key() {
     return this._key;
@@ -71,12 +71,12 @@ var PropertyStruct = class PropertyStruct {
         t = String(this._value) !== String(e);
         break;
       case PropertyStruct.ARRAY: {
-        let r = this._value;
+        let value = this._value;
         let a = e;
-        if (r && a && r.length === a.length) {
+        if (value && a && value.length === a.length) {
           t = false;
-          for (let s = 0; s < a.length; s++)
-            if (r[s] !== a[s]) {
+          for (let i = 0; i < a.length; i++)
+            if (value[i] !== a[i]) {
               t = true;
               break;
             }
@@ -93,12 +93,12 @@ var PropertyStruct = class PropertyStruct {
       case PropertyStruct.BOOLEAN:
         return this._value ? "true" : "false";
       case PropertyStruct.POINT: {
-        let e = this._value;
-        return `Point(${e.x}, ${e.y})`;
+        let value = this._value;
+        return `Point(${value.x}, ${value.y})`;
       }
       case PropertyStruct.RECTANGLE: {
-        let e = this._value;
-        return `Rectangle(${e.x}, ${e.y}, ${e.width}, ${e.height})`;
+        let value = this._value;
+        return `Rectangle(${value.x}, ${value.y}, ${value.width}, ${value.height})`;
       }
       default:
         return String(this.value);
@@ -108,39 +108,39 @@ var PropertyStruct = class PropertyStruct {
     let e = "";
     switch (this._type) {
       case PropertyStruct.MAP: {
-        let t = this._value;
+        let value = this._value;
         e = `<var key="${this._key}">\r<value>\r<${this._type}>\r`;
-        for (let r = 0; r < t.length; r++) {
-          let a = t.getKey(r);
-          let s = t.getWithIndex(r);
-          e += `<var key="${String(a)}" value="${s}" type="${getQualifiedClassName(s)}" />\r`;
+        for (let i = 0; i < value.length; i++) {
+          let key = value.getKey(i);
+          let withIndex = value.getWithIndex(i);
+          e += `<var key="${String(key)}" value="${withIndex}" type="${getQualifiedClassName(withIndex)}" />\r`;
         }
         e += `</${this._type}>\r</value>\r</var>`;
         break;
       }
       case PropertyStruct.ARRAY: {
-        let t = this._value;
+        let value = this._value;
         e = `<var key="${this._key}">\r<value>\r<${this._type}>\r`;
-        for (let r = 0; r < t.length; r++)
-          e += `<var key="${String(r)}" value="${t[r]}" type="${getQualifiedClassName(t[r])}" />\r`;
+        for (let i = 0; i < value.length; i++)
+          e += `<var key="${String(i)}" value="${value[i]}" type="${getQualifiedClassName(value[i])}" />\r`;
         e += `</${this._type}>\r</value>\r</var>`;
         break;
       }
       case PropertyStruct.POINT: {
-        let t = this._value;
+        let value = this._value;
         e = `<var key="${this._key}">\r<value>\r<${this._type}>\r`;
-        e += `<var key="x" value="${t.x}" type="${PropertyStruct.INT}" />\r`;
-        e += `<var key="y" value="${t.y}" type="${PropertyStruct.INT}" />\r`;
+        e += `<var key="x" value="${value.x}" type="${PropertyStruct.INT}" />\r`;
+        e += `<var key="y" value="${value.y}" type="${PropertyStruct.INT}" />\r`;
         e += `</${this._type}>\r</value>\r</var>`;
         break;
       }
       case PropertyStruct.RECTANGLE: {
-        let t = this._value;
+        let value = this._value;
         e = `<var key="${this._key}">\r<value>\r<${this._type}>\r`;
-        e += `<var key="x" value="${t.x}" type="${PropertyStruct.INT}" />\r`;
-        e += `<var key="y" value="${t.y}" type="${PropertyStruct.INT}" />\r`;
-        e += `<var key="width" value="${t.width}" type="${PropertyStruct.INT}" />\r`;
-        e += `<var key="height" value="${t.height}" type="${PropertyStruct.INT}" />\r`;
+        e += `<var key="x" value="${value.x}" type="${PropertyStruct.INT}" />\r`;
+        e += `<var key="y" value="${value.y}" type="${PropertyStruct.INT}" />\r`;
+        e += `<var key="width" value="${value.width}" type="${PropertyStruct.INT}" />\r`;
+        e += `<var key="height" value="${value.height}" type="${PropertyStruct.INT}" />\r`;
         e += `</${this._type}>\r</value>\r</var>`;
         break;
       }

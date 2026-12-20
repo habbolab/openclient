@@ -2,8 +2,8 @@ var RequestRoomPropertySet = class {
   static {
     __name(this, "RequestRoomPropertySet");
   }
-  constructor(e) {
-    this._stripId = e;
+  constructor(stripId) {
+    this._stripId = stripId;
   }
   getMessageArray() {
     return [this._stripId];

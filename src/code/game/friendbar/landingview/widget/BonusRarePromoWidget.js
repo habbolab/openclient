@@ -1,6 +1,6 @@
 var BonusRarePromoWidget = class {
-  constructor(e) {
-    this._landingView = e;
+  constructor(landingView) {
+    this._landingView = landingView;
   }
   static {
     __name(this, "BonusRarePromoWidget");
@@ -49,12 +49,12 @@ var BonusRarePromoWidget = class {
   productDataReady() {
     this.refreshContent();
   }
-  imageReady(e, t) {
+  imageReady(e, bitmapData) {
     this.refreshContent();
   }
   imageFailed(e) {}
-  set settings(e) {
-    WidgetContainerLayout.applyCommonWidgetSettings(this._container, e);
+  set settings(commonWidgetSettings) {
+    WidgetContainerLayout.applyCommonWidgetSettings(this._container, commonWidgetSettings);
   }
   requestBonusRareInfo() {
     this._landingView?.communicationManager?.connection?.send(new GetBonusRareInfoMessageComposer());
@@ -65,18 +65,18 @@ var BonusRarePromoWidget = class {
   refreshContent() {
     if (this.disposed || this._container == null) return;
     this._container.visible = this._productClassId !== -1;
-    let e = this._landingView?.getProductData(this._productType, this) ?? null;
-    if (e != null) {
-      let t = this._container.findChildByName("promo_image");
-      if (t != null) {
-        t.assetUri = this._landingView?.getProperty("landing.view.bonus.rare.image.uri") ?? "";
+    let productData = this._landingView?.getProductData(this._productType, this) ?? null;
+    if (productData != null) {
+      let childByName = this._container.findChildByName("promo_image");
+      if (childByName != null) {
+        childByName.assetUri = this._landingView?.getProperty("landing.view.bonus.rare.image.uri") ?? "";
       }
       this._container.findChildByName("header").caption =
         this._landingView?.localizationManager?.getLocalizationWithParams(
           "landing.view.bonus.rare.header",
           "",
           "rarename",
-          e.name,
+          productData.name,
           "amount",
           String(this._totalCoinsForBonus),
         ) ?? "";
@@ -92,12 +92,12 @@ var BonusRarePromoWidget = class {
       this.setProgress(this._totalCoinsForBonus - this._coinsStillRequiredToBuy, this._totalCoinsForBonus);
     }
   }
-  onBonusRareInfoMessage(e) {
-    let t = e.getParser();
-    this._productType = t?.productType ?? "";
-    this._productClassId = t?.productClassId ?? -1;
-    this._totalCoinsForBonus = t?.totalCoinsForBonus ?? 0;
-    this._coinsStillRequiredToBuy = t?.coinsStillRequiredToBuy ?? 0;
+  onBonusRareInfoMessage(bonusRareInfoMessageEvent) {
+    let parser = bonusRareInfoMessageEvent.getParser();
+    this._productType = parser?.productType ?? "";
+    this._productClassId = parser?.productClassId ?? -1;
+    this._totalCoinsForBonus = parser?.totalCoinsForBonus ?? 0;
+    this._coinsStillRequiredToBuy = parser?.coinsStillRequiredToBuy ?? 0;
     this.refreshContent();
   }
   onOpenCreditsPageButton = __name((e) => {
@@ -108,9 +108,9 @@ var BonusRarePromoWidget = class {
   }, "onOpenCreditsPageButton");
   setProgress(e, t) {
     if (this._container == null || t <= 0) return;
-    let r = this._container.findChildByName("bar_a_bkg").width;
+    let width = this._container.findChildByName("bar_a_bkg").width;
     let a = this._container.findChildByName("bar_a_bkg").x;
-    let s = (e / t) * r;
+    let s = (e / t) * width;
     this._container.findChildByName("bar_a_c").width = s;
     this._container.findChildByName("bar_a_r").x = s + a;
   }

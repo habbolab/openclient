@@ -1,15 +1,28 @@
 var RoomWidgetAchievementResolutionTrophyDataUpdateEvent = class extends RoomWidgetUpdateEvent {
-  constructor(t, r, a, s, o, d, c = "", f = 0, l = -1, b = 0, _ = false, u = false) {
+  constructor(
+    t,
+    color,
+    name,
+    date,
+    message,
+    viewType,
+    frameTitle = "",
+    headerColor = 0,
+    backgroundTheme = -1,
+    backgroundColor = 0,
+    _ = false,
+    u = false,
+  ) {
     super(t, _, u);
-    this.color = r;
-    this.name = a;
-    this.date = s;
-    this.message = o;
-    this.viewType = d;
-    this.frameTitle = c;
-    this.headerColor = f;
-    this.backgroundTheme = l;
-    this.backgroundColor = b;
+    this.color = color;
+    this.name = name;
+    this.date = date;
+    this.message = message;
+    this.viewType = viewType;
+    this.frameTitle = frameTitle;
+    this.headerColor = headerColor;
+    this.backgroundTheme = backgroundTheme;
+    this.backgroundColor = backgroundColor;
   }
   static {
     __name(this, "RoomWidgetAchievementResolutionTrophyDataUpdateEvent");

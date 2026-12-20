@@ -6,10 +6,10 @@ var ClubGiftData = class {
   isVip;
   daysRequired;
   isSelectable;
-  constructor(e) {
-    this.offerId = e.readInteger();
-    this.isVip = e.readBoolean();
-    this.daysRequired = e.readInteger();
-    this.isSelectable = e.readBoolean();
+  constructor(wrapper) {
+    this.offerId = wrapper.readInteger();
+    this.isVip = wrapper.readBoolean();
+    this.daysRequired = wrapper.readInteger();
+    this.isSelectable = wrapper.readBoolean();
   }
 };

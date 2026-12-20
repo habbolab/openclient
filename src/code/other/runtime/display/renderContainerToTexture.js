@@ -1,7 +1,10 @@
-function renderContainerToTexture(i, e, t = false) {
-  let r = getApplicationRenderer();
-  return r == null
+function renderContainerToTexture(i, e, clear = false) {
+  let applicationRenderer = getApplicationRenderer();
+  return applicationRenderer == null
     ? false
-    : (forceNearestScaleMode(i), setNearestScaleModeDeep(e), r.render({ container: e, target: i, clear: t }), true);
+    : (forceNearestScaleMode(i),
+      setNearestScaleModeDeep(e),
+      applicationRenderer.render({ container: e, target: i, clear }),
+      true);
 }
 __name(renderContainerToTexture, "renderContainerToTexture_");

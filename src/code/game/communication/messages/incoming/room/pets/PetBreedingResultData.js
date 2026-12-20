@@ -9,14 +9,14 @@ var PetBreedingResultData = class {
   _userName;
   _rarityLevel;
   _hasMutation;
-  constructor(e, t, r, a, s, o, d) {
-    this._stuffId = e;
-    this._classId = t;
-    this._productCode = r;
-    this._userId = a;
-    this._userName = s;
-    this._rarityLevel = o;
-    this._hasMutation = d;
+  constructor(stuffId, classId, productCode, userId, userName, rarityLevel, hasMutation) {
+    this._stuffId = stuffId;
+    this._classId = classId;
+    this._productCode = productCode;
+    this._userId = userId;
+    this._userName = userName;
+    this._rarityLevel = rarityLevel;
+    this._hasMutation = hasMutation;
   }
   get stuffId() {
     return this._stuffId;

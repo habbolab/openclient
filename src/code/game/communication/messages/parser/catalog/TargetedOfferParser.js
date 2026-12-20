@@ -7,8 +7,8 @@ var TargetedOfferParser = class {
     this.data = null;
     return true;
   }
-  parse(e) {
-    this.data = new TargetedOfferData().parse(e);
+  parse(wrapper) {
+    this.data = new TargetedOfferData().parse(wrapper);
     return true;
   }
 };

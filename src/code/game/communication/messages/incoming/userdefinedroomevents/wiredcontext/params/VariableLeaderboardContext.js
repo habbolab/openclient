@@ -7,14 +7,14 @@ var VariableLeaderboardContext = class {
   _physicalTileY;
   _totalCandidateCount;
   _choices;
-  constructor(e) {
-    this._overlayInstanceId = e.readInteger();
-    this._physicalTileX = e.readInteger();
-    this._physicalTileY = e.readInteger();
-    this._totalCandidateCount = e.readInteger();
-    let t = e.readInteger();
+  constructor(wrapper) {
+    this._overlayInstanceId = wrapper.readInteger();
+    this._physicalTileX = wrapper.readInteger();
+    this._physicalTileY = wrapper.readInteger();
+    this._totalCandidateCount = wrapper.readInteger();
+    let count = wrapper.readInteger();
     this._choices = [];
-    for (let r = 0; r < t; r++) this._choices.push(new VariableLeaderboardChoice(e));
+    for (let i = 0; i < count; i++) this._choices.push(new VariableLeaderboardChoice(wrapper));
   }
   get published() {
     return this._overlayInstanceId > 0;

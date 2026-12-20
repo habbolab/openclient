@@ -2,8 +2,8 @@ var NoobnessLevelMessageEvent = class extends CoreMessageEvent {
   static {
     __name(this, "NoobnessLevelMessageEvent");
   }
-  constructor(e) {
-    super(e, NoobnessLevelMessageEventMessageParser);
+  constructor(callback) {
+    super(callback, NoobnessLevelMessageEventMessageParser);
   }
   get noobnessLevel() {
     return this._parser.noobnessLevel;

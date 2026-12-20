@@ -2,8 +2,8 @@ var WiredErrorLogsEvent = class extends CoreMessageEvent {
   static {
     __name(this, "WiredErrorLogsEvent");
   }
-  constructor(e) {
-    super(e, WiredErrorLogsMessageParser);
+  constructor(callback) {
+    super(callback, WiredErrorLogsMessageParser);
   }
   getParser() {
     return this._parser;

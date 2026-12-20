@@ -1,7 +1,7 @@
 var RoomDesktopMouseZoomEnableEvent = class RoomDesktopMouseZoomEnableEvent extends FlashEvent {
-  constructor(t) {
+  constructor(enabled) {
     super(RoomDesktopMouseZoomEnableEvent.ENABLED);
-    this.enabled = t;
+    this.enabled = enabled;
   }
   static {
     __name(this, "RoomDesktopMouseZoomEnableEvent");

@@ -2,8 +2,8 @@ var QuestCancelledMessageEvent = class extends CoreMessageEvent {
   static {
     __name(this, "QuestCancelledMessageEvent");
   }
-  constructor(e) {
-    super(e, QuestCancelledMessageParser);
+  constructor(callback) {
+    super(callback, QuestCancelledMessageParser);
   }
   getParser() {
     return this._parser;

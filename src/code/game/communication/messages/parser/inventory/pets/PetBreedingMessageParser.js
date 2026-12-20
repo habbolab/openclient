@@ -11,10 +11,10 @@ var PetBreedingMessageParser = class {
   flush() {
     return true;
   }
-  parse(e) {
-    this._state = e.readInteger();
-    this._ownPetId = e.readInteger();
-    this._otherPetId = e.readInteger();
+  parse(wrapper) {
+    this._state = wrapper.readInteger();
+    this._ownPetId = wrapper.readInteger();
+    this._otherPetId = wrapper.readInteger();
     return true;
   }
   get state() {

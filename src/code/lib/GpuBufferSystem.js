@@ -10,8 +10,8 @@ var initGpuBufferSystem = __esm(() => {
     static {
       __name(this, "GpuBufferData");
     }
-    constructor(e) {
-      this.gpuBuffer = e;
+    constructor(gpuBuffer) {
+      this.gpuBuffer = gpuBuffer;
     }
     destroy() {
       this.gpuBuffer.destroy();
@@ -22,17 +22,17 @@ var initGpuBufferSystem = __esm(() => {
     static {
       __name(this, "GpuBufferSystem");
     }
-    constructor(e) {
-      this._renderer = e;
+    constructor(renderer) {
+      this._renderer = renderer;
       this._managedBuffers = new GCManagedHash({
-        renderer: e,
+        renderer,
         type: "resource",
         onUnload: this.onBufferUnload.bind(this),
         name: "gpuBuffer",
       });
     }
-    contextChange(e) {
-      this._gpu = e;
+    contextChange(gpu) {
+      this._gpu = gpu;
       this.destroyAll();
     }
     getGPUBuffer(e) {
@@ -40,45 +40,45 @@ var initGpuBufferSystem = __esm(() => {
       return e._gpuData[this._renderer.uid]?.gpuBuffer || this.createGPUBuffer(e);
     }
     updateBuffer(e) {
-      let t = this.getGPUBuffer(e);
-      let r = e.data;
-      if (e._updateID && r) {
+      let gpuBuffer = this.getGPUBuffer(e);
+      let data = e.data;
+      if (e._updateID && data) {
         e._updateID = 0;
         this._gpu.device.queue.writeBuffer(
-          t,
+          gpuBuffer,
           e._updateOffset,
-          r.buffer,
-          r.byteOffset + e._updateOffset,
-          ((e._updateSize || r.byteLength) + 3) & -4,
+          data.buffer,
+          data.byteOffset + e._updateOffset,
+          ((e._updateSize || data.byteLength) + 3) & -4,
         );
       }
-      return t;
+      return gpuBuffer;
     }
     destroyAll() {
       this._managedBuffers.removeAll();
     }
-    onBufferUnload(e) {
-      e.off("update", this.updateBuffer, this);
-      e.off("change", this.onBufferChange, this);
+    onBufferUnload(event) {
+      event.off("update", this.updateBuffer, this);
+      event.off("change", this.onBufferChange, this);
     }
     createGPUBuffer(e) {
-      let t = this._gpu.device.createBuffer(e.descriptor);
+      let buffer = this._gpu.device.createBuffer(e.descriptor);
       e._updateID = 0;
       if (e.data) {
-        fastCopy(e.data.buffer, t.getMappedRange(), e.data.byteOffset, e.data.byteLength);
-        t.unmap();
+        fastCopy(e.data.buffer, buffer.getMappedRange(), e.data.byteOffset, e.data.byteLength);
+        buffer.unmap();
       }
-      e._gpuData[this._renderer.uid] = new GpuBufferData(t);
+      e._gpuData[this._renderer.uid] = new GpuBufferData(buffer);
       if (this._managedBuffers.add(e)) {
         e.on("update", this.updateBuffer, this);
         e.on("change", this.onBufferChange, this);
       }
-      return t;
+      return buffer;
     }
-    onBufferChange(e) {
-      this._managedBuffers.remove(e);
-      e._updateID = 0;
-      this.createGPUBuffer(e);
+    onBufferChange(event) {
+      this._managedBuffers.remove(event);
+      event._updateID = 0;
+      this.createGPUBuffer(event);
     }
     destroy() {
       this._managedBuffers.destroy();

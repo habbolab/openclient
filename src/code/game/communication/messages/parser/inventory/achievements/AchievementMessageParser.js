@@ -7,8 +7,8 @@ var AchievementMessageParser = class {
     this._achievement = null;
     return true;
   }
-  parse(e) {
-    this._achievement = new AchievementData(e);
+  parse(wrapper) {
+    this._achievement = new AchievementData(wrapper);
     return true;
   }
   get achievement() {

@@ -1,16 +1,16 @@
-function renderFiltersToTarget(i, e, t) {
-  let r = getApplicationRenderer();
-  if (r?.render == null || r.name === "canvas" || e.length === 0) return false;
+function renderFiltersToTarget(i, e, target) {
+  let applicationRenderer = getApplicationRenderer();
+  if (applicationRenderer?.render == null || applicationRenderer.name === "canvas" || e.length === 0) return false;
   for (let a = 0; a < e.length; a++) {
-    let s = createRenderFilter(e[a]);
-    if (s == null) return false;
-    let o = new Sprite(i);
-    o.filters = [s];
+    let renderFilter = createRenderFilter(e[a]);
+    if (renderFilter == null) return false;
+    let sprite = new Sprite(i);
+    sprite.filters = [renderFilter];
     try {
-      r.render({ container: o, target: t, clear: a === 0 });
+      applicationRenderer.render({ container: sprite, target, clear: a === 0 });
     } finally {
-      o.destroy();
-      s.destroy();
+      sprite.destroy();
+      renderFilter.destroy();
     }
   }
   return true;
@@ -18,18 +18,23 @@ function renderFiltersToTarget(i, e, t) {
 __name(renderFiltersToTarget, "renderFiltersToTarget");
 function renderFilteredCanvas(i, e, t = 1, r = true) {
   if (e.length === 0) return null;
-  let a = getApplicationRenderer();
-  if (a?.extract == null || a?.render == null || a.name === "canvas") return null;
+  let applicationRenderer = getApplicationRenderer();
+  if (
+    applicationRenderer?.extract == null ||
+    applicationRenderer?.render == null ||
+    applicationRenderer.name === "canvas"
+  )
+    return null;
   let o = [];
   let d = [];
   let { filterPaddingX: c, filterPaddingY: f } = measureFilterPadding(e);
   let l = null;
   let b = { getGlobalAlpha: __name(() => l?.getGlobalAlpha() ?? t, "getGlobalAlpha") };
   for (let u of e) {
-    let p = createRenderFilter(u, r ? b : void 0);
-    if (p instanceof FilterExport) {
-      o.push(p);
-      d.push(p);
+    let renderFilter = createRenderFilter(u, r ? b : void 0);
+    if (renderFilter instanceof FilterExport) {
+      o.push(renderFilter);
+      d.push(renderFilter);
       continue;
     }
     if (isRenderFilter(u)) {
@@ -52,8 +57,8 @@ function renderFilteredCanvas(i, e, t = 1, r = true) {
       height: Math.max(1, Math.round(i.orig.height) + f * 2),
       resolution: i.source.resolution,
     });
-    a.render({ container: l, target: _, clear: true });
-    return extractCanvas(a, { target: _, resolution: 1, antialias: false, clearColor: "#00000000" });
+    applicationRenderer.render({ container: l, target: _, clear: true });
+    return extractCanvas(applicationRenderer, { target: _, resolution: 1, antialias: false, clearColor: "#00000000" });
   } finally {
     l?.destroy();
     _?.destroy(true);
@@ -72,9 +77,9 @@ function measureFilterPadding(i) {
       continue;
     }
     if (r instanceof GlowFilter) {
-      let a = new BlurFilter(r.blurX, r.blurY, r.quality);
-      e += Math.ceil(Math.max(0, a.blurX - 1) / 2) * a.quality;
-      t += Math.ceil(Math.max(0, a.blurY - 1) / 2) * a.quality;
+      let blurFilter = new BlurFilter(r.blurX, r.blurY, r.quality);
+      e += Math.ceil(Math.max(0, blurFilter.blurX - 1) / 2) * blurFilter.quality;
+      t += Math.ceil(Math.max(0, blurFilter.blurY - 1) / 2) * blurFilter.quality;
       continue;
     }
     if (isRenderFilter(r)) {

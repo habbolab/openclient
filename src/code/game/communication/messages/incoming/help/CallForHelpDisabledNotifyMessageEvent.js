@@ -2,8 +2,8 @@ var CallForHelpDisabledNotifyMessageEvent = class extends CoreMessageEvent {
   static {
     __name(this, "CallForHelpDisabledNotifyMessageEvent");
   }
-  constructor(e) {
-    super(e, CallForHelpDisabledNotifyMessageParser);
+  constructor(callback) {
+    super(callback, CallForHelpDisabledNotifyMessageParser);
   }
   getParser() {
     return this._parser;

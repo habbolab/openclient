@@ -1,8 +1,8 @@
 var WiredUICutsceneView = class extends WiredUICutsceneBaseView {
-  constructor(t, r) {
-    super(t);
-    this._host = t;
-    this._rf7c1d7a0791d24 = r;
+  constructor(host, rf7c1d7a0791d24) {
+    super(host);
+    this._host = host;
+    this._rf7c1d7a0791d24 = rf7c1d7a0791d24;
   }
   static {
     __name(this, "WiredUICutsceneView");
@@ -14,8 +14,8 @@ var WiredUICutsceneView = class extends WiredUICutsceneBaseView {
   get data() {
     return this._data;
   }
-  show(t) {
-    this._data = t;
+  show(data) {
+    this._data = data;
     this._r797845b6f7611b = 0;
     this._page = 0;
     this.initialize(
@@ -33,11 +33,11 @@ var WiredUICutsceneView = class extends WiredUICutsceneBaseView {
     this.window.activate();
   }
   layout() {
-    let t = this._desktop;
-    let a = (this._host.roomEngine._rcd3705bdcee63e ? Math.round(t.height * 0.12) : 0) + 12;
-    let s = t.height - Math.max(80, a);
-    this.render(this._data, Math.min(520, t.width - 32), s - a, this._page);
-    this.window.x = Math.floor((t.width - this.window.width) / 2);
+    let desktop = this._desktop;
+    let a = (this._host.roomEngine._rcd3705bdcee63e ? Math.round(desktop.height * 0.12) : 0) + 12;
+    let s = desktop.height - Math.max(80, a);
+    this.render(this._data, Math.min(520, desktop.width - 32), s - a, this._page);
+    this.window.x = Math.floor((desktop.width - this.window.width) / 2);
     this.window.y = Math.max(8, s - this.window.height);
   }
   _re6a33c3fdb8a02(t) {
@@ -66,8 +66,10 @@ var WiredUICutsceneView = class extends WiredUICutsceneBaseView {
   _r3e23d925cd6b52() {
     return false;
   }
-  _r2f6d5f4740ea8a(t, r) {
-    return !this.window?.visible || this._r797845b6f7611b !== 0 ? false : ((this._r797845b6f7611b = t), true);
+  _r2f6d5f4740ea8a(r797845b6f7611b, r) {
+    return !this.window?.visible || this._r797845b6f7611b !== 0
+      ? false
+      : ((this._r797845b6f7611b = r797845b6f7611b), true);
   }
   _r1cc67b248d60eb(t, r, a, s) {
     if (this._r797845b6f7611b === t) {

@@ -7,8 +7,8 @@ var LtdRaffleEnteredMessageEventParser = class {
     this.className = null;
     return true;
   }
-  parse(e) {
-    this.className = e.readString();
+  parse(wrapper) {
+    this.className = wrapper.readString();
     return true;
   }
 };

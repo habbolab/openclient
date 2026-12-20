@@ -1,6 +1,6 @@
 var AvatarExpressionEnum = class AvatarExpressionEnum {
-  constructor(e) {
-    this._ordinal = e;
+  constructor(ordinal) {
+    this._ordinal = ordinal;
   }
   static {
     __name(this, "AvatarExpressionEnum");
@@ -17,7 +17,7 @@ var AvatarExpressionEnum = class AvatarExpressionEnum {
   get ordinal() {
     return this._ordinal;
   }
-  equals(e) {
-    return e != null && e._ordinal === this._ordinal;
+  equals(avatarExpressionEnum) {
+    return avatarExpressionEnum != null && avatarExpressionEnum._ordinal === this._ordinal;
   }
 };

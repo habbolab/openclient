@@ -6,8 +6,8 @@ var CinematicFollow = class extends DefaultActionType {
   get code() {
     return ActionTypeCodes._rb019e378015bec;
   }
-  onEditStart(e) {
-    this._targetUsers = e.getBoolean(0);
+  onEditStart(event) {
+    this._targetUsers = event.getBoolean(0);
   }
   readIntParamsFromForm() {
     return [Number(this._targetUsers)];

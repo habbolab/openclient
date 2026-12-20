@@ -4,8 +4,8 @@ var RecyclerFinishedMessageEvent = class extends CoreMessageEvent {
   }
   static FINISHED_FAIL = 2;
   static FINISHED_OK = 1;
-  constructor(e) {
-    super(e, RecyclerFinishedMessageParser);
+  constructor(callback) {
+    super(callback, RecyclerFinishedMessageParser);
   }
   getParser() {
     return this._parser;

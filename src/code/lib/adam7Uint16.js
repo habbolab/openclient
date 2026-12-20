@@ -13,34 +13,34 @@ function decodeInterlaceAdam7(i) {
     { x: 0, y: 1, xStep: 1, yStep: 2 },
   ];
   let d = Math.ceil(s / 8) * a;
-  let c = new Uint8Array(r * t * d);
+  let uint8Array = new Uint8Array(r * t * d);
   let f = 0;
-  for (let l = 0; l < 7; l++) {
-    let b = o[l];
+  for (let i = 0; i < 7; i++) {
+    let b = o[i];
     let _ = Math.ceil((t - b.x) / b.xStep);
     let u = Math.ceil((r - b.y) / b.yStep);
     if (_ <= 0 || u <= 0) continue;
     let p = _ * d;
-    let m = new Uint8Array(p);
-    for (let v = 0; v < u; v++) {
+    let uint8Array2 = new Uint8Array(p);
+    for (let j = 0; j < u; j++) {
       let w = e[f++];
       let I = e.subarray(f, f + p);
       f += p;
-      let C = new Uint8Array(p);
-      applyUnfilter(w, I, C, m, p, d);
-      m.set(C);
+      let uint8Array3 = new Uint8Array(p);
+      applyUnfilter(w, I, uint8Array3, uint8Array2, p, d);
+      uint8Array2.set(uint8Array3);
       for (let W = 0; W < _; W++) {
         let T = b.x + W * b.xStep;
-        let k = b.y + v * b.yStep;
-        if (!(T >= t || k >= r)) for (let S = 0; S < d; S++) c[(k * t + T) * d + S] = C[W * d + S];
+        let k = b.y + j * b.yStep;
+        if (!(T >= t || k >= r)) for (let S = 0; S < d; S++) uint8Array[(k * t + T) * d + S] = uint8Array3[W * d + S];
       }
     }
   }
   if (s === 16) {
-    let l = new Uint16Array(c.buffer);
-    if (adam7IsLittleEndian) for (let b = 0; b < l.length; b++) l[b] = swap16(l[b]);
-    return l;
-  } else return c;
+    let uint16Array = new Uint16Array(uint8Array.buffer);
+    if (adam7IsLittleEndian) for (let i = 0; i < uint16Array.length; i++) uint16Array[i] = swap16(uint16Array[i]);
+    return uint16Array;
+  } else return uint8Array;
 }
 __name(decodeInterlaceAdam7, "decodeInterlaceAdam7");
 function swap16(i) {

@@ -1,6 +1,6 @@
 var BaseItemWrapper = class {
-  constructor(e) {
-    this._baseItem = e;
+  constructor(baseItem) {
+    this._baseItem = baseItem;
   }
   static {
     __name(this, "BaseItemWrapper");

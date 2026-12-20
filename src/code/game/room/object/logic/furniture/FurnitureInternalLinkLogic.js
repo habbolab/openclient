@@ -39,11 +39,15 @@ var FurnitureInternalLinkLogic = class extends FurnitureLogic {
       }
     }
   }
-  mouseEvent(e, t) {
-    if (e != null && e.type === FlashMouseEvent.DOUBLE_CLICK && this._showStateOnceRendered) {
+  mouseEvent(roomSpriteMouseEvent, roomGeometry) {
+    if (
+      roomSpriteMouseEvent != null &&
+      roomSpriteMouseEvent.type === FlashMouseEvent.DOUBLE_CLICK &&
+      this._showStateOnceRendered
+    ) {
       this.setAnimationState(0);
     }
-    super.mouseEvent(e, t);
+    super.mouseEvent(roomSpriteMouseEvent, roomGeometry);
   }
   setAnimationState(e) {
     if (this.object == null) return;

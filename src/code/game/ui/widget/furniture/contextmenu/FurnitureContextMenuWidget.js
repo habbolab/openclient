@@ -1,9 +1,22 @@
 var FurnitureContextMenuWidget = class extends RoomWidgetBase {
-  constructor(t, r, a, s, o, d, c, f) {
-    super(t, r, a, o);
-    this._component = d;
-    this._catalog = f;
-    this._guildFurnitureContextMenuView = new GuildFurnitureContextMenuView(this, c, r);
+  constructor(
+    roomWidgetHandler,
+    windowManagerComponent,
+    assetLibraryCollection,
+    s,
+    localizationManager,
+    component,
+    groupsManager,
+    catalog,
+  ) {
+    super(roomWidgetHandler, windowManagerComponent, assetLibraryCollection, localizationManager);
+    this._component = component;
+    this._catalog = catalog;
+    this._guildFurnitureContextMenuView = new GuildFurnitureContextMenuView(
+      this,
+      groupsManager,
+      windowManagerComponent,
+    );
     this._randomTeleportContextMenuView = new RandomTeleportContextMenuView(this);
     this._monsterPlantSeedContextMenuView = new MonsterPlantSeedContextMenuView(this);
     this._mysteryBoxContextMenuView = new MysteryBoxContextMenuView(this);
@@ -98,8 +111,8 @@ var FurnitureContextMenuWidget = class extends RoomWidgetBase {
       this._mysteryBoxToolbarExtension.createWindow();
     }
   }
-  hideContextMenu(t) {
-    if (t != null && this._selectedObject?.getId() === t.getId()) {
+  hideContextMenu(roomObject) {
+    if (roomObject != null && this._selectedObject?.getId() === roomObject.getId()) {
       this.removeView(this._view, false);
       this._component?.removeUpdateReceiver(this);
       this._selectedObject = null;
@@ -121,40 +134,40 @@ var FurnitureContextMenuWidget = class extends RoomWidgetBase {
       }
     }
   }, "showGuildFurnitureContextMenu");
-  _r53d831e96ee6d5(t, r) {
-    let a = this.handler.roomSession;
-    if (this.disposed || a == null || t !== this._rf8246d9030ccea || r.length === 0) return;
-    let s = t < 0;
+  _r53d831e96ee6d5(rdf12e3d96173c1, r) {
+    let roomSession = this.handler.roomSession;
+    if (this.disposed || roomSession == null || rdf12e3d96173c1 !== this._rf8246d9030ccea || r.length === 0) return;
+    let s = rdf12e3d96173c1 < 0;
     let o = s ? RoomObjectCategoryEnum.OBJECT_CATEGORY_WALLITEM : RoomObjectCategoryEnum.OBJECT_CATEGORY_FURNITURE;
-    let d = this.roomEngine?.getRoomObject(a.roomId, Math.abs(t), o);
-    if (d == null) return;
-    let c = d.getType();
+    let roomObject = this.roomEngine?.getRoomObject(roomSession.roomId, Math.abs(rdf12e3d96173c1), o);
+    if (roomObject == null) return;
+    let c = roomObject.getType();
     if (s && c.startsWith("poster")) {
       let f = "poster_" + (Number(c.slice(6)) | 0) + "_name";
       c = this.localizations?.getLocalization(f, f) ?? f;
     } else {
-      let f = d.getModel()?.getNumber(RoomObjectVariableEnum.FURNITURE_TYPE_ID) ?? 0;
-      let l = this.handler.container?.sessionDataManager;
-      let b = s ? l?.getWallItemData(f) : l?.getFloorItemData(f);
+      let number = roomObject.getModel()?.getNumber(RoomObjectVariableEnum.FURNITURE_TYPE_ID) ?? 0;
+      let sessionDataManager = this.handler.container?.sessionDataManager;
+      let b = s ? sessionDataManager?.getWallItemData(number) : sessionDataManager?.getFloorItemData(number);
       if (b != null) {
         c = b.localizedName;
       }
     }
     this.removeView(this._view, false);
-    this._selectedObject = d;
-    this._rdf12e3d96173c1 = t;
+    this._selectedObject = roomObject;
+    this._rdf12e3d96173c1 = rdf12e3d96173c1;
     this._r37bcc5e93a3469 ??= new WiredFurniContextMenuView(this);
     this._r37bcc5e93a3469.initialize(c, r, (f) => {
       this.handler._r02ed271505e6bb(this._rdf12e3d96173c1, f);
       this.removeView(this._view, false);
     });
     this._view = this._r37bcc5e93a3469;
-    FurnitureContextInfoView.setup(this._view, d);
+    FurnitureContextInfoView.setup(this._view, roomObject);
     this._component?.registerUpdateReceiver(this, 10);
   }
-  _r1ddb8d53b0b3e7(t, r, a, s, o, d) {
+  _r1ddb8d53b0b3e7(selectedObject, r, a, s, o, d) {
     if (!(this._view instanceof WiredFurniContextMenuView)) {
-      this._selectedObject = t;
+      this._selectedObject = selectedObject;
       this._guildFurnitureContextMenuView._guildId = r;
       this._guildFurnitureContextMenuView._guildHomeRoomId = s;
       this._guildFurnitureContextMenuView._userIsMember = o;
@@ -162,109 +175,109 @@ var FurnitureContextMenuWidget = class extends RoomWidgetBase {
       this.removeView(this._view, false);
       this._view = this._guildFurnitureContextMenuView;
       if (this._view != null) {
-        FurnitureContextInfoView.setup(this._view, t, a);
+        FurnitureContextInfoView.setup(this._view, selectedObject, a);
       }
       this._component?.registerUpdateReceiver(this, 10);
     }
   }
-  showRandomTeleportContextMenu(t, r) {
-    this._selectedObject = t;
+  showRandomTeleportContextMenu(selectedObject, r) {
+    this._selectedObject = selectedObject;
     this.removeView(this._view, false);
     this._randomTeleportContextMenuView.objectCategory = r;
     this._view = this._randomTeleportContextMenuView;
     if (this._view != null) {
-      FurnitureContextInfoView.setup(this._view, t);
+      FurnitureContextInfoView.setup(this._view, selectedObject);
     }
     this._component?.registerUpdateReceiver(this, 10);
   }
-  showMonsterPlantSeedContextMenu(t, r) {
-    this._selectedObject = t;
+  showMonsterPlantSeedContextMenu(selectedObject, r) {
+    this._selectedObject = selectedObject;
     this.removeView(this._view, false);
     this._monsterPlantSeedContextMenuView.objectCategory = r;
     this._view = this._monsterPlantSeedContextMenuView;
     if (this._view != null) {
-      FurnitureContextInfoView.setup(this._view, t);
+      FurnitureContextInfoView.setup(this._view, selectedObject);
     }
     this._component?.registerUpdateReceiver(this, 10);
   }
-  showPlantSeedConfirmationDialog(t) {
-    if (t != null) {
-      this._selectedObject = t;
+  showPlantSeedConfirmationDialog(selectedObject) {
+    if (selectedObject != null) {
+      this._selectedObject = selectedObject;
       this.removeView(this._view, false);
       this._monsterPlantSeedConfirmationView ??= new MonsterPlantSeedConfirmationView(this);
-      this._monsterPlantSeedConfirmationView.open(t.getId());
+      this._monsterPlantSeedConfirmationView.open(selectedObject.getId());
     }
   }
-  showPurchasableClothingConfirmationDialog(t) {
-    if (t != null) {
-      this._selectedObject = t;
+  showPurchasableClothingConfirmationDialog(selectedObject) {
+    if (selectedObject != null) {
+      this._selectedObject = selectedObject;
       this.removeView(this._view, false);
       this._purchasableClothingConfirmationView ??= new PurchasableClothingConfirmationView(this);
-      this._purchasableClothingConfirmationView.open(t.getId());
+      this._purchasableClothingConfirmationView.open(selectedObject.getId());
     }
   }
-  showEffectBoxOpenDialog(t) {
-    if (t != null) {
-      this._selectedObject = t;
+  showEffectBoxOpenDialog(selectedObject) {
+    if (selectedObject != null) {
+      this._selectedObject = selectedObject;
       this.removeView(this._view, false);
       this._effectBoxOpenDialogView ??= new EffectBoxOpenDialogView(this);
-      this._effectBoxOpenDialogView.open(t.getId());
+      this._effectBoxOpenDialogView.open(selectedObject.getId());
     }
   }
-  showMysteryTrophyOpenDialog(t) {
-    if (t != null) {
-      this._selectedObject = t;
+  showMysteryTrophyOpenDialog(selectedObject) {
+    if (selectedObject != null) {
+      this._selectedObject = selectedObject;
       this.removeView(this._view, false);
       this._mysteryTrophyOpenDialogView ??= new MysteryTrophyOpenDialogView(this);
-      this._mysteryTrophyOpenDialogView.open(t.getId());
+      this._mysteryTrophyOpenDialogView.open(selectedObject.getId());
     }
   }
-  showMysteryBoxContextMenu(t) {
-    this._selectedObject = t;
+  showMysteryBoxContextMenu(selectedObject) {
+    this._selectedObject = selectedObject;
     this.removeView(this._view, false);
     this._mysteryBoxContextMenuView ??= new MysteryBoxContextMenuView(this);
-    this._mysteryBoxContextMenuView.isOwnerMode = this.handler.container?.isOwnerOfFurniture(t) ?? false;
+    this._mysteryBoxContextMenuView.isOwnerMode = this.handler.container?.isOwnerOfFurniture(selectedObject) ?? false;
     this._mysteryBoxContextMenuView.show();
     this._view = this._mysteryBoxContextMenuView;
     if (this._view != null) {
-      FurnitureContextInfoView.setup(this._view, t);
+      FurnitureContextInfoView.setup(this._view, selectedObject);
     }
     this._component?.registerUpdateReceiver(this, 10);
   }
-  showFriendFurnitureContextMenu(t) {
-    this._selectedObject = t;
+  showFriendFurnitureContextMenu(selectedObject) {
+    this._selectedObject = selectedObject;
     this.removeView(this._view, false);
     this._friendFurniContextMenuView ??= new FriendFurniContextMenuView(this);
     this._friendFurniContextMenuView.show();
     this._view = this._friendFurniContextMenuView;
     if (this._view != null) {
-      FurnitureContextInfoView.setup(this._view, t);
+      FurnitureContextInfoView.setup(this._view, selectedObject);
     }
     this._component?.registerUpdateReceiver(this, 10);
   }
-  showUsableFurnitureContextMenu(t, r) {
-    this._selectedObject = t;
+  showUsableFurnitureContextMenu(selectedObject, r) {
+    this._selectedObject = selectedObject;
     this.removeView(this._view, false);
     this._genericUsableFurnitureContextMenuView ??= new GenericUsableFurnitureContextMenuView(this);
     this._genericUsableFurnitureContextMenuView.show();
     this._genericUsableFurnitureContextMenuView.objectCategory = r;
     this._view = this._genericUsableFurnitureContextMenuView;
     if (this._view != null) {
-      FurnitureContextInfoView.setup(this._view, t);
+      FurnitureContextInfoView.setup(this._view, selectedObject);
     }
     this._component?.registerUpdateReceiver(this, 10);
   }
-  showMysteryBoxOpenDialog(t) {
-    if (t != null) {
-      this._selectedObject = t;
+  showMysteryBoxOpenDialog(selectedObject) {
+    if (selectedObject != null) {
+      this._selectedObject = selectedObject;
       this.removeView(this._view, false);
-      this._mysteryBoxOpenDialogView?.startOpenFlow(t);
+      this._mysteryBoxOpenDialogView?.startOpenFlow(selectedObject);
     }
   }
-  removeView(t, r) {
-    if (t != null) {
-      t.hide(false);
-      if (t === this._view) {
+  removeView(contextInfoView, r) {
+    if (contextInfoView != null) {
+      contextInfoView.hide(false);
+      if (contextInfoView === this._view) {
         this._view = null;
       }
     }
@@ -275,10 +288,10 @@ var FurnitureContextMenuWidget = class extends RoomWidgetBase {
         this._view instanceof WiredFurniContextMenuView && this._rdf12e3d96173c1 < 0
           ? RoomObjectCategoryEnum.OBJECT_CATEGORY_WALLITEM
           : RoomObjectCategoryEnum.OBJECT_CATEGORY_FURNITURE;
-      let a = this.handler.getObjectRectangle(this._selectedObject.getId(), r);
-      let s = this.handler.getObjectScreenLocation(this._selectedObject.getId(), r);
-      if (a != null && s != null) {
-        this._view.update(a, s, t);
+      let objectRectangle = this.handler.getObjectRectangle(this._selectedObject.getId(), r);
+      let objectScreenLocation = this.handler.getObjectScreenLocation(this._selectedObject.getId(), r);
+      if (objectRectangle != null && objectScreenLocation != null) {
+        this._view.update(objectRectangle, objectScreenLocation, t);
       }
     }
   }
@@ -291,16 +304,16 @@ var FurnitureContextMenuWidget = class extends RoomWidgetBase {
     }
     super.release();
   }
-  reuse(t) {
-    super.reuse(t);
+  reuse(roomDesktop) {
+    super.reuse(roomDesktop);
   }
   removePlantSeedConfirmationView() {
     this._monsterPlantSeedConfirmationView?.close();
   }
   onRoomObjectRemoved = __name((t) => {
     if (t.category === RoomObjectCategoryEnum.OBJECT_CATEGORY_FURNITURE) {
-      let r = t.objectId;
-      if (this._selectedObject != null && this._selectedObject.getId() === r) {
+      let objectId = t.objectId;
+      if (this._selectedObject != null && this._selectedObject.getId() === objectId) {
         this.removeView(this._view, false);
         this.removePlantSeedConfirmationView();
         this._component?.removeUpdateReceiver(this);

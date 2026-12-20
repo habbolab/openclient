@@ -7,30 +7,30 @@ var QuickLinksView = class {
   _itemList = null;
   _linkSearches = [];
   _savedSearchIds = [];
-  constructor(e) {
-    this._navigator = e;
+  constructor(navigator) {
+    this._navigator = navigator;
   }
-  set itemList(e) {
-    this._itemList = e;
+  set itemList(itemList) {
+    this._itemList = itemList;
   }
-  set template(e) {
-    this._template = e;
+  set template(template) {
+    this._template = template;
   }
   setQuickLinks(e) {
     if (!(!this._itemList || !this._template)) {
       this._itemList.destroyListItems();
       this._linkSearches = [];
       this._savedSearchIds = [];
-      for (let t = 0; t < e.length; t++) {
+      for (let i = 0; i < e.length; i++) {
         let r = this._template.clone();
-        let a = e[t];
-        let s = r.findChildByName("quick_link_text");
-        r.id = t;
-        s.caption =
+        let a = e[i];
+        let childByName = r.findChildByName("quick_link_text");
+        r.id = i;
+        childByName.caption =
           this._navigator.localization.getLocalization(`navigator.searchcode.title.${a.searchCode}`, a.searchCode) +
           (a.filter !== "" ? ` - ${a.filter}` : "");
         if (a.searchCode.indexOf("category__") === 0) {
-          s.caption = a.searchCode.substring(10) + (a.filter !== "" ? ` - ${a.filter}` : "");
+          childByName.caption = a.searchCode.substring(10) + (a.filter !== "" ? ` - ${a.filter}` : "");
         }
         r.procedure = this.listItemProcedure.bind(this);
         this._linkSearches.push(new SearchContext(a.searchCode, a.filter));
@@ -39,11 +39,11 @@ var QuickLinksView = class {
       }
     }
   }
-  listItemProcedure(e, t) {
-    if (e.type === WindowMouseEvent.CLICK) {
-      if (t instanceof RegionController) {
-        if (this._linkSearches.length > t.id) {
-          let r = this._linkSearches[t.id];
+  listItemProcedure(windowEvent, windowModel) {
+    if (windowEvent.type === WindowMouseEvent.CLICK) {
+      if (windowModel instanceof RegionController) {
+        if (this._linkSearches.length > windowModel.id) {
+          let r = this._linkSearches[windowModel.id];
           this._navigator.performSearchByContext(r);
           this._navigator.trackEventLog(
             "savedsearch.execute",
@@ -51,18 +51,18 @@ var QuickLinksView = class {
             HabboNewNavigator.getEventLogExtraStringFromSearch(r.searchCode, r.filtering),
           );
         }
-      } else if (t instanceof ContainerButtonController) {
-        this._navigator.deleteSavedSearch(this._savedSearchIds[t.parent.id]);
+      } else if (windowModel instanceof ContainerButtonController) {
+        this._navigator.deleteSavedSearch(this._savedSearchIds[windowModel.parent.id]);
       }
       return;
     }
-    if (e.type === WindowMouseEvent.OVER || e.type === WindowMouseEvent.OUT) {
-      let r = e.type === WindowMouseEvent.OVER;
-      if (t instanceof RegionController) {
-        t.getChildAt(1).visible = r;
+    if (windowEvent.type === WindowMouseEvent.OVER || windowEvent.type === WindowMouseEvent.OUT) {
+      let r = windowEvent.type === WindowMouseEvent.OVER;
+      if (windowModel instanceof RegionController) {
+        windowModel.getChildAt(1).visible = r;
       } else {
-        if (t instanceof ContainerButtonController) {
-          t.visible = r;
+        if (windowModel instanceof ContainerButtonController) {
+          windowModel.visible = r;
         }
       }
     }

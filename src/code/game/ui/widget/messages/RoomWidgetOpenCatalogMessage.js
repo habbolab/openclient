@@ -8,9 +8,9 @@ var RoomWidgetOpenCatalogMessage = class RoomWidgetOpenCatalogMessage extends Ro
   static SHELLS = "RWOCM_SHELLS";
   static WIDGET_MESSAGE_OPEN_CATALOG = "RWGOI_MESSAGE_OPEN_CATALOG";
   _pageKey;
-  constructor(e) {
+  constructor(pageKey) {
     super(RoomWidgetOpenCatalogMessage.WIDGET_MESSAGE_OPEN_CATALOG);
-    this._pageKey = e;
+    this._pageKey = pageKey;
   }
   get pageKey() {
     return this._pageKey;

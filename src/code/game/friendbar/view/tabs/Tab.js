@@ -77,8 +77,8 @@ var Tab = class Tab {
   }, "onMouseOver");
   onMouseOut = __name((e) => {
     if (!(this.disposed || this.recycled || this._window == null) && !this.selected) {
-      let t = new FlashPoint(e.stageX, e.stageY);
-      if (!this._window.hitTestGlobalPoint(t)) {
+      let flashPoint = new FlashPoint(e.stageX, e.stageY);
+      if (!this._window.hitTestGlobalPoint(flashPoint)) {
         this.conceal();
       }
     }

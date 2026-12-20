@@ -20,11 +20,11 @@ var CameraPublishStatusMessageParser = class {
     this._extraDataId = null;
     return true;
   }
-  parse(e) {
-    this._isOk = e.readBoolean();
-    this._secondsToWait = e.readInteger();
-    if (this._isOk && e.bytesAvailable) {
-      this._extraDataId = e.readString();
+  parse(wrapper) {
+    this._isOk = wrapper.readBoolean();
+    this._secondsToWait = wrapper.readInteger();
+    if (this._isOk && wrapper.bytesAvailable) {
+      this._extraDataId = wrapper.readString();
     }
     return true;
   }

@@ -14,17 +14,17 @@ var ClubGiftInfoParser = class {
     this.offers = [];
     return true;
   }
-  parse(e) {
-    this.daysUntilNextGift = e.readInteger();
-    this.giftsAvailable = e.readInteger();
+  parse(wrapper) {
+    this.daysUntilNextGift = wrapper.readInteger();
+    this.giftsAvailable = wrapper.readInteger();
     this.offers = [];
-    let t = e.readInteger();
-    for (let r = 0; r < t; r++) this.offers.push(new CatalogPageMessageOfferData(e));
+    let count = wrapper.readInteger();
+    for (let i = 0; i < count; i++) this.offers.push(new CatalogPageMessageOfferData(wrapper));
     this.giftData = new HabboMap();
-    t = e.readInteger();
-    for (let r = 0; r < t; r++) {
-      let a = new ClubGiftData(e);
-      this.giftData.add(a.offerId, a);
+    count = wrapper.readInteger();
+    for (let i = 0; i < count; i++) {
+      let clubGiftData = new ClubGiftData(wrapper);
+      this.giftData.add(clubGiftData.offerId, clubGiftData);
     }
     return true;
   }

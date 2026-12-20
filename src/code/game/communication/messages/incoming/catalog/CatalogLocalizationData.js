@@ -4,12 +4,12 @@ var CatalogLocalizationData = class {
   }
   images;
   texts;
-  constructor(e) {
+  constructor(wrapper) {
     this.images = [];
     this.texts = [];
-    let t = e.readInteger();
-    for (let a = 0; a < t; a++) this.images.push(e.readString());
-    let r = e.readInteger();
-    for (let a = 0; a < r; a++) this.texts.push(e.readString());
+    let count = wrapper.readInteger();
+    for (let i = 0; i < count; i++) this.images.push(wrapper.readString());
+    let count2 = wrapper.readInteger();
+    for (let i = 0; i < count2; i++) this.texts.push(wrapper.readString());
   }
 };

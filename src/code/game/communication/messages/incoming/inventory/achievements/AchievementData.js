@@ -21,21 +21,21 @@ var AchievementData = class {
   _displayMethod;
   _state;
   _code;
-  constructor(e) {
-    this._achievementId = e.readInteger();
-    this._level = e.readInteger();
-    this._badgeId = e.readString();
-    this._scoreAtStartOfLevel = e.readInteger();
-    this._scoreLimit = Math.max(1, e.readInteger());
-    this._levelRewardPoints = e.readInteger();
-    this._levelRewardPointType = e.readInteger();
-    this._currentPoints = e.readInteger();
-    this._finalLevel = e.readBoolean();
-    this._category = e.readString();
-    this._subCategory = e.readString();
-    this._levelCount = e.readInteger();
-    this._displayMethod = e.readInteger();
-    this._state = e.readShort();
+  constructor(wrapper) {
+    this._achievementId = wrapper.readInteger();
+    this._level = wrapper.readInteger();
+    this._badgeId = wrapper.readString();
+    this._scoreAtStartOfLevel = wrapper.readInteger();
+    this._scoreLimit = Math.max(1, wrapper.readInteger());
+    this._levelRewardPoints = wrapper.readInteger();
+    this._levelRewardPointType = wrapper.readInteger();
+    this._currentPoints = wrapper.readInteger();
+    this._finalLevel = wrapper.readBoolean();
+    this._category = wrapper.readString();
+    this._subCategory = wrapper.readString();
+    this._levelCount = wrapper.readInteger();
+    this._displayMethod = wrapper.readInteger();
+    this._state = wrapper.readShort();
     let t = this._badgeId;
     if (t.indexOf("ACH_") === 0) {
       t = t.substring(4);
@@ -74,8 +74,8 @@ var AchievementData = class {
   get category() {
     return this._category;
   }
-  set category(e) {
-    this._category = e;
+  set category(category) {
+    this._category = category;
   }
   get subCategory() {
     return this._subCategory;

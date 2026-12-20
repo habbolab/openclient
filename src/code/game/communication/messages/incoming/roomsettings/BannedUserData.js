@@ -4,9 +4,9 @@ var BannedUserData = class {
   }
   _userId;
   _userName;
-  constructor(e) {
-    this._userId = e.readInteger();
-    this._userName = e.readString();
+  constructor(wrapper) {
+    this._userId = wrapper.readInteger();
+    this._userName = wrapper.readString();
   }
   get userId() {
     return this._userId;

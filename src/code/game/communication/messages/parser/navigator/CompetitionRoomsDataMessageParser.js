@@ -6,8 +6,8 @@ var CompetitionRoomsDataMessageParser = class {
   flush() {
     return true;
   }
-  parse(e) {
-    this._data = new CompetitionRoomsData(e);
+  parse(wrapper) {
+    this._data = new CompetitionRoomsData(wrapper);
     return true;
   }
   get data() {

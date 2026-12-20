@@ -9,9 +9,9 @@ var NodeOverviewPreset = class extends TradeRuleEditorPreset {
   setupPreset(e, ...t) {
     let r = t[0] ?? null;
     super.setupPreset(e, null, null);
-    let a = this.addMoreButton;
-    a.parent = null;
-    a.dispose();
+    let addMoreButton = this.addMoreButton;
+    addMoreButton.parent = null;
+    addMoreButton.dispose();
     this.closeRegion.visible = false;
     this._onNodeSelected = r;
   }
@@ -22,7 +22,7 @@ var NodeOverviewPreset = class extends TradeRuleEditorPreset {
     return false;
   }
   updateCloseButtonVisibility() {}
-  editNode(e) {
-    this._onNodeSelected?.(e.node);
+  editNode(tradeRuleNodeView) {
+    this._onNodeSelected?.(tradeRuleNodeView.node);
   }
 };

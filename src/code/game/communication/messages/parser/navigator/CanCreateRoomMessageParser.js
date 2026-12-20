@@ -9,9 +9,9 @@ var CanCreateRoomMessageParser = class {
   flush() {
     return true;
   }
-  parse(e) {
-    this._resultCode = e.readInteger();
-    this._roomLimit = e.readInteger();
+  parse(wrapper) {
+    this._resultCode = wrapper.readInteger();
+    this._roomLimit = wrapper.readInteger();
     return true;
   }
   get resultCode() {

@@ -4,9 +4,9 @@ var FriendRequestWidget = class extends RoomWidgetBase {
   }
   _component;
   _requests;
-  constructor(e, t, r, a, s) {
-    super(e, t, r, a);
-    this._component = s;
+  constructor(roomWidgetHandler, windowManagerComponent, assetLibraryCollection, localizationManager, component) {
+    super(roomWidgetHandler, windowManagerComponent, assetLibraryCollection, localizationManager);
+    this._component = component;
     this._requests = new HabboMap();
   }
   dispose() {
@@ -21,17 +21,17 @@ var FriendRequestWidget = class extends RoomWidgetBase {
       super.dispose();
     }
   }
-  registerUpdateEvents(e) {
-    if (e != null) {
-      e.addEventListener?.(RoomWidgetFriendRequestUpdateEvent.SHOW_FRIEND_REQUEST, this.eventHandler);
-      e.addEventListener?.(RoomWidgetFriendRequestUpdateEvent.HIDE_FRIEND_REQUEST, this.eventHandler);
-      super.registerUpdateEvents(e);
+  registerUpdateEvents(eventDispatcher) {
+    if (eventDispatcher != null) {
+      eventDispatcher.addEventListener?.(RoomWidgetFriendRequestUpdateEvent.SHOW_FRIEND_REQUEST, this.eventHandler);
+      eventDispatcher.addEventListener?.(RoomWidgetFriendRequestUpdateEvent.HIDE_FRIEND_REQUEST, this.eventHandler);
+      super.registerUpdateEvents(eventDispatcher);
     }
   }
-  unregisterUpdateEvents(e) {
-    if (e != null) {
-      e.removeEventListener?.(RoomWidgetFriendRequestUpdateEvent.SHOW_FRIEND_REQUEST, this.eventHandler);
-      e.removeEventListener?.(RoomWidgetFriendRequestUpdateEvent.HIDE_FRIEND_REQUEST, this.eventHandler);
+  unregisterUpdateEvents(eventDispatcher) {
+    if (eventDispatcher != null) {
+      eventDispatcher.removeEventListener?.(RoomWidgetFriendRequestUpdateEvent.SHOW_FRIEND_REQUEST, this.eventHandler);
+      eventDispatcher.removeEventListener?.(RoomWidgetFriendRequestUpdateEvent.HIDE_FRIEND_REQUEST, this.eventHandler);
     }
   }
   eventHandler = __name((e) => {
@@ -91,17 +91,17 @@ var FriendRequestWidget = class extends RoomWidgetBase {
   ignoreRequest(e) {
     this.removeRequest(e);
   }
-  addRequest(e, t) {
-    if (!(this._requests == null || t == null)) {
-      this._requests.add(e, t);
+  addRequest(e, friendRequestDialog) {
+    if (!(this._requests == null || friendRequestDialog == null)) {
+      this._requests.add(e, friendRequestDialog);
     }
   }
   removeRequest(e) {
     if (this._requests == null) return;
-    let t = this._requests.getValue(e) ?? null;
-    if (t != null) {
+    let value = this._requests.getValue(e) ?? null;
+    if (value != null) {
       this._requests.remove(e);
-      t.dispose();
+      value.dispose();
       this.checkUpdateNeed();
     }
   }

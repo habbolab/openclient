@@ -1,5 +1,5 @@
 var __oVr = Object.defineProperty;
-var __tv = __name((i, e) => __oVr(i, "name", { value: e, configurable: true }), "__name");
+var __tv = __name((i, value) => __oVr(i, "name", { value, configurable: true }), "__name");
 function __z7e() {
   let i = [
     "q29TBxvUAwnHDgLVBKnVBMzPz0LUAxq",

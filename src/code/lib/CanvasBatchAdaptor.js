@@ -20,103 +20,118 @@ var initCanvasBatchAdaptor = __esm(() => {
     }
     start(e, t, r) {}
     execute(e, t) {
-      let r = t.elements;
-      if (!r || !r.length) return;
-      let a = e.renderer;
-      let s = a.canvasContext;
-      let o = s.activeContext;
-      for (let d = 0; d < r.length; d++) {
-        let c = r[d];
+      let elements = t.elements;
+      if (!elements || !elements.length) return;
+      let renderer = e.renderer;
+      let canvasContext = renderer.canvasContext;
+      let activeContext = canvasContext.activeContext;
+      for (let i = 0; i < elements.length; i++) {
+        let c = elements[i];
         if (!c.packAsQuad) continue;
         let f = c;
-        let l = f.texture;
-        let b = l ? canvasUtils.getCanvasSource(l) : null;
+        let texture = f.texture;
+        let b = texture ? canvasUtils.getCanvasSource(texture) : null;
         if (!b) continue;
-        let _ = l.source.style;
-        let u = s.smoothProperty;
-        let p = _.scaleMode !== "nearest";
-        if (o[u] !== p) {
-          o[u] = p;
+        let style = texture.source.style;
+        let smoothProperty = canvasContext.smoothProperty;
+        let p = style.scaleMode !== "nearest";
+        if (activeContext[smoothProperty] !== p) {
+          activeContext[smoothProperty] = p;
         }
-        s.setBlendMode(t.blendMode);
-        let m = a.globalUniforms.globalUniformData?.worldColor ?? 4294967295;
-        let v = f.color;
-        let w = ((m >>> 24) & 255) / 255;
-        let I = ((v >>> 24) & 255) / 255;
-        let C = a.filter?.alphaMultiplier ?? 1;
-        let W = w * I * C;
+        canvasContext.setBlendMode(t.blendMode);
+        let worldColor = renderer.globalUniforms.globalUniformData?.worldColor ?? 4294967295;
+        let color = f.color;
+        let w = ((worldColor >>> 24) & 255) / 255;
+        let I = ((color >>> 24) & 255) / 255;
+        let alphaMultiplier = renderer.filter?.alphaMultiplier ?? 1;
+        let W = w * I * alphaMultiplier;
         if (W <= 0) continue;
-        o.globalAlpha = W;
-        let T = m & 16777215;
-        let k = v & 16777215;
+        activeContext.globalAlpha = W;
+        let T = worldColor & 16777215;
+        let k = color & 16777215;
         let S = bgr2rgb(multiplyHexColors(k, T));
-        let V = l.frame;
-        let z = _.addressModeU ?? _.addressMode;
-        let X = _.addressModeV ?? _.addressMode;
-        let Y = CanvasBatchAdaptor._getPatternRepeat(z, X);
-        let te = l.source._resolution ?? l.source.resolution ?? 1;
-        let J = f.renderable?.renderGroup?.isCachedAsTexture;
-        let ce = V.x * te;
-        let Ue = V.y * te;
-        let me = V.width * te;
-        let Ye = V.height * te;
-        let Ct = f.bounds;
-        let q = a.renderTarget.renderTarget.isRoot;
-        let pe = Ct.minX;
-        let De = Ct.minY;
-        let Oe = Ct.maxX - Ct.minX;
-        let Ae = Ct.maxY - Ct.minY;
-        let wr = l.rotate;
-        let pr = l.uvs;
-        let na = Math.min(pr.x0, pr.x1, pr.x2, pr.x3, pr.y0, pr.y1, pr.y2, pr.y3);
-        let Ws = Math.max(pr.x0, pr.x1, pr.x2, pr.x3, pr.y0, pr.y1, pr.y2, pr.y3);
+        let frame = texture.frame;
+        let addressModeU = style.addressModeU ?? style.addressMode;
+        let addressModeV = style.addressModeV ?? style.addressMode;
+        let Y = CanvasBatchAdaptor._getPatternRepeat(addressModeU, addressModeV);
+        let resolution = texture.source._resolution ?? texture.source.resolution ?? 1;
+        let isCachedAsTexture = f.renderable?.renderGroup?.isCachedAsTexture;
+        let ce = frame.x * resolution;
+        let Ue = frame.y * resolution;
+        let me = frame.width * resolution;
+        let Ye = frame.height * resolution;
+        let bounds = f.bounds;
+        let isRoot = renderer.renderTarget.renderTarget.isRoot;
+        let minX = bounds.minX;
+        let minY = bounds.minY;
+        let Oe = bounds.maxX - bounds.minX;
+        let Ae = bounds.maxY - bounds.minY;
+        let rotate = texture.rotate;
+        let uvs = texture.uvs;
+        let na = Math.min(uvs.x0, uvs.x1, uvs.x2, uvs.x3, uvs.y0, uvs.y1, uvs.y2, uvs.y3);
+        let Ws = Math.max(uvs.x0, uvs.x1, uvs.x2, uvs.x3, uvs.y0, uvs.y1, uvs.y2, uvs.y3);
         let Bo = Y !== "no-repeat" && (na < 0 || Ws > 1);
-        let J2 = wr && !(!Bo && (S !== 16777215 || wr));
+        let J2 = rotate && !(!Bo && (S !== 16777215 || rotate));
         if (J2) {
           CanvasBatchAdaptor._tempPatternMatrix.copyFrom(f.transform);
-          groupD8.matrixAppendRotationInv(CanvasBatchAdaptor._tempPatternMatrix, wr, pe, De, Oe, Ae);
-          s.setContextTransform(CanvasBatchAdaptor._tempPatternMatrix, f.roundPixels === 1, void 0, J && q);
+          groupD8.matrixAppendRotationInv(CanvasBatchAdaptor._tempPatternMatrix, rotate, minX, minY, Oe, Ae);
+          canvasContext.setContextTransform(
+            CanvasBatchAdaptor._tempPatternMatrix,
+            f.roundPixels === 1,
+            void 0,
+            isCachedAsTexture && isRoot,
+          );
         } else {
-          s.setContextTransform(f.transform, f.roundPixels === 1, void 0, J && q);
+          canvasContext.setContextTransform(f.transform, f.roundPixels === 1, void 0, isCachedAsTexture && isRoot);
         }
         let py = Oe;
         let f0 = Ae;
-        let m_ = J2 ? 0 : pe;
-        let g_ = J2 ? 0 : De;
+        let m_ = J2 ? 0 : minX;
+        let g_ = J2 ? 0 : minY;
         if (!J2 && f.roundPixels === 1) {
           m_ |= 0;
           g_ |= 0;
         }
         if (Bo) {
           let l0 = b;
-          let L9 = S !== 16777215 && !wr;
-          let e3 = V.width <= l.source.width && V.height <= l.source.height;
+          let L9 = S !== 16777215 && !rotate;
+          let e3 = frame.width <= texture.source.width && frame.height <= texture.source.height;
           if (L9 && e3) {
-            l0 = canvasUtils.getTintedCanvas({ texture: l }, S);
+            l0 = canvasUtils.getTintedCanvas({ texture }, S);
           }
-          let EJ = o.createPattern(l0, Y);
-          if (!EJ) continue;
+          let pattern = activeContext.createPattern(l0, Y);
+          if (!pattern) continue;
           let HUe = py;
           let fKe = f0;
           if (HUe === 0 || fKe === 0) continue;
           let lKe = 1 / HUe;
           let bKe = 1 / fKe;
-          let _Ke = (pr.x1 - pr.x0) * lKe;
-          let uKe = (pr.y1 - pr.y0) * lKe;
-          let hKe = (pr.x3 - pr.x0) * bKe;
-          let pKe = (pr.y3 - pr.y0) * bKe;
-          let l0t = pr.x0 - _Ke * m_ - hKe * g_;
-          let b0t = pr.y0 - uKe * m_ - pKe * g_;
-          let UUe = l.source.pixelWidth;
-          let VUe = l.source.pixelHeight;
+          let _Ke = (uvs.x1 - uvs.x0) * lKe;
+          let uKe = (uvs.y1 - uvs.y0) * lKe;
+          let hKe = (uvs.x3 - uvs.x0) * bKe;
+          let pKe = (uvs.y3 - uvs.y0) * bKe;
+          let l0t = uvs.x0 - _Ke * m_ - hKe * g_;
+          let b0t = uvs.y0 - uKe * m_ - pKe * g_;
+          let UUe = texture.source.pixelWidth;
+          let VUe = texture.source.pixelHeight;
           CanvasBatchAdaptor._tempPatternMatrix.set(_Ke * UUe, uKe * VUe, hKe * UUe, pKe * VUe, l0t * UUe, b0t * VUe);
-          canvasUtils.applyPatternTransform(EJ, CanvasBatchAdaptor._tempPatternMatrix);
-          o.fillStyle = EJ;
-          o.fillRect(m_, g_, py, f0);
+          canvasUtils.applyPatternTransform(pattern, CanvasBatchAdaptor._tempPatternMatrix);
+          activeContext.fillStyle = pattern;
+          activeContext.fillRect(m_, g_, py, f0);
         } else {
-          let L9 = S !== 16777215 || wr ? canvasUtils.getTintedCanvas({ texture: l }, S) : b;
+          let L9 = S !== 16777215 || rotate ? canvasUtils.getTintedCanvas({ texture }, S) : b;
           let e3 = L9 !== b;
-          o.drawImage(L9, e3 ? 0 : ce, e3 ? 0 : Ue, e3 ? L9.width : me, e3 ? L9.height : Ye, m_, g_, py, f0);
+          activeContext.drawImage(
+            L9,
+            e3 ? 0 : ce,
+            e3 ? 0 : Ue,
+            e3 ? L9.width : me,
+            e3 ? L9.height : Ye,
+            m_,
+            g_,
+            py,
+            f0,
+          );
         }
       }
     }

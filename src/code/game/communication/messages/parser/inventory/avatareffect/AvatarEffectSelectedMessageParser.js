@@ -7,8 +7,8 @@ var AvatarEffectSelectedMessageParser = class {
     this._type = 0;
     return true;
   }
-  parse(e) {
-    this._type = e.readInteger();
+  parse(wrapper) {
+    this._type = wrapper.readInteger();
     return true;
   }
   get type() {

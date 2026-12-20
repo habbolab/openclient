@@ -15,9 +15,9 @@ var TryVerificationCodeResultParser = class {
     this._millisecondsToAllowProcessReset = -1;
     return true;
   }
-  parse(e) {
-    this._resultCode = e.readInteger();
-    this._millisecondsToAllowProcessReset = e.readInteger();
+  parse(wrapper) {
+    this._resultCode = wrapper.readInteger();
+    this._millisecondsToAllowProcessReset = wrapper.readInteger();
     return true;
   }
 };

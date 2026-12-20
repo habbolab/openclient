@@ -7,7 +7,7 @@ var AnimationSizeData = class extends SizeData {
   dispose() {
     super.dispose();
     if (this._animations != null) {
-      for (let e = 0; e < this._animations.length; e++) this._animations.getWithIndex(e)?.dispose();
+      for (let i = 0; i < this._animations.length; i++) this._animations.getWithIndex(i)?.dispose();
       this._animations.dispose();
       this._animations = null;
     }
@@ -30,9 +30,9 @@ var AnimationSizeData = class extends SizeData {
         s = FurnitureAnimationData.getTransitionFromAnimationId(Number.parseInt(c, 10));
         o = true;
       }
-      let f = this.createAnimationData();
-      if (!f.initialize(a)) {
-        f.dispose();
+      let animationData = this.createAnimationData();
+      if (!animationData.initialize(a)) {
+        animationData.dispose();
         return false;
       }
       let l = String(a.attribute("immediateChangeFrom") ?? "");
@@ -44,9 +44,9 @@ var AnimationSizeData = class extends SizeData {
             b.push(u);
           }
         }
-        f.setImmediateChanges(b);
+        animationData.setImmediateChanges(b);
       }
-      this._animations.add(s, f);
+      this._animations.add(s, animationData);
       if (!o) {
         this._animationIds.push(s);
       }
@@ -60,8 +60,8 @@ var AnimationSizeData = class extends SizeData {
     return this._animationIds.length;
   }
   getAnimationId(e) {
-    let t = this.getAnimationCount();
-    return e >= 0 && t > 0 ? (this._animationIds[e % t] ?? 0) : 0;
+    let animationCount = this.getAnimationCount();
+    return e >= 0 && animationCount > 0 ? (this._animationIds[e % animationCount] ?? 0) : 0;
   }
   isImmediateChange(e, t) {
     return this._animations.getValue(e)?.isImmediateChange(t) ?? false;

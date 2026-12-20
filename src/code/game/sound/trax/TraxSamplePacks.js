@@ -9,7 +9,7 @@ var TraxSamplePacks = class {
     let e = Object.keys(this._rd1eb538f3c5a0c)
       .map(Number)
       .sort((t, r) => t - r);
-    for (let t = 1; t <= this._rc188d429e75a88; t++) e.push(t);
+    for (let i = 1; i <= this._rc188d429e75a88; i++) e.push(i);
     return e;
   }
   static _re52ada429e40ae(e, t) {

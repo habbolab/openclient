@@ -20,9 +20,9 @@ var MoveTowards = class extends DefaultActionType {
       e.createSection("${wiredfurni.params.move_towards.distance}", this._r788385bc871e44, SectionParam.COLLAPSED),
     );
   }
-  onEditStart(e) {
-    this._userSourceSelected = e.getBoolean(0);
-    this._r788385bc871e44.value = e.getInt(1);
+  onEditStart(event) {
+    this._userSourceSelected = event.getBoolean(0);
+    this._r788385bc871e44.value = event.getInt(1);
   }
   readIntParamsFromForm() {
     return [this._userSourceSelected ? 1 : 0, this._r788385bc871e44.value];

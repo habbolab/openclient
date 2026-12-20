@@ -18,9 +18,9 @@ var FocusManager = class {
   get disposed() {
     return this._disposed;
   }
-  constructor(e) {
+  constructor(displayObject) {
     this._array = [];
-    this._displayStage = e.stage;
+    this._displayStage = displayObject.stage;
     this._displayStage?.addEventListener(FlashEvent.ACTIVATE, this.onActivateEvent);
     this._displayStage?.addEventListener(FlashFocusEvent.FOCUS_OUT, this.onFocusEvent);
     this._displayStage?.addEventListener(FlashFocusEvent.KEY_FOCUS_CHANGE, this.onFocusEvent);
@@ -37,27 +37,27 @@ var FocusManager = class {
       this._disposed = true;
     }
   }
-  registerFocusWindow(e) {
-    if (this._array.indexOf(e) === -1) {
-      this._array.push(e);
+  registerFocusWindow(textFieldController) {
+    if (this._array.indexOf(textFieldController) === -1) {
+      this._array.push(textFieldController);
       if (this._displayStage?.focus == null) {
-        e.focus();
+        textFieldController.focus();
       }
     }
   }
-  removeFocusWindow(e) {
-    let t = this._array.indexOf(e);
-    if (t > -1) {
-      this._array.splice(t, 1);
+  removeFocusWindow(textFieldController) {
+    let index = this._array.indexOf(textFieldController);
+    if (index > -1) {
+      this._array.splice(index, 1);
     }
     if (this._displayStage?.focus == null) {
       this.resolveNextFocusTarget();
     }
   }
   resolveNextFocusTarget() {
-    for (let e = this._array.length - 1; e >= 0; e -= 1) {
-      let t = this._array[e];
-      if (t.disposed) this._array.splice(e, 1);
+    for (let i = this._array.length - 1; i >= 0; i -= 1) {
+      let t = this._array[i];
+      if (t.disposed) this._array.splice(i, 1);
       else {
         t.focus();
         return t;

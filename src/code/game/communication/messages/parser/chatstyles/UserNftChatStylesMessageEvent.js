@@ -2,8 +2,8 @@ var UserNftChatStylesMessageEvent = class extends CoreMessageEvent {
   static {
     __name(this, "UserNftChatStylesMessageEvent");
   }
-  constructor(e) {
-    super(e, UserNftChatStylesMessageParser);
+  constructor(callback) {
+    super(callback, UserNftChatStylesMessageParser);
   }
   getParser() {
     return this._parser;

@@ -8,11 +8,11 @@ var CollectibleItemClaim = class {
   _claimedAmount;
   _claimLimit;
   _status;
-  constructor(e) {
-    this._claimId = e.readString();
-    this._claimedAmount = e.readInteger();
-    this._claimLimit = e.readInteger();
-    this._status = e.readShort();
+  constructor(wrapper) {
+    this._claimId = wrapper.readString();
+    this._claimedAmount = wrapper.readInteger();
+    this._claimLimit = wrapper.readInteger();
+    this._status = wrapper.readShort();
   }
   get claimId() {
     return this._claimId;
@@ -20,8 +20,8 @@ var CollectibleItemClaim = class {
   get claimedAmount() {
     return this._claimedAmount;
   }
-  set claimedAmount(e) {
-    this._claimedAmount = e;
+  set claimedAmount(claimedAmount) {
+    this._claimedAmount = claimedAmount;
   }
   get claimLimit() {
     return this._claimLimit;

@@ -10,8 +10,8 @@ var SpiralMovingBackgroundObject = class extends BackgroundObject {
   _angularSpeed;
   _centerX;
   _centerY;
-  constructor(e, t, r, a, s) {
-    super(e, t, r, a, s);
+  constructor(e, t, eventDispatcher, landingView, s) {
+    super(e, t, eventDispatcher, landingView, s);
     let o = s.split(";");
     let d = o[0] ?? "";
     this._startRadius = Number(o[2] ?? 0);
@@ -23,28 +23,28 @@ var SpiralMovingBackgroundObject = class extends BackgroundObject {
     this._posRadius = this._startRadius;
     this._spiralAngle = this._initialAngle;
     if (this.sprite != null) {
-      this.sprite.assetUri = `${a.getProperty("image.library.url")}reception/${d}.png`;
+      this.sprite.assetUri = `${landingView.getProperty("image.library.url")}reception/${d}.png`;
     }
   }
   update(e) {
-    let t = this.sprite;
-    if (t == null) return;
+    let sprite = this.sprite;
+    if (sprite == null) return;
     let r = this._posRadius === 0 ? 1e-4 : this._posRadius;
     let a = this._startRadius / r;
     let s = 1 + this._startRadius / r / 8;
     this._posRadius += e * this._speedRadius;
     this._spiralAngle += e * this._angularSpeed * a;
-    if (t.bitmapData != null) {
+    if (sprite.bitmapData != null) {
       if (this._posRadius <= 0) {
         this._posRadius = this._startRadius;
-        t.width = t.bitmapData.width;
-        t.height = t.bitmapData.height;
+        sprite.width = sprite.bitmapData.width;
+        sprite.height = sprite.bitmapData.height;
         this.events.dispatchEvent(new PathResetEvent(this.id));
       }
       if (this._posRadius > this._startRadius) {
         this._posRadius = 0;
-        t.width = 0;
-        t.height = 0;
+        sprite.width = 0;
+        sprite.height = 0;
         this.events.dispatchEvent(new PathResetEvent(this.id));
       }
     }
@@ -54,11 +54,11 @@ var SpiralMovingBackgroundObject = class extends BackgroundObject {
     if (this._spiralAngle > Math.PI * 2) {
       this._spiralAngle = 0;
     }
-    t.x = this._centerX + Math.sin(this._spiralAngle) * this._posRadius;
-    t.y = this._centerY + Math.cos(this._spiralAngle) * this._posRadius;
-    if (t.bitmapData != null) {
-      t.width = t.bitmapData.width / s;
-      t.height = t.bitmapData.height / s;
+    sprite.x = this._centerX + Math.sin(this._spiralAngle) * this._posRadius;
+    sprite.y = this._centerY + Math.cos(this._spiralAngle) * this._posRadius;
+    if (sprite.bitmapData != null) {
+      sprite.width = sprite.bitmapData.width / s;
+      sprite.height = sprite.bitmapData.height / s;
     }
   }
 };

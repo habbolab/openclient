@@ -9,8 +9,8 @@ var UserChatlogMessageParser = class {
   flush() {
     return true;
   }
-  parse(e) {
-    this._data = new UserChatlogData(e);
+  parse(wrapper) {
+    this._data = new UserChatlogData(wrapper);
     return true;
   }
 };

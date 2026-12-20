@@ -2,8 +2,8 @@ var UserHabbiconsEvent = class extends CoreMessageEvent {
   static {
     __name(this, "UserHabbiconsEvent");
   }
-  constructor(e) {
-    super(e, UserHabbiconsMessageParser);
+  constructor(callback) {
+    super(callback, UserHabbiconsMessageParser);
   }
   getParser() {
     return this._parser;

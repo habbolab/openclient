@@ -10,20 +10,20 @@ var FriendFurniEngravingWidget = class extends RoomWidgetBase {
   get engravingWidgetHandler() {
     return this._handler;
   }
-  constructor(e, t, r, a) {
-    super(e, t, r, a);
+  constructor(roomWidgetHandler, windowManagerComponent, assetLibraryCollection, localizationManager) {
+    super(roomWidgetHandler, windowManagerComponent, assetLibraryCollection, localizationManager);
     this.engravingWidgetHandler.widget = this;
   }
-  open(e, t, r) {
-    switch ((this.close(this._stuffId), (this._stuffId = e), t)) {
+  open(stuffId, t, stringArrayStuffData) {
+    switch ((this.close(this._stuffId), (this._stuffId = stuffId), t)) {
       case FriendFurniTypeEnum.LOVE_LOCK:
-        this._engravingView = new LoveLockEngravingView(this, r);
+        this._engravingView = new LoveLockEngravingView(this, stringArrayStuffData);
         break;
       case FriendFurniTypeEnum.WILD_WEST_WANTED:
-        this._engravingView = new WildWestEngravingView(this, r);
+        this._engravingView = new WildWestEngravingView(this, stringArrayStuffData);
         break;
       case FriendFurniTypeEnum.HALLOWEEN_ENGRAVING:
-        this._engravingView = new HabboweenEngravingView(this, r);
+        this._engravingView = new HabboweenEngravingView(this, stringArrayStuffData);
         break;
       case FriendFurniTypeEnum.CARVE_A_TREE:
       case FriendFurniTypeEnum.FRIENDS_PORTRAIT:

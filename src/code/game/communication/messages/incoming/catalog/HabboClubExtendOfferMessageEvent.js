@@ -2,8 +2,8 @@ var HabboClubExtendOfferMessageEvent = class extends CoreMessageEvent {
   static {
     __name(this, "HabboClubExtendOfferMessageEvent");
   }
-  constructor(e) {
-    super(e, HabboClubExtendOfferMessageParser);
+  constructor(callback) {
+    super(callback, HabboClubExtendOfferMessageParser);
   }
   getParser() {
     return this._parser;

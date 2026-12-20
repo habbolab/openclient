@@ -2,8 +2,8 @@ var WiredFurniContextMenuMessageEvent = class extends CoreMessageEvent {
   static {
     __name(this, "WiredFurniContextMenuMessageEvent");
   }
-  constructor(e) {
-    super(e, WiredFurniContextMenuMessageParser);
+  constructor(callback) {
+    super(callback, WiredFurniContextMenuMessageParser);
   }
   getParser() {
     return this._parser;

@@ -1,7 +1,7 @@
 var RoomToolCtrl = class RoomToolCtrl {
-  constructor(e, t) {
-    this._main = e;
-    this._flatId = t;
+  constructor(main, flatId) {
+    this._main = main;
+    this._flatId = flatId;
   }
   static {
     __name(this, "RoomToolCtrl");
@@ -22,10 +22,10 @@ var RoomToolCtrl = class RoomToolCtrl {
   }
   show() {
     this._frame = this._main.getXmlWindow("roomtool_frame");
-    let t = this._frame?.findChildByName("list_cont")?.getListItemByName("room_cont");
-    this._roomDataTemplate = t?.findChildByName("room_data");
+    let listItemByName = this._frame?.findChildByName("list_cont")?.getListItemByName("room_cont");
+    this._roomDataTemplate = listItemByName?.findChildByName("room_data");
     if (this._roomDataTemplate) {
-      t?.removeChild(this._roomDataTemplate);
+      listItemByName?.removeChild(this._roomDataTemplate);
     }
     this._main.messageHandler.addRoomInfoListener(this);
     this._main.connection?.send(new GetModeratorRoomInfoMessageComposer(this._flatId));
@@ -59,9 +59,9 @@ var RoomToolCtrl = class RoomToolCtrl {
     this.setSendButtonState("send_caution_but");
     this.setSendButtonState("send_message_but");
   }
-  onRoomInfo(e) {
-    if (!(this._disposed || e.flatId !== this._flatId)) {
-      this._data = e;
+  onRoomInfo(data) {
+    if (!(this._disposed || data.flatId !== this._flatId)) {
+      this._data = data;
       this.populate();
       this._main.messageHandler.removeRoomInfoListener(this);
       if (this._frame != null) {
@@ -72,8 +72,8 @@ var RoomToolCtrl = class RoomToolCtrl {
   }
   static getLowestPoint(e) {
     let t = 0;
-    for (let r = 0; r < e.numChildren; r++) {
-      let a = e.getChildAt(r);
+    for (let i = 0; i < e.numChildren; i++) {
+      let a = e.getChildAt(i);
       if (a?.visible) {
         t = Math.max(t, a.y + a.height);
       }
@@ -81,8 +81,8 @@ var RoomToolCtrl = class RoomToolCtrl {
     return t;
   }
   static moveChildrenToColumn(e, t, r) {
-    for (let a = 0; a < e.numChildren; a++) {
-      let s = e.getChildAt(a);
+    for (let i = 0; i < e.numChildren; i++) {
+      let s = e.getChildAt(i);
       if (s != null && s.visible && s.height > 0) {
         s.y = t;
         t += s.height + r;
@@ -91,11 +91,11 @@ var RoomToolCtrl = class RoomToolCtrl {
   }
   setSendButtonState(e) {
     let t = this._data != null && this._data.flatId === this._main.currentFlatId;
-    let r = this._frame?.findChildByName(e);
+    let childByName = this._frame?.findChildByName(e);
     if (t && this._main.initMsg?.roomAlertPermission) {
-      r?.enable();
+      childByName?.enable();
     } else {
-      r?.disable();
+      childByName?.disable();
     }
   }
   populate() {
@@ -128,59 +128,59 @@ var RoomToolCtrl = class RoomToolCtrl {
     if (!this._main.initMsg?.roomKickPermission) {
       this._kickCheck?.disable();
     }
-    let e = this._frame?.findChildByName("owner_name_txt");
-    if (e != null) {
-      e.procedure = this.onOwnerName;
+    let childByName = this._frame?.findChildByName("owner_name_txt");
+    if (childByName != null) {
+      childByName.procedure = this.onOwnerName;
     }
     this.onRoomChange();
   }
-  disposeItemFromList(e, t) {
-    (e != null && t != null ? e.removeListItem(t) : null)?.dispose();
+  disposeItemFromList(itemListWindow, windowModel) {
+    (itemListWindow != null && windowModel != null ? itemListWindow.removeListItem(windowModel) : null)?.dispose();
   }
-  refreshRoomData(e, t) {
-    let r = this._list?.getListItemByName(t);
-    if (r == null || e == null) return;
-    let a = r.findChildByName("room_data");
+  refreshRoomData(roomData, t) {
+    let listItemByName = this._list?.getListItemByName(t);
+    if (listItemByName == null || roomData == null) return;
+    let a = listItemByName.findChildByName("room_data");
     if (a == null && this._roomDataTemplate != null) {
-      a = r.addChild(this._roomDataTemplate.clone());
+      a = listItemByName.addChild(this._roomDataTemplate.clone());
     }
-    if (!e.exists) {
-      this.disposeItemFromList(this._list, r);
+    if (!roomData.exists) {
+      this.disposeItemFromList(this._list, listItemByName);
       this.disposeItemFromList(this._list, this._list?.getListItemByName("event_spacing") ?? null);
       return;
     }
     if (a == null) return;
-    let s = a.findChildByName("name");
-    if (s != null) {
-      s.caption = e.name;
-      s.height = s.textHeight + 5;
+    let childByName = a.findChildByName("name");
+    if (childByName != null) {
+      childByName.caption = roomData.name;
+      childByName.height = childByName.textHeight + 5;
     }
-    let o = a.findChildByName("desc");
-    if (o != null) {
-      o.caption = e.desc;
-      o.height = o.textHeight + 5;
+    let childByName2 = a.findChildByName("desc");
+    if (childByName2 != null) {
+      childByName2.caption = roomData.desc;
+      childByName2.height = childByName2.textHeight + 5;
     }
-    let d = a.findChildByName("tags_cont");
-    let c = d?.findChildByName("tags_txt");
-    if (d != null && c != null) {
-      c.caption = this.getTagsAsString(e.tags ?? []);
+    let childByName3 = a.findChildByName("tags_cont");
+    let c = childByName3?.findChildByName("tags_txt");
+    if (childByName3 != null && c != null) {
+      c.caption = this.getTagsAsString(roomData.tags ?? []);
       c.height = c.textHeight + 5;
-      d.height = c.height;
-      if ((e.tags?.length ?? 0) < 1) {
-        a.removeChild(d);
+      childByName3.height = c.height;
+      if ((roomData.tags?.length ?? 0) < 1) {
+        a.removeChild(childByName3);
       }
     }
-    RoomToolCtrl.moveChildrenToColumn(a, s?.y ?? 0, 0);
+    RoomToolCtrl.moveChildrenToColumn(a, childByName?.y ?? 0, 0);
     a.height = RoomToolCtrl.getLowestPoint(a);
-    r.height = a.height + 2 * a.y;
+    listItemByName.height = a.height + 2 * a.y;
   }
   getTagsAsString(e) {
     return e.join(", ");
   }
   setTxt(e, t) {
-    let r = this._frame?.findChildByName(e);
-    if (r != null) {
-      r.text = t;
+    let childByName = this._frame?.findChildByName(e);
+    if (childByName != null) {
+      childByName.text = t;
     }
   }
   onOwnerName = __name((e) => {

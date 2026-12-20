@@ -1,7 +1,7 @@
 var WarningEvent = class extends FlashEvent {
-  constructor(t, r) {
+  constructor(t, message) {
     super(t);
-    this._message = r;
+    this._message = message;
     this._message = this._message ?? "undefined";
   }
   static {

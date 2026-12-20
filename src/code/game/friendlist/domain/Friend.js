@@ -22,22 +22,22 @@ var Friend = class {
   _pocketHabboUser = false;
   _vipMember = false;
   _relationshipStatus = 0;
-  constructor(e) {
-    if (e != null) {
-      this._id = e.id;
-      this._name = e.name;
-      this._gender = e.gender;
-      this._online = e.online;
-      this._followingAllowed = e.followingAllowed && e.online;
-      this._figure = e.figure;
-      this._motto = e.motto;
-      this._lastAccess = e.lastAccess;
+  constructor(friendData) {
+    if (friendData != null) {
+      this._id = friendData.id;
+      this._name = friendData.name;
+      this._gender = friendData.gender;
+      this._online = friendData.online;
+      this._followingAllowed = friendData.followingAllowed && friendData.online;
+      this._figure = friendData.figure;
+      this._motto = friendData.motto;
+      this._lastAccess = friendData.lastAccess;
       this._categoryId = FriendCategory.CATID_ONLINE;
-      this._realName = e.realName;
-      this._persistedMessageUser = e.persistedMessageUser;
-      this._vipMember = e.vipMember;
-      this._pocketHabboUser = e.pocketHabboUser;
-      this._relationshipStatus = e.relationshipStatus;
+      this._realName = friendData.realName;
+      this._persistedMessageUser = friendData.persistedMessageUser;
+      this._vipMember = friendData.vipMember;
+      this._pocketHabboUser = friendData.pocketHabboUser;
+      this._relationshipStatus = friendData.relationshipStatus;
     }
   }
   dispose() {
@@ -60,86 +60,86 @@ var Friend = class {
   get name() {
     return this._name;
   }
-  set name(e) {
-    this._name = e;
+  set name(name) {
+    this._name = name;
   }
   get gender() {
     return this._gender;
   }
-  set gender(e) {
-    this._gender = e;
+  set gender(gender) {
+    this._gender = gender;
   }
   get online() {
     return this._online;
   }
-  set online(e) {
-    this._online = e;
+  set online(online) {
+    this._online = online;
   }
   get followingAllowed() {
     return this._followingAllowed;
   }
-  set followingAllowed(e) {
-    this._followingAllowed = e;
+  set followingAllowed(followingAllowed) {
+    this._followingAllowed = followingAllowed;
   }
   get figure() {
     return this._figure;
   }
-  set figure(e) {
-    this._figure = e;
+  set figure(figure) {
+    this._figure = figure;
   }
   get motto() {
     return this._motto;
   }
-  set motto(e) {
-    this._motto = e;
+  set motto(motto) {
+    this._motto = motto;
   }
   get lastAccess() {
     return this._lastAccess;
   }
-  set lastAccess(e) {
-    this._lastAccess = e;
+  set lastAccess(lastAccess) {
+    this._lastAccess = lastAccess;
   }
   get categoryId() {
     return this._categoryId;
   }
-  set categoryId(e) {
-    this._categoryId = e;
+  set categoryId(categoryId) {
+    this._categoryId = categoryId;
   }
   get selected() {
     return this._selected;
   }
-  set selected(e) {
-    this._selected = e;
+  set selected(selected) {
+    this._selected = selected;
   }
   get view() {
     return this._view;
   }
-  set view(e) {
-    this._view = e;
+  set view(view) {
+    this._view = view;
   }
   get face() {
     return this._face;
   }
-  set face(e) {
-    this._face = e;
+  set face(face) {
+    this._face = face;
   }
   get realName() {
     return this._realName;
   }
-  set realName(e) {
-    this._realName = e;
+  set realName(realName) {
+    this._realName = realName;
   }
   get persistedMessageUser() {
     return this._persistedMessageUser;
   }
-  set persistedMessageUser(e) {
-    this._persistedMessageUser = e;
+  set persistedMessageUser(persistedMessageUser) {
+    this._persistedMessageUser = persistedMessageUser;
   }
   get pocketHabboUser() {
     return this._pocketHabboUser;
   }
-  set pocketHabboUser(e) {
-    this._pocketHabboUser = e;
+  set pocketHabboUser(pocketHabboUser) {
+    this._pocketHabboUser = pocketHabboUser;
   }
   get relationshipStatus() {
     return this._relationshipStatus;
@@ -147,8 +147,8 @@ var Friend = class {
   get vipMember() {
     return this._vipMember;
   }
-  set vipMember(e) {
-    this._vipMember = e;
+  set vipMember(vipMember) {
+    this._vipMember = vipMember;
   }
   isGroupFriend() {
     return this._id < 0;

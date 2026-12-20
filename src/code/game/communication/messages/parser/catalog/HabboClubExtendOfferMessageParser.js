@@ -7,8 +7,8 @@ var HabboClubExtendOfferMessageParser = class {
     this._offer = null;
     return true;
   }
-  parse(e) {
-    this._offer = new ClubOfferExtendData(e);
+  parse(wrapper) {
+    this._offer = new ClubOfferExtendData(wrapper);
     return true;
   }
   offer() {

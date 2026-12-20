@@ -11,19 +11,19 @@ var DesktopLayoutManager = class DesktopLayoutManager {
     this._layoutContainer?.dispose();
     this._layoutContainer = null;
   }
-  setLayout(e, t, r) {
-    if (e == null || t == null) throw new Error("Unable to set room desktop layout.");
-    this._layoutContainer = t.buildFromXML(e, 0);
+  setLayout(e, windowManagerComponent, r) {
+    if (e == null || windowManagerComponent == null) throw new Error("Unable to set room desktop layout.");
+    this._layoutContainer = windowManagerComponent.buildFromXML(e, 0);
     if (this._layoutContainer == null) throw new Error("Failed to build layout from XML.");
     this._layoutContainer.width = this._layoutContainer.desktop.width;
     this._layoutContainer.height = this._layoutContainer.desktop.height;
     this._layoutContainer.desktop?.addChild(this._layoutContainer);
-    let s = this._layoutContainer.findChildByTag("room_widget_infostand");
-    if (s != null) {
-      s.y -= DesktopLayoutManager.BOTTOM_MARGIN;
+    let childByTag = this._layoutContainer.findChildByTag("room_widget_infostand");
+    if (childByTag != null) {
+      childByTag.y -= DesktopLayoutManager.BOTTOM_MARGIN;
     }
-    for (let o = 0; o < this._layoutContainer.numChildren; o++) {
-      let d = this._layoutContainer.getChildAt(o);
+    for (let i = 0; i < this._layoutContainer.numChildren; i++) {
+      let d = this._layoutContainer.getChildAt(i);
       let c =
         WindowParam.WINDOW_PARAM_ON_ACCOMMODATE_ALIGN_BOTTOM | WindowParam.WINDOW_PARAM_ON_ACCOMMODATE_ALIGN_RIGHT;
       if (d != null && d.testParamFlag(c)) {
@@ -32,25 +32,25 @@ var DesktopLayoutManager = class DesktopLayoutManager {
     }
   }
   trimContainer = __name((e) => {
-    let t = e.window;
-    if (t == null || t.numChildren !== 1) return;
-    let r = t.getChildAt(0);
+    let window = e.window;
+    if (window == null || window.numChildren !== 1) return;
+    let r = window.getChildAt(0);
     if (r != null) {
-      t.width = r.width;
-      t.height = r.height;
+      window.width = r.width;
+      window.height = r.height;
     }
   }, "trimContainer");
-  getWidgetContainer(e, t) {
-    if (t == null || this._layoutContainer == null) return null;
+  getWidgetContainer(e, windowModel) {
+    if (windowModel == null || this._layoutContainer == null) return null;
     if (
       e === RoomWidgetEnum.HIGH_SCORE_DISPLAY ||
       e === RoomWidgetEnum.WORD_QUIZZ ||
       e === RoomWidgetEnum.FURNITURE_LABEL
     )
       return this._layoutContainer.getChildByName("background_widgets");
-    if (e === RoomWidgetEnum.CHAT_INPUT_WIDGET) return t.desktop;
+    if (e === RoomWidgetEnum.CHAT_INPUT_WIDGET) return windowModel.desktop;
     let r = null;
-    for (let a of t.tags) {
+    for (let a of windowModel.tags) {
       let s = String(a);
       if (s.indexOf(DesktopLayoutManager.ROOM_WIDGET) === 0) {
         r = s;
@@ -59,37 +59,42 @@ var DesktopLayoutManager = class DesktopLayoutManager {
     }
     return r == null ? null : this._layoutContainer.getChildByTag(r);
   }
-  addWidgetWindow(e, t) {
-    if (t == null) return false;
-    let r = this.getWidgetContainer(e, t);
-    return r == null
+  addWidgetWindow(e, windowModel) {
+    if (windowModel == null) return false;
+    let widgetContainer = this.getWidgetContainer(e, windowModel);
+    return widgetContainer == null
       ? false
       : e === RoomWidgetEnum.CHAT_INPUT_WIDGET
-        ? (r.addChild(t), true)
-        : ((t.x = 0), (t.y = 0), r.addChild(t), (r.width = t.width), (r.height = t.height), true);
+        ? (widgetContainer.addChild(windowModel), true)
+        : ((windowModel.x = 0),
+          (windowModel.y = 0),
+          widgetContainer.addChild(windowModel),
+          (widgetContainer.width = windowModel.width),
+          (widgetContainer.height = windowModel.height),
+          true);
   }
-  removeWidgetWindow(e, t) {
-    let r = this.getWidgetContainer(e, t);
-    if (r != null && t != null) {
-      r.removeChild(t);
+  removeWidgetWindow(e, windowModel) {
+    let widgetContainer = this.getWidgetContainer(e, windowModel);
+    if (widgetContainer != null && windowModel != null) {
+      widgetContainer.removeChild(windowModel);
     }
   }
-  addRoomView(e) {
-    if (e == null || this._layoutContainer == null) return false;
-    let t = this._layoutContainer.getChildByTag(DesktopLayoutManager.ROOM_VIEW);
-    return t == null ? false : (t.addChild(e), true);
+  addRoomView(windowModel) {
+    if (windowModel == null || this._layoutContainer == null) return false;
+    let childByTag = this._layoutContainer.getChildByTag(DesktopLayoutManager.ROOM_VIEW);
+    return childByTag == null ? false : (childByTag.addChild(windowModel), true);
   }
   get roomViewRect() {
     if (this._layoutContainer == null) return null;
-    let e = this._layoutContainer.findChildByTag(DesktopLayoutManager.ROOM_VIEW);
-    if (e == null) return null;
-    let t = e.rectangle;
-    return t == null ? null : (t.offset(this._layoutContainer.x, this._layoutContainer.y), t);
+    let childByTag = this._layoutContainer.findChildByTag(DesktopLayoutManager.ROOM_VIEW);
+    if (childByTag == null) return null;
+    let rectangle = childByTag.rectangle;
+    return rectangle == null ? null : (rectangle.offset(this._layoutContainer.x, this._layoutContainer.y), rectangle);
   }
   getRoomView() {
     if (this._layoutContainer == null) return null;
-    let e = this._layoutContainer.findChildByTag(DesktopLayoutManager.ROOM_VIEW);
-    return e != null && e.numChildren > 0 ? e.getChildAt(0) : null;
+    let childByTag = this._layoutContainer.findChildByTag(DesktopLayoutManager.ROOM_VIEW);
+    return childByTag != null && childByTag.numChildren > 0 ? childByTag.getChildAt(0) : null;
   }
   getChatContainer() {
     return this._layoutContainer == null

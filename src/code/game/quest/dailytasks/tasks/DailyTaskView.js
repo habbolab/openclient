@@ -1,7 +1,7 @@
 var DailyTaskView = class DailyTaskView {
-  constructor(e, t) {
-    this._dailyTask = e;
-    this._controller = t;
+  constructor(dailyTask, controller) {
+    this._dailyTask = dailyTask;
+    this._controller = controller;
     this._window = this._controller.view?.taskTemplate?.clone();
     this._progressBar = new ProgressBar(
       this._controller.questEngine,
@@ -13,9 +13,9 @@ var DailyTaskView = class DailyTaskView {
       true,
     );
     for (let r of this._dailyTask.rewards) {
-      let a = new DailyTaskRewardView(r, this._controller);
-      this._rewardViews.push(a);
-      this.rewardsList?.addListItem(a.window);
+      let dailyTaskRewardView = new DailyTaskRewardView(r, this._controller);
+      this._rewardViews.push(dailyTaskRewardView);
+      this.rewardsList?.addListItem(dailyTaskRewardView.window);
     }
     this.claimButton?.addEventListener(WindowMouseEvent.CLICK, this.onClaimClicked);
     this.initializeUI();

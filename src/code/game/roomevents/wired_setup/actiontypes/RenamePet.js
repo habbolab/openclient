@@ -9,8 +9,8 @@ var RenamePet = class extends DefaultActionType {
   readStringParamFromForm() {
     return this._petName.text;
   }
-  onEditStart(e) {
-    this._petName.text = e.stringParam;
+  onEditStart(event) {
+    this._petName.text = event.stringParam;
   }
   get inputMode() {
     return DefaultElement.INPUTS_TYPE_UI_BUILDER;

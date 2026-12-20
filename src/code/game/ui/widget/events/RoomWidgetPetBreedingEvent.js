@@ -16,19 +16,19 @@ var RoomWidgetPetBreedingEvent = class RoomWidgetPetBreedingEvent extends RoomWi
   get state() {
     return this._state;
   }
-  set state(e) {
-    this._state = e;
+  set state(state) {
+    this._state = state;
   }
   get ownPetId() {
     return this._ownPetId;
   }
-  set ownPetId(e) {
-    this._ownPetId = e;
+  set ownPetId(ownPetId) {
+    this._ownPetId = ownPetId;
   }
   get otherPetId() {
     return this._otherPetId;
   }
-  set otherPetId(e) {
-    this._otherPetId = e;
+  set otherPetId(otherPetId) {
+    this._otherPetId = otherPetId;
   }
 };

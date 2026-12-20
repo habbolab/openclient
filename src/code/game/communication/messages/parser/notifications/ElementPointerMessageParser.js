@@ -9,8 +9,8 @@ var ElementPointerMessageParser = class {
   flush() {
     return true;
   }
-  parse(e) {
-    this._key = e.readString();
+  parse(wrapper) {
+    this._key = wrapper.readString();
     return true;
   }
 };

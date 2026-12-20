@@ -1,10 +1,10 @@
 var RadioButtonParam = class {
-  constructor(e, t, r = null, a = null, s = false) {
+  constructor(e, text, extra1 = null, extra2 = null, newLine = false) {
     this._id = e;
-    this._text = t;
-    this._extra1 = r;
-    this._extra2 = a;
-    this._newLine = s;
+    this._text = text;
+    this._extra1 = extra1;
+    this._extra2 = extra2;
+    this._newLine = newLine;
   }
   static {
     __name(this, "RadioButtonParam");
@@ -19,25 +19,25 @@ var RadioButtonParam = class {
   get iconAssetName() {
     return this._iconAssetName;
   }
-  set iconAssetName(e) {
-    this._iconAssetName = e;
+  set iconAssetName(iconAssetName) {
+    this._iconAssetName = iconAssetName;
   }
   get extra1() {
     return this._extra1;
   }
-  set extra1(e) {
-    this._extra1 = e;
+  set extra1(extra1) {
+    this._extra1 = extra1;
   }
   get extra2() {
     return this._extra2;
   }
-  set extra2(e) {
-    this._extra2 = e;
+  set extra2(extra2) {
+    this._extra2 = extra2;
   }
   get newLine() {
     return this._newLine;
   }
-  set newLine(e) {
-    this._newLine = e;
+  set newLine(newLine) {
+    this._newLine = newLine;
   }
 };

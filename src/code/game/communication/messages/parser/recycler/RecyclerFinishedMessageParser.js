@@ -15,9 +15,9 @@ var RecyclerFinishedMessageParser = class {
     this._prizeId = 0;
     return true;
   }
-  parse(e) {
-    this._recyclerFinishedStatus = e.readInteger();
-    this._prizeId = e.readInteger();
+  parse(wrapper) {
+    this._recyclerFinishedStatus = wrapper.readInteger();
+    this._prizeId = wrapper.readInteger();
     return true;
   }
 };

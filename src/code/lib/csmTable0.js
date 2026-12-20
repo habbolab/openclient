@@ -81,20 +81,20 @@ function interpolateCsmTable(i, e = defaultCsmTable) {
   assertFinite("pixelSize", i);
   if (i < 0) throw new RangeError("pixelSize must be non-negative");
   if (!Array.isArray(e) || e.length === 0) throw new TypeError("CSM table must contain at least one record");
-  let t = Math.fround;
-  let r = t(i);
+  let fround = Math.fround;
+  let r = fround(i);
   if (r <= e[0].pixelSize) return { ...e[0] };
   let a = e.at(-1);
   if (r >= a.pixelSize) return { ...a };
-  for (let s = 1; s < e.length; s++) {
-    let o = e[s];
+  for (let i = 1; i < e.length; i++) {
+    let o = e[i];
     if (r <= o.pixelSize) {
-      let d = e[s - 1];
-      let c = t((r - d.pixelSize) / (o.pixelSize - d.pixelSize));
+      let d = e[i - 1];
+      let c = fround((r - d.pixelSize) / (o.pixelSize - d.pixelSize));
       return {
         pixelSize: r,
-        outside: t(d.outside + (o.outside - d.outside) * c),
-        inside: t(d.inside + (o.inside - d.inside) * c),
+        outside: fround(d.outside + (o.outside - d.outside) * c),
+        inside: fround(d.inside + (o.inside - d.inside) * c),
         gamma: d.gamma,
       };
     }
@@ -127,11 +127,11 @@ function air32DistanceToMask(i, e, t) {
   if (e > t) throw new RangeError("outside cutoff must be <= inside cutoff");
   if (i < e) return 0;
   if (i >= t || e === t) return 255;
-  let r = Math.fround;
-  let a = r(1 / (t - e));
-  let s = r(-e * a);
-  let o = r(r(i * a) + s);
-  return roundTiesEvenInteger(r(o * 255));
+  let fround = Math.fround;
+  let a = fround(1 / (t - e));
+  let s = fround(-e * a);
+  let o = fround(fround(i * a) + s);
+  return roundTiesEvenInteger(fround(o * 255));
 }
 __name(air32DistanceToMask, "air32DistanceToMask");
 function normalSampleCountToDensity(i) {

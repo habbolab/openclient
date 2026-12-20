@@ -5,8 +5,8 @@ var LocalizedTextField = class LocalizedTextField extends TextField {
   static _localizationManager = null;
   _localized = false;
   _key = "";
-  static set localizationManager(e) {
-    LocalizedTextField._localizationManager = e;
+  static set localizationManager(coreLocalizationManager) {
+    LocalizedTextField._localizationManager = coreLocalizationManager;
   }
   static get localizationManager() {
     return LocalizedTextField._localizationManager;
@@ -26,17 +26,17 @@ var LocalizedTextField = class LocalizedTextField extends TextField {
   }
   removeOldLocalization(e) {
     if (!this._localized) return;
-    let t = LocalizedTextField.localizationManager;
-    t?.removeListener(e.slice(2, e.indexOf("}")), this);
+    let localizationManager = LocalizedTextField.localizationManager;
+    localizationManager?.removeListener(e.slice(2, e.indexOf("}")), this);
     this._localized = false;
   }
-  checkLocalization(e) {
-    let t = LocalizedTextField.localizationManager;
-    if (t != null && e !== "" && e.startsWith("${")) {
+  checkLocalization(key) {
+    let localizationManager = LocalizedTextField.localizationManager;
+    if (localizationManager != null && key !== "" && key.startsWith("${")) {
       this.removeOldLocalization(this._key);
-      this._key = e;
+      this._key = key;
       this._localized = true;
-      t.registerListener(e.slice(2, e.indexOf("}")), this);
+      localizationManager.registerListener(key.slice(2, key.indexOf("}")), this);
     }
   }
 };

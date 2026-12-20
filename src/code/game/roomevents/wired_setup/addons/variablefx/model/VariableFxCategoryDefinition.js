@@ -1,8 +1,8 @@
 var VariableFxCategoryDefinition = class {
-  constructor(e, t, r) {
+  constructor(e, runtimeCategory, styles) {
     this.id = e;
-    this.runtimeCategory = t;
-    this.styles = r;
+    this.runtimeCategory = runtimeCategory;
+    this.styles = styles;
   }
   static {
     __name(this, "VariableFxCategoryDefinition");

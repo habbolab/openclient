@@ -9,9 +9,9 @@ var WiredPermissionsMessageParser = class {
     this._canRead = false;
     return true;
   }
-  parse(e) {
-    this._canModify = e.readBoolean();
-    this._canRead = e.readBoolean();
+  parse(wrapper) {
+    this._canModify = wrapper.readBoolean();
+    this._canRead = wrapper.readBoolean();
     return true;
   }
   get canModify() {

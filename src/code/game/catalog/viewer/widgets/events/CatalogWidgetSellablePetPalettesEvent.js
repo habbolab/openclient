@@ -1,8 +1,8 @@
 var CatalogWidgetSellablePetPalettesEvent = class extends CatalogWidgetEvent {
-  constructor(t, r, a = false, s = false) {
+  constructor(productCode, sellablePalettes, a = false, s = false) {
     super(CatalogWidgetEventEnum.SELLABLE_PET_PALETTES, a, s);
-    this._productCode = t;
-    this._sellablePalettes = r;
+    this._productCode = productCode;
+    this._sellablePalettes = sellablePalettes;
   }
   static {
     __name(this, "CatalogWidgetSellablePetPalettesEvent");

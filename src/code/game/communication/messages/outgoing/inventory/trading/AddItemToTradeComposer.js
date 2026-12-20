@@ -2,8 +2,8 @@ var AddItemToTradeComposer = class {
   static {
     __name(this, "AddItemToTradeComposer");
   }
-  constructor(e) {
-    this._tradeItemId = e;
+  constructor(tradeItemId) {
+    this._tradeItemId = tradeItemId;
   }
   getMessageArray() {
     return [this._tradeItemId];

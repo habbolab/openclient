@@ -35,23 +35,23 @@ var Location3D = class Location3D {
     this._x = e;
     this._y = t;
   }
-  changeLocationToLocation(e) {
-    this._x = e._x;
-    this._y = e._y;
-    this._z = e._z;
+  changeLocationToLocation(location3D) {
+    this._x = location3D._x;
+    this._y = location3D._y;
+    this._z = location3D._z;
   }
-  distanceTo(e) {
-    let t = e._x - this._x;
-    let r = e._y - this._y;
-    let a = e._z - this._z;
+  distanceTo(location3D) {
+    let t = location3D._x - this._x;
+    let r = location3D._y - this._y;
+    let a = location3D._z - this._z;
     return Math.abs(t) + Math.abs(r) + Math.abs(a);
   }
-  directionTo(e) {
-    if (e._x === this._x && e._y === this._y) return null;
-    let t = e._x - this._x;
-    let r = e._y - this._y;
-    let a = Direction360.getAngleFromComponents(t, r);
-    return Direction360.direction360ValueToDirection8(a);
+  directionTo(location3D) {
+    if (location3D._x === this._x && location3D._y === this._y) return null;
+    let t = location3D._x - this._x;
+    let r = location3D._y - this._y;
+    let angleFromComponents = Direction360.getAngleFromComponents(t, r);
+    return Direction360.direction360ValueToDirection8(angleFromComponents);
   }
   equals(e) {
     return this === e
@@ -69,8 +69,8 @@ var Location3D = class Location3D {
   toString() {
     return `_x:${this._x}yy:${this._y}_zz:${this._z}`;
   }
-  isInDistance(e, t) {
-    return Location3D.isInDistanceStatic(this._x, this._y, e._x, e._y, t);
+  isInDistance(location3D, t) {
+    return Location3D.isInDistanceStatic(this._x, this._y, location3D._x, location3D._y, t);
   }
   static isInDistanceStatic(e, t, r, a, s) {
     let o = r - e;

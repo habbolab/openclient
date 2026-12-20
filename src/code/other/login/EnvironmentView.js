@@ -1,7 +1,7 @@
 var EnvironmentView = class EnvironmentView extends FlashSprite {
-  constructor(t) {
+  constructor(context) {
     super();
-    this._context = t;
+    this._context = context;
     this.addEventListener(FlashEvent.ADDED_TO_STAGE, this.onAddedToStage);
   }
   static {
@@ -30,8 +30,8 @@ var EnvironmentView = class EnvironmentView extends FlashSprite {
     return this._environmentTypes[this._selectedEnvironmentIndex] ?? "";
   }
   get environmentAvailable() {
-    let t = this._context?.getProperty(HabboProperty.ENVIRONMENT_ID) ?? "";
-    return this._environmentTypes.indexOf(t) > -1;
+    let property = this._context?.getProperty(HabboProperty.ENVIRONMENT_ID) ?? "";
+    return this._environmentTypes.indexOf(property) > -1;
   }
   dispose() {
     if (!this.disposed) {
@@ -52,12 +52,12 @@ var EnvironmentView = class EnvironmentView extends FlashSprite {
     }
   }
   updateEnvironment() {
-    let t = this._context?.getProperty(HabboProperty.ENVIRONMENT_ID) ?? "";
-    let r = this._environmentTypes.indexOf(t);
-    if (r === -1) {
+    let property = this._context?.getProperty(HabboProperty.ENVIRONMENT_ID) ?? "";
+    let index = this._environmentTypes.indexOf(property);
+    if (index === -1) {
       this._selectedEnvironmentIndex = 0;
     } else {
-      this._selectedEnvironmentIndex = r;
+      this._selectedEnvironmentIndex = index;
     }
     this.chooseEnvironment();
   }
@@ -88,24 +88,24 @@ var EnvironmentView = class EnvironmentView extends FlashSprite {
     this._selectionMarker.scaleX = EnvironmentView.THUMB_SCALE;
     this._selectionMarker.scaleY = EnvironmentView.THUMB_SCALE;
     let t = 100;
-    for (let r = 0; r < this._environmentImages.length; r++) {
-      let a = new FlashSprite();
-      let s = this._environmentImages[r];
+    for (let i = 0; i < this._environmentImages.length; i++) {
+      let flashSprite = new FlashSprite();
+      let s = this._environmentImages[i];
       if (s != null) {
-        a.addChild(s);
+        flashSprite.addChild(s);
       }
-      this.addChild(a);
-      this._environmentImageContainers.push(a);
-      a.name = String(r);
-      a.addEventListener(FlashMouseEvent.CLICK, this.onEnvironmentClick);
-      a.scaleX = EnvironmentView.THUMB_SCALE;
-      a.scaleY = EnvironmentView.THUMB_SCALE;
+      this.addChild(flashSprite);
+      this._environmentImageContainers.push(flashSprite);
+      flashSprite.name = String(i);
+      flashSprite.addEventListener(FlashMouseEvent.CLICK, this.onEnvironmentClick);
+      flashSprite.scaleX = EnvironmentView.THUMB_SCALE;
+      flashSprite.scaleY = EnvironmentView.THUMB_SCALE;
       let o = EnvironmentView.THUMB_SCALE * EnvironmentView.THUMB_SIZE;
       let d = EnvironmentView.THUMB_SCALE * EnvironmentView.SPACING;
-      let c = r % EnvironmentView.ITEMS_PER_ROW;
-      let f = Math.floor(r / EnvironmentView.ITEMS_PER_ROW);
-      a.x = c * o + c * d;
-      a.y = t + f * o + f * d;
+      let c = i % EnvironmentView.ITEMS_PER_ROW;
+      let f = Math.floor(i / EnvironmentView.ITEMS_PER_ROW);
+      flashSprite.x = c * o + c * d;
+      flashSprite.y = t + f * o + f * d;
     }
     this._environmentName = LoaderUI.createTextField("Title", 20, 16777215, false, true, false, false);
     this._environmentName.width = 260;
@@ -159,8 +159,8 @@ var EnvironmentView = class EnvironmentView extends FlashSprite {
     this._environmentName.text = this._context.getProperty(`connection.info.name.${t}`);
   }
   onEnvironmentClick = __name((t) => {
-    let r = t.currentTarget;
-    this._selectedEnvironmentIndex = Number.parseInt(r?.name ?? "0", 10) || 0;
+    let currentTarget = t.currentTarget;
+    this._selectedEnvironmentIndex = Number.parseInt(currentTarget?.name ?? "0", 10) || 0;
     this.chooseEnvironment();
     this._context?.updateEnvironment(this._environmentTypes[this._selectedEnvironmentIndex] ?? "", true);
     this.onAlignElements();
@@ -174,9 +174,9 @@ var EnvironmentView = class EnvironmentView extends FlashSprite {
     this._context?.showScreen(LoginFlow.SCREEN_SSO_TOKEN);
   }, "onButtonSelectToken");
   onAddedToStage = __name((t) => {
-    let r = new Timer(20, 1);
-    r.addEventListener(TimerEvent.TIMER_COMPLETE, this.onAlignElements);
-    r.start();
+    let timer = new Timer(20, 1);
+    timer.addEventListener(TimerEvent.TIMER_COMPLETE, this.onAlignElements);
+    timer.start();
   }, "onAddedToStage");
   onAlignElements = __name((t = null) => {
     if (!(this._infoBalloon == null || this._useTicketButton == null)) {

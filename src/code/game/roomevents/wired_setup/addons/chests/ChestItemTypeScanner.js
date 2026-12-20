@@ -10,20 +10,32 @@ var ChestItemTypeScanner = class ChestItemTypeScanner extends DefaultAddonType {
   get inputMode() {
     return DefaultAddonType.INPUTS_TYPE_UI_BUILDER;
   }
-  buildInputs(e, t, r) {
-    let a = e.createUsageInfoSection("${wiredfurni.params.chest_item_type_scanner.info}");
-    this._chooseVariableSection = e.createChooseVariableSection(0, null, ChestItemTypeScanner.variableSelectionFilter);
-    this._scanningMode = e.createRadioGroup([
+  buildInputs(presetManager, wiredStyle, wiredUIBuilder) {
+    let usageInfoSection = presetManager.createUsageInfoSection("${wiredfurni.params.chest_item_type_scanner.info}");
+    this._chooseVariableSection = presetManager.createChooseVariableSection(
+      0,
+      null,
+      ChestItemTypeScanner.variableSelectionFilter,
+    );
+    this._scanningMode = presetManager.createRadioGroup([
       new RadioButtonParam(0, "${wiredfurni.params.chest_item_type_scanner.0}"),
       new RadioButtonParam(1, "${wiredfurni.params.chest_item_type_scanner.1}"),
     ]);
-    let s = e.createSection("${wiredfurni.params.chest_item_type_scanner}", this._scanningMode, SectionParam.COLLAPSED);
-    r.addElements(a, this._chooseVariableSection, s);
+    let section = presetManager.createSection(
+      "${wiredfurni.params.chest_item_type_scanner}",
+      this._scanningMode,
+      SectionParam.COLLAPSED,
+    );
+    wiredUIBuilder.addElements(usageInfoSection, this._chooseVariableSection, section);
   }
-  onEditStart(e) {
-    let t = e.variableIds[0] ?? "";
-    this._chooseVariableSection.init(e.wiredContext.roomVariablesList, t, VariableExtraSourceTypes.CONTEXT_SOURCE);
-    this._scanningMode.selected = e.getInt(0);
+  onEditStart(triggerable) {
+    let t = triggerable.variableIds[0] ?? "";
+    this._chooseVariableSection.init(
+      triggerable.wiredContext.roomVariablesList,
+      t,
+      VariableExtraSourceTypes.CONTEXT_SOURCE,
+    );
+    this._scanningMode.selected = triggerable.getInt(0);
   }
   onEditInitialized() {
     this._chooseVariableSection.onEditInitialized();
@@ -45,7 +57,7 @@ var ChestItemTypeScanner = class ChestItemTypeScanner extends DefaultAddonType {
   advancedAlwaysVisible() {
     return true;
   }
-  static variableSelectionFilter(e) {
-    return e.hasValue && e.canCreateAndDelete && e.canWriteValue;
+  static variableSelectionFilter(wiredVariable) {
+    return wiredVariable.hasValue && wiredVariable.canCreateAndDelete && wiredVariable.canWriteValue;
   }
 };

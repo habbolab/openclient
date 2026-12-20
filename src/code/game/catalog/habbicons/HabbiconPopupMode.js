@@ -7,17 +7,17 @@ var HabbiconPopupMode = class {
   static ADD_FAVORITE = "add_favorite";
   static REMOVE_FAVORITE = "remove_favorite";
   static INFO = "info";
-  static resolve(e) {
-    return e
-      ? e.favorite
+  static resolve(habbiconEntryModel) {
+    return habbiconEntryModel
+      ? habbiconEntryModel.favorite
         ? this.REMOVE_FAVORITE
-        : e.owned
-          ? e.favorite
+        : habbiconEntryModel.owned
+          ? habbiconEntryModel.favorite
             ? this.REMOVE_FAVORITE
             : this.ADD_FAVORITE
-          : e.claimable
+          : habbiconEntryModel.claimable
             ? this.CLAIM
-            : e.isReward || !e.purchasable
+            : habbiconEntryModel.isReward || !habbiconEntryModel.purchasable
               ? this.INFO
               : this.PURCHASE
       : this.PURCHASE;

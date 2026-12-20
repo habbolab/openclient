@@ -25,25 +25,25 @@ var InitiateTransaction = class extends DefaultActionType {
   get inputMode() {
     return DefaultActionType.INPUTS_TYPE_UI_BUILDER;
   }
-  onEditStart(e) {
-    let t = e.variableIds[0] ?? WiredVariable.NO_VARIABLE_ID;
-    let r = e.getInt(0);
-    this._transactionMode.selected = r;
-    let a = e.getInt(1);
-    let s = e.getInt(2);
-    let o = e.getInt(3);
-    if (s === 0) {
+  onEditStart(triggerable) {
+    let t = triggerable.variableIds[0] ?? WiredVariable.NO_VARIABLE_ID;
+    let int = triggerable.getInt(0);
+    this._transactionMode.selected = int;
+    let a = triggerable.getInt(1);
+    let int2 = triggerable.getInt(2);
+    let int3 = triggerable.getInt(3);
+    if (int2 === 0) {
       t = WiredVariable.NO_VARIABLE_ID;
     } else {
       a = 1;
     }
-    this._amountSection.init(e.wiredContext.roomVariablesList, t, o, s, a);
-    this._timeoutCheckbox.get(0).selected = e.getBoolean(4);
-    this._timeoutInput.value = e.getInt(5);
-    this.onModeChange(r);
+    this._amountSection.init(triggerable.wiredContext.roomVariablesList, t, int3, int2, a);
+    this._timeoutCheckbox.get(0).selected = triggerable.getBoolean(4);
+    this._timeoutInput.value = triggerable.getInt(5);
+    this.onModeChange(int);
   }
-  buildInputs(e, t, r) {
-    this._transactionMode = e.createRadioGroup(
+  buildInputs(presetManager, wiredStyle, wiredUIBuilder) {
+    this._transactionMode = presetManager.createRadioGroup(
       [
         new RadioButtonParam(0, "${wiredfurni.params.contract.mode.0}"),
         new RadioButtonParam(1, "${wiredfurni.params.contract.mode.1}"),
@@ -51,23 +51,23 @@ var InitiateTransaction = class extends DefaultActionType {
       ],
       this.onModeChange,
     );
-    let a = e.createSection("${wiredfurni.params.contract.mode}", this._transactionMode);
-    this._amountSection = e.createValueOrVariableSection(
+    let section = presetManager.createSection("${wiredfurni.params.contract.mode}", this._transactionMode);
+    this._amountSection = presetManager.createValueOrVariableSection(
       0,
       this.mergedSourceOptions(0),
       "${wiredfurni.params.contract.multiplier_selection}",
       1,
       500,
     );
-    this._timeoutInput = e.createNamedNumberInput(
+    this._timeoutInput = presetManager.createNamedNumberInput(
       new NumberInputParam(300, 30, 3600),
       "${wiredfurni.params.contract.timeout.selection}",
     );
-    let s = new CheckboxOptionParam("${wiredfurni.params.contract.timeout.desc}");
-    s.extra2 = this._timeoutInput;
-    this._timeoutCheckbox = e.createCheckboxGroup([s]);
-    let o = e.createSection("${wiredfurni.params.contract.timeout}", this._timeoutCheckbox);
-    r.addElements(a, this._amountSection, o);
+    let checkboxOptionParam = new CheckboxOptionParam("${wiredfurni.params.contract.timeout.desc}");
+    checkboxOptionParam.extra2 = this._timeoutInput;
+    this._timeoutCheckbox = presetManager.createCheckboxGroup([checkboxOptionParam]);
+    let section2 = presetManager.createSection("${wiredfurni.params.contract.timeout}", this._timeoutCheckbox);
+    wiredUIBuilder.addElements(section, this._amountSection, section2);
   }
   onEditInitialized() {
     this._amountSection.onEditInitialized();

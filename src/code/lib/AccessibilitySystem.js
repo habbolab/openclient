@@ -30,8 +30,8 @@ var initAccessibilitySystem = __esm(() => {
     static {
       __name(this, "_AccessibilitySystem");
     }
-    constructor(e, t = isMobileInfo) {
-      this._mobileInfo = t;
+    constructor(renderer, mobileInfo = isMobileInfo) {
+      this._mobileInfo = mobileInfo;
       this.debug = false;
       this._activateOnTab = true;
       this._deactivateOnMouseMove = true;
@@ -47,10 +47,10 @@ var initAccessibilitySystem = __esm(() => {
       this._boundOnKeyDown = this._onKeyDown.bind(this);
       this._boundOnMouseMove = this._onMouseMove.bind(this);
       this._hookDiv = null;
-      if (t.tablet || t.phone) {
+      if (mobileInfo.tablet || mobileInfo.phone) {
         this._createTouchHook();
       }
-      this._renderer = e;
+      this._renderer = renderer;
     }
     get isActive() {
       return this._isActive;
@@ -65,22 +65,22 @@ var initAccessibilitySystem = __esm(() => {
       return this._div;
     }
     _createTouchHook() {
-      let e = document.createElement("button");
-      e.style.width = `${DIV_HOOK_SIZE}px`;
-      e.style.height = `${DIV_HOOK_SIZE}px`;
-      e.style.position = "absolute";
-      e.style.top = `${DIV_HOOK_POS_X}px`;
-      e.style.left = `${DIV_HOOK_POS_Y}px`;
-      e.style.zIndex = DIV_HOOK_ZINDEX.toString();
-      e.style.backgroundColor = "#FF0000";
-      e.title = "select to enable accessibility for this content";
-      e.addEventListener("focus", () => {
+      let element = document.createElement("button");
+      element.style.width = `${DIV_HOOK_SIZE}px`;
+      element.style.height = `${DIV_HOOK_SIZE}px`;
+      element.style.position = "absolute";
+      element.style.top = `${DIV_HOOK_POS_X}px`;
+      element.style.left = `${DIV_HOOK_POS_Y}px`;
+      element.style.zIndex = DIV_HOOK_ZINDEX.toString();
+      element.style.backgroundColor = "#FF0000";
+      element.title = "select to enable accessibility for this content";
+      element.addEventListener("focus", () => {
         this._isMobileAccessibility = true;
         this._activate();
         this._destroyTouchHook();
       });
-      document.body.appendChild(e);
-      this._hookDiv = e;
+      document.body.appendChild(element);
+      this._hookDiv = element;
     }
     _destroyTouchHook() {
       if (this._hookDiv) {
@@ -103,19 +103,19 @@ var initAccessibilitySystem = __esm(() => {
       if (this._deactivateOnMouseMove) {
         globalThis.document.addEventListener("mousemove", this._boundOnMouseMove, true);
       }
-      let e = this._renderer.view.canvas;
-      if (e.parentNode) {
+      let canvas = this._renderer.view.canvas;
+      if (canvas.parentNode) {
         this._canvasObserver.ensureAttached();
         this._initAccessibilitySetup();
       } else {
-        let t = new MutationObserver(() => {
-          if (e.parentNode) {
-            t.disconnect();
+        let mutationObserver = new MutationObserver(() => {
+          if (canvas.parentNode) {
+            mutationObserver.disconnect();
             this._canvasObserver.ensureAttached();
             this._initAccessibilitySetup();
           }
         });
-        t.observe(document.body, { childList: true, subtree: true });
+        mutationObserver.observe(document.body, { childList: true, subtree: true });
       }
     }
     _initAccessibilitySetup() {
@@ -159,8 +159,8 @@ var initAccessibilitySystem = __esm(() => {
         }
         e._renderId = this._renderId;
       }
-      let t = e.children;
-      if (t) for (let r = 0; r < t.length; r++) this._updateAccessibleObjects(t[r]);
+      let children = e.children;
+      if (children) for (let i = 0; i < children.length; i++) this._updateAccessibleObjects(children[i]);
     }
     init(e) {
       let r = { accessibilityOptions: { ...AccessibilitySystem.defaultOptions, ...(e?.accessibilityOptions || {}) } };
@@ -191,38 +191,38 @@ var initAccessibilitySystem = __esm(() => {
             t.add(this._children.indexOf(r));
           }
       }
-      for (let r = this._children.length - 1; r >= 0; r--) {
-        let a = this._children[r];
-        if (!t.has(r)) {
+      for (let i = this._children.length - 1; i >= 0; i--) {
+        let a = this._children[i];
+        if (!t.has(i)) {
           if (a._accessibleDiv && a._accessibleDiv.parentNode) {
             a._accessibleDiv.parentNode.removeChild(a._accessibleDiv);
             this._getPool(a.accessibleType).push(a._accessibleDiv);
             a._accessibleDiv = null;
           }
           a._accessibleActive = false;
-          removeItems(this._children, r, 1);
+          removeItems(this._children, i, 1);
         }
       }
       if (this._renderer.renderingToScreen) {
         this._canvasObserver.ensureAttached();
       }
-      for (let r = 0; r < this._children.length; r++) {
-        let a = this._children[r];
+      for (let i = 0; i < this._children.length; i++) {
+        let a = this._children[i];
         if (!a._accessibleActive || !a._accessibleDiv) continue;
-        let s = a._accessibleDiv;
-        let o = a.hitArea || a.getBounds().rectangle;
+        let accessibleDiv = a._accessibleDiv;
+        let hitArea = a.hitArea || a.getBounds().rectangle;
         if (a.hitArea) {
-          let d = a.worldTransform;
-          s.style.left = `${d.tx + o.x * d.a}px`;
-          s.style.top = `${d.ty + o.y * d.d}px`;
-          s.style.width = `${o.width * d.a}px`;
-          s.style.height = `${o.height * d.d}px`;
+          let worldTransform = a.worldTransform;
+          accessibleDiv.style.left = `${worldTransform.tx + hitArea.x * worldTransform.a}px`;
+          accessibleDiv.style.top = `${worldTransform.ty + hitArea.y * worldTransform.d}px`;
+          accessibleDiv.style.width = `${hitArea.width * worldTransform.a}px`;
+          accessibleDiv.style.height = `${hitArea.height * worldTransform.d}px`;
         } else {
-          this._capHitArea(o);
-          s.style.left = `${o.x}px`;
-          s.style.top = `${o.y}px`;
-          s.style.width = `${o.width}px`;
-          s.style.height = `${o.height}px`;
+          this._capHitArea(hitArea);
+          accessibleDiv.style.left = `${hitArea.x}px`;
+          accessibleDiv.style.top = `${hitArea.y}px`;
+          accessibleDiv.style.width = `${hitArea.width}px`;
+          accessibleDiv.style.height = `${hitArea.height}px`;
         }
       }
       this._renderId++;
@@ -239,12 +239,12 @@ var initAccessibilitySystem = __esm(() => {
         e.height += e.y;
         e.y = 0;
       }
-      let { width: t, height: r } = this._renderer;
-      if (e.x + e.width > t) {
-        e.width = t - e.x;
+      let { width: renderer, height: renderer2 } = this._renderer;
+      if (e.x + e.width > renderer) {
+        e.width = renderer - e.x;
       }
-      if (e.y + e.height > r) {
-        e.height = r - e.y;
+      if (e.y + e.height > renderer2) {
+        e.height = renderer2 - e.y;
       }
     }
     _addChild(e) {
@@ -327,11 +327,11 @@ var initAccessibilitySystem = __esm(() => {
       this._div.appendChild(e._accessibleDiv);
     }
     _dispatchEvent(e, t) {
-      let { container: r } = e.target;
-      let a = this._renderer.events.rootBoundary;
-      let s = Object.assign(new FederatedEvent(a), { target: r });
-      a.rootTarget = this._renderer.lastObjectRendered;
-      t.forEach((o) => a.dispatchEvent(s, o));
+      let { container: target } = e.target;
+      let rootBoundary = this._renderer.events.rootBoundary;
+      let s = Object.assign(new FederatedEvent(rootBoundary), { target });
+      rootBoundary.rootTarget = this._renderer.lastObjectRendered;
+      t.forEach((o) => rootBoundary.dispatchEvent(s, o));
     }
     _onClick(e) {
       this._dispatchEvent(e, ["click", "pointertap", "tap"]);

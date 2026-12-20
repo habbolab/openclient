@@ -1,10 +1,10 @@
 var OpenDiscussionMessage = class {
-  constructor(e, t, r, a, s) {
-    this._main = e;
-    this._groupId = r;
-    this._threadId = a;
-    this._messageId = s;
-    t.procedure = this.onClick;
+  constructor(main, windowModel, groupId, threadId, messageId) {
+    this._main = main;
+    this._groupId = groupId;
+    this._threadId = threadId;
+    this._messageId = messageId;
+    windowModel.procedure = this.onClick;
   }
   static {
     __name(this, "OpenDiscussionMessage");

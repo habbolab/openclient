@@ -1,11 +1,11 @@
 var HabbiconPopupController = class HabbiconPopupController {
-  constructor(e, t, r, a, s, o, d) {
-    this._actionClickedCallback = t;
-    this._buyClickedCallback = r;
-    this._onHide = a;
-    this._extraHitTest = s;
-    this._configuration = o;
-    this._localization = d;
+  constructor(e, actionClickedCallback, buyClickedCallback, onHide, extraHitTest, configuration, localization) {
+    this._actionClickedCallback = actionClickedCallback;
+    this._buyClickedCallback = buyClickedCallback;
+    this._onHide = onHide;
+    this._extraHitTest = extraHitTest;
+    this._configuration = configuration;
+    this._localization = localization;
     this._habbiconPopupLayer = e.findChildByName("habbicon_popup_layer");
     this._popup = e.findChildByName("habbicon_item_popup");
     this._habbiconPopupContentList = e.findChildByName("habbicon_popup_content_list");
@@ -53,13 +53,13 @@ var HabbiconPopupController = class HabbiconPopupController {
   _stageListenersAdded = false;
   _disposed = false;
   _ignoreClicksUntil = 0;
-  showForTile(e) {
-    if (!(!e || !e.item || !this._popup || !this._habbiconPopupLayer)) {
-      this._activeTile = e;
-      this.configurePopup(e.item, HabbiconPopupMode.resolve(e.item));
+  showForTile(activeTile) {
+    if (!(!activeTile || !activeTile.item || !this._popup || !this._habbiconPopupLayer)) {
+      this._activeTile = activeTile;
+      this.configurePopup(activeTile.item, HabbiconPopupMode.resolve(activeTile.item));
       this._popup.visible = true;
       this.arrangePopupLists();
-      this.positionPopup(e);
+      this.positionPopup(activeTile);
       this._popup.invalidate();
       this._ignoreClicksUntil = (getTimer() + 75) | 0;
     }
@@ -74,11 +74,11 @@ var HabbiconPopupController = class HabbiconPopupController {
       this._onHide();
     }
   }
-  attachToDesktop(e) {
-    if (this._stageListenersAdded || !e) return;
-    let t = e.getDisplayObject();
-    if (!(!t || !t.stage)) {
-      this._displayStage = t.stage;
+  attachToDesktop(desktopController) {
+    if (this._stageListenersAdded || !desktopController) return;
+    let displayObject = desktopController.getDisplayObject();
+    if (!(!displayObject || !displayObject.stage)) {
+      this._displayStage = displayObject.stage;
       this._displayStage.addEventListener(FlashMouseEvent.MOUSE_DOWN, this.onStageMouseDown, false, 0, true);
       this._displayStage.addEventListener(FlashMouseEvent.MOUSE_WHEEL, this.onStageMouseWheel, true, 0, true);
       this._stageListenersAdded = true;
@@ -98,7 +98,7 @@ var HabbiconPopupController = class HabbiconPopupController {
   get activeTile() {
     return this._activeTile;
   }
-  configurePopup(e, t) {
+  configurePopup(habbiconEntryModel, t) {
     if (
       !this._popup ||
       !this._popupTitle ||
@@ -108,7 +108,7 @@ var HabbiconPopupController = class HabbiconPopupController {
       !this._habbiconPopupDescription
     )
       return;
-    this._popupTitle.caption = e?.name?.length ? e.name : "Habbicon";
+    this._popupTitle.caption = habbiconEntryModel?.name?.length ? habbiconEntryModel.name : "Habbicon";
     let r = t === HabbiconPopupMode.PURCHASE || t === HabbiconPopupMode.INFO;
     let a = t === HabbiconPopupMode.PURCHASE;
     let s = !a && t !== HabbiconPopupMode.INFO;
@@ -116,7 +116,7 @@ var HabbiconPopupController = class HabbiconPopupController {
     this._habbiconPopupBottomBar.visible = a;
     this._habbiconPopupActionRow.visible = s;
     if (r) {
-      this._habbiconPopupDescription.caption = this.resolveDescription(e, t);
+      this._habbiconPopupDescription.caption = this.resolveDescription(habbiconEntryModel, t);
     }
     let o = "";
     switch (t) {
@@ -133,15 +133,16 @@ var HabbiconPopupController = class HabbiconPopupController {
         this._habbiconPopupActionButton.color = 106753;
         break;
       default:
-        if (e != null) {
-          this._habbiconPopupCurrencyIcon.visible = e.priceCredits > 0 || e.priceActivityPoints <= 0;
-          this._habbiconPopupPrice.text = Math.max(0, e.priceCredits).toString();
+        if (habbiconEntryModel != null) {
+          this._habbiconPopupCurrencyIcon.visible =
+            habbiconEntryModel.priceCredits > 0 || habbiconEntryModel.priceActivityPoints <= 0;
+          this._habbiconPopupPrice.text = Math.max(0, habbiconEntryModel.priceCredits).toString();
           this._habbiconPopupCreditsIcon.fitToSize();
           this._habbiconPopupCreditsIcon.center();
-          this._habbiconPopupActivityPointsRow.visible = e.priceActivityPoints > 0;
-          this._habbiconPopupActivityPoints.text = Math.max(0, e.priceActivityPoints).toString();
+          this._habbiconPopupActivityPointsRow.visible = habbiconEntryModel.priceActivityPoints > 0;
+          this._habbiconPopupActivityPoints.text = Math.max(0, habbiconEntryModel.priceActivityPoints).toString();
           this._habbiconPopupActivityPointsIcon.style = ActivityPointTypeEnum.getIconStyleFor(
-            e.activityPointType,
+            habbiconEntryModel.activityPointType,
             this._configuration,
             false,
           );
@@ -165,13 +166,13 @@ var HabbiconPopupController = class HabbiconPopupController {
       this._popup.arrangeListItems();
     }
   }
-  positionPopup(e) {
-    if (!e || !e.window || !this._popup || !this._habbiconPopupLayer) return;
-    let t = new FlashRectangle();
-    e.window.getGlobalRectangle(t);
-    let r = new FlashRectangle();
-    this._habbiconPopupLayer.getGlobalRectangle(r);
-    let a = Math.trunc(t.x - r.x + (t.width - this._popup.width) * 0.5);
+  positionPopup(habbiconTileView) {
+    if (!habbiconTileView || !habbiconTileView.window || !this._popup || !this._habbiconPopupLayer) return;
+    let flashRectangle = new FlashRectangle();
+    habbiconTileView.window.getGlobalRectangle(flashRectangle);
+    let flashRectangle2 = new FlashRectangle();
+    this._habbiconPopupLayer.getGlobalRectangle(flashRectangle2);
+    let a = Math.trunc(flashRectangle.x - flashRectangle2.x + (flashRectangle.width - this._popup.width) * 0.5);
     let s = Math.trunc(
       Math.max(
         HabbiconPopupController.HABBICON_POPUP_HORIZONTAL_MARGIN,
@@ -179,7 +180,12 @@ var HabbiconPopupController = class HabbiconPopupController {
       ),
     );
     a = Math.max(HabbiconPopupController.HABBICON_POPUP_HORIZONTAL_MARGIN, Math.min(s, a));
-    let o = Math.trunc(t.y - r.y - this._popup.height + HabbiconPopupController.HABBICON_POPUP_VERTICAL_OFFSET);
+    let o = Math.trunc(
+      flashRectangle.y -
+        flashRectangle2.y -
+        this._popup.height +
+        HabbiconPopupController.HABBICON_POPUP_VERTICAL_OFFSET,
+    );
     let d = Math.trunc(Math.max(0, this._habbiconPopupLayer.height - this._popup.height));
     o = Math.max(0, Math.min(d, o));
     this._popup.x = a;
@@ -195,23 +201,26 @@ var HabbiconPopupController = class HabbiconPopupController {
       this._buyClickedCallback(this._activeTile);
     }
   }, "onPopupBuyClicked");
-  resolveDescription(e, t) {
-    return e == null || t === HabbiconPopupMode.PURCHASE
+  resolveDescription(habbiconEntryModel, t) {
+    return habbiconEntryModel == null || t === HabbiconPopupMode.PURCHASE
       ? this.localize("habbicon.popup.desc.not_owned", "Not owned")
-      : t === HabbiconPopupMode.INFO && e.isReward
-        ? e.owned || e.favorite
+      : t === HabbiconPopupMode.INFO && habbiconEntryModel.isReward
+        ? habbiconEntryModel.owned || habbiconEntryModel.favorite
           ? this.localize("generic.owned", "Owned")
-          : e.claimable
+          : habbiconEntryModel.claimable
             ? this.localize("habbicon_reward.claim", "Claim")
             : this.localize("habbicon.popup.desc.locked", "Locked")
-        : e.owned || e.favorite
+        : habbiconEntryModel.owned || habbiconEntryModel.favorite
           ? this.localize("generic.owned", "Owned")
           : this.localize("habbicon.popup.desc.not_owned", "Not owned");
   }
   onStageMouseDown = __name((e) => {
     if (!this.visible || getTimer() <= this._ignoreClicksUntil) return;
-    let t = new FlashPoint(e.stageX, e.stageY);
-    if (!(this.isPointInsideWindow(this._popup, t) || (this._extraHitTest != null && this._extraHitTest(t)))) {
+    let flashPoint = new FlashPoint(e.stageX, e.stageY);
+    if (!(
+      this.isPointInsideWindow(this._popup, flashPoint) ||
+      (this._extraHitTest != null && this._extraHitTest(flashPoint))
+    )) {
       this.hide();
     }
   }, "onStageMouseDown");
@@ -220,11 +229,11 @@ var HabbiconPopupController = class HabbiconPopupController {
       this.hide();
     }
   }, "onStageMouseWheel");
-  isPointInsideWindow(e, t) {
-    if (!e || !t) return false;
-    let r = new FlashRectangle();
-    e.getGlobalRectangle(r);
-    return r.containsPoint(t);
+  isPointInsideWindow(windowModel, t) {
+    if (!windowModel || !t) return false;
+    let flashRectangle = new FlashRectangle();
+    windowModel.getGlobalRectangle(flashRectangle);
+    return flashRectangle.containsPoint(t);
   }
   dispose() {
     if (!this._disposed) {

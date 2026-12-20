@@ -16,20 +16,20 @@ var AchievementLevelUpData = class {
   showDialogToUser;
   ownerCount;
   badgeRarityId;
-  constructor(e) {
-    this.type = e.readInteger();
-    this.level = e.readInteger();
-    this.badgeId = e.readInteger();
-    this.badgeCode = e.readString();
-    this.points = e.readInteger();
-    this.levelRewardPoints = e.readInteger();
-    this.levelRewardPointType = e.readInteger();
-    this.realNameUserId = e.readInteger();
-    this.achievementID = e.readInteger();
-    this.removedBadgeCode = e.readString();
-    this.category = e.readString();
-    this.showDialogToUser = e.readBoolean();
-    this.ownerCount = e.readInteger();
-    this.badgeRarityId = e.readInteger();
+  constructor(wrapper) {
+    this.type = wrapper.readInteger();
+    this.level = wrapper.readInteger();
+    this.badgeId = wrapper.readInteger();
+    this.badgeCode = wrapper.readString();
+    this.points = wrapper.readInteger();
+    this.levelRewardPoints = wrapper.readInteger();
+    this.levelRewardPointType = wrapper.readInteger();
+    this.realNameUserId = wrapper.readInteger();
+    this.achievementID = wrapper.readInteger();
+    this.removedBadgeCode = wrapper.readString();
+    this.category = wrapper.readString();
+    this.showDialogToUser = wrapper.readBoolean();
+    this.ownerCount = wrapper.readInteger();
+    this.badgeRarityId = wrapper.readInteger();
   }
 };

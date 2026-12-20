@@ -6,16 +6,16 @@ var RoomThumbnailData = class RoomThumbnailData {
   _frontImgId = 0;
   _objects = [];
   _disposed = false;
-  constructor(e) {
-    if (!e) return;
-    this._bgImgId = e.readInteger();
-    this._frontImgId = e.readInteger();
-    let t = e.readInteger();
-    for (let r = 0; r < t; r++) {
-      let a = new RoomThumbnailObjectData();
-      a.pos = e.readInteger();
-      a.imgId = e.readInteger();
-      this._objects.push(a);
+  constructor(wrapper) {
+    if (!wrapper) return;
+    this._bgImgId = wrapper.readInteger();
+    this._frontImgId = wrapper.readInteger();
+    let count = wrapper.readInteger();
+    for (let i = 0; i < count; i++) {
+      let roomThumbnailObjectData = new RoomThumbnailObjectData();
+      roomThumbnailObjectData.pos = wrapper.readInteger();
+      roomThumbnailObjectData.imgId = wrapper.readInteger();
+      this._objects.push(roomThumbnailObjectData);
     }
     if (this._bgImgId === 0) {
       this.setDefaults();
@@ -27,14 +27,14 @@ var RoomThumbnailData = class RoomThumbnailData {
   get bgImgId() {
     return this._bgImgId;
   }
-  set bgImgId(e) {
-    this._bgImgId = e;
+  set bgImgId(bgImgId) {
+    this._bgImgId = bgImgId;
   }
   get frontImgId() {
     return this._frontImgId;
   }
-  set frontImgId(e) {
-    this._frontImgId = e;
+  set frontImgId(frontImgId) {
+    this._frontImgId = frontImgId;
   }
   get objects() {
     return this._objects;
@@ -42,17 +42,17 @@ var RoomThumbnailData = class RoomThumbnailData {
   setDefaults() {
     this._bgImgId = 1;
     this._frontImgId = 0;
-    let e = new RoomThumbnailObjectData();
-    e.pos = 4;
-    e.imgId = 1;
-    this._objects.push(e);
+    let roomThumbnailObjectData = new RoomThumbnailObjectData();
+    roomThumbnailObjectData.pos = 4;
+    roomThumbnailObjectData.imgId = 1;
+    this._objects.push(roomThumbnailObjectData);
   }
   getCopy() {
-    let e = new RoomThumbnailData(null);
-    e._bgImgId = this._bgImgId;
-    e._frontImgId = this._frontImgId;
-    for (let t of this._objects ?? []) e.objects.push(t.getCopy());
-    return e;
+    let roomThumbnailData = new RoomThumbnailData(null);
+    roomThumbnailData._bgImgId = this._bgImgId;
+    roomThumbnailData._frontImgId = this._frontImgId;
+    for (let t of this._objects ?? []) roomThumbnailData.objects.push(t.getCopy());
+    return roomThumbnailData;
   }
   dispose() {
     if (!this._disposed) {

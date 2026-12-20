@@ -2,8 +2,8 @@ var CatalogIndexMessageEvent = class extends CoreMessageEvent {
   static {
     __name(this, "CatalogIndexMessageEvent");
   }
-  constructor(e) {
-    super(e, CatalogIndexMessageParser);
+  constructor(callback) {
+    super(callback, CatalogIndexMessageParser);
   }
   getParser() {
     return this._parser;

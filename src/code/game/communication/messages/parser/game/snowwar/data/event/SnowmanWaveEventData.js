@@ -14,10 +14,10 @@ var SnowmanWaveEventData = class extends SnowWarGameEventData {
   get waveEnemyCount() {
     return this._waveEnemyCount;
   }
-  parse(e) {
-    this._snowmanGameObjectId = e.readInteger();
-    this._currentWave = e.readInteger();
-    this._waveEnemyCount = e.readInteger();
+  parse(wrapper) {
+    this._snowmanGameObjectId = wrapper.readInteger();
+    this._currentWave = wrapper.readInteger();
+    this._waveEnemyCount = wrapper.readInteger();
   }
 };
 SnowWarGameEventData.register(SnowWarGameEventData.SNOWMAN_WAVE, SnowmanWaveEventData);

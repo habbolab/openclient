@@ -2,8 +2,8 @@ var PetAddedToInventoryEvent = class extends CoreMessageEvent {
   static {
     __name(this, "PetAddedToInventoryEvent");
   }
-  constructor(e) {
-    super(e, PetAddedToInventoryParser);
+  constructor(callback) {
+    super(callback, PetAddedToInventoryParser);
   }
   getParser() {
     return this._parser;

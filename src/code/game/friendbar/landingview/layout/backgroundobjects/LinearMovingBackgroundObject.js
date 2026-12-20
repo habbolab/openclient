@@ -8,8 +8,8 @@ var LinearMovingBackgroundObject = class extends BackgroundObject {
   _currentY;
   _speedX;
   _speedY;
-  constructor(e, t, r, a, s) {
-    super(e, t, r, a, s);
+  constructor(e, t, eventDispatcher, landingView, s) {
+    super(e, t, eventDispatcher, landingView, s);
     let o = s.split(";");
     let d = o[0] ?? "";
     this._initialX = Number(o[2] ?? 0);
@@ -19,22 +19,22 @@ var LinearMovingBackgroundObject = class extends BackgroundObject {
     this._currentX = this._initialX;
     this._currentY = this._initialY;
     if (this.sprite != null) {
-      this.sprite.assetUri = `${a.getProperty("image.library.url")}reception/${d}.png`;
+      this.sprite.assetUri = `${landingView.getProperty("image.library.url")}reception/${d}.png`;
     }
   }
   update(e) {
-    let t = this.sprite;
-    let r = this.window;
-    if (!(t == null || r == null)) {
+    let sprite = this.sprite;
+    let window = this.window;
+    if (!(sprite == null || window == null)) {
       this._currentX += e * this._speedX;
       this._currentY += e * this._speedY;
-      t.x = this._currentX;
-      t.y = this._currentY + r.desktop.height;
+      sprite.x = this._currentX;
+      sprite.y = this._currentY + window.desktop.height;
       if (
-        (this._speedX > 0 && t.x > r.width) ||
-        (this._speedX < 0 && t.x + t.width < 0) ||
-        (this._speedY > 0 && t.y > r.height) ||
-        (this._speedY < 0 && t.y + t.height < 0)
+        (this._speedX > 0 && sprite.x > window.width) ||
+        (this._speedX < 0 && sprite.x + sprite.width < 0) ||
+        (this._speedY > 0 && sprite.y > window.height) ||
+        (this._speedY < 0 && sprite.y + sprite.height < 0)
       ) {
         this._currentX = this._initialX;
         this._currentY = this._initialY;

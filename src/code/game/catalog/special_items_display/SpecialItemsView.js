@@ -25,10 +25,11 @@ var SpecialItemsView = class SpecialItemsView {
   _plaqueItemIndex = 0;
   _plaqueBlend = 1;
   _spotlightBlend = 1;
-  constructor(e) {
-    this._controller = e;
-    let t = e.catalog.assets.getAssetByName("special_items_display_xml")?.content;
-    this._window = t != null ? e.windowManager.buildFromXML(t, SpecialItemsView.DESKTOP_WINDOW_LAYER) : null;
+  constructor(controller) {
+    this._controller = controller;
+    let content = controller.catalog.assets.getAssetByName("special_items_display_xml")?.content;
+    this._window =
+      content != null ? controller.windowManager.buildFromXML(content, SpecialItemsView.DESKTOP_WINDOW_LAYER) : null;
     this._pageTemplate = this.pageList?.getListItemAt(0);
     this.pageList?.removeListItems();
     this._productDisplayTemplate = this.itemRotation?.removeChildAt(0);
@@ -80,8 +81,8 @@ var SpecialItemsView = class SpecialItemsView {
     }
   }
   updateClaimState() {
-    let e = this._controller?.claimState ?? 0;
-    if (e === SpecialItemsController.CLAIM_STATE_NOT_APPLICABLE) {
+    let claimState = this._controller?.claimState ?? 0;
+    if (claimState === SpecialItemsController.CLAIM_STATE_NOT_APPLICABLE) {
       if (this.claimSpacer != null) {
         this.claimSpacer.height = 0;
       }
@@ -96,15 +97,18 @@ var SpecialItemsView = class SpecialItemsView {
         this.claimContainer.visible = true;
       }
       if (this.claimButton != null) {
-        if (e === SpecialItemsController.CLAIM_STATE_FETCHING || e === SpecialItemsController.CLAIM_STATE_BROWSING) {
+        if (
+          claimState === SpecialItemsController.CLAIM_STATE_FETCHING ||
+          claimState === SpecialItemsController.CLAIM_STATE_BROWSING
+        ) {
           this.claimButton.disable();
           this.claimButton.caption = "${special_items.claim}";
         } else {
-          if (e === SpecialItemsController.CLAIM_STATE_CLAIMABLE) {
+          if (claimState === SpecialItemsController.CLAIM_STATE_CLAIMABLE) {
             this.claimButton.enable();
             this.claimButton.caption = "${special_items.claim}";
           } else {
-            if (e === SpecialItemsController.CLAIM_STATE_CLAIMED) {
+            if (claimState === SpecialItemsController.CLAIM_STATE_CLAIMED) {
               this.claimButton.disable();
               this.claimButton.caption = "${special_items.claimed}";
             }
@@ -133,29 +137,29 @@ var SpecialItemsView = class SpecialItemsView {
   updateRotationAnimation() {
     for (let e of this._itemViews) e.updateRotation(this._rotationPosition);
   }
-  setItemPlaque(e) {
-    if (e.index === this._plaqueItemIndex) return;
-    this._plaqueItemIndex = e.index;
+  setItemPlaque(abstractSpecialItem) {
+    if (abstractSpecialItem.index === this._plaqueItemIndex) return;
+    this._plaqueItemIndex = abstractSpecialItem.index;
     if (this.itemTitleText != null) {
-      this.itemTitleText.text = e.name;
+      this.itemTitleText.text = abstractSpecialItem.name;
     }
     if (this.itemDescText != null) {
-      this.itemDescText.text = e.description;
+      this.itemDescText.text = abstractSpecialItem.description;
     }
-    let t = this.productIconWidget?.widget;
-    if (t != null) {
-      t.productInfo = e;
+    let widget = this.productIconWidget?.widget;
+    if (widget != null) {
+      widget.productInfo = abstractSpecialItem;
     }
   }
-  navigateTo(e, t = false, r = false) {
+  navigateTo(e, t = false, rotatingBackwards = false) {
     this._targetItemIndex = e;
     this.selectedPage = e;
     this.markItemVisited(e);
     if (!t) {
       this._extraCycles = 0;
-      r = this._rotationPosition > e;
+      rotatingBackwards = this._rotationPosition > e;
     }
-    this._rotatingBackwards = r;
+    this._rotatingBackwards = rotatingBackwards;
     if (!this._isAnimating) {
       this._rotationSpeed = 0;
       this._isAnimating = true;
@@ -163,22 +167,22 @@ var SpecialItemsView = class SpecialItemsView {
   }
   update(e) {
     if (!this._isAnimating) return;
-    let t = this.totalElements;
-    if (t <= 0) {
+    let totalElements = this.totalElements;
+    if (totalElements <= 0) {
       this._isAnimating = false;
       return;
     }
     let r = 1e3 / Math.max(e, 1);
     let a = this._targetItemIndex - this._rotationPosition;
     if (a > 0 && this._rotatingBackwards) {
-      a -= t;
+      a -= totalElements;
     } else {
       if (a < 0 && !this._rotatingBackwards) {
-        a += t;
+        a += totalElements;
       }
     }
     if ((!this._rotatingBackwards && this._extraCycles > 0) || (this._rotatingBackwards && this._extraCycles < 0)) {
-      a += this._extraCycles * t;
+      a += this._extraCycles * totalElements;
     }
     let s = Math.abs(a) * 2;
     if (s > this._rotationSpeed) {
@@ -199,7 +203,7 @@ var SpecialItemsView = class SpecialItemsView {
     } else {
       this._rotationPosition += d;
       if (this._extraCycles !== 0) {
-        let c = a % t;
+        let c = a % totalElements;
         if (this._extraCycles > 0 && !this._rotatingBackwards && d > c) {
           this._extraCycles -= 1;
         } else {
@@ -208,11 +212,11 @@ var SpecialItemsView = class SpecialItemsView {
           }
         }
       }
-      if (this._rotationPosition > t) {
-        this._rotationPosition -= t;
+      if (this._rotationPosition > totalElements) {
+        this._rotationPosition -= totalElements;
       } else {
         if (this._rotationPosition < 0) {
-          this._rotationPosition += t;
+          this._rotationPosition += totalElements;
         }
       }
     }
@@ -224,17 +228,17 @@ var SpecialItemsView = class SpecialItemsView {
   }
   show() {
     if (this.isShowing()) return;
-    let e = this._controller?.windowManager.getDesktop(SpecialItemsView.DESKTOP_WINDOW_LAYER);
-    if (e != null && this._window != null) {
-      e.addChild(this._window);
+    let desktop = this._controller?.windowManager.getDesktop(SpecialItemsView.DESKTOP_WINDOW_LAYER);
+    if (desktop != null && this._window != null) {
+      desktop.addChild(this._window);
       this._window.center();
     }
   }
   hide() {
     if (!this.isShowing()) return;
-    let e = this._controller?.windowManager.getDesktop(SpecialItemsView.DESKTOP_WINDOW_LAYER);
-    if (e != null && this._window != null) {
-      e.removeChild(this._window);
+    let desktop = this._controller?.windowManager.getDesktop(SpecialItemsView.DESKTOP_WINDOW_LAYER);
+    if (desktop != null && this._window != null) {
+      desktop.removeChild(this._window);
     }
   }
   dispose() {
@@ -276,12 +280,12 @@ var SpecialItemsView = class SpecialItemsView {
   }
   initializePages() {
     this.clearPages();
-    for (let e = 0; e < this.totalElements; e++) {
-      let t = new SpecialItemPageButtonView(this, e);
-      if (t.window != null) {
-        this.pageList?.addListItem(t.window);
+    for (let i = 0; i < this.totalElements; i++) {
+      let specialItemPageButtonView = new SpecialItemPageButtonView(this, i);
+      if (specialItemPageButtonView.window != null) {
+        this.pageList?.addListItem(specialItemPageButtonView.window);
       }
-      this._pages.push(t);
+      this._pages.push(specialItemPageButtonView);
     }
     if ((this._controller?.items.length ?? 0) > 0 && this._pages.length > 0) {
       this._selectedPageButton = this._pages[0];
@@ -300,11 +304,11 @@ var SpecialItemsView = class SpecialItemsView {
   initializeElements() {
     this.clearElements();
     for (let e of this._controller?.items ?? []) {
-      let t = new SpecialItemElementView(this, e);
-      if (t.window != null) {
-        this.itemRotation?.addChild(t.window);
+      let specialItemElementView = new SpecialItemElementView(this, e);
+      if (specialItemElementView.window != null) {
+        this.itemRotation?.addChild(specialItemElementView.window);
       }
-      this._itemViews.push(t);
+      this._itemViews.push(specialItemElementView);
     }
   }
   updatePlaqueAndSpotlight() {
@@ -328,18 +332,18 @@ var SpecialItemsView = class SpecialItemsView {
       this._rotationSpeed < Math.min(2, this.totalElements - 1)
     ) {
       let t = this._itemViews[this._targetItemIndex];
-      let r = t?.focusValue ?? 0;
-      if (r > e && t != null) {
-        e = r;
+      let focusValue = t?.focusValue ?? 0;
+      if (focusValue > e && t != null) {
+        e = focusValue;
         this.setItemPlaque(t.item);
       }
     }
     this.plaqueAndSpotlightBlend = e;
   }
-  set plaqueAndSpotlightBlend(e) {
+  set plaqueAndSpotlightBlend(plaqueBlend) {
     let t = 0.4;
-    if (e > 0.8) {
-      t = 0.4 + ((e - 0.8) / 0.2) * 0.6;
+    if (plaqueBlend > 0.8) {
+      t = 0.4 + ((plaqueBlend - 0.8) / 0.2) * 0.6;
     }
     if (
       Math.abs(this._spotlightBlend - t) > SpecialItemsView.BLEND_BUFFERING ||
@@ -355,29 +359,29 @@ var SpecialItemsView = class SpecialItemsView {
       }
     }
     if (!(
-      Math.abs(this._plaqueBlend - e) > SpecialItemsView.BLEND_BUFFERING ||
-      (e === 0 && this._plaqueBlend !== 0) ||
-      (e === 1 && this._plaqueBlend !== 1)
+      Math.abs(this._plaqueBlend - plaqueBlend) > SpecialItemsView.BLEND_BUFFERING ||
+      (plaqueBlend === 0 && this._plaqueBlend !== 0) ||
+      (plaqueBlend === 1 && this._plaqueBlend !== 1)
     ))
       return;
-    this._plaqueBlend = e;
+    this._plaqueBlend = plaqueBlend;
     if (this.itemTitleText != null) {
-      this.itemTitleText.blend = e;
+      this.itemTitleText.blend = plaqueBlend;
     }
     if (this.itemDescText != null) {
-      this.itemDescText.blend = e;
+      this.itemDescText.blend = plaqueBlend;
     }
-    let s = this.productIconWidget?.widget;
-    if (s != null) {
-      s.blend = e;
+    let widget = this.productIconWidget?.widget;
+    if (widget != null) {
+      widget.blend = plaqueBlend;
     }
-    let d = this.itemScrollArea?.findChildByName("_SCROLLBAR")?.findChildByName("slider_track");
-    let c = d?.findChildByName("slider_bar");
-    if (d != null) {
-      d.blend = e;
+    let childByName = this.itemScrollArea?.findChildByName("_SCROLLBAR")?.findChildByName("slider_track");
+    let childByName2 = childByName?.findChildByName("slider_bar");
+    if (childByName != null) {
+      childByName.blend = plaqueBlend;
     }
-    if (c != null) {
-      c.blend = e;
+    if (childByName2 != null) {
+      childByName2.blend = plaqueBlend;
     }
   }
   set selectedPage(e) {

@@ -11,10 +11,10 @@ var AvatarAssetDownloadLibrary = class AvatarAssetDownloadLibrary extends EventD
   _downloadUrl;
   _assets;
   _isMandatory = false;
-  constructor(e, t, r, a, s) {
+  constructor(e, t, r, assets, s) {
     super();
     this._state = AvatarAssetDownloadLibrary.STATE_IDLE;
-    this._assets = a;
+    this._assets = assets;
     this._libraryName = String(e);
     this._revision = String(t);
     this._downloadUrl = `${r}${s}`.replace("%libname%", this._libraryName).replace("%revision%", this._revision);
@@ -27,18 +27,18 @@ var AvatarAssetDownloadLibrary = class AvatarAssetDownloadLibrary extends EventD
   }
   startDownloading() {
     this._state = AvatarAssetDownloadLibrary.STATE_DOWNLOADING;
-    let e = new URLRequest(this._downloadUrl);
-    let t = new LibraryLoader();
-    this._assets.loadFromFile(t, true);
-    t.addEventListener(LibraryLoaderEvent.LIBRARY_LOADER_EVENT_COMPLETE, this.onLoaderComplete);
-    t.addEventListener(LibraryLoaderEvent.LIBRARY_LOADER_EVENT_ERROR, this.onLoaderError);
-    t.load(e);
+    let urlRequest = new URLRequest(this._downloadUrl);
+    let libraryLoader = new LibraryLoader();
+    this._assets.loadFromFile(libraryLoader, true);
+    libraryLoader.addEventListener(LibraryLoaderEvent.LIBRARY_LOADER_EVENT_COMPLETE, this.onLoaderComplete);
+    libraryLoader.addEventListener(LibraryLoaderEvent.LIBRARY_LOADER_EVENT_ERROR, this.onLoaderError);
+    libraryLoader.load(urlRequest);
   }
   onLoaderError = __name((e) => {
     this._state = AvatarAssetDownloadLibrary.STATE_READY;
-    let t = e.target;
-    t?.removeEventListener(LibraryLoaderEvent.LIBRARY_LOADER_EVENT_COMPLETE, this.onLoaderComplete);
-    t?.removeEventListener(LibraryLoaderEvent.LIBRARY_LOADER_EVENT_ERROR, this.onLoaderError);
+    let target = e.target;
+    target?.removeEventListener(LibraryLoaderEvent.LIBRARY_LOADER_EVENT_COMPLETE, this.onLoaderComplete);
+    target?.removeEventListener(LibraryLoaderEvent.LIBRARY_LOADER_EVENT_ERROR, this.onLoaderError);
     let r = e;
     Core.error(
       `Could not load avatar asset library ${this._libraryName} from URL ${this._downloadUrl} HTTP status ${r.status} bytes loaded ${r.bytesLoaded}/${r.bytesTotal}`,
@@ -48,9 +48,9 @@ var AvatarAssetDownloadLibrary = class AvatarAssetDownloadLibrary extends EventD
     this.dispatchEvent(new FlashEvent(FlashEvent.COMPLETE));
   }, "onLoaderError");
   onLoaderComplete = __name((e) => {
-    let t = e.target;
-    t?.removeEventListener(LibraryLoaderEvent.LIBRARY_LOADER_EVENT_COMPLETE, this.onLoaderComplete);
-    t?.removeEventListener(LibraryLoaderEvent.LIBRARY_LOADER_EVENT_ERROR, this.onLoaderError);
+    let target = e.target;
+    target?.removeEventListener(LibraryLoaderEvent.LIBRARY_LOADER_EVENT_COMPLETE, this.onLoaderComplete);
+    target?.removeEventListener(LibraryLoaderEvent.LIBRARY_LOADER_EVENT_ERROR, this.onLoaderError);
     this._state = AvatarAssetDownloadLibrary.STATE_READY;
     this.dispatchEvent(new FlashEvent(FlashEvent.COMPLETE));
   }, "onLoaderComplete");
@@ -61,19 +61,19 @@ var AvatarAssetDownloadLibrary = class AvatarAssetDownloadLibrary extends EventD
     return this._state === AvatarAssetDownloadLibrary.STATE_READY;
   }
   purge() {
-    let e = this._assets;
-    let t = e.getAssetLibraryByUrl(this._downloadUrl);
-    if (t != null) {
-      e.removeAssetLibrary(t);
-      t.dispose();
+    let assets = this._assets;
+    let assetLibraryByUrl = assets.getAssetLibraryByUrl(this._downloadUrl);
+    if (assetLibraryByUrl != null) {
+      assets.removeAssetLibrary(assetLibraryByUrl);
+      assetLibraryByUrl.dispose();
       this._state = AvatarAssetDownloadLibrary.STATE_IDLE;
     }
   }
   get isMandatory() {
     return this._isMandatory;
   }
-  set isMandatory(e) {
-    this._isMandatory = e;
+  set isMandatory(isMandatory) {
+    this._isMandatory = isMandatory;
   }
   toString() {
     return `${this._libraryName}${this.isReady ? "[x]" : "[ ]"}`;

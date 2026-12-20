@@ -1,8 +1,8 @@
 var RoomEngineUseProductEvent = class extends RoomEngineObjectEvent {
-  constructor(t, r, a, s, o = -1, d = -1, c = false, f = false) {
+  constructor(t, r, a, s, inventoryStripId = -1, furnitureTypeId = -1, c = false, f = false) {
     super(t, r, a, s, c, f);
-    this._inventoryStripId = o;
-    this._furnitureTypeId = d;
+    this._inventoryStripId = inventoryStripId;
+    this._furnitureTypeId = furnitureTypeId;
   }
   static {
     __name(this, "RoomEngineUseProductEvent");

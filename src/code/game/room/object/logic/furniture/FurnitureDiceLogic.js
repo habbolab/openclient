@@ -16,9 +16,9 @@ var FurnitureDiceLogic = class extends FurnitureLogic {
       this._allSpritesActivate = e.child("allspritesactivate").length() !== 0;
     }
   }
-  mouseEvent(e, t) {
-    if (!(e == null || t == null || this.object == null)) {
-      if (e.type === FlashMouseEvent.DOUBLE_CLICK) {
+  mouseEvent(roomSpriteMouseEvent, roomGeometry) {
+    if (!(roomSpriteMouseEvent == null || roomGeometry == null || this.object == null)) {
+      if (roomSpriteMouseEvent.type === FlashMouseEvent.DOUBLE_CLICK) {
         let r = null;
         if (this._allSpritesActivate) {
           if (!this._activateSent || this.object.getState(0) === 0 || this.object.getState(0) === 100) {
@@ -29,10 +29,14 @@ var FurnitureDiceLogic = class extends FurnitureLogic {
             this._activateSent = false;
           }
         } else {
-          if (e.spriteTag === "activate" || this.object.getState(0) === 0 || this.object.getState(0) === 100) {
+          if (
+            roomSpriteMouseEvent.spriteTag === "activate" ||
+            this.object.getState(0) === 0 ||
+            this.object.getState(0) === 100
+          ) {
             r = RoomObjectFurnitureActionEvent.DICE_ACTIVATE;
           } else {
-            if (e.spriteTag === "deactivate") {
+            if (roomSpriteMouseEvent.spriteTag === "deactivate") {
               r = RoomObjectFurnitureActionEvent.DICE_OFF;
             }
           }
@@ -42,7 +46,7 @@ var FurnitureDiceLogic = class extends FurnitureLogic {
         }
         return;
       }
-      super.mouseEvent(e, t);
+      super.mouseEvent(roomSpriteMouseEvent, roomGeometry);
     }
   }
 };

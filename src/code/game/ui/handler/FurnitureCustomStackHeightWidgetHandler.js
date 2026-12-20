@@ -7,17 +7,17 @@ var FurnitureCustomStackHeightWidgetHandler = class {
   _stackHeightRoomId = -1;
   _stackHeightObjectId = -1;
   _currentStackHeight = Number.NaN;
-  set widget(e) {
-    this._widget = e;
+  set widget(widget) {
+    this._widget = widget;
   }
   get type() {
     return RoomWidgetEnum.CUSTOM_STACK_HEIGHT;
   }
-  set container(e) {
+  set container(container) {
     if (this._container != null) {
       this._container.removeUpdateListener(this);
     }
-    this._container = e;
+    this._container = container;
     if (this._container != null) {
       this._container.addUpdateListener(this);
     }
@@ -28,27 +28,28 @@ var FurnitureCustomStackHeightWidgetHandler = class {
   getWidgetMessages() {
     return [];
   }
-  processWidgetMessage(e) {
+  processWidgetMessage(roomWidgetMessage) {
     return null;
   }
   getProcessedEvents() {
     return [RoomEngineToWidgetEvent.REQUEST_OPEN_WIDGET, RoomEngineToWidgetEvent.REQUEST_CLOSE_WIDGET];
   }
-  processEvent(e) {
-    let t = e;
-    switch (e.type) {
+  processEvent(event) {
+    let t = event;
+    switch (event.type) {
       case RoomEngineToWidgetEvent.REQUEST_OPEN_WIDGET:
         if (t != null && this._container?.roomEngine != null) {
           this._stackHeightRoomId = t.roomId;
           this._stackHeightObjectId = t.objectId;
-          let r = this._container.roomEngine.getRoomObject(t.roomId, t.objectId, t.category);
-          if (r != null && this.validateRights(r)) {
-            let a = r.getModel()?.getNumber(RoomObjectVariableEnum.FURNITURE_TYPE_ID) ?? 0;
-            let o = this.container?.sessionDataManager?.getFloorItemData(a)?.className.indexOf("tile_walkmagic") === 0;
-            let d = (r.getModel()?.getNumber(RoomObjectVariableEnum.FURNITURE_EXTRA) ?? 0) === 1;
-            let c = this.getCurrentStackHeight(r);
-            this._widget?.open(this._stackHeightObjectId, c, o ?? false, d);
-            this._currentStackHeight = c;
+          let roomObject = this._container.roomEngine.getRoomObject(t.roomId, t.objectId, t.category);
+          if (roomObject != null && this.validateRights(roomObject)) {
+            let number = roomObject.getModel()?.getNumber(RoomObjectVariableEnum.FURNITURE_TYPE_ID) ?? 0;
+            let o =
+              this.container?.sessionDataManager?.getFloorItemData(number)?.className.indexOf("tile_walkmagic") === 0;
+            let d = (roomObject.getModel()?.getNumber(RoomObjectVariableEnum.FURNITURE_EXTRA) ?? 0) === 1;
+            let currentStackHeight = this.getCurrentStackHeight(roomObject);
+            this._widget?.open(this._stackHeightObjectId, currentStackHeight, o ?? false, d);
+            this._currentStackHeight = currentStackHeight;
           }
         }
         break;
@@ -76,16 +77,16 @@ var FurnitureCustomStackHeightWidgetHandler = class {
       this._stackHeightObjectId < 0
     )
       return;
-    let e = this._container.roomEngine.getRoomObject(
+    let roomObject = this._container.roomEngine.getRoomObject(
       this._stackHeightRoomId,
       this._stackHeightObjectId,
       RoomObjectCategoryEnum.OBJECT_CATEGORY_FURNITURE,
     );
-    if (e == null || !this.validateRights(e)) return;
-    let t = this.getCurrentStackHeight(e);
-    if (Number.isNaN(this._currentStackHeight) || this._currentStackHeight !== t) {
-      this._currentStackHeight = t;
-      this._widget.updateHeight(e.getId(), t);
+    if (roomObject == null || !this.validateRights(roomObject)) return;
+    let currentStackHeight = this.getCurrentStackHeight(roomObject);
+    if (Number.isNaN(this._currentStackHeight) || this._currentStackHeight !== currentStackHeight) {
+      this._currentStackHeight = currentStackHeight;
+      this._widget.updateHeight(roomObject.getId(), currentStackHeight);
     }
   }
   dispose() {
@@ -99,18 +100,18 @@ var FurnitureCustomStackHeightWidgetHandler = class {
   get disposed() {
     return this._container == null;
   }
-  getCurrentStackHeight(e) {
-    let t = e?.getLocation() ?? null;
-    if (t == null) return 0;
-    let r = t.z;
+  getCurrentStackHeight(roomObject) {
+    let location = roomObject?.getLocation() ?? null;
+    if (location == null) return 0;
+    let r = location.z;
     return Number.isNaN(r) ? 0 : r;
   }
-  validateRights(e = null) {
-    let t = this._container?.roomSession?.isRoomOwner ?? false;
+  validateRights(roomObject = null) {
+    let isRoomOwner = this._container?.roomSession?.isRoomOwner ?? false;
     let r = (this._container?.roomSession?.roomControllerLevel ?? 0) >= RoomControllerLevelEnum.ROOM_CONTROLLER;
-    let a = this._container?.sessionDataManager?.isAnyRoomController ?? false;
-    let s = e != null && (this._container?.isOwnerOfFurniture(e) ?? false);
-    return t || a || r || s;
+    let isAnyRoomController = this._container?.sessionDataManager?.isAnyRoomController ?? false;
+    let s = roomObject != null && (this._container?.isOwnerOfFurniture(roomObject) ?? false);
+    return isRoomOwner || isAnyRoomController || r || s;
   }
   resetTrackedFurni() {
     this._stackHeightRoomId = -1;

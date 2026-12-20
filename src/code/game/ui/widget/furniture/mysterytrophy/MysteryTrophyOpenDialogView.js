@@ -1,8 +1,8 @@
 var MysteryTrophyOpenDialogView = class MysteryTrophyOpenDialogView {
-  constructor(e) {
-    this._widget = e;
-    this._windowManager = e?.windowManager ?? null;
-    this._assets = e?.assets ?? null;
+  constructor(widget) {
+    this._widget = widget;
+    this._windowManager = widget?.windowManager ?? null;
+    this._assets = widget?.assets ?? null;
   }
   static {
     __name(this, "MysteryTrophyOpenDialogView");
@@ -28,8 +28,8 @@ var MysteryTrophyOpenDialogView = class MysteryTrophyOpenDialogView {
       this._widget = null;
     }
   }
-  open(e) {
-    this._requestRoomObjectId = e;
+  open(requestRoomObjectId) {
+    this._requestRoomObjectId = requestRoomObjectId;
     this.setWindowContent();
     if (this._window != null) {
       this._window.visible = true;
@@ -42,9 +42,9 @@ var MysteryTrophyOpenDialogView = class MysteryTrophyOpenDialogView {
   }
   setWindowContent() {
     if (this._window != null || this._windowManager == null || this._assets == null) return;
-    let e = this._assets.getAssetByName("mysterytrophy_xml")?.content;
-    if (e != null) {
-      this._window = this._windowManager.buildFromXML(e);
+    let content = this._assets.getAssetByName("mysterytrophy_xml")?.content;
+    if (content != null) {
+      this._window = this._windowManager.buildFromXML(content);
       this.addClickListener(MysteryTrophyOpenDialogView.ELEM_OK_BUTTON);
       this.addClickListener(MysteryTrophyOpenDialogView.ELEM_CANCEL);
       this.addClickListener(MysteryTrophyOpenDialogView.ELEM_CLOSE_BUTTON);

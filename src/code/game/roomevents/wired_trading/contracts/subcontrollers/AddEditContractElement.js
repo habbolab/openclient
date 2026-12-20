@@ -11,22 +11,27 @@ var AddEditContractElement = class AddEditContractElement extends AbstractUbuntu
   _isEditMode = false;
   _targetRuleEditor = null;
   _editedNodeId = -1;
-  constructor(e, t) {
-    super(e.roomEvents, t);
-    this._parentController = e;
-    this._elementTypeGroup = t.createRadioGroup(
+  constructor(parentController, presetManager) {
+    super(parentController.roomEvents, presetManager);
+    this._parentController = parentController;
+    this._elementTypeGroup = presetManager.createRadioGroup(
       [
         new RadioButtonParam(0, "${wiredcontracts.element.type.0}"),
         new RadioButtonParam(1, "${wiredcontracts.element.type.1}"),
       ],
       this.onElementTypeChange,
     );
-    let r = t.createSection("${wiredcontracts.element.type}", this._elementTypeGroup);
-    this._amountInputPreset = t.createNumberInput(new NumberInputParam(1, 1, AddEditContractElement.MAX_COINS, 80));
-    let a = t.createSection("${wiredcontracts.element.amount}", this._amountInputPreset);
-    let s = t.createHorizontalSectionListPreset([r, a]);
-    this._itemSelectionSection = t.createItemTypeSelectionSection();
-    this.framePreset = t.createFramePreset([s, this._itemSelectionSection, this.footerPreset], this.onCloseClicked);
+    let section = presetManager.createSection("${wiredcontracts.element.type}", this._elementTypeGroup);
+    this._amountInputPreset = presetManager.createNumberInput(
+      new NumberInputParam(1, 1, AddEditContractElement.MAX_COINS, 80),
+    );
+    let section2 = presetManager.createSection("${wiredcontracts.element.amount}", this._amountInputPreset);
+    let horizontalSectionListPreset = presetManager.createHorizontalSectionListPreset([section, section2]);
+    this._itemSelectionSection = presetManager.createItemTypeSelectionSection();
+    this.framePreset = presetManager.createFramePreset(
+      [horizontalSectionListPreset, this._itemSelectionSection, this.footerPreset],
+      this.onCloseClicked,
+    );
     this.framePreset.resizeToWidth(420);
   }
   get isRememberLocation() {
@@ -41,16 +46,16 @@ var AddEditContractElement = class AddEditContractElement extends AbstractUbuntu
   onElementTypeChange = __name((e) => {
     this._itemSelectionSection.disabled = e !== TradeRequirementNode.TYPE_FURNI;
   }, "onElementTypeChange");
-  set isEditMode(e) {
-    this._isEditMode = e;
+  set isEditMode(isEditMode) {
+    this._isEditMode = isEditMode;
     this.framePreset.title = this._isEditMode
       ? "${wiredcontracts.edit_element.title}"
       : "${wiredcontracts.add_element.title}";
   }
-  onEdit = __name((e, t, r) => {
+  onEdit = __name((targetRuleEditor, editedNodeId, r) => {
     this.isEditMode = true;
-    this._targetRuleEditor = e;
-    this._editedNodeId = t;
+    this._targetRuleEditor = targetRuleEditor;
+    this._editedNodeId = editedNodeId;
     this.footerPreset.saveButtonDisabled = !this.roomEvents.wiredMenu.hasWritePermission;
     this._itemSelectionSection.resetInteractions();
     this._itemSelectionSection.selectedItem = r.itemType;
@@ -59,9 +64,9 @@ var AddEditContractElement = class AddEditContractElement extends AbstractUbuntu
     this.onElementTypeChange(r.type);
     this.showFrame();
   }, "onEdit");
-  onAdd = __name((e) => {
+  onAdd = __name((targetRuleEditor) => {
     this.isEditMode = false;
-    this._targetRuleEditor = e;
+    this._targetRuleEditor = targetRuleEditor;
     this._editedNodeId = -1;
     this.footerPreset.saveButtonDisabled = !this.roomEvents.wiredMenu.hasWritePermission;
     this._itemSelectionSection.resetInteractions();
@@ -107,8 +112,9 @@ var AddEditContractElement = class AddEditContractElement extends AbstractUbuntu
         `${AddEditContractElement.MAX_FURNI}`,
       );
     if (this._elementTypeGroup.selected === TradeRequirementNode.TYPE_FURNI) {
-      let e = this._itemSelectionSection.furniDataForSelectedItem;
-      if (e == null || !e.tradeable) return "${wiredcontracts.element.item_not_allowed}";
+      let furniDataForSelectedItem = this._itemSelectionSection.furniDataForSelectedItem;
+      if (furniDataForSelectedItem == null || !furniDataForSelectedItem.tradeable)
+        return "${wiredcontracts.element.item_not_allowed}";
     }
     return null;
   }

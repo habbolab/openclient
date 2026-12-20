@@ -6,9 +6,9 @@ var GiveScoreToPredefinedTeam = class extends GiveScore {
   get code() {
     return ActionTypeCodes.GIVE_SCORE_TO_PREDEFINED_TEAM;
   }
-  buildInputs(e, t, r) {
-    super.buildInputs(e, t, r);
-    this._teamSelection = e.createRadioGroup(
+  buildInputs(presetManager, wiredStyle, wiredUIBuilder) {
+    super.buildInputs(presetManager, wiredStyle, wiredUIBuilder);
+    this._teamSelection = presetManager.createRadioGroup(
       [
         new RadioButtonParam(1, this.l("team.1")),
         new RadioButtonParam(2, this.l("team.2")),
@@ -18,11 +18,11 @@ var GiveScoreToPredefinedTeam = class extends GiveScore {
       null,
       2,
     );
-    r.addElements(e.createSection(this.l("team"), this._teamSelection));
+    wiredUIBuilder.addElements(presetManager.createSection(this.l("team"), this._teamSelection));
   }
-  onEditStart(e) {
-    super.onEditStart(e);
-    this._teamSelection.selected = e.intParams[2] ?? 1;
+  onEditStart(triggerable) {
+    super.onEditStart(triggerable);
+    this._teamSelection.selected = triggerable.intParams[2] ?? 1;
   }
   readIntParamsFromForm() {
     let e = super.readIntParamsFromForm();

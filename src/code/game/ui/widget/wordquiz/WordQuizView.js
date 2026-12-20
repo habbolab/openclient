@@ -1,6 +1,6 @@
 var WordQuizView = class WordQuizView {
-  constructor(e) {
-    this._widget = e;
+  constructor(widget) {
+    this._widget = widget;
     WordQuizView._resultViewDurationMs =
       (this._widget?.handler.containerRef?.config?.getInteger("poll.word.quiz.result.view.seconds", 4) ?? 4) * 1e3;
     if (WordQuizView._useContainerWindow) {
@@ -33,27 +33,27 @@ var WordQuizView = class WordQuizView {
   get mainWindow() {
     return this._window;
   }
-  createWindow(e, t = null) {
+  createWindow(e, topicText = null) {
     this.removeWindow();
     let r = e === WordQuizView.STATE_QUESTION ? "wordquiz_question_xml" : "wordquiz_result_xml";
-    let s = this._widget?.assets?.getAssetByName(r)?.content;
-    if (s == null || this._widget?.windowManager == null) return;
+    let content = this._widget?.assets?.getAssetByName(r)?.content;
+    if (content == null || this._widget?.windowManager == null) return;
     if (WordQuizView._useContainerWindow) {
-      this._window?.buildFromXML(s);
+      this._window?.buildFromXML(content);
     } else {
-      this._window = this._widget.windowManager.buildFromXML(s);
+      this._window = this._widget.windowManager.buildFromXML(content);
     }
     if (this._window == null) throw new Error("Failed to construct window from XML!");
     this._window.findChildByName("button_like")?.addEventListener(WindowMouseEvent.CLICK, this.onLike);
     this._window.findChildByName("button_dislike")?.addEventListener(WindowMouseEvent.CLICK, this.onDislike);
-    if (t != null) {
-      this._topicText = t;
+    if (topicText != null) {
+      this._topicText = topicText;
     }
-    let o = this._window.findChildByName("quiz_topic");
-    if (o != null) {
-      o.caption = this._topicText ?? "";
-      o.width = Math.min(660, this.getCorrectTextWidth(e, this._topicText) + 6);
-      o.y = 3;
+    let childByName = this._window.findChildByName("quiz_topic");
+    if (childByName != null) {
+      childByName.caption = this._topicText ?? "";
+      childByName.width = Math.min(660, this.getCorrectTextWidth(e, this._topicText) + 6);
+      childByName.y = 3;
     }
     this.positionWindow();
     this._window.desktop.addEventListener(WindowEvent.WINDOW_EVENT_RESIZED, this.onDesktopResized);
@@ -74,44 +74,44 @@ var WordQuizView = class WordQuizView {
     }
   }
   updateCounter(e) {
-    let t = this._window?.findChildByName("countdown");
-    if (t != null) {
-      t.caption = e === "0" ? "" : e;
+    let childByName = this._window?.findChildByName("countdown");
+    if (childByName != null) {
+      childByName.caption = e === "0" ? "" : e;
     }
   }
-  updateResults(e) {
-    if (this._window == null || e == null) return;
-    let t = e.getValue(WordQuizWidget.VALUE_KEY_DISLIKE) ?? 0;
+  updateResults(map) {
+    if (this._window == null || map == null) return;
+    let t = map.getValue(WordQuizWidget.VALUE_KEY_DISLIKE) ?? 0;
     let r = this._window.findChildByName("lbl_dislike_count");
     if (r != null) {
       r.text = t.toString();
     }
-    t = e.getValue(WordQuizWidget.VALUE_KEY_LIKE) ?? 0;
+    t = map.getValue(WordQuizWidget.VALUE_KEY_LIKE) ?? 0;
     r = this._window.findChildByName("lbl_like_count");
     if (r != null) {
       r.text = t.toString();
     }
   }
-  displayResults(e) {
+  displayResults(map) {
     this.createWindow(WordQuizView.STATE_RESULT);
-    this.updateResults(e);
+    this.updateResults(map);
     this._waitTimer = new Timer(WordQuizView._resultViewDurationMs, 1);
     this._waitTimer.addEventListener(TimerEvent.TIMER, this.onWaitTimer);
     this._waitTimer.start();
   }
   getCorrectTextWidth(e, t = null) {
     let r = e === WordQuizView.STATE_QUESTION ? "wordquiz_question_xml" : "wordquiz_result_xml";
-    let s = this._widget?.assets?.getAssetByName(r)?.content;
-    let o = s != null ? this._widget?.windowManager?.buildFromXML(s) : null;
+    let content = this._widget?.assets?.getAssetByName(r)?.content;
+    let o = content != null ? this._widget?.windowManager?.buildFromXML(content) : null;
     if (o == null) return 0;
-    let d = o.findChildByName("quiz_topic");
-    if (d != null) {
-      d.caption = t ?? "";
-      d.width = 660;
+    let childByName = o.findChildByName("quiz_topic");
+    if (childByName != null) {
+      childByName.caption = t ?? "";
+      childByName.width = 660;
     }
-    let c = o.findChildByName("quiz_topic")?.textWidth ?? 0;
+    let textWidth = o.findChildByName("quiz_topic")?.textWidth ?? 0;
     o.dispose();
-    return c;
+    return textWidth;
   }
   onWaitTimer = __name((e) => {
     this.removeWindow();

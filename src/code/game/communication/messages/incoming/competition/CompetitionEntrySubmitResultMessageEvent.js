@@ -2,8 +2,8 @@ var CompetitionEntrySubmitResultMessageEvent = class extends CoreMessageEvent {
   static {
     __name(this, "CompetitionEntrySubmitResultMessageEvent");
   }
-  constructor(e) {
-    super(e, CompetitionEntrySubmitResultMessageParser);
+  constructor(callback) {
+    super(callback, CompetitionEntrySubmitResultMessageParser);
   }
   getParser() {
     return this._parser;

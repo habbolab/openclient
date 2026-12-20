@@ -7,12 +7,12 @@ var FurnitureLabelsAndRegionsMessageParser = class {
     this._entries = [];
     return true;
   }
-  parse(e) {
-    let t = e.readInteger();
+  parse(wrapper) {
+    let t = wrapper.readInteger();
     if (t < 0) return false;
     this._entries = [];
-    for (let r = 0; r < t; r++) {
-      let a = FurnitureLabelEntryParser.parse(e);
+    for (let i = 0; i < t; i++) {
+      let a = FurnitureLabelEntryParser.parse(wrapper);
       if (a == null) return false;
       this._entries.push(a);
     }

@@ -2,9 +2,9 @@ var PlacePostItMessageComposer = class {
   static {
     __name(this, "PlacePostItMessageComposer");
   }
-  constructor(e, t) {
-    this._itemId = e;
-    this._location = t;
+  constructor(itemId, location) {
+    this._itemId = itemId;
+    this._location = location;
   }
   getMessageArray() {
     return [this._itemId, this._location];

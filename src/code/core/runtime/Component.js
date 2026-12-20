@@ -28,14 +28,14 @@ var Component = class Component {
   _dependencyDisposalActions = [];
   _context;
   _flags;
-  constructor(e, t = 0, r = null) {
-    this._flags = t;
+  constructor(e, flags = 0, assetLibraryCollection = null) {
+    this._flags = flags;
     this._iids = new InterfaceStructList();
     this._events = new EventDispatcherWrapper();
-    this._assets = r ?? new AssetLibrary("_internal_asset_library");
+    this._assets = assetLibraryCollection ?? new AssetLibrary("_internal_asset_library");
     this._context =
       e ??
-      ((t & Component.COMPONENT_FLAG_CONTEXT) !== 0
+      ((flags & Component.COMPONENT_FLAG_CONTEXT) !== 0
         ? this
         : (() => {
             throw new Error(`IContext not provided to Component "${ClassUtils.getSimpleQualifiedClassName(this)}"!`);
@@ -83,25 +83,25 @@ var Component = class Component {
     return [...this._requiredDependencyIids];
   }
   initComponent() {}
-  queueInterface(e, t = null) {
-    let r = this._iids.getStructByInterface(e);
-    if (r == null) return this._context.queueInterface(e, t);
+  queueInterface(e, callback = null) {
+    let structByInterface = this._iids.getStructByInterface(e);
+    if (structByInterface == null) return this._context.queueInterface(e, callback);
     if (this._disposed)
       throw new Error(
         `Failed to queue interface through disposed Component "${ClassUtils.getSimpleQualifiedClassName(this)}"!`,
       );
     if (this._locked) return null;
-    r.reserve();
-    let a = r.unknown;
-    t?.(e, a);
-    return a;
+    structByInterface.reserve();
+    let unknown = structByInterface.unknown;
+    callback?.(e, unknown);
+    return unknown;
   }
   release(e) {
     if (this._disposed) return 0;
-    let t = this._iids.getStructByInterface(e);
-    if (t == null)
+    let structByInterface = this._iids.getStructByInterface(e);
+    if (structByInterface == null)
       throw ((this._lastError = `Attempting to release unknown interface:${String(e)}!`), new Error(this._lastError));
-    let r = t.release();
+    let r = structByInterface.release();
     if (
       (this._flags & Component.COMPONENT_FLAG_DISPOSABLE) !== 0 &&
       r === 0 &&
@@ -133,10 +133,10 @@ var Component = class Component {
     let t = "	".repeat(e);
     let r = `${t}<component class="${getQualifiedClassName(this)}">
 `;
-    for (let a = 0; a < this._iids.length; a++) {
-      let s = this._iids.getStructByIndex(a);
-      if (s != null) {
-        r += `${t}	<interface iid="${s.iis}" refs="${s.references}"/>
+    for (let i = 0; i < this._iids.length; i++) {
+      let structByIndex = this._iids.getStructByIndex(i);
+      if (structByIndex != null) {
+        r += `${t}	<interface iid="${structByIndex.iis}" refs="${structByIndex.references}"/>
 `;
       }
     }
@@ -184,23 +184,23 @@ var Component = class Component {
       this._events.dispatchEvent(new LockEvent(Component.INTERNAL_EVENT_UNLOCKED, this));
     }
   }
-  injectDependency(e, t, r, a) {
+  injectDependency(e, callback, r, a) {
     if (r) {
       this._requiredDependencyCount += 1;
     }
     let s = __name((o, d) => {
       if (!(this.disposed || d == null)) {
-        t?.(d);
+        callback?.(d);
         if (a != null) {
-          let c = d.events;
-          for (let f of a) c.addEventListener?.(f.type, f.callback);
+          let events = d.events;
+          for (let f of a) events.addEventListener?.(f.type, f.callback);
         }
         this._dependencyDisposalActions.push(() => {
           if (a != null) {
-            let c = d.events;
-            for (let f of a) c.removeEventListener?.(f.type, f.callback);
+            let events = d.events;
+            for (let f of a) events.removeEventListener?.(f.type, f.callback);
           }
-          t?.(null);
+          callback?.(null);
           d.release(e);
         });
         if (r) {
@@ -213,9 +213,9 @@ var Component = class Component {
   allDependenciesRequested(e = "") {
     this._requiredDependencyCount -= 1;
     if (e !== "") {
-      let t = this._requiredDependencyIids.indexOf(e);
-      if (t >= 0) {
-        this._requiredDependencyIids.splice(t, 1);
+      let index = this._requiredDependencyIids.indexOf(e);
+      if (index >= 0) {
+        this._requiredDependencyIids.splice(index, 1);
       }
     }
     if (this._requiredDependencyCount === 0) {

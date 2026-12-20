@@ -1,10 +1,10 @@
 var GameTokensOffer = class GameTokensOffer {
-  constructor(e, t, r, a, s) {
-    this._offerId = e;
-    this._localizationId = t;
-    this._priceInCredits = r;
-    this._priceInActivityPoints = a;
-    this._activityPointType = s;
+  constructor(offerId, localizationId, priceInCredits, priceInActivityPoints, activityPointType) {
+    this._offerId = offerId;
+    this._localizationId = localizationId;
+    this._priceInCredits = priceInCredits;
+    this._priceInActivityPoints = priceInActivityPoints;
+    this._activityPointType = activityPointType;
   }
   static {
     __name(this, "GameTokensOffer");
@@ -15,15 +15,15 @@ var GameTokensOffer = class GameTokensOffer {
     return false;
   }
   clone() {
-    let e = new GameTokensOffer(
+    let gameTokensOffer = new GameTokensOffer(
       this._offerId,
       this._localizationId,
       this._priceInCredits,
       this._priceInActivityPoints,
       this._activityPointType,
     );
-    e.page = this._page;
-    return e;
+    gameTokensOffer.page = this._page;
+    return gameTokensOffer;
   }
   get offerId() {
     return this._offerId;
@@ -89,8 +89,8 @@ var GameTokensOffer = class GameTokensOffer {
   get priceInEmerald() {
     return 0;
   }
-  set page(e) {
-    this._page = e;
+  set page(page) {
+    this._page = page;
   }
   get page() {
     return this._page;

@@ -62,17 +62,17 @@ var CinematicSpeech = class CinematicSpeech extends CinematicFollow {
       e.createSection(this.l("cinematic.speech.completion"), this._toolCompletionFlags, SectionParam.COLLAPSED),
     );
   }
-  onEditStart(e) {
-    super.onEditStart(e);
-    this._text.text = e.stringParam;
-    this._text.setTextReferences(e.wiredContext.textPlaceholders);
-    this._r0c27ea2717f060.selected = e.getBoolean(1);
-    this._r4b21ba29e80717.value = e.getInt(2);
-    this._r8e0a0548b62a7b.selected = e.getBoolean(3);
-    this._showNext.selected = e.getBoolean(4);
-    this._r2fe26330fdf5bc.value = e.getInt(5);
-    this._toolCompletionFlags.init(e);
-    this._rbb9ed2429d57b6.selectedId = e.getInt(10);
+  onEditStart(event) {
+    super.onEditStart(event);
+    this._text.text = event.stringParam;
+    this._text.setTextReferences(event.wiredContext.textPlaceholders);
+    this._r0c27ea2717f060.selected = event.getBoolean(1);
+    this._r4b21ba29e80717.value = event.getInt(2);
+    this._r8e0a0548b62a7b.selected = event.getBoolean(3);
+    this._showNext.selected = event.getBoolean(4);
+    this._r2fe26330fdf5bc.value = event.getInt(5);
+    this._toolCompletionFlags.init(event);
+    this._rbb9ed2429d57b6.selectedId = event.getInt(10);
   }
   onEditInitialized() {
     this._toolCompletionFlags.onEditInitialized();

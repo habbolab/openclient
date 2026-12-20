@@ -11,11 +11,11 @@ var AvatarEditorGridColorItem = class AvatarEditorGridColorItem {
   _isSelected = false;
   _border;
   _isDisabledForWearing;
-  constructor(e, t, r, a = false) {
-    this._model = t;
-    this._window = e;
-    this._partColor = r;
-    this._isDisabledForWearing = a;
+  constructor(window, model, partColor, isDisabledForWearing = false) {
+    this._model = model;
+    this._window = window;
+    this._partColor = partColor;
+    this._isDisabledForWearing = isDisabledForWearing;
     this._border = this._window.findChildByTag("BORDER");
     this.setupColor();
     this.updateThumbData();
@@ -35,8 +35,8 @@ var AvatarEditorGridColorItem = class AvatarEditorGridColorItem {
   get isSelected() {
     return this._isSelected;
   }
-  set isSelected(e) {
-    this._isSelected = e;
+  set isSelected(isSelected) {
+    this._isSelected = isSelected;
     if (this._border != null) {
       this._border.assetUri = this._isSelected
         ? AvatarEditorGridColorItem.SELECTED_ASSET
@@ -62,17 +62,17 @@ var AvatarEditorGridColorItem = class AvatarEditorGridColorItem {
     }
   }, "onMouseOver");
   setupColor() {
-    let t = this._model?.controller.manager.windowManager.assets.getAssetByName(
+    let content = this._model?.controller.manager.windowManager.assets.getAssetByName(
       AvatarEditorGridColorItem.COLORIZATION_ASSET,
     )?.content;
-    let r = this._window?.findChildByTag("COLOR_IMAGE");
-    if (t == null || r == null || this._partColor == null) return;
-    let a = this._partColor.colorTransform;
-    if (a == null) return;
-    let s = t.clone();
-    r.bitmap = new BitmapData(s.width, s.height, true, 0);
-    s.colorTransform(s.rect, a);
-    r.bitmap.copyPixels(s, s.rect, new FlashPoint(0, 0));
+    let childByTag = this._window?.findChildByTag("COLOR_IMAGE");
+    if (content == null || childByTag == null || this._partColor == null) return;
+    let colorTransform = this._partColor.colorTransform;
+    if (colorTransform == null) return;
+    let s = content.clone();
+    childByTag.bitmap = new BitmapData(s.width, s.height, true, 0);
+    s.colorTransform(s.rect, colorTransform);
+    childByTag.bitmap.copyPixels(s, s.rect, new FlashPoint(0, 0));
     s.dispose();
   }
   updateThumbData() {
@@ -80,9 +80,9 @@ var AvatarEditorGridColorItem = class AvatarEditorGridColorItem {
     if (this._border != null) {
       this._border.assetUri = AvatarEditorGridColorItem.SELECTED_ASSET;
     }
-    let e = this._window.findChildByTag("CLUB_ICON");
-    if (e != null) {
-      e.visible = (this._partColor?.clubLevel ?? 0) > 0;
+    let childByTag = this._window.findChildByTag("CLUB_ICON");
+    if (childByTag != null) {
+      childByTag.visible = (this._partColor?.clubLevel ?? 0) > 0;
     }
   }
 };

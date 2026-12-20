@@ -19,13 +19,17 @@ var ContextMenuConditionPreset = class ContextMenuConditionPreset extends WiredU
   _inputSourceControl = null;
   _frame = null;
   _r513b316b1902a0 = false;
-  constructor(e, t, r, a, s, o) {
+  constructor(e, t, r, claimedSourceId, title, o) {
     super(e, t, r);
-    this._claimedSourceId = a;
-    this._title = s;
+    this._claimedSourceId = claimedSourceId;
+    this._title = title;
     this._summary = t.createButton("${wiredfurni.predicate.edit}", this.open.bind(this));
-    let d = t.createAssetButtonPreset("input_remove", "${wiredfurni.context_menu.conditions.remove}", o);
-    this._r457d860803cab9 = t.createSimpleListView(false, [this._summary, d], true);
+    let assetButtonPreset = t.createAssetButtonPreset(
+      "input_remove",
+      "${wiredfurni.context_menu.conditions.remove}",
+      o,
+    );
+    this._r457d860803cab9 = t.createSimpleListView(false, [this._summary, assetButtonPreset], true);
     this._variable = t.createVariablePicker(this.variableFilter.bind(this));
     this._mode = t.createDropdown(
       new DropdownParam(
@@ -49,7 +53,7 @@ var ContextMenuConditionPreset = class ContextMenuConditionPreset extends WiredU
       ]),
     );
     this._r857c57ee4eb8f1 = t.createValueOrVariableSection(
-      a + 1,
+      claimedSourceId + 1,
       this._targets,
       "${wiredfurni.predicate.value}",
       -2147483648,
@@ -124,8 +128,8 @@ var ContextMenuConditionPreset = class ContextMenuConditionPreset extends WiredU
   get enabled() {
     return this._enabled;
   }
-  set enabled(e) {
-    this._enabled = e;
+  set enabled(enabled) {
+    this._enabled = enabled;
   }
   get _rfbb7398be674dc() {
     return this._mode.selectedId === 2;
@@ -173,10 +177,10 @@ var ContextMenuConditionPreset = class ContextMenuConditionPreset extends WiredU
     this._summary.buttonText = this._variable.selected.variableName + " " + e;
   }
   open() {
-    let e = this._roomEvents.windowManager.getDesktop(1);
-    if (!(e == null || this._frame == null)) {
-      if (this._frame.window.parent !== e) {
-        e.addChild(this._frame.window);
+    let desktop = this._roomEvents.windowManager.getDesktop(1);
+    if (!(desktop == null || this._frame == null)) {
+      if (this._frame.window.parent !== desktop) {
+        desktop.addChild(this._frame.window);
       }
       this._frame.resizeToWidth(ContextMenuConditionPreset.WIDTH);
       this._frame.window.visible = true;
@@ -206,14 +210,19 @@ var ContextMenuConditionPreset = class ContextMenuConditionPreset extends WiredU
   get claimedSourceId() {
     return this._claimedSourceId;
   }
-  attachInputSourceControl(e, t) {
-    this._inputSourceControl = t;
+  attachInputSourceControl(e, inputSourceControl) {
+    this._inputSourceControl = inputSourceControl;
     this._chooseVariableSection = this._presetManager.createSection(
       "${wiredfurni.predicate.variable}",
-      this._presetManager.createSimpleListView(true, [this._variable, t, this._mode, this._rdfd71a07bb23ff]),
+      this._presetManager.createSimpleListView(true, [
+        this._variable,
+        inputSourceControl,
+        this._mode,
+        this._rdfd71a07bb23ff,
+      ]),
       new SectionParam(new SourceTypeSelectorParam(this._targets, this, this._target)),
     );
-    let r = this._presetManager.createPaddedContainerPreset(
+    let paddedContainerPreset = this._presetManager.createPaddedContainerPreset(
       this._chooseVariableSection,
       0,
       this._presetWiredStyle.sectionSpacing,
@@ -221,17 +230,21 @@ var ContextMenuConditionPreset = class ContextMenuConditionPreset extends WiredU
       0,
     );
     this._frame = this._presetManager.createFramePreset(
-      [r, this._r857c57ee4eb8f1, this._presetManager.createButton("${generic.ok}", this.close.bind(this))],
+      [
+        paddedContainerPreset,
+        this._r857c57ee4eb8f1,
+        this._presetManager.createButton("${generic.ok}", this.close.bind(this)),
+      ],
       this.close.bind(this),
     );
     this._frame.title = this._title;
     this._frame.window.visible = false;
   }
-  syncClaimedSourceType(e) {
-    this._target = e;
-    this._variable.variableTarget = e;
+  syncClaimedSourceType(target) {
+    this._target = target;
+    this._variable.variableTarget = target;
     if (this._chooseVariableSection != null) {
-      this._chooseVariableSection.getSourceTypeSelector()?.select(e);
+      this._chooseVariableSection.getSourceTypeSelector()?.select(target);
     }
     this.refreshClaimedSourceVisibility();
   }

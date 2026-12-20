@@ -7,8 +7,8 @@ var MessageEditorPreviewPreset = class MessageEditorPreviewPreset extends WiredU
   _bitmapData = null;
   _minPreviewAreaHeight = 0;
   _heightOutsidePreview = 0;
-  constructor(e, t, r) {
-    super(e, t, r);
+  constructor(userDefinedRoomEvents, presetManager, wiredStyle) {
+    super(userDefinedRoomEvents, presetManager, wiredStyle);
   }
   setupPreset() {
     this._container = this._presetWiredStyle.createMessageEditorPreview();
@@ -24,30 +24,35 @@ var MessageEditorPreviewPreset = class MessageEditorPreviewPreset extends WiredU
         : this._roomEvents.roomUI.createChatMessagePreviewBitmap(e, t, r | 0, a | 0, s | 0);
     this.setBitmap(o);
   }
-  setBitmap(e) {
+  setBitmap(bitmapData) {
     this.previewBitmap.bitmap = null;
     if (this._bitmapData != null) {
       this._bitmapData.dispose();
       this._bitmapData = null;
     }
-    if (e == null) {
+    if (bitmapData == null) {
       this.setPreviewAreaHeight(this._minPreviewAreaHeight);
       return;
     }
-    let t = Math.min(1, this.previewArea.width / e.width);
-    let r = Math.ceil(e.height * t) | 0;
+    let t = Math.min(1, this.previewArea.width / bitmapData.width);
+    let r = Math.ceil(bitmapData.height * t) | 0;
     let a = Math.max(this._minPreviewAreaHeight, r) | 0;
     this.setPreviewAreaHeight(
       a,
       a > this._minPreviewAreaHeight ? MessageEditorPreviewPreset.EXPANDED_BOTTOM_PADDING : 0,
     );
-    let s = Math.min(1, t, this.previewArea.height / e.height);
+    let s = Math.min(1, t, this.previewArea.height / bitmapData.height);
     if (s < 1) {
-      this._bitmapData = new BitmapData(Math.max(1, (e.width * s) | 0), Math.max(1, (e.height * s) | 0), true, 0);
-      this._bitmapData.draw(e, new FlashMatrix(s, 0, 0, s), null, null, null, true);
-      e.dispose();
+      this._bitmapData = new BitmapData(
+        Math.max(1, (bitmapData.width * s) | 0),
+        Math.max(1, (bitmapData.height * s) | 0),
+        true,
+        0,
+      );
+      this._bitmapData.draw(bitmapData, new FlashMatrix(s, 0, 0, s), null, null, null, true);
+      bitmapData.dispose();
     } else {
-      this._bitmapData = e;
+      this._bitmapData = bitmapData;
     }
     this.previewBitmap.bitmap = this._bitmapData;
     this.previewBitmap.width = this._bitmapData.width;

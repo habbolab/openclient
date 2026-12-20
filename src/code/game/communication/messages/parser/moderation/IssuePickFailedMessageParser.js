@@ -18,18 +18,18 @@ var IssuePickFailedMessageParser = class {
     this._issues = null;
     return true;
   }
-  parse(e) {
+  parse(wrapper) {
     this._issues = [];
-    let t = e.readInteger();
-    for (let r = 0; r < t; r++) {
-      let a = e.readInteger();
-      let s = e.readInteger();
-      let o = e.readString();
-      let d = new IssueMessageData(a, 0, 0, 0, 0, 0, 0, 0, null, 0, null, s, o, null, 0, []);
-      this._issues.push(d);
+    let count = wrapper.readInteger();
+    for (let i = 0; i < count; i++) {
+      let a = wrapper.readInteger();
+      let s = wrapper.readInteger();
+      let o = wrapper.readString();
+      let issueMessageData = new IssueMessageData(a, 0, 0, 0, 0, 0, 0, 0, null, 0, null, s, o, null, 0, []);
+      this._issues.push(issueMessageData);
     }
-    this._retryEnabled = e.readBoolean();
-    this._retryCount = e.readInteger();
+    this._retryEnabled = wrapper.readBoolean();
+    this._retryCount = wrapper.readInteger();
     return true;
   }
 };

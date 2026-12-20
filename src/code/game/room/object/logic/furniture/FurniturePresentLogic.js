@@ -18,14 +18,14 @@ var FurniturePresentLogic = class FurniturePresentLogic extends FurnitureLogic {
       this.object.getModelController().setString(RoomObjectVariableEnum.FURNITURE_FIREWORKS_DATA, String(t));
     }
   }
-  processUpdateMessage(e) {
-    super.processUpdateMessage(e);
-    let t = e instanceof RoomObjectDataUpdateMessage ? e : null;
+  processUpdateMessage(roomObjectUpdateMessage) {
+    super.processUpdateMessage(roomObjectUpdateMessage);
+    let t = roomObjectUpdateMessage instanceof RoomObjectDataUpdateMessage ? roomObjectUpdateMessage : null;
     if (t?.data != null && this.object != null) {
       t.data.writeRoomObjectModel(this.object.getModelController());
       this.setObjectVariables();
     }
-    let r = e instanceof RoomObjectModelDataUpdateMessage ? e : null;
+    let r = roomObjectUpdateMessage instanceof RoomObjectModelDataUpdateMessage ? roomObjectUpdateMessage : null;
     if (
       r != null &&
       r.numberKey === RoomObjectVariableEnum.FURNITURE_DISABLE_PICKING_ANIMATION &&
@@ -36,26 +36,26 @@ var FurniturePresentLogic = class FurniturePresentLogic extends FurnitureLogic {
         .setNumber(RoomObjectVariableEnum.FURNITURE_DISABLE_PICKING_ANIMATION, r.numberValue);
     }
   }
-  mouseEvent(e, t) {
-    if (!(e == null || t == null || this.object == null)) {
-      switch (e.type) {
+  mouseEvent(roomSpriteMouseEvent, roomGeometry) {
+    if (!(roomSpriteMouseEvent == null || roomGeometry == null || this.object == null)) {
+      switch (roomSpriteMouseEvent.type) {
         case FlashMouseEvent.ROLL_OVER:
           this.eventDispatcher?.dispatchEvent?.(
             new RoomObjectFurnitureActionEvent(RoomObjectFurnitureActionEvent.CURSOR_REQUEST_BUTTON, this.object),
           );
-          super.mouseEvent(e, t);
+          super.mouseEvent(roomSpriteMouseEvent, roomGeometry);
           return;
         case FlashMouseEvent.ROLL_OUT:
           this.eventDispatcher?.dispatchEvent?.(
             new RoomObjectFurnitureActionEvent(RoomObjectFurnitureActionEvent.CURSOR_REQUEST_ARROW, this.object),
           );
-          super.mouseEvent(e, t);
+          super.mouseEvent(roomSpriteMouseEvent, roomGeometry);
           return;
         case FlashMouseEvent.DOUBLE_CLICK:
           this.useObject();
           return;
       }
-      super.mouseEvent(e, t);
+      super.mouseEvent(roomSpriteMouseEvent, roomGeometry);
     }
   }
   useObject() {
@@ -67,31 +67,34 @@ var FurniturePresentLogic = class FurniturePresentLogic extends FurnitureLogic {
   }
   setObjectVariables() {
     if (this.object == null) return;
-    let e = this.object.getModel();
-    if (e == null) return;
-    let t = new MapStuffData();
-    t.initializeFromRoomObjectModel(e);
-    let r = t.getValue(FurniturePresentLogic.MESSAGE);
-    let a = e.getString(RoomObjectVariableEnum.FURNITURE_DATA);
-    if (r == null && a != null) {
-      this.object.getModelController().setString(RoomObjectVariableEnum.FURNITURE_DATA, a.slice(1));
+    let model = this.object.getModel();
+    if (model == null) return;
+    let mapStuffData = new MapStuffData();
+    mapStuffData.initializeFromRoomObjectModel(model);
+    let value = mapStuffData.getValue(FurniturePresentLogic.MESSAGE);
+    let string = model.getString(RoomObjectVariableEnum.FURNITURE_DATA);
+    if (value == null && string != null) {
+      this.object.getModelController().setString(RoomObjectVariableEnum.FURNITURE_DATA, string.slice(1));
     } else {
-      this.object.getModelController().setString(RoomObjectVariableEnum.FURNITURE_DATA, r ?? "");
+      this.object.getModelController().setString(RoomObjectVariableEnum.FURNITURE_DATA, value ?? "");
     }
-    this.setObjectVariable(RoomObjectVariableEnum.FURNITURE_TYPE_ID, t.getValue(FurniturePresentLogic.PRODUCT_CODE));
+    this.setObjectVariable(
+      RoomObjectVariableEnum.FURNITURE_TYPE_ID,
+      mapStuffData.getValue(FurniturePresentLogic.PRODUCT_CODE),
+    );
     this.setObjectVariable(
       RoomObjectVariableEnum.FURNITURE_PURCHASER_NAME,
-      t.getValue(FurniturePresentLogic.PURCHASER_NAME),
+      mapStuffData.getValue(FurniturePresentLogic.PURCHASER_NAME),
     );
     this.setObjectVariable(
       RoomObjectVariableEnum.FURNITURE_PURCHASER_FIGURE,
-      t.getValue(FurniturePresentLogic.PURCHASER_FIGURE),
+      mapStuffData.getValue(FurniturePresentLogic.PURCHASER_FIGURE),
     );
     this.object
       .getModelController()
       .setNumber(
         RoomObjectVariableEnum.FURNITURE_TRUSTED_SENDER,
-        t.getValue(FurniturePresentLogic.TRUSTED_SENDER) === "true" ? 1 : 0,
+        mapStuffData.getValue(FurniturePresentLogic.TRUSTED_SENDER) === "true" ? 1 : 0,
       );
   }
   setObjectVariable(e, t) {

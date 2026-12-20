@@ -12,11 +12,11 @@ var ChatFlowViewer = class ChatFlowViewer {
   _viewBottomStageRatio = 0.25;
   _bubbles = [];
   _toRemove = [];
-  constructor(e, t) {
+  constructor(component, chatFlowStage) {
     this._rootDisplayObject = new FlashSprite();
-    this._component = e;
+    this._component = component;
     this._component.registerUpdateReceiver(this, 1);
-    this._chatFlowStage = t;
+    this._chatFlowStage = chatFlowStage;
   }
   dispose() {
     if (this._component != null) {
@@ -35,21 +35,21 @@ var ChatFlowViewer = class ChatFlowViewer {
   get disposed() {
     return this._rootDisplayObject == null && this._component == null;
   }
-  insertBubble(e, t) {
-    e.roomPanOffsetX = this._lastRoomPanOffsetX;
-    this._bubbles.push(e);
-    this._rootDisplayObject?.addChild(e);
-    e.warpTo(t.x, t.y);
-    e.repositionPointer();
-    this._viewerRoomId = e.roomId;
+  insertBubble(pooledChatBubble, t) {
+    pooledChatBubble.roomPanOffsetX = this._lastRoomPanOffsetX;
+    this._bubbles.push(pooledChatBubble);
+    this._rootDisplayObject?.addChild(pooledChatBubble);
+    pooledChatBubble.warpTo(t.x, t.y);
+    pooledChatBubble.repositionPointer();
+    this._viewerRoomId = pooledChatBubble.roomId;
   }
   update(e) {
     this._runTime += e;
-    let t = this._component?.getRoomCanvasScreenOffset(this._viewerRoomId) ?? null;
-    if (t != null) {
-      if (t.x !== this._lastRoomPanOffsetX && this._bubbles.length > 0)
-        for (let r of this._bubbles) r.roomPanOffsetX = t.x;
-      this._lastRoomPanOffsetX = t.x;
+    let roomCanvasScreenOffset = this._component?.getRoomCanvasScreenOffset(this._viewerRoomId) ?? null;
+    if (roomCanvasScreenOffset != null) {
+      if (roomCanvasScreenOffset.x !== this._lastRoomPanOffsetX && this._bubbles.length > 0)
+        for (let r of this._bubbles) r.roomPanOffsetX = roomCanvasScreenOffset.x;
+      this._lastRoomPanOffsetX = roomCanvasScreenOffset.x;
     }
     for (let r of this._bubbles) {
       r.update(e);
@@ -60,9 +60,9 @@ var ChatFlowViewer = class ChatFlowViewer {
     if (this._toRemove.length > 0) {
       for (let r of this._toRemove) {
         this._rootDisplayObject?.removeChild(r);
-        let a = this._bubbles.indexOf(r);
-        if (a >= 0) {
-          this._bubbles.splice(a, 1);
+        let index = this._bubbles.indexOf(r);
+        if (index >= 0) {
+          this._bubbles.splice(index, 1);
         }
         r.unregister();
         this._component?.recycleChatBubble(r);

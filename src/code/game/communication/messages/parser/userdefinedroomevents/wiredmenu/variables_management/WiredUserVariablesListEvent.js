@@ -2,8 +2,8 @@ var WiredUserVariablesListEvent = class extends CoreMessageEvent {
   static {
     __name(this, "WiredUserVariablesListEvent");
   }
-  constructor(e) {
-    super(e, WiredUserVariablesListMessageParser);
+  constructor(callback) {
+    super(callback, WiredUserVariablesListMessageParser);
   }
   getParser() {
     return this._parser;

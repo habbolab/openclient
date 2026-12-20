@@ -1,8 +1,8 @@
 var PlaneVisualization = class {
-  constructor(e, t, r) {
-    this.geometry = r;
+  constructor(e, t, geometry) {
+    this.geometry = geometry;
     let a = Math.max(0, t);
-    for (let s = 0; s < a; s++) this._layers.push(null);
+    for (let i = 0; i < a; i++) this._layers.push(null);
   }
   static {
     __name(this, "PlaneVisualization");
@@ -25,16 +25,16 @@ var PlaneVisualization = class {
       this._isCached = false;
     }
   }
-  setLayer(e, t, r, a, s = 0) {
+  setLayer(e, planeMaterial, r, a, s = 0) {
     return e < 0 || e > this._layers.length
       ? false
-      : (this._layers[e]?.dispose(), (this._layers[e] = new PlaneVisualizationLayer(t, r, a, s)), true);
+      : (this._layers[e]?.dispose(), (this._layers[e] = new PlaneVisualizationLayer(planeMaterial, r, a, s)), true);
   }
-  setAnimationLayer(e, t, r) {
+  setAnimationLayer(e, t, graphicAssetCollection) {
     return e < 0 || e > this._layers.length
       ? false
       : (this._layers[e]?.dispose(),
-        (this._layers[e] = new PlaneVisualizationAnimationLayer(t, r)),
+        (this._layers[e] = new PlaneVisualizationAnimationLayer(t, graphicAssetCollection)),
         (this._hasAnimationLayers = true),
         true);
   }
@@ -53,26 +53,26 @@ var PlaneVisualization = class {
       )
     );
   }
-  render(e, t, r, a, s, o = 0, d = 0, c = 0, f = 0, l = 0, b = 0, _ = 0) {
+  render(bitmapData, t, r, vector3d, s, o = 0, d = 0, c = 0, f = 0, l = 0, b = 0, _ = 0) {
     t = Math.max(1, t);
     r = Math.max(1, r);
-    if (e == null || e.width !== t || e.height !== r) {
-      e = null;
+    if (bitmapData == null || bitmapData.width !== t || bitmapData.height !== r) {
+      bitmapData = null;
     }
     this._isCached = true;
-    if (e == null) e = createNearestRenderTexture(t, r);
-    else if (!fillRenderTexture(e, 16777215, 0)) return null;
-    this._cachedBitmapNormal.assign(a);
-    for (let u = 0; u < this._layers.length; u++) {
-      let p = this._layers[u];
+    if (bitmapData == null) bitmapData = createNearestRenderTexture(t, r);
+    else if (!fillRenderTexture(bitmapData, 16777215, 0)) return null;
+    this._cachedBitmapNormal.assign(vector3d);
+    for (let i = 0; i < this._layers.length; i++) {
+      let p = this._layers[i];
       if (p instanceof PlaneVisualizationLayer) {
-        p.render(`${u}`, e, t, r, a, s, o, d);
+        p.render(`${i}`, bitmapData, t, r, vector3d, s, o, d);
       } else {
         if (p instanceof PlaneVisualizationAnimationLayer) {
-          p.render(e, t, r, a, o, d, c, f, l, b, _);
+          p.render(bitmapData, t, r, vector3d, o, d, c, f, l, b, _);
         }
       }
     }
-    return e;
+    return bitmapData;
   }
 };

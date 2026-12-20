@@ -1,6 +1,6 @@
 var ExperienceData = class {
-  constructor(e) {
-    this._bubbleAsset = e;
+  constructor(bubbleAsset) {
+    this._bubbleAsset = bubbleAsset;
     this.setExperience(0);
   }
   static {
@@ -20,8 +20,8 @@ var ExperienceData = class {
   get alpha() {
     return this._alpha;
   }
-  set alpha(e) {
-    this._alpha = e;
+  set alpha(alpha) {
+    this._alpha = alpha;
   }
   get image() {
     this.refreshImage();
@@ -30,9 +30,9 @@ var ExperienceData = class {
   get nativeTexture() {
     return this._nativeTexture;
   }
-  setExperience(e) {
-    if (this._amount !== e) {
-      this._amount = e;
+  setExperience(amount) {
+    if (this._amount !== amount) {
+      this._amount = amount;
       this._imageDirty = true;
       this.refreshNativeTexture();
     }
@@ -41,26 +41,26 @@ var ExperienceData = class {
     if (!this._imageDirty) return;
     this._image?.dispose();
     this._image = null;
-    let e = this._bubbleAsset?.content;
-    if (e == null) return;
-    let t = e.clone();
-    let r = this.createLabel();
+    let content = this._bubbleAsset?.content;
+    if (content == null) return;
+    let t = content.clone();
+    let label = this.createLabel();
     try {
-      t.draw(r, new FlashMatrix(1, 0, 0, 1, 15, 19));
+      t.draw(label, new FlashMatrix(1, 0, 0, 1, 15, 19));
       this._image = t;
       this._imageDirty = false;
-    } catch (a) {
-      throw (t.dispose(), a);
+    } catch (error) {
+      throw (t.dispose(), error);
     } finally {
-      r.dispose();
+      label.dispose();
     }
   }
   refreshNativeTexture() {
-    let e = this._bubbleAsset?.nativeTexture ?? null;
-    let t = getApplicationRenderer();
-    if (e == null || t?.render == null) return;
-    let r = Math.max(1, Math.round(e.width));
-    let a = Math.max(1, Math.round(e.height));
+    let nativeTexture = this._bubbleAsset?.nativeTexture ?? null;
+    let applicationRenderer = getApplicationRenderer();
+    if (nativeTexture == null || applicationRenderer?.render == null) return;
+    let r = Math.max(1, Math.round(nativeTexture.width));
+    let a = Math.max(1, Math.round(nativeTexture.height));
     if (
       this._nativeTexture == null ||
       Math.round(this._nativeTexture.width) !== r ||
@@ -69,33 +69,33 @@ var ExperienceData = class {
       this._nativeTexture?.destroy(true);
       this._nativeTexture = RenderTexture.create({ width: r, height: a });
     }
-    let s = new Container();
-    let o = new Sprite(e);
-    let d = this.createLabel();
-    let c = d.getPixiContainer();
-    c.position.set(15, 19);
-    s.addChild(o);
-    s.addChild(c);
+    let container = new Container();
+    let sprite = new Sprite(nativeTexture);
+    let label = this.createLabel();
+    let pixiContainer = label.getPixiContainer();
+    pixiContainer.position.set(15, 19);
+    container.addChild(sprite);
+    container.addChild(pixiContainer);
     try {
-      t.render({ container: s, target: this._nativeTexture, clear: true });
+      applicationRenderer.render({ container, target: this._nativeTexture, clear: true });
     } finally {
-      d.dispose();
-      s.destroy({ children: true });
+      label.dispose();
+      container.destroy({ children: true });
     }
   }
   createLabel() {
-    let e = new FlashTextFormat();
-    e.font = "Volter";
-    e.color = 16777215;
-    e.size = 9;
-    let t = new TextField();
-    t.embedFonts = true;
-    t.width = 30;
-    t.height = 12;
-    t.background = true;
-    t.backgroundColor = 12629248;
-    t.defaultTextFormat = e;
-    t.text = `+${this._amount}`;
-    return t;
+    let flashTextFormat = new FlashTextFormat();
+    flashTextFormat.font = "Volter";
+    flashTextFormat.color = 16777215;
+    flashTextFormat.size = 9;
+    let textField = new TextField();
+    textField.embedFonts = true;
+    textField.width = 30;
+    textField.height = 12;
+    textField.background = true;
+    textField.backgroundColor = 12629248;
+    textField.defaultTextFormat = flashTextFormat;
+    textField.text = `+${this._amount}`;
+    return textField;
   }
 };

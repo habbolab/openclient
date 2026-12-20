@@ -1,8 +1,8 @@
 var ExpandableDropdownOption = class {
-  constructor(e, t, r = false) {
+  constructor(e, displayString, isAdvanced = false) {
     this._id = e;
-    this._displayString = t;
-    this._isAdvanced = r;
+    this._displayString = displayString;
+    this._isAdvanced = isAdvanced;
   }
   static {
     __name(this, "ExpandableDropdownOption");

@@ -1,9 +1,10 @@
 var RarityItemGridOverlayWidget = class {
-  constructor(e, t) {
-    this._widgetWindow = e;
-    this._windowManager = t;
-    let r = this._windowManager?.assets.getAssetByName("rarity_item_overlay_griditem_xml")?.content;
-    this._widgetRoot = r != null && this._windowManager != null ? this._windowManager.buildFromXML(r) : null;
+  constructor(widgetWindow, windowManager) {
+    this._widgetWindow = widgetWindow;
+    this._windowManager = windowManager;
+    let content = this._windowManager?.assets.getAssetByName("rarity_item_overlay_griditem_xml")?.content;
+    this._widgetRoot =
+      content != null && this._windowManager != null ? this._windowManager.buildFromXML(content) : null;
     if (this._widgetWindow != null) {
       this._widgetWindow.rootWindow = this._widgetRoot ?? null;
     }
@@ -18,15 +19,15 @@ var RarityItemGridOverlayWidget = class {
   get disposed() {
     return this._disposed;
   }
-  set rarityLevel(e) {
-    this._rarityLevel = e;
-    let t = this._widgetRoot?.findChildByName("rarity_item_overlay_plaque_number_bitmap");
-    if (t != null && this._windowManager != null) {
-      t.bitmap = LimitedItemOverlayNumberBitmapGenerator.createBitmap(
+  set rarityLevel(rarityLevel) {
+    this._rarityLevel = rarityLevel;
+    let childByName = this._widgetRoot?.findChildByName("rarity_item_overlay_plaque_number_bitmap");
+    if (childByName != null && this._windowManager != null) {
+      childByName.bitmap = LimitedItemOverlayNumberBitmapGenerator.createBitmap(
         this._windowManager.assets,
         this._rarityLevel,
-        t.width,
-        t.height,
+        childByName.width,
+        childByName.height,
       );
     }
   }

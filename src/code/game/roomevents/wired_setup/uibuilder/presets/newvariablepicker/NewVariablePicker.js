@@ -1,15 +1,15 @@
 var NewVariablePicker = class NewVariablePicker {
-  constructor(e, t, r = null, a = null, s = null) {
-    this._roomEvents = e;
-    this._container = t;
-    this._variableFilter = r;
-    this._onChangeVariable = a;
+  constructor(roomEvents, container, variableFilter = null, onChangeVariable = null, wiredStyle = null) {
+    this._roomEvents = roomEvents;
+    this._container = container;
+    this._variableFilter = variableFilter;
+    this._onChangeVariable = onChangeVariable;
     this._inputFieldRegion = this._container.findChildByName("input_field_region");
     this._expandedWindowWrapper = this._container.findChildByName("expanded_view_wrapper");
     this._expandedDesktop = this._expandedWindowWrapper.desktop;
     this._expandedDesktop.addChild(this._expandedWindowWrapper);
     this._expandedWindowWrapper.visible = false;
-    this.setWiredStyle(s);
+    this.setWiredStyle(wiredStyle);
     this.inputFieldRegion.addEventListener(WindowMouseEvent.CLICK, this.onTextRegionClick);
     this.inputField.addEventListener(WindowMouseEvent.CLICK, this.onTextRegionClick);
     this.cancelSearchButton.addEventListener(WindowMouseEvent.CLICK, this.onCancelSearch);
@@ -43,17 +43,17 @@ var NewVariablePicker = class NewVariablePicker {
   _initialVariableId = null;
   _queryChanged = false;
   _expandedView = null;
-  configureExternalPopup(e, t = null, r = true) {
+  configureExternalPopup(externalPopupAnchor, externalPopupContent = null, collapseOnSelect = true) {
     this.detachExternalPopup();
-    this._externalPopupAnchor = e;
-    this._externalPopupContent = t;
-    this._collapseOnSelect = r;
+    this._externalPopupAnchor = externalPopupAnchor;
+    this._externalPopupContent = externalPopupContent;
+    this._collapseOnSelect = collapseOnSelect;
     for (let a of [WindowMouseEvent.DOWN, WindowMouseEvent.CLICK, WindowEvent.WINDOW_EVENT_CHILD_ACTIVATED]) {
-      e.addEventListener(a, this.cancelDeferredDeactivate);
+      externalPopupAnchor.addEventListener(a, this.cancelDeferredDeactivate);
       this.expandedWindowWrapper.addEventListener(a, this.cancelDeferredDeactivate);
     }
-    if (t != null) {
-      this.mainContainer.addListItemAt(t, 0);
+    if (externalPopupContent != null) {
+      this.mainContainer.addListItemAt(externalPopupContent, 0);
     }
   }
   detachExternalPopup() {
@@ -119,30 +119,30 @@ var NewVariablePicker = class NewVariablePicker {
   set width(e) {
     this._container.width = e;
   }
-  init(e, t, r) {
-    r |= 0;
-    this._allVariables = e;
-    this._variableTarget = r;
-    this._initialVariableId = t;
+  init(allVariables, initialVariableId, variableTarget) {
+    variableTarget |= 0;
+    this._allVariables = allVariables;
+    this._variableTarget = variableTarget;
+    this._initialVariableId = initialVariableId;
     this._queryChanged = false;
     this._selectedByTarget = new Map();
     this._filteredVariables = this.filteredAllVariables;
-    this.select(this.findVariableById(t), true);
+    this.select(this.findVariableById(initialVariableId), true);
     if (this._expandedView != null) {
       this._expandedView.selectTab(this._expandedView.tabById(this.determineInitialTab()));
     }
   }
-  set variableTarget(e) {
-    e |= 0;
-    if (e !== this._variableTarget) {
+  set variableTarget(variableTarget) {
+    variableTarget |= 0;
+    if (variableTarget !== this._variableTarget) {
       if (this._externalPopupAnchor == null) {
         this.collapseView();
       }
       this.updateSelected();
-      this._variableTarget = e;
+      this._variableTarget = variableTarget;
       this._filteredVariables = this.filteredAllVariables;
-      if (this._selectedByTarget.has(e)) {
-        this.select(this._selectedByTarget.get(e) ?? null);
+      if (this._selectedByTarget.has(variableTarget)) {
+        this.select(this._selectedByTarget.get(variableTarget) ?? null);
       } else {
         this.select(null);
       }
@@ -155,16 +155,16 @@ var NewVariablePicker = class NewVariablePicker {
     for (let t of this._filteredVariables) if (t.variableId === e) return t;
     return null;
   }
-  select(e, t = false) {
+  select(selected, t = false) {
     if (this._externalPopupAnchor == null || this._collapseOnSelect) {
       this.collapseView();
     }
-    this._selectedByTarget.set(this._variableTarget, e);
-    this._selected = e;
-    this.inputField.text = e == null ? "" : e.variableName;
+    this._selectedByTarget.set(this._variableTarget, selected);
+    this._selected = selected;
+    this.inputField.text = selected == null ? "" : selected.variableName;
     this.updatePlaceholder();
     if (!t && this._onChangeVariable != null) {
-      this._onChangeVariable(e);
+      this._onChangeVariable(selected);
     }
     this._queryChanged = false;
   }
@@ -207,8 +207,8 @@ var NewVariablePicker = class NewVariablePicker {
       this._disposed = true;
     }
   }
-  setWiredStyle(e) {
-    if (e != null && e.name === IlluminaWiredStyle.NAME) {
+  setWiredStyle(wiredStyle) {
+    if (wiredStyle != null && wiredStyle.name === IlluminaWiredStyle.NAME) {
       this.collapsedView.style = 105;
       this._expandedWindowWrapper.findChildByName("expanded_view").style = 105;
     }
@@ -263,17 +263,17 @@ var NewVariablePicker = class NewVariablePicker {
     if (this._isExpanded) return;
     this._isExpanded = true;
     this.collapsedView.visible = false;
-    let e = new FlashPoint();
+    let flashPoint = new FlashPoint();
     if (this._externalPopupAnchor != null) {
       this._container.width = this._externalPopupAnchor.width;
       this.expandedViewBorder.width = this._externalPopupAnchor.width;
-      this._externalPopupAnchor.getGlobalPosition(e);
-      e.y += this._externalPopupAnchor.height;
+      this._externalPopupAnchor.getGlobalPosition(flashPoint);
+      flashPoint.y += this._externalPopupAnchor.height;
     } else {
-      this._container.getGlobalPosition(e);
-      e.y -= this.searchWrapperExpanded.y;
+      this._container.getGlobalPosition(flashPoint);
+      flashPoint.y -= this.searchWrapperExpanded.y;
     }
-    this.expandedWindowWrapper.setGlobalPosition(e);
+    this.expandedWindowWrapper.setGlobalPosition(flashPoint);
     this.expandedWindowWrapper.visible = true;
     this.expandedWindowWrapper.activate();
     this.moveInputField(this.searchWrapperExpanded);
@@ -308,8 +308,8 @@ var NewVariablePicker = class NewVariablePicker {
     for (let t of this._filteredVariables) {
       if (this._variableFilter != null && !this._variableFilter(t)) continue;
       if (t.variableName.toLowerCase() === e.toLowerCase()) return t;
-      let r = t.variableName;
-      if (e.toLowerCase() === r.toLowerCase()) return t;
+      let variableName = t.variableName;
+      if (e.toLowerCase() === variableName.toLowerCase()) return t;
     }
     return null;
   }
@@ -362,13 +362,13 @@ var NewVariablePicker = class NewVariablePicker {
         return;
       }
       if (this._expandedView != null && this._isExpanded) {
-        let r = this._expandedView.selectedTab;
-        if (r != null && r.tabConfig.tabId === TabButtonConfigs.SEARCH_TAB_ID) {
-          let a = this._expandedView.activeItemsView;
-          if (a != null && a.childNodes.length >= 1) {
-            let s = a.childNodes[0].variableNode;
-            if (s.variable != null && s.canBeSelected(this)) {
-              this.select(s.variable);
+        let selectedTab = this._expandedView.selectedTab;
+        if (selectedTab != null && selectedTab.tabConfig.tabId === TabButtonConfigs.SEARCH_TAB_ID) {
+          let activeItemsView = this._expandedView.activeItemsView;
+          if (activeItemsView != null && activeItemsView.childNodes.length >= 1) {
+            let variableNode = activeItemsView.childNodes[0].variableNode;
+            if (variableNode.variable != null && variableNode.canBeSelected(this)) {
+              this.select(variableNode.variable);
             }
           } else this.select(null);
         }

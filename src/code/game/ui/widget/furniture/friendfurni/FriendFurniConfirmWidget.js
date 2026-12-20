@@ -5,8 +5,8 @@ var FriendFurniConfirmWidget = class extends RoomWidgetBase {
   _stuffId = -1;
   _window = null;
   _otherLockedContainerHeight = -1;
-  constructor(e, t, r, a) {
-    super(e, t, r, a);
+  constructor(roomWidgetHandler, windowManagerComponent, assetLibraryCollection, localizationManager) {
+    super(roomWidgetHandler, windowManagerComponent, assetLibraryCollection, localizationManager);
     this.confirmWidgetHandler.widget = this;
   }
   dispose() {
@@ -17,12 +17,12 @@ var FriendFurniConfirmWidget = class extends RoomWidgetBase {
   get mainWindow() {
     return this._window;
   }
-  open(e, t) {
+  open(stuffId, t) {
     if (this._window != null && this._window.visible && this._stuffId !== -1) {
       this.confirmWidgetHandler.sendLockConfirm(this._stuffId, false);
       this.destroyWindow();
     }
-    this._stuffId = e;
+    this._stuffId = stuffId;
     this.createWindow();
     if (this._window != null) {
       if (t) {

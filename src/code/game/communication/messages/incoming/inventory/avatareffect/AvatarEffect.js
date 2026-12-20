@@ -11,37 +11,37 @@ var AvatarEffect = class {
   get type() {
     return this._type;
   }
-  set type(e) {
-    this._type = e;
+  set type(type) {
+    this._type = type;
   }
   get subType() {
     return this._subType;
   }
-  set subType(e) {
-    this._subType = e;
+  set subType(subType) {
+    this._subType = subType;
   }
   get duration() {
     return this._duration;
   }
-  set duration(e) {
-    this._duration = e;
+  set duration(duration) {
+    this._duration = duration;
   }
   get inactiveEffectsInInventory() {
     return this._inactiveEffectsInInventory;
   }
-  set inactiveEffectsInInventory(e) {
-    this._inactiveEffectsInInventory = e;
+  set inactiveEffectsInInventory(inactiveEffectsInInventory) {
+    this._inactiveEffectsInInventory = inactiveEffectsInInventory;
   }
   get secondsLeftIfActive() {
     return this._secondsLeftIfActive;
   }
-  set secondsLeftIfActive(e) {
-    this._secondsLeftIfActive = e;
+  set secondsLeftIfActive(secondsLeftIfActive) {
+    this._secondsLeftIfActive = secondsLeftIfActive;
   }
   get isPermanent() {
     return this._permanent;
   }
-  set isPermanent(e) {
-    this._permanent = e;
+  set isPermanent(permanent) {
+    this._permanent = permanent;
   }
 };

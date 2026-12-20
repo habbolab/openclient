@@ -1,8 +1,8 @@
 var ExponentialLevelUpper = class extends AbstractLevelUpConfig {
-  constructor(t, r, a) {
+  constructor(firstLevelXp, r, maxLevel) {
     super();
-    this._firstLevelXp = t;
-    this._maxLevel = a;
+    this._firstLevelXp = firstLevelXp;
+    this._maxLevel = maxLevel;
     this._strength = r / 100;
     this._maxXp = this.xpForLevel(this._maxLevel);
   }

@@ -4,9 +4,9 @@ var RoomSettingsErrorMessageParser = class {
   }
   _roomId = 0;
   _errorCode = 0;
-  parse(e) {
-    this._roomId = e.readInteger();
-    this._errorCode = e.readInteger();
+  parse(wrapper) {
+    this._roomId = wrapper.readInteger();
+    this._errorCode = wrapper.readInteger();
     return true;
   }
   flush() {

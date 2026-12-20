@@ -37,7 +37,7 @@ var inflateFast = __name(function (e, t) {
   let V;
   let z;
   let X;
-  let Y = e.state;
+  let state = e.state;
   r = e.next_in;
   z = e.input;
   a = r + (e.avail_in - 5);
@@ -45,17 +45,17 @@ var inflateFast = __name(function (e, t) {
   X = e.output;
   o = s - (t - e.avail_out);
   d = s + (e.avail_out - 257);
-  c = Y.dmax;
-  f = Y.wsize;
-  l = Y.whave;
-  b = Y.wnext;
-  _ = Y.window;
-  u = Y.hold;
-  p = Y.bits;
-  m = Y.lencode;
-  v = Y.distcode;
-  w = (1 << Y.lenbits) - 1;
-  I = (1 << Y.distbits) - 1;
+  c = state.dmax;
+  f = state.wsize;
+  l = state.whave;
+  b = state.wnext;
+  _ = state.window;
+  u = state.hold;
+  p = state.bits;
+  m = state.lencode;
+  v = state.distcode;
+  w = (1 << state.lenbits) - 1;
+  I = (1 << state.distbits) - 1;
   e: do {
     if (p < 15) {
       u += z[r++] << p;
@@ -108,7 +108,7 @@ var inflateFast = __name(function (e, t) {
             k += u & ((1 << W) - 1);
             if (k > c) {
               e.msg = "invalid distance too far back";
-              Y.mode = FAST_BAD;
+              state.mode = FAST_BAD;
               break e;
             }
             u >>>= W;
@@ -116,9 +116,9 @@ var inflateFast = __name(function (e, t) {
             W = s - o;
             if (k > W) {
               W = k - W;
-              if (W > l && Y.sane) {
+              if (W > l && state.sane) {
                 e.msg = "invalid distance too far back";
-                Y.mode = FAST_BAD;
+                state.mode = FAST_BAD;
                 break e;
               }
               S = 0;
@@ -188,7 +188,7 @@ var inflateFast = __name(function (e, t) {
             continue r;
           } else {
             e.msg = "invalid distance code";
-            Y.mode = FAST_BAD;
+            state.mode = FAST_BAD;
             break e;
           }
           break;
@@ -197,11 +197,11 @@ var inflateFast = __name(function (e, t) {
         C = m[(C & 65535) + (u & ((1 << W) - 1))];
         continue t;
       } else if (W & 32) {
-        Y.mode = FAST_TYPE;
+        state.mode = FAST_TYPE;
         break e;
       } else {
         e.msg = "invalid literal/length code";
-        Y.mode = FAST_BAD;
+        state.mode = FAST_BAD;
         break e;
       }
       break;
@@ -215,8 +215,8 @@ var inflateFast = __name(function (e, t) {
   e.next_out = s;
   e.avail_in = r < a ? 5 + (a - r) : 5 - (r - a);
   e.avail_out = s < d ? 257 + (d - s) : 257 - (s - d);
-  Y.hold = u;
-  Y.bits = p;
+  state.hold = u;
+  state.bits = p;
 }, "inflate_fast");
 var MAXBITS = 15;
 var ENOUGH_LENS = 852;
@@ -241,7 +241,7 @@ var dext = new Uint8Array([
   29, 64, 64,
 ]);
 var inflateTable = __name((i, e, t, r, a, s, o, d) => {
-  let c = d.bits;
+  let bits = d.bits;
   let f = 0;
   let l = 0;
   let b = 0;
@@ -259,15 +259,15 @@ var inflateTable = __name((i, e, t, r, a, s, o, d) => {
   let S;
   let V = null;
   let z;
-  let X = new Uint16Array(MAXBITS + 1);
-  let Y = new Uint16Array(MAXBITS + 1);
+  let uint16Array = new Uint16Array(MAXBITS + 1);
+  let uint16Array2 = new Uint16Array(MAXBITS + 1);
   let te = null;
   let J;
   let ce;
   let Ue;
-  for (f = 0; f <= MAXBITS; f++) X[f] = 0;
-  for (l = 0; l < r; l++) X[e[t + l]]++;
-  for (u = c, _ = MAXBITS; _ >= 1 && X[_] === 0; _--);
+  for (f = 0; f <= MAXBITS; f++) uint16Array[f] = 0;
+  for (l = 0; l < r; l++) uint16Array[e[t + l]]++;
+  for (u = bits, _ = MAXBITS; _ >= 1 && uint16Array[_] === 0; _--);
   if (u > _) {
     u = _;
   }
@@ -277,13 +277,13 @@ var inflateTable = __name((i, e, t, r, a, s, o, d) => {
     d.bits = 1;
     return 0;
   }
-  for (b = 1; b < _ && X[b] === 0; b++);
-  for (u < b && (u = b), v = 1, f = 1; f <= MAXBITS; f++) if (((v <<= 1), (v -= X[f]), v < 0)) return -1;
+  for (b = 1; b < _ && uint16Array[b] === 0; b++);
+  for (u < b && (u = b), v = 1, f = 1; f <= MAXBITS; f++) if (((v <<= 1), (v -= uint16Array[f]), v < 0)) return -1;
   if (v > 0 && (i === CODES || _ !== 1)) return -1;
-  for (Y[1] = 0, f = 1; f < MAXBITS; f++) Y[f + 1] = Y[f] + X[f];
+  for (uint16Array2[1] = 0, f = 1; f < MAXBITS; f++) uint16Array2[f + 1] = uint16Array2[f] + uint16Array[f];
   for (l = 0; l < r; l++)
     if (e[t + l] !== 0) {
-      o[Y[e[t + l]]++] = l;
+      o[uint16Array2[e[t + l]]++] = l;
     }
   if (i === CODES) {
     V = te = o;
@@ -338,12 +338,12 @@ var inflateTable = __name((i, e, t, r, a, s, o, d) => {
       I = 0;
     }
     l++;
-    if (--X[f] === 0) {
+    if (--uint16Array[f] === 0) {
       if (f === _) break;
       f = e[t + o[l]];
     }
     if (f > u && (I & k) !== T) {
-      for (m === 0 && (m = u), S += b, p = f - m, v = 1 << p; p + m < _ && ((v -= X[p + m]), !(v <= 0));) {
+      for (m === 0 && (m = u), S += b, p = f - m, v = 1 << p; p + m < _ && ((v -= uint16Array[p + m]), !(v <= 0));) {
         p++;
         v <<= 1;
       }

@@ -19,18 +19,18 @@ function stripComments(i) {
 function extractAttributesFromGpuProgram({ source: i, entryPoint: e }) {
   let t = {};
   let r = stripComments(i);
-  let a = r.indexOf(`fn ${e}(`);
-  if (a === -1) return t;
-  let s = r.indexOf("->", a);
-  if (s === -1) return t;
-  let o = r.substring(a, s);
+  let index = r.indexOf(`fn ${e}(`);
+  if (index === -1) return t;
+  let index2 = r.indexOf("->", index);
+  if (index2 === -1) return t;
+  let o = r.substring(index, index2);
   parseLocations(o, t);
   if (Object.keys(t).length === 0) {
     let d = o.match(/\(\s*\w+\s*:\s*(\w+)/);
     if (d) {
       let c = d[1];
-      let f = new RegExp(`struct\\s+${c}\\s*\\{([^}]+)\\}`, "s");
-      let l = r.match(f);
+      let regExp = new RegExp(`struct\\s+${c}\\s*\\{([^}]+)\\}`, "s");
+      let l = r.match(regExp);
       if (l) {
         parseLocations(l[1], t);
       }

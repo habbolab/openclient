@@ -1,17 +1,30 @@
 var RewardTrackPrizeTrackView = class RewardTrackPrizeTrackView {
-  constructor(e, t, r, a, s, o, d, c, f, l, b, _) {
-    this._controller = e;
-    this._track = t;
-    this._content = r;
-    this._pointIndicatorContainer = a;
-    this._mainProgressBarWindow = s;
-    this._prizeTemplate = o;
-    this._premiumPrizeTemplate = d;
-    this._pointIndicatorTemplate = c;
-    this._previousButton = f;
-    this._helpBubbleBtnOk = l;
-    this._previousUnclaimedIndicator = b;
-    this._nextUnclaimedIndicator = _;
+  constructor(
+    controller,
+    track,
+    content,
+    pointIndicatorContainer,
+    mainProgressBarWindow,
+    prizeTemplate,
+    premiumPrizeTemplate,
+    pointIndicatorTemplate,
+    previousButton,
+    helpBubbleBtnOk,
+    previousUnclaimedIndicator,
+    nextUnclaimedIndicator,
+  ) {
+    this._controller = controller;
+    this._track = track;
+    this._content = content;
+    this._pointIndicatorContainer = pointIndicatorContainer;
+    this._mainProgressBarWindow = mainProgressBarWindow;
+    this._prizeTemplate = prizeTemplate;
+    this._premiumPrizeTemplate = premiumPrizeTemplate;
+    this._pointIndicatorTemplate = pointIndicatorTemplate;
+    this._previousButton = previousButton;
+    this._helpBubbleBtnOk = helpBubbleBtnOk;
+    this._previousUnclaimedIndicator = previousUnclaimedIndicator;
+    this._nextUnclaimedIndicator = nextUnclaimedIndicator;
     this._progressBar = new RewardTrackMainProgressBarView(this._mainProgressBarWindow);
     this._previousButton.addEventListener(WindowMouseEvent.CLICK, this.onPreviousClicked);
     this._helpBubbleBtnOk.addEventListener(WindowMouseEvent.CLICK, this.onNextClicked);
@@ -59,10 +72,10 @@ var RewardTrackPrizeTrackView = class RewardTrackPrizeTrackView {
     this._progressBar.refreshByX(this._layout.xForPoints(this._track.points, this._pageIndex), e);
     this.refreshUnclaimedIndicators();
   }
-  prizeClaimed(e) {
-    let t = this.getPrizeView(e);
-    if (t !== null) {
-      t.refreshState();
+  prizeClaimed(rewardTrackPrize) {
+    let prizeView = this.getPrizeView(rewardTrackPrize);
+    if (prizeView !== null) {
+      prizeView.refreshState();
     } else {
       this.refreshPrizeStates();
     }
@@ -79,7 +92,7 @@ var RewardTrackPrizeTrackView = class RewardTrackPrizeTrackView {
     this._premiumPagePrizes = this.createPrizePageData();
     this._pagePointValues = this.createPointPageData();
     let e = [];
-    for (let t = 0; t < this._layout.pageCount; t++) e.push(new Map());
+    for (let i = 0; i < this._layout.pageCount; i++) e.push(new Map());
     for (let t of this._track.prizes) {
       let r = this._layout.pageForPoints(t.requiredPoints);
       (t.premium ? this._premiumPagePrizes : this._freePagePrizes)[r].push(t);
@@ -91,29 +104,29 @@ var RewardTrackPrizeTrackView = class RewardTrackPrizeTrackView {
   }
   createPrizePageData() {
     let e = [];
-    for (let t = 0; t < this._layout.pageCount; t++) e.push([]);
+    for (let i = 0; i < this._layout.pageCount; i++) e.push([]);
     return e;
   }
   createPointPageData() {
     let e = [];
-    for (let t = 0; t < this._layout.pageCount; t++) e.push([]);
+    for (let i = 0; i < this._layout.pageCount; i++) e.push([]);
     return e;
   }
   ensurePrizeSlots(e, t, r) {
     for (; e.length < r;) {
-      let a = new RewardTrackPrizeView(t);
-      a.window.visible = false;
-      this._content.addChild(a.window);
-      e.push(a);
-      this._allPrizeViews.push(a);
+      let rewardTrackPrizeView = new RewardTrackPrizeView(t);
+      rewardTrackPrizeView.window.visible = false;
+      this._content.addChild(rewardTrackPrizeView.window);
+      e.push(rewardTrackPrizeView);
+      this._allPrizeViews.push(rewardTrackPrizeView);
     }
   }
   ensurePointIndicatorSlots(e) {
     for (; this._pointIndicatorSlots.length < e;) {
-      let t = new RewardTrackPointIndicatorView(this._pointIndicatorTemplate);
-      t.window.visible = false;
-      this._pointIndicatorContainer.addChild(t.window);
-      this._pointIndicatorSlots.push(t);
+      let rewardTrackPointIndicatorView = new RewardTrackPointIndicatorView(this._pointIndicatorTemplate);
+      rewardTrackPointIndicatorView.window.visible = false;
+      this._pointIndicatorContainer.addChild(rewardTrackPointIndicatorView.window);
+      this._pointIndicatorSlots.push(rewardTrackPointIndicatorView);
     }
   }
   refreshPage(e) {
@@ -124,11 +137,11 @@ var RewardTrackPrizeTrackView = class RewardTrackPrizeTrackView {
     this.refreshNavigation();
   }
   refreshPrizeSlots(e, t) {
-    for (let r = 0; r < e.length; r++) {
-      let a = e[r];
-      if (r >= t.length) a.clear();
+    for (let i = 0; i < e.length; i++) {
+      let a = e[i];
+      if (i >= t.length) a.clear();
       else {
-        let s = t[r];
+        let s = t[i];
         a.initialize(this._controller, this._track, s);
         let o = this._layout.xForPoints(s.requiredPoints, this._pageIndex);
         a.window.x = Math.round(o - a.window.width / 2);
@@ -137,12 +150,12 @@ var RewardTrackPrizeTrackView = class RewardTrackPrizeTrackView {
     }
   }
   refreshPointIndicatorSlots(e) {
-    for (let t = 0; t < this._pointIndicatorSlots.length; t++) {
-      let r = this._pointIndicatorSlots[t];
-      if (t >= e.length) r.clear();
+    for (let i = 0; i < this._pointIndicatorSlots.length; i++) {
+      let r = this._pointIndicatorSlots[i];
+      if (i >= e.length) r.clear();
       else {
-        r.initialize(this._track, e[t]);
-        let a = this._layout.xForPoints(e[t], this._pageIndex);
+        r.initialize(this._track, e[i]);
+        let a = this._layout.xForPoints(e[i], this._pageIndex);
         r.window.x = Math.round(a - r.window.width / 2);
         r.window.visible = true;
       }
@@ -167,8 +180,8 @@ var RewardTrackPrizeTrackView = class RewardTrackPrizeTrackView {
   refreshPointIndicators() {
     for (let e of this._pointIndicatorSlots) e.refreshAvailability();
   }
-  getPrizeView(e) {
-    for (let t of this._allPrizeViews) if (t.prize === e) return t;
+  getPrizeView(rewardTrackPrize) {
+    for (let t of this._allPrizeViews) if (t.prize === rewardTrackPrize) return t;
     return null;
   }
   refreshNavigation() {
@@ -190,13 +203,15 @@ var RewardTrackPrizeTrackView = class RewardTrackPrizeTrackView {
     this.setUnclaimedIndicator(this._previousUnclaimedIndicator, this.previousUnclaimedCountText, e);
     this.setUnclaimedIndicator(this._nextUnclaimedIndicator, this.nextUnclaimedCountText, t);
   }
-  isPrizeVisibleOnPage(e, t) {
-    return (e.premium ? this._premiumPagePrizes[t] : this._freePagePrizes[t]).indexOf(e) >= 0;
+  isPrizeVisibleOnPage(rewardTrackPrize, t) {
+    return (
+      (rewardTrackPrize.premium ? this._premiumPagePrizes[t] : this._freePagePrizes[t]).indexOf(rewardTrackPrize) >= 0
+    );
   }
-  setUnclaimedIndicator(e, t, r) {
+  setUnclaimedIndicator(e, textWindow, r) {
     e.visible = r > 0;
     if (r > 0) {
-      t.text = String(r);
+      textWindow.text = String(r);
     }
   }
   onPreviousClicked = __name(() => {

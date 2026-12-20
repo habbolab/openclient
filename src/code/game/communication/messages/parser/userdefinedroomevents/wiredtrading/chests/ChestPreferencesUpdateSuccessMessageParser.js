@@ -9,9 +9,9 @@ var ChestPreferencesUpdateSuccessMessageParser = class {
     this._isNotificationPreferences = false;
     return true;
   }
-  parse(e) {
-    this._chestId = e.readInteger();
-    this._isNotificationPreferences = e.readBoolean();
+  parse(wrapper) {
+    this._chestId = wrapper.readInteger();
+    this._isNotificationPreferences = wrapper.readBoolean();
     return true;
   }
   get chestId() {

@@ -2,8 +2,8 @@ var Dispose = class extends Motion {
   static {
     __name(this, "Dispose");
   }
-  constructor(e) {
-    super(e);
+  constructor(windowModel) {
+    super(windowModel);
   }
   tick(e) {
     super.tick(e);

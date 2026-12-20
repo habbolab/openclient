@@ -10,8 +10,8 @@ var ChangeUserNameResultMessageEvent = class extends CoreMessageEvent {
   static ERROR_NAME_IN_USE = 5;
   static ERROR_NAME_CHANGE_NOT_ALLOWED = 6;
   static ERROR_MERGE_HOTEL_DOWN = 7;
-  constructor(e) {
-    super(e, ChangeUserNameResultMessageParser);
+  constructor(callback) {
+    super(callback, ChangeUserNameResultMessageParser);
   }
   getParser() {
     return this._parser;

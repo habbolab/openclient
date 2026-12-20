@@ -7,8 +7,8 @@ var WiredAllVariablesHashMessageParser = class {
     this._hash = 0;
     return true;
   }
-  parse(e) {
-    this._hash = e.readInteger();
+  parse(wrapper) {
+    this._hash = wrapper.readInteger();
     return true;
   }
   get allVariablesHash() {

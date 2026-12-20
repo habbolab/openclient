@@ -7,13 +7,13 @@ var GuestRoomSearchResultData = class {
   _rooms = [];
   _ad = null;
   _disposed = false;
-  constructor(e) {
-    this._searchType = e.readInteger();
-    this._searchParam = e.readString();
-    let t = e.readInteger();
-    for (let r = 0; r < t; r++) this._rooms.push(new GuestRoomData(e));
-    if (e.readBoolean()) {
-      this._ad = new OfficialRoomEntryData(e);
+  constructor(wrapper) {
+    this._searchType = wrapper.readInteger();
+    this._searchParam = wrapper.readString();
+    let count = wrapper.readInteger();
+    for (let i = 0; i < count; i++) this._rooms.push(new GuestRoomData(wrapper));
+    if (wrapper.readBoolean()) {
+      this._ad = new OfficialRoomEntryData(wrapper);
     }
   }
   get disposed() {

@@ -7,9 +7,9 @@ var PetReceivedMessageParser = class {
   flush() {
     return true;
   }
-  parse(e) {
-    this._boughtAsGift = e.readBoolean();
-    this._pet = new PetData(e);
+  parse(wrapper) {
+    this._boughtAsGift = wrapper.readBoolean();
+    this._pet = new PetData(wrapper);
     return true;
   }
   get boughtAsGift() {

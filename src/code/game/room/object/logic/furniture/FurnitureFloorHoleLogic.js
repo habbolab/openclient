@@ -19,19 +19,19 @@ var FurnitureFloorHoleLogic = class FurnitureFloorHoleLogic extends FurnitureMul
       RoomObjectFloorHoleEvent.REMOVE_HOLE,
     ]);
   }
-  processUpdateMessage(e) {
-    super.processUpdateMessage(e);
+  processUpdateMessage(roomObjectUpdateMessage) {
+    super.processUpdateMessage(roomObjectUpdateMessage);
     if (this.object != null) {
-      if ((e instanceof RoomObjectDataUpdateMessage ? e : null) != null) {
+      if ((roomObjectUpdateMessage instanceof RoomObjectDataUpdateMessage ? roomObjectUpdateMessage : null) != null) {
         this.handleStateUpdate(this.object.getState(0));
       }
-      let r = this.object.getLocation();
-      if (r != null) {
+      let location = this.object.getLocation();
+      if (location != null) {
         if (this._currentLoc == null) {
           this._currentLoc = new Vector3d();
         } else {
           if (
-            (r.x !== this._currentLoc.x || r.y !== this._currentLoc.y) &&
+            (location.x !== this._currentLoc.x || location.y !== this._currentLoc.y) &&
             this._currentState === FurnitureFloorHoleLogic.STATE_HOLE
           ) {
             this.eventDispatcher?.dispatchEvent?.(
@@ -39,7 +39,7 @@ var FurnitureFloorHoleLogic = class FurnitureFloorHoleLogic extends FurnitureMul
             );
           }
         }
-        this._currentLoc.assign(r);
+        this._currentLoc.assign(location);
       }
     }
   }
@@ -47,9 +47,9 @@ var FurnitureFloorHoleLogic = class FurnitureFloorHoleLogic extends FurnitureMul
     super.update(e);
     this.handleAutomaticStateUpdate();
   }
-  handleStateUpdate(e) {
-    if (e !== this._currentState && this.object != null) {
-      if (e === FurnitureFloorHoleLogic.STATE_HOLE) {
+  handleStateUpdate(currentState) {
+    if (currentState !== this._currentState && this.object != null) {
+      if (currentState === FurnitureFloorHoleLogic.STATE_HOLE) {
         this.eventDispatcher?.dispatchEvent?.(
           new RoomObjectFloorHoleEvent(RoomObjectFloorHoleEvent.ADD_HOLE, this.object),
         );
@@ -60,15 +60,15 @@ var FurnitureFloorHoleLogic = class FurnitureFloorHoleLogic extends FurnitureMul
           );
         }
       }
-      this._currentState = e;
+      this._currentState = currentState;
     }
   }
   handleAutomaticStateUpdate() {
-    let t = this.object?.getModel();
-    if (t != null) {
-      let r = t.getNumber(RoomObjectVariableEnum.FURNITURE_AUTOMATIC_STATE_INDEX);
-      if (!Number.isNaN(r)) {
-        this.handleStateUpdate(Math.trunc(r) % 2);
+    let model = this.object?.getModel();
+    if (model != null) {
+      let number = model.getNumber(RoomObjectVariableEnum.FURNITURE_AUTOMATIC_STATE_INDEX);
+      if (!Number.isNaN(number)) {
+        this.handleStateUpdate(Math.trunc(number) % 2);
       }
     }
   }

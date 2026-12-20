@@ -6,10 +6,10 @@ var MintTokenOffer = class {
   productCode;
   silverPrice;
   amountTokens;
-  constructor(e) {
-    this.offerId = e.readInteger();
-    this.productCode = e.readString();
-    this.silverPrice = e.readInteger();
-    this.amountTokens = e.readInteger();
+  constructor(wrapper) {
+    this.offerId = wrapper.readInteger();
+    this.productCode = wrapper.readString();
+    this.silverPrice = wrapper.readInteger();
+    this.amountTokens = wrapper.readInteger();
   }
 };

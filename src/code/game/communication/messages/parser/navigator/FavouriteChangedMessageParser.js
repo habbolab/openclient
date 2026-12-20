@@ -7,9 +7,9 @@ var FavouriteChangedMessageParser = class {
   flush() {
     return true;
   }
-  parse(e) {
-    this._flatId = e.readInteger();
-    this._added = e.readBoolean();
+  parse(wrapper) {
+    this._flatId = wrapper.readInteger();
+    this._added = wrapper.readBoolean();
     return true;
   }
   get flatId() {

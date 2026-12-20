@@ -1,7 +1,7 @@
 var BadgeImageWidget = class BadgeImageWidget {
-  constructor(e, t) {
-    this._widgetWindow = e;
-    this._windowManager = t;
+  constructor(widgetWindow, windowManager) {
+    this._widgetWindow = widgetWindow;
+    this._windowManager = windowManager;
     this._widgetRoot = this._windowManager?.buildFromXML(
       this._windowManager.assets.getAssetByName("badge_image_xml")?.content,
     );
@@ -118,40 +118,40 @@ var BadgeImageWidget = class BadgeImageWidget {
   get type() {
     return this._type;
   }
-  set type(e) {
-    this._type = e;
+  set type(type) {
+    this._type = type;
     this.refresh();
   }
   get badgeId() {
     return this._badgeId;
   }
-  set badgeId(e) {
-    if (this._badgeId !== e) {
+  set badgeId(badgeId) {
+    if (this._badgeId !== badgeId) {
       this.clearGlow();
       this._glowColor = BadgeImageWidget.NO_GLOW_COLOR;
     }
-    this._badgeId = e;
+    this._badgeId = badgeId;
     this.refresh();
   }
   get groupId() {
     return this._groupId;
   }
-  set groupId(e) {
-    this._groupId = e;
+  set groupId(groupId) {
+    this._groupId = groupId;
     let t = this._type === BadgeImageTypeEnum.GROUP && this._groupId > 0;
-    let r = this._windowManager?.communication ?? null;
-    if (r != null) {
+    let communication = this._windowManager?.communication ?? null;
+    if (communication != null) {
       if (!t && this._groupBadgesEvent != null) {
-        r.removeHabboConnectionMessageEvent(this._groupDetailsChangedEvent);
-        r.removeHabboConnectionMessageEvent(this._groupBadgesEvent);
+        communication.removeHabboConnectionMessageEvent(this._groupDetailsChangedEvent);
+        communication.removeHabboConnectionMessageEvent(this._groupBadgesEvent);
         this._groupDetailsChangedEvent = null;
         this._groupBadgesEvent = null;
       } else {
         if (t && this._groupBadgesEvent == null) {
           this._groupDetailsChangedEvent = new GroupDetailsChangedMessageEvent(this.onGroupDetailsChanged);
           this._groupBadgesEvent = new HabboGroupBadgesMessageEvent(this.onHabboGroupBadges);
-          r.addHabboConnectionMessageEvent(this._groupDetailsChangedEvent);
-          r.addHabboConnectionMessageEvent(this._groupBadgesEvent);
+          communication.addHabboConnectionMessageEvent(this._groupDetailsChangedEvent);
+          communication.addHabboConnectionMessageEvent(this._groupBadgesEvent);
         }
       }
     }
@@ -159,8 +159,8 @@ var BadgeImageWidget = class BadgeImageWidget {
   get glowColor() {
     return this._glowColor;
   }
-  set glowColor(e) {
-    this._glowColor = e;
+  set glowColor(glowColor) {
+    this._glowColor = glowColor;
     if (this._glowColor < 0 && (this._isGlowing || this._pendingGlowAssetUri != null)) {
       this.clearGlow();
     }
@@ -247,28 +247,28 @@ var BadgeImageWidget = class BadgeImageWidget {
   }
   refresh() {
     if (this._refreshing || this._bitmap_ == null) return;
-    let e = this.assetUri;
-    if (this._pendingGlowAssetUri != null && this._pendingGlowAssetUri !== e) {
+    let assetUri = this.assetUri;
+    if (this._pendingGlowAssetUri != null && this._pendingGlowAssetUri !== assetUri) {
       this.cancelPendingGlow();
     }
-    this._bitmap_.assetUri = e;
+    this._bitmap_.assetUri = assetUri;
     if (this._widgetWindow != null) {
       this._bitmap_.blend = this._widgetWindow.blend;
     }
     this._bitmap_.invalidate();
   }
-  playGlow(e, t = 500, r = 1.04) {
+  playGlow(e, glowDurationMs = 500, r = 1.04) {
     if (this._disposed || this._bitmap_ == null || this._widgetWindow == null) return;
     this._glowColor = e & 16777215;
-    if (t <= 0) {
-      t = BadgeImageWidget.GLOW_DURATION_MS;
+    if (glowDurationMs <= 0) {
+      glowDurationMs = BadgeImageWidget.GLOW_DURATION_MS;
     }
     this.clearGlow();
-    let a = this.assetUri;
-    if (!(a.length === 0 || this._windowManager?.resourceManager == null)) {
-      this._pendingGlowAssetUri = a;
+    let assetUri = this.assetUri;
+    if (!(assetUri.length === 0 || this._windowManager?.resourceManager == null)) {
+      this._pendingGlowAssetUri = assetUri;
       this._pendingGlowColor = this._glowColor;
-      this._glowDurationMs = t;
+      this._glowDurationMs = glowDurationMs;
       this._pendingGlowTimer = new Timer(BadgeImageWidget.PENDING_GLOW_MAX_WAIT_MS, 1);
       this._pendingGlowTimer.addEventListener(TimerEvent.TIMER_COMPLETE, this.onPendingGlowTimeout);
       this._pendingGlowTimer.start();
@@ -291,7 +291,7 @@ var BadgeImageWidget = class BadgeImageWidget {
       this._isGlowing = false;
     }
   }
-  receiveAsset(e, t) {
+  receiveAsset(soundAsset, t) {
     if (
       this._disposed ||
       this._pendingGlowAssetUri == null ||
@@ -302,10 +302,10 @@ var BadgeImageWidget = class BadgeImageWidget {
       this.bitmapData == null
     )
       return;
-    let r = this._pendingGlowColor;
-    let a = this._glowDurationMs;
+    let pendingGlowColor = this._pendingGlowColor;
+    let glowDurationMs = this._glowDurationMs;
     this.cancelPendingGlow();
-    this.startGlowAnimation(r, a);
+    this.startGlowAnimation(pendingGlowColor, glowDurationMs);
   }
   get etchingPoint() {
     return new FlashPoint(0, 1);
@@ -365,9 +365,9 @@ var BadgeImageWidget = class BadgeImageWidget {
   static replaceGifWithPng(e) {
     return e.replace(/\.gif(?=([?#].*)?$)/i, ".png");
   }
-  forceRefresh(e, t) {
+  forceRefresh(e, badgeId) {
     if (e === this._groupId) {
-      this._badgeId = t;
+      this._badgeId = badgeId;
       this._windowManager?.resourceManager?.removeAsset(this.assetUri);
       this.refresh();
     }

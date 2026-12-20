@@ -23,28 +23,28 @@ var UserObjectMessageParser = class {
   flush() {
     return true;
   }
-  parse(e) {
-    this._id = e.readInteger();
-    this._name = e.readString();
-    this._figure = e.readString();
-    this._sex = e.readString();
-    this._customData = e.readString();
-    this._realName = e.readString();
-    this._directMail = e.readBoolean();
-    this._respectTotal = e.readInteger();
-    this._respectLeft = e.readInteger();
-    this._petRespectLeft = e.readInteger();
-    this._streamPublishingAllowed = e.readBoolean();
-    this._lastAccessDate = e.readString();
-    this._nameChangeAllowed = e.readBoolean();
-    this._accountSafetyLocked = e.readBoolean();
-    if (e.bytesAvailable > 0) {
-      this._accountTradeLocked = e.readBoolean();
-      this._nameColor = e.readString();
+  parse(wrapper) {
+    this._id = wrapper.readInteger();
+    this._name = wrapper.readString();
+    this._figure = wrapper.readString();
+    this._sex = wrapper.readString();
+    this._customData = wrapper.readString();
+    this._realName = wrapper.readString();
+    this._directMail = wrapper.readBoolean();
+    this._respectTotal = wrapper.readInteger();
+    this._respectLeft = wrapper.readInteger();
+    this._petRespectLeft = wrapper.readInteger();
+    this._streamPublishingAllowed = wrapper.readBoolean();
+    this._lastAccessDate = wrapper.readString();
+    this._nameChangeAllowed = wrapper.readBoolean();
+    this._accountSafetyLocked = wrapper.readBoolean();
+    if (wrapper.bytesAvailable > 0) {
+      this._accountTradeLocked = wrapper.readBoolean();
+      this._nameColor = wrapper.readString();
     }
-    if (e.bytesAvailable > 0) {
-      this._respectReplenishesLeft = e.readInteger();
-      this._maxRespectPerDay = e.readInteger();
+    if (wrapper.bytesAvailable > 0) {
+      this._respectReplenishesLeft = wrapper.readInteger();
+      this._maxRespectPerDay = wrapper.readInteger();
     }
     return true;
   }

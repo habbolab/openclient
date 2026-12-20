@@ -7,8 +7,8 @@ var TreasureHuntFirstWinnerMessageParser = class {
     this._winnerInfo = null;
     return true;
   }
-  parse(e) {
-    this._winnerInfo = new TreasureHuntWinnerInfo(e);
+  parse(wrapper) {
+    this._winnerInfo = new TreasureHuntWinnerInfo(wrapper);
     return true;
   }
   get winnerInfo() {

@@ -8,10 +8,10 @@ var CatalogPageWithEarliestExpiryMessageParser = class {
   flush() {
     return true;
   }
-  parse(e) {
-    this.pageName = e.readString();
-    this.secondsToExpiry = e.readInteger();
-    this.image = e.readString();
+  parse(wrapper) {
+    this.pageName = wrapper.readString();
+    this.secondsToExpiry = wrapper.readInteger();
+    this.image = wrapper.readString();
     return true;
   }
 };

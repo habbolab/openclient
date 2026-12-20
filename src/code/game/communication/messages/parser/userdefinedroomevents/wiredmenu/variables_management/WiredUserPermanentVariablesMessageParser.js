@@ -7,8 +7,8 @@ var WiredUserPermanentVariablesMessageParser = class {
     this._list = null;
     return true;
   }
-  parse(e) {
-    this._list = new WiredUserPermanentVariablesList(e);
+  parse(wrapper) {
+    this._list = new WiredUserPermanentVariablesList(wrapper);
     return true;
   }
   get list() {

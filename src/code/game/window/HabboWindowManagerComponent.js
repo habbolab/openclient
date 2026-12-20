@@ -9,8 +9,8 @@ var HabboWindowManagerComponent = class extends Component {
   static {
     __name(this, "HabboWindowManagerComponent");
   }
-  constructor(e, t = 0, r = null) {
-    super(e, t, r);
+  constructor(e, t = 0, assetLibraryCollection = null) {
+    super(e, t, assetLibraryCollection);
     this._localization ??= null;
     this._windowContextArray ??= [];
     this._windowContext ??= null;
@@ -37,75 +37,81 @@ var HabboWindowManagerComponent = class extends Component {
     return [
       new ComponentDependency(
         new IIDSessionDataManager(),
-        (e) => {
-          this._sessionDataManager = e;
+        (sessionDataManager) => {
+          this._sessionDataManager = sessionDataManager;
         },
         false,
       ),
       new ComponentDependency(
         new IIDHabboFreeFlowChat(),
-        (e) => {
-          this._freeFlowChat = e;
+        (freeFlowChat) => {
+          this._freeFlowChat = freeFlowChat;
         },
         false,
       ),
-      new ComponentDependency(new IIDHabboLocalizationManager(), (e) => {
-        this._localization = e;
+      new ComponentDependency(new IIDHabboLocalizationManager(), (localization) => {
+        this._localization = localization;
       }),
       new ComponentDependency(
         new IIDHabboCatalog(),
-        (e) => {
-          this._catalog = e;
+        (catalog) => {
+          this._catalog = catalog;
         },
         false,
       ),
       new ComponentDependency(new IIDHabboConfigurationManager(), (e) => {}, false, [
-        { type: FlashEvent.COMPLETE, callback: __name((e) => this.onConfigurationComplete(e), "callback") },
+        { type: FlashEvent.COMPLETE, callback: __name((event) => this.onConfigurationComplete(event), "callback") },
       ]),
       new ComponentDependency(
         new IIDAvatarRenderManager(),
-        (e) => {
-          this._avatarRenderer = e;
+        (avatarRenderer) => {
+          this._avatarRenderer = avatarRenderer;
         },
         false,
       ),
       new ComponentDependency(new IIDHabboCommunicationManager(), (e) => this.setCommunicationManager(e), false),
       new ComponentDependency(
         new IIDRoomEngine(),
-        (e) => {
-          this._roomEngine = e;
+        (roomEngine) => {
+          this._roomEngine = roomEngine;
         },
         false,
       ),
     ];
   }
   initComponent() {
-    let t = this.assets.getAssetByName("habbo_element_description_xml")?.content;
-    if (t == null)
+    let content = this.assets.getAssetByName("habbo_element_description_xml")?.content;
+    if (content == null)
       throw new Error("Failed to initialize HabboWindowManagerComponent; missing habbo_element_description_xml.");
-    let r = this.context.displayObjectContainer_;
-    if (r == null) throw new Error("Failed to initialize HabboWindowManagerComponent; missing displayObjectContainer.");
+    let displayObjectContainer_ = this.context.displayObjectContainer_;
+    if (displayObjectContainer_ == null)
+      throw new Error("Failed to initialize HabboWindowManagerComponent; missing displayObjectContainer.");
     this._skinContainer = new SkinContainer();
-    SkinParserUtil.parse(t, this.assets, this._skinContainer);
+    SkinParserUtil.parse(content, this.assets, this._skinContainer);
     this._themeManager = new ThemeManager(this._skinContainer);
     this._resourceManager = new ResourceManager(this);
     this._hintManager = new HintManager(this);
     this._windowRenderer = new WindowRenderer(this._skinContainer);
-    let a = r.stage;
-    let s = new FlashRectangle(0, 0, a?.stageWidth ?? r.width, a?.stageHeight ?? r.height);
+    let stage = displayObjectContainer_.stage;
+    let flashRectangle = new FlashRectangle(
+      0,
+      0,
+      stage?.stageWidth ?? displayObjectContainer_.width,
+      stage?.stageHeight ?? displayObjectContainer_.height,
+    );
     this._windowContextArray = [];
-    for (let o = 0; o < windowContextCount; o++)
+    for (let i = 0; i < windowContextCount; i++)
       this._windowContextArray.push(
         new WindowContext(
-          `layer_${o}`,
+          `layer_${i}`,
           this._windowRenderer,
           this,
           this,
           this._resourceManager,
           this._localization,
           this,
-          r,
-          s,
+          displayObjectContainer_,
+          flashRectangle,
           this.context.linkEventTrackers,
         ),
       );
@@ -155,14 +161,14 @@ var HabboWindowManagerComponent = class extends Component {
       super.dispose();
     }
   }
-  create(e, t, r, a, s, o = null, d = "", c = 0, f = null, l = null, b = null, _ = "") {
-    return this._windowContext?.create(e, d, t, r, a, s, o, l, c, b, _, f) ?? null;
+  create(e, t, r, a, s, callback = null, d = "", c = 0, f = null, windowModel = null, b = null, _ = "") {
+    return this._windowContext?.create(e, d, t, r, a, s, callback, windowModel, c, b, _, f) ?? null;
   }
-  destroy(e) {
-    e.destroy();
+  destroy(windowModel) {
+    windowModel.destroy();
   }
-  buildFromXML(e, t = 1, r = null) {
-    let a = this.getWindowContext(t)?.getWindowParser().parseAndConstruct(e, null, r) ?? null;
+  buildFromXML(e, t = 1, map = null) {
+    let a = this.getWindowContext(t)?.getWindowParser().parseAndConstruct(e, null, map) ?? null;
     let s = a;
     if (s != null) {
       s.helpButtonAction = (o) => {
@@ -171,34 +177,34 @@ var HabboWindowManagerComponent = class extends Component {
     }
     return a;
   }
-  windowToXMLString(e) {
-    return this._windowContext?.getWindowParser().windowToXMLString(e) ?? "";
+  windowToXMLString(windowModel) {
+    return this._windowContext?.getWindowParser().windowToXMLString(windowModel) ?? "";
   }
   getDesktop(e) {
     return this.getWindowContext(e)?.getDesktopWindow() ?? null;
   }
-  notify(e, t, r, a = 0) {
-    return this.alert(e, t, a, r);
+  notify(e, t, callback, a = 0) {
+    return this.alert(e, t, a, callback);
   }
-  confirm(e, t, r, a) {
-    let s = this.getAssetContent("habbo_window_confirm_xml");
-    return s != null ? new ConfirmDialog(this, s, e, t, r, a, false) : null;
+  confirm(e, t, r, callback) {
+    let assetContent = this.getAssetContent("habbo_window_confirm_xml");
+    return assetContent != null ? new ConfirmDialog(this, assetContent, e, t, r, callback, false) : null;
   }
-  confirmWithModal(e, t, r, a) {
-    let s = this.getAssetContent("habbo_window_confirm_xml");
-    return s != null ? new ConfirmDialog(this, s, e, t, r, a, true) : null;
+  confirmWithModal(e, t, r, callback) {
+    let assetContent = this.getAssetContent("habbo_window_confirm_xml");
+    return assetContent != null ? new ConfirmDialog(this, assetContent, e, t, r, callback, true) : null;
   }
   findWindowByName(e) {
     for (let t of this._windowContextArray) {
-      let r = t.findWindowByName(e);
-      if (r != null) return r;
+      let windowByName = t.findWindowByName(e);
+      if (windowByName != null) return windowByName;
     }
     return null;
   }
   findWindowByTag(e) {
     for (let t of this._windowContextArray) {
-      let r = t.findWindowByTag(e);
-      if (r != null) return r;
+      let windowByTag = t.findWindowByTag(e);
+      if (windowByTag != null) return windowByTag;
     }
     return null;
   }
@@ -207,8 +213,8 @@ var HabboWindowManagerComponent = class extends Component {
     for (let s of this._windowContextArray) a += s.groupChildrenWithTag(e, t, r);
     return a;
   }
-  createWindow(e, t = "", r = 0, a = 0, s = 0, o = null, d = null, c = 0, f = 1, l = "") {
-    return this._windowContextArray[f]?.create(e, t, r, a, s, o, d, null, c, null, l, null) ?? null;
+  createWindow(e, t = "", r = 0, a = 0, s = 0, o = null, callback = null, c = 0, f = 1, l = "") {
+    return this._windowContextArray[f]?.create(e, t, r, a, s, o, callback, null, c, null, l, null) ?? null;
   }
   getLayoutByTypeAndStyle(e, t) {
     return this._skinContainer?.getWindowLayoutByTypeAndStyle(e, t) ?? null;
@@ -230,49 +236,53 @@ var HabboWindowManagerComponent = class extends Component {
     return this._windowContextArray[t]?.getDesktopWindow().getChildByName(e) ?? null;
   }
   getActiveWindow(e = 1) {
-    let t = this._windowContextArray[e]?.getDesktopWindow();
-    return t == null || t.numChildren <= 0 ? null : t.getChildAt(t.numChildren - 1);
+    let desktopWindow = this._windowContextArray[e]?.getDesktopWindow();
+    return desktopWindow == null || desktopWindow.numChildren <= 0
+      ? null
+      : desktopWindow.getChildAt(desktopWindow.numChildren - 1);
   }
   toggleFullScreen() {
-    let e = this.context.displayObjectContainer_?.stage;
-    if (e != null) {
-      e.displayState =
-        e.displayState === displayStateFullScreenInteractive ? displayStateNormal : displayStateFullScreenInteractive;
+    let stage = this.context.displayObjectContainer_?.stage;
+    if (stage != null) {
+      stage.displayState =
+        stage.displayState === displayStateFullScreenInteractive
+          ? displayStateNormal
+          : displayStateFullScreenInteractive;
     }
   }
   getWindowContext(e) {
     return this._windowContextArray[e] ?? null;
   }
-  alert(e, t, r, a) {
-    let s = this.getAssetContent("habbo_window_alert_xml");
-    return s != null ? new AlertDialog(this, s, e, t, r, a, false) : null;
+  alert(e, t, r, callback) {
+    let assetContent = this.getAssetContent("habbo_window_alert_xml");
+    return assetContent != null ? new AlertDialog(this, assetContent, e, t, r, callback, false) : null;
   }
-  alertWithModal(e, t, r, a) {
-    let s = this.getAssetContent("habbo_window_alert_xml");
-    return s != null ? new AlertDialog(this, s, e, t, r, a, true) : null;
+  alertWithModal(e, t, r, callback) {
+    let assetContent = this.getAssetContent("habbo_window_alert_xml");
+    return assetContent != null ? new AlertDialog(this, assetContent, e, t, r, callback, true) : null;
   }
-  alertWithLink(e, t, r, a, s, o) {
-    let d = this.getAssetContent("habbo_window_alert_link_xml");
-    return d != null ? new AlertDialogWithLink(this, d, e, t, r, a, s, o) : null;
+  alertWithLink(e, t, r, a, s, callback) {
+    let assetContent = this.getAssetContent("habbo_window_alert_link_xml");
+    return assetContent != null ? new AlertDialogWithLink(this, assetContent, e, t, r, a, s, callback) : null;
   }
   registerLocalizationParameter(e, t, r, a = "%") {
     this._localization?.registerParameter(e, t, r, a);
   }
-  addMouseEventTracker(e) {
-    for (let t of this._windowContextArray) t.addMouseEventTracker(e);
+  addMouseEventTracker(inputEventTracker) {
+    for (let t of this._windowContextArray) t.addMouseEventTracker(inputEventTracker);
   }
-  removeMouseEventTracker(e) {
-    for (let t of this._windowContextArray) t.removeMouseEventTracker(e);
+  removeMouseEventTracker(inputEventTracker) {
+    for (let t of this._windowContextArray) t.removeMouseEventTracker(inputEventTracker);
   }
   createUnseenItemCounter() {
-    let e = this.getAssetContent("unseen_item_counter_xml");
-    return e != null ? this.buildFromXML(e) : null;
+    let assetContent = this.getAssetContent("unseen_item_counter_xml");
+    return assetContent != null ? this.buildFromXML(assetContent) : null;
   }
-  createWidget(e, t) {
+  createWidget(e, widgetWindowController) {
     let r = WidgetClasses.WIDGET_CLASSES.get(e) ?? null;
     if (r == null)
       throw new Error(`Unknown widget type ${e}! You might need to update Glaze to be able to work on this layout.`);
-    return new r(t, this);
+    return new r(widgetWindowController, this);
   }
   get resourceManager() {
     return this._resourceManager;
@@ -292,14 +302,14 @@ var HabboWindowManagerComponent = class extends Component {
   get sessionDataManager() {
     return this._sessionDataManager;
   }
-  simpleAlert(e, t, r, a = null, s = null, o = null, d = null, c = null, f = null) {
-    new SimpleAlertDialog(this, e, t, r, a, s, o, d, c, f);
+  simpleAlert(e, t, r, a = null, s = null, map = null, d = null, c = null, f = null) {
+    new SimpleAlertDialog(this, e, t, r, a, s, map, d, c, f);
   }
   get assets() {
     return super.assets;
   }
-  registerHintWindow(e, t, r = 1) {
-    this._hintManager?.registerWindow(e, t, r);
+  registerHintWindow(e, windowModel, r = 1) {
+    this._hintManager?.registerWindow(e, windowModel, r);
   }
   unregisterHintWindow(e) {
     this._hintManager?.unregisterWindow(e);
@@ -324,20 +334,20 @@ var HabboWindowManagerComponent = class extends Component {
       this._pagesViewer.openPage(e);
       return;
     }
-    let t = this.getProperty("habbopages.url");
-    if (t.length > 0) {
-      HabboWebTools.openWebPage(`${t}${e}`, HabboWebTools.WINDOW_HABBO_MAIN);
+    let property = this.getProperty("habbopages.url");
+    if (property.length > 0) {
+      HabboWebTools.openWebPage(`${property}${e}`, HabboWebTools.WINDOW_HABBO_MAIN);
     }
   }
   get pagesStyleSheet() {
     if (this._pagesViewer != null) return this._pagesViewer.styleSheet;
     if (this._fallbackPagesStyleSheet == null) {
-      let e = new FlashStyleSheet();
-      let t = this.getTextAssetContent("habbopedia_css");
-      if (t != null && t.length > 0) {
-        e.parseCSS(t);
+      let flashStyleSheet = new FlashStyleSheet();
+      let textAssetContent = this.getTextAssetContent("habbopedia_css");
+      if (textAssetContent != null && textAssetContent.length > 0) {
+        flashStyleSheet.parseCSS(textAssetContent);
       }
-      this._fallbackPagesStyleSheet = e;
+      this._fallbackPagesStyleSheet = flashStyleSheet;
     }
     return this._fallbackPagesStyleSheet;
   }
@@ -353,37 +363,37 @@ var HabboWindowManagerComponent = class extends Component {
   update(e) {
     if (WindowContext.inputEventQueue != null && WindowContext.inputEventQueue.length > 0) {
       this.events.dispatchEvent?.(windowTrackingInputEvent);
-      for (let t = windowContextCount - 1; t >= 0; t--) this._windowContextArray[t]?.update(e);
+      for (let i = windowContextCount - 1; i >= 0; i--) this._windowContextArray[i]?.update(e);
     }
     this.events.dispatchEvent?.(windowTrackingRenderEvent);
-    for (let t = 0; t < windowContextCount; t++) this._windowContextArray[t]?.render(e);
+    for (let i = 0; i < windowContextCount; i++) this._windowContextArray[i]?.render(e);
     if (WindowContext.inputEventQueue != null && WindowContext.inputEventQueue.length > 0) {
       WindowContext.inputEventQueue.flush();
     }
     MouseCursorControl.change();
     this.events.dispatchEvent?.(windowTrackingSleepEvent);
   }
-  eventReceived(e, t) {
-    if (t != null) {
-      if (e.type === WindowMouseEvent.CLICK) {
+  eventReceived(windowEvent, windowModel) {
+    if (windowModel != null) {
+      if (windowEvent.type === WindowMouseEvent.CLICK) {
         ErrorReportStorage.setParameter(HabboErrorVariableEnum.ERROR_VARIABLE_MOUSE_CLICK_TIME, Date.now().toString());
         ErrorReportStorage.setParameter(
           HabboErrorVariableEnum.ERROR_VARIABLE_MOUSE_CLICK_TARGET,
-          `${t.name}: ${t.toString()}`,
+          `${windowModel.name}: ${windowModel.toString()}`,
         );
       } else {
-        if (e.type === WindowMouseEvent.UP) {
+        if (windowEvent.type === WindowMouseEvent.UP) {
           ErrorReportStorage.setParameter(HabboErrorVariableEnum.ERROR_VARIABLE_MOUSE_UP_TIME, Date.now().toString());
           ErrorReportStorage.setParameter(
             HabboErrorVariableEnum.ERROR_VARIABLE_MOUSE_UP_TARGET,
-            `${t.name}: ${t.toString()}`,
+            `${windowModel.name}: ${windowModel.toString()}`,
           );
         }
       }
     }
   }
-  setCommunicationManager(e) {
-    this._communication = e;
+  setCommunicationManager(communication) {
+    this._communication = communication;
   }
   onConfigurationComplete = __name((e) => {
     if (this._communication != null) {
@@ -398,7 +408,7 @@ var HabboWindowManagerComponent = class extends Component {
     return this.assets.getAssetByName(e)?.content;
   }
   getTextAssetContent(e) {
-    let t = this.assets.getAssetByName(e)?.content;
-    return typeof t == "string" ? t : null;
+    let content = this.assets.getAssetByName(e)?.content;
+    return typeof content == "string" ? content : null;
   }
 };

@@ -13,9 +13,9 @@ var RoomEntryInfoMessageParser = class {
   flush() {
     return true;
   }
-  parse(e) {
-    this._guestRoomId = e.readInteger();
-    this._owner = e.readBoolean();
+  parse(wrapper) {
+    this._guestRoomId = wrapper.readInteger();
+    this._owner = wrapper.readBoolean();
     return true;
   }
 };

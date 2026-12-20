@@ -9,8 +9,8 @@ var NewFriendRequestMessageParser = class {
   flush() {
     return true;
   }
-  parse(e) {
-    this._req = new FriendRequestData(e);
+  parse(wrapper) {
+    this._req = new FriendRequestData(wrapper);
     return true;
   }
 };

@@ -21,16 +21,16 @@ var Chat = class Chat extends DefaultActionType {
   get inputMode() {
     return DefaultActionType.INPUTS_TYPE_UI_BUILDER;
   }
-  onEditStart(e) {
-    this._messageEditor.text = e.stringParam;
-    this._messageEditor.setTextReferences(e.wiredContext.textPlaceholders);
-    this._visibilitySelection.selected = e.intParams[0] ?? 0;
-    this._styleDropdown.selectedId = e.intParams[1] ?? 0;
-    this._bubbleWidthDropdown.selectedId = e.intParams[2] ?? 0;
+  onEditStart(triggerable) {
+    this._messageEditor.text = triggerable.stringParam;
+    this._messageEditor.setTextReferences(triggerable.wiredContext.textPlaceholders);
+    this._visibilitySelection.selected = triggerable.intParams[0] ?? 0;
+    this._styleDropdown.selectedId = triggerable.intParams[1] ?? 0;
+    this._bubbleWidthDropdown.selectedId = triggerable.intParams[2] ?? 0;
   }
-  buildInputs(e, t, r) {
-    let a = e.createUsageInfoSection("${wiredfurni.params.show_message.usage_info}", true);
-    this._messageEditor = e.createMessageEditor(
+  buildInputs(presetManager, wiredStyle, wiredUIBuilder) {
+    let usageInfoSection = presetManager.createUsageInfoSection("${wiredfurni.params.show_message.usage_info}", true);
+    this._messageEditor = presetManager.createMessageEditor(
       new TextAreaParam(40, -1, 8, -1, 400),
       () => this._styleDropdown.selectedId,
       () => this._bubbleWidthDropdown.selectedId,
@@ -38,12 +38,12 @@ var Chat = class Chat extends DefaultActionType {
       () => "",
       EmojiFilter.filter,
     );
-    let s = e.createSection("${wiredfurni.params.message}", this._messageEditor);
-    this._visibilitySelection = e.createRadioGroup([
+    let section = presetManager.createSection("${wiredfurni.params.message}", this._messageEditor);
+    this._visibilitySelection = presetManager.createRadioGroup([
       new RadioButtonParam(0, "${wiredfurni.params.show_message.visibility_selection.0}"),
       new RadioButtonParam(1, "${wiredfurni.params.show_message.visibility_selection.1}"),
     ]);
-    let o = e.createSection(
+    let section2 = presetManager.createSection(
       "${wiredfurni.params.show_message.visibility_selection.title}",
       this._visibilitySelection,
       SectionParam.COLLAPSED,
@@ -51,10 +51,10 @@ var Chat = class Chat extends DefaultActionType {
     let d = [];
     for (let b of Chat.NOTIFICATION_STYLES)
       d.push(new ExpandableDropdownOption(b, `\${wiredfurni.params.show_message.style_selection.${b}}`));
-    this._styleDropdown = e.createDropdown(
+    this._styleDropdown = presetManager.createDropdown(
       new DropdownParam("${wiredfurni.params.show_message.style_selection.title}", d, this.onPreviewSettingsChanged),
     );
-    let c = e.createSection(
+    let section3 = presetManager.createSection(
       "${wiredfurni.params.show_message.style_selection.title}",
       this._styleDropdown,
       SectionParam.COLLAPSED,
@@ -65,15 +65,15 @@ var Chat = class Chat extends DefaultActionType {
       new ExpandableDropdownOption(1, "${wiredfurni.params.show_message.bubble_width.1}"),
       new ExpandableDropdownOption(2, "${wiredfurni.params.show_message.bubble_width.2}"),
     ];
-    this._bubbleWidthDropdown = e.createDropdown(
+    this._bubbleWidthDropdown = presetManager.createDropdown(
       new DropdownParam("${wiredfurni.params.show_message.bubble_width.title}", f, this.onPreviewSettingsChanged),
     );
-    let l = e.createSection(
+    let l = presetManager.createSection(
       "${wiredfurni.params.show_message.bubble_width.title}",
       this._bubbleWidthDropdown,
       SectionParam.COLLAPSED,
     );
-    r.addElements(a, s, o, c, l);
+    wiredUIBuilder.addElements(usageInfoSection, section, section2, section3, l);
   }
   onEditEnd() {
     super.onEditEnd();

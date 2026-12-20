@@ -2,8 +2,8 @@ function textureSourceFrom(i = {}) {
   let e = i && i.resource;
   let t = e ? i.resource : i;
   let r = e ? i : { resource: i };
-  for (let a = 0; a < sources.length; a++) {
-    let s = sources[a];
+  for (let i = 0; i < sources.length; i++) {
+    let s = sources[i];
     if (s.test(t)) return new s(r);
   }
   throw new Error(`Could not find a source type for resource: ${r.resource}`);
@@ -13,16 +13,16 @@ function resourceToTexture(i = {}, e = false) {
   let r = t ? i.resource : i;
   let a = t ? i : { resource: i };
   if (!e && AssetCache.has(r)) return AssetCache.get(r);
-  let s = new Texture({ source: textureSourceFrom(a) });
-  s.on("destroy", () => {
+  let texture = new Texture({ source: textureSourceFrom(a) });
+  texture.on("destroy", () => {
     if (AssetCache.has(r)) {
       AssetCache.remove(r);
     }
   });
   if (!e) {
-    AssetCache.set(r, s);
+    AssetCache.set(r, texture);
   }
-  return s;
+  return texture;
 }
 function textureFrom(i, e = false) {
   return typeof i == "string"

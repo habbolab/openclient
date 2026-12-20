@@ -1,11 +1,11 @@
 var PollOfferDialog = class PollOfferDialog {
-  constructor(e, t, r, a) {
+  constructor(e, t, r, widget) {
     this._id = e;
-    this._widget = a;
-    let s = this._widget?.assets?.getAssetByName("poll_offer");
+    this._widget = widget;
+    let assetByName = this._widget?.assets?.getAssetByName("poll_offer");
     if (
-      s?.content == null ||
-      ((this._window = this._widget?.windowManager?.buildFromXML(s.content)), this._window == null)
+      assetByName?.content == null ||
+      ((this._window = this._widget?.windowManager?.buildFromXML(assetByName.content)), this._window == null)
     )
       return;
     this._window.center();
@@ -14,17 +14,17 @@ var PollOfferDialog = class PollOfferDialog {
     this._window.findChildByName("poll_offer_button_later")?.addEventListener(WindowMouseEvent.CLICK, this.onLater);
     this._window.findChildByName("header_button_close")?.addEventListener(WindowMouseEvent.CLICK, this.onClose);
     let l;
-    let b = this._window.findChildByName("poll_offer_headline");
-    if (b != null) {
-      b.text = t;
+    let childByName = this._window.findChildByName("poll_offer_headline");
+    if (childByName != null) {
+      childByName.text = t;
       l = this._window.findChildByName("poll_offer_headline_wrapper");
       if (l != null) {
         this._window.height += l.scrollableRegion.height - l.visibleRegion.height;
       }
     }
-    let _ = this._window.findChildByName("poll_offer_summary");
-    if (_ != null) {
-      _.text = r;
+    let childByName2 = this._window.findChildByName("poll_offer_summary");
+    if (childByName2 != null) {
+      childByName2.text = r;
       l = this._window.findChildByName("poll_offer_summary_wrapper");
       if (l != null) {
         this._window.height += l.scrollableRegion.height - l.visibleRegion.height;

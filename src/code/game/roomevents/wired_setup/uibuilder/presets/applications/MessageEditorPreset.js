@@ -17,14 +17,14 @@ var MessageEditorPreset = class extends WiredUIPreset {
   constructor(e, t, r) {
     super(e, t, r);
   }
-  setupPreset(e, t, r, a, s, o = null) {
-    this._param = e;
-    this._previewStyle = t;
-    this._previewBubbleWidth = r;
-    this._previewChatType = a;
-    this._previewUsername = s;
-    this._textFilter = o;
-    this._compactEditor = this._presetManager.createTextArea(e, o);
+  setupPreset(param, previewStyle, previewBubbleWidth, previewChatType, previewUsername, textFilter = null) {
+    this._param = param;
+    this._previewStyle = previewStyle;
+    this._previewBubbleWidth = previewBubbleWidth;
+    this._previewChatType = previewChatType;
+    this._previewUsername = previewUsername;
+    this._textFilter = textFilter;
+    this._compactEditor = this._presetManager.createTextArea(param, textFilter);
     this._popoutButton = this._presetManager.createAssetButtonPreset(
       "message_editor_popout",
       "${wiredfurni.params.message_editor.open.tooltip}",
@@ -47,8 +47,8 @@ var MessageEditorPreset = class extends WiredUIPreset {
       this._popup.refreshPreview();
     }
   }
-  setTextReferences(e) {
-    this._placeholderNames = e == null ? [] : e.placeholderNames;
+  setTextReferences(textPlaceholders) {
+    this._placeholderNames = textPlaceholders == null ? [] : textPlaceholders.placeholderNames;
     this._popup?.setTextReferences(this._placeholderNames);
   }
   openEditor() {

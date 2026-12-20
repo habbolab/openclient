@@ -2,12 +2,12 @@ function createBrowserHttpRequestResolver(a) {
   return (r) => {
     try {
       // patch 074-protocol-relative-addresses
-      let t = new URL(/^\/\//.test(r) && !/^https?:$/.test(new URL(a.baseUrl).protocol) ? `https:${r}` : r, a.baseUrl);
+      let url = new URL(/^\/\//.test(r) && !/^https?:$/.test(new URL(a.baseUrl).protocol) ? `https:${r}` : r, a.baseUrl);
       // end patch 074-protocol-relative-addresses
-      if (a.classicProduction && t.pathname.toLowerCase().endsWith(".swf")) {
-        t.pathname = `${t.pathname.slice(0, -4)}.hab`;
+      if (a.classicProduction && url.pathname.toLowerCase().endsWith(".swf")) {
+        url.pathname = `${url.pathname.slice(0, -4)}.hab`;
       }
-      return t.toString();
+      return url.toString();
     } catch {
       return r;
     }
@@ -62,8 +62,8 @@ function getHabbletPath(i) {
 }
 __name(getHabbletPath, "getHabbletPath");
 function openHabbletPage(i, e, t) {
-  let r = getHabbletPath(i);
-  return r !== null && t(`${e.replace(/\/$/, "")}${r}`, "habboMain");
+  let habbletPath = getHabbletPath(i);
+  return habbletPath !== null && t(`${e.replace(/\/$/, "")}${habbletPath}`, "habboMain");
 }
 __name(openHabbletPage, "openHabbletPage");
 function installDefaultWebNavigation(i, e, t) {
@@ -83,10 +83,10 @@ function installDefaultWebNavigation(i, e, t) {
 }
 __name(installDefaultWebNavigation, "installDefaultWebNavigation");
 function installWebsiteBridge(a, e) {
-  let r = new URL(e).origin;
-  if (r !== a.location.origin || a.parent === a) throw new Error("Invalid classic website host.");
-  let t = __name((c, f) => {
-    a.parent.postMessage({ call: c, target: f }, r);
+  let origin = new URL(e).origin;
+  if (origin !== a.location.origin || a.parent === a) throw new Error("Invalid classic website host.");
+  let t = __name((call, target) => {
+    a.parent.postMessage({ call, target }, origin);
   }, "send");
   let i = Reflect.get(a, "FlashExternalInterface") ?? { available: true };
   Reflect.set(a, "FlashExternalInterface", i);
@@ -96,13 +96,13 @@ function installWebsiteBridge(a, e) {
   i.logout = () => t("logout");
   i.openPage = (c) => {
     if (typeof c != "string" || c.trim() === "") return;
-    let f = new URL(c, r);
-    if (!(f.protocol !== "http:" && f.protocol !== "https:")) {
-      if (f.origin !== r || /^\/api\/public\/api-docs\/?$/.test(f.pathname)) {
-        a.open(f.href, "habboMain");
+    let url = new URL(c, origin);
+    if (!(url.protocol !== "http:" && url.protocol !== "https:")) {
+      if (url.origin !== origin || /^\/api\/public\/api-docs\/?$/.test(url.pathname)) {
+        a.open(url.href, "habboMain");
       } else {
         if (/^(?:https?:)?\/\//i.test(c.trim())) {
-          t("open-page", `${f.pathname}${f.search}${f.hash}`);
+          t("open-page", `${url.pathname}${url.search}${url.hash}`);
         } else {
           t("open-page", c);
         }
@@ -110,9 +110,9 @@ function installWebsiteBridge(a, e) {
     }
   };
   i.openHabblet = (c) => {
-    let f = getHabbletPath(c);
-    if (f !== null) {
-      t("open-page", f);
+    let habbletPath = getHabbletPath(c);
+    if (habbletPath !== null) {
+      t("open-page", habbletPath);
     }
   };
   i.openAvatars = () => t("open-page", "/settings/avatars");
@@ -167,7 +167,7 @@ function installWebsiteBridge(a, e) {
     { once: true },
   );
   a.addEventListener("message", (c) => {
-    if (c.origin !== r || c.source !== a.parent || !c.data || typeof c.data != "object") return;
+    if (c.origin !== origin || c.source !== a.parent || !c.data || typeof c.data != "object") return;
     let f = Reflect.get(c.data, "call");
     let l = Reflect.get(c.data, "target");
     if (typeof l != "string" || l.length > 4096 || s.length >= 32) return;

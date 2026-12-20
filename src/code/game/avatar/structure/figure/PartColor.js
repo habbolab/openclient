@@ -19,8 +19,8 @@ var PartColor = class {
     this._index = getXmlIntAttribute(e, "index");
     this._clubLevel = getXmlIntAttribute(e, "club");
     this._isSelectable = getXmlIntAttribute(e, "selectable") !== 0;
-    let t = getXmlText(e, "0");
-    this._rgb = Number.parseInt(t, 16) >>> 0;
+    let xmlText = getXmlText(e, "0");
+    this._rgb = Number.parseInt(xmlText, 16) >>> 0;
     this._r_ = (this._rgb >> 16) & 255;
     this._g_ = (this._rgb >> 8) & 255;
     this._b = this._rgb & 255;

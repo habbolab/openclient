@@ -15,12 +15,12 @@ var JukeboxSongDisksMessageParser = class {
     this._maxLength = 0;
     return true;
   }
-  parse(e) {
-    this._maxLength = e.readInteger();
-    let t = e.readInteger();
-    for (let r = 0; r < t; r++) {
-      let a = e.readInteger();
-      let s = e.readInteger();
+  parse(wrapper) {
+    this._maxLength = wrapper.readInteger();
+    let count = wrapper.readInteger();
+    for (let i = 0; i < count; i++) {
+      let a = wrapper.readInteger();
+      let s = wrapper.readInteger();
       this._songDisks.add(a, s);
     }
     return true;

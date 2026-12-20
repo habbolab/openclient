@@ -1,6 +1,6 @@
 var GuildMembershipsController = class {
-  constructor(e) {
-    this._catalog = e;
+  constructor(catalog) {
+    this._catalog = catalog;
   }
   static {
     __name(this, "GuildMembershipsController");
@@ -13,23 +13,23 @@ var GuildMembershipsController = class {
   get catalog() {
     return this._catalog;
   }
-  registerGuildSelectorWidget(e) {
-    this._guildSelectorWidget = e;
+  registerGuildSelectorWidget(guildSelectorWidget) {
+    this._guildSelectorWidget = guildSelectorWidget;
     this._catalog?.connection?.send(new GetGuildMembershipsMessageComposer());
   }
-  unregisterGuildSelectorWidget(e) {
-    if (this._guildSelectorWidget === e) {
+  unregisterGuildSelectorWidget(guildSelectorCatalogWidget) {
+    if (this._guildSelectorWidget === guildSelectorCatalogWidget) {
       this._guildSelectorWidget = null;
     }
   }
-  onGuildMembershipsMessageEvent(e) {
-    let t = e.guilds.slice(0, e.guilds.length);
+  onGuildMembershipsMessageEvent(guildMembershipsMessageEvent) {
+    let t = guildMembershipsMessageEvent.guilds.slice(0, guildMembershipsMessageEvent.guilds.length);
     if (this._guildSelectorWidget != null && !this._guildSelectorWidget.disposed) {
       this._guildSelectorWidget.populateAndSelectFavorite(t);
       this._guildSelectorWidget.selectFirstOffer();
     }
   }
-  onGuildVisualSettingsChanged(e) {
+  onGuildVisualSettingsChanged(event) {
     if (this._guildSelectorWidget != null) {
       this._catalog?.connection?.send(new GetGuildMembershipsMessageComposer());
     }

@@ -8,10 +8,10 @@ var AlertView = class AlertView {
   _xmlFileName;
   _title;
   _disposed = false;
-  constructor(e, t, r = null) {
-    this._friendList = e;
-    this._xmlFileName = t;
-    this._title = r;
+  constructor(friendList, xmlFileName, title = null) {
+    this._friendList = friendList;
+    this._xmlFileName = xmlFileName;
+    this._title = title;
   }
   show() {
     let e = AlertView._alertsByXmlFileName.get(this._xmlFileName);
@@ -20,12 +20,12 @@ var AlertView = class AlertView {
     if (this._title != null) {
       this._alertWindow.caption = this._title;
     }
-    let t = this._alertWindow.content;
-    let r = this._friendList?.view?.mainWindow ?? null;
-    if (t != null) {
-      this.setupContent(t);
+    let content = this._alertWindow.content;
+    let mainWindow = this._friendList?.view?.mainWindow ?? null;
+    if (content != null) {
+      this.setupContent(content);
     }
-    let a = Util.getLocationRelativeTo(r, this._alertWindow.width, this._alertWindow.height);
+    let a = Util.getLocationRelativeTo(mainWindow, this._alertWindow.width, this._alertWindow.height);
     this._alertWindow.x = a.x;
     this._alertWindow.y = a.y;
     AlertView._alertsByXmlFileName.set(this._xmlFileName, this._alertWindow);
@@ -41,19 +41,19 @@ var AlertView = class AlertView {
     }
   }
   setupContent(e) {}
-  onClose(e, t) {
-    if (e.type === WindowMouseEvent.CLICK) {
+  onClose(windowEvent, windowModel) {
+    if (windowEvent.type === WindowMouseEvent.CLICK) {
       this.dispose();
     }
   }
   getAlert() {
-    let e = this._friendList?.getXmlWindow(this._xmlFileName);
-    if (e == null) throw new Error(`Missing alert xml window: ${this._xmlFileName}`);
-    let t = e.findChildByTag("close");
-    if (t != null) {
-      t.procedure = this.onClose.bind(this);
+    let xmlWindow = this._friendList?.getXmlWindow(this._xmlFileName);
+    if (xmlWindow == null) throw new Error(`Missing alert xml window: ${this._xmlFileName}`);
+    let childByTag = xmlWindow.findChildByTag("close");
+    if (childByTag != null) {
+      childByTag.procedure = this.onClose.bind(this);
     }
-    return e;
+    return xmlWindow;
   }
   get disposed() {
     return this._disposed;

@@ -9,8 +9,8 @@ var Game2GameStatusMessageParser = class {
   flush() {
     return false;
   }
-  parse(e) {
-    this._status = new GameStatusData(e);
+  parse(wrapper) {
+    this._status = new GameStatusData(wrapper);
     return true;
   }
 };

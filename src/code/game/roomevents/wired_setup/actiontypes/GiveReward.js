@@ -23,13 +23,13 @@ var GiveReward = class GiveReward extends DefaultActionType {
   }
   validate() {
     let e = 0;
-    let t = this._uniquePrizeCheckbox.get(0).selected;
-    for (let r = 0; r < this._rewardList.displayedRewards; r += 1) {
-      let a = this._rewardList.getRow(r);
-      let s = this.validateReward(a, t);
+    let selected = this._uniquePrizeCheckbox.get(0).selected;
+    for (let i = 0; i < this._rewardList.displayedRewards; i += 1) {
+      let row = this._rewardList.getRow(i);
+      let s = this.validateReward(row, selected);
       if (s != null) return s;
-      if (!t && a.probabilityText !== "") {
-        e += Number.parseInt(a.probabilityText, 10);
+      if (!selected && row.probabilityText !== "") {
+        e += Number.parseInt(row.probabilityText, 10);
       }
     }
     return e > 100 ? `The sum of probabilities cannot exceed 100. You now have ${e}.` : null;
@@ -45,71 +45,77 @@ var GiveReward = class GiveReward extends DefaultActionType {
   }
   readStringParamFromForm() {
     let e = "";
-    for (let t = 0; t < this._rewardList.displayedRewards; t += 1) {
-      let r = this.getRewardData(this._rewardList.getRow(t));
-      if (r != null) {
-        e += (e === "" ? "" : ";") + r;
+    for (let i = 0; i < this._rewardList.displayedRewards; i += 1) {
+      let rewardData = this.getRewardData(this._rewardList.getRow(i));
+      if (rewardData != null) {
+        e += (e === "" ? "" : ";") + rewardData;
       }
     }
     return e;
   }
-  buildInputs(e, t, r) {
-    this._prizeLimitInput = e.createNumberInput(new NumberInputParam(1, 1, 1e3, 60));
-    let a = new CheckboxOptionParam(
+  buildInputs(presetManager, wiredStyle, wiredUIBuilder) {
+    this._prizeLimitInput = presetManager.createNumberInput(new NumberInputParam(1, 1, 1e3, 60));
+    let checkboxOptionParam = new CheckboxOptionParam(
       this.roomEvents.localization.getLocalizationWithParams("wiredfurni.params.prizelimit", "", "amount", ""),
       0,
     );
-    a.extra1 = this._prizeLimitInput;
-    this._prizeLimitCheckbox = e.createCheckboxGroup([a], this.onPrizeLimitToggle);
+    checkboxOptionParam.extra1 = this._prizeLimitInput;
+    this._prizeLimitCheckbox = presetManager.createCheckboxGroup([checkboxOptionParam], this.onPrizeLimitToggle);
     this._prizeLimitOption = this._prizeLimitCheckbox.get(0);
-    let s = new TextParam(TextParam.MODE_MULTILINE, false);
-    s.textColor = 13369344;
-    this._prizeLimitWarningText = e.createText(
+    let textParam = new TextParam(TextParam.MODE_MULTILINE, false);
+    textParam.textColor = 13369344;
+    this._prizeLimitWarningText = presetManager.createText(
       "Reward limit not set. Make sure rewards are badges or non-tradeable items.",
-      s,
+      textParam,
     );
     this._prizeLimitWarningHeight = this._prizeLimitWarningText.window.height;
-    let o = e.createSimpleListView(true, [this._prizeLimitCheckbox, this._prizeLimitWarningText]);
-    let d = e.createSection("Reward limit", o);
+    let simpleListView = presetManager.createSimpleListView(true, [
+      this._prizeLimitCheckbox,
+      this._prizeLimitWarningText,
+    ]);
+    let section = presetManager.createSection("Reward limit", simpleListView);
     let c = [
       new RadioButtonParam(0, "Once"),
       new RadioButtonParam(1, "1 / n Days"),
       new RadioButtonParam(2, "1 / n Hours"),
       new RadioButtonParam(3, "1 / n Mins"),
     ];
-    this._rewardIntervalGroup = e.createRadioGroup(c, this.onRewardIntervalChange, 2);
-    this._rewardIntervalInput = e.createNamedTextInput(new TextInputParam("1", 4, null, 60, "0-9"), "n =");
-    let f = e.createSimpleListView(true, [this._rewardIntervalGroup, this._rewardIntervalInput]);
-    let l = e.createSection("How often can a user be rewarded", f);
-    let b = new CheckboxOptionParam("Unique Rewards?", 0);
-    let _ = e.createText(
+    this._rewardIntervalGroup = presetManager.createRadioGroup(c, this.onRewardIntervalChange, 2);
+    this._rewardIntervalInput = presetManager.createNamedTextInput(new TextInputParam("1", 4, null, 60, "0-9"), "n =");
+    let simpleListView2 = presetManager.createSimpleListView(true, [
+      this._rewardIntervalGroup,
+      this._rewardIntervalInput,
+    ]);
+    let section2 = presetManager.createSection("How often can a user be rewarded", simpleListView2);
+    let checkboxOptionParam2 = new CheckboxOptionParam("Unique Rewards?", 0);
+    let text = presetManager.createText(
       "If checked each reward will be given once to each user. Probabilities are not in use.",
       new TextParam(TextParam.MODE_MULTILINE, false),
     );
-    b.extra2 = _;
-    this._uniquePrizeCheckbox = e.createCheckboxGroup([b], this.onUniquePrizeToggle);
-    let u = e.createSection("Unique Rewards", this._uniquePrizeCheckbox);
-    this._rewardList = e.createRewardList(GiveReward.MAX_REWARDS, this._displayedRewards);
-    this._addRewardButton = e.createTextualButtonPreset("Add reward", this.onAddReward);
-    let p = new SectionParam();
-    p.addHeaderOption(this._addRewardButton);
-    let m = e.createSection("Rewards", this._rewardList, p);
-    r.addElements(d, l, u, m);
+    checkboxOptionParam2.extra2 = text;
+    this._uniquePrizeCheckbox = presetManager.createCheckboxGroup([checkboxOptionParam2], this.onUniquePrizeToggle);
+    let section3 = presetManager.createSection("Unique Rewards", this._uniquePrizeCheckbox);
+    this._rewardList = presetManager.createRewardList(GiveReward.MAX_REWARDS, this._displayedRewards);
+    this._addRewardButton = presetManager.createTextualButtonPreset("Add reward", this.onAddReward);
+    let sectionParam = new SectionParam();
+    sectionParam.addHeaderOption(this._addRewardButton);
+    let m = presetManager.createSection("Rewards", this._rewardList, sectionParam);
+    wiredUIBuilder.addElements(section, section2, section3, m);
     this.updatePrizeLimitState();
     this.onRewardIntervalChange(this._rewardIntervalGroup.selected);
   }
-  onEditStart(e) {
-    this._rewardIntervalGroup.selected = e.intParams[0] ?? 0;
-    if (this._rewardIntervalGroup.selected > 0 && e.intParams.length === 4) {
-      this._rewardIntervalInput.text = String(e.intParams[3]);
+  onEditStart(triggerable) {
+    this._rewardIntervalGroup.selected = triggerable.intParams[0] ?? 0;
+    if (this._rewardIntervalGroup.selected > 0 && triggerable.intParams.length === 4) {
+      this._rewardIntervalInput.text = String(triggerable.intParams[3]);
     } else {
       this._rewardIntervalInput.text = "1";
     }
     this.onRewardIntervalChange(this._rewardIntervalGroup.selected);
-    let t = e.intParams[1] === 1;
+    let t = triggerable.intParams[1] === 1;
     this._uniquePrizeCheckbox.get(0).selected = t;
     this.setProbabilityVisibility(!t);
-    let r = e.intParams[2] ?? 0;
+    let r = triggerable.intParams[2] ?? 0;
     if (r > 0) {
       this._prizeLimitInput.value = r;
       this._prizeLimitCheckbox.get(0).selected = true;
@@ -118,14 +124,14 @@ var GiveReward = class GiveReward extends DefaultActionType {
     }
     this.updatePrizeLimitState();
     this._displayedRewards = GiveReward.DEFAULT_REWARDS;
-    let a = e.stringParam === "" ? [] : e.stringParam.split(";");
-    for (let s = 0; s < GiveReward.MAX_REWARDS; s += 1) {
-      let o = this._rewardList.getRow(s);
-      if (a[s]) {
-        this.setRewardData(o, a[s]);
-        this._displayedRewards = Math.max(this._displayedRewards, s + 1);
+    let a = triggerable.stringParam === "" ? [] : triggerable.stringParam.split(";");
+    for (let i = 0; i < GiveReward.MAX_REWARDS; i += 1) {
+      let row = this._rewardList.getRow(i);
+      if (a[i]) {
+        this.setRewardData(row, a[i]);
+        this._displayedRewards = Math.max(this._displayedRewards, i + 1);
       } else {
-        o.clear();
+        row.clear();
       }
     }
     this._rewardList.setDisplayedRewards(this._displayedRewards);
@@ -136,9 +142,9 @@ var GiveReward = class GiveReward extends DefaultActionType {
     }
   }, "onPrizeLimitToggle");
   updatePrizeLimitState() {
-    let e = this._prizeLimitCheckbox.get(0).selected;
-    this._prizeLimitWarningText.visible = !e;
-    this._prizeLimitWarningText.window.height = e ? 0 : this._prizeLimitWarningHeight;
+    let selected = this._prizeLimitCheckbox.get(0).selected;
+    this._prizeLimitWarningText.visible = !selected;
+    this._prizeLimitWarningText.window.height = selected ? 0 : this._prizeLimitWarningHeight;
   }
   onUniquePrizeToggle = __name((e, t) => {
     if (e === 0) {
@@ -155,41 +161,41 @@ var GiveReward = class GiveReward extends DefaultActionType {
   onRewardIntervalChange = __name((e) => {
     this._rewardIntervalInput.disabled = e === 0;
   }, "onRewardIntervalChange");
-  validateReward(e, t) {
-    let r = e.code;
-    let a = e.probabilityText;
-    if (r === "" && a === "") return null;
-    if (r.indexOf(",") > 0) return "Product/badge codes must not contain ',' characters.";
-    if (r.indexOf(";") > 0) return "Product/badge codes must not contain ';' characters.";
+  validateReward(rewardRowPreset, t) {
+    let code = rewardRowPreset.code;
+    let probabilityText = rewardRowPreset.probabilityText;
+    if (code === "" && probabilityText === "") return null;
+    if (code.indexOf(",") > 0) return "Product/badge codes must not contain ',' characters.";
+    if (code.indexOf(";") > 0) return "Product/badge codes must not contain ';' characters.";
     let s = 100;
-    if (r.length > s) return `Product/badge codes cannot contain more than ${s} characters.`;
-    if (r === "")
+    if (code.length > s) return `Product/badge codes cannot contain more than ${s} characters.`;
+    if (code === "")
       return "Remember to define product/badge codes for all rewards (fill all fields or leave all fields empty).";
     if (!t) {
-      if (a === "")
+      if (probabilityText === "")
         return "Remember to define probabilities for all rewards (fill all fields or leave all fields empty).";
-      if (Number.isNaN(Number(a))) return "Make sure are probabilities are numbers.";
-      let o = Number.parseInt(a, 10);
+      if (Number.isNaN(Number(probabilityText))) return "Make sure are probabilities are numbers.";
+      let o = Number.parseInt(probabilityText, 10);
       if (o < 1 || o > 100) return "Make sure all probabilities are numbers between 1 and 100.";
     }
     return null;
   }
-  getRewardData(e) {
-    let t = e.code;
-    let r = e.probabilityText;
-    let a = e.isBadge;
+  getRewardData(rewardRowPreset) {
+    let t = rewardRowPreset.code;
+    let probabilityText = rewardRowPreset.probabilityText;
+    let isBadge = rewardRowPreset.isBadge;
     t = this.replaceAll(t, ";", "");
     t = this.replaceAll(t, ",", "");
     if (t === "") return null;
-    let s = Number(r);
+    let s = Number(probabilityText);
     let o = Number.isNaN(s) ? 0 : s | 0;
-    return `${a ? "0" : "1"},${t},${o}`;
+    return `${isBadge ? "0" : "1"},${t},${o}`;
   }
-  setRewardData(e, t) {
+  setRewardData(rewardRowPreset, t) {
     let r = t == null ? [] : t.split(",");
-    e.code = r[1] ?? "";
-    e.probabilityText = r[2] ?? "";
-    e.isBadge = r[0] === "0";
+    rewardRowPreset.code = r[1] ?? "";
+    rewardRowPreset.probabilityText = r[2] ?? "";
+    rewardRowPreset.isBadge = r[0] === "0";
   }
   replaceAll(e, t, r) {
     let a = 100;

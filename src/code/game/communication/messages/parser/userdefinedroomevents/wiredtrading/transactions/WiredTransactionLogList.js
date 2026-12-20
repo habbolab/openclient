@@ -11,15 +11,15 @@ var WiredTransactionLogList = class {
   _logListType;
   _logs;
   _totalLogs;
-  constructor(e) {
-    this._logListType = e.readInteger();
-    this._logListId = e.readLong();
-    this._totalLogs = e.readInteger();
-    this._currentPage = e.readInteger();
-    this._amount = e.readInteger();
+  constructor(wrapper) {
+    this._logListType = wrapper.readInteger();
+    this._logListId = wrapper.readLong();
+    this._totalLogs = wrapper.readInteger();
+    this._currentPage = wrapper.readInteger();
+    this._amount = wrapper.readInteger();
     this._logs = [];
-    let t = e.readInteger();
-    for (let r = 0; r < t; r++) this._logs.push(new WiredTransactionInfo(e));
+    let count = wrapper.readInteger();
+    for (let i = 0; i < count; i++) this._logs.push(new WiredTransactionInfo(wrapper));
   }
   get logListType() {
     return this._logListType;

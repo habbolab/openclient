@@ -1,8 +1,8 @@
 var FurnitureAnimationLayerData = class {
-  constructor(e, t, r) {
-    this._loopCount = e;
-    this._frameRepeat = t;
-    this._isRandom = r;
+  constructor(loopCount, frameRepeat, isRandom) {
+    this._loopCount = loopCount;
+    this._frameRepeat = frameRepeat;
+    this._isRandom = isRandom;
   }
   static {
     __name(this, "AnimationLayerData");
@@ -20,9 +20,9 @@ var FurnitureAnimationLayerData = class {
     this._frameSequences = [];
   }
   addFrameSequence(e, t) {
-    let r = new AnimationFrameSequenceData(e < 1 ? 1 : e, t);
-    this._frameSequences.push(r);
-    return r;
+    let animationFrameSequenceData = new AnimationFrameSequenceData(e < 1 ? 1 : e, t);
+    this._frameSequences.push(animationFrameSequenceData);
+    return animationFrameSequenceData;
   }
   calculateLength() {
     this._frameCount = 0;
@@ -65,20 +65,20 @@ var FurnitureAnimationLayerData = class {
   }
   getFrameFromSpecificSequence(e, t, r, a, s) {
     if (t == null) return null;
-    let o = t.getFrameIndex(a);
-    let d = t.getFrame(o);
-    if (d == null) return null;
-    let c = d.getX(e);
-    let f = d.getY(e);
-    if (d.randomX !== 0) {
-      c += Math.trunc(d.randomX * Math.random());
+    let frameIndex = t.getFrameIndex(a);
+    let frame = t.getFrame(frameIndex);
+    if (frame == null) return null;
+    let c = frame.getX(e);
+    let f = frame.getY(e);
+    if (frame.randomX !== 0) {
+      c += Math.trunc(frame.randomX * Math.random());
     }
-    if (d.randomY !== 0) {
-      f += Math.trunc(d.randomY * Math.random());
+    if (frame.randomY !== 0) {
+      f += Math.trunc(frame.randomY * Math.random());
     }
-    let l = d.repeats;
+    let l = frame.repeats;
     if (l > 1) {
-      l = t.getRepeats(o);
+      l = t.getRepeats(frameIndex);
     }
     let b = this._frameRepeat * l;
     if (s) {
@@ -88,6 +88,6 @@ var FurnitureAnimationLayerData = class {
     if (!this._isRandom && !t.isRandom && r === this._frameSequences.length - 1 && a === t.frameCount - 1) {
       _ = true;
     }
-    return FurnitureAnimationFrame.allocate(d.id, c, f, l, b, _, r, a);
+    return FurnitureAnimationFrame.allocate(frame.id, c, f, l, b, _, r, a);
   }
 };

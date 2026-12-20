@@ -20,17 +20,17 @@ var PlayListMessageParser = class {
     this._r5c6ee8ddb52235 = [];
     return true;
   }
-  parse(e) {
-    this._playList = e.readInteger();
-    let t = e.readInteger();
-    for (let r = 0; r < t; r++) {
-      let a = e.readInteger();
-      let s = e.readInteger();
-      let o = e.readString();
-      let d = e.readString();
+  parse(wrapper) {
+    this._playList = wrapper.readInteger();
+    let count = wrapper.readInteger();
+    for (let i = 0; i < count; i++) {
+      let a = wrapper.readInteger();
+      let s = wrapper.readInteger();
+      let o = wrapper.readString();
+      let d = wrapper.readString();
       this._r5c6ee8ddb52235.push(new PlayListEntry(a, s, o, d));
     }
-    this._furniId = e.bytesAvailable >= 4 ? e.readInteger() : -1;
+    this._furniId = wrapper.bytesAvailable >= 4 ? wrapper.readInteger() : -1;
     return true;
   }
 };

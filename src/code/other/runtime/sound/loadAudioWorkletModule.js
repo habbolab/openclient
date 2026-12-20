@@ -6,8 +6,8 @@ function loadAudioWorkletModule(i, e, t) {
   }
   let a = r.get(e);
   if (a != null) return a;
-  let s = URL.createObjectURL(new Blob([t], { type: "application/javascript" }));
-  let o = i.audioWorklet.addModule(s).finally(() => URL.revokeObjectURL(s));
+  let objectURL = URL.createObjectURL(new Blob([t], { type: "application/javascript" }));
+  let o = i.audioWorklet.addModule(objectURL).finally(() => URL.revokeObjectURL(objectURL));
   r.set(e, o);
   o.catch(() => r.delete(e));
   return o;

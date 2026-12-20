@@ -7,8 +7,8 @@ var ClassUtils = class {
   }
   static getParserAs(e, t) {
     if (e == null || typeof e != "object") return null;
-    let r = e.getParser;
-    return typeof r != "function" ? null : this.asType(r.call(e), t);
+    let getParser = e.getParser;
+    return typeof getParser != "function" ? null : this.asType(getParser.call(e), t);
   }
   static implementsInterface(e, t) {
     let r = typeof e == "function" ? e.prototype : void 0;

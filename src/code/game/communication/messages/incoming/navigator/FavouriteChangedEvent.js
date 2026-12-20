@@ -2,8 +2,8 @@ var FavouriteChangedEvent = class extends CoreMessageEvent {
   static {
     __name(this, "FavouriteChangedEvent");
   }
-  constructor(e) {
-    super(e, FavouriteChangedMessageParser);
+  constructor(callback) {
+    super(callback, FavouriteChangedMessageParser);
   }
   getParser() {
     return this._parser;

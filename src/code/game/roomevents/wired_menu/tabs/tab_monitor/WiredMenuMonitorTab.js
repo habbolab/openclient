@@ -23,11 +23,11 @@ var WiredMenuMonitorTab = class WiredMenuMonitorTab extends WiredMenuDefaultTab 
   _lastClearLogsTime = 0;
   _errorData = null;
   _roomStats = null;
-  constructor(e, t) {
-    super(e, t);
+  constructor(wiredMenuController, t) {
+    super(wiredMenuController, t);
     this.createLogTable();
-    this.addMessageEvent(new WiredRoomStatsEvent((r) => this.onRoomStatsEvent(r)));
-    this.addMessageEvent(new WiredErrorLogsEvent((r) => this.onErrorLogsEvent(r)));
+    this.addMessageEvent(new WiredRoomStatsEvent((event) => this.onRoomStatsEvent(event)));
+    this.addMessageEvent(new WiredErrorLogsEvent((event) => this.onErrorLogsEvent(event)));
     this.clearButton.addEventListener(WindowMouseEvent.CLICK, this.onClearButtonClicked);
     this.logOverviewButton.addEventListener(WindowMouseEvent.CLICK, this.onLogOverviewButtonClicked);
     this.monitorImage2.addEventListener(WindowMouseEvent.CLICK, this.onClickMonitor);
@@ -43,16 +43,16 @@ var WiredMenuMonitorTab = class WiredMenuMonitorTab extends WiredMenuDefaultTab 
   }
   update(e) {
     if (!this.isViewing) return;
-    let t = getTimer();
-    if (this._lastDataRequestTime < t - WiredMenuMonitorTab.POLL_MONITOR_MS) {
+    let timer = getTimer();
+    if (this._lastDataRequestTime < timer - WiredMenuMonitorTab.POLL_MONITOR_MS) {
       this.requestData();
     }
   }
-  onErrorLinkClicked(e) {
+  onErrorLinkClicked(wiredErrorData) {
     if (this._errorInfoView == null) {
       this._errorInfoView = new WiredErrorInfoView(this.controller);
     }
-    this._errorInfoView.initialize(e);
+    this._errorInfoView.initialize(wiredErrorData);
     this._errorInfoView.show();
   }
   dispose() {
@@ -93,8 +93,8 @@ var WiredMenuMonitorTab = class WiredMenuMonitorTab extends WiredMenuDefaultTab 
     this.controller.send(new WiredGetRoomStatsMessageComposer());
     this.controller.send(new WiredGetErrorLogsMessageComposer());
   }
-  onRoomStatsEvent(e) {
-    this._roomStats = e.getParser().roomStats;
+  onRoomStatsEvent(wiredRoomStatsEvent) {
+    this._roomStats = wiredRoomStatsEvent.getParser().roomStats;
     if (this.isLoading) {
       this.updateLoadingState();
     } else {
@@ -102,8 +102,8 @@ var WiredMenuMonitorTab = class WiredMenuMonitorTab extends WiredMenuDefaultTab 
       this.updateImageUI();
     }
   }
-  onErrorLogsEvent(e) {
-    this._errorData = e.getParser().errors;
+  onErrorLogsEvent(wiredErrorLogsEvent) {
+    this._errorData = wiredErrorLogsEvent.getParser().errors;
     if (this.isLoading) {
       this.updateLoadingState();
     } else {
@@ -201,9 +201,9 @@ var WiredMenuMonitorTab = class WiredMenuMonitorTab extends WiredMenuDefaultTab 
     this._logTableView.setObjects(e);
   }
   updateImageUI() {
-    let e = this.isFrankPanicking;
-    this.monitorImage1.visible = !e;
-    this.monitorImage2.visible = e;
+    let isFrankPanicking = this.isFrankPanicking;
+    this.monitorImage1.visible = !isFrankPanicking;
+    this.monitorImage2.visible = isFrankPanicking;
   }
   updateButtonsUI = __name(() => {
     RoomEventsUtil.disableSection(this.logOverviewButton, !this.controller.hasReadPermission);

@@ -14,11 +14,11 @@ var HabboWebTools = class HabboWebTools {
   static WINDOW_SELF = "_self";
   static _isSpaWeb = false;
   static _baseUrl = "";
-  static set isSpaWeb(e) {
-    this._isSpaWeb = e;
+  static set isSpaWeb(isSpaWeb) {
+    this._isSpaWeb = isSpaWeb;
   }
-  static set baseUrl(e) {
-    this._baseUrl = e;
+  static set baseUrl(baseUrl) {
+    this._baseUrl = baseUrl;
   }
   static get baseUrl() {
     return this._baseUrl;
@@ -39,8 +39,8 @@ var HabboWebTools = class HabboWebTools {
       return;
     }
     try {
-      let a = this.getUserAgent();
-      if (a.includes("firefox") || a.includes("msie")) {
+      let userAgent = this.getUserAgent();
+      if (userAgent.includes("firefox") || userAgent.includes("msie")) {
         this.openWindow(r, t);
       } else {
         this.navigateToURL(r, t);
@@ -239,8 +239,8 @@ var HabboWebTools = class HabboWebTools {
     } catch {}
   }
   static isExternalInterfaceAvailable() {
-    let e = this.getExternalFunction("FlashExternalInterface.available");
-    return e == null ? this.getExternalFunction("FlashExternalInterface") != null : !!e;
+    let externalFunction = this.getExternalFunction("FlashExternalInterface.available");
+    return externalFunction == null ? this.getExternalFunction("FlashExternalInterface") != null : !!externalFunction;
   }
   static getUserAgent() {
     return typeof navigator < "u" ? navigator.userAgent.toLowerCase() : "";
@@ -255,12 +255,12 @@ var HabboWebTools = class HabboWebTools {
     navigateToURL(new URLRequest(e), t);
   }
   static escapeUrl(e) {
-    let t = globalThis.escape;
-    return t != null ? t(e) : encodeURIComponent(e);
+    let escape = globalThis.escape;
+    return escape != null ? escape(e) : encodeURIComponent(e);
   }
   static callExternalInterface(e, ...t) {
-    let r = this.getExternalCallable(e);
-    if (r != null) return r(...t);
+    let externalCallable = this.getExternalCallable(e);
+    if (externalCallable != null) return externalCallable(...t);
   }
   static getExternalFunction(e) {
     let t = globalThis;
@@ -271,7 +271,7 @@ var HabboWebTools = class HabboWebTools {
     return t;
   }
   static getExternalCallable(e) {
-    let t = this.getExternalFunction(e);
-    return typeof t == "function" ? t : null;
+    let externalFunction = this.getExternalFunction(e);
+    return typeof externalFunction == "function" ? externalFunction : null;
   }
 };

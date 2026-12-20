@@ -2,8 +2,8 @@ var AvatarEffectSelectedMessageEvent = class extends CoreMessageEvent {
   static {
     __name(this, "AvatarEffectSelectedMessageEvent");
   }
-  constructor(e) {
-    super(e, AvatarEffectSelectedMessageParser);
+  constructor(callback) {
+    super(callback, AvatarEffectSelectedMessageParser);
   }
   getParser() {
     return this._parser;

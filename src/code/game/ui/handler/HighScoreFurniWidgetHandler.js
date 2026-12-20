@@ -15,12 +15,12 @@ var HighScoreFurniWidgetHandler = class {
   get container() {
     return this._container;
   }
-  set widget(e) {
-    this._widget = e;
+  set widget(widget) {
+    this._widget = widget;
   }
-  set container(e) {
+  set container(container) {
     this._container?.removeUpdateListener(this);
-    this._container = e;
+    this._container = container;
     this._container?.addUpdateListener(this);
   }
   dispose() {
@@ -36,25 +36,25 @@ var HighScoreFurniWidgetHandler = class {
       RoomEngineToWidgetEvent.REQUEST_HIDE_HIGH_SCORE_DISPLAY,
     ];
   }
-  processEvent(e) {
-    if (!(this.disposed || e == null))
-      switch (e.type) {
+  processEvent(event) {
+    if (!(this.disposed || event == null))
+      switch (event.type) {
         case RoomEngineToWidgetEvent.REQUEST_HIGH_SCORE_DISPLAY: {
-          let t = e;
-          let r = this._container?.roomEngine?.getRoomObject(t.roomId, t.objectId, t.category);
-          if (r != null) {
-            let a = r.getModel();
-            if (a != null) {
-              let s = new HighScoreStuffData();
-              s.initializeFromRoomObjectModel(a);
-              this._widget?.open(t.objectId, t.roomId, s);
+          let t = event;
+          let roomObject = this._container?.roomEngine?.getRoomObject(t.roomId, t.objectId, t.category);
+          if (roomObject != null) {
+            let model = roomObject.getModel();
+            if (model != null) {
+              let highScoreStuffData = new HighScoreStuffData();
+              highScoreStuffData.initializeFromRoomObjectModel(model);
+              this._widget?.open(t.objectId, t.roomId, highScoreStuffData);
             }
             this._lastOpenRequestEvent = t;
           }
           break;
         }
         case RoomEngineToWidgetEvent.REQUEST_HIDE_HIGH_SCORE_DISPLAY: {
-          let t = e;
+          let t = event;
           if (t.roomId === this._widget?.roomId && t.objectId === this._widget?.roomObjId) {
             this._widget.close();
           }
@@ -65,7 +65,7 @@ var HighScoreFurniWidgetHandler = class {
   getWidgetMessages() {
     return [];
   }
-  processWidgetMessage(e) {
+  processWidgetMessage(roomWidgetMessage) {
     return null;
   }
   update() {
@@ -77,13 +77,13 @@ var HighScoreFurniWidgetHandler = class {
       this._widget.roomObjId !== this._lastOpenRequestEvent.objectId
     )
       return;
-    let e = this._container?.roomEngine?.getRoomObjectScreenLocation(
+    let roomObjectScreenLocation = this._container?.roomEngine?.getRoomObjectScreenLocation(
       this._lastOpenRequestEvent.roomId,
       this._lastOpenRequestEvent.objectId,
       this._lastOpenRequestEvent.category,
     );
-    if (e != null) {
-      this._widget.setRelativePositionToRoomObjectAt(e.x, e.y);
+    if (roomObjectScreenLocation != null) {
+      this._widget.setRelativePositionToRoomObjectAt(roomObjectScreenLocation.x, roomObjectScreenLocation.y);
     }
   }
 };

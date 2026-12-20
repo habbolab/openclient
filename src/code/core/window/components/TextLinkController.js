@@ -8,7 +8,7 @@ var TextLinkController = class extends TextController {
   _interactiveCursorDisabled = false;
   _mouseCursorByState = null;
   constructWindow(e, t, r, a, s, o, d, c, f = null, l = null, b = 0, _ = "") {
-    let u = s.getWindowFactory().getThemeManager();
+    let themeManager = s.getWindowFactory().getThemeManager();
     super.constructWindow(
       e,
       t,
@@ -23,17 +23,19 @@ var TextLinkController = class extends TextController {
       b,
       _,
     );
-    this._toolTipDelay = Number(u.getPropertyDefaults(r).get(PropertyKeys.TOOL_TIP_DELAY).value);
-    this._toolTipCaption = String(u.getPropertyDefaults(r).get(PropertyKeys.TOOL_TIP_CAPTION).value);
-    this._toolTipIsDynamic = !!u.getPropertyDefaults(r).get(PropertyKeys.TOOL_TIP_IS_DYNAMIC).value;
-    this._interactiveCursorDisabled = !!u.getPropertyDefaults(r).get(PropertyKeys.INTERACTIVE_CURSOR_DISABLED).value;
+    this._toolTipDelay = Number(themeManager.getPropertyDefaults(r).get(PropertyKeys.TOOL_TIP_DELAY).value);
+    this._toolTipCaption = String(themeManager.getPropertyDefaults(r).get(PropertyKeys.TOOL_TIP_CAPTION).value);
+    this._toolTipIsDynamic = !!themeManager.getPropertyDefaults(r).get(PropertyKeys.TOOL_TIP_IS_DYNAMIC).value;
+    this._interactiveCursorDisabled = !!themeManager
+      .getPropertyDefaults(r)
+      .get(PropertyKeys.INTERACTIVE_CURSOR_DISABLED).value;
     this.immediateClickMode = true;
     this.mouseThreshold = 0;
   }
-  update(e, t) {
-    let r = super.update(e, t);
-    if (e === this) {
-      InteractiveController.processInteractiveWindowEvents(this, t);
+  update(windowController, windowEvent) {
+    let r = super.update(windowController, windowEvent);
+    if (windowController === this) {
+      InteractiveController.processInteractiveWindowEvents(this, windowEvent);
     }
     return r;
   }
@@ -50,20 +52,20 @@ var TextLinkController = class extends TextController {
   get toolTipDelay() {
     return this._toolTipDelay ?? 0;
   }
-  set toolTipDelay(e) {
-    this._toolTipDelay = e;
+  set toolTipDelay(toolTipDelay) {
+    this._toolTipDelay = toolTipDelay;
   }
   get toolTipIsDynamic() {
     return this._toolTipIsDynamic ?? false;
   }
-  set toolTipIsDynamic(e) {
-    this._toolTipIsDynamic = e;
+  set toolTipIsDynamic(toolTipIsDynamic) {
+    this._toolTipIsDynamic = toolTipIsDynamic;
   }
   get interactiveCursorDisabled() {
     return this._interactiveCursorDisabled ?? false;
   }
-  set interactiveCursorDisabled(e) {
-    this._interactiveCursorDisabled = e;
+  set interactiveCursorDisabled(interactiveCursorDisabled) {
+    this._interactiveCursorDisabled = interactiveCursorDisabled;
   }
   setMouseCursorForState(e, t) {
     if (this._mouseCursorByState == null) {
@@ -80,7 +82,7 @@ var TextLinkController = class extends TextController {
   getMouseCursorByState(e) {
     return this._mouseCursorByState?.get(e) ?? MouseCursorType.DEFAULT;
   }
-  showToolTip(e) {
+  showToolTip(toolTipWindow) {
     throw new Error("Unimplemented method!");
   }
   hideToolTip() {

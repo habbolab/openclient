@@ -19,9 +19,9 @@ var BuyGuildWidget = class extends CatalogWidget {
     super.dispose();
   }
   onButtonClicked = __name((e) => {
-    let t = this.page?.viewer.catalog;
+    let catalog = this.page?.viewer.catalog;
     HabboTracking.getInstance()?.trackGoogle("groupPurchase", "catalogBuyClicked");
-    t?.connection?.send(new GetGuildCreationInfoMessageComposer());
-    t?.toggleCatalog(CatalogType.NORMAL);
+    catalog?.connection?.send(new GetGuildCreationInfoMessageComposer());
+    catalog?.toggleCatalog(CatalogType.NORMAL);
   }, "onButtonClicked");
 };

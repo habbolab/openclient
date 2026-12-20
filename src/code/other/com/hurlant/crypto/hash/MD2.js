@@ -30,25 +30,25 @@ var MD2 = class MD2 {
     let t = Array.from(e.toUint8Array());
     let r = 16 - (t.length % 16) || 16;
     for (; t.length % 16 !== 0;) t.push(r);
-    let a = new Uint8Array(16);
+    let uint8Array = new Uint8Array(16);
     let s = 0;
-    for (let d = 0; d < t.length; d += 16)
-      for (let c = 0; c < 16; c++) s = a[c] = (a[c] ^ MD2.S[(t[d + c] ?? 0) ^ s]) & 255;
-    for (let d of a) t.push(d);
-    let o = new Uint8Array(48);
-    for (let d = 0; d < t.length; d += 16) {
-      for (let f = 0; f < 16; f++) {
-        let l = t[d + f] ?? 0;
-        o[16 + f] = l;
-        o[32 + f] = l ^ o[f];
+    for (let i = 0; i < t.length; i += 16)
+      for (let j = 0; j < 16; j++) s = uint8Array[j] = (uint8Array[j] ^ MD2.S[(t[i + j] ?? 0) ^ s]) & 255;
+    for (let d of uint8Array) t.push(d);
+    let uint8Array2 = new Uint8Array(48);
+    for (let i = 0; i < t.length; i += 16) {
+      for (let j = 0; j < 16; j++) {
+        let l = t[i + j] ?? 0;
+        uint8Array2[16 + j] = l;
+        uint8Array2[32 + j] = l ^ uint8Array2[j];
       }
       let c = 0;
-      for (let f = 0; f < 18; f++) {
-        for (let l = 0; l < 48; l++) o[l] = c = (o[l] ^ MD2.S[c]) & 255;
-        c = (c + f) & 255;
+      for (let j = 0; j < 18; j++) {
+        for (let k = 0; k < 48; k++) uint8Array2[k] = c = (uint8Array2[k] ^ MD2.S[c]) & 255;
+        c = (c + j) & 255;
       }
     }
-    return ByteArray.fromBytesCopy(o.slice(0, 16));
+    return ByteArray.fromBytesCopy(uint8Array2.slice(0, 16));
   }
   toString() {
     return "md2";

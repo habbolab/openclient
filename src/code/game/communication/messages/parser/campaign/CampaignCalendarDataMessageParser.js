@@ -3,9 +3,9 @@ var CampaignCalendarDataMessageParser = class {
     __name(this, "CampaignCalendarDataMessageParser");
   }
   _data = null;
-  parse(e) {
+  parse(wrapper) {
     this._data = new CampaignCalendarData();
-    this._data.parse(e);
+    this._data.parse(wrapper);
     return true;
   }
   flush() {

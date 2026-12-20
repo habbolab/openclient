@@ -9,9 +9,9 @@ var FurnitureRoomBackgroundColorLogic = class extends FurnitureMultiStateLogic {
       RoomObjectHSLColorEnableEvent.ROOM_BACKGROUND_COLOR,
     ]);
   }
-  processUpdateMessage(e) {
-    super.processUpdateMessage(e);
-    let t = e instanceof RoomObjectDataUpdateMessage ? e : null;
+  processUpdateMessage(roomObjectUpdateMessage) {
+    super.processUpdateMessage(roomObjectUpdateMessage);
+    let t = roomObjectUpdateMessage instanceof RoomObjectDataUpdateMessage ? roomObjectUpdateMessage : null;
     if (t != null && t.data != null && this.object != null) {
       t.data.writeRoomObjectModel(this.object.getModelController());
       if (this.object.getModelController().getNumber(RoomObjectVariableEnum.FURNITURE_REAL_ROOM_OBJECT) === 1) {
@@ -37,40 +37,40 @@ var FurnitureRoomBackgroundColorLogic = class extends FurnitureMultiStateLogic {
     }
     super.dispose();
   }
-  mouseEvent(e, t) {
-    if (!(e == null || t == null || this.object == null)) {
-      if (e.type === FlashMouseEvent.DOUBLE_CLICK) {
+  mouseEvent(roomSpriteMouseEvent, roomGeometry) {
+    if (!(roomSpriteMouseEvent == null || roomGeometry == null || this.object == null)) {
+      if (roomSpriteMouseEvent.type === FlashMouseEvent.DOUBLE_CLICK) {
         this.eventDispatcher?.dispatchEvent?.(
           new RoomObjectWidgetRequestEvent(RoomObjectWidgetRequestEvent.BACKGROUND_COLOR, this.object),
         );
         return;
       }
-      super.mouseEvent(e, t);
+      super.mouseEvent(roomSpriteMouseEvent, roomGeometry);
     }
   }
   setupObject() {
     if (this.object == null) return;
-    let e = this.object.getModel();
-    if (e == null) return;
-    let t = new IntArrayStuffData();
-    t.initializeFromRoomObjectModel(e);
-    let r = t.getValue(0);
-    let a = t.getValue(1);
-    let s = t.getValue(2);
-    let o = t.getValue(3);
-    if (r > -1 && a > -1 && s > -1 && o > -1) {
-      let d = this.object.getModelController();
-      d.setNumber(RoomObjectVariableEnum.FURNITURE_ROOM_BACKGROUND_COLOR_HUE, a);
-      d.setNumber(RoomObjectVariableEnum.FURNITURE_ROOM_BACKGROUND_COLOR_SATURATION, s);
-      d.setNumber(RoomObjectVariableEnum.FURNITURE_ROOM_BACKGROUND_COLOR_LIGHTNESS, o);
-      this.object.setState(r, 0);
+    let model = this.object.getModel();
+    if (model == null) return;
+    let intArrayStuffData = new IntArrayStuffData();
+    intArrayStuffData.initializeFromRoomObjectModel(model);
+    let value = intArrayStuffData.getValue(0);
+    let value2 = intArrayStuffData.getValue(1);
+    let value3 = intArrayStuffData.getValue(2);
+    let o = intArrayStuffData.getValue(3);
+    if (value > -1 && value2 > -1 && value3 > -1 && o > -1) {
+      let modelController = this.object.getModelController();
+      modelController.setNumber(RoomObjectVariableEnum.FURNITURE_ROOM_BACKGROUND_COLOR_HUE, value2);
+      modelController.setNumber(RoomObjectVariableEnum.FURNITURE_ROOM_BACKGROUND_COLOR_SATURATION, value3);
+      modelController.setNumber(RoomObjectVariableEnum.FURNITURE_ROOM_BACKGROUND_COLOR_LIGHTNESS, o);
+      this.object.setState(value, 0);
       this.eventDispatcher?.dispatchEvent?.(
         new RoomObjectHSLColorEnableEvent(
           RoomObjectHSLColorEnableEvent.ROOM_BACKGROUND_COLOR,
           this.object,
-          !!r,
-          a,
-          s,
+          !!value,
+          value2,
+          value3,
           o,
         ),
       );

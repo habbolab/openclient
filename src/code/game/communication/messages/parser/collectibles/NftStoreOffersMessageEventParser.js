@@ -10,10 +10,10 @@ var NftStoreOffersMessageEventParser = class {
     this._nftStoreOffers = [];
     return true;
   }
-  parse(e) {
+  parse(wrapper) {
     this._nftStoreOffers = [];
-    let t = e.readInteger();
-    for (let r = 0; r < t; r++) this._nftStoreOffers.push(new NftStoreOffer(e));
+    let count = wrapper.readInteger();
+    for (let i = 0; i < count; i++) this._nftStoreOffers.push(new NftStoreOffer(wrapper));
     return true;
   }
 };

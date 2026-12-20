@@ -38,28 +38,31 @@ var AnimatedPaintColor = class AnimatedPaintColor {
   syncTarget(e, t) {
     let r = this.resolvePaintColor(e);
     if (r.snapTransition === true) return this.snapColorTarget(r.rgb, null, t);
-    let a = r.dynamicBandIndex ?? null;
-    if (a == null) return this.setColorTarget(r.rgb, null, t);
-    let s = this.resolveNextDynamicBandIndex(a | 0);
+    let dynamicBandIndex = r.dynamicBandIndex ?? null;
+    if (dynamicBandIndex == null) return this.setColorTarget(r.rgb, null, t);
+    let s = this.resolveNextDynamicBandIndex(dynamicBandIndex | 0);
     let o = VariableFxColorType.resolveDynamicPaintBandRgb(e.color, s);
     return this.setColorTarget(o == null ? r.rgb : o >>> 0, s, t);
   }
-  setColorTarget(e, t, r) {
+  setColorTarget(e, dynamicBandIndex, r) {
     let a = e & 16777215;
-    if (this._targetRgb === a && this._dynamicBandIndex === t) return false;
-    let s = this._dynamicBandIndex;
+    if (this._targetRgb === a && this._dynamicBandIndex === dynamicBandIndex) return false;
+    let dynamicBandIndex2 = this._dynamicBandIndex;
     this._color.setTarget(a, r);
-    this._dynamicBandIndex = t;
+    this._dynamicBandIndex = dynamicBandIndex;
     this._targetRgb = a;
-    this._bandDirection = s != null && t != null ? AnimatedPaintColor.sign((t | 0) - (s | 0)) : 0;
+    this._bandDirection =
+      dynamicBandIndex2 != null && dynamicBandIndex != null
+        ? AnimatedPaintColor.sign((dynamicBandIndex | 0) - (dynamicBandIndex2 | 0))
+        : 0;
     return true;
   }
-  snapColorTarget(e, t, r) {
+  snapColorTarget(e, dynamicBandIndex, r) {
     let a = e & 16777215;
-    return this._targetRgb === a && this._dynamicBandIndex === t && this._color.value === a
+    return this._targetRgb === a && this._dynamicBandIndex === dynamicBandIndex && this._color.value === a
       ? false
       : (this._color.snapTo(a, r),
-        (this._dynamicBandIndex = t),
+        (this._dynamicBandIndex = dynamicBandIndex),
         (this._targetRgb = a),
         (this._bandDirection = 0),
         true);

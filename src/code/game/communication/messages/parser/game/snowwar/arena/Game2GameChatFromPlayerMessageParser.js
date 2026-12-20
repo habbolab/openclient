@@ -9,9 +9,9 @@ var Game2GameChatFromPlayerMessageParser = class {
     this._chatMessage = null;
     return true;
   }
-  parse(e) {
-    this._userId = e.readInteger();
-    this._chatMessage = e.readString();
+  parse(wrapper) {
+    this._userId = wrapper.readInteger();
+    this._chatMessage = wrapper.readString();
     return true;
   }
   get userId() {

@@ -1,5 +1,5 @@
 function dispatchFrameEventToBranch(i, e) {
-  let t = createTextContextMenu(i, e);
+  let textContextMenu = createTextContextMenu(i, e);
   let r = false;
   let a = null;
   let s = null;
@@ -9,13 +9,13 @@ function dispatchFrameEventToBranch(i, e) {
   let f = __name((u, p) => Math.hypot(u.clientX - p.clientX, u.clientY - p.clientY), "distanceBetween");
   let l = __name((u, p, m) => {
     let v = resolveCanvasPoint(i, p, e);
-    let w = m?.stageX ?? v.x;
-    let I = m?.stageY ?? v.y;
-    let C = w;
-    let W = I;
-    e.setMousePosition(w, I);
+    let stageX = m?.stageX ?? v.x;
+    let stageY = m?.stageY ?? v.y;
+    let C = stageX;
+    let W = stageY;
+    e.setMousePosition(stageX, stageY);
     if (u === FlashMouseEvent.MOUSE_WHEEL && e.hasCaptureListener(u)) {
-      let S = new FlashMouseEvent(
+      let flashMouseEvent = new FlashMouseEvent(
         u,
         true,
         false,
@@ -27,21 +27,21 @@ function dispatchFrameEventToBranch(i, e) {
         p.shiftKey,
         r,
         m?.delta ?? 0,
-        w,
-        I,
+        stageX,
+        stageY,
         p.detail,
       );
-      S.target = findDeepestDisplayObjectAtPoint(e, w, I) ?? e;
-      e.dispatchCaptureEvent(S);
-      if (S.isPropagationStopped) return;
+      flashMouseEvent.target = findDeepestDisplayObjectAtPoint(e, stageX, stageY) ?? e;
+      e.dispatchCaptureEvent(flashMouseEvent);
+      if (flashMouseEvent.isPropagationStopped) return;
     }
     let T =
       shouldDispatchExclusiveDisplayMouseEvent(u) &&
-      dispatchExclusiveDisplayMouseEvent(e, u, w, I, p, r, m?.delta ?? 0);
+      dispatchExclusiveDisplayMouseEvent(e, u, stageX, stageY, p, r, m?.delta ?? 0);
     let k =
       !T &&
       (u === FlashMouseEvent.CLICK || u === FlashMouseEvent.DOUBLE_CLICK) &&
-      dispatchDisplayObjectMouseEvent(e, u, w, I, p, r, m?.delta ?? 0);
+      dispatchDisplayObjectMouseEvent(e, u, stageX, stageY, p, r, m?.delta ?? 0);
     if (!(T || k)) {
       e.dispatchEvent(
         new FlashMouseEvent(
@@ -56,8 +56,8 @@ function dispatchFrameEventToBranch(i, e) {
           p.shiftKey,
           r,
           m?.delta ?? 0,
-          w,
-          I,
+          stageX,
+          stageY,
           p.detail,
         ),
       );
@@ -188,8 +188,13 @@ function dispatchFrameEventToBranch(i, e) {
     if (!d && (u.button === 2 || isMacControlClick(u))) {
       u.preventDefault();
       let { x: p, y: m } = resolveCanvasPoint(i, u, e);
-      let v = findDeepestDisplayObjectAtPoint(e, p, m);
-      if (v instanceof TextField && v.replaceRangeWithText() && t(u, v)) return;
+      let deepestDisplayObjectAtPoint = findDeepestDisplayObjectAtPoint(e, p, m);
+      if (
+        deepestDisplayObjectAtPoint instanceof TextField &&
+        deepestDisplayObjectAtPoint.replaceRangeWithText() &&
+        textContextMenu(u, deepestDisplayObjectAtPoint)
+      )
+        return;
       l(FlashMouseEvent.RIGHT_CLICK, u);
     }
   });
@@ -220,21 +225,21 @@ function dispatchFrameEventToBranch(i, e) {
 }
 __name(dispatchFrameEventToBranch, "installMouseBridge");
 function updateFocusedTextFieldOnMouseDown(i, e, t) {
-  let r = i.focus;
-  let a = findDisplayMouseTarget(i, e, t, FlashMouseEvent.MOUSE_DOWN, false);
-  let s = a instanceof TextField && a.selectable ? a : null;
-  if (r == null) {
+  let focus = i.focus;
+  let displayMouseTarget = findDisplayMouseTarget(i, e, t, FlashMouseEvent.MOUSE_DOWN, false);
+  let s = displayMouseTarget instanceof TextField && displayMouseTarget.selectable ? displayMouseTarget : null;
+  if (focus == null) {
     if (s == null) {
       i.dispatchEvent(new FlashFocusEvent(FlashFocusEvent.MOUSE_FOCUS_CHANGE));
     }
     return;
   }
-  if (r instanceof TextField) {
-    if (s != null && s !== r) {
+  if (focus instanceof TextField) {
+    if (s != null && s !== focus) {
       i.focus = s;
       return;
     }
-    if (!(displayObjectContainsStagePoint(r, e, t) || r.keepsFocusOnOutsideClick)) {
+    if (!(displayObjectContainsStagePoint(focus, e, t) || focus.keepsFocusOnOutsideClick)) {
       i.focus = null;
     }
   }

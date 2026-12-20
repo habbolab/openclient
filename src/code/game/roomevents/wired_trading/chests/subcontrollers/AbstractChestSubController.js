@@ -5,8 +5,8 @@ var AbstractChestSubController = class {
   _disposed = false;
   _parentController;
   _messageEvents;
-  constructor(e) {
-    this._parentController = e;
+  constructor(parentController) {
+    this._parentController = parentController;
     this._messageEvents = [];
   }
   get parentController() {
@@ -21,9 +21,9 @@ var AbstractChestSubController = class {
   get localization() {
     return this._parentController.localization;
   }
-  addMessageEvent(e) {
-    this._messageEvents.push(e);
-    this._parentController.addMessageEvent(e);
+  addMessageEvent(messageEvent) {
+    this._messageEvents.push(messageEvent);
+    this._parentController.addMessageEvent(messageEvent);
   }
   removeMessageEvents() {
     for (let e of this._messageEvents) {

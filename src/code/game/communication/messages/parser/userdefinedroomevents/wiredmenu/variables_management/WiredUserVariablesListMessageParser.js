@@ -7,8 +7,8 @@ var WiredUserVariablesListMessageParser = class {
     this._page = null;
     return true;
   }
-  parse(e) {
-    this._page = new WiredUserVariablesPage(e);
+  parse(wrapper) {
+    this._page = new WiredUserVariablesPage(wrapper);
     return true;
   }
   get page() {

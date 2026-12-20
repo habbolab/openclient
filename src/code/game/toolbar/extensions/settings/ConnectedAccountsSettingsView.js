@@ -1,6 +1,6 @@
 var ConnectedAccountsSettingsView = class {
-  constructor(e) {
-    this._toolbar = e;
+  constructor(toolbar) {
+    this._toolbar = toolbar;
     this._messages = [
       new LinkedAccountsMessageEvent((t) => {
         if (t instanceof LinkedAccountsMessageEvent) {
@@ -42,9 +42,9 @@ var ConnectedAccountsSettingsView = class {
       this._window.activate();
       return;
     }
-    let e = this._toolbar.assets.getAssetByName("me_menu_account_connections_xml");
-    if (!(e instanceof XmlAsset) || !(e.content instanceof xmlFactory)) return;
-    let t = this._toolbar.windowManager.buildFromXML(e.content);
+    let assetByName = this._toolbar.assets.getAssetByName("me_menu_account_connections_xml");
+    if (!(assetByName instanceof XmlAsset) || !(assetByName.content instanceof xmlFactory)) return;
+    let t = this._toolbar.windowManager.buildFromXML(assetByName.content);
     if (t != null) {
       this._window = t;
       this._accounts = t.findChildByName("accounts");
@@ -84,65 +84,65 @@ var ConnectedAccountsSettingsView = class {
     return this._toolbar.localization?.getLocalization(e, t) ?? t;
   }
   setCaption(e, t) {
-    let r = this._window?.findChildByName(e);
-    if (r != null) {
-      r.caption = t;
+    let childByName = this._window?.findChildByName(e);
+    if (childByName != null) {
+      childByName.caption = t;
     }
   }
   refresh() {
-    let e = this._accounts;
-    let t = this._rowTemplate;
-    if (e == null || t == null) return;
-    let r = e.scrollV;
-    e.destroyListItems();
+    let accounts = this._accounts;
+    let rowTemplate = this._rowTemplate;
+    if (accounts == null || rowTemplate == null) return;
+    let scrollV = accounts.scrollV;
+    accounts.destroyListItems();
     this._identitiesByUnlinkButton.clear();
     for (let o of this._identities) {
-      let d = t.clone();
-      let c = d.findChildByName("provider");
-      let f = d.findChildByName("email");
-      let l = d.findChildByName("unlink");
-      if (c != null) {
-        c.caption = this.getProviderName(o.provider);
+      let d = rowTemplate.clone();
+      let childByName = d.findChildByName("provider");
+      let childByName2 = d.findChildByName("email");
+      let childByName3 = d.findChildByName("unlink");
+      if (childByName != null) {
+        childByName.caption = this.getProviderName(o.provider);
         if (o.email === "") {
-          c.y = 19;
+          childByName.y = 19;
         }
       }
-      if (f != null) {
-        f.caption = o.email;
+      if (childByName2 != null) {
+        childByName2.caption = o.email;
       }
       let b = d.findChildByName("google_icon");
       let _ = d.findChildByName("facebook_icon");
       if (o.provider === LinkedAccountProvider.GOOGLE && b != null) {
-        let u = this._toolbar.assets.getAssetByName("account_provider_google_png");
-        if (u instanceof BitmapDataAsset && u.content instanceof BitmapData) {
+        let assetByName = this._toolbar.assets.getAssetByName("account_provider_google_png");
+        if (assetByName instanceof BitmapDataAsset && assetByName.content instanceof BitmapData) {
           b.disposesBitmap = false;
-          b.bitmap = u.content;
+          b.bitmap = assetByName.content;
           b.visible = true;
         }
       } else if (_ != null) {
         _.visible = true;
       }
-      if (l != null) {
-        l.caption = this.localize("settings.identification.unlink_action", "Unlink");
+      if (childByName3 != null) {
+        childByName3.caption = this.localize("settings.identification.unlink_action", "Unlink");
         if (!this._accountsLoaded || this._pendingRequest != null) {
-          l.disable();
+          childByName3.disable();
         }
-        this._identitiesByUnlinkButton.set(l, o);
+        this._identitiesByUnlinkButton.set(childByName3, o);
       }
-      e.addListItem(d);
+      accounts.addListItem(d);
     }
-    let a = e.visibleRegion.width;
-    for (let o = 0; o < e.numListItems; o++) {
-      let d = e.getListItemAt(o);
+    let width = accounts.visibleRegion.width;
+    for (let i = 0; i < accounts.numListItems; i++) {
+      let d = accounts.getListItemAt(i);
       if (d != null) {
-        d.width = a;
+        d.width = width;
       }
     }
-    e.arrangeListItems();
-    e.scrollV = r;
-    let s = this._window?.findChildByName("account_empty");
-    if (s != null) {
-      s.visible = this._accountsLoaded && this._identities.length === 0 && this._pendingRequest == null;
+    accounts.arrangeListItems();
+    accounts.scrollV = scrollV;
+    let childByName = this._window?.findChildByName("account_empty");
+    if (childByName != null) {
+      childByName.visible = this._accountsLoaded && this._identities.length === 0 && this._pendingRequest == null;
     }
   }
   getProviderName(e) {
@@ -150,14 +150,14 @@ var ConnectedAccountsSettingsView = class {
   }
   requestLinkedAccounts() {
     if (this._pendingRequest !== "unlink") {
-      let e = this._toolbar.communicationManager.connection;
+      let connection = this._toolbar.communicationManager.connection;
       this._accountsLoaded = false;
       this._pendingRequest = "list";
       this.setCaption(
         "account_status",
         this.localize("memenu.settings.accounts.loading", "Loading linked accounts\u2026"),
       );
-      if (e?.send(new GetLinkedAccountsMessageComposer()) !== true) {
+      if (connection?.send(new GetLinkedAccountsMessageComposer()) !== true) {
         this._pendingRequest = null;
         this.setCaption(
           "account_status",
@@ -197,10 +197,10 @@ var ConnectedAccountsSettingsView = class {
           (r.dispose(), (this._confirm = null), a.type !== WindowEvent.WINDOW_EVENT_OK || !this._identities.includes(e))
         )
           return;
-        let s = this._toolbar.communicationManager.connection;
+        let connection = this._toolbar.communicationManager.connection;
         this._pendingRequest = "unlink";
         this.setCaption("account_status", "");
-        if (s?.send(new UnlinkAccountMessageComposer(e)) !== true) {
+        if (connection?.send(new UnlinkAccountMessageComposer(e)) !== true) {
           this.onUnlinkResult(null);
           return;
         }
@@ -208,10 +208,10 @@ var ConnectedAccountsSettingsView = class {
       },
     );
   }
-  onUnlinkResult(e) {
-    this._pendingRequest = e === LinkedAccountStatus.SUCCESS ? "refresh" : null;
+  onUnlinkResult(event) {
+    this._pendingRequest = event === LinkedAccountStatus.SUCCESS ? "refresh" : null;
     let t;
-    switch (e) {
+    switch (event) {
       case LinkedAccountStatus.SUCCESS:
         t = this.localize("memenu.settings.accounts.unlink_success", "The account was unlinked.");
         break;

@@ -7,8 +7,8 @@ var BoxSizerController = class extends ContainerController {
   _paddingVertical = 8;
   _vertical = false;
   _autoRearrange = true;
-  update(e, t) {
-    switch (t.type) {
+  update(windowController, windowEvent) {
+    switch (windowEvent.type) {
       case WindowEvent.WINDOW_EVENT_CHILD_RELOCATED:
       case WindowEvent.WINDOW_EVENT_CHILD_REMOVED:
       case WindowEvent.WINDOW_EVENT_CHILD_ADDED:
@@ -18,21 +18,21 @@ var BoxSizerController = class extends ContainerController {
         this.arrangeChildren();
         break;
     }
-    return super.update(e, t);
+    return super.update(windowController, windowEvent);
   }
   arrangeChildren() {
     if (!this._autoRearrange) return;
     let e = null;
     let t = this.calculateSpaceForRelatives();
-    let r = this.getRelativeValuesSum();
+    let relativeValuesSum = this.getRelativeValuesSum();
     if (this._vertical)
       for (let a of this._children ?? []) {
         if (!a.visible) continue;
         a.y = e === null ? this._paddingVertical : e.y + e.height + this._spacing;
         a.x = this._paddingHorizontal;
-        let s = this.getRelativeValue(a);
-        if (s > 0 && r > 0) {
-          a.height = (t * s) / r;
+        let relativeValue = this.getRelativeValue(a);
+        if (relativeValue > 0 && relativeValuesSum > 0) {
+          a.height = (t * relativeValue) / relativeValuesSum;
         }
         e = a;
       }
@@ -41,23 +41,23 @@ var BoxSizerController = class extends ContainerController {
         if (!a.visible) continue;
         a.x = e === null ? this._paddingHorizontal : e.x + e.width + this._spacing;
         a.y = this._paddingVertical;
-        let s = this.getRelativeValue(a);
-        if (s > 0 && r > 0) {
-          a.width = (t * s) / r;
+        let relativeValue = this.getRelativeValue(a);
+        if (relativeValue > 0 && relativeValuesSum > 0) {
+          a.width = (t * relativeValue) / relativeValuesSum;
         }
         e = a;
       }
   }
-  getRelativeValue(e) {
+  getRelativeValue(windowModel) {
     let t = 0;
-    for (let r = 0; r < e.tags.length; r += 1) {
-      let a = String(e.tags[r]);
+    for (let i = 0; i < windowModel.tags.length; i += 1) {
+      let a = String(windowModel.tags[i]);
       if (a.indexOf("relative") !== -1) {
         t = Number(a.slice(a.indexOf("(") + 1, a.indexOf(")")));
         if (t < 0 || Number.isNaN(t)) {
           t = 0;
         }
-        e.tags.splice(r, 1, `relative(${t})`);
+        windowModel.tags.splice(i, 1, `relative(${t})`);
       }
     }
     return t;
@@ -83,12 +83,12 @@ var BoxSizerController = class extends ContainerController {
     return e + this._spacing;
   }
   get properties() {
-    let e = super.properties;
-    e.push(this.createProperty(PropertyKeys.ITEM_SPACING, this._spacing));
-    e.push(this.createProperty(PropertyKeys.VERTICAL, this._vertical));
-    e.push(this.createProperty(PropertyKeys.PADDING_HORIZONTAL, this._paddingHorizontal));
-    e.push(this.createProperty(PropertyKeys.PADDING_VERTICAL, this._paddingVertical));
-    return e;
+    let properties = super.properties;
+    properties.push(this.createProperty(PropertyKeys.ITEM_SPACING, this._spacing));
+    properties.push(this.createProperty(PropertyKeys.VERTICAL, this._vertical));
+    properties.push(this.createProperty(PropertyKeys.PADDING_HORIZONTAL, this._paddingHorizontal));
+    properties.push(this.createProperty(PropertyKeys.PADDING_VERTICAL, this._paddingVertical));
+    return properties;
   }
   set properties(e) {
     for (let t of e)
@@ -109,25 +109,25 @@ var BoxSizerController = class extends ContainerController {
     super.properties = e;
     this.arrangeChildren();
   }
-  setHorizontalPadding(e) {
-    this._paddingHorizontal = e;
+  setHorizontalPadding(paddingHorizontal) {
+    this._paddingHorizontal = paddingHorizontal;
     this.arrangeChildren();
   }
-  setVerticalPadding(e) {
-    this._paddingVertical = e;
+  setVerticalPadding(paddingVertical) {
+    this._paddingVertical = paddingVertical;
     this.arrangeChildren();
   }
-  setSpacing(e) {
-    this._spacing = e;
+  setSpacing(spacing) {
+    this._spacing = spacing;
     this.arrangeChildren();
   }
-  setVertical(e) {
-    this._vertical = e;
+  setVertical(vertical) {
+    this._vertical = vertical;
     this.arrangeChildren();
   }
-  setAutoRearrange(e) {
-    this._autoRearrange = e;
-    if (e) {
+  setAutoRearrange(autoRearrange) {
+    this._autoRearrange = autoRearrange;
+    if (autoRearrange) {
       this.arrangeChildren();
     }
   }

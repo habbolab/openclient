@@ -4,8 +4,8 @@ var RequestBadgeButtonElementHandler = class extends AbstractButtonElementHandle
   }
   _badgeRequestCode = "";
   _isFloating = false;
-  initialize(e, t, r, a) {
-    super.initialize(e, t, r, a);
+  initialize(landingView, windowModel, r, genericWidget) {
+    super.initialize(landingView, windowModel, r, genericWidget);
     this._badgeRequestCode = r[2] ?? "";
     this._isFloating = r[3] === "true";
   }

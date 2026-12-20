@@ -10,10 +10,10 @@ var ArcFour = class {
   _markedSbox = [];
   init(e) {
     let t = e.toUint8Array();
-    let r = e.length;
+    let length = e.length;
     for (this._i_ = 0; this._i_ < 256; this._i_++) this.sbox[this._i_] = this._i_;
     for (this._j_ = 0, this._i_ = 0; this._i_ < 256; this._i_++) {
-      this._j_ = (this._j_ + this.sbox[this._i_] + t[this._i_ % r]) % 256;
+      this._j_ = (this._j_ + this.sbox[this._i_] + t[this._i_ % length]) % 256;
       let a = this.sbox[this._i_];
       this.sbox[this._i_] = this.sbox[this._j_];
       this.sbox[this._j_] = a;

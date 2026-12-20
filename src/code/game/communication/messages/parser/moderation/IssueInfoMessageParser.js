@@ -10,25 +10,25 @@ var IssueInfoMessageParser = class {
     this._issueData = null;
     return true;
   }
-  parse(e) {
-    let t = e.readInteger();
-    let r = e.readInteger();
-    let a = e.readInteger();
-    let s = e.readInteger();
-    let o = e.readInteger();
-    let d = e.readInteger();
-    let c = e.readInteger();
-    let f = e.readInteger();
-    let l = e.readString();
-    let b = e.readInteger();
-    let _ = e.readString();
-    let u = e.readInteger();
-    let p = e.readString();
-    let m = e.readString();
-    let v = e.readInteger();
-    let w = e.readInteger();
+  parse(wrapper) {
+    let t = wrapper.readInteger();
+    let r = wrapper.readInteger();
+    let a = wrapper.readInteger();
+    let s = wrapper.readInteger();
+    let o = wrapper.readInteger();
+    let d = wrapper.readInteger();
+    let c = wrapper.readInteger();
+    let f = wrapper.readInteger();
+    let l = wrapper.readString();
+    let b = wrapper.readInteger();
+    let _ = wrapper.readString();
+    let u = wrapper.readInteger();
+    let p = wrapper.readString();
+    let m = wrapper.readString();
+    let v = wrapper.readInteger();
+    let count = wrapper.readInteger();
     let I = [];
-    for (let C = 0; C < w; C++) I.push(new PatternMatchData(e));
+    for (let i = 0; i < count; i++) I.push(new PatternMatchData(wrapper));
     this._issueData = new IssueMessageData(t, r, a, s, o, d, c, f, l, b, _, u, p, m, v, I);
     return true;
   }

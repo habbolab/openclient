@@ -3,36 +3,36 @@ var SaveRoomSettingsMessageComposer = class {
     __name(this, "SaveRoomSettingsMessageComposer");
   }
   _array = [];
-  constructor(e) {
-    this._array.push(e.roomId);
-    this._array.push(e.name);
-    this._array.push(e.description);
-    this._array.push(e.doorMode);
-    this._array.push(e.password !== null ? e.password : "");
-    this._array.push(e.maximumVisitors);
-    this._array.push(e.categoryId);
-    if (e.tags) {
-      let t = e.tags.filter((r) => !!r && r !== "");
+  constructor(saveableRoomSettingsData) {
+    this._array.push(saveableRoomSettingsData.roomId);
+    this._array.push(saveableRoomSettingsData.name);
+    this._array.push(saveableRoomSettingsData.description);
+    this._array.push(saveableRoomSettingsData.doorMode);
+    this._array.push(saveableRoomSettingsData.password !== null ? saveableRoomSettingsData.password : "");
+    this._array.push(saveableRoomSettingsData.maximumVisitors);
+    this._array.push(saveableRoomSettingsData.categoryId);
+    if (saveableRoomSettingsData.tags) {
+      let t = saveableRoomSettingsData.tags.filter((r) => !!r && r !== "");
       this._array.push(t.length);
       for (let r of t) this._array.push(r);
     } else this._array.push(0);
-    this._array.push(e.tradeMode);
-    this._array.push(e.allowPets);
-    this._array.push(e.allowFoodConsume);
-    this._array.push(e.allowWalkThrough);
-    this._array.push(e.hideWalls);
-    this._array.push(e.wallThickness);
-    this._array.push(e.floorThickness);
-    this._array.push(e.whoCanMute);
-    this._array.push(e.whoCanKick);
-    this._array.push(e.whoCanBan);
-    this._array.push(e.chatFloodSensitivity);
-    this._array.push(e.leaveOnDoorTileEnabled);
-    this._array.push(e.idleSleepEnabled);
-    this._array.push(e.idleSleepTimeoutSeconds);
-    this._array.push(e.idleAutokickEnabled);
-    this._array.push(e.idleAutokickTimeoutSeconds);
-    this._array.push(e.muteAllPets);
+    this._array.push(saveableRoomSettingsData.tradeMode);
+    this._array.push(saveableRoomSettingsData.allowPets);
+    this._array.push(saveableRoomSettingsData.allowFoodConsume);
+    this._array.push(saveableRoomSettingsData.allowWalkThrough);
+    this._array.push(saveableRoomSettingsData.hideWalls);
+    this._array.push(saveableRoomSettingsData.wallThickness);
+    this._array.push(saveableRoomSettingsData.floorThickness);
+    this._array.push(saveableRoomSettingsData.whoCanMute);
+    this._array.push(saveableRoomSettingsData.whoCanKick);
+    this._array.push(saveableRoomSettingsData.whoCanBan);
+    this._array.push(saveableRoomSettingsData.chatFloodSensitivity);
+    this._array.push(saveableRoomSettingsData.leaveOnDoorTileEnabled);
+    this._array.push(saveableRoomSettingsData.idleSleepEnabled);
+    this._array.push(saveableRoomSettingsData.idleSleepTimeoutSeconds);
+    this._array.push(saveableRoomSettingsData.idleAutokickEnabled);
+    this._array.push(saveableRoomSettingsData.idleAutokickTimeoutSeconds);
+    this._array.push(saveableRoomSettingsData.muteAllPets);
   }
   getMessageArray() {
     return this._array ?? [];

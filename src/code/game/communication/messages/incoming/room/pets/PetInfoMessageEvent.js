@@ -2,8 +2,8 @@ var PetInfoMessageEvent = class extends CoreMessageEvent {
   static {
     __name(this, "PetInfoMessageEvent");
   }
-  constructor(e) {
-    super(e, PetInfoMessageParser);
+  constructor(callback) {
+    super(callback, PetInfoMessageParser);
   }
   getParser() {
     return this._parser;

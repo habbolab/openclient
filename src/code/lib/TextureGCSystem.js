@@ -15,9 +15,9 @@ var initTextureGCSystem = __esm(() => {
     get checkCount() {
       return this._checkCount;
     }
-    set checkCount(e) {
+    set checkCount(checkCount) {
       deprecation("8.15.0", "TextureGCSystem.run is deprecated, please use the GCSystem instead.");
-      this._checkCount = e;
+      this._checkCount = checkCount;
     }
     get maxIdle() {
       return (this._renderer.gc.maxUnusedTime / 1e3) * 60;
@@ -39,8 +39,8 @@ var initTextureGCSystem = __esm(() => {
       deprecation("8.15.0", "TextureGCSystem.run is deprecated, please use the GCSystem instead.");
       this._renderer.gc.enabled = e;
     }
-    constructor(e) {
-      this._renderer = e;
+    constructor(renderer) {
+      this._renderer = renderer;
       this._checkCount = 0;
     }
     init(e) {

@@ -19,8 +19,8 @@ var RedeemNftLootBoxResultMessageEventParser = class {
     this._resultCode = 0;
     return true;
   }
-  parse(e) {
-    this._resultCode = e.readShort();
+  parse(wrapper) {
+    this._resultCode = wrapper.readShort();
     return true;
   }
 };

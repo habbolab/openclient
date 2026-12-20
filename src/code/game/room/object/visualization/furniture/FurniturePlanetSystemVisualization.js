@@ -16,7 +16,7 @@ var FurniturePlanetSystemVisualization = class extends AnimatedFurnitureVisualiz
       for (let a of this._rootPlanets) a.update(this._offsetArray, this._rootPosition, e);
       let t = super.updateAnimation(e);
       let r = this._offsetArray.length < 31 ? this._offsetArray.length : 31;
-      for (let a = 0; a < r; a++) t |= 1 << a;
+      for (let i = 0; i < r; i++) t |= 1 << i;
       return t;
     }
     return 0;
@@ -31,15 +31,15 @@ var FurniturePlanetSystemVisualization = class extends AnimatedFurnitureVisualiz
     return r < this._offsetArray.length ? (this._offsetArray[r]?.z ?? 0) : super.getSpriteZOffset(e, t, r);
   }
   readDefinition() {
-    let e = this.object?.getModel()?.getString(RoomObjectVariableEnum.FURNITURE_PLANETSYSTEM_DATA) ?? "";
-    if (e.length === 0) return false;
-    let r = xmlFactory(e).children().toArray();
+    let string = this.object?.getModel()?.getString(RoomObjectVariableEnum.FURNITURE_PLANETSYSTEM_DATA) ?? "";
+    if (string.length === 0) return false;
+    let r = xmlFactory(string).children().toArray();
     this._rootPlanets = [];
-    for (let a = 0; a < r.length; a++) {
-      let s = r[a];
+    for (let i = 0; i < r.length; i++) {
+      let s = r[i];
       this.addPlanet(
         String(s.attribute("name")),
-        a,
+        i,
         String(s.attribute("parent")),
         Number(s.attribute("radius")),
         Number(s.attribute("arcspeed")),
@@ -51,12 +51,19 @@ var FurniturePlanetSystemVisualization = class extends AnimatedFurnitureVisualiz
   }
   addPlanet(e, t, r, a, s, o, d) {
     if (this._rootPlanets == null) return;
-    let c = new FurniturePlanetSystemVisualizationPlanetObject(e, t, a, s, o, d);
-    let f = this.getPlanet(r);
-    if (f != null) {
-      f.addChild(c);
+    let furniturePlanetSystemVisualizationPlanetObject = new FurniturePlanetSystemVisualizationPlanetObject(
+      e,
+      t,
+      a,
+      s,
+      o,
+      d,
+    );
+    let planet = this.getPlanet(r);
+    if (planet != null) {
+      planet.addChild(furniturePlanetSystemVisualizationPlanetObject);
     } else {
-      this._rootPlanets.push(c);
+      this._rootPlanets.push(furniturePlanetSystemVisualizationPlanetObject);
     }
   }
   getPlanet(e) {

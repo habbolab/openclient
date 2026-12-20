@@ -11,14 +11,14 @@ var SearchResultList = class {
   _forceClosed;
   _viewMode;
   _guestRooms = [];
-  constructor(e) {
-    this._searchCode = e.readString();
-    this._text = e.readString();
-    this._actionAllowed = e.readInteger();
-    this._forceClosed = e.readBoolean();
-    this._viewMode = e.readInteger();
-    let t = e.readInteger();
-    for (let r = 0; r < t; r++) this._guestRooms.push(new GuestRoomData(e));
+  constructor(wrapper) {
+    this._searchCode = wrapper.readString();
+    this._text = wrapper.readString();
+    this._actionAllowed = wrapper.readInteger();
+    this._forceClosed = wrapper.readBoolean();
+    this._viewMode = wrapper.readInteger();
+    let count = wrapper.readInteger();
+    for (let i = 0; i < count; i++) this._guestRooms.push(new GuestRoomData(wrapper));
   }
   get guestRooms() {
     return this._guestRooms;
@@ -38,8 +38,8 @@ var SearchResultList = class {
   get viewMode() {
     return this._viewMode;
   }
-  set viewMode(e) {
-    this._viewMode = e;
+  set viewMode(viewMode) {
+    this._viewMode = viewMode;
   }
   findGuestRoom(e) {
     for (let t of this._guestRooms) if (t.flatId === e) return t;

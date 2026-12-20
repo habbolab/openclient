@@ -7,12 +7,12 @@ var BotData = class {
   _motto;
   _gender;
   _figure;
-  constructor(e) {
-    this._id = e.readInteger();
-    this._name = e.readString();
-    this._motto = e.readString();
-    this._gender = e.readString();
-    this._figure = e.readString();
+  constructor(wrapper) {
+    this._id = wrapper.readInteger();
+    this._name = wrapper.readString();
+    this._motto = wrapper.readString();
+    this._gender = wrapper.readString();
+    this._figure = wrapper.readString();
   }
   get id() {
     return this._id;

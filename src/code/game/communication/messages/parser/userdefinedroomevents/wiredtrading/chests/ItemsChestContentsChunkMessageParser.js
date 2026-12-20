@@ -13,13 +13,13 @@ var ItemsChestContentsChunkMessageParser = class {
     this._storageChunk = null;
     return true;
   }
-  parse(e) {
-    this._chestId = e.readInteger();
-    this._totalFragments = e.readInteger();
-    this._fragmentNo = e.readInteger();
+  parse(wrapper) {
+    this._chestId = wrapper.readInteger();
+    this._totalFragments = wrapper.readInteger();
+    this._fragmentNo = wrapper.readInteger();
     this._storageChunk = [];
-    let t = e.readInteger();
-    for (let r = 0; r < t; r++) this._storageChunk.push(new ChestStorage(e));
+    let count = wrapper.readInteger();
+    for (let i = 0; i < count; i++) this._storageChunk.push(new ChestStorage(wrapper));
     return true;
   }
   get chestId() {

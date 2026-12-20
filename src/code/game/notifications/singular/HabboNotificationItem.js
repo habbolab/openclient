@@ -5,10 +5,10 @@ var HabboNotificationItem = class {
   _style;
   _content;
   _controller;
-  constructor(e, t, r) {
-    this._content = e;
-    this._style = t;
-    this._controller = r;
+  constructor(content, style, controller) {
+    this._content = content;
+    this._style = style;
+    this._controller = controller;
   }
   get style() {
     return this._style;

@@ -4,8 +4,8 @@ var CraftingRecipeListController = class extends CraftingGridControllerBase {
   }
   _recipeItem = null;
   _items = [];
-  constructor(e) {
-    super(e);
+  constructor(craftingWidget) {
+    super(craftingWidget);
   }
   dispose() {
     this.clearItems();
@@ -19,19 +19,19 @@ var CraftingRecipeListController = class extends CraftingGridControllerBase {
   }
   populateRecipeItems(e) {
     if (this.container == null) return;
-    let t = this.getItemTemplate();
-    if (!(t == null || this._widget == null)) {
+    let itemTemplate = this.getItemTemplate();
+    if (!(itemTemplate == null || this._widget == null)) {
       this.container.removeGridItems();
       for (let r of e) {
-        let a = new CraftingRecipeItemRenderer(r, t.clone(), this._widget);
-        this.container.addGridItem(a.window);
-        this._items.push(a);
+        let craftingRecipeItemRenderer = new CraftingRecipeItemRenderer(r, itemTemplate.clone(), this._widget);
+        this.container.addGridItem(craftingRecipeItemRenderer.window);
+        this._items.push(craftingRecipeItemRenderer);
       }
     }
   }
-  showRecipe(e, t) {
+  showRecipe(recipeItem, t) {
     if (this._widget == null) return;
-    this._recipeItem = e;
+    this._recipeItem = recipeItem;
     if (t == null) {
       this._widget.setInfoState(CraftingInfoStateEnum.RECIPE_INCOMPLETE);
       return;
@@ -56,8 +56,8 @@ var CraftingRecipeListController = class extends CraftingGridControllerBase {
       if (c.length < s.count) {
         r = false;
       }
-      for (let f = 0; f < s.count; f += 1) {
-        let l = new CraftingFurnitureItem(null, null, d);
+      for (let i = 0; i < s.count; i += 1) {
+        let craftingFurnitureItem = new CraftingFurnitureItem(null, null, d);
         let b = 0;
         if (c.length > 0) {
           b = c.shift() ?? 0;
@@ -66,7 +66,7 @@ var CraftingRecipeListController = class extends CraftingGridControllerBase {
             a.push(d.localizedName);
           }
         }
-        this._widget.mixerCtrl.addItemToMixer(l, b);
+        this._widget.mixerCtrl.addItemToMixer(craftingFurnitureItem, b);
       }
     }
     if (r) {

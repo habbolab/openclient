@@ -5,11 +5,11 @@ var FurnitureFireworksLogic = class extends FurnitureLogic {
   getEventTypes() {
     return this.getAllEventTypes(super.getEventTypes(), [RoomObjectStateChangeEvent.ROOM_OBJECT_STATE_CHANGE]);
   }
-  mouseEvent(e, t) {
-    if (e == null || t == null || this.object == null) return;
+  mouseEvent(roomSpriteMouseEvent, roomGeometry) {
+    if (roomSpriteMouseEvent == null || roomGeometry == null || this.object == null) return;
     let r = null;
-    if (e.type === FlashMouseEvent.DOUBLE_CLICK)
-      switch (e.spriteTag) {
+    if (roomSpriteMouseEvent.type === FlashMouseEvent.DOUBLE_CLICK)
+      switch (roomSpriteMouseEvent.spriteTag) {
         case "start_stop":
           r = 1;
           break;
@@ -23,7 +23,7 @@ var FurnitureFireworksLogic = class extends FurnitureLogic {
       );
       return;
     }
-    super.mouseEvent(e, t);
+    super.mouseEvent(roomSpriteMouseEvent, roomGeometry);
   }
   useObject() {
     if (this.object != null) {

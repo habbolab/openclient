@@ -1,7 +1,7 @@
 var SoundTransform = class {
-  constructor(e = 1, t = 0) {
-    this.volume = e;
-    this.pan = t;
+  constructor(volume = 1, pan = 0) {
+    this.volume = volume;
+    this.pan = pan;
   }
   static {
     __name(this, "SoundTransform");

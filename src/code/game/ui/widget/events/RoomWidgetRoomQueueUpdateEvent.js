@@ -1,10 +1,10 @@
 var RoomWidgetRoomQueueUpdateEvent = class extends RoomWidgetUpdateEvent {
-  constructor(t, r, a, s, o, d = false, c = false) {
+  constructor(t, position, hasHabboClub, isActive, isClubQueue, d = false, c = false) {
     super(t, d, c);
-    this.position = r;
-    this.hasHabboClub = a;
-    this.isActive = s;
-    this.isClubQueue = o;
+    this.position = position;
+    this.hasHabboClub = hasHabboClub;
+    this.isActive = isActive;
+    this.isClubQueue = isClubQueue;
   }
   static {
     __name(this, "RoomWidgetRoomQueueUpdateEvent");

@@ -1,7 +1,7 @@
 var GroupInvitationPopup = class {
-  constructor(e) {
-    this._controller = e;
-    this._window = e.createFrame("group_invitation");
+  constructor(controller) {
+    this._controller = controller;
+    this._window = controller.createFrame("group_invitation");
     this._r87a37725906256(true);
     this._window.center();
   }
@@ -56,10 +56,10 @@ var GroupInvitationPopup = class {
   onLater = __name(() => this._controller._r2454ae92c50b15(), "onLater");
   _re328aefa1ddd19 = __name(() => {
     if (this._updating) return;
-    let e = this._r3cf3b56d768cf5.isSelected;
-    this._controller._r59eb8abd379fc5(e && this._r28047a8526732c.selection === 0);
-    this._controller._r2f702155bda759(e && this._r28047a8526732c.selection === 1);
-    WindowUtils.disableSection(this._r28047a8526732c, !e);
+    let isSelected = this._r3cf3b56d768cf5.isSelected;
+    this._controller._r59eb8abd379fc5(isSelected && this._r28047a8526732c.selection === 0);
+    this._controller._r2f702155bda759(isSelected && this._r28047a8526732c.selection === 1);
+    WindowUtils.disableSection(this._r28047a8526732c, !isSelected);
   }, "_re328aefa1ddd19");
   _r6bd49823c58504 = __name(() => {
     if (this._r3cf3b56d768cf5.isSelected) {

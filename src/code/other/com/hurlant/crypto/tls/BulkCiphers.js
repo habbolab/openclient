@@ -1,12 +1,12 @@
 var TLS_VERSION_1_0 = 769;
 var BulkCiphers = class BulkCiphers {
-  constructor(e, t, r, a, s, o) {
-    this.type = e;
-    this.keyBytes = t;
-    this.expandedKeyBytes = r;
-    this.effectiveKeyBits = a;
-    this.IVSize = s;
-    this.blockSize = o;
+  constructor(type, keyBytes, expandedKeyBytes, effectiveKeyBits, IVSize, blockSize) {
+    this.type = type;
+    this.keyBytes = keyBytes;
+    this.expandedKeyBytes = expandedKeyBytes;
+    this.effectiveKeyBits = effectiveKeyBits;
+    this.IVSize = IVSize;
+    this.blockSize = blockSize;
   }
   static {
     __name(this, "BulkCiphers");

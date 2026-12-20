@@ -8,16 +8,16 @@ var InventoryPetFigureData = class {
   breedId;
   customPartCount;
   customParts = [];
-  constructor(e) {
-    this.typeId = e.readInteger();
-    this.paletteId = e.readInteger();
-    this.color = e.readString();
-    this.breedId = e.readInteger();
-    this.customPartCount = e.readInteger();
-    for (let t = 0; t < this.customPartCount; t++) {
-      this.customParts.push(e.readInteger());
-      this.customParts.push(e.readInteger());
-      this.customParts.push(e.readInteger());
+  constructor(wrapper) {
+    this.typeId = wrapper.readInteger();
+    this.paletteId = wrapper.readInteger();
+    this.color = wrapper.readString();
+    this.breedId = wrapper.readInteger();
+    this.customPartCount = wrapper.readInteger();
+    for (let i = 0; i < this.customPartCount; i++) {
+      this.customParts.push(wrapper.readInteger());
+      this.customParts.push(wrapper.readInteger());
+      this.customParts.push(wrapper.readInteger());
     }
   }
   get figureString() {

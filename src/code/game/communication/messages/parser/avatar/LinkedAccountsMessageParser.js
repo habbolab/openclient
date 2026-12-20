@@ -22,13 +22,13 @@ var LinkedAccountsMessageParser = class {
     this._identities = [];
     return true;
   }
-  parse(e) {
-    let t = e.readInteger();
+  parse(wrapper) {
+    let count = wrapper.readInteger();
     let r = [];
-    for (let a = 0; a < t; a++) {
-      let s = e.readByte();
-      let o = e.readString();
-      let d = e.readString();
+    for (let i = 0; i < count; i++) {
+      let s = wrapper.readByte();
+      let o = wrapper.readString();
+      let d = wrapper.readString();
       if (s === 1 || s === 2) {
         r.push({ provider: s, identifier: o, email: d });
       }
@@ -49,8 +49,8 @@ var UnlinkAccountResultMessageParser = class {
     this._status = -1;
     return true;
   }
-  parse(e) {
-    this._status = e.readByte();
+  parse(wrapper) {
+    this._status = wrapper.readByte();
     return true;
   }
 };
@@ -58,8 +58,8 @@ var LinkedAccountsMessageEvent = class extends CoreMessageEvent {
   static {
     __name(this, "LinkedAccountsMessageEvent");
   }
-  constructor(e) {
-    super(e, LinkedAccountsMessageParser);
+  constructor(callback) {
+    super(callback, LinkedAccountsMessageParser);
   }
   get identities() {
     return this.parser instanceof LinkedAccountsMessageParser ? this.parser.identities : [];
@@ -69,8 +69,8 @@ var UnlinkAccountResultMessageEvent = class extends CoreMessageEvent {
   static {
     __name(this, "UnlinkAccountResultMessageEvent");
   }
-  constructor(e) {
-    super(e, UnlinkAccountResultMessageParser);
+  constructor(callback) {
+    super(callback, UnlinkAccountResultMessageParser);
   }
   get status() {
     return this.parser instanceof UnlinkAccountResultMessageParser ? this.parser.status : -1;

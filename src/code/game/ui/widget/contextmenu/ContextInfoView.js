@@ -46,8 +46,8 @@ var ContextInfoView = class ContextInfoView {
   onMinimizeHover = __name((e) => {
     this.handleMinimizeHover(e);
   }, "onMinimizeHover");
-  constructor(e) {
-    this._widget = e;
+  constructor(widget) {
+    this._widget = widget;
   }
   get disposed() {
     return this._disposed;
@@ -61,21 +61,21 @@ var ContextInfoView = class ContextInfoView {
   get window() {
     return this._window;
   }
-  static setupContext(e) {
-    e._hideDelayStarted = false;
-    e._fadeLength = 500;
-    e._isFading = false;
-    e._blend = 1;
-    e._isMouseOver = false;
-    if (e._fadeAfterDelay) {
-      if (e._fadeStartTimer == null) {
-        e._fadeStartTimer = new Timer(e._fadeStartDelay, 1);
-        e._fadeStartTimer.addEventListener(TimerEvent.TIMER_COMPLETE, e.onTimerComplete);
+  static setupContext(contextInfoView) {
+    contextInfoView._hideDelayStarted = false;
+    contextInfoView._fadeLength = 500;
+    contextInfoView._isFading = false;
+    contextInfoView._blend = 1;
+    contextInfoView._isMouseOver = false;
+    if (contextInfoView._fadeAfterDelay) {
+      if (contextInfoView._fadeStartTimer == null) {
+        contextInfoView._fadeStartTimer = new Timer(contextInfoView._fadeStartDelay, 1);
+        contextInfoView._fadeStartTimer.addEventListener(TimerEvent.TIMER_COMPLETE, contextInfoView.onTimerComplete);
       }
-      e._fadeStartTimer.reset();
-      e._fadeStartTimer.start();
+      contextInfoView._fadeStartTimer.reset();
+      contextInfoView._fadeStartTimer.start();
     }
-    e.updateWindow();
+    contextInfoView.updateWindow();
   }
   dispose() {
     this._widget = null;
@@ -92,41 +92,51 @@ var ContextInfoView = class ContextInfoView {
     this._disposed = true;
   }
   updateWindow() {}
-  addMouseClickListener(e, t) {
-    if (e != null) {
-      if (t === this.clickHandler) {
-        e.addEventListener(WindowMouseEvent.CLICK, this.clickHandlerBound);
+  addMouseClickListener(windowModel, callback) {
+    if (windowModel != null) {
+      if (callback === this.clickHandler) {
+        windowModel.addEventListener(WindowMouseEvent.CLICK, this.clickHandlerBound);
         return;
       }
-      e.addEventListener(WindowMouseEvent.CLICK, t);
+      windowModel.addEventListener(WindowMouseEvent.CLICK, callback);
     }
   }
-  clickHandler(e) {
+  clickHandler(windowMouseEvent) {
     this._widget?.messageListener?.processWidgetMessage(
       new RoomWidgetUserActionMessage(RoomWidgetUserActionMessage.START_NAME_CHANGE),
     );
     this._widget?.removeView(this, false);
   }
-  setImageAsset(e, t, r = false) {
-    if (e == null || this._widget?.assets == null) return;
-    let s = this._widget.assets.getAssetByName(t)?.content;
-    if (!(s instanceof globalThis.Object) || s == null) return;
-    let o = s;
-    if (e.bitmap != null) {
-      e.bitmap.fillRect(e.bitmap.rect, 0);
+  setImageAsset(bitmapWrapperController, t, r = false) {
+    if (bitmapWrapperController == null || this._widget?.assets == null) return;
+    let content = this._widget.assets.getAssetByName(t)?.content;
+    if (!(content instanceof globalThis.Object) || content == null) return;
+    let o = content;
+    if (bitmapWrapperController.bitmap != null) {
+      bitmapWrapperController.bitmap.fillRect(bitmapWrapperController.bitmap.rect, 0);
     } else {
-      e.bitmap = new BitmapData(e.width, e.height, true, 0);
+      bitmapWrapperController.bitmap = new BitmapData(
+        bitmapWrapperController.width,
+        bitmapWrapperController.height,
+        true,
+        0,
+      );
     }
-    let d = r ? new FlashPoint((e.bitmap.width - o.width) / 2, (e.bitmap.height - o.height) / 2) : new FlashPoint(0, 0);
-    e.bitmap.copyPixels(o, o.rect, d, null, null, true);
-    e.invalidate();
+    let d = r
+      ? new FlashPoint(
+          (bitmapWrapperController.bitmap.width - o.width) / 2,
+          (bitmapWrapperController.bitmap.height - o.height) / 2,
+        )
+      : new FlashPoint(0, 0);
+    bitmapWrapperController.bitmap.copyPixels(o, o.rect, d, null, null, true);
+    bitmapWrapperController.invalidate();
   }
   show() {
     if (this._activeView == null) return;
     this._activeView.visible = true;
-    let e = this._widget?.windowManager?.getDesktop(0) ?? null;
-    if (e != null && this._activeView.parent !== e) {
-      e.addChild(this._activeView);
+    let desktop = this._widget?.windowManager?.getDesktop(0) ?? null;
+    if (desktop != null && this._activeView.parent !== desktop) {
+      desktop.addChild(this._activeView);
     }
     if (this._forceActivateOnUpdate) {
       this._activeView.activate();
@@ -156,7 +166,7 @@ var ContextInfoView = class ContextInfoView {
         return;
       }
       if (!this._isMouseOver || this._forcedPositionUpdate) {
-        let a = this.getOffset(e);
+        let offset = this.getOffset(e);
         let s = t.y - e.top;
         this._locationStack.addValue(s);
         let o = this._locationStack.getMax();
@@ -165,8 +175,8 @@ var ContextInfoView = class ContextInfoView {
         }
         let d = t.y - o;
         this._maxStack = o;
-        let f = e.top + a - this.getMaximumVerticalLead(e);
-        let l = d + a;
+        let f = e.top + offset - this.getMaximumVerticalLead(e);
+        let l = d + offset;
         if (l < f) {
           l = f;
         }
@@ -178,8 +188,8 @@ var ContextInfoView = class ContextInfoView {
       this.show();
     }
   }
-  set forceActivateOnUpdate(e) {
-    this._forceActivateOnUpdate = e;
+  set forceActivateOnUpdate(forceActivateOnUpdate) {
+    this._forceActivateOnUpdate = forceActivateOnUpdate;
   }
   getOffset(e) {
     return -((this._activeView?.height ?? 0) + 4);
@@ -187,11 +197,11 @@ var ContextInfoView = class ContextInfoView {
   getMaximumVerticalLead(e) {
     return Math.trunc(e.height * ContextInfoView.MAX_VERTICAL_LEAD_RATIO);
   }
-  handleMouseHoverEvent(e) {
-    if (e.type === WindowMouseEvent.OVER) this._isMouseOver = true;
-    else if (e.type === WindowMouseEvent.OUT) {
-      let t = new FlashPoint(e.stageX, e.stageY);
-      if (e.window != null && !e.window.hitTestGlobalPoint(t)) {
+  handleMouseHoverEvent(event) {
+    if (event.type === WindowMouseEvent.OVER) this._isMouseOver = true;
+    else if (event.type === WindowMouseEvent.OUT) {
+      let flashPoint = new FlashPoint(event.stageX, event.stageY);
+      if (event.window != null && !event.window.hitTestGlobalPoint(flashPoint)) {
         this._isMouseOver = false;
       }
     }
@@ -203,9 +213,9 @@ var ContextInfoView = class ContextInfoView {
   }
   getMinimizedView() {
     if (this._minimizedView == null && this._widget?.assets != null && this._widget.windowManager != null) {
-      let e = this._widget.assets.getAssetByName("minimized_menu")?.content;
-      if (e != null) {
-        this._minimizedView = this._widget.windowManager.buildFromXML(e, 0);
+      let content = this._widget.assets.getAssetByName("minimized_menu")?.content;
+      if (content != null) {
+        this._minimizedView = this._widget.windowManager.buildFromXML(content, 0);
         this._minimizedView?.findChildByName("minimize")?.addEventListener(WindowMouseEvent.CLICK, this.onMaximize);
         this._minimizedView?.findChildByName("minimize")?.addEventListener(WindowMouseEvent.OVER, this.onMinimizeHover);
         this._minimizedView?.findChildByName("minimize")?.addEventListener(WindowMouseEvent.OUT, this.onMinimizeHover);
@@ -215,21 +225,21 @@ var ContextInfoView = class ContextInfoView {
     }
     return this._minimizedView;
   }
-  set activeView(e) {
-    if (e != null) {
+  set activeView(activeView) {
+    if (activeView != null) {
       if (this._activeView != null) {
         this._activeView.parent = null;
       }
-      this._activeView = e;
+      this._activeView = activeView;
     }
   }
-  handleMinimize(e) {
+  handleMinimize(event) {
     this.setMinimized(true);
   }
-  handleMinimizeHover(e) {
-    let r = e.window?.findChildByName("icon");
-    if (r != null) {
-      r.color = e.type === WindowMouseEvent.OVER ? ContextInfoView.BUTTON_COLOR_HOVER : 16777215;
+  handleMinimizeHover(event) {
+    let childByName = event.window?.findChildByName("icon");
+    if (childByName != null) {
+      childByName.color = event.type === WindowMouseEvent.OVER ? ContextInfoView.BUTTON_COLOR_HOVER : 16777215;
     }
   }
   onTimerComplete = __name((e) => {

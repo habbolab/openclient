@@ -15,55 +15,55 @@ var GlobalPlaceholderAddon = class extends DefaultAddonType {
   get inputMode() {
     return DefaultAddonType.INPUTS_TYPE_UI_BUILDER;
   }
-  buildInputs(e, t, r) {
-    this._placeholderNameSection = e.createPlaceholderNameSection(this.l("texts.placeholder_name"), "$");
-    this._valueInput = e.createTextInput(new TextInputParam("", 100));
-    this._roomDropdown = e.createNamedDropdown(
+  buildInputs(presetManager, wiredStyle, wiredUIBuilder) {
+    this._placeholderNameSection = presetManager.createPlaceholderNameSection(this.l("texts.placeholder_name"), "$");
+    this._valueInput = presetManager.createTextInput(new TextInputParam("", 100));
+    this._roomDropdown = presetManager.createNamedDropdown(
       new DropdownParam(this.l("room_selection.tooltip"), [], (...s) => {
         this.initPlaceholdersForRoom(s[0]);
       }),
       this.l("room_selection"),
     );
-    this._placeholderDropdown = e.createNamedDropdown(
+    this._placeholderDropdown = presetManager.createNamedDropdown(
       new DropdownParam(this.l("placeholder_selection.tooltip"), [], (...s) => {
         this.onPlaceholderSelected(s[0]);
       }),
       this.l("placeholder_selection"),
     );
-    this._valueSourceGroup = e.createRadioGroup([
+    this._valueSourceGroup = presetManager.createRadioGroup([
       new RadioButtonParam(0, this.l("from_value"), null, this._valueInput),
       new RadioButtonParam(
         1,
         this.l("from_another_room"),
         null,
-        e.createSimpleListView(true, [this._roomDropdown, this._placeholderDropdown]),
+        presetManager.createSimpleListView(true, [this._roomDropdown, this._placeholderDropdown]),
       ),
     ]);
-    let a = e.createSection(this.l("choose_type"), this._valueSourceGroup);
-    r.addElements(this._placeholderNameSection, a);
+    let section = presetManager.createSection(this.l("choose_type"), this._valueSourceGroup);
+    wiredUIBuilder.addElements(this._placeholderNameSection, section);
   }
-  onEditStart(e) {
+  onEditStart(triggerable) {
     this._lastSelectedPlaceholderName = null;
-    let t = e.getInt(0);
-    let r = e.getString(0);
-    this._placeholderNameSection.placeholderName = r;
-    this._sharedPlaceholderList = e.wiredContext.referencePlaceholderList;
+    let int = triggerable.getInt(0);
+    let string = triggerable.getString(0);
+    this._placeholderNameSection.placeholderName = string;
+    this._sharedPlaceholderList = triggerable.wiredContext.referencePlaceholderList;
     this._valueSourceGroup.setOptionDisabled(1, this._sharedPlaceholderList == null);
-    this._valueSourceGroup.setOptionDisabled(0, this._sharedPlaceholderList == null && t === 1);
-    this._valueSourceGroup.selected = t;
+    this._valueSourceGroup.setOptionDisabled(0, this._sharedPlaceholderList == null && int === 1);
+    this._valueSourceGroup.selected = int;
     this._roomDropdown.reset();
     this._placeholderDropdown.reset();
-    if (t === 0) {
-      this._valueInput.text = e.getString(1);
+    if (int === 0) {
+      this._valueInput.text = triggerable.getString(1);
       if (this._sharedPlaceholderList != null) {
         this._roomDropdown.reinit(this.findRooms(), -1);
       }
     } else {
       this._valueInput.text = "";
-      let a = e.getString(1);
-      let s = e.getInt(2);
-      this._roomDropdown.reinit(this.findRooms(), s);
-      this.initPlaceholdersForRoom(this._roomDropdown.selected, a);
+      let string = triggerable.getString(1);
+      let int = triggerable.getInt(2);
+      this._roomDropdown.reinit(this.findRooms(), int);
+      this.initPlaceholdersForRoom(this._roomDropdown.selected, string);
       this._lastSelectedPlaceholderName = this._placeholderDropdown.selected?.displayString ?? null;
     }
   }

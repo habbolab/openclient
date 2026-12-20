@@ -1,8 +1,8 @@
 var RoomWidgetFurnitureLabelUpdateEvent = class extends RoomWidgetUpdateEvent {
-  constructor(t, r, a, s = false, o = false) {
+  constructor(t, roomId, furnitureId, s = false, o = false) {
     super(t, s, o);
-    this._roomId = r;
-    this._furnitureId = a;
+    this._roomId = roomId;
+    this._furnitureId = furnitureId;
     this._roomId |= 0;
     this._furnitureId |= 0;
   }

@@ -5,7 +5,7 @@ var RoomEventCancelMessageParser = class {
   flush() {
     return false;
   }
-  parse(e) {
+  parse(wrapper) {
     return true;
   }
 };

@@ -2,8 +2,8 @@ var BotAddedToInventoryEvent = class extends CoreMessageEvent {
   static {
     __name(this, "BotAddedToInventoryEvent");
   }
-  constructor(e) {
-    super(e, BotAddedToInventoryParser);
+  constructor(callback) {
+    super(callback, BotAddedToInventoryParser);
   }
   getParser() {
     return this._parser;

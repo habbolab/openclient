@@ -15,14 +15,14 @@ var WiredLinkConfigurationMessageParser = class {
     this._networks = [];
     return true;
   }
-  parse(e) {
-    this._roomId = e.readInteger();
-    this._furniId = e.readInteger();
-    this._selectedNetworkId = e.readString();
-    this._receiveLocal = e.readBoolean();
+  parse(wrapper) {
+    this._roomId = wrapper.readInteger();
+    this._furniId = wrapper.readInteger();
+    this._selectedNetworkId = wrapper.readString();
+    this._receiveLocal = wrapper.readBoolean();
     this._networks = [];
-    let t = e.readInteger();
-    for (let r = 0; r < t; r++) this._networks.push(new WiredLinkNetwork(e));
+    let count = wrapper.readInteger();
+    for (let i = 0; i < count; i++) this._networks.push(new WiredLinkNetwork(wrapper));
     return true;
   }
   get roomId() {

@@ -22,34 +22,47 @@ var VariableLvlUpAddon = class VariableLvlUpAddon extends DefaultAddonType {
   get inputMode() {
     return DefaultAddonType.INPUTS_TYPE_UI_BUILDER;
   }
-  buildInputs(e, t, r) {
+  buildInputs(presetManager, wiredStyle, wiredUIBuilder) {
     let a = "wiredfurni.params.levelup.";
     let s = [];
-    let o = new RadioButtonParam(1, this.loc(a + "mode.1"));
-    this._stepSizeInput = e.createNamedNumberInput(new NumberInputParam(100, 1, 1e5, 35), this.loc(a + "step_size"));
-    this._maxLevel1 = e.createNamedNumberInput(new NumberInputParam(50, 2, 1e5, 20), this.loc(a + "max_level"));
-    o.extra2 = e.createSimpleListView(true, [this._stepSizeInput, this._maxLevel1]);
-    let d = new RadioButtonParam(2, this.loc(a + "mode.2"));
-    this._firstLevelXpInput = e.createNamedNumberInput(
+    let radioButtonParam = new RadioButtonParam(1, this.loc(a + "mode.1"));
+    this._stepSizeInput = presetManager.createNamedNumberInput(
+      new NumberInputParam(100, 1, 1e5, 35),
+      this.loc(a + "step_size"),
+    );
+    this._maxLevel1 = presetManager.createNamedNumberInput(
+      new NumberInputParam(50, 2, 1e5, 20),
+      this.loc(a + "max_level"),
+    );
+    radioButtonParam.extra2 = presetManager.createSimpleListView(true, [this._stepSizeInput, this._maxLevel1]);
+    let radioButtonParam2 = new RadioButtonParam(2, this.loc(a + "mode.2"));
+    this._firstLevelXpInput = presetManager.createNamedNumberInput(
       new NumberInputParam(100, 1, 1e5, 35),
       this.loc(a + "first_level_xp"),
     );
-    this._increaseFactorInput = e.createNamedNumberInput(
+    this._increaseFactorInput = presetManager.createNamedNumberInput(
       new NumberInputParam(20, 1, 1e5, 35),
       this.loc(a + "increase_factor"),
     );
-    this._maxLevel2 = e.createNamedNumberInput(new NumberInputParam(50, 2, 1e5, 20), this.loc(a + "max_level"));
-    d.extra2 = e.createSimpleListView(true, [this._firstLevelXpInput, this._increaseFactorInput, this._maxLevel2]);
-    let c = new RadioButtonParam(0, this.loc(a + "mode.0"));
-    this._interpolationTextArea = e.createTextArea(
+    this._maxLevel2 = presetManager.createNamedNumberInput(
+      new NumberInputParam(50, 2, 1e5, 20),
+      this.loc(a + "max_level"),
+    );
+    radioButtonParam2.extra2 = presetManager.createSimpleListView(true, [
+      this._firstLevelXpInput,
+      this._increaseFactorInput,
+      this._maxLevel2,
+    ]);
+    let radioButtonParam3 = new RadioButtonParam(0, this.loc(a + "mode.0"));
+    this._interpolationTextArea = presetManager.createTextArea(
       new TextAreaParam(60, -1, -1, 30, 1e3, "", this.loc(a + "interpolation_placeholder"), "0123456789=\r"),
     );
-    c.extra2 = this._interpolationTextArea;
-    s.push(o, d, c);
-    this._modeOptionGroup = e.createRadioGroup(s);
-    let f = e.createSection(this.loc(a + "mode"), this._modeOptionGroup, SectionParam.EXPANDED);
-    this._previewPreset = e.createLevelXpPreview([1, 2, 3, 5, 10, 20]);
-    let l = e.createSection(this.loc(a + "preview"), this._previewPreset, SectionParam.COLLAPSED);
+    radioButtonParam3.extra2 = this._interpolationTextArea;
+    s.push(radioButtonParam, radioButtonParam2, radioButtonParam3);
+    this._modeOptionGroup = presetManager.createRadioGroup(s);
+    let section = presetManager.createSection(this.loc(a + "mode"), this._modeOptionGroup, SectionParam.EXPANDED);
+    this._previewPreset = presetManager.createLevelXpPreview([1, 2, 3, 5, 10, 20]);
+    let section2 = presetManager.createSection(this.loc(a + "preview"), this._previewPreset, SectionParam.COLLAPSED);
     let b = [
       new SubVariableParam(0, "current_level"),
       new SubVariableParam(1, "current_xp"),
@@ -60,38 +73,38 @@ var VariableLvlUpAddon = class VariableLvlUpAddon extends DefaultAddonType {
       new SubVariableParam(6, "is_maxed"),
       new SubVariableParam(7, "max_level"),
     ];
-    this._subVariableCreator = e.createSubVariableCreator(a + "subvariable.", b);
-    let _ = e.createSection(
+    this._subVariableCreator = presetManager.createSubVariableCreator(a + "subvariable.", b);
+    let section3 = presetManager.createSection(
       this.loc("wiredfurni.params.create_subvariables"),
       this._subVariableCreator,
       SectionParam.EXPANDED,
     );
-    r.addElements(f, l, _);
+    wiredUIBuilder.addElements(section, section2, section3);
   }
-  onEditStart(e) {
-    let t = e.getInt(0);
-    let r = e.getInt(1);
-    let a = e.getInt(2);
-    let s = e.getInt(3);
-    let o = e.getInt(4);
-    let d = e.stringParam;
-    this._subVariableCreator.mask = t;
-    this._modeOptionGroup.selected = r;
+  onEditStart(triggerable) {
+    let int = triggerable.getInt(0);
+    let int2 = triggerable.getInt(1);
+    let int3 = triggerable.getInt(2);
+    let s = triggerable.getInt(3);
+    let o = triggerable.getInt(4);
+    let stringParam = triggerable.stringParam;
+    this._subVariableCreator.mask = int;
+    this._modeOptionGroup.selected = int2;
     this._interpolationTextArea.reset();
     this._maxLevel1.reset();
     this._maxLevel2.reset();
     this._stepSizeInput.reset();
     this._firstLevelXpInput.reset();
     this._increaseFactorInput.reset();
-    if (r === VariableLvlUpAddon.MODE_MANUAL) {
-      this._interpolationTextArea.text = d;
+    if (int2 === VariableLvlUpAddon.MODE_MANUAL) {
+      this._interpolationTextArea.text = stringParam;
     } else {
-      if (r === VariableLvlUpAddon.MODE_LINEAR) {
-        this._stepSizeInput.value = a;
+      if (int2 === VariableLvlUpAddon.MODE_LINEAR) {
+        this._stepSizeInput.value = int3;
         this._maxLevel1.value = s;
       } else {
-        if (r === VariableLvlUpAddon.MODE_EXPONENTIAL) {
-          this._firstLevelXpInput.value = a;
+        if (int2 === VariableLvlUpAddon.MODE_EXPONENTIAL) {
+          this._firstLevelXpInput.value = int3;
           this._increaseFactorInput.value = s;
           this._maxLevel2.value = o;
         }
@@ -105,13 +118,13 @@ var VariableLvlUpAddon = class VariableLvlUpAddon extends DefaultAddonType {
   readIntParamsFromForm() {
     let e = [];
     e.push(this._subVariableCreator.mask);
-    let t = this._modeOptionGroup.selected;
-    e.push(t);
-    if (t === VariableLvlUpAddon.MODE_LINEAR) {
+    let selected = this._modeOptionGroup.selected;
+    e.push(selected);
+    if (selected === VariableLvlUpAddon.MODE_LINEAR) {
       e.push(this._stepSizeInput.value);
       e.push(this._maxLevel1.value);
     } else {
-      if (t === VariableLvlUpAddon.MODE_EXPONENTIAL) {
+      if (selected === VariableLvlUpAddon.MODE_EXPONENTIAL) {
         e.push(this._firstLevelXpInput.value);
         e.push(this._increaseFactorInput.value);
         e.push(this._maxLevel2.value);
@@ -144,14 +157,14 @@ var VariableLvlUpAddon = class VariableLvlUpAddon extends DefaultAddonType {
     this._cachedStringParam = r;
   }
   simulateLevelUpper() {
-    let e = this._modeOptionGroup.selected;
-    if (e === VariableLvlUpAddon.MODE_MANUAL) {
+    let selected = this._modeOptionGroup.selected;
+    if (selected === VariableLvlUpAddon.MODE_MANUAL) {
       let t = this.parseLevelToXpMap();
       return t == null ? null : new InterpolateLevelUpper(t);
     }
-    return e === VariableLvlUpAddon.MODE_LINEAR
+    return selected === VariableLvlUpAddon.MODE_LINEAR
       ? new LinearLevelUpper(this._stepSizeInput.value, this._maxLevel1.value)
-      : e === VariableLvlUpAddon.MODE_EXPONENTIAL
+      : selected === VariableLvlUpAddon.MODE_EXPONENTIAL
         ? new ExponentialLevelUpper(
             this._firstLevelXpInput.value,
             this._increaseFactorInput.value,
@@ -161,7 +174,7 @@ var VariableLvlUpAddon = class VariableLvlUpAddon extends DefaultAddonType {
   }
   parseLevelToXpMap() {
     let e = this.readStringParamFromForm();
-    let t = new HabboMap();
+    let habboMap = new HabboMap();
     let r = e.split(`
 `);
     let a = 1;
@@ -173,12 +186,12 @@ var VariableLvlUpAddon = class VariableLvlUpAddon extends DefaultAddonType {
       let f = Number(d[1]);
       if (!(!Number.isFinite(c) || !Number.isFinite(f))) {
         if (c <= a || f <= s) return null;
-        t.add(c, f);
+        habboMap.add(c, f);
         a = c;
         s = f;
       }
     }
-    return t;
+    return habboMap;
   }
   dispose() {}
   get disposed() {

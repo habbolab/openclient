@@ -15,7 +15,9 @@ var SpecialSystemChatMessageParser = class {
     this._specialSystemType = 0;
     return true;
   }
-  parse(e) {
-    return e ? ((this._userIndex = e.readInteger()), (this._specialSystemType = e.readInteger()), true) : false;
+  parse(wrapper) {
+    return wrapper
+      ? ((this._userIndex = wrapper.readInteger()), (this._specialSystemType = wrapper.readInteger()), true)
+      : false;
   }
 };

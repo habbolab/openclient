@@ -2,8 +2,8 @@ var UserRightsMessageEvent = class extends CoreMessageEvent {
   static {
     __name(this, "UserRightsMessageEvent");
   }
-  constructor(e) {
-    super(e, UserRightsMessageParser);
+  constructor(callback) {
+    super(callback, UserRightsMessageParser);
   }
   get clubLevel() {
     return this._parser.clubLevel;

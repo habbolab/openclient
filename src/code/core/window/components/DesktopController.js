@@ -13,14 +13,14 @@ var DesktopController = class extends ActivatorController {
   get mouseY() {
     return this.getDisplayObject().stage?.mouseY ?? 0;
   }
-  set parent(e) {
+  set parent(windowModel) {
     throw new Error("Desktop window doesn't have parent!");
   }
   get parent() {
     return super.parent;
   }
-  set procedure(e) {
-    this._desktopSelf._procedure = e ?? this.defaultProcedure;
+  set procedure(callback) {
+    this._desktopSelf._procedure = callback ?? this.defaultProcedure;
   }
   get procedure() {
     return super.procedure;
@@ -51,14 +51,14 @@ var DesktopController = class extends ActivatorController {
   getActiveWindow() {
     return this.getActiveChild();
   }
-  setActiveWindow(e) {
-    return this.setActiveChild(e);
+  setActiveWindow(windowModel) {
+    return this.setActiveChild(windowModel);
   }
   getDisplayObject() {
     return this.getGraphicContext(true);
   }
-  setDisplayObject(e) {
-    this.getGraphicContext(true)?.setDisplayObject(e);
+  setDisplayObject(displayObject) {
+    this.getGraphicContext(true)?.setDisplayObject(displayObject);
   }
   invalidate(e = null) {}
 };

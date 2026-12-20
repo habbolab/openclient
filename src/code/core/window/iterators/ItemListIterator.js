@@ -3,9 +3,9 @@ var ItemListIterator = class extends FlashProxy {
     __name(this, "ItemListIterator");
   }
   _iteratedWindow;
-  constructor(e) {
+  constructor(iteratedWindow) {
     super();
-    this._iteratedWindow = e;
+    this._iteratedWindow = iteratedWindow;
   }
   get length() {
     return this._iteratedWindow.numListItems;
@@ -18,9 +18,9 @@ var ItemListIterator = class extends FlashProxy {
   }
   setProperty(e, t) {
     let r = t;
-    let a = this._iteratedWindow.getListItemIndex(r);
-    if (a !== e) {
-      if (a > -1) {
+    let listItemIndex = this._iteratedWindow.getListItemIndex(r);
+    if (listItemIndex !== e) {
+      if (listItemIndex > -1) {
         this._iteratedWindow.removeListItem(r);
       }
       this._iteratedWindow.addListItemAt(r, Number(e));

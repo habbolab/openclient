@@ -1,7 +1,7 @@
 var VariableManagementDetailView = class VariableManagementDetailView {
-  constructor(e, t) {
-    this._controller = e;
-    this._windowManager = t;
+  constructor(controller, windowManager) {
+    this._controller = controller;
+    this._windowManager = windowManager;
     this._window = this._windowManager.buildFromXML(
       this._controller.assets.getAssetByName("variables_management_detail_xml").content,
       VariableManagementDetailView.DESKTOP_WINDOW_LAYER,
@@ -39,14 +39,14 @@ var VariableManagementDetailView = class VariableManagementDetailView {
   }
   hide() {
     if (!this.isShowing()) return;
-    let e = this._windowManager.getDesktop(VariableManagementDetailView.DESKTOP_WINDOW_LAYER);
-    e?.removeChild(this._window);
+    let desktop = this._windowManager.getDesktop(VariableManagementDetailView.DESKTOP_WINDOW_LAYER);
+    desktop?.removeChild(this._window);
   }
   show() {
     if (this.isShowing()) return;
-    let e = this._windowManager.getDesktop(VariableManagementDetailView.DESKTOP_WINDOW_LAYER);
-    if (e != null) {
-      e.addChild(this._window);
+    let desktop = this._windowManager.getDesktop(VariableManagementDetailView.DESKTOP_WINDOW_LAYER);
+    if (desktop != null) {
+      desktop.addChild(this._window);
       this._window.center();
     }
   }
@@ -106,16 +106,21 @@ var VariableManagementDetailView = class VariableManagementDetailView {
     this._variableValuesTableView.onRowSelectedCallback = this.onRowSelected;
   }
   createCreateVariableBubble() {
-    let e = this._controller.roomEvents;
-    let t = e.wiredCtrl.presetManager.createLayout("search_tree_dropdown");
-    this.variablePickerContainer.addChild(t);
-    this._newVariablePicker = new NewVariablePicker(e, t, this.variableFilter, this.onChangeCreateVariable);
+    let roomEvents = this._controller.roomEvents;
+    let layout = roomEvents.wiredCtrl.presetManager.createLayout("search_tree_dropdown");
+    this.variablePickerContainer.addChild(layout);
+    this._newVariablePicker = new NewVariablePicker(
+      roomEvents,
+      layout,
+      this.variableFilter,
+      this.onChangeCreateVariable,
+    );
     this._newVariablePicker.width = this.variablePickerContainer.width;
     this.createVariableBubble.visible = false;
   }
   onRefreshClick = __name((e) => {
-    let t = this._controller.data;
-    this._controller.send(new WiredGetUserPermanentVariablesComposer(t.entityType, t.entityId));
+    let data = this._controller.data;
+    this._controller.send(new WiredGetUserPermanentVariablesComposer(data.entityType, data.entityId));
     this._loadingIcon.setVisible(this.loadingIconWindow, true);
   }, "onRefreshClick");
   onClose = __name((e) => {
@@ -124,17 +129,18 @@ var VariableManagementDetailView = class VariableManagementDetailView {
   onCellEdit = __name((e, t, r) => {
     if (t !== VariableManagementDetailView.VARIABLES_COLUMN_VALUE) return;
     let a = e;
-    let s = a?.variable;
-    if (a == null || s == null || !this.hasWritePermission || !s.hasValue || !s.canWriteValue) return;
-    let o = this._controller.data;
-    let d = RoomEventsUtil.getIntFromString(r, -2147483648, true);
-    if (d !== -2147483648) {
+    let variable = a?.variable;
+    if (a == null || variable == null || !this.hasWritePermission || !variable.hasValue || !variable.canWriteValue)
+      return;
+    let data = this._controller.data;
+    let intFromString = RoomEventsUtil.getIntFromString(r, -2147483648, true);
+    if (intFromString !== -2147483648) {
       this._controller.send(
         new WiredSetUserPermanentVariableComposer(
-          o.entityType,
-          o.entityId,
-          s.variableId,
-          d,
+          data.entityType,
+          data.entityId,
+          variable.variableId,
+          intFromString,
           WiredSetObjectVariableValueMessageComposer.ACTION_SET_VALUE,
         ),
       );
@@ -168,16 +174,16 @@ var VariableManagementDetailView = class VariableManagementDetailView {
   }, "initializeCreateVariableBubble");
   onDeleteVariableClicked = __name((e) => {
     if (this._controller.data == null) return;
-    let t = this._variableValuesTableView.selected;
-    if (t == null) return;
-    let r = t.variable;
-    if (!this.hasWritePermission || !r.canCreateAndDelete) return;
-    let a = this._controller.data;
+    let selected = this._variableValuesTableView.selected;
+    if (selected == null) return;
+    let variable = selected.variable;
+    if (!this.hasWritePermission || !variable.canCreateAndDelete) return;
+    let data = this._controller.data;
     this._controller.send(
       new WiredSetUserPermanentVariableComposer(
-        a.entityType,
-        a.entityId,
-        r.variableId,
+        data.entityType,
+        data.entityId,
+        variable.variableId,
         0,
         WiredSetObjectVariableValueMessageComposer.ACTION_DELETE,
       ),
@@ -186,19 +192,19 @@ var VariableManagementDetailView = class VariableManagementDetailView {
   }, "onDeleteVariableClicked");
   onCreateVariableClicked = __name((e) => {
     if (this._controller.data == null) return;
-    let t = this._newVariablePicker.selected;
-    if (t == null) return;
+    let selected = this._newVariablePicker.selected;
+    if (selected == null) return;
     this._newVariablePicker.finalize();
     let r = 0;
-    if (t.hasValue) {
+    if (selected.hasValue) {
       r = Number(this.valueInput.text) | 0;
     }
-    let a = this._controller.data;
+    let data = this._controller.data;
     this._controller.send(
       new WiredSetUserPermanentVariableComposer(
-        a.entityType,
-        a.entityId,
-        t.variableId,
+        data.entityType,
+        data.entityId,
+        selected.variableId,
         r,
         WiredSetObjectVariableValueMessageComposer.ACTION_CREATE,
       ),
@@ -215,15 +221,15 @@ var VariableManagementDetailView = class VariableManagementDetailView {
     RoomEventsUtil.disableSection(this.createVariableButton, e == null);
   }, "onChangeCreateVariable");
   variableFilter = __name((e) => {
-    let t = this._controller.data;
-    return e.canCreateAndDelete && (t == null || !t.variableIds.has(e.variableId)) && e.isPersisted;
+    let data = this._controller.data;
+    return e.canCreateAndDelete && (data == null || !data.variableIds.has(e.variableId)) && e.isPersisted;
   }, "variableFilter");
   updateButtonsUI() {
     let e = false;
     let t = false;
     if (this.hasWritePermission) {
-      let r = this._variableValuesTableView.selected;
-      if (r != null && r.variable != null && r.variable.canCreateAndDelete) {
+      let selected = this._variableValuesTableView.selected;
+      if (selected != null && selected.variable != null && selected.variable.canCreateAndDelete) {
         e = true;
       }
       t = true;
@@ -232,73 +238,73 @@ var VariableManagementDetailView = class VariableManagementDetailView {
     RoomEventsUtil.disableSection(this.addVariableButton, !t);
   }
   updatePreviewUI() {
-    let e = this._controller.data;
-    if (e == null) {
+    let data = this._controller.data;
+    if (data == null) {
       this._holderPreviewer.clearPreviewer();
       return;
     }
-    if (e.entityType === RoomObjectTypeEnum.OBJECT_TYPE_PET) {
-      this._holderPreviewer.setPetPreview(e.entityFigure);
+    if (data.entityType === RoomObjectTypeEnum.OBJECT_TYPE_PET) {
+      this._holderPreviewer.setPetPreview(data.entityFigure);
     } else {
-      this._holderPreviewer.setUserPreview(e.entityFigure, e.entityId);
+      this._holderPreviewer.setUserPreview(data.entityFigure, data.entityId);
     }
   }
   updateInfoBoxUI() {
-    let e = this._controller.data;
-    if (e == null) {
+    let data = this._controller.data;
+    if (data == null) {
       this.infoBoxText.text = "";
       return;
     }
-    if (e.entityType === RoomObjectTypeEnum.OBJECT_TYPE_USER) {
+    if (data.entityType === RoomObjectTypeEnum.OBJECT_TYPE_USER) {
       this.infoBoxText.text = this._controller.localizationManager.getLocalizationWithParams(
         "wiredmenu.variable_management_detail.info.user",
         "",
         "name",
-        e.entityName,
+        data.entityName,
         "id",
-        String(e.entityId),
+        String(data.entityId),
       );
     } else {
-      if (e.entityType === RoomObjectTypeEnum.OBJECT_TYPE_PET) {
+      if (data.entityType === RoomObjectTypeEnum.OBJECT_TYPE_PET) {
         this.infoBoxText.text = this._controller.localizationManager.getLocalizationWithParams(
           "wiredmenu.variable_management_detail.info.pet",
           "",
           "name",
-          e.entityName,
+          data.entityName,
           "id",
-          String(e.entityId),
+          String(data.entityId),
           "owner_name",
-          e.ownerName,
+          data.ownerName,
           "owner_id",
-          String(e.ownerId),
+          String(data.ownerId),
         );
       } else {
-        if (e.entityType === RoomObjectTypeEnum.OBJECT_TYPE_RENTABLE_BOT) {
+        if (data.entityType === RoomObjectTypeEnum.OBJECT_TYPE_RENTABLE_BOT) {
           this.infoBoxText.text = this._controller.localizationManager.getLocalizationWithParams(
             "wiredmenu.variable_management_detail.info.bot",
             "",
             "name",
-            e.entityName,
+            data.entityName,
             "id",
-            String(e.entityId),
+            String(data.entityId),
             "owner_name",
-            e.ownerName,
+            data.ownerName,
             "owner_id",
-            String(e.ownerId),
+            String(data.ownerId),
           );
         }
       }
     }
   }
   updateTableviewUI() {
-    let e = this._controller.data;
+    let data = this._controller.data;
     let t = [];
-    let r = new HabboMap();
-    for (let s of e.variableStorage) {
+    let habboMap = new HabboMap();
+    for (let s of data.variableStorage) {
       let o = this._controller.variablesById[s.variableId];
       if (o != null) {
         t.push(o);
-        r.add(o.variableId, s.value);
+        habboMap.add(o.variableId, s.value);
       }
     }
     RoomEventsUtil.sortVariables(t);
@@ -306,7 +312,15 @@ var VariableManagementDetailView = class VariableManagementDetailView {
     for (let s of t) {
       if (s.isInvisible) continue;
       let o = this.hasWritePermission && s.hasValue && s.canWriteValue;
-      a.push(new VariableValueTableObject(s, r.getValue(s.variableId), o, false, this._controller.localizationManager));
+      a.push(
+        new VariableValueTableObject(
+          s,
+          habboMap.getValue(s.variableId),
+          o,
+          false,
+          this._controller.localizationManager,
+        ),
+      );
     }
     this._variableValuesTableView.setObjects(a);
   }

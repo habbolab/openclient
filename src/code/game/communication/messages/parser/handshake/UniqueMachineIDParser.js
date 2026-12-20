@@ -7,8 +7,8 @@ var UniqueMachineIDParser = class {
     this._machineID = "";
     return true;
   }
-  parse(e) {
-    this._machineID = e.readString();
+  parse(wrapper) {
+    this._machineID = wrapper.readString();
     return true;
   }
   get machineID() {

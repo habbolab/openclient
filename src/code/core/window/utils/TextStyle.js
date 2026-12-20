@@ -99,43 +99,43 @@ var TextStyle = class TextStyle {
     e += "}";
     return e;
   }
-  equals(e) {
+  equals(textStyle) {
     return (
-      this.color === e.color &&
-      this.fontFamily === e.fontFamily &&
-      this.fontSize === e.fontSize &&
-      this.fontStyle === e.fontStyle &&
-      this.fontWeight === e.fontWeight &&
-      this.kerning === e.kerning &&
-      this.leading === e.leading &&
-      this.letterSpacing === e.letterSpacing &&
-      this.textDecoration === e.textDecoration &&
-      this.textIndent === e.textIndent &&
-      this.antiAliasType === e.antiAliasType &&
-      this.sharpness === e.sharpness &&
-      this.thickness === e.thickness &&
-      this.etchingColor === e.etchingColor &&
-      this.etchingPosition === e.etchingPosition
+      this.color === textStyle.color &&
+      this.fontFamily === textStyle.fontFamily &&
+      this.fontSize === textStyle.fontSize &&
+      this.fontStyle === textStyle.fontStyle &&
+      this.fontWeight === textStyle.fontWeight &&
+      this.kerning === textStyle.kerning &&
+      this.leading === textStyle.leading &&
+      this.letterSpacing === textStyle.letterSpacing &&
+      this.textDecoration === textStyle.textDecoration &&
+      this.textIndent === textStyle.textIndent &&
+      this.antiAliasType === textStyle.antiAliasType &&
+      this.sharpness === textStyle.sharpness &&
+      this.thickness === textStyle.thickness &&
+      this.etchingColor === textStyle.etchingColor &&
+      this.etchingPosition === textStyle.etchingPosition
     );
   }
   clone() {
-    let e = new TextStyle();
-    e.name = this.name;
-    e.color = this.color;
-    e.fontFamily = this.fontFamily;
-    e.fontSize = this.fontSize;
-    e.fontStyle = this.fontStyle;
-    e.fontWeight = this.fontWeight;
-    e.kerning = this.kerning;
-    e.leading = this.leading;
-    e.letterSpacing = this.letterSpacing;
-    e.textDecoration = this.textDecoration;
-    e.textIndent = this.textIndent;
-    e.antiAliasType = this.antiAliasType;
-    e.sharpness = this.sharpness;
-    e.thickness = this.thickness;
-    e.etchingColor = this.etchingColor;
-    e.etchingPosition = this.etchingPosition;
-    return e;
+    let textStyle = new TextStyle();
+    textStyle.name = this.name;
+    textStyle.color = this.color;
+    textStyle.fontFamily = this.fontFamily;
+    textStyle.fontSize = this.fontSize;
+    textStyle.fontStyle = this.fontStyle;
+    textStyle.fontWeight = this.fontWeight;
+    textStyle.kerning = this.kerning;
+    textStyle.leading = this.leading;
+    textStyle.letterSpacing = this.letterSpacing;
+    textStyle.textDecoration = this.textDecoration;
+    textStyle.textIndent = this.textIndent;
+    textStyle.antiAliasType = this.antiAliasType;
+    textStyle.sharpness = this.sharpness;
+    textStyle.thickness = this.thickness;
+    textStyle.etchingColor = this.etchingColor;
+    textStyle.etchingPosition = this.etchingPosition;
+    return textStyle;
   }
 };

@@ -2,8 +2,8 @@ var SeasonalCalendarDailyOfferMessageEvent = class extends CoreMessageEvent {
   static {
     __name(this, "SeasonalCalendarDailyOfferMessageEvent");
   }
-  constructor(e) {
-    super(e, SeasonalCalendarDailyOfferMessageParser);
+  constructor(callback) {
+    super(callback, SeasonalCalendarDailyOfferMessageParser);
   }
   getParser() {
     return this._parser;

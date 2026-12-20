@@ -8,10 +8,10 @@ var MeMenuMainView = class MeMenuMainView {
   _icons = new Map();
   _perkAllowancesMessageEvent = null;
   _config;
-  constructor(e) {
-    this._config = e;
+  constructor(config) {
+    this._config = config;
   }
-  init(e, t) {
+  init(widget, t) {
     this._icons = new Map([
       ["rooms_icon", ["gohome_white", "gohome_color"]],
       ["dance_icon", ["dance_white", "dance_color"]],
@@ -28,7 +28,7 @@ var MeMenuMainView = class MeMenuMainView {
       ["talents_icon", ["compass_white", "compass_color"]],
       ["guide_icon", ["lighthouse_white", "lighthouse_color"]],
     ]);
-    this._widget = e;
+    this._widget = widget;
     this._perkAllowancesMessageEvent = new PerkAllowancesMessageEvent(this.onPerkAllowances);
     this._widget.handler.container?.connection?.addMessageEvent(this._perkAllowancesMessageEvent);
     this.createWindow(t);
@@ -72,18 +72,18 @@ var MeMenuMainView = class MeMenuMainView {
       t += "_simple";
       r = true;
     }
-    let a = this._widget.assets?.getAssetByName(t);
-    if (a != null) {
-      this._window = this._widget.windowManager?.buildFromXML(a.content);
+    let assetByName = this._widget.assets?.getAssetByName(t);
+    if (assetByName != null) {
+      this._window = this._widget.windowManager?.buildFromXML(assetByName.content);
     }
     if (this._window == null) throw new Error("Failed to construct me menu main window from XML!");
     this._window.name = e;
     if (!(this._widget.config?.getBoolean("talent.track.enabled") ?? false) && r) {
-      let s = this._window.findChildByName("guide");
-      let o = this._window.findChildByName("talents");
-      if (s != null && o != null) {
-        s.rectangle = o.rectangle.clone();
-        o.visible = false;
+      let childByName = this._window.findChildByName("guide");
+      let childByName2 = this._window.findChildByName("talents");
+      if (childByName != null && childByName2 != null) {
+        childByName.rectangle = childByName2.rectangle.clone();
+        childByName2.visible = false;
       }
     }
     if (this._widget.config?.getBoolean("guides.enabled") ?? false) {
@@ -123,30 +123,30 @@ var MeMenuMainView = class MeMenuMainView {
         case "minimail_icon":
           if (!this._widget.isMinimailEnabled) c = 0.5;
           else {
-            let f = this._widget.unreadMiniMailMessageCount;
-            if (f === -1 || f > 0) {
-              this.updateUnseenCounter("minimail", f);
+            let unreadMiniMailMessageCount = this._widget.unreadMiniMailMessageCount;
+            if (unreadMiniMailMessageCount === -1 || unreadMiniMailMessageCount > 0) {
+              this.updateUnseenCounter("minimail", unreadMiniMailMessageCount);
             }
           }
           break;
       }
       this.setElementImage(s, d, c);
     }
-    for (let s = 0; s < this._window.numChildren; s++) {
-      let o = this._window.getChildAt(s);
+    for (let i = 0; i < this._window.numChildren; i++) {
+      let o = this._window.getChildAt(i);
       o?.addEventListener(WindowMouseEvent.CLICK, this.onButtonClicked);
       o?.addEventListener(WindowMouseEvent.OVER, this.onMouseOverOrOut);
       o?.addEventListener(WindowMouseEvent.OUT, this.onMouseOverOrOut);
     }
   }
   updateUnseenCounter(e, t) {
-    let r = this._window?.findChildByName(e);
-    if (r == null) return;
-    let a = r.findChildByName("unseen_counter");
+    let childByName = this._window?.findChildByName(e);
+    if (childByName == null) return;
+    let a = childByName.findChildByName("unseen_counter");
     if (t === 0) {
       if (a != null) {
-        r.removeChild(a);
-        r.invalidate();
+        childByName.removeChild(a);
+        childByName.invalidate();
       }
       return;
     }
@@ -154,13 +154,13 @@ var MeMenuMainView = class MeMenuMainView {
       a = this._widget?.windowManager?.createUnseenItemCounter() ?? null;
       if (a == null) return;
       a.name = "unseen_counter";
-      r.addChild(a);
+      childByName.addChild(a);
     }
-    let s = a.findChildByName(CounterElementEnum.VALUE_ELEMENT_NAME);
-    if (s != null) {
-      s.text = t > 0 ? t.toString() : " ";
+    let childByName2 = a.findChildByName(CounterElementEnum.VALUE_ELEMENT_NAME);
+    if (childByName2 != null) {
+      childByName2.text = t > 0 ? t.toString() : " ";
     }
-    a.x = r.width - a.width - 5;
+    a.x = childByName.width - a.width - 5;
     a.y = 5;
   }
   getClubAssetNameBase() {
@@ -175,24 +175,24 @@ var MeMenuMainView = class MeMenuMainView {
     }
   }
   setElementImage(e, t, r = 1) {
-    let a = this._window?.findChildByName(e);
+    let childByName = this._window?.findChildByName(e);
     let o = this._widget?.assets?.getAssetByName(t)?.content?.clone() ?? null;
-    if (a == null || o == null) return;
-    a.bitmap = new BitmapData(a.width, a.height, true, 0);
-    let d = Math.floor((a.width - o.width) / 2);
-    let c = Math.floor((a.height - o.height) / 2);
-    a.bitmap.copyPixels(o, o.rect, new FlashPoint(d, c));
-    a.blend = r;
+    if (childByName == null || o == null) return;
+    childByName.bitmap = new BitmapData(childByName.width, childByName.height, true, 0);
+    let d = Math.floor((childByName.width - o.width) / 2);
+    let c = Math.floor((childByName.height - o.height) / 2);
+    childByName.bitmap.copyPixels(o, o.rect, new FlashPoint(d, c));
+    childByName.blend = r;
   }
   setElementText(e, t) {
-    let r = this._window?.findChildByName(e);
-    if (r != null) {
-      r.text = t;
+    let childByName = this._window?.findChildByName(e);
+    if (childByName != null) {
+      childByName.text = t;
     }
   }
   onButtonClicked = __name((e) => {
-    let r = e.target?.name ?? "";
-    switch (r) {
+    let name = e.target?.name ?? "";
+    switch (name) {
       case "dance":
         if (this._widget?.hasEffectOn) return;
         this._widget?.changeView(MeMenuWidget.DANCE_MOVES_VIEW);
@@ -207,7 +207,7 @@ var MeMenuMainView = class MeMenuMainView {
           this._widget.isAvatarDancing = false;
         }
         let a = AvatarExpressionEnum.WAVE;
-        if (r === "blow") {
+        if (name === "blow") {
           a = AvatarExpressionEnum.BLOW;
         }
         this._widget?.messageListener?.processWidgetMessage(new RoomWidgetAvatarExpressionMessage(a));
@@ -275,24 +275,24 @@ var MeMenuMainView = class MeMenuMainView {
         this._widget?.hide();
         break;
       case "talents": {
-        let a = this._widget?.handler.container?.sessionDataManager?.currentTalentTrack ?? "";
-        this._widget?.handler.container?.habboTracking?.trackTalentTrackOpen(a, "memenu");
-        this._widget?.handler.container?.connection?.send(new GetTalentTrackMessageComposer(a));
+        let currentTalentTrack = this._widget?.handler.container?.sessionDataManager?.currentTalentTrack ?? "";
+        this._widget?.handler.container?.habboTracking?.trackTalentTrackOpen(currentTalentTrack, "memenu");
+        this._widget?.handler.container?.connection?.send(new GetTalentTrackMessageComposer(currentTalentTrack));
         break;
       }
       default:
         break;
     }
-    this._widget?.handler.container?.habboTracking?.trackEventLog("MeMenu", "click", r);
+    this._widget?.handler.container?.habboTracking?.trackEventLog("MeMenu", "click", name);
   }, "onButtonClicked");
-  onAlertClicked(e, t) {
-    e.dispose();
+  onAlertClicked(unknownICoreWindowUtils1, windowEvent) {
+    unknownICoreWindowUtils1.dispose();
   }
   onMouseOverOrOut = __name((e) => {
-    let r = e.target?.name ?? "";
+    let name = e.target?.name ?? "";
     let a = "";
     let s = e.type === WindowMouseEvent.OVER ? 1 : 0;
-    switch (r) {
+    switch (name) {
       case "dance":
       case "wave":
         if (this._widget?.hasEffectOn) return;
@@ -307,7 +307,7 @@ var MeMenuMainView = class MeMenuMainView {
         a = this.getClubAssetNameBase() ?? "";
         break;
     }
-    let o = `${r}_icon`;
+    let o = `${name}_icon`;
     let d = this._icons.get(o);
     if (d != null) {
       this.setElementImage(o, `${a}${d[s]}`);
@@ -321,11 +321,11 @@ var MeMenuMainView = class MeMenuMainView {
   }, "onPerkAllowances");
   setGuideToolVisibility(e) {
     if (this._window == null || this._widget == null) return;
-    let t = this._window.findChildByName("guide");
-    let r = this._window.findChildByName("achievements");
-    if (t != null) {
-      t.visible = e;
-      this._window.height = e ? t.bottom : (r?.bottom ?? this._window.height);
+    let childByName = this._window.findChildByName("guide");
+    let childByName2 = this._window.findChildByName("achievements");
+    if (childByName != null) {
+      childByName.visible = e;
+      this._window.height = e ? childByName.bottom : (childByName2?.bottom ?? this._window.height);
       this._widget.updateSize();
     }
   }

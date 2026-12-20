@@ -1,8 +1,8 @@
 var RoomWidgetPlayListModificationMessage = class extends RoomWidgetMessage {
-  constructor(t, r = -1, a = -1) {
+  constructor(t, slotNumber = -1, diskId = -1) {
     super(t);
-    this.slotNumber = r;
-    this.diskId = a;
+    this.slotNumber = slotNumber;
+    this.diskId = diskId;
   }
   static {
     __name(this, "RoomWidgetPlayListModificationMessage");

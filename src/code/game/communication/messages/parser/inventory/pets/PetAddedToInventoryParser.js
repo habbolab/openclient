@@ -8,9 +8,9 @@ var PetAddedToInventoryParser = class {
     this._pet = null;
     return true;
   }
-  parse(e) {
-    this._pet = new PetData(e);
-    this._openInventory = e.readBoolean();
+  parse(wrapper) {
+    this._pet = new PetData(wrapper);
+    this._openInventory = wrapper.readBoolean();
     return true;
   }
   get pet() {

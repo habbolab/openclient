@@ -13,12 +13,12 @@ var ConditionEvaluation = class ConditionEvaluation extends DefaultAddonType {
   get forceFurniSelection() {
     return true;
   }
-  onEditStart(e) {
-    for (let r = 0; r < ConditionEvaluation._compareTypes; r++) this._compareInputs[r].value = 0;
-    let t = e.intParams[0] ?? 0;
+  onEditStart(triggerable) {
+    for (let i = 0; i < ConditionEvaluation._compareTypes; i++) this._compareInputs[i].value = 0;
+    let t = triggerable.intParams[0] ?? 0;
     if (t === -1) {
-      let r = e.intParams[1] ?? 0;
-      let a = e.intParams[2] ?? 0;
+      let r = triggerable.intParams[1] ?? 0;
+      let a = triggerable.intParams[2] ?? 0;
       t = ConditionEvaluation.COMPARE_MODE_OFFSET + r;
       if (r >= 0 && r < this._compareInputs.length) {
         this._compareInputs[r].value = a;
@@ -44,12 +44,12 @@ var ConditionEvaluation = class ConditionEvaluation extends DefaultAddonType {
   get inputMode() {
     return DefaultAddonType.INPUTS_TYPE_UI_BUILDER;
   }
-  buildInputs(e, t, r) {
-    this._noteText = e.createUsageInfoSection(this.l("cond_eval.note"));
+  buildInputs(presetManager, wiredStyle, wiredUIBuilder) {
+    this._noteText = presetManager.createUsageInfoSection(this.l("cond_eval.note"));
     this._compareInputs = [];
-    for (let s = 0; s < ConditionEvaluation._compareTypes; s++)
-      this._compareInputs.push(e.createNumberInput(new NumberInputParam(0, 0, 1e3, 35, 0, false, false)));
-    this._evalModeGroup = e.createRadioGroup([
+    for (let i = 0; i < ConditionEvaluation._compareTypes; i++)
+      this._compareInputs.push(presetManager.createNumberInput(new NumberInputParam(0, 0, 1e3, 35, 0, false, false)));
+    this._evalModeGroup = presetManager.createRadioGroup([
       new RadioButtonParam(0, this.l("eval_mode.0")),
       new RadioButtonParam(1, this.l("eval_mode.1")),
       new RadioButtonParam(2, this.l("eval_mode.2")),
@@ -58,7 +58,7 @@ var ConditionEvaluation = class ConditionEvaluation extends DefaultAddonType {
       new RadioButtonParam(5, this.l("eval_mode.cmp.1"), this._compareInputs[1]),
       new RadioButtonParam(6, this.l("eval_mode.cmp.2"), this._compareInputs[2]),
     ]);
-    let a = e.createSection(this.l("eval_mode"), this._evalModeGroup);
-    r.addElements(this._noteText, a);
+    let section = presetManager.createSection(this.l("eval_mode"), this._evalModeGroup);
+    wiredUIBuilder.addElements(this._noteText, section);
   }
 };

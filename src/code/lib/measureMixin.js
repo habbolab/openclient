@@ -32,18 +32,18 @@ var initMeasureMixin = __esm(() => {
       if (!this._localBoundsCacheData) {
         this._localBoundsCacheData = { data: [], index: 1, didChange: false, localBounds: new Bounds() };
       }
-      let i = this._localBoundsCacheData;
-      i.index = 1;
-      i.didChange = false;
-      if (i.data[0] !== this._didViewChangeTick) {
-        i.didChange = true;
-        i.data[0] = this._didViewChangeTick;
+      let localBoundsCacheData = this._localBoundsCacheData;
+      localBoundsCacheData.index = 1;
+      localBoundsCacheData.didChange = false;
+      if (localBoundsCacheData.data[0] !== this._didViewChangeTick) {
+        localBoundsCacheData.didChange = true;
+        localBoundsCacheData.data[0] = this._didViewChangeTick;
       }
-      checkChildrenDidChange(this, i);
-      if (i.didChange) {
-        getLocalBounds(this, i.localBounds, measureTempMatrix);
+      checkChildrenDidChange(this, localBoundsCacheData);
+      if (localBoundsCacheData.didChange) {
+        getLocalBounds(this, localBoundsCacheData.localBounds, measureTempMatrix);
       }
-      return i.localBounds;
+      return localBoundsCacheData.localBounds;
     },
     getBounds(i, e) {
       return getGlobalBounds(this, i, e || new Bounds());

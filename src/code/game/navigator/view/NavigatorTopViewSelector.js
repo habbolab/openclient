@@ -5,24 +5,24 @@ var NavigatorTopViewSelector = class {
   _navigator;
   _template = null;
   _tabContext = null;
-  constructor(e) {
-    this._navigator = e;
+  constructor(navigator) {
+    this._navigator = navigator;
   }
-  set template(e) {
-    this._template = e;
+  set template(template) {
+    this._template = template;
   }
-  set tabContext(e) {
-    this._tabContext = e;
+  set tabContext(tabContext) {
+    this._tabContext = tabContext;
   }
   refresh() {
     if (!this._tabContext || !this._template) return;
     this.clearTabs();
-    let e = this._navigator.contextContainer.getTopLevelSearches();
-    for (let t = 0; t < e.length; t++) {
-      let r = e[t];
+    let topLevelSearches = this._navigator.contextContainer.getTopLevelSearches();
+    for (let i = 0; i < topLevelSearches.length; i++) {
+      let r = topLevelSearches[i];
       let a = this._template.clone();
       a.caption = `\${navigator.toplevelview.${r}}`;
-      a.id = t;
+      a.id = i;
       a.procedure = this.topViewSelectorButtonProcedure.bind(this);
       this._tabContext.addTabItem(a);
     }
@@ -43,9 +43,9 @@ var NavigatorTopViewSelector = class {
   }
   topViewSelectorButtonProcedure(e, t) {
     if (e.type !== WindowMouseEvent.CLICK) return;
-    let r = this._navigator.contextContainer.getTopLevelSearches();
-    if (r.length > t.id) {
-      this._navigator.performSearch(r[t.id], "", this._navigator.view.getCurrentFilterText() ?? "");
+    let topLevelSearches = this._navigator.contextContainer.getTopLevelSearches();
+    if (topLevelSearches.length > t.id) {
+      this._navigator.performSearch(topLevelSearches[t.id], "", this._navigator.view.getCurrentFilterText() ?? "");
     }
   }
 };

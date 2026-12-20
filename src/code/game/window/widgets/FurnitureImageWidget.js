@@ -1,7 +1,7 @@
 var FurnitureImageWidget = class FurnitureImageWidget {
-  constructor(e, t) {
-    this._widgetWindow = e;
-    this._windowManager = t;
+  constructor(widgetWindow, windowManager) {
+    this._widgetWindow = widgetWindow;
+    this._windowManager = windowManager;
     this._widgetRoot = this._windowManager?.buildFromXML(
       this._windowManager.assets.getAssetByName("furniture_image_xml")?.content,
     );
@@ -107,8 +107,8 @@ var FurnitureImageWidget = class FurnitureImageWidget {
   get furnitureType() {
     return this._furnitureType;
   }
-  set furnitureType(e) {
-    this._furnitureType = e;
+  set furnitureType(furnitureType) {
+    this._furnitureType = furnitureType;
     this.refresh();
   }
   get scale() {
@@ -121,11 +121,11 @@ var FurnitureImageWidget = class FurnitureImageWidget {
   get direction() {
     return this._direction;
   }
-  set direction(e) {
-    this._direction = e;
+  set direction(direction) {
+    this._direction = direction;
     this.refresh();
   }
-  imageReady(e, t) {
+  imageReady(e, bitmapData) {
     if (this._pendingImageRequests.getValue(e) === this._furnitureType) {
       this.refresh();
     }
@@ -134,13 +134,13 @@ var FurnitureImageWidget = class FurnitureImageWidget {
   refresh() {
     if (this._bitmap_ == null) return;
     this._bitmap_.bitmap = null;
-    let e = this._windowManager?.roomEngine ?? null;
-    if (e != null) {
-      let a = e.getFurnitureTypeId(this._furnitureType);
+    let roomEngine = this._windowManager?.roomEngine ?? null;
+    if (roomEngine != null) {
+      let furnitureTypeId = roomEngine.getFurnitureTypeId(this._furnitureType);
       let s =
         this._itemType === FurnitureImageWidget.ITEM_TYPE_FLOOR
-          ? e.getFurnitureImage(
-              a,
+          ? roomEngine.getFurnitureImage(
+              furnitureTypeId,
               new Vector3d(this._direction * 45, 0, 0),
               this._scale,
               this,
@@ -150,8 +150,8 @@ var FurnitureImageWidget = class FurnitureImageWidget {
               -1,
               this._stuffData,
             )
-          : e.getWallItemImage(
-              a,
+          : roomEngine.getWallItemImage(
+              furnitureTypeId,
               new Vector3d(this._direction * 45, 0, 0),
               this._scale,
               this,
@@ -162,17 +162,17 @@ var FurnitureImageWidget = class FurnitureImageWidget {
         this.applyImageResult(s);
       }
     }
-    let t = this._bitmap_.bitmap;
-    if (t == null || t.width < 2) {
+    let bitmap = this._bitmap_.bitmap;
+    if (bitmap == null || bitmap.width < 2) {
       let a = `placeholder_furni${this._scale === 32 ? "_small" : ""}_png`;
       this._bitmap_.bitmap = this._windowManager?.assets.getAssetByName(a)?.content;
       this._bitmap_.disposesBitmap = false;
     }
     this._bitmap_.invalidate();
-    let r = this._bitmap_.bitmap;
-    if (r != null && this._widgetWindow != null) {
-      this._widgetWindow.width = r.width;
-      this._widgetWindow.height = r.height;
+    let bitmap2 = this._bitmap_.bitmap;
+    if (bitmap2 != null && this._widgetWindow != null) {
+      this._widgetWindow.width = bitmap2.width;
+      this._widgetWindow.height = bitmap2.height;
     }
   }
   applyImageResult(e) {

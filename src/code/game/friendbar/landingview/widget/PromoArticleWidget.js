@@ -1,6 +1,6 @@
 var PromoArticleWidget = class PromoArticleWidget {
-  constructor(e) {
-    this._landingView = e;
+  constructor(landingView) {
+    this._landingView = landingView;
   }
   static {
     __name(this, "PromoArticleWidget");
@@ -44,8 +44,8 @@ var PromoArticleWidget = class PromoArticleWidget {
     this._container = null;
     this._landingView = null;
   }
-  set settings(e) {
-    WidgetContainerLayout.applyCommonWidgetSettings(this._container, e);
+  set settings(commonWidgetSettings) {
+    WidgetContainerLayout.applyCommonWidgetSettings(this._container, commonWidgetSettings);
   }
   update(e) {
     let t = this._fadeElapsedMs + e;
@@ -84,30 +84,30 @@ var PromoArticleWidget = class PromoArticleWidget {
     }
   }
   setNavigationDisks() {
-    let e = this._container?.findChildByName("navigation");
-    if (e != null)
-      for (let t = 0; t < PromoArticleWidget.MAX_ARTICLES; t++) {
-        let r = e.getChildAt(t);
+    let childByName = this._container?.findChildByName("navigation");
+    if (childByName != null)
+      for (let i = 0; i < PromoArticleWidget.MAX_ARTICLES; i++) {
+        let r = childByName.getChildAt(i);
         if (r != null)
-          if (this._articles.length > t) {
+          if (this._articles.length > i) {
             let a = r.getChildAt(0);
             if (a != null) {
-              a.assetUri = "progress_disk_flat_" + (this._currentArticleIndex === t ? "on" : "off");
+              a.assetUri = "progress_disk_flat_" + (this._currentArticleIndex === i ? "on" : "off");
             }
             r.visible = true;
           } else r.visible = false;
       }
   }
-  goToArticle(e) {
-    let t = e === this._currentArticleIndex;
+  goToArticle(currentArticleIndex) {
+    let t = currentArticleIndex === this._currentArticleIndex;
     if (this._articles.length !== 0) {
-      if (e < 0) {
+      if (currentArticleIndex < 0) {
         this._currentArticleIndex = this._articles.length - 1;
       } else {
-        if (e >= this._articles.length) {
+        if (currentArticleIndex >= this._articles.length) {
           this._currentArticleIndex = 0;
         } else {
-          this._currentArticleIndex = e;
+          this._currentArticleIndex = currentArticleIndex;
         }
       }
       if (t) {
@@ -157,14 +157,14 @@ var PromoArticleWidget = class PromoArticleWidget {
           break;
       }
   }, "onMouse");
-  hoverOverNavigation(e, t) {
-    let r = e.getChildAt(0);
+  hoverOverNavigation(windowModel, t) {
+    let r = windowModel.getChildAt(0);
     if (r != null) {
       r.assetUri = "progress_disk_flat_" + (t ? "on" : "off");
     }
   }
-  onPromoArticles(e) {
-    let t = ClassUtils.getParserAs(e, PromoArticlesMessageParser);
+  onPromoArticles(promoArticlesMessageEvent) {
+    let t = ClassUtils.getParserAs(promoArticlesMessageEvent, PromoArticlesMessageParser);
     if (t != null) {
       this._articles = t?.articles ?? [];
       this.refresh();

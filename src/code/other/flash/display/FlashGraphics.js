@@ -14,8 +14,8 @@ var FlashGraphics = class FlashGraphics {
   _ra8d2c4b1f1838d = 0;
   _lineAlpha = 1;
   _gradientFills = [];
-  constructor(e) {
-    this._owner = e;
+  constructor(owner) {
+    this._owner = owner;
     this._owner.attachGraphics(this._pixiObject);
   }
   get pixiObject() {
@@ -32,8 +32,8 @@ var FlashGraphics = class FlashGraphics {
     this._ra8d2c4b1f1838d = 0;
     this._lineAlpha = 1;
   }
-  beginFill(e = 0, t = 1) {
-    this._fill = { color: e & 16777215, alpha: t };
+  beginFill(e = 0, alpha = 1) {
+    this._fill = { color: e & 16777215, alpha };
     this._fillActive = true;
   }
   beginGradientFill_(e, t, r, a, s = null, o = "pad", d = "rgb", c = 0) {
@@ -48,64 +48,86 @@ var FlashGraphics = class FlashGraphics {
     }));
     let b = o === "repeat" ? "repeat" : o === "reflect" ? "mirror-repeat" : "clamp-to-edge";
     let _;
-    let u = FlashGraphics.GRADIENT_TEXTURE_SIZE;
-    let p = FlashGraphics.GRADIENT_BOX_HALF_SIZE;
-    let m = (2 * p) / u;
+    let GRADIENT_TEXTURE_SIZE = FlashGraphics.GRADIENT_TEXTURE_SIZE;
+    let GRADIENT_BOX_HALF_SIZE = FlashGraphics.GRADIENT_BOX_HALF_SIZE;
+    let m = (2 * GRADIENT_BOX_HALF_SIZE) / GRADIENT_TEXTURE_SIZE;
     if (e === "radial") {
       _ = new PixiFillGradient({
         type: "radial",
-        center: { x: u / 2, y: u / 2 },
-        outerCenter: { x: u / 2, y: u / 2 },
+        center: { x: GRADIENT_TEXTURE_SIZE / 2, y: GRADIENT_TEXTURE_SIZE / 2 },
+        outerCenter: { x: GRADIENT_TEXTURE_SIZE / 2, y: GRADIENT_TEXTURE_SIZE / 2 },
         innerRadius: 0,
-        outerRadius: u / 2,
+        outerRadius: GRADIENT_TEXTURE_SIZE / 2,
         colorStops: l,
         textureSpace: "global",
         wrapMode: b,
       });
-      let v = createCanvasSurface(u, u);
-      let w = getCanvasContext2d(v);
-      if (v == null || w == null) throw new Error("Graphics.beginGradientFill requires a native canvas.");
-      let I = w.createRadialGradient(u / 2, u / 2, 0, u / 2, u / 2, u / 2);
-      for (let C of l) I.addColorStop(C.offset, C.color);
-      w.fillStyle = I;
-      w.fillRect(0, 0, u, u);
-      _.texture = new Texture({ source: new ImageSource({ resource: v, addressMode: b }) });
-      _.transform = new Matrix(f.a * m, f.b * m, f.c * m, f.d * m, f.tx - p * (f.a + f.c), f.ty - p * (f.b + f.d));
+      let canvasSurface = createCanvasSurface(GRADIENT_TEXTURE_SIZE, GRADIENT_TEXTURE_SIZE);
+      let canvasContext2d = getCanvasContext2d(canvasSurface);
+      if (canvasSurface == null || canvasContext2d == null)
+        throw new Error("Graphics.beginGradientFill requires a native canvas.");
+      let radialGradient = canvasContext2d.createRadialGradient(
+        GRADIENT_TEXTURE_SIZE / 2,
+        GRADIENT_TEXTURE_SIZE / 2,
+        0,
+        GRADIENT_TEXTURE_SIZE / 2,
+        GRADIENT_TEXTURE_SIZE / 2,
+        GRADIENT_TEXTURE_SIZE / 2,
+      );
+      for (let C of l) radialGradient.addColorStop(C.offset, C.color);
+      canvasContext2d.fillStyle = radialGradient;
+      canvasContext2d.fillRect(0, 0, GRADIENT_TEXTURE_SIZE, GRADIENT_TEXTURE_SIZE);
+      _.texture = new Texture({ source: new ImageSource({ resource: canvasSurface, addressMode: b }) });
+      _.transform = new Matrix(
+        f.a * m,
+        f.b * m,
+        f.c * m,
+        f.d * m,
+        f.tx - GRADIENT_BOX_HALF_SIZE * (f.a + f.c),
+        f.ty - GRADIENT_BOX_HALF_SIZE * (f.b + f.d),
+      );
     } else {
       _ = new PixiFillGradient({
         type: "linear",
         start: { x: 0, y: 0 },
-        end: { x: u, y: 0 },
+        end: { x: GRADIENT_TEXTURE_SIZE, y: 0 },
         colorStops: l,
         textureSpace: "global",
         wrapMode: b,
       });
       _.buildGradient();
-      _.transform = new Matrix(f.a * m, f.b * m, f.c, f.d, f.tx - p * f.a, f.ty - p * f.b);
+      _.transform = new Matrix(
+        f.a * m,
+        f.b * m,
+        f.c,
+        f.d,
+        f.tx - GRADIENT_BOX_HALF_SIZE * f.a,
+        f.ty - GRADIENT_BOX_HALF_SIZE * f.b,
+      );
     }
     this._gradientFills.push(_);
     this._fill = _;
     this._fillActive = true;
   }
   beginBitmapFill(e, t = null, r = true, a = false) {
-    let s = e.texture;
-    s.source.scaleMode = a ? "linear" : "nearest";
-    let o = new FillPattern(s, r ? "repeat" : "no-repeat");
-    o.setTransform(FlashGraphics.toPixiMatrix(t));
-    this._fill = o;
+    let texture = e.texture;
+    texture.source.scaleMode = a ? "linear" : "nearest";
+    let fillPattern = new FillPattern(texture, r ? "repeat" : "no-repeat");
+    fillPattern.setTransform(FlashGraphics.toPixiMatrix(t));
+    this._fill = fillPattern;
     this._fillActive = true;
   }
   endFill() {
     this._fillActive = false;
   }
-  lineStyle(e = 1, t = 0, r = 1) {
-    this._lineThickness = e;
-    this._ra8d2c4b1f1838d = t;
-    this._lineAlpha = r;
+  lineStyle(lineThickness = 1, ra8d2c4b1f1838d = 0, lineAlpha = 1) {
+    this._lineThickness = lineThickness;
+    this._ra8d2c4b1f1838d = ra8d2c4b1f1838d;
+    this._lineAlpha = lineAlpha;
   }
-  moveTo(e, t) {
-    this._lineColor = e;
-    this._r52e98c4d8ee3b8 = t;
+  moveTo(lineColor, r52e98c4d8ee3b8) {
+    this._lineColor = lineColor;
+    this._r52e98c4d8ee3b8 = r52e98c4d8ee3b8;
   }
   lineTo(e, t) {
     if (this._lineThickness > 0) {

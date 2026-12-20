@@ -32,9 +32,9 @@ var DESKey = class DESKey {
     return "des";
   }
   static fitKeyBytes(e, t) {
-    let r = new Uint8Array(t);
-    r.set(e.toUint8Array().slice(0, t));
-    return r;
+    let uint8Array = new Uint8Array(t);
+    uint8Array.set(e.toUint8Array().slice(0, t));
+    return uint8Array;
   }
   transform(e, t, r) {
     if (e == null) throw new Error("DESKey has been disposed.");

@@ -1,12 +1,25 @@
 var VariableFxStyleDefinition = class {
-  constructor(e, t, r, a, s, o, d, c, f, l = null, b = null, _ = false) {
+  constructor(
+    e,
+    localizationKey,
+    runtimeStyle,
+    a,
+    s,
+    o,
+    defaultColor,
+    defaultWidth,
+    defaultRenderer,
+    l = null,
+    b = null,
+    supportsIcon = false,
+  ) {
     this.id = e;
-    this.localizationKey = t;
-    this.runtimeStyle = r;
-    this.defaultColor = d;
-    this.defaultWidth = c;
-    this.defaultRenderer = f;
-    this.supportsIcon = _;
+    this.localizationKey = localizationKey;
+    this.runtimeStyle = runtimeStyle;
+    this.defaultColor = defaultColor;
+    this.defaultWidth = defaultWidth;
+    this.defaultRenderer = defaultRenderer;
+    this.supportsIcon = supportsIcon;
     this.colorOptions = a ?? [];
     this.widthOptions = s ?? [];
     this.rendererOptions = o ?? [];

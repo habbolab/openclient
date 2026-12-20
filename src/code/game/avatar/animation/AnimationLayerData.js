@@ -15,7 +15,7 @@ var AnimationLayerData = class {
   _type;
   _base;
   _items = new HabboMap();
-  constructor(e, t, r) {
+  constructor(e, type, actionDefinition) {
     this._id = getXmlAttribute(e, "id");
     this._animationFrame = getXmlIntAttribute(e, "frame");
     this._frameSourceIsCounter = getXmlAttribute(e, "frameSource") === "counter";
@@ -23,12 +23,12 @@ var AnimationLayerData = class {
     this._dy = getXmlIntAttribute(e, "dy");
     this._dz = getXmlIntAttribute(e, "dz");
     this._directionOffset = getXmlIntAttribute(e, "dd");
-    this._type = t;
+    this._type = type;
     this._base = getXmlAttribute(e, "base");
     for (let a of getXmlChildren(e, "item")) this._items.add(getXmlAttribute(a, "id"), getXmlAttribute(a, "base"));
-    if (r != null) {
-      this._action = new ActiveActionData(r.state, this.base);
-      this._action.definition = r;
+    if (actionDefinition != null) {
+      this._action = new ActiveActionData(actionDefinition.state, this.base);
+      this._action.definition = actionDefinition;
     }
   }
   get items() {
@@ -36,7 +36,7 @@ var AnimationLayerData = class {
   }
   baseAsInt() {
     let e = 0;
-    for (let t = 0; t < this._base.length; t++) e += this._base.charCodeAt(t);
+    for (let i = 0; i < this._base.length; i++) e += this._base.charCodeAt(i);
     return e;
   }
   get id() {

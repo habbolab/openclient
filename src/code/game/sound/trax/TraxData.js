@@ -16,20 +16,20 @@ var TraxData = class {
       }
       a = t.slice(0, t.length - 1);
     } else a = t;
-    for (let s = 0; s < a.length / 2; s++) {
-      let o = a[s * 2]?.toString() ?? "";
+    for (let i = 0; i < a.length / 2; i++) {
+      let o = a[i * 2]?.toString() ?? "";
       if (o.length === 0) continue;
       let d = Number.parseInt(o, 10);
-      let c = (a[s * 2 + 1]?.toString() ?? "").split(";");
-      let f = new TraxChannel(d);
+      let c = (a[i * 2 + 1]?.toString() ?? "").split(";");
+      let traxChannel = new TraxChannel(d);
       for (let l of c) {
         let b = l.toString().split(",");
         if (b.length !== 2) return;
         let _ = Number.parseInt(b[0] ?? "0", 10);
         let u = Number.parseInt(b[1] ?? "0", 10);
-        f.addChannelItem(new TraxChannelItem(_, u));
+        traxChannel.addChannelItem(new TraxChannelItem(_, u));
       }
-      this._channels.push(f);
+      this._channels.push(traxChannel);
     }
   }
   get channels() {
@@ -38,10 +38,10 @@ var TraxData = class {
   getSampleIds() {
     let e = [];
     for (let t of this._channels)
-      for (let r = 0; r < t.itemCount; r++) {
-        let a = t.getItem(r);
-        if (a != null && !e.includes(a.id)) {
-          e.push(a.id);
+      for (let i = 0; i < t.itemCount; i++) {
+        let item = t.getItem(i);
+        if (item != null && !e.includes(item.id)) {
+          e.push(item.id);
         }
       }
     return e;

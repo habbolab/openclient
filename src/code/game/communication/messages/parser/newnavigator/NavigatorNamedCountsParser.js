@@ -7,11 +7,11 @@ var NavigatorNamedCountsParser = class {
     this._namedCounts = new Map();
     return true;
   }
-  parse(e) {
-    let t = e.readInteger();
-    for (let r = 0; r < t; r++) {
-      let a = e.readString();
-      let s = e.readInteger();
+  parse(wrapper) {
+    let count = wrapper.readInteger();
+    for (let i = 0; i < count; i++) {
+      let a = wrapper.readString();
+      let s = wrapper.readInteger();
       this._namedCounts.set(a, s);
     }
     return true;

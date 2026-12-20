@@ -5,8 +5,8 @@ var HotLooksView = class {
   _window = null;
   _model;
   _hotLooksGrid = null;
-  constructor(e) {
-    this._model = e;
+  constructor(model) {
+    this._model = model;
   }
   init() {
     this._hotLooksGrid?.removeGridItems();
@@ -28,9 +28,9 @@ var HotLooksView = class {
   update() {
     this._hotLooksGrid?.removeGridItems();
     for (let e of this._model?.hotLooks ?? []) {
-      let t = e.view.window;
-      t.procedure = this.hotLooksEventProc;
-      this._hotLooksGrid?.addGridItem(t);
+      let window = e.view.window;
+      window.procedure = this.hotLooksEventProc;
+      this._hotLooksGrid?.addGridItem(window);
     }
   }
   getWindowContainer() {
@@ -42,9 +42,9 @@ var HotLooksView = class {
   hotLooksEventProc = __name((e, t = null) => {
     t ??= e.target;
     if (e.type !== WindowMouseEvent.CLICK || t == null) return;
-    let r = this._hotLooksGrid?.getGridItemIndex(t.parent ?? t) ?? -1;
-    if (r >= 0) {
-      this._model?.selectHotLook(r);
+    let gridItemIndex = this._hotLooksGrid?.getGridItemIndex(t.parent ?? t) ?? -1;
+    if (gridItemIndex >= 0) {
+      this._model?.selectHotLook(gridItemIndex);
     }
   }, "hotLooksEventProc");
 };

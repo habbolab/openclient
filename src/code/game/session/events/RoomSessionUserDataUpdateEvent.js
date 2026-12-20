@@ -1,7 +1,7 @@
 var RoomSessionUserDataUpdateEvent = class RoomSessionUserDataUpdateEvent extends RoomSessionEvent {
-  constructor(t, r, a = false, s = false) {
-    super(RoomSessionUserDataUpdateEvent.USER_DATA_UPDATED, t, a, s);
-    this._addedUsers = r;
+  constructor(roomSession, addedUsers, a = false, s = false) {
+    super(RoomSessionUserDataUpdateEvent.USER_DATA_UPDATED, roomSession, a, s);
+    this._addedUsers = addedUsers;
   }
   static {
     __name(this, "RoomSessionUserDataUpdateEvent");

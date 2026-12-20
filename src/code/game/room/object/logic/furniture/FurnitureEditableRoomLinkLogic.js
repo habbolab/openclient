@@ -20,9 +20,9 @@ var FurnitureEditableRoomLinkLogic = class extends FurnitureLogic {
   }
   useObject() {
     this.setAnimationState(1);
-    let e = new Timer(2500);
-    e.addEventListener(TimerEvent.TIMER, () => this.onFakeAnimationOver());
-    e.start();
+    let timer = new Timer(2500);
+    timer.addEventListener(TimerEvent.TIMER, () => this.onFakeAnimationOver());
+    timer.start();
     if (this.object != null) {
       this.eventDispatcher?.dispatchEvent?.(
         new RoomObjectWidgetRequestEvent(RoomObjectWidgetRequestEvent.ROOM_LINK, this.object),

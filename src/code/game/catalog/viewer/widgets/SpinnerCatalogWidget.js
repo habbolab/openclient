@@ -15,9 +15,9 @@ var SpinnerCatalogWidget = class SpinnerCatalogWidget extends CatalogWidget {
   _holdStartValue = 1;
   _skipSteps = [];
   _promoInfo = null;
-  constructor(e, t) {
+  constructor(e, catalog) {
     super(e);
-    this._catalog = t;
+    this._catalog = catalog;
   }
   init() {
     return super.init()
@@ -60,12 +60,12 @@ var SpinnerCatalogWidget = class SpinnerCatalogWidget extends CatalogWidget {
     this.events?.dispatchEvent?.(new CatalogWidgetSpinnerEvent(CatalogWidgetSpinnerEvent.VALUE_CHANGED, this._value));
     this.setValueText(String(this._value));
     if (this._promoInfo != null && this._catalog.bundleDiscountEnabled) {
-      let e = this._catalog.utils.getDiscountItemsCount(this._value);
-      let t = this.window?.findChildByName("discountContainer");
-      if (t != null) {
-        t.visible = e > 0;
+      let discountItemsCount = this._catalog.utils.getDiscountItemsCount(this._value);
+      let childByName = this.window?.findChildByName("discountContainer");
+      if (childByName != null) {
+        childByName.visible = discountItemsCount > 0;
       }
-      this._catalog.localization?.registerParameter("shop.bonus.items.count", "amount", String(e));
+      this._catalog.localization?.registerParameter("shop.bonus.items.count", "amount", String(discountItemsCount));
     }
   }
   increaseValue() {
@@ -79,9 +79,9 @@ var SpinnerCatalogWidget = class SpinnerCatalogWidget extends CatalogWidget {
     this._value = e;
   }
   setValueText(e) {
-    let t = this._window?.findChildByName("text_value");
-    if (t != null) {
-      t.caption = e;
+    let childByName = this._window?.findChildByName("text_value");
+    if (childByName != null) {
+      childByName.caption = e;
     }
   }
   onRequestResetEvent = __name((e) => {
@@ -131,9 +131,9 @@ var SpinnerCatalogWidget = class SpinnerCatalogWidget extends CatalogWidget {
       e.type !== WindowMouseEvent.UP_OUTSIDE
     )
       return;
-    let t = e.target;
-    if (t != null)
-      switch (t.name) {
+    let target = e.target;
+    if (target != null)
+      switch (target.name) {
         case "button_less":
           switch (e.type) {
             case WindowMouseEvent.DOWN:
@@ -179,8 +179,8 @@ var SpinnerCatalogWidget = class SpinnerCatalogWidget extends CatalogWidget {
       }
   }, "spinnerWindowProcedure");
   onInputEvent = __name((e) => {
-    let t = e.target;
-    let r = Number.parseInt(t?.caption ?? "", 10);
+    let target = e.target;
+    let r = Number.parseInt(target?.caption ?? "", 10);
     if (!Number.isNaN(r)) {
       this._value = r;
       this.refresh();

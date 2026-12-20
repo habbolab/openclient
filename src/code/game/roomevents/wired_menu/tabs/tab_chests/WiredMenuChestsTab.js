@@ -15,10 +15,10 @@ var WiredMenuChestsTab = class WiredMenuChestsTab extends WiredMenuDefaultTab {
   _lockTimeoutActive = false;
   _lastDataRequestTime = 0;
   _roomTransactionLogs = null;
-  constructor(e, t) {
-    super(e, t);
+  constructor(wiredMenuController, t) {
+    super(wiredMenuController, t);
     this.createTransactionTable();
-    this.addMessageEvent(new WiredTransactionLogListMessageEvent((r) => this.onLogListResults(r)));
+    this.addMessageEvent(new WiredTransactionLogListMessageEvent((event) => this.onLogListResults(event)));
     this.lockYourChestsButton.addEventListener(WindowMouseEvent.CLICK, this.onLockChestsClick);
     this.unlockYourChestsButton.addEventListener(WindowMouseEvent.CLICK, this.onUnlockChestsClick);
     this.lockAllChestsButton.addEventListener(WindowMouseEvent.CLICK, this.onLockAllChestsClick);
@@ -35,11 +35,15 @@ var WiredMenuChestsTab = class WiredMenuChestsTab extends WiredMenuDefaultTab {
   }
   update(e) {
     if (!this.isViewing) return;
-    let t = getTimer();
-    if (this._lastDataRequestTime < t - WiredMenuChestsTab.POLL_PREVIEW_MS) {
+    let timer = getTimer();
+    if (this._lastDataRequestTime < timer - WiredMenuChestsTab.POLL_PREVIEW_MS) {
       this.requestData();
     }
-    if (!this.isLoading && this._lockTimeoutActive && this._lockTimeoutStart < t - WiredMenuChestsTab.LOCK_TIMEOUT_MS) {
+    if (
+      !this.isLoading &&
+      this._lockTimeoutActive &&
+      this._lockTimeoutStart < timer - WiredMenuChestsTab.LOCK_TIMEOUT_MS
+    ) {
       this._lockTimeoutActive = false;
       this.updateButtonsUI();
     }
@@ -58,14 +62,14 @@ var WiredMenuChestsTab = class WiredMenuChestsTab extends WiredMenuDefaultTab {
     this.updateTransactionLogsUI();
     this.updateButtonsUI();
   }
-  onLogListResults(e) {
-    let t = e.getParser().logs;
+  onLogListResults(wiredTransactionLogListMessageEvent) {
+    let logs = wiredTransactionLogListMessageEvent.getParser().logs;
     if (
-      t?.amount === WiredMenuChestsTab.TRANSACTIONS_PREVIEW_AMOUNT &&
-      t.currentPage === WiredMenuChestsTab.TRANSACTIONS_FIRST_PAGE &&
-      t.logListType === WiredTransactionLogList.LOG_LIST_TYPE_ROOM
+      logs?.amount === WiredMenuChestsTab.TRANSACTIONS_PREVIEW_AMOUNT &&
+      logs.currentPage === WiredMenuChestsTab.TRANSACTIONS_FIRST_PAGE &&
+      logs.logListType === WiredTransactionLogList.LOG_LIST_TYPE_ROOM
     ) {
-      this._roomTransactionLogs = t.logs ?? [];
+      this._roomTransactionLogs = logs.logs ?? [];
       if (this.isLoading) {
         this.updateLoadingState();
       } else {

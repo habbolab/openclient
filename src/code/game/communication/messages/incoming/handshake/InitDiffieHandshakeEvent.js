@@ -2,8 +2,8 @@ var InitDiffieHandshakeEvent = class extends CoreMessageEvent {
   static {
     __name(this, "InitDiffieHandshakeEvent");
   }
-  constructor(e) {
-    super(e, InitDiffieHandshakeParser);
+  constructor(callback) {
+    super(callback, InitDiffieHandshakeParser);
   }
   get encryptedPrime() {
     return this._parser.encryptedPrime;

@@ -7,8 +7,8 @@ var AntiSpamTriggeredMessageParser = class {
     this._triggeringMessageId = 0;
     return true;
   }
-  parse(e) {
-    this._triggeringMessageId = e.readInteger();
+  parse(wrapper) {
+    this._triggeringMessageId = wrapper.readInteger();
     return true;
   }
   get triggeringMessageId() {

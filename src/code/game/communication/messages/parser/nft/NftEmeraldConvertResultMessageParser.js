@@ -15,9 +15,9 @@ var NftEmeraldConvertResultMessageParser = class {
     this._result = 0;
     return true;
   }
-  parse(e) {
-    this._stuffId = e.readInteger();
-    this._result = e.readShort();
+  parse(wrapper) {
+    this._stuffId = wrapper.readInteger();
+    this._result = wrapper.readShort();
     return true;
   }
   get stuffId() {

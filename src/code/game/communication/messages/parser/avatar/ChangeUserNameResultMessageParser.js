@@ -11,12 +11,12 @@ var ChangeUserNameResultMessageParser = class {
     this.nameSuggestions = null;
     return true;
   }
-  parse(e) {
-    this.resultCode = e.readInteger();
-    this.name = e.readString();
-    let t = e.readInteger();
+  parse(wrapper) {
+    this.resultCode = wrapper.readInteger();
+    this.name = wrapper.readString();
+    let count = wrapper.readInteger();
     this.nameSuggestions = [];
-    for (let r = 0; r < t; r++) this.nameSuggestions.push(e.readString());
+    for (let i = 0; i < count; i++) this.nameSuggestions.push(wrapper.readString());
     return true;
   }
 };

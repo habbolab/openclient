@@ -13,19 +13,19 @@ var initGlobalUniformSystem = __esm(() => {
     static {
       __name(this, "GlobalUniformSystem");
     }
-    constructor(e) {
+    constructor(renderer) {
       this._stackIndex = 0;
       this._globalUniformDataStack = [];
       this._uniformsPool = [];
       this._activeUniforms = [];
       this._bindGroupPool = [];
       this._activeBindGroups = [];
-      this._renderer = e;
+      this._renderer = renderer;
     }
     reset() {
       this._stackIndex = 0;
-      for (let e = 0; e < this._activeUniforms.length; e++) this._uniformsPool.push(this._activeUniforms[e]);
-      for (let e = 0; e < this._activeBindGroups.length; e++) this._bindGroupPool.push(this._activeBindGroups[e]);
+      for (let i = 0; i < this._activeUniforms.length; i++) this._uniformsPool.push(this._activeUniforms[i]);
+      for (let i = 0; i < this._activeBindGroups.length; i++) this._bindGroupPool.push(this._activeBindGroups[i]);
       this._activeUniforms.length = 0;
       this._activeBindGroups.length = 0;
     }
@@ -34,13 +34,18 @@ var initGlobalUniformSystem = __esm(() => {
       this.push(e);
     }
     bind({ size: e, projectionMatrix: t, worldTransformMatrix: r, worldColor: a, offset: s }) {
-      let o = this._renderer.renderTarget.renderTarget;
+      let renderTarget = this._renderer.renderTarget.renderTarget;
       let d = this._stackIndex
         ? this._globalUniformDataStack[this._stackIndex - 1]
-        : { projectionData: o, worldTransformMatrix: new Matrix(), worldColor: 4294967295, offset: new Point() };
+        : {
+            projectionData: renderTarget,
+            worldTransformMatrix: new Matrix(),
+            worldColor: 4294967295,
+            offset: new Point(),
+          };
       let c = {
         projectionMatrix: t || this._renderer.renderTarget.projectionMatrix,
-        resolution: e || o.size,
+        resolution: e || renderTarget.size,
         worldTransformMatrix: r || d.worldTransformMatrix,
         worldColor: a || d.worldColor,
         offset: s || d.offset,
@@ -48,13 +53,13 @@ var initGlobalUniformSystem = __esm(() => {
       };
       let f = this._uniformsPool.pop() || this._createUniforms();
       this._activeUniforms.push(f);
-      let l = f.uniforms;
-      l.uProjectionMatrix = c.projectionMatrix;
-      l.uResolution = c.resolution;
-      l.uWorldTransformMatrix.copyFrom(c.worldTransformMatrix);
-      l.uWorldTransformMatrix.tx -= c.offset.x;
-      l.uWorldTransformMatrix.ty -= c.offset.y;
-      color32BitToUniform(c.worldColor, l.uWorldColorAlpha, 0);
+      let uniforms = f.uniforms;
+      uniforms.uProjectionMatrix = c.projectionMatrix;
+      uniforms.uResolution = c.resolution;
+      uniforms.uWorldTransformMatrix.copyFrom(c.worldTransformMatrix);
+      uniforms.uWorldTransformMatrix.tx -= c.offset.x;
+      uniforms.uWorldTransformMatrix.ty -= c.offset.y;
+      color32BitToUniform(c.worldColor, uniforms.uWorldColorAlpha, 0);
       f.update();
       let b;
       if (this._renderer.renderPipes.uniformBatch) {

@@ -5,8 +5,8 @@ var GameStatusData = class {
   _turn = 0;
   _checksum = 0;
   _gameEvents = new HabboMap();
-  constructor(e) {
-    this.parse(e);
+  constructor(wrapper) {
+    this.parse(wrapper);
   }
   get turn() {
     return this._turn;
@@ -17,23 +17,23 @@ var GameStatusData = class {
   get events() {
     return this._gameEvents;
   }
-  parse(e) {
-    this._turn = e.readInteger();
-    this._checksum = e.readInteger();
+  parse(wrapper) {
+    this._turn = wrapper.readInteger();
+    this._checksum = wrapper.readInteger();
     this._gameEvents = new HabboMap();
-    let t = e.readInteger();
-    for (let r = 0; r < t; r++) {
-      let a = e.readInteger();
+    let count = wrapper.readInteger();
+    for (let i = 0; i < count; i++) {
+      let count = wrapper.readInteger();
       let s = [];
-      for (let o = 0; o < a; o++) {
-        let d = e.readInteger();
+      for (let j = 0; j < count; j++) {
+        let d = wrapper.readInteger();
         let c = SnowWarGameEventData.create(d);
         if (c) {
-          c.parse(e);
+          c.parse(wrapper);
           s.push(c);
         }
       }
-      this._gameEvents.add(r, s);
+      this._gameEvents.add(i, s);
     }
   }
 };

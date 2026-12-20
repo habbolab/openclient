@@ -8,15 +8,15 @@ var RewardTrackTaskData = class {
   _progressCount;
   _premium;
   _taskRewards;
-  constructor(e) {
-    this._id = e.readString();
-    this._actionType = e.readString();
-    this._parameter = e.readString();
-    this._progressCount = e.readInteger();
-    this._premium = e.readBoolean();
+  constructor(wrapper) {
+    this._id = wrapper.readString();
+    this._actionType = wrapper.readString();
+    this._parameter = wrapper.readString();
+    this._progressCount = wrapper.readInteger();
+    this._premium = wrapper.readBoolean();
     this._taskRewards = [];
-    let t = e.readInteger();
-    for (let r = 0; r < t; r++) this._taskRewards.push(new RewardTrackTaskLevelData(e));
+    let count = wrapper.readInteger();
+    for (let i = 0; i < count; i++) this._taskRewards.push(new RewardTrackTaskLevelData(wrapper));
   }
   get id() {
     return this._id;

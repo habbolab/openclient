@@ -13,9 +13,9 @@ var MessengerErrorMessageParser = class {
   flush() {
     return true;
   }
-  parse(e) {
-    this._clientMessageId = e.readInteger();
-    this._errorCode = e.readInteger();
+  parse(wrapper) {
+    this._clientMessageId = wrapper.readInteger();
+    this._errorCode = wrapper.readInteger();
     return true;
   }
 };

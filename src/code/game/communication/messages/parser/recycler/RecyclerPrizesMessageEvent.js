@@ -2,8 +2,8 @@ var RecyclerPrizesMessageEvent = class extends CoreMessageEvent {
   static {
     __name(this, "RecyclerPrizesMessageEvent");
   }
-  constructor(e) {
-    super(e, RecyclerPrizesMessageParser);
+  constructor(callback) {
+    super(callback, RecyclerPrizesMessageParser);
   }
   getParser() {
     return this._parser;

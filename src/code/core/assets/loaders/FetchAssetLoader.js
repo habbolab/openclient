@@ -1,8 +1,8 @@
 var sharedTextDecoder = new TextDecoder();
 var FetchAssetLoader = class extends EventDispatcherWrapper {
-  constructor(t, r = -1) {
+  constructor(mimeType, r = -1) {
     super();
-    this._mimeType = t;
+    this._mimeType = mimeType;
     this._id = r;
   }
   static {
@@ -40,15 +40,15 @@ var FetchAssetLoader = class extends EventDispatcherWrapper {
   get id() {
     return this._id;
   }
-  load(t) {
-    this._request = t;
+  load(request) {
+    this._request = request;
     this._abortController = new AbortController();
     this.dispatchEvent(new AssetLoaderEvent(AssetLoaderEvent.ASSET_LOADER_EVENT_OPEN, this._errorCode));
     if (
       (this._mimeType === "image/png" || this._mimeType === "image/jpeg" || this._mimeType === "image/gif") &&
       typeof Image < "u"
     ) {
-      this.loadImageElement(t.url);
+      this.loadImageElement(request.url);
       return;
     }
     this.fetchContent(this._abortController.signal);
@@ -66,20 +66,20 @@ var FetchAssetLoader = class extends EventDispatcherWrapper {
   }
   loadImageElement(t) {
     this.clearImage();
-    let r = new Image();
-    this._image = r;
-    r.crossOrigin = "anonymous";
-    r.onload = () => {
+    let image = new Image();
+    this._image = image;
+    image.crossOrigin = "anonymous";
+    image.onload = () => {
       try {
-        let a = document.createElement("canvas");
-        a.width = r.naturalWidth;
-        a.height = r.naturalHeight;
-        let s = a.getContext("2d");
-        if (s == null) throw new Error("Bitmap loading requires a 2D canvas.");
-        s.drawImage(r, 0, 0);
-        let o = s.getImageData(0, 0, a.width, a.height);
-        this._bytes = ByteArray.fromBytesCopy(encodePng({ width: a.width, height: a.height, data: o.data }));
-        this._content = new Bitmap(BitmapData.fromRgbaBytes(a.width, a.height, o.data));
+        let element = document.createElement("canvas");
+        element.width = image.naturalWidth;
+        element.height = image.naturalHeight;
+        let context = element.getContext("2d");
+        if (context == null) throw new Error("Bitmap loading requires a 2D canvas.");
+        context.drawImage(image, 0, 0);
+        let imageData = context.getImageData(0, 0, element.width, element.height);
+        this._bytes = ByteArray.fromBytesCopy(encodePng({ width: element.width, height: element.height, data: imageData.data }));
+        this._content = new Bitmap(BitmapData.fromRgbaBytes(element.width, element.height, imageData.data));
         this._bytesLoaded = this._bytes.length;
         this._bytesTotal = this._bytes.length;
         this._errorCode = 0;
@@ -93,7 +93,7 @@ var FetchAssetLoader = class extends EventDispatcherWrapper {
       this.dispatchEvent(new AssetLoaderEvent(AssetLoaderEvent.ASSET_LOADER_EVENT_PROGRESS, 0));
       this.dispatchEvent(new AssetLoaderEvent(AssetLoaderEvent.ASSET_LOADER_EVENT_COMPLETE, 0));
     };
-    r.onerror = () => {
+    image.onerror = () => {
       this.clearImage();
       this._errorCode = 500;
       this.dispatchEvent(new AssetLoaderEvent(AssetLoaderEvent.ASSET_LOADER_EVENT_ERROR, this._errorCode));
@@ -107,13 +107,13 @@ var FetchAssetLoader = class extends EventDispatcherWrapper {
       // patch 075-asset-cache
       .then(async (a) => {
         if (a !== address) return a;
-        const link = await ocAssetCache.url(a, r);
-        if (this._image !== r && link !== a) URL.revokeObjectURL(link);
+        const link = await ocAssetCache.url(a, image);
+        if (this._image !== image && link !== a) URL.revokeObjectURL(link);
         return link;
       })
       // end patch 075-asset-cache
       .then((a) => {
-        if (this._image === r) r.src = a;
+        if (this._image === image) image.src = a;
       });
     // end patch 070-group-badges
   }
@@ -125,21 +125,21 @@ var FetchAssetLoader = class extends EventDispatcherWrapper {
       this._image = null;
     }
   }
-  async fetchContent(t) {
+  async fetchContent(signal) {
     if (this._request?.url == null) {
       this._errorCode = 400;
       this.dispatchEvent(new AssetLoaderEvent(AssetLoaderEvent.ASSET_LOADER_EVENT_ERROR, this._errorCode));
       return;
     }
     try {
-      let r = await fetch(resolveHttpRequestUrl(this._request.url), { signal: t });
-      let a = new Uint8Array(await r.arrayBuffer());
+      let r = await fetch(resolveHttpRequestUrl(this._request.url), { signal });
+      let uint8Array = new Uint8Array(await r.arrayBuffer());
       this._errorCode = r.ok ? 0 : r.status;
       this._mimeType = normalizeMimeType(this._mimeType || r.headers.get("content-type") || "application/octet-stream");
-      this._bytes = ByteArray.wrapBytes(a);
-      this._bytesLoaded = a.length;
-      this._bytesTotal = a.length;
-      this._content = decodeFetchedContent(this._mimeType, a, this._bytes);
+      this._bytes = ByteArray.wrapBytes(uint8Array);
+      this._bytesLoaded = uint8Array.length;
+      this._bytesTotal = uint8Array.length;
+      this._content = decodeFetchedContent(this._mimeType, uint8Array, this._bytes);
       this.dispatchEvent(new AssetLoaderEvent(AssetLoaderEvent.ASSET_LOADER_EVENT_STATUS, r.status));
       this.dispatchEvent(new AssetLoaderEvent(AssetLoaderEvent.ASSET_LOADER_EVENT_PROGRESS, r.status));
       if (!r.ok) {
@@ -147,8 +147,8 @@ var FetchAssetLoader = class extends EventDispatcherWrapper {
         return;
       }
       this.dispatchEvent(new AssetLoaderEvent(AssetLoaderEvent.ASSET_LOADER_EVENT_COMPLETE, r.status));
-    } catch (r) {
-      this._errorCode = r instanceof DOMException && r.name === "AbortError" ? 499 : 500;
+    } catch (error) {
+      this._errorCode = error instanceof DOMException && error.name === "AbortError" ? 499 : 500;
       this.dispatchEvent(new AssetLoaderEvent(AssetLoaderEvent.ASSET_LOADER_EVENT_ERROR, this._errorCode));
     }
   }

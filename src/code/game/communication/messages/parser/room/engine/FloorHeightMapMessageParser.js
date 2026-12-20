@@ -53,45 +53,45 @@ var FloorHeightMapMessageParser = class {
     this._areaHideData = null;
     return true;
   }
-  parse(e) {
-    if (!e) return false;
-    let t = e.readBoolean();
-    this._fixedWallsHeight = e.readInteger();
-    this._text = e.readString();
+  parse(wrapper) {
+    if (!wrapper) return false;
+    let t = wrapper.readBoolean();
+    this._fixedWallsHeight = wrapper.readInteger();
+    this._text = wrapper.readString();
     let r = this._text.split("\r");
     let a = r.length;
     if (a > 0 && r[a - 1] === "") {
       a--;
     }
     let s = 0;
-    for (let d = 0; d < a; d++) s = Math.max(s, r[d]?.length ?? 0);
+    for (let i = 0; i < a; i++) s = Math.max(s, r[i]?.length ?? 0);
     this._heightMap = [];
-    for (let d = 0; d < a; d++) {
+    for (let i = 0; i < a; i++) {
       let c = [];
-      for (let f = 0; f < s; f++) c.push(RoomPlaneParser.TILE_BLOCKED);
+      for (let j = 0; j < s; j++) c.push(RoomPlaneParser.TILE_BLOCKED);
       this._heightMap.push(c);
     }
     this._width = s;
     this._height = a;
-    for (let d = 0; d < a; d++) {
-      let c = r[d] ?? "";
-      let f = this._heightMap[d];
+    for (let i = 0; i < a; i++) {
+      let c = r[i] ?? "";
+      let f = this._heightMap[i];
       if (f)
-        for (let l = 0; l < c.length; l++) {
-          let b = c.charAt(l);
+        for (let j = 0; j < c.length; j++) {
+          let b = c.charAt(j);
           if (b !== "x" && b !== "X") {
             let _ = Number.parseInt(b, 36);
-            f[l] = Number.isNaN(_) ? 0 : _;
-          } else f[l] = RoomPlaneParser.TILE_BLOCKED;
+            f[j] = Number.isNaN(_) ? 0 : _;
+          } else f[j] = RoomPlaneParser.TILE_BLOCKED;
         }
     }
     this._scale = t ? 32 : 64;
     this._areaHideData = [];
-    let o = e.readInteger();
-    for (let d = 0; d < o; d++) this._areaHideData.push(new AreaHideMessageData(e));
-    this._cameraInitX = e.readInteger();
-    this._cameraInitY = e.readInteger();
-    this._cameraInitZ = e.readFloat();
+    let count = wrapper.readInteger();
+    for (let i = 0; i < count; i++) this._areaHideData.push(new AreaHideMessageData(wrapper));
+    this._cameraInitX = wrapper.readInteger();
+    this._cameraInitY = wrapper.readInteger();
+    this._cameraInitZ = wrapper.readFloat();
     return true;
   }
 };

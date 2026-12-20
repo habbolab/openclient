@@ -1,8 +1,8 @@
 var RoomObjectRoomAdEvent = class RoomObjectRoomAdEvent extends RoomObjectEvent {
-  constructor(t, r, a = "", s = "", o = false, d = false) {
-    super(t, r, o, d);
-    this._imageUrl = a;
-    this._clickUrl = s;
+  constructor(t, roomObject, imageUrl = "", clickUrl = "", o = false, d = false) {
+    super(t, roomObject, o, d);
+    this._imageUrl = imageUrl;
+    this._clickUrl = clickUrl;
   }
   static {
     __name(this, "RoomObjectRoomAdEvent");

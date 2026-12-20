@@ -7,33 +7,33 @@ var FurnitureInternalLinkHandler = class FurnitureInternalLinkHandler {
   get type() {
     return RoomWidgetEnum.INTERNAL_LINK;
   }
-  set container(e) {
-    this._container = e;
+  set container(container) {
+    this._container = container;
   }
   getWidgetMessages() {
     return [];
   }
-  processWidgetMessage(e) {
+  processWidgetMessage(roomWidgetMessage) {
     return null;
   }
   getProcessedEvents() {
     return [RoomEngineToWidgetEvent.REQUEST_INTERNAL_LINK];
   }
-  processEvent(e) {
-    switch (e.type) {
+  processEvent(event) {
+    switch (event.type) {
       case RoomEngineToWidgetEvent.REQUEST_INTERNAL_LINK: {
-        let t = e;
+        let t = event;
         if (t == null || this._container?.roomEngine == null) return;
-        let r = this._container.roomEngine.getRoomObject(t.roomId, t.objectId, t.category);
-        if (r == null) return;
-        let a = r.getModel();
-        if (a == null) return;
+        let roomObject = this._container.roomEngine.getRoomObject(t.roomId, t.objectId, t.category);
+        if (roomObject == null) return;
+        let model = roomObject.getModel();
+        if (model == null) return;
         let o =
-          a
+          model
             .getStringToStringMap(RoomObjectVariableEnum.FURNITURE_DATA)
             ?.getValue(FurnitureInternalLinkHandler.INTERNAL_LINK_KEY) ?? null;
         if (o == null || o.length === 0) {
-          o = a.getString(RoomObjectVariableEnum.FURNITURE_INTERNAL_LINK);
+          o = model.getString(RoomObjectVariableEnum.FURNITURE_INTERNAL_LINK);
         }
         if (o != null && o.length > 0) {
           this._container.roomEngine.context.createLinkEvent(o);

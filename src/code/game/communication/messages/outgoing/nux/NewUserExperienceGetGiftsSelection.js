@@ -5,10 +5,10 @@ var NewUserExperienceGetGiftsSelection = class {
   _dayIndex;
   _stepIndex;
   _giftIndex;
-  constructor(e, t, r) {
-    this._dayIndex = e;
-    this._stepIndex = t;
-    this._giftIndex = r;
+  constructor(dayIndex, stepIndex, giftIndex) {
+    this._dayIndex = dayIndex;
+    this._stepIndex = stepIndex;
+    this._giftIndex = giftIndex;
   }
   get dayIndex() {
     return this._dayIndex;

@@ -28,11 +28,11 @@ var TraxSampleData = class TraxSampleData {
     };
   }
   static fromSnapshot(e) {
-    let t = new TraxSampleData(e.id);
-    t._sampleData = e.data;
-    t._samplesPerValue = e.samplesPerValue;
-    t._sampleRepeats = e.sampleRepeats;
-    return t;
+    let traxSampleData = new TraxSampleData(e.id);
+    traxSampleData._sampleData = e.data;
+    traxSampleData._samplesPerValue = e.samplesPerValue;
+    traxSampleData._sampleRepeats = e.sampleRepeats;
+    return traxSampleData;
   }
   setSample(e, t, r, a) {
     if (e == null || this._sampleData == null) return a;
@@ -74,21 +74,21 @@ var TraxSampleData = class TraxSampleData {
         for (; o-- > 0;) {
           let c = this._sampleData[a++] ?? 0;
           let f = ((c >> 16) & TraxSampleData.MASK_16BIT) - TraxSampleData.OFFSET_16BIT;
-          for (let l = this._sampleRepeats; l > 0; l--) e[t++] = f;
+          for (let j = this._sampleRepeats; j > 0; j--) e[t++] = f;
           f = (c & TraxSampleData.MASK_16BIT) - TraxSampleData.OFFSET_16BIT;
-          for (let l = this._sampleRepeats; l > 0; l--) e[t++] = f;
+          for (let j = this._sampleRepeats; j > 0; j--) e[t++] = f;
         }
       else if (this._samplesPerValue === 4)
         for (; o-- > 0;) {
           let c = this._sampleData[a++] ?? 0;
           let f = (((c >> 24) & TraxSampleData.MASK_8BIT) - TraxSampleData.OFFSET_8BIT) << 8;
-          for (let l = this._sampleRepeats; l > 0; l--) e[t++] = f;
+          for (let j = this._sampleRepeats; j > 0; j--) e[t++] = f;
           f = (((c >> 16) & TraxSampleData.MASK_8BIT) - TraxSampleData.OFFSET_8BIT) << 8;
-          for (let l = this._sampleRepeats; l > 0; l--) e[t++] = f;
+          for (let j = this._sampleRepeats; j > 0; j--) e[t++] = f;
           f = (((c >> 8) & TraxSampleData.MASK_8BIT) - TraxSampleData.OFFSET_8BIT) << 8;
-          for (let l = this._sampleRepeats; l > 0; l--) e[t++] = f;
+          for (let j = this._sampleRepeats; j > 0; j--) e[t++] = f;
           f = ((c & TraxSampleData.MASK_8BIT) - TraxSampleData.OFFSET_8BIT) << 8;
-          for (let l = this._sampleRepeats; l > 0; l--) e[t++] = f;
+          for (let j = this._sampleRepeats; j > 0; j--) e[t++] = f;
         }
     }
     for (; d-- > 0;) e[t++] = 0;
@@ -129,21 +129,21 @@ var TraxSampleData = class TraxSampleData {
         for (; o-- > 0;) {
           let d = this._sampleData[a++] ?? 0;
           let c = ((d >> 16) & TraxSampleData.MASK_16BIT) - TraxSampleData.OFFSET_16BIT;
-          for (let f = this._sampleRepeats; f > 0; f--) e[t++] += c;
+          for (let j = this._sampleRepeats; j > 0; j--) e[t++] += c;
           c = (d & TraxSampleData.MASK_16BIT) - TraxSampleData.OFFSET_16BIT;
-          for (let f = this._sampleRepeats; f > 0; f--) e[t++] += c;
+          for (let j = this._sampleRepeats; j > 0; j--) e[t++] += c;
         }
       else if (this._samplesPerValue === 4)
         for (; o-- > 0;) {
           let d = this._sampleData[a++] ?? 0;
           let c = (((d >> 24) & TraxSampleData.MASK_8BIT) - TraxSampleData.OFFSET_8BIT) << 8;
-          for (let f = this._sampleRepeats; f > 0; f--) e[t++] += c;
+          for (let j = this._sampleRepeats; j > 0; j--) e[t++] += c;
           c = (((d >> 16) & TraxSampleData.MASK_8BIT) - TraxSampleData.OFFSET_8BIT) << 8;
-          for (let f = this._sampleRepeats; f > 0; f--) e[t++] += c;
+          for (let j = this._sampleRepeats; j > 0; j--) e[t++] += c;
           c = (((d >> 8) & TraxSampleData.MASK_8BIT) - TraxSampleData.OFFSET_8BIT) << 8;
-          for (let f = this._sampleRepeats; f > 0; f--) e[t++] += c;
+          for (let j = this._sampleRepeats; j > 0; j--) e[t++] += c;
           c = ((d & TraxSampleData.MASK_8BIT) - TraxSampleData.OFFSET_8BIT) << 8;
-          for (let f = this._sampleRepeats; f > 0; f--) e[t++] += c;
+          for (let j = this._sampleRepeats; j > 0; j--) e[t++] += c;
         }
     }
     return a * s;

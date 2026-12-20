@@ -15,11 +15,11 @@ var FurnitureWaterAreaVisualization = class FurnitureWaterAreaVisualization exte
   _shoreSpriteIndexDirection = -1;
   _shoreMaskBitmap = null;
   dispose() {
-    let e = this.assetCollection;
-    let t = this.object;
-    if (e != null && t != null) {
+    let assetCollection = this.assetCollection;
+    let object = this.object;
+    if (assetCollection != null && object != null) {
       for (let r of this._createdInstanceMaskSizes)
-        ShoreMaskCreatorUtility.disposeInstanceMask(t.getInstanceId(), r, e);
+        ShoreMaskCreatorUtility.disposeInstanceMask(object.getInstanceId(), r, assetCollection);
       this._createdInstanceMaskSizes = [];
     }
     this._shoreMaskBitmap?.dispose();
@@ -32,9 +32,9 @@ var FurnitureWaterAreaVisualization = class FurnitureWaterAreaVisualization exte
   updateAnimation(e) {
     let t = super.updateAnimation(e);
     if (this.updateInstanceShoreMask(e)) {
-      let r = this.getShoreSpriteIndex(e);
-      if (r >= 0) {
-        t |= 1 << r;
+      let shoreSpriteIndex = this.getShoreSpriteIndex(e);
+      if (shoreSpriteIndex >= 0) {
+        t |= 1 << shoreSpriteIndex;
       }
     }
     return t;
@@ -42,29 +42,31 @@ var FurnitureWaterAreaVisualization = class FurnitureWaterAreaVisualization exte
   getSpriteAssetName(e, t) {
     if (e === 1 || t !== this.getShoreSpriteIndex(e)) return super.getSpriteAssetName(e, t);
     if (!this._hasAnyBorder) return "";
-    let r = this.object;
-    return r != null ? ShoreMaskCreatorUtility.getInstanceMaskName(r.getInstanceId(), this.getSize(e)) : "";
+    let object = this.object;
+    return object != null ? ShoreMaskCreatorUtility.getInstanceMaskName(object.getInstanceId(), this.getSize(e)) : "";
   }
   setAnimation(e) {
     super.setAnimation(0);
   }
-  getShoreSpriteIndex(e) {
-    if (this._shoreSpriteIndexScale === e && this._shoreSpriteIndexDirection === this.direction)
+  getShoreSpriteIndex(shoreSpriteIndexScale) {
+    if (this._shoreSpriteIndexScale === shoreSpriteIndexScale && this._shoreSpriteIndexDirection === this.direction)
       return this._shoreSpriteIndex;
-    for (let t = this.spriteCount - 1; t >= 0; t--)
-      if (this.getSpriteTag(e, this.direction, t) === FurnitureWaterAreaVisualization.SHORE_SPRITE_TAG) {
-        this._shoreSpriteIndex = t;
-        this._shoreSpriteIndexScale = e;
+    for (let i = this.spriteCount - 1; i >= 0; i--)
+      if (
+        this.getSpriteTag(shoreSpriteIndexScale, this.direction, i) === FurnitureWaterAreaVisualization.SHORE_SPRITE_TAG
+      ) {
+        this._shoreSpriteIndex = i;
+        this._shoreSpriteIndexScale = shoreSpriteIndexScale;
         this._shoreSpriteIndexDirection = this.direction;
         return this._shoreSpriteIndex;
       }
     return -1;
   }
   getShoreAsset(e) {
-    let t = this.getShoreSpriteIndex(e);
-    if (t < 0) return null;
-    let r = super.getSpriteAssetName(e, t);
-    return r.length > 0 ? (this.assetCollection?.getAsset(r) ?? null) : null;
+    let shoreSpriteIndex = this.getShoreSpriteIndex(e);
+    if (shoreSpriteIndex < 0) return null;
+    let spriteAssetName = super.getSpriteAssetName(e, shoreSpriteIndex);
+    return spriteAssetName.length > 0 ? (this.assetCollection?.getAsset(spriteAssetName) ?? null) : null;
   }
   getShoreAssetLayerA(e) {
     return this.getShoreAssetForLayer(e, "a");
@@ -73,44 +75,49 @@ var FurnitureWaterAreaVisualization = class FurnitureWaterAreaVisualization exte
     return this.getShoreAssetForLayer(e, "b");
   }
   getShoreAssetForLayer(e, t) {
-    let r = this.getShoreSpriteIndex(e);
-    if (r < 0) return null;
-    let a = super.getSpriteAssetName(e, r);
-    if (a.length === 0) return null;
-    let s = a.split("_");
+    let shoreSpriteIndex = this.getShoreSpriteIndex(e);
+    if (shoreSpriteIndex < 0) return null;
+    let spriteAssetName = super.getSpriteAssetName(e, shoreSpriteIndex);
+    if (spriteAssetName.length === 0) return null;
+    let s = spriteAssetName.split("_");
     return s.length < 3 ? null : ((s[s.length - 3] = t), this.assetCollection?.getAsset(s.join("_")) ?? null);
   }
   getInstanceMask(e) {
-    let t = this.object;
-    let r = this.assetCollection;
-    if (t == null || r == null) return null;
-    let a = this.getSize(e);
-    let s = ShoreMaskCreatorUtility.getInstanceMask(t.getInstanceId(), a, r, this.getShoreAsset(e));
-    if (s != null && !this._createdInstanceMaskSizes.includes(a)) {
-      this._createdInstanceMaskSizes.push(a);
+    let object = this.object;
+    let assetCollection = this.assetCollection;
+    if (object == null || assetCollection == null) return null;
+    let size = this.getSize(e);
+    let instanceMask = ShoreMaskCreatorUtility.getInstanceMask(
+      object.getInstanceId(),
+      size,
+      assetCollection,
+      this.getShoreAsset(e),
+    );
+    if (instanceMask != null && !this._createdInstanceMaskSizes.includes(size)) {
+      this._createdInstanceMaskSizes.push(size);
     }
-    return s;
+    return instanceMask;
   }
   getAreaStateValue() {
-    let e = this.object?.getState(0) ?? 0;
-    return e >= 0 ? Math.trunc(e) : 0;
+    let state = this.object?.getState(0) ?? 0;
+    return state >= 0 ? Math.trunc(state) : 0;
   }
   updateBorderData() {
     this.resetBorders();
     if (this.object == null) return;
     let t = this.getAreaStateValue();
-    let r = this.getAreaData();
+    let areaData = this.getAreaData();
     let a = this._sizeX + 2;
     let s = this._sizeY + 2;
-    let o = r[s - 1];
-    for (let c = a - 1; c >= 0; c--) {
+    let o = areaData[s - 1];
+    for (let i = a - 1; i >= 0; i--) {
       if ((t & 1) !== 0) {
-        o[c] = true;
+        o[i] = true;
       }
       t >>= 1;
     }
-    for (let c = s - 2; c >= 1; c--) {
-      o = r[c];
+    for (let i = s - 2; i >= 1; i--) {
+      o = areaData[i];
       if ((t & 1) !== 0) {
         o[a - 1] = true;
       }
@@ -120,37 +127,37 @@ var FurnitureWaterAreaVisualization = class FurnitureWaterAreaVisualization exte
       }
       t >>= 1;
     }
-    o = r[0];
-    for (let c = a - 1; c >= 0; c--) {
+    o = areaData[0];
+    for (let i = a - 1; i >= 0; i--) {
       if ((t & 1) !== 0) {
-        o[c] = true;
+        o[i] = true;
       }
       t >>= 1;
     }
     let d = 0;
-    d = this.updateTopBorder(r, d);
-    d = this.updateRightBorder(r, d);
-    d = this.updateBottomBorder(r, d);
-    this.updateLeftBorder(r, d);
+    d = this.updateTopBorder(areaData, d);
+    d = this.updateRightBorder(areaData, d);
+    d = this.updateBottomBorder(areaData, d);
+    this.updateLeftBorder(areaData, d);
     this._hasAnyBorder = this._borderFlags.some((c) => c);
   }
   updateTopBorder(e, t) {
     let r = this._sizeX + 2;
     let a = e[0];
     let s = e[1];
-    for (let o = 1; o < r - 1; o++) {
-      if (!a[o]) {
+    for (let i = 1; i < r - 1; i++) {
+      if (!a[i]) {
         this._borderFlags[t] = true;
         let d =
-          !s[o - 1] && !a[o - 1]
+          !s[i - 1] && !a[i - 1]
             ? ShoreMaskCreatorUtility.OUTER_CUT
-            : a[o - 1]
+            : a[i - 1]
               ? ShoreMaskCreatorUtility.INNER_CUT
               : ShoreMaskCreatorUtility.STRAIGHT_CUT;
         let c =
-          !s[o + 1] && !a[o + 1]
+          !s[i + 1] && !a[i + 1]
             ? ShoreMaskCreatorUtility.OUTER_CUT
-            : a[o + 1]
+            : a[i + 1]
               ? ShoreMaskCreatorUtility.INNER_CUT
               : ShoreMaskCreatorUtility.STRAIGHT_CUT;
         this._borderCutTypes[t] = ShoreMaskCreatorUtility.getBorderType(d, c);
@@ -162,10 +169,10 @@ var FurnitureWaterAreaVisualization = class FurnitureWaterAreaVisualization exte
   updateRightBorder(e, t) {
     let r = this._sizeX + 2;
     let a = this._sizeY + 2;
-    for (let s = 1; s < a - 1; s++) {
-      let o = e[s];
-      let d = e[s - 1];
-      let c = e[s + 1];
+    for (let i = 1; i < a - 1; i++) {
+      let o = e[i];
+      let d = e[i - 1];
+      let c = e[i + 1];
       if (!o[r - 1]) {
         this._borderFlags[t] = true;
         let f =
@@ -191,19 +198,19 @@ var FurnitureWaterAreaVisualization = class FurnitureWaterAreaVisualization exte
     let a = this._sizeY + 2;
     let s = e[a - 1];
     let o = e[a - 2];
-    for (let d = r - 2; d >= 1; d--) {
-      if (!s[d]) {
+    for (let i = r - 2; i >= 1; i--) {
+      if (!s[i]) {
         this._borderFlags[t] = true;
         let c =
-          !o[d + 1] && !s[d + 1]
+          !o[i + 1] && !s[i + 1]
             ? ShoreMaskCreatorUtility.OUTER_CUT
-            : s[d + 1]
+            : s[i + 1]
               ? ShoreMaskCreatorUtility.INNER_CUT
               : ShoreMaskCreatorUtility.STRAIGHT_CUT;
         let f =
-          !o[d - 1] && !s[d - 1]
+          !o[i - 1] && !s[i - 1]
             ? ShoreMaskCreatorUtility.OUTER_CUT
-            : s[d - 1]
+            : s[i - 1]
               ? ShoreMaskCreatorUtility.INNER_CUT
               : ShoreMaskCreatorUtility.STRAIGHT_CUT;
         this._borderCutTypes[t] = ShoreMaskCreatorUtility.getBorderType(c, f);
@@ -214,10 +221,10 @@ var FurnitureWaterAreaVisualization = class FurnitureWaterAreaVisualization exte
   }
   updateLeftBorder(e, t) {
     let r = this._sizeY + 2;
-    for (let a = r - 2; a >= 1; a--) {
-      let s = e[a];
-      let o = e[a + 1];
-      let d = e[a - 1];
+    for (let i = r - 2; i >= 1; i--) {
+      let s = e[i];
+      let o = e[i + 1];
+      let d = e[i - 1];
       if (!s[0]) {
         this._borderFlags[t] = true;
         let c =
@@ -240,14 +247,14 @@ var FurnitureWaterAreaVisualization = class FurnitureWaterAreaVisualization exte
   }
   resetBorders() {
     if (this._sizeX === 0 || this._sizeY === 0) {
-      let e = this.object?.getModel();
-      if (e == null) return;
-      this._sizeX = e.getNumber(RoomObjectVariableEnum.FURNITURE_SIZE_X);
-      this._sizeY = e.getNumber(RoomObjectVariableEnum.FURNITURE_SIZE_Y);
+      let model = this.object?.getModel();
+      if (model == null) return;
+      this._sizeX = model.getNumber(RoomObjectVariableEnum.FURNITURE_SIZE_X);
+      this._sizeY = model.getNumber(RoomObjectVariableEnum.FURNITURE_SIZE_Y);
     }
     this._borderFlags = [];
     this._borderCutTypes = [];
-    for (let e = 0; e < this._sizeX * 2 + this._sizeY * 2; e++) {
+    for (let i = 0; i < this._sizeX * 2 + this._sizeY * 2; i++) {
       this._borderFlags.push(false);
       this._borderCutTypes.push(ShoreMaskCreatorUtility.STRAIGHT_CUT);
     }
@@ -256,14 +263,14 @@ var FurnitureWaterAreaVisualization = class FurnitureWaterAreaVisualization exte
     let e = this._sizeX + 2;
     let t = this._sizeY + 2;
     let r = [];
-    for (let a = 0; a < t; a++) {
+    for (let i = 0; i < t; i++) {
       let s = [];
-      for (let o = e - 1; o >= 0; o--) s.push(false);
+      for (let j = e - 1; j >= 0; j--) s.push(false);
       r.push(s);
     }
-    for (let a = 1; a < t - 1; a++) {
-      let s = r[a];
-      for (let o = 1; o < e - 1; o++) s[o] = true;
+    for (let i = 1; i < t - 1; i++) {
+      let s = r[i];
+      for (let j = 1; j < e - 1; j++) s[j] = true;
     }
     return r;
   }
@@ -285,73 +292,76 @@ var FurnitureWaterAreaVisualization = class FurnitureWaterAreaVisualization exte
   }
   multiplyAlpha(e, t) {
     let r = e.clone();
-    for (let a = 0; a < r.height; a++)
-      for (let s = 0; s < r.width; s++) {
-        let o = r.getPixel32(s, a) >>> 0;
+    for (let i = 0; i < r.height; i++)
+      for (let j = 0; j < r.width; j++) {
+        let o = r.getPixel32(j, i) >>> 0;
         let d = (o >>> 24) & 255;
-        let c = (t.getPixel32(s, a) >>> 24) & 255;
+        let c = (t.getPixel32(j, i) >>> 24) & 255;
         let f = Math.trunc((d * c) / 255);
-        r.setPixel32(s, a, ((f << 24) | (o & 16777215)) >>> 0);
+        r.setPixel32(j, i, ((f << 24) | (o & 16777215)) >>> 0);
       }
     return r;
   }
   replaceAlpha(e, t) {
     let r = e.clone();
-    for (let a = 0; a < r.height; a++)
-      for (let s = 0; s < r.width; s++) {
-        let o = r.getPixel32(s, a) >>> 0;
-        let d = (t.getPixel32(s, a) >>> 24) & 255;
-        r.setPixel32(s, a, ((d << 24) | (o & 16777215)) >>> 0);
+    for (let i = 0; i < r.height; i++)
+      for (let j = 0; j < r.width; j++) {
+        let o = r.getPixel32(j, i) >>> 0;
+        let d = (t.getPixel32(j, i) >>> 24) & 255;
+        r.setPixel32(j, i, ((d << 24) | (o & 16777215)) >>> 0);
       }
     return r;
   }
   composeShoreLayers(e, t, r, a) {
-    let s = new BitmapData(e.width, e.height, true, 0);
-    let d = this.getShoreAssetLayerB(t)?.asset?.content;
-    let c = this.getShoreAssetLayerA(t);
-    let f = c?.asset?.content;
-    if (d != null && d.width > 0 && d.height > 0) {
-      s.fillRect(s.rect, d.getPixel32(0, 0));
+    let bitmapData = new BitmapData(e.width, e.height, true, 0);
+    let content = this.getShoreAssetLayerB(t)?.asset?.content;
+    let shoreAssetLayerA = this.getShoreAssetLayerA(t);
+    let content2 = shoreAssetLayerA?.asset?.content;
+    if (content != null && content.width > 0 && content.height > 0) {
+      bitmapData.fillRect(bitmapData.rect, content.getPixel32(0, 0));
     }
-    if (f != null) {
-      let l = new FlashPoint(Math.trunc((c?.offsetX ?? 0) - r.offsetX), Math.trunc((c?.offsetY ?? 0) - r.offsetY));
-      s.copyPixels(f, f.rect, l, null, null, true);
+    if (content2 != null) {
+      let flashPoint = new FlashPoint(
+        Math.trunc((shoreAssetLayerA?.offsetX ?? 0) - r.offsetX),
+        Math.trunc((shoreAssetLayerA?.offsetY ?? 0) - r.offsetY),
+      );
+      bitmapData.copyPixels(content2, content2.rect, flashPoint, null, null, true);
     }
-    s.copyPixels(a, a.rect, new FlashPoint(0, 0), null, null, true);
-    return s;
+    bitmapData.copyPixels(a, a.rect, new FlashPoint(0, 0), null, null, true);
+    return bitmapData;
   }
   createSolidMask(e) {
-    let t = new BitmapData(e.width, e.height, true, 0);
-    for (let r = 0; r < e.height; r++)
-      for (let a = 0; a < e.width; a++)
-        if (((e.getPixel32(a, r) >>> 24) & 255) > 0) {
-          t.setPixel32(a, r, 4294967295);
+    let bitmapData = new BitmapData(e.width, e.height, true, 0);
+    for (let i = 0; i < e.height; i++)
+      for (let j = 0; j < e.width; j++)
+        if (((e.getPixel32(j, i) >>> 24) & 255) > 0) {
+          bitmapData.setPixel32(j, i, 4294967295);
         }
-    return t;
+    return bitmapData;
   }
   updateInstanceShoreMask(e) {
     if (!this._needsShoreUpdate) return false;
-    let t = this.getInstanceMask(e);
-    if (t?.asset == null || !this.initializeShoreMasks(e)) return false;
-    let r = t.asset;
-    if (!(r instanceof BitmapDataAsset)) return false;
-    let a = t.width;
-    let s = t.height;
-    if (a <= 0 || s <= 0) return false;
-    let o = this.createShoreMask(a, s, e);
-    let d = this.getShoreAsset(e);
-    let c = d?.asset?.content;
-    if (d == null || c == null) return false;
-    let f = this.composeShoreLayers(o, e, d, c);
-    let l = this.replaceAlpha(f, o);
-    let b = this.createSolidMask(l);
-    let _ = this.multiplyAlpha(c, o);
-    let u = this.multiplyAlpha(_, b);
+    let instanceMask = this.getInstanceMask(e);
+    if (instanceMask?.asset == null || !this.initializeShoreMasks(e)) return false;
+    let asset = instanceMask.asset;
+    if (!(asset instanceof BitmapDataAsset)) return false;
+    let width = instanceMask.width;
+    let height = instanceMask.height;
+    if (width <= 0 || height <= 0) return false;
+    let shoreMask = this.createShoreMask(width, height, e);
+    let shoreAsset = this.getShoreAsset(e);
+    let content = shoreAsset?.asset?.content;
+    if (shoreAsset == null || content == null) return false;
+    let f = this.composeShoreLayers(shoreMask, e, shoreAsset, content);
+    let l = this.replaceAlpha(f, shoreMask);
+    let solidMask = this.createSolidMask(l);
+    let _ = this.multiplyAlpha(content, shoreMask);
+    let u = this.multiplyAlpha(_, solidMask);
     f.dispose();
     l.dispose();
-    b.dispose();
+    solidMask.dispose();
     _.dispose();
-    r.setUnknownContent(u);
+    asset.setUnknownContent(u);
     this._needsShoreUpdate = false;
     return true;
   }

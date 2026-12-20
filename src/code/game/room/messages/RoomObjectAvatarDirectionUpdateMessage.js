@@ -1,7 +1,7 @@
 var RoomObjectAvatarDirectionUpdateMessage = class extends RoomObjectUpdateMessage {
-  constructor(t, r, a) {
+  constructor(t, r, dirHead) {
     super(t, r);
-    this._dirHead = a;
+    this._dirHead = dirHead;
   }
   static {
     __name(this, "RoomObjectAvatarDirectionUpdateMessage");

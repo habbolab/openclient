@@ -9,9 +9,9 @@ var SeasonalCalendarDailyOfferMessageParser = class {
     this.offerData = null;
     return true;
   }
-  parse(e) {
-    this.pageId = e.readInteger();
-    this.offerData = new CatalogPageMessageOfferData(e);
+  parse(wrapper) {
+    this.pageId = wrapper.readInteger();
+    this.offerData = new CatalogPageMessageOfferData(wrapper);
     return true;
   }
 };

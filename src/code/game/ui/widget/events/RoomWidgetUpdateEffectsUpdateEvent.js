@@ -1,7 +1,7 @@
 var RoomWidgetUpdateEffectsUpdateEvent = class RoomWidgetUpdateEffectsUpdateEvent extends RoomWidgetUpdateEvent {
-  constructor(t = null, r = false, a = false) {
+  constructor(effects = null, r = false, a = false) {
     super(RoomWidgetUpdateEffectsUpdateEvent.UPDATE_EFFECTS, r, a);
-    this.effects = t;
+    this.effects = effects;
   }
   static {
     __name(this, "RoomWidgetUpdateEffectsUpdateEvent");

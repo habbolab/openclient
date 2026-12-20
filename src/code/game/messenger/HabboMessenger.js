@@ -7,39 +7,39 @@ var HabboMessenger = class extends Component {
   _roomInvitesIgnored = false;
   _onlineIndicatorPreference = OnlineIndicatorPreferenceEnum.EVERYONE;
   _followingToGroupRoom = false;
-  constructor(e, t = 0, r = null) {
-    super(e, t, r);
+  constructor(e, t = 0, assetLibraryCollection = null) {
+    super(e, t, assetLibraryCollection);
   }
   get dependencies() {
     return super.dependencies.concat([
-      new ComponentDependency(new IIDHabboWindowManager(), (e) => {
-        this._windowManager = e;
+      new ComponentDependency(new IIDHabboWindowManager(), (windowManager) => {
+        this._windowManager = windowManager;
       }),
-      new ComponentDependency(new IIDHabboSoundManager(), (e) => {
-        this._soundManager = e;
+      new ComponentDependency(new IIDHabboSoundManager(), (soundManager) => {
+        this._soundManager = soundManager;
       }),
-      new ComponentDependency(new IIDHabboCommunicationManager(), (e) => {
-        this._communication = e;
+      new ComponentDependency(new IIDHabboCommunicationManager(), (communication) => {
+        this._communication = communication;
       }),
-      new ComponentDependency(new IIDHabboLocalizationManager(), (e) => {
-        this._localization = e;
+      new ComponentDependency(new IIDHabboLocalizationManager(), (localization) => {
+        this._localization = localization;
       }),
-      new ComponentDependency(new IIDHabboFriendList(), (e) => {
-        this._friendList = e;
+      new ComponentDependency(new IIDHabboFriendList(), (friendList) => {
+        this._friendList = friendList;
       }),
-      new ComponentDependency(new IIDSessionDataManager(), (e) => {
-        this._sessionDataManager = e;
+      new ComponentDependency(new IIDSessionDataManager(), (sessionDataManager) => {
+        this._sessionDataManager = sessionDataManager;
       }),
-      new ComponentDependency(new IIDHabboTracking(), (e) => {
-        this._tracking = e;
+      new ComponentDependency(new IIDHabboTracking(), (tracking) => {
+        this._tracking = tracking;
       }),
-      new ComponentDependency(new IIDHabboHelp(), (e) => {
-        this._help = e;
+      new ComponentDependency(new IIDHabboHelp(), (help) => {
+        this._help = help;
       }),
       new ComponentDependency(
         new IIDHabbiconController(),
-        (e) => {
-          this._habbiconController = e;
+        (habbiconController) => {
+          this._habbiconController = habbiconController;
         },
         false,
       ),
@@ -47,12 +47,12 @@ var HabboMessenger = class extends Component {
   }
   initComponent() {
     this._messageEvents = [];
-    this.addMessageEvent(new MessengerInitEvent((e) => this.onMessengerInit(e)));
-    this.addMessageEvent(new AccountPreferencesEvent((e) => this.onAccountPreferences(e)));
-    this.addMessageEvent(new HabboGroupDetailsMessageEvent((e) => this.onHabboGroupDetails(e)));
+    this.addMessageEvent(new MessengerInitEvent((event) => this.onMessengerInit(event)));
+    this.addMessageEvent(new AccountPreferencesEvent((event) => this.onAccountPreferences(event)));
+    this.addMessageEvent(new HabboGroupDetailsMessageEvent((event) => this.onHabboGroupDetails(event)));
     if (this.getBoolean("client.minimail.embed.enabled")) {
-      this.addMessageEvent(new MiniMailNewMessageEvent((e) => this.onMiniMailMessage(e)));
-      this.addMessageEvent(new MiniMailUnreadCountEvent((e) => this.onMiniMailUnreadCount(e)));
+      this.addMessageEvent(new MiniMailNewMessageEvent((event) => this.onMiniMailMessage(event)));
+      this.addMessageEvent(new MiniMailUnreadCountEvent((event) => this.onMiniMailUnreadCount(event)));
     }
     this.context.addLinkEventTracker(this);
   }
@@ -81,8 +81,8 @@ var HabboMessenger = class extends Component {
   get followingToGroupRoom() {
     return this._followingToGroupRoom;
   }
-  set followingToGroupRoom(e) {
-    this._followingToGroupRoom = e;
+  set followingToGroupRoom(followingToGroupRoom) {
+    this._followingToGroupRoom = followingToGroupRoom;
   }
   get linkPattern() {
     return "messenger/";
@@ -103,8 +103,8 @@ var HabboMessenger = class extends Component {
   setOnlineStatus(e, t) {
     this._mainView?.setOnlineStatus(e, t);
   }
-  send(e) {
-    this._communication?.connection.send(e);
+  send(messageComposer) {
+    this._communication?.connection.send(messageComposer);
   }
   playSendSound() {
     this._soundManager?.playSound(HabboSoundTypesEnum.SOUND_MESSAGE_SENT);
@@ -124,8 +124,8 @@ var HabboMessenger = class extends Component {
   getRoomInvitesIgnored() {
     return this._roomInvitesIgnored;
   }
-  getUnseenMiniMailMessageCount(e) {
-    this._roomInvitesIgnored = e;
+  getUnseenMiniMailMessageCount(roomInvitesIgnored) {
+    this._roomInvitesIgnored = roomInvitesIgnored;
   }
   getOnlineIndicatorSetting() {
     return this._onlineIndicatorPreference;
@@ -139,15 +139,17 @@ var HabboMessenger = class extends Component {
     );
   }
   getXmlWindow(e) {
-    let r = this.assets.getAssetByName(`${e}_xml`)?.content ?? null;
-    return r == null ? null : (this._windowManager?.buildFromXML(r) ?? null);
+    let content = this.assets.getAssetByName(`${e}_xml`)?.content ?? null;
+    return content == null ? null : (this._windowManager?.buildFromXML(content) ?? null);
   }
   trackGoogle(e, t, r = -1) {
     this._tracking?.trackGoogle(e, t, r);
   }
-  getFriend(e, t = null) {
-    let r = this._friendList?.getFriend(e) ?? null;
-    return r == null && t != null ? new DummyFriend(t.senderId, t.senderName ?? "", t.senderFigure ?? "") : r;
+  getFriend(e, chatEntry = null) {
+    let friend = this._friendList?.getFriend(e) ?? null;
+    return friend == null && chatEntry != null
+      ? new DummyFriend(chatEntry.senderId, chatEntry.senderName ?? "", chatEntry.senderFigure ?? "")
+      : friend;
   }
   reportUser(e) {
     this._help?.reportUserFromIM(e);
@@ -160,8 +162,8 @@ var HabboMessenger = class extends Component {
       this.startConversation(r);
     }
   }
-  addMessageEvent(e) {
-    this._messageEvents.push(this._communication?.addHabboConnectionMessageEvent(e) ?? e);
+  addMessageEvent(messageEvent) {
+    this._messageEvents.push(this._communication?.addHabboConnectionMessageEvent(messageEvent) ?? messageEvent);
   }
   playMessageReceivedSound() {
     this._soundManager?.playSound(HabboSoundTypesEnum.SOUND_MESSAGE_RECEIVED);

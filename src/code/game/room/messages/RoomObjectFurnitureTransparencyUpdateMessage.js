@@ -1,10 +1,10 @@
 var RoomObjectFurnitureTransparencyUpdateMessage = class extends RoomObjectUpdateMessage {
-  constructor(t, r, a, s = false) {
+  constructor(transparency, allowClickThrough, easingMode, initialize = false) {
     super(null, null);
-    this._transparency = t;
-    this._allowClickThrough = r;
-    this._easingMode = a;
-    this._initialize = s;
+    this._transparency = transparency;
+    this._allowClickThrough = allowClickThrough;
+    this._easingMode = easingMode;
+    this._initialize = initialize;
     this._transparency |= 0;
     this._easingMode |= 0;
     this._allowClickThrough = !!this._allowClickThrough;

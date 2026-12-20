@@ -9,9 +9,9 @@ var PlaneMaterialCell = class PlaneMaterialCell {
   get isStatic() {
     return this._extraItemCount === 0;
   }
-  constructor(e, t = null, r = null, a = 0) {
-    this._planeTexture = e;
-    if (t != null && t.length > 0 && a > 0) {
+  constructor(planeTexture, t = null, r = null, extraItemCount = 0) {
+    this._planeTexture = planeTexture;
+    if (t != null && t.length > 0 && extraItemCount > 0) {
       for (let s of t)
         if (s != null) {
           this._extraItemAssets.push(s);
@@ -22,7 +22,7 @@ var PlaneMaterialCell = class PlaneMaterialCell {
             if (s != null) {
               this._extraItemOffsets.push(new FlashPoint(s.x, s.y));
             }
-        this._extraItemCount = a;
+        this._extraItemCount = extraItemCount;
       }
     }
   }
@@ -37,22 +37,22 @@ var PlaneMaterialCell = class PlaneMaterialCell {
   getCellHeight(e) {
     return this._planeTexture?.getBitmap(e)?.height ?? 0;
   }
-  render(e, t, r) {
-    let a = this._planeTexture?.getBitmap(e) ?? null;
-    if (a == null) return null;
-    let s = new TilingSpriteExport({ texture: a, width: a.width, height: a.height });
-    s.tilePosition.set(-(Math.trunc(t) % a.width), -(Math.trunc(r) % a.height));
-    let o = s;
+  render(vector3d, t, r) {
+    let bitmap = this._planeTexture?.getBitmap(vector3d) ?? null;
+    if (bitmap == null) return null;
+    let tilingSpriteExport = new TilingSpriteExport({ texture: bitmap, width: bitmap.width, height: bitmap.height });
+    tilingSpriteExport.tilePosition.set(-(Math.trunc(t) % bitmap.width), -(Math.trunc(r) % bitmap.height));
+    let o = tilingSpriteExport;
     if (!this.isStatic) {
-      let d = new Container();
-      d.addChild(s);
-      o = d;
+      let container = new Container();
+      container.addChild(tilingSpriteExport);
+      o = container;
       let c = Math.min(this._extraItemCount, this._extraItemOffsets.length);
       let f = Math.max(this._extraItemCount, this._extraItemOffsets.length);
-      let l = Randomizer.getArray(this._extraItemCount, f) ?? [];
-      for (let b = 0; b < c; b++) {
-        let _ = this._extraItemOffsets[l[b] ?? -1] ?? null;
-        let u = this._extraItemAssets[b % this._extraItemAssets.length] ?? null;
+      let array = Randomizer.getArray(this._extraItemCount, f) ?? [];
+      for (let i = 0; i < c; i++) {
+        let _ = this._extraItemOffsets[array[i] ?? -1] ?? null;
+        let u = this._extraItemAssets[i % this._extraItemAssets.length] ?? null;
         let p = PlaneMaterialCell.resolveNativeTexture(u);
         if (_ == null || u == null || p == null) continue;
         let m = _.x + u.offsetX;
@@ -71,16 +71,16 @@ var PlaneMaterialCell = class PlaneMaterialCell {
           W = p.height;
           v = -(u.height + u.offsetY) + _.y;
         }
-        let T = new Sprite(p);
-        T.scale.set(w, I);
-        T.position.set(((m + C) >> 1) << 1, v + W);
-        d.addChild(T);
+        let sprite = new Sprite(p);
+        sprite.scale.set(w, I);
+        sprite.position.set(((m + C) >> 1) << 1, v + W);
+        container.addChild(sprite);
       }
     }
     return o;
   }
-  getAssetName(e) {
-    return this._planeTexture?.getAssetName(e) ?? null;
+  getAssetName(vector3d) {
+    return this._planeTexture?.getAssetName(vector3d) ?? null;
   }
   static resolveNativeTexture(e) {
     return e == null ? null : (e.nativeTexture ?? e.asset?.content?.texture ?? null);

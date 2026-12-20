@@ -16,9 +16,9 @@ var initEventsTicker = __esm(() => {
       this._tickerAdded = false;
       this._pauseUpdate = true;
     }
-    init(e) {
+    init(events) {
       this.removeTickerListener();
-      this.events = e;
+      this.events = events;
       this.interactionFrequency = 10;
       this._deltaTime = 0;
       this._didMove = false;
@@ -28,8 +28,8 @@ var initEventsTicker = __esm(() => {
     get pauseUpdate() {
       return this._pauseUpdate;
     }
-    set pauseUpdate(e) {
-      this._pauseUpdate = e;
+    set pauseUpdate(pauseUpdate) {
+      this._pauseUpdate = pauseUpdate;
     }
     addTickerListener() {
       if (!(this._tickerAdded || !this.domElement)) {
@@ -52,17 +52,17 @@ var initEventsTicker = __esm(() => {
         this._didMove = false;
         return;
       }
-      let e = this.events._rootPointerEvent;
-      if (!(this.events.supportsTouchEvents && e.pointerType === "touch")) {
+      let rootPointerEvent = this.events._rootPointerEvent;
+      if (!(this.events.supportsTouchEvents && rootPointerEvent.pointerType === "touch")) {
         globalThis.document.dispatchEvent(
           this.events.supportsPointerEvents
             ? new PointerEvent("pointermove", {
-                clientX: e.clientX,
-                clientY: e.clientY,
-                pointerType: e.pointerType,
-                pointerId: e.pointerId,
+                clientX: rootPointerEvent.clientX,
+                clientY: rootPointerEvent.clientY,
+                pointerType: rootPointerEvent.pointerType,
+                pointerId: rootPointerEvent.pointerId,
               })
-            : new MouseEvent("mousemove", { clientX: e.clientX, clientY: e.clientY }),
+            : new MouseEvent("mousemove", { clientX: rootPointerEvent.clientX, clientY: rootPointerEvent.clientY }),
         );
       }
     }

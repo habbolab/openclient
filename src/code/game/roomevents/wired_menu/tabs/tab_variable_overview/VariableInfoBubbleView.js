@@ -1,8 +1,8 @@
 var VariableInfoBubbleView = class VariableInfoBubbleView {
-  constructor(e) {
-    this._roomEvents = e;
-    let t = this._roomEvents.assets.getAssetByName("variable_value_info_bubble_xml");
-    this._window = this._roomEvents.windowManager.buildFromXML(t?.content, 0);
+  constructor(roomEvents) {
+    this._roomEvents = roomEvents;
+    let assetByName = this._roomEvents.assets.getAssetByName("variable_value_info_bubble_xml");
+    this._window = this._roomEvents.windowManager.buildFromXML(assetByName?.content, 0);
     this._window.ignoreMouseEvents = true;
   }
   static {
@@ -37,12 +37,12 @@ var VariableInfoBubbleView = class VariableInfoBubbleView {
       this.valueText.text = e;
     }
   }
-  setActive(e, t, r, a) {
+  setActive(e, objectId, category, isUserObject) {
     if (this._state === VariableInfoBubbleView.STATE_IDLE) {
       this.valueText.text = e;
-      this._objectId = t;
-      this._category = r;
-      this._isUserObject = a;
+      this._objectId = objectId;
+      this._category = category;
+      this._isUserObject = isUserObject;
       this._state = VariableInfoBubbleView.STATE_ACTIVATING;
     }
   }
@@ -57,31 +57,41 @@ var VariableInfoBubbleView = class VariableInfoBubbleView {
   }
   update(e) {
     if (this._state === VariableInfoBubbleView.STATE_IDLE) return;
-    let t = this._roomEvents.roomEngine;
-    let r = this._roomEvents.roomDesktop;
-    let a = t.getRoomObjectBoundingRectangle(t.activeRoomId, this._objectId, this._category, r.getFirstCanvasId());
-    let s = t.getRoomObjectScreenLocation(t.activeRoomId, this._objectId, this._category, r.getFirstCanvasId());
-    let o = r.getRoomViewRect();
-    if (a != null && s != null && o != null) {
-      a.offset(o.x, o.y);
-      s.offset(o.x, o.y);
+    let roomEngine = this._roomEvents.roomEngine;
+    let roomDesktop = this._roomEvents.roomDesktop;
+    let roomObjectBoundingRectangle = roomEngine.getRoomObjectBoundingRectangle(
+      roomEngine.activeRoomId,
+      this._objectId,
+      this._category,
+      roomDesktop.getFirstCanvasId(),
+    );
+    let roomObjectScreenLocation = roomEngine.getRoomObjectScreenLocation(
+      roomEngine.activeRoomId,
+      this._objectId,
+      this._category,
+      roomDesktop.getFirstCanvasId(),
+    );
+    let roomViewRect = roomDesktop.getRoomViewRect();
+    if (roomObjectBoundingRectangle != null && roomObjectScreenLocation != null && roomViewRect != null) {
+      roomObjectBoundingRectangle.offset(roomViewRect.x, roomViewRect.y);
+      roomObjectScreenLocation.offset(roomViewRect.x, roomViewRect.y);
     }
-    if (a == null || s == null) return;
-    let d = this.getOffset(a);
-    let c = s.y - a.top;
+    if (roomObjectBoundingRectangle == null || roomObjectScreenLocation == null) return;
+    let offset = this.getOffset(roomObjectBoundingRectangle);
+    let c = roomObjectScreenLocation.y - roomObjectBoundingRectangle.top;
     this._locationStack.addValue(c);
     let f = this._locationStack.getMax();
     if (f < this._maxStack - VariableInfoBubbleView.BUBBLE_DROP_SPEED) {
       f = this._maxStack - VariableInfoBubbleView.BUBBLE_DROP_SPEED;
     }
-    let l = s.y - f;
+    let l = roomObjectScreenLocation.y - f;
     this._maxStack = f;
-    let _ = a.top + d - this.getMaximumVerticalLead(a);
-    let u = l + d;
+    let _ = roomObjectBoundingRectangle.top + offset - this.getMaximumVerticalLead(roomObjectBoundingRectangle);
+    let u = l + offset;
     if (u < _) {
       u = _;
     }
-    this._window.x = s.x - this._window.width / 2;
+    this._window.x = roomObjectScreenLocation.x - this._window.width / 2;
     this._window.y = u;
     if (this._state === VariableInfoBubbleView.STATE_ACTIVATING) {
       this._state = VariableInfoBubbleView.STATE_ACTIVE;
@@ -101,14 +111,14 @@ var VariableInfoBubbleView = class VariableInfoBubbleView {
   show() {
     this._window.visible = true;
     if (this._window.parent == null) {
-      let e = this._roomEvents.windowManager.getDesktop(VariableInfoBubbleView.DESKTOP_WINDOW_LAYER);
-      e?.addChild(this._window);
+      let desktop = this._roomEvents.windowManager.getDesktop(VariableInfoBubbleView.DESKTOP_WINDOW_LAYER);
+      desktop?.addChild(this._window);
     } else this._window.activate();
   }
   hide() {
     if (this._window != null && ((this._window.visible = false), this._window.parent != null)) {
-      let e = this._roomEvents?.windowManager.getDesktop(VariableInfoBubbleView.DESKTOP_WINDOW_LAYER);
-      e?.removeChild(this._window);
+      let desktop = this._roomEvents?.windowManager.getDesktop(VariableInfoBubbleView.DESKTOP_WINDOW_LAYER);
+      desktop?.removeChild(this._window);
     }
   }
   get valueText() {

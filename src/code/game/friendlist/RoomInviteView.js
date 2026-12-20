@@ -4,9 +4,9 @@ var RoomInviteView = class extends AlertView {
   }
   _selected;
   _inputMessage = null;
-  constructor(e) {
-    super(e, "room_invite_confirm");
-    this._selected = e.categories.getSelectedFriends();
+  constructor(friendList) {
+    super(friendList, "room_invite_confirm");
+    this._selected = friendList.categories.getSelectedFriends();
   }
   dispose() {
     this._selected = [];
@@ -19,17 +19,17 @@ var RoomInviteView = class extends AlertView {
     if (this._inputMessage != null) {
       this._inputMessage.addEventListener(WindowKeyboardEvent.WINDOW_EVENT_KEY_DOWN, this.onMessageInput);
     }
-    let t = e.findChildByName("cancel");
-    let r = e.findChildByName("ok");
-    if (t != null) {
-      t.procedure = this.onClose.bind(this);
+    let childByName = e.findChildByName("cancel");
+    let childByName2 = e.findChildByName("ok");
+    if (childByName != null) {
+      childByName.procedure = this.onClose.bind(this);
     }
-    if (r != null) {
-      r.procedure = this.onInvite.bind(this);
+    if (childByName2 != null) {
+      childByName2.procedure = this.onInvite.bind(this);
     }
   }
-  onInvite(e, t) {
-    if (e.type === WindowMouseEvent.CLICK) {
+  onInvite(windowEvent, windowModel) {
+    if (windowEvent.type === WindowMouseEvent.CLICK) {
       this.sendMsg();
       this.dispose();
     }
@@ -37,26 +37,26 @@ var RoomInviteView = class extends AlertView {
   onMessageInput = __name((...e) => {
     this.handleMessageInput(e[0]);
   }, "onMessageInput");
-  handleMessageInput(e) {
-    if (e.keyCode === 13) {
+  handleMessageInput(event) {
+    if (event.keyCode === 13) {
       this.sendMsg();
       return;
     }
-    let t = this._inputMessage?.text ?? "";
-    if (t.length > 120 && this._inputMessage != null) {
-      this._inputMessage.text = t.substring(0, 120);
+    let text = this._inputMessage?.text ?? "";
+    if (text.length > 120 && this._inputMessage != null) {
+      this._inputMessage.text = text.substring(0, 120);
     }
   }
   sendMsg() {
-    let e = this._inputMessage?.text ?? "";
-    if (e === "") {
+    let text = this._inputMessage?.text ?? "";
+    if (text === "") {
       this.host?.simpleAlert("${friendlist.invite.emptyalert.title}", "${friendlist.invite.emptyalert.text}");
       return;
     }
-    let t = new SendRoomInviteMessageComposer(e);
-    for (let r of this._selected) t.addInvitedFriend(r.id);
+    let sendRoomInviteMessageComposer = new SendRoomInviteMessageComposer(text);
+    for (let r of this._selected) sendRoomInviteMessageComposer.addInvitedFriend(r.id);
     this.host?.resetLastRoomInvitationTime();
-    this.host?.send(t);
+    this.host?.send(sendRoomInviteMessageComposer);
     this.dispose();
   }
   get host() {

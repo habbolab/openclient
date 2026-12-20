@@ -2,8 +2,8 @@ var TradingItemListEvent = class extends CoreMessageEvent {
   static {
     __name(this, "TradingItemListEvent");
   }
-  constructor(e, t = TradingItemListParser) {
-    super(e, t);
+  constructor(callback, t = TradingItemListParser) {
+    super(callback, t);
   }
   get firstUserID() {
     return this.getParser().firstUserID;

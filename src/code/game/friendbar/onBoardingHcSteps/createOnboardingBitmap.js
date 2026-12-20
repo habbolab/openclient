@@ -1,6 +1,6 @@
 function createOnboardingBitmap(i) {
-  let e = new Bitmap();
-  e.bitmapData = getOnboardingBitmapData(i);
-  return e;
+  let bitmap = new Bitmap();
+  bitmap.bitmapData = getOnboardingBitmapData(i);
+  return bitmap;
 }
 __name(createOnboardingBitmap, "createOnboardingBitmap");

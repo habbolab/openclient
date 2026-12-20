@@ -30,61 +30,61 @@ var ChatStyle = class {
   _isNotification;
   _usePixelPerfectNineSlice;
   constructor(
-    e,
-    t,
-    r,
-    a,
-    s,
-    o,
-    d,
-    c,
-    f,
-    l,
-    b,
-    _,
-    u,
-    p,
-    m,
-    v,
-    w,
-    I,
-    C,
-    W,
-    T,
-    k = null,
-    S = null,
-    V = null,
-    z = false,
-    X = null,
-    Y = false,
+    background,
+    scale9Grid,
+    pointer,
+    pointerY,
+    pointerXMargins,
+    textFieldMargins,
+    textFormat,
+    isAnonymous,
+    emblem,
+    emblemOffset,
+    alternateEmblem,
+    alternateEmblemOffset,
+    faceOffset,
+    iconImage,
+    selectorPreview,
+    isSystemStyle,
+    purchasable,
+    isHcOnly,
+    isStaffOverrideable,
+    isAmbassadorOnly,
+    isNotification,
+    color = null,
+    colorOffset = null,
+    overlap = null,
+    allowHTML = false,
+    styleSheet = null,
+    usePixelPerfectNineSlice = false,
   ) {
-    this._background = e;
-    this._scale9Grid = t;
-    this._pointer = r;
-    this._pointerY = a;
-    this._pointerXMargins = s;
-    this._textFieldMargins = o;
-    this._textFormat = d;
-    this._isAnonymous = c;
-    this._emblem = f;
-    this._emblemOffset = l;
-    this._alternateEmblem = b;
-    this._alternateEmblemOffset = _;
-    this._faceOffset = u;
-    this._iconImage = p;
-    this._selectorPreview = m;
-    this._isSystemStyle = v;
-    this._purchasable = w;
-    this._isHcOnly = I;
-    this._isAmbassadorOnly = W;
-    this._isStaffOverrideable = C;
-    this._color = k;
-    this._colorOffset = S;
-    this._overlap = V;
-    this._allowHTML = z;
-    this._styleSheet = X;
-    this._isNotification = T;
-    this._usePixelPerfectNineSlice = Y;
+    this._background = background;
+    this._scale9Grid = scale9Grid;
+    this._pointer = pointer;
+    this._pointerY = pointerY;
+    this._pointerXMargins = pointerXMargins;
+    this._textFieldMargins = textFieldMargins;
+    this._textFormat = textFormat;
+    this._isAnonymous = isAnonymous;
+    this._emblem = emblem;
+    this._emblemOffset = emblemOffset;
+    this._alternateEmblem = alternateEmblem;
+    this._alternateEmblemOffset = alternateEmblemOffset;
+    this._faceOffset = faceOffset;
+    this._iconImage = iconImage;
+    this._selectorPreview = selectorPreview;
+    this._isSystemStyle = isSystemStyle;
+    this._purchasable = purchasable;
+    this._isHcOnly = isHcOnly;
+    this._isAmbassadorOnly = isAmbassadorOnly;
+    this._isStaffOverrideable = isStaffOverrideable;
+    this._color = color;
+    this._colorOffset = colorOffset;
+    this._overlap = overlap;
+    this._allowHTML = allowHTML;
+    this._styleSheet = styleSheet;
+    this._isNotification = isNotification;
+    this._usePixelPerfectNineSlice = usePixelPerfectNineSlice;
   }
   getNewBackgroundSprite(e = 16777215) {
     let t;

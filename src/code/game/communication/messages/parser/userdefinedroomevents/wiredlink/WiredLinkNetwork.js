@@ -6,11 +6,11 @@ var WiredLinkNetwork = class {
   _name;
   _connectionCount;
   _linkedInCurrentRoom;
-  constructor(e) {
-    this._id = e.readString();
-    this._name = e.readString();
-    this._connectionCount = e.readInteger();
-    this._linkedInCurrentRoom = e.readBoolean();
+  constructor(wrapper) {
+    this._id = wrapper.readString();
+    this._name = wrapper.readString();
+    this._connectionCount = wrapper.readInteger();
+    this._linkedInCurrentRoom = wrapper.readBoolean();
   }
   get id() {
     return this._id;

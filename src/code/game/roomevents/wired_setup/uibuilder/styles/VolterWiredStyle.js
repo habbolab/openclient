@@ -4,9 +4,9 @@ var VolterWiredStyle = class VolterWiredStyle extends WiredStyle {
   }
   static NAME = "volter";
   _styleTemplate;
-  constructor(e) {
-    super(e);
-    this._styleTemplate = e.getXmlWindow("wired_style_volter");
+  constructor(userDefinedRoomEvents) {
+    super(userDefinedRoomEvents);
+    this._styleTemplate = userDefinedRoomEvents.getXmlWindow("wired_style_volter");
   }
   get styleTemplate() {
     return this._styleTemplate;

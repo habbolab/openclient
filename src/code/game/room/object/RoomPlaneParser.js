@@ -103,14 +103,14 @@ var RoomPlaneParser = class RoomPlaneParser {
     this._tileMatrix = [];
     this._tileMatrixOriginal = [];
     this._floorHoleMatrix = [];
-    for (let s = 0; s < a; s++) {
+    for (let i = 0; i < a; i++) {
       let o = [];
       let d = [];
       let c = [];
-      for (let f = 0; f < r; f++) {
-        o[f] = RoomPlaneParser.TILE_BLOCKED;
-        d[f] = RoomPlaneParser.TILE_BLOCKED;
-        c[f] = false;
+      for (let j = 0; j < r; j++) {
+        o[j] = RoomPlaneParser.TILE_BLOCKED;
+        d[j] = RoomPlaneParser.TILE_BLOCKED;
+        c[j] = false;
       }
       this._tileMatrix.push(o);
       this._tileMatrixOriginal.push(d);
@@ -145,8 +145,8 @@ var RoomPlaneParser = class RoomPlaneParser {
     } else {
       if (e === this._minX || e === this._maxX) {
         let s = false;
-        for (let o = this._minY; o < this._maxY; o++)
-          if (this.getTileHeightInternal(e, o) >= 0) {
+        for (let i = this._minY; i < this._maxY; i++)
+          if (this.getTileHeightInternal(e, i) >= 0) {
             s = true;
             break;
           }
@@ -161,8 +161,8 @@ var RoomPlaneParser = class RoomPlaneParser {
       }
       if (t === this._minY || t === this._maxY) {
         let s = false;
-        for (let o = this._minX; o < this._maxX; o++)
-          if (this.getTileHeight(o, t) >= 0) {
+        for (let i = this._minX; i < this._maxX; i++)
+          if (this.getTileHeight(i, t) >= 0) {
             s = true;
             break;
           }
@@ -183,22 +183,22 @@ var RoomPlaneParser = class RoomPlaneParser {
     let r = this._tileMatrix[t];
     return Math.abs(r?.[e] ?? RoomPlaneParser.TILE_BLOCKED);
   }
-  initializeFromTileData(e = -1) {
-    this._fixedWallHeight = e;
-    for (let r = 0; r < this._height; r++)
-      for (let a = 0; a < this._width; a++) {
-        if (this._tileMatrixOriginal[r] == null) {
-          this._tileMatrixOriginal[r] = [];
+  initializeFromTileData(fixedWallHeight = -1) {
+    this._fixedWallHeight = fixedWallHeight;
+    for (let i = 0; i < this._height; i++)
+      for (let j = 0; j < this._width; j++) {
+        if (this._tileMatrixOriginal[i] == null) {
+          this._tileMatrixOriginal[i] = [];
         }
-        this._tileMatrixOriginal[r][a] = this._tileMatrix[r]?.[a] ?? RoomPlaneParser.TILE_BLOCKED;
+        this._tileMatrixOriginal[i][j] = this._tileMatrix[i]?.[j] ?? RoomPlaneParser.TILE_BLOCKED;
       }
-    let t = RoomPlaneParser.findEntranceTile(this._tileMatrix);
-    for (let r = 0; r < this._height; r++)
-      for (let a = 0; a < this._width; a++)
-        if (this._floorHoleMatrix[r]?.[a]) {
-          this.setTileHeight(a, r, RoomPlaneParser.TILE_HOLE);
+    let entranceTile = RoomPlaneParser.findEntranceTile(this._tileMatrix);
+    for (let i = 0; i < this._height; i++)
+      for (let j = 0; j < this._width; j++)
+        if (this._floorHoleMatrix[i]?.[j]) {
+          this.setTileHeight(j, i, RoomPlaneParser.TILE_HOLE);
         }
-    return this.initialize(t);
+    return this.initialize(entranceTile);
   }
   initializeHighlightArea(e, t, r, a) {
     this.clearHighlightArea();
@@ -207,11 +207,11 @@ var RoomPlaneParser = class RoomPlaneParser {
     }
   }
   clearHighlightArea() {
-    let e = this._temporaryHighlightPlanes.length;
-    let t = Math.max(0, this._planes.length - e);
+    let length = this._temporaryHighlightPlanes.length;
+    let t = Math.max(0, this._planes.length - length);
     this._planes = this._planes.slice(0, t);
     this._temporaryHighlightPlanes.length = 0;
-    return e;
+    return length;
   }
   initializeFromXML(e) {
     if (e == null) return false;
@@ -231,15 +231,15 @@ var RoomPlaneParser = class RoomPlaneParser {
     let c = d !== "" ? Number.parseInt(d, 10) : -1;
     this.initializeTileMap(a, s);
     let f = r.child("tileRow").toArray();
-    for (let b = 0; b < f.length; b++) {
-      let _ = f[b];
+    for (let i = 0; i < f.length; i++) {
+      let _ = f[i];
       if (_ == null || typeof _ == "string") continue;
       let u = _.child("tile").toArray();
-      for (let p = 0; p < u.length; p++) {
-        let m = u[p];
+      for (let j = 0; j < u.length; j++) {
+        let m = u[j];
         if (m == null || typeof m == "string") continue;
         let v = Number.parseFloat(String(m.attribute("height")));
-        this.setTileHeight(p, b, v);
+        this.setTileHeight(j, i, v);
       }
     }
     let l = e.child("holeMap").toArray();
@@ -275,39 +275,53 @@ var RoomPlaneParser = class RoomPlaneParser {
     return t != null && this._temporaryHighlightPlanes.includes(t);
   }
   getXML() {
-    let e = createXmlElement("roomData");
-    let t = createXmlElement("tileMap", {
+    let xmlElement = createXmlElement("roomData");
+    let xmlElement2 = createXmlElement("tileMap", {
       width: this._width,
       height: this._height,
       wallHeight: this._wallHeightValue,
       fixedWallsHeight: this._fixedWallHeight,
     });
-    for (let a = 0; a < this._height; a++) {
-      let s = createXmlElement("tileRow");
-      let o = this._tileMatrixOriginal[a] ?? [];
-      for (let d = 0; d < this._width; d++)
-        s.appendChildElement("tile", { height: o[d] ?? RoomPlaneParser.TILE_BLOCKED });
-      t.appendChild(s);
+    for (let i = 0; i < this._height; i++) {
+      let xmlElement = createXmlElement("tileRow");
+      let o = this._tileMatrixOriginal[i] ?? [];
+      for (let j = 0; j < this._width; j++)
+        xmlElement.appendChildElement("tile", { height: o[j] ?? RoomPlaneParser.TILE_BLOCKED });
+      xmlElement2.appendChild(xmlElement);
     }
-    let r = createXmlElement("holeMap");
-    for (let a = 0; a < this._floorHoles.length; a++) {
-      let s = this._floorHoles.getWithIndex(a);
-      let o = this._floorHoles.getKey(a);
-      if (s != null && o != null) {
-        r.appendChildElement("hole", { id: o, x: s.x, y: s.y, width: s.width, height: s.height, invert: false });
+    let xmlElement3 = createXmlElement("holeMap");
+    for (let i = 0; i < this._floorHoles.length; i++) {
+      let withIndex = this._floorHoles.getWithIndex(i);
+      let key = this._floorHoles.getKey(i);
+      if (withIndex != null && key != null) {
+        xmlElement3.appendChildElement("hole", {
+          id: key,
+          x: withIndex.x,
+          y: withIndex.y,
+          width: withIndex.width,
+          height: withIndex.height,
+          invert: false,
+        });
       }
     }
-    for (let a = 0; a < this._floorHolesInverted.length; a++) {
-      let s = this._floorHolesInverted.getWithIndex(a);
-      let o = this._floorHolesInverted.getKey(a);
-      if (s != null && o != null) {
-        r.appendChildElement("hole", { id: o, x: s.x, y: s.y, width: s.width, height: s.height, invert: true });
+    for (let i = 0; i < this._floorHolesInverted.length; i++) {
+      let withIndex = this._floorHolesInverted.getWithIndex(i);
+      let key = this._floorHolesInverted.getKey(i);
+      if (withIndex != null && key != null) {
+        xmlElement3.appendChildElement("hole", {
+          id: key,
+          x: withIndex.x,
+          y: withIndex.y,
+          width: withIndex.width,
+          height: withIndex.height,
+          invert: true,
+        });
       }
     }
-    e.appendChild(t);
-    e.appendChild(r);
-    e.appendChildElement("dimensions", { minX: this.minX, maxX: this.maxX, minY: this.minY, maxY: this.maxY });
-    return e;
+    xmlElement.appendChild(xmlElement2);
+    xmlElement.appendChild(xmlElement3);
+    xmlElement.appendChildElement("dimensions", { minX: this.minX, maxX: this.maxX, minY: this.minY, maxY: this.maxY });
+    return xmlElement;
   }
   getPlaneLocation(e) {
     return this.getPlane(e)?.loc ?? null;
@@ -325,13 +339,13 @@ var RoomPlaneParser = class RoomPlaneParser {
     return this.getPlane(e)?.normalDirection ?? null;
   }
   getPlaneSecondaryNormals(e) {
-    let t = this.getPlane(e);
-    if (t == null) return null;
+    let plane = this.getPlane(e);
+    if (plane == null) return null;
     let r = [];
-    for (let a = 0; a < t.secondaryNormalCount; a++) {
-      let s = t.getSecondaryNormal(a);
-      if (s != null) {
-        r.push(s);
+    for (let i = 0; i < plane.secondaryNormalCount; i++) {
+      let secondaryNormal = plane.getSecondaryNormal(i);
+      if (secondaryNormal != null) {
+        r.push(secondaryNormal);
       }
     }
     return r;
@@ -356,11 +370,11 @@ var RoomPlaneParser = class RoomPlaneParser {
   }
   addFloorHole(e, t, r, a, s, o = false) {
     this.removeFloorHole(e);
-    let d = new RoomFloorHole(t, r, a, s);
+    let roomFloorHole = new RoomFloorHole(t, r, a, s);
     if (o) {
-      this._floorHolesInverted.add(e, d);
+      this._floorHolesInverted.add(e, roomFloorHole);
     } else {
-      this._floorHoles.add(e, d);
+      this._floorHoles.add(e, roomFloorHole);
     }
   }
   removeFloorHole(e) {
@@ -423,28 +437,28 @@ var RoomPlaneParser = class RoomPlaneParser {
   static findEntranceTile(e) {
     if (e == null || e.length === 0) return null;
     let t = [];
-    for (let r = 0; r < e.length; r++) {
-      let a = e[r];
+    for (let i = 0; i < e.length; i++) {
+      let a = e[i];
       if (a == null || a.length === 0) return null;
-      for (let s = 0; s < a.length; s++)
-        if ((a[s] ?? RoomPlaneParser.TILE_BLOCKED) >= 0) {
-          t.push(s);
+      for (let j = 0; j < a.length; j++)
+        if ((a[j] ?? RoomPlaneParser.TILE_BLOCKED) >= 0) {
+          t.push(j);
           break;
         }
-      if (t.length < r + 1) {
+      if (t.length < i + 1) {
         t.push(a.length + 1);
       }
     }
-    for (let r = 1; r < t.length - 1; r++) {
-      let a = Math.trunc(t[r] ?? 0);
-      let s = Math.trunc(t[r - 1] ?? 0);
-      let o = Math.trunc(t[r + 1] ?? 0);
-      if (a <= s - 1 && a <= o - 1) return new FlashPoint(a, r);
+    for (let i = 1; i < t.length - 1; i++) {
+      let a = Math.trunc(t[i] ?? 0);
+      let s = Math.trunc(t[i - 1] ?? 0);
+      let o = Math.trunc(t[i + 1] ?? 0);
+      if (a <= s - 1 && a <= o - 1) return new FlashPoint(a, i);
     }
     return null;
   }
   generateWallData(e, t) {
-    let r = new RoomWallData();
+    let roomWallData = new RoomWallData();
     let a = [
       this.extractTopWall.bind(this),
       this.extractRightWall.bind(this),
@@ -472,21 +486,21 @@ var RoomPlaneParser = class RoomPlaneParser {
         s = (s + 1) % a.length;
         _ -= 1;
       }
-      r.addWall(o, l, _, c, f);
+      roomWallData.addWall(o, l, _, c, f);
       if (b.x === e.x && b.y === e.y && (b.x !== o.x || b.y !== o.y)) break;
       o = b;
     }
-    return r.count === 0 ? null : r;
+    return roomWallData.count === 0 ? null : roomWallData;
   }
-  hidePeninsulaWallChains(e) {
+  hidePeninsulaWallChains(roomWallData) {
     let t = 0;
-    for (; t < e.count;) {
+    for (; t < roomWallData.count;) {
       let r = t;
       let a = t;
       let s = 0;
       let o = false;
-      for (; t < e.count && !e.getBorder(t);) {
-        if (e.getLeftTurn(t)) {
+      for (; t < roomWallData.count && !roomWallData.getBorder(t);) {
+        if (roomWallData.getLeftTurn(t)) {
           s++;
         } else {
           if (s > 0) {
@@ -499,73 +513,75 @@ var RoomPlaneParser = class RoomPlaneParser {
         a = t;
         t++;
       }
-      if (o) for (let d = r; d <= a; d++) e.setHideWall(d, true);
+      if (o) for (let j = r; j <= a; j++) roomWallData.setHideWall(j, true);
       t++;
     }
   }
-  updateWallsNextToHoles(e) {
-    for (let t = 0; t < e.count; t++) {
-      if (e.getHideWall(t)) continue;
-      let r = e.getCorner(t);
-      let a = e.getDirection(t);
-      let s = e.getLength(t);
-      let o = RoomWallData.WALL_DIRECTION_VECTORS[a];
-      let d = RoomWallData.WALL_NORMAL_VECTORS[a];
+  updateWallsNextToHoles(roomWallData) {
+    for (let i = 0; i < roomWallData.count; i++) {
+      if (roomWallData.getHideWall(i)) continue;
+      let corner = roomWallData.getCorner(i);
+      let direction = roomWallData.getDirection(i);
+      let length = roomWallData.getLength(i);
+      let o = RoomWallData.WALL_DIRECTION_VECTORS[direction];
+      let d = RoomWallData.WALL_NORMAL_VECTORS[direction];
       let c = 0;
-      for (let f = 0; f < s; f++)
-        if (this.getTileHeightInternal(r.x + f * o.x - d.x, r.y + f * o.y - d.y) === RoomPlaneParser.TILE_HOLE) {
-          if (f > 0 && c === 0) {
-            e.setLength(t, f);
+      for (let j = 0; j < length; j++)
+        if (
+          this.getTileHeightInternal(corner.x + j * o.x - d.x, corner.y + j * o.y - d.y) === RoomPlaneParser.TILE_HOLE
+        ) {
+          if (j > 0 && c === 0) {
+            roomWallData.setLength(i, j);
             break;
           }
           c++;
         } else if (c > 0) {
-          e.moveCorner(t, c);
+          roomWallData.moveCorner(i, c);
           break;
         }
-      if (c === s) {
-        e.setHideWall(t, true);
+      if (c === length) {
+        roomWallData.setHideWall(i, true);
       }
     }
   }
-  resolveOriginalWallIndex(e, t, r) {
+  resolveOriginalWallIndex(e, t, roomWallData) {
     let a = Math.min(e.y, t.y);
     let s = Math.max(e.y, t.y);
     let o = Math.min(e.x, t.x);
     let d = Math.max(e.x, t.x);
-    for (let c = 0; c < r.count; c++) {
-      let f = r.getCorner(c);
-      let l = r.getEndPoint(c);
+    for (let i = 0; i < roomWallData.count; i++) {
+      let corner = roomWallData.getCorner(i);
+      let endPoint = roomWallData.getEndPoint(i);
       if (e.x === t.x) {
-        if (f.x === e.x && l.x === e.x) {
-          let b = Math.min(f.y, l.y);
-          let _ = Math.max(f.y, l.y);
-          if (b <= a && s <= _) return c;
+        if (corner.x === e.x && endPoint.x === e.x) {
+          let b = Math.min(corner.y, endPoint.y);
+          let _ = Math.max(corner.y, endPoint.y);
+          if (b <= a && s <= _) return i;
         }
-      } else if (e.y === t.y && f.y === e.y && l.y === e.y) {
-        let b = Math.min(f.x, l.x);
-        let _ = Math.max(f.x, l.x);
-        if (b <= o && d <= _) return c;
+      } else if (e.y === t.y && corner.y === e.y && endPoint.y === e.y) {
+        let b = Math.min(corner.x, endPoint.x);
+        let _ = Math.max(corner.x, endPoint.x);
+        if (b <= o && d <= _) return i;
       }
     }
     return -1;
   }
   hideOriginallyHiddenWalls(e, t) {
-    for (let r = 0; r < e.count; r++) {
-      if (e.getHideWall(r)) continue;
-      let a = e.getCorner(r);
-      let s = new FlashPoint(a.x, a.y);
-      let o = RoomWallData.WALL_DIRECTION_VECTORS[e.getDirection(r)];
-      let d = e.getLength(r);
-      s.x += o.x * d;
-      s.y += o.y * d;
-      let c = this.resolveOriginalWallIndex(a, s, t);
+    for (let i = 0; i < e.count; i++) {
+      if (e.getHideWall(i)) continue;
+      let corner = e.getCorner(i);
+      let flashPoint = new FlashPoint(corner.x, corner.y);
+      let o = RoomWallData.WALL_DIRECTION_VECTORS[e.getDirection(i)];
+      let length = e.getLength(i);
+      flashPoint.x += o.x * length;
+      flashPoint.y += o.y * length;
+      let c = this.resolveOriginalWallIndex(corner, flashPoint, t);
       if (c >= 0) {
         if (t.getHideWall(c)) {
-          e.setHideWall(r, true);
+          e.setHideWall(i, true);
         }
       } else {
-        e.setHideWall(r, true);
+        e.setHideWall(i, true);
       }
     }
   }
@@ -575,46 +591,46 @@ var RoomPlaneParser = class RoomPlaneParser {
     this.hideOriginallyHiddenWalls(e, t);
   }
   addWalls(e, t) {
-    let r = e.count;
-    let a = t.count;
-    for (let s = 0; s < r; s++) {
-      if (e.getHideWall(s)) continue;
-      let o = e.getCorner(s);
-      let d = e.getDirection(s);
-      let c = e.getLength(s);
-      let f = RoomWallData.WALL_DIRECTION_VECTORS[d];
-      let l = RoomWallData.WALL_NORMAL_VECTORS[d];
+    let count = e.count;
+    let count2 = t.count;
+    for (let i = 0; i < count; i++) {
+      if (e.getHideWall(i)) continue;
+      let corner = e.getCorner(i);
+      let direction = e.getDirection(i);
+      let length = e.getLength(i);
+      let f = RoomWallData.WALL_DIRECTION_VECTORS[direction];
+      let l = RoomWallData.WALL_NORMAL_VECTORS[direction];
       let b = -1;
-      for (let z = 0; z < c; z++) {
-        let X = this.getTileHeightInternal(o.x + z * f.x + l.x, o.y + z * f.y + l.y);
-        if (X >= 0 && (X < b || b < 0)) {
-          b = X;
+      for (let j = 0; j < length; j++) {
+        let tileHeightInternal = this.getTileHeightInternal(corner.x + j * f.x + l.x, corner.y + j * f.y + l.y);
+        if (tileHeightInternal >= 0 && (tileHeightInternal < b || b < 0)) {
+          b = tileHeightInternal;
         }
       }
-      let _ = new Vector3d(o.x, o.y, b);
+      let _ = new Vector3d(corner.x, corner.y, b);
       _ = Vector3d.sum(_, Vector3d.product(l, 0.5));
       _ = Vector3d.sum(_, Vector3d.product(f, -0.5));
       let u = this.wallHeight + Math.min(RoomPlaneParser.MAX_WALL_ADDITIONAL_HEIGHT, this.floorHeight) - b;
-      let p = Vector3d.product(f, -c);
-      let m = new Vector3d(0, 0, u);
+      let p = Vector3d.product(f, -length);
+      let vector3d = new Vector3d(0, 0, u);
       _ = Vector3d.dif(_, p);
-      let v = this.resolveOriginalWallIndex(o, e.getEndPoint(s), t);
-      let w = v >= 0 ? t.getDirection((v + 1) % a) : e.getDirection((s + 1) % r);
-      let I = v >= 0 ? t.getDirection((v - 1 + a) % a) : e.getDirection((s - 1 + r) % r);
+      let v = this.resolveOriginalWallIndex(corner, e.getEndPoint(i), t);
+      let w = v >= 0 ? t.getDirection((v + 1) % count2) : e.getDirection((i + 1) % count);
+      let I = v >= 0 ? t.getDirection((v - 1 + count2) % count2) : e.getDirection((i - 1 + count) % count);
       let C = null;
-      if ((w - d + 4) % 4 === 3) {
+      if ((w - direction + 4) % 4 === 3) {
         C = RoomWallData.WALL_NORMAL_VECTORS[w];
       } else {
-        if ((d - I + 4) % 4 === 3) {
+        if ((direction - I + 4) % 4 === 3) {
           C = RoomWallData.WALL_NORMAL_VECTORS[I];
         }
       }
-      let W = e.getLeftTurn(s);
-      let T = e.getLeftTurn((s - 1 + r) % r);
-      let k = e.getHideWall((s + 1) % r);
-      let S = e.getManuallyLeftCut(s);
-      let V = e.getManuallyRightCut(s);
-      this.addWall(_, p, m, C, !T || S, !W || V, !k);
+      let leftTurn = e.getLeftTurn(i);
+      let leftTurn2 = e.getLeftTurn((i - 1 + count) % count);
+      let hideWall = e.getHideWall((i + 1) % count);
+      let manuallyLeftCut = e.getManuallyLeftCut(i);
+      let manuallyRightCut = e.getManuallyRightCut(i);
+      this.addWall(_, p, vector3d, C, !leftTurn2 || manuallyLeftCut, !leftTurn || manuallyRightCut, !hideWall);
     }
   }
   createWallPlanes() {
@@ -624,25 +640,25 @@ var RoomPlaneParser = class RoomPlaneParser {
       RoomPlaneParser.MAX_WALL_ADDITIONAL_HEIGHT,
       this._fixedWallHeight !== -1 ? this._fixedWallHeight : RoomPlaneParser.getMaxTileHeight(this._tileMatrix),
     );
-    let t = this.minX;
+    let minX = this.minX;
     let r = this.minY;
     for (r = this.minY; r <= this.maxY; r++)
-      if (this.getTileHeightInternal(t, r) > RoomPlaneParser.TILE_HOLE) {
+      if (this.getTileHeightInternal(minX, r) > RoomPlaneParser.TILE_HOLE) {
         r--;
         break;
       }
     if (r > this.maxY) return false;
-    let a = new FlashPoint(t, r);
-    let s = this.generateWallData(a, true);
-    let o = this.generateWallData(a, false);
+    let flashPoint = new FlashPoint(minX, r);
+    let s = this.generateWallData(flashPoint, true);
+    let o = this.generateWallData(flashPoint, false);
     if (s != null && o != null) {
       this.checkWallHiding(s, o);
       this.addWalls(s, o);
     }
-    for (let d = 0; d < this.tileMapHeight; d++)
-      for (let c = 0; c < this.tileMapWidth; c++)
-        if (this.getTileHeightInternal(c, d) < 0) {
-          this.setTileHeight(c, d, -(e + this.wallHeight));
+    for (let i = 0; i < this.tileMapHeight; i++)
+      for (let j = 0; j < this.tileMapWidth; j++)
+        if (this.getTileHeightInternal(j, i) < 0) {
+          this.setTileHeight(j, i, -(e + this.wallHeight));
         }
     return true;
   }
@@ -730,94 +746,94 @@ var RoomPlaneParser = class RoomPlaneParser {
   addFloor(e, t, r, a, s, o, d, c = false) {
     if (this.addPlane(RoomPlaneData.PLANE_FLOOR, e, t, r, null, c) == null) return;
     let l = RoomPlaneParser.FLOOR_THICKNESS * this._floorThicknessMultiplier;
-    let b = new Vector3d(0, 0, l);
-    let _ = Vector3d.dif(e, b);
+    let vector3d = new Vector3d(0, 0, l);
+    let _ = Vector3d.dif(e, vector3d);
     if (o) {
-      this.addPlane(RoomPlaneData.PLANE_FLOOR, _, t, b, null, c);
+      this.addPlane(RoomPlaneData.PLANE_FLOOR, _, t, vector3d, null, c);
     }
     if (d) {
       this.addPlane(
         RoomPlaneData.PLANE_FLOOR,
         Vector3d.sum(_, Vector3d.sum(t, r)),
         Vector3d.product(t, -1),
-        b,
+        vector3d,
         null,
         c,
       );
     }
     if (a) {
-      this.addPlane(RoomPlaneData.PLANE_FLOOR, Vector3d.sum(_, r), Vector3d.product(r, -1), b, null, c);
+      this.addPlane(RoomPlaneData.PLANE_FLOOR, Vector3d.sum(_, r), Vector3d.product(r, -1), vector3d, null, c);
     }
     if (s) {
-      this.addPlane(RoomPlaneData.PLANE_FLOOR, Vector3d.sum(_, t), r, b, null, c);
+      this.addPlane(RoomPlaneData.PLANE_FLOOR, Vector3d.sum(_, t), r, vector3d, null, c);
     }
   }
   addPlane(e, t, r, a, s = null, o = false) {
     if (r.length === 0 || a.length === 0) return null;
-    let d = new RoomPlaneData(e, t, r, a, s);
-    this._planes.push(d);
+    let roomPlaneData = new RoomPlaneData(e, t, r, a, s);
+    this._planes.push(roomPlaneData);
     if (o) {
-      this._temporaryHighlightPlanes.push(d);
+      this._temporaryHighlightPlanes.push(roomPlaneData);
     }
-    return d;
+    return roomPlaneData;
   }
   getPlane(e) {
     return e < 0 || e >= this.planeCount ? null : (this._planes[e] ?? null);
   }
   initializeHoleMap() {
     let e = this._floorHolesInverted.length > 0;
-    for (let t = 0; t < this._height; t++) {
-      let r = this._floorHoleMatrix[t];
-      if (r != null) for (let a = 0; a < this._width; a++) r[a] = e;
+    for (let i = 0; i < this._height; i++) {
+      let r = this._floorHoleMatrix[i];
+      if (r != null) for (let j = 0; j < this._width; j++) r[j] = e;
     }
-    for (let t = 0; t < this._floorHolesInverted.length; t++)
-      this.initializeHole(this._floorHolesInverted.getWithIndex(t), true);
-    for (let t = 0; t < this._floorHoles.length; t++) this.initializeHole(this._floorHoles.getWithIndex(t));
+    for (let i = 0; i < this._floorHolesInverted.length; i++)
+      this.initializeHole(this._floorHolesInverted.getWithIndex(i), true);
+    for (let i = 0; i < this._floorHoles.length; i++) this.initializeHole(this._floorHoles.getWithIndex(i));
   }
-  initializeHole(e, t = false) {
-    if (e == null) return;
-    let r = e.x;
-    let a = e.x + e.width - 1;
-    let s = e.y;
-    let o = e.y + e.height - 1;
+  initializeHole(roomFloorHole, t = false) {
+    if (roomFloorHole == null) return;
+    let r = roomFloorHole.x;
+    let a = roomFloorHole.x + roomFloorHole.width - 1;
+    let s = roomFloorHole.y;
+    let o = roomFloorHole.y + roomFloorHole.height - 1;
     r = r < 0 ? 0 : r;
     a = a >= this._width ? this._width - 1 : a;
     s = s < 0 ? 0 : s;
     o = o >= this._height ? this._height - 1 : o;
-    for (let d = s; d <= o; d++) {
-      let c = this._floorHoleMatrix[d];
-      if (c != null) for (let f = r; f <= a; f++) c[f] = !t;
+    for (let i = s; i <= o; i++) {
+      let c = this._floorHoleMatrix[i];
+      if (c != null) for (let j = r; j <= a; j++) c[j] = !t;
     }
   }
   extractPlanes(e, t = 0, r = 0, a = -1, s = -1, o = false) {
-    let d = e.length;
-    let c = e[0]?.length ?? 0;
-    let f = s === -1 ? d : Math.min(d, r + s);
-    let l = a === -1 ? c : Math.min(c, t + a);
+    let length = e.length;
+    let length2 = e[0]?.length ?? 0;
+    let f = s === -1 ? length : Math.min(length, r + s);
+    let l = a === -1 ? length2 : Math.min(length2, t + a);
     let b = Array.from({ length: f }, () => Array(l).fill(false));
-    for (let _ = r; _ < f; _++)
-      for (let u = t; u < l; u++) {
-        let p = e[_]?.[u] ?? RoomPlaneParser.TILE_BLOCKED;
-        if (p < 0 || b[_]?.[u]) continue;
+    for (let i = r; i < f; i++)
+      for (let j = t; j < l; j++) {
+        let p = e[i]?.[j] ?? RoomPlaneParser.TILE_BLOCKED;
+        if (p < 0 || b[i]?.[j]) continue;
         let m;
         let v;
-        let w = u === 0 || e[_]?.[u - 1] !== p;
-        let I = _ === 0 || e[_ - 1]?.[u] !== p;
+        let w = j === 0 || e[i]?.[j - 1] !== p;
+        let I = i === 0 || e[i - 1]?.[j] !== p;
         let C;
         let W = false;
-        for (m = u + 1; m < l && !(e[_]?.[m] !== p || b[_]?.[m] || (_ > 0 && (e[_ - 1]?.[m] === p) === I)); m++);
-        C = m === c || e[_]?.[m] !== p;
+        for (m = j + 1; m < l && !(e[i]?.[m] !== p || b[i]?.[m] || (i > 0 && (e[i - 1]?.[m] === p) === I)); m++);
+        C = m === length2 || e[i]?.[m] !== p;
         let T = false;
         for (
-          v = _ + 1;
+          v = i + 1;
           v <= f &&
           !T &&
-          ((W = v === d || e[v]?.[u] !== p),
-          (T = v === f || W || (u > 0 && (e[v]?.[u - 1] === p) === w) || (m < c && (e[v]?.[m] === p) === C)),
-          v !== d);
+          ((W = v === length || e[v]?.[j] !== p),
+          (T = v === f || W || (j > 0 && (e[v]?.[j - 1] === p) === w) || (m < length2 && (e[v]?.[m] === p) === C)),
+          v !== length);
           v++
         ) {
-          for (let X = u; X < m; X++)
+          for (let X = j; X < m; X++)
             if ((e[v]?.[X] === p) === W) {
               T = true;
               m = X;
@@ -825,43 +841,43 @@ var RoomPlaneParser = class RoomPlaneParser {
             }
           if (T) break;
         }
-        W ||= v === d;
-        C = m === c || e[_]?.[m] !== p;
-        for (let X = _; X < v; X++)
-          for (let Y = u; Y < m; Y++)
-            if (b[X] != null) {
-              b[X][Y] = true;
+        W ||= v === length;
+        C = m === length2 || e[i]?.[m] !== p;
+        for (let k = i; k < v; k++)
+          for (let Y = j; Y < m; Y++)
+            if (b[k] != null) {
+              b[k][Y] = true;
             }
-        let k = u / 4 - 0.5;
-        let S = _ / 4 - 0.5;
-        let V = (m - u) / 4;
-        let z = (v - _) / 4;
+        let k = j / 4 - 0.5;
+        let S = i / 4 - 0.5;
+        let V = (m - j) / 4;
+        let z = (v - i) / 4;
         this.addFloor(new Vector3d(k + V, S + z, p / 4), new Vector3d(-V, 0, 0), new Vector3d(0, -z, 0), C, w, W, I, o);
       }
   }
   static expandFloorTiles(e) {
-    let t = e.length;
-    let r = e[0]?.length ?? 0;
-    let a = Array.from({ length: t * 4 }, () => Array(r * 4).fill(0));
+    let length = e.length;
+    let length2 = e[0]?.length ?? 0;
+    let a = Array.from({ length: length * 4 }, () => Array(length2 * 4).fill(0));
     let s = 0;
-    for (let o = 0; o < t; o++) {
+    for (let i = 0; i < length; i++) {
       let d = 0;
-      for (let c = 0; c < r; c++) {
-        let f = e[o]?.[c] ?? RoomPlaneParser.TILE_BLOCKED;
+      for (let j = 0; j < length2; j++) {
+        let f = e[i]?.[j] ?? RoomPlaneParser.TILE_BLOCKED;
         if (f < 0 || f <= 255)
-          for (let l = 0; l < 4; l++) for (let b = 0; b < 4; b++) a[s + l][d + b] = f < 0 ? f : f * 4;
+          for (let k = 0; k < 4; k++) for (let b = 0; b < 4; b++) a[s + k][d + b] = f < 0 ? f : f * 4;
         else {
           let l = (f & 255) * 4;
           let b = l + ((f >> 11) & 1) * 3;
           let _ = l + ((f >> 10) & 1) * 3;
           let u = l + ((f >> 9) & 1) * 3;
           let p = l + ((f >> 8) & 1) * 3;
-          for (let m = 0; m < 3; m++) {
-            let v = m + 1;
-            a[s][d + m] = (b * (3 - m) + _ * m) / 3;
+          for (let k = 0; k < 3; k++) {
+            let v = k + 1;
+            a[s][d + k] = (b * (3 - k) + _ * k) / 3;
             a[s + 3][d + v] = (u * (3 - v) + p * v) / 3;
             a[s + v][d] = (b * (3 - v) + u * v) / 3;
-            a[s + m][d + 3] = (_ * (3 - m) + p * m) / 3;
+            a[s + k][d + 3] = (_ * (3 - k) + p * k) / 3;
           }
           a[s + 1][d + 1] = b > l ? l + 2 : l + 1;
           a[s + 1][d + 2] = _ > l ? l + 2 : l + 1;
@@ -877,18 +893,18 @@ var RoomPlaneParser = class RoomPlaneParser {
   static addTileTypes(e) {
     let t = e.length - 1;
     let r = (e[0]?.length ?? 1) - 1;
-    for (let a = 1; a < t; a++)
-      for (let s = 1; s < r; s++) {
-        let o = e[a]?.[s] ?? RoomPlaneParser.TILE_BLOCKED;
+    for (let i = 1; i < t; i++)
+      for (let j = 1; j < r; j++) {
+        let o = e[i]?.[j] ?? RoomPlaneParser.TILE_BLOCKED;
         if (o < 0) continue;
-        let d = (e[a - 1]?.[s - 1] ?? 0) & 255;
-        let c = (e[a - 1]?.[s] ?? 0) & 255;
-        let f = (e[a - 1]?.[s + 1] ?? 0) & 255;
-        let l = (e[a]?.[s - 1] ?? 0) & 255;
-        let b = (e[a]?.[s + 1] ?? 0) & 255;
-        let _ = (e[a + 1]?.[s - 1] ?? 0) & 255;
-        let u = (e[a + 1]?.[s] ?? 0) & 255;
-        let p = (e[a + 1]?.[s + 1] ?? 0) & 255;
+        let d = (e[i - 1]?.[j - 1] ?? 0) & 255;
+        let c = (e[i - 1]?.[j] ?? 0) & 255;
+        let f = (e[i - 1]?.[j + 1] ?? 0) & 255;
+        let l = (e[i]?.[j - 1] ?? 0) & 255;
+        let b = (e[i]?.[j + 1] ?? 0) & 255;
+        let _ = (e[i + 1]?.[j - 1] ?? 0) & 255;
+        let u = (e[i + 1]?.[j] ?? 0) & 255;
+        let p = (e[i + 1]?.[j + 1] ?? 0) & 255;
         let m = o + 1;
         let v =
           (d === m || c === m || l === m ? 8 : 0) |
@@ -898,7 +914,7 @@ var RoomPlaneParser = class RoomPlaneParser {
         if (v === 15) {
           v = 0;
         }
-        e[a][s] = o | (v << 8);
+        e[i][j] = o | (v << 8);
       }
   }
   static unpadHeightMap(e) {
@@ -914,9 +930,9 @@ var RoomPlaneParser = class RoomPlaneParser {
       s.push(RoomPlaneParser.TILE_BLOCKED);
       s.unshift(RoomPlaneParser.TILE_BLOCKED);
     }
-    let t = e[0]?.length ?? 0;
-    let r = Array(t).fill(RoomPlaneParser.TILE_BLOCKED);
-    let a = Array(t).fill(RoomPlaneParser.TILE_BLOCKED);
+    let length = e[0]?.length ?? 0;
+    let r = Array(length).fill(RoomPlaneParser.TILE_BLOCKED);
+    let a = Array(length).fill(RoomPlaneParser.TILE_BLOCKED);
     e.push(a);
     e.unshift(r);
   }

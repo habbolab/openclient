@@ -6,11 +6,11 @@ var RoomPlaneMaskData = class {
   _rightSideLoc;
   _leftSideLength;
   _rightSideLength;
-  constructor(e, t, r, a) {
-    this._leftSideLoc = e;
-    this._rightSideLoc = t;
-    this._leftSideLength = r;
-    this._rightSideLength = a;
+  constructor(leftSideLoc, rightSideLoc, leftSideLength, rightSideLength) {
+    this._leftSideLoc = leftSideLoc;
+    this._rightSideLoc = rightSideLoc;
+    this._leftSideLength = leftSideLength;
+    this._rightSideLength = rightSideLength;
   }
   get leftSideLoc() {
     return this._leftSideLoc;

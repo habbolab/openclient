@@ -3,7 +3,7 @@ var ColorMatrixFilter = class extends FilterExport {
     __name(this, "ColorMatrixFilter");
   }
   constructor(e = {}) {
-    let t = new UniformGroupExport({
+    let uniformGroupExport = new UniformGroupExport({
       uColorMatrix: { value: [1, 0, 0, 0, 0, 0, 1, 0, 0, 0, 0, 0, 1, 0, 0, 0, 0, 0, 1, 0], type: "f32", size: 20 },
       uAlpha: { value: 1, type: "f32" },
     });
@@ -16,7 +16,7 @@ var ColorMatrixFilter = class extends FilterExport {
       fragment: colorMatrixFragment,
       name: "color-matrix-filter",
     });
-    super({ ...e, gpuProgram: r, glProgram: a, resources: { colorMatrixUniforms: t } });
+    super({ ...e, gpuProgram: r, glProgram: a, resources: { colorMatrixUniforms: uniformGroupExport } });
     this.alpha = 1;
   }
   _loadMatrix(e, t = false) {
@@ -74,9 +74,9 @@ var ColorMatrixFilter = class extends FilterExport {
     e = ((e || 0) / 180) * Math.PI;
     let r = Math.cos(e);
     let a = Math.sin(e);
-    let s = Math.sqrt;
+    let sqrt = Math.sqrt;
     let o = 1 / 3;
-    let d = s(o);
+    let d = sqrt(o);
     let c = r + (1 - r) * o;
     let f = o * (1 - r) - d * a;
     let l = o * (1 - r) + d * a;
@@ -168,9 +168,9 @@ var ColorMatrixFilter = class extends FilterExport {
     if (!a) {
       a = 3375104;
     }
-    let o = ___a.shared;
-    let [d, c, f] = o.setValue(r).toArray();
-    let [l, b, _] = o.setValue(a).toArray();
+    let shared = ___a.shared;
+    let [d, c, f] = shared.setValue(r).toArray();
+    let [l, b, _] = shared.setValue(a).toArray();
     let u = [0.3, 0.59, 0.11, 0, 0, d, c, f, e, 0, l, b, _, t, 0, d - l, c - b, f - _, 0, 0];
     this._loadMatrix(u, s);
   }

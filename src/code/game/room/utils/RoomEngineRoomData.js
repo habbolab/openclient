@@ -8,9 +8,9 @@ var RoomEngineRoomData = class {
   _wallType = null;
   _landscapeType = null;
   _cameraInitPosition = null;
-  constructor(e, t) {
-    this._roomId = e;
-    this._data = t;
+  constructor(roomId, data) {
+    this._roomId = roomId;
+    this._data = data;
   }
   get roomId() {
     return this._roomId;
@@ -21,25 +21,25 @@ var RoomEngineRoomData = class {
   get floorType() {
     return this._floorType;
   }
-  set floorType(e) {
-    this._floorType = e;
+  set floorType(floorType) {
+    this._floorType = floorType;
   }
   get wallType() {
     return this._wallType;
   }
-  set wallType(e) {
-    this._wallType = e;
+  set wallType(wallType) {
+    this._wallType = wallType;
   }
   get landscapeType() {
     return this._landscapeType;
   }
-  set landscapeType(e) {
-    this._landscapeType = e;
+  set landscapeType(landscapeType) {
+    this._landscapeType = landscapeType;
   }
   get cameraInitPosition() {
     return this._cameraInitPosition;
   }
-  set cameraInitPosition(e) {
-    this._cameraInitPosition = e;
+  set cameraInitPosition(cameraInitPosition) {
+    this._cameraInitPosition = cameraInitPosition;
   }
 };

@@ -98,7 +98,7 @@ var StringUtil = class StringUtil {
   }
   static makeMagicString(e, ...t) {
     let r = "";
-    for (let a = 0; a < t.length; a++) r += StringUtil.characters_[t[a] - e];
+    for (let i = 0; i < t.length; i++) r += StringUtil.characters_[t[i] - e];
     return r;
   }
 };

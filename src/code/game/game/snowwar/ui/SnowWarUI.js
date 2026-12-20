@@ -1,9 +1,9 @@
 var SnowWarUI = class SnowWarUI {
-  constructor(e) {
-    this._gameEngine = e;
-    let t = this._gameEngine.windowManager?.getDesktop(1) ?? null;
-    if (t != null) {
-      t.visible = false;
+  constructor(gameEngine) {
+    this._gameEngine = gameEngine;
+    let desktop = this._gameEngine.windowManager?.getDesktop(1) ?? null;
+    if (desktop != null) {
+      desktop.visible = false;
     }
     this._isEmployee = this._gameEngine.sessionDataManager?.hasSecurity(SecurityLevelEnum.EMPLOYEE) === true;
     if (this._isEmployee) {
@@ -57,9 +57,9 @@ var SnowWarUI = class SnowWarUI {
   _displayedSnowmanMaxHitPoints = -1;
   dispose() {
     if (this._previewerDisposed) return;
-    let e = this._gameEngine.windowManager?.getDesktop(1) ?? null;
-    if (e != null) {
-      e.visible = true;
+    let desktop = this._gameEngine.windowManager?.getDesktop(1) ?? null;
+    if (desktop != null) {
+      desktop.visible = true;
     }
     this._exit?.dispose();
     this._exit = null;
@@ -105,10 +105,10 @@ var SnowWarUI = class SnowWarUI {
       this._exit.y = 10;
     }
     this._snowballs = SnowWarWindowUtils.createWindow("snowwar_snowballs");
-    let e = this._snowballs?.findChildByName("make_snowball") ?? null;
-    e?.addEventListener(WindowMouseEvent.DOWN, this.onMakeSnowballDown);
-    e?.addEventListener(WindowMouseEvent.UP, this.onMakeSnowballUp);
-    e?.addEventListener(WindowMouseEvent.OUT, this.onMakeSnowballUp);
+    let childByName = this._snowballs?.findChildByName("make_snowball") ?? null;
+    childByName?.addEventListener(WindowMouseEvent.DOWN, this.onMakeSnowballDown);
+    childByName?.addEventListener(WindowMouseEvent.UP, this.onMakeSnowballUp);
+    childByName?.addEventListener(WindowMouseEvent.OUT, this.onMakeSnowballUp);
     this._snowballs?.center();
     if (this._snowballs != null) {
       this._snowballs.x = 10;
@@ -156,9 +156,9 @@ var SnowWarUI = class SnowWarUI {
     this._countDownWindow = SnowWarWindowUtils.createWindow("counter");
     this._countDownWindow?.center();
     if (this._isEmployee && this._timer != null) {
-      let t = this._timer.getChildByName("checksumIndicator");
-      if (t != null) {
-        t.visible = true;
+      let childByName = this._timer.getChildByName("checksumIndicator");
+      if (childByName != null) {
+        childByName.visible = true;
       }
       this._checksumIndicatorColor?.fromInt(this._timer.color);
     }
@@ -218,35 +218,35 @@ var SnowWarUI = class SnowWarUI {
       this.onMakeSnowballDown();
     }
   }
-  set snowballs(e) {
-    for (let r = 0; r < SnowWarUI.MAX_SNOWBALLS; r++) {
-      let a = this._snowballs?.findChildByName(`ball_${String(r)}`) ?? null;
-      if (a != null) {
-        a.visible = r < e;
+  set snowballs(displayedSnowballCount) {
+    for (let i = 0; i < SnowWarUI.MAX_SNOWBALLS; i++) {
+      let childByName = this._snowballs?.findChildByName(`ball_${String(i)}`) ?? null;
+      if (childByName != null) {
+        childByName.visible = i < displayedSnowballCount;
       }
     }
-    this._displayedSnowballCount = e;
-    let t = this._snowballs?.findChildByName(`ball_${String(e)}`) ?? null;
-    if (t != null && this._ballProgress != null) {
-      this._ballProgress.x = t.x;
-      this._ballProgress.y = t.y;
+    this._displayedSnowballCount = displayedSnowballCount;
+    let childByName = this._snowballs?.findChildByName(`ball_${String(displayedSnowballCount)}`) ?? null;
+    if (childByName != null && this._ballProgress != null) {
+      this._ballProgress.x = childByName.x;
+      this._ballProgress.y = childByName.y;
     }
   }
   set ownScore(e) {
     SnowWarWindowUtils.setCaption(this._ownStatsWindow?.findChildByName("personal_score") ?? null, String(e));
   }
-  set timer(e) {
+  set timer(displayedTimeLeft) {
     if (this._isEmployee) {
       this._checksumIndicatorColor?.tweenTo(this._checksumIndicatorTargetColor);
-      let a = this._timer?.getChildByName("checksumIndicator") ?? null;
-      if (a != null && this._checksumIndicatorColor != null) {
-        a.color = this._checksumIndicatorColor.rgb;
+      let childByName = this._timer?.getChildByName("checksumIndicator") ?? null;
+      if (childByName != null && this._checksumIndicatorColor != null) {
+        childByName.color = this._checksumIndicatorColor.rgb;
       }
     }
-    if (this._displayedTimeLeft === e) return;
-    this._displayedTimeLeft = e;
-    let t = String(Math.trunc(e / 60));
-    let r = String(Math.trunc(e % 60));
+    if (this._displayedTimeLeft === displayedTimeLeft) return;
+    this._displayedTimeLeft = displayedTimeLeft;
+    let t = String(Math.trunc(displayedTimeLeft / 60));
+    let r = String(Math.trunc(displayedTimeLeft % 60));
     if (Number(t) < 10) {
       t = `0${t}`;
     }
@@ -257,7 +257,7 @@ var SnowWarUI = class SnowWarUI {
       SnowWarWindowUtils.showElement(this._timer, "time_left");
       SnowWarWindowUtils.setCaption(this._timer.findChildByName("time_left"), `${t}:${r}`);
     }
-    if (e <= 5 && e > 0) {
+    if (displayedTimeLeft <= 5 && displayedTimeLeft > 0) {
       SnowWarEngine.playSound(HabboSoundTypesEnum.SOUND_CALL_FOR_HELP);
       if (this._timeLeftHideTimer == null) {
         this._timeLeftHideTimer = new Timer(500, 1);
@@ -267,13 +267,13 @@ var SnowWarUI = class SnowWarUI {
       this._timeLeftHideTimer.start();
     }
   }
-  set hitPoints(e) {
-    if (this._displayedHitPoints !== e) {
+  set hitPoints(displayedHitPoints) {
+    if (this._displayedHitPoints !== displayedHitPoints) {
       SnowWarWindowUtils.setElementImage(
         this.getElement(this._ownStatsWindow, "energy_bar"),
-        this.getBitmap(`ui_me_health_${String(Math.min(5, e))}`),
+        this.getBitmap(`ui_me_health_${String(Math.min(5, displayedHitPoints))}`),
       );
-      this._displayedHitPoints = e;
+      this._displayedHitPoints = displayedHitPoints;
     }
   }
   showChecksumError(e) {
@@ -302,8 +302,8 @@ var SnowWarUI = class SnowWarUI {
     this._scoreFlashAssetPrefix = e ? "ui_me_plus_" : "ui_me_minus_";
   }
   createSnowmanHealthDisplay(e) {
-    let t = this._gameEngine.windowManager;
-    if (t == null) return;
+    let windowManager = this._gameEngine.windowManager;
+    if (windowManager == null) return;
     let r = this._gameEngine.queueInterface(new IIDRoomObjectVisualizationFactory());
     if (r == null) return;
     if (!(r instanceof Component))
@@ -312,9 +312,9 @@ var SnowWarUI = class SnowWarUI {
         new TypeError("Room object visualization factory must be a Component")
       );
     this._visualizationFactoryComponent = r;
-    let a = new AssetLibraryVariableFxAssetProvider(r.assets);
-    let s = VariableFxRendererRegistry.createDefault(a);
-    let o = new VariableFxConfigData(
+    let assetLibraryVariableFxAssetProvider = new AssetLibraryVariableFxAssetProvider(r.assets);
+    let s = VariableFxRendererRegistry.createDefault(assetLibraryVariableFxAssetProvider);
+    let variableFxConfigData = new VariableFxConfigData(
       VariableFxIdResolver.CATEGORY_BOSS_BAR,
       VariableFxRendererType.BOSS_HEALTH_BAR,
       VariableFxRendererType.BOSS_HEALTH_BAR,
@@ -323,15 +323,15 @@ var SnowWarUI = class SnowWarUI {
       0,
       e.maxHitPoints,
     );
-    this._snowmanHealthFxConfig = o;
+    this._snowmanHealthFxConfig = variableFxConfigData;
     this._snowmanHealthVisualizer = new VariableFxVisualizer(
-      o,
+      variableFxConfigData,
       new VariableFxStatusData(e.hitPoints, 0, e.maxHitPoints, null, true),
       getTimer(),
-      a,
+      assetLibraryVariableFxAssetProvider,
       s,
     );
-    let d = t.createWindow(
+    let window = windowManager.createWindow(
       "snowwar_snowman_health",
       "",
       WindowType.WINDOW_TYPE_BITMAP_WRAPPER,
@@ -342,34 +342,37 @@ var SnowWarUI = class SnowWarUI {
       0,
       2,
     );
-    if (d == null) {
+    if (window == null) {
       this.disposeSnowmanHealthDisplay();
       return;
     }
-    d.fitSizeToContents = false;
-    d.disposesBitmap = false;
-    d.setParamFlag(WindowParam.WINDOW_PARAM_USE_PARENT_GRAPHIC_CONTEXT, false);
-    d.setParamFlag(WindowParam.WINDOW_PARAM_INPUT_EVENT_PROCESSOR, false);
-    this._snowmanHealthDisplay = d;
+    window.fitSizeToContents = false;
+    window.disposesBitmap = false;
+    window.setParamFlag(WindowParam.WINDOW_PARAM_USE_PARENT_GRAPHIC_CONTEXT, false);
+    window.setParamFlag(WindowParam.WINDOW_PARAM_INPUT_EVENT_PROCESSOR, false);
+    this._snowmanHealthDisplay = window;
     this._displayedSnowmanHitPoints = e.hitPoints;
     this._displayedSnowmanMaxHitPoints = e.maxHitPoints;
   }
   positionSnowmanHealthDisplay() {
-    let e = this._snowmanHealthDisplay;
-    let t = this._snowmanHealthVisualizer;
-    if (e == null || t == null) return;
-    let r = t.update(getTimer());
-    let a = t.frame;
-    if (r || e.bitmap !== a.bitmapData) {
-      e.width = a.width;
-      e.height = a.height;
-      e.bitmap = a.bitmapData;
+    let snowmanHealthDisplay = this._snowmanHealthDisplay;
+    let snowmanHealthVisualizer = this._snowmanHealthVisualizer;
+    if (snowmanHealthDisplay == null || snowmanHealthVisualizer == null) return;
+    let r = snowmanHealthVisualizer.update(getTimer());
+    let frame = snowmanHealthVisualizer.frame;
+    if (r || snowmanHealthDisplay.bitmap !== frame.bitmapData) {
+      snowmanHealthDisplay.width = frame.width;
+      snowmanHealthDisplay.height = frame.height;
+      snowmanHealthDisplay.bitmap = frame.bitmapData;
     }
-    e.x = Math.floor((e.desktop.width - e.width) / 2);
-    e.y = 10;
+    snowmanHealthDisplay.x = Math.floor((snowmanHealthDisplay.desktop.width - snowmanHealthDisplay.width) / 2);
+    snowmanHealthDisplay.y = 10;
     if (this._pveStatusWindow != null) {
       this._pveStatusWindow.x = this._pveStatusWindow.desktop.width - this._pveStatusWindow.width - 10;
-      this._pveStatusWindow.y = e.x + e.width > this._pveStatusWindow.x ? e.y + e.height + 10 : 10;
+      this._pveStatusWindow.y =
+        snowmanHealthDisplay.x + snowmanHealthDisplay.width > this._pveStatusWindow.x
+          ? snowmanHealthDisplay.y + snowmanHealthDisplay.height + 10
+          : 10;
     }
   }
   disposeSnowmanHealthDisplay() {
@@ -390,15 +393,15 @@ var SnowWarUI = class SnowWarUI {
     this._displayedSnowmanMaxHitPoints = -1;
   }
   updateUserImage() {
-    let e = this._gameEngine.sessionDataManager?.figure ?? "";
-    let t = this._gameEngine.sessionDataManager?.gender ?? "";
-    let r = this._gameEngine.avatarManager?.createAvatarImage(e, AvatarScaleType.LARGE, t, this);
-    if (r != null) {
-      r.setDirection(AvatarSetType.FULL, 2);
-      let a = r.getCroppedImage(AvatarSetType.HEAD);
-      r.dispose();
-      SnowWarWindowUtils.setElementImage(this._ownStatsWindow?.findChildByName("user_image") ?? null, a);
-      a?.dispose();
+    let figure = this._gameEngine.sessionDataManager?.figure ?? "";
+    let gender = this._gameEngine.sessionDataManager?.gender ?? "";
+    let avatarImage = this._gameEngine.avatarManager?.createAvatarImage(figure, AvatarScaleType.LARGE, gender, this);
+    if (avatarImage != null) {
+      avatarImage.setDirection(AvatarSetType.FULL, 2);
+      let croppedImage = avatarImage.getCroppedImage(AvatarSetType.HEAD);
+      avatarImage.dispose();
+      SnowWarWindowUtils.setElementImage(this._ownStatsWindow?.findChildByName("user_image") ?? null, croppedImage);
+      croppedImage?.dispose();
     }
   }
   getBitmap(e) {
@@ -497,9 +500,9 @@ var SnowWarUI = class SnowWarUI {
       }
     }
     if (!t || this._previewerDisposed || this._countDownWindow == null) return;
-    let r = this._gameEngine.assets?.getAssetByName(this.padName("explosion", this._countDown));
-    let a = r?.content;
-    if (a != null) {
+    let assetByName = this._gameEngine.assets?.getAssetByName(this.padName("explosion", this._countDown));
+    let content = assetByName?.content;
+    if (content != null) {
       if (this._countDownWindow.bitmap == null) {
         this._countDownWindow.bitmap = new BitmapData(
           this._countDownWindow.width,
@@ -509,8 +512,9 @@ var SnowWarUI = class SnowWarUI {
         );
       }
       this._countDownWindow.bitmap.fillRect(this._countDownWindow.bitmap.rect, 16777215);
-      let s = r?.offset != null ? new FlashPoint(-r.offset.x, -r.offset.y) : new FlashPoint();
-      this._countDownWindow.bitmap.copyPixels(a, a.rect, s, null, null, true);
+      let s =
+        assetByName?.offset != null ? new FlashPoint(-assetByName.offset.x, -assetByName.offset.y) : new FlashPoint();
+      this._countDownWindow.bitmap.copyPixels(content, content.rect, s, null, null, true);
       this._countDownWindow.invalidate();
     }
     this._countDown++;
@@ -521,17 +525,20 @@ var SnowWarUI = class SnowWarUI {
     return `${e}${a}`;
   }
   updateTeamScores() {
-    let e = this._gameEngine.gameArena?.getTeamScores() ?? [];
-    if (e.length >= 2 && this._teamScores != null) {
-      SnowWarWindowUtils.setCaption(this._teamScores.findChildByName("score_blue"), String(e[0]));
-      SnowWarWindowUtils.setCaption(this._teamScores.findChildByName("score_red"), String(e[1]));
+    let teamScores = this._gameEngine.gameArena?.getTeamScores() ?? [];
+    if (teamScores.length >= 2 && this._teamScores != null) {
+      SnowWarWindowUtils.setCaption(this._teamScores.findChildByName("score_blue"), String(teamScores[0]));
+      SnowWarWindowUtils.setCaption(this._teamScores.findChildByName("score_red"), String(teamScores[1]));
     }
   }
-  makeSnowballButtonPressed(e) {
-    if (this._makingSnowballs !== e) {
-      SnowWarWindowUtils.setElementImage(this._makeSnowballImage, this.getBitmap(`ui_make_balls_${e ? "down" : "up"}`));
+  makeSnowballButtonPressed(makingSnowballs) {
+    if (this._makingSnowballs !== makingSnowballs) {
+      SnowWarWindowUtils.setElementImage(
+        this._makeSnowballImage,
+        this.getBitmap(`ui_make_balls_${makingSnowballs ? "down" : "up"}`),
+      );
     }
-    this._makingSnowballs = e;
+    this._makingSnowballs = makingSnowballs;
   }
 };
 var RGBColor = class {

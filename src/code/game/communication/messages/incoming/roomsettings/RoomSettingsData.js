@@ -63,147 +63,147 @@ var RoomSettingsData = class RoomSettingsData {
   get tradeMode() {
     return this._tradeMode;
   }
-  set tradeMode(e) {
-    this._tradeMode = e;
+  set tradeMode(tradeMode) {
+    this._tradeMode = tradeMode;
   }
   get allowPets() {
     return this._allowPets;
   }
-  set allowPets(e) {
-    this._allowPets = e;
+  set allowPets(allowPets) {
+    this._allowPets = allowPets;
   }
   get allowFoodConsume() {
     return this._allowFoodConsume;
   }
-  set allowFoodConsume(e) {
-    this._allowFoodConsume = e;
+  set allowFoodConsume(allowFoodConsume) {
+    this._allowFoodConsume = allowFoodConsume;
   }
   get allowWalkThrough() {
     return this._allowWalkThrough;
   }
-  set allowWalkThrough(e) {
-    this._allowWalkThrough = e;
+  set allowWalkThrough(allowWalkThrough) {
+    this._allowWalkThrough = allowWalkThrough;
   }
   get hideWalls() {
     return this._hideWalls;
   }
-  set hideWalls(e) {
-    this._hideWalls = e;
+  set hideWalls(hideWalls) {
+    this._hideWalls = hideWalls;
   }
   get wallThickness() {
     return this._wallThickness;
   }
-  set wallThickness(e) {
-    this._wallThickness = e;
+  set wallThickness(wallThickness) {
+    this._wallThickness = wallThickness;
   }
   get floorThickness() {
     return this._floorThickness;
   }
-  set floorThickness(e) {
-    this._floorThickness = e;
+  set floorThickness(floorThickness) {
+    this._floorThickness = floorThickness;
   }
   get leaveOnDoorTileEnabled() {
     return this._leaveOnDoorTileEnabled;
   }
-  set leaveOnDoorTileEnabled(e) {
-    this._leaveOnDoorTileEnabled = e;
+  set leaveOnDoorTileEnabled(leaveOnDoorTileEnabled) {
+    this._leaveOnDoorTileEnabled = leaveOnDoorTileEnabled;
   }
   get idleSleepEnabled() {
     return this._idleSleepEnabled;
   }
-  set idleSleepEnabled(e) {
-    this._idleSleepEnabled = e;
+  set idleSleepEnabled(idleSleepEnabled) {
+    this._idleSleepEnabled = idleSleepEnabled;
   }
   get idleSleepTimeoutSeconds() {
     return this._idleSleepTimeoutSeconds;
   }
-  set idleSleepTimeoutSeconds(e) {
-    this._idleSleepTimeoutSeconds = e;
+  set idleSleepTimeoutSeconds(idleSleepTimeoutSeconds) {
+    this._idleSleepTimeoutSeconds = idleSleepTimeoutSeconds;
   }
   get idleAutokickEnabled() {
     return this._idleAutokickEnabled;
   }
-  set idleAutokickEnabled(e) {
-    this._idleAutokickEnabled = e;
+  set idleAutokickEnabled(idleAutokickEnabled) {
+    this._idleAutokickEnabled = idleAutokickEnabled;
   }
   get idleAutokickTimeoutSeconds() {
     return this._idleAutokickTimeoutSeconds;
   }
-  set idleAutokickTimeoutSeconds(e) {
-    this._idleAutokickTimeoutSeconds = e;
+  set idleAutokickTimeoutSeconds(idleAutokickTimeoutSeconds) {
+    this._idleAutokickTimeoutSeconds = idleAutokickTimeoutSeconds;
   }
   get muteAllPets() {
     return this._muteAllPets;
   }
-  set muteAllPets(e) {
-    this._muteAllPets = e;
+  set muteAllPets(muteAllPets) {
+    this._muteAllPets = muteAllPets;
   }
   get roomId() {
     return this._roomId;
   }
-  set roomId(e) {
-    this._roomId = e;
+  set roomId(roomId) {
+    this._roomId = roomId;
   }
   get name() {
     return this._name;
   }
-  set name(e) {
-    this._name = e;
+  set name(name) {
+    this._name = name;
   }
   get description() {
     return this._description;
   }
-  set description(e) {
-    this._description = e;
+  set description(description) {
+    this._description = description;
   }
   get doorMode() {
     return this._doorMode;
   }
-  set doorMode(e) {
-    this._doorMode = e;
+  set doorMode(doorMode) {
+    this._doorMode = doorMode;
   }
   get categoryId() {
     return this._categoryId;
   }
-  set categoryId(e) {
-    this._categoryId = e;
+  set categoryId(categoryId) {
+    this._categoryId = categoryId;
   }
   get maximumVisitors() {
     return this._maximumVisitors;
   }
-  set maximumVisitors(e) {
-    this._maximumVisitors = e;
+  set maximumVisitors(maximumVisitors) {
+    this._maximumVisitors = maximumVisitors;
   }
   get maximumVisitorsLimit() {
     return this._maximumVisitorsLimit;
   }
-  set maximumVisitorsLimit(e) {
-    this._maximumVisitorsLimit = e;
+  set maximumVisitorsLimit(maximumVisitorsLimit) {
+    this._maximumVisitorsLimit = maximumVisitorsLimit;
   }
   get tags() {
     return this._tags;
   }
-  set tags(e) {
-    this._tags = e;
+  set tags(tags) {
+    this._tags = tags;
   }
-  setFlatController(e, t) {
+  setFlatController(highlightedUserId, flatControllerData) {
     if (this._controllersById) {
-      this._controllersById.set(e, t);
+      this._controllersById.set(highlightedUserId, flatControllerData);
       this._controllerList = null;
-      this._highlightedUserId = e;
+      this._highlightedUserId = highlightedUserId;
     }
   }
   get roomModerationSettings() {
     return this._roomModerationSettings;
   }
-  set roomModerationSettings(e) {
-    this._roomModerationSettings = e;
+  set roomModerationSettings(roomModerationSettings) {
+    this._roomModerationSettings = roomModerationSettings;
   }
   get controllersById() {
     return this._controllersById;
   }
-  set controllersById(e) {
-    this._controllersById = e;
+  set controllersById(controllersById) {
+    this._controllersById = controllersById;
   }
   get controllerList() {
     if (!this._controllerList) {
@@ -216,13 +216,13 @@ var RoomSettingsData = class RoomSettingsData {
   get highlightedUserId() {
     return this._highlightedUserId;
   }
-  setBannedUser(e, t) {
+  setBannedUser(e, bannedUserData) {
     if (this._bannedUsersById) {
       this._bannedUsersList = null;
     } else {
       this._bannedUsersById = new Map();
     }
-    this._bannedUsersById.set(e, t);
+    this._bannedUsersById.set(e, bannedUserData);
   }
   get bannedUsersById() {
     return this._bannedUsersById;
@@ -238,19 +238,19 @@ var RoomSettingsData = class RoomSettingsData {
   get chatSettings() {
     return this._chatSettings;
   }
-  set chatSettings(e) {
-    this._chatSettings = e;
+  set chatSettings(chatSettings) {
+    this._chatSettings = chatSettings;
   }
   get allowNavigatorDynamicCats() {
     return this._allowNavigatorDynamicCats;
   }
-  set allowNavigatorDynamicCats(e) {
-    this._allowNavigatorDynamicCats = e;
+  set allowNavigatorDynamicCats(allowNavigatorDynamicCats) {
+    this._allowNavigatorDynamicCats = allowNavigatorDynamicCats;
   }
   get hiddenByBc() {
     return this._hiddenByBc;
   }
-  set hiddenByBc(e) {
-    this._hiddenByBc = e;
+  set hiddenByBc(hiddenByBc) {
+    this._hiddenByBc = hiddenByBc;
   }
 };

@@ -8,13 +8,13 @@ var CFB8Mode = class extends IVMode {
   encrypt(e) {
     let t = byteArrayToNumbers(e);
     let r = byteArrayToNumbers(this.getIV4e());
-    for (let a = 0; a < t.length; a++) {
+    for (let i = 0; i < t.length; i++) {
       let s = r.slice();
       let o = toByteArray(r);
       this.key?.encrypt(o);
-      t[a] = (t[a] ?? 0) ^ (byteArrayToNumbers(o)[0] ?? 0);
-      for (let d = 0; d < this.blockSize - 1; d++) r[d] = s[d + 1] ?? 0;
-      r[this.blockSize - 1] = t[a] ?? 0;
+      t[i] = (t[i] ?? 0) ^ (byteArrayToNumbers(o)[0] ?? 0);
+      for (let j = 0; j < this.blockSize - 1; j++) r[j] = s[j + 1] ?? 0;
+      r[this.blockSize - 1] = t[i] ?? 0;
     }
     replaceBytes(e, t);
     e.position = 0;
@@ -22,13 +22,13 @@ var CFB8Mode = class extends IVMode {
   decrypt(e) {
     let t = byteArrayToNumbers(e);
     let r = byteArrayToNumbers(this.getIV4d());
-    for (let a = 0; a < t.length; a++) {
-      let s = t[a] ?? 0;
+    for (let i = 0; i < t.length; i++) {
+      let s = t[i] ?? 0;
       let o = r.slice();
       let d = toByteArray(r);
       this.key?.encrypt(d);
-      t[a] = s ^ (byteArrayToNumbers(d)[0] ?? 0);
-      for (let c = 0; c < this.blockSize - 1; c++) r[c] = o[c + 1] ?? 0;
+      t[i] = s ^ (byteArrayToNumbers(d)[0] ?? 0);
+      for (let j = 0; j < this.blockSize - 1; j++) r[j] = o[j + 1] ?? 0;
       r[this.blockSize - 1] = s;
     }
     replaceBytes(e, t);

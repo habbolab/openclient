@@ -48,61 +48,68 @@ var FurnitureSoundBlockLogic = class FurnitureSoundBlockLogic extends FurnitureM
       ?.getModelController()
       ?.setNumber(RoomObjectVariableEnum.FURNITURE_SOUNDBLOCK_RELATIVE_ANIMATION_SPEED, 1);
   }
-  processUpdateMessage(e) {
-    super.processUpdateMessage(e);
+  processUpdateMessage(roomObjectUpdateMessage) {
+    super.processUpdateMessage(roomObjectUpdateMessage);
     if (this.object == null) return;
-    let t = this.object.getLocation();
-    let r = e instanceof RoomObjectDataUpdateMessage ? e : null;
+    let location = this.object.getLocation();
+    let r = roomObjectUpdateMessage instanceof RoomObjectDataUpdateMessage ? roomObjectUpdateMessage : null;
     if (r != null) {
       if (
         this._state === FurnitureSoundBlockLogic.STATE_UNINITIALIZED &&
         this.object.getModelController().getNumber(RoomObjectVariableEnum.FURNITURE_REAL_ROOM_OBJECT) === 1 &&
-        t != null &&
+        location != null &&
         this.eventDispatcher != null
       ) {
-        this._lastLocZ = t.z;
+        this._lastLocZ = location.z;
         this.eventDispatcher.dispatchEvent?.(
           new RoomObjectSamplePlaybackEvent(
             RoomObjectSamplePlaybackEvent.ROOM_OBJECT_INITIALIZED,
             this.object,
             this._sampleId,
-            this.getPitchForHeight(t.z),
+            this.getPitchForHeight(location.z),
           ),
         );
       }
       if (
         this._state !== FurnitureSoundBlockLogic.STATE_UNINITIALIZED &&
-        t != null &&
+        location != null &&
         this.eventDispatcher != null &&
-        this._lastLocZ !== t.z
+        this._lastLocZ !== location.z
       ) {
         this.eventDispatcher.dispatchEvent?.(
           new RoomObjectSamplePlaybackEvent(
             RoomObjectSamplePlaybackEvent.CHANGE_PITCH,
             this.object,
             this._sampleId,
-            this.getPitchForHeight(t.z),
+            this.getPitchForHeight(location.z),
           ),
         );
-        this._lastLocZ = t.z;
+        this._lastLocZ = location.z;
       }
       if (
         this._state !== FurnitureSoundBlockLogic.STATE_UNINITIALIZED &&
         r.state !== this._state &&
-        t != null &&
+        location != null &&
         this.eventDispatcher != null
       ) {
-        this.playSoundAt(t.z);
+        this.playSoundAt(location.z);
       }
       this._state = r.state;
     }
   }
   playSoundAt(e) {
     if (this.object == null || this.eventDispatcher == null) return;
-    let t = this.getPitchForHeight(e);
-    this.object.getModelController().setNumber(RoomObjectVariableEnum.FURNITURE_SOUNDBLOCK_RELATIVE_ANIMATION_SPEED, t);
+    let pitchForHeight = this.getPitchForHeight(e);
+    this.object
+      .getModelController()
+      .setNumber(RoomObjectVariableEnum.FURNITURE_SOUNDBLOCK_RELATIVE_ANIMATION_SPEED, pitchForHeight);
     this.eventDispatcher.dispatchEvent?.(
-      new RoomObjectSamplePlaybackEvent(RoomObjectSamplePlaybackEvent.PLAY_SAMPLE, this.object, this._sampleId, t),
+      new RoomObjectSamplePlaybackEvent(
+        RoomObjectSamplePlaybackEvent.PLAY_SAMPLE,
+        this.object,
+        this._sampleId,
+        pitchForHeight,
+      ),
     );
   }
   getPitchForHeight(e) {

@@ -21,13 +21,13 @@ var ConfirmBreedingRequestParser = class {
     this._rarityCategories = [];
     return true;
   }
-  parse(e) {
-    this._nestId = e.readInteger();
-    this._pet1 = new BreedingPetInfo(e);
-    this._pet2 = new BreedingPetInfo(e);
-    let t = e.readInteger();
-    for (let r = 0; r < t; r++) this._rarityCategories.push(new RarityCategoryData(e));
-    this._resultPetType = e.readInteger();
+  parse(wrapper) {
+    this._nestId = wrapper.readInteger();
+    this._pet1 = new BreedingPetInfo(wrapper);
+    this._pet2 = new BreedingPetInfo(wrapper);
+    let count = wrapper.readInteger();
+    for (let i = 0; i < count; i++) this._rarityCategories.push(new RarityCategoryData(wrapper));
+    this._resultPetType = wrapper.readInteger();
     return true;
   }
   get nestId() {

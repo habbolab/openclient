@@ -6,7 +6,7 @@ var ScrollableItemListWindow = class extends WindowController {
   _scrollBarWindow = null;
   _pendingProperties = null;
   _autoHideScrollBar = true;
-  scrollBarEventProc = __name((e) => this.handleScrollBarEvent(e), "scrollBarEventProc");
+  scrollBarEventProc = __name((event) => this.handleScrollBarEvent(event), "scrollBarEventProc");
   constructWindow(e, t, r, a, s, o, d, c = null, f = null, l = null, b = 0, _ = "") {
     super.constructWindow(e, t, r, a, s, o, d, c, f, l, b, _);
     this.applyPendingProperties();
@@ -35,11 +35,11 @@ var ScrollableItemListWindow = class extends WindowController {
   get _scrollBar() {
     return this.resolveScrollBar();
   }
-  handleScrollBarEvent(e) {
-    if (e.type === WindowEvent.WINDOW_EVENT_ENABLED) {
+  handleScrollBarEvent(event) {
+    if (event.type === WindowEvent.WINDOW_EVENT_ENABLED) {
       this.showScrollBar();
     } else {
-      if (e.type === WindowEvent.WINDOW_EVENT_DISABLED && this._autoHideScrollBar) {
+      if (event.type === WindowEvent.WINDOW_EVENT_DISABLED && this._autoHideScrollBar) {
         this.hideScrollBar();
       }
     }
@@ -73,8 +73,8 @@ var ScrollableItemListWindow = class extends WindowController {
   isConstructionReady() {
     return this.resolveItemList() !== null && this.resolveScrollBar() !== null;
   }
-  set autoHideScrollBar(e) {
-    this._autoHideScrollBar = e;
+  set autoHideScrollBar(autoHideScrollBar) {
+    this._autoHideScrollBar = autoHideScrollBar;
     this.updateScrollBarVisibility(true);
   }
   get autoHideScrollBar() {
@@ -140,11 +140,11 @@ var ScrollableItemListWindow = class extends WindowController {
   get lastListItem() {
     return this._itemList.lastListItem;
   }
-  addListItem(e) {
-    return this._itemList.addListItem(e);
+  addListItem(windowModel) {
+    return this._itemList.addListItem(windowModel);
   }
-  addListItemAt(e, t) {
-    return this._itemList.addListItemAt(e, t);
+  addListItemAt(windowModel, t) {
+    return this._itemList.addListItemAt(windowModel, t);
   }
   getListItemAt(e) {
     return this._itemList.getListItemAt(e);
@@ -158,17 +158,17 @@ var ScrollableItemListWindow = class extends WindowController {
   getListItemByTag(e) {
     return this._itemList.getListItemByTag(e);
   }
-  getListItemIndex(e) {
-    return this._itemList.getListItemIndex(e);
+  getListItemIndex(windowModel) {
+    return this._itemList.getListItemIndex(windowModel);
   }
-  removeListItem(e) {
-    return this._itemList.removeListItem(e);
+  removeListItem(windowModel) {
+    return this._itemList.removeListItem(windowModel);
   }
   removeListItemAt(e) {
     return this._itemList.removeListItemAt(e);
   }
-  setListItemIndex(e, t) {
-    this._itemList.setListItemIndex(e, t);
+  setListItemIndex(windowModel, t) {
+    this._itemList.setListItemIndex(windowModel, t);
   }
   swapListItems(e, t) {
     this._itemList.swapListItems(e, t);
@@ -251,17 +251,17 @@ var ScrollableItemListWindow = class extends WindowController {
   }
   applyPendingProperties() {
     if (this._pendingProperties === null || !this.isConstructionReady()) return;
-    let e = this._pendingProperties;
+    let pendingProperties = this._pendingProperties;
     this._pendingProperties = null;
-    if (Array.isArray(e)) {
-      this.properties = e;
+    if (Array.isArray(pendingProperties)) {
+      this.properties = pendingProperties;
     }
   }
   resolveItemList() {
     if (this._itemListWindow == null) {
-      let e = this.findChildByTag("_ITEMLIST");
-      if (isItemListWindowForScrollableList(e)) {
-        this._itemListWindow = e;
+      let childByTag = this.findChildByTag("_ITEMLIST");
+      if (isItemListWindowForScrollableList(childByTag)) {
+        this._itemListWindow = childByTag;
         this.applyPendingProperties();
         this.connectScrollBar();
       }
@@ -270,9 +270,9 @@ var ScrollableItemListWindow = class extends WindowController {
   }
   resolveScrollBar() {
     if (this._scrollBarWindow == null) {
-      let e = this.findChildByTag("_SCROLLBAR");
-      if (isScrollbarWindowForItemList(e)) {
-        this._scrollBarWindow = e;
+      let childByTag = this.findChildByTag("_SCROLLBAR");
+      if (isScrollbarWindowForItemList(childByTag)) {
+        this._scrollBarWindow = childByTag;
         this._scrollBarWindow.addEventListener(WindowEvent.WINDOW_EVENT_ENABLED, this.scrollBarEventProc);
         this._scrollBarWindow.addEventListener(WindowEvent.WINDOW_EVENT_DISABLED, this.scrollBarEventProc);
         this.applyPendingProperties();

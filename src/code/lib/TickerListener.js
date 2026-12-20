@@ -6,14 +6,14 @@ var initTickerListener = __esm(() => {
     static {
       __name(this, "TickerListener");
     }
-    constructor(e, t = null, r = 0, a = false) {
+    constructor(e, context = null, priority = 0, once = false) {
       this.next = null;
       this.previous = null;
       this._destroyed = false;
       this._fn = e;
-      this._context = t;
-      this.priority = r;
-      this._once = a;
+      this._context = context;
+      this.priority = priority;
+      this._once = once;
     }
     match(e, t = null) {
       return this._fn === e && this._context === t;
@@ -26,22 +26,22 @@ var initTickerListener = __esm(() => {
           this._fn(e);
         }
       }
-      let t = this.next;
+      let next = this.next;
       if (this._once) {
         this.destroy(true);
       }
       if (this._destroyed) {
         this.next = null;
       }
-      return t;
+      return next;
     }
-    connect(e) {
-      this.previous = e;
-      if (e.next) {
-        e.next.previous = this;
+    connect(previous) {
+      this.previous = previous;
+      if (previous.next) {
+        previous.next.previous = this;
       }
-      this.next = e.next;
-      e.next = this;
+      this.next = previous.next;
+      previous.next = this;
     }
     destroy(e = false) {
       this._destroyed = true;
@@ -53,10 +53,10 @@ var initTickerListener = __esm(() => {
       if (this.next) {
         this.next.previous = this.previous;
       }
-      let t = this.next;
-      this.next = e ? null : t;
+      let next = this.next;
+      this.next = e ? null : next;
       this.previous = null;
-      return t;
+      return next;
     }
   };
 });

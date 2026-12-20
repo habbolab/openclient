@@ -8,13 +8,13 @@ var AnimationFrameData = class {
   _randomX;
   _randomY;
   _repeats;
-  constructor(e, t, r, a, s, o) {
+  constructor(e, t, r, randomX, randomY, repeats) {
     this._id = e;
     this._x = t;
     this._y = r;
-    this._randomX = a;
-    this._randomY = s;
-    this._repeats = o;
+    this._randomX = randomX;
+    this._randomY = randomY;
+    this._repeats = repeats;
   }
   get id() {
     return this._id;

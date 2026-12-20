@@ -1,6 +1,6 @@
 var RoomObjectLocationCacheItem = class {
-  constructor(e) {
-    this._roomObjectVariableAccurateZ = e;
+  constructor(roomObjectVariableAccurateZ) {
+    this._roomObjectVariableAccurateZ = roomObjectVariableAccurateZ;
   }
   static {
     __name(this, "RoomObjectLocationCacheItem");
@@ -15,46 +15,46 @@ var RoomObjectLocationCacheItem = class {
     return this._locationChanged;
   }
   dispose() {}
-  getScreenLocation(e, t) {
-    if (e == null || t == null) return null;
+  getScreenLocation(roomObject, roomGeometry) {
+    if (roomObject == null || roomGeometry == null) return null;
     let r = false;
-    let a = e.getLocation();
-    if (a == null) return null;
-    if (t.updateId !== this._geometryUpdateId || e.getUpdateID() !== this._cachedObjectUpdateId) {
-      this._cachedObjectUpdateId = e.getUpdateID();
+    let location = roomObject.getLocation();
+    if (location == null) return null;
+    if (roomGeometry.updateId !== this._geometryUpdateId || roomObject.getUpdateID() !== this._cachedObjectUpdateId) {
+      this._cachedObjectUpdateId = roomObject.getUpdateID();
       if (
-        t.updateId !== this._geometryUpdateId ||
-        a.x !== this._objectLocation.x ||
-        a.y !== this._objectLocation.y ||
-        a.z !== this._objectLocation.z
+        roomGeometry.updateId !== this._geometryUpdateId ||
+        location.x !== this._objectLocation.x ||
+        location.y !== this._objectLocation.y ||
+        location.z !== this._objectLocation.z
       ) {
-        this._geometryUpdateId = t.updateId;
-        this._objectLocation.assign(a);
+        this._geometryUpdateId = roomGeometry.updateId;
+        this._objectLocation.assign(location);
         r = true;
       }
     }
     this._locationChanged = r;
     if (!r) return this._cachedScreenLocation;
-    let s = t.getScreenPosition(a);
-    if (s == null) return null;
+    let screenPosition = roomGeometry.getScreenPosition(location);
+    if (screenPosition == null) return null;
     let o =
       this._roomObjectVariableAccurateZ == null
         ? Number.NaN
-        : (e.getModel()?.getNumber(this._roomObjectVariableAccurateZ) ?? Number.NaN);
+        : (roomObject.getModel()?.getNumber(this._roomObjectVariableAccurateZ) ?? Number.NaN);
     if (Number.isNaN(o) || o === 0) {
       if (
-        ((this._roundedLocation.x = Math.round(a.x)),
-        (this._roundedLocation.y = Math.round(a.y)),
-        (this._roundedLocation.z = a.z),
-        this._roundedLocation.x !== a.x || this._roundedLocation.y !== a.y)
+        ((this._roundedLocation.x = Math.round(location.x)),
+        (this._roundedLocation.y = Math.round(location.y)),
+        (this._roundedLocation.z = location.z),
+        this._roundedLocation.x !== location.x || this._roundedLocation.y !== location.y)
       ) {
-        let d = t.getScreenPosition(this._roundedLocation);
-        this._cachedScreenLocation.assign(s);
-        if (d != null) {
-          this._cachedScreenLocation.z = d.z;
+        let screenPosition2 = roomGeometry.getScreenPosition(this._roundedLocation);
+        this._cachedScreenLocation.assign(screenPosition);
+        if (screenPosition2 != null) {
+          this._cachedScreenLocation.z = screenPosition2.z;
         }
-      } else this._cachedScreenLocation.assign(s);
-    } else this._cachedScreenLocation.assign(s);
+      } else this._cachedScreenLocation.assign(screenPosition);
+    } else this._cachedScreenLocation.assign(screenPosition);
     this._cachedScreenLocation.x = Math.round(this._cachedScreenLocation.x);
     this._cachedScreenLocation.y = Math.round(this._cachedScreenLocation.y);
     return this._cachedScreenLocation;

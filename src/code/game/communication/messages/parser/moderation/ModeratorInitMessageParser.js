@@ -11,8 +11,8 @@ var ModeratorInitMessageParser = class {
     this._data = null;
     return true;
   }
-  parse(e) {
-    this._data = new ModeratorInitData(e);
+  parse(wrapper) {
+    this._data = new ModeratorInitData(wrapper);
     return true;
   }
 };

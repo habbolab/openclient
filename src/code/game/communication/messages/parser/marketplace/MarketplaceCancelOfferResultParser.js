@@ -13,9 +13,9 @@ var MarketplaceCancelOfferResultParser = class {
   flush() {
     return true;
   }
-  parse(e) {
-    this._offerId = e.readInteger();
-    this._success = e.readBoolean();
+  parse(wrapper) {
+    this._offerId = wrapper.readInteger();
+    this._success = wrapper.readBoolean();
     return true;
   }
 };

@@ -30,8 +30,8 @@ var UserData = class {
   _botSkillData = null;
   _isModerator = false;
   _isBlocked = false;
-  constructor(e) {
-    this._roomObjectId = e;
+  constructor(roomObjectId) {
+    this._roomObjectId = roomObjectId;
   }
   get roomObjectId() {
     return this._roomObjectId;
@@ -39,157 +39,157 @@ var UserData = class {
   get name() {
     return this._isBlocked ? "" : this._name;
   }
-  set name(e) {
-    this._name = e;
+  set name(name) {
+    this._name = name;
   }
   get custom() {
     return this._isBlocked ? "" : this._custom;
   }
-  set custom(e) {
-    this._custom = e;
+  set custom(custom) {
+    this._custom = custom;
   }
   get achievementScore() {
     return this._isBlocked ? 0 : this._achievementScore;
   }
-  set achievementScore(e) {
-    this._achievementScore = e;
+  set achievementScore(achievementScore) {
+    this._achievementScore = achievementScore;
   }
   get collectibles() {
     return this._isBlocked ? null : this._wornCollectibles;
   }
-  set collectibles(e) {
-    this._wornCollectibles = e;
+  set collectibles(wornCollectibles) {
+    this._wornCollectibles = wornCollectibles;
   }
   get badgesRank() {
     return this._isBlocked ? -1 : this._badgesRank;
   }
-  set badgesRank(e) {
-    this._badgesRank = e;
+  set badgesRank(badgesRank) {
+    this._badgesRank = badgesRank;
   }
   get type() {
     return this._type;
   }
-  set type(e) {
-    this._type = e;
+  set type(type) {
+    this._type = type;
   }
   get figure() {
     return this._isBlocked ? "" : this._figure;
   }
-  set figure(e) {
-    this._figure = e;
+  set figure(figure) {
+    this._figure = figure;
   }
   get sex() {
     return this._isBlocked ? UserMessageData.SEX_MALE : this._sex;
   }
-  set sex(e) {
-    this._sex = e;
+  set sex(sex) {
+    this._sex = sex;
   }
   get groupID() {
     return this._isBlocked ? "" : this._groupID;
   }
-  set groupID(e) {
-    this._groupID = e;
+  set groupID(groupID) {
+    this._groupID = groupID;
   }
   get groupStatus() {
     return this._isBlocked ? 0 : this._groupStatus;
   }
-  set groupStatus(e) {
-    this._groupStatus = e;
+  set groupStatus(groupStatus) {
+    this._groupStatus = groupStatus;
   }
   get groupName() {
     return this._isBlocked ? "" : this._groupName;
   }
-  set groupName(e) {
-    this._groupName = e;
+  set groupName(groupName) {
+    this._groupName = groupName;
   }
   get webID() {
     return this._webID;
   }
-  set webID(e) {
-    this._webID = e;
+  set webID(webID) {
+    this._webID = webID;
   }
   get ownerId() {
     return this._ownerId;
   }
-  set ownerId(e) {
-    this._ownerId = e;
+  set ownerId(ownerId) {
+    this._ownerId = ownerId;
   }
   get ownerName() {
     return this._ownerName;
   }
-  set ownerName(e) {
-    this._ownerName = e;
+  set ownerName(ownerName) {
+    this._ownerName = ownerName;
   }
   get petLevel() {
     return this._petLevel;
   }
-  set petLevel(e) {
-    this._petLevel = e;
+  set petLevel(petLevel) {
+    this._petLevel = petLevel;
   }
   get rarityLevel() {
     return this._rarityLevel;
   }
-  set rarityLevel(e) {
-    this._rarityLevel = e;
+  set rarityLevel(rarityLevel) {
+    this._rarityLevel = rarityLevel;
   }
   get hasSaddle() {
     return this._hasSaddle;
   }
-  set hasSaddle(e) {
-    this._hasSaddle = e;
+  set hasSaddle(hasSaddle) {
+    this._hasSaddle = hasSaddle;
   }
   get isRiding() {
     return this._isRiding;
   }
-  set isRiding(e) {
-    this._isRiding = e;
+  set isRiding(isRiding) {
+    this._isRiding = isRiding;
   }
   get canBreed() {
     return this._canBreed;
   }
-  set canBreed(e) {
-    this._canBreed = e;
+  set canBreed(canBreed) {
+    this._canBreed = canBreed;
   }
   get canHarvest() {
     return this._canHarvest;
   }
-  set canHarvest(e) {
-    this._canHarvest = e;
+  set canHarvest(canHarvest) {
+    this._canHarvest = canHarvest;
   }
   get canRevive() {
     return this._canRevive;
   }
-  set canRevive(e) {
-    this._canRevive = e;
+  set canRevive(canRevive) {
+    this._canRevive = canRevive;
   }
   get hasBreedingPermission() {
     return this._hasBreedingPermission;
   }
-  set hasBreedingPermission(e) {
-    this._hasBreedingPermission = e;
+  set hasBreedingPermission(hasBreedingPermission) {
+    this._hasBreedingPermission = hasBreedingPermission;
   }
   get botSkills() {
     return this._botSkills;
   }
-  set botSkills(e) {
-    this._botSkills = e;
+  set botSkills(botSkills) {
+    this._botSkills = botSkills;
   }
   get botSkillData() {
     return this._botSkillData;
   }
-  set botSkillData(e) {
-    this._botSkillData = e;
+  set botSkillData(botSkillData) {
+    this._botSkillData = botSkillData;
   }
   get isModerator() {
     return this._isModerator;
   }
-  set isModerator(e) {
-    this._isModerator = e;
+  set isModerator(isModerator) {
+    this._isModerator = isModerator;
   }
   get isBlocked() {
     return this._isBlocked;
   }
-  set isBlocked(e) {
-    this._isBlocked = e;
+  set isBlocked(isBlocked) {
+    this._isBlocked = isBlocked;
   }
 };

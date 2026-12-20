@@ -6,8 +6,8 @@ var AvatarVisualizationData = class {
   get avatarRenderer() {
     return this._avatarRenderer;
   }
-  set avatarRenderer(e) {
-    this._avatarRenderer = e;
+  set avatarRenderer(avatarRenderer) {
+    this._avatarRenderer = avatarRenderer;
   }
   initialize(e) {
     return true;
@@ -15,12 +15,12 @@ var AvatarVisualizationData = class {
   dispose() {
     this._avatarRenderer = null;
   }
-  getAvatar(e, t, r = null, a = null, s = null, o = false) {
+  getAvatar(e, t, r = null, unknownIHabboAvatar1 = null, s = null, o = false) {
     if (this._avatarRenderer == null) return null;
     let d = t > 48 ? AvatarScaleType.LARGE : AvatarScaleType.LARGE_TO_SMALL;
     return o
       ? this._avatarRenderer.createBlockedAvatarImage(e, d)
-      : this._avatarRenderer.createAvatarImage(e, d, r, a, s);
+      : this._avatarRenderer.createAvatarImage(e, d, r, unknownIHabboAvatar1, s);
   }
   getLayerCount(e) {
     return 0;

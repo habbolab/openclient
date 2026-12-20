@@ -17,54 +17,54 @@ var WiredContext = class WiredContext {
   _rc51ebfbdf4b853 = null;
   _rac602521cc690a = null;
   _rb5e16ee684b369 = null;
-  constructor(e) {
-    if (!e) return;
-    let t = e.readInteger();
-    for (let r = 0; r < t; r++)
-      switch (e.readInteger()) {
+  constructor(wrapper) {
+    if (!wrapper) return;
+    let count = wrapper.readInteger();
+    for (let i = 0; i < count; i++)
+      switch (wrapper.readInteger()) {
         case WiredContextType._re1bcad43ccb0b8:
-          this._roomVariablesList = new GroupList(e);
+          this._roomVariablesList = new GroupList(wrapper);
           break;
         case WiredContextType._r1702db2a2fb2d0:
-          this._furniVariableInfo = new WiredUIInputPaths(e);
+          this._furniVariableInfo = new WiredUIInputPaths(wrapper);
           break;
         case WiredContextType._r27a29ec3bd3be4:
-          this._userVariableInfo = new ContextMenuList(e);
+          this._userVariableInfo = new ContextMenuList(wrapper);
           break;
         case WiredContextType._rbe7d043bc5cb59:
-          this._globalVariableInfo = new SpeechVisibilityContext(e);
+          this._globalVariableInfo = new SpeechVisibilityContext(wrapper);
           break;
         case WiredContextType._r128ea49240e47b: {
-          let s = e.readInteger();
-          for (let o = 0; o < s; o++) this._rulesetVariables.push(e.readInteger());
+          let count = wrapper.readInteger();
+          for (let j = 0; j < count; j++) this._rulesetVariables.push(wrapper.readInteger());
           break;
         }
         case WiredContextType.ROOM_VARIABLES_LIST:
-          this._r3bad9641046051 = new AllVariablesInRoom(e);
+          this._r3bad9641046051 = new AllVariablesInRoom(wrapper);
           break;
         case WiredContextType.FURNI_VARIABLE_INFO:
-          this._referenceVariablesList = new VariableInfoAndHolders(e);
+          this._referenceVariablesList = new VariableInfoAndHolders(wrapper);
           break;
         case WiredContextType.USER_VARIABLE_INFO:
-          this._referencePlaceholderList = new VariableInfoAndHolders(e);
+          this._referencePlaceholderList = new VariableInfoAndHolders(wrapper);
           break;
         case WiredContextType.GLOBAL_VARIABLE_INFO:
-          this._textPlaceholders = new VariableInfoAndValue(e);
+          this._textPlaceholders = new VariableInfoAndValue(wrapper);
           break;
         case WiredContextType.REFERENCE_VARIABLES_LIST:
-          this._r9a1055f623eb8e = new SharedVariableList(e);
+          this._r9a1055f623eb8e = new SharedVariableList(wrapper);
           break;
         case WiredContextType.RULESET_VARIABLES:
-          this._variableLeaderboardContext = VariableList.createFromMessage(e);
+          this._variableLeaderboardContext = VariableList.createFromMessage(wrapper);
           break;
         case WiredContextType.REFERENCE_PLACEHOLDER_LIST:
-          this._rc51ebfbdf4b853 = new SharedGlobalPlaceholderList(e);
+          this._rc51ebfbdf4b853 = new SharedGlobalPlaceholderList(wrapper);
           break;
         case WiredContextType.TEXT_PLACEHOLDERS:
-          this._rac602521cc690a = new TextPlaceholders(e);
+          this._rac602521cc690a = new TextPlaceholders(wrapper);
           break;
         case WiredContextType.VARIABLE_LEADERBOARD:
-          this._rb5e16ee684b369 = new VariableLeaderboardContext(e);
+          this._rb5e16ee684b369 = new VariableLeaderboardContext(wrapper);
           break;
       }
   }

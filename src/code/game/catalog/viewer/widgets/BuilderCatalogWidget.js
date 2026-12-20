@@ -1,7 +1,7 @@
 var BuilderCatalogWidget = class extends CatalogWidget {
-  constructor(t, r) {
+  constructor(t, catalog) {
     super(t);
-    this._catalog = r;
+    this._catalog = catalog;
   }
   static {
     __name(this, "BuilderCatalogWidget");
@@ -66,23 +66,25 @@ var BuilderCatalogWidget = class extends CatalogWidget {
     if (r === BuilderFurniPlaceableStatus.NOT_ROOM_OWNER_OR_GROUP_ADMIN && t) {
       r = BuilderFurniPlaceableStatus.OKAY;
     }
-    let a = this._window.findChildByName("place_one");
-    let s = this._window.findChildByName("place_many");
-    let o = this._window.findChildByName("error_container");
+    let childByName = this._window.findChildByName("place_one");
+    let childByName2 = this._window.findChildByName("place_many");
+    let childByName3 = this._window.findChildByName("error_container");
     let d = this._window.findChildByName("error_icon");
     let c = this._window.findChildByName("error_message");
     if (r === BuilderFurniPlaceableStatus.OKAY) {
-      a?.enable();
-      s?.enable();
-      if (o != null) {
-        o.visible = false;
+      childByName?.enable();
+      childByName2?.enable();
+      if (childByName3 != null) {
+        childByName3.visible = false;
       }
       return;
     }
-    switch ((a?.disable(), s?.disable(), o != null && (o.visible = true), r)) {
+    switch (
+      (childByName?.disable(), childByName2?.disable(), childByName3 != null && (childByName3.visible = true), r)
+    ) {
       case BuilderFurniPlaceableStatus.MISSING_OFFER:
-        if (o != null) {
-          o.visible = false;
+        if (childByName3 != null) {
+          childByName3.visible = false;
         }
         break;
       case BuilderFurniPlaceableStatus.FURNI_LIMIT_REACHED:

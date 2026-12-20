@@ -1,6 +1,6 @@
 var RewardDisplayWrapper = class {
-  constructor(e) {
-    this._wrappedReward = e;
+  constructor(wrappedReward) {
+    this._wrappedReward = wrappedReward;
   }
   static {
     __name(this, "RewardDisplayWrapper");

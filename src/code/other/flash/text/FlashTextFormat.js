@@ -19,33 +19,33 @@ var FlashTextFormat = class FlashTextFormat {
   letterSpacing;
   tabStops = null;
   constructor(
-    e = null,
-    t = null,
-    r = null,
-    a = null,
-    s = null,
-    o = null,
-    d = null,
-    c = null,
-    f = null,
-    l = null,
-    b = null,
-    _ = null,
-    u = null,
+    font = null,
+    size = null,
+    color = null,
+    bold = null,
+    italic = null,
+    underline = null,
+    url = null,
+    target = null,
+    align = null,
+    leftMargin = null,
+    rightMargin = null,
+    indent = null,
+    leading = null,
   ) {
-    this.font = e;
-    this.size = t;
-    this.color = r;
-    this.bold = a;
-    this.italic = s;
-    this.underline = o;
-    this.url = d;
-    this.target = c;
-    this.align = f;
-    this.leftMargin = l;
-    this.rightMargin = b;
-    this.indent = _;
-    this.leading = u;
+    this.font = font;
+    this.size = size;
+    this.color = color;
+    this.bold = bold;
+    this.italic = italic;
+    this.underline = underline;
+    this.url = url;
+    this.target = target;
+    this.align = align;
+    this.leftMargin = leftMargin;
+    this.rightMargin = rightMargin;
+    this.indent = indent;
+    this.leading = leading;
     this.kerning = null;
     this.letterSpacing = null;
   }
@@ -61,7 +61,7 @@ var FlashTextFormat = class FlashTextFormat {
     this._size = Number.isFinite(t) ? roundTiesEven(t) | 0 : Number.isNaN(t) ? 0 : -1;
   }
   withChanges(e) {
-    let t = new FlashTextFormat(
+    let flashTextFormat = new FlashTextFormat(
       e.font ?? this.font,
       e.size ?? this.size,
       e.color ?? this.color,
@@ -76,10 +76,10 @@ var FlashTextFormat = class FlashTextFormat {
       e.indent ?? this.indent,
       e.leading ?? this.leading,
     );
-    t.kerning = e.kerning ?? this.kerning;
-    t.letterSpacing = e.letterSpacing ?? this.letterSpacing;
-    t.tabStops = e.tabStops ?? this.tabStops;
-    return t;
+    flashTextFormat.kerning = e.kerning ?? this.kerning;
+    flashTextFormat.letterSpacing = e.letterSpacing ?? this.letterSpacing;
+    flashTextFormat.tabStops = e.tabStops ?? this.tabStops;
+    return flashTextFormat;
   }
   clone() {
     return Object.assign(new FlashTextFormat(), this);

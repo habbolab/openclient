@@ -3,8 +3,8 @@ var SelectClubGiftComposer = class {
     __name(this, "SelectClubGiftComposer");
   }
   _productCode;
-  constructor(e) {
-    this._productCode = e;
+  constructor(productCode) {
+    this._productCode = productCode;
   }
   getMessageArray() {
     return [this._productCode];

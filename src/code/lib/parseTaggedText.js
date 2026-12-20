@@ -9,7 +9,7 @@ function createMergedStyle(i, e) {
 }
 function parseTaggedText(i, e) {
   let t = [];
-  let r = e.tagStyles;
+  let tagStyles = e.tagStyles;
   if (!hasTagStyles(e) || !hasTagMarkup(i)) {
     t.push({ text: i, style: e });
     return t;
@@ -21,19 +21,19 @@ function parseTaggedText(i, e) {
   for (; d < i.length;) {
     let c = i[d];
     if (c === "<") {
-      let f = i.indexOf(">", d);
-      if (f === -1) {
+      let index = i.indexOf(">", d);
+      if (index === -1) {
         o += c;
         d++;
         continue;
       }
-      let l = i.indexOf("<", d + 1);
-      if (l !== -1 && l < f) {
+      let index2 = i.indexOf("<", d + 1);
+      if (index2 !== -1 && index2 < index) {
         o += c;
         d++;
         continue;
       }
-      let b = i.slice(d + 1, f);
+      let b = i.slice(d + 1, index);
       if (b.startsWith("/")) {
         let _ = b.slice(1).trim();
         if (s.length > 0 && s[s.length - 1] === _) {
@@ -43,29 +43,29 @@ function parseTaggedText(i, e) {
           }
           a.pop();
           s.pop();
-          d = f + 1;
+          d = index + 1;
           continue;
         } else {
-          o += i.slice(d, f + 1);
-          d = f + 1;
+          o += i.slice(d, index + 1);
+          d = index + 1;
           continue;
         }
       } else {
         let _ = b.trim();
-        if (r[_]) {
+        if (tagStyles[_]) {
           if (o.length > 0) {
             t.push({ text: o, style: a[a.length - 1] });
             o = "";
           }
           let u = a[a.length - 1];
-          let p = createMergedStyle(u, r[_]);
-          a.push(p);
+          let mergedStyle = createMergedStyle(u, tagStyles[_]);
+          a.push(mergedStyle);
           s.push(_);
-          d = f + 1;
+          d = index + 1;
           continue;
         } else {
-          o += i.slice(d, f + 1);
-          d = f + 1;
+          o += i.slice(d, index + 1);
+          d = index + 1;
           continue;
         }
       }

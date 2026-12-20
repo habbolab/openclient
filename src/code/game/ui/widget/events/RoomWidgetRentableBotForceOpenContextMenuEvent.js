@@ -1,7 +1,7 @@
 var RoomWidgetRentableBotForceOpenContextMenuEvent = class RoomWidgetRentableBotForceOpenContextMenuEvent extends RoomWidgetUpdateEvent {
-  constructor(t) {
+  constructor(botId) {
     super(RoomWidgetRentableBotForceOpenContextMenuEvent.OPEN);
-    this.botId = t;
+    this.botId = botId;
   }
   static {
     __name(this, "RoomWidgetRentableBotForceOpenContextMenuEvent");

@@ -13,22 +13,22 @@ var FurnitureStickieLogic = class extends FurnitureLogic {
     this.setColorIndexFromItemData();
     this.object?.getModelController()?.setString(RoomObjectVariableEnum.FURNITURE_IS_STICKIE, "");
   }
-  processUpdateMessage(e) {
-    super.processUpdateMessage(e);
-    if (e instanceof RoomObjectItemDataUpdateMessage && this.object != null) {
+  processUpdateMessage(roomObjectUpdateMessage) {
+    super.processUpdateMessage(roomObjectUpdateMessage);
+    if (roomObjectUpdateMessage instanceof RoomObjectItemDataUpdateMessage && this.object != null) {
       this.eventDispatcher?.dispatchEvent?.(
         new RoomObjectWidgetRequestEvent(RoomObjectWidgetRequestEvent.STICKIE, this.object),
       );
     }
     this.setColorIndexFromItemData();
   }
-  mouseEvent(e, t) {
-    if (!(e == null || t == null || this.object == null)) {
-      if (e.type === FlashMouseEvent.DOUBLE_CLICK) {
+  mouseEvent(roomSpriteMouseEvent, roomGeometry) {
+    if (!(roomSpriteMouseEvent == null || roomGeometry == null || this.object == null)) {
+      if (roomSpriteMouseEvent.type === FlashMouseEvent.DOUBLE_CLICK) {
         this.useObject();
         return;
       }
-      super.mouseEvent(e, t);
+      super.mouseEvent(roomSpriteMouseEvent, roomGeometry);
     }
   }
   useObject() {
@@ -40,8 +40,8 @@ var FurnitureStickieLogic = class extends FurnitureLogic {
   }
   setColorIndexFromItemData() {
     if (this.object == null) return;
-    let e = this.object.getModel()?.getString(RoomObjectVariableEnum.FURNITURE_DATA) ?? "";
-    let r = ["9CCEFF", "FF9CFF", "9CFF9C", "FFFF33", "FFFFFF", "FF9C9C", "FFCC66", "9CFFFF"].indexOf(e);
+    let string = this.object.getModel()?.getString(RoomObjectVariableEnum.FURNITURE_DATA) ?? "";
+    let r = ["9CCEFF", "FF9CFF", "9CFF9C", "FFFF33", "FFFFFF", "FF9C9C", "FFCC66", "9CFFFF"].indexOf(string);
     if (r < 0) {
       r = 3;
     }

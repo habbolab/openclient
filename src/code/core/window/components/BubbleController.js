@@ -18,50 +18,54 @@ var BubbleController = class extends FrameController {
   get direction() {
     return this._resolvedDirection;
   }
-  set direction(e) {
-    if (e !== this._resolvedDirection) {
-      let t = this.getChildByName(e);
-      if (t === null) throw new Error(`Invalid pointer direction: "${e}"!`);
-      let r = this.getChildByName(this._resolvedDirection);
-      if (r !== null) {
-        r.visible = false;
+  set direction(direction) {
+    if (direction !== this._resolvedDirection) {
+      let childByName = this.getChildByName(direction);
+      if (childByName === null) throw new Error(`Invalid pointer direction: "${direction}"!`);
+      let childByName2 = this.getChildByName(this._resolvedDirection);
+      if (childByName2 !== null) {
+        childByName2.visible = false;
       }
-      t.visible = true;
-      this._direction = e;
+      childByName.visible = true;
+      this._direction = direction;
       this.pointerOffset = this._pointerOffset;
     }
   }
   get pointerOffset() {
     return this._pointerOffset ?? 0;
   }
-  set pointerOffset(e) {
-    let t = this._resolvedDirection;
-    let r = this.getChildByName(t);
-    if (r === null && this._direction == null) {
-      this._direction = t;
-      this._pointerOffset = e ?? 0;
+  set pointerOffset(pointerOffset) {
+    let resolvedDirection = this._resolvedDirection;
+    let childByName = this.getChildByName(resolvedDirection);
+    if (childByName === null && this._direction == null) {
+      this._direction = resolvedDirection;
+      this._pointerOffset = pointerOffset ?? 0;
       return;
     }
-    if (r === null) throw new Error(`Invalid pointer direction: "${t}"!`);
-    if (t === Direction.UP || t === Direction.DOWN) {
-      r.x = this.width / 2 + e;
+    if (childByName === null) throw new Error(`Invalid pointer direction: "${resolvedDirection}"!`);
+    if (resolvedDirection === Direction.UP || resolvedDirection === Direction.DOWN) {
+      childByName.x = this.width / 2 + pointerOffset;
     } else {
-      r.y = this.height / 2 + e;
+      childByName.y = this.height / 2 + pointerOffset;
     }
-    this._pointerOffset = e;
+    this._pointerOffset = pointerOffset;
   }
-  update(e, t) {
-    let r = super.update(e, t);
-    if ((this._pointerOffset ?? 0) !== 0 && e === this && t.type === WindowEvent.WINDOW_EVENT_RESIZED) {
+  update(windowController, windowEvent) {
+    let r = super.update(windowController, windowEvent);
+    if (
+      (this._pointerOffset ?? 0) !== 0 &&
+      windowController === this &&
+      windowEvent.type === WindowEvent.WINDOW_EVENT_RESIZED
+    ) {
       this.pointerOffset = this._pointerOffset;
     }
     return r;
   }
   get properties() {
-    let e = super.properties;
-    e.push(this.createProperty(PropertyKeys.DIRECTION, this._direction));
-    e.push(this.createProperty(PropertyKeys.POINTER_OFFSET, this._pointerOffset));
-    return e;
+    let properties = super.properties;
+    properties.push(this.createProperty(PropertyKeys.DIRECTION, this._direction));
+    properties.push(this.createProperty(PropertyKeys.POINTER_OFFSET, this._pointerOffset));
+    return properties;
   }
   set properties(e) {
     for (let t of e)

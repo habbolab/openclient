@@ -13,21 +13,21 @@ var ExtendedForumData = class ExtendedForumData extends ForumData {
   _reportPermissionError = "";
   _canChangeSettings = false;
   _isStaff = false;
-  static readFromMessage(e) {
-    let t = new ExtendedForumData();
-    ForumData.fillFromMessage(t, e);
-    t._readPermissions = e.readInteger();
-    t._postMessagePermissions = e.readInteger();
-    t._postThreadPermissions = e.readInteger();
-    t._moderatePermissions = e.readInteger();
-    t._readPermissionError = e.readString();
-    t._postMessagePermissionError = e.readString();
-    t._postThreadPermissionError = e.readString();
-    t._moderatePermissionError = e.readString();
-    t._reportPermissionError = e.readString();
-    t._canChangeSettings = e.readBoolean();
-    t._isStaff = e.readBoolean();
-    return t;
+  static readFromMessage(wrapper) {
+    let extendedForumData = new ExtendedForumData();
+    ForumData.fillFromMessage(extendedForumData, wrapper);
+    extendedForumData._readPermissions = wrapper.readInteger();
+    extendedForumData._postMessagePermissions = wrapper.readInteger();
+    extendedForumData._postThreadPermissions = wrapper.readInteger();
+    extendedForumData._moderatePermissions = wrapper.readInteger();
+    extendedForumData._readPermissionError = wrapper.readString();
+    extendedForumData._postMessagePermissionError = wrapper.readString();
+    extendedForumData._postThreadPermissionError = wrapper.readString();
+    extendedForumData._moderatePermissionError = wrapper.readString();
+    extendedForumData._reportPermissionError = wrapper.readString();
+    extendedForumData._canChangeSettings = wrapper.readBoolean();
+    extendedForumData._isStaff = wrapper.readBoolean();
+    return extendedForumData;
   }
   get readPermissions() {
     return this._readPermissions;

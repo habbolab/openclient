@@ -9,9 +9,9 @@ var CallForHelpResultMessageParser = class {
     this._messageText = "";
     return true;
   }
-  parse(e) {
-    this._resultType = e.readInteger();
-    this._messageText = e.readString();
+  parse(wrapper) {
+    this._resultType = wrapper.readInteger();
+    this._messageText = wrapper.readString();
     return true;
   }
   get resultType() {

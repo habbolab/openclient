@@ -1,7 +1,7 @@
 var QuestCompletedEvent = class QuestCompletedEvent extends FlashEvent {
-  constructor(t, r, a = false, s = false) {
+  constructor(t, questData, a = false, s = false) {
     super(t, a, s);
-    this._questData = r;
+    this._questData = questData;
   }
   static {
     __name(this, "QuestCompletedEvent");

@@ -14,9 +14,11 @@ var MaskedHeartFillRenderer = class MaskedHeartFillRenderer extends BarVariableF
     metallic: "variablefx_masked_heart_fill_metallic",
   };
   _prebake;
-  constructor(e) {
-    super(e);
-    this._prebake = VariableFxConfigRendererPrebake.getOrCreate(e.config, () => this.createPrebake());
+  constructor(variableFxRendererContext) {
+    super(variableFxRendererContext);
+    this._prebake = VariableFxConfigRendererPrebake.getOrCreate(variableFxRendererContext.config, () =>
+      this.createPrebake(),
+    );
   }
   get frameWidth() {
     return this._prebake.frameWidth;
@@ -31,11 +33,11 @@ var MaskedHeartFillRenderer = class MaskedHeartFillRenderer extends BarVariableF
     return new BitmapData(e, t, true, 0);
   }
   renderFrame(e) {
-    let t = this.mutableFrame.bitmapData;
-    if (t != null) {
-      t.lock();
+    let bitmapData = this.mutableFrame.bitmapData;
+    if (bitmapData != null) {
+      bitmapData.lock();
       try {
-        new VariableFxBitmapComposer(t).drawLayer(
+        new VariableFxBitmapComposer(bitmapData).drawLayer(
           this._prebake.getOrCreateFrame(this.displayedFillArgb, this.calculateFilledPixelWidth()),
           0,
           0,
@@ -43,7 +45,7 @@ var MaskedHeartFillRenderer = class MaskedHeartFillRenderer extends BarVariableF
           255,
         );
       } finally {
-        t.unlock();
+        bitmapData.unlock();
       }
     }
   }
@@ -55,24 +57,24 @@ var MaskedHeartFillRenderer = class MaskedHeartFillRenderer extends BarVariableF
     );
   }
   resolveAssets(e) {
-    let t = MaskedHeartFillRenderer.MASKED_HEART_ASSET_NAMES;
-    let r = this.getLayer(e ? t.darkeningMetallic : t.darkening);
-    let a = this.getLayer(e ? t.lightingMetallic : t.lighting);
+    let MASKED_HEART_ASSET_NAMES = MaskedHeartFillRenderer.MASKED_HEART_ASSET_NAMES;
+    let layer = this.getLayer(e ? MASKED_HEART_ASSET_NAMES.darkeningMetallic : MASKED_HEART_ASSET_NAMES.darkening);
+    let layer2 = this.getLayer(e ? MASKED_HEART_ASSET_NAMES.lightingMetallic : MASKED_HEART_ASSET_NAMES.lighting);
     return {
-      background: this.getLayer(t.background),
-      bar: this.getLayer(t.bar),
-      endPointer: this.getLayer(t.endPointer),
-      mask: this.getLayer(t.mask),
-      metallic: e ? this.getLayer(t.metallic) : null,
+      background: this.getLayer(MASKED_HEART_ASSET_NAMES.background),
+      bar: this.getLayer(MASKED_HEART_ASSET_NAMES.bar),
+      endPointer: this.getLayer(MASKED_HEART_ASSET_NAMES.endPointer),
+      mask: this.getLayer(MASKED_HEART_ASSET_NAMES.mask),
+      metallic: e ? this.getLayer(MASKED_HEART_ASSET_NAMES.metallic) : null,
       overlays: [
-        { blendMode: BlendMode.MULTIPLY, layer: r },
-        { blendMode: BlendMode.ADD, layer: a },
+        { blendMode: BlendMode.MULTIPLY, layer },
+        { blendMode: BlendMode.ADD, layer: layer2 },
       ],
     };
   }
   getLayer(e) {
-    let t = this.context.assetProvider?.getBitmapData(e);
-    if (t == null) throw new Error("Missing Variable FX masked heart fill layer '" + e + "'.");
-    return t;
+    let bitmapData = this.context.assetProvider?.getBitmapData(e);
+    if (bitmapData == null) throw new Error("Missing Variable FX masked heart fill layer '" + e + "'.");
+    return bitmapData;
   }
 };

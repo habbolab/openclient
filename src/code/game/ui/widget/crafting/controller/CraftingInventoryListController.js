@@ -3,8 +3,8 @@ var CraftingInventoryListController = class extends CraftingGridControllerBase {
     __name(this, "CraftingInventoryListController");
   }
   _items = [];
-  constructor(e) {
-    super(e);
+  constructor(craftingWidget) {
+    super(craftingWidget);
   }
   dispose() {
     this.clearItems();
@@ -17,13 +17,13 @@ var CraftingInventoryListController = class extends CraftingGridControllerBase {
   }
   populateInventoryItems(e) {
     if (this.container == null) return;
-    let t = this.getItemTemplate();
-    if (!(t == null || this._widget == null)) {
+    let itemTemplate = this.getItemTemplate();
+    if (!(itemTemplate == null || this._widget == null)) {
       this.container.removeGridItems();
       for (let r of e) {
-        let a = new CraftingInventoryItemRenderer(r, t.clone(), this._widget);
-        this.container.addGridItem(a.window);
-        this._items.push(a);
+        let craftingInventoryItemRenderer = new CraftingInventoryItemRenderer(r, itemTemplate.clone(), this._widget);
+        this.container.addGridItem(craftingInventoryItemRenderer.window);
+        this._items.push(craftingInventoryItemRenderer);
       }
     }
   }

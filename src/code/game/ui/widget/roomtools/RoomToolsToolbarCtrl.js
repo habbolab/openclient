@@ -19,15 +19,18 @@ var RoomToolsToolbarCtrl = class RoomToolsToolbarCtrl extends RoomToolsCtrlBase 
   _lastCanZoomIn = false;
   _lastCanZoomOut = false;
   _r39afaf846fce13 = __name(() => this._r822a618a8de08b(this._lastZoomText), "_r39afaf846fce13");
-  constructor(e, t, r) {
-    super(e, t, r);
-    let a = r.getAssetByName("room_tools_toolbar_xml")?.content;
-    this._window = a != null ? t.buildFromXML(a) : null;
+  constructor(roomToolsWidget, windowManagerComponent, assetLibraryCollection) {
+    super(roomToolsWidget, windowManagerComponent, assetLibraryCollection);
+    let content = assetLibraryCollection.getAssetByName("room_tools_toolbar_xml")?.content;
+    this._window = content != null ? windowManagerComponent.buildFromXML(content) : null;
     if (this._window != null) {
       this._window.procedure = this.onWindowEvent;
       this._window.addEventListener(WindowMouseEvent.OVER, this.onWindowEvent);
       this._window.addEventListener(WindowMouseEvent.OUT, this.onWindowEvent);
-      e.localizations?.events?.addEventListener?.(HabboLocalizationEventType.LANGUAGE_CHANGED, this._r39afaf846fce13);
+      roomToolsWidget.localizations?.events?.addEventListener?.(
+        HabboLocalizationEventType.LANGUAGE_CHANGED,
+        this._r39afaf846fce13,
+      );
       this._expandedBranchOffset = this.getCollapsedExpandedOffsetX();
       this.updateVisuals();
       this.ensureUpdateRegistration();
@@ -52,24 +55,24 @@ var RoomToolsToolbarCtrl = class RoomToolsToolbarCtrl extends RoomToolsCtrlBase 
   }
   updateRoomHistoryButtons() {
     if (this._window == null || this._widget == null) return;
-    let e = this._widget.roomHistory;
-    if (e.canGoForward_()) {
+    let roomHistory = this._widget.roomHistory;
+    if (roomHistory.canGoForward_()) {
       this._window.findChildByName("button_history_forward")?.enable();
     } else {
       this._window.findChildByName("button_history_forward")?.disable();
     }
-    if (e.canGoBack_()) {
+    if (roomHistory.canGoBack_()) {
       this._window.findChildByName("button_history_back")?.enable();
     } else {
       this._window.findChildByName("button_history_back")?.disable();
     }
-    if (e.length <= 1) {
+    if (roomHistory.length <= 1) {
       this._window.findChildByName("button_history")?.disable();
     } else {
       this._window.findChildByName("button_history")?.enable();
     }
     if (this._roomToolsHistory != null) {
-      this._roomToolsHistory.populate(e.getHistoryView());
+      this._roomToolsHistory.populate(roomHistory.getHistoryView());
       this.updatePosition();
     }
   }
@@ -113,30 +116,30 @@ var RoomToolsToolbarCtrl = class RoomToolsToolbarCtrl extends RoomToolsCtrlBase 
   }
   updatePosition() {
     if (this._window == null) return;
-    let e = this._window.findChildByName("itemlist_buttons");
-    let t = this._window.findChildByName("window_bg");
-    let r = this._window.findChildByName("side_bar_collapse");
+    let childByName = this._window.findChildByName("itemlist_buttons");
+    let childByName2 = this._window.findChildByName("window_bg");
+    let childByName3 = this._window.findChildByName("side_bar_collapse");
     let a = this._window.findChildByName("side_bar_expand");
     let s = this._window.findChildByName("button_collapse");
     let o = this._window.findChildByName("button_expand");
     let d = this._window.findChildByName("arrow_collapse");
     let c = this._window.findChildByName("arrow_expand");
-    if (e != null && t != null && r != null && a != null) {
+    if (childByName != null && childByName2 != null && childByName3 != null && a != null) {
       let f = 0;
-      for (let l = 0; l < e.numListItems; l++) {
-        let b = e.getListItemAt(l);
+      for (let i = 0; i < childByName.numListItems; i++) {
+        let b = childByName.getListItemAt(i);
         if (b?.visible) {
           f += b.height;
         }
       }
-      r.height = f;
-      r.x = 0;
+      childByName3.height = f;
+      childByName3.x = 0;
       a.height = f;
       a.x = 0;
       a.y = 0;
       this._window.height = f;
-      e.height = f;
-      t.height = f;
+      childByName.height = f;
+      childByName2.height = f;
       if (s != null) {
         s.height = f;
       }
@@ -162,9 +165,9 @@ var RoomToolsToolbarCtrl = class RoomToolsToolbarCtrl extends RoomToolsCtrlBase 
     }
     this.updateRoomMouseBlockRect();
   }
-  setCollapsed(e) {
-    if (!(this._isCollapsed === e || this._window == null)) {
-      this._isCollapsed = e;
+  setCollapsed(isCollapsed) {
+    if (!(this._isCollapsed === isCollapsed || this._window == null)) {
+      this._isCollapsed = isCollapsed;
       this.beginAnimation(this._isCollapsed ? this.getCollapsedExpandedOffsetX() : 0);
     }
   }
@@ -188,21 +191,21 @@ var RoomToolsToolbarCtrl = class RoomToolsToolbarCtrl extends RoomToolsCtrlBase 
   get right() {
     if (this._window == null || !this._window.visible) return 0;
     if (this._isCollapsed && !this._isAnimating) {
-      let s = this._window.findChildByName("side_bar_expand");
-      return s != null ? s.width + RoomToolsCtrlBase.TOOLBAR_X : 0;
+      let childByName = this._window.findChildByName("side_bar_expand");
+      return childByName != null ? childByName.width + RoomToolsCtrlBase.TOOLBAR_X : 0;
     }
     let e = 0;
-    let t = this._window.findChildByName("window_bg");
-    let r = this._window.findChildByName("side_bar_expand");
-    let a = this._window.findChildByName("side_bar_collapse");
-    if (t != null && t.visible) {
-      e = Math.max(e, Math.round(t.x + t.width));
+    let childByName = this._window.findChildByName("window_bg");
+    let childByName2 = this._window.findChildByName("side_bar_expand");
+    let childByName3 = this._window.findChildByName("side_bar_collapse");
+    if (childByName != null && childByName.visible) {
+      e = Math.max(e, Math.round(childByName.x + childByName.width));
     }
-    if (r != null && r.visible) {
-      e = Math.max(e, Math.round(r.x + r.width));
+    if (childByName2 != null && childByName2.visible) {
+      e = Math.max(e, Math.round(childByName2.x + childByName2.width));
     }
-    if (a != null && a.visible) {
-      e = Math.max(e, Math.round(a.x + a.width));
+    if (childByName3 != null && childByName3.visible) {
+      e = Math.max(e, Math.round(childByName3.x + childByName3.width));
     }
     return e + RoomToolsCtrlBase.TOOLBAR_X;
   }
@@ -226,9 +229,9 @@ var RoomToolsToolbarCtrl = class RoomToolsToolbarCtrl extends RoomToolsCtrlBase 
       this.updateZoomControls();
     }
   }
-  beginAnimation(e) {
+  beginAnimation(animationTargetOffset) {
     this._animationStartOffset = this._expandedBranchOffset;
-    this._animationTargetOffset = e;
+    this._animationTargetOffset = animationTargetOffset;
     this._animationElapsedMs = 0;
     this._isAnimating = this._animationStartOffset !== this._animationTargetOffset;
     this.updateVisuals();
@@ -236,22 +239,22 @@ var RoomToolsToolbarCtrl = class RoomToolsToolbarCtrl extends RoomToolsCtrlBase 
       this.ensureUpdateRegistration();
       if (!this._isRegisteredForUpdates) {
         this._isAnimating = false;
-        this.applyExpandedBranchOffset(e);
+        this.applyExpandedBranchOffset(animationTargetOffset);
         this.updateVisuals();
       }
     }
   }
   ensureUpdateRegistration() {
-    let e = this.getUpdateComponent();
-    if (!this._isRegisteredForUpdates && e != null) {
-      e.registerUpdateReceiver(this, 1);
+    let updateComponent = this.getUpdateComponent();
+    if (!this._isRegisteredForUpdates && updateComponent != null) {
+      updateComponent.registerUpdateReceiver(this, 1);
       this._isRegisteredForUpdates = true;
     }
   }
   removeUpdateRegistration() {
-    let e = this.getUpdateComponent();
-    if (this._isRegisteredForUpdates && e != null) {
-      e.removeUpdateReceiver(this);
+    let updateComponent = this.getUpdateComponent();
+    if (this._isRegisteredForUpdates && updateComponent != null) {
+      updateComponent.removeUpdateReceiver(this);
     }
     this._isRegisteredForUpdates = false;
   }
@@ -259,61 +262,63 @@ var RoomToolsToolbarCtrl = class RoomToolsToolbarCtrl extends RoomToolsCtrlBase 
     if (this._window == null || this._widget == null) return;
     let e = this._widget.canZoomRoom(1);
     let t = this._widget.canZoomRoom(-1);
-    let r = this._widget.getCurrentRoomZoomText();
+    let currentRoomZoomText = this._widget.getCurrentRoomZoomText();
     if (
       this._zoomControlsUpdated &&
-      r === this._lastZoomText &&
+      currentRoomZoomText === this._lastZoomText &&
       e === this._lastCanZoomIn &&
       t === this._lastCanZoomOut
     )
       return;
-    this._r822a618a8de08b(r);
-    let a = this._window.findChildByName("zoom_in_btn");
-    if (a != null) {
+    this._r822a618a8de08b(currentRoomZoomText);
+    let childByName = this._window.findChildByName("zoom_in_btn");
+    if (childByName != null) {
       if (e) {
-        a.enable();
+        childByName.enable();
       } else {
-        a.disable();
+        childByName.disable();
       }
     }
-    let s = this._window.findChildByName("zoom_out_btn");
-    if (s != null) {
+    let childByName2 = this._window.findChildByName("zoom_out_btn");
+    if (childByName2 != null) {
       if (t) {
-        s.enable();
+        childByName2.enable();
       } else {
-        s.disable();
+        childByName2.disable();
       }
     }
     this._zoomControlsUpdated = true;
-    this._lastZoomText = r;
+    this._lastZoomText = currentRoomZoomText;
     this._lastCanZoomIn = e;
     this._lastCanZoomOut = t;
   }
   _r822a618a8de08b(e) {
-    let t = this._window?.findChildByName("zoom_text");
-    if (t == null) return;
-    let r = RoomToolsToolbarCtrl._re78453acfdd60e;
-    let a = this._widget?.localizations;
-    let s = a?._r3d86b014dec240(r, "");
-    if (a != null && s && s !== r) {
-      a.registerParameter(r, "zoom_level", e);
+    let childByName = this._window?.findChildByName("zoom_text");
+    if (childByName == null) return;
+    let re78453acfdd60e = RoomToolsToolbarCtrl._re78453acfdd60e;
+    let localizations = this._widget?.localizations;
+    let s = localizations?._r3d86b014dec240(re78453acfdd60e, "");
+    if (localizations != null && s && s !== re78453acfdd60e) {
+      localizations.registerParameter(re78453acfdd60e, "zoom_level", e);
     } else {
-      t.localization = e;
+      childByName.localization = e;
     }
   }
-  applyExpandedBranchOffset(e) {
+  applyExpandedBranchOffset(expandedBranchOffset) {
     if (this._window == null) return;
-    let t = this._window.findChildByName("window_bg");
-    if (t != null) {
-      this._expandedBranchOffset = e;
-      t.x = RoomToolsToolbarCtrl.TOOLBAR_EXPAND_TARGET_X + e;
+    let childByName = this._window.findChildByName("window_bg");
+    if (childByName != null) {
+      this._expandedBranchOffset = expandedBranchOffset;
+      childByName.x = RoomToolsToolbarCtrl.TOOLBAR_EXPAND_TARGET_X + expandedBranchOffset;
     }
   }
   getCollapsedExpandedOffsetX() {
     if (this._window == null) return 0;
-    let e = this._window.findChildByName("window_bg");
-    let t = this._window.findChildByName("side_bar_expand");
-    return e == null || t == null ? 0 : t.width - e.width - RoomToolsToolbarCtrl.TOOLBAR_EXPAND_TARGET_X;
+    let childByName = this._window.findChildByName("window_bg");
+    let childByName2 = this._window.findChildByName("side_bar_expand");
+    return childByName == null || childByName2 == null
+      ? 0
+      : childByName2.width - childByName.width - RoomToolsToolbarCtrl.TOOLBAR_EXPAND_TARGET_X;
   }
   getUpdateComponent() {
     return this.handler?.containerRef?.roomEngine ?? null;
@@ -373,23 +378,23 @@ var RoomToolsToolbarCtrl = class RoomToolsToolbarCtrl extends RoomToolsCtrlBase 
           this.showShareRoomLink();
           break;
         case "button_camera": {
-          let r = new HabboToolbarEvent(HabboToolbarEvent.CAMERA_TOGGLE);
-          r.iconName = HabboToolbarEvent.CAMERA_LAUNCH_ORIGIN_ROOM_TOOL;
-          this.handler?.containerRef?.toolbar?.events.dispatchEvent?.(r);
+          let habboToolbarEvent = new HabboToolbarEvent(HabboToolbarEvent.CAMERA_TOGGLE);
+          habboToolbarEvent.iconName = HabboToolbarEvent.CAMERA_LAUNCH_ORIGIN_ROOM_TOOL;
+          this.handler?.containerRef?.toolbar?.events.dispatchEvent?.(habboToolbarEvent);
           break;
         }
       }
   }, "onWindowEvent");
   showShareRoomLink() {
-    let e = this.getEmbedData();
+    let embedData = this.getEmbedData();
     let t = this._widget?.windowManager?.getWindowByName("share_room_link");
     if (t != null) {
       t.dispose();
       return;
     }
-    let r = this._assets?.getAssetByName("share_room_xml")?.content;
-    if (r != null) {
-      t = this._widget?.windowManager?.buildFromXML(r);
+    let content = this._assets?.getAssetByName("share_room_xml")?.content;
+    if (content != null) {
+      t = this._widget?.windowManager?.buildFromXML(content);
     }
     if (t != null) {
       this.handler?.containerRef?.habboTracking?.trackEventLog("RoomLink", "click", "client.room_link.clicked");
@@ -401,63 +406,66 @@ var RoomToolsToolbarCtrl = class RoomToolsToolbarCtrl extends RoomToolsCtrlBase 
         "embed_src_direct_txt",
         "${url.prefix}/room/%roomId%",
       );
-      let a = t.findChildByName("thumbnail_image");
-      if (a != null) {
-        a.assetUri = this.getRoomThumbnailUrl() ?? "";
+      let childByName = t.findChildByName("thumbnail_image");
+      if (childByName != null) {
+        childByName.assetUri = this.getRoomThumbnailUrl() ?? "";
       }
     }
     try {
-      System.setClipboard(e);
+      System.setClipboard(embedData);
     } catch {}
   }
   getEmbedData(e = "navigator.embed.src", t = "") {
     let r = "";
     let a = "";
-    let s = this._widget?.handler.navigator?.enteredGuestRoomData ?? null;
-    if (s != null) {
+    let enteredGuestRoomData = this._widget?.handler.navigator?.enteredGuestRoomData ?? null;
+    if (enteredGuestRoomData != null) {
       r = "private";
-      a = String(s.flatId);
+      a = String(enteredGuestRoomData.flatId);
     }
-    let o = this._widget?.handler.containerRef?.config ?? null;
-    let d = o?.getProperty("user.hash") ?? "";
+    let config = this._widget?.handler.containerRef?.config ?? null;
+    let property = config?.getProperty("user.hash") ?? "";
     if (this._widget?.localizations?.hasLocalization(e)) {
       this._widget.localizations.registerParameter(e, "roomType", r);
-      this._widget.localizations.registerParameter(e, "embedCode", d);
+      this._widget.localizations.registerParameter(e, "embedCode", property);
       this._widget.localizations.registerParameter(e, "roomId", a);
     } else if (t !== "") {
-      t = t.replace("${url.prefix}", o?.getProperty("url.prefix") ?? "");
+      t = t.replace("${url.prefix}", config?.getProperty("url.prefix") ?? "");
       t = t.replace("%roomId%", a);
       return t;
     }
     return this._widget?.localizations?.getLocalization(e, t) ?? t;
   }
   getRoomThumbnailUrl() {
-    let e = this._widget?.handler.navigator?.enteredGuestRoomData ?? null;
-    if (e == null) return null;
-    let t = this._widget?.handler.containerRef?.config ?? null;
-    return e.officialRoomPicRef != null
-      ? t?.getBoolean("new.navigator.official.room.thumbnails.in.amazon") === true
-        ? `${t.getProperty("navigator.thumbnail.url_base")}${e.flatId}.png`
-        : `${t?.getProperty("image.library.url") ?? ""}${e.officialRoomPicRef}`
-      : `${t?.getProperty("navigator.thumbnail.url_base") ?? ""}${e.flatId}.png`;
+    let enteredGuestRoomData = this._widget?.handler.navigator?.enteredGuestRoomData ?? null;
+    if (enteredGuestRoomData == null) return null;
+    let config = this._widget?.handler.containerRef?.config ?? null;
+    return enteredGuestRoomData.officialRoomPicRef != null
+      ? config?.getBoolean("new.navigator.official.room.thumbnails.in.amazon") === true
+        ? `${config.getProperty("navigator.thumbnail.url_base")}${enteredGuestRoomData.flatId}.png`
+        : `${config?.getProperty("image.library.url") ?? ""}${enteredGuestRoomData.officialRoomPicRef}`
+      : `${config?.getProperty("navigator.thumbnail.url_base") ?? ""}${enteredGuestRoomData.flatId}.png`;
   }
   updateRoomMouseBlockRect() {
     if (this._window == null || !this._window.visible || this.handler?.containerRef?.roomEngine == null) {
       this.removeRoomMouseBlockRect();
       return;
     }
-    let e = this._window.findChildByName("window_bg");
-    if (e == null || !e.visible || e.width <= 0 || e.height <= 0) {
+    let childByName = this._window.findChildByName("window_bg");
+    if (childByName == null || !childByName.visible || childByName.width <= 0 || childByName.height <= 0) {
       this.removeRoomMouseBlockRect();
       return;
     }
-    let t = new FlashRectangle();
-    e.getGlobalRectangle(t);
-    if (t.isEmpty()) {
+    let flashRectangle = new FlashRectangle();
+    childByName.getGlobalRectangle(flashRectangle);
+    if (flashRectangle.isEmpty()) {
       this.removeRoomMouseBlockRect();
       return;
     }
-    this.handler.containerRef.roomEngine.setMouseEventsDisabledRect(RoomToolsToolbarCtrl.ROOM_MOUSE_BLOCK_HANDLE_ID, t);
+    this.handler.containerRef.roomEngine.setMouseEventsDisabledRect(
+      RoomToolsToolbarCtrl.ROOM_MOUSE_BLOCK_HANDLE_ID,
+      flashRectangle,
+    );
   }
   removeRoomMouseBlockRect() {
     this.handler?.containerRef?.roomEngine?.removeMouseEventsDisabledRect(

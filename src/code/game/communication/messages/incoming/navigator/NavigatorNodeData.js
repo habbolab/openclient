@@ -4,9 +4,9 @@ var NavigatorNodeData = class {
   }
   _nodeId;
   _nodeName;
-  constructor(e, t) {
-    this._nodeId = e;
-    this._nodeName = t;
+  constructor(nodeId, nodeName) {
+    this._nodeId = nodeId;
+    this._nodeName = nodeName;
   }
   get nodeId() {
     return this._nodeId;

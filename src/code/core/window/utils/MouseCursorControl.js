@@ -9,8 +9,8 @@ var MouseCursorControl = class MouseCursorControl {
   static _onImageLoaded = true;
   static _cursorDisplayObject = null;
   static _customCursors = new Map();
-  constructor(e) {
-    MouseCursorControl._displayStage = e.stage;
+  constructor(displayObject) {
+    MouseCursorControl._displayStage = displayObject.stage;
   }
   static dispose() {
     if (!this._disposed) {
@@ -30,17 +30,17 @@ var MouseCursorControl = class MouseCursorControl {
   static get type() {
     return this._type;
   }
-  static set type(e) {
-    if (this._type !== e) {
-      this._type = e;
+  static set type(type) {
+    if (this._type !== type) {
+      this._type = type;
       this._onImageLoaded = true;
     }
   }
   static get visible() {
     return this._visible;
   }
-  static set visible(e) {
-    this._visible = e;
+  static set visible(visible) {
+    this._visible = visible;
     if (this._visible) {
       if (this._cursorDisplayObject != null) {
         this._cursorDisplayObject.visible = true;
@@ -108,8 +108,8 @@ var MouseCursorControl = class MouseCursorControl {
       }
     this._onImageLoaded = false;
   }
-  static defineCustomCursorType(e, t) {
-    this._customCursors.set(e, t);
+  static defineCustomCursorType(e, displayObject) {
+    this._customCursors.set(e, displayObject);
   }
   static onStageMouseMove = __name((...e) => {
     let t = e[0];

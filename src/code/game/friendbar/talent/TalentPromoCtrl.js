@@ -9,8 +9,8 @@ var TalentPromoCtrl = class TalentPromoCtrl {
   _level = 0;
   _maxLevel = 0;
   _originalHeight = 0;
-  constructor(e) {
-    this._manager = e;
+  constructor(manager) {
+    this._manager = manager;
   }
   get disposed() {
     return this._manager == null;
@@ -47,21 +47,21 @@ var TalentPromoCtrl = class TalentPromoCtrl {
       this._manager?.toolbar?.extensionView?.detachExtension(ToolbarDisplayExtensionIds.TALENT_PROMO_EXTENSION_ID);
     }
   }
-  onUserObject(e) {
+  onUserObject(userObjectEvent) {
     if (this.promotedTalentTrack !== "") {
       this._manager?.send(new GetTalentTrackLevelMessageComposer(this.promotedTalentTrack));
     }
   }
-  onTalentTrackLevel(e) {
-    let t = ClassUtils.getParserAs(e, TalentTrackLevelMessageParser);
+  onTalentTrackLevel(talentTrackLevelMessageEvent) {
+    let t = ClassUtils.getParserAs(talentTrackLevelMessageEvent, TalentTrackLevelMessageParser);
     if (t != null && t.talentTrackName === this.promotedTalentTrack) {
       this._maxLevel = t.maxLevel;
       this._level = t.level;
       this.refresh();
     }
   }
-  onTalentLevelUp(e) {
-    let t = ClassUtils.getParserAs(e, TalentLevelUpMessageParser);
+  onTalentLevelUp(talentLevelUpMessageEvent) {
+    let t = ClassUtils.getParserAs(talentLevelUpMessageEvent, TalentLevelUpMessageParser);
     if (t != null && t.talentTrackName === this.promotedTalentTrack) {
       this._level = t.level;
       this.refresh();
@@ -87,9 +87,9 @@ var TalentPromoCtrl = class TalentPromoCtrl {
     }
   }
   setText(e) {
-    let t = this._window?.findChildByName(e + "_txt");
-    if (t != null) {
-      t.caption = "${talentpromo." + this.promotedTalentTrack + "." + e + "}";
+    let childByName = this._window?.findChildByName(e + "_txt");
+    if (childByName != null) {
+      childByName.caption = "${talentpromo." + this.promotedTalentTrack + "." + e + "}";
     }
   }
   prepareWindow() {
@@ -109,8 +109,8 @@ var TalentPromoCtrl = class TalentPromoCtrl {
       }
     }
   }
-  onCheckProgress(e) {
-    if (e.type === WindowMouseEvent.CLICK && this.enabled) {
+  onCheckProgress(event) {
+    if (event.type === WindowMouseEvent.CLICK && this.enabled) {
       this._manager?.tracking?.trackTalentTrackOpen(this.promotedTalentTrack, "talentpromo");
       this._manager?.send(new GetTalentTrackMessageComposer(this.promotedTalentTrack));
     }
@@ -127,16 +127,16 @@ var TalentPromoCtrl = class TalentPromoCtrl {
   get maxLevelReached() {
     return this._level >= this._maxLevel;
   }
-  onContainerMouseOver(e) {
-    let t = this._window?.findChildByTag("BGCOLOR");
-    if (t != null) {
-      t.color = TalentPromoCtrl.BG_COLOR_LIGHT;
+  onContainerMouseOver(windowMouseEvent) {
+    let childByTag = this._window?.findChildByTag("BGCOLOR");
+    if (childByTag != null) {
+      childByTag.color = TalentPromoCtrl.BG_COLOR_LIGHT;
     }
   }
-  onContainerMouseOut(e) {
-    let t = this._window?.findChildByTag("BGCOLOR");
-    if (t != null) {
-      t.color = TalentPromoCtrl.BG_COLOR_DARK;
+  onContainerMouseOut(windowMouseEvent) {
+    let childByTag = this._window?.findChildByTag("BGCOLOR");
+    if (childByTag != null) {
+      childByTag.color = TalentPromoCtrl.BG_COLOR_DARK;
     }
   }
 };

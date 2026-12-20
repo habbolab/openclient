@@ -1,7 +1,7 @@
 var RoomObjectSelectedMessage = class extends RoomObjectUpdateStateMessage {
-  constructor(t) {
+  constructor(selected) {
     super();
-    this._selected = t;
+    this._selected = selected;
   }
   static {
     __name(this, "RoomObjectSelectedMessage");

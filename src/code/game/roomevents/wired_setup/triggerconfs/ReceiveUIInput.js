@@ -28,8 +28,8 @@ var ReceiveUIInput = class extends DefaultTriggerConf {
     this._displayNameInputs = e._r2055b99fa9908c();
     r.addElements(e.createSection("${wired.ui.input.title}", this._displayNameInputs));
   }
-  onEditStart(e) {
-    this._displayNameInputs.initialize(e);
+  onEditStart(event) {
+    this._displayNameInputs.initialize(event);
   }
   onEditEnd() {
     this._displayNameInputs.close();

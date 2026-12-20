@@ -15,26 +15,26 @@ var RewardTrackData = class {
   _premiumComplete;
   _tasks;
   _prizes;
-  constructor(e) {
-    this._id = e.readString();
-    this._theme = e.readString();
-    this._points = e.readInteger();
-    this._hasPremiumConfig = e.readBoolean();
+  constructor(wrapper) {
+    this._id = wrapper.readString();
+    this._theme = wrapper.readString();
+    this._points = wrapper.readInteger();
+    this._hasPremiumConfig = wrapper.readBoolean();
     if (this._hasPremiumConfig) {
-      this._taskPointsBoost = e.readDouble();
-      this._instantPoints = e.readInteger();
-      this._costDiamonds = e.readInteger();
-      this._costCredits = e.readInteger();
+      this._taskPointsBoost = wrapper.readDouble();
+      this._instantPoints = wrapper.readInteger();
+      this._costDiamonds = wrapper.readInteger();
+      this._costCredits = wrapper.readInteger();
     }
-    this._premium = e.readBoolean();
-    this._complete = e.readBoolean();
-    this._premiumComplete = e.readBoolean();
+    this._premium = wrapper.readBoolean();
+    this._complete = wrapper.readBoolean();
+    this._premiumComplete = wrapper.readBoolean();
     this._tasks = [];
-    let t = e.readInteger();
-    for (let a = 0; a < t; a++) this._tasks.push(new RewardTrackTaskData(e));
+    let count = wrapper.readInteger();
+    for (let i = 0; i < count; i++) this._tasks.push(new RewardTrackTaskData(wrapper));
     this._prizes = [];
-    let r = e.readInteger();
-    for (let a = 0; a < r; a++) this._prizes.push(new RewardTrackPrizeData(e));
+    let count2 = wrapper.readInteger();
+    for (let i = 0; i < count2; i++) this._prizes.push(new RewardTrackPrizeData(wrapper));
   }
   get id() {
     return this._id;

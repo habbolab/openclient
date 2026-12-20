@@ -16,8 +16,8 @@ var GuildMembersWindowCtrl = class GuildMembersWindowCtrl {
   _rec63ce17b57835 = [0, 1];
   _r51b633e6d181bf = false;
   _lastPageRequestTime = 0;
-  constructor(e) {
-    this._manager = e;
+  constructor(manager) {
+    this._manager = manager;
     this._searchTimer?.addEventListener(TimerEvent.TIMER, this.onSearchTimer);
     this._loadingIcon = new LoadingIcon();
   }
@@ -41,29 +41,29 @@ var GuildMembersWindowCtrl = class GuildMembersWindowCtrl {
   get disposed() {
     return this._manager == null;
   }
-  onGuildMembers(e) {
+  onGuildMembers(messageEvent) {
     let t = this._r51b633e6d181bf ? this._data?.groupId : 0;
-    let r = this._data?.userNameFilter ?? "";
+    let userNameFilter = this._data?.userNameFilter ?? "";
     this._r51b633e6d181bf = false;
-    this._data = e.data;
+    this._data = messageEvent.data;
     this.show();
     this.populateSearchTypes();
     this.populateUserNameFilter();
-    if (t === this._data.groupId && this._data.searchType === 4 && r === this._data.userNameFilter) {
+    if (t === this._data.groupId && this._data.searchType === 4 && userNameFilter === this._data.userNameFilter) {
       this._r115f6ac955067f();
     }
   }
   _rd7154aa8614d1f(e, t) {
-    let r = this._data;
+    let data = this._data;
     if (!(
       !this._window?.visible ||
-      !r ||
-      r.groupId !== e ||
-      r.searchType !== 4 ||
-      (r._rde1a57a0731286(t) &&
+      !data ||
+      data.groupId !== e ||
+      data.searchType !== 4 ||
+      (data._rde1a57a0731286(t) &&
         (this._r6e0a5f3c6c56c1(),
         this._r5423746e370a98(),
-        r.pageIndex < r.totalPages && (r.pageIndex + 1) * r.pageSize > r.totalEntries))
+        data.pageIndex < data.totalPages && (data.pageIndex + 1) * data.pageSize > data.totalEntries))
     )) {
       this._r115f6ac955067f();
     }
@@ -84,54 +84,54 @@ var GuildMembersWindowCtrl = class GuildMembersWindowCtrl {
   }
   _r09ea3d71a1ee68(e, t) {
     if (!this._window || this._data?.searchType !== 4) return;
-    let r = this._data.entries.findIndex((o) => o._reaf86645649809 === e);
-    let a = this._window.findChildByName("members_cont");
-    let s = r >= 0 ? a.getChildAt(r)?.findChildByName("remove_region") : null;
+    let index = this._data.entries.findIndex((o) => o._reaf86645649809 === e);
+    let childByName = this._window.findChildByName("members_cont");
+    let s = index >= 0 ? childByName.getChildAt(index)?.findChildByName("remove_region") : null;
     if (s) {
       WindowUtils.disableSection(s, t);
     }
   }
-  onGuildMembershipUpdated(e) {
-    if (this._data != null && this._data.searchType !== 4 && this._data.groupId === e.guildId) {
-      this._data.update(e.data);
+  onGuildMembershipUpdated(messageEvent) {
+    if (this._data != null && this._data.searchType !== 4 && this._data.groupId === messageEvent.guildId) {
+      this._data.update(messageEvent.data);
       this.reload();
     }
   }
-  onGuildMemberMgmtFailed(e) {
-    let t = `group.membermgmt.fail.${e.reason}`;
-    let r = this._manager?.localization.getLocalization(t, t) ?? t;
-    this._manager?.windowManager.alert("${group.membermgmt.fail.title}", r, 0, null);
-    if (this._data != null && this._data.groupId === e.guildId && this._window?.visible) {
+  onGuildMemberMgmtFailed(messageEvent) {
+    let t = `group.membermgmt.fail.${messageEvent.reason}`;
+    let localization = this._manager?.localization.getLocalization(t, t) ?? t;
+    this._manager?.windowManager.alert("${group.membermgmt.fail.title}", localization, 0, null);
+    if (this._data != null && this._data.groupId === messageEvent.guildId && this._window?.visible) {
       this.doSearch(this._data.pageIndex);
     }
   }
-  onGuildMembershipRejected(e) {
-    let t = e.getParser().guildId;
-    if (this._window?.visible && this._data != null && this._data.searchType !== 4 && this._data.groupId === t) {
+  onGuildMembershipRejected(messageEvent) {
+    let guildId = messageEvent.getParser().guildId;
+    if (this._window?.visible && this._data != null && this._data.searchType !== 4 && this._data.groupId === guildId) {
       this.doSearch(this._data.pageIndex);
     }
   }
-  onMembershipRequested(e) {
-    let t = e.getParser();
+  onMembershipRequested(messageEvent) {
+    let parser = messageEvent.getParser();
     if (
       this._window?.visible &&
       this._data != null &&
       this._data.searchType !== 4 &&
-      this._data.groupId === t.groupId
+      this._data.groupId === parser.groupId
     ) {
       this.doSearch(this._data.pageIndex);
     }
   }
-  onMembersClick(e, t) {
+  onMembersClick(groupId, t) {
     if (this._manager?.getBoolean("groupMembers.enabled")) {
-      if (this._window != null && this._window.visible && this._groupId === e) {
+      if (this._window != null && this._window.visible && this._groupId === groupId) {
         this.close();
         return;
       }
       this._searchInfoText?.goBackToInitialState();
-      this._groupId = e;
+      this._groupId = groupId;
       this._pendingPageIndex = 0;
-      this._manager.send(new GetGuildMembersMessageComposer(e, 0, "", t));
+      this._manager.send(new GetGuildMembersMessageComposer(groupId, 0, "", t));
     }
   }
   show() {
@@ -154,9 +154,9 @@ var GuildMembersWindowCtrl = class GuildMembersWindowCtrl {
     return this._data;
   }
   setSearchingIcon(e) {
-    let t = this._window?.findChildByName("searching_icon");
-    if (t != null) {
-      this._loadingIcon?.setVisible(t, e);
+    let childByName = this._window?.findChildByName("searching_icon");
+    if (childByName != null) {
+      this._loadingIcon?.setVisible(childByName, e);
     }
   }
   refresh() {
@@ -168,10 +168,10 @@ var GuildMembersWindowCtrl = class GuildMembersWindowCtrl {
       this._data.groupName,
     );
     this._r6e0a5f3c6c56c1();
-    let e = this._window.findChildByName("group_logo")?.widget;
-    if (e != null) {
-      e.badgeId = this._data.badgeCode;
-      e.groupId = this._data.groupId;
+    let widget = this._window.findChildByName("group_logo")?.widget;
+    if (widget != null) {
+      widget.badgeId = this._data.badgeCode;
+      widget.groupId = this._data.groupId;
     }
     this._currentPage = this._data.pageIndex;
     if (this._data.pageIndex === this._pendingPageIndex) {
@@ -181,8 +181,9 @@ var GuildMembersWindowCtrl = class GuildMembersWindowCtrl {
   }
   _r6e0a5f3c6c56c1() {
     if (!this._window || !this._data) return;
-    let e = this._window.findChildByName("members_cont");
-    if (e != null) for (let t = 0; t < this._data.pageSize; t++) this.refreshEntry(e, t, this._data.entries[t] ?? null);
+    let childByName = this._window.findChildByName("members_cont");
+    if (childByName != null)
+      for (let i = 0; i < this._data.pageSize; i++) this.refreshEntry(childByName, i, this._data.entries[i] ?? null);
   }
   _r5423746e370a98() {
     if (!this._data || !this._manager || !this._window) return;
@@ -207,9 +208,12 @@ var GuildMembersWindowCtrl = class GuildMembersWindowCtrl {
     this._window.findChildByTag("close").procedure = this.onClose;
     this._window.findChildByName("previous_page_button").procedure = this.onPreviousPage;
     this._window.findChildByName("next_page_button").procedure = this.onNextPage;
-    let e = this._window.findChildByName("filter_members_input");
-    if (e != null) {
-      this._searchInfoText = new InfoText(e, this._manager.localization.getLocalization("group.members.searchinfo"));
+    let childByName = this._window.findChildByName("filter_members_input");
+    if (childByName != null) {
+      this._searchInfoText = new InfoText(
+        childByName,
+        this._manager.localization.getLocalization("group.members.searchinfo"),
+      );
     }
     if (this.pageNumberInput != null) {
       this.pageNumberInput.restrict = "0-9";
@@ -218,88 +222,92 @@ var GuildMembersWindowCtrl = class GuildMembersWindowCtrl {
     }
     this._window.center();
   }
-  refreshEntry(e, t, r) {
+  refreshEntry(e, t, memberData) {
     let a = e.getChildAt(t);
     if (a == null) {
-      if (r == null || ((a = this.getListEntry()), a == null)) return;
+      if (memberData == null || ((a = this.getListEntry()), a == null)) return;
       a.tags[0] = `${t}`;
       e.addChild(a);
       a.x = t % 2 === 0 ? 0 : a.width + GuildMembersWindowCtrl.MEMBER_SPACING.x;
       a.y = Math.floor(t / 2) * (a.height + GuildMembersWindowCtrl.MEMBER_SPACING.y);
     }
-    if (r != null) {
-      this.refreshUserEntry(a, r);
+    if (memberData != null) {
+      this.refreshUserEntry(a, memberData);
       a.visible = true;
     } else {
       a.visible = false;
     }
   }
-  refreshUserEntry(e, t) {
+  refreshUserEntry(e, memberData) {
     if (this._data == null || this._manager == null) return;
-    e.findChildByName("user_name_txt").caption = t.userName;
-    e.findChildByName("icon_owner").visible = t.owner;
-    this.setAdminState(t.member, t.admin, e);
-    let r = t.userId === this._manager.avatarId;
-    let a = e.findChildByName("admin_container");
-    if (a != null) {
-      a.visible = !t.invited && (t.admin || this._data.allowedToManage);
+    e.findChildByName("user_name_txt").caption = memberData.userName;
+    e.findChildByName("icon_owner").visible = memberData.owner;
+    this.setAdminState(memberData.member, memberData.admin, e);
+    let r = memberData.userId === this._manager.avatarId;
+    let childByName = e.findChildByName("admin_container");
+    if (childByName != null) {
+      childByName.visible = !memberData.invited && (memberData.admin || this._data.allowedToManage);
     }
-    let s = e.findChildByName("bg_region");
-    if (s != null) {
-      s.id = t.userId;
+    let childByName2 = e.findChildByName("bg_region");
+    if (childByName2 != null) {
+      childByName2.id = memberData.userId;
     }
     this.setRemoveState(false, e);
     this.setActionLinkState(false, e);
-    let o = e.findChildByName("remove_region");
-    if (o != null) {
-      o.toolTipCaption = this._manager.localization.getLocalization(
-        t.invited ? "groups.invitation.cancel" : t.member ? "group.members.kick" : "group.members.reject",
+    let childByName3 = e.findChildByName("remove_region");
+    if (childByName3 != null) {
+      childByName3.toolTipCaption = this._manager.localization.getLocalization(
+        memberData.invited
+          ? "groups.invitation.cancel"
+          : memberData.member
+            ? "group.members.kick"
+            : "group.members.reject",
       );
-      o.visible = !t.owner && !r && this._data.allowedToManage && !t.blocked;
-      o.id = t.userId;
-      this.setRemoveState(false, o);
+      childByName3.visible = !memberData.owner && !r && this._data.allowedToManage && !memberData.blocked;
+      childByName3.id = memberData.userId;
+      this.setRemoveState(false, childByName3);
       WindowUtils.disableSection(
-        o,
-        t.invited && (this._manager._rffaf8018ec8d7c?._r1e2c504e096f51(t._reaf86645649809) ?? false),
+        childByName3,
+        memberData.invited && (this._manager._rffaf8018ec8d7c?._r1e2c504e096f51(memberData._reaf86645649809) ?? false),
       );
     }
     let d = e.findChildByName("block_region");
     if (d != null) {
       d.toolTipCaption = this._manager.localization.getLocalization("group.members.block");
       d.visible =
-        t.member &&
-        !t.owner &&
+        memberData.member &&
+        !memberData.owner &&
         !r &&
         this._data.allowedToManage &&
         this._manager.getBoolean("group.blocking.enabled") &&
-        !t.blocked;
-      d.id = t.userId;
+        !memberData.blocked;
+      d.id = memberData.userId;
     }
     let c = e.findChildByName("action_link_region");
     if (c != null) {
-      c.visible = !t.invited && !r && this._data.allowedToManage;
-      c.id = t.userId;
+      c.visible = !memberData.invited && !r && this._data.allowedToManage;
+      c.id = memberData.userId;
     }
     let f = e.findChildByName("member_since_txt");
     if (f != null) {
-      f.visible = !(c?.visible ?? false) && t.memberSince !== "";
-      let b = t.invited ? "groups.invitation.since" : "group.members.since";
-      f.text = this._manager.localization.getLocalizationWithParams(b, "", "date", t.memberSince);
+      f.visible = !(c?.visible ?? false) && memberData.memberSince !== "";
+      let b = memberData.invited ? "groups.invitation.since" : "group.members.since";
+      f.text = this._manager.localization.getLocalizationWithParams(b, "", "date", memberData.memberSince);
     }
-    let l = e.findChildByName("avatar_image")?.widget;
-    if (l != null) {
-      l.figure = t.figure;
+    let widget = e.findChildByName("avatar_image")?.widget;
+    if (widget != null) {
+      widget.figure = memberData.figure;
     }
-    if (t.blocked) {
+    if (memberData.blocked) {
       this.setActionLink(e, "group.members.unblock", false);
     } else {
-      if (t.owner) {
+      if (memberData.owner) {
         this.setActionLink(e, "group.members.owner", false);
       } else {
-        if (t.admin) {
+        if (memberData.admin) {
           this.setActionLink(e, "group.members.removerights", true);
         } else {
-          if (t.member) {
+          if (memberData.member) {
             this.setActionLink(e, "group.members.giverights", true);
           } else {
             this.setActionLink(e, "group.members.accept", true);
@@ -309,37 +317,37 @@ var GuildMembersWindowCtrl = class GuildMembersWindowCtrl {
     }
   }
   getListEntry() {
-    let e = this._manager?.getXmlWindow("member_entry");
-    if (e == null) return null;
-    let t = e.findChildByName("bg_region");
-    if (t != null) {
-      t.procedure = this.onBg;
+    let xmlWindow = this._manager?.getXmlWindow("member_entry");
+    if (xmlWindow == null) return null;
+    let childByName = xmlWindow.findChildByName("bg_region");
+    if (childByName != null) {
+      childByName.procedure = this.onBg;
     }
-    let r = e.findChildByName("block_region");
-    if (r != null) {
-      r.addEventListener(WindowMouseEvent.OVER, this.onRemoveMouseOver);
-      r.addEventListener(WindowMouseEvent.OUT, this.onRemoveMouseOut);
-      r.addEventListener(WindowMouseEvent.CLICK, this.onBlockMouseClick);
+    let childByName2 = xmlWindow.findChildByName("block_region");
+    if (childByName2 != null) {
+      childByName2.addEventListener(WindowMouseEvent.OVER, this.onRemoveMouseOver);
+      childByName2.addEventListener(WindowMouseEvent.OUT, this.onRemoveMouseOut);
+      childByName2.addEventListener(WindowMouseEvent.CLICK, this.onBlockMouseClick);
     }
-    let a = e.findChildByName("remove_region");
-    if (a != null) {
-      a.addEventListener(WindowMouseEvent.OVER, this.onRemoveMouseOver);
-      a.addEventListener(WindowMouseEvent.OUT, this.onRemoveMouseOut);
-      a.addEventListener(WindowMouseEvent.CLICK, this.onRemoveMouseClick);
+    let childByName3 = xmlWindow.findChildByName("remove_region");
+    if (childByName3 != null) {
+      childByName3.addEventListener(WindowMouseEvent.OVER, this.onRemoveMouseOver);
+      childByName3.addEventListener(WindowMouseEvent.OUT, this.onRemoveMouseOut);
+      childByName3.addEventListener(WindowMouseEvent.CLICK, this.onRemoveMouseClick);
     }
-    let s = e.findChildByName("action_link_region");
+    let s = xmlWindow.findChildByName("action_link_region");
     if (s != null) {
       s.addEventListener(WindowMouseEvent.OVER, this.onActionLinkMouseOver);
       s.addEventListener(WindowMouseEvent.OUT, this.onActionLinkMouseOut);
       s.addEventListener(WindowMouseEvent.CLICK, this.onActionLinkClick);
     }
-    return e;
+    return xmlWindow;
   }
   setActionLink(e, t, r) {
-    let a = e.findChildByName("action_link");
-    if (a != null) {
-      a.text = this._manager?.localization.getLocalization(t, t) ?? t;
-      a.underline = r;
+    let childByName = e.findChildByName("action_link");
+    if (childByName != null) {
+      childByName.text = this._manager?.localization.getLocalization(t, t) ?? t;
+      childByName.underline = r;
     }
   }
   setRemoveState(e, t) {
@@ -348,28 +356,28 @@ var GuildMembersWindowCtrl = class GuildMembersWindowCtrl {
     t.findChildByName("icon_close_down").visible = false;
   }
   setActionLinkState(e, t) {
-    let r = t.findChildByName("action_link");
-    if (r != null) {
-      r.textColor = e ? 4280984060 : 4285492837;
+    let childByName = t.findChildByName("action_link");
+    if (childByName != null) {
+      childByName.textColor = e ? 4280984060 : 4285492837;
     }
   }
   setAdminState(e, t, r) {
     r.findChildByName("icon_admin_off").visible = e && t;
     r.findChildByName("icon_admin_over").visible = e && !t;
   }
-  doSearch(e) {
+  doSearch(pendingPageIndex) {
     if (this._data == null || this._searchInfoText == null) return;
-    let t = getTimer();
-    if (!(this._lastPageRequestTime > t - GuildMembersWindowCtrl.REQUEST_PAGE_RATELIMIT)) {
-      this._pendingPageIndex = e;
-      this._lastPageRequestTime = t;
+    let timer = getTimer();
+    if (!(this._lastPageRequestTime > timer - GuildMembersWindowCtrl.REQUEST_PAGE_RATELIMIT)) {
+      this._pendingPageIndex = pendingPageIndex;
+      this._lastPageRequestTime = timer;
       this._searchTimer?.stop();
       this._searchTimer?.reset();
       this.setSearchingIcon(true);
       this._manager?.send(
         new GetGuildMembersMessageComposer(
           this._data.groupId,
-          e,
+          pendingPageIndex,
           this._searchInfoText.getText(),
           this._rec63ce17b57835[this.getTypeDropMenu()?.selection ?? 0] ?? 0,
         ),
@@ -401,22 +409,22 @@ var GuildMembersWindowCtrl = class GuildMembersWindowCtrl {
       this._rec63ce17b57835.push(4);
       e.push("${group.members.search.invited}");
     }
-    let t = this.getTypeDropMenu();
-    if (t != null) {
-      t.procedure = null;
-      t.populate(e);
-      t.selection = Math.max(0, this._rec63ce17b57835.indexOf(this._data.searchType));
-      t.procedure = this.onTypeDropmenu;
+    let typeDropMenu = this.getTypeDropMenu();
+    if (typeDropMenu != null) {
+      typeDropMenu.procedure = null;
+      typeDropMenu.populate(e);
+      typeDropMenu.selection = Math.max(0, this._rec63ce17b57835.indexOf(this._data.searchType));
+      typeDropMenu.procedure = this.onTypeDropmenu;
     }
   }
   populateUserNameFilter() {
-    let e = this._searchInfoText?.input;
-    if (!(e == null || this._data == null || this._searchInfoText == null)) {
-      e.procedure = null;
+    let input = this._searchInfoText?.input;
+    if (!(input == null || this._data == null || this._searchInfoText == null)) {
+      input.procedure = null;
       if (this._searchInfoText.getText() !== this._data.userNameFilter) {
         this._searchInfoText.setText(this._data.userNameFilter);
       }
-      e.procedure = this.onFilterMembers;
+      input.procedure = this.onFilterMembers;
       this._searchTimer?.stop();
       this.setSearchingIcon(false);
     }
@@ -458,62 +466,62 @@ var GuildMembersWindowCtrl = class GuildMembersWindowCtrl {
     }
   }, "onClose");
   onRemoveMouseOver = __name((e) => {
-    let t = e.target;
-    if (t?.parent != null) {
-      this.setRemoveState(true, t.parent);
+    let target = e.target;
+    if (target?.parent != null) {
+      this.setRemoveState(true, target.parent);
     }
   }, "onRemoveMouseOver");
   onRemoveMouseOut = __name((e) => {
-    let t = e.target;
-    if (t?.parent != null) {
-      this.setRemoveState(false, t.parent);
+    let target = e.target;
+    if (target?.parent != null) {
+      this.setRemoveState(false, target.parent);
     }
   }, "onRemoveMouseOut");
   onRemoveMouseClick = __name((e) => {
-    let t = e.target;
-    if (t == null || this._data == null) return;
-    let r = this._data.getUser(t.id);
-    if (!(r == null || r.owner)) {
-      if (r.member) {
-        this._manager?.handleUserKick(t.id, this._data.groupId);
+    let target = e.target;
+    if (target == null || this._data == null) return;
+    let user = this._data.getUser(target.id);
+    if (!(user == null || user.owner)) {
+      if (user.member) {
+        this._manager?.handleUserKick(target.id, this._data.groupId);
       } else {
-        if (r.invited) {
-          this._manager?._rffaf8018ec8d7c?.cancel(this._data.groupId, r._reaf86645649809);
+        if (user.invited) {
+          this._manager?._rffaf8018ec8d7c?.cancel(this._data.groupId, user._reaf86645649809);
         } else {
-          this._manager?.send(new RejectMembershipRequestMessageComposer(this._data.groupId, r.userId));
+          this._manager?.send(new RejectMembershipRequestMessageComposer(this._data.groupId, user.userId));
         }
       }
     }
   }, "onRemoveMouseClick");
   onBlockMouseClick = __name((e) => {
-    let t = e.target;
-    if (t == null || this._data == null) return;
-    let r = this._data.getUser(t.id);
-    if (r != null && !r.owner && r.member) {
-      this._manager?.handleUserBlock(t.id, this._data.groupId);
+    let target = e.target;
+    if (target == null || this._data == null) return;
+    let user = this._data.getUser(target.id);
+    if (user != null && !user.owner && user.member) {
+      this._manager?.handleUserBlock(target.id, this._data.groupId);
     }
   }, "onBlockMouseClick");
   onActionLinkMouseOver = __name((e) => {
-    let t = e.target;
-    let r = t != null ? this._data?.getUser(t.id) : null;
-    if (!(t == null || r == null || r.owner || t.parent == null)) {
-      this.setActionLinkState(true, t.parent);
-      this.setAdminState(r.member, !r.admin, t.parent);
+    let target = e.target;
+    let r = target != null ? this._data?.getUser(target.id) : null;
+    if (!(target == null || r == null || r.owner || target.parent == null)) {
+      this.setActionLinkState(true, target.parent);
+      this.setAdminState(r.member, !r.admin, target.parent);
     }
   }, "onActionLinkMouseOver");
   onActionLinkMouseOut = __name((e) => {
-    let t = e.target;
-    let r = t != null ? this._data?.getUser(t.id) : null;
-    if (t?.parent != null) {
-      this.setActionLinkState(false, t.parent);
+    let target = e.target;
+    let r = target != null ? this._data?.getUser(target.id) : null;
+    if (target?.parent != null) {
+      this.setActionLinkState(false, target.parent);
       if (r != null) {
-        this.setAdminState(r.member, r.admin, t.parent);
+        this.setAdminState(r.member, r.admin, target.parent);
       }
     }
   }, "onActionLinkMouseOut");
   onActionLinkClick = __name((e) => {
-    let t = e.target;
-    let r = t != null ? this._data?.getUser(t.id) : null;
+    let target = e.target;
+    let r = target != null ? this._data?.getUser(target.id) : null;
     if (!(r == null || r.owner || this._data == null)) {
       if (r.blocked) {
         this._manager?.send(new UnblockGroupMemberMessageComposer(this._data.groupId, r.userId));

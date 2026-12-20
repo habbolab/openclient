@@ -4,9 +4,9 @@ var RoomWidgetCreditFurniRedeemMessage = class extends RoomWidgetMessage {
   }
   static REDEEM = "RWFCRM_REDEEM";
   _objectId;
-  constructor(e, t) {
+  constructor(e, objectId) {
     super(e);
-    this._objectId = t;
+    this._objectId = objectId;
   }
   get objectId() {
     return this._objectId;

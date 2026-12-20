@@ -50,11 +50,11 @@ var ActionDelaySection = class ActionDelaySection extends AbstractSectionPreset 
     this._standardSlider.addEventListener(FlashEvent.CHANGE, this.onDelayChange);
     this._preciseSlider.addEventListener(FlashEvent.CHANGE, this.onDelayChange);
     this._content = this._presetManager.createSimpleListView(true, [this._standardSlider, this._preciseSlider]);
-    let t = new SectionParam();
-    t.headerOptionLeft = this._delayInput;
-    t.titleYOffset = this._presetWiredStyle.namedInputOffset;
-    t.addHeaderOption(this._mode);
-    this.initializeSection(this.l("delay.seconds"), this._content, t);
+    let sectionParam = new SectionParam();
+    sectionParam.headerOptionLeft = this._delayInput;
+    sectionParam.titleYOffset = this._presetWiredStyle.namedInputOffset;
+    sectionParam.addHeaderOption(this._mode);
+    this.initializeSection(this.l("delay.seconds"), this._content, sectionParam);
     this._mode.selectedId = e.MODE_STANDARD;
     this.updateModeVisibility();
   }
@@ -67,7 +67,7 @@ var ActionDelaySection = class ActionDelaySection extends AbstractSectionPreset 
   }
   set encodedDelay(e) {
     e |= 0;
-    let t = this._ignoreListeners;
+    let ignoreListeners = this._ignoreListeners;
     this._ignoreListeners = true;
     this._standardSlider.value = ActionDelaySection.STANDARD_MIN;
     this._preciseSlider.value = ActionDelaySection.PRECISE_MIN;
@@ -79,7 +79,7 @@ var ActionDelaySection = class ActionDelaySection extends AbstractSectionPreset 
       this._standardSlider.value = e;
     }
     this.updateModeVisibility();
-    this._ignoreListeners = t;
+    this._ignoreListeners = ignoreListeners;
   }
   onModeChange = __name((...e) => {
     this.updateModeVisibility();
@@ -105,7 +105,7 @@ var ActionDelaySection = class ActionDelaySection extends AbstractSectionPreset 
     let e = ActionDelaySection;
     let t = this._mode.selectedId === e.MODE_PRECISE;
     let r = t ? e.CONVERTER_PRECISE_DELAY : e.CONVERTER_PULSES;
-    let a = this._ignoreListeners;
+    let ignoreListeners = this._ignoreListeners;
     this._ignoreListeners = true;
     this._delayInput.setValidation(
       t ? e.PRECISE_MIN : e.STANDARD_MIN,
@@ -114,7 +114,7 @@ var ActionDelaySection = class ActionDelaySection extends AbstractSectionPreset 
       r.endsWithFive,
     );
     this._delayInput.value = this.activeDelay.value;
-    this._ignoreListeners = a;
+    this._ignoreListeners = ignoreListeners;
     this._mode.assetName = t ? "delay_precise" : "delay_standard";
     this._standardSlider.visible = !t;
     this._preciseSlider.visible = t;

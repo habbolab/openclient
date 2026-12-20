@@ -5,72 +5,77 @@ var RoomSessionHandler = class RoomSessionHandler extends BaseHandler {
   static SESSION_STATE_CONNECTED = "RS_CONNECTED";
   static SESSION_STATE_READY = "RS_READY";
   static SESSION_STATE_DISCONNECTED = "RS_DISCONNECTED";
-  constructor(e, t) {
-    super(e, t);
-    e.addMessageEvent(new OpenConnectionMessageEvent((r) => this.onRoomConnected(r)));
-    e.addMessageEvent(new FlatAccessibleMessageEvent((r) => this.onFlatAccessible(r)));
-    e.addMessageEvent(new RoomReadyMessageEvent((r) => this.onRoomReady(r)));
-    e.addMessageEvent(new CloseConnectionMessageEvent((r) => this.onRoomDisconnected(r)));
-    e.addMessageEvent(new FlatAccessDeniedMessageEvent((r) => this.onFlatAccessDenied(r)));
-    e.addMessageEvent(new RoomQueueStatusMessageEvent((r) => this.onRoomQueueStatus(r)));
-    e.addMessageEvent(new YouAreSpectatorMessageEvent((r) => this.onYouAreSpectator(r)));
+  constructor(connection, roomHandlerListener) {
+    super(connection, roomHandlerListener);
+    connection.addMessageEvent(new OpenConnectionMessageEvent((event) => this.onRoomConnected(event)));
+    connection.addMessageEvent(new FlatAccessibleMessageEvent((event) => this.onFlatAccessible(event)));
+    connection.addMessageEvent(new RoomReadyMessageEvent((event) => this.onRoomReady(event)));
+    connection.addMessageEvent(new CloseConnectionMessageEvent((event) => this.onRoomDisconnected(event)));
+    connection.addMessageEvent(new FlatAccessDeniedMessageEvent((event) => this.onFlatAccessDenied(event)));
+    connection.addMessageEvent(new RoomQueueStatusMessageEvent((event) => this.onRoomQueueStatus(event)));
+    connection.addMessageEvent(new YouAreSpectatorMessageEvent((event) => this.onYouAreSpectator(event)));
   }
-  onRoomConnected(e) {
-    let t = e.getParser();
-    if (t != null) {
-      this.listener?.sessionUpdate(t.flatId, RoomSessionHandler.SESSION_STATE_CONNECTED);
+  onRoomConnected(openConnectionMessageEvent) {
+    let parser = openConnectionMessageEvent.getParser();
+    if (parser != null) {
+      this.listener?.sessionUpdate(parser.flatId, RoomSessionHandler.SESSION_STATE_CONNECTED);
     }
   }
-  onFlatAccessible(e) {
-    let t = e.getParser();
-    let r = t?.userName;
-    if (t == null || r == null || r.length === 0) return;
-    let a = this.listener?.getSession(t.flatId);
-    if (a != null) {
-      this.dispatch(new RoomSessionDoorbellEvent(RoomSessionDoorbellEvent.ACCEPTED, a, r));
+  onFlatAccessible(flatAccessibleMessageEvent) {
+    let parser = flatAccessibleMessageEvent.getParser();
+    let userName = parser?.userName;
+    if (parser == null || userName == null || userName.length === 0) return;
+    let session = this.listener?.getSession(parser.flatId);
+    if (session != null) {
+      this.dispatch(new RoomSessionDoorbellEvent(RoomSessionDoorbellEvent.ACCEPTED, session, userName));
     }
   }
-  onRoomReady(e) {
-    let t = e.getParser();
-    if (t == null) return;
-    let r = t.roomId;
-    ErrorReportStorage.addDebugData("RoomID", `Room id: ${r}`);
-    this.listener?.sessionReinitialize(r, r);
-    this.listener?.sessionUpdate(r, RoomSessionHandler.SESSION_STATE_READY);
+  onRoomReady(roomReadyMessageEvent) {
+    let parser = roomReadyMessageEvent.getParser();
+    if (parser == null) return;
+    let roomId = parser.roomId;
+    ErrorReportStorage.addDebugData("RoomID", `Room id: ${roomId}`);
+    this.listener?.sessionReinitialize(roomId, roomId);
+    this.listener?.sessionUpdate(roomId, RoomSessionHandler.SESSION_STATE_READY);
   }
-  onFlatAccessDenied(e) {
-    let t = e.getParser();
-    if (t == null) return;
-    let r = t.userName;
-    if (r == null || r.length === 0) {
-      this.listener?.sessionUpdate(t.flatId, RoomSessionHandler.SESSION_STATE_DISCONNECTED);
+  onFlatAccessDenied(flatAccessDeniedMessageEvent) {
+    let parser = flatAccessDeniedMessageEvent.getParser();
+    if (parser == null) return;
+    let userName = parser.userName;
+    if (userName == null || userName.length === 0) {
+      this.listener?.sessionUpdate(parser.flatId, RoomSessionHandler.SESSION_STATE_DISCONNECTED);
       return;
     }
-    let a = this.listener?.getSession(t.flatId);
-    if (a != null) {
-      this.dispatch(new RoomSessionDoorbellEvent(RoomSessionDoorbellEvent.REJECTED, a, r));
+    let session = this.listener?.getSession(parser.flatId);
+    if (session != null) {
+      this.dispatch(new RoomSessionDoorbellEvent(RoomSessionDoorbellEvent.REJECTED, session, userName));
     }
   }
-  onRoomDisconnected(e) {
+  onRoomDisconnected(messageEvent) {
     ErrorReportStorage.addDebugData("RoomID", "");
     this.listener?.sessionUpdate(this._sessionRoomId, RoomSessionHandler.SESSION_STATE_DISCONNECTED);
   }
-  onRoomQueueStatus(e) {
-    let t = e.getParser();
-    let r = t == null ? null : this.listener?.getSession(t.flatId);
-    if (t == null || r == null) return;
-    let a = t.activeTarget;
-    for (let s of t.getQueueSetTargets()) {
-      let o = t.getQueueSet(s);
-      if (o == null) continue;
-      let d = new RoomSessionQueueEvent(r, o.name, o.target, o.target === a);
-      for (let c of o.queueTypes) d.addQueue(c, o.getQueueSize(c));
-      this.dispatch(d);
+  onRoomQueueStatus(roomQueueStatusMessageEvent) {
+    let parser = roomQueueStatusMessageEvent.getParser();
+    let r = parser == null ? null : this.listener?.getSession(parser.flatId);
+    if (parser == null || r == null) return;
+    let activeTarget = parser.activeTarget;
+    for (let s of parser.getQueueSetTargets()) {
+      let queueSet = parser.getQueueSet(s);
+      if (queueSet == null) continue;
+      let roomSessionQueueEvent = new RoomSessionQueueEvent(
+        r,
+        queueSet.name,
+        queueSet.target,
+        queueSet.target === activeTarget,
+      );
+      for (let c of queueSet.queueTypes) roomSessionQueueEvent.addQueue(c, queueSet.getQueueSize(c));
+      this.dispatch(roomSessionQueueEvent);
     }
   }
-  onYouAreSpectator(e) {
-    let t = e.getParser();
-    let r = t == null ? null : this.listener?.getSession(t.flatId);
+  onYouAreSpectator(youAreSpectatorMessageEvent) {
+    let parser = youAreSpectatorMessageEvent.getParser();
+    let r = parser == null ? null : this.listener?.getSession(parser.flatId);
     if (r != null) {
       r.isSpectatorMode = true;
     }

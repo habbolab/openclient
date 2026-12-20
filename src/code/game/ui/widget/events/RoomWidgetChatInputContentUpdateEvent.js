@@ -1,8 +1,8 @@
 var RoomWidgetChatInputContentUpdateEvent = class RoomWidgetChatInputContentUpdateEvent extends RoomWidgetUpdateEvent {
-  constructor(t, r = null, a = false, s = false) {
+  constructor(messageType, userName = null, a = false, s = false) {
     super(RoomWidgetChatInputContentUpdateEvent.CHAT_INPUT_CONTENT, a, s);
-    this.messageType = t;
-    this.userName = r;
+    this.messageType = messageType;
+    this.userName = userName;
   }
   static {
     __name(this, "RoomWidgetChatInputContentUpdateEvent");

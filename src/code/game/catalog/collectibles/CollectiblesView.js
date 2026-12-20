@@ -1,9 +1,10 @@
 var CollectiblesView = class CollectiblesView {
-  constructor(e, t) {
-    this._controller = e;
-    this._windowManager = t;
-    let r = this._controller.assets.getAssetByName("collectible_view_xml")?.content;
-    this._window = r != null ? this._windowManager?.buildFromXML(r, CollectiblesView.DESKTOP_WINDOW_LAYER) : null;
+  constructor(controller, windowManager) {
+    this._controller = controller;
+    this._windowManager = windowManager;
+    let content = this._controller.assets.getAssetByName("collectible_view_xml")?.content;
+    this._window =
+      content != null ? this._windowManager?.buildFromXML(content, CollectiblesView.DESKTOP_WINDOW_LAYER) : null;
     this.initTabButton(CollectiblesView.TAB_COLLECTOR_PROFILE);
     this.initTabButton(CollectiblesView.TAB_COLLECTIONS);
     this.initTabButton(CollectiblesView.TAB_LEVELS);
@@ -22,17 +23,18 @@ var CollectiblesView = class CollectiblesView {
     this.refresh();
     this.requestWalletAddresses();
     this.showWindow();
-    let a = this.window.findChildByName(CollectiblesView.TAB_MINT);
-    let s = this.window.findChildByName(CollectiblesView.TAB_TRANSFER);
-    let o = this.window.findChildByName(CollectiblesView.TAB_SHOP);
-    if (a != null) {
-      a.visible = this._controller.context.configuration?.getBoolean("nft.minting.enabled") ?? false;
+    let childByName = this.window.findChildByName(CollectiblesView.TAB_MINT);
+    let childByName2 = this.window.findChildByName(CollectiblesView.TAB_TRANSFER);
+    let childByName3 = this.window.findChildByName(CollectiblesView.TAB_SHOP);
+    if (childByName != null) {
+      childByName.visible = this._controller.context.configuration?.getBoolean("nft.minting.enabled") ?? false;
     }
-    if (s != null) {
-      s.visible = this._controller.context.configuration?.getBoolean("collectibles.transfer.enabled") ?? false;
+    if (childByName2 != null) {
+      childByName2.visible =
+        this._controller.context.configuration?.getBoolean("collectibles.transfer.enabled") ?? false;
     }
-    if (o != null) {
-      o.visible = this._controller.context.configuration?.getBoolean("nft.shop.enabled") ?? false;
+    if (childByName3 != null) {
+      childByName3.visible = this._controller.context.configuration?.getBoolean("nft.shop.enabled") ?? false;
     }
     if (this.levelTitle != null) {
       this.levelTitle.caption = this._controller.localizationManager
@@ -106,14 +108,14 @@ var CollectiblesView = class CollectiblesView {
     if (this._windowManager == null || this._window == null || this._window.parent != null) return;
     this._windowManager.getDesktop(CollectiblesView.DESKTOP_WINDOW_LAYER)?.addChild(this._window);
   }
-  updateBalances(e) {
-    let t = this._window?.findChildByName("emerald_currency_value");
-    if (t != null) {
-      t.caption = String(e.emeraldBalance);
+  updateBalances(purse) {
+    let childByName = this._window?.findChildByName("emerald_currency_value");
+    if (childByName != null) {
+      childByName.caption = String(purse.emeraldBalance);
     }
-    let r = this._window?.findChildByName("silver_currency_value");
-    if (r != null) {
-      r.caption = String(e.silverBalance);
+    let childByName2 = this._window?.findChildByName("silver_currency_value");
+    if (childByName2 != null) {
+      childByName2.caption = String(purse.silverBalance);
     }
     this._transferWidget?.onSilverBalanceUpdated();
   }
@@ -158,15 +160,15 @@ var CollectiblesView = class CollectiblesView {
     }
   }
   initTabButton(e) {
-    let t = this._window?.findChildByName(e);
-    if (t != null) {
-      t.procedure = this.onTab;
+    let childByName = this._window?.findChildByName(e);
+    if (childByName != null) {
+      childByName.procedure = this.onTab;
     }
   }
   setTabCaption(e, t) {
-    let r = this._window?.findChildByName(e);
-    if (r != null) {
-      r.caption = t;
+    let childByName = this._window?.findChildByName(e);
+    if (childByName != null) {
+      childByName.caption = t;
     }
   }
   onWindowClose = __name((e) => {
@@ -179,11 +181,11 @@ var CollectiblesView = class CollectiblesView {
     this._windowManager.getDesktop(CollectiblesView.DESKTOP_WINDOW_LAYER)?.removeChild(this._window);
   }
   centerTabLayout() {
-    let e = this._window?.findChildByName("top_view_select_tab_context")?.selector;
-    if (e == null || this._window == null) return;
+    let selector = this._window?.findChildByName("top_view_select_tab_context")?.selector;
+    if (selector == null || this._window == null) return;
     let t = 0;
-    for (let a = 0; a < e.numSelectables; a++) {
-      let s = e.getSelectableAt(a);
+    for (let i = 0; i < selector.numSelectables; i++) {
+      let s = selector.getSelectableAt(i);
       if (s?.visible) {
         t += s.width;
       } else {
@@ -192,10 +194,10 @@ var CollectiblesView = class CollectiblesView {
         }
       }
     }
-    e.x = this._window.width / 2 - t / 2;
-    let r = this.window.findChildByName("tab_bg");
-    if (r != null) {
-      r.visible = t > 350;
+    selector.x = this._window.width / 2 - t / 2;
+    let childByName = this.window.findChildByName("tab_bg");
+    if (childByName != null) {
+      childByName.visible = t > 350;
     }
   }
   addMessageEvents() {
@@ -218,8 +220,8 @@ var CollectiblesView = class CollectiblesView {
       this.hiscoreValue.caption = String(t?.highestScore ?? 0);
     }
     let r = 8162450;
-    let a = t?.level ?? 0;
-    let s = Math.max(0, Math.floor((a - 1) / 5));
+    let level = t?.level ?? 0;
+    let s = Math.max(0, Math.floor((level - 1) / 5));
     switch (s) {
       case 1:
         r = 2529547;
@@ -339,9 +341,9 @@ var CollectiblesView = class CollectiblesView {
       "shopContainer",
       "rewardsContainer",
     ]) {
-      let t = this._window?.findChildByName(e);
-      if (t != null) {
-        t.visible = false;
+      let childByName = this._window?.findChildByName(e);
+      if (childByName != null) {
+        childByName.visible = false;
       }
     }
   }

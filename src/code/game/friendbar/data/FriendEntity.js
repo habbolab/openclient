@@ -1,15 +1,15 @@
 var FriendEntity = class FriendEntity {
-  constructor(e, t, r, a, s, o, d, c, f, l) {
+  constructor(e, name, realName, motto, gender, online, allowFollow, figure, categoryId, lastAccess) {
     this.id = e;
-    this.name = t;
-    this.realName = r;
-    this.motto = a;
-    this.gender = s;
-    this.online = o;
-    this.allowFollow = d;
-    this.figure = c;
-    this.categoryId = f;
-    this.lastAccess = l;
+    this.name = name;
+    this.realName = realName;
+    this.motto = motto;
+    this.gender = gender;
+    this.online = online;
+    this.allowFollow = allowFollow;
+    this.figure = figure;
+    this.categoryId = categoryId;
+    this.lastAccess = lastAccess;
   }
   static {
     __name(this, "FriendEntity");
@@ -26,8 +26,8 @@ var FriendEntity = class FriendEntity {
   get logEventId() {
     return this._logEventId;
   }
-  set logEventId(e) {
-    this._logEventId = e;
+  set logEventId(logEventId) {
+    this._logEventId = logEventId;
   }
   getNextLogEventId() {
     FriendEntity.ROLLING_LOG_EVENT_ID += 1;

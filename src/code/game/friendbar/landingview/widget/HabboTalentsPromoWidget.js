@@ -1,6 +1,6 @@
 var HabboTalentsPromoWidget = class {
-  constructor(e) {
-    this._landingView = e;
+  constructor(landingView) {
+    this._landingView = landingView;
   }
   static {
     __name(this, "HabboTalentsPromoWidget");
@@ -26,9 +26,9 @@ var HabboTalentsPromoWidget = class {
   refresh() {}
   onGoButton = __name((e) => {
     if (e.type === WindowMouseEvent.CLICK) {
-      let t = this._landingView?.sessionDataManager?.currentTalentTrack ?? "";
-      this._landingView?.tracking?.trackTalentTrackOpen(t, "landingpagepromo");
-      this._landingView?.send(new GetTalentTrackMessageComposer(t));
+      let currentTalentTrack = this._landingView?.sessionDataManager?.currentTalentTrack ?? "";
+      this._landingView?.tracking?.trackTalentTrackOpen(currentTalentTrack, "landingpagepromo");
+      this._landingView?.send(new GetTalentTrackMessageComposer(currentTalentTrack));
     }
   }, "onGoButton");
 };

@@ -1,7 +1,7 @@
 var SsoTokenView = class extends FlashSprite {
-  constructor(t) {
+  constructor(context) {
     super();
-    this._context = t;
+    this._context = context;
     this.addEventListener(FlashEvent.ADDED_TO_STAGE, this.onAddedToStage);
     this.init();
   }
@@ -89,9 +89,9 @@ var SsoTokenView = class extends FlashSprite {
     this.addChild(this._saveButton);
   }
   validateToken(t) {
-    let r = this._tokenField?.text ?? "";
-    if (r.length === 0) return false;
-    let a = r.split(".");
+    let text = this._tokenField?.text ?? "";
+    if (text.length === 0) return false;
+    let a = text.split(".");
     if (a.length !== 3 && a.length !== 4) return false;
     let s = String(a[0] ?? "").replace("hh", "");
     s = s.replace("br", "pt");
@@ -133,9 +133,9 @@ var SsoTokenView = class extends FlashSprite {
     this._context.showScreen(LoginFlow.SCREEN_ENVIRONMENT);
   }, "onCancel");
   onAddedToStage = __name((t) => {
-    let r = new Timer(20, 1);
-    r.addEventListener(TimerEvent.TIMER_COMPLETE, this.onAlignElements);
-    r.start();
+    let timer = new Timer(20, 1);
+    timer.addEventListener(TimerEvent.TIMER_COMPLETE, this.onAlignElements);
+    timer.start();
   }, "onAddedToStage");
   onAlignElements = __name((t) => {
     if (!(this._tokenField == null || this._saveButton == null || this._cancelButton == null)) {

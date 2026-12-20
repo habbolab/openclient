@@ -1,6 +1,6 @@
 var RareTeaser = class {
-  constructor(e) {
-    this._questEngine = e;
+  constructor(questEngine) {
+    this._questEngine = questEngine;
   }
   static {
     __name(this, "RareTeaser");
@@ -16,16 +16,16 @@ var RareTeaser = class {
   get disposed() {
     return this._questEngine == null;
   }
-  prepare(e) {
+  prepare(frameController) {
     this._teaserDays = this.parseInts("quests.seasonalcalendar.rareteaser.days");
     this._teaserImages = this.parseStrings("quests.seasonalcalendar.rareteaser.images");
     this._pages = this.parseStrings("quests.seasonalcalendar.rareteaser.pages");
-    this._window = e.findChildByName("rare_teaser_cont");
-    for (let t = 1; t <= this._teaserDays.length; t++) {
-      let r = this.getFurniPic(t);
-      let a = this._questEngine?.questController.seasonalCalendarWindow ?? null;
-      if (r != null && a != null) {
-        r.assetUri = `${a.getCalendarImageGalleryHost()}${this._teaserImages[t - 1]}.png`;
+    this._window = frameController.findChildByName("rare_teaser_cont");
+    for (let i = 1; i <= this._teaserDays.length; i++) {
+      let furniPic = this.getFurniPic(i);
+      let seasonalCalendarWindow = this._questEngine?.questController.seasonalCalendarWindow ?? null;
+      if (furniPic != null && seasonalCalendarWindow != null) {
+        furniPic.assetUri = `${seasonalCalendarWindow.getCalendarImageGalleryHost()}${this._teaserImages[i - 1]}.png`;
       }
     }
     if (this.getClickRegion(1)) {
@@ -39,27 +39,27 @@ var RareTeaser = class {
     }
   }
   refresh() {
-    let e = this._questEngine?.questController.seasonalCalendarWindow?.currentDay ?? 0;
+    let currentDay = this._questEngine?.questController.seasonalCalendarWindow?.currentDay ?? 0;
     let t = -1;
-    for (let r = 1; r <= this._teaserDays.length; r++) {
-      let a = this._teaserDays[r - 1] > e;
-      if (this.getFurniPic(r)) {
-        this.getFurniPic(r).visible = !a;
+    for (let i = 1; i <= this._teaserDays.length; i++) {
+      let a = this._teaserDays[i - 1] > currentDay;
+      if (this.getFurniPic(i)) {
+        this.getFurniPic(i).visible = !a;
       }
-      if (this.getLockIcon(r)) {
-        this.getLockIcon(r).visible = a;
+      if (this.getLockIcon(i)) {
+        this.getLockIcon(i).visible = a;
       }
-      if (this.getOpenBg(r)) {
-        this.getOpenBg(r).visible = !a;
+      if (this.getOpenBg(i)) {
+        this.getOpenBg(i).visible = !a;
       }
-      if (this.getLockedBg(r)) {
-        this.getLockedBg(r).visible = a;
+      if (this.getLockedBg(i)) {
+        this.getLockedBg(i).visible = a;
       }
-      if (this.getClickRegion(r)) {
-        this.getClickRegion(r).visible = !a;
+      if (this.getClickRegion(i)) {
+        this.getClickRegion(i).visible = !a;
       }
       if (a && t === -1) {
-        t = this._teaserDays[r - 1] - e;
+        t = this._teaserDays[i - 1] - currentDay;
       }
     }
     if (this._window?.findChildByName("teaser_info")) {
@@ -106,8 +106,8 @@ var RareTeaser = class {
   onThirdSlot = __name((e) => {
     this.onSlot(e, 2);
   }, "onThirdSlot");
-  onSlot(e, t) {
-    if (e.type === WindowMouseEvent.CLICK && this._pages[t] != null) {
+  onSlot(windowEvent, t) {
+    if (windowEvent.type === WindowMouseEvent.CLICK && this._pages[t] != null) {
       this._questEngine?.catalog?.openCatalogPage(this._pages[t]);
     }
   }

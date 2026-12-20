@@ -1,10 +1,26 @@
 var WiredTradingModel = class WiredTradingModel {
-  constructor(e, t, r, a, s, o, d, c) {
-    this._inventory = e;
-    this._communication = r;
-    this._localization = o;
-    this._notifications = c;
-    this._tradingView = new WiredTradingView(this, t, a, s, this._localization, d);
+  constructor(
+    inventory,
+    windowManagerComponent,
+    communication,
+    assetLibraryCollection,
+    roomEngine,
+    localization,
+    soundManagerFlash10,
+    notifications,
+  ) {
+    this._inventory = inventory;
+    this._communication = communication;
+    this._localization = localization;
+    this._notifications = notifications;
+    this._tradingView = new WiredTradingView(
+      this,
+      windowManagerComponent,
+      assetLibraryCollection,
+      roomEngine,
+      this._localization,
+      soundManagerFlash10,
+    );
     this._tradeRequirementsModel = new WiredTradeRequirementsModel(this);
   }
   static {
@@ -44,8 +60,8 @@ var WiredTradingModel = class WiredTradingModel {
   get state() {
     return this._state;
   }
-  set state(e) {
-    this._state = e;
+  set state(state) {
+    this._state = state;
     this._tradingView?.tradeStateUpdated();
   }
   get ownUserItems() {
@@ -103,7 +119,7 @@ var WiredTradingModel = class WiredTradingModel {
   get tradingView() {
     return this._tradingView;
   }
-  onWiredTradeInitiate(e, t, r, a) {
+  onWiredTradeInitiate(tradeRequirement, t, r, timeoutSeconds) {
     if (r) {
       this.close(false, false, false);
     }
@@ -112,10 +128,10 @@ var WiredTradingModel = class WiredTradingModel {
       this.clear();
       this.state = WiredTradingModel.STATE_READY;
     }
-    this._timeoutSeconds = a;
+    this._timeoutSeconds = timeoutSeconds;
     this._tradeStartTime = getTimer();
     this._tradingView?.startSecondsLeftTimer();
-    this._tradeRequirementsModel?.setRequirements(e, t);
+    this._tradeRequirementsModel?.setRequirements(tradeRequirement, t);
     this._inventory?.toggleInventorySubPage(InventorySubCategory.WIRED_TRADING);
     if (r) {
       this._tradeRequirementsModel?.highlightRefresh();
@@ -145,7 +161,7 @@ var WiredTradingModel = class WiredTradingModel {
     this._inventory?.view?.activate();
     this._inventory?.furniModel?.updateView();
   }
-  requestAddItemsToTrading(e, t, r, a, s, o) {
+  requestAddItemsToTrading(e, t, r, a, s, stuffData) {
     if (this._state === WiredTradingModel.STATE_ADDING_ITEMS) {
       this.send(new WiredTradeAddDeleteItemsMessageComposer(false, e));
     }
@@ -173,8 +189,8 @@ var WiredTradingModel = class WiredTradingModel {
       ? (this.send(new WiredTradeConfirmMessageComposer(true)), (this.state = WiredTradingModel.STATE_CONFIRMED), true)
       : false;
   }
-  send(e) {
-    this._communication?.connection.send(e);
+  send(messageComposer) {
+    this._communication?.connection.send(messageComposer);
   }
   close(e, t, r = true) {
     if (this._running) {
@@ -197,16 +213,16 @@ var WiredTradingModel = class WiredTradingModel {
   requestCancelTrading() {
     this._communication?.connection.send(new WiredTradeCancelMessageComposer());
   }
-  updateItemGroupMaps(e, t, r, a, s) {
+  updateItemGroupMaps(tradingItemListParser, ownUserItems, wiredItems, canAccept, extra) {
     if (!(this._inventory == null || !this._running)) {
-      this._ownUserItems = t;
-      this._ownUserNumItems = e.firstUserNumItems;
-      this._ownUserNumCredits = e.firstUserNumCredits;
-      this._wiredItems = r;
-      this._wiredNumItems = e.secondUserNumItems;
-      this._wiredNumCredits = e.secondUserNumCredits;
-      this._canAccept = a;
-      this._extra = s;
+      this._ownUserItems = ownUserItems;
+      this._ownUserNumItems = tradingItemListParser.firstUserNumItems;
+      this._ownUserNumCredits = tradingItemListParser.firstUserNumCredits;
+      this._wiredItems = wiredItems;
+      this._wiredNumItems = tradingItemListParser.secondUserNumItems;
+      this._wiredNumCredits = tradingItemListParser.secondUserNumCredits;
+      this._canAccept = canAccept;
+      this._extra = extra;
       this._tradingView?.updateAllUI();
       this._tradeRequirementsModel?.requirementsStateUpdated();
       this._inventory.furniModel?.updateItemLocks();
@@ -230,11 +246,11 @@ var WiredTradingModel = class WiredTradingModel {
   getOwnItemIdsInTrade() {
     let e = [];
     if (this._ownUserItems == null || this._ownUserItems.disposed) return e;
-    for (let t = 0; t < this._ownUserItems.length; t++) {
-      let r = this._ownUserItems.getWithIndex(t);
-      if (r != null)
-        for (let a = 0; a < r.getTotalCount(); a++) {
-          let s = r.getAt(a);
+    for (let i = 0; i < this._ownUserItems.length; i++) {
+      let withIndex = this._ownUserItems.getWithIndex(i);
+      if (withIndex != null)
+        for (let j = 0; j < withIndex.getTotalCount(); j++) {
+          let s = withIndex.getAt(j);
           if (s != null) {
             e.push(s.ref);
           }

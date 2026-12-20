@@ -11,34 +11,34 @@ var Bitmap = class Bitmap extends DisplayObject {
   _onTextureDestroyed;
   _smoothing = false;
   _pixelSnapping = "always";
-  constructor(e = null) {
-    let t = new Sprite();
-    super(t);
-    this._pixiSprite = t;
-    let r = new WeakRef(t);
-    let a = new WeakRef(this);
+  constructor(bitmapData = null) {
+    let sprite = new Sprite();
+    super(sprite);
+    this._pixiSprite = sprite;
+    let weakRef = new WeakRef(sprite);
+    let weakRef2 = new WeakRef(this);
     this._onTextureDestroyed = (s) => {
-      let o = r.deref();
+      let o = weakRef.deref();
       if (o?.texture === s) {
         o.texture = Texture.EMPTY;
       }
-      let d = a.deref();
+      let d = weakRef2.deref();
       if (d?._boundTexture === s) {
         d._boundTexture = Texture.EMPTY;
         Bitmap._textureListenerRegistry.unregister(d._onTextureDestroyed);
       }
     };
     this._pixiSprite.roundPixels = true;
-    this.bitmapData = e;
+    this.bitmapData = bitmapData;
   }
   get bitmapData() {
     return this._bitmapDataValue;
   }
-  set bitmapData(e) {
+  set bitmapData(bitmapDataValue) {
     Bitmap._textureListenerRegistry.unregister(this._onTextureDestroyed);
     this._boundTexture.off("destroy", this._onTextureDestroyed);
-    this._bitmapDataValue = e;
-    this._boundTexture = e?.texture ?? Texture.EMPTY;
+    this._bitmapDataValue = bitmapDataValue;
+    this._boundTexture = bitmapDataValue?.texture ?? Texture.EMPTY;
     this._pixiSprite.texture = this._boundTexture;
     if (this._boundTexture !== Texture.EMPTY) {
       this._boundTexture.on("destroy", this._onTextureDestroyed);
@@ -53,8 +53,8 @@ var Bitmap = class Bitmap extends DisplayObject {
   get smoothing() {
     return this._smoothing;
   }
-  set smoothing(e) {
-    this._smoothing = e;
+  set smoothing(smoothing) {
+    this._smoothing = smoothing;
     this.applySmoothing();
   }
   applySmoothing() {

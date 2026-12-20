@@ -2,10 +2,10 @@ var BadgeInventoryData = class {
   static {
     __name(this, "BadgeInventoryData");
   }
-  constructor(e, t, r, a) {
-    this.badgeId = e;
-    this.badgeCode = t;
-    this.ownerCount = r;
-    this.badgeRarityId = a;
+  constructor(badgeId, badgeCode, ownerCount, badgeRarityId) {
+    this.badgeId = badgeId;
+    this.badgeCode = badgeCode;
+    this.ownerCount = ownerCount;
+    this.badgeRarityId = badgeRarityId;
   }
 };

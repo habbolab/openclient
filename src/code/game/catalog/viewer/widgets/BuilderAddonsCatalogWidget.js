@@ -1,7 +1,7 @@
 var BuilderAddonsCatalogWidget = class extends CatalogWidget {
-  constructor(t, r) {
+  constructor(t, catalog) {
     super(t);
-    this._catalog = r;
+    this._catalog = catalog;
   }
   static {
     __name(this, "BuilderAddonsCatalogWidget");
@@ -9,16 +9,16 @@ var BuilderAddonsCatalogWidget = class extends CatalogWidget {
   init() {
     if (!super.init()) return false;
     this._window.procedure = this.windowProcedure;
-    let t = this._window?.findChildByName("addons_list");
-    let r = t?.removeListItemAt(0);
+    let childByName = this._window?.findChildByName("addons_list");
+    let r = childByName?.removeListItemAt(0);
     let a = this._catalog.builderSecondsLeft > 0;
-    let s = this.page?.offers ?? [];
+    let offers = this.page?.offers ?? [];
     if (this._window?.findChildByName("trial_warning")) {
       this._window.findChildByName("trial_warning").visible = !a;
     }
-    if (t == null || r == null) return true;
+    if (childByName == null || r == null) return true;
     let o = 0;
-    for (let d of s) {
+    for (let d of offers) {
       let c = r.clone();
       if (c.findChildByName("item_header")) {
         c.findChildByName("item_header").caption = d.localizationName;
@@ -26,11 +26,11 @@ var BuilderAddonsCatalogWidget = class extends CatalogWidget {
       if (c.findChildByName("item_price")) {
         c.findChildByName("item_price").caption = d.priceInCredits.toString();
       }
-      let f = c.findChildByName("item_buy");
-      if (f != null) {
-        f.id = o;
+      let childByName2 = c.findChildByName("item_buy");
+      if (childByName2 != null) {
+        childByName2.id = o;
         if (!a) {
-          f.disable();
+          childByName2.disable();
         }
       }
       if (d.priceInActivityPoints > 0) {
@@ -44,7 +44,7 @@ var BuilderAddonsCatalogWidget = class extends CatalogWidget {
           c.findChildByName("diamonds_price").caption = d.priceInActivityPoints.toString();
         }
       }
-      t.addListItem(c);
+      childByName.addListItem(c);
       o++;
     }
     return true;

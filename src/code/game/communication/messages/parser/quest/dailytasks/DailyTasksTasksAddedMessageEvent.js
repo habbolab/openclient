@@ -2,8 +2,8 @@ var DailyTasksTasksAddedMessageEvent = class extends CoreMessageEvent {
   static {
     __name(this, "DailyTasksTasksAddedMessageEvent");
   }
-  constructor(e) {
-    super(e, DailyTasksTasksAddedMessageParser);
+  constructor(callback) {
+    super(callback, DailyTasksTasksAddedMessageParser);
   }
   getParser() {
     return this._parser;

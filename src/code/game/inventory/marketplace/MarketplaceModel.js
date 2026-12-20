@@ -1,8 +1,22 @@
 var MarketplaceModel = class MarketplaceModel {
-  constructor(e, t, r, a, s, o) {
-    this._controller = e;
-    this._communication = r;
-    this._view = new MarketplaceView(this, t, a, s, o, this._controller);
+  constructor(
+    controller,
+    windowManagerComponent,
+    communication,
+    assetLibraryCollection,
+    roomEngine,
+    localizationManager,
+  ) {
+    this._controller = controller;
+    this._communication = communication;
+    this._view = new MarketplaceView(
+      this,
+      windowManagerComponent,
+      assetLibraryCollection,
+      roomEngine,
+      localizationManager,
+      this._controller,
+    );
   }
   static {
     __name(this, "MarketplaceModel");
@@ -46,68 +60,68 @@ var MarketplaceModel = class MarketplaceModel {
   get isEnabled() {
     return this._isEnabled;
   }
-  set isEnabled(e) {
-    this._isEnabled = e;
+  set isEnabled(isEnabled) {
+    this._isEnabled = isEnabled;
   }
   get commission() {
     return this._commission;
   }
-  set commission(e) {
-    this._commission = e;
+  set commission(commission) {
+    this._commission = commission;
   }
   get tokenBatchPrice() {
     return this._tokenBatchPrice;
   }
-  set tokenBatchPrice(e) {
-    this._tokenBatchPrice = e;
+  set tokenBatchPrice(tokenBatchPrice) {
+    this._tokenBatchPrice = tokenBatchPrice;
   }
   get tokenBatchSize() {
     return this._tokenBatchSize;
   }
-  set tokenBatchSize(e) {
-    this._tokenBatchSize = e;
+  set tokenBatchSize(tokenBatchSize) {
+    this._tokenBatchSize = tokenBatchSize;
   }
   get offerMinPrice() {
     return this._nftOfferItem != null ? this._nftOfferMinPrice : this._offerMinPrice;
   }
-  set offerMinPrice(e) {
-    this._offerMinPrice = e;
+  set offerMinPrice(offerMinPrice) {
+    this._offerMinPrice = offerMinPrice;
   }
   get offerMaxPrice() {
     return this._nftOfferItem != null ? this._nftOfferMaxPrice : this._offerMaxPrice;
   }
-  set offerMaxPrice(e) {
-    this._offerMaxPrice = e;
+  set offerMaxPrice(offerMaxPrice) {
+    this._offerMaxPrice = offerMaxPrice;
   }
   get expirationHours() {
     return this._nftOfferItem != null ? Math.ceil(this._nftExpirationMinutes / 60) | 0 : this._expirationHours;
   }
-  set expirationHours(e) {
-    this._expirationHours = e;
+  set expirationHours(expirationHours) {
+    this._expirationHours = expirationHours;
   }
   get averagePricePeriod() {
     return this._averagePricePeriod;
   }
-  set averagePricePeriod(e) {
-    this._averagePricePeriod = e;
+  set averagePricePeriod(averagePricePeriod) {
+    this._averagePricePeriod = averagePricePeriod;
   }
   get sellingFeePercentage() {
     return this._nftOfferItem != null ? this._nftSellingFeePercentage : this._sellingFeePercentage;
   }
-  set sellingFeePercentage(e) {
-    this._sellingFeePercentage = e;
+  set sellingFeePercentage(sellingFeePercentage) {
+    this._sellingFeePercentage = sellingFeePercentage;
   }
   get revenueLimit() {
     return this._revenueLimit;
   }
-  set revenueLimit(e) {
-    this._revenueLimit = e;
+  set revenueLimit(revenueLimit) {
+    this._revenueLimit = revenueLimit;
   }
   get halfTaxLimit() {
     return this._nftOfferItem != null ? this._nftHalfTaxLimit : this._halfTaxLimit;
   }
-  set halfTaxLimit(e) {
-    this._halfTaxLimit = e;
+  set halfTaxLimit(halfTaxLimit) {
+    this._halfTaxLimit = halfTaxLimit;
   }
   get expirationDays() {
     return this._nftOfferItem != null ? this._nftExpirationMinutes / 1440 : this._expirationHours / 24;
@@ -118,8 +132,8 @@ var MarketplaceModel = class MarketplaceModel {
   get nftEnabled() {
     return this._nftEnabled;
   }
-  set nftEnabled(e) {
-    this._nftEnabled = e;
+  set nftEnabled(nftEnabled) {
+    this._nftEnabled = nftEnabled;
   }
   set nftOfferMinPrice(e) {
     this._nftOfferMinPrice = e | 0;
@@ -149,15 +163,15 @@ var MarketplaceModel = class MarketplaceModel {
       this.send(new GetNftMarketplaceItemStatsComposer(this._nftOfferClassName));
     }
   }
-  startOfferMaking(e, t) {
-    if (!(!this._nftEnabled || e == null || !t)) {
+  startOfferMaking(nftOfferItem, nftOfferClassName) {
+    if (!(!this._nftEnabled || nftOfferItem == null || !nftOfferClassName)) {
       if (this._offerGroup != null || this._nftOfferItem != null) {
         this._view?.showBuyTokens();
         return;
       }
-      this._nftOfferItem = e;
-      this._nftOfferClassName = t;
-      this._view.showMakeNftOffer(e);
+      this._nftOfferItem = nftOfferItem;
+      this._nftOfferClassName = nftOfferClassName;
+      this._view.showMakeNftOffer(nftOfferItem);
     }
   }
   setNftItemStats(e) {
@@ -166,8 +180,8 @@ var MarketplaceModel = class MarketplaceModel {
     }
   }
   get bulkOfferLimit() {
-    let e = this._controller?.getInteger("marketplace.bulkOfferLimit", 0) ?? 0;
-    return e > 0 ? e : MarketplaceModel.DEFAULT_BULK_OFFER_LIMIT;
+    let integer = this._controller?.getInteger("marketplace.bulkOfferLimit", 0) ?? 0;
+    return integer > 0 ? integer : MarketplaceModel.DEFAULT_BULK_OFFER_LIMIT;
   }
   dispose() {
     if (!this._disposed) {
@@ -194,14 +208,14 @@ var MarketplaceModel = class MarketplaceModel {
   cancelOfferMaking() {
     this.releaseItems();
   }
-  requestOfferMaking(e) {
-    if (e != null) {
+  requestOfferMaking(offerGroup) {
+    if (offerGroup != null) {
       if (this._offerGroup != null || this._nftOfferItem != null) {
         this._view?.showBuyTokens();
         return;
       }
       if (this._controller?.furniModel != null) {
-        this._offerGroup = e;
+        this._offerGroup = offerGroup;
         this.send(new GetMarketplaceCanMakeOfferMessageComposer());
       }
     }
@@ -214,7 +228,7 @@ var MarketplaceModel = class MarketplaceModel {
     if (this._offerItems == null || this._offerItems.length === 0) return;
     let a = Math.max(1, Math.min(Math.trunc(t), this._offerItems.length));
     let s = [];
-    for (let d = 0; d < a; d++) s.push(this._offerItems[d].ref);
+    for (let i = 0; i < a; i++) s.push(this._offerItems[i].ref);
     let o = this._offerItems[0].isWallItem
       ? MakeOfferMessageComposer.OFFER_ITEM_TYPE_WALL
       : MakeOfferMessageComposer.OFFER_ITEM_TYPE_FLOOR;
@@ -222,33 +236,33 @@ var MarketplaceModel = class MarketplaceModel {
     else if (this._controller?.friendList?.getFriend(r) != null)
       this.send(new MakePrivateOfferMessageComposer(e, o, s, r));
     else {
-      let d = this._controller?.localization;
+      let localization = this._controller?.localization;
       this._view?.showAlert(
-        d?.getLocalization("inventory.marketplace.result.title.failure", "Marketplace offer failed") ??
+        localization?.getLocalization("inventory.marketplace.result.title.failure", "Marketplace offer failed") ??
           "Marketplace offer failed",
-        d?.getLocalization("inventory.marketplace.result.7", "Choose a friend to receive this offer.") ??
+        localization?.getLocalization("inventory.marketplace.result.7", "Choose a friend to receive this offer.") ??
           "Choose a friend to receive this offer.",
       );
     }
     this.releaseItems();
   }
   getItemStats() {
-    let e = this.getOfferItem();
-    if (e == null) return;
-    let t = this.resolveStatsRequestCategory(e);
+    let offerItem = this.getOfferItem();
+    if (offerItem == null) return;
+    let t = this.resolveStatsRequestCategory(offerItem);
     let r = null;
-    if (e.category === FurniCategory.POSTER) {
-      if (e.stuffData != null) {
-        r = e.stuffData.getLegacyString();
+    if (offerItem.category === FurniCategory.POSTER) {
+      if (offerItem.stuffData != null) {
+        r = offerItem.stuffData.getLegacyString();
       } else {
-        if (!Number.isNaN(e.extra)) {
-          r = String(Math.trunc(e.extra));
+        if (!Number.isNaN(offerItem.extra)) {
+          r = String(Math.trunc(offerItem.extra));
         }
       }
     }
     this._itemStatsCategory = t;
-    this._itemStatsFurniId = e.type;
-    this.send(new GetMarketplaceItemStatsComposer(t, e.type, r));
+    this._itemStatsFurniId = offerItem.type;
+    this.send(new GetMarketplaceItemStatsComposer(t, offerItem.type, r));
   }
   proceedOfferMaking(e, t) {
     this._tokenPurchasePending = false;
@@ -298,24 +312,27 @@ var MarketplaceModel = class MarketplaceModel {
   endOfferMaking(e) {
     this._view?.showResult(e);
   }
-  setItemStats(e) {
-    if (e != null) {
-      if (!(e.furniCategoryId !== this._itemStatsCategory || e.furniTypeId !== this._itemStatsFurniId)) {
-        this._view?.updateItemStats(e, this._averagePricePeriod);
+  setItemStats(marketplaceItemStats) {
+    if (marketplaceItemStats != null) {
+      if (!(
+        marketplaceItemStats.furniCategoryId !== this._itemStatsCategory ||
+        marketplaceItemStats.furniTypeId !== this._itemStatsFurniId
+      )) {
+        this._view?.updateItemStats(marketplaceItemStats, this._averagePricePeriod);
       }
     }
   }
   setAveragePrice(e, t, r) {
-    let a = new MarketplaceItemStats();
-    a.furniCategoryId = e;
-    a.furniTypeId = t;
-    a.averagePrice = r;
-    this.setItemStats(a);
+    let marketplaceItemStats = new MarketplaceItemStats();
+    marketplaceItemStats.furniCategoryId = e;
+    marketplaceItemStats.furniTypeId = t;
+    marketplaceItemStats.averagePrice = r;
+    this.setItemStats(marketplaceItemStats);
   }
-  resolveStatsRequestCategory(e) {
-    return e != null && e.stuffData != null && e.stuffData.uniqueSerialNumber > 0
+  resolveStatsRequestCategory(furnitureItem) {
+    return furnitureItem != null && furnitureItem.stuffData != null && furnitureItem.stuffData.uniqueSerialNumber > 0
       ? GetMarketplaceItemStatsComposer.CATEGORY_UNIQUE_LIMITED
-      : e != null && e.isWallItem
+      : furnitureItem != null && furnitureItem.isWallItem
         ? GetMarketplaceItemStatsComposer.FURNITYPE_WALL
         : GetMarketplaceItemStatsComposer.FURNITYPE_STUFF;
   }
@@ -349,9 +366,9 @@ var MarketplaceModel = class MarketplaceModel {
   closingInventoryView() {}
   updateView() {}
   selectItemById(e) {}
-  send(e) {
-    if (e != null && this._communication?.connection != null) {
-      this._communication.connection.send(e);
+  send(messageComposer) {
+    if (messageComposer != null && this._communication?.connection != null) {
+      this._communication.connection.send(messageComposer);
     }
   }
 };

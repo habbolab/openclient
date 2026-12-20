@@ -17,35 +17,35 @@ var MannequinWidgetHandler = class {
   get type() {
     return RoomWidgetEnum.MANNEQUIN;
   }
-  set widget(e) {
-    this._widget = e;
+  set widget(widget) {
+    this._widget = widget;
   }
   get container() {
     return this._container;
   }
-  set container(e) {
-    this._container = e;
+  set container(container) {
+    this._container = container;
   }
   getWidgetMessages() {
     return [];
   }
-  processWidgetMessage(e) {
+  processWidgetMessage(roomWidgetMessage) {
     return null;
   }
   getProcessedEvents() {
     return [RoomEngineToWidgetEvent.REQUEST_MANNEQUIN];
   }
-  processEvent(e) {
-    switch (e.type) {
+  processEvent(event) {
+    switch (event.type) {
       case RoomEngineToWidgetEvent.REQUEST_MANNEQUIN: {
-        let t = e;
-        let r = this._container?.roomEngine?.getRoomObject(t.roomId, t.objectId, t.category);
-        let a = r?.getModel();
-        let s = a?.getString(RoomObjectVariableEnum.FURNITURE_MANNEQUIN_FIGURE) ?? null;
-        let o = a?.getString(RoomObjectVariableEnum.FURNITURE_MANNEQUIN_GENDER) ?? null;
-        let d = a?.getString(RoomObjectVariableEnum.FURNITURE_MANNEQUIN_NAME) ?? "";
-        if (s != null && o != null) {
-          this._widget?.open(r?.getId() ?? t.objectId, s, o, d);
+        let t = event;
+        let roomObject = this._container?.roomEngine?.getRoomObject(t.roomId, t.objectId, t.category);
+        let model = roomObject?.getModel();
+        let string = model?.getString(RoomObjectVariableEnum.FURNITURE_MANNEQUIN_FIGURE) ?? null;
+        let string2 = model?.getString(RoomObjectVariableEnum.FURNITURE_MANNEQUIN_GENDER) ?? null;
+        let string3 = model?.getString(RoomObjectVariableEnum.FURNITURE_MANNEQUIN_NAME) ?? "";
+        if (string != null && string2 != null) {
+          this._widget?.open(roomObject?.getId() ?? t.objectId, string, string2, string3);
         }
         break;
       }

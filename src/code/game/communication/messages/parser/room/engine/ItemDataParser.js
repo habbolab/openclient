@@ -2,14 +2,14 @@ var ItemDataParser = class {
   static {
     __name(this, "ItemDataParser");
   }
-  static parseItemData(e) {
-    let t = Number.parseInt(e.readString(), 10);
-    let r = e.readInteger();
-    let a = e.readString();
-    let s = e.readString();
-    let o = e.readInteger();
-    let d = e.readInteger();
-    let c = e.readInteger();
+  static parseItemData(wrapper) {
+    let t = Number.parseInt(wrapper.readString(), 10);
+    let r = wrapper.readInteger();
+    let a = wrapper.readString();
+    let s = wrapper.readString();
+    let o = wrapper.readInteger();
+    let d = wrapper.readInteger();
+    let c = wrapper.readInteger();
     let f = 0;
     if (!Number.isNaN(Number.parseFloat(s))) {
       f = Number.parseInt(s, 10);

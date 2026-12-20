@@ -1,6 +1,6 @@
 var ChatReviewReporterFeedbackCtrl = class {
-  constructor(e) {
-    this._habboHelp = e;
+  constructor(habboHelp) {
+    this._habboHelp = habboHelp;
     this._habboHelp?.communicationManager?.addHabboConnectionMessageEvent(
       new GuideTicketResolutionMessageEvent(this.onTicketResolved),
     );
@@ -26,10 +26,10 @@ var ChatReviewReporterFeedbackCtrl = class {
     this.setText("caption_txt", e, "caption");
     this.setText("body_txt", e, "body");
     this.setText("note_txt", e, "note");
-    let t = this._window?.findChildByName("caption_txt");
-    let r = this._window?.findChildByName("body_txt");
-    if (t != null && r != null) {
-      r.y = t.y + t.textHeight + 5;
+    let childByName = this._window?.findChildByName("caption_txt");
+    let childByName2 = this._window?.findChildByName("body_txt");
+    if (childByName != null && childByName2 != null) {
+      childByName2.y = childByName.y + childByName.textHeight + 5;
     }
     if (this._window != null) {
       this._window.visible = true;
@@ -42,14 +42,14 @@ var ChatReviewReporterFeedbackCtrl = class {
     this.show(e.getParser().localizationCode);
   }, "onCreateResult");
   setText(e, t, r) {
-    let a = this._habboHelp;
-    let s = this._window?.findChildByName(e);
-    if (a == null || s == null) return;
+    let habboHelp = this._habboHelp;
+    let childByName = this._window?.findChildByName(e);
+    if (habboHelp == null || childByName == null) return;
     let o = `guide.bully.request.reporter.${t}.${r}`;
-    if (a.localization?.getLocalization(o, "") === "") {
+    if (habboHelp.localization?.getLocalization(o, "") === "") {
       o = `guide.bully.request.reporter.${r}`;
     }
-    s.caption = `\${${o}}`;
+    childByName.caption = `\${${o}}`;
   }
   prepare() {
     if (!(this._window != null || this._habboHelp == null)) {

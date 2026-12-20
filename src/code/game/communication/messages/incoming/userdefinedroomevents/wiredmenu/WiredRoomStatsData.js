@@ -15,20 +15,20 @@ var WiredRoomStatsData = class {
   _permanentUserVariables;
   _wallItemCap;
   _wallItemCount;
-  constructor(e) {
-    this._executionCost = e.readDouble();
-    this._executionCostCap = e.readDouble();
-    this._isHeavy = e.readBoolean();
-    this._floorItemCount = e.readInteger();
-    this._floorItemCap = e.readInteger();
-    this._wallItemCount = e.readInteger();
-    this._wallItemCap = e.readInteger();
-    this._permanentFurniVariables = e.readInteger();
-    this._maxPermanentFurniVariables = e.readInteger();
-    this._permanentUserVariables = e.readInteger();
-    this._maxPermanentUserVariables = e.readInteger();
-    this._permanentGlobalVariables = e.readInteger();
-    this._maxPermanentGlobalVariables = e.readInteger();
+  constructor(wrapper) {
+    this._executionCost = wrapper.readDouble();
+    this._executionCostCap = wrapper.readDouble();
+    this._isHeavy = wrapper.readBoolean();
+    this._floorItemCount = wrapper.readInteger();
+    this._floorItemCap = wrapper.readInteger();
+    this._wallItemCount = wrapper.readInteger();
+    this._wallItemCap = wrapper.readInteger();
+    this._permanentFurniVariables = wrapper.readInteger();
+    this._maxPermanentFurniVariables = wrapper.readInteger();
+    this._permanentUserVariables = wrapper.readInteger();
+    this._maxPermanentUserVariables = wrapper.readInteger();
+    this._permanentGlobalVariables = wrapper.readInteger();
+    this._maxPermanentGlobalVariables = wrapper.readInteger();
   }
   get executionCost() {
     return this._executionCost;

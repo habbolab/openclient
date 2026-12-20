@@ -1,7 +1,7 @@
 var BadgeLeaderboardView = class BadgeLeaderboardView {
-  constructor(e, t) {
-    this._controller = e;
-    this._windowManager = t;
+  constructor(controller, windowManager) {
+    this._controller = controller;
+    this._windowManager = windowManager;
     this.createWindow();
     this.hide();
   }
@@ -16,12 +16,12 @@ var BadgeLeaderboardView = class BadgeLeaderboardView {
   _entryViews = null;
   _rankTypeExtendedImageBaseY = 0;
   setDropdownOptions(e, t) {
-    let r = this.hiddenDropdown;
-    if (r != null) {
-      r.procedure = null;
-      r.populate(e);
-      r.selection = t;
-      r.procedure = this.onDropdownSelection;
+    let hiddenDropdown = this.hiddenDropdown;
+    if (hiddenDropdown != null) {
+      hiddenDropdown.procedure = null;
+      hiddenDropdown.populate(e);
+      hiddenDropdown.selection = t;
+      hiddenDropdown.procedure = this.onDropdownSelection;
     }
   }
   setFrameStyle(e) {
@@ -77,9 +77,9 @@ var BadgeLeaderboardView = class BadgeLeaderboardView {
   }
   hide() {
     if (!this.isShowing()) return;
-    let e = this._windowManager?.getDesktop(BadgeLeaderboardView.DESKTOP_WINDOW_LAYER) ?? null;
-    if (e != null && this._window != null) {
-      e.removeChild(this._window);
+    let desktop = this._windowManager?.getDesktop(BadgeLeaderboardView.DESKTOP_WINDOW_LAYER) ?? null;
+    if (desktop != null && this._window != null) {
+      desktop.removeChild(this._window);
     }
   }
   show() {
@@ -88,10 +88,10 @@ var BadgeLeaderboardView = class BadgeLeaderboardView {
       this._window.activate();
       return;
     }
-    let e = this._windowManager?.getDesktop(BadgeLeaderboardView.DESKTOP_WINDOW_LAYER) ?? null;
-    if (e != null) {
-      e.addChild(this._window);
-      if (this._window.parent === e) {
+    let desktop = this._windowManager?.getDesktop(BadgeLeaderboardView.DESKTOP_WINDOW_LAYER) ?? null;
+    if (desktop != null) {
+      desktop.addChild(this._window);
+      if (this._window.parent === desktop) {
         this._window.center();
       }
       this._window.activate();
@@ -129,8 +129,9 @@ var BadgeLeaderboardView = class BadgeLeaderboardView {
   }
   createWindow() {
     if (this._window != null || this._controller == null || this._windowManager == null) return;
-    let t = this._controller.assets.getAssetByName("badge_leaderboard_view")?.content;
-    this._window = t != null ? this._windowManager.buildFromXML(t, BadgeLeaderboardView.DESKTOP_WINDOW_LAYER) : null;
+    let content = this._controller.assets.getAssetByName("badge_leaderboard_view")?.content;
+    this._window =
+      content != null ? this._windowManager.buildFromXML(content, BadgeLeaderboardView.DESKTOP_WINDOW_LAYER) : null;
     if (this._window != null) {
       this._rankTypeExtendedImageBaseY = this.rankTypeExtendedImage?.y ?? 0;
       this.closeButton.procedure = this.onClose;
@@ -144,15 +145,15 @@ var BadgeLeaderboardView = class BadgeLeaderboardView {
         this.rankingList?.removeListItem(this._rankingEntryTemplate);
       }
       this._entryViews = [];
-      for (let r = 0; r < BadgeLeaderboardController.PAGE_SIZE; r++) {
-        let a = new BadgeLeaderboardEntryView(this._rankingEntryTemplate?.clone());
-        a.profileRegion.id = r;
-        a.profileRegion.procedure = this.onProfileClicked;
-        if (a.window != null) {
-          a.window.visible = false;
-          this.rankingList?.addListItem(a.window);
+      for (let i = 0; i < BadgeLeaderboardController.PAGE_SIZE; i++) {
+        let badgeLeaderboardEntryView = new BadgeLeaderboardEntryView(this._rankingEntryTemplate?.clone());
+        badgeLeaderboardEntryView.profileRegion.id = i;
+        badgeLeaderboardEntryView.profileRegion.procedure = this.onProfileClicked;
+        if (badgeLeaderboardEntryView.window != null) {
+          badgeLeaderboardEntryView.window.visible = false;
+          this.rankingList?.addListItem(badgeLeaderboardEntryView.window);
         }
-        this._entryViews.push(a);
+        this._entryViews.push(badgeLeaderboardEntryView);
       }
       this._ownEntryView = new BadgeLeaderboardEntryView(this.ownContainer, false, "rank_own");
       this._ownEntryView.profileRegion.id = -1;

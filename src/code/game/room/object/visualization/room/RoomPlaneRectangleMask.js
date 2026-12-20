@@ -1,9 +1,9 @@
 var RoomPlaneRectangleMask = class {
-  constructor(e, t, r, a) {
-    this.leftSideLoc = e;
-    this.rightSideLoc = t;
-    this.leftSideLength = r;
-    this.rightSideLength = a;
+  constructor(leftSideLoc, rightSideLoc, leftSideLength, rightSideLength) {
+    this.leftSideLoc = leftSideLoc;
+    this.rightSideLoc = rightSideLoc;
+    this.leftSideLength = leftSideLength;
+    this.rightSideLength = rightSideLength;
   }
   static {
     __name(this, "RoomPlaneRectangleMask");

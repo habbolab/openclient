@@ -1,6 +1,6 @@
 var HabboGroupInfoManager = class {
-  constructor(e) {
-    this._sessionDataManager = e;
+  constructor(sessionDataManager) {
+    this._sessionDataManager = sessionDataManager;
     if (this._sessionDataManager?.communication != null) {
       this._roomReadyEvent = this._sessionDataManager.communication.addHabboConnectionMessageEvent(
         new RoomReadyMessageEvent(this.onRoomReady),
@@ -34,11 +34,11 @@ var HabboGroupInfoManager = class {
     this._sessionDataManager?.send(new GetHabboGroupBadgesMessageComposer());
   }, "onRoomReady");
   onHabboGroupBadges = __name((e) => {
-    let t = e.badges;
-    for (let r = 0; r < t.length; r++) {
-      let a = t.getKey(r);
-      this._badges.remove(a);
-      this._badges.add(a, String(t.getWithIndex(r) ?? ""));
+    let badges = e.badges;
+    for (let i = 0; i < badges.length; i++) {
+      let key = badges.getKey(i);
+      this._badges.remove(key);
+      this._badges.add(key, String(badges.getWithIndex(i) ?? ""));
     }
   }, "onHabboGroupBadges");
 };

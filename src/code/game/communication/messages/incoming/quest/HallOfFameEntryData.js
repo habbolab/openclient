@@ -7,11 +7,11 @@ var HallOfFameEntryData = class {
   figure;
   rank;
   currentScore;
-  constructor(e) {
-    this.userId = e.readInteger();
-    this.userName = e.readString();
-    this.figure = e.readString();
-    this.rank = e.readInteger();
-    this.currentScore = e.readInteger();
+  constructor(wrapper) {
+    this.userId = wrapper.readInteger();
+    this.userName = wrapper.readString();
+    this.figure = wrapper.readString();
+    this.rank = wrapper.readInteger();
+    this.currentScore = wrapper.readInteger();
   }
 };

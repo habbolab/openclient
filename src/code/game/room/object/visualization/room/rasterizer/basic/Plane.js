@@ -18,37 +18,39 @@ var Plane = class {
   clearCache() {
     for (let e of this._planeVisualizations.getValues()) e.clearCache();
   }
-  createPlaneVisualization(e, t, r) {
+  createPlaneVisualization(e, t, roomGeometry) {
     if (this._planeVisualizations.getValue(String(e)) != null) return null;
-    let a = new PlaneVisualization(e, t, r);
-    this._planeVisualizations.add(String(e), a);
+    let planeVisualization = new PlaneVisualization(e, t, roomGeometry);
+    this._planeVisualizations.add(String(e), planeVisualization);
     this._sizes.push(e);
     this._sizes.sort((s, o) => s - o);
-    return a;
+    return planeVisualization;
   }
   getLayers() {
     return this.getPlaneVisualization(this._lastSize)?.getLayers() ?? [];
   }
-  getPlaneVisualization(e) {
-    if (e === this._lastSize) return this._lastPlaneVisualization;
-    let t = this.getSizeIndex(e);
+  getPlaneVisualization(lastSize) {
+    if (lastSize === this._lastSize) return this._lastPlaneVisualization;
+    let sizeIndex = this.getSizeIndex(lastSize);
     this._lastPlaneVisualization =
-      t < this._sizes.length ? (this._planeVisualizations.getValue(String(this._sizes[t])) ?? null) : null;
-    this._lastSize = e;
+      sizeIndex < this._sizes.length
+        ? (this._planeVisualizations.getValue(String(this._sizes[sizeIndex])) ?? null)
+        : null;
+    this._lastSize = lastSize;
     return this._lastPlaneVisualization;
   }
   getSizeIndex(e) {
     let t = 0;
-    for (let r = 1; r < this._sizes.length; r++) {
-      let a = this._sizes[r] ?? 0;
-      let s = this._sizes[r - 1] ?? 0;
+    for (let i = 1; i < this._sizes.length; i++) {
+      let a = this._sizes[i] ?? 0;
+      let s = this._sizes[i - 1] ?? 0;
       if (a > e) {
         if (a - e < e - s) {
-          t = r;
+          t = i;
         }
         break;
       }
-      t = r;
+      t = i;
     }
     return t;
   }

@@ -25,11 +25,11 @@ var HcOnboardingBackground = class extends FlashSprite {
   resize() {
     if (this.stage == null) return;
     this.graphics.clear();
-    let e = new FlashMatrix();
-    e.createGradientBox(50, 100, 0, 0, 0);
-    e.rotate(Math.PI / 2);
-    e.scale(this.stage.stageWidth / 50, this.stage.stageHeight / 100);
-    this.graphics.beginGradientFill_("linear", [809599, 801381], [1, 1], [127, 255], e, "pad");
+    let flashMatrix = new FlashMatrix();
+    flashMatrix.createGradientBox(50, 100, 0, 0, 0);
+    flashMatrix.rotate(Math.PI / 2);
+    flashMatrix.scale(this.stage.stageWidth / 50, this.stage.stageHeight / 100);
+    this.graphics.beginGradientFill_("linear", [809599, 801381], [1, 1], [127, 255], flashMatrix, "pad");
     this.graphics.drawRect(0, 0, this.stage.stageWidth, this.stage.stageHeight);
     this.graphics.endFill();
     if (this._lines != null && this._backgroundTileBitmap != null) {

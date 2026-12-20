@@ -36,15 +36,15 @@ var PresentOpenedMessageParser = class {
     this._productCode = "";
     return true;
   }
-  parse(e) {
-    return e
-      ? ((this._itemType = e.readString()),
-        (this._classId = e.readInteger()),
-        (this._productCode = e.readString()),
-        (this._placedItemId = e.readInteger()),
-        (this._placedItemType = e.readString()),
-        (this._placedInRoom = e.readBoolean()),
-        (this._petFigureString = e.readString()),
+  parse(wrapper) {
+    return wrapper
+      ? ((this._itemType = wrapper.readString()),
+        (this._classId = wrapper.readInteger()),
+        (this._productCode = wrapper.readString()),
+        (this._placedItemId = wrapper.readInteger()),
+        (this._placedItemType = wrapper.readString()),
+        (this._placedInRoom = wrapper.readBoolean()),
+        (this._petFigureString = wrapper.readString()),
         true)
       : false;
   }

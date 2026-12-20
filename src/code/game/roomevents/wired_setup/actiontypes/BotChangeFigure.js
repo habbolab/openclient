@@ -13,17 +13,23 @@ var BotChangeFigure = class BotChangeFigure extends DefaultBotActionType {
   get inputMode() {
     return DefaultActionType.INPUTS_TYPE_UI_BUILDER;
   }
-  buildInputs(e, t, r) {
-    this._botName = e.createTextInput(
+  buildInputs(presetManager, wiredStyle, wiredUIBuilder) {
+    this._botName = presetManager.createTextInput(
       new TextInputParam("", 32, null, -1, null, true, this.loc("wiredfurni.tooltip.bot.name")),
     );
-    this._figurePreview = e.createAvatarImagePreset();
-    this._captureButton = e.createButton(this.l("capture.figure"), this.captureFigure);
-    let a = e.createSimpleListView(true, [this._figurePreview.alignCenter(), this._captureButton]);
-    r.addElements(e.createSection(this.l("bot.name"), this._botName), e.createSection(this.l("capture.figure"), a));
+    this._figurePreview = presetManager.createAvatarImagePreset();
+    this._captureButton = presetManager.createButton(this.l("capture.figure"), this.captureFigure);
+    let simpleListView = presetManager.createSimpleListView(true, [
+      this._figurePreview.alignCenter(),
+      this._captureButton,
+    ]);
+    wiredUIBuilder.addElements(
+      presetManager.createSection(this.l("bot.name"), this._botName),
+      presetManager.createSection(this.l("capture.figure"), simpleListView),
+    );
   }
-  onEditStart(e) {
-    let t = e.stringParam.split(BotChangeFigure.STRING_PARAM_DELIMITER);
+  onEditStart(triggerable) {
+    let t = triggerable.stringParam.split(BotChangeFigure.STRING_PARAM_DELIMITER);
     this._botName.text = t.length > 0 ? t[0] : "";
     this._figureString = t.length > 1 ? t[1] : "";
     this._figurePreview.figure = this._figureString;

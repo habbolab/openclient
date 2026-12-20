@@ -1,6 +1,6 @@
 var ClubGiftController = class {
-  constructor(e) {
-    this._catalog = e;
+  constructor(catalog) {
+    this._catalog = catalog;
   }
   static {
     __name(this, "ClubGiftController");
@@ -17,8 +17,8 @@ var ClubGiftController = class {
     this._confirmationDialog = null;
     this._widget = null;
   }
-  set widget(e) {
-    this._widget = e;
+  set widget(widget) {
+    this._widget = widget;
     this._catalog?.connection?.send(new GetClubGiftMessageComposer());
   }
   get daysUntilNextGift() {
@@ -27,16 +27,16 @@ var ClubGiftController = class {
   get giftsAvailable() {
     return this._giftsAvailable;
   }
-  setInfo(e, t, r, a) {
-    this._daysUntilNextGift = e;
-    this._giftsAvailable = t;
-    this._offers = r;
-    this._giftData = a;
+  setInfo(daysUntilNextGift, giftsAvailable, offers, giftData) {
+    this._daysUntilNextGift = daysUntilNextGift;
+    this._giftsAvailable = giftsAvailable;
+    this._offers = offers;
+    this._giftData = giftData;
     this._widget?.update();
   }
-  selectGift(e) {
+  selectGift(unknownIHabboCatalog1) {
     this.closeConfirmation();
-    this._confirmationDialog = new ClubGiftConfirmationDialog(this, e);
+    this._confirmationDialog = new ClubGiftConfirmationDialog(this, unknownIHabboCatalog1);
   }
   confirmSelection(e) {
     if (!(e === "" || this._catalog?.connection == null)) {

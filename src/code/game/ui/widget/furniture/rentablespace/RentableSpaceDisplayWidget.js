@@ -16,8 +16,8 @@ var RentableSpaceDisplayWidget = class RentableSpaceDisplayWidget extends RoomWi
   ]);
   _window = null;
   _roomObject = null;
-  constructor(e, t, r, a) {
-    super(e, t, r, a);
+  constructor(roomWidgetHandler, windowManagerComponent, assetLibraryCollection, localizationManager) {
+    super(roomWidgetHandler, windowManagerComponent, assetLibraryCollection, localizationManager);
     this.ownHandler.widget = this;
   }
   get mainWindow() {
@@ -26,8 +26,8 @@ var RentableSpaceDisplayWidget = class RentableSpaceDisplayWidget extends RoomWi
   get ownHandler() {
     return this._widgetHandler;
   }
-  hide(e) {
-    if (this._roomObject === e) {
+  hide(roomObject) {
+    if (this._roomObject === roomObject) {
       this._window?.dispose();
       this._window = null;
       this._roomObject = null;
@@ -39,8 +39,8 @@ var RentableSpaceDisplayWidget = class RentableSpaceDisplayWidget extends RoomWi
       super.dispose();
     }
   }
-  show(e) {
-    this._roomObject = e;
+  show(roomObject) {
+    this._roomObject = roomObject;
     this.updateWidgetState();
   }
   updateWidgetState() {
@@ -69,19 +69,19 @@ var RentableSpaceDisplayWidget = class RentableSpaceDisplayWidget extends RoomWi
         this._window.findChildByName("rent_view").visible = true;
         this._window.findChildByName("price_label").caption = `${d} x`;
         let c = d <= this.ownHandler.getUsersCreditAmount();
-        let f = this._window.findChildByName("cant_rent_error");
-        let l = this._window.findChildByName("rent_button");
+        let childByName = this._window.findChildByName("cant_rent_error");
+        let childByName2 = this._window.findChildByName("rent_button");
         if (t) {
           if (c) {
-            f.visible = false;
-            l?.enable();
+            childByName.visible = false;
+            childByName2?.enable();
           } else {
-            f.caption = RentableSpaceDisplayWidget.errorCodesToMessages.get(200) ?? "";
-            f.visible = true;
+            childByName.caption = RentableSpaceDisplayWidget.errorCodesToMessages.get(200) ?? "";
+            childByName.visible = true;
           }
         } else {
-          f.caption = RentableSpaceDisplayWidget.errorCodesToMessages.get(r) ?? "";
-          f.visible = true;
+          childByName.caption = RentableSpaceDisplayWidget.errorCodesToMessages.get(r) ?? "";
+          childByName.visible = true;
         }
         this._window.findChildByName("rent_view")?.arrangeListItems();
       }
@@ -101,9 +101,9 @@ var RentableSpaceDisplayWidget = class RentableSpaceDisplayWidget extends RoomWi
   }
   createWindow() {
     if (this._window != null) return;
-    let e = this.assets?.getAssetByName("rentablespace_xml");
-    if (e?.content != null) {
-      this._window = this.windowManager?.buildFromXML(e.content);
+    let assetByName = this.assets?.getAssetByName("rentablespace_xml");
+    if (assetByName?.content != null) {
+      this._window = this.windowManager?.buildFromXML(assetByName.content);
       if (this._window != null) {
         this._window.procedure = this.windowProcedure;
         this._window.center();

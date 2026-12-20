@@ -12,14 +12,14 @@ var ServiceManager = class {
   _focusManagerService;
   _toolTipAgentService;
   _gestureAgentService;
-  constructor(e, t) {
-    this._widgetRoot = t;
-    this._windowContext = e;
-    this._mouseDraggingService = new WindowMouseDragger(t);
-    this._mouseScalingService = new WindowMouseScaler(t);
-    this._mouseListenerService = new WindowMouseListener(t);
-    this._focusManagerService = new FocusManager(t);
-    this._toolTipAgentService = new WindowToolTipAgent(t);
+  constructor(windowContext, widgetRoot) {
+    this._widgetRoot = widgetRoot;
+    this._windowContext = windowContext;
+    this._mouseDraggingService = new WindowMouseDragger(widgetRoot);
+    this._mouseScalingService = new WindowMouseScaler(widgetRoot);
+    this._mouseListenerService = new WindowMouseListener(widgetRoot);
+    this._focusManagerService = new FocusManager(widgetRoot);
+    this._toolTipAgentService = new WindowToolTipAgent(widgetRoot);
     this._gestureAgentService = new GestureAgentService();
   }
   get disposed() {

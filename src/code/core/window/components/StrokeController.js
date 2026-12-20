@@ -144,9 +144,11 @@ var StrokeController = class StrokeController extends WindowController {
       this.invalidate();
     }
   }
-  updateSides(e) {
-    e = StrokeController.normalizeSideMask(e);
-    let t = StrokeController.sidesToString(e);
-    return this._sideMask !== e || this._sides !== t ? ((this._sideMask = e), (this._sides = t), true) : false;
+  updateSides(sideMask) {
+    sideMask = StrokeController.normalizeSideMask(sideMask);
+    let t = StrokeController.sidesToString(sideMask);
+    return this._sideMask !== sideMask || this._sides !== t
+      ? ((this._sideMask = sideMask), (this._sides = t), true)
+      : false;
   }
 };

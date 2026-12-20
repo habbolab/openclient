@@ -7,8 +7,8 @@ var WiredUiFurniMessageParser = class {
     this.furniId = 0;
     return true;
   }
-  parse(e) {
-    this.furniId = e.readInteger();
+  parse(wrapper) {
+    this.furniId = wrapper.readInteger();
     return true;
   }
 };

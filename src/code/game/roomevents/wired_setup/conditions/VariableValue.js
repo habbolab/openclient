@@ -28,24 +28,24 @@ var VariableValue = class VariableValue extends DefaultConditionType {
   readVariableIdsFromForm() {
     return [this._picker.finalizeSelection, this._section3.finalizeSelection];
   }
-  onEditStart(e) {
-    let t = e.intParams;
-    let r = e.variableIds[1];
-    let a = e.variableIds[0];
-    this._variableTarget = t[0];
-    let s = t[1];
-    let o = t[2];
-    let d = t[4];
-    let c = t[5];
-    let f = t.length > 6 && t[6] !== 0;
-    this._picker.init(e.wiredContext.roomVariablesList, a, this._variableTarget);
+  onEditStart(triggerable) {
+    let intParams = triggerable.intParams;
+    let r = triggerable.variableIds[1];
+    let a = triggerable.variableIds[0];
+    this._variableTarget = intParams[0];
+    let s = intParams[1];
+    let o = intParams[2];
+    let d = intParams[4];
+    let c = intParams[5];
+    let f = intParams.length > 6 && intParams[6] !== 0;
+    this._picker.init(triggerable.wiredContext.roomVariablesList, a, this._variableTarget);
     this._comparisonOperatorGroup.selected = s;
     if (o === 0) {
       r = WiredVariable.NO_VARIABLE_ID;
     } else {
       d = 0;
     }
-    this._section3.init(e.wiredContext.roomVariablesList, r, c, o, d, this._variableTarget, f);
+    this._section3.init(triggerable.wiredContext.roomVariablesList, r, c, o, d, this._variableTarget, f);
   }
   onEditInitialized() {
     this._section1.getSourceTypeSelector().select(this._variableTarget);
@@ -60,11 +60,18 @@ var VariableValue = class VariableValue extends DefaultConditionType {
   get inputMode() {
     return DefaultConditionType.INPUTS_TYPE_UI_BUILDER;
   }
-  buildInputs(e, t, r) {
-    let a = new SourceTypeSelectorParam(this.mergedSourceOptions(0), this.createSourceTypeListener(0));
-    this._picker = e.createVariablePicker(VariableValue.variableSelectionFilter);
-    this._section1 = e.createSection(this.l("variables.variable_selection"), this._picker, new SectionParam(a));
-    this._comparisonOperatorGroup = e.createRadioGroup(
+  buildInputs(presetManager, wiredStyle, wiredUIBuilder) {
+    let sourceTypeSelectorParam = new SourceTypeSelectorParam(
+      this.mergedSourceOptions(0),
+      this.createSourceTypeListener(0),
+    );
+    this._picker = presetManager.createVariablePicker(VariableValue.variableSelectionFilter);
+    this._section1 = presetManager.createSection(
+      this.l("variables.variable_selection"),
+      this._picker,
+      new SectionParam(sourceTypeSelectorParam),
+    );
+    this._comparisonOperatorGroup = presetManager.createRadioGroup(
       [
         new RadioButtonParam(2, ">"),
         new RadioButtonParam(5, "\u2265"),
@@ -76,8 +83,8 @@ var VariableValue = class VariableValue extends DefaultConditionType {
       null,
       6,
     );
-    this._section2 = e.createSection(this.l("comparison_selection"), this._comparisonOperatorGroup);
-    this._section3 = e.createValueOrVariableSection(
+    this._section2 = presetManager.createSection(this.l("comparison_selection"), this._comparisonOperatorGroup);
+    this._section3 = presetManager.createValueOrVariableSection(
       1,
       this.mergedSourceOptions(1),
       this.l("variables.reference_value"),
@@ -85,7 +92,7 @@ var VariableValue = class VariableValue extends DefaultConditionType {
       2147483647,
       true,
     );
-    r.addElements(this._section1, this._section2, this._section3);
+    wiredUIBuilder.addElements(this._section1, this._section2, this._section3);
   }
   mergedSelectionTitle(e) {
     return e === 0
@@ -98,13 +105,13 @@ var VariableValue = class VariableValue extends DefaultConditionType {
       [1, 1],
     ];
   }
-  setMergedType(e, t) {
+  setMergedType(e, variableTarget) {
     if (e === 0) {
-      this._variableTarget = t;
+      this._variableTarget = variableTarget;
       this._picker.variableTarget = this._variableTarget;
       this._section3.primaryTarget = this._variableTarget;
     } else {
-      this._section3.target = t;
+      this._section3.target = variableTarget;
     }
   }
   getMergedType(e) {

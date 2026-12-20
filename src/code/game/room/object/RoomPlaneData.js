@@ -15,14 +15,14 @@ var RoomPlaneData = class RoomPlaneData {
   _normalDirection = null;
   _secondaryNormals = [];
   _masks = [];
-  constructor(e, t, r, a, s = null) {
+  constructor(type, t, r, a, s = null) {
     this._loc = new Vector3d();
     this._loc.assign(t);
     this._leftSide = new Vector3d();
     this._leftSide.assign(r);
     this._rightSide = new Vector3d();
     this._rightSide.assign(a);
-    this._type = e;
+    this._type = type;
     if (r != null && a != null) {
       let o = Vector3d.crossProduct(r, a);
       if (o != null) {
@@ -47,10 +47,10 @@ var RoomPlaneData = class RoomPlaneData {
     if (s != null && s.length > 0) {
       for (let o of s)
         if (o != null && o.length > 0) {
-          let d = new Vector3d();
-          d.assign(o);
-          d.mul(1 / d.length);
-          this._secondaryNormals.push(d);
+          let vector3d = new Vector3d();
+          vector3d.assign(o);
+          vector3d.mul(1 / vector3d.length);
+          this._secondaryNormals.push(vector3d);
         }
     }
   }
@@ -80,9 +80,9 @@ var RoomPlaneData = class RoomPlaneData {
   }
   getSecondaryNormal(e) {
     if (e < 0 || e >= this.secondaryNormalCount) return null;
-    let t = new Vector3d();
-    t.assign(this._secondaryNormals[e] ?? null);
-    return t;
+    let vector3d = new Vector3d();
+    vector3d.assign(this._secondaryNormals[e] ?? null);
+    return vector3d;
   }
   addMask(e, t, r, a) {
     this._masks.push(new RoomPlaneMaskData(e, t, r, a));

@@ -2,8 +2,8 @@ var VoucherRedeemOkMessageEvent = class extends CoreMessageEvent {
   static {
     __name(this, "VoucherRedeemOkMessageEvent");
   }
-  constructor(e) {
-    super(e, VoucherRedeemOkMessageParser);
+  constructor(callback) {
+    super(callback, VoucherRedeemOkMessageParser);
   }
   get productName() {
     return this._parser.productName;

@@ -19,12 +19,12 @@ var SnowWarGameStage = class SnowWarGameStage extends SynchronizedGameStage {
     for (let e of this.getGameObjects()) if (e instanceof SnowmanObjectiveGameObject) return e;
     return null;
   }
-  onBotDefeated(e) {
-    if (!(!e.isActive || !e.isDefeatedBot || this._defeatedBotIds.has(e.gameObjectId))) {
-      this._defeatedBotIds.add(e.gameObjectId);
-      e.onRemove();
+  onBotDefeated(event) {
+    if (!(!event.isActive || !event.isDefeatedBot || this._defeatedBotIds.has(event.gameObjectId))) {
+      this._defeatedBotIds.add(event.gameObjectId);
+      event.onRemove();
       for (let t of this.getGameObjects())
-        if (t instanceof SnowBallGameObject && t.throwingHuman === e) {
+        if (t instanceof SnowBallGameObject && t.throwingHuman === event) {
           this.putGameObjectOnDeleteList(t);
         }
       this.snowmanObjective?.onBotDefeated();
@@ -48,16 +48,16 @@ var SnowWarGameStage = class SnowWarGameStage extends SynchronizedGameStage {
   dispose() {
     super.dispose();
     if (this._tiles.length > 0)
-      for (let e = 0; e < this._tiles.length; e++)
-        for (let t = 0; t < this._tiles[0].length; t++) this._tiles[e][t]?.dispose();
+      for (let i = 0; i < this._tiles.length; i++)
+        for (let j = 0; j < this._tiles[0].length; j++) this._tiles[i][j]?.dispose();
     this._tiles = [];
     this._defeatedBotIds.clear();
   }
-  initialize(e, t) {
-    super.initialize(e, t);
+  initialize(synchronizedGameArena, gameLevelData) {
+    super.initialize(synchronizedGameArena, gameLevelData);
     if (this._gameObjects != null) {
-      this.linkTiles(t);
-      this.addFuseObjectsAndHeights(t.fuseObjects);
+      this.linkTiles(gameLevelData);
+      this.addFuseObjectsAndHeights(gameLevelData.fuseObjects);
     }
   }
   addFuseObjectsAndHeights(e) {
@@ -69,66 +69,68 @@ var SnowWarGameStage = class SnowWarGameStage extends SynchronizedGameStage {
       }
     }
   }
-  checkAndAdjustNeighbouringTiles(e) {
-    let t = e.direction;
-    let r = e.xDimension;
-    let a = e.yDimension;
-    if (t === Direction8.E.intValue() || t === Direction8.W.intValue()) {
+  checkAndAdjustNeighbouringTiles(fuseObjectData) {
+    let direction = fuseObjectData.direction;
+    let r = fuseObjectData.xDimension;
+    let a = fuseObjectData.yDimension;
+    if (direction === Direction8.E.intValue() || direction === Direction8.W.intValue()) {
       let s = r;
       r = a;
       a = s;
     }
-    for (let s = 1; s < r; s++) {
-      let o = this.getTileAt(e.x + s, e.y);
+    for (let i = 1; i < r; i++) {
+      let o = this.getTileAt(fuseObjectData.x + i, fuseObjectData.y);
       if (o != null) {
-        o.addToHeight(e.height);
-        if (!e.canStandOn) {
+        o.addToHeight(fuseObjectData.height);
+        if (!fuseObjectData.canStandOn) {
           o.blocked = true;
         }
       }
     }
-    for (let s = 1; s < a; s++) {
-      let o = this.getTileAt(e.x, e.y + s);
+    for (let i = 1; i < a; i++) {
+      let o = this.getTileAt(fuseObjectData.x, fuseObjectData.y + i);
       if (o != null) {
-        o.addToHeight(e.height);
-        if (!e.canStandOn) {
+        o.addToHeight(fuseObjectData.height);
+        if (!fuseObjectData.canStandOn) {
           o.blocked = true;
         }
       }
     }
   }
-  addGameObjectToTile(e) {
-    let t = e.location3D;
-    if (t == null) return;
-    this.getTileAt(Tile.convertToTileX(t.x), Tile.convertToTileY(t.y))?.addGameObject(e);
+  addGameObjectToTile(snowWarGameObject) {
+    let location3D = snowWarGameObject.location3D;
+    if (location3D == null) return;
+    this.getTileAt(Tile.convertToTileX(location3D.x), Tile.convertToTileY(location3D.y))?.addGameObject(
+      snowWarGameObject,
+    );
   }
-  linkTiles(e) {
-    let t = this.parseHeightMap(e.heightMap, e.width, e.height);
-    let r = e.height;
-    let a = e.width;
+  linkTiles(gameLevelData) {
+    let t = this.parseHeightMap(gameLevelData.heightMap, gameLevelData.width, gameLevelData.height);
+    let height = gameLevelData.height;
+    let width = gameLevelData.width;
     this._tiles = [];
-    for (let s = 0; s < r; s++) {
-      this._tiles[s] = [];
-      for (let o = 0; o < a; o++) {
-        this._tiles[s][o] = null;
-        if (t[s][o] === SnowWarGameStage.INFINITE_HEIGHT) continue;
-        let d = new Tile(o, s);
-        this._tiles[s][o] = d;
-        let c = this.getTileAt(o + 1, s - 1);
+    for (let i = 0; i < height; i++) {
+      this._tiles[i] = [];
+      for (let j = 0; j < width; j++) {
+        this._tiles[i][j] = null;
+        if (t[i][j] === SnowWarGameStage.INFINITE_HEIGHT) continue;
+        let tile = new Tile(j, i);
+        this._tiles[i][j] = tile;
+        let c = this.getTileAt(j + 1, i - 1);
         if (c != null) {
-          d.linkTile(c, Direction8.NE);
+          tile.linkTile(c, Direction8.NE);
         }
-        let f = this.getTileAt(o, s - 1);
+        let f = this.getTileAt(j, i - 1);
         if (f != null) {
-          d.linkTile(f, Direction8.N);
+          tile.linkTile(f, Direction8.N);
         }
-        let l = this.getTileAt(o - 1, s - 1);
+        let l = this.getTileAt(j - 1, i - 1);
         if (l != null) {
-          d.linkTile(l, Direction8.NW);
+          tile.linkTile(l, Direction8.NW);
         }
-        let b = this.getTileAt(o - 1, s);
+        let b = this.getTileAt(j - 1, i);
         if (b != null) {
-          d.linkTile(b, Direction8.W);
+          tile.linkTile(b, Direction8.W);
         }
       }
     }
@@ -136,20 +138,20 @@ var SnowWarGameStage = class SnowWarGameStage extends SynchronizedGameStage {
   getTiles() {
     return this._tiles;
   }
-  static calculateDirectionTowardsCenter(e) {
+  static calculateDirectionTowardsCenter(tile) {
     return Direction360.direction360ValueToDirection8(
       Direction360.getAngleFromComponents(
-        SnowWarGameStage.SCREEN_CENTER_TILE_X - e.fuseLocation[0],
-        SnowWarGameStage.SCREEN_CENTER_TILE_Y - e.fuseLocation[1],
+        SnowWarGameStage.SCREEN_CENTER_TILE_X - tile.fuseLocation[0],
+        SnowWarGameStage.SCREEN_CENTER_TILE_Y - tile.fuseLocation[1],
       ),
     );
   }
-  testCollisionWithGround(e) {
-    if ((e.location3D?.z ?? 0) < 1) return true;
-    let t = Tile.convertToTileX(e.location3D.x);
-    let r = Tile.convertToTileY(e.location3D.y);
+  testCollisionWithGround(unknownIHabboGameSnowwarUtils1) {
+    if ((unknownIHabboGameSnowwarUtils1.location3D?.z ?? 0) < 1) return true;
+    let t = Tile.convertToTileX(unknownIHabboGameSnowwarUtils1.location3D.x);
+    let r = Tile.convertToTileY(unknownIHabboGameSnowwarUtils1.location3D.y);
     let a = this.getTileAt(t, r);
-    return a != null ? (e.location3D?.z ?? 0) < a.height : false;
+    return a != null ? (unknownIHabboGameSnowwarUtils1.location3D?.z ?? 0) < a.height : false;
   }
   positionIsWalkable(e, t) {
     let r = Tile.convertToTileX(e);
@@ -166,23 +168,23 @@ var SnowWarGameStage = class SnowWarGameStage extends SynchronizedGameStage {
     let a = 0;
     let s = e.split("\r");
     let o = [];
-    for (let d = 0; d < s.length; d++) {
-      let c = s[d];
-      o[d] = [];
-      for (let f = c.length - 1; f >= 0; f--) {
-        let l = c.charAt(f);
+    for (let i = 0; i < s.length; i++) {
+      let c = s[i];
+      o[i] = [];
+      for (let j = c.length - 1; j >= 0; j--) {
+        let l = c.charAt(j);
         let b = Number.parseInt(l, 10);
         if (Number.isNaN(b)) {
           if (l === "x") {
-            o[d][f] = SnowWarGameStage.INFINITE_HEIGHT;
+            o[i][j] = SnowWarGameStage.INFINITE_HEIGHT;
           } else {
-            o[d][f] = 10 + (l.charCodeAt(0) - 97);
+            o[i][j] = 10 + (l.charCodeAt(0) - 97);
           }
         } else {
-          o[d][f] = b;
+          o[i][j] = b;
         }
-        if (o[d][f] > a && o[d][f] !== SnowWarGameStage.INFINITE_HEIGHT) {
-          a = o[d][f];
+        if (o[i][j] > a && o[i][j] !== SnowWarGameStage.INFINITE_HEIGHT) {
+          a = o[i][j];
         }
       }
     }
@@ -190,7 +192,7 @@ var SnowWarGameStage = class SnowWarGameStage extends SynchronizedGameStage {
   }
   resetTiles() {
     if (this._tiles.length > 0)
-      for (let e = 0; e < this._tiles.length; e++)
-        for (let t = 0; t < this._tiles[0].length; t++) this._tiles[e][t]?.removeGameObject();
+      for (let i = 0; i < this._tiles.length; i++)
+        for (let j = 0; j < this._tiles[0].length; j++) this._tiles[i][j]?.removeGameObject();
   }
 };

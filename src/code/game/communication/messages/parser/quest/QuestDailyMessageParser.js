@@ -18,11 +18,11 @@ var QuestDailyMessageParser = class {
     this._quest = null;
     return true;
   }
-  parse(e) {
-    if (e.readBoolean()) {
-      this._quest = new QuestMessageData(e);
-      this._easyQuestCount = e.readInteger();
-      this._hardQuestCount = e.readInteger();
+  parse(wrapper) {
+    if (wrapper.readBoolean()) {
+      this._quest = new QuestMessageData(wrapper);
+      this._easyQuestCount = wrapper.readInteger();
+      this._hardQuestCount = wrapper.readInteger();
     }
     return true;
   }

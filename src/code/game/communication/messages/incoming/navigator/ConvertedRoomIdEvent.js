@@ -2,8 +2,8 @@ var ConvertedRoomIdEvent = class extends CoreMessageEvent {
   static {
     __name(this, "ConvertedRoomIdEvent");
   }
-  constructor(e) {
-    super(e, ConvertedRoomIdMessageParser);
+  constructor(callback) {
+    super(callback, ConvertedRoomIdMessageParser);
   }
   get globalId() {
     return this._parser.globalId;

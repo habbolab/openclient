@@ -8,8 +8,10 @@ var RoomInitialized = class extends DefaultTriggerConf {
   get inputMode() {
     return DefaultElement.INPUTS_TYPE_UI_BUILDER;
   }
-  buildInputs(e, t, r) {
-    r.addElements(e.createUsageInfoSection("${wiredfurni.params.room_initialized.usage_info}"));
+  buildInputs(presetManager, wiredStyle, wiredUIBuilder) {
+    wiredUIBuilder.addElements(
+      presetManager.createUsageInfoSection("${wiredfurni.params.room_initialized.usage_info}"),
+    );
   }
   get widthModifier() {
     return 1.5;

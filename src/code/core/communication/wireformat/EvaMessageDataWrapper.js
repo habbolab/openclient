@@ -4,9 +4,9 @@ var EvaMessageDataWrapper = class {
   }
   #id;
   #data;
-  constructor(e, r) {
+  constructor(e, data) {
     this.#id = e;
-    this.#data = r;
+    this.#data = data;
   }
   getID() {
     return this.#id;

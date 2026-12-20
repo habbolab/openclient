@@ -9,25 +9,29 @@ var SafetyLockedNotification = class SafetyLockedNotification {
   _catalog;
   _toolbar;
   _linkText = null;
-  constructor(e, t, r, a, s) {
-    if (t == null || r == null || a == null) {
+  constructor(e, assetLibraryCollection, windowManagerComponent, catalog, toolbar) {
+    if (assetLibraryCollection == null || windowManagerComponent == null || catalog == null) {
       this._catalog = null;
       this._toolbar = null;
       return;
     }
-    this._catalog = a;
-    this._toolbar = s;
-    let o = t.getAssetByName("safety_locked_notification_xml");
-    if (o == null || ((this._window = r.buildFromXML(xmlFactory(String(o.content ?? "")))), this._window == null))
+    this._catalog = catalog;
+    this._toolbar = toolbar;
+    let assetByName = assetLibraryCollection.getAssetByName("safety_locked_notification_xml");
+    if (
+      assetByName == null ||
+      ((this._window = windowManagerComponent.buildFromXML(xmlFactory(String(assetByName.content ?? "")))),
+      this._window == null)
+    )
       return;
-    let d = this._window;
-    d.procedure = this.eventHandler;
-    this._toolbar?.extensionView?.attachExtension(SafetyLockedNotification.TOOLBAR_EXTENSION_ID, d);
-    this._linkText = d.findChildByName("unlock_link");
-    let c = d.findChildByName("unlock_link_region");
-    if (c != null) {
-      c.addEventListener(WindowMouseEvent.OVER, this.onMouseOver);
-      c.addEventListener(WindowMouseEvent.OUT, this.onMouseOut);
+    let window = this._window;
+    window.procedure = this.eventHandler;
+    this._toolbar?.extensionView?.attachExtension(SafetyLockedNotification.TOOLBAR_EXTENSION_ID, window);
+    this._linkText = window.findChildByName("unlock_link");
+    let childByName = window.findChildByName("unlock_link_region");
+    if (childByName != null) {
+      childByName.addEventListener(WindowMouseEvent.OVER, this.onMouseOver);
+      childByName.addEventListener(WindowMouseEvent.OUT, this.onMouseOut);
     }
   }
   get visible() {
@@ -45,9 +49,9 @@ var SafetyLockedNotification = class SafetyLockedNotification {
       switch (t.name) {
         case "unlock_link_region":
         case "unlock_link": {
-          let r = this._toolbar?.getProperty("link.format.safetylock_unlock") ?? "";
-          if (r.length > 0) {
-            HabboWebTools.openWebPage(r, "habboMain");
+          let property = this._toolbar?.getProperty("link.format.safetylock_unlock") ?? "";
+          if (property.length > 0) {
+            HabboWebTools.openWebPage(property, "habboMain");
           }
           return;
         }

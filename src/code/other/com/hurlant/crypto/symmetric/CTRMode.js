@@ -19,11 +19,11 @@ var CTRMode = class extends IVMode {
   core(e, t) {
     let r = byteArrayToNumbers(e);
     let a = t.slice();
-    for (let s = 0; s < r.length; s += this.blockSize) {
+    for (let i = 0; i < r.length; i += this.blockSize) {
       let o = toByteArray(a);
       this.key?.encrypt(o);
       let d = byteArrayToNumbers(o);
-      for (let c = 0; c < this.blockSize && s + c < r.length; c++) r[s + c] = (r[s + c] ?? 0) ^ (d[c] ?? 0);
+      for (let c = 0; c < this.blockSize && i + c < r.length; c++) r[i + c] = (r[i + c] ?? 0) ^ (d[c] ?? 0);
       incrementCounterBlock(a);
     }
     replaceBytes(e, r);

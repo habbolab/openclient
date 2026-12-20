@@ -15,8 +15,8 @@ var CloseWiredUI = class extends DefaultActionType {
   readIntParamsFromForm() {
     return [Number(this._option.get(0).selected)];
   }
-  onEditStart(e) {
-    this._option.get(0).selected = e.getInt(0) !== 0;
+  onEditStart(event) {
+    this._option.get(0).selected = event.getInt(0) !== 0;
   }
   buildInputs(e, t, r) {
     this._option = e.createCheckboxGroup([new CheckboxOptionParam("${wiredfurni.params.close_ui.option}")]);

@@ -1,12 +1,12 @@
-function installRendererSettings(i, e, t = () => location.reload()) {
-  let r = i.renderer;
-  let a = "gl" in r ? "webgl" : "gpu" in r ? "webgpu" : "canvas";
-  let s = readRendererName(r);
+function installRendererSettings(i, preference, t = () => location.reload()) {
+  let renderer = i.renderer;
+  let a = "gl" in renderer ? "webgl" : "gpu" in renderer ? "webgpu" : "canvas";
+  let s = readRendererName(renderer);
   i.canvas.addEventListener("webglcontextrestored", () => {
-    s = readRendererName(r);
+    s = readRendererName(renderer);
   });
   RendererSettings.install({
-    preference: e,
+    preference,
     backend: a,
     get rendererName() {
       return s;

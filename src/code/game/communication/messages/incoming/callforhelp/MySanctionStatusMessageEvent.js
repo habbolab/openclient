@@ -2,8 +2,8 @@ var MySanctionStatusMessageEvent = class extends CoreMessageEvent {
   static {
     __name(this, "MySanctionStatusMessageEvent");
   }
-  constructor(e) {
-    super(e, MySanctionStatusMessageParser);
+  constructor(callback) {
+    super(callback, MySanctionStatusMessageParser);
   }
   getParser() {
     return this._parser;

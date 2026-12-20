@@ -1,12 +1,21 @@
 var RoomObjectMoveUpdateMessage = class extends RoomObjectUpdateMessage {
-  constructor(t, r, a, s = Number.NaN, o = false, d = false, c = Number.NaN, f = Number.NaN) {
+  constructor(
+    t,
+    targetLoc,
+    a,
+    animationTime = Number.NaN,
+    isSlideUpdate = false,
+    skipPositionUpdate = false,
+    overshootAnimationTime = Number.NaN,
+    curveStrength = Number.NaN,
+  ) {
     super(t, a);
-    this._targetLoc = r;
-    this._animationTime = s;
-    this._isSlideUpdate = o;
-    this._skipPositionUpdate = d;
-    this._overshootAnimationTime = c;
-    this._curveStrength = f;
+    this._targetLoc = targetLoc;
+    this._animationTime = animationTime;
+    this._isSlideUpdate = isSlideUpdate;
+    this._skipPositionUpdate = skipPositionUpdate;
+    this._overshootAnimationTime = overshootAnimationTime;
+    this._curveStrength = curveStrength;
   }
   static {
     __name(this, "RoomObjectMoveUpdateMessage");

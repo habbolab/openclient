@@ -7,10 +7,10 @@ var VariableFxStatusRemovedMessageParser = class {
     this._statuses = [];
     return true;
   }
-  parse(e) {
-    let t = e.readInteger();
+  parse(wrapper) {
+    let count = wrapper.readInteger();
     this._statuses = [];
-    for (let r = 0; r < t; r++) this._statuses.push(new VariableFxStatusRemoveData(e.readString()));
+    for (let i = 0; i < count; i++) this._statuses.push(new VariableFxStatusRemoveData(wrapper.readString()));
     return true;
   }
   get statuses() {

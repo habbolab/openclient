@@ -8,11 +8,11 @@ var NftOutfit = class NftOutfit extends Outfit {
   _id;
   _tokenId;
   _contractKey;
-  constructor(e, t, r, a, s, o) {
-    super(e, r, a);
+  constructor(avatarEditor, t, r, a, tokenId, contractKey) {
+    super(avatarEditor, r, a);
     this._id = t;
-    this._tokenId = s;
-    this._contractKey = o;
+    this._tokenId = tokenId;
+    this._contractKey = contractKey;
     this.initNftColors();
   }
   get id() {

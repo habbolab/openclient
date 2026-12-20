@@ -10,10 +10,10 @@ var TradeNftAssetInventoryMessageParser = class {
     this._items = null;
     return true;
   }
-  parse(e) {
+  parse(wrapper) {
     this._items = [];
-    let t = e.readInteger();
-    for (let r = 0; r < t; r++) this._items.push(new TradeNftItem(e));
+    let count = wrapper.readInteger();
+    for (let i = 0; i < count; i++) this._items.push(new TradeNftItem(wrapper));
     return true;
   }
 };

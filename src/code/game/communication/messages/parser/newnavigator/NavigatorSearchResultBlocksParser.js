@@ -7,8 +7,8 @@ var NavigatorSearchResultBlocksParser = class {
     this._searchResult = null;
     return true;
   }
-  parse(e) {
-    this._searchResult = new SearchResultSet(e);
+  parse(wrapper) {
+    this._searchResult = new SearchResultSet(wrapper);
     return true;
   }
   get searchResult() {

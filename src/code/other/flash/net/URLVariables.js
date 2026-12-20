@@ -3,15 +3,15 @@ var URLVariables = class {
     __name(this, "URLVariables");
   }
   toString() {
-    let e = new URLSearchParams();
+    let urlSearchParams = new URLSearchParams();
     for (let [t, r] of Object.entries(this))
       if (!(typeof r == "function" || r == null)) {
         if (typeof r == "object") {
-          e.set(t, JSON.stringify(r));
+          urlSearchParams.set(t, JSON.stringify(r));
         } else {
-          e.set(t, String(r));
+          urlSearchParams.set(t, String(r));
         }
       }
-    return e.toString();
+    return urlSearchParams.toString();
   }
 };

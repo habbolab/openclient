@@ -15,12 +15,12 @@ var RoomWidgetFurniActionMessage = class extends RoomWidgetMessage {
   _furniCategory;
   _offerId;
   _objectData;
-  constructor(e, t, r, a = -1, s = null) {
+  constructor(e, furniId, furniCategory, offerId = -1, objectData = null) {
     super(e);
-    this._furniId = t;
-    this._furniCategory = r;
-    this._offerId = a;
-    this._objectData = s;
+    this._furniId = furniId;
+    this._furniCategory = furniCategory;
+    this._offerId = offerId;
+    this._objectData = objectData;
   }
   get furniId() {
     return this._furniId;

@@ -7,9 +7,9 @@ var FurnitureVoteCounterLogic = class FurnitureVoteCounterLogic extends Furnitur
   _total = 0;
   _lastUpdate = 0;
   _voteUpdateInterval = FurnitureVoteCounterLogic.UPDATE_INTERVAL;
-  processUpdateMessage(e) {
-    super.processUpdateMessage(e);
-    let t = e instanceof RoomObjectDataUpdateMessage ? e : null;
+  processUpdateMessage(roomObjectUpdateMessage) {
+    super.processUpdateMessage(roomObjectUpdateMessage);
+    let t = roomObjectUpdateMessage instanceof RoomObjectDataUpdateMessage ? roomObjectUpdateMessage : null;
     let r = t?.data instanceof VoteResultStuffData ? t.data : null;
     if (r != null) {
       this.updateTotal(r.result);
@@ -18,18 +18,20 @@ var FurnitureVoteCounterLogic = class FurnitureVoteCounterLogic extends Furnitur
   update(e) {
     super.update(e);
     if (this.object != null) {
-      let t = this.currentTotal;
-      if (t !== this._total && e >= this._lastUpdate + this._voteUpdateInterval) {
+      let currentTotal = this.currentTotal;
+      if (currentTotal !== this._total && e >= this._lastUpdate + this._voteUpdateInterval) {
         let r = e - this._lastUpdate;
         let a = Math.trunc(r / this._voteUpdateInterval);
         let s = 1;
-        if (this._total < t) {
+        if (this._total < currentTotal) {
           s = -1;
         }
-        if (a > s * (this._total - t)) {
-          a = s * (this._total - t);
+        if (a > s * (this._total - currentTotal)) {
+          a = s * (this._total - currentTotal);
         }
-        this.object.getModelController().setNumber(RoomObjectVariableEnum.FURNITURE_VOTE_COUNTER_COUNT, t + s * a);
+        this.object
+          .getModelController()
+          .setNumber(RoomObjectVariableEnum.FURNITURE_VOTE_COUNTER_COUNT, currentTotal + s * a);
         this._lastUpdate = e - (r - a * this._voteUpdateInterval);
       }
     }
@@ -37,10 +39,10 @@ var FurnitureVoteCounterLogic = class FurnitureVoteCounterLogic extends Furnitur
   get currentTotal() {
     return this.object?.getModelController().getNumber(RoomObjectVariableEnum.FURNITURE_VOTE_COUNTER_COUNT) ?? 0;
   }
-  updateTotal(e) {
-    this._total = e;
+  updateTotal(total) {
+    this._total = total;
     if (this._lastUpdate === 0) {
-      this.object?.getModelController().setNumber(RoomObjectVariableEnum.FURNITURE_VOTE_COUNTER_COUNT, e);
+      this.object?.getModelController().setNumber(RoomObjectVariableEnum.FURNITURE_VOTE_COUNTER_COUNT, total);
       this._lastUpdate = getTimer();
       return;
     }

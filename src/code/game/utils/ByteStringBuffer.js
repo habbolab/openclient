@@ -130,7 +130,7 @@ var ByteStringBuffer = class ByteStringBuffer {
     if (a < s.length) {
       a = s.length;
     }
-    for (let o = 0; o < t; o++) s.writeByte(this._buffer[e + o] ?? 0);
+    for (let i = 0; i < t; i++) s.writeByte(this._buffer[e + i] ?? 0);
     s.position = a;
     return s;
   }
@@ -194,8 +194,8 @@ var ByteStringBuffer = class ByteStringBuffer {
   insertStringBuffer(e, t, r = 0, a = 0) {
     if (e > this.length) return this.appendStringBuffer(t, r, a);
     let s = t._buffer.slice();
-    let o = s.length;
-    let d = a > o ? o : a;
+    let length = s.length;
+    let d = a > length ? length : a;
     return r > d ? this : (this.insertRawBytes(e, s.slice(r, d === 0 ? void 0 : r + d)), this);
   }
   insertStringVector(e, t) {
@@ -208,16 +208,16 @@ var ByteStringBuffer = class ByteStringBuffer {
     if (!e || t >= this.length) return -1;
     let r = Array.from(utf8TextEncoder.encode(e));
     let a = 0;
-    for (let s = 0; s < this._buffer.length; s++)
-      if (this._buffer[s] === r[a]) {
+    for (let i = 0; i < this._buffer.length; i++)
+      if (this._buffer[i] === r[a]) {
         a++;
-        if (a === r.length) return s - a + 1;
+        if (a === r.length) return i - a + 1;
       } else a = 0;
     return -1;
   }
   indexOfChar(e, t = 0) {
     if (t >= this.length) return -1;
-    for (let r = 0; r < this._buffer.length; r++) if (this._buffer[r] === (e & 255)) return r;
+    for (let i = 0; i < this._buffer.length; i++) if (this._buffer[i] === (e & 255)) return i;
     return -1;
   }
   lastIndexOf(e, t = Number.MAX_SAFE_INTEGER) {
@@ -226,11 +226,11 @@ var ByteStringBuffer = class ByteStringBuffer {
     let a = Math.min(t, this._buffer.length);
     let s = -1;
     let o = 0;
-    for (let d = 0; d < a; d++)
-      if (this._buffer[d] === r[o]) {
+    for (let i = 0; i < a; i++)
+      if (this._buffer[i] === r[o]) {
         o++;
         if (o === r.length) {
-          s = d - o + 1;
+          s = i - o + 1;
           o = 0;
         }
       } else {
@@ -240,7 +240,7 @@ var ByteStringBuffer = class ByteStringBuffer {
   }
   lastIndexOfChar(e, t = Number.MAX_SAFE_INTEGER) {
     let r = Math.min(t, this._buffer.length);
-    for (let a = r - 1; a >= 0; a--) if (this._buffer[a] === (e & 255)) return a;
+    for (let i = r - 1; i >= 0; i--) if (this._buffer[i] === (e & 255)) return i;
     return -1;
   }
   get length() {
@@ -254,12 +254,12 @@ var ByteStringBuffer = class ByteStringBuffer {
       this._position = t;
     }
   }
-  replace(e, t) {
-    let r = this._position;
-    this._position = e;
+  replace(position, t) {
+    let position2 = this._position;
+    this._position = position;
     this.writeStringBytes(t);
-    if (this._position < r) {
-      this._position = r;
+    if (this._position < position2) {
+      this._position = position2;
     }
     return this;
   }
@@ -267,16 +267,16 @@ var ByteStringBuffer = class ByteStringBuffer {
     let s = this.byteArrayToValues(r);
     let o = a;
     let d = e;
-    let c = s.length;
+    let length = s.length;
     let f = Math.min(t, this._buffer.length);
-    for (; d < f && o < c;) this._buffer[d++] = s[o++] ?? 0;
+    for (; d < f && o < length;) this._buffer[d++] = s[o++] ?? 0;
     return this;
   }
   replaceChar(e, t) {
     let r = 0;
-    for (let a = 0; a < this._buffer.length; a++)
-      if (this._buffer[a] === (e & 255)) {
-        this._buffer[a] = t & 255;
+    for (let i = 0; i < this._buffer.length; i++)
+      if (this._buffer[i] === (e & 255)) {
+        this._buffer[i] = t & 255;
         r++;
       }
     return r;
@@ -301,9 +301,9 @@ var ByteStringBuffer = class ByteStringBuffer {
   }
   replaceNthChar(e, t, r) {
     let a = 0;
-    for (let s = 0; s < this._buffer.length; s++)
-      if (this._buffer[s] === (e & 255) && a++ === r) {
-        this._buffer[s] = t & 255;
+    for (let i = 0; i < this._buffer.length; i++)
+      if (this._buffer[i] === (e & 255) && a++ === r) {
+        this._buffer[i] = t & 255;
         return this;
       }
     return this;
@@ -342,19 +342,19 @@ var ByteStringBuffer = class ByteStringBuffer {
     return this;
   }
   size() {
-    let e = this._buffer.indexOf(0);
-    return e >= 0 ? e : this._buffer.length;
+    let index = this._buffer.indexOf(0);
+    return index >= 0 ? index : this._buffer.length;
   }
   subbuf(e = 0, t = Number.MAX_SAFE_INTEGER) {
-    let r = new ByteStringBuffer();
-    r.appendStringBuffer(this, e, t);
-    return r;
+    let byteStringBuffer = new ByteStringBuffer();
+    byteStringBuffer.appendStringBuffer(this, e, t);
+    return byteStringBuffer;
   }
   subbuffer(e, t = Number.MAX_SAFE_INTEGER) {
-    let r = new ByteStringBuffer();
+    let byteStringBuffer = new ByteStringBuffer();
     let a = Math.min(t, this.length);
-    r.appendStringBuffer(this, e, a - e);
-    return r;
+    byteStringBuffer.appendStringBuffer(this, e, a - e);
+    return byteStringBuffer;
   }
   substr(e = 0, t = 4294967295) {
     e >>>= 0;
@@ -403,19 +403,19 @@ var ByteStringBuffer = class ByteStringBuffer {
   }
   writeRawBytes(e, t = 0, r = 0) {
     let a = r > 0 ? Math.min(e.length, t + r) : e.length;
-    for (let s = t; s < a; s++) this.writeByte(e[s] ?? 0);
+    for (let i = t; i < a; i++) this.writeByte(e[i] ?? 0);
   }
-  insertRawBytes(e, t) {
-    let r = this._buffer.slice(e);
+  insertRawBytes(position, t) {
+    let r = this._buffer.slice(position);
     this._backBuffer = r;
-    this._buffer.length = e;
-    this._position = e;
+    this._buffer.length = position;
+    this._position = position;
     this.writeRawBytes(t);
     this.writeRawBytes(this._backBuffer);
   }
   intToBytes(e) {
-    let t = new Uint8Array(4);
-    new DataView(t.buffer).setInt32(0, e | 0, false);
-    return Array.from(t);
+    let uint8Array = new Uint8Array(4);
+    new DataView(uint8Array.buffer).setInt32(0, e | 0, false);
+    return Array.from(uint8Array);
   }
 };

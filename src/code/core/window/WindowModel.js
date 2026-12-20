@@ -34,16 +34,16 @@ var WindowModel = class WindowModel {
   _disposed = false;
   _dynamicStyle = "";
   constructor() {}
-  constructModel(e, t, r, a, s, o, d, c = null, f = "") {
+  constructModel(e, name, type, style, param, context, d, tags = null, dynamicStyle = "") {
     this._id = e;
-    this._name = t;
-    this._type = r;
-    this._param = s;
+    this._name = name;
+    this._type = type;
+    this._param = param;
     this._state = WindowState.WINDOW_STATE_DEFAULT;
-    this._style = a;
-    this._tags = c;
-    this._context = o;
-    this._dynamicStyle = f;
+    this._style = style;
+    this._tags = tags;
+    this._context = context;
+    this._dynamicStyle = dynamicStyle;
     this._x = d.x;
     this._y = d.y;
     this._modelWidth = d.width;

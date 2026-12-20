@@ -5,9 +5,9 @@ var LoyaltyVipBuyCatalogWidget = class extends CatalogWidget {
   _controller = null;
   _offers = [];
   _catalog;
-  constructor(e, t) {
+  constructor(e, catalog) {
     super(e);
-    this._catalog = t;
+    this._catalog = catalog;
   }
   get isGift() {
     return false;
@@ -33,11 +33,11 @@ var LoyaltyVipBuyCatalogWidget = class extends CatalogWidget {
   }
   initClubType(e) {
     if (this.disposed) return;
-    let t = this._catalog.localization;
-    let r = this._catalog.getPurse();
-    if (r != null && t != null) {
-      let s = (r.clubPeriods ?? 0) * 31 + (r.clubDays ?? 0);
-      t.registerParameter("catalog.vip.extend.info", "days", String(s));
+    let localization = this._catalog.localization;
+    let purse = this._catalog.getPurse();
+    if (purse != null && localization != null) {
+      let s = (purse.clubPeriods ?? 0) * 31 + (purse.clubDays ?? 0);
+      localization.registerParameter("catalog.vip.extend.info", "days", String(s));
     }
     if (this._window != null && e === HabboClubLevelEnum.VIP) {
       if (this._window.findChildByName("vip_title")) {
@@ -47,32 +47,32 @@ var LoyaltyVipBuyCatalogWidget = class extends CatalogWidget {
         this._window.findChildByName("vip_info").caption = "${catalog.vip.extend.info}";
       }
     }
-    let a = this._window?.findChildByName("vip_link");
-    if (a != null) {
-      a.underline = true;
-      a.addEventListener(WindowMouseEvent.CLICK, this.onBenefits);
-      a.mouseThreshold = 0;
+    let childByName = this._window?.findChildByName("vip_link");
+    if (childByName != null) {
+      childByName.underline = true;
+      childByName.addEventListener(WindowMouseEvent.CLICK, this.onBenefits);
+      childByName.mouseThreshold = 0;
     }
   }
   onBenefits = __name((e) => {
     this._catalog.utils.showVipBenefits();
   }, "onBenefits");
-  showOffer(e) {
-    if (this.disposed || !e.vip) return;
-    e.page = this.page;
+  showOffer(clubBuyOfferData) {
+    if (this.disposed || !clubBuyOfferData.vip) return;
+    clubBuyOfferData.page = this.page;
     let t;
     try {
-      t = new VipBuyItem(e, this._catalog, "HabboCatalogBuy");
+      t = new VipBuyItem(clubBuyOfferData, this._catalog, "HabboCatalogBuy");
     } catch {
       ErrorReportStorage.addDebugData(
         "LoyaltyVipBuyCatalogWidget",
-        `showOffer - new VipBuyItem(${String(e)}) crashed!`,
+        `showOffer - new VipBuyItem(${String(clubBuyOfferData)}) crashed!`,
       );
       return;
     }
-    let r = this._window?.findChildByName("item_list_vip");
-    if (r != null && t.window != null) {
-      r.addListItem(t.window);
+    let childByName = this._window?.findChildByName("item_list_vip");
+    if (childByName != null && t.window != null) {
+      childByName.addListItem(t.window);
     }
     this._offers.push(t);
   }

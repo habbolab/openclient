@@ -1,9 +1,10 @@
 function getMaxFragmentPrecision() {
   if (!maxFragmentPrecision) {
     maxFragmentPrecision = "mediump";
-    let i = getTestContext();
-    if (i && i.getShaderPrecisionFormat) {
-      maxFragmentPrecision = i.getShaderPrecisionFormat(i.FRAGMENT_SHADER, i.HIGH_FLOAT).precision
+    let testContext = getTestContext();
+    if (testContext && testContext.getShaderPrecisionFormat) {
+      maxFragmentPrecision = testContext.getShaderPrecisionFormat(testContext.FRAGMENT_SHADER, testContext.HIGH_FLOAT)
+        .precision
         ? "highp"
         : "mediump";
     }

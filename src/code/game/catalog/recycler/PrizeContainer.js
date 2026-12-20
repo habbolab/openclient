@@ -6,16 +6,16 @@ var PrizeContainer = class extends PrizeGridItem {
   _productItemTypeId;
   _oddsLevelId;
   _furnitureData;
-  constructor(e, t, r, a, s) {
-    super(s);
-    this._productItemType = e;
-    this._productItemTypeId = t;
-    this._furnitureData = r;
-    this._oddsLevelId = a;
+  constructor(productItemType, productItemTypeId, furnitureData, oddsLevelId, catalog) {
+    super(catalog);
+    this._productItemType = productItemType;
+    this._productItemTypeId = productItemTypeId;
+    this._furnitureData = furnitureData;
+    this._oddsLevelId = oddsLevelId;
   }
-  setIcon(e) {
-    if (e != null) {
-      this.initProductIcon(e, this._productItemType, this._productItemTypeId);
+  setIcon(roomEngine) {
+    if (roomEngine != null) {
+      this.initProductIcon(roomEngine, this._productItemType, this._productItemTypeId);
     }
   }
   get productItemType() {

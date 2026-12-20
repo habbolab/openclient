@@ -1,9 +1,9 @@
 var WiredUserClickHandledEvent = class extends FlashEvent {
-  constructor(t, r, a, s = [], o = false, d = false) {
+  constructor(t, index, openMenu, menu = [], o = false, d = false) {
     super(t, o, d);
-    this.menu = s;
-    this._index = r;
-    this._openMenu = a;
+    this.menu = menu;
+    this._index = index;
+    this._openMenu = openMenu;
   }
   static {
     __name(this, "WiredUserClickHandledEvent");

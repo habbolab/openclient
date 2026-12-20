@@ -13,8 +13,8 @@ var RoomInstanceData = class {
   _pendingFurnitureData = new HabboMap();
   _pendingWallItemData = new HabboMap();
   _mouseButtonCursorOwners = [];
-  constructor(e) {
-    this._roomId = e;
+  constructor(roomId) {
+    this._roomId = roomId;
     this._legacyGeometry = new LegacyWallGeometry();
     this._roomCamera = new RoomCamera();
   }
@@ -36,8 +36,8 @@ var RoomInstanceData = class {
   get worldType() {
     return this._worldType;
   }
-  set worldType(e) {
-    this._worldType = e;
+  set worldType(worldType) {
+    this._worldType = worldType;
   }
   get selectedObject() {
     return this._selectedObject;
@@ -48,22 +48,22 @@ var RoomInstanceData = class {
   get mouseButtonCursorOwners() {
     return this._mouseButtonCursorOwners;
   }
-  set furniStackingHeightMap(e) {
+  set furniStackingHeightMap(furniStackingHeightMap) {
     this._furniStackingHeightMap?.dispose();
-    this._furniStackingHeightMap = e;
+    this._furniStackingHeightMap = furniStackingHeightMap;
     this._tileObjectMap?.dispose();
     this._tileObjectMap =
       this._furniStackingHeightMap != null
         ? new TileObjectMap(this._furniStackingHeightMap.width, this._furniStackingHeightMap.height)
         : null;
   }
-  set selectedObject(e) {
+  set selectedObject(selectedObject) {
     this._selectedObject?.dispose();
-    this._selectedObject = e;
+    this._selectedObject = selectedObject;
   }
-  set placedObject(e) {
+  set placedObject(placedObject) {
     this._placedObject?.dispose();
-    this._placedObject = e;
+    this._placedObject = placedObject;
   }
   dispose() {
     this._furniStackingHeightMap?.dispose();
@@ -81,10 +81,10 @@ var RoomInstanceData = class {
     this._tileObjectMap?.dispose();
     this._tileObjectMap = null;
   }
-  addFurnitureData(e) {
-    if (e != null) {
-      this._pendingFurnitureData.remove(e.id);
-      this._pendingFurnitureData.add(e.id, e);
+  addFurnitureData(furnitureData) {
+    if (furnitureData != null) {
+      this._pendingFurnitureData.remove(furnitureData.id);
+      this._pendingFurnitureData.add(furnitureData.id, furnitureData);
     }
   }
   getFurnitureData() {
@@ -95,10 +95,10 @@ var RoomInstanceData = class {
   getFurnitureDataWithId(e) {
     return this._pendingFurnitureData.remove(e);
   }
-  addWallItemData(e) {
-    if (e != null) {
-      this._pendingWallItemData.remove(e.id);
-      this._pendingWallItemData.add(e.id, e);
+  addWallItemData(furnitureData) {
+    if (furnitureData != null) {
+      this._pendingWallItemData.remove(furnitureData.id);
+      this._pendingWallItemData.add(furnitureData.id, furnitureData);
     }
   }
   getWallItemData() {
@@ -109,12 +109,14 @@ var RoomInstanceData = class {
   getWallItemDataWithId(e) {
     return this._pendingWallItemData.remove(e);
   }
-  addButtonMouseCursorOwner(e) {
-    return this._mouseButtonCursorOwners.indexOf(e) === -1 ? (this._mouseButtonCursorOwners.push(e), true) : false;
+  addButtonMouseCursorOwner(mouseButtonCursorOwner) {
+    return this._mouseButtonCursorOwners.indexOf(mouseButtonCursorOwner) === -1
+      ? (this._mouseButtonCursorOwners.push(mouseButtonCursorOwner), true)
+      : false;
   }
-  removeButtonMouseCursorOwner(e) {
-    let t = this._mouseButtonCursorOwners.indexOf(e);
-    return t > -1 ? (this._mouseButtonCursorOwners.splice(t, 1), true) : false;
+  removeButtonMouseCursorOwner(mouseButtonCursorOwner) {
+    let index = this._mouseButtonCursorOwners.indexOf(mouseButtonCursorOwner);
+    return index > -1 ? (this._mouseButtonCursorOwners.splice(index, 1), true) : false;
   }
   hasButtonMouseCursorOwners() {
     return this._mouseButtonCursorOwners.length > 0;

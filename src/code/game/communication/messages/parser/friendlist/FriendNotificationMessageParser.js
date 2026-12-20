@@ -17,10 +17,10 @@ var FriendNotificationMessageParser = class {
   flush() {
     return true;
   }
-  parse(e) {
-    this._avatarId = e.readString();
-    this._typeCode = e.readInteger();
-    this._message = e.readString();
+  parse(wrapper) {
+    this._avatarId = wrapper.readString();
+    this._typeCode = wrapper.readInteger();
+    this._message = wrapper.readString();
     return true;
   }
 };

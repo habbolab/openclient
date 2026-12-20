@@ -1,7 +1,7 @@
 var RoomSessionPetInfoUpdateEvent = class RoomSessionPetInfoUpdateEvent extends RoomSessionEvent {
-  constructor(t, r, a = false, s = false) {
-    super(RoomSessionPetInfoUpdateEvent.PET_INFO, t, a, s);
-    this._petInfo = r;
+  constructor(roomSession, petInfo, a = false, s = false) {
+    super(RoomSessionPetInfoUpdateEvent.PET_INFO, roomSession, a, s);
+    this._petInfo = petInfo;
   }
   static {
     __name(this, "RoomSessionPetInfoUpdateEvent");

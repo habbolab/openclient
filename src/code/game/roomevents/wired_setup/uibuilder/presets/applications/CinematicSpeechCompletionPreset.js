@@ -8,13 +8,13 @@ var CinematicSpeechCompletionPreset = class extends WiredUIPreset {
   _r16b76f2246ad53;
   _r090ab6fe661829;
   setupPreset(e) {
-    let t = this._presetManager;
-    let r = new TextParam(TextParam.MODE_MULTILINE);
-    r.textColor = this._presetWiredStyle.softTextColor;
-    this._variable = t.createVariablePicker(
+    let presetManager = this._presetManager;
+    let textParam = new TextParam(TextParam.MODE_MULTILINE);
+    textParam.textColor = this._presetWiredStyle.softTextColor;
+    this._variable = presetManager.createVariablePicker(
       (a) => a.variableTarget === WiredInputSourcePicker.USER_SOURCE && a.canWriteValue,
     );
-    this._operationDropdown = t.createDropdown(
+    this._operationDropdown = presetManager.createDropdown(
       new DropdownParam(
         this.l("variables.operation.tooltip"),
         ChangeVariable.operatorOptions(this.localizations),
@@ -23,7 +23,7 @@ var CinematicSpeechCompletionPreset = class extends WiredUIPreset {
         100,
       ),
     );
-    this._r16b76f2246ad53 = t.createValueOrVariableSection(
+    this._r16b76f2246ad53 = presetManager.createValueOrVariableSection(
       2,
       e,
       this.l("variables.reference_value"),
@@ -32,16 +32,19 @@ var CinematicSpeechCompletionPreset = class extends WiredUIPreset {
       false,
       0,
     );
-    this._r090ab6fe661829 = t.createCheckboxGroup(
+    this._r090ab6fe661829 = presetManager.createCheckboxGroup(
       ["next", "timeout", "replaced", "wired", "speaker_left"].map(
         (a, s) => new CheckboxOptionParam(this.l(`cinematic.speech.completion.${a}`), s),
       ),
     );
-    this._content = t.createSimpleListView(true, [
-      t.createText(this.l("cinematic.speech.completion.info"), r),
+    this._content = presetManager.createSimpleListView(true, [
+      presetManager.createText(this.l("cinematic.speech.completion.info"), textParam),
       this._variable,
-      t.createSimpleListView(false, [this._operationDropdown, this._r16b76f2246ad53], true),
-      t.createText(this.l("cinematic.speech.completion.when"), new TextParam(TextParam.MODE_MULTILINE, true)),
+      presetManager.createSimpleListView(false, [this._operationDropdown, this._r16b76f2246ad53], true),
+      presetManager.createText(
+        this.l("cinematic.speech.completion.when"),
+        new TextParam(TextParam.MODE_MULTILINE, true),
+      ),
       this._r090ab6fe661829,
     ]);
   }

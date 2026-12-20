@@ -1,7 +1,7 @@
 var TransferNftsTab = class {
-  constructor(e, t) {
-    this._collectiblesView = e;
-    this._collectiblesController = t;
+  constructor(collectiblesView, collectiblesController) {
+    this._collectiblesView = collectiblesView;
+    this._collectiblesController = collectiblesController;
     this._previewWidgetWindow = this._collectiblesView.window.findChildByName("transferContainer");
     this._loadingIcon = this._previewWidgetWindow?.findChildByName("loading_icon");
     this.addMessageEvents();
@@ -27,8 +27,8 @@ var TransferNftsTab = class {
   get disposed() {
     return this._disposed;
   }
-  onWalletsAddressesUpdated(e) {
-    this.initializeTransferWallets(e ?? []);
+  onWalletsAddressesUpdated(event) {
+    this.initializeTransferWallets(event ?? []);
   }
   onSilverBalanceUpdated() {
     this.updateTransferButtonState();
@@ -60,9 +60,9 @@ var TransferNftsTab = class {
     for (let e of this._messageEvents) this._collectiblesController.addMessageEvent(e);
   }
   onSelectWallet = __name((e) => {
-    let t = this.transferWalletSelection?.selection ?? -1;
-    if (t >= 0) {
-      let r = String(this.transferWalletSelection?.enumerateSelection()?.[t] ?? "");
+    let selection = this.transferWalletSelection?.selection ?? -1;
+    if (selection >= 0) {
+      let r = String(this.transferWalletSelection?.enumerateSelection()?.[selection] ?? "");
       if (r.length > 32 && this.transferWalletSelection != null) {
         this.transferWalletSelection.caption = `${r.substring(0, 32)}...`;
       }
@@ -119,13 +119,13 @@ var TransferNftsTab = class {
   onTransferConfirm = __name((e, t) => {
     e.dispose();
     if (t.type === WindowEvent.WINDOW_EVENT_OK) {
-      let r = this.selectedWallet;
-      if (r == null) {
+      let selectedWallet = this.selectedWallet;
+      if (selectedWallet == null) {
         this.updateTransferButtonState();
         return;
       }
       this._isTransferring = true;
-      this._collectiblesController.send(new NftTransferAssetsMessageComposer(r));
+      this._collectiblesController.send(new NftTransferAssetsMessageComposer(selectedWallet));
     }
     this.updateTransferButtonState();
   }, "onTransferConfirm");
@@ -148,10 +148,10 @@ var TransferNftsTab = class {
       this.updateTransferButtonState();
     }
   }, "onNftTransferResultMessage");
-  initializeTransferWallets(e) {
-    this.transferWalletSelection?.populate(e);
-    this._transferWallets = e;
-    if (e.length === 0) {
+  initializeTransferWallets(transferWallets) {
+    this.transferWalletSelection?.populate(transferWallets);
+    this._transferWallets = transferWallets;
+    if (transferWallets.length === 0) {
       if (this.transferWalletSelection != null) {
         this.transferWalletSelection.color = 13421772;
         this.transferWalletSelection.disable();
@@ -169,17 +169,19 @@ var TransferNftsTab = class {
   }
   get selectedWallet() {
     if (this._transferWallets == null) return null;
-    let e = this.transferWalletSelection?.selection ?? -1;
-    return e < 0 || e >= this._transferWallets.length ? null : (this._transferWallets[e] ?? null);
+    let selection = this.transferWalletSelection?.selection ?? -1;
+    return selection < 0 || selection >= this._transferWallets.length
+      ? null
+      : (this._transferWallets[selection] ?? null);
   }
   initializeData() {
     this._waitingForTransferFee = true;
     this._collectiblesController.send(new GetNftTransferFeeMessageComposer());
-    let e = this._collectiblesView.nonStardustWallets;
-    if (e != null) {
-      this.initializeTransferWallets(e);
+    let nonStardustWallets = this._collectiblesView.nonStardustWallets;
+    if (nonStardustWallets != null) {
+      this.initializeTransferWallets(nonStardustWallets);
     }
-    this._waitingForAddresses = e == null;
+    this._waitingForAddresses = nonStardustWallets == null;
   }
   get isReady() {
     return !this._waitingForAddresses && !this._waitingForTransferFee;

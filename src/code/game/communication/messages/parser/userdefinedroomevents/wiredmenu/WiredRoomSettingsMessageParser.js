@@ -11,10 +11,10 @@ var WiredRoomSettingsMessageParser = class {
     this._timezone = "";
     return true;
   }
-  parse(e) {
-    this._modifyPermissionMask = e.readInteger();
-    this._readPermissionMask = e.readInteger();
-    this._timezone = e.readString();
+  parse(wrapper) {
+    this._modifyPermissionMask = wrapper.readInteger();
+    this._readPermissionMask = wrapper.readInteger();
+    this._timezone = wrapper.readString();
     return true;
   }
   get modifyPermissionMask() {

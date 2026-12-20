@@ -17,14 +17,15 @@ var Game2GameEndingMessageParser = class {
     this._snowmanOutcome = 0;
     return false;
   }
-  parse(e) {
-    this._timeToNextState = e.readInteger();
-    this._gameResult = new Game2GameResult(e);
-    let t = e.readInteger();
-    for (let r = 0; r < t; r++) this._teams.push(new Game2TeamScoreData(e));
-    this._generalStats = new Game2SnowWarGameStats(e);
-    this._mode = e.bytesAvailable > 0 ? parseSnowStormMode(e.readInteger()) : this._gameResult.isDeathMatch ? 1 : 0;
-    this._snowmanOutcome = e.bytesAvailable > 0 ? parseSnowmanOutcome(e.readInteger()) : 0;
+  parse(wrapper) {
+    this._timeToNextState = wrapper.readInteger();
+    this._gameResult = new Game2GameResult(wrapper);
+    let count = wrapper.readInteger();
+    for (let i = 0; i < count; i++) this._teams.push(new Game2TeamScoreData(wrapper));
+    this._generalStats = new Game2SnowWarGameStats(wrapper);
+    this._mode =
+      wrapper.bytesAvailable > 0 ? parseSnowStormMode(wrapper.readInteger()) : this._gameResult.isDeathMatch ? 1 : 0;
+    this._snowmanOutcome = wrapper.bytesAvailable > 0 ? parseSnowmanOutcome(wrapper.readInteger()) : 0;
     return true;
   }
   get timeToNextState() {

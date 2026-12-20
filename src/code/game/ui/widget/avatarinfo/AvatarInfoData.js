@@ -82,77 +82,77 @@ var AvatarInfoData = class {
   get isBlocked() {
     return this._isBlocked;
   }
-  set isIgnored(e) {
-    this._isIgnored = e;
+  set isIgnored(isIgnored) {
+    this._isIgnored = isIgnored;
   }
-  set canTrade(e) {
-    this._canTrade = e;
+  set canTrade(canTrade) {
+    this._canTrade = canTrade;
   }
-  set canTradeReason(e) {
-    this._canTradeReason = e;
+  set canTradeReason(canTradeReason) {
+    this._canTradeReason = canTradeReason;
   }
-  set canBeKicked(e) {
-    this._canBeKicked = e;
+  set canBeKicked(canBeKicked) {
+    this._canBeKicked = canBeKicked;
   }
-  set canBeBanned(e) {
-    this._canBeBanned = e;
+  set canBeBanned(canBeBanned) {
+    this._canBeBanned = canBeBanned;
   }
-  set canBeMuted(e) {
-    this._canBeMuted = e;
+  set canBeMuted(canBeMuted) {
+    this._canBeMuted = canBeMuted;
   }
-  set canBeAskedAsFriend(e) {
-    this._canBeAskedAsFriend = e;
+  set canBeAskedAsFriend(canBeAskedAsFriend) {
+    this._canBeAskedAsFriend = canBeAskedAsFriend;
   }
-  set amIOwner(e) {
-    this._amIOwner = e;
+  set amIOwner(amIOwner) {
+    this._amIOwner = amIOwner;
   }
-  set amIAnyRoomController(e) {
-    this._amIAnyRoomController = e;
+  set amIAnyRoomController(amIAnyRoomController) {
+    this._amIAnyRoomController = amIAnyRoomController;
   }
-  set respectLeft(e) {
-    this._respectLeft = e;
+  set respectLeft(respectLeft) {
+    this._respectLeft = respectLeft;
   }
-  set respectReplenishesLeft(e) {
-    this._respectReplenishesLeft = e;
+  set respectReplenishesLeft(respectReplenishesLeft) {
+    this._respectReplenishesLeft = respectReplenishesLeft;
   }
-  set isOwnUser(e) {
-    this._isOwnUser = e;
+  set isOwnUser(isOwnUser) {
+    this._isOwnUser = isOwnUser;
   }
-  set allowNameChange(e) {
-    this._allowNameChange = e;
+  set allowNameChange(allowNameChange) {
+    this._allowNameChange = allowNameChange;
   }
-  set isGuildRoom(e) {
-    this._isGuildRoom = e;
+  set isGuildRoom(isGuildRoom) {
+    this._isGuildRoom = isGuildRoom;
   }
-  set carryItemType(e) {
-    this._carryItemType = e;
+  set carryItemType(carryItemType) {
+    this._carryItemType = carryItemType;
   }
-  set myRoomControllerLevel(e) {
-    this._myRoomControllerLevel = e;
+  set myRoomControllerLevel(myRoomControllerLevel) {
+    this._myRoomControllerLevel = myRoomControllerLevel;
   }
-  set targetRoomControllerLevel(e) {
-    this._targetRoomControllerLevel = e;
+  set targetRoomControllerLevel(targetRoomControllerLevel) {
+    this._targetRoomControllerLevel = targetRoomControllerLevel;
   }
-  populate(e) {
-    this._amIAnyRoomController = e.amIAnyRoomController;
-    this._myRoomControllerLevel = e.myRoomControllerLevel;
-    this._amIOwner = e.amIOwner;
-    this._canBeAskedAsFriend = e.canBeAskedAsFriend;
-    this._canBeKicked = e.canBeKicked;
-    this._canBeBanned = e.canBeBanned;
-    this._canBeMuted = e.canBeMuted;
-    this._canTrade = e.canTrade;
-    this._canTradeReason = e.canTradeReason;
-    this._isIgnored = e.isIgnored;
-    this._respectLeft = e.respectLeft;
-    this._respectReplenishesLeft = e.respectReplenishesLeft;
-    this._isOwnUser = e.type === RoomWidgetUserInfoUpdateEvent.OWN_USER;
-    this._allowNameChange = e.allowNameChange;
-    this._isGuildRoom = e.isGuildRoom;
-    this._targetRoomControllerLevel = e.targetRoomControllerLevel;
-    this._carryItemType = e.carryItem;
-    this._isFriend = e.isFriend;
-    this._isAmbassador = e.amIAnAmbassador;
-    this._isBlocked = e.isBlocked;
+  populate(roomWidgetUserInfoUpdateEvent) {
+    this._amIAnyRoomController = roomWidgetUserInfoUpdateEvent.amIAnyRoomController;
+    this._myRoomControllerLevel = roomWidgetUserInfoUpdateEvent.myRoomControllerLevel;
+    this._amIOwner = roomWidgetUserInfoUpdateEvent.amIOwner;
+    this._canBeAskedAsFriend = roomWidgetUserInfoUpdateEvent.canBeAskedAsFriend;
+    this._canBeKicked = roomWidgetUserInfoUpdateEvent.canBeKicked;
+    this._canBeBanned = roomWidgetUserInfoUpdateEvent.canBeBanned;
+    this._canBeMuted = roomWidgetUserInfoUpdateEvent.canBeMuted;
+    this._canTrade = roomWidgetUserInfoUpdateEvent.canTrade;
+    this._canTradeReason = roomWidgetUserInfoUpdateEvent.canTradeReason;
+    this._isIgnored = roomWidgetUserInfoUpdateEvent.isIgnored;
+    this._respectLeft = roomWidgetUserInfoUpdateEvent.respectLeft;
+    this._respectReplenishesLeft = roomWidgetUserInfoUpdateEvent.respectReplenishesLeft;
+    this._isOwnUser = roomWidgetUserInfoUpdateEvent.type === RoomWidgetUserInfoUpdateEvent.OWN_USER;
+    this._allowNameChange = roomWidgetUserInfoUpdateEvent.allowNameChange;
+    this._isGuildRoom = roomWidgetUserInfoUpdateEvent.isGuildRoom;
+    this._targetRoomControllerLevel = roomWidgetUserInfoUpdateEvent.targetRoomControllerLevel;
+    this._carryItemType = roomWidgetUserInfoUpdateEvent.carryItem;
+    this._isFriend = roomWidgetUserInfoUpdateEvent.isFriend;
+    this._isAmbassador = roomWidgetUserInfoUpdateEvent.amIAnAmbassador;
+    this._isBlocked = roomWidgetUserInfoUpdateEvent.isBlocked;
   }
 };

@@ -9,8 +9,8 @@ var ModeratorUserInfoMessageParser = class {
   flush() {
     return true;
   }
-  parse(e) {
-    this._data = new ModeratorUserInfoData(e);
+  parse(wrapper) {
+    this._data = new ModeratorUserInfoData(wrapper);
     return true;
   }
 };

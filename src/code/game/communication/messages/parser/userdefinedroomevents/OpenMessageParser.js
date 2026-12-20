@@ -6,8 +6,8 @@ var OpenMessageParser = class {
   flush() {
     return true;
   }
-  parse(e) {
-    this._stuffId = e.readInteger();
+  parse(wrapper) {
+    this._stuffId = wrapper.readInteger();
     return true;
   }
   get stuffId() {

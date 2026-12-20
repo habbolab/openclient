@@ -1,12 +1,12 @@
 var CraftingWidget = class CraftingWidget extends RoomWidgetBase {
-  constructor(t, r, a) {
-    super(t, r, a?.assets ?? null, null);
-    this._roomUI = a;
+  constructor(roomWidgetHandler, windowManagerComponent, roomUI) {
+    super(roomWidgetHandler, windowManagerComponent, roomUI?.assets ?? null, null);
+    this._roomUI = roomUI;
     this._inventoryCtrl = new CraftingInventoryListController(this);
     this._recipeCtrl = new CraftingRecipeListController(this);
     this._mixerCtrl = new CraftingMixerController(this);
     this._infoCtrl = new CraftingInfoController(this);
-    this._assets = a?.assets ?? null;
+    this._assets = roomUI?.assets ?? null;
     this.handler.widget = this;
   }
   static {
@@ -55,19 +55,19 @@ var CraftingWidget = class CraftingWidget extends RoomWidgetBase {
   }
   createMainWindow() {
     if (this.window != null) return;
-    let t = this.assets?.getAssetByName("craftingwidget_xml");
-    let r = t != null ? (this.windowManager?.buildModalDialogFromXML(t.content) ?? null) : null;
+    let assetByName = this.assets?.getAssetByName("craftingwidget_xml");
+    let r = assetByName != null ? (this.windowManager?.buildModalDialogFromXML(assetByName.content) ?? null) : null;
     this._modal = r;
-    let a = this._modal?.rootWindow;
-    if (a == null) return;
-    a.findChildByTag("close")?.addEventListener?.(WindowMouseEvent.CLICK, this.onClose);
-    let o = a.findChildByName("itemgrid_products");
-    this._itemTemplate = o?.getGridItemAt(0);
+    let rootWindow = this._modal?.rootWindow;
+    if (rootWindow == null) return;
+    rootWindow.findChildByTag("close")?.addEventListener?.(WindowMouseEvent.CLICK, this.onClose);
+    let childByName = rootWindow.findChildByName("itemgrid_products");
+    this._itemTemplate = childByName?.getGridItemAt(0);
     if (this._itemTemplate) {
-      o?.removeGridItem(this._itemTemplate);
+      childByName?.removeGridItem(this._itemTemplate);
     }
-    a.procedure = this.onInput;
-    a.center();
+    rootWindow.procedure = this.onInput;
+    rootWindow.center();
   }
   populateInventoryItems(t) {
     this._inventoryCtrl?.populateInventoryItems(t);
@@ -87,9 +87,9 @@ var CraftingWidget = class CraftingWidget extends RoomWidgetBase {
     this.hide();
   }, "onClose");
   setInfoText(t) {
-    let r = this.window?.findChildByName("header_mixer");
-    if (r != null) {
-      r.text = t;
+    let childByName = this.window?.findChildByName("header_mixer");
+    if (childByName != null) {
+      childByName.text = t;
     }
   }
   showWidget() {
@@ -99,38 +99,42 @@ var CraftingWidget = class CraftingWidget extends RoomWidgetBase {
       this.setInfoState(CraftingInfoStateEnum.DEFAULT_VIEW);
     }
   }
-  showCraftingCategories(t, r, a, s) {
-    if (s == null) return;
+  showCraftingCategories(t, r, roomEngine, sessionDataManager) {
+    if (sessionDataManager == null) return;
     let o = [];
     for (let d of r) {
       let c = false;
-      let f = s.getFloorItemDataByName(d);
-      if (f == null && ((f = s.getWallItemDataByName(d)), (c = true), f == null)) continue;
-      let l = new CraftingFurnitureItem(null, null, f);
-      let b = this.handler.container?.inventory?.getNonRentedInventoryIds(InventoryCategory.FURNITURE, l.typeId, c);
-      if (b != null && b.length > 0) {
-        l.inventoryIds = b;
+      let f = sessionDataManager.getFloorItemDataByName(d);
+      if (f == null && ((f = sessionDataManager.getWallItemDataByName(d)), (c = true), f == null)) continue;
+      let craftingFurnitureItem = new CraftingFurnitureItem(null, null, f);
+      let nonRentedInventoryIds = this.handler.container?.inventory?.getNonRentedInventoryIds(
+        InventoryCategory.FURNITURE,
+        craftingFurnitureItem.typeId,
+        c,
+      );
+      if (nonRentedInventoryIds != null && nonRentedInventoryIds.length > 0) {
+        craftingFurnitureItem.inventoryIds = nonRentedInventoryIds;
       }
-      o.push(l);
+      o.push(craftingFurnitureItem);
     }
     this.populateInventoryItems(o);
     o = [];
     for (let d of t) {
-      let c = s.getFloorItemDataByName(d.furnitureClassName);
-      let f = s.getWallItemDataByName(d.furnitureClassName);
-      if (c != null) {
-        o.push(new CraftingFurnitureItem(d.recipeCode, d.productCode, c));
+      let floorItemDataByName = sessionDataManager.getFloorItemDataByName(d.furnitureClassName);
+      let wallItemDataByName = sessionDataManager.getWallItemDataByName(d.furnitureClassName);
+      if (floorItemDataByName != null) {
+        o.push(new CraftingFurnitureItem(d.recipeCode, d.productCode, floorItemDataByName));
       } else {
-        if (f != null) {
-          o.push(new CraftingFurnitureItem(d.recipeCode, d.productCode, f));
+        if (wallItemDataByName != null) {
+          o.push(new CraftingFurnitureItem(d.recipeCode, d.productCode, wallItemDataByName));
         }
       }
     }
     this.populateRecipeItems(o);
   }
-  showCraftableProduct(t) {
+  showCraftableProduct(craftableProductItem) {
     this._infoCtrl?.setIconBitmapData();
-    this._craftableProductItem = t;
+    this._craftableProductItem = craftableProductItem;
     if (this._craftableProductItem != null) {
       this.setInfoText(this._craftableProductItem.furnitureData?.localizedName ?? "");
       this.handler.getCraftingRecipe(this._craftableProductItem.recipeCode, this._craftableProductItem.productCode);

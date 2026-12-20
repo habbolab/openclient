@@ -19,16 +19,16 @@ var VariableLeaderboardChunkUpdateMessageParser = class {
     this._valid = false;
     return true;
   }
-  parse(e) {
+  parse(wrapper) {
     this._valid = false;
-    this._overlayInstanceId = e.readInteger();
-    this._queryRevision = e.readInteger();
-    this._selectedVariableId = e.readString();
-    this._chunkIndex = e.readInteger();
-    this._totalCount = e.readInteger();
-    let t = e.readInteger();
+    this._overlayInstanceId = wrapper.readInteger();
+    this._queryRevision = wrapper.readInteger();
+    this._selectedVariableId = wrapper.readString();
+    this._chunkIndex = wrapper.readInteger();
+    this._totalCount = wrapper.readInteger();
+    let t = wrapper.readInteger();
     if (this._totalCount < 0 || t < 0 || t > 50) return false;
-    for (let r = 0; r < t; r++) this._rows.push(VariableLeaderboardRowData.fromMessage(e));
+    for (let i = 0; i < t; i++) this._rows.push(VariableLeaderboardRowData.fromMessage(wrapper));
     this._valid = true;
     return true;
   }

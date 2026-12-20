@@ -7,8 +7,8 @@ var WiredTransactionLogDetailsMessageParser = class {
     this._details = null;
     return true;
   }
-  parse(e) {
-    this._details = new WiredTransactionDetails(e);
+  parse(wrapper) {
+    this._details = new WiredTransactionDetails(wrapper);
     return true;
   }
   get details() {

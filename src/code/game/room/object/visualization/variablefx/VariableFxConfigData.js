@@ -1,16 +1,28 @@
 var VariableFxConfigData = class VariableFxConfigData {
-  constructor(e, t, r, a, s, o, d, c = null, f = -1, l = -1, b = -1) {
-    this.category = e;
-    this.style = t;
-    this.renderer = r;
-    this.width = a;
-    this.color = s;
-    this.defaultMinValue = o;
-    this.defaultMaxValue = d;
-    this.categoryId = f;
-    this.variableFxStyleId = l;
-    this.rendererId = b;
-    this.extra = c ?? new HabboMap();
+  constructor(
+    category,
+    style,
+    renderer,
+    width,
+    color,
+    defaultMinValue,
+    defaultMaxValue,
+    map = null,
+    categoryId = -1,
+    variableFxStyleId = -1,
+    rendererId = -1,
+  ) {
+    this.category = category;
+    this.style = style;
+    this.renderer = renderer;
+    this.width = width;
+    this.color = color;
+    this.defaultMinValue = defaultMinValue;
+    this.defaultMaxValue = defaultMaxValue;
+    this.categoryId = categoryId;
+    this.variableFxStyleId = variableFxStyleId;
+    this.rendererId = rendererId;
+    this.extra = map ?? new HabboMap();
   }
   static {
     __name(this, "VariableFxConfigData");
@@ -20,7 +32,7 @@ var VariableFxConfigData = class VariableFxConfigData {
   get stackOrder() {
     return Number(this.extra.getValue("stack_order")) | 0;
   }
-  cloneForRenderer(e, t, r, a, s = null) {
+  cloneForRenderer(e, t, r, a, map = null) {
     return new VariableFxConfigData(
       e,
       t,
@@ -29,7 +41,7 @@ var VariableFxConfigData = class VariableFxConfigData {
       a,
       0,
       1,
-      s ?? this.extra,
+      map ?? this.extra,
       this.categoryId,
       this.variableFxStyleId,
       r,

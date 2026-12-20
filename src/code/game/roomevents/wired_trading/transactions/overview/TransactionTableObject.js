@@ -1,7 +1,7 @@
 var TransactionTableObject = class {
-  constructor(e, t) {
-    this._controller = e;
-    this._transactionInfo = t;
+  constructor(controller, transactionInfo) {
+    this._controller = controller;
+    this._transactionInfo = transactionInfo;
   }
   static {
     __name(this, "TransactionTableObject");

@@ -9,10 +9,10 @@ var TalentTrackLevelMessageParser = class {
     this._talentTrackName = null;
     return true;
   }
-  parse(e) {
-    this._talentTrackName = e.readString();
-    this._level = e.readInteger();
-    this._maxLevel = e.readInteger();
+  parse(wrapper) {
+    this._talentTrackName = wrapper.readString();
+    this._level = wrapper.readInteger();
+    this._maxLevel = wrapper.readInteger();
     return true;
   }
   get talentTrackName() {

@@ -21,29 +21,29 @@ var ModeratorUserInfoData = class {
   userClassification;
   lastSanctionTime;
   sanctionAgeHours;
-  constructor(e) {
-    this.userId = e.readInteger();
-    this.userName = e.readString();
-    this.figure = e.readString();
-    this.registrationAgeInMinutes = e.readInteger();
-    this.minutesSinceLastLogin = e.readInteger();
-    this.online = e.readBoolean();
-    this.cfhCount = e.readInteger();
-    this.abusiveCfhCount = e.readInteger();
-    this.cautionCount = e.readInteger();
-    this.banCount = e.readInteger();
-    this.tradingLockCount = e.readInteger();
-    this.tradingExpiryDate = e.readString();
-    this.lastPurchaseDate = e.readString();
-    this.identityId = e.readInteger();
-    this.identityRelatedBanCount = e.readInteger();
-    this.primaryEmailAddress = e.readString();
-    this.userClassification = e.readString();
+  constructor(wrapper) {
+    this.userId = wrapper.readInteger();
+    this.userName = wrapper.readString();
+    this.figure = wrapper.readString();
+    this.registrationAgeInMinutes = wrapper.readInteger();
+    this.minutesSinceLastLogin = wrapper.readInteger();
+    this.online = wrapper.readBoolean();
+    this.cfhCount = wrapper.readInteger();
+    this.abusiveCfhCount = wrapper.readInteger();
+    this.cautionCount = wrapper.readInteger();
+    this.banCount = wrapper.readInteger();
+    this.tradingLockCount = wrapper.readInteger();
+    this.tradingExpiryDate = wrapper.readString();
+    this.lastPurchaseDate = wrapper.readString();
+    this.identityId = wrapper.readInteger();
+    this.identityRelatedBanCount = wrapper.readInteger();
+    this.primaryEmailAddress = wrapper.readString();
+    this.userClassification = wrapper.readString();
     this.lastSanctionTime = "";
     this.sanctionAgeHours = 0;
-    if (e.bytesAvailable) {
-      this.lastSanctionTime = e.readString();
-      this.sanctionAgeHours = e.readInteger();
+    if (wrapper.bytesAvailable) {
+      this.lastSanctionTime = wrapper.readString();
+      this.sanctionAgeHours = wrapper.readInteger();
     }
   }
 };

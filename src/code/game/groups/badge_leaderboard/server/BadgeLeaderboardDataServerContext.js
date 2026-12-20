@@ -1,8 +1,8 @@
 var BadgeLeaderboardDataServerContext = class {
-  constructor(e, t, r) {
-    this.type = e;
-    this.rarity = t;
-    this.key = r;
+  constructor(type, rarity, key) {
+    this.type = type;
+    this.rarity = rarity;
+    this.key = key;
   }
   static {
     __name(this, "BadgeLeaderboardDataServerContext");

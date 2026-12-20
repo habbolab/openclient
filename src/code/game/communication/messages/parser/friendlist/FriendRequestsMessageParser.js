@@ -14,10 +14,10 @@ var FriendRequestsMessageParser = class {
     this._reqs = [];
     return true;
   }
-  parse(e) {
-    this._totalReqCount = e.readInteger();
-    let t = e.readInteger();
-    for (let r = 0; r < t; r++) this._reqs.push(new FriendRequestData(e));
+  parse(wrapper) {
+    this._totalReqCount = wrapper.readInteger();
+    let count = wrapper.readInteger();
+    for (let i = 0; i < count; i++) this._reqs.push(new FriendRequestData(wrapper));
     return true;
   }
 };

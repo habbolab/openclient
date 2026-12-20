@@ -1,7 +1,7 @@
 var IlluminaInputWidget = class IlluminaInputWidget {
-  constructor(e, t) {
-    this._widgetWindow = e;
-    this._windowManager = t;
+  constructor(widgetWindow, windowManager) {
+    this._widgetWindow = widgetWindow;
+    this._windowManager = windowManager;
     this._widgetRoot = this._windowManager?.buildFromXML(
       this._windowManager.assets.getAssetByName("illumina_input_xml")?.content,
     );
@@ -143,8 +143,8 @@ var IlluminaInputWidget = class IlluminaInputWidget {
   get submitHandler() {
     return this._submitHandler;
   }
-  set submitHandler(e) {
-    this._submitHandler = e;
+  set submitHandler(submitHandler) {
+    this._submitHandler = submitHandler;
   }
   widgetProcedure = __name((e, t) => {
     switch (e.type) {

@@ -9,9 +9,9 @@ var TradingAcceptParser = class {
     this._userAccepts = false;
     return true;
   }
-  parse(e) {
-    this._userID = e.readInteger();
-    this._userAccepts = e.readInteger() > 0;
+  parse(wrapper) {
+    this._userID = wrapper.readInteger();
+    this._userAccepts = wrapper.readInteger() > 0;
     return true;
   }
   get userID() {

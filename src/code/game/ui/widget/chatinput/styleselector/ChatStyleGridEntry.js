@@ -1,7 +1,7 @@
 var ChatStyleGridEntry = class {
-  constructor(e, t) {
+  constructor(e, bitmap_) {
     this._id = e;
-    this._bitmap_ = t;
+    this._bitmap_ = bitmap_;
   }
   static {
     __name(this, "ChatStyleGridEntry");

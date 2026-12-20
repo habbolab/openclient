@@ -97,11 +97,11 @@ var SnowmanObjectiveGameObject = class SnowmanObjectiveGameObject extends SnowWa
   get outcome() {
     return this._outcome;
   }
-  startWave(e, t) {
-    if (this._outcome === 0 && e === this._currentWave + 1 && this._enemiesRemaining === 0) {
+  startWave(currentWave, enemiesRemaining) {
+    if (this._outcome === 0 && currentWave === this._currentWave + 1 && this._enemiesRemaining === 0) {
       this._hitPoints = this._maxHitPoints;
-      this._currentWave = e;
-      this._enemiesRemaining = t;
+      this._currentWave = currentWave;
+      this._enemiesRemaining = enemiesRemaining;
     }
   }
   onBotDefeated() {
@@ -120,9 +120,9 @@ var SnowmanObjectiveGameObject = class SnowmanObjectiveGameObject extends SnowWa
       }
     }
   }
-  finish(e) {
+  finish(outcome) {
     if (this._outcome === 0) {
-      this._outcome = e;
+      this._outcome = outcome;
     }
   }
   onSnowBallHit(e, t) {

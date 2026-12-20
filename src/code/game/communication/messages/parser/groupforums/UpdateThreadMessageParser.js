@@ -15,9 +15,9 @@ var UpdateThreadMessageParser = class {
     this._thread = null;
     return true;
   }
-  parse(e) {
-    this._groupId = e.readInteger();
-    this._thread = ThreadData.readFromMessage(e);
+  parse(wrapper) {
+    this._groupId = wrapper.readInteger();
+    this._thread = ThreadData.readFromMessage(wrapper);
     return true;
   }
 };

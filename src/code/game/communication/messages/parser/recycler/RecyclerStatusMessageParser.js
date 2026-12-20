@@ -15,9 +15,9 @@ var RecyclerStatusMessageParser = class {
     this._recyclerTimeoutSeconds = 0;
     return true;
   }
-  parse(e) {
-    this._recyclerStatus = e.readInteger();
-    this._recyclerTimeoutSeconds = e.readInteger();
+  parse(wrapper) {
+    this._recyclerStatus = wrapper.readInteger();
+    this._recyclerTimeoutSeconds = wrapper.readInteger();
     return true;
   }
 };

@@ -1,7 +1,7 @@
 var TextInputEvent = class extends CatalogWidgetEvent {
-  constructor(t, r = false, a = false) {
+  constructor(text, r = false, a = false) {
     super(CatalogWidgetEventEnum.TEXT_INPUT, r, a);
-    this._text = t;
+    this._text = text;
   }
   static {
     __name(this, "TextInputEvent");

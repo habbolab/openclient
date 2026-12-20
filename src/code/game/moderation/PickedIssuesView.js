@@ -1,10 +1,10 @@
 var PickedIssuesView = class {
-  constructor(e, t, r) {
-    this._issueManager = e;
-    this._window = r;
+  constructor(issueManager, issueBrowser, window) {
+    this._issueManager = issueManager;
+    this._window = window;
     this._window.visible = false;
-    let a = this._window.findChildByName("issue_list");
-    this._issueListView = new IssueListView(this._issueManager, t.assets, a);
+    let childByName = this._window.findChildByName("issue_list");
+    this._issueListView = new IssueListView(this._issueManager, issueBrowser.assets, childByName);
   }
   static {
     __name(this, "PickedIssuesView");

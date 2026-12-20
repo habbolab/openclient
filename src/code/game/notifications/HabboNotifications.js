@@ -5,112 +5,112 @@ var HabboNotifications = class extends Component {
   _productImageUtility = null;
   _petImageUtility = null;
   _disabled = false;
-  constructor(e, t = 0, r = null) {
-    super(e, t, r);
+  constructor(e, t = 0, assetLibraryCollection = null) {
+    super(e, t, assetLibraryCollection);
   }
   get dependencies() {
     return super.dependencies.concat([
       new ComponentDependency(
         new IIDHabboInventory(),
-        (e) => {
-          this._inventory = e;
+        (inventory) => {
+          this._inventory = inventory;
         },
         false,
       ),
       new ComponentDependency(
         new IIDHabboFriendList(),
-        (e) => {
-          this._friendList = e;
+        (friendList) => {
+          this._friendList = friendList;
         },
         false,
       ),
-      new ComponentDependency(new IIDSessionDataManager(), (e) => {
-        this._sessionDataManager = e;
+      new ComponentDependency(new IIDSessionDataManager(), (sessionDataManager) => {
+        this._sessionDataManager = sessionDataManager;
       }),
-      new ComponentDependency(new IIDHabboCommunicationManager(), (e) => {
-        this._communication = e;
+      new ComponentDependency(new IIDHabboCommunicationManager(), (communication) => {
+        this._communication = communication;
       }),
       new ComponentDependency(
         new IIDRoomEngine(),
-        (e) => {
-          this._roomEngine = e;
+        (roomEngine) => {
+          this._roomEngine = roomEngine;
         },
         false,
       ),
       new ComponentDependency(
         new IIDHabboCatalog(),
-        (e) => {
-          this._catalog = e;
+        (catalog) => {
+          this._catalog = catalog;
         },
         false,
         [
           {
             type: CatalogEvent.CATALOG_BUILDER_MEMBERSHIP_EXPIRED,
-            callback: __name((e) => this.onBuilderMembershipExpired(e), "callback"),
+            callback: __name((event) => this.onBuilderMembershipExpired(event), "callback"),
           },
           {
             type: CatalogEvent.CATALOG_BUILDER_MEMBERSHIP_IN_GRACE,
-            callback: __name((e) => this.onBuilderMembershipInGrace(e), "callback"),
+            callback: __name((event) => this.onBuilderMembershipInGrace(event), "callback"),
           },
           {
             type: CatalogEvent.COLLECTIBLES_CLAIM_FAIL,
-            callback: __name((e) => this.onCollectiblesClaimFail(e), "callback"),
+            callback: __name((event) => this.onCollectiblesClaimFail(event), "callback"),
           },
           {
             type: CatalogEvent.COLLECTIBLES_CLAIM_SUCCESS,
-            callback: __name((e) => this.onCollectiblesClaimSuccess(e), "callback"),
+            callback: __name((event) => this.onCollectiblesClaimSuccess(event), "callback"),
           },
           {
             type: CatalogEvent.COLLECTIBLES_CLAIM_WAIT,
-            callback: __name((e) => this.onCollectiblesClaimWait(e), "callback"),
+            callback: __name((event) => this.onCollectiblesClaimWait(event), "callback"),
           },
           {
             type: CatalogEvent.COLLECTIBLES_MINT_FAIL,
-            callback: __name((e) => this.onCollectiblesMintFail(e), "callback"),
+            callback: __name((event) => this.onCollectiblesMintFail(event), "callback"),
           },
           {
             type: CatalogEvent.COLLECTIBLES_MINT_SUCCESS,
-            callback: __name((e) => this.onCollectiblesMintSuccess(e), "callback"),
+            callback: __name((event) => this.onCollectiblesMintSuccess(event), "callback"),
           },
         ],
       ),
-      new ComponentDependency(new IIDHabboToolbar(), (e) => {
-        this._toolBar = e;
+      new ComponentDependency(new IIDHabboToolbar(), (toolBar) => {
+        this._toolBar = toolBar;
       }),
-      new ComponentDependency(new IIDHabboLocalizationManager(), (e) => {
-        this._localization = e;
+      new ComponentDependency(new IIDHabboLocalizationManager(), (localization) => {
+        this._localization = localization;
       }),
-      new ComponentDependency(new IIDHabboWindowManager(), (e) => {
-        this._windowManager = e;
+      new ComponentDependency(new IIDHabboWindowManager(), (windowManager) => {
+        this._windowManager = windowManager;
       }),
       new ComponentDependency(
         new IIDHabboRoomSessionManager(),
-        (e) => {
-          this._roomSessionManager = e;
+        (roomSessionManager) => {
+          this._roomSessionManager = roomSessionManager;
         },
         false,
       ),
-      new ComponentDependency(new IIDHabboHelp(), (e) => {
-        this._habboHelp = e;
+      new ComponentDependency(new IIDHabboHelp(), (habboHelp) => {
+        this._habboHelp = habboHelp;
       }),
       new ComponentDependency(
         new IIDHabboFreeFlowChat(),
-        (e) => {
-          this._freeFlowChat = e;
+        (freeFlowChat) => {
+          this._freeFlowChat = freeFlowChat;
         },
         false,
       ),
       new ComponentDependency(
         new IIDRewardTrackController(),
-        (e) => {
-          this._rewardTrack = e;
+        (rewardTrack) => {
+          this._rewardTrack = rewardTrack;
         },
         false,
       ),
       new ComponentDependency(
         new IIDAvatarRenderManager(),
-        (e) => {
-          this._avatarRenderManager = e;
+        (avatarRenderManager) => {
+          this._avatarRenderManager = avatarRenderManager;
         },
         false,
       ),
@@ -155,8 +155,8 @@ var HabboNotifications = class extends Component {
   get disabled() {
     return this._disabled;
   }
-  set disabled(e) {
-    this._disabled = e;
+  set disabled(disabled) {
+    this._disabled = disabled;
   }
   get productImageUtility() {
     return this._roomEngine == null || this._inventory == null
@@ -211,16 +211,16 @@ var HabboNotifications = class extends Component {
     }
     this.addItemWithBitmap(e, t, o, a, s);
   }
-  addItemWithBitmap(e, t, r = null, a = null, s = null) {
-    this._singularController?.addItem(e, t, r, null, null, a, s);
+  addItemWithBitmap(e, t, bitmapData = null, a = null, s = null) {
+    this._singularController?.addItem(e, t, bitmapData, null, null, a, s);
   }
   removeNotificationById(e) {
     if (e != null) {
       this._singularController?.removeNotificationById(e);
     }
   }
-  showNotification(e, t = null) {
-    let r = t ?? new HabboMap();
+  showNotification(e, map = null) {
+    let r = map ?? new HabboMap();
     let a = `notification.${e}`;
     if (this.propertyExists(a))
       try {
@@ -228,39 +228,39 @@ var HabboNotifications = class extends Component {
         for (let [o, d] of Object.entries(s)) r.setProperty(o, d);
       } catch {}
     if (r.getValue("display") === "BUBBLE") {
-      let s = this.getNotificationPart(r, e, "message", true);
-      let o = this.getNotificationPart(r, e, "linkUrl", false);
-      let d = o != null && o.substring(0, 6) === "event:";
+      let notificationPart = this.getNotificationPart(r, e, "message", true);
+      let notificationPart2 = this.getNotificationPart(r, e, "linkUrl", false);
+      let d = notificationPart2 != null && notificationPart2.substring(0, 6) === "event:";
       let c = this.getNotificationImageUrl(r, e);
       let f = null;
       if (c.length > 0 && !c.includes("${image.library.url}")) {
-        let l = this.assets.getAssetByName(c);
-        if (l?.content != null) {
-          f = l.content?.clone() ?? null;
+        let assetByName = this.assets.getAssetByName(c);
+        if (assetByName?.content != null) {
+          f = assetByName.content?.clone() ?? null;
           if (f != null) {
             c = "";
           }
         }
       }
       this._singularController?.addItem(
-        s,
+        notificationPart,
         NotificationType.INFO,
         f,
         c.length > 0 ? c : null,
         null,
-        d ? o.substring(6) : o,
+        d ? notificationPart2.substring(6) : notificationPart2,
       );
     } else new NotificationPopup(this, e, r);
   }
-  getNotificationPart(e, t, r, a) {
-    if (e?.hasKey(r)) return String(e.getValue(r) ?? "");
+  getNotificationPart(map, t, r, a) {
+    if (map?.hasKey(r)) return String(map.getValue(r) ?? "");
     let s = ["notification", t, r].join(".");
     return this._localization?.hasLocalization(s) || a
-      ? (this._localization?.getLocalizationWithParamMap(s, s, e) ?? s)
+      ? (this._localization?.getLocalizationWithParamMap(s, s, map) ?? s)
       : "";
   }
-  getNotificationImageUrl(e, t) {
-    let r = String(e?.getValue("image") ?? "");
+  getNotificationImageUrl(map, t) {
+    let r = String(map?.getValue("image") ?? "");
     return r.length > 0 ? r : "${image.library.url}notifications/" + t.replace(/\./g, "_") + ".png";
   }
   createLinkEvent(e) {

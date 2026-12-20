@@ -1,7 +1,7 @@
 var ChatHistoryTray = class ChatHistoryTray {
-  constructor(e, t) {
-    this._component = e;
-    this._scrollView = t;
+  constructor(component, scrollView) {
+    this._component = component;
+    this._scrollView = scrollView;
     this._rootDisplayObject = new FlashSprite();
     this._trayBarBitmap = new Bitmap();
     this._trayBarBitmap.bitmapData =
@@ -71,11 +71,11 @@ var ChatHistoryTray = class ChatHistoryTray {
   _animationTargetWidth = 0;
   _animationElapsedMs = 0;
   handleAddedToStage = __name((e) => {
-    let t = this._rootDisplayObject?.stage;
-    if (t == null) return;
-    let r = this._component.windowManager.getDesktop(0).findChildByTag("room_new_chat");
-    r?.parent.addChild(this._tabHandleHitArea);
-    this.resize(t.stageWidth, t.stageHeight);
+    let stage = this._rootDisplayObject?.stage;
+    if (stage == null) return;
+    let childByTag = this._component.windowManager.getDesktop(0).findChildByTag("room_new_chat");
+    childByTag?.parent.addChild(this._tabHandleHitArea);
+    this.resize(stage.stageWidth, stage.stageHeight);
   }, "handleAddedToStage");
   onRemovedFromStage = __name((e) => {
     if (!this._tabHandleHitArea.disposed) {
@@ -211,14 +211,14 @@ var ChatHistoryTray = class ChatHistoryTray {
     this._trayHandleBitmap.visible = false;
     this.refreshTabHandleHitArea();
   }
-  beginWidthAnimation(e) {
+  beginWidthAnimation(animationTargetWidth) {
     this._animationStartWidth = this._currentWidth;
-    this._animationTargetWidth = e;
+    this._animationTargetWidth = animationTargetWidth;
     this._animationElapsedMs = 0;
     if (this._animationStartWidth === this._animationTargetWidth) {
       this._isAnimating = false;
-      this.applyTrayWidth(e);
-      if (e === 0) {
+      this.applyTrayWidth(animationTargetWidth);
+      if (animationTargetWidth === 0) {
         this.finishClosing();
       }
       this.refreshUpdateRegistration();
@@ -243,14 +243,14 @@ var ChatHistoryTray = class ChatHistoryTray {
     this.updateRoomMouseBlockRect();
   }
   refreshUpdateRegistration() {
-    let e = this._isOpen || this._isAnimating;
-    if (e !== this._isRegisteredForUpdates) {
-      if (e) {
+    let isOpen = this._isOpen || this._isAnimating;
+    if (isOpen !== this._isRegisteredForUpdates) {
+      if (isOpen) {
         this._component.registerUpdateReceiver(this, 1);
       } else {
         this._component.removeUpdateReceiver(this);
       }
-      this._isRegisteredForUpdates = e;
+      this._isRegisteredForUpdates = isOpen;
     }
   }
   shouldAnimate() {
@@ -277,13 +277,13 @@ var ChatHistoryTray = class ChatHistoryTray {
       this.removeRoomMouseBlockRect();
       return;
     }
-    let e = new FlashRectangle();
-    this._tabHandleHitArea.getGlobalRectangle(e);
-    if (e.isEmpty()) {
+    let flashRectangle = new FlashRectangle();
+    this._tabHandleHitArea.getGlobalRectangle(flashRectangle);
+    if (flashRectangle.isEmpty()) {
       this.removeRoomMouseBlockRect();
       return;
     }
-    this._component.roomEngine.setMouseEventsDisabledRect(ChatHistoryTray.ROOM_MOUSE_BLOCK_HANDLE_ID, e);
+    this._component.roomEngine.setMouseEventsDisabledRect(ChatHistoryTray.ROOM_MOUSE_BLOCK_HANDLE_ID, flashRectangle);
   }
   removeRoomMouseBlockRect() {
     this._component.roomEngine?.removeMouseEventsDisabledRect(ChatHistoryTray.ROOM_MOUSE_BLOCK_HANDLE_ID);

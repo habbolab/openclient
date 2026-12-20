@@ -9,11 +9,11 @@ var FigureSetIdsMessageParser = class {
     this._boundFurnitureNames = [];
     return true;
   }
-  parse(e) {
-    let t = e.readInteger();
-    for (let r = 0; r < t; r++) this._figureSetIds.push(e.readInteger());
-    t = e.readInteger();
-    for (let r = 0; r < t; r++) this._boundFurnitureNames.push(e.readString());
+  parse(wrapper) {
+    let count = wrapper.readInteger();
+    for (let i = 0; i < count; i++) this._figureSetIds.push(wrapper.readInteger());
+    count = wrapper.readInteger();
+    for (let i = 0; i < count; i++) this._boundFurnitureNames.push(wrapper.readString());
     return true;
   }
   get figureSetIds() {

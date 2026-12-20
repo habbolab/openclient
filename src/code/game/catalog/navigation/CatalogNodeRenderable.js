@@ -10,8 +10,8 @@ var CatalogNodeRenderable = class CatalogNodeRenderable extends CatalogNode {
   _itemNormalColor = 0;
   _itemSelectedEtchingColor = 0;
   _renderDepth = -1;
-  constructor(e, t, r, a) {
-    super(e, t, r, a);
+  constructor(catalogNavigator, nodeData, r, catalogNode) {
+    super(catalogNavigator, nodeData, r, catalogNode);
   }
   get window() {
     return this._window;
@@ -50,22 +50,22 @@ var CatalogNodeRenderable = class CatalogNodeRenderable extends CatalogNode {
       e.arrangeListItems();
     }
   }
-  addSearchResultToList(e, t) {
+  addSearchResultToList(itemListWindow, t) {
     if (this._window == null || this._renderDepth !== t) {
       this.createWindow(t);
       this.setInactiveLook();
     }
     if (this._window != null) {
-      e.addListItem(this._window);
-      e.arrangeListItems();
+      itemListWindow.addListItem(this._window);
+      itemListWindow.arrangeListItems();
     }
   }
-  removeFromList(e) {
+  removeFromList(itemListWindow) {
     if (this._window != null) {
-      e.removeListItem(this._window);
+      itemListWindow.removeListItem(this._window);
     }
     if (this._childList != null && this.isBranch) {
-      e.removeListItem(this._childList);
+      itemListWindow.removeListItem(this._childList);
     }
   }
   activate() {
@@ -80,9 +80,9 @@ var CatalogNodeRenderable = class CatalogNodeRenderable extends CatalogNode {
     this.showChildren();
     this._isOpen = true;
     if (this.isBranch && this._window != null) {
-      let e = this._window.findChildByTag("DOWNBTN");
-      if (e != null) {
-        e.style = HabboIconType.TRIANGLE_DOWN;
+      let childByTag = this._window.findChildByTag("DOWNBTN");
+      if (childByTag != null) {
+        childByTag.style = HabboIconType.TRIANGLE_DOWN;
       }
     }
   }
@@ -90,17 +90,17 @@ var CatalogNodeRenderable = class CatalogNodeRenderable extends CatalogNode {
     this.removeChildren();
     this._isOpen = false;
     if (this.isBranch && this._window != null) {
-      let e = this._window.findChildByTag("DOWNBTN");
-      if (e != null) {
-        e.style = HabboIconType.TRIANGLE_RIGHT;
+      let childByTag = this._window.findChildByTag("DOWNBTN");
+      if (childByTag != null) {
+        childByTag.style = HabboIconType.TRIANGLE_RIGHT;
       }
     }
   }
   updateChildListHeight() {
     if (this._childList == null) return;
     this._childList.height = 0;
-    for (let t = 0; t < this._childList.numListItems; t++) {
-      let r = this._childList.getListItemAt(t);
+    for (let i = 0; i < this._childList.numListItems; i++) {
+      let r = this._childList.getListItemAt(i);
       if (r?.visible) {
         this._childList.height += r.height;
       }
@@ -134,8 +134,8 @@ var CatalogNodeRenderable = class CatalogNodeRenderable extends CatalogNode {
       }
     this._childList.visible = true;
     let e = 0;
-    for (let t = 0; t < this._childList.numListItems; t++)
-      if (this._childList.getListItemAt(t)?.visible) {
+    for (let i = 0; i < this._childList.numListItems; i++)
+      if (this._childList.getListItemAt(i)?.visible) {
         e++;
       }
     this._childList.height = e * 21;
@@ -149,55 +149,55 @@ var CatalogNodeRenderable = class CatalogNodeRenderable extends CatalogNode {
     }
   }
   createChildList() {
-    let e = this.navigator.listTemplate;
-    this._childList = e?.clone();
+    let listTemplate = this.navigator.listTemplate;
+    this._childList = listTemplate?.clone();
     this.removeChildren();
   }
-  createWindow(e) {
-    let t = this.navigator;
+  createWindow(renderDepth) {
+    let navigator = this.navigator;
     this._window?.dispose();
     this._window = null;
-    this._renderDepth = e;
-    this._window = t.getItemTemplate(e)?.clone();
+    this._renderDepth = renderDepth;
+    this._window = navigator.getItemTemplate(renderDepth)?.clone();
     if (this._window == null) return;
-    let r = this._window.findChildByTag("ITEM_TITLE");
-    let a = this._window.findChildByTag("DOWNBTN");
-    if (r != null) {
-      r.caption = this.localization;
-      this._itemNormalColor = r.textColor;
-      this._itemSelectedEtchingColor = r.etchingColor;
+    let childByTag = this._window.findChildByTag("ITEM_TITLE");
+    let childByTag2 = this._window.findChildByTag("DOWNBTN");
+    if (childByTag != null) {
+      childByTag.caption = this.localization;
+      this._itemNormalColor = childByTag.textColor;
+      this._itemSelectedEtchingColor = childByTag.etchingColor;
     }
-    let s = this._window.findChildByTag("SELECTION_HILIGHT");
-    if (s != null) {
-      s.visible = false;
+    let childByTag3 = this._window.findChildByTag("SELECTION_HILIGHT");
+    if (childByTag3 != null) {
+      childByTag3.visible = false;
     }
-    if (a != null) {
-      a.visible = !this.isLeaf;
+    if (childByTag2 != null) {
+      childByTag2.visible = !this.isLeaf;
     }
-    let o = this._window.findChildByName("icon");
-    if (o != null) {
-      o.assetUri = `${t.catalog.imageGalleryHost}${this.iconName}.png`;
+    let childByName = this._window.findChildByName("icon");
+    if (childByName != null) {
+      childByName.assetUri = `${navigator.catalog.imageGalleryHost}${this.iconName}.png`;
     }
     if (
-      t.isDeepHierarchy &&
+      navigator.isDeepHierarchy &&
       (this.depth === 1 &&
-        (o != null && (o.visible = false),
+        (childByName != null && (childByName.visible = false),
         this._window.findChildByTag("ITEM_TITLE") && (this._window.findChildByTag("ITEM_TITLE").x = 0)),
       this.depth > 3)
     ) {
-      if (o != null) {
-        o.visible = true;
-        o.x = 15 + 6 * (this.depth - 3);
+      if (childByName != null) {
+        childByName.visible = true;
+        childByName.x = 15 + 6 * (this.depth - 3);
       }
-      let d = this._window.findChildByTag("ITEM_TITLE");
-      if (d != null) {
-        d.x = 42 + 6 * (this.depth - 3);
+      let childByTag = this._window.findChildByTag("ITEM_TITLE");
+      if (childByTag != null) {
+        childByTag.x = 42 + 6 * (this.depth - 3);
       }
     }
     this._window.addEventListener(WindowMouseEvent.CLICK, this.onButtonClicked);
     this._window.addEventListener(WindowMouseEvent.OVER, this.onOver);
     this._window.addEventListener(WindowMouseEvent.OUT, this.onOut);
-    a?.addEventListener(WindowMouseEvent.CLICK, this.onButtonClicked);
+    childByTag2?.addEventListener(WindowMouseEvent.CLICK, this.onButtonClicked);
   }
   onOut = __name(() => {
     if (!this._active) {
@@ -211,26 +211,26 @@ var CatalogNodeRenderable = class CatalogNodeRenderable extends CatalogNode {
   }, "onOver");
   setInactiveLook() {
     if (this._window == null) return;
-    let e = this._window.findChildByTag("SELECTION_COLOR");
-    if (e != null) {
-      e.textColor = this._itemNormalColor;
-      e.etchingColor = 0;
+    let childByTag = this._window.findChildByTag("SELECTION_COLOR");
+    if (childByTag != null) {
+      childByTag.textColor = this._itemNormalColor;
+      childByTag.etchingColor = 0;
     }
-    let t = this._window.findChildByTag("SELECTION_HILIGHT");
-    if (t != null) {
-      t.visible = false;
+    let childByTag2 = this._window.findChildByTag("SELECTION_HILIGHT");
+    if (childByTag2 != null) {
+      childByTag2.visible = false;
     }
   }
   setActiveLook() {
     if (this._window == null) return;
-    let e = this._window.findChildByTag("SELECTION_COLOR");
-    if (e != null) {
-      e.textColor = CatalogNodeRenderable.ITEM_SELECTION_COLOR;
-      e.etchingColor = this._itemSelectedEtchingColor;
+    let childByTag = this._window.findChildByTag("SELECTION_COLOR");
+    if (childByTag != null) {
+      childByTag.textColor = CatalogNodeRenderable.ITEM_SELECTION_COLOR;
+      childByTag.etchingColor = this._itemSelectedEtchingColor;
     }
-    let t = this._window.findChildByTag("SELECTION_HILIGHT");
-    if (t != null) {
-      t.visible = true;
+    let childByTag2 = this._window.findChildByTag("SELECTION_HILIGHT");
+    if (childByTag2 != null) {
+      childByTag2.visible = true;
     }
   }
   onButtonClicked = __name(() => {

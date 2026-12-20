@@ -16,13 +16,13 @@ var UserHabbiconsMessageParser = class {
     this._recentHabbiconIds = [];
     return true;
   }
-  parse(e) {
+  parse(wrapper) {
     this._habbicons = [];
     this._recentHabbiconIds = [];
-    let t = e.readInteger();
-    for (let r = 0; r < t; r++) this._habbicons.push(this._habbiconDataParser.parse(e));
-    t = e.readInteger();
-    for (let r = 0; r < t; r++) this._recentHabbiconIds.push(e.readInteger());
+    let count = wrapper.readInteger();
+    for (let i = 0; i < count; i++) this._habbicons.push(this._habbiconDataParser.parse(wrapper));
+    count = wrapper.readInteger();
+    for (let i = 0; i < count; i++) this._recentHabbiconIds.push(wrapper.readInteger());
     return true;
   }
 };

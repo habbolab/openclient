@@ -1,6 +1,6 @@
 var WidgetContainerLayout = class WidgetContainerLayout {
-  constructor(e) {
-    this._landingView = e;
+  constructor(landingView) {
+    this._landingView = landingView;
     this._landingView?.registerUpdateReceiver(this, 1e3);
     this._movingBackgroundObjects = this._landingView == null ? null : new MovingBackgroundObjects(this._landingView);
     this._commonWidgetSettings = this._landingView == null ? null : new CommonWidgetSettings(this._landingView);
@@ -71,9 +71,9 @@ var WidgetContainerLayout = class WidgetContainerLayout {
       this._desktopResizeListenerAdded = true;
     }
     this._window.invalidate();
-    let e = this.navigatorPosition;
-    if (e != null) {
-      this._landingView?.navigator?.openNavigator(e);
+    let navigatorPosition = this.navigatorPosition;
+    if (navigatorPosition != null) {
+      this._landingView?.navigator?.openNavigator(navigatorPosition);
     }
     this._landingView?.requestCurrentTimingCode(this._schedulingStr);
     this._window.visible = true;
@@ -107,19 +107,19 @@ var WidgetContainerLayout = class WidgetContainerLayout {
       this._disposed = true;
     }
   }
-  static applyCommonWidgetSettings(e, t) {
-    if (e == null || t == null) return;
-    let r = WidgetContainerLayout.getColorizableElements(e);
-    for (let a of r) {
+  static applyCommonWidgetSettings(e, commonWidgetSettings) {
+    if (e == null || commonWidgetSettings == null) return;
+    let colorizableElements = WidgetContainerLayout.getColorizableElements(e);
+    for (let a of colorizableElements) {
       let s = a;
-      if (t.isTextColorSet) {
-        s.textColor = t.textColor;
+      if (commonWidgetSettings.isTextColorSet) {
+        s.textColor = commonWidgetSettings.textColor;
       }
-      if (t.isEtchingColorSet) {
-        s.etchingColor = t.etchingColor;
+      if (commonWidgetSettings.isEtchingColorSet) {
+        s.etchingColor = commonWidgetSettings.etchingColor;
       }
-      if (t.isEtchingPositionSet) {
-        s.etchingPosition = t.etchingPosition;
+      if (commonWidgetSettings.isEtchingPositionSet) {
+        s.etchingPosition = commonWidgetSettings.etchingPosition;
       }
     }
   }
@@ -130,45 +130,45 @@ var WidgetContainerLayout = class WidgetContainerLayout {
       : WidgetContainerLayout.DEFAULT_LAYOUT;
     this._window = this._landingView.getXmlWindow(e, 0);
     if (this._window == null) return;
-    let t = this._window.findChildByName("warning");
-    if (t != null) {
-      t.visible = false;
+    let childByName = this._window.findChildByName("warning");
+    if (childByName != null) {
+      childByName.visible = false;
     }
-    let r = this._window.findChildByName("right_pane_dimmer");
-    if (this._landingView.getBoolean("landing.view.right_pane_dimmer.hidden") && r != null) {
-      r.visible = false;
+    let childByName2 = this._window.findChildByName("right_pane_dimmer");
+    if (this._landingView.getBoolean("landing.view.right_pane_dimmer.hidden") && childByName2 != null) {
+      childByName2.visible = false;
     }
     this._originalWindowWidth = this._window.width;
     this._originalWindowHeight = this._window.height;
-    let a = this._window.findChildByName("widget_placeholder_bottom_slot");
-    if (a != null) {
-      let s = this._landingView.getProperty("landing.view.dynamic.slot.6.widget");
-      if (s === "") {
-        a.visible = false;
+    let childByName3 = this._window.findChildByName("widget_placeholder_bottom_slot");
+    if (childByName3 != null) {
+      let property = this._landingView.getProperty("landing.view.dynamic.slot.6.widget");
+      if (property === "") {
+        childByName3.visible = false;
       } else {
-        a.name = WidgetContainerLayout.WIDGET_PLACEHOLDER_PREFIX + s;
+        childByName3.name = WidgetContainerLayout.WIDGET_PLACEHOLDER_PREFIX + property;
       }
     }
   }
   resizeWindow() {
     if (this._window != null) {
       if (this._dynamicWidgetLayout != null) {
-        let e = this._window.desktop.rectangle;
-        let t = this._originalWindowHeight - e.height;
-        let r = this._originalWindowWidth - e.width;
-        this._window.width = e.width;
-        this._window.height = e.height;
+        let rectangle = this._window.desktop.rectangle;
+        let t = this._originalWindowHeight - rectangle.height;
+        let r = this._originalWindowWidth - rectangle.width;
+        this._window.width = rectangle.width;
+        this._window.height = rectangle.height;
         this._dynamicWidgetLayout.resizeTo(
           this._dynamicWidgetLayout.topItemListInitialWidth - r,
           this._dynamicWidgetLayout.topItemListInitialHeight - t,
         );
       } else {
-        let e = this._window.desktop.rectangle;
-        this._window.x = Math.max(0, (e.width - this._window.width) / 2);
-        if (e.height > this._window.height || this.isGenericReceptionLayout()) {
-          this._window.y = Math.max(0, (e.height - this._window.height) / 2);
+        let rectangle = this._window.desktop.rectangle;
+        this._window.x = Math.max(0, (rectangle.width - this._window.width) / 2);
+        if (rectangle.height > this._window.height || this.isGenericReceptionLayout()) {
+          this._window.y = Math.max(0, (rectangle.height - this._window.height) / 2);
         } else {
-          this._window.y = e.height - this._window.height;
+          this._window.y = rectangle.height - this._window.height;
         }
       }
       for (let e of this._widgets) e.windowResized();
@@ -201,10 +201,14 @@ var WidgetContainerLayout = class WidgetContainerLayout {
   }
   registerPlaceholderAnchoredWidget(e) {
     if (this._landingView == null) return;
-    let t = LandingViewWidgetType.getWidgetForType(e, this._landingView);
-    if (t != null) {
+    let widgetForType = LandingViewWidgetType.getWidgetForType(e, this._landingView);
+    if (widgetForType != null) {
       this._widgets.push(
-        new WidgetContainer(t, WidgetContainerLayout.WIDGET_PLACEHOLDER_PREFIX + e, this._commonWidgetSettings),
+        new WidgetContainer(
+          widgetForType,
+          WidgetContainerLayout.WIDGET_PLACEHOLDER_PREFIX + e,
+          this._commonWidgetSettings,
+        ),
       );
     }
   }
@@ -215,22 +219,22 @@ var WidgetContainerLayout = class WidgetContainerLayout {
       ((this._dynamicWidgetLayout = new DynamicLayoutManager(this, this._commonWidgetSettings)),
       this._dynamicWidgetLayout != null)
     ) {
-      for (let e = 0; e < 6; e++) {
-        let t = this._landingView.getProperty(`landing.view.dynamic.slot.${e + 1}.widget`);
-        let r = LandingViewWidgetType.getWidgetForType(t, this._landingView);
-        if (r != null) {
-          if ("slot" in r) {
-            r.slot = e + 1;
+      for (let i = 0; i < 6; i++) {
+        let property = this._landingView.getProperty(`landing.view.dynamic.slot.${i + 1}.widget`);
+        let widgetForType = LandingViewWidgetType.getWidgetForType(property, this._landingView);
+        if (widgetForType != null) {
+          if ("slot" in widgetForType) {
+            widgetForType.slot = i + 1;
           }
-          if ("configurationCode" in r) {
-            r.configurationCode = this._landingView.getProperty(`landing.view.dynamic.slot.${e + 1}.conf`);
+          if ("configurationCode" in widgetForType) {
+            widgetForType.configurationCode = this._landingView.getProperty(`landing.view.dynamic.slot.${i + 1}.conf`);
           }
           this._widgets.push(
             new WidgetContainer(
-              r,
+              widgetForType,
               null,
               this._commonWidgetSettings,
-              this._dynamicWidgetLayout.getDynamicSlotContainer(e),
+              this._dynamicWidgetLayout.getDynamicSlotContainer(i),
             ),
           );
         }
@@ -253,11 +257,11 @@ var WidgetContainerLayout = class WidgetContainerLayout {
     }
   }
   get navigatorPosition() {
-    let e = this._window?.findChildByName("navigator_placer");
-    if (e == null) return null;
-    let t = new FlashPoint();
-    e.getGlobalPosition(t);
-    return t;
+    let childByName = this._window?.findChildByName("navigator_placer");
+    if (childByName == null) return null;
+    let flashPoint = new FlashPoint();
+    childByName.getGlobalPosition(flashPoint);
+    return flashPoint;
   }
   onDesktopResized = __name((e) => {
     this.resizeWindow();
@@ -265,20 +269,20 @@ var WidgetContainerLayout = class WidgetContainerLayout {
   setBackgroundGraphics(e) {
     let t = e == null || e.length === 0 ? "" : `${e}.`;
     for (let r of WidgetContainerLayout.BACKGROUND_ELEMENT_NAMES) {
-      let a = this._window?.findChildByName(r);
-      if (!(a == null || this._landingView == null))
-        if (this._landingView.getProperty(`landing.view.${t}${r}.visible`) === "false") a.visible = false;
+      let childByName = this._window?.findChildByName(r);
+      if (!(childByName == null || this._landingView == null))
+        if (this._landingView.getProperty(`landing.view.${t}${r}.visible`) === "false") childByName.visible = false;
         else {
-          a.visible = true;
-          let s = this._landingView.getProperty(`landing.view.${t}${r}.uri`);
-          if (s != null && s.length > 0 && a.assetUri !== s) {
-            a.assetUri = s;
+          childByName.visible = true;
+          let property = this._landingView.getProperty(`landing.view.${t}${r}.uri`);
+          if (property != null && property.length > 0 && childByName.assetUri !== property) {
+            childByName.assetUri = property;
           }
         }
     }
   }
-  onTimingCode(e) {
-    let t = ClassUtils.getParserAs(e, CurrentTimingCodeMessageParser);
+  onTimingCode(currentTimingCodeMessageEvent) {
+    let t = ClassUtils.getParserAs(currentTimingCodeMessageEvent, CurrentTimingCodeMessageParser);
     if (t != null) {
       if (!(
         t == null ||

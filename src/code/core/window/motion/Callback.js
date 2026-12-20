@@ -3,9 +3,9 @@ var Callback = class extends Motion {
     __name(this, "Callback");
   }
   _callback;
-  constructor(e) {
+  constructor(callback) {
     super(null);
-    this._callback = e;
+    this._callback = callback;
   }
   get running() {
     return this._running && this._callback != null;
@@ -13,8 +13,8 @@ var Callback = class extends Motion {
   tick(e) {
     super.tick(e);
     if (!this._callback) return;
-    let t = this._callback;
+    let callback = this._callback;
     this._callback = null;
-    t(this);
+    callback(this);
   }
 };

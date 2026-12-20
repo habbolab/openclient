@@ -12,32 +12,36 @@ var ActivityPointDisplayCatalogWidget = class extends CatalogWidget {
   init() {
     if (!super.init()) return false;
     this.attachWidgetView(CatalogWidgetEnum.ACTIVITY_POINT_DISPLAY);
-    let e = this._window?.findChildByName("activity_points_txt");
-    if (e != null) {
-      e.caption = "";
+    let childByName = this._window?.findChildByName("activity_points_txt");
+    if (childByName != null) {
+      childByName.caption = "";
     }
     this.page?.viewer.catalog?.events.addEventListener?.(PurseUpdateEvent.CATALOG_PURSE_UPDATE, this.onPurseUpdate);
     return this.updateAmount();
   }
   updateAmount() {
     if (this.disposed || this._window == null) return false;
-    let e = this.getActivityPointType();
-    if (e < 1 || !ActivityPointTypeEnum.isVisible(e)) {
+    let activityPointType = this.getActivityPointType();
+    if (activityPointType < 1 || !ActivityPointTypeEnum.isVisible(activityPointType)) {
       this._window.visible = false;
       return false;
     }
-    let t = this.page?.viewer.catalog;
-    if (t?.localization == null) return false;
+    let catalog = this.page?.viewer.catalog;
+    if (catalog?.localization == null) return false;
     let r = "catalog.purchase.youractivitypoints";
-    t.localization.registerParameter(r, "activitypoints", `${t.getPurse().getActivityPointsForType(e)}`);
-    t.localization.registerParameter(r, "currencyname", t.getActivityPointName(e));
-    let a = this._window.findChildByName("activity_points_txt");
-    if (a != null) {
-      a.caption = t.localization.getLocalization(r);
+    catalog.localization.registerParameter(
+      r,
+      "activitypoints",
+      `${catalog.getPurse().getActivityPointsForType(activityPointType)}`,
+    );
+    catalog.localization.registerParameter(r, "currencyname", catalog.getActivityPointName(activityPointType));
+    let childByName = this._window.findChildByName("activity_points_txt");
+    if (childByName != null) {
+      childByName.caption = catalog.localization.getLocalization(r);
     }
-    let s = this._window.findChildByName("activity_point_icon");
-    if (s != null) {
-      s.style = ActivityPointTypeEnum.getIconStyleFor(e, t, true);
+    let childByName2 = this._window.findChildByName("activity_point_icon");
+    if (childByName2 != null) {
+      childByName2.style = ActivityPointTypeEnum.getIconStyleFor(activityPointType, catalog, true);
     }
     this._window.visible = true;
     return true;

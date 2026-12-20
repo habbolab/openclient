@@ -15,9 +15,9 @@ var PickUpAllItemsFromRoomResultParser = class {
     this._success = false;
     return true;
   }
-  parse(e) {
-    this._roomId = e.readInteger();
-    this._success = e.readBoolean();
+  parse(wrapper) {
+    this._roomId = wrapper.readInteger();
+    this._success = wrapper.readBoolean();
     return true;
   }
 };

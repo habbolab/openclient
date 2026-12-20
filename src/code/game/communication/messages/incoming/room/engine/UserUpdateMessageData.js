@@ -2,23 +2,40 @@ var UserUpdateMessageData = class {
   static {
     __name(this, "UserUpdateMessageData");
   }
-  constructor(e, t, r, a, s, o, d, c, f, l, b, _, u, p, m, v) {
-    this._r4bf070f206f77c = v;
+  constructor(
+    e,
+    t,
+    r,
+    a,
+    localZ,
+    dir,
+    dirHead,
+    targetX,
+    targetY,
+    targetZ,
+    isMoving,
+    canStandUp,
+    actions,
+    skipPositionUpdate,
+    jumpingPower,
+    r4bf070f206f77c,
+  ) {
+    this._r4bf070f206f77c = r4bf070f206f77c;
     this._id = e;
     this._x = t;
     this._y = r;
     this._z = a;
-    this._localZ = s;
-    this._dir = o;
-    this._dirHead = d;
-    this._targetX = c;
-    this._targetY = f;
-    this._targetZ = l;
-    this._isMoving = b;
-    this._canStandUp = _;
-    this._actions = u;
-    this._skipPositionUpdate = p;
-    this._jumpingPower = m;
+    this._localZ = localZ;
+    this._dir = dir;
+    this._dirHead = dirHead;
+    this._targetX = targetX;
+    this._targetY = targetY;
+    this._targetZ = targetZ;
+    this._isMoving = isMoving;
+    this._canStandUp = canStandUp;
+    this._actions = actions;
+    this._skipPositionUpdate = skipPositionUpdate;
+    this._jumpingPower = jumpingPower;
   }
   _id;
   _x;

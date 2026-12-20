@@ -2,8 +2,8 @@ var TogglePetRidingPermissionMessageComposer = class {
   static {
     __name(this, "TogglePetRidingPermissionMessageComposer");
   }
-  constructor(e) {
-    this._petId = e;
+  constructor(petId) {
+    this._petId = petId;
   }
   getMessageArray() {
     return [this._petId];

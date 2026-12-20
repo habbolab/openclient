@@ -8,39 +8,39 @@ var TextMargins = class TextMargins {
   _bottom;
   _callback;
   _disposed = false;
-  constructor(e, t, r, a, s) {
-    this._left = e;
-    this._top = t;
-    this._right = r;
-    this._bottom = a;
-    this._callback = s ?? this.nullCallback;
+  constructor(left, top, right, bottom, callback) {
+    this._left = left;
+    this._top = top;
+    this._right = right;
+    this._bottom = bottom;
+    this._callback = callback ?? this.nullCallback;
   }
   get left() {
     return this._left;
   }
-  set left(e) {
-    this._left = e;
+  set left(left) {
+    this._left = left;
     this._callback(this);
   }
   get right() {
     return this._right;
   }
-  set right(e) {
-    this._right = e;
+  set right(right) {
+    this._right = right;
     this._callback(this);
   }
   get top() {
     return this._top;
   }
-  set top(e) {
-    this._top = e;
+  set top(top) {
+    this._top = top;
     this._callback(this);
   }
   get bottom() {
     return this._bottom;
   }
-  set bottom(e) {
-    this._bottom = e;
+  set bottom(bottom) {
+    this._bottom = bottom;
     this._callback(this);
   }
   get disposed() {
@@ -49,19 +49,19 @@ var TextMargins = class TextMargins {
   get isZeroes() {
     return this._left === 0 && this._right === 0 && this._top === 0 && this._bottom === 0;
   }
-  assign(e, t, r, a, s) {
-    this._left = e;
-    this._top = t;
-    this._right = r;
-    this._bottom = a;
-    this._callback = s ?? this.nullCallback;
+  assign(left, top, right, bottom, callback) {
+    this._left = left;
+    this._top = top;
+    this._right = right;
+    this._bottom = bottom;
+    this._callback = callback ?? this.nullCallback;
   }
-  clone(e) {
-    return new TextMargins(this._left, this._top, this._right, this._bottom, e);
+  clone(callback) {
+    return new TextMargins(this._left, this._top, this._right, this._bottom, callback);
   }
   dispose() {
     this._callback = this.nullCallback;
     this._disposed = true;
   }
-  nullCallback(e) {}
+  nullCallback(margins) {}
 };

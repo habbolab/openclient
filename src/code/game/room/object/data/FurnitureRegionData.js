@@ -9,14 +9,14 @@ var FurnitureRegionData = class FurnitureRegionData extends FurnitureLabelData {
   _minHeight;
   _color;
   _areas;
-  constructor(e, t, r, a, s, o, d, c, f) {
+  constructor(e, t, description, a, s, o, d, color, f) {
     super(e, t, FurnitureLabelData.TYPE_REGION);
-    this._description = r;
+    this._description = description;
     this._xOffset = a | 0;
     this._yOffset = s | 0;
     this._minWidth = o | 0;
     this._minHeight = d | 0;
-    this._color = c;
+    this._color = color;
     this._areas = f ?? [];
   }
   get title() {
@@ -43,21 +43,21 @@ var FurnitureRegionData = class FurnitureRegionData extends FurnitureLabelData {
   get areas() {
     return this._areas;
   }
-  equals(e) {
+  equals(furnitureLabelData) {
     if (
-      !(e instanceof FurnitureRegionData) ||
-      !super.equals(e) ||
-      e.description !== this._description ||
-      e.xOffset !== this._xOffset ||
-      e.yOffset !== this._yOffset ||
-      e.minWidth !== this._minWidth ||
-      e.minHeight !== this._minHeight ||
-      e.color !== this._color
+      !(furnitureLabelData instanceof FurnitureRegionData) ||
+      !super.equals(furnitureLabelData) ||
+      furnitureLabelData.description !== this._description ||
+      furnitureLabelData.xOffset !== this._xOffset ||
+      furnitureLabelData.yOffset !== this._yOffset ||
+      furnitureLabelData.minWidth !== this._minWidth ||
+      furnitureLabelData.minHeight !== this._minHeight ||
+      furnitureLabelData.color !== this._color
     )
       return false;
-    let t = e.areas;
-    if (t.length !== this._areas.length) return false;
-    for (let r = 0; r < this._areas.length; r++) if (!this._areas[r].equals(t[r])) return false;
+    let areas = furnitureLabelData.areas;
+    if (areas.length !== this._areas.length) return false;
+    for (let i = 0; i < this._areas.length; i++) if (!this._areas[i].equals(areas[i])) return false;
     return true;
   }
 };

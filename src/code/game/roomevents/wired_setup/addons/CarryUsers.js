@@ -9,21 +9,21 @@ var CarryUsers = class extends DefaultAddonType {
   get inputMode() {
     return DefaultAddonType.INPUTS_TYPE_UI_BUILDER;
   }
-  buildInputs(e, t, r) {
+  buildInputs(presetManager, wiredStyle, wiredUIBuilder) {
     let a = [
       new RadioButtonParam(0, this.loc("wiredfurni.params.carry_mode.0")),
       new RadioButtonParam(1, this.loc("wiredfurni.params.carry_mode.1")),
     ];
-    let s = e.createRadioGroup(a);
-    let o = e.createSection(this.loc("wiredfurni.params.carry_mode"), s);
-    r.addElements(o);
-    this.carryUsersMode = s;
+    let radioGroup = presetManager.createRadioGroup(a);
+    let section = presetManager.createSection(this.loc("wiredfurni.params.carry_mode"), radioGroup);
+    wiredUIBuilder.addElements(section);
+    this.carryUsersMode = radioGroup;
   }
   readIntParamsFromForm() {
     return [this.carryUsersMode.selected];
   }
-  onEditStart(e) {
-    this.carryUsersMode.selected = e.intParams[0] ?? 0;
+  onEditStart(triggerable) {
+    this.carryUsersMode.selected = triggerable.intParams[0] ?? 0;
   }
   userSelectionTitle(e) {
     return "wiredfurni.params.sources.users.title.carry";

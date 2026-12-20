@@ -1,17 +1,17 @@
 var CalendarArrowButton = class CalendarArrowButton {
-  constructor(e, t, r, a) {
-    this._window = t;
-    this._callback = a;
+  constructor(assetLibraryCollection, window, r, callback) {
+    this._window = window;
+    this._callback = callback;
     switch ((this._window && (this._window.procedure = this.procedure), r)) {
       case CalendarArrowButton.DIRECTION_BACK:
-        this._activeBitmap = e.getAssetByName("arrow_back_active")?.content?.clone() ?? null;
-        this._inactiveBitmap = e.getAssetByName("arrow_back_inactive")?.content?.clone() ?? null;
-        this._hiliteBitmap = e.getAssetByName("arrow_back_hilite")?.content?.clone() ?? null;
+        this._activeBitmap = assetLibraryCollection.getAssetByName("arrow_back_active")?.content?.clone() ?? null;
+        this._inactiveBitmap = assetLibraryCollection.getAssetByName("arrow_back_inactive")?.content?.clone() ?? null;
+        this._hiliteBitmap = assetLibraryCollection.getAssetByName("arrow_back_hilite")?.content?.clone() ?? null;
         break;
       case CalendarArrowButton.DIRECTION_NEXT:
-        this._activeBitmap = e.getAssetByName("arrow_next_active")?.content?.clone() ?? null;
-        this._inactiveBitmap = e.getAssetByName("arrow_next_inactive")?.content?.clone() ?? null;
-        this._hiliteBitmap = e.getAssetByName("arrow_next_hilite")?.content?.clone() ?? null;
+        this._activeBitmap = assetLibraryCollection.getAssetByName("arrow_next_active")?.content?.clone() ?? null;
+        this._inactiveBitmap = assetLibraryCollection.getAssetByName("arrow_next_inactive")?.content?.clone() ?? null;
+        this._hiliteBitmap = assetLibraryCollection.getAssetByName("arrow_next_hilite")?.content?.clone() ?? null;
         break;
     }
     this._unpressedPosition = new FlashPoint(this._window?.x ?? 0, this._window?.y ?? 0);

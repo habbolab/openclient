@@ -1,7 +1,7 @@
 var RoomEngineEvent = class extends FlashEvent {
-  constructor(t, r, a = false, s = false) {
+  constructor(t, roomId, a = false, s = false) {
     super(t, a, s);
-    this._roomId = r;
+    this._roomId = roomId;
   }
   static {
     __name(this, "RoomEngineEvent");

@@ -5,10 +5,10 @@ var YoutubeDisplayPlaylist = class {
   _playlistId;
   _title;
   _description;
-  constructor(e, t, r) {
-    this._playlistId = e;
-    this._title = t;
-    this._description = r;
+  constructor(playlistId, title, description) {
+    this._playlistId = playlistId;
+    this._title = title;
+    this._description = description;
   }
   get playlistId() {
     return this._playlistId;

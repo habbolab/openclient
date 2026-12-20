@@ -13,8 +13,8 @@ var GiveScore = class GiveScore extends DefaultActionType {
   get inputMode() {
     return DefaultActionType.INPUTS_TYPE_UI_BUILDER;
   }
-  buildInputs(e, t, r) {
-    this._pointsSlider = e.createSliderSection(
+  buildInputs(presetManager, wiredStyle, wiredUIBuilder) {
+    this._pointsSlider = presetManager.createSliderSection(
       "wiredfurni.params.setpoints2",
       "",
       SliderSection.CONVERTER_ECHO,
@@ -22,7 +22,7 @@ var GiveScore = class GiveScore extends DefaultActionType {
       1e3,
       1,
     );
-    this._timesSlider = e.createSliderSection(
+    this._timesSlider = presetManager.createSliderSection(
       "wiredfurni.params.settimesingame",
       "times",
       new SliderValueCountOrUnlimited(GiveScore._counterSliderUnlimitedValue),
@@ -31,19 +31,19 @@ var GiveScore = class GiveScore extends DefaultActionType {
       1,
       false,
     );
-    this.previewBubbleWidth = e.createRadioGroup([
+    this.previewBubbleWidth = presetManager.createRadioGroup([
       new RadioButtonParam(0, this.l("points_operation.0")),
       new RadioButtonParam(1, this.l("points_operation.1")),
     ]);
-    r.addElements(
+    wiredUIBuilder.addElements(
       this._pointsSlider,
       this._timesSlider,
-      e.createSection(this.l("points_operation"), this.previewBubbleWidth),
+      presetManager.createSection(this.l("points_operation"), this.previewBubbleWidth),
     );
   }
-  onEditStart(e) {
-    let t = e.intParams[0] ?? 0;
-    let r = e.intParams[1] ?? 0;
+  onEditStart(triggerable) {
+    let t = triggerable.intParams[0] ?? 0;
+    let r = triggerable.intParams[1] ?? 0;
     let a = 0;
     if (t < 0) {
       t = -t;

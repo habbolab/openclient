@@ -4,9 +4,9 @@ var Wait = class extends Motion {
   }
   _startTimeMs = 0;
   _waitTimeMs;
-  constructor(e) {
+  constructor(waitTimeMs) {
     super(null);
-    this._waitTimeMs = e;
+    this._waitTimeMs = waitTimeMs;
   }
   get running() {
     return this._running;

@@ -2,8 +2,8 @@ var CantConnectMessageEvent = class extends CoreMessageEvent {
   static {
     __name(this, "CantConnectMessageEvent");
   }
-  constructor(e) {
-    super(e, CantConnectMessageParser);
+  constructor(callback) {
+    super(callback, CantConnectMessageParser);
   }
   getParser() {
     return this._parser;

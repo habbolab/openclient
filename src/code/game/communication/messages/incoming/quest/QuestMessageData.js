@@ -22,25 +22,25 @@ var QuestMessageData = class QuestMessageData {
   _isSeasonal;
   _secondsLeft;
   _receiveTime = new Date();
-  constructor(e) {
-    this._campaignCode = e.readString();
-    this._completedQuestsInCampaign = e.readInteger();
-    this._questCountInCampaign = e.readInteger();
-    this._activityPointType = e.readInteger();
-    this._id = e.readInteger();
-    this._accepted = e.readBoolean();
-    this._type = e.readString();
-    this._imageVersion = e.readString();
-    this._rewardCurrencyAmount = e.readInteger();
-    this._localizationCode = e.readString();
-    this._completedSteps = e.readInteger();
-    this._totalSteps = e.readInteger();
-    this._sortOrder = e.readInteger();
-    this._catalogPageName = e.readString();
-    this._chainCode = e.readString();
-    this._easy = e.readBoolean();
-    this._isSeasonal = e.readBoolean();
-    this._secondsLeft = this._isSeasonal ? e.readInteger() : 0;
+  constructor(wrapper) {
+    this._campaignCode = wrapper.readString();
+    this._completedQuestsInCampaign = wrapper.readInteger();
+    this._questCountInCampaign = wrapper.readInteger();
+    this._activityPointType = wrapper.readInteger();
+    this._id = wrapper.readInteger();
+    this._accepted = wrapper.readBoolean();
+    this._type = wrapper.readString();
+    this._imageVersion = wrapper.readString();
+    this._rewardCurrencyAmount = wrapper.readInteger();
+    this._localizationCode = wrapper.readString();
+    this._completedSteps = wrapper.readInteger();
+    this._totalSteps = wrapper.readInteger();
+    this._sortOrder = wrapper.readInteger();
+    this._catalogPageName = wrapper.readString();
+    this._chainCode = wrapper.readString();
+    this._easy = wrapper.readBoolean();
+    this._isSeasonal = wrapper.readBoolean();
+    this._secondsLeft = this._isSeasonal ? wrapper.readInteger() : 0;
   }
   static getCampaignLocalizationKeyForCode(e) {
     return `quests.${e}`;
@@ -63,8 +63,8 @@ var QuestMessageData = class QuestMessageData {
   get accepted() {
     return this._accepted;
   }
-  set accepted(e) {
-    this._accepted = e;
+  set accepted(accepted) {
+    this._accepted = accepted;
   }
   get id() {
     return this._id;
@@ -113,8 +113,8 @@ var QuestMessageData = class QuestMessageData {
     let t = Date.now() - this._receiveTime.getTime();
     return Math.max(0, this._waitPeriodSeconds - Math.floor(t / 1e3));
   }
-  set waitPeriodSeconds(e) {
-    this._waitPeriodSeconds = e;
+  set waitPeriodSeconds(waitPeriodSeconds) {
+    this._waitPeriodSeconds = waitPeriodSeconds;
   }
   get secondsLeft() {
     if (this._secondsLeft <= 0) return 0;

@@ -5,9 +5,9 @@ var UTCTime = class {
   date = null;
   typeValue;
   lengthValue;
-  constructor(e, t) {
-    this.typeValue = e;
-    this.lengthValue = t;
+  constructor(typeValue, lengthValue) {
+    this.typeValue = typeValue;
+    this.lengthValue = lengthValue;
   }
   getLength() {
     return this.lengthValue;

@@ -6,9 +6,9 @@ var AssetAliasCollection = class {
   _aliases = new Map();
   _avatarRenderManager;
   _missingAssetNames = {};
-  constructor(e, t) {
-    this._avatarRenderManager = e;
-    this._assets = t;
+  constructor(avatarRenderManager, assets) {
+    this._avatarRenderManager = avatarRenderManager;
+    this._assets = assets;
   }
   dispose() {
     this._assets = null;
@@ -18,29 +18,29 @@ var AssetAliasCollection = class {
     this._missingAssetNames = {};
     this.init();
   }
-  onAvatarAssetsLibraryReady(e) {
-    let t = this._assets?.getAssetLibraryByPartialUrl(`/${e}.swf`);
-    if (t == null) return;
-    let r = t.manifest;
-    for (let a of getXmlDescendants(r, "alias")) {
-      let s = a.getAttribute("name") ?? "";
-      this._aliases.set(s, new AssetAlias(a));
+  onAvatarAssetsLibraryReady(event) {
+    let assetLibraryByPartialUrl = this._assets?.getAssetLibraryByPartialUrl(`/${event}.swf`);
+    if (assetLibraryByPartialUrl == null) return;
+    let manifest = assetLibraryByPartialUrl.manifest;
+    for (let a of getXmlDescendants(manifest, "alias")) {
+      let attribute = a.getAttribute("name") ?? "";
+      this._aliases.set(attribute, new AssetAlias(a));
     }
   }
   init() {
-    let e = this._assets?.getManifests() ?? [];
-    for (let t of e)
+    let manifests = this._assets?.getManifests() ?? [];
+    for (let t of manifests)
       for (let r of getXmlDescendants(t, "alias")) {
-        let a = r.getAttribute("name") ?? "";
-        this._aliases.set(a, new AssetAlias(r));
+        let attribute = r.getAttribute("name") ?? "";
+        this._aliases.set(attribute, new AssetAlias(r));
       }
   }
   addAlias(e, t, r = false, a = false) {
-    let s = new DOMParser().parseFromString(
+    let documentElement = new DOMParser().parseFromString(
       `<alias name="${e}" link="${t}" fliph="${r ? 1 : 0}" flipv="${a ? 1 : 0}" />`,
       "text/xml",
     ).documentElement;
-    this._aliases.set(e, new AssetAlias(s));
+    this._aliases.set(e, new AssetAlias(documentElement));
   }
   hasAlias(e) {
     return this._aliases.has(e);
@@ -55,13 +55,13 @@ var AssetAliasCollection = class {
     return t;
   }
   getAssetByName(e) {
-    let t = this.getAssetName(e);
-    if (this._missingAssetNames[t]) return null;
-    let r = this._assets?.getAssetByName(t) ?? null;
-    if (r == null && !this._missingAssetNames[t]) {
-      this._avatarRenderManager?.events?.dispatchEvent?.(new AvatarRenderAssetErrorEvent(t));
-      this._missingAssetNames[t] = true;
+    let assetName = this.getAssetName(e);
+    if (this._missingAssetNames[assetName]) return null;
+    let assetByName = this._assets?.getAssetByName(assetName) ?? null;
+    if (assetByName == null && !this._missingAssetNames[assetName]) {
+      this._avatarRenderManager?.events?.dispatchEvent?.(new AvatarRenderAssetErrorEvent(assetName));
+      this._missingAssetNames[assetName] = true;
     }
-    return r;
+    return assetByName;
   }
 };

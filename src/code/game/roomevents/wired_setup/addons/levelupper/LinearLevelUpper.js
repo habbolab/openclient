@@ -1,8 +1,8 @@
 var LinearLevelUpper = class extends AbstractLevelUpConfig {
-  constructor(t, r) {
+  constructor(stepSize, maxLevel) {
     super();
-    this._stepSize = t;
-    this._maxLevel = r;
+    this._stepSize = stepSize;
+    this._maxLevel = maxLevel;
   }
   static {
     __name(this, "LinearLevelUpper");

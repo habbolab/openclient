@@ -9,9 +9,9 @@ var NestBreedingSuccessParser = class {
     this._rarityCategory = -1;
     return true;
   }
-  parse(e) {
-    this._petId = e.readInteger();
-    this._rarityCategory = e.readInteger();
+  parse(wrapper) {
+    this._petId = wrapper.readInteger();
+    this._rarityCategory = wrapper.readInteger();
     return true;
   }
   get rarityCategory() {

@@ -7,9 +7,9 @@ var Game2UserJoinedGameMessageParser = class {
   flush() {
     return false;
   }
-  parse(e) {
-    this._user = new GameLobbyPlayerData(e);
-    this._wasTeamSwitched = e.readBoolean();
+  parse(wrapper) {
+    this._user = new GameLobbyPlayerData(wrapper);
+    this._wasTeamSwitched = wrapper.readBoolean();
     return true;
   }
   get user() {

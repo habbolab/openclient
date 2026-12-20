@@ -1,12 +1,12 @@
 var InputField = class extends FlashSprite {
-  constructor(t, r, a, s, o, d, c = false) {
+  constructor(context, dialogWidth, prompt, s, caption, subCaption, isPassword = false) {
     super();
-    this._context = t;
-    this._dialogWidth = r;
-    this._prompt = a;
-    this._caption = o;
-    this._subCaption = d;
-    this._isPassword = c;
+    this._context = context;
+    this._dialogWidth = dialogWidth;
+    this._prompt = prompt;
+    this._caption = caption;
+    this._subCaption = subCaption;
+    this._isPassword = isPassword;
     this._inputDefaultString = s ?? "";
     this.init();
   }
@@ -50,23 +50,23 @@ var InputField = class extends FlashSprite {
       this._style,
     );
     this.addChild(this._frame);
-    let t = new FlashSprite();
+    let flashSprite = new FlashSprite();
     this._background = NineSplitSprite.INPUT_FIELD_HITCH.render(this._dialogWidth, 31);
-    t.addChild(this._background);
-    this._frame.addChild(t);
-    this._maxWidth = t.width - 30;
+    flashSprite.addChild(this._background);
+    this._frame.addChild(flashSprite);
+    this._maxWidth = flashSprite.width - 30;
     this._promptField = LoaderUI.createTextField(this._prompt, 18, 6710886, true, false, false, false);
     this._promptField.alpha = 0.8;
-    this._promptField.x = t.x + 16;
-    this._promptField.y = t.y + Math.trunc((t.height - this._promptField.height) / 2);
+    this._promptField.x = flashSprite.x + 16;
+    this._promptField.y = flashSprite.y + Math.trunc((flashSprite.height - this._promptField.height) / 2);
     this._promptField.width = this._maxWidth;
     this._promptField.visible = this._inputDefaultString.length === 0;
     this._frame.addChild(this._promptField);
     this._field = LoaderUI.createTextField(this._inputDefaultString, 18, 6710886, true, false, true, false);
     this._field.displayAsPassword = this._isPassword;
     this._frame.addChild(this._field);
-    this._field.x = t.x + 16;
-    this._field.y = t.y + Math.trunc((t.height - this._field.height) / 2);
+    this._field.x = flashSprite.x + 16;
+    this._field.y = flashSprite.y + Math.trunc((flashSprite.height - this._field.height) / 2);
     this._field.width = this._maxWidth;
     this._field.addEventListener(FlashMouseEvent.CLICK, this.onInputClicked);
     this._field.addEventListener(FlashEvent.CHANGE, this.onInputChange);
@@ -74,7 +74,7 @@ var InputField = class extends FlashSprite {
       this._field.autoSize = TextFieldAutoSize.NONE;
       this._field.width = this._maxWidth;
     }
-    t.addEventListener(FlashMouseEvent.CLICK, this.onInputBackgroundClicked);
+    flashSprite.addEventListener(FlashMouseEvent.CLICK, this.onInputBackgroundClicked);
     this._frame.y = -Math.trunc(-50 / 2);
   }
   onInputChange = __name((t) => {

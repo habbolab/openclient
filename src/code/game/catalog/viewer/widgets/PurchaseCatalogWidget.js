@@ -1,7 +1,7 @@
 var PurchaseCatalogWidget = class extends CatalogWidget {
-  constructor(t, r) {
+  constructor(t, catalog) {
     super(t);
-    this._catalog = r;
+    this._catalog = catalog;
   }
   static {
     __name(this, "PurchaseCatalogWidget");
@@ -54,17 +54,17 @@ var PurchaseCatalogWidget = class extends CatalogWidget {
       this._catalog?.sendRoomAdPurchaseInitiatedEvent();
     }
     this._window?.findChildByName("buy_button")?.addEventListener(WindowMouseEvent.CLICK, this.onPurchase);
-    let t = this._window?.findChildByName("gift_button");
+    let childByName = this._window?.findChildByName("gift_button");
     if (this.window?.tags.indexOf("NO_GIFT_OPTION") !== -1) {
       this._noGiftOption = true;
-      if (t != null) {
-        t.visible = false;
+      if (childByName != null) {
+        childByName.visible = false;
       }
     }
-    t?.addEventListener(WindowMouseEvent.CLICK, this.onGift);
-    t?.disable();
-    let r = this._catalog?.assets.getAssetByName("purchaseWidgetBuyVipStub");
-    this._stubPurchaseVipXML = r?.content ?? null;
+    childByName?.addEventListener(WindowMouseEvent.CLICK, this.onGift);
+    childByName?.disable();
+    let assetByName = this._catalog?.assets.getAssetByName("purchaseWidgetBuyVipStub");
+    this._stubPurchaseVipXML = assetByName?.content ?? null;
     this.events?.addEventListener?.(CatalogWidgetEventEnum.SELECT_PRODUCT, this.onSelectProduct);
     this.events?.addEventListener?.(CatalogWidgetEventEnum.SET_EXTRA_PARAMETER, this.onSetParameter);
     this.events?.addEventListener?.(CatalogWidgetEventEnum.PURCHASE_OVERRIDE, this.onPurchaseOverride);
@@ -86,7 +86,7 @@ var PurchaseCatalogWidget = class extends CatalogWidget {
   onPurchaseOverride = __name((t) => {
     this._purchaseCallback = t.callback;
   }, "onPurchaseOverride");
-  attachStub(t) {
+  attachStub(unknownIHabboCatalog1) {
     if (this._purchaseStub != null && this._window != null) {
       this._purchaseStub.visible = false;
       this._window.removeChild(this._purchaseStub);
@@ -101,25 +101,25 @@ var PurchaseCatalogWidget = class extends CatalogWidget {
     return this.extraParamRequirementsMet && !this._catalog?.isHabbiconOfferOwned(this._offer);
   }
   updatePurchaseLabel() {
-    let t = this._window?.findChildByName("purchase_label");
-    if (t != null) {
+    let childByName = this._window?.findChildByName("purchase_label");
+    if (childByName != null) {
       if (this._catalog?.isHabbiconOfferOwned(this._offer)) {
-        t.caption = "${generic.owned}";
+        childByName.caption = "${generic.owned}";
       } else {
-        RentUtils.updateBuyCaption(this._offer, t);
+        RentUtils.updateBuyCaption(this._offer, childByName);
       }
     }
   }
   onSelectProduct = __name((t) => {
     this._quantity = 1;
     this._offer = t.offer;
-    let r = this._window?.findChildByName("selection_information");
-    let a = this._window?.findChildByName("default_buttons");
-    if (r != null) {
-      r.visible = false;
+    let childByName = this._window?.findChildByName("selection_information");
+    let childByName2 = this._window?.findChildByName("default_buttons");
+    if (childByName != null) {
+      childByName.visible = false;
     }
-    if (a != null) {
-      a.visible = true;
+    if (childByName2 != null) {
+      childByName2.visible = true;
     }
     this.attachStub(this._offer);
     this._catalog?.purchaseWillBeGift(false);
@@ -127,9 +127,9 @@ var PurchaseCatalogWidget = class extends CatalogWidget {
       this.enableBuyButton(this.canPurchaseSelectedOffer);
       this.enableGiftButton(this.canPurchaseSelectedOffer);
       this.updatePurchaseLabel();
-      let s = this._window?.findChildByName("gift_button");
-      if (s != null) {
-        s.visible = !this._offer.isRentOffer && !this._noGiftOption;
+      let childByName = this._window?.findChildByName("gift_button");
+      if (childByName != null) {
+        childByName.visible = !this._offer.isRentOffer && !this._noGiftOption;
       }
       if (!this._offer.giftable) {
         this.enableGiftButton(false);
@@ -146,10 +146,10 @@ var PurchaseCatalogWidget = class extends CatalogWidget {
       this.enableGiftButton(false);
     }
   }, "onSelectProduct");
-  isSoldOut(t) {
-    if (t != null && t.pricingModel === Offer.PRICING_MODEL_SINGLE) {
-      let r = this._offer?.product ?? null;
-      return r?.isUniqueLimitedItem === true && r.uniqueLimitedItemsLeft === 0;
+  isSoldOut(unknownIHabboCatalog1) {
+    if (unknownIHabboCatalog1 != null && unknownIHabboCatalog1.pricingModel === Offer.PRICING_MODEL_SINGLE) {
+      let product = this._offer?.product ?? null;
+      return product?.isUniqueLimitedItem === true && product.uniqueLimitedItemsLeft === 0;
     }
     return false;
   }
@@ -166,14 +166,14 @@ var PurchaseCatalogWidget = class extends CatalogWidget {
     this.enableButton("gift_button", t);
   }
   enableButton(t, r) {
-    let a = this._window?.findChildByName(t);
-    if (a != null) {
+    let childByName = this._window?.findChildByName(t);
+    if (childByName != null) {
       if (r) {
-        a.enable();
-        a.blend = 1;
+        childByName.enable();
+        childByName.blend = 1;
       } else {
-        a.disable();
-        a.blend = 0.5;
+        childByName.disable();
+        childByName.blend = 0.5;
       }
     }
   }
@@ -196,9 +196,9 @@ var PurchaseCatalogWidget = class extends CatalogWidget {
     this._catalog.purchaseWillBeGift(r);
     if (this._purchaseCallback == null) {
       if (this._offer != null) {
-        let a = this._catalog.roomAdPurchaseData;
-        if (a != null && a.offerId === this._offer.offerId) {
-          if (a.flatId === 0) {
+        let roomAdPurchaseData = this._catalog.roomAdPurchaseData;
+        if (roomAdPurchaseData != null && roomAdPurchaseData.offerId === this._offer.offerId) {
+          if (roomAdPurchaseData.flatId === 0) {
             this._catalog.windowManager.alert(
               "${roomad.error.title}",
               "${roomad.alert.no.available.room}",
@@ -207,7 +207,11 @@ var PurchaseCatalogWidget = class extends CatalogWidget {
             );
             return;
           }
-          if (a.name == null || a.name.length < 5 || a.name.startsWith(" ")) {
+          if (
+            roomAdPurchaseData.name == null ||
+            roomAdPurchaseData.name.length < 5 ||
+            roomAdPurchaseData.name.startsWith(" ")
+          ) {
             this._catalog.windowManager.alert(
               "${roomad.error.title}",
               "${roomad.alert.name.empty}",

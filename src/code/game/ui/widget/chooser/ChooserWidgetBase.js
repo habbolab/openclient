@@ -3,8 +3,8 @@ var ChooserWidgetBase = class extends RoomWidgetBase {
     __name(this, "ChooserWidgetBase");
   }
   itemHoverCallback = null;
-  constructor(e, t, r = null, a = null) {
-    super(e, t, r, a);
+  constructor(roomWidgetHandler, windowManagerComponent, assetLibraryCollection = null, localizationManager = null) {
+    super(roomWidgetHandler, windowManagerComponent, assetLibraryCollection, localizationManager);
   }
   dispose() {
     this.itemHoverCallback = null;

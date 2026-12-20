@@ -7,23 +7,23 @@ function toCssRgba(i, e = 1) {
 }
 __name(toCssRgba, "toCssRgba");
 function assignStage(i, e, t = false) {
-  let r = i.stage;
-  if (!t && e == null && r != null && r.focus != null) {
-    let a = r.focus;
+  let stage = i.stage;
+  if (!t && e == null && stage != null && stage.focus != null) {
+    let a = stage.focus;
     for (; a != null;) {
       if (a === i) {
-        r.focus = null;
+        stage.focus = null;
         break;
       }
       a = a.parent;
     }
   }
   i.stage = e;
-  if (!t && r !== e) {
-    if (r == null && e != null) {
+  if (!t && stage !== e) {
+    if (stage == null && e != null) {
       i.dispatchEvent(new FlashEvent(FlashEvent.ADDED_TO_STAGE));
     } else {
-      if (r != null && e == null) {
+      if (stage != null && e == null) {
         i.dispatchEvent(new FlashEvent(FlashEvent.REMOVED_FROM_STAGE));
       }
     }

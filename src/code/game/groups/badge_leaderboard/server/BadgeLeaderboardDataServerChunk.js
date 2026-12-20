@@ -1,9 +1,9 @@
 var BadgeLeaderboardDataServerChunk = class {
-  constructor(e, t, r, a, s) {
-    this.chunkIndex = e;
-    this.totalEntries = t;
-    this.entries = r;
-    this.ownEntry = a;
+  constructor(chunkIndex, totalEntries, entries, ownEntry, s) {
+    this.chunkIndex = chunkIndex;
+    this.totalEntries = totalEntries;
+    this.entries = entries;
+    this.ownEntry = ownEntry;
     this.lastSynchronizedAt = s;
   }
   static {

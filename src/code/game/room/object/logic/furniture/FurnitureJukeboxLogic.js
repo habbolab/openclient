@@ -18,8 +18,8 @@ var FurnitureJukeboxLogic = class extends FurnitureMultiStateLogic {
     this.requestDispose();
     super.dispose();
   }
-  processUpdateMessage(e) {
-    super.processUpdateMessage(e);
+  processUpdateMessage(roomObjectUpdateMessage) {
+    super.processUpdateMessage(roomObjectUpdateMessage);
     if (
       this.object == null ||
       this.object.getModelController().getNumber(RoomObjectVariableEnum.FURNITURE_REAL_ROOM_OBJECT) !== 1 ||
@@ -30,28 +30,28 @@ var FurnitureJukeboxLogic = class extends FurnitureMultiStateLogic {
           RoomWidgetInfostandExtraParamEnum.INFOSTAND_EXTRAPARAM,
           RoomWidgetInfostandExtraParamEnum.INFOSTAND_EXTRAPARAM_JUKEBOX,
         ),
-      !(e instanceof RoomObjectDataUpdateMessage))
+      !(roomObjectUpdateMessage instanceof RoomObjectDataUpdateMessage))
     )
       return;
-    let t = this.object.getState(0);
-    if (t !== this._currentState) {
-      this._currentState = t;
-      if (t === 1) {
+    let state = this.object.getState(0);
+    if (state !== this._currentState) {
+      this._currentState = state;
+      if (state === 1) {
         this.requestPlayList();
       } else {
-        if (t === 0) {
+        if (state === 0) {
           this.requestStopPlaying();
         }
       }
     }
   }
-  mouseEvent(e, t) {
-    if (!(e == null || t == null || this.object == null)) {
-      if (e.type === FlashMouseEvent.DOUBLE_CLICK) {
+  mouseEvent(roomSpriteMouseEvent, roomGeometry) {
+    if (!(roomSpriteMouseEvent == null || roomGeometry == null || this.object == null)) {
+      if (roomSpriteMouseEvent.type === FlashMouseEvent.DOUBLE_CLICK) {
         this.useObject();
         return;
       }
-      super.mouseEvent(e, t);
+      super.mouseEvent(roomSpriteMouseEvent, roomGeometry);
     }
   }
   useObject() {

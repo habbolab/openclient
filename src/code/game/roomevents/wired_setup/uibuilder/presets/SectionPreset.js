@@ -16,7 +16,7 @@ var SectionPreset = class extends WiredUIPreset {
   constructor(e, t, r) {
     super(e, t, r);
   }
-  setupPreset(e, t, r = null) {
+  setupPreset(e, child, r = null) {
     if (r == null) {
       r = SectionParam.DEFAULT;
     }
@@ -32,11 +32,14 @@ var SectionPreset = class extends WiredUIPreset {
     this._headerOptionsRightList = this._presetManager.createLayout("horizontal_list_view");
     this._headerOptionsRightList.spacing = this._presetWiredStyle.genericHorizontalSpacing;
     this._splitter = this._presetManager.createSplitter();
-    this._child = t;
+    this._child = child;
     this._headerOptionLeft = r.headerOptionLeft;
-    let a = new TextParam(this._headerOptionLeft == null ? TextParam.MODE_MULTILINE : TextParam.MODE_STRETCH, true);
-    a.textColor = r.titleTextColor;
-    this._title = this._presetManager.createText(e, a);
+    let textParam = new TextParam(
+      this._headerOptionLeft == null ? TextParam.MODE_MULTILINE : TextParam.MODE_STRETCH,
+      true,
+    );
+    textParam.textColor = r.titleTextColor;
+    this._title = this._presetManager.createText(e, textParam);
     if (r.titleYOffset > 0) {
       this._title.window.y = r.titleYOffset;
     }
@@ -54,20 +57,20 @@ var SectionPreset = class extends WiredUIPreset {
     this._container.addListItem(this._contentList);
     for (let s of r.miscHeaderOptions) this.addHeaderOption(s);
     if (r.sourceTypeSelectorParam != null) {
-      let s = this._presetManager.createSourceTypeSelector(r.sourceTypeSelectorParam);
-      this.addHeaderOption(s);
+      let sourceTypeSelector = this._presetManager.createSourceTypeSelector(r.sourceTypeSelectorParam);
+      this.addHeaderOption(sourceTypeSelector);
     }
     if (r.expandMode !== SectionParam.EXPAND_MODE_NONE) {
-      let s = this._presetManager.createCollapseExpandSectionButton(
+      let collapseExpandSectionButton = this._presetManager.createCollapseExpandSectionButton(
         this.onExpandCollapseClicked,
         r.expandMode === SectionParam.EXPAND_MODE_EXPANDED,
       );
-      this.addHeaderOption(s);
+      this.addHeaderOption(collapseExpandSectionButton);
     }
   }
-  addHeaderOption(e) {
-    this._headerOptionsRightList.addListItem(e.window);
-    this._headerOptionsRight.push(e);
+  addHeaderOption(wiredUIPreset) {
+    this._headerOptionsRightList.addListItem(wiredUIPreset.window);
+    this._headerOptionsRight.push(wiredUIPreset);
   }
   onExpandCollapseClicked = __name((e) => {
     if (e) {
@@ -83,13 +86,13 @@ var SectionPreset = class extends WiredUIPreset {
   refreshAlignments() {
     this.resizeToWidth(this._expectedWidth);
   }
-  resizeToWidth(e) {
+  resizeToWidth(expectedWidth) {
     if (this.disposed || this._container == null) return;
-    super.resizeToWidth(e);
-    this._expectedWidth = e;
-    let t = e - 2 * this._presetWiredStyle.sectionLeftRightMargin;
+    super.resizeToWidth(expectedWidth);
+    this._expectedWidth = expectedWidth;
+    let t = expectedWidth - 2 * this._presetWiredStyle.sectionLeftRightMargin;
     this._contentList.width = t;
-    this._splitter.resizeToWidth(e);
+    this._splitter.resizeToWidth(expectedWidth);
     this._child.resizeToWidth(t);
     let r = 0;
     for (let s of this._headerOptionsRight) {
@@ -128,7 +131,7 @@ var SectionPreset = class extends WiredUIPreset {
     this._headerLeft.height = a;
     this._headerContainer.width = t;
     this._headerContainer.height = Math.max(r, a);
-    this._container.width = e;
+    this._container.width = expectedWidth;
   }
   set titleText(e) {
     this._title.text = e;

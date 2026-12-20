@@ -13,17 +13,17 @@ else `;
 }
 function checkMaxIfStatementsInShader(i, e) {
   if (i === 0) throw new Error("Invalid value of `0` passed to `checkMaxIfStatementsInShader`");
-  let t = e.createShader(e.FRAGMENT_SHADER);
+  let shader = e.createShader(e.FRAGMENT_SHADER);
   try {
     for (;;) {
       let r = maxIfTestFragTemplate.replace(/%forloop%/gi, generateIfTestSrc(i));
-      e.shaderSource(t, r);
-      e.compileShader(t);
-      if (!e.getShaderParameter(t, e.COMPILE_STATUS)) i = (i / 2) | 0;
+      e.shaderSource(shader, r);
+      e.compileShader(shader);
+      if (!e.getShaderParameter(shader, e.COMPILE_STATUS)) i = (i / 2) | 0;
       else break;
     }
   } finally {
-    e.deleteShader(t);
+    e.deleteShader(shader);
   }
   return i;
 }

@@ -13,17 +13,29 @@ var AvatarImagePartContainer = class {
   _isBlendable;
   _blendTransform;
   _paletteMapId;
-  constructor(e, t, r, a, s, o, d, c, f = "", l = false, b = 1) {
-    this._bodyPartId = e;
-    this._partType = t;
-    this._partId = r;
-    this._color = a;
+  constructor(
+    bodyPartId,
+    partType,
+    partId,
+    color,
+    s,
+    action,
+    isColorable,
+    paletteMapId,
+    flippedPartType = "",
+    isBlendable = false,
+    b = 1,
+  ) {
+    this._bodyPartId = bodyPartId;
+    this._partType = partType;
+    this._partId = partId;
+    this._color = color;
     this._frames = s ?? [0];
-    this._action = o;
-    this._isColorable = d;
-    this._paletteMapId = c;
-    this._flippedPartType = f;
-    this._isBlendable = l;
+    this._action = action;
+    this._isColorable = isColorable;
+    this._paletteMapId = paletteMapId;
+    this._flippedPartType = flippedPartType;
+    this._isBlendable = isBlendable;
     this._blendTransform = new ColorTransform(1, 1, 1, b);
     if (this._partType === "ey") {
       this._isColorable = false;
@@ -41,9 +53,9 @@ var AvatarImagePartContainer = class {
     return r instanceof AnimationFrame ? r : null;
   }
   getCacheableKey(e) {
-    let t = this.getFrameDefinition(e);
-    return t != null
-      ? `${this.partId}:${t.assetPartDefinition}:${t.number}`
+    let frameDefinition = this.getFrameDefinition(e);
+    return frameDefinition != null
+      ? `${this.partId}:${frameDefinition.assetPartDefinition}:${frameDefinition.number}`
       : `${this.partId}:${e % this._frames.length}`;
   }
   get bodyPartId() {
@@ -61,8 +73,8 @@ var AvatarImagePartContainer = class {
   get action() {
     return this._action;
   }
-  set isColorable(e) {
-    this._isColorable = e;
+  set isColorable(isColorable) {
+    this._isColorable = isColorable;
   }
   get isColorable() {
     return this._isColorable;

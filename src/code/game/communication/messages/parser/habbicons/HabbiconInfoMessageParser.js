@@ -11,8 +11,8 @@ var HabbiconInfoMessageParser = class {
     this._habbicon = null;
     return true;
   }
-  parse(e) {
-    this._habbicon = this._habbiconDataParser.parse(e);
+  parse(wrapper) {
+    this._habbicon = this._habbiconDataParser.parse(wrapper);
     return true;
   }
 };

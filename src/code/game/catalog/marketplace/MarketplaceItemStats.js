@@ -15,20 +15,20 @@ var MarketplaceItemStats = class {
   get averagePrice() {
     return this._averagePrice;
   }
-  set averagePrice(e) {
-    this._averagePrice = e;
+  set averagePrice(averagePrice) {
+    this._averagePrice = averagePrice;
   }
   get offerCount() {
     return this._offerCount_;
   }
-  set offerCount(e) {
-    this._offerCount_ = e;
+  set offerCount(offerCount_) {
+    this._offerCount_ = offerCount_;
   }
   get historyLength() {
     return this._historyLength;
   }
-  set historyLength(e) {
-    this._historyLength = e;
+  set historyLength(historyLength) {
+    this._historyLength = historyLength;
   }
   get dayOffsets() {
     return this._dayOffsets;
@@ -51,25 +51,25 @@ var MarketplaceItemStats = class {
   get furniTypeId() {
     return this._furniTypeId;
   }
-  set furniTypeId(e) {
-    this._furniTypeId = e;
+  set furniTypeId(furniTypeId) {
+    this._furniTypeId = furniTypeId;
   }
   get furniCategoryId() {
     return this._furniCategoryId;
   }
-  set furniCategoryId(e) {
-    this._furniCategoryId = e;
+  set furniCategoryId(furniCategoryId) {
+    this._furniCategoryId = furniCategoryId;
   }
   get lowestCurrentPrice() {
     return this._lowestCurrentPrice;
   }
-  set lowestCurrentPrice(e) {
-    this._lowestCurrentPrice = e;
+  set lowestCurrentPrice(lowestCurrentPrice) {
+    this._lowestCurrentPrice = lowestCurrentPrice;
   }
   get suggestedPrice() {
     return this._suggestedPrice;
   }
-  set suggestedPrice(e) {
-    this._suggestedPrice = e;
+  set suggestedPrice(suggestedPrice) {
+    this._suggestedPrice = suggestedPrice;
   }
 };

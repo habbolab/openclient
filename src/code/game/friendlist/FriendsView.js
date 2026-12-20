@@ -17,8 +17,8 @@ var FriendsView = class FriendsView {
   _list = null;
   _relationshipStatusSelector = null;
   _selectAllEnabled = false;
-  init(e) {
-    this._friendList = e;
+  init(friendList) {
+    this._friendList = friendList;
     this._selectAllEnabled = this._friendList.getBoolean("friend_list.select_all.enabled");
   }
   getEntryCount() {
@@ -40,8 +40,8 @@ var FriendsView = class FriendsView {
     }
     this.refreshButtons();
   }
-  fillList(e) {
-    this._list = e;
+  fillList(list) {
+    this._list = list;
     this.refreshList();
   }
   tabClicked(e) {
@@ -61,10 +61,10 @@ var FriendsView = class FriendsView {
     let t = 0;
     for (let r of this._friendList.categories.getCategories())
       if (((r.filter = e), this.refreshEntry(true, t, r, null), t++, r.open)) {
-        let a = r.getStartFriendIndex();
-        let s = r.getEndFriendIndex();
-        for (let o = a; o < s; o++) {
-          this.refreshEntry(true, t, r, r.filteredFriends[o] ?? null);
+        let startFriendIndex = r.getStartFriendIndex();
+        let endFriendIndex = r.getEndFriendIndex();
+        for (let i = startFriendIndex; i < endFriendIndex; i++) {
+          this.refreshEntry(true, t, r, r.filteredFriends[i] ?? null);
           t++;
         }
       }
@@ -75,29 +75,29 @@ var FriendsView = class FriendsView {
   refreshed() {
     this._relationshipStatusSelector?.disappear();
   }
-  initButton(e, t, r) {
-    let a = r.findChildByName(`button_${e}`);
-    if (a == null) return null;
-    a.procedure = t;
-    let s = a.findChildByName("icon");
-    if (s != null) {
-      s.bitmap = this._friendList?.getButtonImage(e) ?? null;
-      if (s.bitmap != null) {
-        s.width = s.bitmap.width;
-        s.height = s.bitmap.height;
+  initButton(e, callback, r) {
+    let childByName = r.findChildByName(`button_${e}`);
+    if (childByName == null) return null;
+    childByName.procedure = callback;
+    let childByName2 = childByName.findChildByName("icon");
+    if (childByName2 != null) {
+      childByName2.bitmap = this._friendList?.getButtonImage(e) ?? null;
+      if (childByName2.bitmap != null) {
+        childByName2.width = childByName2.bitmap.width;
+        childByName2.height = childByName2.bitmap.height;
       }
     }
-    return a;
+    return childByName;
   }
-  refreshEntry(e, t, r, a) {
+  refreshEntry(e, t, friendCategory, friend) {
     if (this._list == null || this._friendList == null) return true;
     let s = this._list.getListItemAt(t);
     let o = t % 2 === 1;
     if (s == null) {
       if (!e || ((s = this._friendList.getXmlWindow("friend_entry")), s == null)) return true;
-      let d = s.findChildByName("user_info_region");
-      if (d != null) {
-        d.procedure = this.onUserInfo.bind(this);
+      let childByName = s.findChildByName("user_info_region");
+      if (childByName != null) {
+        childByName.procedure = this.onUserInfo.bind(this);
       }
       this._list.addListItem(s);
     }
@@ -106,141 +106,162 @@ var FriendsView = class FriendsView {
       ? ((s.height = 20),
         (s.visible = true),
         (s.color = this._friendList.laf.getRowShadingColor(FriendListTabId.TABID_FRIENDS, o)),
-        a == null && r != null
-          ? ((r.view = s), this.refreshCategoryEntry(r, o))
-          : a != null && r != null && ((a.view = s), this.refreshFriendEntry(r, a, o)),
+        friend == null && friendCategory != null
+          ? ((friendCategory.view = s), this.refreshCategoryEntry(friendCategory, o))
+          : friend != null &&
+            friendCategory != null &&
+            ((friend.view = s), this.refreshFriendEntry(friendCategory, friend, o)),
         false)
       : ((s.height = 0), (s.visible = false), false);
   }
-  refreshCategoryEntry(e, t) {
-    if (this._list == null || e.view == null || this._friendList == null) return;
-    let r = e.view;
-    r.tags.splice(0, r.tags.length);
-    r.tags.push(String(e.id));
-    this._friendList.refreshText(r, "caption", true, `${e.name} (${e.filteredFriends.length})`);
-    this.refreshCatIcon(r, "arrow_down_black", e.open, e.id, 6);
-    this.refreshCatIcon(r, "arrow_right_black", !e.open, e.id, 9);
-    let a = r.findChildByName("select_all_region");
-    if (this._selectAllEnabled && a != null) {
-      a.visible =
-        e.open &&
-        e.filteredFriends.length >= FriendsView.SELECT_ALL_MIN_FRIENDS &&
-        e.id === FriendCategory.CATID_ONLINE;
-      if (a.visible) {
-        let s = a.getChildByName("select_all_text");
-        if (s != null) {
-          s.caption = this.areAllFriendsSelected(e) ? "${friendlist.unselect_all}" : "${friendlist.select_all}";
+  refreshCategoryEntry(friendCategory, t) {
+    if (this._list == null || friendCategory.view == null || this._friendList == null) return;
+    let view = friendCategory.view;
+    view.tags.splice(0, view.tags.length);
+    view.tags.push(String(friendCategory.id));
+    this._friendList.refreshText(
+      view,
+      "caption",
+      true,
+      `${friendCategory.name} (${friendCategory.filteredFriends.length})`,
+    );
+    this.refreshCatIcon(view, "arrow_down_black", friendCategory.open, friendCategory.id, 6);
+    this.refreshCatIcon(view, "arrow_right_black", !friendCategory.open, friendCategory.id, 9);
+    let childByName = view.findChildByName("select_all_region");
+    if (this._selectAllEnabled && childByName != null) {
+      childByName.visible =
+        friendCategory.open &&
+        friendCategory.filteredFriends.length >= FriendsView.SELECT_ALL_MIN_FRIENDS &&
+        friendCategory.id === FriendCategory.CATID_ONLINE;
+      if (childByName.visible) {
+        let childByName2 = childByName.getChildByName("select_all_text");
+        if (childByName2 != null) {
+          childByName2.caption = this.areAllFriendsSelected(friendCategory)
+            ? "${friendlist.unselect_all}"
+            : "${friendlist.select_all}";
         }
       }
-      a.procedure = this.onSelectAllClick.bind(this);
-    } else if (a != null) {
-      a.visible = false;
+      childByName.procedure = this.onSelectAllClick.bind(this);
+    } else if (childByName != null) {
+      childByName.visible = false;
     }
-    r.procedure = this.onCategoryClick.bind(this);
-    r.visible = false;
-    this.refreshPager(e, t);
-    r.height = Math.max(Util.getLowestPoint(r), 20);
-    r.visible = true;
+    view.procedure = this.onCategoryClick.bind(this);
+    view.visible = false;
+    this.refreshPager(friendCategory, t);
+    view.height = Math.max(Util.getLowestPoint(view), 20);
+    view.visible = true;
   }
-  areAllFriendsSelected(e) {
-    for (let t of e.friends) if (!t.selected) return false;
+  areAllFriendsSelected(friendCategory) {
+    for (let t of friendCategory.friends) if (!t.selected) return false;
     return true;
   }
-  refreshFriendEntry(e, t, r = false) {
-    if (t.view == null || this._friendList == null) return;
-    let a = t.view;
-    a.id = t.id;
-    a.procedure = this.onFriendClick.bind(this);
-    a.visible = true;
-    if (t.selected) {
-      a.color = this._friendList.laf.getSelectedEntryBgColor();
+  refreshFriendEntry(friendCategory, friend, r = false) {
+    if (friend.view == null || this._friendList == null) return;
+    let view = friend.view;
+    view.id = friend.id;
+    view.procedure = this.onFriendClick.bind(this);
+    view.visible = true;
+    if (friend.selected) {
+      view.color = this._friendList.laf.getSelectedEntryBgColor();
     } else {
       if (r) {
-        a.color = this._friendList.laf.getRowShadingColor(FriendListTabId.TABID_FRIENDS, true);
+        view.color = this._friendList.laf.getRowShadingColor(FriendListTabId.TABID_FRIENDS, true);
       }
     }
-    let s = a.findChildByName("name");
-    if (s != null) {
-      s.textColor = this._friendList.laf.getFriendTextColor(t.selected);
+    let childByName = view.findChildByName("name");
+    if (childByName != null) {
+      childByName.textColor = this._friendList.laf.getFriendTextColor(friend.selected);
     }
-    let o = t.name;
-    if (t.realName != null && t.realName !== "") {
-      o = `${o} (${t.realName})`;
+    let o = friend.name;
+    if (friend.realName != null && friend.realName !== "") {
+      o = `${o} (${friend.realName})`;
     }
-    this._friendList.refreshText(a, "name", true, o);
-    let d = this._friendList.isMessagesPersisted() && (t.persistedMessageUser || t.pocketHabboUser);
-    this._friendList.refreshButton(a, "start_chat", t.online || d, this.onChatButtonClick.bind(this), t.id);
-    this._friendList.refreshButton(a, "follow_friend", t.followingAllowed, this.onFollowButtonClick.bind(this), t.id);
-    this._friendList.refreshRelationshipRegion(
-      a,
-      "relationship_status",
-      t.relationshipStatus,
-      this.onRelationshipStatusRegion.bind(this),
-      t.id,
+    this._friendList.refreshText(view, "name", true, o);
+    let d = this._friendList.isMessagesPersisted() && (friend.persistedMessageUser || friend.pocketHabboUser);
+    this._friendList.refreshButton(
+      view,
+      "start_chat",
+      friend.online || d,
+      this.onChatButtonClick.bind(this),
+      friend.id,
     );
-    this.refreshFigure(a, t);
-    let c = a.findChildByName("user_info_region");
-    if (c != null) {
-      c.visible = true;
-      c.id = t.id;
+    this._friendList.refreshButton(
+      view,
+      "follow_friend",
+      friend.followingAllowed,
+      this.onFollowButtonClick.bind(this),
+      friend.id,
+    );
+    this._friendList.refreshRelationshipRegion(
+      view,
+      "relationship_status",
+      friend.relationshipStatus,
+      this.onRelationshipStatusRegion.bind(this),
+      friend.id,
+    );
+    this.refreshFigure(view, friend);
+    let childByName2 = view.findChildByName("user_info_region");
+    if (childByName2 != null) {
+      childByName2.visible = true;
+      childByName2.id = friend.id;
     }
-    ExtendedProfileIcon.setUserInfoState(false, a);
+    ExtendedProfileIcon.setUserInfoState(false, view);
   }
   refreshCatIcon(e, t, r, a, s) {
     this._friendList?.refreshButton(e, t, r, this.onCategoryClick.bind(this), a);
     if (!r) return;
-    let o = e.findChildByName("caption");
-    let d = e.findChildByName(t);
-    if (o != null && d != null) {
-      d.x = o.textWidth + s;
+    let childByName = e.findChildByName("caption");
+    let childByName2 = e.findChildByName(t);
+    if (childByName != null && childByName2 != null) {
+      childByName2.x = childByName.textWidth + s;
     }
   }
-  refreshFigure(e, t) {
+  refreshFigure(e, friend) {
     if (!e) {
       ErrorReportStorage.addDebugData("FriendsView", "refreshFigure: e is null!");
     }
-    let r = e.getChildByName("face");
-    if (r == null) {
+    let childByName = e.getChildByName("face");
+    if (childByName == null) {
       ErrorReportStorage.addDebugData("FriendsView", "refreshFigure: child is null!");
       return;
     }
-    if (!t.online || t.figure == null || t.figure === "") {
-      r.visible = false;
+    if (!friend.online || friend.figure == null || friend.figure === "") {
+      childByName.visible = false;
       return;
     }
-    if (t.face == null && this._friendList != null) {
-      t.face = t.isGroupFriend()
-        ? this._friendList.getSmallGroupBadgeBitmap(t.figure)
-        : this._friendList.getAvatarFaceBitmap(t.figure);
+    if (friend.face == null && this._friendList != null) {
+      friend.face = friend.isGroupFriend()
+        ? this._friendList.getSmallGroupBadgeBitmap(friend.figure)
+        : this._friendList.getAvatarFaceBitmap(friend.figure);
     }
-    if (r.bitmap == null) {
-      r.bitmap = new BitmapData(r.width, r.height);
+    if (childByName.bitmap == null) {
+      childByName.bitmap = new BitmapData(childByName.width, childByName.height);
     }
-    if (r.tags[0] !== t.figure) {
-      r.tags.splice(0, r.tags.length);
-      r.tags.push(t.figure);
-      r.bitmap.fillRect(r.bitmap.rect, 0);
-      let a = t.face;
-      if (a != null) {
-        r.bitmap.copyPixels(a, a.rect, new FlashPoint(0, 0), null, null, true);
+    if (childByName.tags[0] !== friend.figure) {
+      childByName.tags.splice(0, childByName.tags.length);
+      childByName.tags.push(friend.figure);
+      childByName.bitmap.fillRect(childByName.bitmap.rect, 0);
+      let face = friend.face;
+      if (face != null) {
+        childByName.bitmap.copyPixels(face, face.rect, new FlashPoint(0, 0), null, null, true);
       }
     }
-    r.visible = true;
+    childByName.visible = true;
   }
   refreshButtons() {
     if (this._friendList == null) return;
-    let e = this._friendList.categories.getSelectedFriends();
-    this.setEnabled(this._minimailButton, this.isEnableMinimailButton(e));
-    this.setEnabled(this._homeButton, this.isEnableHomeButton(e));
-    this.setEnabled(this._inviteButton, this.isEnableInviteButton(e));
-    this.setEnabled(this._removeButton, this.isEnableRemoveButton(e));
+    let selectedFriends = this._friendList.categories.getSelectedFriends();
+    this.setEnabled(this._minimailButton, this.isEnableMinimailButton(selectedFriends));
+    this.setEnabled(this._homeButton, this.isEnableHomeButton(selectedFriends));
+    this.setEnabled(this._inviteButton, this.isEnableInviteButton(selectedFriends));
+    this.setEnabled(this._removeButton, this.isEnableRemoveButton(selectedFriends));
   }
-  setEnabled(e, t) {
-    if (e != null) {
+  setEnabled(unknownICoreWindowComponents5, t) {
+    if (unknownICoreWindowComponents5 != null) {
       if (t) {
-        e.enable();
+        unknownICoreWindowComponents5.enable();
       } else {
-        e.disable();
+        unknownICoreWindowComponents5.disable();
       }
     }
   }
@@ -256,130 +277,133 @@ var FriendsView = class FriendsView {
   isEnableRemoveButton(e) {
     return e.length > 0;
   }
-  onSelectAllClick(e, t) {
-    if (e.type !== WindowMouseEvent.CLICK || this._friendList == null) return;
-    let r = t;
+  onSelectAllClick(windowEvent, windowModel) {
+    if (windowEvent.type !== WindowMouseEvent.CLICK || this._friendList == null) return;
+    let r = windowModel;
     for (; r != null && r.tags.length === 0;) r = r.parent;
     let a = Number(r?.tags[0] ?? NaN);
-    let s = this._friendList.categories.findCategory(a);
-    if (s != null) {
-      if (this.areAllFriendsSelected(s)) for (let o of s.filteredFriends) o.selected = false;
-      else for (let o of s.filteredFriends) o.selected = true;
+    let category = this._friendList.categories.findCategory(a);
+    if (category != null) {
+      if (this.areAllFriendsSelected(category)) for (let o of category.filteredFriends) o.selected = false;
+      else for (let o of category.filteredFriends) o.selected = true;
       this.refreshList();
       this._friendList.view.refresh("Selected/unselected all");
     }
   }
-  onCategoryClick(e, t) {
-    if (e.type !== WindowMouseEvent.CLICK || this._friendList == null) return;
-    let r = t;
+  onCategoryClick(windowEvent, windowModel) {
+    if (windowEvent.type !== WindowMouseEvent.CLICK || this._friendList == null) return;
+    let r = windowModel;
     if (r.tags.length === 0) {
       r = r.parent;
     }
     let a = Number(r?.tags[0] ?? NaN);
-    let s = this._friendList.categories.findCategory(a);
-    if (s != null) {
-      s.setOpen(!s.open);
+    let category = this._friendList.categories.findCategory(a);
+    if (category != null) {
+      category.setOpen(!category.open);
       this.refreshList();
       this._friendList.view.refresh("Cat open/closed");
     }
   }
-  onFriendClick(e, t) {
-    if (t == null || this._friendList == null) return;
-    let r = t;
+  onFriendClick(windowEvent, windowModel) {
+    if (windowModel == null || this._friendList == null) return;
+    let r = windowModel;
     if (r.id === 0) {
       r = r.parent;
     }
-    if (r != null && (e.type === WindowMouseEvent.CLICK || e.type === WindowMouseEvent.DOUBLE_CLICK)) {
-      let a = this._friendList.categories.findFriend(r.id);
-      if (a != null && a.id > 0) {
-        a.selected = !a.selected;
+    if (
+      r != null &&
+      (windowEvent.type === WindowMouseEvent.CLICK || windowEvent.type === WindowMouseEvent.DOUBLE_CLICK)
+    ) {
+      let friend = this._friendList.categories.findFriend(r.id);
+      if (friend != null && friend.id > 0) {
+        friend.selected = !friend.selected;
         this.refreshButtons();
         this.refreshList();
       }
-      if (e.type === WindowMouseEvent.DOUBLE_CLICK && a != null && a.online) {
-        this._friendList.messenger.startConversation(a.id);
+      if (windowEvent.type === WindowMouseEvent.DOUBLE_CLICK && friend != null && friend.online) {
+        this._friendList.messenger.startConversation(friend.id);
       }
     }
   }
-  onChatButtonClick(e, t) {
-    this._friendList?.view.showInfo(e, "${friendlist.tip.im}");
-    if (e.type === WindowMouseEvent.CLICK) {
-      this._friendList?.messenger.startConversation(t.id);
+  onChatButtonClick(windowEvent, windowModel) {
+    this._friendList?.view.showInfo(windowEvent, "${friendlist.tip.im}");
+    if (windowEvent.type === WindowMouseEvent.CLICK) {
+      this._friendList?.messenger.startConversation(windowModel.id);
     }
   }
-  onFollowButtonClick(e, t) {
-    this._friendList?.view.showInfo(e, "${friendlist.tip.follow}");
-    !(e.type !== WindowMouseEvent.CLICK || this._friendList == null) &&
-      (this._friendList.send(new FollowFriendMessageComposer(t.id)),
+  onFollowButtonClick(windowEvent, windowModel) {
+    this._friendList?.view.showInfo(windowEvent, "${friendlist.tip.follow}");
+    !(windowEvent.type !== WindowMouseEvent.CLICK || this._friendList == null) &&
+      (this._friendList.send(new FollowFriendMessageComposer(windowModel.id)),
       this._friendList.send(new EventLogMessageComposer("Navigation", "Friend List", "go.friendlist")));
   }
-  onRelationshipStatusRegion(e, t) {
+  onRelationshipStatusRegion(windowEvent, windowModel) {
     if (this._friendList == null) return;
-    let r = t;
+    let r = windowModel;
     if (r.id === 0) {
       r = r.parent;
     }
     if (r != null) {
-      this._friendList.view.showInfo(e, "${friendlist.tip.relationship}");
-      if (e.type === WindowMouseEvent.CLICK && this._relationshipStatusSelector != null) {
+      this._friendList.view.showInfo(windowEvent, "${friendlist.tip.relationship}");
+      if (windowEvent.type === WindowMouseEvent.CLICK && this._relationshipStatusSelector != null) {
         this._relationshipStatusSelector.friendId = r.id;
         this._relationshipStatusSelector.appearAt(r, this._friendList.view.mainWindow ?? r);
       }
     }
   }
-  onUserInfo(e, t) {
-    this._friendList?.view.showInfo(e, "${infostand.profile.link.tooltip}");
-    if (t instanceof Object) {
-      if (e.type === WindowMouseEvent.OVER) {
-        ExtendedProfileIcon.setUserInfoState(true, t);
+  onUserInfo(windowEvent, windowModel) {
+    this._friendList?.view.showInfo(windowEvent, "${infostand.profile.link.tooltip}");
+    if (windowModel instanceof Object) {
+      if (windowEvent.type === WindowMouseEvent.OVER) {
+        ExtendedProfileIcon.setUserInfoState(true, windowModel);
       } else {
-        if (e.type === WindowMouseEvent.OUT) {
-          ExtendedProfileIcon.setUserInfoState(false, t);
+        if (windowEvent.type === WindowMouseEvent.OUT) {
+          ExtendedProfileIcon.setUserInfoState(false, windowModel);
         } else {
-          if (e.type === WindowMouseEvent.CLICK && this._friendList != null) {
+          if (windowEvent.type === WindowMouseEvent.CLICK && this._friendList != null) {
             this._friendList.trackGoogle("extendedProfile", "friendList_friendsView");
-            this._friendList.send(new GetExtendedProfileMessageComposer((t.parent ?? t).id));
+            this._friendList.send(new GetExtendedProfileMessageComposer((windowModel.parent ?? windowModel).id));
           }
         }
       }
     }
   }
-  onMinimailButtonClick(e, t) {
-    this._friendList?.view.showInfo(e, "${friendlist.tip.compose}");
-    if (e.type !== WindowMouseEvent.CLICK || this._friendList == null) return;
-    let r = this._friendList.categories.getSelectedFriends();
-    if (r.length === 0) {
+  onMinimailButtonClick(windowEvent, windowModel) {
+    this._friendList?.view.showInfo(windowEvent, "${friendlist.tip.compose}");
+    if (windowEvent.type !== WindowMouseEvent.CLICK || this._friendList == null) return;
+    let selectedFriends = this._friendList.categories.getSelectedFriends();
+    if (selectedFriends.length === 0) {
       if (this._friendList.isEmbeddedMinimailEnabled()) {
         HabboWebTools.openMinimail("#mail/inbox/");
       }
       return;
     }
-    let a = new Map();
+    let map = new Map();
     let s = [];
-    for (let d = 0; d < r.length && d < 50; d++) s.push(String(r[d].id));
-    a.set("recipientid", s.join(","));
-    a.set("random", `${Math.round(Math.random() * 1e8)}`);
-    let o = e;
+    for (let d = 0; d < selectedFriends.length && d < 50; d++) s.push(String(selectedFriends[d].id));
+    map.set("recipientid", s.join(","));
+    map.set("random", `${Math.round(Math.random() * 1e8)}`);
+    let o = windowEvent;
     if (this._friendList.isEmbeddedMinimailEnabled()) {
-      HabboWebTools.openMinimail(`#mail/compose/${a.get("recipientid")}/${a.get("random")}/`);
+      HabboWebTools.openMinimail(`#mail/compose/${map.get("recipientid")}/${map.get("random")}/`);
     } else {
-      this._friendList.openHabboWebPage("link.format.mail.compose", a, o.stageX, o.stageY);
+      this._friendList.openHabboWebPage("link.format.mail.compose", map, o.stageX, o.stageY);
     }
   }
-  onHomeButtonClick(e, t) {
-    this._friendList?.view.showInfo(e, "${friendlist.tip.home}");
-    if (e.type !== WindowMouseEvent.CLICK || this._friendList == null) return;
-    let r = this._friendList.categories.getSelectedFriend();
-    if (r == null) return;
-    let a = new Map();
-    a.set("ID", `${r.id}`);
-    a.set("username", r.name);
-    let s = e;
-    this._friendList.openHabboWebPage("link.format.userpage", a, s.stageX, s.stageY);
+  onHomeButtonClick(windowEvent, windowModel) {
+    this._friendList?.view.showInfo(windowEvent, "${friendlist.tip.home}");
+    if (windowEvent.type !== WindowMouseEvent.CLICK || this._friendList == null) return;
+    let selectedFriend = this._friendList.categories.getSelectedFriend();
+    if (selectedFriend == null) return;
+    let map = new Map();
+    map.set("ID", `${selectedFriend.id}`);
+    map.set("username", selectedFriend.name);
+    let s = windowEvent;
+    this._friendList.openHabboWebPage("link.format.userpage", map, s.stageX, s.stageY);
   }
-  onInviteButtonClick(e, t) {
-    this._friendList?.view.showInfo(e, "${friendlist.tip.invite}");
-    if (!(e.type !== WindowMouseEvent.CLICK || this._friendList == null)) {
+  onInviteButtonClick(windowEvent, windowModel) {
+    this._friendList?.view.showInfo(windowEvent, "${friendlist.tip.invite}");
+    if (!(windowEvent.type !== WindowMouseEvent.CLICK || this._friendList == null)) {
       if (getTimer() - this._friendList.lastRoomInvitationTime < FriendsView.ROOM_INVITATION_DELAY) {
         this._friendList.simpleAlert(
           "${friendlist.invite.frequentalert.title}",
@@ -390,20 +414,20 @@ var FriendsView = class FriendsView {
       new RoomInviteView(this._friendList).show();
     }
   }
-  onSearchButtonClick(e, t) {
+  onSearchButtonClick(windowEvent, windowModel) {
     if (this._searchButton != null) {
-      this._friendList?.view.showInfo(e, "${friendlist.tip.search}");
-      !(e.type !== WindowMouseEvent.CLICK || this._searchInput == null || this._clearInputRegion == null) &&
+      this._friendList?.view.showInfo(windowEvent, "${friendlist.tip.search}");
+      !(windowEvent.type !== WindowMouseEvent.CLICK || this._searchInput == null || this._clearInputRegion == null) &&
         ((this._searchButton.visible = false),
         (this._searchInput.visible = true),
         (this._clearInputRegion.visible = true),
         this._searchInput.focus());
     }
   }
-  searchInputProcedure(e, t) {
+  searchInputProcedure(windowEvent, windowModel) {
     if (this._searchButton == null || this._friendList == null) return;
-    this._friendList.view.showInfo(e, "${friendlist.tip.search}");
-    let r = e;
+    this._friendList.view.showInfo(windowEvent, "${friendlist.tip.search}");
+    let r = windowEvent;
     if (r == null) return;
     let a = r.keyCode === 13;
     if (r.keyCode === 27) {
@@ -416,8 +440,8 @@ var FriendsView = class FriendsView {
       }
     }
   }
-  clearInputProcedure(e, t) {
-    if (e.type === WindowMouseEvent.CLICK) {
+  clearInputProcedure(windowEvent, windowModel) {
+    if (windowEvent.type === WindowMouseEvent.CLICK) {
       this.clearInput();
     }
   }
@@ -431,23 +455,25 @@ var FriendsView = class FriendsView {
       this._friendList?.view.refresh("Clear filter");
     }
   }
-  onRemoveButtonClick(e, t) {
-    this._friendList?.view.showInfo(e, "${friendlist.tip.remove}");
-    !(e.type !== WindowMouseEvent.CLICK || this._friendList == null) && new FriendRemoveView(this._friendList).show();
+  onRemoveButtonClick(windowEvent, windowModel) {
+    this._friendList?.view.showInfo(windowEvent, "${friendlist.tip.remove}");
+    !(windowEvent.type !== WindowMouseEvent.CLICK || this._friendList == null) &&
+      new FriendRemoveView(this._friendList).show();
   }
-  refreshPager(e, t) {
-    if (e.view == null || this._friendList == null) return;
-    let r = e.view.findChildByName("pager");
-    if (r != null) {
-      if (e.getPageCount() < 2 || !e.open) {
-        r.visible = false;
+  refreshPager(friendCategory, t) {
+    if (friendCategory.view == null || this._friendList == null) return;
+    let childByName = friendCategory.view.findChildByName("pager");
+    if (childByName != null) {
+      if (friendCategory.getPageCount() < 2 || !friendCategory.open) {
+        childByName.visible = false;
         return;
       }
-      r.visible = true;
-      Util.hideChildren(r);
-      for (let a = 0; a < e.getPageCount(); a++) this.refreshPageLink(r, a, e.pageIndex, t);
-      Util.layoutChildrenInArea(r, r.width, 15);
-      r.height = Util.getLowestPoint(r);
+      childByName.visible = true;
+      Util.hideChildren(childByName);
+      for (let i = 0; i < friendCategory.getPageCount(); i++)
+        this.refreshPageLink(childByName, i, friendCategory.pageIndex, t);
+      Util.layoutChildrenInArea(childByName, childByName.width, 15);
+      childByName.height = Util.getLowestPoint(childByName);
     }
   }
   refreshPageLink(e, t, r, a) {
@@ -468,14 +494,14 @@ var FriendsView = class FriendsView {
     o.color = this._friendList.laf.getRowShadingColor(FriendListTabId.TABID_FRIENDS, a);
     o.visible = true;
   }
-  onPageLinkClick(e, t) {
-    if (e.type !== WindowMouseEvent.CLICK || this._friendList == null) return;
-    let r = t;
+  onPageLinkClick(windowEvent, windowModel) {
+    if (windowEvent.type !== WindowMouseEvent.CLICK || this._friendList == null) return;
+    let r = windowModel;
     let a = Number(r.parent?.parent?.tags[0] ?? NaN);
     let s = r.id;
-    let o = this._friendList.categories.findCategory(a);
-    if (o != null) {
-      o.pageIndex = s;
+    let category = this._friendList.categories.findCategory(a);
+    if (category != null) {
+      category.pageIndex = s;
       this.refreshList();
     }
   }

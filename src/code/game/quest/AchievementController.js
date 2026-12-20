@@ -1,6 +1,6 @@
 var AchievementController = class AchievementController {
-  constructor(e) {
-    this._questEngine = e;
+  constructor(questEngine) {
+    this._questEngine = questEngine;
   }
   static {
     __name(this, "AchievementController");
@@ -105,44 +105,44 @@ var AchievementController = class AchievementController {
       this._window.visible = true;
       this._window.activate();
     }
-    let r = this._pendingCategorySelect ?? t;
-    let a = this._categories?.getCategoryByCode(r) ?? null;
-    if (a != null) {
-      this.pickCategory(a);
+    let pendingCategorySelect = this._pendingCategorySelect ?? t;
+    let categoryByCode = this._categories?.getCategoryByCode(pendingCategorySelect) ?? null;
+    if (categoryByCode != null) {
+      this.pickCategory(categoryByCode);
       this._pendingCategorySelect = null;
     }
   }
-  onAchievement(e) {
+  onAchievement(achievementData) {
     if (this._categories == null) return;
-    let t = this._achievement?.achievementId === e.achievementId;
-    if (!t && !this._unseenAchievements.has(e.achievementId)) {
-      this._unseenAchievements.set(e.achievementId, e);
+    let t = this._achievement?.achievementId === achievementData.achievementId;
+    if (!t && !this._unseenAchievements.has(achievementData.achievementId)) {
+      this._unseenAchievements.set(achievementData.achievementId, achievementData);
       this.broadcastUnseenAchievementsCount();
     }
-    if (t && e.level > (this._achievement?.level ?? 0)) {
+    if (t && achievementData.level > (this._achievement?.level ?? 0)) {
       this._achievement?.setMaxProgress();
-      this._pendingLevel = e;
+      this._pendingLevel = achievementData;
       this.clearPendingLevelTimeout();
       this._pendingLevelTimeout = setTimeout(() => this.switchIntoPendingLevel(), 2e3);
     } else {
-      this._categories.update(e);
+      this._categories.update(achievementData);
       if (t) {
-        this._achievement = e;
+        this._achievement = achievementData;
       }
     }
     if (this._window?.visible) {
       this.refresh();
     }
   }
-  selectCategoryInternalLink(e) {
-    let t = this._categories?.getCategoryByCode(e) ?? null;
-    if (t != null) {
-      this.pickCategory(t);
+  selectCategoryInternalLink(pendingCategorySelect) {
+    let categoryByCode = this._categories?.getCategoryByCode(pendingCategorySelect) ?? null;
+    if (categoryByCode != null) {
+      this.pickCategory(categoryByCode);
     } else {
-      this._pendingCategorySelect = e;
+      this._pendingCategorySelect = pendingCategorySelect;
     }
   }
-  onBadgeImageReady(e) {
+  onBadgeImageReady(badgeImageReadyEvent) {
     if (this._window != null && this._badgeRefreshTimeout == null) {
       this._badgeRefreshTimeout = setTimeout(() => this.onBadgeRefreshTimeout(), 100);
     }
@@ -152,9 +152,9 @@ var AchievementController = class AchievementController {
     this._totalProgressBar?.updateView(e);
   }
   getAchievementLevel(e, t) {
-    let r = this._categories?.getCategoryByCode(e) ?? null;
-    if (r == null) return 0;
-    for (let a of r.achievements)
+    let categoryByCode = this._categories?.getCategoryByCode(e) ?? null;
+    if (categoryByCode == null) return 0;
+    for (let a of categoryByCode.achievements)
       if (a.badgeId.indexOf(t) === 0) return a.finalLevel ? a.level : Math.max(0, a.level - 1);
     return 0;
   }
@@ -206,10 +206,10 @@ var AchievementController = class AchievementController {
       this._totalProgressBar?.refresh(this._categories.getProgress(), this._categories.getMaxProgress(), 0, 0);
     }
   }
-  achievementIsVisible(e) {
+  achievementIsVisible(achievementData) {
     if (this._category == null || this._category.code !== AchievementCategories.ACHIEVEMENT_CATEGORY_WIRED_GAMES)
       return true;
-    let t = e.code;
+    let t = achievementData.code;
     if (t.indexOf("WF_") !== 0) return false;
     t = t.substring(3);
     for (let r of this._questEngine?.getAchievementsInRoom() ?? []) if (r === t) return true;
@@ -222,9 +222,9 @@ var AchievementController = class AchievementController {
       }
       return;
     }
-    let e = this._window.findChildByName("achievements_list");
-    if (e == null) return;
-    for (e.visible = true; this._achievementsContainer.numChildren > 0;)
+    let childByName = this._window.findChildByName("achievements_list");
+    if (childByName == null) return;
+    for (childByName.visible = true; this._achievementsContainer.numChildren > 0;)
       this._achievementsContainer.removeChildAt(0)?.dispose();
     let t = this._category.achievements.filter((d) => this.achievementIsVisible(d));
     let r = 0;
@@ -235,15 +235,15 @@ var AchievementController = class AchievementController {
     let a = AchievementController.ACHIEVEMENT_ROWS_MIN * this.achievementsColumnCount;
     for (; r < a; r++) this.refreshAchievementEntry(r, null);
     this._achievementsContainer.height = AchievementController.getLowestPoint(this._achievementsContainer);
-    e.height = this._achievementsContainer.height + 1;
-    let s = this._window.findChildByName("achievements_scrollarea");
-    let o = this._window.findChildByName("achievements_scrollbar");
-    if (s != null) {
-      s.height = e.height;
+    childByName.height = this._achievementsContainer.height + 1;
+    let childByName2 = this._window.findChildByName("achievements_scrollarea");
+    let childByName3 = this._window.findChildByName("achievements_scrollbar");
+    if (childByName2 != null) {
+      childByName2.height = childByName.height;
     }
-    if (o != null) {
-      o.visible = this.achievementsNeedScrolling;
-      o.height = e.height;
+    if (childByName3 != null) {
+      childByName3.visible = this.achievementsNeedScrolling;
+      childByName3.height = childByName.height;
     }
   }
   refreshAchievementsHeader() {
@@ -253,9 +253,9 @@ var AchievementController = class AchievementController {
       return;
     }
     this._achievementsHeaderCont.visible = true;
-    let e = this._achievementsHeaderCont.findChildByName("category_name_txt");
-    if (e != null) {
-      e.caption = this._questEngine.getAchievementCategoryName(this._category.code);
+    let childByName = this._achievementsHeaderCont.findChildByName("category_name_txt");
+    if (childByName != null) {
+      childByName.caption = this._questEngine.getAchievementCategoryName(this._category.code);
     }
     this._questEngine.localization.registerParameter(
       "achievements.details.categoryprogress",
@@ -276,15 +276,15 @@ var AchievementController = class AchievementController {
       return;
     }
     this._achievementCont.visible = true;
-    let e = this.getAchievedBadgeId(this._achievement);
-    let t = this._achievementCont.findChildByName("achievement_name_txt");
-    let r = this._achievementCont.findChildByName("achievement_desc_txt");
-    if (t != null) {
-      t.caption = this._questEngine.localization.getBadgeName(e);
+    let achievedBadgeId = this.getAchievedBadgeId(this._achievement);
+    let childByName = this._achievementCont.findChildByName("achievement_name_txt");
+    let childByName2 = this._achievementCont.findChildByName("achievement_desc_txt");
+    if (childByName != null) {
+      childByName.caption = this._questEngine.localization.getBadgeName(achievedBadgeId);
     }
-    if (r != null) {
-      let a = this._questEngine.localization.getBadgeDesc(e);
-      r.caption = a ?? "";
+    if (childByName2 != null) {
+      let badgeDesc = this._questEngine.localization.getBadgeDesc(achievedBadgeId);
+      childByName2.caption = badgeDesc ?? "";
     }
     this._questEngine.localization.registerParameter(
       "achievements.details.level",
@@ -322,13 +322,13 @@ var AchievementController = class AchievementController {
       ((this._window = this._questEngine.getXmlWindow("Achievements")), this._window == null)
     )
       return;
-    let e = this._window.findChildByTag("close");
-    let t = this._window.findChildByName("back_button");
-    if (e != null) {
-      e.procedure = (...r) => this.onWindowClose(r[0], r[1]);
+    let childByTag = this._window.findChildByTag("close");
+    let childByName = this._window.findChildByName("back_button");
+    if (childByTag != null) {
+      childByTag.procedure = (...r) => this.onWindowClose(r[0], r[1]);
     }
-    if (t != null) {
-      t.procedure = (...r) => this.onBack(r[0], r[1]);
+    if (childByName != null) {
+      childByName.procedure = (...r) => this.onBack(r[0], r[1]);
     }
     this._window.center();
     this._window.y = AchievementController.WINDOW_INITIAL_Y;
@@ -358,149 +358,151 @@ var AchievementController = class AchievementController {
       );
     }
   }
-  refreshCategoryEntry(e, t) {
+  refreshCategoryEntry(e, achievementCategory) {
     if (this._categoriesContainer == null || this._questEngine == null) return;
-    let r = this._questEngine.getXmlWindow("AchievementCategory");
-    if (r == null) return;
-    r.name = e.toString();
-    r.x = (r.width + AchievementController.CATEGORY_SPACING_X) * (e % AchievementController.CATEGORY_COLUMNS);
-    r.y =
-      (r.height + AchievementController.CATEGORY_SPACING_Y) * Math.floor(e / AchievementController.CATEGORY_COLUMNS) +
+    let xmlWindow = this._questEngine.getXmlWindow("AchievementCategory");
+    if (xmlWindow == null) return;
+    xmlWindow.name = e.toString();
+    xmlWindow.x =
+      (xmlWindow.width + AchievementController.CATEGORY_SPACING_X) * (e % AchievementController.CATEGORY_COLUMNS);
+    xmlWindow.y =
+      (xmlWindow.height + AchievementController.CATEGORY_SPACING_Y) *
+        Math.floor(e / AchievementController.CATEGORY_COLUMNS) +
       AchievementController.CATEGORIES_OFFSET_Y;
-    let a = r.findChildByName("category_region");
-    if (a != null) {
-      a.id = e;
-      a.procedure = (...u) => this.onSelectCategory(u[0], u[1]);
-      a.visible = t != null;
+    let childByName = xmlWindow.findChildByName("category_region");
+    if (childByName != null) {
+      childByName.id = e;
+      childByName.procedure = (...u) => this.onSelectCategory(u[0], u[1]);
+      childByName.visible = achievementCategory != null;
     }
-    let s = r.findChildByName("category_bg_inact");
-    let o = r.findChildByName("category_bg_act");
-    let d = r.findChildByName("category_bg_act_hover");
-    let c = r.findChildByName("header_txt");
-    let f = r.findChildByName("completion_txt");
-    let l = r.findChildByName("category_pic_bitmap");
-    let b = r.findChildByName("unseen_count_border");
-    let _ = r.findChildByName("unseen_count");
-    if (s != null) {
-      s.visible = t == null;
+    let childByName2 = xmlWindow.findChildByName("category_bg_inact");
+    let childByName3 = xmlWindow.findChildByName("category_bg_act");
+    let d = xmlWindow.findChildByName("category_bg_act_hover");
+    let c = xmlWindow.findChildByName("header_txt");
+    let f = xmlWindow.findChildByName("completion_txt");
+    let l = xmlWindow.findChildByName("category_pic_bitmap");
+    let b = xmlWindow.findChildByName("unseen_count_border");
+    let _ = xmlWindow.findChildByName("unseen_count");
+    if (childByName2 != null) {
+      childByName2.visible = achievementCategory == null;
     }
-    if (o != null) {
-      o.visible = t != null;
+    if (childByName3 != null) {
+      childByName3.visible = achievementCategory != null;
     }
     if (d != null) {
       d.visible = false;
     }
     if (c != null) {
-      c.visible = t != null;
+      c.visible = achievementCategory != null;
     }
     if (f != null) {
-      f.visible = t != null;
+      f.visible = achievementCategory != null;
     }
     if (l != null) {
-      l.visible = t != null;
+      l.visible = achievementCategory != null;
     }
     if (b != null) {
       b.visible = false;
     }
-    if (t != null) {
+    if (achievementCategory != null) {
       if (c != null) {
-        c.caption = this._questEngine.getAchievementCategoryName(t.code);
+        c.caption = this._questEngine.getAchievementCategoryName(achievementCategory.code);
       }
       if (f != null) {
-        f.caption = `${t.getProgress()}/${t.getMaxProgress()}`;
+        f.caption = `${achievementCategory.getProgress()}/${achievementCategory.getMaxProgress()}`;
       }
-      this._questEngine.setupAchievementCategoryImage(r, t, true);
-      let u = this.getCategoryUnseenCount(t.code);
-      if (u > 0) {
+      this._questEngine.setupAchievementCategoryImage(xmlWindow, achievementCategory, true);
+      let categoryUnseenCount = this.getCategoryUnseenCount(achievementCategory.code);
+      if (categoryUnseenCount > 0) {
         if (b != null) {
           b.visible = true;
         }
         if (_ != null) {
-          _.caption = u.toString();
+          _.caption = categoryUnseenCount.toString();
         }
       }
     }
-    this._categoriesContainer.addChild(r);
+    this._categoriesContainer.addChild(xmlWindow);
   }
-  refreshAchievementEntry(e, t) {
+  refreshAchievementEntry(e, achievementData) {
     if (this._achievementsContainer == null || this._questEngine == null) return;
-    let r = this._questEngine.getXmlWindow("Achievement");
-    if (r == null) return;
+    let xmlWindow = this._questEngine.getXmlWindow("Achievement");
+    if (xmlWindow == null) return;
     let a = Math.floor(e / this.achievementsColumnCount);
-    r.x = (r.width + (this.achievementsNeedScrolling ? 5 : 0)) * (e % this.achievementsColumnCount);
-    r.y = r.height * a + AchievementController.ACHIEVEMENTS_OFFSET_Y;
-    let s = r.findChildByName("bg_region");
-    let o = r.findChildByName("bg_unselected_bitmap");
-    let d = r.findChildByName("bg_selected_bitmap");
-    if (s != null) {
-      s.id = e;
-      s.visible = t != null;
-      s.procedure = (...c) => this.onSelectAchievement(c[0], c[1]);
+    xmlWindow.x = (xmlWindow.width + (this.achievementsNeedScrolling ? 5 : 0)) * (e % this.achievementsColumnCount);
+    xmlWindow.y = xmlWindow.height * a + AchievementController.ACHIEVEMENTS_OFFSET_Y;
+    let childByName = xmlWindow.findChildByName("bg_region");
+    let childByName2 = xmlWindow.findChildByName("bg_unselected_bitmap");
+    let childByName3 = xmlWindow.findChildByName("bg_selected_bitmap");
+    if (childByName != null) {
+      childByName.id = e;
+      childByName.visible = achievementData != null;
+      childByName.procedure = (...c) => this.onSelectAchievement(c[0], c[1]);
     }
-    this.refreshBadgeImage(r, t);
-    if (o != null) {
-      o.color =
-        t != null && this._unseenAchievements.has(t.achievementId)
+    this.refreshBadgeImage(xmlWindow, achievementData);
+    if (childByName2 != null) {
+      childByName2.color =
+        achievementData != null && this._unseenAchievements.has(achievementData.achievementId)
           ? AchievementController.UNSEEN_ACHIEVEMENT_BG_COLOR
           : 16777215;
-      o.visible = t == null || t !== this._achievement;
+      childByName2.visible = achievementData == null || achievementData !== this._achievement;
     }
-    if (d != null) {
-      d.visible = t != null && t === this._achievement;
+    if (childByName3 != null) {
+      childByName3.visible = achievementData != null && achievementData === this._achievement;
     }
-    this._achievementsContainer.addChild(r);
+    this._achievementsContainer.addChild(xmlWindow);
   }
-  onWindowClose(e, t) {
-    if (e.type === WindowMouseEvent.CLICK) {
+  onWindowClose(windowEvent, windowModel) {
+    if (windowEvent.type === WindowMouseEvent.CLICK) {
       this.close();
     }
   }
-  onSelectCategory(e, t) {
-    let r = t.id;
-    if (e.type === WindowMouseEvent.CLICK) {
+  onSelectCategory(windowEvent, windowModel) {
+    let r = windowModel.id;
+    if (windowEvent.type === WindowMouseEvent.CLICK) {
       let s = (this._categories?.categoryList.filter((o) => o.visibleInList()) ?? [])[r] ?? null;
       if (s != null) {
         this.pickCategory(s);
       }
-    } else if (e.type === WindowMouseEvent.OUT) {
+    } else if (windowEvent.type === WindowMouseEvent.OUT) {
       this.refreshMouseOver(-999);
     } else {
-      if (e.type === WindowMouseEvent.OVER) {
+      if (windowEvent.type === WindowMouseEvent.OVER) {
         this.refreshMouseOver(r);
       }
     }
   }
-  pickCategory(e) {
-    this._category = e;
+  pickCategory(category) {
+    this._category = category;
     this._achievement = this._category.achievements[0] ?? null;
     this.refresh();
     this._questEngine?.send(new EventLogMessageComposer("Achievements", this._category.code, "Category selected"));
   }
   refreshMouseOver(e) {
     if (this._categoriesContainer != null)
-      for (let t = 0; t < this._categoriesContainer.numChildren; t++) {
-        let r = t === e;
-        let a = this._categoriesContainer.getChildAt(t);
+      for (let i = 0; i < this._categoriesContainer.numChildren; i++) {
+        let r = i === e;
+        let a = this._categoriesContainer.getChildAt(i);
         if (a == null) continue;
-        let s = a.findChildByName("category_bg_act");
-        let o = a.findChildByName("category_bg_act_hover");
-        let d = a.findChildByName("hover_container");
-        if (s != null) {
-          s.visible = !r;
+        let childByName = a.findChildByName("category_bg_act");
+        let childByName2 = a.findChildByName("category_bg_act_hover");
+        let childByName3 = a.findChildByName("hover_container");
+        if (childByName != null) {
+          childByName.visible = !r;
         }
-        if (o != null) {
-          o.visible = r;
+        if (childByName2 != null) {
+          childByName2.visible = r;
         }
-        if (d != null) {
-          d.x = r ? 0 : 1;
-          d.y = r ? 0 : 1;
+        if (childByName3 != null) {
+          childByName3.x = r ? 0 : 1;
+          childByName3.y = r ? 0 : 1;
         }
       }
   }
-  onSelectAchievement(e, t) {
-    if (e.type !== WindowMouseEvent.CLICK || this._category == null) return;
+  onSelectAchievement(windowEvent, windowModel) {
+    if (windowEvent.type !== WindowMouseEvent.CLICK || this._category == null) return;
     let r = this._category.achievements.filter((a) => this.achievementIsVisible(a));
-    this._achievement = r[t.id] ?? null;
+    this._achievement = r[windowModel.id] ?? null;
     this.refresh();
     if (this._achievement != null) {
       this._questEngine?.send(
@@ -508,8 +510,8 @@ var AchievementController = class AchievementController {
       );
     }
   }
-  onBack(e, t) {
-    if (e.type === WindowMouseEvent.CLICK) {
+  onBack(windowEvent, windowModel) {
+    if (windowEvent.type === WindowMouseEvent.CLICK) {
       if (this._category != null) {
         for (let [r, a] of [...this._unseenAchievements.entries()])
           if (a.category === this._category.code) {
@@ -523,8 +525,8 @@ var AchievementController = class AchievementController {
     }
   }
   static moveAllChildrenToColumn(e, t, r) {
-    for (let a = 0; a < e.numChildren; a++) {
-      let s = e.getChildAt(a);
+    for (let i = 0; i < e.numChildren; i++) {
+      let s = e.getChildAt(i);
       if (s != null && s.visible && s.height > 0) {
         s.y = t;
         t += s.height + r;
@@ -533,46 +535,46 @@ var AchievementController = class AchievementController {
   }
   static getLowestPoint(e) {
     let t = 0;
-    for (let r = 0; r < e.numChildren; r++) {
-      let a = e.getChildAt(r);
+    for (let i = 0; i < e.numChildren; i++) {
+      let a = e.getChildAt(i);
       if (a?.visible) {
         t = Math.max(t, a.y + a.height);
       }
     }
     return t;
   }
-  refreshBadgeImage(e, t) {
-    let r = e.findChildByName("achievement_pic_bitmap");
-    let a = r?.widget;
-    let o = r?.rootWindow?.findChildByName("bitmap");
-    if (r != null) {
-      if (t == null) {
-        r.visible = false;
+  refreshBadgeImage(e, achievementData) {
+    let childByName = e.findChildByName("achievement_pic_bitmap");
+    let widget = childByName?.widget;
+    let childByName2 = childByName?.rootWindow?.findChildByName("bitmap");
+    if (childByName != null) {
+      if (achievementData == null) {
+        childByName.visible = false;
         return;
       }
-      if (o != null) {
-        o.assetUri = "common_loading_icon";
+      if (childByName2 != null) {
+        childByName2.assetUri = "common_loading_icon";
       }
-      if (a != null) {
-        a.badgeId = this.getAchievedBadgeId(t);
-        a.greyscale = !t.firstLevelAchieved;
+      if (widget != null) {
+        widget.badgeId = this.getAchievedBadgeId(achievementData);
+        widget.greyscale = !achievementData.firstLevelAchieved;
       }
-      r.visible = true;
+      childByName.visible = true;
     }
   }
-  refreshBadgeImageLarge(e, t) {
-    let r = e.findChildByName("achievement_pic_bitmap");
-    let a = r?.widget;
-    let o = r?.rootWindow?.findChildByName("bitmap");
-    if (r != null) {
-      if (o != null) {
-        o.assetUri = "common_loading_icon";
+  refreshBadgeImageLarge(e, achievementData) {
+    let childByName = e.findChildByName("achievement_pic_bitmap");
+    let widget = childByName?.widget;
+    let childByName2 = childByName?.rootWindow?.findChildByName("bitmap");
+    if (childByName != null) {
+      if (childByName2 != null) {
+        childByName2.assetUri = "common_loading_icon";
       }
-      if (a != null) {
-        a.badgeId = this.getAchievedBadgeId(t);
-        a.greyscale = !t.firstLevelAchieved;
+      if (widget != null) {
+        widget.badgeId = this.getAchievedBadgeId(achievementData);
+        widget.greyscale = !achievementData.firstLevelAchieved;
       }
-      r.visible = true;
+      childByName.visible = true;
     }
   }
   onBadgeRefreshTimeout() {
@@ -588,10 +590,10 @@ var AchievementController = class AchievementController {
       this.refresh();
     }
   }
-  getAchievedBadgeId(e) {
-    return e.levelCount === 1 || e.finalLevel
-      ? e.badgeId
-      : (this._questEngine?.getPreviousLevelBadgeId(e.badgeId) ?? e.badgeId);
+  getAchievedBadgeId(achievementData) {
+    return achievementData.levelCount === 1 || achievementData.finalLevel
+      ? achievementData.badgeId
+      : (this._questEngine?.getPreviousLevelBadgeId(achievementData.badgeId) ?? achievementData.badgeId);
   }
   get achievementsColumnCount() {
     return this.achievementsNeedScrolling

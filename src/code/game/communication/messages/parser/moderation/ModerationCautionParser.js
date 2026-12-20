@@ -15,9 +15,9 @@ var ModerationCautionParser = class {
     this._url = "";
     return true;
   }
-  parse(e) {
-    this._message = e.readString();
-    this._url = e.readString();
+  parse(wrapper) {
+    this._message = wrapper.readString();
+    this._url = wrapper.readString();
     return true;
   }
 };

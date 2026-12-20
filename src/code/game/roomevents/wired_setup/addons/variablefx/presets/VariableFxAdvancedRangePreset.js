@@ -10,8 +10,8 @@ var VariableFxAdvancedRangePreset = class extends WiredUIPreset {
   _overrideMinPreset;
   _overrideMaxPreset;
   _sourceType = -2147483648;
-  setupPreset(e) {
-    this._messageListener = e;
+  setupPreset(messageListener) {
+    this._messageListener = messageListener;
     this._overrideMinPreset = this._presetManager.createVariableFxVariableOverrideRowPreset(
       VariableFxVariableOverrideRowPreset.MINIMUM,
       this.onRowChange,
@@ -31,27 +31,29 @@ var VariableFxAdvancedRangePreset = class extends WiredUIPreset {
       SectionParam.COLLAPSED,
     );
   }
-  init(e, t) {
-    this._state = e;
-    this._variables = t;
-    this.refreshForSourceType(e);
+  init(state, variables) {
+    this._state = state;
+    this._variables = variables;
+    this.refreshForSourceType(state);
   }
-  applyToState(e, t = false) {
+  applyToState(variableFxEditorState, t = false) {
     if (this.visible) {
-      this._overrideMinPreset.applyToState(e, t);
-      this._overrideMaxPreset.applyToState(e, t);
+      this._overrideMinPreset.applyToState(variableFxEditorState, t);
+      this._overrideMaxPreset.applyToState(variableFxEditorState, t);
     }
   }
-  refreshForSourceType(e) {
-    let t = this.visible;
-    let r = this._sourceType;
-    this._sourceType = e.sourceType;
-    this.visible = VariableFxEditorMetadata.categoryUsesValueRange(e.categoryId);
-    return this.visible ? (this.refreshRows(e), t !== this.visible || r !== this._sourceType) : t !== this.visible;
+  refreshForSourceType(variableFxEditorState) {
+    let visible = this.visible;
+    let sourceType = this._sourceType;
+    this._sourceType = variableFxEditorState.sourceType;
+    this.visible = VariableFxEditorMetadata.categoryUsesValueRange(variableFxEditorState.categoryId);
+    return this.visible
+      ? (this.refreshRows(variableFxEditorState), visible !== this.visible || sourceType !== this._sourceType)
+      : visible !== this.visible;
   }
-  refreshRows(e) {
-    this._overrideMinPreset.init(this._variables, e);
-    this._overrideMaxPreset.init(this._variables, e);
+  refreshRows(variableFxEditorState) {
+    this._overrideMinPreset.init(this._variables, variableFxEditorState);
+    this._overrideMaxPreset.init(this._variables, variableFxEditorState);
   }
   onRowChange = __name(() => {
     this.applyToState(this._state);

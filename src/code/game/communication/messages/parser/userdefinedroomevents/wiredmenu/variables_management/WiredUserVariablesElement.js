@@ -6,11 +6,11 @@ var WiredUserVariablesElement = class {
   _entityName;
   _entityType;
   _storage;
-  constructor(e) {
-    this._entityType = e.readInteger();
-    this._entityId = e.readInteger();
-    this._entityName = e.readString();
-    this._storage = new WiredVariableStorageParameter(e);
+  constructor(wrapper) {
+    this._entityType = wrapper.readInteger();
+    this._entityId = wrapper.readInteger();
+    this._entityName = wrapper.readString();
+    this._storage = new WiredVariableStorageParameter(wrapper);
   }
   get entityType() {
     return this._entityType;

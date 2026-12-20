@@ -13,15 +13,15 @@ var ExtensionView = class ExtensionView {
   _extensionWindows = [];
   _windowManager;
   _extraMargin = 0;
-  constructor(e, t) {
-    this._toolbar = t;
-    this._windowManager = e;
-    let r = t.assets.getAssetByName("extension_grid_xml");
-    if (r != null) {
-      this._extensionListWindow = e.buildFromXML(r.content, 1);
+  constructor(windowManager, toolbar) {
+    this._toolbar = toolbar;
+    this._windowManager = windowManager;
+    let assetByName = toolbar.assets.getAssetByName("extension_grid_xml");
+    if (assetByName != null) {
+      this._extensionListWindow = windowManager.buildFromXML(assetByName.content, 1);
     }
     if (this._extensionListWindow == null) {
-      t.context.error("Unable to initialize toolbar extension view window from XML.", false);
+      toolbar.context.error("Unable to initialize toolbar extension view window from XML.", false);
       return;
     }
     this._extensionListWindow.x =
@@ -35,8 +35,8 @@ var ExtensionView = class ExtensionView {
   get visible() {
     return this._extensionListWindow?.visible ?? false;
   }
-  set visible(e) {
-    this._r6dee69d7c3cacc = e;
+  set visible(r6dee69d7c3cacc) {
+    this._r6dee69d7c3cacc = r6dee69d7c3cacc;
     this.refreshVisibility();
   }
   refreshVisibility() {
@@ -52,15 +52,15 @@ var ExtensionView = class ExtensionView {
   get landingView() {
     return this._landingView;
   }
-  set landingView(e) {
-    this._landingView = e;
+  set landingView(landingView) {
+    this._landingView = landingView;
     this.refreshItemWindow();
   }
   get extraMargin() {
     return this._extraMargin;
   }
-  set extraMargin(e) {
-    this._extraMargin = e;
+  set extraMargin(extraMargin) {
+    this._extraMargin = extraMargin;
     if (this._extensionListWindow != null) {
       this._extensionListWindow.x =
         this._extensionListWindow.desktop.width -
@@ -81,17 +81,17 @@ var ExtensionView = class ExtensionView {
       this._disposed = true;
     }
   }
-  attachExtension(e, t, r = -1, a = null) {
+  attachExtension(e, windowModel, r = -1, a = null) {
     if (!(this._disposed || this._items.getValue(e) != null)) {
-      this._items.add(e, t);
+      this._items.add(e, windowModel);
       r = a != null ? this.resolveIndex(a) : r;
       if (r === -1) {
-        this._extensionWindows.push(t);
+        this._extensionWindows.push(windowModel);
       } else {
-        this._extensionWindows.splice(r, 0, t);
+        this._extensionWindows.splice(r, 0, windowModel);
       }
       if (this._extensionListWindow != null) {
-        this._toolbar?.createAndAttachDimmerWindow(t);
+        this._toolbar?.createAndAttachDimmerWindow(windowModel);
         this.refreshItemWindow();
       }
       this.queueResizeEvent();
@@ -99,14 +99,14 @@ var ExtensionView = class ExtensionView {
   }
   detachExtension(e) {
     if (this._disposed) return;
-    let t = this._items.getValue(e);
-    if (t != null) {
-      let r = this._extensionWindows.indexOf(t);
-      if (r >= 0) {
-        this._extensionWindows.splice(r, 1);
+    let value = this._items.getValue(e);
+    if (value != null) {
+      let index = this._extensionWindows.indexOf(value);
+      if (index >= 0) {
+        this._extensionWindows.splice(index, 1);
       }
       if (this._extensionListWindow != null) {
-        this._toolbar?.removeDimmer(t);
+        this._toolbar?.removeDimmer(value);
         this.refreshItemWindow();
       }
     }
@@ -120,18 +120,22 @@ var ExtensionView = class ExtensionView {
     if (this._extensionListWindow == null) return;
     this._extensionListWindow.removeListItems();
     this._extensionListWindow.y = ExtensionView.MARGIN;
-    let e = this._toolbar?.roomEngine?._rcd3705bdcee63e ?? false;
+    let rcd3705bdcee63e = this._toolbar?.roomEngine?._rcd3705bdcee63e ?? false;
     for (let t of this._extensionWindows) {
-      let r = this.getKeyForWindow(t);
-      if (!(e && r !== ToolbarDisplayExtensionIds.PURSE && r !== ToolbarDisplayExtensionIds.SETTINGS_EXTENSION_ID)) {
+      let keyForWindow = this.getKeyForWindow(t);
+      if (!(
+        rcd3705bdcee63e &&
+        keyForWindow !== ToolbarDisplayExtensionIds.PURSE &&
+        keyForWindow !== ToolbarDisplayExtensionIds.SETTINGS_EXTENSION_ID
+      )) {
         if (
-          r.startsWith(ToolbarDisplayExtensionIds.NEW_FEATURE) ||
-          r.startsWith(ToolbarDisplayExtensionIds.SEASONAL_CURRENCY_EXTENSION_ID)
+          keyForWindow.startsWith(ToolbarDisplayExtensionIds.NEW_FEATURE) ||
+          keyForWindow.startsWith(ToolbarDisplayExtensionIds.SEASONAL_CURRENCY_EXTENSION_ID)
         ) {
           this._extensionListWindow.addListItem(t);
           continue;
         }
-        switch (r) {
+        switch (keyForWindow) {
           case ToolbarDisplayExtensionIds.LOGOUT_TOOLS:
           case ToolbarDisplayExtensionIds.CREDITS_EXTENSION_ID:
           case ToolbarDisplayExtensionIds.ENGAGEMENT_CURRENCY_EXTENSION_ID:
@@ -150,7 +154,8 @@ var ExtensionView = class ExtensionView {
             break;
           case ToolbarDisplayExtensionIds.PURSE:
             this._extensionListWindow.addListItem(t);
-            this._extensionListWindow.y = ExtensionView.MARGIN + (e ? 0 : ExtensionView.PURSE_EXTENSION_OFFSET);
+            this._extensionListWindow.y =
+              ExtensionView.MARGIN + (rcd3705bdcee63e ? 0 : ExtensionView.PURSE_EXTENSION_OFFSET);
             break;
           default:
             if (!this._landingView) {
@@ -172,27 +177,27 @@ var ExtensionView = class ExtensionView {
       t = this._items.getValue("room_group_info") ?? null;
     }
     if (t != null && t.visible) {
-      let r = new FlashRectangle();
-      t.getGlobalRectangle(r);
-      return r;
+      let flashRectangle = new FlashRectangle();
+      t.getGlobalRectangle(flashRectangle);
+      return flashRectangle;
     }
     return null;
   }
   getIcon(e) {
     return e === HabboToolbarIconEnum.EXT_GROUP ? (this._items.getValue("room_group_info") ?? null) : null;
   }
-  getKeyForWindow(e) {
-    let r = this._items.getValues().indexOf(e);
-    return r >= 0 ? (this._items.getKeys()[r] ?? "") : "";
+  getKeyForWindow(windowModel) {
+    let index = this._items.getValues().indexOf(windowModel);
+    return index >= 0 ? (this._items.getKeys()[index] ?? "") : "";
   }
   resolveIndex(e) {
-    for (let t = 0; t < this._extensionWindows.length; t++) if (e.includes(this._extensionWindows[t].name)) return t;
+    for (let i = 0; i < this._extensionWindows.length; i++) if (e.includes(this._extensionWindows[i].name)) return i;
     return -1;
   }
   queueResizeEvent() {
-    let e = new Timer(25, 1);
-    e.addEventListener(TimerEvent.TIMER_COMPLETE, this.onResizeTimer);
-    e.start();
+    let timer = new Timer(25, 1);
+    timer.addEventListener(TimerEvent.TIMER_COMPLETE, this.onResizeTimer);
+    timer.start();
   }
   onResizeTimer = __name((e) => {
     this._toolbar?.events.dispatchEvent?.(new ExtensionViewEvent(ExtensionViewEvent.EXTENSION_VIEW_RESIZED));

@@ -15,8 +15,8 @@ var VariablePickerPreset = class extends WiredUIPreset {
       this._presetWiredStyle,
     );
   }
-  init(e, t, r) {
-    this._picker.init(e, t, r);
+  init(unknownHabboCommunicationMessagesIncomingUserdefinedroomeventsWiredcontextParams1, t, r) {
+    this._picker.init(unknownHabboCommunicationMessagesIncomingUserdefinedroomeventsWiredcontextParams1, t, r);
   }
   set variableTarget(e) {
     this._picker.variableTarget = e;
@@ -28,9 +28,9 @@ var VariablePickerPreset = class extends WiredUIPreset {
     return this._picker.selected;
   }
   get finalizeSelection() {
-    let e = this.selected;
+    let selected = this.selected;
     this._picker.finalize();
-    return e == null ? WiredVariable.NO_VARIABLE_ID : e.variableId;
+    return selected == null ? WiredVariable.NO_VARIABLE_ID : selected.variableId;
   }
   resizeToWidth(e) {
     super.resizeToWidth(e);

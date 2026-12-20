@@ -5,66 +5,66 @@ var Juggler = class Juggler {
   static REMOVE_FROM_JUGGLER = "REMOVE_FROM_JUGGLER";
   _objects = [];
   mElapsedTime = 0;
-  add(e) {
-    if (!(e == null || this._objects.includes(e))) {
-      this._objects[this._objects.length] = e;
-      if (e instanceof EventDispatcher) {
-        e.addEventListener(Juggler.REMOVE_FROM_JUGGLER, this.onRemoveFromJuggler);
+  add(delayedCall) {
+    if (!(delayedCall == null || this._objects.includes(delayedCall))) {
+      this._objects[this._objects.length] = delayedCall;
+      if (delayedCall instanceof EventDispatcher) {
+        delayedCall.addEventListener(Juggler.REMOVE_FROM_JUGGLER, this.onRemoveFromJuggler);
       }
     }
   }
-  contains(e) {
-    return this._objects.indexOf(e) !== -1;
+  contains(delayedCall) {
+    return this._objects.indexOf(delayedCall) !== -1;
   }
-  remove(e) {
-    if (e == null) return;
-    if (e instanceof EventDispatcher) {
-      e.removeEventListener(Juggler.REMOVE_FROM_JUGGLER, this.onRemoveFromJuggler);
+  remove(delayedCall) {
+    if (delayedCall == null) return;
+    if (delayedCall instanceof EventDispatcher) {
+      delayedCall.removeEventListener(Juggler.REMOVE_FROM_JUGGLER, this.onRemoveFromJuggler);
     }
-    let t = this._objects.indexOf(e);
-    if (t !== -1) {
-      this._objects[t] = null;
+    let index = this._objects.indexOf(delayedCall);
+    if (index !== -1) {
+      this._objects[index] = null;
     }
   }
   removeTweens(e) {
     if (e != null)
-      for (let t = this._objects.length - 1; t >= 0; t--) {
-        let r = this._objects[t];
+      for (let i = this._objects.length - 1; i >= 0; i--) {
+        let r = this._objects[i];
         let a = r instanceof Tween ? r : null;
         if (a?.target === e) {
           a.removeEventListener(Juggler.REMOVE_FROM_JUGGLER, this.onRemoveFromJuggler);
-          this._objects[t] = null;
+          this._objects[i] = null;
         }
       }
   }
   containsTweens(e) {
     if (e == null) return false;
-    for (let t = this._objects.length - 1; t >= 0; t--) {
-      let r = this._objects[t];
+    for (let i = this._objects.length - 1; i >= 0; i--) {
+      let r = this._objects[i];
       if ((r instanceof Tween ? r : null)?.target === e) return true;
     }
     return false;
   }
   purge() {
-    for (let e = this._objects.length - 1; e >= 0; e--) {
-      let t = this._objects[e];
+    for (let i = this._objects.length - 1; i >= 0; i--) {
+      let t = this._objects[i];
       (t instanceof EventDispatcher ? t : null)?.removeEventListener(
         Juggler.REMOVE_FROM_JUGGLER,
         this.onRemoveFromJuggler,
       );
-      this._objects[e] = null;
+      this._objects[i] = null;
     }
   }
-  delayCall(e, t, ...r) {
-    if (e == null) return null;
-    let a = DelayedCall.fromPool(e, t, r);
+  delayCall(callback, t, ...r) {
+    if (callback == null) return null;
+    let a = DelayedCall.fromPool(callback, t, r);
     a.addEventListener(Juggler.REMOVE_FROM_JUGGLER, this.onPooledDelayedCallComplete);
     this.add(a);
     return a;
   }
-  repeatCall(e, t, r = 0, ...a) {
-    if (e == null) return null;
-    let s = DelayedCall.fromPool(e, t, a);
+  repeatCall(callback, t, r = 0, ...a) {
+    if (callback == null) return null;
+    let s = DelayedCall.fromPool(callback, t, a);
     s.repeatCount = r;
     s.addEventListener(Juggler.REMOVE_FROM_JUGGLER, this.onPooledDelayedCallComplete);
     this.add(s);
@@ -115,22 +115,22 @@ var Juggler = class Juggler {
     return this._objects;
   }
   onPooledDelayedCallComplete = __name((...e) => {
-    let r = e[0]?.target;
-    if (r != null) {
-      DelayedCall.toPool(r);
+    let target = e[0]?.target;
+    if (target != null) {
+      DelayedCall.toPool(target);
     }
   }, "onPooledDelayedCallComplete");
   onPooledTweenComplete = __name((...e) => {
-    let r = e[0]?.target;
-    if (r != null) {
-      Tween.toPool(r);
+    let target = e[0]?.target;
+    if (target != null) {
+      Tween.toPool(target);
     }
   }, "onPooledTweenComplete");
   onRemoveFromJuggler = __name((...e) => {
-    let r = e[0]?.target;
-    if (r == null) return;
-    this.remove(r);
-    let a = r instanceof Tween ? r : null;
+    let target = e[0]?.target;
+    if (target == null) return;
+    this.remove(target);
+    let a = target instanceof Tween ? target : null;
     if (a?.isComplete) {
       this.add(a.nextTween);
     }

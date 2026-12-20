@@ -24,8 +24,8 @@ var HabboHelp = class HabboHelp extends Component {
   _requestType = -1;
   _currentRoomId = 0;
   _callForHelpCategories = [];
-  constructor(e, t = 0, r = null) {
-    super(e, t, r);
+  constructor(e, t = 0, assetLibraryCollection = null) {
+    super(e, t, assetLibraryCollection);
     this._messageEvents ??= [];
   }
   get localization() {
@@ -76,8 +76,8 @@ var HabboHelp = class HabboHelp extends Component {
   get outsideRoom() {
     return this._outsideRoom;
   }
-  set outsideRoom(e) {
-    this._outsideRoom = e;
+  set outsideRoom(outsideRoom) {
+    this._outsideRoom = outsideRoom;
   }
   get userRegistry() {
     return this._userRegistry;
@@ -136,76 +136,79 @@ var HabboHelp = class HabboHelp extends Component {
   }
   get dependencies() {
     return super.dependencies.concat([
-      new ComponentDependency(new IIDHabboWindowManager(), (e) => {
-        this._windowManager = e;
+      new ComponentDependency(new IIDHabboWindowManager(), (windowManager) => {
+        this._windowManager = windowManager;
       }),
       new ComponentDependency(
         new IIDSessionDataManager(),
-        (e) => {
-          this._sessionDataManager = e;
+        (sessionDataManager) => {
+          this._sessionDataManager = sessionDataManager;
         },
         false,
       ),
-      new ComponentDependency(new IIDHabboCommunicationManager(), (e) => {
-        this._communicationManager = e;
+      new ComponentDependency(new IIDHabboCommunicationManager(), (communicationManager) => {
+        this._communicationManager = communicationManager;
       }),
       new ComponentDependency(
         new IIDHabboToolbar(),
-        (e) => {
-          this._toolbar = e;
+        (toolbar) => {
+          this._toolbar = toolbar;
         },
         true,
         [
-          { type: HabboToolbarEvent.TOOLBAR_CLICK, callback: __name((e) => this.onHabboToolbarEvent(e), "callback") },
+          {
+            type: HabboToolbarEvent.TOOLBAR_CLICK,
+            callback: __name((event) => this.onHabboToolbarEvent(event), "callback"),
+          },
           {
             type: HabboToolbarEvent.GROUP_ROOM_INFO_CLICK,
-            callback: __name((e) => this.onHabboToolbarEvent(e), "callback"),
+            callback: __name((event) => this.onHabboToolbarEvent(event), "callback"),
           },
-          { type: HabboToolbarEvent.RESIZED, callback: __name((e) => this.onHabboToolbarEvent(e), "callback") },
+          { type: HabboToolbarEvent.RESIZED, callback: __name((event) => this.onHabboToolbarEvent(event), "callback") },
         ],
       ),
-      new ComponentDependency(new IIDHabboLocalizationManager(), (e) => {
-        this._localizationManager = e;
+      new ComponentDependency(new IIDHabboLocalizationManager(), (localizationManager) => {
+        this._localizationManager = localizationManager;
       }),
       new ComponentDependency(
         new IIDHabboRoomSessionManager(),
-        (e) => {
-          this._roomSessionManager = e;
+        (roomSessionManager) => {
+          this._roomSessionManager = roomSessionManager;
         },
         true,
       ),
       new ComponentDependency(
         new IIDHabboNavigator(),
-        (e) => {
-          this._navigator = e;
+        (navigator) => {
+          this._navigator = navigator;
         },
         false,
       ),
       new ComponentDependency(
         new IIDHabboTracking(),
-        (e) => {
-          this._tracking = e;
+        (tracking) => {
+          this._tracking = tracking;
         },
         false,
       ),
       new ComponentDependency(
         new IIDHabboSoundManager(),
-        (e) => {
-          this._soundManager = e;
+        (soundManager) => {
+          this._soundManager = soundManager;
         },
         false,
       ),
       new ComponentDependency(
         new IIDHabboFriendList(),
-        (e) => {
-          this._friendList = e;
+        (friendList) => {
+          this._friendList = friendList;
         },
         false,
       ),
       new ComponentDependency(
         new IIDHabboFreeFlowChat(),
-        (e) => {
-          this._freeFlowChat = e;
+        (freeFlowChat) => {
+          this._freeFlowChat = freeFlowChat;
         },
         false,
       ),
@@ -238,8 +241,8 @@ var HabboHelp = class HabboHelp extends Component {
       this.requestSanctionInfo(true);
     }
   }
-  addMessageEvent(e) {
-    this._messageEvents.push(this._communicationManager?.addHabboConnectionMessageEvent(e) ?? e);
+  addMessageEvent(messageEvent) {
+    this._messageEvents.push(this._communicationManager?.addHabboConnectionMessageEvent(messageEvent) ?? messageEvent);
   }
   dispose() {
     if (!this.disposed) {
@@ -272,16 +275,20 @@ var HabboHelp = class HabboHelp extends Component {
   }
   getXmlWindow(e, t = 1) {
     try {
-      let a = this.assets.getAssetByName(`${e}_xml`);
-      return a == null || this._windowManager == null ? null : this._windowManager.buildFromXML(a.content, t);
+      let assetByName = this.assets.getAssetByName(`${e}_xml`);
+      return assetByName == null || this._windowManager == null
+        ? null
+        : this._windowManager.buildFromXML(assetByName.content, t);
     } catch {
       return null;
     }
   }
   getModalXmlWindow(e) {
     try {
-      let r = this.assets.getAssetByName(`${e}_xml`);
-      return r == null || this._windowManager == null ? null : this._windowManager.buildModalDialogFromXML(r.content);
+      let assetByName = this.assets.getAssetByName(`${e}_xml`);
+      return assetByName == null || this._windowManager == null
+        ? null
+        : this._windowManager.buildModalDialogFromXML(assetByName.content);
     } catch {
       return null;
     }
@@ -289,11 +296,11 @@ var HabboHelp = class HabboHelp extends Component {
   trackGoogle(e, t, r = -1) {
     this._tracking?.trackGoogle(e, t, r);
   }
-  setReportMessage(e) {
-    this._reportMessage = e;
+  setReportMessage(reportMessage) {
+    this._reportMessage = reportMessage;
   }
-  sendMessage(e) {
-    this._communicationManager?.connection?.send(e);
+  sendMessage(messageComposer) {
+    this._communicationManager?.connection?.send(messageComposer);
   }
   requestGuide() {
     if (this.getBoolean("guides.enabled")) {
@@ -413,24 +420,25 @@ var HabboHelp = class HabboHelp extends Component {
   toggleNewHelpWindow() {
     this._topicsFlowHelpController?.toggleWindow();
   }
-  queryForPendingCallsForHelp(e) {
-    this._reportType = e;
+  queryForPendingCallsForHelp(reportType) {
+    this._reportType = reportType;
     this.sendMessage(new GetPendingCallsForHelpMessageComposer());
   }
-  queryForGuideReportingStatus(e) {
-    this._requestType = e;
+  queryForGuideReportingStatus(requestType) {
+    this._requestType = requestType;
     this.sendMessage(new GuideAdvertisementReadMessageComposer());
     this.sendMessage(new GetGuideReportingStatusMessageComposer());
   }
   ignoreAndUnfriendReportedUser(e) {
-    let t = this._callForHelpManager?.reportedUserId ?? 0;
+    let reportedUserId = this._callForHelpManager?.reportedUserId ?? 0;
     if (
-      !(t <= 0 || HabboHelp.TOPICS_WITHOUT_IGNORE_AND_UNFRIEND.includes(e)) &&
-      (this.sendMessage(new IgnoreUserMessageComposer(t)), this._friendList?.getFriend(t) != null)
+      !(reportedUserId <= 0 || HabboHelp.TOPICS_WITHOUT_IGNORE_AND_UNFRIEND.includes(e)) &&
+      (this.sendMessage(new IgnoreUserMessageComposer(reportedUserId)),
+      this._friendList?.getFriend(reportedUserId) != null)
     ) {
-      let r = new RemoveFriendMessageComposer();
-      r.addRemovedFriend(t);
-      this.sendMessage(r);
+      let removeFriendMessageComposer = new RemoveFriendMessageComposer();
+      removeFriendMessageComposer.addRemovedFriend(reportedUserId);
+      this.sendMessage(removeFriendMessageComposer);
     }
   }
   requestSanctionInfo(e) {
@@ -440,9 +448,9 @@ var HabboHelp = class HabboHelp extends Component {
     this.sendMessage(new GetCfhMyReportStatus());
   }
   openCfhFaq() {
-    let e = this.context.configuration?.getProperty("cfh.faq.url") ?? "";
-    if (!StringUtil.isEmpty(e)) {
-      HabboWebTools.openWebPage(e, "habboMain");
+    let property = this.context.configuration?.getProperty("cfh.faq.url") ?? "";
+    if (!StringUtil.isEmpty(property)) {
+      HabboWebTools.openWebPage(property, "habboMain");
     }
   }
   linkReceived(e) {
@@ -460,8 +468,8 @@ var HabboHelp = class HabboHelp extends Component {
       }
     }
   }
-  onPendingCallsForHelp(e) {
-    let t = ClassUtils.getParserAs(e, CallForHelpPendingCallsMessageParser);
+  onPendingCallsForHelp(messageEvent) {
+    let t = ClassUtils.getParserAs(messageEvent, CallForHelpPendingCallsMessageParser);
     if (t == null) return;
     if (t.callCount === 0 || (this._reportType === HabboHelp.REPORT_TYPE_PHOTO && t.callCount < 3)) {
       this.proceedWithReporting();
@@ -474,8 +482,8 @@ var HabboHelp = class HabboHelp extends Component {
   onPendingCallsForHelpDeleted() {
     this._topicsFlowHelpController?.submitCallForHelp(false);
   }
-  onGuideReportingStatus(e) {
-    let t = ClassUtils.getParserAs(e, GuideReportingStatusMessageParser);
+  onGuideReportingStatus(guideReportingStatusMessageEvent) {
+    let t = ClassUtils.getParserAs(guideReportingStatusMessageEvent, GuideReportingStatusMessageParser);
     if (t != null)
       switch (t.statusCode) {
         case GuideReportingStatusMessageParser.GUIDE_REPORTING_STATUS_OK:
@@ -512,30 +520,30 @@ var HabboHelp = class HabboHelp extends Component {
     }
     this._reportType = 0;
   }
-  onCallForHelpDisabledNotify(e) {
+  onCallForHelpDisabledNotify(callForHelpDisabledNotifyMessageEvent) {
     this._windowManager?.simpleAlert(
       "${help.emergency.global_mute.caption}",
       "${help.emergency.global_mute.subtitle}",
       "${help.emergency.global_mute.message}",
       "${help.emergency.global_mute.link}",
-      e.getParser().infoUrl,
+      callForHelpDisabledNotifyMessageEvent.getParser().infoUrl,
     );
   }
-  onUsers(e) {
-    let t = ClassUtils.getParserAs(e, UsersMessageParser);
+  onUsers(messageEvent) {
+    let t = ClassUtils.getParserAs(messageEvent, UsersMessageParser);
     if (t != null)
-      for (let r = 0; r < t.getUserCount(); r++) {
-        let a = t.getUser(r);
-        if (a.webID !== this.ownUserId && a.userType === RoomObjectTypeEnum.OBJECT_TYPE_USER) {
-          this._userRegistry.registerUser(a.webID, a.name, a.figure);
+      for (let i = 0; i < t.getUserCount(); i++) {
+        let user = t.getUser(i);
+        if (user.webID !== this.ownUserId && user.userType === RoomObjectTypeEnum.OBJECT_TYPE_USER) {
+          this._userRegistry.registerUser(user.webID, user.name, user.figure);
         }
       }
   }
-  onGameStageStarting(e) {
-    let t = ClassUtils.getParserAs(e, Game2StageStartingMessageParser);
+  onGameStageStarting(game2StageStartingMessageEvent) {
+    let t = ClassUtils.getParserAs(game2StageStartingMessageEvent, Game2StageStartingMessageParser);
     if (t == null) return;
-    let r = this._userRegistry.roomId;
-    let a = this._userRegistry.roomName;
+    let roomId = this._userRegistry.roomId;
+    let roomName = this._userRegistry.roomName;
     this._userRegistry.registerRoom(-1, "SnowStorm");
     for (let s of t.gameObjects?.gameObjects ?? []) {
       let o = s;
@@ -543,37 +551,37 @@ var HabboHelp = class HabboHelp extends Component {
         this._userRegistry.registerUser(o.userId, o.name ?? "", o.figure ?? "");
       }
     }
-    this._userRegistry.registerRoom(r, a);
+    this._userRegistry.registerRoom(roomId, roomName);
   }
-  onRoomReady(e) {
-    let t = ClassUtils.getParserAs(e, RoomReadyMessageParser);
+  onRoomReady(messageEvent) {
+    let t = ClassUtils.getParserAs(messageEvent, RoomReadyMessageParser);
     if (t != null) {
       this._userRegistry.registerRoom(t.roomId, "");
     }
   }
-  onGuestRoomResult(e) {
-    let t = ClassUtils.getParserAs(e, GetGuestRoomResultMessageParser);
+  onGuestRoomResult(messageEvent) {
+    let t = ClassUtils.getParserAs(messageEvent, GetGuestRoomResultMessageParser);
     if (t != null && t.data != null) {
       this._userRegistry.registerRoom(t.data.flatId, t.data.roomName);
     }
   }
-  onRoomEnter(e) {
-    let t = ClassUtils.getParserAs(e, RoomEntryInfoMessageParser);
+  onRoomEnter(roomEntryInfoMessageEvent) {
+    let t = ClassUtils.getParserAs(roomEntryInfoMessageEvent, RoomEntryInfoMessageParser);
     if (t != null) {
       this._currentRoomId = t.guestRoomId;
     }
   }
-  onCfhTopics(e) {
-    let t = ClassUtils.getParserAs(e, CfhTopicsInitMessageParser);
+  onCfhTopics(cfhTopicsInitMessageEvent) {
+    let t = ClassUtils.getParserAs(cfhTopicsInitMessageEvent, CfhTopicsInitMessageParser);
     if (t != null) {
       this._callForHelpCategories = t.callForHelpCategories ?? [];
     }
   }
-  onMySanctionStatusMessageEvent(e) {
-    this._sanctionInfo?.openWindow(e);
+  onMySanctionStatusMessageEvent(mySanctionStatusMessageEvent) {
+    this._sanctionInfo?.openWindow(mySanctionStatusMessageEvent);
   }
-  onMyCfhReportStatusMessageEvent(e) {
-    this._reportStatus?.openWindow(e);
+  onMyCfhReportStatusMessageEvent(myCfhReportStatusMessageEvent) {
+    this._reportStatus?.openWindow(myCfhReportStatusMessageEvent);
   }
   onHabboToolbarEvent = __name((e) => {
     this._welcomeScreenController?.onHabboToolbarEvent(e);

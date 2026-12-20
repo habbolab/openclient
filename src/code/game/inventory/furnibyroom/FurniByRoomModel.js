@@ -4,9 +4,9 @@ var furniByRoomFilters = [
   ["other", "inventory.furnibyroom.filter.other", "Other rooms"],
 ];
 var FurniByRoomModel = class FurniByRoomModel {
-  constructor(e, t) {
-    this._inventory = e;
-    this._communication = t;
+  constructor(inventory, communication) {
+    this._inventory = inventory;
+    this._communication = communication;
     this._communication.addHabboConnectionMessageEvent(this._furniByRoomInventoryEvent);
     this._communication.addHabboConnectionMessageEvent(this._furniByRoomGuestRoomResultEvent);
     this._communication.addHabboConnectionMessageEvent(this._pickUpAllItemsResultEvent);
@@ -35,22 +35,22 @@ var FurniByRoomModel = class FurniByRoomModel {
   });
   _furniByRoomGuestRoomResultEvent = new GetGuestRoomResultEvent((e) => {
     if (!(e instanceof GetGuestRoomResultEvent)) return;
-    let { data: t, enterRoom: r, roomForward: a } = e.getParser();
-    if (!(r || a || t == null || !this._previewRequestTimes.delete(t.flatId))) {
-      this._previews.set(t.flatId, {
-        description: t.description,
-        ownerId: t.showOwner ? t.ownerId : 0,
-        doorMode: t.doorMode,
+    let { data: parser, enterRoom: parser2, roomForward: parser3 } = e.getParser();
+    if (!(parser2 || parser3 || parser == null || !this._previewRequestTimes.delete(parser.flatId))) {
+      this._previews.set(parser.flatId, {
+        description: parser.description,
+        ownerId: parser.showOwner ? parser.ownerId : 0,
+        doorMode: parser.doorMode,
       });
-      if (this._container != null && this._selection?.room.roomId === t.flatId) {
+      if (this._container != null && this._selection?.room.roomId === parser.flatId) {
         this.updateRoomPreview(this._container, this._selection.room);
       }
     }
   });
   _pickUpAllItemsResultEvent = new PickUpAllItemsFromRoomResultEvent((e) => {
     if (e instanceof PickUpAllItemsFromRoomResultEvent) {
-      let { roomId: t, success: r } = e.getParser();
-      this.onPickupAllResult(t, r);
+      let { roomId: parser, success: parser2 } = e.getParser();
+      this.onPickupAllResult(parser, parser2);
     }
   });
   _previews = new Map();
@@ -70,54 +70,54 @@ var FurniByRoomModel = class FurniByRoomModel {
   _pendingPickup = null;
   getWindowContainer() {
     if (this._container == null) {
-      let e = this._inventory.view?.getView(InventoryCategory.FURNI_BY_ROOM);
-      if (!(e instanceof ContainerController)) return null;
-      this._container = e;
-      let t = this.list;
-      let r = t?.removeListItemAt(0);
+      let view = this._inventory.view?.getView(InventoryCategory.FURNI_BY_ROOM);
+      if (!(view instanceof ContainerController)) return null;
+      this._container = view;
+      let list = this.list;
+      let r = list?.removeListItemAt(0);
       if (r instanceof RegionController) {
         this._rowTemplate = r;
       }
-      let a = e.findChildByName("room_list_header");
-      if (t != null && a != null) {
-        let c = t.scrollableWindow;
-        a.width = c.width;
-        c.addEventListener(WindowEvent.WINDOW_EVENT_RESIZED, () => {
-          a.width = c.width;
-          for (let f = 0; f < t.numListItems; f++) {
-            let l = t.getListItemAt(f);
+      let childByName = view.findChildByName("room_list_header");
+      if (list != null && childByName != null) {
+        let scrollableWindow = list.scrollableWindow;
+        childByName.width = scrollableWindow.width;
+        scrollableWindow.addEventListener(WindowEvent.WINDOW_EVENT_RESIZED, () => {
+          childByName.width = scrollableWindow.width;
+          for (let i = 0; i < list.numListItems; i++) {
+            let l = list.getListItemAt(i);
             if (l != null) {
-              l.width = c.width;
+              l.width = scrollableWindow.width;
             }
           }
         });
       }
-      this.setCaption(e, "room_header", this.text("inventory.furnibyroom.roomname", "Room name"));
-      this.setCaption(e, "items_header", this.text("inventory.furnibyroom.items", "Items"));
-      this.initFilters(e);
-      let s = e.findChildByName("visit_room");
-      if (s != null) {
-        s.caption = this.text("inventory.furni.gotoroom", "Go to room");
-        s.addEventListener(WindowMouseEvent.CLICK, () => {
+      this.setCaption(view, "room_header", this.text("inventory.furnibyroom.roomname", "Room name"));
+      this.setCaption(view, "items_header", this.text("inventory.furnibyroom.items", "Items"));
+      this.initFilters(view);
+      let childByName2 = view.findChildByName("visit_room");
+      if (childByName2 != null) {
+        childByName2.caption = this.text("inventory.furni.gotoroom", "Go to room");
+        childByName2.addEventListener(WindowMouseEvent.CLICK, () => {
           if (this._selection != null) {
             this._inventory.context.createLinkEvent(`navigator/goto/${this._selection.room.roomId}`);
           }
         });
       }
-      let o = e.findChildByName("room_owner_link");
-      if (o instanceof RegionController) {
-        o.toolTipCaption = this.text("navigator.tooltip.roominfo.owner", "Room owner");
-        o.setMouseCursorForState(WindowState.WINDOW_STATE_HOVERING, MouseCursorType.ARROW_LINK);
-        o.addEventListener(WindowMouseEvent.CLICK, () => {
+      let childByName3 = view.findChildByName("room_owner_link");
+      if (childByName3 instanceof RegionController) {
+        childByName3.toolTipCaption = this.text("navigator.tooltip.roominfo.owner", "Room owner");
+        childByName3.setMouseCursorForState(WindowState.WINDOW_STATE_HOVERING, MouseCursorType.ARROW_LINK);
+        childByName3.addEventListener(WindowMouseEvent.CLICK, () => {
           if (this._selection != null) {
-            let c = this._previews.get(this._selection.room.roomId)?.ownerId ?? 0;
-            if (c > 0) {
-              this._communication.connection?.send(new GetExtendedProfileMessageComposer(c));
+            let ownerId = this._previews.get(this._selection.room.roomId)?.ownerId ?? 0;
+            if (ownerId > 0) {
+              this._communication.connection?.send(new GetExtendedProfileMessageComposer(ownerId));
             }
           }
         });
       }
-      let d = e.findChildByName("pickup_furni");
+      let d = view.findChildByName("pickup_furni");
       if (d != null) {
         d.caption = this.text("inventory.furnibyroom.pickupfurnifromhere", "Pick up furni from here");
         d.addEventListener(WindowMouseEvent.CLICK, () => this.onPickupFurniClick());
@@ -126,43 +126,43 @@ var FurniByRoomModel = class FurniByRoomModel {
     return this._container;
   }
   initFilters(e) {
-    let t = e.findChildByName("room_ownership");
-    if (t instanceof DropMenuController) {
-      t.populate(furniByRoomFilters.map(([, o, d]) => this.text(o, d)));
-      t.selection = 0;
-      t.addEventListener(WindowEvent.WINDOW_EVENT_SELECTED, () => {
-        let o = furniByRoomFilters[t.selection]?.[0] ?? "all";
+    let childByName = e.findChildByName("room_ownership");
+    if (childByName instanceof DropMenuController) {
+      childByName.populate(furniByRoomFilters.map(([, o, d]) => this.text(o, d)));
+      childByName.selection = 0;
+      childByName.addEventListener(WindowEvent.WINDOW_EVENT_SELECTED, () => {
+        let o = furniByRoomFilters[childByName.selection]?.[0] ?? "all";
         if (o !== this._ownershipFilter) {
           this._ownershipFilter = o;
           this.updateView();
         }
       });
     }
-    let r = e.findChildByName("room_search");
-    let a = e.findChildByName("clear_room_search");
+    let childByName2 = e.findChildByName("room_search");
+    let childByName3 = e.findChildByName("clear_room_search");
     let s = e.findChildByName("room_search_hint");
-    if (r instanceof TextFieldController && a != null && s != null) {
+    if (childByName2 instanceof TextFieldController && childByName3 != null && s != null) {
       s.caption = this.text("navigator.filter.input.placeholder", "Filter rooms by\u2026");
       let o = __name(() => {
-        r.text = "";
-        r.requestChangeEvent();
+        childByName2.text = "";
+        childByName2.requestChangeEvent();
       }, "clearRoomSearch");
-      r.toolTipCaption = this.text("generic.search", "Search");
-      r.addEventListener(WindowEvent.WINDOW_EVENT_CHANGE, () => {
-        a.visible = r.text.length > 0;
-        s.visible = !a.visible;
-        let d = r.text.trim().toLowerCase();
+      childByName2.toolTipCaption = this.text("generic.search", "Search");
+      childByName2.addEventListener(WindowEvent.WINDOW_EVENT_CHANGE, () => {
+        childByName3.visible = childByName2.text.length > 0;
+        s.visible = !childByName3.visible;
+        let d = childByName2.text.trim().toLowerCase();
         if (d !== this._searchFilter) {
           this._searchFilter = d;
           this.updateView();
         }
       });
-      r.addEventListener(WindowKeyboardEvent.WINDOW_EVENT_KEY_UP, (d) => {
+      childByName2.addEventListener(WindowKeyboardEvent.WINDOW_EVENT_KEY_UP, (d) => {
         if (d instanceof WindowKeyboardEvent && d.keyCode === 27) {
           o();
         }
       });
-      a.addEventListener(WindowMouseEvent.CLICK, o);
+      childByName3.addEventListener(WindowMouseEvent.CLICK, o);
     }
   }
   categorySwitch(e) {
@@ -185,9 +185,9 @@ var FurniByRoomModel = class FurniByRoomModel {
     }
     this.setRequestFailed(t);
   }
-  setRequestFailed(e) {
-    if (e !== this._requestFailed) {
-      this._requestFailed = e;
+  setRequestFailed(requestFailed) {
+    if (requestFailed !== this._requestFailed) {
+      this._requestFailed = requestFailed;
       this.updateView();
     }
   }
@@ -213,47 +213,47 @@ var FurniByRoomModel = class FurniByRoomModel {
     this._refreshState = null;
   }
   updateView() {
-    let e = this.getWindowContainer();
-    let t = this.list;
-    let r = this._rowTemplate;
-    if (e == null || t == null || r == null) return;
-    let a = this._selection?.room.roomId;
+    let windowContainer = this.getWindowContainer();
+    let list = this.list;
+    let rowTemplate = this._rowTemplate;
+    if (windowContainer == null || list == null || rowTemplate == null) return;
+    let roomId = this._selection?.room.roomId;
     clearTimeout(this._previewRequestTimer);
     this._selection = null;
-    t.destroyListItems();
-    let s = e.findChildByName("room_list_status");
-    let o = this.getVisibleRooms();
-    t.visible = o.length > 0;
-    let d = e.findChildByName("room_details");
-    let c = e.findChildByName("room_table");
-    if (d != null) {
-      d.visible = t.visible;
+    list.destroyListItems();
+    let childByName = windowContainer.findChildByName("room_list_status");
+    let visibleRooms = this.getVisibleRooms();
+    list.visible = visibleRooms.length > 0;
+    let childByName2 = windowContainer.findChildByName("room_details");
+    let childByName3 = windowContainer.findChildByName("room_table");
+    if (childByName2 != null) {
+      childByName2.visible = list.visible;
     }
-    if (c != null) {
-      c.visible = t.visible;
+    if (childByName3 != null) {
+      childByName3.visible = list.visible;
     }
-    if (s != null) {
-      s.visible = !t.visible;
+    if (childByName != null) {
+      childByName.visible = !list.visible;
       if (this._requestFailed) {
-        s.caption = this.text(
+        childByName.caption = this.text(
           "inventory.furnibyroom.load.failed",
           "Could not load rooms. Reopen By Room to try again.",
         );
       } else {
         if (this._rooms == null) {
-          s.caption = this.text("generic.loading", "Loading\u2026");
+          childByName.caption = this.text("generic.loading", "Loading\u2026");
         } else {
           if (this._rooms.length === 0) {
-            s.caption = this.text("inventory.furnibyroom.empty", "None of your furniture is in a room.");
+            childByName.caption = this.text("inventory.furnibyroom.empty", "None of your furniture is in a room.");
           } else {
-            s.caption = this.text("navigator.no_rooms", "No rooms found");
+            childByName.caption = this.text("navigator.no_rooms", "No rooms found");
           }
         }
       }
     }
-    let f = o.find((l) => l.roomId === a) ?? o[0];
-    for (let [l, b] of o.entries()) {
-      let _ = r.clone();
+    let f = visibleRooms.find((l) => l.roomId === roomId) ?? visibleRooms[0];
+    for (let [l, b] of visibleRooms.entries()) {
+      let _ = rowTemplate.clone();
       if (!(_ instanceof RegionController)) {
         _.dispose();
         continue;
@@ -270,11 +270,11 @@ var FurniByRoomModel = class FurniByRoomModel {
       this.setCaption(_, "row_owner", b.ownerName);
       this.setCaption(_, "furni_count", String(b.furniCount));
       _.setMouseCursorForState(WindowState.WINDOW_STATE_HOVERING, MouseCursorType.ARROW_LINK);
-      _.addEventListener(WindowMouseEvent.CLICK, () => this.selectRoom(e, b, _));
-      t.addListItem(_);
-      _.width = t.scrollableWindow.width;
+      _.addEventListener(WindowMouseEvent.CLICK, () => this.selectRoom(windowContainer, b, _));
+      list.addListItem(_);
+      _.width = list.scrollableWindow.width;
       if (b === f) {
-        this.selectRoom(e, b, _);
+        this.selectRoom(windowContainer, b, _);
       }
     }
   }
@@ -314,25 +314,25 @@ var FurniByRoomModel = class FurniByRoomModel {
     this._container = null;
   }
   selectRoom(e, t, r) {
-    let a = this._selection?.row.findChildByName("selection");
-    if (a != null) {
-      a.visible = false;
+    let childByName = this._selection?.row.findChildByName("selection");
+    if (childByName != null) {
+      childByName.visible = false;
     }
-    let s = r.findChildByName("selection");
-    if (s != null) {
-      s.visible = true;
+    let childByName2 = r.findChildByName("selection");
+    if (childByName2 != null) {
+      childByName2.visible = true;
     }
     this._selection = { room: t, row: r };
     this.setCaption(e, "selected_room_name", t.roomName);
     this.setCaption(e, "room_owner", t.ownerName);
     this.updateRoomPreview(e, t);
     this.requestRoomPreview(t.roomId);
-    let o = e.findChildByName("room_thumbnail");
-    let d = this._inventory.getProperty("navigator.thumbnail.url_base");
-    let c = d ? `${d}${t.roomId}.png` : "";
-    if (o instanceof StaticBitmapWrapperController && o.assetUri !== c) {
-      o.assetUri = "";
-      o.assetUri = c;
+    let childByName3 = e.findChildByName("room_thumbnail");
+    let property = this._inventory.getProperty("navigator.thumbnail.url_base");
+    let c = property ? `${property}${t.roomId}.png` : "";
+    if (childByName3 instanceof StaticBitmapWrapperController && childByName3.assetUri !== c) {
+      childByName3.assetUri = "";
+      childByName3.assetUri = c;
     }
   }
   requestRoomPreview(e) {
@@ -354,49 +354,49 @@ var FurniByRoomModel = class FurniByRoomModel {
   updateRoomPreview(e, t) {
     let r = this._previews.get(t.roomId);
     this.setCaption(e, "room_description", r?.description ?? "");
-    let a = e.findChildByName("room_owner_link");
-    let s = e.findChildByName("room_owner");
+    let childByName = e.findChildByName("room_owner_link");
+    let childByName2 = e.findChildByName("room_owner");
     let o = (r?.ownerId ?? 0) > 0;
-    a?.setParamFlag(WindowParam.WINDOW_PARAM_INPUT_EVENT_PROCESSOR, o);
-    if (s instanceof TextController) {
-      s.underline = o;
+    childByName?.setParamFlag(WindowParam.WINDOW_PARAM_INPUT_EVENT_PROCESSOR, o);
+    if (childByName2 instanceof TextController) {
+      childByName2.underline = o;
     }
-    let d = e.findChildByName("pickup_furni");
+    let childByName3 = e.findChildByName("pickup_furni");
     if (this._pendingPickup == null) {
-      d?.enable();
+      childByName3?.enable();
     } else {
-      d?.disable();
+      childByName3?.disable();
     }
   }
   onPickupFurniClick() {
-    let e = this._selection?.room;
-    let t = this._inventory.windowManager;
-    if (e == null || t == null || this._pickupConfirm != null || this._pendingPickup != null) return;
-    if (this.isFrozen(e)) {
+    let room = this._selection?.room;
+    let windowManager = this._inventory.windowManager;
+    if (room == null || windowManager == null || this._pickupConfirm != null || this._pendingPickup != null) return;
+    if (this.isFrozen(room)) {
       this.showFurniByRoomError(
         this.text("inventory.furnibyroom.frozen", "This room is closed to any sort of activity."),
       );
       return;
     }
     let r = this.text("inventory.furnibyroom.pickupfurnifromhere", "Pick up furni from here");
-    let a =
+    let localizationWithParams =
       this._inventory.localization?.getLocalizationWithParams(
         "inventory.furnibyroom.pickupall.description",
         "",
         "roomname",
-        e.roomName,
-      ) || `Are you sure you want to pick up all your furni from ${e.roomName}?`;
+        room.roomName,
+      ) || `Are you sure you want to pick up all your furni from ${room.roomName}?`;
     let s =
       HabboAlertDialogFlag.TEXT_TITLE |
       HabboAlertDialogFlag.TEXT_SUMMARY |
       HabboAlertDialogFlag.BUTTON_OK |
       HabboAlertDialogFlag.BUTTON_CANCEL;
-    this._pickupConfirm = t.confirm(r, a, s, (o, d) => {
+    this._pickupConfirm = windowManager.confirm(r, localizationWithParams, s, (o, d) => {
       if (o === this._pickupConfirm) {
         this._pickupConfirm?.dispose();
         this._pickupConfirm = null;
         if (d instanceof WindowEvent && d.type === WindowEvent.WINDOW_EVENT_OK) {
-          this.pickUpAllFurni(e);
+          this.pickUpAllFurni(room);
         }
       }
     });
@@ -434,13 +434,13 @@ var FurniByRoomModel = class FurniByRoomModel {
     this._inventory.windowManager?.alert(this.text("generic.error_title", "Oops!"), e, 0, null);
   }
   get list() {
-    let e = this._container?.findChildByName("room_list");
-    return e instanceof ScrollableItemListWindow ? e : null;
+    let childByName = this._container?.findChildByName("room_list");
+    return childByName instanceof ScrollableItemListWindow ? childByName : null;
   }
   setCaption(e, t, r) {
-    let a = e.findChildByName(t);
-    if (a != null) {
-      a.caption = r;
+    let childByName = e.findChildByName(t);
+    if (childByName != null) {
+      childByName.caption = r;
     }
   }
   text(e, t) {

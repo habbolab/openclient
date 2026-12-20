@@ -34,8 +34,8 @@ var PetLogic = class PetLogic extends MovingObjectLogic {
     this._reportedLocation = null;
     this._roomData = null;
   }
-  set roomData(e) {
-    this._roomData = e;
+  set roomData(roomData) {
+    this._roomData = roomData;
   }
   get roomData() {
     return this._roomData;
@@ -58,95 +58,98 @@ var PetLogic = class PetLogic extends MovingObjectLogic {
       .getModelController()
       .setNumberArray(RoomObjectVariableEnum.PET_ALLOWED_DIRECTIONS, this._directions, true);
   }
-  processUpdateMessage(e) {
-    if (e == null || this.object == null) return;
-    let t = this.object.getModelController();
+  processUpdateMessage(roomObjectUpdateMessage) {
+    if (roomObjectUpdateMessage == null || this.object == null) return;
+    let modelController = this.object.getModelController();
     if (!this._debugMode) {
-      super.processUpdateMessage(e);
-      if (e instanceof RoomObjectFurnitureTransparencyUpdateMessage) {
+      super.processUpdateMessage(roomObjectUpdateMessage);
+      if (roomObjectUpdateMessage instanceof RoomObjectFurnitureTransparencyUpdateMessage) {
         this.getWiredEffectState().setTransparency(
-          e.transparency,
-          e.allowClickThrough,
-          e.easingMode,
-          e.initialize,
+          roomObjectUpdateMessage.transparency,
+          roomObjectUpdateMessage.allowClickThrough,
+          roomObjectUpdateMessage.easingMode,
+          roomObjectUpdateMessage.initialize,
           this.getWiredEffectUpdateTime(),
-          t,
+          modelController,
         );
         return;
       }
-      if (e instanceof RoomObjectFurnitureHighlightUpdateMessage) {
+      if (roomObjectUpdateMessage instanceof RoomObjectFurnitureHighlightUpdateMessage) {
         this.getWiredEffectState().setHighlight(
-          e.highlightType,
-          e.strength,
-          e.color,
-          e.animationMode,
-          e.easingMode,
-          e.initialize,
+          roomObjectUpdateMessage.highlightType,
+          roomObjectUpdateMessage.strength,
+          roomObjectUpdateMessage.color,
+          roomObjectUpdateMessage.animationMode,
+          roomObjectUpdateMessage.easingMode,
+          roomObjectUpdateMessage.initialize,
           this.getWiredEffectUpdateTime(),
-          t,
+          modelController,
         );
         return;
       }
-      if (this.processVariableFxStatusMessage(e)) return;
-      if (e instanceof RoomObjectAvatarPostureUpdateMessage) {
-        t.setString(RoomObjectVariableEnum.AVATAR_POSTURE, e.postureType);
+      if (this.processVariableFxStatusMessage(roomObjectUpdateMessage)) return;
+      if (roomObjectUpdateMessage instanceof RoomObjectAvatarPostureUpdateMessage) {
+        modelController.setString(RoomObjectVariableEnum.AVATAR_POSTURE, roomObjectUpdateMessage.postureType);
         return;
       }
-      if (e instanceof RoomObjectAvatarUpdateMessage) {
-        t.setNumber(RoomObjectVariableEnum.HEAD_DIRECTION, e.dirHead);
+      if (roomObjectUpdateMessage instanceof RoomObjectAvatarUpdateMessage) {
+        modelController.setNumber(RoomObjectVariableEnum.HEAD_DIRECTION, roomObjectUpdateMessage.dirHead);
         return;
       }
-      if (e instanceof RoomObjectAvatarDirectionUpdateMessage) {
-        t.setNumber(RoomObjectVariableEnum.HEAD_DIRECTION, e.dirHead);
+      if (roomObjectUpdateMessage instanceof RoomObjectAvatarDirectionUpdateMessage) {
+        modelController.setNumber(RoomObjectVariableEnum.HEAD_DIRECTION, roomObjectUpdateMessage.dirHead);
         return;
       }
-      if (e instanceof RoomObjectAvatarChatUpdateMessage) {
-        t.setNumber(RoomObjectVariableEnum.AVATAR_TALK, 1);
-        this._talkingEndTimestamp = getTimer() + e.numberOfWords * 1e3;
+      if (roomObjectUpdateMessage instanceof RoomObjectAvatarChatUpdateMessage) {
+        modelController.setNumber(RoomObjectVariableEnum.AVATAR_TALK, 1);
+        this._talkingEndTimestamp = getTimer() + roomObjectUpdateMessage.numberOfWords * 1e3;
         return;
       }
-      if (e instanceof RoomObjectAvatarPetGestureUpdateMessage) {
-        t.setString(RoomObjectVariableEnum.AVATAR_GESTURE, e.gesture);
+      if (roomObjectUpdateMessage instanceof RoomObjectAvatarPetGestureUpdateMessage) {
+        modelController.setString(RoomObjectVariableEnum.AVATAR_GESTURE, roomObjectUpdateMessage.gesture);
         this._gestureEndTimestamp = getTimer() + 3e3;
         return;
       }
-      if (e instanceof RoomObjectAvatarSleepUpdateMessage) {
-        t.setNumber(RoomObjectVariableEnum.AVATAR_SLEEP, Number(e.isSleeping));
+      if (roomObjectUpdateMessage instanceof RoomObjectAvatarSleepUpdateMessage) {
+        modelController.setNumber(RoomObjectVariableEnum.AVATAR_SLEEP, Number(roomObjectUpdateMessage.isSleeping));
         return;
       }
     }
-    if (e instanceof RoomObjectAvatarSelectedMessage) {
-      this._selected = e.selected;
+    if (roomObjectUpdateMessage instanceof RoomObjectAvatarSelectedMessage) {
+      this._selected = roomObjectUpdateMessage.selected;
       this._reportedLocation = null;
       return;
     }
-    if (e instanceof RoomObjectAvatarExperienceUpdateMessage) {
-      t.setNumber(RoomObjectVariableEnum.AVATAR_EXPERIENCE_TIMESTAMP, getTimer());
-      t.setNumber(RoomObjectVariableEnum.AVATAR_GAINED_EXPERIENCE, e.gainedExperience);
+    if (roomObjectUpdateMessage instanceof RoomObjectAvatarExperienceUpdateMessage) {
+      modelController.setNumber(RoomObjectVariableEnum.AVATAR_EXPERIENCE_TIMESTAMP, getTimer());
+      modelController.setNumber(
+        RoomObjectVariableEnum.AVATAR_GAINED_EXPERIENCE,
+        roomObjectUpdateMessage.gainedExperience,
+      );
       return;
     }
-    if (e instanceof RoomObjectAvatarFigureUpdateMessage) {
-      let r = new PetFigureData(e.figure);
-      t.setString(RoomObjectVariableEnum.AVATAR_FIGURE, e.figure);
-      t.setString(RoomObjectVariableEnum.PET_RACE, e.race ?? "");
-      t.setNumber(RoomObjectVariableEnum.PET_PALETTE_INDEX, r.paletteId);
-      t.setNumber(RoomObjectVariableEnum.PET_COLOR, r.color);
-      t.setNumber(RoomObjectVariableEnum.PET_TYPE, r.typeId);
-      t.setNumberArray(RoomObjectVariableEnum.PET_CUSTOM_LAYER_IDS, r.customLayerIds);
-      t.setNumberArray(RoomObjectVariableEnum.PET_CUSTOM_PART_IDS, r.customPartIds);
-      t.setNumberArray(RoomObjectVariableEnum.PET_CUSTOM_PALETTE_IDS, r.customPaletteIds);
-      t.setNumber(RoomObjectVariableEnum.PET_IS_RIDING, e.isRiding ? 1 : 0);
+    if (roomObjectUpdateMessage instanceof RoomObjectAvatarFigureUpdateMessage) {
+      let petFigureData = new PetFigureData(roomObjectUpdateMessage.figure);
+      modelController.setString(RoomObjectVariableEnum.AVATAR_FIGURE, roomObjectUpdateMessage.figure);
+      modelController.setString(RoomObjectVariableEnum.PET_RACE, roomObjectUpdateMessage.race ?? "");
+      modelController.setNumber(RoomObjectVariableEnum.PET_PALETTE_INDEX, petFigureData.paletteId);
+      modelController.setNumber(RoomObjectVariableEnum.PET_COLOR, petFigureData.color);
+      modelController.setNumber(RoomObjectVariableEnum.PET_TYPE, petFigureData.typeId);
+      modelController.setNumberArray(RoomObjectVariableEnum.PET_CUSTOM_LAYER_IDS, petFigureData.customLayerIds);
+      modelController.setNumberArray(RoomObjectVariableEnum.PET_CUSTOM_PART_IDS, petFigureData.customPartIds);
+      modelController.setNumberArray(RoomObjectVariableEnum.PET_CUSTOM_PALETTE_IDS, petFigureData.customPaletteIds);
+      modelController.setNumber(RoomObjectVariableEnum.PET_IS_RIDING, roomObjectUpdateMessage.isRiding ? 1 : 0);
     }
   }
-  mouseEvent(e, t) {
+  mouseEvent(roomSpriteMouseEvent, roomGeometry) {
     if (this.object == null) return;
-    let r = this.object.getModelController();
+    let modelController = this.object.getModelController();
     let a = null;
-    switch (e.type) {
+    switch (roomSpriteMouseEvent.type) {
       case FlashMouseEvent.CLICK:
         a = RoomObjectMouseEvent.ROOM_OBJECT_MOUSE_CLICK;
         if (this._debugMode) {
-          this.debugMouseEvent(e);
+          this.debugMouseEvent(roomSpriteMouseEvent);
         }
         break;
       case FlashMouseEvent.ROLL_OVER:
@@ -162,18 +165,18 @@ var PetLogic = class PetLogic extends MovingObjectLogic {
       case FlashMouseEvent.MOUSE_DOWN:
         if (!this._debugMode) {
           if (
-            r.getNumber(RoomObjectVariableEnum.PET_TYPE) === PetTypeEnum.MONSTERPLANT &&
+            modelController.getNumber(RoomObjectVariableEnum.PET_TYPE) === PetTypeEnum.MONSTERPLANT &&
             this.eventDispatcher != null
           ) {
             this.eventDispatcher.dispatchEvent?.(
               new RoomObjectMouseEvent(
                 RoomObjectMouseEvent.ROOM_OBJECT_MOUSE_DOWN,
                 this.object,
-                e.eventId,
-                e.altKey,
-                e.ctrlKey,
-                e.shiftKey,
-                e.buttonDown,
+                roomSpriteMouseEvent.eventId,
+                roomSpriteMouseEvent.altKey,
+                roomSpriteMouseEvent.ctrlKey,
+                roomSpriteMouseEvent.shiftKey,
+                roomSpriteMouseEvent.buttonDown,
               ),
             );
           }
@@ -182,7 +185,15 @@ var PetLogic = class PetLogic extends MovingObjectLogic {
     }
     if (a != null && this.eventDispatcher != null) {
       this.eventDispatcher.dispatchEvent?.(
-        new RoomObjectMouseEvent(a, this.object, e.eventId, e.altKey, e.ctrlKey, e.shiftKey, e.buttonDown),
+        new RoomObjectMouseEvent(
+          a,
+          this.object,
+          roomSpriteMouseEvent.eventId,
+          roomSpriteMouseEvent.altKey,
+          roomSpriteMouseEvent.ctrlKey,
+          roomSpriteMouseEvent.shiftKey,
+          roomSpriteMouseEvent.buttonDown,
+        ),
       );
     }
   }
@@ -190,71 +201,71 @@ var PetLogic = class PetLogic extends MovingObjectLogic {
     super.update(e);
     this._wiredEffectState?.update(e, this.object.getModelController());
     if (this._selected && this.object != null && this.eventDispatcher != null) {
-      let r = this.object.getLocation();
+      let location = this.object.getLocation();
       if (
-        r != null &&
+        location != null &&
         (this._reportedLocation == null ||
-          this._reportedLocation.x !== r.x ||
-          this._reportedLocation.y !== r.y ||
-          this._reportedLocation.z !== r.z)
+          this._reportedLocation.x !== location.x ||
+          this._reportedLocation.y !== location.y ||
+          this._reportedLocation.z !== location.z)
       ) {
         if (this._reportedLocation == null) {
           this._reportedLocation = new Vector3d();
         }
-        this._reportedLocation.assign(r);
+        this._reportedLocation.assign(location);
         this.eventDispatcher.dispatchEvent?.(
           new RoomObjectMoveEvent(RoomObjectMoveEvent.POSITION_CHANGED, this.object),
         );
       }
     }
-    let t = this.object?.getModelController();
-    if (t != null) {
-      this.updateActions(e, t);
+    let modelController = this.object?.getModelController();
+    if (modelController != null) {
+      this.updateActions(e, modelController);
     }
   }
-  debugMouseEvent(e) {
+  debugMouseEvent(roomSpriteMouseEvent) {
     if (this.object == null) return;
-    let t = this.object.getModelController();
+    let modelController = this.object.getModelController();
     let r;
-    if (!e.altKey && !e.ctrlKey) {
+    if (!roomSpriteMouseEvent.altKey && !roomSpriteMouseEvent.ctrlKey) {
       r = this._directions[this._debugDirectionIndex] ?? 0;
       this.object.setDirection(new Vector3d(r));
-      t.setNumber(RoomObjectVariableEnum.HEAD_DIRECTION, r + this._headDirectionDelta);
+      modelController.setNumber(RoomObjectVariableEnum.HEAD_DIRECTION, r + this._headDirectionDelta);
       this._debugDirectionIndex++;
       if (this._debugDirectionIndex === this._directions.length) {
         this._debugDirectionIndex = 0;
       }
     } else {
-      if (e.altKey && !e.ctrlKey) {
+      if (roomSpriteMouseEvent.altKey && !roomSpriteMouseEvent.ctrlKey) {
         this._debugPostureIndex++;
-        t.setNumber(RoomObjectVariableEnum.AVATAR_POSTURE, this._debugPostureIndex);
-        t.setNumber(RoomObjectVariableEnum.AVATAR_GESTURE, Number.NaN);
+        modelController.setNumber(RoomObjectVariableEnum.AVATAR_POSTURE, this._debugPostureIndex);
+        modelController.setNumber(RoomObjectVariableEnum.AVATAR_GESTURE, Number.NaN);
       } else {
-        if (e.ctrlKey && !e.altKey) {
+        if (roomSpriteMouseEvent.ctrlKey && !roomSpriteMouseEvent.altKey) {
           this._debugGestureIndex++;
-          t.setNumber(RoomObjectVariableEnum.AVATAR_GESTURE, this._debugGestureIndex);
+          modelController.setNumber(RoomObjectVariableEnum.AVATAR_GESTURE, this._debugGestureIndex);
         } else {
           this._headDirectionDelta += 45;
           if (this._headDirectionDelta > 45) {
             this._headDirectionDelta = -45;
           }
           r = this.object.getDirection()?.x ?? 0;
-          t.setNumber(RoomObjectVariableEnum.HEAD_DIRECTION, r + this._headDirectionDelta);
+          modelController.setNumber(RoomObjectVariableEnum.HEAD_DIRECTION, r + this._headDirectionDelta);
         }
       }
     }
   }
-  updateActions(e, t) {
+  updateActions(e, roomObjectModelController) {
     if (this._gestureEndTimestamp > 0 && e > this._gestureEndTimestamp) {
-      t.setString(RoomObjectVariableEnum.AVATAR_GESTURE, "");
+      roomObjectModelController.setString(RoomObjectVariableEnum.AVATAR_GESTURE, "");
       this._gestureEndTimestamp = 0;
     }
     if (this._talkingEndTimestamp > 0 && e > this._talkingEndTimestamp) {
-      t.setNumber(RoomObjectVariableEnum.AVATAR_TALK, 0);
+      roomObjectModelController.setNumber(RoomObjectVariableEnum.AVATAR_TALK, 0);
       this._talkingEndTimestamp = 0;
     }
     if (this._petExpressionEndTimestamp > 0 && e > this._petExpressionEndTimestamp) {
-      t.setNumber(RoomObjectVariableEnum.AVATAR_EXPRESSION, 0);
+      roomObjectModelController.setNumber(RoomObjectVariableEnum.AVATAR_EXPRESSION, 0);
       this._petExpressionEndTimestamp = 0;
     }
   }
@@ -267,9 +278,11 @@ var PetLogic = class PetLogic extends MovingObjectLogic {
   getWiredEffectUpdateTime() {
     return this.lastUpdateTime > 0 ? this.lastUpdateTime : getTimer();
   }
-  transferStateFrom(e) {
-    super.transferStateFrom(e);
-    !(!(e instanceof PetLogic) || e === this) &&
-      (this._wiredEffectState?.dispose(), (this._wiredEffectState = e._wiredEffectState), (e._wiredEffectState = null));
+  transferStateFrom(roomObjectEventHandler) {
+    super.transferStateFrom(roomObjectEventHandler);
+    !(!(roomObjectEventHandler instanceof PetLogic) || roomObjectEventHandler === this) &&
+      (this._wiredEffectState?.dispose(),
+      (this._wiredEffectState = roomObjectEventHandler._wiredEffectState),
+      (roomObjectEventHandler._wiredEffectState = null));
   }
 };

@@ -6,8 +6,8 @@ var AcceptFriendMessageComposer = class {
   get disposed() {
     return false;
   }
-  addAcceptedRequest(e) {
-    this._acceptedRequests.push(e);
+  addAcceptedRequest(acceptedRequest) {
+    this._acceptedRequests.push(acceptedRequest);
   }
   dispose() {
     this._acceptedRequests = [];

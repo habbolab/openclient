@@ -7,8 +7,10 @@ var YouAreControllerMessageParser = class {
   flush() {
     return true;
   }
-  parse(e) {
-    return e ? ((this._flatId = e.readInteger()), (this._roomControllerLevel = e.readInteger()), true) : false;
+  parse(wrapper) {
+    return wrapper
+      ? ((this._flatId = wrapper.readInteger()), (this._roomControllerLevel = wrapper.readInteger()), true)
+      : false;
   }
   get flatId() {
     return this._flatId;

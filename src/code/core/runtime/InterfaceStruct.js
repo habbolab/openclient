@@ -6,10 +6,10 @@ var InterfaceStruct = class {
   _iis;
   _unknown;
   _references = 0;
-  constructor(e, t) {
-    this._iid = e;
-    this._iis = getQualifiedClassName(e);
-    this._unknown = t;
+  constructor(iid, unknown) {
+    this._iid = iid;
+    this._iis = getQualifiedClassName(iid);
+    this._unknown = unknown;
   }
   get iid() {
     return this._iid;

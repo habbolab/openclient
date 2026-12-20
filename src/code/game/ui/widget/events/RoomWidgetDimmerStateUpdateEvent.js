@@ -1,13 +1,13 @@
 var RoomWidgetDimmerStateUpdateEvent = class RoomWidgetDimmerStateUpdateEvent extends RoomWidgetUpdateEvent {
-  constructor(t, r, a, s, o, d, c = false, f = false, l = false) {
+  constructor(objectId, state, presetId, effectId, color, brightness, dimmerLighting = false, f = false, l = false) {
     super(RoomWidgetDimmerStateUpdateEvent.DIMMER_STATE, f, l);
-    this._objectId = t;
-    this._state = r;
-    this._presetId = a;
-    this._effectId = s;
-    this._color = o;
-    this._brightness = d;
-    this.dimmerLighting = c;
+    this._objectId = objectId;
+    this._state = state;
+    this._presetId = presetId;
+    this._effectId = effectId;
+    this._color = color;
+    this._brightness = brightness;
+    this.dimmerLighting = dimmerLighting;
   }
   static {
     __name(this, "RoomWidgetDimmerStateUpdateEvent");

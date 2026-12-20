@@ -1,7 +1,7 @@
 var HumanStartsToMakeASnowballEvent = class extends SnowWarGameEvent {
-  constructor(t) {
+  constructor(human) {
     super();
-    this._human = t;
+    this._human = human;
   }
   static {
     __name(this, "HumanStartsToMakeASnowballEvent");
@@ -10,7 +10,7 @@ var HumanStartsToMakeASnowballEvent = class extends SnowWarGameEvent {
     super.dispose();
     this._human = null;
   }
-  apply(t) {
+  apply(synchronizedGameStage) {
     this._human?.startMakingSnowball();
   }
   get human() {

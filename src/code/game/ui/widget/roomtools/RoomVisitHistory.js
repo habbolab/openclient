@@ -45,9 +45,9 @@ var RoomVisitHistory = class RoomVisitHistory {
       return;
     }
     this.normalizeCurrentIndex();
-    let r = this.currentRoom;
-    if (r != null && r.flatId === e) {
-      r.roomName = t;
+    let currentRoom = this.currentRoom;
+    if (currentRoom != null && currentRoom.flatId === e) {
+      currentRoom.roomName = t;
       return;
     }
     if (this._currentIndex < this._history.length - 1) {
@@ -67,8 +67,8 @@ var RoomVisitHistory = class RoomVisitHistory {
   getHistoryView() {
     let e = [];
     let t = new Set();
-    for (let r = this._history.length - 1; r >= 0; r--) {
-      let a = this._history[r];
+    for (let i = this._history.length - 1; i >= 0; i--) {
+      let a = this._history[i];
       if (a == null) continue;
       let s = String(a.flatId);
       if (!t.has(s)) {

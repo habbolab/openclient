@@ -10,8 +10,8 @@ var AvatarEditorGridViewEffects = class {
   _effectItems = [];
   _notification;
   _title;
-  constructor(e) {
-    this._view = e;
+  constructor(view) {
+    this._view = view;
     this._partGrid = this._view.findChildByName("thumbs");
     this._notification = this._view.findChildByName("content_notification");
     this._title = this._view.findChildByName("content_title");
@@ -29,15 +29,15 @@ var AvatarEditorGridViewEffects = class {
   get window() {
     return this._view;
   }
-  initFromList(e, t) {
-    this._model = e;
-    this._categoryId = t;
+  initFromList(model, categoryId) {
+    this._model = model;
+    this._categoryId = categoryId;
     if (this._view == null || this._partGrid == null) return;
     this._view.visible = true;
-    let r = e.effects;
+    let effects = model.effects;
     this._partGrid.removeGridItems();
     this._effectItems = [];
-    if (r.length === 0) {
+    if (effects.length === 0) {
       if (this._title != null) {
         this._title.visible = true;
       }
@@ -51,21 +51,21 @@ var AvatarEditorGridViewEffects = class {
       if (this._title != null) {
         this._title.visible = false;
       }
-      let a = e.controller.manager;
-      this.addGridItem(new AvatarEditorGridItemEffect(null, a.windowManager, a.assets));
-      for (let s of r) this.addGridItem(new AvatarEditorGridItemEffect(s, a.windowManager, a.assets));
+      let manager = model.controller.manager;
+      this.addGridItem(new AvatarEditorGridItemEffect(null, manager.windowManager, manager.assets));
+      for (let s of effects) this.addGridItem(new AvatarEditorGridItemEffect(s, manager.windowManager, manager.assets));
     }
     this.showPalettes(0);
     this._firstView = false;
   }
   showPalettes(e) {
-    let t = this._view?.findChildByName("palette0");
-    let r = this._view?.findChildByName("palette1");
-    if (t != null) {
-      t.visible = false;
+    let childByName = this._view?.findChildByName("palette0");
+    let childByName2 = this._view?.findChildByName("palette1");
+    if (childByName != null) {
+      childByName.visible = false;
     }
-    if (r != null) {
-      r.visible = false;
+    if (childByName2 != null) {
+      childByName2.visible = false;
     }
   }
   updateSelection_(e, t) {
@@ -74,17 +74,17 @@ var AvatarEditorGridViewEffects = class {
     }
   }
   getGridIndex(e) {
-    for (let t = 0; t < this._effectItems.length; t++) if (this._effectItems[t].effectType === e) return t;
+    for (let i = 0; i < this._effectItems.length; i++) if (this._effectItems[i].effectType === e) return i;
     return -1;
   }
-  addGridItem(e) {
-    e.window.procedure = this.partEventProc;
-    this._effectItems.push(e);
-    this._partGrid?.addGridItem(e.window);
+  addGridItem(avatarEditorGridItemEffect) {
+    avatarEditorGridItemEffect.window.procedure = this.partEventProc;
+    this._effectItems.push(avatarEditorGridItemEffect);
+    this._partGrid?.addGridItem(avatarEditorGridItemEffect.window);
   }
   partEventProc = __name((e) => {
     if (e.type !== WindowMouseEvent.DOWN || this._partGrid == null || this._model == null) return;
-    let t = this._partGrid.getGridItemIndex(e.window);
-    this._model.selectPart(this._categoryId, t);
+    let gridItemIndex = this._partGrid.getGridItemIndex(e.window);
+    this._model.selectPart(this._categoryId, gridItemIndex);
   }, "partEventProc");
 };

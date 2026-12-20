@@ -8,8 +8,8 @@ var FriendListTabs = class {
   _tabContentHeight = 200;
   _savedTabContentHeight = 200;
   _windowWidth = 230;
-  constructor(e) {
-    this._deps = e;
+  constructor(deps) {
+    this._deps = deps;
     this._tabs.push(
       new FriendListTab(
         this._deps.getFriendList(),
@@ -56,42 +56,42 @@ var FriendListTabs = class {
     for (let e of this._tabs) if (e.selected) return e;
     return null;
   }
-  toggleSelected(e) {
-    let t = this.findSelectedTab();
-    if (t == null) {
+  toggleSelected(friendListTab) {
+    let selectedTab = this.findSelectedTab();
+    if (selectedTab == null) {
       this._tabContentHeight = this._savedTabContentHeight;
-      this.setSelected(this.determineDisplayedTab(e), true);
+      this.setSelected(this.determineDisplayedTab(friendListTab), true);
     } else {
-      if (t === e || e == null) {
+      if (selectedTab === friendListTab || friendListTab == null) {
         this._savedTabContentHeight = this._tabContentHeight;
         this._tabContentHeight = 0;
         this.clearSelections();
       } else {
-        this.setSelected(this.determineDisplayedTab(e), true);
+        this.setSelected(this.determineDisplayedTab(friendListTab), true);
       }
     }
   }
-  setSelected(e, t) {
+  setSelected(lastSelectedTab, t) {
     this.clearSelections();
-    e.setSelected(t);
+    lastSelectedTab.setSelected(t);
     if (t) {
-      this._lastSelectedTab = e;
+      this._lastSelectedTab = lastSelectedTab;
     }
   }
-  determineDisplayedTab(e) {
-    return e ?? (this._lastSelectedTab != null ? this._lastSelectedTab : this._tabs[0]);
+  determineDisplayedTab(friendListTab) {
+    return friendListTab ?? (this._lastSelectedTab != null ? this._lastSelectedTab : this._tabs[0]);
   }
   get tabContentHeight() {
     return this._tabContentHeight;
   }
-  set tabContentHeight(e) {
-    this._tabContentHeight = e;
+  set tabContentHeight(tabContentHeight) {
+    this._tabContentHeight = tabContentHeight;
   }
   get windowWidth() {
     return this._windowWidth;
   }
-  set windowWidth(e) {
-    this._windowWidth = e;
+  set windowWidth(windowWidth) {
+    this._windowWidth = windowWidth;
   }
   get tabContentWidth() {
     return this._windowWidth - 2;

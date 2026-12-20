@@ -2,8 +2,8 @@ var MessageTextMessageEvent = class extends CoreMessageEvent {
   static {
     __name(this, "MessageTextMessageEvent");
   }
-  constructor(e) {
-    super(e, MessageTextMessageParser);
+  constructor(callback) {
+    super(callback, MessageTextMessageParser);
   }
   getParser() {
     return this._parser;

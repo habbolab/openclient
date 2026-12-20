@@ -1,5 +1,5 @@
 function createVerticalGradientBitmap(i, e, t, r) {
-  let a = new BitmapData(i, e, false, 4278190080);
+  let bitmapData = new BitmapData(i, e, false, 4278190080);
   let s = (t >>> 16) & 255;
   let o = (t >>> 8) & 255;
   let d = t & 255;
@@ -12,8 +12,8 @@ function createVerticalGradientBitmap(i, e, t, r) {
     let p = Math.round(o + (f - o) * _);
     let m = Math.round(d + (l - d) * _);
     let v = ((255 << 24) | (u << 16) | (p << 8) | m) >>> 0;
-    for (let w = 0; w < i; w++) a.setPixel32(w, b, v);
+    for (let j = 0; j < i; j++) bitmapData.setPixel32(j, b, v);
   }
-  return a;
+  return bitmapData;
 }
 __name(createVerticalGradientBitmap, "createVerticalGradientBitmap");

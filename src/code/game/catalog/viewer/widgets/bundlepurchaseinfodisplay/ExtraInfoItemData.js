@@ -1,7 +1,7 @@
 var ExtraInfoItemData = class {
-  constructor(e, t = "") {
-    this._type = e;
-    this._text = t;
+  constructor(type, text = "") {
+    this._type = type;
+    this._text = text;
   }
   static {
     __name(this, "ExtraInfoItemData");
@@ -22,35 +22,35 @@ var ExtraInfoItemData = class {
   _priceSilver = 0;
   _badgeCode = "";
   _achievementCode = "";
-  set text(e) {
-    this._text = e;
+  set text(text) {
+    this._text = text;
   }
-  set quantity(e) {
-    this._quantity = e;
+  set quantity(quantity) {
+    this._quantity = quantity;
   }
-  set activityPointType(e) {
-    this._activityPointType = e;
+  set activityPointType(activityPointType) {
+    this._activityPointType = activityPointType;
   }
-  set discountPriceCredits(e) {
-    this._discountPriceCredits = e;
+  set discountPriceCredits(discountPriceCredits) {
+    this._discountPriceCredits = discountPriceCredits;
   }
-  set discountPriceActivityPoints(e) {
-    this._discountPriceActivityPoints = e;
+  set discountPriceActivityPoints(discountPriceActivityPoints) {
+    this._discountPriceActivityPoints = discountPriceActivityPoints;
   }
-  set priceCredits(e) {
-    this._priceCredits = e;
+  set priceCredits(priceCredits) {
+    this._priceCredits = priceCredits;
   }
-  set priceActivityPoints(e) {
-    this._priceActivityPoints = e;
+  set priceActivityPoints(priceActivityPoints) {
+    this._priceActivityPoints = priceActivityPoints;
   }
-  set priceSilver(e) {
-    this._priceSilver = e;
+  set priceSilver(priceSilver) {
+    this._priceSilver = priceSilver;
   }
-  set badgeCode(e) {
-    this._badgeCode = e;
+  set badgeCode(badgeCode) {
+    this._badgeCode = badgeCode;
   }
-  set achievementCode(e) {
-    this._achievementCode = e;
+  set achievementCode(achievementCode) {
+    this._achievementCode = achievementCode;
   }
   get type() {
     return this._type;

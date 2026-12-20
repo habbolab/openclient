@@ -1,7 +1,7 @@
 var RedeemItemCodeCatalogWidget = class extends CatalogWidget {
-  constructor(t, r) {
+  constructor(t, catalog) {
     super(t);
-    this._catalog = r;
+    this._catalog = catalog;
   }
   static {
     __name(this, "RedeemItemCodeCatalogWidget");
@@ -41,12 +41,12 @@ var RedeemItemCodeCatalogWidget = class extends CatalogWidget {
     }
   }, "windowKeyEventProcessor");
   redeem() {
-    let t = this.window?.findChildByName("voucher_code");
-    if (t == null) return;
-    let r = t.caption;
-    if (r.length > 0) {
-      this._catalog?.redeemVoucher(r);
-      t.caption = "";
+    let childByName = this.window?.findChildByName("voucher_code");
+    if (childByName == null) return;
+    let caption = childByName.caption;
+    if (caption.length > 0) {
+      this._catalog?.redeemVoucher(caption);
+      childByName.caption = "";
       return;
     }
     this._catalog?.windowManager.alert(

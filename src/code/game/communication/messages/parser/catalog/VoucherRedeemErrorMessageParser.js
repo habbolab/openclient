@@ -7,8 +7,8 @@ var VoucherRedeemErrorMessageParser = class {
     this.errorCode = "";
     return true;
   }
-  parse(e) {
-    this.errorCode = e.readString();
+  parse(wrapper) {
+    this.errorCode = wrapper.readString();
     return true;
   }
 };

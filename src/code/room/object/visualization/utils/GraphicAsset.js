@@ -14,11 +14,11 @@ var GraphicAsset = class GraphicAsset {
   _width = 0;
   _height = 0;
   _initialized = true;
-  static allocate(e, t, r, a, s, o, d, c = false) {
+  static allocate(e, t, soundAsset, a, s, o, d, c = false) {
     let f = this._pool.pop() ?? new GraphicAsset();
     f._assetName = e;
     f._libraryAssetName = t;
-    f._asset = r instanceof BitmapDataAsset ? r : null;
+    f._asset = soundAsset instanceof BitmapDataAsset ? soundAsset : null;
     f._flipH = a;
     f._flipV = s;
     f._offsetX = o | 0;
@@ -86,17 +86,17 @@ var GraphicAsset = class GraphicAsset {
   }
   initialize() {
     if (this._initialized || this._asset == null) return;
-    let e = this.nativeTexture;
-    if (e != null) {
-      this._width = Math.round(e.width);
-      this._height = Math.round(e.height);
+    let nativeTexture = this.nativeTexture;
+    if (nativeTexture != null) {
+      this._width = Math.round(nativeTexture.width);
+      this._height = Math.round(nativeTexture.height);
       this._initialized = true;
       return;
     }
-    let t = this._asset.content;
-    if (t != null) {
-      this._width = t.width;
-      this._height = t.height;
+    let content = this._asset.content;
+    if (content != null) {
+      this._width = content.width;
+      this._height = content.height;
     }
     this._initialized = true;
   }

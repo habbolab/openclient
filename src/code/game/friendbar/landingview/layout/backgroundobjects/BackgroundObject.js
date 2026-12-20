@@ -1,11 +1,11 @@
 var BackgroundObject = class {
-  constructor(e, t, r, a, s, o = false) {
+  constructor(e, window, events, landingView, s, o = false) {
     this._id = e;
-    this._events = r;
-    this._window = t;
-    this._sprite = a.getXmlWindow(o ? "moving_object" : "moving_object_floating");
+    this._events = events;
+    this._window = window;
+    this._sprite = landingView.getXmlWindow(o ? "moving_object" : "moving_object_floating");
     if (this._sprite) {
-      t.addChild(this._sprite);
+      window.addChild(this._sprite);
     }
   }
   static {
@@ -23,14 +23,14 @@ var BackgroundObject = class {
   get sprite() {
     return this._sprite;
   }
-  set sprite(e) {
-    this._sprite = e;
+  set sprite(sprite) {
+    this._sprite = sprite;
   }
   get window() {
     return this._window;
   }
-  set window(e) {
-    this._window = e;
+  set window(window) {
+    this._window = window;
   }
   get events() {
     return this._events;

@@ -11,14 +11,14 @@ var BufferedRoomObjectModelDataEvent = class extends FlashEvent {
   _dataType;
   _data;
   _restored = false;
-  constructor(e, t, r, a, s, o = null, d = null) {
+  constructor(e, t, r, a, roomObject, dataType = null, data = null) {
     super(e);
     this._roomId = t | 0;
     this._objectId = r | 0;
     this._category = a | 0;
-    this._roomObject = s;
-    this._dataType = o;
-    this._data = d;
+    this._roomObject = roomObject;
+    this._dataType = dataType;
+    this._data = data;
   }
   get roomId() {
     return this._roomId;

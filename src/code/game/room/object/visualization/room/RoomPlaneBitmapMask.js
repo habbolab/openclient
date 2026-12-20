@@ -1,8 +1,8 @@
 var RoomPlaneBitmapMask = class {
-  constructor(e, t, r) {
-    this.type = e;
-    this.leftSideLoc = t;
-    this.rightSideLoc = r;
+  constructor(type, leftSideLoc, rightSideLoc) {
+    this.type = type;
+    this.leftSideLoc = leftSideLoc;
+    this.rightSideLoc = rightSideLoc;
   }
   static {
     __name(this, "RoomPlaneBitmapMask");

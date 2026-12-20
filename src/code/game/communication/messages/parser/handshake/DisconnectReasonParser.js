@@ -6,9 +6,9 @@ var DisconnectReasonParser = class {
   flush() {
     return true;
   }
-  parse(e) {
-    if (e.bytesAvailable) {
-      this._reason = e.readInteger();
+  parse(wrapper) {
+    if (wrapper.bytesAvailable) {
+      this._reason = wrapper.readInteger();
     }
     return true;
   }

@@ -1,7 +1,7 @@
 var ChatBubbleCollisionEvent = class {
-  constructor(e, t) {
-    this._first = e;
-    this._second = t;
+  constructor(first, second) {
+    this._first = first;
+    this._second = second;
   }
   static {
     __name(this, "ChatBubbleCollisionEvent");

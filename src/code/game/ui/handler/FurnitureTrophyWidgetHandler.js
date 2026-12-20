@@ -10,8 +10,8 @@ var FurnitureTrophyWidgetHandler = class {
   get type() {
     return RoomWidgetEnum.FURNI_TROPHY_WIDGET;
   }
-  set container(e) {
-    this._container = e;
+  set container(container) {
+    this._container = container;
   }
   dispose() {
     this._previewerDisposed = true;
@@ -20,23 +20,23 @@ var FurnitureTrophyWidgetHandler = class {
   getWidgetMessages() {
     return [RoomWidgetFurniToWidgetMessage.WIDGET_MESSAGE_REQUEST_TROPHY_WIDGET];
   }
-  processWidgetMessage(e) {
-    if (this.disposed || e == null) return null;
-    switch (e.type) {
+  processWidgetMessage(roomWidgetMessage) {
+    if (this.disposed || roomWidgetMessage == null) return null;
+    switch (roomWidgetMessage.type) {
       case RoomWidgetFurniToWidgetMessage.WIDGET_MESSAGE_REQUEST_TROPHY_WIDGET: {
-        if (!(e instanceof RoomWidgetFurniToWidgetMessage)) break;
-        let t = e;
-        let a = this._container?.roomEngine?.getRoomObject(t.roomId, t.id, t.category)?.getModel();
-        if (a == null) return null;
-        let s = a.getNumber(RoomObjectVariableEnum.FURNITURE_COLOR);
-        let o = a.getString(RoomObjectVariableEnum.FURNITURE_DATA);
-        let d = Number.parseInt(a.getString(RoomObjectVariableEnum.FURNITURE_EXTRAS), 10);
+        if (!(roomWidgetMessage instanceof RoomWidgetFurniToWidgetMessage)) break;
+        let t = roomWidgetMessage;
+        let model = this._container?.roomEngine?.getRoomObject(t.roomId, t.id, t.category)?.getModel();
+        if (model == null) return null;
+        let number = model.getNumber(RoomObjectVariableEnum.FURNITURE_COLOR);
+        let o = model.getString(RoomObjectVariableEnum.FURNITURE_DATA);
+        let d = Number.parseInt(model.getString(RoomObjectVariableEnum.FURNITURE_EXTRAS), 10);
         let c = o.substring(0, o.indexOf("	"));
         o = o.substring(c.length + 1);
         let f = o.substring(0, o.indexOf("	"));
         let l = o.substring(f.length + 1);
         this._container?.events?.dispatchEvent?.(
-          new RoomWidgetTrophyDataUpdateEvent(RoomWidgetTrophyDataUpdateEvent.UPDATE_TROPHY_DATA, s, c, f, l, d),
+          new RoomWidgetTrophyDataUpdateEvent(RoomWidgetTrophyDataUpdateEvent.UPDATE_TROPHY_DATA, number, c, f, l, d),
         );
         break;
       }
@@ -46,6 +46,6 @@ var FurnitureTrophyWidgetHandler = class {
   getProcessedEvents() {
     return [];
   }
-  processEvent(e) {}
+  processEvent(event) {}
   update() {}
 };

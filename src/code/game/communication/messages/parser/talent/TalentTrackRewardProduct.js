@@ -4,9 +4,9 @@ var TalentTrackRewardProduct = class {
   }
   _productCode;
   _vipDays;
-  constructor(e) {
-    this._productCode = e.readString();
-    this._vipDays = e.readInteger();
+  constructor(wrapper) {
+    this._productCode = wrapper.readString();
+    this._vipDays = wrapper.readInteger();
   }
   get productCode() {
     return this._productCode;

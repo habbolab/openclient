@@ -2,8 +2,8 @@ var NowPlayingMessageEvent = class extends CoreMessageEvent {
   static {
     __name(this, "NowPlayingMessageEvent");
   }
-  constructor(e) {
-    super(e, NowPlayingMessageParser);
+  constructor(callback) {
+    super(callback, NowPlayingMessageParser);
   }
   getParser() {
     return this._parser;

@@ -1,7 +1,7 @@
 var RoomWidgetChooserContentEvent = class extends RoomWidgetUpdateEvent {
-  constructor(t, r, a = false, s = false, o = false) {
+  constructor(t, r, isAnyRoomController = false, s = false, o = false) {
     super(t, s, o);
-    this.isAnyRoomController = a;
+    this.isAnyRoomController = isAnyRoomController;
     this._items = r.slice();
   }
   static {

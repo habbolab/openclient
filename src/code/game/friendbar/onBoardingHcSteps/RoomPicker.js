@@ -1,9 +1,9 @@
 var RoomPicker = class {
-  constructor(e, t) {
-    this._newUserFlow = e;
-    this._container = t;
+  constructor(newUserFlow, container) {
+    this._newUserFlow = newUserFlow;
+    this._container = container;
     this._selectInitialRoomMessageEvent =
-      e.communicationManager?.addHabboConnectionMessageEvent(
+      newUserFlow.communicationManager?.addHabboConnectionMessageEvent(
         new SelectInitialRoomEvent((r) => {
           this.onSelectInitialRoomResponse(r);
         }),
@@ -32,21 +32,23 @@ var RoomPicker = class {
   fetchThumbnails() {
     this._roomTypes = this._newUserFlow.getProperty("new.user.flow.roomTypes", "10,11,12").split(",");
     this._numOfRooms = this._roomTypes.length;
-    for (let e = 0; e < this._numOfRooms; e++) {
-      let t = new FlashSprite();
-      let r = new FetchAssetLoader("image/png");
-      this._roomImages.push(t);
-      this._roomImageLoaders.push(r);
-      r.addEventListener(AssetLoaderEvent.ASSET_LOADER_EVENT_COMPLETE, () => {
-        if (r.content instanceof Bitmap) {
-          t.addChild(r.content);
+    for (let i = 0; i < this._numOfRooms; i++) {
+      let flashSprite = new FlashSprite();
+      let fetchAssetLoader = new FetchAssetLoader("image/png");
+      this._roomImages.push(flashSprite);
+      this._roomImageLoaders.push(fetchAssetLoader);
+      fetchAssetLoader.addEventListener(AssetLoaderEvent.ASSET_LOADER_EVENT_COMPLETE, () => {
+        if (fetchAssetLoader.content instanceof Bitmap) {
+          flashSprite.addChild(fetchAssetLoader.content);
         }
         this._loadedRoomImageCount++;
         if (this._loadedRoomImageCount === this._numOfRooms) {
           this.initView();
         }
       });
-      r.load(new URLRequest(`https://images.habbo.com/c_images/nux/nux_room_${this._roomTypes[e]}_round.png`));
+      fetchAssetLoader.load(
+        new URLRequest(`https://images.habbo.com/c_images/nux/nux_room_${this._roomTypes[i]}_round.png`),
+      );
     }
   }
   init() {
@@ -55,29 +57,37 @@ var RoomPicker = class {
     }
   }
   initView() {
-    let e = LoaderUI.createTextField("headerText", 24, LoaderUI.HITCH_TEXT_BODY_COLOUR, false, true, false, false);
-    e.width = 500;
-    e.thickness = 50;
-    e.htmlText = this._newUserFlow.getLocalization(
+    let textField = LoaderUI.createTextField(
+      "headerText",
+      24,
+      LoaderUI.HITCH_TEXT_BODY_COLOUR,
+      false,
+      true,
+      false,
+      false,
+    );
+    textField.width = 500;
+    textField.thickness = 50;
+    textField.htmlText = this._newUserFlow.getLocalization(
       "onboarding.room.information",
       "Choose your first room. This room gets you started. You can create more free rooms later, if you like.",
     );
-    e.multiline = true;
-    e.x = 25;
-    e.y = -70;
-    this._container.addChild(e);
-    for (let s = 0; s < this._numOfRooms; s++) {
-      let o = new FlashSprite();
-      let d = this._roomImages[s];
+    textField.multiline = true;
+    textField.x = 25;
+    textField.y = -70;
+    this._container.addChild(textField);
+    for (let i = 0; i < this._numOfRooms; i++) {
+      let flashSprite = new FlashSprite();
+      let d = this._roomImages[i];
       if (d != null) {
-        o.addChild(d);
+        flashSprite.addChild(d);
       }
-      o.name = String(s + 1);
-      o.x = (s + 1) * this._spaceBetweenImages + s * 280;
-      o.y = 10;
-      o.addEventListener(FlashMouseEvent.CLICK, this.onRoomClick);
-      this._container.addChild(o);
-      this._roomImageContainers.push(o);
+      flashSprite.name = String(i + 1);
+      flashSprite.x = (i + 1) * this._spaceBetweenImages + i * 280;
+      flashSprite.y = 10;
+      flashSprite.addEventListener(FlashMouseEvent.CLICK, this.onRoomClick);
+      this._container.addChild(flashSprite);
+      this._roomImageContainers.push(flashSprite);
     }
     this._roomInfoContainer = new FlashSprite();
     this._container.addChild(this._roomInfoContainer);
@@ -88,16 +98,16 @@ var RoomPicker = class {
       true,
       this.onButtonSelect,
     );
-    let t = LoaderUI.createBalloon(640, 100, 0, false, 995918, "none");
-    let r = new FlashSprite();
+    let balloon = LoaderUI.createBalloon(640, 100, 0, false, 995918, "none");
+    let flashSprite = new FlashSprite();
     let a = this._roomImageContainers[this._roomImageContainers.length - 1] ?? new FlashSprite();
-    this._roomInfoContainer.addChild(t);
-    t.x = this._spaceBetweenImages;
-    LoaderUI.lineUpVertically(a, 20, t);
-    r.addChild(this._selectButton);
-    r.x = 725;
-    r.y = 360;
-    this._container.addChild(r);
+    this._roomInfoContainer.addChild(balloon);
+    balloon.x = this._spaceBetweenImages;
+    LoaderUI.lineUpVertically(a, 20, balloon);
+    flashSprite.addChild(this._selectButton);
+    flashSprite.x = 725;
+    flashSprite.y = 360;
+    this._container.addChild(flashSprite);
     if (this._roomDescription == null) {
       this._roomDescription = LoaderUI.createTextField(
         this._newUserFlow.getLocalization("receptionist.start.title", "Hiya!"),

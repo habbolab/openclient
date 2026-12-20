@@ -1,9 +1,9 @@
 var RewardTrackTaskRowView = class {
-  constructor(e, t, r, a, s) {
-    this._controller = t;
-    this._owner = r;
-    this._task = a;
-    this._theme = s;
+  constructor(e, controller, owner, task, theme) {
+    this._controller = controller;
+    this._owner = owner;
+    this._task = task;
+    this._theme = theme;
     this._window = e.clone();
     this._progressBar = new RewardTrackTaskProgressBarView(this.loadingBar);
     this._defaultBorderColor = this.taskBorder.color;
@@ -32,15 +32,15 @@ var RewardTrackTaskRowView = class {
     this.refresh(false);
   }
   refresh(e) {
-    let t = this._lastActiveLevelIndex;
+    let lastActiveLevelIndex = this._lastActiveLevelIndex;
     this._lastActiveLevelIndex = this._task.activeLevelIndex;
-    this._progressBar.refreshTask(this._task, e, t);
+    this._progressBar.refreshTask(this._task, e, lastActiveLevelIndex);
     this.progressText.text = this._task.progressCount + " / " + this._task.activeLevel.requiredCount;
     this.rewardText.text = String(this._task.activeLevel.pointsReward);
   }
-  setSelected(e) {
-    if (this._selected !== e) {
-      this._selected = e;
+  setSelected(selected) {
+    if (this._selected !== selected) {
+      this._selected = selected;
       this.refreshBorder();
     }
   }

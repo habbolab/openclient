@@ -1,8 +1,8 @@
 var FlashEvent = class FlashEvent {
-  constructor(e = "", t = false, r = false) {
-    this.type = e;
-    this.bubbles = t;
-    this.cancelable = r;
+  constructor(type = "", bubbles = false, cancelable = false) {
+    this.type = type;
+    this.bubbles = bubbles;
+    this.cancelable = cancelable;
   }
   static {
     __name(this, "Event");

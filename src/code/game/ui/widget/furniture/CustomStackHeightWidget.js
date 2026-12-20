@@ -18,8 +18,8 @@ var CustomStackHeightWidget = class CustomStackHeightWidget extends RoomWidgetBa
   _lastSliderSendTime = -CustomStackHeightWidget.SLIDER_LIVE_UPDATE_INTERVAL_MS;
   _lastKnownHeight = Number.NaN;
   _sliderSendTimer;
-  constructor(e, t, r = null, a = null) {
-    super(e, t, r, a);
+  constructor(roomWidgetHandler, windowManagerComponent, assetLibraryCollection = null, localizationManager = null) {
+    super(roomWidgetHandler, windowManagerComponent, assetLibraryCollection, localizationManager);
     this.handler.widget = this;
     this._sliderSendTimer = new Timer(CustomStackHeightWidget.SLIDER_LIVE_UPDATE_INTERVAL_MS, 1);
     this._sliderSendTimer.addEventListener?.(TimerEvent.TIMER_COMPLETE, this.onSliderSendTimer);
@@ -36,9 +36,9 @@ var CustomStackHeightWidget = class CustomStackHeightWidget extends RoomWidgetBa
   get mainWindow() {
     return this._window;
   }
-  open(e, t, r, a) {
-    this._furniId = e;
-    t = Math.min(t, CustomStackHeightWidget.MAX_HEIGHT);
+  open(furniId, lastKnownHeight, r, a) {
+    this._furniId = furniId;
+    lastKnownHeight = Math.min(lastKnownHeight, CustomStackHeightWidget.MAX_HEIGHT);
     this.resetInteractionState();
     if (this._window == null) {
       this.createWindow();
@@ -56,11 +56,11 @@ var CustomStackHeightWidget = class CustomStackHeightWidget extends RoomWidgetBa
     }
     this._window.height = r ? this._window.limits.maxHeight : this._window.limits.minHeight;
     let s = r ? "walk" : "stack";
-    this._lastKnownHeight = t;
+    this._lastKnownHeight = lastKnownHeight;
     this._window.caption = this.localizations?.getLocalization(`widget.custom.${s}.height.title`) ?? "";
     this._window.findChildByName("height_text").caption =
       this.localizations?.getLocalization(`widget.custom.${s}.height.text`) ?? "";
-    this.setInputHeightCaption(t.toString());
+    this.setInputHeightCaption(lastKnownHeight.toString());
     this.updateSlider();
     this._window.visible = true;
   }

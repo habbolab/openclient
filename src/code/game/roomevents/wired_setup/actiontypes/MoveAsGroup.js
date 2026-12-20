@@ -13,23 +13,26 @@ var MoveAsGroup = class MoveAsGroup extends DefaultActionType {
   get inputMode() {
     return DefaultActionType.INPUTS_TYPE_UI_BUILDER;
   }
-  buildInputs(e, t, r) {
-    let a = e.createUsageInfoSection("${wiredfurni.params.move_as_group.usage_info}");
-    this._offsetXInput = e.createNamedNumberInput(
+  buildInputs(presetManager, wiredStyle, wiredUIBuilder) {
+    let usageInfoSection = presetManager.createUsageInfoSection("${wiredfurni.params.move_as_group.usage_info}");
+    this._offsetXInput = presetManager.createNamedNumberInput(
       new NumberInputParam(0, MoveAsGroup.OFFSET_MIN, MoveAsGroup.OFFSET_MAX),
       "${wiredfurni.params.place_furni.offsets.x}",
     );
-    this._offsetYInput = e.createNamedNumberInput(
+    this._offsetYInput = presetManager.createNamedNumberInput(
       new NumberInputParam(0, MoveAsGroup.OFFSET_MIN, MoveAsGroup.OFFSET_MAX),
       "${wiredfurni.params.place_furni.offsets.y}",
     );
-    let s = e.createSimpleListView(true, [this._offsetXInput, this._offsetYInput]);
-    r.addElements(a, e.createSection("${wiredfurni.params.place_furni.offsets}", s));
+    let simpleListView = presetManager.createSimpleListView(true, [this._offsetXInput, this._offsetYInput]);
+    wiredUIBuilder.addElements(
+      usageInfoSection,
+      presetManager.createSection("${wiredfurni.params.place_furni.offsets}", simpleListView),
+    );
   }
-  onEditStart(e) {
-    this._userSourceSelected = e.getBoolean(0);
-    this._offsetXInput.value = e.getInt(1);
-    this._offsetYInput.value = e.getInt(2);
+  onEditStart(triggerable) {
+    this._userSourceSelected = triggerable.getBoolean(0);
+    this._offsetXInput.value = triggerable.getInt(1);
+    this._offsetYInput.value = triggerable.getInt(2);
   }
   readIntParamsFromForm() {
     return [this._userSourceSelected ? 1 : 0, this._offsetXInput.value, this._offsetYInput.value];

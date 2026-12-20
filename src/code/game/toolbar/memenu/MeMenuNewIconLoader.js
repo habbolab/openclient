@@ -7,8 +7,8 @@ var MeMenuNewIconLoader = class {
   _cachedFaceBitmap = null;
   _userObjectEvent;
   _figureUpdateEvent;
-  constructor(e) {
-    this._toolbar = e;
+  constructor(toolbar) {
+    this._toolbar = toolbar;
     this._userObjectEvent = new UserObjectEvent(this.onUserObject);
     this._figureUpdateEvent = new FigureUpdateEvent(this.onFigureUpdate);
     this.communicationManager.addHabboConnectionMessageEvent(this._userObjectEvent);
@@ -49,11 +49,11 @@ var MeMenuNewIconLoader = class {
     if (this.toolbar.avatarRenderManager_ != null) {
       let r = e ?? this.toolbar.sessionDataManager?.figure ?? "";
       if (r !== this._lastFigure) {
-        let a = this.toolbar.sessionDataManager?.gender ?? "";
-        let s = this.toolbar.avatarRenderManager_.createAvatarImage(r, AvatarScaleType.LARGE, a, this);
-        if (s != null && !s.isPlaceholder()) {
-          t = HabboFaceFocuser.focusUserFace(s, AvatarSetType.FULL, 3, 1);
-          s.dispose();
+        let gender = this.toolbar.sessionDataManager?.gender ?? "";
+        let avatarImage = this.toolbar.avatarRenderManager_.createAvatarImage(r, AvatarScaleType.LARGE, gender, this);
+        if (avatarImage != null && !avatarImage.isPlaceholder()) {
+          t = HabboFaceFocuser.focusUserFace(avatarImage, AvatarSetType.FULL, 3, 1);
+          avatarImage.dispose();
         }
         this._lastFigure = r;
         this._cachedFaceBitmap?.dispose();

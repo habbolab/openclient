@@ -19,8 +19,8 @@ var CinematicFx = class extends DefaultActionType {
     this._settings = e._r708c91cb1b02fe();
     r.addElements(this._settings);
   }
-  onEditStart(e) {
-    this._settings.load(e);
+  onEditStart(event) {
+    this._settings.load(event);
   }
   readIntParamsFromForm() {
     return this._settings.intParams;

@@ -4,17 +4,17 @@ var ObjectUpdateMessageParser = class {
   }
   _data = null;
   get data() {
-    let e = this._data;
-    if (e) {
-      e.setReadOnly();
+    let data = this._data;
+    if (data) {
+      data.setReadOnly();
     }
-    return e;
+    return data;
   }
   flush() {
     this._data = null;
     return true;
   }
-  parse(e) {
-    return e ? ((this._data = ObjectDataParser.parseObjectData(e)), true) : false;
+  parse(wrapper) {
+    return wrapper ? ((this._data = ObjectDataParser.parseObjectData(wrapper)), true) : false;
   }
 };

@@ -1,7 +1,7 @@
 var PlayListEditorItemListView = class {
-  constructor(e, t) {
-    this._widget = e;
-    this._widgetItemList = t;
+  constructor(widget, widgetItemList) {
+    this._widget = widget;
+    this._widgetItemList = widgetItemList;
   }
   static {
     __name(this, "PlayListEditorItemListView");
@@ -22,35 +22,35 @@ var PlayListEditorItemListView = class {
       this._items = [];
       this._widgetItemList.destroyListItems();
       for (let r of e) {
-        let a = new PlayListEditorItem(
+        let playListEditorItem = new PlayListEditorItem(
           this._widget,
           r.name,
           r.creator,
           this._widget.getDiskColorTransformFromSongData(r.songData),
         );
-        if (a.window != null) {
-          a.window.procedure = this.itemEventProc;
-          if (a.removeButton) {
-            a.removeButton.procedure = this.itemEventProc;
+        if (playListEditorItem.window != null) {
+          playListEditorItem.window.procedure = this.itemEventProc;
+          if (playListEditorItem.removeButton) {
+            playListEditorItem.removeButton.procedure = this.itemEventProc;
           }
-          this._widgetItemList.addListItem(a.window);
-          this._items.push(a);
+          this._widgetItemList.addListItem(playListEditorItem.window);
+          this._items.push(playListEditorItem);
         }
       }
       this.setItemIndexPlaying(t);
     }
   }
-  setItemIndexPlaying(e) {
-    if (e < 0) {
+  setItemIndexPlaying(playingItemIndex) {
+    if (playingItemIndex < 0) {
       for (let t of this._items) t.setIconState(PlayListEditorItem.ICON_STATE_NORMAL);
       return;
     }
-    if (!(e >= this._items.length)) {
+    if (!(playingItemIndex >= this._items.length)) {
       if (this._playingItemIndex >= 0 && this._playingItemIndex < this._items.length) {
         this._items[this._playingItemIndex]?.setIconState(PlayListEditorItem.ICON_STATE_NORMAL);
       }
-      this._items[e]?.setIconState(PlayListEditorItem.ICON_STATE_PLAYING);
-      this._playingItemIndex = e;
+      this._items[playingItemIndex]?.setIconState(PlayListEditorItem.ICON_STATE_PLAYING);
+      this._playingItemIndex = playingItemIndex;
     }
   }
   deselectAny() {
@@ -73,10 +73,10 @@ var PlayListEditorItemListView = class {
       return;
     }
     this._selectedItem?.deselect();
-    let a = this._widgetItemList?.getListItemIndex(e.window) ?? -1;
-    if (a !== -1) {
-      this._selectedItemIndex = a;
-      this._selectedItem = this._items[a] ?? null;
+    let listItemIndex = this._widgetItemList?.getListItemIndex(e.window) ?? -1;
+    if (listItemIndex !== -1) {
+      this._selectedItemIndex = listItemIndex;
+      this._selectedItem = this._items[listItemIndex] ?? null;
       this._selectedItem?.select();
       this._widget.mainWindowHandler?.musicInventoryView?.deselectAny();
     }

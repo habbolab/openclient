@@ -6,11 +6,11 @@ var JsonMaskDrawingData = class {
   _location;
   _flipH;
   _flipV;
-  constructor(e, t, r, a) {
-    this._name = e;
-    this._location = t;
-    this._flipH = r;
-    this._flipV = a;
+  constructor(name, location, flipH, flipV) {
+    this._name = name;
+    this._location = location;
+    this._flipH = flipH;
+    this._flipV = flipV;
   }
   get name() {
     return this._name;

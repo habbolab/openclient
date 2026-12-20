@@ -1,7 +1,7 @@
 var RewardClaimsTab = class {
-  constructor(e, t) {
-    this._collectiblesView = e;
-    this._collectiblesController = t;
+  constructor(collectiblesView, collectiblesController) {
+    this._collectiblesView = collectiblesView;
+    this._collectiblesController = collectiblesController;
     this._previewWidgetWindow = this._collectiblesView.window.findChildByName("rewardsContainer");
     this._loadingIcon = this._previewWidgetWindow?.findChildByName("loading_icon");
     this._rewardItemList = this._previewWidgetWindow?.findChildByName("itemlist");
@@ -33,13 +33,13 @@ var RewardClaimsTab = class {
   get disposed() {
     return this._disposed;
   }
-  onWalletsAddressesUpdated(e) {
-    if (e == null || e.length === 0) {
+  onWalletsAddressesUpdated(event) {
+    if (event == null || event.length === 0) {
       this.setReady(true);
       this.updateClaimButtonState();
       return;
     }
-    this.requestClaimsForWallets(e);
+    this.requestClaimsForWallets(event);
   }
   update(e) {
     if (this.isReady || this._loadingIcon == null) return;
@@ -147,28 +147,33 @@ var RewardClaimsTab = class {
       this.setReady(true);
     }
   }, "onNftClaimResultMessage");
-  createRewardItem(e) {
-    if (e == null || this._rewardTemplate == null || this._rewardItemList == null) return;
+  createRewardItem(nftClaim) {
+    if (nftClaim == null || this._rewardTemplate == null || this._rewardItemList == null) return;
     let t = this._rewardTemplate.clone();
     if (t == null) return;
-    let r = new RewardCollectibleItemRenderer(this._collectiblesController, e, t, this);
-    this._listItems.push(r);
+    let rewardCollectibleItemRenderer = new RewardCollectibleItemRenderer(
+      this._collectiblesController,
+      nftClaim,
+      t,
+      this,
+    );
+    this._listItems.push(rewardCollectibleItemRenderer);
     this._rewardItemList.addListItem(t);
-    r.updateVisuals();
-    r.updateExpiresText(this.formatDate(e.validTo));
+    rewardCollectibleItemRenderer.updateVisuals();
+    rewardCollectibleItemRenderer.updateExpiresText(this.formatDate(nftClaim.validTo));
   }
-  setReady(e) {
+  setReady(isReady) {
     let t = (this._rewardItemList?.numListItems ?? 0) > 0;
     if (this.loadedContainer != null) {
-      this.loadedContainer.visible = e && t;
+      this.loadedContainer.visible = isReady && t;
     }
     if (this.noContentContainer != null) {
-      this.noContentContainer.visible = e && !t;
+      this.noContentContainer.visible = isReady && !t;
     }
     if (this.loadingContainer != null) {
-      this.loadingContainer.visible = !e;
+      this.loadingContainer.visible = !isReady;
     }
-    this._isReady = e;
+    this._isReady = isReady;
   }
   get isReady() {
     return this._isReady;
@@ -188,10 +193,10 @@ var RewardClaimsTab = class {
     this._rewardItemList?.destroyListItems();
   }
   formatDate(e) {
-    let t = new Date(e);
-    let r = String(t.getDate()).padStart(2, "0");
-    let a = String(t.getMonth() + 1).padStart(2, "0");
-    let s = String(t.getFullYear());
+    let date = new Date(e);
+    let r = String(date.getDate()).padStart(2, "0");
+    let a = String(date.getMonth() + 1).padStart(2, "0");
+    let s = String(date.getFullYear());
     return `${r}/${a}/${s}`;
   }
   localization(e) {

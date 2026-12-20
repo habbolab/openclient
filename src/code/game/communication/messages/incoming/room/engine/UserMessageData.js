@@ -41,8 +41,8 @@ var UserMessageData = class UserMessageData {
   _botSkills = null;
   _isModerator = false;
   _readOnly = false;
-  constructor(e) {
-    this._roomIndex = e;
+  constructor(roomIndex) {
+    this._roomIndex = roomIndex;
   }
   setReadOnly() {
     this._readOnly = true;
@@ -77,223 +77,223 @@ var UserMessageData = class UserMessageData {
   get dir() {
     return this._dir;
   }
-  set dir(e) {
+  set dir(dir) {
     if (!this._readOnly) {
-      this._dir = e;
+      this._dir = dir;
     }
   }
   get name() {
     return this._name;
   }
-  set name(e) {
+  set name(name) {
     if (!this._readOnly) {
-      this._name = e;
+      this._name = name;
     }
   }
   get userType() {
     return this._userType;
   }
-  set userType(e) {
+  set userType(userType) {
     if (!this._readOnly) {
-      this._userType = e;
+      this._userType = userType;
     }
   }
   get sex() {
     return this._sex;
   }
-  set sex(e) {
+  set sex(sex) {
     if (!this._readOnly) {
-      this._sex = e;
+      this._sex = sex;
     }
   }
   get figure() {
     return this._figure;
   }
-  set figure(e) {
+  set figure(figure) {
     if (!this._readOnly) {
-      this._figure = e;
+      this._figure = figure;
     }
   }
   get custom() {
     return this._custom;
   }
-  set custom(e) {
+  set custom(custom) {
     if (!this._readOnly) {
-      this._custom = e;
+      this._custom = custom;
     }
   }
   get achievementScore() {
     return this._achievementScore;
   }
-  set achievementScore(e) {
+  set achievementScore(achievementScore) {
     if (!this._readOnly) {
-      this._achievementScore = e;
+      this._achievementScore = achievementScore;
     }
   }
   get collectibles() {
     return this._wornCollectibles;
   }
-  set collectibles(e) {
+  set collectibles(wornCollectibles) {
     if (!this._readOnly) {
-      this._wornCollectibles = e;
+      this._wornCollectibles = wornCollectibles;
     }
   }
   get badgesRank() {
     return this._badgesRank;
   }
-  set badgesRank(e) {
+  set badgesRank(badgesRank) {
     if (!this._readOnly) {
-      this._badgesRank = e;
+      this._badgesRank = badgesRank;
     }
   }
   get webID() {
     return this._webID;
   }
-  set webID(e) {
+  set webID(webID) {
     if (!this._readOnly) {
-      this._webID = e;
+      this._webID = webID;
     }
   }
   get _r4bf070f206f77c() {
     return this._rcbbe95b3676e8a;
   }
-  set _r4bf070f206f77c(e) {
+  set _r4bf070f206f77c(rcbbe95b3676e8a) {
     if (!this._readOnly) {
-      this._rcbbe95b3676e8a = e;
+      this._rcbbe95b3676e8a = rcbbe95b3676e8a;
     }
   }
   get groupID() {
     return this._groupID;
   }
-  set groupID(e) {
+  set groupID(groupID) {
     if (!this._readOnly) {
-      this._groupID = e;
+      this._groupID = groupID;
     }
   }
   get groupStatus() {
     return this._groupStatus;
   }
-  set groupStatus(e) {
+  set groupStatus(groupStatus) {
     if (!this._readOnly) {
-      this._groupStatus = e;
+      this._groupStatus = groupStatus;
     }
   }
   get groupName() {
     return this._groupName;
   }
-  set groupName(e) {
+  set groupName(groupName) {
     if (!this._readOnly) {
-      this._groupName = e;
+      this._groupName = groupName;
     }
   }
   get subType() {
     return this._subType;
   }
-  set subType(e) {
+  set subType(subType) {
     if (!this._readOnly) {
-      this._subType = e;
+      this._subType = subType;
     }
   }
   get ownerId() {
     return this._ownerId;
   }
-  set ownerId(e) {
+  set ownerId(ownerId) {
     if (!this._readOnly) {
-      this._ownerId = e;
+      this._ownerId = ownerId;
     }
   }
   get ownerName() {
     return this._ownerName;
   }
-  set ownerName(e) {
+  set ownerName(ownerName) {
     if (!this._readOnly) {
-      this._ownerName = e;
+      this._ownerName = ownerName;
     }
   }
   get rarityLevel() {
     return this._rarityLevel;
   }
-  set rarityLevel(e) {
+  set rarityLevel(rarityLevel) {
     if (!this._readOnly) {
-      this._rarityLevel = e;
+      this._rarityLevel = rarityLevel;
     }
   }
   get hasSaddle() {
     return this._hasSaddle;
   }
-  set hasSaddle(e) {
+  set hasSaddle(hasSaddle) {
     if (!this._readOnly) {
-      this._hasSaddle = e;
+      this._hasSaddle = hasSaddle;
     }
   }
   get isRiding() {
     return this._isRiding;
   }
-  set isRiding(e) {
+  set isRiding(isRiding) {
     if (!this._readOnly) {
-      this._isRiding = e;
+      this._isRiding = isRiding;
     }
   }
   get canBreed() {
     return this._canBreed;
   }
-  set canBreed(e) {
+  set canBreed(canBreed) {
     if (!this._readOnly) {
-      this._canBreed = e;
+      this._canBreed = canBreed;
     }
   }
   get canHarvest() {
     return this._canHarvest;
   }
-  set canHarvest(e) {
+  set canHarvest(canHarvest) {
     if (!this._readOnly) {
-      this._canHarvest = e;
+      this._canHarvest = canHarvest;
     }
   }
   get canRevive() {
     return this._canRevive;
   }
-  set canRevive(e) {
+  set canRevive(canRevive) {
     if (!this._readOnly) {
-      this._canRevive = e;
+      this._canRevive = canRevive;
     }
   }
   get hasBreedingPermission() {
     return this._hasBreedingPermission;
   }
-  set hasBreedingPermission(e) {
+  set hasBreedingPermission(hasBreedingPermission) {
     if (!this._readOnly) {
-      this._hasBreedingPermission = e;
+      this._hasBreedingPermission = hasBreedingPermission;
     }
   }
   get petLevel() {
     return this._petLevel;
   }
-  set petLevel(e) {
+  set petLevel(petLevel) {
     if (!this._readOnly) {
-      this._petLevel = e;
+      this._petLevel = petLevel;
     }
   }
   get petPosture() {
     return this._petPosture;
   }
-  set petPosture(e) {
+  set petPosture(petPosture) {
     if (!this._readOnly) {
-      this._petPosture = e;
+      this._petPosture = petPosture;
     }
   }
   get botSkills() {
     return this._botSkills;
   }
-  set botSkills(e) {
-    this._botSkills = e;
+  set botSkills(botSkills) {
+    this._botSkills = botSkills;
   }
   get isModerator() {
     return this._isModerator;
   }
-  set isModerator(e) {
+  set isModerator(isModerator) {
     if (!this._readOnly) {
-      this._isModerator = e;
+      this._isModerator = isModerator;
     }
   }
 };

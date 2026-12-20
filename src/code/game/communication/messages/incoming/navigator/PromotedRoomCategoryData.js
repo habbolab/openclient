@@ -9,12 +9,12 @@ var PromotedRoomCategoryData = class {
   _open = false;
   _figurePending = false;
   _disposed = false;
-  constructor(e) {
-    this._code = e.readString();
-    this._leaderFigure = e.readString();
-    let t = e.readInteger();
-    this._bestRoom = new GuestRoomData(e);
-    for (let r = 1; r < t; r++) this._rooms.push(new GuestRoomData(e));
+  constructor(wrapper) {
+    this._code = wrapper.readString();
+    this._leaderFigure = wrapper.readString();
+    let count = wrapper.readInteger();
+    this._bestRoom = new GuestRoomData(wrapper);
+    for (let i = 1; i < count; i++) this._rooms.push(new GuestRoomData(wrapper));
   }
   get disposed() {
     return this._disposed;
@@ -31,8 +31,8 @@ var PromotedRoomCategoryData = class {
   get open() {
     return this._open;
   }
-  set open(e) {
-    this._open = e;
+  set open(open) {
+    this._open = open;
   }
   toggleOpen() {
     this._open = !this._open;
@@ -43,8 +43,8 @@ var PromotedRoomCategoryData = class {
   get figurePending() {
     return this._figurePending;
   }
-  set figurePending(e) {
-    this._figurePending = e;
+  set figurePending(figurePending) {
+    this._figurePending = figurePending;
   }
   dispose() {
     if (!this._disposed) {

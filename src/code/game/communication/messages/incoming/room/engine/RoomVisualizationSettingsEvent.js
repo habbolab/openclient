@@ -2,8 +2,8 @@ var RoomVisualizationSettingsEvent = class extends CoreMessageEvent {
   static {
     __name(this, "RoomVisualizationSettingsEvent");
   }
-  constructor(e) {
-    super(e, RoomVisualizationSettingsParser);
+  constructor(callback) {
+    super(callback, RoomVisualizationSettingsParser);
   }
   getParser() {
     return this._parser;

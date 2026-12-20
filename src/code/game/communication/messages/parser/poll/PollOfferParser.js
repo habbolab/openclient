@@ -24,11 +24,11 @@ var PollOfferParser = class {
     this._summary = "";
     return true;
   }
-  parse(e) {
-    this._id = e.readInteger();
-    this._type = e.readString();
-    this._headline = e.readString();
-    this._summary = e.readString();
+  parse(wrapper) {
+    this._id = wrapper.readInteger();
+    this._type = wrapper.readString();
+    this._headline = wrapper.readString();
+    this._summary = wrapper.readString();
     return true;
   }
 };

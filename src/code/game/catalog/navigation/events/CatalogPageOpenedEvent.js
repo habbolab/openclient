@@ -1,8 +1,8 @@
 var CatalogPageOpenedEvent = class CatalogPageOpenedEvent extends FlashEvent {
-  constructor(t, r, a = false, s = false) {
+  constructor(pageId, pageLocalization, a = false, s = false) {
     super(CatalogPageOpenedEvent.CATALOG_PAGE_OPENED, a, s);
-    this._pageId = t;
-    this._pageLocalization = r;
+    this._pageId = pageId;
+    this._pageLocalization = pageLocalization;
   }
   static {
     __name(this, "CatalogPageOpenedEvent");

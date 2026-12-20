@@ -20,10 +20,10 @@ var RoomMessageNotificationMessageParser = class {
     this._messageCount = 0;
     return true;
   }
-  parse(e) {
-    this._roomId = e.readInteger();
-    this._roomName = e.readString();
-    this._messageCount = e.readInteger();
+  parse(wrapper) {
+    this._roomId = wrapper.readInteger();
+    this._roomName = wrapper.readString();
+    this._messageCount = wrapper.readInteger();
     return true;
   }
 };

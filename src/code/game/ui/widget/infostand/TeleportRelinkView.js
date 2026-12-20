@@ -1,10 +1,10 @@
 var TeleportRelinkView = class TeleportRelinkView {
-  constructor(e, t, r, a, s) {
-    this._host = e;
-    this._container = t;
-    this._connection = r;
-    this._roomId = a;
-    this._claimedSourceId = s;
+  constructor(host, container, connection, roomId, claimedSourceId) {
+    this._host = host;
+    this._container = container;
+    this._connection = connection;
+    this._roomId = roomId;
+    this._claimedSourceId = claimedSourceId;
   }
   static {
     __name(this, "TeleportRelinkView");
@@ -21,30 +21,33 @@ var TeleportRelinkView = class TeleportRelinkView {
   });
   static getRelinkableName(e, t) {
     if (t == null || !e.isOwnerOfFurniture(t)) return null;
-    let r = t.getModel()?.getNumber(RoomObjectVariableEnum.FURNITURE_TYPE_ID);
-    let a = r == null ? null : e.sessionDataManager?.getFloorItemData(r);
+    let number = t.getModel()?.getNumber(RoomObjectVariableEnum.FURNITURE_TYPE_ID);
+    let a = number == null ? null : e.sessionDataManager?.getFloorItemData(number);
     return a?.canRelink === true ? a.localizedName || a.className : null;
   }
   get isOpen() {
     return this._window != null;
   }
   open() {
-    let e = this._container.roomEngine;
-    let t = this._host.assets?.getAssetByName("teleport_relink_xml")?.content;
-    if (e == null || !(t instanceof xmlFactory)) return false;
-    let r = RoomObjectCategoryEnum.OBJECT_CATEGORY_FURNITURE;
-    let a = e.getRoomObjectCount(this._roomId, r);
-    for (let o = 0; o < a; o++) {
-      let d = e.getRoomObjectWithIndex(this._roomId, o, r);
-      if (d == null || d.getId() === this._claimedSourceId) continue;
-      let c = TeleportRelinkView.getRelinkableName(this._container, d);
-      if (c != null) {
-        let f = d.getLocation();
-        let l = f != null ? ` (${f.x}, ${f.y})` : "";
-        this._targets.push({ id: d.getId(), label: `${c}${l} #${d.getId()}` });
+    let roomEngine = this._container.roomEngine;
+    let content = this._host.assets?.getAssetByName("teleport_relink_xml")?.content;
+    if (roomEngine == null || !(content instanceof xmlFactory)) return false;
+    let OBJECT_CATEGORY_FURNITURE = RoomObjectCategoryEnum.OBJECT_CATEGORY_FURNITURE;
+    let roomObjectCount = roomEngine.getRoomObjectCount(this._roomId, OBJECT_CATEGORY_FURNITURE);
+    for (let i = 0; i < roomObjectCount; i++) {
+      let roomObjectWithIndex = roomEngine.getRoomObjectWithIndex(this._roomId, i, OBJECT_CATEGORY_FURNITURE);
+      if (roomObjectWithIndex == null || roomObjectWithIndex.getId() === this._claimedSourceId) continue;
+      let relinkableName = TeleportRelinkView.getRelinkableName(this._container, roomObjectWithIndex);
+      if (relinkableName != null) {
+        let location = roomObjectWithIndex.getLocation();
+        let l = location != null ? ` (${location.x}, ${location.y})` : "";
+        this._targets.push({
+          id: roomObjectWithIndex.getId(),
+          label: `${relinkableName}${l} #${roomObjectWithIndex.getId()}`,
+        });
       }
     }
-    this._window = this._host.windowManager?.buildFromXML(t, 1);
+    this._window = this._host.windowManager?.buildFromXML(content, 1);
     this._selector = this._window?.findChildByName("teleport_relink_target");
     this._confirm = this._window?.findChildByName("teleport_relink_confirm") ?? null;
     if (this._window == null || this._selector == null || this._confirm == null) {
@@ -53,9 +56,9 @@ var TeleportRelinkView = class TeleportRelinkView {
     }
     this._window.caption = this.text("teleport.relink", "Relink teleport");
     this._window.center();
-    let s = this._window.findChildByName("teleport_relink_label");
-    if (s != null) {
-      s.caption =
+    let childByName = this._window.findChildByName("teleport_relink_label");
+    if (childByName != null) {
+      childByName.caption =
         this._targets.length > 0
           ? this.text("teleport.relink.select", "Choose another teleport in this room.")
           : this.text("teleport.relink.none", "No other eligible teleports in this room.");
@@ -72,7 +75,7 @@ var TeleportRelinkView = class TeleportRelinkView {
     this._confirm.disable();
     this._window.procedure = this.onWindowEvent;
     this._connection.addMessageEvent(this._result);
-    e.events.addEventListener?.(RoomEngineObjectEvent.SELECTED, this.onObjectSelected);
+    roomEngine.events.addEventListener?.(RoomEngineObjectEvent.SELECTED, this.onObjectSelected);
     return true;
   }
   dispose() {
@@ -97,9 +100,9 @@ var TeleportRelinkView = class TeleportRelinkView {
       e.category !== RoomObjectCategoryEnum.OBJECT_CATEGORY_FURNITURE
     )
       return;
-    let t = this._targets.findIndex((r) => r.id === e.objectId);
-    if (t >= 0) {
-      this._selector.selection = t + 1;
+    let index = this._targets.findIndex((r) => r.id === e.objectId);
+    if (index >= 0) {
+      this._selector.selection = index + 1;
       this._confirm?.enable();
     }
   }, "onObjectSelected");
@@ -129,13 +132,13 @@ var TeleportRelinkView = class TeleportRelinkView {
   submit() {
     let e = this._targets[(this._selector?.selection ?? 0) - 1];
     if (e == null || this._container.roomSession?.roomId !== this._roomId) return;
-    let t = this._container.roomEngine;
-    let r = RoomObjectCategoryEnum.OBJECT_CATEGORY_FURNITURE;
-    let a = t?.getRoomObject(this._roomId, this._claimedSourceId, r) ?? null;
-    let s = t?.getRoomObject(this._roomId, e.id, r) ?? null;
+    let roomEngine = this._container.roomEngine;
+    let OBJECT_CATEGORY_FURNITURE = RoomObjectCategoryEnum.OBJECT_CATEGORY_FURNITURE;
+    let roomObject = roomEngine?.getRoomObject(this._roomId, this._claimedSourceId, OBJECT_CATEGORY_FURNITURE) ?? null;
+    let roomObject2 = roomEngine?.getRoomObject(this._roomId, e.id, OBJECT_CATEGORY_FURNITURE) ?? null;
     if (
-      TeleportRelinkView.getRelinkableName(this._container, a) == null ||
-      TeleportRelinkView.getRelinkableName(this._container, s) == null
+      TeleportRelinkView.getRelinkableName(this._container, roomObject) == null ||
+      TeleportRelinkView.getRelinkableName(this._container, roomObject2) == null
     ) {
       this.dispose();
       this.showResult(false);
@@ -147,11 +150,11 @@ var TeleportRelinkView = class TeleportRelinkView {
       this._selector?.disable();
     }
   }
-  onResult(e) {
+  onResult(event) {
     if (this._purchasePending) {
-      let { success: t } = e.getParser();
+      let { success: parser } = event.getParser();
       this.dispose();
-      this.showResult(t);
+      this.showResult(parser);
     }
   }
   showResult(e) {

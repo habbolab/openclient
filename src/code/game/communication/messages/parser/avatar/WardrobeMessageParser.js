@@ -9,10 +9,10 @@ var WardrobeMessageParser = class {
     this.outfits = [];
     return true;
   }
-  parse(e) {
-    this.state = e.readInteger();
-    let t = e.readInteger();
-    for (let r = 0; r < t; r++) this.outfits.push(new OutfitData(e));
+  parse(wrapper) {
+    this.state = wrapper.readInteger();
+    let count = wrapper.readInteger();
+    for (let i = 0; i < count; i++) this.outfits.push(new OutfitData(wrapper));
     return true;
   }
 };

@@ -3,23 +3,23 @@ if (!String.prototype.codePointAt) {
     var i = (function () {
       try {
         var t = {};
-        var r = Object.defineProperty;
-        var a = r(t, t, t) && r;
+        var defineProperty = Object.defineProperty;
+        var a = defineProperty(t, t, t) && defineProperty;
       } catch {}
       return a;
     })();
     var e = __name(function (t) {
       if (this == null) throw TypeError();
       var r = String(this);
-      var a = r.length;
+      var length = r.length;
       var s = t ? Number(t) : 0;
       if (s != s) {
         s = 0;
       }
-      if (!(s < 0 || s >= a)) {
+      if (!(s < 0 || s >= length)) {
         var o = r.charCodeAt(s);
         var d;
-        return o >= 55296 && o <= 56319 && a > s + 1 && ((d = r.charCodeAt(s + 1)), d >= 56320 && d <= 57343)
+        return o >= 55296 && o <= 56319 && length > s + 1 && ((d = r.charCodeAt(s + 1)), d >= 56320 && d <= 57343)
           ? (o - 55296) * 1024 + d - 56320 + 65536
           : o;
       }
@@ -38,12 +38,12 @@ function Tree() {
   this.trans = new Uint16Array(288);
 }
 __name(Tree, "Tree");
-function Data(i, e) {
-  this.source = i;
+function Data(source, dest) {
+  this.source = source;
   this.sourceIndex = 0;
   this.tag = 0;
   this.bitcount = 0;
-  this.dest = e;
+  this.dest = dest;
   this.destLen = 0;
   this.ltree = new Tree();
   this.dtree = new Tree();

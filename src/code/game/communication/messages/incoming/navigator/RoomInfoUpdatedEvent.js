@@ -2,8 +2,8 @@ var RoomInfoUpdatedEvent = class extends CoreMessageEvent {
   static {
     __name(this, "RoomInfoUpdatedEvent");
   }
-  constructor(e) {
-    super(e, RoomInfoUpdatedMessageParser);
+  constructor(callback) {
+    super(callback, RoomInfoUpdatedMessageParser);
   }
   getParser() {
     return this._parser;

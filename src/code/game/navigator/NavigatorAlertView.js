@@ -1,8 +1,8 @@
 var NavigatorAlertView = class NavigatorAlertView {
-  constructor(e, t, r = null) {
-    this._navigator = e;
-    this._xmlFileName = t;
-    this._title = r;
+  constructor(navigator, xmlFileName, title = null) {
+    this._navigator = navigator;
+    this._xmlFileName = xmlFileName;
+    this._title = title;
   }
   static {
     __name(this, "AlertView");
@@ -18,9 +18,9 @@ var NavigatorAlertView = class NavigatorAlertView {
   }
   show() {
     (NavigatorAlertView._openAlertViews.get(this._xmlFileName) ?? null)?.dispose();
-    let t = this.getAlertWindow();
-    if (t == null) return;
-    this._alertFrame = t;
+    let alertWindow = this.getAlertWindow();
+    if (alertWindow == null) return;
+    this._alertFrame = alertWindow;
     if (this._title != null) {
       this._alertFrame.caption = this._title;
     }
@@ -51,9 +51,9 @@ var NavigatorAlertView = class NavigatorAlertView {
     this.dispose();
   }, "onClose");
   getAlertWindow() {
-    let e = this._navigator?.getXmlWindow(this._xmlFileName, 2);
-    e?.findChildByTag("close")?.addEventListener(WindowMouseEvent.CLICK, this.onClose);
-    return e;
+    let xmlWindow = this._navigator?.getXmlWindow(this._xmlFileName, 2);
+    xmlWindow?.findChildByTag("close")?.addEventListener(WindowMouseEvent.CLICK, this.onClose);
+    return xmlWindow;
   }
   static findAlertView(e) {
     for (let t of NavigatorAlertView._openAlertViews.values()) if (t?._alertFrame === e) return t;

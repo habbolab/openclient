@@ -1,8 +1,8 @@
 var DummyFriend = class {
-  constructor(e, t, r) {
-    this._userId = e;
-    this._userName = t;
-    this._figure = r;
+  constructor(userId, userName, figure) {
+    this._userId = userId;
+    this._userName = userName;
+    this._figure = figure;
   }
   static {
     __name(this, "DummyFriend");

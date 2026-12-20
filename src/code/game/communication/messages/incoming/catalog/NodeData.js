@@ -9,17 +9,17 @@ var NodeData = class NodeData {
   localization;
   children;
   offerIds;
-  constructor(e) {
-    this.visible = e.readBoolean();
-    this.icon = e.readInteger();
-    this.pageId = e.readInteger();
-    this.pageName = e.readString();
-    this.localization = e.readString();
+  constructor(wrapper) {
+    this.visible = wrapper.readBoolean();
+    this.icon = wrapper.readInteger();
+    this.pageId = wrapper.readInteger();
+    this.pageName = wrapper.readString();
+    this.localization = wrapper.readString();
     this.offerIds = [];
-    let t = e.readInteger();
-    for (let a = 0; a < t; a++) this.offerIds.push(e.readInteger());
+    let count = wrapper.readInteger();
+    for (let i = 0; i < count; i++) this.offerIds.push(wrapper.readInteger());
     this.children = [];
-    let r = e.readInteger();
-    for (let a = 0; a < r; a++) this.children.push(new NodeData(e));
+    let count2 = wrapper.readInteger();
+    for (let i = 0; i < count2; i++) this.children.push(new NodeData(wrapper));
   }
 };

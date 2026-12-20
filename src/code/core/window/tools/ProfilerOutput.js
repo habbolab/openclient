@@ -1,8 +1,8 @@
 var ProfilerOutput = class ProfilerOutput {
-  constructor(e, t, r) {
-    this._windowManager = t;
-    this._windowRenderer = r;
-    this._core = e;
+  constructor(core, windowManager, windowRenderer) {
+    this._windowManager = windowManager;
+    this._windowRenderer = windowRenderer;
+    this._core = core;
   }
   static {
     __name(this, "ProfilerOutput");
@@ -40,8 +40,8 @@ var ProfilerOutput = class ProfilerOutput {
       if (e) {
         this._window.activate();
         this._core.setProfilerMode(true);
-        this._core.queueInterface(new IIDProfilerForProfilerOutput(), (t, r) => {
-          this.profiler = r;
+        this._core.queueInterface(new IIDProfilerForProfilerOutput(), (t, profiler) => {
+          this.profiler = profiler;
         });
         return;
       }
@@ -50,13 +50,13 @@ var ProfilerOutput = class ProfilerOutput {
       this._window = null;
     }
   }
-  set profiler(e) {
+  set profiler(profilerComponent) {
     if (this._profilerComponent) {
       this._profilerComponent.removeStopEventListener(this.refresh);
       this._profilerComponent = null;
     }
-    if (e) {
-      this._profilerComponent = e;
+    if (profilerComponent) {
+      this._profilerComponent = profilerComponent;
       this._profilerComponent.addStopEventListener(this.refresh);
     }
   }
@@ -87,14 +87,14 @@ var ProfilerOutput = class ProfilerOutput {
       }
     }
     if (t.name === "footer_enable_toggle" && this._window) {
-      let r = this._window.findChildByName("footer");
+      let childByName = this._window.findChildByName("footer");
       if (e.type === WindowEvent.WINDOW_EVENT_SELECTED) {
         this._memoryTracking = true;
-        r.textColor = 4278190080;
+        childByName.textColor = 4278190080;
       } else {
         if (e.type === WindowEvent.WINDOW_EVENT_UNSELECTED) {
           this._memoryTracking = false;
-          r.textColor = 4284900966;
+          childByName.textColor = 4284900966;
         }
       }
     }
@@ -102,87 +102,88 @@ var ProfilerOutput = class ProfilerOutput {
   refresh = __name((e) => {
     if (!this._window || !this._profilerComponent) return;
     this._windowToTaskMap.reset();
-    let t = this._profilerComponent.getProfilerAgentsInArray();
-    let r = this._window.findChildByName("list");
+    let profilerAgentsInArray = this._profilerComponent.getProfilerAgentsInArray();
+    let childByName = this._window.findChildByName("list");
     let a = 0;
-    for (; t.length > 0;) a = this.recursiveRedraw(t.pop(), r, a, 0);
+    for (; profilerAgentsInArray.length > 0;) a = this.recursiveRedraw(profilerAgentsInArray.pop(), childByName, a, 0);
     if (this._memoryTracking) {
       this._window.findChildByName("footer").caption =
         `Assets - Libraries: ${this._profilerComponent.numAssetLibraryInstances} Bitmaps: ${this._profilerComponent.numBitmapAssetInstances} / ${this._profilerComponent.numAllocatedBitmapDataBytes} bytes 
 Tracked bitmap data: ${this._profilerComponent.numTrackedBitmapDataInstances} / ${this._profilerComponent.numTrackedBitmapDataBytes} bytes`;
     }
   }, "refresh");
-  recursiveRedraw(e, t, r, a) {
+  recursiveRedraw(profilerAgentTask, itemListWindow, r, a) {
     let s;
-    if (r >= t.numListItems) {
-      s = this.createListItem(t);
+    if (r >= itemListWindow.numListItems) {
+      s = this.createListItem(itemListWindow);
     } else {
-      s = t.getListItemAt(r);
+      s = itemListWindow.getListItemAt(r);
     }
-    let o = e.name;
+    let o = profilerAgentTask.name;
     if (a > 0) {
       o = ProfilerOutput.padAlign(o, a + o.length, "-", true);
     }
-    let d = s.findChildByName("text");
-    d.caption = `${ProfilerOutput.padAlign(o, 28)}|${ProfilerOutput.padAlign(String(e.rounds), 8, " ", true)}|${ProfilerOutput.padAlign(String(e.latest), 8, " ", true)}|${ProfilerOutput.padAlign(String(e.total), 8, " ", true)}|\r`;
-    s.findChildByName("caption").caption = e.caption;
-    s.findChildByName("check").setStateFlag(WindowState.WINDOW_STATE_SELECTED, !e.paused);
-    this._windowToTaskMap.add(s, e);
-    if (!e.paused) {
-      this.refreshBitmapImage(s.findChildByName("canvas"), e);
+    let childByName = s.findChildByName("text");
+    childByName.caption = `${ProfilerOutput.padAlign(o, 28)}|${ProfilerOutput.padAlign(String(profilerAgentTask.rounds), 8, " ", true)}|${ProfilerOutput.padAlign(String(profilerAgentTask.latest), 8, " ", true)}|${ProfilerOutput.padAlign(String(profilerAgentTask.total), 8, " ", true)}|\r`;
+    s.findChildByName("caption").caption = profilerAgentTask.caption;
+    s.findChildByName("check").setStateFlag(WindowState.WINDOW_STATE_SELECTED, !profilerAgentTask.paused);
+    this._windowToTaskMap.add(s, profilerAgentTask);
+    if (!profilerAgentTask.paused) {
+      this.refreshBitmapImage(s.findChildByName("canvas"), profilerAgentTask);
     }
     r++;
-    for (let c = 0; c < e.numSubTasks; c++) r = this.recursiveRedraw(e.getSubTaskAt(c), t, r, a + 1);
+    for (let i = 0; i < profilerAgentTask.numSubTasks; i++)
+      r = this.recursiveRedraw(profilerAgentTask.getSubTaskAt(i), itemListWindow, r, a + 1);
     return r;
   }
-  refreshBitmapImage(e, t) {
-    let r = e.bitmap;
+  refreshBitmapImage(bitmapWrapperController, profilerAgentTask) {
+    let r = bitmapWrapperController.bitmap;
     if (r == null) {
-      r = new BitmapData(e.width, e.height, false, 4294967295);
-      e.bitmap = r;
+      r = new BitmapData(bitmapWrapperController.width, bitmapWrapperController.height, false, 4294967295);
+      bitmapWrapperController.bitmap = r;
     }
-    let a = r.rect;
-    let s = t.latest;
-    let o = s > r.height ? r.height : s;
-    a.x += 1;
-    a.width -= 1;
-    r.copyPixels(r, a, ProfilerOutput.ZERO_POINT);
-    a.x += a.width - 2;
-    a.y += a.height - o;
-    a.width = 1;
-    a.height = o;
-    r.fillRect(a, s > r.height ? 4294901760 : 4278190335);
-    e.invalidate();
+    let rect = r.rect;
+    let latest = profilerAgentTask.latest;
+    let o = latest > r.height ? r.height : latest;
+    rect.x += 1;
+    rect.width -= 1;
+    r.copyPixels(r, rect, ProfilerOutput.ZERO_POINT);
+    rect.x += rect.width - 2;
+    rect.y += rect.height - o;
+    rect.width = 1;
+    rect.height = o;
+    r.fillRect(rect, latest > r.height ? 4294901760 : 4278190335);
+    bitmapWrapperController.invalidate();
   }
-  createListItem(e) {
+  createListItem(itemListWindow) {
     let t = this.profiler_task_xml();
     let r = new xmlFactory(t.readUTFBytes(t.length));
     let a = this._windowManager.buildFromXML(r, 2);
-    e.addListItem(a);
+    itemListWindow.addListItem(a);
     a.findChildByName("check").addEventListener(WindowMouseEvent.CLICK, this.onCheckMouseClick);
     return a;
   }
   onCheckMouseClick = __name((e) => {
-    let t = e.window;
-    let r = this._windowToTaskMap.getValue(t.parent);
-    if (r) {
-      r.paused = !t.getStateFlag(WindowState.WINDOW_STATE_SELECTED);
+    let window = e.window;
+    let value = this._windowToTaskMap.getValue(window.parent);
+    if (value) {
+      value.paused = !window.getStateFlag(WindowState.WINDOW_STATE_SELECTED);
     }
   }, "onCheckMouseClick");
   static padAlign(e, t, r = " ", a = false) {
     let s = t - e.length;
     if (s <= 0) return e.substring(0, t);
     let o = "";
-    for (let d = 0; d < s; d++) o += r;
+    for (let i = 0; i < s; i++) o += r;
     return a ? o + e : e + o;
   }
   profiler_dialog_xml() {
-    let e = ProfilerOutput._profilerDialogXmlProvider;
-    return e ? e() : new ByteArray();
+    let profilerDialogXmlProvider = ProfilerOutput._profilerDialogXmlProvider;
+    return profilerDialogXmlProvider ? profilerDialogXmlProvider() : new ByteArray();
   }
   profiler_task_xml() {
-    let e = ProfilerOutput._profilerTaskXmlProvider;
-    return e ? e() : new ByteArray();
+    let profilerTaskXmlProvider = ProfilerOutput._profilerTaskXmlProvider;
+    return profilerTaskXmlProvider ? profilerTaskXmlProvider() : new ByteArray();
   }
 };
 var IIDProfilerForProfilerOutput = class {

@@ -1,10 +1,10 @@
 var RoomWidgetDimmerPreviewMessage = class RoomWidgetDimmerPreviewMessage extends RoomWidgetMessage {
-  constructor(t, r, a, s = false) {
+  constructor(color, brightness, bgOnly, dimmerLighting = false) {
     super(RoomWidgetDimmerPreviewMessage.PREVIEW);
-    this.dimmerLighting = s;
-    this._color = t;
-    this._brightness = r;
-    this._bgOnly = a;
+    this.dimmerLighting = dimmerLighting;
+    this._color = color;
+    this._brightness = brightness;
+    this._bgOnly = bgOnly;
   }
   static {
     __name(this, "RoomWidgetDimmerPreviewMessage");

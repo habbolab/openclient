@@ -2,8 +2,8 @@ var TradeNftAssetInventoryMessageEvent = class extends CoreMessageEvent {
   static {
     __name(this, "TradeNftAssetInventoryMessageEvent");
   }
-  constructor(e) {
-    super(e, TradeNftAssetInventoryMessageParser);
+  constructor(callback) {
+    super(callback, TradeNftAssetInventoryMessageParser);
   }
   getParser() {
     return this._parser;

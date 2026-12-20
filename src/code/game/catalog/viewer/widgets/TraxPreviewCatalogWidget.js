@@ -1,7 +1,7 @@
 var TraxPreviewCatalogWidget = class extends CatalogWidget {
-  constructor(t, r) {
+  constructor(t, soundManager) {
     super(t);
-    this._soundManager = r;
+    this._soundManager = soundManager;
     this._listenButton = this._window?.findChildByName("listen");
     if (this._listenButton != null) {
       this._listenButton.addEventListener(WindowMouseEvent.CLICK, this.onClickPlay);
@@ -33,10 +33,10 @@ var TraxPreviewCatalogWidget = class extends CatalogWidget {
   }
   onSelectProduct = __name((t) => {
     if (t.offer == null) return;
-    let r = t.offer.product;
+    let product = t.offer.product;
     let a = false;
-    if (r != null && r.extraParam.length > 0) {
-      this._previewSongId = Number.parseInt(r.extraParam, 10);
+    if (product != null && product.extraParam.length > 0) {
+      this._previewSongId = Number.parseInt(product.extraParam, 10);
       a = true;
     }
     if (this._listenButton != null) {
@@ -62,11 +62,11 @@ var TraxPreviewCatalogWidget = class extends CatalogWidget {
     }
   }, "onClickPlay");
   forceNoFadeoutOnPlayingSong(t) {
-    let r = this._soundManager?.musicController?.getSongIdPlayingAtPriority(t) ?? -1;
-    if (r === -1) return;
-    let a = this._soundManager?.musicController?.getSongInfo(r);
-    if (a?.soundObject != null) {
-      a.soundObject.fadeOutSeconds = 0;
+    let songIdPlayingAtPriority = this._soundManager?.musicController?.getSongIdPlayingAtPriority(t) ?? -1;
+    if (songIdPlayingAtPriority === -1) return;
+    let songInfo = this._soundManager?.musicController?.getSongInfo(songIdPlayingAtPriority);
+    if (songInfo?.soundObject != null) {
+      songInfo.soundObject.fadeOutSeconds = 0;
     }
   }
 };

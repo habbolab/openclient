@@ -67,10 +67,10 @@ function buildShapePath(i, e) {
     case "polygon":
     default: {
       let t = e;
-      let r = t.points;
-      if (!r?.length) break;
-      i.moveTo(r[0], r[1]);
-      for (let a = 2; a < r.length; a += 2) i.lineTo(r[a], r[a + 1]);
+      let points = t.points;
+      if (!points?.length) break;
+      i.moveTo(points[0], points[1]);
+      for (let a = 2; a < points.length; a += 2) i.lineTo(points[a], points[a + 1]);
       if (t.closePath) {
         i.closePath();
       }
@@ -83,11 +83,11 @@ function addHolePaths(i, e) {
   for (let t = 0; t < e.length; t++) {
     let r = e[t];
     if (!r?.shape) continue;
-    let a = r.transform;
-    let s = a && !a.isIdentity();
+    let transform = r.transform;
+    let s = transform && !transform.isIdentity();
     if (s) {
       i.save();
-      i.transform(a.a, a.b, a.c, a.d, a.tx, a.ty);
+      i.transform(transform.a, transform.b, transform.c, transform.d, transform.tx, transform.ty);
     }
     buildShapePath(i, r.shape);
     if (s) {
@@ -97,45 +97,49 @@ function addHolePaths(i, e) {
   return true;
 }
 function getCanvasStyle(i, e, t, r) {
-  let a = i.fill;
-  if (a instanceof PixiFillGradient) {
-    a.buildGradient();
-    let o = a.texture;
-    if (o) {
-      let d = canvasUtils.getTintedPattern(o, e);
+  let fill = i.fill;
+  if (fill instanceof PixiFillGradient) {
+    fill.buildGradient();
+    let texture = fill.texture;
+    if (texture) {
+      let tintedPattern = canvasUtils.getTintedPattern(texture, e);
       let c = t
-        ? patternMatrix.copyFrom(t).scale(o.source.pixelWidth, o.source.pixelHeight)
-        : patternMatrix.copyFrom(a.transform);
+        ? patternMatrix.copyFrom(t).scale(texture.source.pixelWidth, texture.source.pixelHeight)
+        : patternMatrix.copyFrom(fill.transform);
       if (r && !i.textureSpace) {
         c.append(r);
       }
-      canvasUtils.applyPatternTransform(d, c);
-      return d;
+      canvasUtils.applyPatternTransform(tintedPattern, c);
+      return tintedPattern;
     }
   }
-  if (a instanceof FillPattern) {
-    let o = canvasUtils.getTintedPattern(a.texture, e);
-    canvasUtils.applyPatternTransform(o, a.transform, false);
-    return o;
+  if (fill instanceof FillPattern) {
+    let tintedPattern = canvasUtils.getTintedPattern(fill.texture, e);
+    canvasUtils.applyPatternTransform(tintedPattern, fill.transform, false);
+    return tintedPattern;
   }
-  let s = i.texture;
-  if (s && s !== Texture.WHITE) {
-    if (!s.source.resource) return __I_r;
-    let o = canvasUtils.getTintedPattern(s, e);
+  let texture = i.texture;
+  if (texture && texture !== Texture.WHITE) {
+    if (!texture.source.resource) return __I_r;
+    let tintedPattern = canvasUtils.getTintedPattern(texture, e);
     let d = i.matrix;
     if (t) {
-      let { resolution: c } = s.source;
+      let { resolution: source } = texture.source;
       d = patternMatrix.copyFrom(t);
-      if (s.rotate) {
-        let { uvs: f, orig: l } = s;
+      if (texture.rotate) {
+        let { uvs: f, orig: l } = texture;
         d.prepend(__E_r.set(f.x1 - f.x0, f.y1 - f.y0, f.x3 - f.x0, f.y3 - f.y0, f.x0, f.y0).invert()).scale(
-          l.width * c,
-          l.height * c,
+          l.width * source,
+          l.height * source,
         );
-      } else d.scale(s.source.pixelWidth, s.source.pixelHeight).translate(-s.frame.x * c, -s.frame.y * c);
+      } else
+        d.scale(texture.source.pixelWidth, texture.source.pixelHeight).translate(
+          -texture.frame.x * source,
+          -texture.frame.y * source,
+        );
     }
-    canvasUtils.applyPatternTransform(o, d);
-    return o;
+    canvasUtils.applyPatternTransform(tintedPattern, d);
+    return tintedPattern;
   }
   return colorToHex(e);
 }
@@ -182,155 +186,155 @@ var initCanvasGraphicsAdaptor = __esm(() => {
     }
     contextChange(e) {}
     execute(e, t) {
-      let r = e.renderer;
-      let a = r.canvasContext;
-      let s = a.activeContext;
-      let o = t.groupTransform;
-      let d = r.globalUniforms.globalUniformData?.worldColor ?? 4294967295;
-      let c = t.groupColorAlpha;
-      let f = ((d >>> 24) & 255) / 255;
-      let l = ((c >>> 24) & 255) / 255;
-      let b = r.filter?.alphaMultiplier ?? 1;
-      let _ = f * l * b;
+      let renderer = e.renderer;
+      let canvasContext = renderer.canvasContext;
+      let activeContext = canvasContext.activeContext;
+      let groupTransform = t.groupTransform;
+      let worldColor = renderer.globalUniforms.globalUniformData?.worldColor ?? 4294967295;
+      let groupColorAlpha = t.groupColorAlpha;
+      let f = ((worldColor >>> 24) & 255) / 255;
+      let l = ((groupColorAlpha >>> 24) & 255) / 255;
+      let alphaMultiplier = renderer.filter?.alphaMultiplier ?? 1;
+      let _ = f * l * alphaMultiplier;
       if (_ <= 0) return;
-      let u = d & 16777215;
-      let p = c & 16777215;
+      let u = worldColor & 16777215;
+      let p = groupColorAlpha & 16777215;
       let m = bgr2rgb(multiplyHexColors(p, u));
-      let v = r._roundPixels | t._roundPixels;
-      s.save();
-      a.setContextTransform(o, v === 1);
-      a.setBlendMode(t.groupBlendMode);
-      let w = t.context.instructions;
-      for (let I = 0; I < w.length; I++) {
-        let C = w[I];
+      let v = renderer._roundPixels | t._roundPixels;
+      activeContext.save();
+      canvasContext.setContextTransform(groupTransform, v === 1);
+      canvasContext.setBlendMode(t.groupBlendMode);
+      let instructions = t.context.instructions;
+      for (let i = 0; i < instructions.length; i++) {
+        let C = instructions[i];
         if (C.action === "texture") {
-          let Y = C.data;
-          let te = Y.image;
-          let J = te ? canvasUtils.getCanvasSource(te) : null;
+          let data = C.data;
+          let image = data.image;
+          let J = image ? canvasUtils.getCanvasSource(image) : null;
           if (!J) continue;
-          let ce = Y.alpha * _;
+          let ce = data.alpha * _;
           if (ce <= 0) continue;
-          let Ue = multiplyHexColors(Y.style, m);
-          s.globalAlpha = ce;
+          let Ue = multiplyHexColors(data.style, m);
+          activeContext.globalAlpha = ce;
           let me = J;
           if (Ue !== 16777215) {
-            me = canvasUtils.getTintedCanvas({ texture: te }, Ue);
+            me = canvasUtils.getTintedCanvas({ texture: image }, Ue);
           }
-          let Ye = te.frame;
-          let Ct = te.source._resolution ?? te.source.resolution ?? 1;
-          let q = Ye.x * Ct;
-          let pe = Ye.y * Ct;
-          let De = Ye.width * Ct;
-          let Oe = Ye.height * Ct;
+          let frame = image.frame;
+          let resolution = image.source._resolution ?? image.source.resolution ?? 1;
+          let q = frame.x * resolution;
+          let pe = frame.y * resolution;
+          let De = frame.width * resolution;
+          let Oe = frame.height * resolution;
           if (me !== J) {
             q = 0;
             pe = 0;
           }
-          let Ae = Y.transform;
-          let wr = Ae && !Ae.isIdentity();
-          let pr = te.rotate;
-          if (wr || pr) {
-            contextTransformMatrix.copyFrom(o);
+          let transform = data.transform;
+          let wr = transform && !transform.isIdentity();
+          let rotate = image.rotate;
+          if (wr || rotate) {
+            contextTransformMatrix.copyFrom(groupTransform);
             if (wr) {
-              contextTransformMatrix.append(Ae);
+              contextTransformMatrix.append(transform);
             }
-            if (pr) {
-              groupD8.matrixAppendRotationInv(contextTransformMatrix, pr, Y.dx, Y.dy, Y.dw, Y.dh);
+            if (rotate) {
+              groupD8.matrixAppendRotationInv(contextTransformMatrix, rotate, data.dx, data.dy, data.dw, data.dh);
             }
-            a.setContextTransform(contextTransformMatrix, v === 1);
+            canvasContext.setContextTransform(contextTransformMatrix, v === 1);
           } else {
-            a.setContextTransform(o, v === 1);
+            canvasContext.setContextTransform(groupTransform, v === 1);
           }
-          s.drawImage(
+          activeContext.drawImage(
             me,
             q,
             pe,
             me === J ? De : me.width,
             me === J ? Oe : me.height,
-            pr ? 0 : Y.dx,
-            pr ? 0 : Y.dy,
-            Y.dw,
-            Y.dh,
+            rotate ? 0 : data.dx,
+            rotate ? 0 : data.dy,
+            data.dw,
+            data.dh,
           );
-          if (wr || pr) {
-            a.setContextTransform(o, v === 1);
+          if (wr || rotate) {
+            canvasContext.setContextTransform(groupTransform, v === 1);
           }
           continue;
         }
-        let W = C.data;
-        let T = W?.path?.shapePath;
-        if (!T?.shapePrimitives?.length) continue;
-        let k = W.style;
-        let S = multiplyHexColors(k.color, m);
-        let V = k.alpha * _;
+        let data = C.data;
+        let shapePath = data?.path?.shapePath;
+        if (!shapePath?.shapePrimitives?.length) continue;
+        let style = data.style;
+        let S = multiplyHexColors(style.color, m);
+        let V = style.alpha * _;
         if (V <= 0) continue;
         let z = C.action === "stroke";
-        s.globalAlpha = V;
+        activeContext.globalAlpha = V;
         if (z) {
-          let Y = k;
-          s.lineWidth = Y.width;
-          s.lineCap = Y.cap;
-          s.lineJoin = Y.join;
-          s.miterLimit = Y.miterLimit;
+          let Y = style;
+          activeContext.lineWidth = Y.width;
+          activeContext.lineCap = Y.cap;
+          activeContext.lineJoin = Y.join;
+          activeContext.miterLimit = Y.miterLimit;
         }
-        let X = T.shapePrimitives;
-        if (!z && W.hole?.shapePath?.shapePrimitives?.length) {
-          let Y = X[X.length - 1];
-          Y.holes = W.hole.shapePath.shapePrimitives;
+        let shapePrimitives = shapePath.shapePrimitives;
+        if (!z && data.hole?.shapePath?.shapePrimitives?.length) {
+          let Y = shapePrimitives[shapePrimitives.length - 1];
+          Y.holes = data.hole.shapePath.shapePrimitives;
         }
-        for (let Y = 0; Y < X.length; Y++) {
-          let te = X[Y];
+        for (let j = 0; j < shapePrimitives.length; j++) {
+          let te = shapePrimitives[j];
           if (!te?.shape) continue;
-          let J = te.transform;
-          let ce = J && !J.isIdentity();
-          let Ue = k.texture && k.texture !== Texture.WHITE;
-          let me = k.textureSpace === "global" ? J : null;
-          let Ye = Ue ? generateTextureMatrix(__x_r, k, te.shape, me) : null;
-          let Ct = ce ? __C_r.copyFrom(o).append(J) : o;
-          let q = getCanvasStyle(k, S, Ye, Ct);
+          let transform = te.transform;
+          let ce = transform && !transform.isIdentity();
+          let Ue = style.texture && style.texture !== Texture.WHITE;
+          let me = style.textureSpace === "global" ? transform : null;
+          let Ye = Ue ? generateTextureMatrix(__x_r, style, te.shape, me) : null;
+          let Ct = ce ? __C_r.copyFrom(groupTransform).append(transform) : groupTransform;
+          let canvasStyle = getCanvasStyle(style, S, Ye, Ct);
           if (ce) {
-            s.save();
-            s.transform(J.a, J.b, J.c, J.d, J.tx, J.ty);
+            activeContext.save();
+            activeContext.transform(transform.a, transform.b, transform.c, transform.d, transform.tx, transform.ty);
           }
           if (z) {
-            let pe = k;
+            let pe = style;
             if (pe.alignment !== 0.5 && !pe.pixelLine) {
               let Oe = [];
               let Ae = [];
               let wr = [];
               if (shapeBuilders[te.shape.type]?.build(te.shape, Oe)) {
-                let na = te.shape.closePath ?? true;
-                buildLine(Oe, pe, false, na, Ae, wr);
-                s.fillStyle = q;
-                fillTriangles(s, Ae, wr);
+                let closePath = te.shape.closePath ?? true;
+                buildLine(Oe, pe, false, closePath, Ae, wr);
+                activeContext.fillStyle = canvasStyle;
+                fillTriangles(activeContext, Ae, wr);
               } else {
-                s.strokeStyle = q;
-                s.beginPath();
-                buildShapePath(s, te.shape);
-                s.stroke();
+                activeContext.strokeStyle = canvasStyle;
+                activeContext.beginPath();
+                buildShapePath(activeContext, te.shape);
+                activeContext.stroke();
               }
             } else {
-              s.strokeStyle = q;
-              s.beginPath();
-              buildShapePath(s, te.shape);
-              s.stroke();
+              activeContext.strokeStyle = canvasStyle;
+              activeContext.beginPath();
+              buildShapePath(activeContext, te.shape);
+              activeContext.stroke();
             }
           } else {
-            s.fillStyle = q;
-            s.beginPath();
-            buildShapePath(s, te.shape);
-            if (addHolePaths(s, te.holes)) {
-              s.fill("evenodd");
+            activeContext.fillStyle = canvasStyle;
+            activeContext.beginPath();
+            buildShapePath(activeContext, te.shape);
+            if (addHolePaths(activeContext, te.holes)) {
+              activeContext.fill("evenodd");
             } else {
-              s.fill();
+              activeContext.fill();
             }
           }
           if (ce) {
-            s.restore();
+            activeContext.restore();
           }
         }
       }
-      s.restore();
+      activeContext.restore();
     }
     destroy() {
       this.shader = null;

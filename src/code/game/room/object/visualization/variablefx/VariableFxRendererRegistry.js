@@ -5,119 +5,155 @@ var VariableFxRendererRegistry = class VariableFxRendererRegistry {
   _rendererFactoryEntries = [];
   _rendererFactories = {};
   _serverRendererFactories = {};
-  static createDefault(e, t = null) {
-    let r = new VariableFxRendererRegistry();
+  static createDefault(variableFxAssetProvider, t = null) {
+    let variableFxRendererRegistry = new VariableFxRendererRegistry();
     let a = t;
-    r.registerRendererFactory("ArrowProgressBarRenderer", (s) => new ArrowProgressBarRenderer(s));
-    r.registerRendererFactory("BakedColorNumberDisplayRenderer", (s) => new BakedColorNumberDisplayRenderer(s));
-    r.registerRendererFactory("BlockProgressBarRenderer", (s) => new BlockProgressBarRenderer(s));
-    r.registerRendererFactory("BossHealthBarRenderer", (s) => new BossHealthBarRenderer(s));
-    r.registerRendererFactory("ClassicMiniProgressBarRenderer", (s) => new ClassicMiniProgressBarRenderer(s));
-    r.registerRendererFactory("ClassicProgressBarRenderer", (s) => new ClassicProgressBarRenderer(s));
-    r.registerRendererFactory("HealthProgressBarRenderer", (s) => new HealthProgressBarRenderer(s));
-    r.registerRendererFactory("LevelDetailsRenderer", (s) => new LevelDetailsRenderer(s));
-    r.registerRendererFactory("LevelWithProgressRenderer", (s) => new LevelWithProgressRenderer(s));
-    r.registerRendererFactory("MaskedHeartFillRenderer", (s) => new MaskedHeartFillRenderer(s));
-    r.registerRendererFactory("RecolorableNumberDisplayRenderer", (s) => new RecolorableNumberDisplayRenderer(s));
-    r.registerRendererFactory("StackedHealthPointsRenderer", (s) => new StackedHealthPointsRenderer(s));
-    r.registerRendererFactory("StripedProgressBarRenderer", (s) => new StripedProgressBarRenderer(s));
-    r.registerRendererFactory("ThermometerHealthPointsRenderer", (s) => new ThermometerHealthPointsRenderer(s));
-    r.register(
+    variableFxRendererRegistry.registerRendererFactory(
+      "ArrowProgressBarRenderer",
+      (s) => new ArrowProgressBarRenderer(s),
+    );
+    variableFxRendererRegistry.registerRendererFactory(
+      "BakedColorNumberDisplayRenderer",
+      (s) => new BakedColorNumberDisplayRenderer(s),
+    );
+    variableFxRendererRegistry.registerRendererFactory(
+      "BlockProgressBarRenderer",
+      (s) => new BlockProgressBarRenderer(s),
+    );
+    variableFxRendererRegistry.registerRendererFactory("BossHealthBarRenderer", (s) => new BossHealthBarRenderer(s));
+    variableFxRendererRegistry.registerRendererFactory(
+      "ClassicMiniProgressBarRenderer",
+      (s) => new ClassicMiniProgressBarRenderer(s),
+    );
+    variableFxRendererRegistry.registerRendererFactory(
+      "ClassicProgressBarRenderer",
+      (s) => new ClassicProgressBarRenderer(s),
+    );
+    variableFxRendererRegistry.registerRendererFactory(
+      "HealthProgressBarRenderer",
+      (s) => new HealthProgressBarRenderer(s),
+    );
+    variableFxRendererRegistry.registerRendererFactory("LevelDetailsRenderer", (s) => new LevelDetailsRenderer(s));
+    variableFxRendererRegistry.registerRendererFactory(
+      "LevelWithProgressRenderer",
+      (s) => new LevelWithProgressRenderer(s),
+    );
+    variableFxRendererRegistry.registerRendererFactory(
+      "MaskedHeartFillRenderer",
+      (s) => new MaskedHeartFillRenderer(s),
+    );
+    variableFxRendererRegistry.registerRendererFactory(
+      "RecolorableNumberDisplayRenderer",
+      (s) => new RecolorableNumberDisplayRenderer(s),
+    );
+    variableFxRendererRegistry.registerRendererFactory(
+      "StackedHealthPointsRenderer",
+      (s) => new StackedHealthPointsRenderer(s),
+    );
+    variableFxRendererRegistry.registerRendererFactory(
+      "StripedProgressBarRenderer",
+      (s) => new StripedProgressBarRenderer(s),
+    );
+    variableFxRendererRegistry.registerRendererFactory(
+      "ThermometerHealthPointsRenderer",
+      (s) => new ThermometerHealthPointsRenderer(s),
+    );
+    variableFxRendererRegistry.register(
       VariableFxIdResolver.CATEGORY_PROGRESS_BAR,
       VariableFxRendererType.CLASSIC_PROGRESS,
-      r._rendererFactories.ClassicProgressBarRenderer,
+      variableFxRendererRegistry._rendererFactories.ClassicProgressBarRenderer,
     );
-    r.register(
+    variableFxRendererRegistry.register(
       VariableFxIdResolver.CATEGORY_PROGRESS_BAR,
       VariableFxRendererType.CLASSIC_MINI_PROGRESS,
-      r._rendererFactories.ClassicMiniProgressBarRenderer,
+      variableFxRendererRegistry._rendererFactories.ClassicMiniProgressBarRenderer,
     );
-    r.register(
+    variableFxRendererRegistry.register(
       VariableFxIdResolver.CATEGORY_PROGRESS_BAR,
       VariableFxRendererType.BLOCK_PROGRESS,
-      r._rendererFactories.BlockProgressBarRenderer,
+      variableFxRendererRegistry._rendererFactories.BlockProgressBarRenderer,
     );
-    r.register(
+    variableFxRendererRegistry.register(
       VariableFxIdResolver.CATEGORY_PROGRESS_BAR,
       VariableFxRendererType.STRIPED_PROGRESS,
-      r._rendererFactories.StripedProgressBarRenderer,
+      variableFxRendererRegistry._rendererFactories.StripedProgressBarRenderer,
     );
-    r.register(
+    variableFxRendererRegistry.register(
       VariableFxIdResolver.CATEGORY_PROGRESS_BAR,
       VariableFxRendererType.ARROW_PROGRESS,
-      r._rendererFactories.ArrowProgressBarRenderer,
+      variableFxRendererRegistry._rendererFactories.ArrowProgressBarRenderer,
     );
-    r.register(
+    variableFxRendererRegistry.register(
       VariableFxIdResolver.CATEGORY_STATUS_BAR,
       VariableFxRendererType.BLOCK_PROGRESS,
-      r._rendererFactories.BlockProgressBarRenderer,
+      variableFxRendererRegistry._rendererFactories.BlockProgressBarRenderer,
     );
-    r.register(
+    variableFxRendererRegistry.register(
       VariableFxIdResolver.CATEGORY_STATUS_BAR,
       VariableFxRendererType.STRIPED_PROGRESS,
-      r._rendererFactories.StripedProgressBarRenderer,
+      variableFxRendererRegistry._rendererFactories.StripedProgressBarRenderer,
     );
-    r.register(
+    variableFxRendererRegistry.register(
       VariableFxIdResolver.CATEGORY_STATUS_BAR,
       VariableFxRendererType.ARROW_PROGRESS,
-      r._rendererFactories.ArrowProgressBarRenderer,
+      variableFxRendererRegistry._rendererFactories.ArrowProgressBarRenderer,
     );
-    r.register(
+    variableFxRendererRegistry.register(
       VariableFxIdResolver.CATEGORY_HEALTH_POINTS,
       VariableFxRendererType.HEALTH_PROGRESS,
-      r._rendererFactories.HealthProgressBarRenderer,
+      variableFxRendererRegistry._rendererFactories.HealthProgressBarRenderer,
     );
-    r.register(
+    variableFxRendererRegistry.register(
       VariableFxIdResolver.CATEGORY_HEALTH_POINTS,
       VariableFxRendererType.MASKED_HEART_FILL,
-      r._rendererFactories.MaskedHeartFillRenderer,
+      variableFxRendererRegistry._rendererFactories.MaskedHeartFillRenderer,
     );
-    r.register(
+    variableFxRendererRegistry.register(
       VariableFxIdResolver.CATEGORY_HEALTH_POINTS,
       VariableFxRendererType.STACKED_HEALTH_POINTS,
-      r._rendererFactories.StackedHealthPointsRenderer,
+      variableFxRendererRegistry._rendererFactories.StackedHealthPointsRenderer,
     );
-    r.register(
+    variableFxRendererRegistry.register(
       VariableFxIdResolver.CATEGORY_HEALTH_POINTS,
       VariableFxRendererType.THERMOMETER_HEALTH_POINTS,
-      r._rendererFactories.ThermometerHealthPointsRenderer,
+      variableFxRendererRegistry._rendererFactories.ThermometerHealthPointsRenderer,
     );
-    r.register(
+    variableFxRendererRegistry.register(
       VariableFxIdResolver.CATEGORY_LEVELLING_PROGRESS,
       VariableFxRendererType.LEVEL_WITH_PROGRESS,
-      r._rendererFactories.LevelWithProgressRenderer,
+      variableFxRendererRegistry._rendererFactories.LevelWithProgressRenderer,
     );
-    r.register(
+    variableFxRendererRegistry.register(
       VariableFxIdResolver.CATEGORY_LEVELLING_PROGRESS,
       VariableFxRendererType.LEVEL_WITH_BAR_AND_NUMERICAL_PROGRESS,
-      r._rendererFactories.LevelDetailsRenderer,
+      variableFxRendererRegistry._rendererFactories.LevelDetailsRenderer,
     );
-    r.register(
+    variableFxRendererRegistry.register(
       VariableFxIdResolver.CATEGORY_BOSS_BAR,
       VariableFxRendererType.BOSS_HEALTH_BAR,
-      r._rendererFactories.BossHealthBarRenderer,
+      variableFxRendererRegistry._rendererFactories.BossHealthBarRenderer,
     );
-    r.register(
+    variableFxRendererRegistry.register(
       VariableFxIdResolver.CATEGORY_NUMBER_DISPLAY,
       VariableFxRendererType.NUMBER_RECOLORABLE,
-      r._rendererFactories.RecolorableNumberDisplayRenderer,
+      variableFxRendererRegistry._rendererFactories.RecolorableNumberDisplayRenderer,
     );
-    r.register(
+    variableFxRendererRegistry.register(
       VariableFxIdResolver.CATEGORY_NUMBER_DISPLAY,
       VariableFxRendererType.NUMBER_BAKED_COLORS,
-      r._rendererFactories.BakedColorNumberDisplayRenderer,
+      variableFxRendererRegistry._rendererFactories.BakedColorNumberDisplayRenderer,
     );
     if (a == null) {
-      a = e.getXml(VariableFxRendererMappings.ASSET_NAME);
+      a = variableFxAssetProvider.getXml(VariableFxRendererMappings.ASSET_NAME);
     }
-    r.registerRendererMappings(VariableFxRendererMappings.parse(a));
-    return r;
+    variableFxRendererRegistry.registerRendererMappings(VariableFxRendererMappings.parse(a));
+    return variableFxRendererRegistry;
   }
-  register(e, t, r) {
-    this._rendererFactoryEntries.push({ category: e, style: t, create: r });
+  register(category, style, callback) {
+    this._rendererFactoryEntries.push({ category, style, create: callback });
   }
-  registerRendererFactory(e, t) {
-    this._rendererFactories[e] = t;
+  registerRendererFactory(e, callback) {
+    this._rendererFactories[e] = callback;
   }
   registerRendererMappings(e) {
     for (let t of e) {

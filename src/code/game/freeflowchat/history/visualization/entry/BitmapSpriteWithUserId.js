@@ -10,31 +10,31 @@ var BitmapSpriteWithUserId = class extends Bitmap {
   get canIgnore() {
     return this._canIgnore;
   }
-  set canIgnore(e) {
-    this._canIgnore = e;
+  set canIgnore(canIgnore) {
+    this._canIgnore = canIgnore;
   }
   get userName() {
     return this._userName;
   }
-  set userName(e) {
-    this._userName = e;
+  set userName(userName) {
+    this._userName = userName;
   }
   get userIndex() {
     return this._userIndex;
   }
-  set userIndex(e) {
-    this._userIndex = e;
+  set userIndex(userIndex) {
+    this._userIndex = userIndex;
   }
   get webId() {
     return this._webId;
   }
-  set webId(e) {
-    this._webId = e;
+  set webId(webId) {
+    this._webId = webId;
   }
   get roomId() {
     return this._roomId;
   }
-  set roomId(e) {
-    this._roomId = e;
+  set roomId(roomId) {
+    this._roomId = roomId;
   }
 };

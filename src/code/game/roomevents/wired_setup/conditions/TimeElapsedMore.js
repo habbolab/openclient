@@ -9,8 +9,8 @@ var TimeElapsedMore = class extends DefaultConditionType {
   get inputMode() {
     return DefaultConditionType.INPUTS_TYPE_UI_BUILDER;
   }
-  buildInputs(e, t, r) {
-    this._timeSlider = e.createSliderSection(
+  buildInputs(presetManager, wiredStyle, wiredUIBuilder) {
+    this._timeSlider = presetManager.createSliderSection(
       "wiredfurni.params.allowafter2",
       "",
       SliderSection.CONVERTER_PULSES,
@@ -19,10 +19,10 @@ var TimeElapsedMore = class extends DefaultConditionType {
       1,
     );
     this._timeSlider.value = 1;
-    r.addElements(this._timeSlider);
+    wiredUIBuilder.addElements(this._timeSlider);
   }
-  onEditStart(e) {
-    this._timeSlider.value = e.intParams[0] - 1;
+  onEditStart(triggerable) {
+    this._timeSlider.value = triggerable.intParams[0] - 1;
   }
   readIntParamsFromForm() {
     return [this._timeSlider.value + 1];

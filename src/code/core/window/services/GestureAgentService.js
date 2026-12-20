@@ -37,33 +37,33 @@ var GestureAgentService = class {
     }
     this._disposed = true;
   }
-  begin(e, t, r, a, s) {
-    this._flags = r;
-    let o = this._window;
+  begin(window, callback, flags, deltaX, deltaY) {
+    this._flags = flags;
+    let window2 = this._window;
     if (this._window !== null) {
       this.end(this._window);
     }
-    if (!e.disposed) {
-      this._window = e;
+    if (!window.disposed) {
+      this._window = window;
       this._window.addEventListener(WindowEvent.WINDOW_EVENT_DESTROYED, this.clientWindowDestroyed);
-      this._callback = t;
+      this._callback = callback;
       this._working = true;
-      this._deltaX = a;
-      this._deltaY = s;
+      this._deltaX = deltaX;
+      this._deltaY = deltaY;
       this._timer = new Timer(40, 0);
       this._timer.addEventListener(TimerEvent.TIMER, this.operate);
       this._timer.start();
     }
-    return o;
+    return window2;
   }
-  end(e) {
-    let t = this._window;
+  end(windowModel) {
+    let window = this._window;
     if (this._timer !== null) {
       this._timer.stop();
       this._timer.removeEventListener(TimerEvent.TIMER, this.operate);
       this._timer = null;
     }
-    if (this._working && this._window === e) {
+    if (this._working && this._window === windowModel) {
       if (!this._window.disposed) {
         this._window.removeEventListener(WindowEvent.WINDOW_EVENT_DESTROYED, this.clientWindowDestroyed);
       }
@@ -71,6 +71,6 @@ var GestureAgentService = class {
       this._callback = null;
       this._working = false;
     }
-    return t;
+    return window;
   }
 };

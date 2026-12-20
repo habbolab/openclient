@@ -2,8 +2,8 @@ var HabboAchievementNotificationMessageEvent = class extends CoreMessageEvent {
   static {
     __name(this, "HabboAchievementNotificationMessageEvent");
   }
-  constructor(e) {
-    super(e, HabboAchievementNotificationMessageParser);
+  constructor(callback) {
+    super(callback, HabboAchievementNotificationMessageParser);
   }
   getParser() {
     return this._parser;

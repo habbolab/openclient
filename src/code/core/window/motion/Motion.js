@@ -6,8 +6,8 @@ var Motion = class {
   _running = false;
   _complete = true;
   _tag = "";
-  constructor(e) {
-    this._target = e;
+  constructor(target) {
+    this._target = target;
   }
   get running() {
     return this._running && this._target != null && !this._target.disposed;
@@ -15,14 +15,14 @@ var Motion = class {
   get complete() {
     return this._complete;
   }
-  set target(e) {
-    this._target = e;
+  set target(target) {
+    this._target = target;
   }
   get target() {
     return this._target;
   }
-  set tag(e) {
-    this._tag = e;
+  set tag(tag) {
+    this._tag = tag;
   }
   get tag() {
     return this._tag;

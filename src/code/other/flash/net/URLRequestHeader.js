@@ -1,7 +1,7 @@
 var URLRequestHeader = class {
-  constructor(e = "", t = "") {
-    this.name = e;
-    this.value = t;
+  constructor(name = "", value = "") {
+    this.name = name;
+    this.value = value;
   }
   static {
     __name(this, "URLRequestHeader");

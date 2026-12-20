@@ -5,15 +5,15 @@ var ChestItemType = class ChestItemType {
   _isWallItem;
   _typeId;
   _legacyPosterId;
-  constructor(e, t, r) {
-    this._isWallItem = e;
-    this._typeId = t;
-    this._legacyPosterId = r;
+  constructor(isWallItem, typeId, legacyPosterId) {
+    this._isWallItem = isWallItem;
+    this._typeId = typeId;
+    this._legacyPosterId = legacyPosterId;
   }
-  static readFromMessage(e) {
-    let t = e.readBoolean();
-    let r = e.readInteger();
-    let a = e.readString();
+  static readFromMessage(wrapper) {
+    let t = wrapper.readBoolean();
+    let r = wrapper.readInteger();
+    let a = wrapper.readString();
     return new ChestItemType(t, r, a === "" ? null : a);
   }
   get isWallItem() {

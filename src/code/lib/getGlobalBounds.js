@@ -38,10 +38,10 @@ function collectGlobalBounds(i, e, t, r) {
   }
   if (i.boundsArea) e.addRect(i.boundsArea, a);
   else {
-    let d = i.bounds;
-    if (d && !d.isEmpty()) {
+    let bounds = i.bounds;
+    if (bounds && !bounds.isEmpty()) {
       e.matrix = a;
-      e.addBounds(d);
+      e.addBounds(bounds);
     }
     for (let c = 0; c < i.children.length; c++) collectGlobalBounds(i.children[c], e, a, r);
   }
@@ -55,11 +55,11 @@ function collectGlobalBounds(i, e, t, r) {
   }
 }
 function updateTransformBackwards(i, e) {
-  let t = i.parent;
-  if (t) {
-    updateTransformBackwards(t, e);
-    t.updateLocalTransform();
-    e.append(t.localTransform);
+  let parent = i.parent;
+  if (parent) {
+    updateTransformBackwards(parent, e);
+    parent.updateLocalTransform();
+    e.append(parent.localTransform);
   }
   return e;
 }

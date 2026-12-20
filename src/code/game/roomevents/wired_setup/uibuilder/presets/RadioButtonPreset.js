@@ -18,11 +18,11 @@ var RadioButtonPreset = class RadioButtonPreset extends WiredUIPreset {
   constructor(e, t, r) {
     super(e, t, r);
   }
-  setupPreset(e, t = false) {
+  setupPreset(e, last = false) {
     this._container = this._presetManager.createLayout("container_view");
     this._verticalList = this._presetManager.createLayout("vertical_list_view");
     this._horizontalList = this._presetManager.createLayout("horizontal_list_view");
-    this._last = t;
+    this._last = last;
     this._radioButton = this._presetWiredStyle.createRadioButtonView();
     if (e.text !== "") {
       this._textPreset = this._presetManager.createText(
@@ -55,18 +55,18 @@ var RadioButtonPreset = class RadioButtonPreset extends WiredUIPreset {
       this._horizontalList.addListItem(this._textPreset.window);
     }
     this._horizontalList.spacing = this._presetWiredStyle.radioButtonSpacing;
-    let r = e.extra1;
-    if (r != null) {
-      this._extra1 = r;
-      this._horizontalList.addListItem(r.window);
+    let extra1 = e.extra1;
+    if (extra1 != null) {
+      this._extra1 = extra1;
+      this._horizontalList.addListItem(extra1.window);
     }
     this._verticalList.addListItem(this._horizontalList);
     this._verticalList.spacing = this._presetWiredStyle.optionExtraUnderSpacing;
-    let a = e.extra2;
-    if (a != null) {
-      this._extra2 = a;
-      this._verticalList.addListItem(a.window);
-      a.window.x = this._presetWiredStyle.optionExtraUnderLeftMargin;
+    let extra2 = e.extra2;
+    if (extra2 != null) {
+      this._extra2 = extra2;
+      this._verticalList.addListItem(extra2.window);
+      extra2.window.x = this._presetWiredStyle.optionExtraUnderLeftMargin;
     }
     if (this._extra1 != null || this._extra2 != null) {
       this._radioButton.addEventListener(WindowEvent.WINDOW_EVENT_SELECTED, this.onSelect);
@@ -161,20 +161,20 @@ var RadioButtonPreset = class RadioButtonPreset extends WiredUIPreset {
   get radioButton() {
     return this._radioButton;
   }
-  set layoutRowIndex(e) {
-    this._layoutRowIndex = e;
+  set layoutRowIndex(layoutRowIndex) {
+    this._layoutRowIndex = layoutRowIndex;
   }
   get layoutRowIndex() {
     return this._layoutRowIndex;
   }
-  set layoutColumnIndex(e) {
-    this._layoutColumnIndex = e;
+  set layoutColumnIndex(layoutColumnIndex) {
+    this._layoutColumnIndex = layoutColumnIndex;
   }
   get layoutColumnIndex() {
     return this._layoutColumnIndex;
   }
-  set spanRemainingWidth(e) {
-    this._spanRemainingWidth = e;
+  set spanRemainingWidth(spanRemainingWidth) {
+    this._spanRemainingWidth = spanRemainingWidth;
   }
   get spanRemainingWidth() {
     return this._spanRemainingWidth;

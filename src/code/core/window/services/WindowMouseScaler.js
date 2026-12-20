@@ -2,8 +2,8 @@ var WindowMouseScaler = class extends WindowMouseOperator {
   static {
     __name(this, "WindowMouseScaler");
   }
-  constructor(e) {
-    super(e);
+  constructor(displayObject) {
+    super(displayObject);
   }
   operate(e, t) {
     if (this._window === null || this._window.disposed || this._mouse === null) return;

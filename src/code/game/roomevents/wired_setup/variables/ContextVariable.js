@@ -10,10 +10,10 @@ var ContextVariable = class extends NewDefaultVariableType {
   readIntParamsFromForm() {
     return [this._hasValueCheckbox.get(0).selected ? 1 : 0];
   }
-  onEditStart(e) {
-    super.onEditStart(e);
-    this._hasValueCheckbox.get(0).selected = e.intParams[0] !== 0;
-    this.initialVariableName = e.stringParam;
+  onEditStart(triggerable) {
+    super.onEditStart(triggerable);
+    this._hasValueCheckbox.get(0).selected = triggerable.intParams[0] !== 0;
+    this.initialVariableName = triggerable.stringParam;
   }
   readStringParamFromForm() {
     return this._variableName.variableName;
@@ -21,11 +21,13 @@ var ContextVariable = class extends NewDefaultVariableType {
   get inputMode() {
     return NewDefaultVariableType.INPUTS_TYPE_UI_BUILDER;
   }
-  buildInputs(e, t, r) {
-    this._variableName = e.createVariableNameSection();
-    this._hasValueCheckbox = e.createCheckboxGroup([new CheckboxOptionParam(this.l("variables.settings.has_value"))]);
-    let a = e.createSection(this.l("variables.settings"), this._hasValueCheckbox);
-    r.addElements(this._variableName, a);
+  buildInputs(presetManager, wiredStyle, wiredUIBuilder) {
+    this._variableName = presetManager.createVariableNameSection();
+    this._hasValueCheckbox = presetManager.createCheckboxGroup([
+      new CheckboxOptionParam(this.l("variables.settings.has_value")),
+    ]);
+    let section = presetManager.createSection(this.l("variables.settings"), this._hasValueCheckbox);
+    wiredUIBuilder.addElements(this._variableName, section);
   }
   variableType() {
     return WiredVariableTarget.CONTEXT;

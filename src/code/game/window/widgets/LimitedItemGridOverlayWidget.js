@@ -1,7 +1,7 @@
 var LimitedItemGridOverlayWidget = class {
-  constructor(e, t) {
-    this._widgetWindow = e;
-    this._windowManager = t;
+  constructor(widgetWindow, windowManager) {
+    this._widgetWindow = widgetWindow;
+    this._windowManager = windowManager;
     this._plaqueBitmap =
       this._windowManager?.assets.getAssetByName("unique_item_label_plaque_metal")?.content?.clone() ?? null;
     this._widgetRoot = this._windowManager?.buildFromXML(
@@ -51,13 +51,13 @@ var LimitedItemGridOverlayWidget = class {
   }
   set serialNumber(e) {
     this._serialNumber = Math.trunc(e);
-    let t = this._widgetRoot?.findChildByName("unique_item_overlay_plaque_number_bitmap");
-    if (t != null && this._windowManager != null) {
-      t.bitmap = LimitedItemOverlayNumberBitmapGenerator.createBitmap(
+    let childByName = this._widgetRoot?.findChildByName("unique_item_overlay_plaque_number_bitmap");
+    if (childByName != null && this._windowManager != null) {
+      childByName.bitmap = LimitedItemOverlayNumberBitmapGenerator.createBitmap(
         this._windowManager.assets,
         this._serialNumber,
-        t.width,
-        t.height,
+        childByName.width,
+        childByName.height,
       );
     }
   }
@@ -78,8 +78,8 @@ var LimitedItemGridOverlayWidget = class {
   get animated() {
     return this._animated;
   }
-  set animated(e) {
-    this._animated = e;
+  set animated(animated) {
+    this._animated = animated;
     if (this._animated) {
       this._windowManager?.registerUpdateReceiver(this, 5);
     } else {
@@ -91,16 +91,16 @@ var LimitedItemGridOverlayWidget = class {
       !(this._disposed || this._plaqueBackground == null || this._plaqueBitmap == null) &&
       ((this._timerValue += e), this._timerValue - this._lastShineTime > this.SHINE_INTERVAL_MS)
     ) {
-      let t = new BitmapData(this._plaqueBackground.width, this._plaqueBackground.height, false);
+      let bitmapData = new BitmapData(this._plaqueBackground.width, this._plaqueBackground.height, false);
       let r = (this._timerValue - this._lastShineTime - this.SHINE_INTERVAL_MS) / this.SHINE_LENGTH_MS;
       if (r < 1) {
         let a = Math.trunc((this._plaqueBitmap.height - this._plaqueBackground.height) * r);
-        t.copyPixels(
+        bitmapData.copyPixels(
           this._plaqueBitmap,
           new FlashRectangle(0, a, this._plaqueBackground.width, this._plaqueBackground.height),
           new FlashPoint(0, 0),
         );
-        this._plaqueBackground.bitmap = t;
+        this._plaqueBackground.bitmap = bitmapData;
       } else {
         this._plaqueBackground.bitmap = this._plaqueBitmap;
         this._lastShineTime = this._timerValue;

@@ -4,14 +4,14 @@ var SendRoomInviteMessageComposer = class {
   }
   _invitedFriends = [];
   _msg;
-  constructor(e) {
-    this._msg = e;
+  constructor(msg) {
+    this._msg = msg;
   }
   get disposed() {
     return false;
   }
-  addInvitedFriend(e) {
-    this._invitedFriends.push(e);
+  addInvitedFriend(invitedFriend) {
+    this._invitedFriends.push(invitedFriend);
   }
   dispose() {
     this._invitedFriends = [];

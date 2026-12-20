@@ -6,19 +6,19 @@ var FurniChooserWidget = class extends ChooserWidgetBase {
   _items = null;
   _chooserItemIds = null;
   _areaMenu = null;
-  constructor(e, t, r = null, a = null) {
-    super(e, t, r, a);
+  constructor(roomWidgetHandler, windowManagerComponent, assetLibraryCollection = null, localizationManager = null) {
+    super(roomWidgetHandler, windowManagerComponent, assetLibraryCollection, localizationManager);
   }
   _r54a41a8e3db9bd = null;
   _r45b7e3b480eb44 = 0;
-  choose(e, t) {
-    super.choose(e, t);
-    let r = this._handler.getRoomObject(e, t);
-    if (r !== this._r54a41a8e3db9bd) {
+  choose(e, r45b7e3b480eb44) {
+    super.choose(e, r45b7e3b480eb44);
+    let roomObject = this._handler.getRoomObject(e, r45b7e3b480eb44);
+    if (roomObject !== this._r54a41a8e3db9bd) {
       this.clearHighlight();
-      if (r != null) {
-        this._r54a41a8e3db9bd = r;
-        this._r45b7e3b480eb44 = t;
+      if (roomObject != null) {
+        this._r54a41a8e3db9bd = roomObject;
+        this._r45b7e3b480eb44 = r45b7e3b480eb44;
         this._r770fb79dd04b52(true);
       }
     }
@@ -30,24 +30,24 @@ var FurniChooserWidget = class extends ChooserWidgetBase {
     }
   }
   _r770fb79dd04b52(e) {
-    let t = this._r54a41a8e3db9bd?.getVisualization();
+    let visualization = this._r54a41a8e3db9bd?.getVisualization();
     let r = __name((a) => {
       let s = a.filters?.slice() ?? [];
       if (e) s.push(FurnitureVisualization.Z_MULTIPLIER);
       else {
-        let o = s.indexOf(FurnitureVisualization.Z_MULTIPLIER);
-        if (o >= 0) {
-          s.splice(o, 1);
+        let index = s.indexOf(FurnitureVisualization.Z_MULTIPLIER);
+        if (index >= 0) {
+          s.splice(index, 1);
         }
       }
       a.filters = s.length ? s : null;
     }, "apply");
-    if (t instanceof FurnitureVisualization) r(t);
-    else if (t instanceof RoomObjectSpriteVisualization)
-      for (let a = 0; a < t.spriteCount; a++) {
-        let s = t.getSprite(a);
-        if (s != null) {
-          r(s);
+    if (visualization instanceof FurnitureVisualization) r(visualization);
+    else if (visualization instanceof RoomObjectSpriteVisualization)
+      for (let i = 0; i < visualization.spriteCount; i++) {
+        let sprite = visualization.getSprite(i);
+        if (sprite != null) {
+          r(sprite);
         }
       }
   }
@@ -71,29 +71,35 @@ var FurniChooserWidget = class extends ChooserWidgetBase {
     this._chooserItemIds = null;
     super.dispose();
   }
-  registerUpdateEvents(e) {
-    if (e != null) {
-      e.addEventListener?.(RoomWidgetChooserContentEvent.FURNI_CHOOSER_CONTENT, this.onChooserContent);
-      e.addEventListener?.(RoomWidgetChooserContentEvent.FURNI_CHOOSER_CONTENT_ADD, this.onChooserContentAdded);
-      e.addEventListener?.(RoomWidgetRoomObjectUpdateEvent.FURNI_REMOVED, this.onUpdateFurniChooser);
-      e.addEventListener?.(RoomWidgetRoomObjectUpdateEvent.FURNI_ADDED, this.onUpdateFurniChooser);
-      e.addEventListener?.(RoomWidgetRoomObjectUpdateEvent.OBJECT_SELECTED, this.onSelectionChanged);
-      e.addEventListener?.(RoomWidgetRoomObjectUpdateEvent.OBJECT_DESELECTED, this.onSelectionChanged);
-      e.addEventListener?.(RoomWidgetRoomObjectUpdateEvent.USER_REMOVED, this.onUserRemoved);
-      e.addEventListener?.(HideRoomWidgetEvent.HIDE_ROOM_WIDGET, this.onHideFurniChooserWidget);
-      super.registerUpdateEvents(e);
+  registerUpdateEvents(eventDispatcher) {
+    if (eventDispatcher != null) {
+      eventDispatcher.addEventListener?.(RoomWidgetChooserContentEvent.FURNI_CHOOSER_CONTENT, this.onChooserContent);
+      eventDispatcher.addEventListener?.(
+        RoomWidgetChooserContentEvent.FURNI_CHOOSER_CONTENT_ADD,
+        this.onChooserContentAdded,
+      );
+      eventDispatcher.addEventListener?.(RoomWidgetRoomObjectUpdateEvent.FURNI_REMOVED, this.onUpdateFurniChooser);
+      eventDispatcher.addEventListener?.(RoomWidgetRoomObjectUpdateEvent.FURNI_ADDED, this.onUpdateFurniChooser);
+      eventDispatcher.addEventListener?.(RoomWidgetRoomObjectUpdateEvent.OBJECT_SELECTED, this.onSelectionChanged);
+      eventDispatcher.addEventListener?.(RoomWidgetRoomObjectUpdateEvent.OBJECT_DESELECTED, this.onSelectionChanged);
+      eventDispatcher.addEventListener?.(RoomWidgetRoomObjectUpdateEvent.USER_REMOVED, this.onUserRemoved);
+      eventDispatcher.addEventListener?.(HideRoomWidgetEvent.HIDE_ROOM_WIDGET, this.onHideFurniChooserWidget);
+      super.registerUpdateEvents(eventDispatcher);
     }
   }
-  unregisterUpdateEvents(e) {
-    if (e != null) {
-      e.removeEventListener?.(RoomWidgetChooserContentEvent.FURNI_CHOOSER_CONTENT, this.onChooserContent);
-      e.removeEventListener?.(RoomWidgetChooserContentEvent.FURNI_CHOOSER_CONTENT_ADD, this.onChooserContentAdded);
-      e.removeEventListener?.(RoomWidgetRoomObjectUpdateEvent.FURNI_REMOVED, this.onUpdateFurniChooser);
-      e.removeEventListener?.(RoomWidgetRoomObjectUpdateEvent.FURNI_ADDED, this.onUpdateFurniChooser);
-      e.removeEventListener?.(RoomWidgetRoomObjectUpdateEvent.OBJECT_SELECTED, this.onSelectionChanged);
-      e.removeEventListener?.(RoomWidgetRoomObjectUpdateEvent.OBJECT_DESELECTED, this.onSelectionChanged);
-      e.removeEventListener?.(RoomWidgetRoomObjectUpdateEvent.USER_REMOVED, this.onUserRemoved);
-      e.removeEventListener?.(HideRoomWidgetEvent.HIDE_ROOM_WIDGET, this.onHideFurniChooserWidget);
+  unregisterUpdateEvents(eventDispatcher) {
+    if (eventDispatcher != null) {
+      eventDispatcher.removeEventListener?.(RoomWidgetChooserContentEvent.FURNI_CHOOSER_CONTENT, this.onChooserContent);
+      eventDispatcher.removeEventListener?.(
+        RoomWidgetChooserContentEvent.FURNI_CHOOSER_CONTENT_ADD,
+        this.onChooserContentAdded,
+      );
+      eventDispatcher.removeEventListener?.(RoomWidgetRoomObjectUpdateEvent.FURNI_REMOVED, this.onUpdateFurniChooser);
+      eventDispatcher.removeEventListener?.(RoomWidgetRoomObjectUpdateEvent.FURNI_ADDED, this.onUpdateFurniChooser);
+      eventDispatcher.removeEventListener?.(RoomWidgetRoomObjectUpdateEvent.OBJECT_SELECTED, this.onSelectionChanged);
+      eventDispatcher.removeEventListener?.(RoomWidgetRoomObjectUpdateEvent.OBJECT_DESELECTED, this.onSelectionChanged);
+      eventDispatcher.removeEventListener?.(RoomWidgetRoomObjectUpdateEvent.USER_REMOVED, this.onUserRemoved);
+      eventDispatcher.removeEventListener?.(HideRoomWidgetEvent.HIDE_ROOM_WIDGET, this.onHideFurniChooserWidget);
     }
   }
   get items() {
@@ -101,9 +107,9 @@ var FurniChooserWidget = class extends ChooserWidgetBase {
   }
   openAreaMenu(e, t, r = null) {
     this.closeAreaMenu();
-    let a = this._handler;
-    if (a instanceof FurniChooserWidgetHandler) {
-      this._areaMenu = FurniAreaMenu.open(this, a, r, e, t);
+    let handler = this._handler;
+    if (handler instanceof FurniChooserWidgetHandler) {
+      this._areaMenu = FurniAreaMenu.open(this, handler, r, e, t);
     }
   }
   closeAreaMenu() {
@@ -167,10 +173,10 @@ var FurniChooserWidget = class extends ChooserWidgetBase {
     if (!(this._furniChooserView == null || !this._furniChooserView.isOpen()))
       if (e.type === RoomWidgetRoomObjectUpdateEvent.FURNI_REMOVED) {
         if (this._items != null)
-          for (let t = 0; t < this._items.length; t += 1) {
-            let r = this._items[t];
+          for (let i = 0; i < this._items.length; i += 1) {
+            let r = this._items[i];
             if (r.id === e.id && r.category === e.category) {
-              this._items.splice(t, 1);
+              this._items.splice(i, 1);
               this._chooserItemIds?.delete(r.id);
               this._furniChooserView.onItemsChanged();
               return;

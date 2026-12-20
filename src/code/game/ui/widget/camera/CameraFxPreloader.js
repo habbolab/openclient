@@ -7,10 +7,10 @@ var CameraFxPreloader = class CameraFxPreloader {
   static _pendingFxImageNames = [];
   static _baseUrl = "";
   _fxPreloadFinished = false;
-  static init(e, t) {
+  static init(baseUrl, t) {
     if (this._instance == null) {
       this._assets = new Map();
-      this._baseUrl = e;
+      this._baseUrl = baseUrl;
       this._pendingFxImageNames = [...t];
       this._instance = new CameraFxPreloader();
     }
@@ -30,9 +30,11 @@ var CameraFxPreloader = class CameraFxPreloader {
     await Promise.all(
       e.map(async (t) => {
         try {
-          let r = await this.loadBitmapDataFromUrl(`${CameraFxPreloader._baseUrl}Habbo-Stories/${t}.png`);
-          if (r != null) {
-            CameraFxPreloader._assets.set(t, r);
+          let bitmapDataFromUrl = await this.loadBitmapDataFromUrl(
+            `${CameraFxPreloader._baseUrl}Habbo-Stories/${t}.png`,
+          );
+          if (bitmapDataFromUrl != null) {
+            CameraFxPreloader._assets.set(t, bitmapDataFromUrl);
           }
         } catch {}
       }),
@@ -46,21 +48,25 @@ var CameraFxPreloader = class CameraFxPreloader {
       try {
         let r = await fetch(e);
         if (!r.ok) throw new Error(`HTTP ${r.status}`);
-        let a = await createImageBitmap(await r.blob());
+        let imageBitmap = await createImageBitmap(await r.blob());
         try {
-          return this.imageSourceToBitmapData(a, a.width, a.height);
+          return this.imageSourceToBitmapData(imageBitmap, imageBitmap.width, imageBitmap.height);
         } finally {
-          a.close();
+          imageBitmap.close();
         }
-      } catch (r) {
-        t = r instanceof Error ? r : new Error(String(r));
+      } catch (error) {
+        t = error instanceof Error ? error : new Error(String(error));
       }
     if (typeof Image < "u")
       try {
-        let r = await this.loadImage(e);
-        return this.imageSourceToBitmapData(r, r.naturalWidth || r.width, r.naturalHeight || r.height);
-      } catch (r) {
-        t = r instanceof Error ? r : new Error(String(r));
+        let image = await this.loadImage(e);
+        return this.imageSourceToBitmapData(
+          image,
+          image.naturalWidth || image.width,
+          image.naturalHeight || image.height,
+        );
+      } catch (error) {
+        t = error instanceof Error ? error : new Error(String(error));
       }
     if (t != null) throw t;
     return null;
@@ -71,11 +77,11 @@ var CameraFxPreloader = class CameraFxPreloader {
         r(new Error("Image is unavailable"));
         return;
       }
-      let a = new Image();
-      a.crossOrigin = "anonymous";
-      a.onload = () => t(a);
-      a.onerror = () => r(new Error(`Failed to load ${e}`));
-      a.src = e;
+      let image = new Image();
+      image.crossOrigin = "anonymous";
+      image.onload = () => t(image);
+      image.onerror = () => r(new Error(`Failed to load ${e}`));
+      image.src = e;
     });
   }
   imageSourceToBitmapData(e, t, r) {
@@ -90,10 +96,10 @@ var CameraFxPreloader = class CameraFxPreloader {
     if (o == null) throw new Error("Missing canvas support");
     o.width = a;
     o.height = s;
-    let d = o.getContext("2d", { willReadFrequently: true });
-    if (d == null) throw new Error("Missing 2D context");
-    d.drawImage(e, 0, 0, a, s);
-    let c = d.getImageData(0, 0, a, s);
-    return BitmapData.fromRgbaBytes(a, s, c.data);
+    let context = o.getContext("2d", { willReadFrequently: true });
+    if (context == null) throw new Error("Missing 2D context");
+    context.drawImage(e, 0, 0, a, s);
+    let imageData = context.getImageData(0, 0, a, s);
+    return BitmapData.fromRgbaBytes(a, s, imageData.data);
   }
 };

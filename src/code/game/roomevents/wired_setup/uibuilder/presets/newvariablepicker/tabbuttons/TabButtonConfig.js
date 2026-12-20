@@ -1,9 +1,9 @@
 var TabButtonConfig = class {
-  constructor(e, t, r, a) {
-    this._tabId = e;
-    this._assetUri = t;
-    this._tooltipCaption = r;
-    this._filteredVariablesProvider = a;
+  constructor(tabId, assetUri, tooltipCaption, filteredVariablesProvider) {
+    this._tabId = tabId;
+    this._assetUri = assetUri;
+    this._tooltipCaption = tooltipCaption;
+    this._filteredVariablesProvider = filteredVariablesProvider;
   }
   static {
     __name(this, "TabButtonConfig");

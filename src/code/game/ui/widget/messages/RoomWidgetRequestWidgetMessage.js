@@ -1,8 +1,8 @@
 var RoomWidgetRequestWidgetMessage = class extends RoomWidgetMessage {
-  constructor(t, r = 0, a = 0) {
+  constructor(t, r = 0, category = 0) {
     super(t);
     this.id = r;
-    this.category = a;
+    this.category = category;
   }
   static {
     __name(this, "RoomWidgetRequestWidgetMessage");

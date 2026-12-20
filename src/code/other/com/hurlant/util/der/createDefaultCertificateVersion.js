@@ -1,8 +1,8 @@
 function createDefaultCertificateVersion() {
-  let i = new Sequence(0, 0);
-  let e = new Integer(2, 1, Hex.toArray("00"));
-  i.push(e);
-  i.version = e;
-  return i;
+  let sequence = new Sequence(0, 0);
+  let integer = new Integer(2, 1, Hex.toArray("00"));
+  sequence.push(integer);
+  sequence.version = integer;
+  return sequence;
 }
 __name(createDefaultCertificateVersion, "createDefaultCertificateVersion");

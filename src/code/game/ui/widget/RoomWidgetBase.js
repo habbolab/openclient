@@ -11,11 +11,11 @@ var RoomWidgetBase = class {
   _handler;
   _reusable = false;
   _widgetType = null;
-  constructor(e, t, r = null, a = null) {
-    this._handler = e;
-    this._windowManager = t;
-    this._assets = r;
-    this._localizations = a;
+  constructor(handler, windowManager, assets = null, localizations = null) {
+    this._handler = handler;
+    this._windowManager = windowManager;
+    this._assets = assets;
+    this._localizations = localizations;
   }
   get state() {
     return 0;
@@ -40,8 +40,8 @@ var RoomWidgetBase = class {
       this._disposed = true;
     }
   }
-  set messageListener(e) {
-    this._messageListener = e;
+  set messageListener(messageListener) {
+    this._messageListener = messageListener;
   }
   get messageListener() {
     return this._messageListener;
@@ -55,12 +55,12 @@ var RoomWidgetBase = class {
   get localizations() {
     return this._localizations;
   }
-  registerUpdateEvents(e) {
-    if (e instanceof EventDispatcherWrapper) {
-      this._events = e;
+  registerUpdateEvents(events) {
+    if (events instanceof EventDispatcherWrapper) {
+      this._events = events;
     }
   }
-  unregisterUpdateEvents(e) {}
+  unregisterUpdateEvents(eventDispatcher) {}
   get mainWindow() {
     return null;
   }
@@ -77,15 +77,15 @@ var RoomWidgetBase = class {
       this._events = null;
     }
   }
-  reuse(e) {}
-  set reusable(e) {
-    this._reusable = e;
+  reuse(roomDesktop) {}
+  set reusable(reusable) {
+    this._reusable = reusable;
   }
   get reusable() {
     return this._reusable;
   }
-  set widgetType(e) {
-    this._widgetType = e;
+  set widgetType(widgetType) {
+    this._widgetType = widgetType;
   }
   get widgetType() {
     return this._widgetType;

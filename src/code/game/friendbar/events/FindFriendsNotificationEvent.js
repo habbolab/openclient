@@ -1,7 +1,7 @@
 var FindFriendsNotificationEvent = class FindFriendsNotificationEvent extends FlashEvent {
-  constructor(t) {
+  constructor(success) {
     super(FindFriendsNotificationEvent.TYPE);
-    this.success = t;
+    this.success = success;
   }
   static {
     __name(this, "FindFriendsNotificationEvent");

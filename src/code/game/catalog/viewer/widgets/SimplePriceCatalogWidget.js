@@ -1,7 +1,7 @@
 var SimplePriceCatalogWidget = class extends CatalogWidget {
-  constructor(t, r) {
+  constructor(t, catalog) {
     super(t);
-    this._catalog = r;
+    this._catalog = catalog;
   }
   static {
     __name(this, "SimplePriceCatalogWidget");
@@ -21,13 +21,13 @@ var SimplePriceCatalogWidget = class extends CatalogWidget {
       : false;
   }
   onSelectProduct = __name((t) => {
-    let r = this._window?.findChildByName("fake_productimage") ?? null;
+    let childByName = this._window?.findChildByName("fake_productimage") ?? null;
     if (!(this._catalog?.utils == null || this._window == null)) {
       this._priceOnProductWindow = this._catalog.utils.showPriceOnProduct(
         t.offer,
         this._window,
         this._priceOnProductWindow,
-        r,
+        childByName,
         0,
         true,
         0,

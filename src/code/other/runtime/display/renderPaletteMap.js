@@ -1,41 +1,41 @@
 function renderPaletteMap(i, e, t, r, a) {
-  let s = getApplicationRenderer();
-  if (s?.render == null) return null;
+  let applicationRenderer = getApplicationRenderer();
+  if (applicationRenderer?.render == null) return null;
   let o = null;
   let d = null;
   let c = null;
   let f = null;
   let l = null;
   try {
-    let b = createPaletteCanvas(e, BitmapDataChannel.RED);
-    let _ = createPaletteCanvas(t, BitmapDataChannel.GREEN);
-    let u = createPaletteCanvas(r, BitmapDataChannel.BLUE);
+    let paletteCanvas = createPaletteCanvas(e, BitmapDataChannel.RED);
+    let paletteCanvas2 = createPaletteCanvas(t, BitmapDataChannel.GREEN);
+    let paletteCanvas3 = createPaletteCanvas(r, BitmapDataChannel.BLUE);
     let p = createPaletteCanvas(a, BitmapDataChannel.ALPHA);
-    if (b == null || _ == null || u == null || p == null) return null;
-    o = createCanvasTexture(b);
-    d = createCanvasTexture(_);
-    c = createCanvasTexture(u);
+    if (paletteCanvas == null || paletteCanvas2 == null || paletteCanvas3 == null || p == null) return null;
+    o = createCanvasTexture(paletteCanvas);
+    d = createCanvasTexture(paletteCanvas2);
+    c = createCanvasTexture(paletteCanvas3);
     f = createCanvasTexture(p);
     o.source.update();
     d.source.update();
     c.source.update();
     f.source.update();
-    let m = new PaletteMapFilter(o, d, c, f);
-    let v = new Sprite(i);
-    v.filters = [m];
-    v.position.set(0, 0);
-    v.width = Math.max(1, Math.round(i.orig.width));
-    v.height = Math.max(1, Math.round(i.orig.height));
+    let paletteMapFilter = new PaletteMapFilter(o, d, c, f);
+    let sprite = new Sprite(i);
+    sprite.filters = [paletteMapFilter];
+    sprite.position.set(0, 0);
+    sprite.width = Math.max(1, Math.round(i.orig.width));
+    sprite.height = Math.max(1, Math.round(i.orig.height));
     l = RenderTexture.create({
       width: Math.max(1, Math.round(i.orig.width)),
       height: Math.max(1, Math.round(i.orig.height)),
       resolution: i.source.resolution,
     });
     try {
-      s.render({ container: v, target: l, clear: true });
+      applicationRenderer.render({ container: sprite, target: l, clear: true });
     } finally {
-      v.destroy();
-      m.destroy();
+      sprite.destroy();
+      paletteMapFilter.destroy();
     }
     return l;
   } catch {

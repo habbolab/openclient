@@ -15,19 +15,29 @@ var TableCell = class {
   _textColor;
   _extraBtn = null;
   _extraBtnCallback = null;
-  constructor(e, t, r = false, a = false, s = null, o = null, d = false, c = null, f = 0) {
-    this._type = e;
-    this._contents = t;
-    this._isEditable = r;
-    this._isInspectable = a;
-    this._linkClickCallback = o;
-    if (s == null && (r || a)) {
-      s = t;
+  constructor(
+    type,
+    contents,
+    isEditable = false,
+    isInspectable = false,
+    textFieldValue = null,
+    linkClickCallback = null,
+    highlightOnChange = false,
+    tooltipText = null,
+    textColor = 0,
+  ) {
+    this._type = type;
+    this._contents = contents;
+    this._isEditable = isEditable;
+    this._isInspectable = isInspectable;
+    this._linkClickCallback = linkClickCallback;
+    if (textFieldValue == null && (isEditable || isInspectable)) {
+      textFieldValue = contents;
     }
-    this._textFieldValue = s;
-    this._highlightOnChange = d;
-    this._tooltipText = c;
-    this._textColor = f;
+    this._textFieldValue = textFieldValue;
+    this._highlightOnChange = highlightOnChange;
+    this._tooltipText = tooltipText;
+    this._textColor = textColor;
   }
   get type() {
     return this._type;
@@ -56,9 +66,9 @@ var TableCell = class {
   get textColor() {
     return this._textColor;
   }
-  setExtraBtn(e, t) {
-    this._extraBtn = e;
-    this._extraBtnCallback = t;
+  setExtraBtn(extraBtn, extraBtnCallback) {
+    this._extraBtn = extraBtn;
+    this._extraBtnCallback = extraBtnCallback;
   }
   get extraBtn() {
     return this._extraBtn;

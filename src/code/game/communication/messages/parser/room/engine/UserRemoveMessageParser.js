@@ -10,7 +10,7 @@ var UserRemoveMessageParser = class {
     this._id = 0;
     return true;
   }
-  parse(e) {
-    return e ? ((this._id = Number.parseInt(e.readString(), 10)), true) : false;
+  parse(wrapper) {
+    return wrapper ? ((this._id = Number.parseInt(wrapper.readString(), 10)), true) : false;
   }
 };

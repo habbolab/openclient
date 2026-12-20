@@ -21,25 +21,25 @@ var EarningsView = class EarningsView {
     "wiredchest",
     "agency",
   ];
-  constructor(e, t) {
-    this._controller = e;
-    let a = e.assets?.getAssetByName("vault_view_xml")?.content ?? null;
-    this._window = a != null ? t.buildFromXML(a) : null;
+  constructor(controller, windowManagerComponent) {
+    this._controller = controller;
+    let content = controller.assets?.getAssetByName("vault_view_xml")?.content ?? null;
+    this._window = content != null ? windowManagerComponent.buildFromXML(content) : null;
     if (this._window == null) return;
     this._window.procedure = this.windowProcedure;
     this._window.center();
-    let s = this._window.findChildByName("scrolling_earnings_list");
-    if (s == null) return;
-    let o = s.findChildByName("snowstorm_container");
-    let d = s.findChildByName("games_container");
-    let c = s.findChildByName("agency_container");
-    let f = s.findChildByName("wiredchest_container");
-    if (!e.getBoolean("games_icon_enabled") && o != null) {
-      o.visible = false;
+    let childByName = this._window.findChildByName("scrolling_earnings_list");
+    if (childByName == null) return;
+    let childByName2 = childByName.findChildByName("snowstorm_container");
+    let childByName3 = childByName.findChildByName("games_container");
+    let c = childByName.findChildByName("agency_container");
+    let f = childByName.findChildByName("wiredchest_container");
+    if (!controller.getBoolean("games_icon_enabled") && childByName2 != null) {
+      childByName2.visible = false;
     }
-    if (!e.getBoolean("wired.game_earnings")) {
-      if (d != null) {
-        d.visible = false;
+    if (!controller.getBoolean("wired.game_earnings")) {
+      if (childByName3 != null) {
+        childByName3.visible = false;
       }
       if (c != null) {
         c.visible = false;
@@ -59,21 +59,21 @@ var EarningsView = class EarningsView {
       return;
     }
     if (e === EarningsView.INVALID_CATEGORY_INDEX) {
-      for (let r = 0; r < this._rewardCategories.length; r++) {
-        this.updateRewardsForCategory(r, 0, 0);
-        this.setElementEnabled(`${this._rewardCategories[r]}_claim_button`, false);
+      for (let i = 0; i < this._rewardCategories.length; i++) {
+        this.updateRewardsForCategory(i, 0, 0);
+        this.setElementEnabled(`${this._rewardCategories[i]}_claim_button`, false);
       }
       return;
     }
     this.updateRewardsForCategory(e, 0, 0);
   }
-  onIncomeRewardDataReceived(e) {
+  onIncomeRewardDataReceived(event) {
     let t = [];
-    for (let a of EarningsView.getDistinctRewardCategories(e)) {
+    for (let a of EarningsView.getDistinctRewardCategories(event)) {
       let s = 0;
       let o = 0;
       let d = 0;
-      for (let c of e)
+      for (let c of event)
         if (a === c.rewardCategory) {
           if (c.rewardType === 0) {
             s += c.amount;
@@ -94,9 +94,9 @@ var EarningsView = class EarningsView {
     for (let a of this._rewardCategories) {
       let s = t.indexOf(a) >= 0;
       if (s && a === "wiredchest") {
-        let o = this._window?.findChildByName("wiredchest_container");
-        if (o != null) {
-          o.visible = true;
+        let childByName = this._window?.findChildByName("wiredchest_container");
+        if (childByName != null) {
+          childByName.visible = true;
         }
       }
       if (s) {
@@ -124,39 +124,39 @@ var EarningsView = class EarningsView {
   }
   getTotalDucketsToClaim() {
     let e = 0;
-    for (let t = 0; t < this._rewardCategories.length; t++) e += this.ducketValueForCategory(t);
+    for (let i = 0; i < this._rewardCategories.length; i++) e += this.ducketValueForCategory(i);
     return e;
   }
   ducketValueForCategory(e) {
     if (e === EarningsView.INVALID_CATEGORY_INDEX) return this.getTotalDucketsToClaim();
     let t = this._rewardCategories[e];
-    let r = this._window?.findChildByName(`${t}DucketValue`);
-    return (r != null && Number.parseInt(r.caption || "0", 10)) || 0;
+    let childByName = this._window?.findChildByName(`${t}DucketValue`);
+    return (childByName != null && Number.parseInt(childByName.caption || "0", 10)) || 0;
   }
   updateRewardsForCategory(e, t, r, a = 0) {
     let s = this._rewardCategories[e];
-    let o = this._window?.findChildByName(`${s}CreditValue`);
-    let d = this._window?.findChildByName(`${s}DucketValue`);
-    if (o != null) {
-      o.caption = String(t);
+    let childByName = this._window?.findChildByName(`${s}CreditValue`);
+    let childByName2 = this._window?.findChildByName(`${s}DucketValue`);
+    if (childByName != null) {
+      childByName.caption = String(t);
     }
-    if (d != null) {
-      d.caption = String(r);
+    if (childByName2 != null) {
+      childByName2.caption = String(r);
     }
     if (a > 0) {
-      let c = this._window?.findChildByName(`${s}ProductValue`);
-      if (c != null) {
-        c.caption = String(a);
+      let childByName = this._window?.findChildByName(`${s}ProductValue`);
+      if (childByName != null) {
+        childByName.caption = String(a);
       }
     }
   }
   setElementEnabled(e, t) {
-    let r = this._window?.findChildByName(e);
-    if (r != null) {
+    let childByName = this._window?.findChildByName(e);
+    if (childByName != null) {
       if (t) {
-        r.enable();
+        childByName.enable();
       } else {
-        r.disable();
+        childByName.disable();
       }
     }
   }
@@ -230,9 +230,10 @@ var EarningsView = class EarningsView {
     }
     if (!r || this._controller == null) return;
     let s = this.ducketValueForCategory(a);
-    let o = this._controller.catalog?.getPurse().getActivityPointsForType(ActivityPointTypeEnum.DUCKET) ?? 0;
-    let d = this._controller.getInteger("duckets.soft_limit", Number.MAX_SAFE_INTEGER);
-    if (s > 0 && s + o > d) {
+    let activityPointsForType =
+      this._controller.catalog?.getPurse().getActivityPointsForType(ActivityPointTypeEnum.DUCKET) ?? 0;
+    let integer = this._controller.getInteger("duckets.soft_limit", Number.MAX_SAFE_INTEGER);
+    if (s > 0 && s + activityPointsForType > integer) {
       this._controller.windowManager?.confirm("${generic.alert.title}", "${earning.exceeding_limit}", 0, (c, f) => {
         c.dispose();
         if (f.type === WindowEvent.WINDOW_EVENT_OK) {

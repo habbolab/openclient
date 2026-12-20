@@ -1,9 +1,9 @@
 var RoomWidgetUserLocationUpdateEvent = class RoomWidgetUserLocationUpdateEvent extends RoomWidgetUpdateEvent {
-  constructor(t, r, a, s = false, o = false) {
+  constructor(userId, rectangle, screenLocation, s = false, o = false) {
     super(RoomWidgetUserLocationUpdateEvent.USER_LOCATION_UPDATE, s, o);
-    this.userId = t;
-    this.rectangle = r;
-    this.screenLocation = a;
+    this.userId = userId;
+    this.rectangle = rectangle;
+    this.screenLocation = screenLocation;
   }
   static {
     __name(this, "RoomWidgetUserLocationUpdateEvent");

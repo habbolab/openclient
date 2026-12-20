@@ -24,9 +24,9 @@ var initCollectRenderablesMixin = __esm(() => {
       }
     },
     collectRenderablesSimple(i, e, t) {
-      let r = this.children;
-      let a = r.length;
-      for (let s = 0; s < a; s++) r[s].collectRenderables(i, e, t);
+      let children = this.children;
+      let length = children.length;
+      for (let s = 0; s < length; s++) children[s].collectRenderables(i, e, t);
     },
     collectRenderablesWithEffects(i, e, t) {
       let { renderPipes: r } = e;

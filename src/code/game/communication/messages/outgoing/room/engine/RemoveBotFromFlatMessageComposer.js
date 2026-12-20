@@ -2,8 +2,8 @@ var RemoveBotFromFlatMessageComposer = class {
   static {
     __name(this, "RemoveBotFromFlatMessageComposer");
   }
-  constructor(e) {
-    this._botId = e;
+  constructor(botId) {
+    this._botId = botId;
   }
   getMessageArray() {
     return [this._botId];

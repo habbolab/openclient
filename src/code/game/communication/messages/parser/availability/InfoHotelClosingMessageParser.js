@@ -7,8 +7,8 @@ var InfoHotelClosingMessageParser = class {
     this.minutesUntilClosing = 0;
     return true;
   }
-  parse(e) {
-    this.minutesUntilClosing = e.readInteger();
+  parse(wrapper) {
+    this.minutesUntilClosing = wrapper.readInteger();
     return true;
   }
 };

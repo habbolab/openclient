@@ -7,10 +7,10 @@ var UserNftChatStylesMessageParser = class {
     this._chatStyleIds = null;
     return true;
   }
-  parse(e) {
+  parse(wrapper) {
     this._chatStyleIds = [];
-    let t = e.readInteger();
-    for (let r = 0; r < t; r++) this._chatStyleIds.push(e.readInteger());
+    let count = wrapper.readInteger();
+    for (let i = 0; i < count; i++) this._chatStyleIds.push(wrapper.readInteger());
     return true;
   }
   get chatStyleIds() {

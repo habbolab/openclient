@@ -46,53 +46,60 @@ fn mainFragment(@location(0) uv: vec2<f32>) -> @location(0) vec4<f32> {
 }
 `;
 function extractAlphaHitMask(i, e) {
-  let t = e.source.pixelWidth;
-  let r = e.source.pixelHeight;
-  if (e.rotate !== 0 || e.trim != null || e.frame.x !== 0 || e.frame.y !== 0 || t !== e.width || r !== e.height)
+  let pixelWidth = e.source.pixelWidth;
+  let pixelHeight = e.source.pixelHeight;
+  if (
+    e.rotate !== 0 ||
+    e.trim != null ||
+    e.frame.x !== 0 ||
+    e.frame.y !== 0 ||
+    pixelWidth !== e.width ||
+    pixelHeight !== e.height
+  )
     return null;
-  let a = t * r;
-  let s = Math.min(t, Math.ceil(a / 24));
+  let a = pixelWidth * pixelHeight;
+  let s = Math.min(pixelWidth, Math.ceil(a / 24));
   let o = Math.ceil(Math.ceil(a / 24) / s);
-  let d = new UniformGroupExport({ uPackedWidth: { value: s, type: "f32" } });
-  let c = new FilterExport({
+  let uniformGroupExport = new UniformGroupExport({ uPackedWidth: { value: s, type: "f32" } });
+  let filterExport = new FilterExport({
     gpuProgram: GpuProgram.from({
       vertex: { source: alphaPackShaderSource, entryPoint: "mainVertex" },
       fragment: { source: alphaPackShaderSource, entryPoint: "mainFragment" },
       name: "habbo-room-plane-alpha-pack",
     }),
-    resources: { alphaPackUniforms: d, uPlaneTexture: e.source },
+    resources: { alphaPackUniforms: uniformGroupExport, uPlaneTexture: e.source },
     resolution: 1,
     antialias: false,
     blendMode: "none",
   });
-  let f = new Sprite(Texture.WHITE);
-  f.width = s;
-  f.height = o;
-  f.filters = [c];
+  let sprite = new Sprite(Texture.WHITE);
+  sprite.width = s;
+  sprite.height = o;
+  sprite.filters = [filterExport];
   let l = RenderTexture.create({ width: s, height: o, resolution: 1, antialias: false });
   let b = null;
   try {
-    i.render({ container: f, target: l, clear: true });
+    i.render({ container: sprite, target: l, clear: true });
     let _ = extractRendererCanvas(i, { target: l, resolution: 1, antialias: false, clearColor: "#00000000" });
     b = copyAndReleaseCanvas(_);
-    let u = b?.getContext("2d");
-    if (u == null || !("getImageData" in u)) return null;
-    let p = u.getImageData(0, 0, s, o).data;
-    let m = new Uint32Array(Math.ceil(a / 32));
-    for (let v = 0; v < Math.ceil(a / 8); v++) {
-      let w = Math.floor(v / 3) * 4 + (v % 3);
-      m[v >>> 2] |= p[w] << ((v % 4) * 8);
+    let context = b?.getContext("2d");
+    if (context == null || !("getImageData" in context)) return null;
+    let data = context.getImageData(0, 0, s, o).data;
+    let uint32Array = new Uint32Array(Math.ceil(a / 32));
+    for (let i = 0; i < Math.ceil(a / 8); i++) {
+      let w = Math.floor(i / 3) * 4 + (i % 3);
+      uint32Array[i >>> 2] |= data[w] << ((i % 4) * 8);
     }
-    return m;
+    return uint32Array;
   } finally {
     if (b != null) {
       b.width = 0;
       b.height = 0;
     }
-    f.filters = null;
-    f.destroy();
-    c.destroy();
-    d.buffer?.destroy();
+    sprite.filters = null;
+    sprite.destroy();
+    filterExport.destroy();
+    uniformGroupExport.buffer?.destroy();
     l.destroy(true);
   }
 }

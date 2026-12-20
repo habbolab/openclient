@@ -1,9 +1,9 @@
 var TableCellView = class TableCellView {
-  constructor(e, t, r, a) {
-    this._tableView = e;
-    this._rowView = t;
-    this._columnId = r;
-    this._cell = a;
+  constructor(tableView, rowView, columnId, cell) {
+    this._tableView = tableView;
+    this._rowView = rowView;
+    this._columnId = columnId;
+    this._cell = cell;
     this._container = this.template.clone();
     this.updateWidth();
     this.initializeView();
@@ -21,18 +21,18 @@ var TableCellView = class TableCellView {
   _disposed = false;
   _container;
   _transitionTimer = null;
-  reuse(e) {
-    this._cell = e;
+  reuse(cell) {
+    this._cell = cell;
     this.initializeView();
   }
-  update(e) {
-    this._cell = e;
-    let t = this.getInputElement(false);
-    if (t != null && t.visible) {
+  update(cell) {
+    this._cell = cell;
+    let inputElement = this.getInputElement(false);
+    if (inputElement != null && inputElement.visible) {
       this.updateContents();
     } else {
       this.initializeView();
-      if (e.highlightOnChange) {
+      if (cell.highlightOnChange) {
         this.highlight();
       }
     }
@@ -69,9 +69,9 @@ var TableCellView = class TableCellView {
     this.turnInvisible(this.getLinkRegion(false));
     this.turnInvisible(this.getExtraButtonRegion(false));
   }
-  turnInvisible(e) {
-    if (e != null) {
-      e.visible = false;
+  turnInvisible(windowModel) {
+    if (windowModel != null) {
+      windowModel.visible = false;
     }
   }
   onLinkClick = __name((e) => {
@@ -84,14 +84,14 @@ var TableCellView = class TableCellView {
     if (this._cell != null) {
       this.setAllInvisible();
       if (this._cell.type === TableCell.TYPE_LINK) {
-        let e = this.getLinkRegion(true);
-        if (e != null) {
-          e.visible = true;
+        let linkRegion = this.getLinkRegion(true);
+        if (linkRegion != null) {
+          linkRegion.visible = true;
         }
       } else if (this._cell.type === TableCell.TYPE_TEXT) {
-        let e = this.getTextElement(true);
-        if (e != null) {
-          e.visible = true;
+        let textElement = this.getTextElement(true);
+        if (textElement != null) {
+          textElement.visible = true;
         }
       }
       this.updateContents();
@@ -101,9 +101,9 @@ var TableCellView = class TableCellView {
     if (this._cell == null) return;
     let e = null;
     if (this._cell.type === TableCell.TYPE_LINK) {
-      let a = this.getLinkElement(true);
-      if (a != null) {
-        a.text = String(this._cell.contents ?? "");
+      let linkElement = this.getLinkElement(true);
+      if (linkElement != null) {
+        linkElement.text = String(this._cell.contents ?? "");
       }
     } else if (this._cell.type === TableCell.TYPE_TEXT) {
       e = this.getTextElement(true);
@@ -122,17 +122,17 @@ var TableCellView = class TableCellView {
       }
     }
     this._container.toolTipCaption = t;
-    let r = this.getExtraButtonRegion(false);
+    let extraButtonRegion = this.getExtraButtonRegion(false);
     if (this._cell.extraBtn != null) {
-      let a = this.getExtraButtonRegion(true);
-      let s = this.getExtraButton(true);
-      if (a != null && s != null) {
-        a.visible = true;
-        s.assetUri = this._cell.extraBtn;
-        a.interactiveCursorDisabled = this._cell.extraBtnCallback == null;
+      let extraButtonRegion = this.getExtraButtonRegion(true);
+      let extraButton = this.getExtraButton(true);
+      if (extraButtonRegion != null && extraButton != null) {
+        extraButtonRegion.visible = true;
+        extraButton.assetUri = this._cell.extraBtn;
+        extraButtonRegion.interactiveCursorDisabled = this._cell.extraBtnCallback == null;
       }
-    } else if (r != null) {
-      r.visible = false;
+    } else if (extraButtonRegion != null) {
+      extraButtonRegion.visible = false;
     }
   }
   get column() {
@@ -140,10 +140,10 @@ var TableCellView = class TableCellView {
   }
   onInputEdit = __name((e) => {
     let t = e;
-    let r = this.getInputElement(false);
-    if (!(r == null || this._cell == null || this._columnId == null)) {
+    let inputElement = this.getInputElement(false);
+    if (!(inputElement == null || this._cell == null || this._columnId == null)) {
       if (t.keyCode === 13 && this._cell.isEditable) {
-        this._tableView?.onEnterNewCellValue(r.text, this._rowView?.object ?? null, this._columnId);
+        this._tableView?.onEnterNewCellValue(inputElement.text, this._rowView?.object ?? null, this._columnId);
         this.initializeView();
       } else {
         if (t.keyCode === 27) {
@@ -158,12 +158,12 @@ var TableCellView = class TableCellView {
   onDoubleClick = __name((e) => {
     if (this._cell == null || (!this._cell.isInspectable && !this._cell.isEditable)) return;
     this.setAllInvisible();
-    let t = this.getInputElement(true);
-    if (t != null) {
-      t.visible = true;
-      t.text = this._cell.textFieldValue ?? "";
-      t.editable = this._cell.isEditable;
-      t.focus();
+    let inputElement = this.getInputElement(true);
+    if (inputElement != null) {
+      inputElement.visible = true;
+      inputElement.text = this._cell.textFieldValue ?? "";
+      inputElement.editable = this._cell.isEditable;
+      inputElement.focus();
     }
   }, "onDoubleClick");
   getTextElement(e) {
@@ -232,24 +232,24 @@ var TableCellView = class TableCellView {
   }
   highlight() {
     if (this._transitionTimer != null && this._transitionTimer.running) return;
-    let e = this.getHighlightBorder(true);
-    if (e == null) return;
+    let highlightBorder = this.getHighlightBorder(true);
+    if (highlightBorder == null) return;
     let t = 500;
     let r = 1e3 / 60;
     let a = t / r;
     let s = 0;
     let o = 0.35;
-    e.visible = true;
-    e.blend = 0;
+    highlightBorder.visible = true;
+    highlightBorder.blend = 0;
     if (this._transitionTimer == null) {
       this._transitionTimer = new Timer(r, a);
       this._transitionTimer.addEventListener(TimerEvent.TIMER, () => {
         if (this._transitionTimer != null) {
-          e.blend = TableCellView.easeInOutCubic(this._transitionTimer.currentCount, s, o - s, a);
+          highlightBorder.blend = TableCellView.easeInOutCubic(this._transitionTimer.currentCount, s, o - s, a);
         }
       });
       this._transitionTimer.addEventListener(TimerEvent.TIMER_COMPLETE, () => {
-        e.visible = false;
+        highlightBorder.visible = false;
       });
     } else {
       this._transitionTimer.reset();

@@ -7,15 +7,15 @@ var TradeRequirementNode = class TradeRequirementNode {
   _amount;
   _itemType;
   _type;
-  constructor(e, t, r = null) {
-    this._type = e;
-    this._amount = t;
-    this._itemType = this._type === TradeRequirementNode.TYPE_FURNI ? r : null;
+  constructor(type, amount, chestItemType = null) {
+    this._type = type;
+    this._amount = amount;
+    this._itemType = this._type === TradeRequirementNode.TYPE_FURNI ? chestItemType : null;
   }
-  static readFromMessage(e) {
-    let t = e.readByte();
-    let r = e.readInteger();
-    let a = t === TradeRequirementNode.TYPE_FURNI ? ChestItemType.readFromMessage(e) : null;
+  static readFromMessage(wrapper) {
+    let t = wrapper.readByte();
+    let r = wrapper.readInteger();
+    let a = t === TradeRequirementNode.TYPE_FURNI ? ChestItemType.readFromMessage(wrapper) : null;
     return new TradeRequirementNode(t, r, a);
   }
   get type() {

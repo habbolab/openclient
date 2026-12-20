@@ -8,11 +8,11 @@ var MaintenanceStatusMessageParser = class {
   flush() {
     return true;
   }
-  parse(e) {
-    this.isInMaintenance = e.readBoolean();
-    this.minutesUntilMaintenance = e.readInteger();
-    if (e.bytesAvailable) {
-      this.duration = e.readInteger();
+  parse(wrapper) {
+    this.isInMaintenance = wrapper.readBoolean();
+    this.minutesUntilMaintenance = wrapper.readInteger();
+    if (wrapper.bytesAvailable) {
+      this.duration = wrapper.readInteger();
     }
     return true;
   }

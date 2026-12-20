@@ -1,8 +1,8 @@
 var NewMessageEvent = class NewMessageEvent extends FlashEvent {
-  constructor(t, r) {
+  constructor(notify, senderId) {
     super(NewMessageEvent.NEW_INSTANT_MESSAGE, false, false);
-    this.notify = t;
-    this.senderId = r;
+    this.notify = notify;
+    this.senderId = senderId;
   }
   static {
     __name(this, "NewMessageEvent");

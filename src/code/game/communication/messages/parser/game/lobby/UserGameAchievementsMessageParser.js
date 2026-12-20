@@ -7,10 +7,10 @@ var UserGameAchievementsMessageParser = class {
   flush() {
     return true;
   }
-  parse(e) {
-    this._gameTypeId = e.readInteger();
+  parse(wrapper) {
+    this._gameTypeId = wrapper.readInteger();
     this._achievements = new AchievementsMessageParser();
-    this._achievements.parse(e);
+    this._achievements.parse(wrapper);
     return true;
   }
   get gameTypeId() {

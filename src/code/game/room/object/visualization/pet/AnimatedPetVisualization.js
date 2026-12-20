@@ -44,17 +44,19 @@ var AnimatedPetVisualization = class AnimatedPetVisualization extends AnimatedFu
     this._experienceData = null;
     this._petVisualizationData = null;
   }
-  getAnimationId(e) {
-    return e.animationId;
+  getAnimationId(animationStateData) {
+    return animationStateData.animationId;
   }
-  initialize(e) {
-    if (!(e instanceof AnimatedPetVisualizationData)) return false;
-    this._petVisualizationData = e;
-    let t = e.commonAssets?.getAssetByName(AnimatedPetVisualization.EXPERIENCE_BUBBLE_ASSET_NAME);
-    if (t != null) {
-      this._experienceData = new ExperienceData(t);
+  initialize(petVisualizationData) {
+    if (!(petVisualizationData instanceof AnimatedPetVisualizationData)) return false;
+    this._petVisualizationData = petVisualizationData;
+    let assetByName = petVisualizationData.commonAssets?.getAssetByName(
+      AnimatedPetVisualization.EXPERIENCE_BUBBLE_ASSET_NAME,
+    );
+    if (assetByName != null) {
+      this._experienceData = new ExperienceData(assetByName);
     }
-    return super.initialize(e);
+    return super.initialize(petVisualizationData);
   }
   set direction(e) {
     if (super.direction !== e) {
@@ -65,8 +67,8 @@ var AnimatedPetVisualization = class AnimatedPetVisualization extends AnimatedFu
   get direction() {
     return super.direction;
   }
-  update(e, t, r, a) {
-    super.update(e, t, r, a);
+  update(roomGeometry, t, r, a) {
+    super.update(roomGeometry, t, r, a);
     this.updateExperienceBubble(t);
   }
   updateAnimation(e) {
@@ -78,29 +80,31 @@ var AnimatedPetVisualization = class AnimatedPetVisualization extends AnimatedFu
     return super.updateAnimation(e);
   }
   updateModel(e) {
-    let t = this.object;
-    let r = t?.getModel();
-    if (t == null || r == null) return false;
-    if (r.getUpdateID() !== this._modelUpdateId && this._petVisualizationData != null) {
-      let s = r.getString(RoomObjectVariableEnum.AVATAR_POSTURE);
-      let o = r.getString(RoomObjectVariableEnum.AVATAR_GESTURE);
-      let d = r.getNumber(RoomObjectVariableEnum.AVATAR_POSTURE);
-      if (!Number.isNaN(d)) {
-        let p = this._petVisualizationData.getPostureCount(this._visualizationScale);
-        if (p > 0) {
-          s = this._petVisualizationData.getPostureForAnimation(this._visualizationScale, d % p, true) ?? s;
+    let object = this.object;
+    let model = object?.getModel();
+    if (object == null || model == null) return false;
+    if (model.getUpdateID() !== this._modelUpdateId && this._petVisualizationData != null) {
+      let s = model.getString(RoomObjectVariableEnum.AVATAR_POSTURE);
+      let o = model.getString(RoomObjectVariableEnum.AVATAR_GESTURE);
+      let number = model.getNumber(RoomObjectVariableEnum.AVATAR_POSTURE);
+      if (!Number.isNaN(number)) {
+        let postureCount = this._petVisualizationData.getPostureCount(this._visualizationScale);
+        if (postureCount > 0) {
+          s =
+            this._petVisualizationData.getPostureForAnimation(this._visualizationScale, number % postureCount, true) ??
+            s;
           o = "";
         }
       }
-      let c = r.getNumber(RoomObjectVariableEnum.AVATAR_GESTURE);
-      if (!Number.isNaN(c)) {
-        let p = this._petVisualizationData.getGestureCount(this._visualizationScale);
-        if (p > 0) {
-          o = this._petVisualizationData.getGestureForAnimation(this._visualizationScale, c % p) ?? o;
+      let number2 = model.getNumber(RoomObjectVariableEnum.AVATAR_GESTURE);
+      if (!Number.isNaN(number2)) {
+        let gestureCount = this._petVisualizationData.getGestureCount(this._visualizationScale);
+        if (gestureCount > 0) {
+          o = this._petVisualizationData.getGestureForAnimation(this._visualizationScale, number2 % gestureCount) ?? o;
         }
       }
       this.validateActions(s, o);
-      let f = r.getNumber(RoomObjectVariableEnum.FURNITURE_ALPHA_MULTIPLIER);
+      let f = model.getNumber(RoomObjectVariableEnum.FURNITURE_ALPHA_MULTIPLIER);
       if (Number.isNaN(f)) {
         f = 1;
       }
@@ -108,27 +112,29 @@ var AnimatedPetVisualization = class AnimatedPetVisualization extends AnimatedFu
         this.alphaMultiplier = f;
         this._alphaChanged = true;
       }
-      this._isSleeping = r.getNumber(RoomObjectVariableEnum.AVATAR_SLEEP) > 0;
-      let l = r.getNumber(RoomObjectVariableEnum.HEAD_DIRECTION);
+      this._isSleeping = model.getNumber(RoomObjectVariableEnum.AVATAR_SLEEP) > 0;
+      let number3 = model.getNumber(RoomObjectVariableEnum.HEAD_DIRECTION);
       this._headDirection =
-        !Number.isNaN(l) && this._petVisualizationData.isAllowedToTurnHead ? l : (t.getDirection()?.x ?? 0);
-      this._experienceTimestamp = r.getNumber(RoomObjectVariableEnum.AVATAR_EXPERIENCE_TIMESTAMP);
-      this._experience = r.getNumber(RoomObjectVariableEnum.AVATAR_GAINED_EXPERIENCE);
-      let b = r.getNumber(RoomObjectVariableEnum.PET_PALETTE_INDEX);
+        !Number.isNaN(number3) && this._petVisualizationData.isAllowedToTurnHead
+          ? number3
+          : (object.getDirection()?.x ?? 0);
+      this._experienceTimestamp = model.getNumber(RoomObjectVariableEnum.AVATAR_EXPERIENCE_TIMESTAMP);
+      this._experience = model.getNumber(RoomObjectVariableEnum.AVATAR_GAINED_EXPERIENCE);
+      let b = model.getNumber(RoomObjectVariableEnum.PET_PALETTE_INDEX);
       if (b !== this._paletteIndex) {
         this._paletteIndex = b;
         this._paletteName = String(this._paletteIndex);
       }
-      this._customLayerIds = r.getNumberArray(RoomObjectVariableEnum.PET_CUSTOM_LAYER_IDS) ?? [];
-      this._customPartIds = r.getNumberArray(RoomObjectVariableEnum.PET_CUSTOM_PART_IDS) ?? [];
-      this._customPaletteIds = r.getNumberArray(RoomObjectVariableEnum.PET_CUSTOM_PALETTE_IDS) ?? [];
-      let _ = r.getNumber(RoomObjectVariableEnum.PET_IS_RIDING);
+      this._customLayerIds = model.getNumberArray(RoomObjectVariableEnum.PET_CUSTOM_LAYER_IDS) ?? [];
+      this._customPartIds = model.getNumberArray(RoomObjectVariableEnum.PET_CUSTOM_PART_IDS) ?? [];
+      this._customPaletteIds = model.getNumberArray(RoomObjectVariableEnum.PET_CUSTOM_PALETTE_IDS) ?? [];
+      let _ = model.getNumber(RoomObjectVariableEnum.PET_IS_RIDING);
       this._isRiding = !Number.isNaN(_) && _ > 0;
-      let u = r.getNumber(RoomObjectVariableEnum.PET_COLOR);
+      let u = model.getNumber(RoomObjectVariableEnum.PET_COLOR);
       if (!Number.isNaN(u) && u !== this._color) {
         this._color = u;
       }
-      this._headOnly = r.getNumber(RoomObjectVariableEnum.PET_HEAD_ONLY) > 0;
+      this._headOnly = model.getNumber(RoomObjectVariableEnum.PET_HEAD_ONLY) > 0;
     }
     return super.updateModel(e);
   }
@@ -150,8 +156,8 @@ var AnimatedPetVisualization = class AnimatedPetVisualization extends AnimatedFu
     if (this._animationOver) return 0;
     let t = true;
     let r = 0;
-    for (let a = 0; a < this._animationStates.length; a++) {
-      let s = this._animationStates[a];
+    for (let i = 0; i < this._animationStates.length; i++) {
+      let s = this._animationStates[i];
       if (!(s == null || s.animationOver)) {
         r |= this.updateFramesForAnimation(s, e);
         if (s.animationOver) {
@@ -159,7 +165,7 @@ var AnimatedPetVisualization = class AnimatedPetVisualization extends AnimatedFu
             FurnitureAnimationData.isTransitionFromAnimation(s.animationId) ||
             FurnitureAnimationData.isTransitionToAnimation(s.animationId)
           ) {
-            this.setAnimationForIndex(a, s.animationAfterTransitionId);
+            this.setAnimationForIndex(i, s.animationAfterTransitionId);
             t = false;
           }
         } else {
@@ -171,18 +177,18 @@ var AnimatedPetVisualization = class AnimatedPetVisualization extends AnimatedFu
     return r;
   }
   getFrameNumber(e, t) {
-    for (let r = this._animationStates.length - 1; r >= 0; r--) {
-      let a = this._animationStates[r]?.getFrame(t);
-      if (a != null) return a.id;
+    for (let i = this._animationStates.length - 1; i >= 0; i--) {
+      let frame = this._animationStates[i]?.getFrame(t);
+      if (frame != null) return frame.id;
     }
     return super.getFrameNumber(e, t);
   }
   getPostureForAssetFile(e, t) {
     let r = t.split("_");
     let a = r.length;
-    for (let d = 0; d < r.length; d++)
-      if (r[d] === "64" || r[d] === "32") {
-        a = d + 3;
+    for (let i = 0; i < r.length; i++)
+      if (r[i] === "64" || r[i] === "32") {
+        a = i + 3;
         break;
       }
     if (a >= r.length || this._petVisualizationData == null) return null;
@@ -195,22 +201,22 @@ var AnimatedPetVisualization = class AnimatedPetVisualization extends AnimatedFu
   }
   getSpriteXOffset(e, t, r) {
     let a = super.getSpriteXOffset(e, t, r);
-    for (let s = this._animationStates.length - 1; s >= 0; s--) a += this._animationStates[s]?.getFrame(r)?.x ?? 0;
+    for (let i = this._animationStates.length - 1; i >= 0; i--) a += this._animationStates[i]?.getFrame(r)?.x ?? 0;
     return a;
   }
   getSpriteYOffset(e, t, r) {
     let a = super.getSpriteYOffset(e, t, r);
-    for (let s = this._animationStates.length - 1; s >= 0; s--) a += this._animationStates[s]?.getFrame(r)?.y ?? 0;
+    for (let i = this._animationStates.length - 1; i >= 0; i--) a += this._animationStates[i]?.getFrame(r)?.y ?? 0;
     return a;
   }
-  getAsset(e, t = -1) {
+  getAsset(e, customLayerId = -1) {
     if (this.assetCollection == null) return null;
-    let r = this._customLayerIds.indexOf(t);
+    let index = this._customLayerIds.indexOf(customLayerId);
     let a = this._paletteName;
     let s = -1;
-    if (r > -1) {
-      s = this._customPartIds[r] ?? -1;
-      let o = this._customPaletteIds[r] ?? -1;
+    if (index > -1) {
+      s = this._customPartIds[index] ?? -1;
+      let o = this._customPaletteIds[index] ?? -1;
       a = o > -1 ? String(o) : this._paletteName;
     }
     if (s > -1) {
@@ -228,15 +234,15 @@ var AnimatedPetVisualization = class AnimatedPetVisualization extends AnimatedFu
       t > this._shadowLayerIndex
     )
       return "";
-    let r = this.getSize(e);
+    let size = this.getSize(e);
     if (t < this._shadowLayerIndex) {
       if (t >= FurnitureVisualizationData.LAYER_NAMES.length) return "";
       let a = FurnitureVisualizationData.LAYER_NAMES[t] ?? "";
-      return r === 1
+      return size === 1
         ? `${this.type}_icon_${a}`
-        : `${this.type}_${r}_${a}_${this.getDirection(e, t)}_${this.getFrameNumber(r, t)}`;
+        : `${this.type}_${size}_${a}_${this.getDirection(e, t)}_${this.getFrameNumber(size, t)}`;
     }
-    return `${this.type}_${r}_sd_${this.getDirection(e, t)}_0`;
+    return `${this.type}_${size}_sd_${this.getDirection(e, t)}_0`;
   }
   getSpriteColor(e, t, r) {
     return t < this._shadowLayerIndex ? this._color : 16777215;
@@ -252,39 +258,39 @@ var AnimatedPetVisualization = class AnimatedPetVisualization extends AnimatedFu
     } else {
       this._experienceTimestamp = 0;
     }
-    let r = this.getSprite(this.spriteCount - 1);
-    if (r != null) {
+    let sprite = this.getSprite(this.spriteCount - 1);
+    if (sprite != null) {
       if (this._experienceData.alpha > 0 && this._experienceData.nativeTexture != null) {
-        r.asset = null;
-        r.nativeTexture = this._experienceData.nativeTexture;
-        r.offsetX = -20;
-        r.offsetY = -80;
-        r.alpha = this._experienceData.alpha;
-        r.visible = true;
+        sprite.asset = null;
+        sprite.nativeTexture = this._experienceData.nativeTexture;
+        sprite.offsetX = -20;
+        sprite.offsetY = -80;
+        sprite.alpha = this._experienceData.alpha;
+        sprite.visible = true;
       } else {
-        r.asset = null;
-        r.nativeTexture = null;
-        r.visible = false;
+        sprite.asset = null;
+        sprite.nativeTexture = null;
+        sprite.visible = false;
       }
     }
   }
-  validateActions(e, t) {
+  validateActions(validatedPosture, validatedGesture) {
     if (this._petVisualizationData != null) {
-      if (e !== this._validatedPosture) {
-        this._validatedPosture = e;
+      if (validatedPosture !== this._validatedPosture) {
+        this._validatedPosture = validatedPosture;
         this.setAnimationForIndex(
           AnimatedPetVisualization.POSTURE_ANIMATION_INDEX,
-          this._petVisualizationData.getAnimationForPosture(this._visualizationScale, e),
+          this._petVisualizationData.getAnimationForPosture(this._visualizationScale, validatedPosture),
         );
       }
-      if (this._petVisualizationData.getGestureDisabled(this._visualizationScale, e)) {
-        t = "";
+      if (this._petVisualizationData.getGestureDisabled(this._visualizationScale, validatedPosture)) {
+        validatedGesture = "";
       }
-      if (t !== this._validatedGesture) {
-        this._validatedGesture = t;
+      if (validatedGesture !== this._validatedGesture) {
+        this._validatedGesture = validatedGesture;
         this.setAnimationForIndex(
           AnimatedPetVisualization.GESTURE_ANIMATION_INDEX,
-          this._petVisualizationData.getAnimationForGesture(this._visualizationScale, t),
+          this._petVisualizationData.getAnimationForGesture(this._visualizationScale, validatedGesture),
         );
       }
     }
@@ -302,30 +308,30 @@ var AnimatedPetVisualization = class AnimatedPetVisualization extends AnimatedFu
   }
   isHeadSprite(e) {
     if (this._headSprites[e] == null) {
-      let t =
+      let tag =
         this._petVisualizationData?.getTag(this._visualizationScale, DirectionData.USE_DEFAULT_DIRECTION, e) ?? "";
       this._headSprites[e] =
-        t === AnimatedPetVisualization.HEAD_SPRITE_TAG || t === AnimatedPetVisualization.HAIR_SPRITE_TAG;
+        tag === AnimatedPetVisualization.HEAD_SPRITE_TAG || tag === AnimatedPetVisualization.HAIR_SPRITE_TAG;
     }
     return this._headSprites[e] ?? false;
   }
   isNonHeadSprite(e) {
     if (this._nonHeadSprites[e] == null)
       if (e < this._shadowLayerIndex) {
-        let t =
+        let tag =
           this._petVisualizationData?.getTag(this._visualizationScale, DirectionData.USE_DEFAULT_DIRECTION, e) ?? "";
         this._nonHeadSprites[e] =
-          t.length > 0 &&
-          t !== AnimatedPetVisualization.HEAD_SPRITE_TAG &&
-          t !== AnimatedPetVisualization.HAIR_SPRITE_TAG;
+          tag.length > 0 &&
+          tag !== AnimatedPetVisualization.HEAD_SPRITE_TAG &&
+          tag !== AnimatedPetVisualization.HAIR_SPRITE_TAG;
       } else this._nonHeadSprites[e] = true;
     return this._nonHeadSprites[e] ?? false;
   }
   isSaddleSprite(e) {
     if (this._saddleSprites[e] == null) {
-      let t =
+      let tag =
         this._petVisualizationData?.getTag(this._visualizationScale, DirectionData.USE_DEFAULT_DIRECTION, e) ?? "";
-      this._saddleSprites[e] = t === AnimatedPetVisualization.SADDLE_SPRITE_TAG;
+      this._saddleSprites[e] = tag === AnimatedPetVisualization.SADDLE_SPRITE_TAG;
     }
     return this._saddleSprites[e] ?? false;
   }

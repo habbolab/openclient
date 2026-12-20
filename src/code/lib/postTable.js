@@ -112,8 +112,8 @@ gsubSubtableParsers[7] = __name(function () {
   var e = this.parseUShort();
   check.argument(e === 1, "GSUB Extension Substitution subtable identifier-format must be 1");
   var t = this.parseUShort();
-  var r = new Parser(this.data, this.offset + this.parseULong());
-  return { substFormat: 1, lookupType: t, extension: gsubSubtableParsers[t].call(r) };
+  var parser = new Parser(this.data, this.offset + this.parseULong());
+  return { substFormat: 1, lookupType: t, extension: gsubSubtableParsers[t].call(parser) };
 }, "parseLookup7");
 gsubSubtableParsers[8] = __name(function () {
   var e = this.parseUShort();
@@ -128,22 +128,22 @@ gsubSubtableParsers[8] = __name(function () {
 }, "parseLookup8");
 function parseGsubTable(i, e) {
   e = e || 0;
-  var t = new Parser(i, e);
-  var r = t.parseVersion(1);
+  var parser = new Parser(i, e);
+  var r = parser.parseVersion(1);
   check.argument(r === 1 || r === 1.1, "Unsupported GSUB table version.");
   return r === 1
     ? {
         version: r,
-        scripts: t.parseScriptList(),
-        features: t.parseFeatureList(),
-        lookups: t.parseLookupList(gsubSubtableParsers),
+        scripts: parser.parseScriptList(),
+        features: parser.parseFeatureList(),
+        lookups: parser.parseLookupList(gsubSubtableParsers),
       }
     : {
         version: r,
-        scripts: t.parseScriptList(),
-        features: t.parseFeatureList(),
-        lookups: t.parseLookupList(gsubSubtableParsers),
-        variations: t.parseFeatureVariationsList(),
+        scripts: parser.parseScriptList(),
+        features: parser.parseFeatureList(),
+        lookups: parser.parseLookupList(gsubSubtableParsers),
+        variations: parser.parseFeatureVariationsList(),
       };
 }
 __name(parseGsubTable, "parseGsubTable");

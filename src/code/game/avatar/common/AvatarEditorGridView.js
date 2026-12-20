@@ -12,8 +12,8 @@ var AvatarEditorGridView = class AvatarEditorGridView {
   _categoryId = "";
   _notification;
   _title;
-  constructor(e) {
-    this._view = e;
+  constructor(view) {
+    this._view = view;
     this._partGrid = this._view.findChildByName("thumbs");
     this._paletteGrids = [this._view.findChildByName("palette0"), this._view.findChildByName("palette1")];
     this._notification = this._view.findChildByName("content_notification");
@@ -39,14 +39,14 @@ var AvatarEditorGridView = class AvatarEditorGridView {
   get window() {
     return this._view == null || this._view.disposed ? null : this._view;
   }
-  initFromList(e, t) {
-    let r = e.getCategoryData(t);
-    if (!(r == null || this._view == null || this._partGrid == null)) {
+  initFromList(model, categoryId) {
+    let categoryData = model.getCategoryData(categoryId);
+    if (!(categoryData == null || this._view == null || this._partGrid == null)) {
       this._view.visible = true;
-      this._model = e;
-      this._categoryId = t;
+      this._model = model;
+      this._categoryId = categoryId;
       this._partGrid.removeGridItems();
-      if (r.parts.length === 0) {
+      if (categoryData.parts.length === 0) {
         if (this._title != null) {
           this._title.visible = true;
         }
@@ -63,7 +63,7 @@ var AvatarEditorGridView = class AvatarEditorGridView {
         this._notification.visible = false;
       }
       for (let a of this._paletteGrids) a?.removeGridItems();
-      for (let a of r.parts) {
+      for (let a of categoryData.parts) {
         if (a.view != null) {
           this._partGrid.addGridItem(a.view);
           a.view.addEventListener?.(WindowMouseEvent.CLICK, this.onGridItemClicked);
@@ -72,11 +72,11 @@ var AvatarEditorGridView = class AvatarEditorGridView {
           this.showPalettes(a.colorLayerCount);
         }
       }
-      for (let a = 0; a < AvatarEditorGridView.MAX_COLOR_LAYERS; a++) {
-        let s = r.getPalette(a);
-        let o = this._paletteGrids[a];
-        if (!(s == null || o == null))
-          for (let d of s)
+      for (let i = 0; i < AvatarEditorGridView.MAX_COLOR_LAYERS; i++) {
+        let palette = categoryData.getPalette(i);
+        let o = this._paletteGrids[i];
+        if (!(palette == null || o == null))
+          for (let d of palette)
             if (d.view != null) {
               o.addGridItem(d.view);
               d.view.procedure = this.paletteEventProc;
@@ -85,35 +85,35 @@ var AvatarEditorGridView = class AvatarEditorGridView {
     }
   }
   showPalettes(e) {
-    let t = this._view?.findChildByName("palette0");
-    let r = this._view?.findChildByName("palette1");
-    if (t == null || r == null || this._partGrid == null) return;
-    let a = this._partGrid.width;
+    let childByName = this._view?.findChildByName("palette0");
+    let childByName2 = this._view?.findChildByName("palette1");
+    if (childByName == null || childByName2 == null || this._partGrid == null) return;
+    let width = this._partGrid.width;
     let s = Math.trunc((this._partGrid.width - 10) / 2);
     if (e <= 0) {
-      t.visible = false;
-      r.visible = false;
+      childByName.visible = false;
+      childByName2.visible = false;
     } else {
       if (e === 1) {
-        t.width = a;
-        t.visible = true;
-        r.visible = false;
+        childByName.width = width;
+        childByName.visible = true;
+        childByName2.visible = false;
       } else {
-        t.width = s;
-        r.width = s;
-        r.x = t.right + 10;
-        t.visible = true;
-        r.visible = true;
+        childByName.width = s;
+        childByName2.width = s;
+        childByName2.x = childByName.right + 10;
+        childByName.visible = true;
+        childByName2.visible = true;
       }
     }
   }
   onGridItemClicked = __name((e) => {
     if (this._partGrid == null || this._model == null) return;
-    let t = e.window;
+    let window = e.window;
     let r;
     switch (e.target?.name) {
       case AvatarEditorGridView.REMOVE_ITEM:
-        r = this._partGrid.getGridItemIndex(t);
+        r = this._partGrid.getGridItemIndex(window);
         this._model.selectPart(this._categoryId, r);
         break;
       case AvatarEditorGridView.GET_MORE:
@@ -122,18 +122,18 @@ var AvatarEditorGridView = class AvatarEditorGridView {
         );
         break;
       default:
-        r = this._partGrid.getGridItemIndex(t);
+        r = this._partGrid.getGridItemIndex(window);
         this._model.selectPart(this._categoryId, r);
         break;
     }
   }, "onGridItemClicked");
   paletteEventProc = __name((e) => {
     if (e.type !== WindowMouseEvent.CLICK || this._model == null) return;
-    let t = e.window;
-    for (let r = 0; r < AvatarEditorGridView.MAX_COLOR_LAYERS; r++) {
-      let s = this._paletteGrids[r]?.getGridItemIndex(t) ?? -1;
-      if (s > -1) {
-        this._model.selectColor(this._categoryId, s, r);
+    let window = e.window;
+    for (let i = 0; i < AvatarEditorGridView.MAX_COLOR_LAYERS; i++) {
+      let gridItemIndex = this._paletteGrids[i]?.getGridItemIndex(window) ?? -1;
+      if (gridItemIndex > -1) {
+        this._model.selectColor(this._categoryId, gridItemIndex, i);
         return;
       }
     }

@@ -12,17 +12,17 @@ var VariableLeaderboardLocationPreset = class extends WiredUIPreset {
   _onChange = null;
   _active = false;
   _editingCoordinates = false;
-  constructor(e, t, r) {
-    super(e, t, r);
+  constructor(userDefinedRoomEvents, presetManager, wiredStyle) {
+    super(userDefinedRoomEvents, presetManager, wiredStyle);
   }
   setupPreset() {
-    let e = this._presetManager;
-    let t = new TextParam(TextParam.MODE_MULTILINE);
-    t.textColor = this._presetWiredStyle.softTextColor;
-    this._status = e.createText("", t);
-    this._tileX = e.createNumberInput(new NumberInputParam(0, -2147483648, 2147483647, 32));
-    this._tileY = e.createNumberInput(new NumberInputParam(0, -2147483648, 2147483647, 32));
-    this._offsetX = e.createNumberInput(
+    let presetManager = this._presetManager;
+    let textParam = new TextParam(TextParam.MODE_MULTILINE);
+    textParam.textColor = this._presetWiredStyle.softTextColor;
+    this._status = presetManager.createText("", textParam);
+    this._tileX = presetManager.createNumberInput(new NumberInputParam(0, -2147483648, 2147483647, 32));
+    this._tileY = presetManager.createNumberInput(new NumberInputParam(0, -2147483648, 2147483647, 32));
+    this._offsetX = presetManager.createNumberInput(
       new NumberInputParam(
         0,
         VariableLeaderboardConfigCodec.MIN_OFFSET_X,
@@ -30,59 +30,65 @@ var VariableLeaderboardLocationPreset = class extends WiredUIPreset {
         32,
       ),
     );
-    this._altitude = e.createNumberInput(new NumberInputParam(0, -2147483648, 2147483647, 32));
+    this._altitude = presetManager.createNumberInput(new NumberInputParam(0, -2147483648, 2147483647, 32));
     this._tileX.onValueChange = this.onCoordinatesChanged;
     this._tileY.onValueChange = this.onCoordinatesChanged;
     this._offsetX.onValueChange = this.onCoordinatesChanged;
     this._altitude.onValueChange = this.onCoordinatesChanged;
-    let r = e.createSimpleListView(
+    let simpleListView = presetManager.createSimpleListView(
       false,
       [
-        e.createText("${wiredfurni.params.variable_leaderboard.location.tile}", new TextParam(TextParam.MODE_STRETCH)),
+        presetManager.createText(
+          "${wiredfurni.params.variable_leaderboard.location.tile}",
+          new TextParam(TextParam.MODE_STRETCH),
+        ),
         this._tileX,
-        e.createText("-", new TextParam(TextParam.MODE_STRETCH)),
+        presetManager.createText("-", new TextParam(TextParam.MODE_STRETCH)),
         this._tileY,
-        e.createSpacer(0),
-        e.createText(
+        presetManager.createSpacer(0),
+        presetManager.createText(
           "${wiredfurni.params.variable_leaderboard.location.offset}",
           new TextParam(TextParam.MODE_STRETCH),
         ),
         this._offsetX,
-        e.createText("-", new TextParam(TextParam.MODE_STRETCH)),
+        presetManager.createText("-", new TextParam(TextParam.MODE_STRETCH)),
         this._altitude,
       ],
       true,
     );
-    r.spacing = this._presetWiredStyle.genericVerticalSpacing - 1;
-    this._content = e.createSimpleListView(true, [this._status, r]);
+    simpleListView.spacing = this._presetWiredStyle.genericVerticalSpacing - 1;
+    this._content = presetManager.createSimpleListView(true, [this._status, simpleListView]);
   }
-  initialize(e, t, r) {
+  initialize(variableLeaderboardLocationData, t, r) {
     this._status.text = t
       ? r
         ? "${wiredfurni.params.variable_leaderboard.location.drag_published}"
         : "${wiredfurni.params.variable_leaderboard.location.drag_status}"
       : "${wiredfurni.params.variable_leaderboard.location.unavailable}";
-    this.refreshCoordinates(e);
+    this.refreshCoordinates(variableLeaderboardLocationData);
     this._content.disabled = !t;
   }
-  beginEdit(e, t, r, a) {
+  beginEdit(controller, variableLeaderboardContext, variableLeaderboardConfig, onChange) {
     this.endEdit();
-    this._controller = e;
-    this._onChange = a;
+    this._controller = controller;
+    this._onChange = onChange;
     this._active =
-      this._controller != null && this._controller.beginLocationEdit(t, r, (s) => this.onLocationChanged(s));
-    this.initialize(r.location, this._active, t.published);
+      this._controller != null &&
+      this._controller.beginLocationEdit(variableLeaderboardContext, variableLeaderboardConfig, (event) =>
+        this.onLocationChanged(event),
+      );
+    this.initialize(variableLeaderboardConfig.location, this._active, variableLeaderboardContext.published);
     if (this._active) {
-      this._controller.updateEditDraft(r);
+      this._controller.updateEditDraft(variableLeaderboardConfig);
     } else {
       this._controller = null;
       this._onChange = null;
     }
     return this._active;
   }
-  updateEditDraft(e) {
+  updateEditDraft(variableLeaderboardConfig) {
     if (this._active && this._controller != null) {
-      this._controller.updateEditDraft(e);
+      this._controller.updateEditDraft(variableLeaderboardConfig);
     }
   }
   endEdit() {
@@ -93,12 +99,12 @@ var VariableLeaderboardLocationPreset = class extends WiredUIPreset {
     this._onChange = null;
     this._active = false;
   }
-  onLocationChanged(e) {
-    if (!(!this._active || e == null)) {
+  onLocationChanged(variableLeaderboardLocationData) {
+    if (!(!this._active || variableLeaderboardLocationData == null)) {
       if (!this._editingCoordinates) {
-        this.refreshCoordinates(e);
+        this.refreshCoordinates(variableLeaderboardLocationData);
       }
-      this._onChange?.(e);
+      this._onChange?.(variableLeaderboardLocationData);
     }
   }
   onCoordinatesChanged = __name((e) => {
@@ -115,12 +121,12 @@ var VariableLeaderboardLocationPreset = class extends WiredUIPreset {
       this._editingCoordinates = false;
     }
   }, "onCoordinatesChanged");
-  refreshCoordinates(e) {
-    if (e != null) {
-      this._tileX.value = e.tileX;
-      this._tileY.value = e.tileY;
-      this._offsetX.value = e.offsetX;
-      this._altitude.value = e.altitude;
+  refreshCoordinates(variableLeaderboardLocationData) {
+    if (variableLeaderboardLocationData != null) {
+      this._tileX.value = variableLeaderboardLocationData.tileX;
+      this._tileY.value = variableLeaderboardLocationData.tileY;
+      this._offsetX.value = variableLeaderboardLocationData.offsetX;
+      this._altitude.value = variableLeaderboardLocationData.altitude;
     }
   }
   resizeToWidth(e) {

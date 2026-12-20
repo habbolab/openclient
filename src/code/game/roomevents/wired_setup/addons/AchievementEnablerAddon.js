@@ -9,17 +9,17 @@ var AchievementEnablerAddon = class extends DefaultAddonType {
   readStringParamFromForm() {
     return this._achievementsTextArea.text;
   }
-  onEditStart(e) {
-    this._achievementsTextArea.text = e.stringParam;
+  onEditStart(triggerable) {
+    this._achievementsTextArea.text = triggerable.stringParam;
   }
   get inputMode() {
     return DefaultAddonType.INPUTS_TYPE_UI_BUILDER;
   }
-  buildInputs(e, t, r) {
-    this._achievementsTextArea = e.createTextArea(
+  buildInputs(presetManager, wiredStyle, wiredUIBuilder) {
+    this._achievementsTextArea = presetManager.createTextArea(
       new TextAreaParam(60, -1, -1, 100, 2e3, "", "${wiredfurni.params.achievement_enabler.placeholder}"),
     );
-    let a = e.createSection("${wiredfurni.params.achievement_enabler}", this._achievementsTextArea);
-    r.addElements(a);
+    let section = presetManager.createSection("${wiredfurni.params.achievement_enabler}", this._achievementsTextArea);
+    wiredUIBuilder.addElements(section);
   }
 };

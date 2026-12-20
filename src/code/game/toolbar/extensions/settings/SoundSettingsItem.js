@@ -11,14 +11,14 @@ var SoundSettingsItem = class SoundSettingsItem {
   _window;
   _slider = null;
   _soundSettingsView;
-  constructor(e, t, r) {
-    this._type = t;
-    this._soundSettingsView = e;
-    this._window = r;
+  constructor(soundSettingsView, type, window) {
+    this._type = type;
+    this._soundSettingsView = soundSettingsView;
+    this._window = window;
     this._slider = new ToolbarMeMenuSoundSettingsSlider(
       this,
       this._window.findChildByName("volume_container"),
-      e.toolbar.assets,
+      soundSettingsView.toolbar.assets,
       0,
       1,
     );
@@ -40,27 +40,27 @@ var SoundSettingsItem = class SoundSettingsItem {
       this._soundSettingsView = null;
     }
   }
-  saveVolume(e, t) {
-    switch (((this._volume = e), this._type)) {
+  saveVolume(volume, t) {
+    switch (((this._volume = volume), this._type)) {
       case SoundSettingsItem.TYPE_UI_VOLUME:
-        this._soundSettingsView?.saveVolume(e, -1, -1, -1, t);
+        this._soundSettingsView?.saveVolume(volume, -1, -1, -1, t);
         break;
       case SoundSettingsItem.TYPE_FURNI_VOLUME:
-        this._soundSettingsView?.saveVolume(-1, e, -1, -1, t);
+        this._soundSettingsView?.saveVolume(-1, volume, -1, -1, t);
         break;
       case SoundSettingsItem.TYPE_TRAX_VOLUME:
-        this._soundSettingsView?.saveVolume(-1, -1, e, -1, t);
+        this._soundSettingsView?.saveVolume(-1, -1, volume, -1, t);
         break;
       case SoundSettingsItem._r8fb193e054d9b3:
-        this._soundSettingsView?.saveVolume(-1, -1, -1, e, t);
+        this._soundSettingsView?.saveVolume(-1, -1, -1, volume, t);
         break;
     }
     this.updateSoundIcons();
     this._soundSettingsView?.updateSettings();
   }
-  setValue(e) {
-    this._volume = e;
-    this._slider?.setValue(e);
+  setValue(volume) {
+    this._volume = volume;
+    this._slider?.setValue(volume);
     this.updateSoundIcons();
   }
   updateSoundIcons() {
@@ -83,9 +83,9 @@ var SoundSettingsItem = class SoundSettingsItem {
     }
   }, "onButtonClicked");
   setBitmap(e, t) {
-    let r = this._window?.findChildByName(e);
-    if (r != null) {
-      r.assetUri = `toolbar_memenu_settings_${t}`;
+    let childByName = this._window?.findChildByName(e);
+    if (childByName != null) {
+      childByName.assetUri = `toolbar_memenu_settings_${t}`;
     }
   }
 };

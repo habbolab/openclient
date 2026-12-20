@@ -21,20 +21,20 @@ var CatalogPageMessageParser = class {
     this.frontPageItems = [];
     return true;
   }
-  parse(e) {
-    this.pageId = e.readInteger();
-    this.catalogType = e.readString();
-    this.layoutCode = e.readString();
-    this.localization = new CatalogLocalizationData(e);
+  parse(wrapper) {
+    this.pageId = wrapper.readInteger();
+    this.catalogType = wrapper.readString();
+    this.layoutCode = wrapper.readString();
+    this.localization = new CatalogLocalizationData(wrapper);
     this.offers = [];
-    let t = e.readInteger();
-    for (let r = 0; r < t; r++) this.offers.push(new CatalogPageMessageOfferData(e));
-    this.offerId = e.readInteger();
-    this.acceptSeasonCurrencyAsCredits = e.readBoolean();
-    if (e.bytesAvailable) {
+    let count = wrapper.readInteger();
+    for (let i = 0; i < count; i++) this.offers.push(new CatalogPageMessageOfferData(wrapper));
+    this.offerId = wrapper.readInteger();
+    this.acceptSeasonCurrencyAsCredits = wrapper.readBoolean();
+    if (wrapper.bytesAvailable) {
       this.frontPageItems = [];
-      t = e.readInteger();
-      for (let r = 0; r < t; r++) this.frontPageItems.push(new FrontPageItem(e));
+      count = wrapper.readInteger();
+      for (let i = 0; i < count; i++) this.frontPageItems.push(new FrontPageItem(wrapper));
     }
     return true;
   }

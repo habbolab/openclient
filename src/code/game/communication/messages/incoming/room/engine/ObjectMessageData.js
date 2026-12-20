@@ -57,105 +57,105 @@ var ObjectMessageData = class {
   get dir() {
     return this._dir;
   }
-  set dir(e) {
+  set dir(dir) {
     if (!this._readOnly) {
-      this._dir = e;
+      this._dir = dir;
     }
   }
   get sizeX() {
     return this._sizeX;
   }
-  set sizeX(e) {
+  set sizeX(sizeX) {
     if (!this._readOnly) {
-      this._sizeX = e;
+      this._sizeX = sizeX;
     }
   }
   get sizeY() {
     return this._sizeY;
   }
-  set sizeY(e) {
+  set sizeY(sizeY) {
     if (!this._readOnly) {
-      this._sizeY = e;
+      this._sizeY = sizeY;
     }
   }
   get sizeZ() {
     return this._sizeZ;
   }
-  set sizeZ(e) {
+  set sizeZ(sizeZ) {
     if (!this._readOnly) {
-      this._sizeZ = e;
+      this._sizeZ = sizeZ;
     }
   }
   get type() {
     return this._type;
   }
-  set type(e) {
+  set type(type) {
     if (!this._readOnly) {
-      this._type = e;
+      this._type = type;
     }
   }
   get state() {
     return this._state;
   }
-  set state(e) {
+  set state(state) {
     if (!this._readOnly) {
-      this._state = e;
+      this._state = state;
     }
   }
   get data() {
     return this._data;
   }
-  set data(e) {
+  set data(data) {
     if (!this._readOnly) {
-      this._data = e;
+      this._data = data;
     }
   }
   get staticClass() {
     return this._staticClass;
   }
-  set staticClass(e) {
+  set staticClass(staticClass) {
     if (!this._readOnly) {
-      this._staticClass = e;
+      this._staticClass = staticClass;
     }
   }
   get extra() {
     return this._extra;
   }
-  set extra(e) {
+  set extra(extra) {
     if (!this._readOnly) {
-      this._extra = e;
+      this._extra = extra;
     }
   }
   get expiryTime() {
     return this._expiryTime;
   }
-  set expiryTime(e) {
+  set expiryTime(expiryTime) {
     if (!this._readOnly) {
-      this._expiryTime = e;
+      this._expiryTime = expiryTime;
     }
   }
   get usagePolicy() {
     return this._usagePolicy;
   }
-  set usagePolicy(e) {
-    this._usagePolicy = e;
+  set usagePolicy(usagePolicy) {
+    this._usagePolicy = usagePolicy;
   }
   get ownerId() {
     return this._ownerId;
   }
-  set ownerId(e) {
-    this._ownerId = e;
+  set ownerId(ownerId) {
+    this._ownerId = ownerId;
   }
   get ownerName() {
     return this._ownerName;
   }
-  set ownerName(e) {
-    this._ownerName = e;
+  set ownerName(ownerName) {
+    this._ownerName = ownerName;
   }
   get trustedSender() {
     return this._trustedSender;
   }
-  set trustedSender(e) {
-    this._trustedSender = e;
+  set trustedSender(trustedSender) {
+    this._trustedSender = trustedSender;
   }
 };

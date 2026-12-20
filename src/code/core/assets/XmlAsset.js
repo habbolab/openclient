@@ -1,7 +1,7 @@
 var XmlAsset = class XmlAsset {
-  constructor(e, t = null) {
-    this._decl = e;
-    this._url = t;
+  constructor(decl, url = null) {
+    this._decl = decl;
+    this._url = url;
   }
   static {
     __name(this, "XmlAsset");
@@ -33,9 +33,9 @@ var XmlAsset = class XmlAsset {
       this._url = null;
     }
   }
-  setUnknownContent(e) {
+  setUnknownContent(unknown) {
     this._content = null;
-    this._unknown = e;
+    this._unknown = unknown;
   }
   prepareLazyContent() {
     if (typeof this._unknown == "string") {
@@ -59,9 +59,9 @@ var XmlAsset = class XmlAsset {
       this._content = this._unknown._content;
     }
   }
-  setFromOtherAsset(e) {
-    if (!(e instanceof XmlAsset)) throw new Error("Provided asset is not of type XmlAsset!");
-    this._content = e._content;
+  setFromOtherAsset(soundAsset) {
+    if (!(soundAsset instanceof XmlAsset)) throw new Error("Provided asset is not of type XmlAsset!");
+    this._content = soundAsset._content;
   }
   setParamsDesc(e) {}
   toString() {

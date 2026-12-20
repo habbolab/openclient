@@ -7,9 +7,9 @@ var FlatCreatedMessageParser = class {
   flush() {
     return true;
   }
-  parse(e) {
-    this._flatId = e.readInteger();
-    this._flatName = e.readString();
+  parse(wrapper) {
+    this._flatId = wrapper.readInteger();
+    this._flatName = wrapper.readString();
     return true;
   }
   get flatId() {

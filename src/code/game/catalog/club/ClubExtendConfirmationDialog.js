@@ -1,7 +1,7 @@
 var ClubExtendConfirmationDialog = class ClubExtendConfirmationDialog {
-  constructor(e, t) {
-    this._controller = e;
-    this._offer = t;
+  constructor(controller, offer) {
+    this._controller = controller;
+    this._offer = offer;
   }
   static {
     __name(this, "ClubExtendConfirmationDialog");
@@ -35,9 +35,9 @@ var ClubExtendConfirmationDialog = class ClubExtendConfirmationDialog {
       this._maybeLaterRegion = null;
       this._maybeLaterLink = null;
       this._creditAnimationBitmap = null;
-      for (let e = 0; e < ClubExtendConfirmationDialog.CREDIT_IMAGE_COUNT; e++) {
-        this._creditImages[e]?.dispose();
-        this._creditImages[e] = null;
+      for (let i = 0; i < ClubExtendConfirmationDialog.CREDIT_IMAGE_COUNT; i++) {
+        this._creditImages[i]?.dispose();
+        this._creditImages[i] = null;
       }
       this._view?.dispose();
       this._view = null;
@@ -56,13 +56,13 @@ var ClubExtendConfirmationDialog = class ClubExtendConfirmationDialog {
     this._view.center();
     if (!this._offer.vip) {
       this._localizationKey += "basic.";
-      let f = this._view.findChildByName("club_level_icon");
-      if (f != null) {
-        f.style = HabboIconType.CLUB_ICON_GIGANTIC;
-        f.x += 15;
+      let childByName = this._view.findChildByName("club_level_icon");
+      if (childByName != null) {
+        childByName.style = HabboIconType.CLUB_ICON_GIGANTIC;
+        childByName.x += 15;
       }
     }
-    let e = this._controller.localization;
+    let localization = this._controller.localization;
     this.setCaption("normal_price_price_left", String(this._offer.originalPrice));
     this.setCaption("normal_price_price_right", String(this._offer.originalActivityPointPrice));
     this.setCaption("you_save_price_left", String(this._offer.discountCreditAmount));
@@ -70,47 +70,47 @@ var ClubExtendConfirmationDialog = class ClubExtendConfirmationDialog {
     this.setCaption("your_price_price_left", String(this._offer.priceCredits));
     this.setCaption("your_price_price_right", String(this._offer.priceActivityPoints));
     if (this._view.title != null) {
-      this._view.title.caption = e?.getLocalization(`${this._localizationKey}confirm.caption`) ?? "";
+      this._view.title.caption = localization?.getLocalization(`${this._localizationKey}confirm.caption`) ?? "";
     }
-    this.setCaption("extend_title", e?.getLocalization(`${this._localizationKey}confirm.title`) ?? "");
-    this.setCaption("normal_price_label", e?.getLocalization(`${this._localizationKey}normal.label`) ?? "");
-    this.setCaption("you_save_label", e?.getLocalization(`${this._localizationKey}save.label`) ?? "");
-    this.setCaption("your_price_label", e?.getLocalization(`${this._localizationKey}price.label`) ?? "");
-    this.setCaption("buy_now_button", e?.getLocalization(`${this._localizationKey}buy.button`) ?? "");
-    this.setCaption("maybe_later_link", e?.getLocalization(`${this._localizationKey}later.link`) ?? "");
+    this.setCaption("extend_title", localization?.getLocalization(`${this._localizationKey}confirm.title`) ?? "");
+    this.setCaption("normal_price_label", localization?.getLocalization(`${this._localizationKey}normal.label`) ?? "");
+    this.setCaption("you_save_label", localization?.getLocalization(`${this._localizationKey}save.label`) ?? "");
+    this.setCaption("your_price_label", localization?.getLocalization(`${this._localizationKey}price.label`) ?? "");
+    this.setCaption("buy_now_button", localization?.getLocalization(`${this._localizationKey}buy.button`) ?? "");
+    this.setCaption("maybe_later_link", localization?.getLocalization(`${this._localizationKey}later.link`) ?? "");
     let t = "";
     if (this._offer._subscriptionDaysLeft > 1) {
-      e?.registerParameter(
+      localization?.registerParameter(
         `${this._localizationKey}expiration_days_left`,
         "day",
         this._offer._subscriptionDaysLeft.toString(),
       );
-      e?.registerParameter(
+      localization?.registerParameter(
         `${this._localizationKey}expiration_days_left`,
         "duration",
         (31 * this._offer.months).toString(),
       );
-      t = e?.getLocalization(`${this._localizationKey}expiration_days_left`) ?? "";
+      t = localization?.getLocalization(`${this._localizationKey}expiration_days_left`) ?? "";
     } else {
-      t = e?.getLocalization(`${this._localizationKey}expires_today`) ?? "";
+      t = localization?.getLocalization(`${this._localizationKey}expires_today`) ?? "";
     }
     this.setCaption("offer_expiration", t);
     this._maybeLaterRegion = this._view.findChildByName("maybe_later_region");
     this._maybeLaterLink = this._view.findChildByName("maybe_later_link");
     this._maybeLaterRegion?.addEventListener(WindowMouseEvent.OUT, this.onMouseOutLaterRegion);
     this._maybeLaterRegion?.addEventListener(WindowMouseEvent.OVER, this.onMouseOverLaterRegion);
-    let r = this.getBitmapDataFromAsset("icon_credit_0");
-    this.setElementBitmapData("normal_price_icon_left", r);
-    this.setElementBitmapData("you_save_icon_left", r);
+    let bitmapDataFromAsset = this.getBitmapDataFromAsset("icon_credit_0");
+    this.setElementBitmapData("normal_price_icon_left", bitmapDataFromAsset);
+    this.setElementBitmapData("you_save_icon_left", bitmapDataFromAsset);
     this.setActivityPointIconStyle("normal_price_icon_right");
     this.setActivityPointIconStyle("you_save_icon_right");
     this.setActivityPointIconStyle("your_price_icon_right");
-    let a = this._view.findChildByName("club_teaser");
-    if (a != null) {
-      a.x = 1;
-      a.y = this._view.height - 144;
-      a.height = 144;
-      a.width = 133;
+    let childByName = this._view.findChildByName("club_teaser");
+    if (childByName != null) {
+      childByName.x = 1;
+      childByName.y = this._view.height - 144;
+      childByName.height = 144;
+      childByName.width = 133;
     }
     let s =
       this._controller.config?.interpolate(ClubExtendConfirmationDialog.EXTEND_TEASER_IMAGE_URL) ??
@@ -125,25 +125,25 @@ var ClubExtendConfirmationDialog = class ClubExtendConfirmationDialog {
       ClubExtendConfirmationDialog.TEASER_IMAGE_MIME_TYPE,
       this.onTeaserLoaded,
     );
-    let o = this._view.findChildByName("itemlist_vertical");
-    let d = this._view.findChildByName("total_amount_line");
+    let childByName2 = this._view.findChildByName("itemlist_vertical");
+    let childByName3 = this._view.findChildByName("total_amount_line");
     let c = this._view.findChildByName("background_container");
-    if (o != null && d != null && c != null) {
-      c.height = o.y + d.height + d.y;
+    if (childByName2 != null && childByName3 != null && c != null) {
+      c.height = childByName2.y + childByName3.height + childByName3.y;
     }
     this._creditAnimationBitmap = this._view.findChildByName(
       ClubExtendConfirmationDialog.YOUR_PRICE_ICON_BITMAP_ELEMENT_NAME,
     );
-    for (let f = 0; f < ClubExtendConfirmationDialog.CREDIT_IMAGE_COUNT; f++) {
-      let b = this._controller.assets?.getAssetByName(`icon_credit_${f}`)?.content;
-      this._creditImages[f] = b?.clone() ?? null;
+    for (let i = 0; i < ClubExtendConfirmationDialog.CREDIT_IMAGE_COUNT; i++) {
+      let content = this._controller.assets?.getAssetByName(`icon_credit_${i}`)?.content;
+      this._creditImages[i] = content?.clone() ?? null;
     }
     this.startAnimation();
   }
   setActivityPointIconStyle(e) {
-    let t = this._view?.findChildByName(e);
-    if (t != null && this._offer != null) {
-      t.style = ActivityPointTypeEnum.getIconStyleFor(
+    let childByName = this._view?.findChildByName(e);
+    if (childByName != null && this._offer != null) {
+      childByName.style = ActivityPointTypeEnum.getIconStyleFor(
         this._offer._originalActivityPointType,
         this._controller?.config ?? null,
         true,
@@ -228,35 +228,37 @@ var ClubExtendConfirmationDialog = class ClubExtendConfirmationDialog {
   getBitmapDataFromAsset(e) {
     return this._controller?.assets?.getAssetByName(e)?.content ?? null;
   }
-  setElementBitmapData(e, t) {
-    let r = this._view?.findChildByName(e);
-    if (r != null) {
-      r.bitmap?.dispose();
-      if (t != null) {
-        if (r.width !== t.width) {
-          r.width = t.width;
+  setElementBitmapData(e, bitmapData) {
+    let childByName = this._view?.findChildByName(e);
+    if (childByName != null) {
+      childByName.bitmap?.dispose();
+      if (bitmapData != null) {
+        if (childByName.width !== bitmapData.width) {
+          childByName.width = bitmapData.width;
         }
-        if (r.height !== t.height) {
-          r.height = t.height;
+        if (childByName.height !== bitmapData.height) {
+          childByName.height = bitmapData.height;
         }
-        r.bitmap = new BitmapData(r.width, r.height, true, 0);
-        r.bitmap.copyPixels(t, t.rect, new FlashPoint(0, 0));
+        childByName.bitmap = new BitmapData(childByName.width, childByName.height, true, 0);
+        childByName.bitmap.copyPixels(bitmapData, bitmapData.rect, new FlashPoint(0, 0));
       }
     }
   }
-  loadAssetFromUrl(e, t, r, a, s) {
-    let o = this.getBitmapDataFromAsset(t);
-    if (o != null) {
-      this.setElementBitmapData(e, o);
+  loadAssetFromUrl(e, t, r, a, callback) {
+    let bitmapDataFromAsset = this.getBitmapDataFromAsset(t);
+    if (bitmapDataFromAsset != null) {
+      this.setElementBitmapData(e, bitmapDataFromAsset);
       return true;
     }
-    let d = this._controller?.assets?.loadAssetFromFile(t, new URLRequest(r), a);
-    return d == null ? false : (d.addEventListener(AssetLoaderEvent.ASSET_LOADER_EVENT_COMPLETE, s), true);
+    let assetFromFile = this._controller?.assets?.loadAssetFromFile(t, new URLRequest(r), a);
+    return assetFromFile == null
+      ? false
+      : (assetFromFile.addEventListener(AssetLoaderEvent.ASSET_LOADER_EVENT_COMPLETE, callback), true);
   }
   onTeaserLoaded = __name((e) => {
     if (this._disposed) return;
-    let t = e.target;
-    let r = t != null ? this.getBitmapDataFromAsset(t.assetName) : null;
+    let target = e.target;
+    let r = target != null ? this.getBitmapDataFromAsset(target.assetName) : null;
     this.setElementBitmapData("club_teaser", r);
   }, "onTeaserLoaded");
   windowEventHandler = __name((e, t) => {
@@ -282,15 +284,15 @@ var ClubExtendConfirmationDialog = class ClubExtendConfirmationDialog {
       }
   }, "windowEventHandler");
   createWindow(e) {
-    let r = this._controller?.assets?.getAssetByName(e)?.content ?? null;
-    return this._controller?.windowManager == null || r == null || this._disposed
+    let content = this._controller?.assets?.getAssetByName(e)?.content ?? null;
+    return this._controller?.windowManager == null || content == null || this._disposed
       ? null
-      : this._controller.windowManager.buildFromXML(r);
+      : this._controller.windowManager.buildFromXML(content);
   }
   setCaption(e, t) {
-    let r = this._view?.findChildByName(e);
-    if (r != null) {
-      r.caption = t;
+    let childByName = this._view?.findChildByName(e);
+    if (childByName != null) {
+      childByName.caption = t;
     }
   }
 };

@@ -7,14 +7,14 @@ var RoomAdPurchaseInfoEventParser = class {
   flush() {
     return false;
   }
-  parse(e) {
+  parse(wrapper) {
     this.rooms = [];
-    this.isVip = e.readBoolean();
-    let t = e.readInteger();
-    for (let r = 0; r < t; r++) {
-      let a = e.readInteger();
-      let s = e.readString();
-      let o = e.readBoolean();
+    this.isVip = wrapper.readBoolean();
+    let count = wrapper.readInteger();
+    for (let i = 0; i < count; i++) {
+      let a = wrapper.readInteger();
+      let s = wrapper.readString();
+      let o = wrapper.readBoolean();
       this.rooms.push(new RoomEntryData(a, s, o));
     }
     return true;

@@ -7,10 +7,10 @@ var MyCfhReportStatusMessageParser = class {
     this.messages = null;
     return true;
   }
-  parse(e) {
+  parse(wrapper) {
     this.messages = [];
-    let t = e.readInteger();
-    for (let r = 0; r < t; r++) this.messages.push(new CfhReportMessage(e));
+    let count = wrapper.readInteger();
+    for (let i = 0; i < count; i++) this.messages.push(new CfhReportMessage(wrapper));
     return true;
   }
 };

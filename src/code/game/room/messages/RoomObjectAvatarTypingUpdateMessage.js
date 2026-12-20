@@ -1,7 +1,7 @@
 var RoomObjectAvatarTypingUpdateMessage = class extends RoomObjectUpdateStateMessage {
-  constructor(t = false) {
+  constructor(isTyping = false) {
     super();
-    this._isTyping = t;
+    this._isTyping = isTyping;
   }
   static {
     __name(this, "RoomObjectAvatarTypingUpdateMessage");

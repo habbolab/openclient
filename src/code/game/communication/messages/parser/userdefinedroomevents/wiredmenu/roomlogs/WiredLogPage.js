@@ -9,24 +9,24 @@ var WiredLogPage = class {
   _logSourceFilter;
   _query;
   _totalEntries;
-  constructor(e) {
-    this._totalEntries = e.readInteger();
-    this._currentPage = e.readInteger();
-    this._amount = e.readInteger();
+  constructor(wrapper) {
+    this._totalEntries = wrapper.readInteger();
+    this._currentPage = wrapper.readInteger();
+    this._amount = wrapper.readInteger();
     this._elements = [];
-    let t = e.readInteger();
-    for (let o = 0; o < t; o++) this._elements.push(new WiredLogEntry(e));
+    let count = wrapper.readInteger();
+    for (let i = 0; i < count; i++) this._elements.push(new WiredLogEntry(wrapper));
     let r = -1;
     let a = -1;
     let s = null;
-    if (e.readBoolean()) {
-      r = e.readByte();
+    if (wrapper.readBoolean()) {
+      r = wrapper.readByte();
     }
-    if (e.readBoolean()) {
-      a = e.readByte();
+    if (wrapper.readBoolean()) {
+      a = wrapper.readByte();
     }
-    if (e.readBoolean()) {
-      s = e.readString();
+    if (wrapper.readBoolean()) {
+      s = wrapper.readString();
     }
     this._logLevelFilter = r;
     this._logSourceFilter = a;

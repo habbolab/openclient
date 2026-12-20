@@ -9,15 +9,15 @@ var initGpuEncoderSystem = __esm(() => {
     static {
       __name(this, "GpuEncoderSystem");
     }
-    constructor(e) {
+    constructor(renderer) {
       this._boundBindGroup = Object.create(null);
       this._boundVertexBuffer = Object.create(null);
-      this._renderer = e;
-      for (let t = 0; t < 16; t++) this._boundBindGroup[t] = { bindGroup: null, program: null, key: null };
+      this._renderer = renderer;
+      for (let i = 0; i < 16; i++) this._boundBindGroup[i] = { bindGroup: null, program: null, key: null };
     }
     renderStart() {
-      this.commandFinished = new Promise((e) => {
-        this._resolveCommandFinished = e;
+      this.commandFinished = new Promise((resolveCommandFinished) => {
+        this._resolveCommandFinished = resolveCommandFinished;
       });
       this.commandEncoder = this._renderer.gpu.device.createCommandEncoder();
     }
@@ -35,21 +35,22 @@ var initGpuEncoderSystem = __esm(() => {
       this.renderPassEncoder = null;
       this._passEncoder = null;
     }
-    beginBundle(e) {
+    beginBundle(bundleLabel) {
       if (this._passEncoder !== this.renderPassEncoder)
         throw new Error("Cannot begin a new render bundle while one is already being recorded.");
       this._clearCache();
-      let t = this._renderer.pipeline;
-      let r = t.getBundleDescriptor();
-      r.label = e;
-      this._bundleStateKey = t.bundleStateKey;
-      this._bundleLabel = e;
-      this.renderPassEncoder = this._gpu.device.createRenderBundleEncoder(r);
+      let pipeline = this._renderer.pipeline;
+      let bundleDescriptor = pipeline.getBundleDescriptor();
+      bundleDescriptor.label = bundleLabel;
+      this._bundleStateKey = pipeline.bundleStateKey;
+      this._bundleLabel = bundleLabel;
+      this.renderPassEncoder = this._gpu.device.createRenderBundleEncoder(bundleDescriptor);
     }
     endBundle() {
-      let e = this.renderPassEncoder;
-      if (!e || !("finish" in e)) throw new Error("endBundle called without an active render bundle.");
-      let t = e.finish({ label: this._bundleLabel });
+      let renderPassEncoder = this.renderPassEncoder;
+      if (!renderPassEncoder || !("finish" in renderPassEncoder))
+        throw new Error("endBundle called without an active render bundle.");
+      let t = renderPassEncoder.finish({ label: this._bundleLabel });
       this.renderPassEncoder = this._passEncoder;
       this._clearCache();
       return new RenderBundle(t, this._bundleStateKey, this._gpu.device, this._bundleLabel);
@@ -59,7 +60,7 @@ var initGpuEncoderSystem = __esm(() => {
     }
     executeBundle(e) {
       let t = [];
-      if (Array.isArray(e)) for (let r = 0; r < e.length; r++) t[r] = this._getGpuBundle(e[r]);
+      if (Array.isArray(e)) for (let i = 0; i < e.length; i++) t[i] = this._getGpuBundle(e[i]);
       else t[0] = this._getGpuBundle(e);
       this._clearCache();
       this._passEncoder.executeBundles(t);
@@ -79,13 +80,13 @@ var initGpuEncoderSystem = __esm(() => {
       this._passEncoder.setStencilReference(e);
     }
     setPipelineFromGeometryProgramAndState(e, t, r, a, s) {
-      let o = this._renderer.pipeline.getPipeline(e, t, r, a, s);
-      this.setPipeline(o);
+      let pipeline = this._renderer.pipeline.getPipeline(e, t, r, a, s);
+      this.setPipeline(pipeline);
     }
-    setPipeline(e) {
-      if (this._boundPipeline !== e) {
-        this._boundPipeline = e;
-        this.renderPassEncoder.setPipeline(e);
+    setPipeline(boundPipeline) {
+      if (this._boundPipeline !== boundPipeline) {
+        this._boundPipeline = boundPipeline;
+        this.renderPassEncoder.setPipeline(boundPipeline);
       }
     }
     _setVertexBuffer(e, t) {
@@ -94,11 +95,11 @@ var initGpuEncoderSystem = __esm(() => {
         this.renderPassEncoder.setVertexBuffer(e, this._renderer.buffer.updateBuffer(t));
       }
     }
-    _setIndexBuffer(e) {
-      if (this._boundIndexBuffer === e) return;
-      this._boundIndexBuffer = e;
-      let t = e.data.BYTES_PER_ELEMENT === 2 ? "uint16" : "uint32";
-      this.renderPassEncoder.setIndexBuffer(this._renderer.buffer.updateBuffer(e), t);
+    _setIndexBuffer(boundIndexBuffer) {
+      if (this._boundIndexBuffer === boundIndexBuffer) return;
+      this._boundIndexBuffer = boundIndexBuffer;
+      let t = boundIndexBuffer.data.BYTES_PER_ELEMENT === 2 ? "uint16" : "uint32";
+      this.renderPassEncoder.setIndexBuffer(this._renderer.buffer.updateBuffer(boundIndexBuffer), t);
     }
     resetBindGroup(e) {
       let t = this._boundBindGroup[e];
@@ -113,34 +114,35 @@ var initGpuEncoderSystem = __esm(() => {
       a.program = r;
       a.key = t._key;
       t._touch(this._renderer.gc.now);
-      let s = this._renderer.bindGroup.getBindGroup(t, r, e);
-      this.renderPassEncoder.setBindGroup(e, s);
+      let bindGroup = this._renderer.bindGroup.getBindGroup(t, r, e);
+      this.renderPassEncoder.setBindGroup(e, bindGroup);
     }
     setGeometry(e, t) {
-      let r = this._renderer.pipeline.getBufferNamesToBind(e, t);
-      for (let a = 0; a < r.length; a++) this._setVertexBuffer(a, e.attributes[r[a]].buffer);
+      let bufferNamesToBind = this._renderer.pipeline.getBufferNamesToBind(e, t);
+      for (let i = 0; i < bufferNamesToBind.length; i++)
+        this._setVertexBuffer(i, e.attributes[bufferNamesToBind[i]].buffer);
       if (e.indexBuffer) {
         this._setIndexBuffer(e.indexBuffer);
       }
     }
     _setShaderBindGroups(e, t) {
-      let r = e.gpuProgram;
-      let a = r.layout;
-      for (let s = 0; s < a.length; s++) {
-        let o = e.groups[s];
-        if (!(!a[s] || !o)) {
+      let gpuProgram = e.gpuProgram;
+      let layout = gpuProgram.layout;
+      for (let i = 0; i < layout.length; i++) {
+        let o = e.groups[i];
+        if (!(!layout[i] || !o)) {
           if (!t) {
             this._syncBindGroup(o);
           }
-          this.setBindGroup(s, o, r);
+          this.setBindGroup(i, o, gpuProgram);
         }
       }
     }
     _syncBindGroup(e) {
-      let t = e.resources;
-      let r = e._resourceKeys;
-      for (let a = 0; a < r.length; a++) {
-        let s = t[r[a]];
+      let resources = e.resources;
+      let resourceKeys = e._resourceKeys;
+      for (let i = 0; i < resourceKeys.length; i++) {
+        let s = resources[resourceKeys[i]];
         if (s && s.isUniformGroup) {
           this._renderer.ubo.updateUniformGroup(s);
         }
@@ -199,12 +201,12 @@ var initGpuEncoderSystem = __esm(() => {
       this.commandEncoder = null;
     }
     _clearCache() {
-      for (let e = 0; e < 16; e++) {
-        let t = this._boundBindGroup[e];
+      for (let i = 0; i < 16; i++) {
+        let t = this._boundBindGroup[i];
         t.bindGroup = null;
         t.program = null;
         t.key = null;
-        this._boundVertexBuffer[e] = null;
+        this._boundVertexBuffer[i] = null;
       }
       this._boundIndexBuffer = null;
       this._boundPipeline = null;
@@ -219,8 +221,8 @@ var initGpuEncoderSystem = __esm(() => {
       this.renderPassEncoder = null;
       this._passEncoder = null;
     }
-    contextChange(e) {
-      this._gpu = e;
+    contextChange(gpu) {
+      this._gpu = gpu;
     }
   };
   GpuEncoderSystem.extension = { type: [ExtensionType.WebGPUSystem], name: "encoder", priority: 1 };

@@ -6,30 +6,30 @@ var MapStuffData = class MapStuffData extends StuffDataBase {
   static STATE_DEFAULT_KEY = "state";
   static RARITY_KEY = "rarity";
   _data = null;
-  constructor(e = null) {
+  constructor(data = null) {
     super();
-    if (e != null) {
-      this._data = e;
+    if (data != null) {
+      this._data = data;
     }
   }
-  initializeFromIncomingMessage(e) {
+  initializeFromIncomingMessage(wrapper) {
     this._data = new HabboMap();
-    let t = e.readInteger();
-    for (let r = 0; r < t; r++) {
-      let a = e.readString();
-      let s = e.readString();
+    let count = wrapper.readInteger();
+    for (let i = 0; i < count; i++) {
+      let a = wrapper.readString();
+      let s = wrapper.readString();
       this._data.add(a, s);
     }
-    super.initializeFromIncomingMessage(e);
+    super.initializeFromIncomingMessage(wrapper);
   }
-  initializeFromRoomObjectModel(e) {
-    super.initializeFromRoomObjectModel(e);
-    this._data = e.getStringToStringMap(RoomObjectVariableEnum.FURNITURE_DATA);
+  initializeFromRoomObjectModel(roomObjectModel) {
+    super.initializeFromRoomObjectModel(roomObjectModel);
+    this._data = roomObjectModel.getStringToStringMap(RoomObjectVariableEnum.FURNITURE_DATA);
   }
-  writeRoomObjectModel(e) {
-    super.writeRoomObjectModel(e);
-    e.setNumber(RoomObjectVariableEnum.FURNITURE_DATA_FORMAT, MapStuffData.FORMAT_KEY);
-    e.setStringToStringMap(RoomObjectVariableEnum.FURNITURE_DATA, this._data ?? new HabboMap());
+  writeRoomObjectModel(roomObjectModelController) {
+    super.writeRoomObjectModel(roomObjectModelController);
+    roomObjectModelController.setNumber(RoomObjectVariableEnum.FURNITURE_DATA_FORMAT, MapStuffData.FORMAT_KEY);
+    roomObjectModelController.setStringToStringMap(RoomObjectVariableEnum.FURNITURE_DATA, this._data ?? new HabboMap());
   }
   getLegacyString() {
     return this._data?.getValue(MapStuffData.STATE_DEFAULT_KEY) ?? "";
@@ -37,16 +37,16 @@ var MapStuffData = class MapStuffData extends StuffDataBase {
   getValue(e) {
     return this._data?.getValue(e) ?? null;
   }
-  compare(e) {
+  compare(stuffData) {
     return false;
   }
   get rarityLevel() {
-    let e = this._data?.getValue(MapStuffData.RARITY_KEY);
-    return e != null && e !== "" ? parseInt(e, 10) : -1;
+    let value = this._data?.getValue(MapStuffData.RARITY_KEY);
+    return value != null && value !== "" ? parseInt(value, 10) : -1;
   }
   get contentsCount() {
-    let e = this._data?.getValue("contents_count");
-    return e != null && e !== "" ? parseInt(e, 10) : 0;
+    let value = this._data?.getValue("contents_count");
+    return value != null && value !== "" ? parseInt(value, 10) : 0;
   }
   get chestName() {
     return this._data?.getValue("chest_name") ?? "";

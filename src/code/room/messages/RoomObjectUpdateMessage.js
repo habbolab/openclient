@@ -1,7 +1,7 @@
 var RoomObjectUpdateMessage = class {
-  constructor(e, t) {
-    this._loc = e;
-    this._dir = t;
+  constructor(loc, dir) {
+    this._loc = loc;
+    this._dir = dir;
   }
   static {
     __name(this, "RoomObjectUpdateMessage");

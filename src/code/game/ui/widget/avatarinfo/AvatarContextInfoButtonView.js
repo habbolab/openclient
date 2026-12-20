@@ -8,8 +8,8 @@ var AvatarContextInfoButtonView = class extends ButtonMenuView {
   _allowNameChange = false;
   _roomIndex = 0;
   _isBlocked = false;
-  constructor(e) {
-    super(e);
+  constructor(unknownIHabboUiWidgetContextmenu1) {
+    super(unknownIHabboUiWidgetContextmenu1);
   }
   get userId() {
     return this._userId;
@@ -29,33 +29,33 @@ var AvatarContextInfoButtonView = class extends ButtonMenuView {
   get isBlocked() {
     return this._isBlocked;
   }
-  static setup(e, t, r, a, s, o = false, d = false, c = false) {
-    e._userId = t;
-    e._userName = r;
-    e._userType = s;
-    e._roomIndex = a;
-    e._allowNameChange = o;
-    e._fadeAfterDelay = d;
-    e._isBlocked = c;
-    this.setupContext(e);
+  static setup(avatarContextInfoButtonView, t, r, a, s, o = false, d = false, c = false) {
+    avatarContextInfoButtonView._userId = t;
+    avatarContextInfoButtonView._userName = r;
+    avatarContextInfoButtonView._userType = s;
+    avatarContextInfoButtonView._roomIndex = a;
+    avatarContextInfoButtonView._allowNameChange = o;
+    avatarContextInfoButtonView._fadeAfterDelay = d;
+    avatarContextInfoButtonView._isBlocked = c;
+    this.setupContext(avatarContextInfoButtonView);
   }
   updateWindow() {
-    let e = this.widget;
-    if (e?.assets == null || e.windowManager == null) return;
+    let widget = this.widget;
+    if (widget?.assets == null || widget.windowManager == null) return;
     if (this._window == null) {
-      let r = e.assets.getAssetByName("avatar_info_widget")?.content ?? null;
-      this._window = r != null ? e.windowManager.buildFromXML(r, 0) : null;
+      let content = widget.assets.getAssetByName("avatar_info_widget")?.content ?? null;
+      this._window = content != null ? widget.windowManager.buildFromXML(content, 0) : null;
       if (this._window == null) return;
     }
     this._window.setParamFlag(WindowParam.WINDOW_PARAM_INPUT_EVENT_PROCESSOR, false);
     this._window.findChildByName("border")?.setParamFlag(WindowParam.WINDOW_PARAM_INPUT_EVENT_PROCESSOR, false);
-    let t = this._window.findChildByName("name");
-    if (t != null) {
+    let childByName = this._window.findChildByName("name");
+    if (childByName != null) {
       if (this._isBlocked) {
-        t.italic = true;
-        t.caption = "${infostand.blocked_user}";
+        childByName.italic = true;
+        childByName.caption = "${infostand.blocked_user}";
       } else {
-        t.italic = false;
+        childByName.italic = false;
         this._window.findChildByName("name").caption = this._userName;
       }
     }
@@ -64,11 +64,11 @@ var AvatarContextInfoButtonView = class extends ButtonMenuView {
       this._window.findChildByName("change_name_container").visible = false;
       this._window.height = 39;
     } else {
-      let r = this._window.findChildByName("change_name_container");
-      if (r != null) {
-        r.visible = true;
-        this._window.height = 39 + r.height;
-        this.addMouseClickListener(r, this.clickHandler);
+      let childByName = this._window.findChildByName("change_name_container");
+      if (childByName != null) {
+        childByName.visible = true;
+        this._window.height = 39 + childByName.height;
+        this.addMouseClickListener(childByName, this.clickHandler);
       }
     }
     this.activeView = this._window;
@@ -88,9 +88,9 @@ var AvatarContextInfoButtonView = class extends ButtonMenuView {
   }
   updateRelationshipStatus() {
     if (this.widget?.friendList != null && this._window != null) {
-      let e = this._window.findChildByName("relationship_status");
-      if (e != null) {
-        e.assetUri = `relationship_status_${RelationshipStatusEnum.statusAsString(this.widget.friendList.getRelationshipStatus(this.userId))}`;
+      let childByName = this._window.findChildByName("relationship_status");
+      if (childByName != null) {
+        childByName.assetUri = `relationship_status_${RelationshipStatusEnum.statusAsString(this.widget.friendList.getRelationshipStatus(this.userId))}`;
       }
     }
   }

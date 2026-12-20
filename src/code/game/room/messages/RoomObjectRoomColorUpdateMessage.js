@@ -1,10 +1,10 @@
 var RoomObjectRoomColorUpdateMessage = class extends RoomObjectUpdateMessage {
-  constructor(t, r, a, s) {
+  constructor(type, color, light, bgOnly) {
     super(null, null);
-    this._type = t;
-    this._color = r;
-    this._light = a;
-    this._bgOnly = s;
+    this._type = type;
+    this._color = color;
+    this._light = light;
+    this._bgOnly = bgOnly;
   }
   static {
     __name(this, "RoomObjectRoomColorUpdateMessage");

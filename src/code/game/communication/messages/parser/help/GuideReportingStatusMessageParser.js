@@ -12,10 +12,10 @@ var GuideReportingStatusMessageParser = class GuideReportingStatusMessageParser 
     this._pendingTicket = null;
     return true;
   }
-  parse(e) {
-    this._statusCode = e.readInteger();
+  parse(wrapper) {
+    this._statusCode = wrapper.readInteger();
     if (this._statusCode === GuideReportingStatusMessageParser.GUIDE_REPORTING_STATUS_PENDING_TICKET) {
-      this._pendingTicket = new PendingGuideTicket(e);
+      this._pendingTicket = new PendingGuideTicket(wrapper);
     }
     return true;
   }

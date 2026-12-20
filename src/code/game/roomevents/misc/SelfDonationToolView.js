@@ -6,19 +6,25 @@ var SelfDonationToolView = class SelfDonationToolView extends AbstractUbuntuWire
   _controller;
   _amountInputPreset;
   _itemSelectionSection;
-  constructor(e, t) {
-    super(e.roomEvents, t);
-    this._controller = e;
-    this._amountInputPreset = t.createNumberInput(new NumberInputParam(1, 1, SelfDonationToolView.MAX_AMOUNT, 80));
-    let r = t.createSection(
+  constructor(controller, presetManager) {
+    super(controller.roomEvents, presetManager);
+    this._controller = controller;
+    this._amountInputPreset = presetManager.createNumberInput(
+      new NumberInputParam(1, 1, SelfDonationToolView.MAX_AMOUNT, 80),
+    );
+    let section = presetManager.createSection(
       this.localization.getLocalization("selfdonation.amount", "Amount"),
       this._amountInputPreset,
     );
-    this._itemSelectionSection = t.createItemTypeSelectionSection();
+    this._itemSelectionSection = presetManager.createItemTypeSelectionSection();
     this.footerPreset.saveButtonCaption = this.localization.getLocalization("selfdonation.donate", "Donate");
     this.footerPreset.splitterVisible = true;
-    let a = t.createSimpleListView(true, [r, this._itemSelectionSection, this.footerPreset]);
-    this.framePreset = t.createFramePreset([a], this.onCloseClicked);
+    let simpleListView = presetManager.createSimpleListView(true, [
+      section,
+      this._itemSelectionSection,
+      this.footerPreset,
+    ]);
+    this.framePreset = presetManager.createFramePreset([simpleListView], this.onCloseClicked);
     this.framePreset.resizeToWidth(420);
     this.framePreset.title = this.localization.getLocalization("selfdonation.title", "Sandbox donation tool");
   }

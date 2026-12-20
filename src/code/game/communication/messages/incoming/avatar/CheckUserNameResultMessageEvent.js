@@ -9,8 +9,8 @@ var CheckUserNameResultMessageEvent = class extends CoreMessageEvent {
   static ERROR_NAME_NOT_VALID = 4;
   static ERROR_NAME_IN_USE = 5;
   static ERROR_NAME_CHANGE_NOT_ALLOWED = 6;
-  constructor(e) {
-    super(e, CheckUserNameResultMessageParser);
+  constructor(callback) {
+    super(callback, CheckUserNameResultMessageParser);
   }
   getParser() {
     return this._parser;

@@ -3,8 +3,8 @@ var GetFaqTextMessageComposer = class {
     __name(this, "GetFaqTextMessageComposer");
   }
   _questionId;
-  constructor(e) {
-    this._questionId = e;
+  constructor(questionId) {
+    this._questionId = questionId;
   }
   getMessageArray() {
     return [this._questionId];

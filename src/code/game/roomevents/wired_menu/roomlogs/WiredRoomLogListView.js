@@ -1,7 +1,12 @@
 var WiredRoomLogListView = class WiredRoomLogListView extends PagedTableView {
-  constructor(t, r) {
-    super(t.assets.getAssetByName("logs_overview_xml"), r, t.localizationManager, false);
-    this._controller = t;
+  constructor(controller, windowManagerComponent) {
+    super(
+      controller.assets.getAssetByName("logs_overview_xml"),
+      windowManagerComponent,
+      controller.localizationManager,
+      false,
+    );
+    this._controller = controller;
     this.logSourceMenu.addEventListener(WindowEvent.WINDOW_EVENT_SELECT, this.onSelectFilter);
     this.logLevelMenu.addEventListener(WindowEvent.WINDOW_EVENT_SELECT, this.onSelectFilter);
     this.logSourceMenu.addEventListener(WindowEvent.WINDOW_EVENT_SELECTED, this.onSelectedFilter);
@@ -24,15 +29,15 @@ var WiredRoomLogListView = class WiredRoomLogListView extends PagedTableView {
   _autoRefreshTimer = null;
   displayNewPage(t) {
     if (this._controller.page == null) return;
-    let r = this._controller.page;
+    let page = this._controller.page;
     if (!t) {
-      this.sourceOption = r.logSourceFilter;
-      this.levelOption = r.logLevelFilter;
-      this.filterInput.text = r.query ?? "";
+      this.sourceOption = page.logSourceFilter;
+      this.levelOption = page.logLevelFilter;
+      this.filterInput.text = page.query ?? "";
     }
     this.onPageLoaded();
     let a = [];
-    for (let s of r.elements) a.push(new WiredRoomLogListTableObject(this._controller, s));
+    for (let s of page.elements) a.push(new WiredRoomLogListTableObject(this._controller, s));
     this._tableView.setObjects(a);
     if (!t) {
       this._tableView.scrollToTop();
@@ -104,18 +109,18 @@ var WiredRoomLogListView = class WiredRoomLogListView extends PagedTableView {
   }
   onAutoRefresh = __name((t) => {
     if (!this.autoRefreshCheckbox.isSelected || !this.isShowing()) return;
-    let r = this._controller.page;
-    if (r != null) {
-      this.requestPageWithFilters(r.currentPage, r.logSourceFilter, r.logLevelFilter, r.query ?? "", true);
+    let page = this._controller.page;
+    if (page != null) {
+      this.requestPageWithFilters(page.currentPage, page.logSourceFilter, page.logLevelFilter, page.query ?? "", true);
     }
   }, "onAutoRefresh");
   requestPageWithFilters(t, r, a, s, o = false) {
     if (!super.requestPage(t)) return false;
-    let d = this._controller.page;
-    return d == null
+    let page = this._controller.page;
+    return page == null
       ? false
-      : (r === WiredRoomLogListView.INT_MAX_VALUE && (r = d.logSourceFilter),
-        a === WiredRoomLogListView.INT_MAX_VALUE && (a = d.logLevelFilter),
+      : (r === WiredRoomLogListView.INT_MAX_VALUE && (r = page.logSourceFilter),
+        a === WiredRoomLogListView.INT_MAX_VALUE && (a = page.logLevelFilter),
         s == null && (s = ""),
         this._controller.send(new WiredGetRoomLogsComposer(t, WiredRoomLogsConfig.PAGE_SIZE, a, r, s), o),
         this.onPageLoaded(),

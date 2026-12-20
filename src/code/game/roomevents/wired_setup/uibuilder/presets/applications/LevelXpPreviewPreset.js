@@ -10,15 +10,15 @@ var LevelXpPreviewPreset = class LevelXpPreviewPreset extends WiredUIPreset {
   constructor(e, t, r) {
     super(e, t, r);
   }
-  setupPreset(e) {
-    this._previewLevels = e;
+  setupPreset(previewLevels) {
+    this._previewLevels = previewLevels;
     this._levelTexts = [];
     let t = [];
-    let r = new HtmlTextParam(TextParam.MODE_STRETCH);
+    let htmlTextParam = new HtmlTextParam(TextParam.MODE_STRETCH);
     for (let a of this._previewLevels) {
-      let s = this._presetManager.createHtml(this.getText(a, "0"), r);
-      this._levelTexts.push(s);
-      t.push(s);
+      let html = this._presetManager.createHtml(this.getText(a, "0"), htmlTextParam);
+      this._levelTexts.push(html);
+      t.push(html);
     }
     this._listViewPreset = this._presetManager.createSimpleListView(true, t);
     this._listViewPreset.spacing = 1;
@@ -39,18 +39,18 @@ var LevelXpPreviewPreset = class LevelXpPreviewPreset extends WiredUIPreset {
     return RoomEventsUtil.uintToHexColor(this._presetWiredStyle.yellowTextColor);
   }
   setPreviewXps(e) {
-    for (let t = 0; t < this._previewLevels.length; t += 1) {
-      let r = this._previewLevels[t];
+    for (let i = 0; i < this._previewLevels.length; i += 1) {
+      let r = this._previewLevels[i];
       let a = "Unreachable level";
-      if (t < e.length) {
-        let s = e[t];
+      if (i < e.length) {
+        let s = e[i];
         if (s > LevelXpPreviewPreset.MAX_XP_VALUE) {
           a = "Out of bounds";
         } else {
           a = Math.round(s).toString();
         }
       }
-      this._levelTexts[t].text = this.getText(r, a);
+      this._levelTexts[i].text = this.getText(r, a);
     }
   }
   get previewLevels() {

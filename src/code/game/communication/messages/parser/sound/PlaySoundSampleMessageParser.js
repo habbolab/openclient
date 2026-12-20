@@ -8,9 +8,9 @@ var PlaySoundSampleMessageParser = class {
     this.roomId = this.sampleId = 0;
     return true;
   }
-  parse(e) {
-    this.roomId = e.readInteger();
-    this.sampleId = e.readInteger();
+  parse(wrapper) {
+    this.roomId = wrapper.readInteger();
+    this.sampleId = wrapper.readInteger();
     return true;
   }
 };

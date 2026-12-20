@@ -5,20 +5,20 @@ var StringArrayStuffData = class StringArrayStuffData extends StuffDataBase {
   static FORMAT_KEY = StuffDataType.STRING_ARRAY_TYPE_KEY;
   static STATE_DEFAULT_INDEX = 0;
   _data = [];
-  initializeFromIncomingMessage(e) {
+  initializeFromIncomingMessage(wrapper) {
     this._data = [];
-    let t = e.readInteger();
-    for (let r = 0; r < t; r++) this._data.push(e.readString());
-    super.initializeFromIncomingMessage(e);
+    let count = wrapper.readInteger();
+    for (let i = 0; i < count; i++) this._data.push(wrapper.readString());
+    super.initializeFromIncomingMessage(wrapper);
   }
-  initializeFromRoomObjectModel(e) {
-    super.initializeFromRoomObjectModel(e);
-    this._data = e.getStringArray(RoomObjectVariableEnum.FURNITURE_DATA) ?? [];
+  initializeFromRoomObjectModel(roomObjectModel) {
+    super.initializeFromRoomObjectModel(roomObjectModel);
+    this._data = roomObjectModel.getStringArray(RoomObjectVariableEnum.FURNITURE_DATA) ?? [];
   }
-  writeRoomObjectModel(e) {
-    super.writeRoomObjectModel(e);
-    e.setNumber(RoomObjectVariableEnum.FURNITURE_DATA_FORMAT, StringArrayStuffData.FORMAT_KEY);
-    e.setStringArray(RoomObjectVariableEnum.FURNITURE_DATA, this._data);
+  writeRoomObjectModel(roomObjectModelController) {
+    super.writeRoomObjectModel(roomObjectModelController);
+    roomObjectModelController.setNumber(RoomObjectVariableEnum.FURNITURE_DATA_FORMAT, StringArrayStuffData.FORMAT_KEY);
+    roomObjectModelController.setStringArray(RoomObjectVariableEnum.FURNITURE_DATA, this._data);
   }
   getLegacyString() {
     return this._data[StringArrayStuffData.STATE_DEFAULT_INDEX] ?? "";
@@ -26,14 +26,14 @@ var StringArrayStuffData = class StringArrayStuffData extends StuffDataBase {
   getValue(e) {
     return this._data[e] ?? "";
   }
-  setArray(e) {
-    this._data = e;
+  setArray(data) {
+    this._data = data;
   }
-  compare(e) {
-    let t = e;
+  compare(stuffData) {
+    let t = stuffData;
     if (!(t instanceof StringArrayStuffData)) return false;
-    for (let r = 0; r < this._data.length; r++)
-      if (r !== StringArrayStuffData.STATE_DEFAULT_INDEX && this._data[r] !== t.getValue(r)) return false;
+    for (let i = 0; i < this._data.length; i++)
+      if (i !== StringArrayStuffData.STATE_DEFAULT_INDEX && this._data[i] !== t.getValue(i)) return false;
     return true;
   }
 };

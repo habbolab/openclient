@@ -1,7 +1,7 @@
 var OfferView = class {
-  constructor(e, t) {
-    this._controller = e;
-    this._offer = t;
+  constructor(controller, offer) {
+    this._controller = controller;
+    this._offer = offer;
   }
   static {
     __name(this, "OfferView");
@@ -45,9 +45,9 @@ var OfferView = class {
     }
   }
   setTimeLeft(e) {
-    let t = this._window?.findChildByName("txt_time_left");
-    if (t != null) {
-      t.text = this._timeLeftText !== "" ? this._timeLeftText.replace("%timeleft%", e) : e;
+    let childByName = this._window?.findChildByName("txt_time_left");
+    if (childByName != null) {
+      childByName.text = this._timeLeftText !== "" ? this._timeLeftText.replace("%timeleft%", e) : e;
     }
   }
   getLocalization(e, t = null) {

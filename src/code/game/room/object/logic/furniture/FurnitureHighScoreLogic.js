@@ -17,14 +17,14 @@ var FurnitureHighScoreLogic = class FurnitureHighScoreLogic extends FurnitureLog
     }
     super.tearDown();
   }
-  processUpdateMessage(e) {
-    super.processUpdateMessage(e);
+  processUpdateMessage(roomObjectUpdateMessage) {
+    super.processUpdateMessage(roomObjectUpdateMessage);
     if (
       this.object == null ||
       this.object.getModelController().getNumber(RoomObjectVariableEnum.FURNITURE_REAL_ROOM_OBJECT) !== 1
     )
       return;
-    let t = e instanceof RoomObjectDataUpdateMessage ? e : null;
+    let t = roomObjectUpdateMessage instanceof RoomObjectDataUpdateMessage ? roomObjectUpdateMessage : null;
     if (t != null) {
       let r =
         t.state === FurnitureHighScoreLogic.SHOW_WIDGET_IN_STATE
@@ -33,13 +33,13 @@ var FurnitureHighScoreLogic = class FurnitureHighScoreLogic extends FurnitureLog
       this.eventDispatcher?.dispatchEvent?.(new RoomObjectWidgetRequestEvent(r, this.object));
     }
   }
-  mouseEvent(e, t) {
-    if (!(e == null || t == null || this.object == null)) {
-      if (e.type === FlashMouseEvent.DOUBLE_CLICK) {
+  mouseEvent(roomSpriteMouseEvent, roomGeometry) {
+    if (!(roomSpriteMouseEvent == null || roomGeometry == null || this.object == null)) {
+      if (roomSpriteMouseEvent.type === FlashMouseEvent.DOUBLE_CLICK) {
         this.useObject();
         return;
       }
-      super.mouseEvent(e, t);
+      super.mouseEvent(roomSpriteMouseEvent, roomGeometry);
     }
   }
 };

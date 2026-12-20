@@ -4,9 +4,9 @@ var ConvertedRoomIdMessageParser = class {
   }
   _globalId = null;
   _convertedId = 0;
-  parse(e) {
-    this._globalId = e.readString();
-    this._convertedId = e.readInteger();
+  parse(wrapper) {
+    this._globalId = wrapper.readString();
+    this._convertedId = wrapper.readInteger();
     return true;
   }
   flush() {

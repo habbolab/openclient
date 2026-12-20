@@ -15,19 +15,19 @@ var SHA1 = class SHA1 extends SHABase {
     let o = 2562383102;
     let d = 271733878;
     let c = 3285377520;
-    for (let f = 0; f < e.length; f += 16) {
+    for (let i = 0; i < e.length; i += 16) {
       let l = a;
       let b = s;
       let _ = o;
       let u = d;
       let p = c;
-      for (let m = 0; m < 80; m++) {
-        if (m < 16) {
-          r[m] = e[f + m] ?? 0;
+      for (let j = 0; j < 80; j++) {
+        if (j < 16) {
+          r[j] = e[i + j] ?? 0;
         } else {
-          r[m] = this.rol((r[m - 3] ?? 0) ^ (r[m - 8] ?? 0) ^ (r[m - 14] ?? 0) ^ (r[m - 16] ?? 0), 1);
+          r[j] = this.rol((r[j - 3] ?? 0) ^ (r[j - 8] ?? 0) ^ (r[j - 14] ?? 0) ^ (r[j - 16] ?? 0), 1);
         }
-        let v = (this.rol(a, 5) + this.roundFunctionFt(m, s, o, d) + c + (r[m] ?? 0) + this.kt(m)) >>> 0;
+        let v = (this.rol(a, 5) + this.roundFunctionFt(j, s, o, d) + c + (r[j] ?? 0) + this.kt(j)) >>> 0;
         c = d;
         d = o;
         o = this.rol(s, 30);

@@ -1,9 +1,9 @@
 var RewardTrackTaskFilterButtonView = class RewardTrackTaskFilterButtonView {
-  constructor(e, t, r, a, s) {
-    this._window = e;
-    this._filter = t;
-    this._owner = a;
-    this._theme = s;
+  constructor(window, filter, r, owner, theme) {
+    this._window = window;
+    this._filter = filter;
+    this._owner = owner;
+    this._theme = theme;
     this._theme.applyTo(this._window);
     this._defaultNotSelectedColor = this.notSelectedShape.color;
     this._defaultNotSelectedBorderColor = this.notSelectedShape.strokeColor;
@@ -24,8 +24,8 @@ var RewardTrackTaskFilterButtonView = class RewardTrackTaskFilterButtonView {
   _active = false;
   _hovered = false;
   _disposed = false;
-  setActive(e) {
-    this._active = e;
+  setActive(active) {
+    this._active = active;
     this.refreshState();
   }
   _onClick = __name(() => {

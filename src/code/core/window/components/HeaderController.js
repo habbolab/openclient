@@ -16,9 +16,9 @@ var HeaderController = class HeaderController extends ContainerController {
   set caption(e) {
     super.caption = e;
     try {
-      let t = this.title;
-      if (t !== null) {
-        t.text = e;
+      let title = this.title;
+      if (title !== null) {
+        title.text = e;
       }
     } catch {}
   }

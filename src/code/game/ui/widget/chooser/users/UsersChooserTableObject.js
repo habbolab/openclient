@@ -1,6 +1,6 @@
 var UsersChooserTableObject = class {
-  constructor(e) {
-    this._chooserItem = e;
+  constructor(chooserItem) {
+    this._chooserItem = chooserItem;
   }
   static {
     __name(this, "UsersChooserTableObject");

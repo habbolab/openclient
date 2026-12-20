@@ -7,15 +7,17 @@ var OfferExtension = class {
   _toolbar;
   _offerCenter;
   _list;
-  constructor(e, t, r, a) {
-    this._toolbar = e;
-    this._window = t.buildFromXML(r.getAssetByName("offer_extension_xml")?.content);
+  constructor(toolbar, windowManagerComponent, assetLibraryCollection, catalog) {
+    this._toolbar = toolbar;
+    this._window = windowManagerComponent.buildFromXML(
+      assetLibraryCollection.getAssetByName("offer_extension_xml")?.content,
+    );
     if (this._window == null) throw new Error("Failed to construct offer extension from XML.");
     this._window.procedure = this.windowProcedure;
     this._window.visible = false;
     this._list = this._window.findChildByName("list");
-    this._offerCenter = a.getOfferCenter(this);
-    e.extensionView?.attachExtension(
+    this._offerCenter = catalog.getOfferCenter(this);
+    toolbar.extensionView?.attachExtension(
       ToolbarDisplayExtensionIds.VIDEO_OFFERS,
       this.window,
       ExtensionFixedSlotsEnum.SLOT_OFFERS,
@@ -49,15 +51,15 @@ var OfferExtension = class {
   indicateVideoAvailable(e) {
     if (this._window == null) return;
     this._window.visible ||= e;
-    let t = this._window.findChildByName("start_video");
-    if (t != null) {
-      t.visible = e;
+    let childByName = this._window.findChildByName("start_video");
+    if (childByName != null) {
+      childByName.visible = e;
       if (this._offerCenter?.showingVideo) {
-        t.disable();
-        t.color = 10066329;
+        childByName.disable();
+        childByName.color = 10066329;
       } else {
-        t.enable();
-        t.color = 12932417;
+        childByName.enable();
+        childByName.color = 12932417;
       }
     }
     this.refresh();

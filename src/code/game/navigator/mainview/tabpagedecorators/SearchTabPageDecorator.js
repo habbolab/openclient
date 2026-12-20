@@ -1,6 +1,6 @@
 var SearchTabPageDecorator = class {
-  constructor(e) {
-    this._navigator = e;
+  constructor(navigator) {
+    this._navigator = navigator;
   }
   static {
     __name(this, "SearchTabPageDecorator");
@@ -21,32 +21,32 @@ var SearchTabPageDecorator = class {
     return e;
   }
   refreshRoomCompetitionsHeader(e) {
-    let t = e.getChildByName("room_competitions_header");
-    if (t == null || this._navigator.data.competitionRoomsData == null) {
-      if (t != null) {
-        t.visible = false;
+    let childByName = e.getChildByName("room_competitions_header");
+    if (childByName == null || this._navigator.data.competitionRoomsData == null) {
+      if (childByName != null) {
+        childByName.visible = false;
       }
       return;
     }
-    let r = this._navigator.data.competitionRoomsData.pageIndex;
-    let a = this._navigator.data.competitionRoomsData.pageCount;
-    let s = r + 1;
-    if (a < 2) {
-      t.visible = false;
+    let pageIndex = this._navigator.data.competitionRoomsData.pageIndex;
+    let pageCount = this._navigator.data.competitionRoomsData.pageCount;
+    let s = pageIndex + 1;
+    if (pageCount < 2) {
+      childByName.visible = false;
       return;
     }
-    t.visible = true;
+    childByName.visible = true;
     this._navigator.registerParameter("navigator.roomcompetitionspager", "page", `${s}`);
-    this._navigator.registerParameter("navigator.roomcompetitionspager", "total", `${a}`);
-    let o = t.findChildByName("next_button");
-    let d = t.findChildByName("prev_button");
-    if (o != null) {
-      o.visible = s < a;
-      o.procedure = this.onNextButton;
+    this._navigator.registerParameter("navigator.roomcompetitionspager", "total", `${pageCount}`);
+    let childByName2 = childByName.findChildByName("next_button");
+    let childByName3 = childByName.findChildByName("prev_button");
+    if (childByName2 != null) {
+      childByName2.visible = s < pageCount;
+      childByName2.procedure = this.onNextButton;
     }
-    if (d != null) {
-      d.visible = s > 1;
-      d.procedure = this.onPrevButton;
+    if (childByName3 != null) {
+      childByName3.visible = s > 1;
+      childByName3.procedure = this.onPrevButton;
     }
   }
   onNextButton = __name((e, t) => {

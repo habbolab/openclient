@@ -8,11 +8,11 @@ var ClubGiftSelectedParser = class {
     this.products = [];
     return true;
   }
-  parse(e) {
+  parse(wrapper) {
     this.products = [];
-    this.productCode = e.readString();
-    let t = e.readInteger();
-    for (let r = 0; r < t; r++) this.products.push(new CatalogPageMessageProductData(e));
+    this.productCode = wrapper.readString();
+    let count = wrapper.readInteger();
+    for (let i = 0; i < count; i++) this.products.push(new CatalogPageMessageProductData(wrapper));
     return true;
   }
 };

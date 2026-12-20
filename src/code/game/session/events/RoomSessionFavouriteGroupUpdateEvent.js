@@ -1,10 +1,10 @@
 var RoomSessionFavouriteGroupUpdateEvent = class RoomSessionFavouriteGroupUpdateEvent extends RoomSessionEvent {
-  constructor(t, r, a, s, o, d = false, c = false) {
-    super(RoomSessionFavouriteGroupUpdateEvent.FAVOURITE_GROUP_UPDATE, t, d, c);
-    this._roomIndex = r;
-    this._habboGroupId = a;
-    this._status = s;
-    this._habboGroupName = o;
+  constructor(roomSession, roomIndex, habboGroupId, status, habboGroupName, d = false, c = false) {
+    super(RoomSessionFavouriteGroupUpdateEvent.FAVOURITE_GROUP_UPDATE, roomSession, d, c);
+    this._roomIndex = roomIndex;
+    this._habboGroupId = habboGroupId;
+    this._status = status;
+    this._habboGroupName = habboGroupName;
   }
   static {
     __name(this, "RoomSessionFavouriteGroupUpdateEvent");

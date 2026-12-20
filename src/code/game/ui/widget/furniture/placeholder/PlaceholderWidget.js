@@ -3,22 +3,22 @@ var PlaceholderWidget = class extends RoomWidgetBase {
     __name(this, "PlaceholderWidget");
   }
   _view = null;
-  constructor(e, t, r = null, a = null) {
-    super(e, t, r, a);
+  constructor(roomWidgetHandler, windowManagerComponent, assetLibraryCollection = null, localizationManager = null) {
+    super(roomWidgetHandler, windowManagerComponent, assetLibraryCollection, localizationManager);
   }
   dispose() {
     this._view?.dispose();
     this._view = null;
     super.dispose();
   }
-  registerUpdateEvents(e) {
-    if (e != null) {
-      e.addEventListener?.(RoomWidgetShowPlaceholderEvent.SHOW_PLACEHOLDER, this.onShowEvent);
-      super.registerUpdateEvents(e);
+  registerUpdateEvents(eventDispatcher) {
+    if (eventDispatcher != null) {
+      eventDispatcher.addEventListener?.(RoomWidgetShowPlaceholderEvent.SHOW_PLACEHOLDER, this.onShowEvent);
+      super.registerUpdateEvents(eventDispatcher);
     }
   }
-  unregisterUpdateEvents(e) {
-    e?.removeEventListener?.(RoomWidgetShowPlaceholderEvent.SHOW_PLACEHOLDER, this.onShowEvent);
+  unregisterUpdateEvents(eventDispatcher) {
+    eventDispatcher?.removeEventListener?.(RoomWidgetShowPlaceholderEvent.SHOW_PLACEHOLDER, this.onShowEvent);
   }
   onShowEvent = __name((e) => {
     this.showInterface();

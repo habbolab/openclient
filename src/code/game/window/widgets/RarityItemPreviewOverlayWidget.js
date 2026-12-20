@@ -1,9 +1,10 @@
 var RarityItemPreviewOverlayWidget = class RarityItemPreviewOverlayWidget {
-  constructor(e, t) {
-    this._widgetWindow = e;
-    this._windowManager = t;
-    let r = this._windowManager?.assets.getAssetByName("rarity_item_overlay_preview_xml")?.content;
-    this._widgetRoot = r != null && this._windowManager != null ? this._windowManager.buildFromXML(r) : null;
+  constructor(widgetWindow, windowManager) {
+    this._widgetWindow = widgetWindow;
+    this._windowManager = windowManager;
+    let content = this._windowManager?.assets.getAssetByName("rarity_item_overlay_preview_xml")?.content;
+    this._widgetRoot =
+      content != null && this._windowManager != null ? this._windowManager.buildFromXML(content) : null;
     this._levelText = this._widgetRoot?.findChildByName("level");
     if (this._widgetWindow != null) {
       this._widgetWindow.rootWindow = this._widgetRoot ?? null;
@@ -23,10 +24,10 @@ var RarityItemPreviewOverlayWidget = class RarityItemPreviewOverlayWidget {
   _disposed = false;
   _widgetRoot = null;
   _levelText = null;
-  set rarityLevel(e) {
-    this._rarityLevel = e;
+  set rarityLevel(rarityLevel) {
+    this._rarityLevel = rarityLevel;
     if (this._levelText != null) {
-      this._levelText.caption = String(e);
+      this._levelText.caption = String(rarityLevel);
     }
   }
   get rarityLevel() {

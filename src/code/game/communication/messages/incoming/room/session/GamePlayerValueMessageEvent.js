@@ -2,8 +2,8 @@ var GamePlayerValueMessageEvent = class extends CoreMessageEvent {
   static {
     __name(this, "GamePlayerValueMessageEvent");
   }
-  constructor(e) {
-    super(e, GamePlayerValueMessageParser);
+  constructor(callback) {
+    super(callback, GamePlayerValueMessageParser);
   }
   getParser() {
     return this._parser;

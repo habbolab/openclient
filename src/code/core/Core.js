@@ -33,17 +33,17 @@ var Core = class {
   static get instance() {
     return this._instance;
   }
-  static instantiate(e, t, r = null, a = null) {
+  static instantiate(displayObjectContainer, t, r = null, a = null) {
     if (this._instance == null) {
-      this._instance = new CoreComponentContext(e, r ?? new DefaultCoreErrorReporter(), t, a);
+      this._instance = new CoreComponentContext(displayObjectContainer, r ?? new DefaultCoreErrorReporter(), t, a);
     }
     return this._instance;
   }
-  static registerInstance(e) {
-    this._instance = e;
+  static registerInstance(instance) {
+    this._instance = instance;
   }
-  static error(e, t, r = -1, a = null) {
-    this._instance?.error(e, t, r, a);
+  static error(e, t, r = -1, error = null) {
+    this._instance?.error(e, t, r, error);
   }
   static warning(e) {
     this._instance?.warning(e);
@@ -51,8 +51,8 @@ var Core = class {
   static debug(e) {
     this._instance?.debug(e);
   }
-  static crash(e, t, r = null) {
-    this._instance?.error(e, true, t, r);
+  static crash(e, t, error = null) {
+    this._instance?.error(e, true, t, error);
   }
   static purge() {
     this._instance?.purge();

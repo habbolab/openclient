@@ -1,7 +1,7 @@
 var UsersView = class UsersView {
-  constructor(e, t) {
-    this._widget = e;
-    this._title = t;
+  constructor(widget, title) {
+    this._widget = widget;
+    this._title = title;
   }
   static {
     __name(this, "UsersView");
@@ -27,9 +27,9 @@ var UsersView = class UsersView {
     this.populateWithFilters();
   }
   createWindow() {
-    let e = this._widget.assets?.getAssetByName("new_user_chooser_view");
-    if (e?.content != null) {
-      this._window = this._widget.windowManager?.buildFromXML(e.content);
+    let assetByName = this._widget.assets?.getAssetByName("new_user_chooser_view");
+    if (assetByName?.content != null) {
+      this._window = this._widget.windowManager?.buildFromXML(assetByName.content);
       if (this._window != null) {
         this._window.caption = this._title;
         this.createTable();
@@ -57,12 +57,12 @@ var UsersView = class UsersView {
   }, "onTypeChanged");
   onSearchChanged = __name((e) => {
     if (this._ignoreListeners || this.searchTextInput == null) return;
-    let t = this.searchTextInput.text ?? "";
+    let text = this.searchTextInput.text ?? "";
     if (this.clearButton != null) {
-      this.clearButton.visible = t.length > 0;
+      this.clearButton.visible = text.length > 0;
     }
     if (this.textPlaceholder != null) {
-      this.textPlaceholder.visible = t.length === 0;
+      this.textPlaceholder.visible = text.length === 0;
     }
     this.populateWithFilters();
   }, "onSearchChanged");
@@ -94,9 +94,9 @@ var UsersView = class UsersView {
     this._tableView?.setObjects(t);
   }
   createTable() {
-    let e = this.tableViewContainer;
-    if (e == null || this._widget.windowManager == null) return;
-    this._tableView = new TableView(this._widget.windowManager, e, true);
+    let tableViewContainer = this.tableViewContainer;
+    if (tableViewContainer == null || this._widget.windowManager == null) return;
+    this._tableView = new TableView(this._widget.windowManager, tableViewContainer, true);
     let t = [
       new TableColumn(
         UsersView.COLUMN_USER_NAME,
@@ -108,8 +108,8 @@ var UsersView = class UsersView {
     ];
     this._tableView.initialize(t, true, true);
     this._tableView.onRowClickedCallback = this.onListItemClicked;
-    this._tableView.onRowHoveredCallback = (r) => {
-      this._widget.itemHoverCallback?.(this, r?.chooserItem ?? null);
+    this._tableView.onRowHoveredCallback = (event) => {
+      this._widget.itemHoverCallback?.(this, event?.chooserItem ?? null);
     };
   }
   hideWindow() {
@@ -121,9 +121,9 @@ var UsersView = class UsersView {
     }
   }
   onListItemClicked = __name((e) => {
-    let t = e?.chooserItem ?? null;
-    if (t != null) {
-      this._widget.choose(t.id, t.category);
+    let chooserItem = e?.chooserItem ?? null;
+    if (chooserItem != null) {
+      this._widget.choose(chooserItem.id, chooserItem.category);
     }
   }, "onListItemClicked");
   onClose = __name((e) => {

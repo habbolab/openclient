@@ -10,18 +10,18 @@ var initGpuShaderSystem = __esm(() => {
     constructor() {
       this._gpuProgramData = Object.create(null);
     }
-    contextChange(e) {
-      this._gpu = e;
+    contextChange(gpu) {
+      this._gpu = gpu;
       this._gpuProgramData = Object.create(null);
     }
     getProgramData(e) {
       return this._gpuProgramData[e._layoutKey] || this._createGPUProgramData(e);
     }
     _createGPUProgramData(e) {
-      let t = this._gpu.device;
-      let r = e.gpuLayout.map((s) => t.createBindGroupLayout({ entries: s }));
+      let device = this._gpu.device;
+      let r = e.gpuLayout.map((entries) => device.createBindGroupLayout({ entries }));
       let a = { bindGroupLayouts: r };
-      this._gpuProgramData[e._layoutKey] = { bindGroups: r, pipeline: t.createPipelineLayout(a) };
+      this._gpuProgramData[e._layoutKey] = { bindGroups: r, pipeline: device.createPipelineLayout(a) };
       return this._gpuProgramData[e._layoutKey];
     }
     destroy() {

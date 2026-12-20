@@ -1,8 +1,8 @@
 var PurchasableClothingConfirmationView = class PurchasableClothingConfirmationView {
-  constructor(e) {
-    this._widget = e;
-    this._windowManager = e?.windowManager ?? null;
-    this._assets = e?.assets ?? null;
+  constructor(widget) {
+    this._widget = widget;
+    this._windowManager = widget?.windowManager ?? null;
+    this._assets = widget?.assets ?? null;
   }
   static {
     __name(this, "PurchasableClothingConfirmationView");
@@ -28,11 +28,15 @@ var PurchasableClothingConfirmationView = class PurchasableClothingConfirmationV
     this._previewerDisposed = true;
   }
   open(e) {
-    let t = this._widget?.handler.roomSession?.roomId ?? 0;
-    let r = this._widget?.handler.roomEngine?.getRoomObject(t, e, RoomObjectCategoryEnum.OBJECT_CATEGORY_FURNITURE);
-    if (r == null) return;
-    this._furnitureData = this._widget?.handler.getFurniData(r) ?? null;
-    this._requestObjectId = r.getId();
+    let roomId = this._widget?.handler.roomSession?.roomId ?? 0;
+    let roomObject = this._widget?.handler.roomEngine?.getRoomObject(
+      roomId,
+      e,
+      RoomObjectCategoryEnum.OBJECT_CATEGORY_FURNITURE,
+    );
+    if (roomObject == null) return;
+    this._furnitureData = this._widget?.handler.getFurniData(roomObject) ?? null;
+    this._requestObjectId = roomObject.getId();
     let a = PurchasableClothingConfirmationView.PRODUCT_PAGE_UKNOWN;
     let s = [];
     switch (this._furnitureData?.category) {
@@ -89,9 +93,9 @@ var PurchasableClothingConfirmationView = class PurchasableClothingConfirmationV
       this._furnitureData.localizedName,
     );
     if (this._window == null) {
-      let r = this._assets.getAssetByName("use_product_widget_frame_plant_seed_xml")?.content;
-      if (r == null) return;
-      this._window = this._windowManager.buildFromXML(r);
+      let content = this._assets.getAssetByName("use_product_widget_frame_plant_seed_xml")?.content;
+      if (content == null) return;
+      this._window = this._windowManager.buildFromXML(content);
       this.addClickListener(PurchasableClothingConfirmationView.ELEM_CLOSE_BUTTON);
       this._window?.center();
     }
@@ -103,14 +107,14 @@ var PurchasableClothingConfirmationView = class PurchasableClothingConfirmationV
       "productName",
       this._furnitureData.localizedName,
     );
-    let t = this._window;
-    if (t?.content != null) {
-      if (t.content.numChildren > 0) {
-        t.content.removeChildAt(0);
+    let window = this._window;
+    if (window?.content != null) {
+      if (window.content.numChildren > 0) {
+        window.content.removeChildAt(0);
       }
-      let r = this.createWindow(e);
-      if (r != null) {
-        t.content.addChild(r);
+      let window2 = this.createWindow(e);
+      if (window2 != null) {
+        window.content.addChild(window2);
       }
     }
     switch (e) {
@@ -133,13 +137,13 @@ var PurchasableClothingConfirmationView = class PurchasableClothingConfirmationV
       default:
         throw new Error(`Invalid type for view content creation: ${e}`);
     }
-    let r = this._assets?.getAssetByName(t)?.content;
-    return r == null ? null : this._windowManager?.buildFromXML(r);
+    let content = this._assets?.getAssetByName(t)?.content;
+    return content == null ? null : this._windowManager?.buildFromXML(content);
   }
   refreshAvatar() {
-    let t = this._window?.findChildByName(PurchasableClothingConfirmationView.ELEM_AVATAR_PREVIEW)?.widget;
-    if (t != null) {
-      t.figure = this._newFigureString;
+    let widget = this._window?.findChildByName(PurchasableClothingConfirmationView.ELEM_AVATAR_PREVIEW)?.widget;
+    if (widget != null) {
+      widget.figure = this._newFigureString;
     }
   }
   addClickListener(e) {

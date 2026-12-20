@@ -1,16 +1,16 @@
 var PlaneMaskBitmap = class PlaneMaskBitmap {
   constructor(
-    e,
-    t = PlaneMaskBitmap.MIN_NORMAL_COORDINATE_VALUE,
-    r = PlaneMaskBitmap.MAX_NORMAL_COORDINATE_VALUE,
-    a = PlaneMaskBitmap.MIN_NORMAL_COORDINATE_VALUE,
-    s = PlaneMaskBitmap.MAX_NORMAL_COORDINATE_VALUE,
+    asset,
+    normalMinX = PlaneMaskBitmap.MIN_NORMAL_COORDINATE_VALUE,
+    normalMaxX = PlaneMaskBitmap.MAX_NORMAL_COORDINATE_VALUE,
+    normalMinY = PlaneMaskBitmap.MIN_NORMAL_COORDINATE_VALUE,
+    normalMaxY = PlaneMaskBitmap.MAX_NORMAL_COORDINATE_VALUE,
   ) {
-    this.asset = e;
-    this.normalMinX = t;
-    this.normalMaxX = r;
-    this.normalMinY = a;
-    this.normalMaxY = s;
+    this.asset = asset;
+    this.normalMinX = normalMinX;
+    this.normalMaxX = normalMaxX;
+    this.normalMinY = normalMinY;
+    this.normalMaxY = normalMaxY;
   }
   static {
     __name(this, "PlaneMaskBitmap");

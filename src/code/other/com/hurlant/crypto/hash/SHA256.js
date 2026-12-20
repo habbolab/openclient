@@ -27,7 +27,7 @@ var SHA256 = class SHA256 extends SHABase {
     let f = this._initialState[5] ?? 0;
     let l = this._initialState[6] ?? 0;
     let b = this._initialState[7] ?? 0;
-    for (let _ = 0; _ < e.length; _ += 16) {
+    for (let i = 0; i < e.length; i += 16) {
       let u = a;
       let p = s;
       let m = o;
@@ -36,19 +36,19 @@ var SHA256 = class SHA256 extends SHABase {
       let I = f;
       let C = l;
       let W = b;
-      for (let T = 0; T < 64; T++) {
-        if (T < 16) r[T] = e[_ + T] ?? 0;
+      for (let j = 0; j < 64; j++) {
+        if (j < 16) r[j] = e[i + j] ?? 0;
         else {
-          let V = this.rotateRight(r[T - 15] ?? 0, 7) ^ this.rotateRight(r[T - 15] ?? 0, 18) ^ ((r[T - 15] ?? 0) >>> 3);
-          let z = this.rotateRight(r[T - 2] ?? 0, 17) ^ this.rotateRight(r[T - 2] ?? 0, 19) ^ ((r[T - 2] ?? 0) >>> 10);
-          r[T] = ((r[T - 16] ?? 0) + V + (r[T - 7] ?? 0) + z) >>> 0;
+          let V = this.rotateRight(r[j - 15] ?? 0, 7) ^ this.rotateRight(r[j - 15] ?? 0, 18) ^ ((r[j - 15] ?? 0) >>> 3);
+          let z = this.rotateRight(r[j - 2] ?? 0, 17) ^ this.rotateRight(r[j - 2] ?? 0, 19) ^ ((r[j - 2] ?? 0) >>> 10);
+          r[j] = ((r[j - 16] ?? 0) + V + (r[j - 7] ?? 0) + z) >>> 0;
         }
         let k =
           (b +
             (this.rotateRight(c, 6) ^ this.rotateRight(c, 11) ^ this.rotateRight(c, 25)) +
             ((c & f) ^ (l & ~c)) +
-            (SHA256.K[T] ?? 0) +
-            (r[T] ?? 0)) >>>
+            (SHA256.K[j] ?? 0) +
+            (r[j] ?? 0)) >>>
           0;
         let S =
           ((this.rotateRight(a, 2) ^ this.rotateRight(a, 13) ^ this.rotateRight(a, 22)) +

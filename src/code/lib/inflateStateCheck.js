@@ -1,42 +1,42 @@
 var inflateStateCheck = __name((i) => {
   if (!i) return 1;
-  let e = i.state;
-  return !e || e.strm !== i || e.mode < HEAD || e.mode > SYNC ? 1 : 0;
+  let state = i.state;
+  return !state || state.strm !== i || state.mode < HEAD || state.mode > SYNC ? 1 : 0;
 }, "inflateStateCheck");
 var inflateResetKeep = __name((i) => {
   if (inflateStateCheck(i)) return zu;
-  let e = i.state;
-  i.total_in = i.total_out = e.total = 0;
+  let state = i.state;
+  i.total_in = i.total_out = state.total = 0;
   i.msg = "";
-  if (e.wrap) {
-    i.adler = e.wrap & 1;
+  if (state.wrap) {
+    i.adler = state.wrap & 1;
   }
-  e.mode = HEAD;
-  e.last = 0;
-  e.havedict = 0;
-  e.flags = -1;
-  e.dmax = 32768;
-  e.head = null;
-  e.hold = 0;
-  e.bits = 0;
-  e.lencode = e.lendyn = new Int32Array(INFLATE_ENOUGH_LENS);
-  e.distcode = e.distdyn = new Int32Array(INFLATE_ENOUGH_DISTS);
-  e.sane = 1;
-  e.back = -1;
+  state.mode = HEAD;
+  state.last = 0;
+  state.havedict = 0;
+  state.flags = -1;
+  state.dmax = 32768;
+  state.head = null;
+  state.hold = 0;
+  state.bits = 0;
+  state.lencode = state.lendyn = new Int32Array(INFLATE_ENOUGH_LENS);
+  state.distcode = state.distdyn = new Int32Array(INFLATE_ENOUGH_DISTS);
+  state.sane = 1;
+  state.back = -1;
   return pI;
 }, "inflateResetKeep");
 var inflateReset = __name((i) => {
   if (inflateStateCheck(i)) return zu;
-  let e = i.state;
-  e.wsize = 0;
-  e.whave = 0;
-  e.wnext = 0;
+  let state = i.state;
+  state.wsize = 0;
+  state.whave = 0;
+  state.wnext = 0;
   return inflateResetKeep(i);
 }, "inflateReset");
 var inflateReset2 = __name((i, e) => {
   let t;
   if (inflateStateCheck(i)) return zu;
-  let r = i.state;
+  let state = i.state;
   if (e < 0) {
     t = 0;
     e = -e;
@@ -48,15 +48,18 @@ var inflateReset2 = __name((i, e) => {
   }
   return e && (e < 8 || e > 15)
     ? zu
-    : (r.window !== null && r.wbits !== e && (r.window = null), (r.wrap = t), (r.wbits = e), inflateReset(i));
+    : (state.window !== null && state.wbits !== e && (state.window = null),
+      (state.wrap = t),
+      (state.wbits = e),
+      inflateReset(i));
 }, "inflateReset2");
 var inflateInit2 = __name((i, e) => {
   if (!i) return zu;
-  let t = new InflateState();
-  i.state = t;
-  t.strm = i;
-  t.window = null;
-  t.mode = HEAD;
+  let inflateState = new InflateState();
+  i.state = inflateState;
+  inflateState.strm = i;
+  inflateState.window = null;
+  inflateState.mode = HEAD;
   let r = inflateReset2(i, e);
   if (r !== pI) {
     i.state = null;
@@ -87,35 +90,35 @@ var fixedtables = __name((i) => {
 }, "fixedtables");
 var updatewindow = __name((i, e, t, r) => {
   let a;
-  let s = i.state;
-  if (s.window === null) {
-    s.wsize = 1 << s.wbits;
-    s.wnext = 0;
-    s.whave = 0;
-    s.window = new Uint8Array(s.wsize);
+  let state = i.state;
+  if (state.window === null) {
+    state.wsize = 1 << state.wbits;
+    state.wnext = 0;
+    state.whave = 0;
+    state.window = new Uint8Array(state.wsize);
   }
-  if (r >= s.wsize) {
-    s.window.set(e.subarray(t - s.wsize, t), 0);
-    s.wnext = 0;
-    s.whave = s.wsize;
+  if (r >= state.wsize) {
+    state.window.set(e.subarray(t - state.wsize, t), 0);
+    state.wnext = 0;
+    state.whave = state.wsize;
   } else {
-    a = s.wsize - s.wnext;
+    a = state.wsize - state.wnext;
     if (a > r) {
       a = r;
     }
-    s.window.set(e.subarray(t - r, t - r + a), s.wnext);
+    state.window.set(e.subarray(t - r, t - r + a), state.wnext);
     r -= a;
     if (r) {
-      s.window.set(e.subarray(t - r, t), 0);
-      s.wnext = r;
-      s.whave = s.wsize;
+      state.window.set(e.subarray(t - r, t), 0);
+      state.wnext = r;
+      state.whave = state.wsize;
     } else {
-      s.wnext += a;
-      if (s.wnext === s.wsize) {
-        s.wnext = 0;
+      state.wnext += a;
+      if (state.wnext === state.wsize) {
+        state.wnext = 0;
       }
-      if (s.whave < s.wsize) {
-        s.whave += a;
+      if (state.whave < state.wsize) {
+        state.whave += a;
       }
     }
   }
@@ -145,10 +148,10 @@ var inflateCore = __name((i, e) => {
   let k;
   let S;
   let V;
-  let z = new Uint8Array(4);
+  let uint8Array = new Uint8Array(4);
   let X;
   let Y;
-  let te = new Uint8Array([16, 17, 18, 0, 8, 7, 9, 6, 10, 5, 11, 4, 12, 3, 13, 2, 14, 1, 15]);
+  let uint8Array2 = new Uint8Array([16, 17, 18, 0, 8, 7, 9, 6, 10, 5, 11, 4, 12, 3, 13, 2, 14, 1, 15]);
   if (inflateStateCheck(i) || !i.output || (!i.input && i.avail_in !== 0)) return zu;
   t = i.state;
   if (t.mode === TYPE) {
@@ -183,9 +186,9 @@ var inflateCore = __name((i, e) => {
             t.wbits = 15;
           }
           t.check = 0;
-          z[0] = f & 255;
-          z[1] = (f >>> 8) & 255;
-          t.check = crc32_1(t.check, z, 2, 0);
+          uint8Array[0] = f & 255;
+          uint8Array[1] = (f >>> 8) & 255;
+          t.check = crc32_1(t.check, uint8Array, 2, 0);
           f = 0;
           l = 0;
           t.mode = FLAGS;
@@ -244,9 +247,9 @@ var inflateCore = __name((i, e) => {
           t.head.text = (f >> 8) & 1;
         }
         if (t.flags & 512 && t.wrap & 4) {
-          z[0] = f & 255;
-          z[1] = (f >>> 8) & 255;
-          t.check = crc32_1(t.check, z, 2, 0);
+          uint8Array[0] = f & 255;
+          uint8Array[1] = (f >>> 8) & 255;
+          t.check = crc32_1(t.check, uint8Array, 2, 0);
         }
         f = 0;
         l = 0;
@@ -262,11 +265,11 @@ var inflateCore = __name((i, e) => {
           t.head.time = f;
         }
         if (t.flags & 512 && t.wrap & 4) {
-          z[0] = f & 255;
-          z[1] = (f >>> 8) & 255;
-          z[2] = (f >>> 16) & 255;
-          z[3] = (f >>> 24) & 255;
-          t.check = crc32_1(t.check, z, 4, 0);
+          uint8Array[0] = f & 255;
+          uint8Array[1] = (f >>> 8) & 255;
+          uint8Array[2] = (f >>> 16) & 255;
+          uint8Array[3] = (f >>> 24) & 255;
+          t.check = crc32_1(t.check, uint8Array, 4, 0);
         }
         f = 0;
         l = 0;
@@ -283,9 +286,9 @@ var inflateCore = __name((i, e) => {
           t.head.os = f >> 8;
         }
         if (t.flags & 512 && t.wrap & 4) {
-          z[0] = f & 255;
-          z[1] = (f >>> 8) & 255;
-          t.check = crc32_1(t.check, z, 2, 0);
+          uint8Array[0] = f & 255;
+          uint8Array[1] = (f >>> 8) & 255;
+          t.check = crc32_1(t.check, uint8Array, 2, 0);
         }
         f = 0;
         l = 0;
@@ -303,9 +306,9 @@ var inflateCore = __name((i, e) => {
             t.head.extra_len = f;
           }
           if (t.flags & 512 && t.wrap & 4) {
-            z[0] = f & 255;
-            z[1] = (f >>> 8) & 255;
-            t.check = crc32_1(t.check, z, 2, 0);
+            uint8Array[0] = f & 255;
+            uint8Array[1] = (f >>> 8) & 255;
+            t.check = crc32_1(t.check, uint8Array, 2, 0);
           }
           f = 0;
           l = 0;
@@ -527,11 +530,11 @@ var inflateCore = __name((i, e) => {
             f += r[s++] << l;
             l += 8;
           }
-          t.lens[te[t.have++]] = f & 7;
+          t.lens[uint8Array2[t.have++]] = f & 7;
           f >>>= 3;
           l -= 3;
         }
-        for (; t.have < 19;) t.lens[te[t.have++]] = 0;
+        for (; t.have < 19;) t.lens[uint8Array2[t.have++]] = 0;
         t.lencode = t.lendyn;
         t.lenbits = 7;
         X = { bits: t.lenbits };
@@ -917,28 +920,28 @@ var inflateCore = __name((i, e) => {
 }, "inflate$2");
 var inflateEnd = __name((i) => {
   if (inflateStateCheck(i)) return zu;
-  let e = i.state;
-  if (e.window) {
-    e.window = null;
+  let state = i.state;
+  if (state.window) {
+    state.window = null;
   }
   i.state = null;
   return pI;
 }, "inflateEnd");
 var inflateGetHeader = __name((i, e) => {
   if (inflateStateCheck(i)) return zu;
-  let t = i.state;
-  return (t.wrap & 2) === 0 ? zu : ((t.head = e), (e.done = false), pI);
+  let state = i.state;
+  return (state.wrap & 2) === 0 ? zu : ((state.head = e), (e.done = false), pI);
 }, "inflateGetHeader");
 var inflateSetDictionary = __name((i, e) => {
-  let t = e.length;
+  let length = e.length;
   let r;
   let a;
   let s;
   return inflateStateCheck(i) || ((r = i.state), r.wrap !== 0 && r.mode !== DICT)
     ? zu
-    : r.mode === DICT && ((a = 1), (a = adler32_1(a, e, t, 0)), a !== r.check)
+    : r.mode === DICT && ((a = 1), (a = adler32_1(a, e, length, 0)), a !== r.check)
       ? Sft
-      : ((s = updatewindow(i, e, t, t)), s ? ((r.mode = MEM), Pft) : ((r.havedict = 1), pI));
+      : ((s = updatewindow(i, e, length, length)), s ? ((r.mode = MEM), Pft) : ((r.havedict = 1), pI));
 }, "inflateSetDictionary");
 var inflateReset_1 = inflateReset;
 var inflateReset2_1 = inflateReset2;

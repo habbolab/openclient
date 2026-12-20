@@ -14,18 +14,18 @@ var initGpuUniformBatchPipe = __esm(() => {
     static {
       __name(this, "GpuUniformBatchPipe");
     }
-    constructor(e) {
+    constructor(renderer) {
       this._bindGroupHash = Object.create(null);
       this._buffers = [];
       this._bindGroups = [];
       this._bufferResources = [];
       this._overflow = null;
-      this._renderer = e;
+      this._renderer = renderer;
       this._batchBuffer = new UboBatch({ minUniformOffsetAlignment: minUniformOffsetAlignment });
       let t = 256 / minUniformOffsetAlignment;
-      for (let r = 0; r < t; r++) {
+      for (let i = 0; i < t; i++) {
         let a = BufferUsage.UNIFORM | BufferUsage.COPY_DST;
-        if (r === 0) {
+        if (i === 0) {
           a |= BufferUsage.COPY_SRC;
         }
         this._buffers.push(new PixiBuffer({ data: this._batchBuffer.data, usage: a }));
@@ -49,20 +49,20 @@ var initGpuUniformBatchPipe = __esm(() => {
     getUniformBindGroup(e, t) {
       if (!t && this._bindGroupHash[e.uid]) return this._bindGroupHash[e.uid];
       this._renderer.ubo.ensureUniformGroup(e);
-      let r = e.buffer.data;
-      let a = this._getBatch(r.length);
+      let data = e.buffer.data;
+      let a = this._getBatch(data.length);
       if (a !== this) return (this._bindGroupHash[e.uid] = a.getUniformBindGroup(e, t));
-      let s = this._batchBuffer.addEmptyGroup(r.length);
+      let s = this._batchBuffer.addEmptyGroup(data.length);
       this._renderer.ubo.syncUniformGroup(e, this._batchBuffer.data, s / 4);
       this._bindGroupHash[e.uid] = this._getBindGroup(s / minUniformOffsetAlignment);
       return this._bindGroupHash[e.uid];
     }
     getUboResource(e) {
       this._renderer.ubo.updateUniformGroup(e);
-      let t = e.buffer.data;
-      let r = this._getBatch(t.length);
+      let data = e.buffer.data;
+      let r = this._getBatch(data.length);
       if (r !== this) return r.getUboResource(e);
-      let a = this._batchBuffer.addGroup(t);
+      let a = this._batchBuffer.addGroup(data);
       return this._getBufferResource(a / minUniformOffsetAlignment);
     }
     getArrayBindGroup(e) {
@@ -90,39 +90,39 @@ var initGpuUniformBatchPipe = __esm(() => {
     }
     _getBindGroup(e) {
       if (!this._bindGroups[e]) {
-        let t = new BindGroup({ 0: this._getBufferResource(e) });
-        this._bindGroups[e] = t;
+        let bindGroup = new BindGroup({ 0: this._getBufferResource(e) });
+        this._bindGroups[e] = bindGroup;
       }
       return this._bindGroups[e];
     }
     _uploadBindGroups() {
       if (this._batchBuffer.byteIndex === 0) return;
-      let e = this._renderer.buffer;
+      let buffer = this._renderer.buffer;
       let t = this._buffers[0];
       t.update(this._batchBuffer.byteIndex);
-      e.updateBuffer(t);
-      let r = this._renderer.gpu.device.createCommandEncoder();
-      for (let a = 1; a < this._buffers.length; a++) {
-        let s = this._buffers[a];
-        r.copyBufferToBuffer(
-          e.getGPUBuffer(t),
+      buffer.updateBuffer(t);
+      let commandEncoder = this._renderer.gpu.device.createCommandEncoder();
+      for (let i = 1; i < this._buffers.length; i++) {
+        let s = this._buffers[i];
+        commandEncoder.copyBufferToBuffer(
+          buffer.getGPUBuffer(t),
           minUniformOffsetAlignment,
-          e.getGPUBuffer(s),
+          buffer.getGPUBuffer(s),
           0,
           Math.max(0, this._batchBuffer.byteIndex - minUniformOffsetAlignment),
         );
       }
-      this._renderer.gpu.device.queue.submit([r.finish()]);
+      this._renderer.gpu.device.queue.submit([commandEncoder.finish()]);
     }
     destroy() {
       this._overflow?.destroy();
       this._overflow = null;
-      for (let e = 0; e < this._bindGroups.length; e++) this._bindGroups[e]?.destroy();
+      for (let i = 0; i < this._bindGroups.length; i++) this._bindGroups[i]?.destroy();
       this._bindGroups = null;
       this._bindGroupHash = null;
-      for (let e = 0; e < this._buffers.length; e++) this._buffers[e].destroy();
+      for (let i = 0; i < this._buffers.length; i++) this._buffers[i].destroy();
       this._buffers = null;
-      for (let e = 0; e < this._bufferResources.length; e++) this._bufferResources[e].destroy();
+      for (let i = 0; i < this._bufferResources.length; i++) this._bufferResources[i].destroy();
       this._bufferResources = null;
       this._batchBuffer.destroy();
       this._renderer = null;

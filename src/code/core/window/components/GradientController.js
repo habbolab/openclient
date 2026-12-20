@@ -30,20 +30,20 @@ var GradientController = class GradientController extends WindowController {
   get color1() {
     return this._color1;
   }
-  set color1(e) {
-    e >>>= 0;
-    if (this._color1 !== e) {
-      this._color1 = e;
+  set color1(color1) {
+    color1 >>>= 0;
+    if (this._color1 !== color1) {
+      this._color1 = color1;
       this.invalidate();
     }
   }
   get color2() {
     return this._color2;
   }
-  set color2(e) {
-    e >>>= 0;
-    if (this._color2 !== e) {
-      this._color2 = e;
+  set color2(color2) {
+    color2 >>>= 0;
+    if (this._color2 !== color2) {
+      this._color2 = color2;
       this.invalidate();
     }
   }

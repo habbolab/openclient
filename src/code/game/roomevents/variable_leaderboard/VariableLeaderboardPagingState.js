@@ -20,11 +20,11 @@ var VariableLeaderboardPagingState = class VariableLeaderboardPagingState {
     this._totalCount = 0;
     this._subscribedChunkIndices = [];
   }
-  moveTo(e) {
-    e |= 0;
-    return !this._totalKnown || e < 0 || e >= this.pageCount || e === this._clientPage
+  moveTo(clientPage) {
+    clientPage |= 0;
+    return !this._totalKnown || clientPage < 0 || clientPage >= this.pageCount || clientPage === this._clientPage
       ? false
-      : ((this._lastMoveDirection = e > this._clientPage ? 1 : -1), (this._clientPage = e), true);
+      : ((this._lastMoveDirection = clientPage > this._clientPage ? 1 : -1), (this._clientPage = clientPage), true);
   }
   applyExactTotal(e) {
     this._totalKnown = true;
@@ -84,10 +84,10 @@ var VariableLeaderboardPagingState = class VariableLeaderboardPagingState {
   get entriesPerPage() {
     return this._entriesPerPage;
   }
-  set entriesPerPage(e) {
-    e |= 0;
-    if (this._entriesPerPage !== e) {
-      this._entriesPerPage = e;
+  set entriesPerPage(entriesPerPage) {
+    entriesPerPage |= 0;
+    if (this._entriesPerPage !== entriesPerPage) {
+      this._entriesPerPage = entriesPerPage;
       this._clientPage = 0;
       this._lastMoveDirection = 0;
     }

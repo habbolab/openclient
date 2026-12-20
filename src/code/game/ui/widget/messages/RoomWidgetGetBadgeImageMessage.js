@@ -1,7 +1,7 @@
 var RoomWidgetGetBadgeImageMessage = class RoomWidgetGetBadgeImageMessage extends RoomWidgetMessage {
-  constructor(t) {
+  constructor(badgeId) {
     super(RoomWidgetGetBadgeImageMessage.WIDGET_MESSAGE_GET_BADGE_IMAGE);
-    this.badgeId = t;
+    this.badgeId = badgeId;
   }
   static {
     __name(this, "RoomWidgetGetBadgeImageMessage");

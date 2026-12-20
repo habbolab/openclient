@@ -1,16 +1,29 @@
 var Offer = class Offer {
-  constructor(e, t, r, a, s, o, d, c, f = HabboClubLevelEnum.NO_CLUB, l, b, _) {
-    this._offerId = e;
-    this._localizationId = t;
-    this._isRentOffer = r;
-    this._priceInCredits = a;
-    this._priceInActivityPoints = s;
-    this._activityPointType = o;
-    this._priceInSilver = d;
-    this._giftable = c;
-    this._clubLevel = f;
-    this._bundlePurchaseAllowed = b;
-    this._catalog = _;
+  constructor(
+    offerId,
+    localizationId,
+    isRentOffer,
+    priceInCredits,
+    priceInActivityPoints,
+    activityPointType,
+    priceInSilver,
+    giftable,
+    clubLevel = HabboClubLevelEnum.NO_CLUB,
+    l,
+    bundlePurchaseAllowed,
+    catalog,
+  ) {
+    this._offerId = offerId;
+    this._localizationId = localizationId;
+    this._isRentOffer = isRentOffer;
+    this._priceInCredits = priceInCredits;
+    this._priceInActivityPoints = priceInActivityPoints;
+    this._activityPointType = activityPointType;
+    this._priceInSilver = priceInSilver;
+    this._giftable = giftable;
+    this._clubLevel = clubLevel;
+    this._bundlePurchaseAllowed = bundlePurchaseAllowed;
+    this._catalog = catalog;
     this._isSingleChatStyle =
       (l.length === 1 && l[0].productType === ProductTypeEnum.PRODUCT_TYPE_CHAT_STYLE) ||
       (l.length === 2 &&
@@ -60,8 +73,8 @@ var Offer = class Offer {
   get page() {
     return this._page;
   }
-  set page(e) {
-    this._page = e;
+  set page(page) {
+    this._page = page;
   }
   get offerId() {
     return this._offerId;
@@ -102,8 +115,8 @@ var Offer = class Offer {
   get previewCallbackId() {
     return this._previewCallbackId;
   }
-  set previewCallbackId(e) {
-    this._previewCallbackId = e;
+  set previewCallbackId(previewCallbackId) {
+    this._previewCallbackId = previewCallbackId;
   }
   get bundlePurchaseAllowed() {
     return this._bundlePurchaseAllowed;
@@ -135,24 +148,24 @@ var Offer = class Offer {
   }
   clone() {
     let e = [];
-    let t = this._catalog.getProductData(this.localizationId);
+    let productData = this._catalog.getProductData(this.localizationId);
     for (let a of this._productContainer?.products ?? []) {
-      let s = this._catalog.getFurnitureData(a.productClassId, a.productType);
-      let o = new Product(
+      let furnitureData = this._catalog.getFurnitureData(a.productClassId, a.productType);
+      let product = new Product(
         a.productType,
         a.productClassId,
         a.extraParam,
         a.productCount,
-        t,
-        s,
+        productData,
+        furnitureData,
         this._catalog,
         a.isUniqueLimitedItem,
         a.uniqueLimitedItemSeriesSize,
         a.uniqueLimitedItemsLeft,
       );
-      e.push(o);
+      e.push(product);
     }
-    let r = new Offer(
+    let offer = new Offer(
       this.offerId,
       this.localizationId,
       this.isRentOffer,
@@ -166,8 +179,8 @@ var Offer = class Offer {
       this.bundlePurchaseAllowed,
       this._catalog,
     );
-    r.page = this.page;
-    return r;
+    offer.page = this.page;
+    return offer;
   }
   get badgeCode() {
     return this._badgeCode;

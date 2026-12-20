@@ -1,10 +1,10 @@
 var HabbiconCollectionTrayView = class {
-  constructor(e, t, r, a, s) {
-    this._controller = e;
-    this._window = t;
-    this._groupTemplate = r;
-    this._tileTemplate = a;
-    this._tileClickCallback = s;
+  constructor(controller, window, groupTemplate, tileTemplate, tileClickCallback) {
+    this._controller = controller;
+    this._window = window;
+    this._groupTemplate = groupTemplate;
+    this._tileTemplate = tileTemplate;
+    this._tileClickCallback = tileClickCallback;
     this.removeTemplatesFromLayout();
   }
   static {
@@ -20,24 +20,24 @@ var HabbiconCollectionTrayView = class {
     if (t != null)
       for (let a of t) {
         if (a == null) continue;
-        let s = new HabbiconCollectionTrayGroupView(
+        let habbiconCollectionTrayGroupView = new HabbiconCollectionTrayGroupView(
           this._groupTemplate,
           this._tileTemplate,
           this._controller,
           this._tileClickCallback,
         );
-        s.initialize(a);
-        this.trayGroupList.addListItem(s.window);
-        this._groupViews.push(s);
+        habbiconCollectionTrayGroupView.initialize(a);
+        this.trayGroupList.addListItem(habbiconCollectionTrayGroupView.window);
+        this._groupViews.push(habbiconCollectionTrayGroupView);
       }
     this.trayGroupList.scrollV = 0;
     this._window.visible = true;
   }
-  refreshEntry(e) {
-    if (e != null) {
+  refreshEntry(habbiconEntryModel) {
+    if (habbiconEntryModel != null) {
       for (let t of this._groupViews)
-        if (this.matchesEntryGroup(t.group, e)) {
-          t.refreshEntry(e);
+        if (this.matchesEntryGroup(t.group, habbiconEntryModel)) {
+          t.refreshEntry(habbiconEntryModel);
           return;
         }
     }
@@ -86,12 +86,12 @@ var HabbiconCollectionTrayView = class {
       }
     return t;
   }
-  matchesEntryGroup(e, t) {
-    return e == null
+  matchesEntryGroup(habbiconSetModel, habbiconEntryModel) {
+    return habbiconSetModel == null
       ? false
-      : e.collectionId === t.collectionId
+      : habbiconSetModel.collectionId === habbiconEntryModel.collectionId
         ? true
-        : t.collectionTitle != null && e.title === t.collectionTitle;
+        : habbiconEntryModel.collectionTitle != null && habbiconSetModel.title === habbiconEntryModel.collectionTitle;
   }
   get trayTitle() {
     return this._window.findChildByName("tray_title");

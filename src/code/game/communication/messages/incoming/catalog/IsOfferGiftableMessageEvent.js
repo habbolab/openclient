@@ -2,8 +2,8 @@ var IsOfferGiftableMessageEvent = class extends CoreMessageEvent {
   static {
     __name(this, "IsOfferGiftableMessageEvent");
   }
-  constructor(e) {
-    super(e, IsOfferGiftableMessageParser);
+  constructor(callback) {
+    super(callback, IsOfferGiftableMessageParser);
   }
   getParser() {
     return this._parser;

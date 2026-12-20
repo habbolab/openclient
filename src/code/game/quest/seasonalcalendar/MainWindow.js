@@ -1,6 +1,6 @@
 var MainWindow = class {
-  constructor(e) {
-    this._questEngine = e;
+  constructor(questEngine) {
+    this._questEngine = questEngine;
     this._calendar = new Calendar(this._questEngine, this);
     this._catalogPromo = new CatalogPromo(this._questEngine);
     this._rareTeaser = new RareTeaser(this._questEngine);
@@ -66,8 +66,8 @@ var MainWindow = class {
     this._windowToggle.toggle();
   }
   getCalendarImageGalleryHost() {
-    let e = this._questEngine?.getSeasonalCampaignCodePrefix() ?? "";
-    return `${this._questEngine?.configuration?.getProperty("image.library.url") ?? ""}${e}_quest_calendar/`;
+    let seasonalCampaignCodePrefix = this._questEngine?.getSeasonalCampaignCodePrefix() ?? "";
+    return `${this._questEngine?.configuration?.getProperty("image.library.url") ?? ""}${seasonalCampaignCodePrefix}_quest_calendar/`;
   }
   onQuests(e, t) {
     if (!(!this.isVisible() && !t)) {

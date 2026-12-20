@@ -1,6 +1,6 @@
 var TransactionChestItemWrapper = class TransactionChestItemWrapper {
-  constructor(e) {
-    this._type = e;
+  constructor(type) {
+    this._type = type;
   }
   static {
     __name(this, "TransactionChestItemWrapper");

@@ -10,9 +10,9 @@ var CutToHeight = class {
       ? false
       : ((this._text.text = `${this._value.substring(0, e)}...`), this._text.textHeight > this._maxHeight);
   }
-  beforeSearch(e, t, r) {
-    this._value = e;
-    this._text = t;
-    this._maxHeight = r;
+  beforeSearch(value, text, maxHeight) {
+    this._value = value;
+    this._text = text;
+    this._maxHeight = maxHeight;
   }
 };

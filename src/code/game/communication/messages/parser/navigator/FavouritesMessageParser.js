@@ -8,10 +8,10 @@ var FavouritesMessageParser = class {
     this._favouriteRoomIds = [];
     return true;
   }
-  parse(e) {
-    this._limit = e.readInteger();
-    let t = e.readInteger();
-    for (let r = 0; r < t; r++) this._favouriteRoomIds.push(e.readInteger());
+  parse(wrapper) {
+    this._limit = wrapper.readInteger();
+    let count = wrapper.readInteger();
+    for (let i = 0; i < count; i++) this._favouriteRoomIds.push(wrapper.readInteger());
     return true;
   }
   get limit() {

@@ -11,10 +11,10 @@ var WiredContractUpdateResultMessageParser = class {
     this._failCode = null;
     return true;
   }
-  parse(e) {
-    this._contractId = e.readInteger();
-    this._isSuccess = e.readBoolean();
-    this._failCode = e.readString();
+  parse(wrapper) {
+    this._contractId = wrapper.readInteger();
+    this._isSuccess = wrapper.readBoolean();
+    this._failCode = wrapper.readString();
     return true;
   }
   get contractId() {

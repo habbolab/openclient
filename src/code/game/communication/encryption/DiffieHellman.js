@@ -2,10 +2,10 @@ var DiffieHellman = class DiffieHellman {
   static {
     __name(this, "DiffieHellman");
   }
-  constructor(e, t) {
+  constructor(prime, generator) {
     var r = __xc;
-    this._prime = e;
-    this._generator = t;
+    this._prime = prime;
+    this._generator = generator;
   }
   static MIN_SERVER_PUBLIC_KEY = BigInteger.nbv(2);
   static MIN_SHARED_KEY = BigInteger.nbv(2);

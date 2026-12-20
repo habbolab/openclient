@@ -25,18 +25,18 @@ var Socket = class Socket extends EventDispatcher {
   get endian() {
     return this._endian;
   }
-  set endian(e) {
-    this._endian = e;
-    this.#incoming.endian = e;
-    this.#outgoing.endian = e;
+  set endian(endian) {
+    this._endian = endian;
+    this.#incoming.endian = endian;
+    this.#outgoing.endian = endian;
   }
   get objectEncoding() {
     return this._objectEncoding;
   }
-  set objectEncoding(e) {
-    this._objectEncoding = e;
-    this.#incoming.objectEncoding = e;
-    this.#outgoing.objectEncoding = e;
+  set objectEncoding(objectEncoding) {
+    this._objectEncoding = objectEncoding;
+    this.#incoming.objectEncoding = objectEncoding;
+    this.#outgoing.objectEncoding = objectEncoding;
   }
   get bytesAvailable() {
     return this.#incoming.bytesAvailable;
@@ -46,15 +46,15 @@ var Socket = class Socket extends EventDispatcher {
     this._awaitingProxyConnect = r.includes("/habbo-air-tcp-proxy/");
     this._connectDispatched = false;
     // patch 065-protocol-file
-    let i = globalThis.__ocProtocol?.subprotocol ?? defaultWebSocketSubprotocol;
+    let subprotocol = globalThis.__ocProtocol?.subprotocol ?? defaultWebSocketSubprotocol;
     // end patch 065-protocol-file
-    let a = new WebSocket(r, i);
-    let s = this.#connection;
-    this.#connection = a;
-    s?.close();
-    a.binaryType = "arraybuffer";
+    let webSocket = new WebSocket(r, subprotocol);
+    let connection = this.#connection;
+    this.#connection = webSocket;
+    connection?.close();
+    webSocket.binaryType = "arraybuffer";
     let o = __name((d = "Socket error") => {
-      if (this.#connection === a) {
+      if (this.#connection === webSocket) {
         this.#connection = null;
         this.dispatchEvent(
           this._connectDispatched
@@ -63,11 +63,11 @@ var Socket = class Socket extends EventDispatcher {
         );
       }
     }, "finish");
-    a.addEventListener("open", () => {
-      if (this.#connection === a) {
-        if (a.protocol !== i) {
+    webSocket.addEventListener("open", () => {
+      if (this.#connection === webSocket) {
+        if (webSocket.protocol !== subprotocol) {
           let s = "WebSocket subprotocol was not negotiated.";
-          a.close(1002, s);
+          webSocket.close(1002, s);
           o(s);
           return;
         }
@@ -76,24 +76,25 @@ var Socket = class Socket extends EventDispatcher {
         }
       }
     });
-    a.addEventListener("close", () => o());
-    a.addEventListener("error", () => {
+    webSocket.addEventListener("close", () => o());
+    webSocket.addEventListener("error", () => {
       if (!this._connectDispatched) {
         o();
       }
     });
-    a.addEventListener("message", (s) => {
-      if (this.#connection !== a) return;
-      let o = s.data;
+    webSocket.addEventListener("message", (s) => {
+      if (this.#connection !== webSocket) return;
+      let data = s.data;
       let d;
-      if (o instanceof ArrayBuffer) d = new Uint8Array(o);
-      else if (ArrayBuffer.isView(o)) d = new Uint8Array(o.buffer.slice(o.byteOffset, o.byteOffset + o.byteLength));
-      else if (typeof o == "string") {
-        if (this._awaitingProxyConnect && o === Socket.PROXY_CONNECTED_MARKER) {
+      if (data instanceof ArrayBuffer) d = new Uint8Array(data);
+      else if (ArrayBuffer.isView(data))
+        d = new Uint8Array(data.buffer.slice(data.byteOffset, data.byteOffset + data.byteLength));
+      else if (typeof data == "string") {
+        if (this._awaitingProxyConnect && data === Socket.PROXY_CONNECTED_MARKER) {
           this.#dispatchConnectOnce();
           return;
         }
-        d = getTextEncoder().encode(o);
+        d = getTextEncoder().encode(data);
       } else d = new Uint8Array();
       this.#appendIncomingBytes(ByteArray.fromBytesCopy(d));
       this.dispatchEvent(
@@ -154,8 +155,8 @@ var Socket = class Socket extends EventDispatcher {
     }
   }
   readBytes(e, t = 0, r = 0) {
-    let a = this.#incoming.bytesAvailable;
-    let s = resolveReadLength(r, a);
+    let bytesAvailable = this.#incoming.bytesAvailable;
+    let s = resolveReadLength(r, bytesAvailable);
     this.#incoming.readBytes(e, t, s);
     let o = this.#incoming.readBytes();
     this.#incoming.clear();
@@ -205,14 +206,14 @@ var Socket = class Socket extends EventDispatcher {
     let a = r.startsWith("ws://") || r.startsWith("wss://");
     let s = a ? "" : "wss";
     try {
-      let o = new URL(a ? r : `${s}://${r}`);
-      if (t > 0 && o.port === "") {
-        o.port = String(t);
+      let url = new URL(a ? r : `${s}://${r}`);
+      if (t > 0 && url.port === "") {
+        url.port = String(t);
       }
-      if (o.pathname === "" || o.pathname === "/") {
-        o.pathname = Socket.DEFAULT_WEBSOCKET_PATH;
+      if (url.pathname === "" || url.pathname === "/") {
+        url.pathname = Socket.DEFAULT_WEBSOCKET_PATH;
       }
-      return o.toString();
+      return url.toString();
     } catch {
       let o = t > 0 && !/:\d+(\/|$)/.test(r) ? `:${t}` : "";
       let d = r.endsWith("/") ? Socket.DEFAULT_WEBSOCKET_PATH.slice(1) : Socket.DEFAULT_WEBSOCKET_PATH;
@@ -220,10 +221,10 @@ var Socket = class Socket extends EventDispatcher {
     }
   }
   #appendIncomingBytes(e) {
-    let t = this.#incoming.position;
+    let position = this.#incoming.position;
     this.#incoming.position = this.#incoming.length;
     this.#incoming.writeBytes(e);
-    this.#incoming.position = t;
+    this.#incoming.position = position;
   }
   #dispatchConnectOnce() {
     if (!this._connectDispatched) {

@@ -2,9 +2,9 @@ var UseWallItemMessageComposer = class {
   static {
     __name(this, "UseWallItemMessageComposer");
   }
-  constructor(e, t = 0) {
-    this._objectId = e;
-    this._param = t;
+  constructor(objectId, param = 0) {
+    this._objectId = objectId;
+    this._param = param;
   }
   getMessageArray() {
     return [this._objectId, this._param];

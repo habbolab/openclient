@@ -5,10 +5,10 @@ var VersionCheckMessageComposer = class {
   _versionId;
   _clientUrl;
   _variablesUrl;
-  constructor(e, t, r) {
-    this._versionId = e;
-    this._clientUrl = t;
-    this._variablesUrl = r;
+  constructor(versionId, clientUrl, variablesUrl) {
+    this._versionId = versionId;
+    this._clientUrl = clientUrl;
+    this._variablesUrl = variablesUrl;
   }
   dispose() {}
   getMessageArray() {

@@ -9,8 +9,8 @@ var Game2InArenaQueueMessageParser = class {
   flush() {
     return true;
   }
-  parse(e) {
-    this._position = e.readInteger();
+  parse(wrapper) {
+    this._position = wrapper.readInteger();
     return true;
   }
 };

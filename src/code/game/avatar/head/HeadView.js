@@ -18,9 +18,13 @@ var HeadView = class extends CategoryBaseView {
       this._model.switchCategory(AvatarFigurePartType.HAIR);
     }
   }
-  switchCategory(e) {
+  switchCategory(currentCategoryId) {
     if (!(this._window == null || this._window.disposed)) {
-      switch ((this.inactivateTab(this._currentTabName), (e = e === "" ? this._currentCategoryId : e), e)) {
+      switch (
+        (this.inactivateTab(this._currentTabName),
+        (currentCategoryId = currentCategoryId === "" ? this._currentCategoryId : currentCategoryId),
+        currentCategoryId)
+      ) {
         case AvatarFigurePartType.HAIR:
           this._currentTabName = "tab_hair";
           break;
@@ -37,14 +41,14 @@ var HeadView = class extends CategoryBaseView {
           this._currentTabName = "tab_masks";
           break;
         default:
-          throw new Error(`[HeadView] Unknown item category: "${e}"`);
+          throw new Error(`[HeadView] Unknown item category: "${currentCategoryId}"`);
       }
-      this._currentCategoryId = e;
+      this._currentCategoryId = currentCategoryId;
       this.activateTab(this._currentTabName);
       if (!this._isInitialized) {
         this.init();
       }
-      this.updateGridView(e);
+      this.updateGridView(currentCategoryId);
     }
   }
   windowEventProc = __name((e, t) => {

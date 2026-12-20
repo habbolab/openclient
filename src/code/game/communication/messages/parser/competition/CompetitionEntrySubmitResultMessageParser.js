@@ -19,16 +19,16 @@ var CompetitionEntrySubmitResultMessageParser = class {
     this._missingFurnis = null;
     return true;
   }
-  parse(e) {
-    this._goalId = e.readInteger();
-    this._goalCode = e.readString();
-    this._result = e.readInteger();
+  parse(wrapper) {
+    this._goalId = wrapper.readInteger();
+    this._goalCode = wrapper.readString();
+    this._result = wrapper.readInteger();
     this._requiredFurnis = [];
-    let t = e.readInteger();
-    for (let r = 0; r < t; r++) this._requiredFurnis.push(e.readString());
+    let count = wrapper.readInteger();
+    for (let i = 0; i < count; i++) this._requiredFurnis.push(wrapper.readString());
     this._missingFurnis = new Map();
-    t = e.readInteger();
-    for (let r = 0; r < t; r++) this._missingFurnis.set(e.readString(), "");
+    count = wrapper.readInteger();
+    for (let i = 0; i < count; i++) this._missingFurnis.set(wrapper.readString(), "");
     return true;
   }
   get goalId() {

@@ -1,10 +1,10 @@
 var RoomEngineRoomColorEvent = class RoomEngineRoomColorEvent extends RoomEngineEvent {
-  constructor(t, r, a, s, o = false, d = false, c = false) {
+  constructor(t, color, brightness, bgOnly, dimmerLighting = false, d = false, c = false) {
     super(RoomEngineRoomColorEvent.ROOM_COLOR, t, d, c);
-    this._color = r;
-    this._brightness = a;
-    this._bgOnly = s;
-    this.dimmerLighting = o;
+    this._color = color;
+    this._brightness = brightness;
+    this._bgOnly = bgOnly;
+    this.dimmerLighting = dimmerLighting;
   }
   static {
     __name(this, "RoomEngineRoomColorEvent");

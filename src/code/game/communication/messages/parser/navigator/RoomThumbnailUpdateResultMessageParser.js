@@ -7,9 +7,9 @@ var RoomThumbnailUpdateResultMessageParser = class {
   flush() {
     return true;
   }
-  parse(e) {
-    this._flatId = e.readInteger();
-    this._resultCode = e.readInteger();
+  parse(wrapper) {
+    this._flatId = wrapper.readInteger();
+    this._resultCode = wrapper.readInteger();
     return true;
   }
   get flatId() {

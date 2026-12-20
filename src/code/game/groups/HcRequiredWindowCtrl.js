@@ -4,8 +4,8 @@ var HcRequiredWindowCtrl = class {
   }
   _manager;
   _window = null;
-  constructor(e) {
-    this._manager = e;
+  constructor(manager) {
+    this._manager = manager;
   }
   dispose() {
     this._manager = null;

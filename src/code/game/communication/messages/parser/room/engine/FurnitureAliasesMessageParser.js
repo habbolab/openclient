@@ -16,12 +16,12 @@ var FurnitureAliasesMessageParser = class {
     this._aliases.reset();
     return true;
   }
-  parse(e) {
+  parse(wrapper) {
     this._aliases.reset();
-    let t = e.readInteger();
-    for (let r = 0; r < t; r++) {
-      let a = e.readString();
-      let s = e.readString();
+    let count = wrapper.readInteger();
+    for (let i = 0; i < count; i++) {
+      let a = wrapper.readString();
+      let s = wrapper.readString();
       this._aliases.remove(a);
       this._aliases.add(a, s);
     }

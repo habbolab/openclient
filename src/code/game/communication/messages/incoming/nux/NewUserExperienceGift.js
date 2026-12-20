@@ -4,11 +4,11 @@ var NewUserExperienceGift = class {
   }
   _productOfferList;
   _thumbnailUrl;
-  constructor(e) {
-    this._thumbnailUrl = e.readString() || null;
+  constructor(wrapper) {
+    this._thumbnailUrl = wrapper.readString() || null;
     this._productOfferList = [];
-    let t = e.readInteger();
-    for (let r = 0; r < t; r++) this._productOfferList.push(new NewUserExperienceGiftProduct(e));
+    let count = wrapper.readInteger();
+    for (let i = 0; i < count; i++) this._productOfferList.push(new NewUserExperienceGiftProduct(wrapper));
   }
   get productOfferList() {
     return this._productOfferList;

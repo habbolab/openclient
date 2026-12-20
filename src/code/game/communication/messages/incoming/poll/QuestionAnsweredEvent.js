@@ -2,8 +2,8 @@ var QuestionAnsweredEvent = class extends CoreMessageEvent {
   static {
     __name(this, "QuestionAnsweredEvent");
   }
-  constructor(e) {
-    super(e, QuestionAnsweredParser);
+  constructor(callback) {
+    super(callback, QuestionAnsweredParser);
   }
   getParser() {
     return this._parser;

@@ -1,7 +1,7 @@
 var RoomObjectAvatarMutedUpdateMessage = class extends RoomObjectUpdateStateMessage {
-  constructor(t = false) {
+  constructor(isMuted = false) {
     super();
-    this._isMuted = t;
+    this._isMuted = isMuted;
   }
   static {
     __name(this, "RoomObjectAvatarMutedUpdateMessage");

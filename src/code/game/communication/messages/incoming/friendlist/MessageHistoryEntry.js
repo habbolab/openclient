@@ -8,13 +8,13 @@ var MessageHistoryEntry = class {
   _content;
   secondsSinceSent;
   messageId;
-  constructor(e) {
-    this.senderId = e.readInteger();
-    this.senderName = e.readString();
-    this.senderFigure = e.readString();
-    this._content = InstantMessageContentData.parse(e);
-    this.secondsSinceSent = e.readInteger();
-    this.messageId = e.readString();
+  constructor(wrapper) {
+    this.senderId = wrapper.readInteger();
+    this.senderName = wrapper.readString();
+    this.senderFigure = wrapper.readString();
+    this._content = InstantMessageContentData.parse(wrapper);
+    this.secondsSinceSent = wrapper.readInteger();
+    this.messageId = wrapper.readString();
   }
   get message() {
     return this._content !== null ? this._content.messageText : "";

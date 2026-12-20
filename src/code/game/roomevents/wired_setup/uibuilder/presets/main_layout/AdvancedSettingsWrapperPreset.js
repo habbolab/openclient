@@ -11,15 +11,15 @@ var AdvancedSettingsWrapperPreset = class extends WiredUIPreset {
   constructor(e, t, r) {
     super(e, t, r);
   }
-  setupPreset(e, t) {
-    this._alwaysExpanded = t;
+  setupPreset(e, alwaysExpanded) {
+    this._alwaysExpanded = alwaysExpanded;
     this._container = this._presetManager.createLayout("vertical_list_view");
     this._container.spacing = this._presetWiredStyle.sectionSpacing;
     this._advancedList = this._presetManager.createSimpleListView(true, e);
     this._advancedList.spacing = this._presetWiredStyle.sectionSpacing;
     this._advancedList.backgroundColor = this._presetWiredStyle.advancedBackgroundColor;
     this.blendingBackgroundColor = this._presetWiredStyle.backgroundColor;
-    if (t) {
+    if (alwaysExpanded) {
       this.expanded = true;
     } else {
       this._button = this._presetManager.createTextualButtonPreset(

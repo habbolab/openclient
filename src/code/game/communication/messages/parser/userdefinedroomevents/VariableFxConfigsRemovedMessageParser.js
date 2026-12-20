@@ -7,10 +7,10 @@ var VariableFxConfigsRemovedMessageParser = class {
     this._configIds = [];
     return true;
   }
-  parse(e) {
-    let t = e.readInteger();
+  parse(wrapper) {
+    let count = wrapper.readInteger();
     this._configIds = [];
-    for (let r = 0; r < t; r++) this._configIds.push(e.readInteger());
+    for (let i = 0; i < count; i++) this._configIds.push(wrapper.readInteger());
     return true;
   }
   get configIds() {

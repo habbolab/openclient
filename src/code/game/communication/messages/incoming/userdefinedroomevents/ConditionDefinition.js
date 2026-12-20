@@ -2,21 +2,21 @@ var ConditionDefinition = class extends Triggerable {
   static {
     __name(this, "ConditionDefinition");
   }
-  constructor(e) {
-    super(e);
+  constructor(wrapper) {
+    super(wrapper);
   }
-  readDefinitionSpecifics(e) {
-    this._quantifierCode = e.readInteger();
+  readDefinitionSpecifics(wrapper) {
+    this._quantifierCode = wrapper.readInteger();
   }
-  readTypeSpecifics(e) {
-    this._quantifierType = e.readByte();
-    this._isInvert = e.readBoolean();
+  readTypeSpecifics(wrapper) {
+    this._quantifierType = wrapper.readByte();
+    this._isInvert = wrapper.readBoolean();
   }
   get quantifierCode() {
     return this._quantifierCode;
   }
-  set quantifierCode(e) {
-    this._quantifierCode = e;
+  set quantifierCode(quantifierCode) {
+    this._quantifierCode = quantifierCode;
   }
   get quantifierType() {
     return this._quantifierType;

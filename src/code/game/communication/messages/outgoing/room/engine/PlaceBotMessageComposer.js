@@ -2,8 +2,8 @@ var PlaceBotMessageComposer = class {
   static {
     __name(this, "PlaceBotMessageComposer");
   }
-  constructor(e, t, r) {
-    this._botId = e;
+  constructor(botId, t, r) {
+    this._botId = botId;
     this._x = t;
     this._y = r;
   }

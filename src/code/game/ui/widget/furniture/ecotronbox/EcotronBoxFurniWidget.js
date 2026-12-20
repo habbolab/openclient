@@ -11,8 +11,8 @@ var EcotronBoxFurniWidget = class EcotronBoxFurniWidget extends RoomWidgetBase {
   _openRequested = false;
   _furniTypeName = "ecotron_box";
   _interfaceMapByFurniTypeName = new HabboMap();
-  constructor(e, t, r = null) {
-    super(e, t, r);
+  constructor(roomWidgetHandler, windowManagerComponent, assetLibraryCollection = null) {
+    super(roomWidgetHandler, windowManagerComponent, assetLibraryCollection);
     this._interfaceMapByFurniTypeName.add("", "ecotronbox_card");
     this._interfaceMapByFurniTypeName.add("ecotron_box", "ecotronbox_card");
     this._interfaceMapByFurniTypeName.add("matic_box", "ecotronbox_card_furnimatic");
@@ -21,21 +21,24 @@ var EcotronBoxFurniWidget = class EcotronBoxFurniWidget extends RoomWidgetBase {
     this.hideInterface();
     super.dispose();
   }
-  registerUpdateEvents(e) {
-    if (e != null) {
-      e.addEventListener?.(RoomWidgetEcotronBoxDataUpdateEvent.UPDATE_PACKAGEINFO, this.onObjectUpdate);
-      e.addEventListener?.(RoomWidgetEcotronBoxDataUpdateEvent.CONTENTS, this.onObjectUpdate);
-      e.addEventListener?.(RoomWidgetRoomObjectUpdateEvent.FURNI_REMOVED, this.onRoomObjectRemoved);
-      e.addEventListener?.(RoomWidgetPresentDataUpdateEvent.UPDATE_PACKAGEINFO, this.onPresentUpdate);
-      super.registerUpdateEvents(e);
+  registerUpdateEvents(eventDispatcher) {
+    if (eventDispatcher != null) {
+      eventDispatcher.addEventListener?.(RoomWidgetEcotronBoxDataUpdateEvent.UPDATE_PACKAGEINFO, this.onObjectUpdate);
+      eventDispatcher.addEventListener?.(RoomWidgetEcotronBoxDataUpdateEvent.CONTENTS, this.onObjectUpdate);
+      eventDispatcher.addEventListener?.(RoomWidgetRoomObjectUpdateEvent.FURNI_REMOVED, this.onRoomObjectRemoved);
+      eventDispatcher.addEventListener?.(RoomWidgetPresentDataUpdateEvent.UPDATE_PACKAGEINFO, this.onPresentUpdate);
+      super.registerUpdateEvents(eventDispatcher);
     }
   }
-  unregisterUpdateEvents(e) {
-    if (e != null) {
-      e.removeEventListener?.(RoomWidgetEcotronBoxDataUpdateEvent.UPDATE_PACKAGEINFO, this.onObjectUpdate);
-      e.removeEventListener?.(RoomWidgetEcotronBoxDataUpdateEvent.CONTENTS, this.onObjectUpdate);
-      e.removeEventListener?.(RoomWidgetPresentDataUpdateEvent.UPDATE_PACKAGEINFO, this.onPresentUpdate);
-      e.removeEventListener?.(RoomWidgetRoomObjectUpdateEvent.FURNI_REMOVED, this.onRoomObjectRemoved);
+  unregisterUpdateEvents(eventDispatcher) {
+    if (eventDispatcher != null) {
+      eventDispatcher.removeEventListener?.(
+        RoomWidgetEcotronBoxDataUpdateEvent.UPDATE_PACKAGEINFO,
+        this.onObjectUpdate,
+      );
+      eventDispatcher.removeEventListener?.(RoomWidgetEcotronBoxDataUpdateEvent.CONTENTS, this.onObjectUpdate);
+      eventDispatcher.removeEventListener?.(RoomWidgetPresentDataUpdateEvent.UPDATE_PACKAGEINFO, this.onPresentUpdate);
+      eventDispatcher.removeEventListener?.(RoomWidgetRoomObjectUpdateEvent.FURNI_REMOVED, this.onRoomObjectRemoved);
     }
   }
   onObjectUpdate = __name((e) => {
@@ -68,30 +71,30 @@ var EcotronBoxFurniWidget = class EcotronBoxFurniWidget extends RoomWidgetBase {
       this.hideInterface();
     }
   }, "onPresentUpdate");
-  showIcon(e) {
-    let t = e ?? new BitmapData(1, 1, true, 4294967295);
+  showIcon(bitmapData) {
+    let t = bitmapData ?? new BitmapData(1, 1, true, 4294967295);
     if (this._window == null) return;
-    let r = this._window.findChildByName("ecotronbox_card_preview");
-    if (r == null) return;
-    let a = (r.width - t.width) / 2;
-    let s = (r.height - t.height) / 2;
-    if (r.bitmap == null) {
-      r.bitmap = new BitmapData(r.width, r.height, true, 16777215);
+    let childByName = this._window.findChildByName("ecotronbox_card_preview");
+    if (childByName == null) return;
+    let a = (childByName.width - t.width) / 2;
+    let s = (childByName.height - t.height) / 2;
+    if (childByName.bitmap == null) {
+      childByName.bitmap = new BitmapData(childByName.width, childByName.height, true, 16777215);
     }
-    r.bitmap.fillRect(r.bitmap.rect, 16777215);
-    r.bitmap.copyPixels(t, t.rect, new FlashPoint(a, s), null, null, false);
+    childByName.bitmap.fillRect(childByName.bitmap.rect, 16777215);
+    childByName.bitmap.copyPixels(t, t.rect, new FlashPoint(a, s), null, null, false);
   }
   showDescription(e) {
-    let t = this._window?.findChildByName("ecotronbox_card_msg");
-    if (t != null) {
-      t.caption = e;
+    let childByName = this._window?.findChildByName("ecotronbox_card_msg");
+    if (childByName != null) {
+      childByName.caption = e;
     }
   }
   showInterface() {
     if (this._objectId < 0) return;
-    let e = this._interfaceMapByFurniTypeName.getValue(this._furniTypeName) ?? "ecotronbox_card";
-    let t = this.assets?.getAssetByName(e);
-    if (t?.content == null) return;
+    let value = this._interfaceMapByFurniTypeName.getValue(this._furniTypeName) ?? "ecotronbox_card";
+    let assetByName = this.assets?.getAssetByName(value);
+    if (assetByName?.content == null) return;
     this._window?.dispose();
     this._window = this.windowManager?.createWindow(
       "ecotronboxcardui_container",
@@ -103,10 +106,10 @@ var EcotronBoxFurniWidget = class EcotronBoxFurniWidget extends RoomWidgetBase {
       null,
       0,
     );
-    this._window?.buildFromXML(t.content);
-    let r = this._window?.findChildByName("ecotronbox_card_date");
-    if (r != null) {
-      r.caption = this._text;
+    this._window?.buildFromXML(assetByName.content);
+    let childByName = this._window?.findChildByName("ecotronbox_card_date");
+    if (childByName != null) {
+      childByName.caption = this._text;
     }
     this._window
       ?.findChildByName("ecotronbox_card_btn_close")
@@ -114,13 +117,13 @@ var EcotronBoxFurniWidget = class EcotronBoxFurniWidget extends RoomWidgetBase {
     this.setOpenButton(true);
   }
   setOpenButton(e) {
-    let t = this._window?.findChildByName("ecotronbox_card_btn_open");
-    if (t != null) {
+    let childByName = this._window?.findChildByName("ecotronbox_card_btn_open");
+    if (childByName != null) {
       if (this._controller && e) {
-        t.visible = true;
-        t.addEventListener(WindowMouseEvent.CLICK, this.onMouseEvent);
+        childByName.visible = true;
+        childByName.addEventListener(WindowMouseEvent.CLICK, this.onMouseEvent);
       } else {
-        t.visible = false;
+        childByName.visible = false;
       }
     }
   }

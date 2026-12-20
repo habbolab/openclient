@@ -4,24 +4,24 @@ var MallOfferMinimizedView = class MallOfferMinimizedView extends OfferView {
   }
   static IMAGE_DEFAULT_URL = "targetedoffers/offer_default_icon.png";
   _mallOffer;
-  constructor(e, t) {
-    super(e, null);
-    this._mallOffer = t;
-    let r = this._controller?.catalog.assets.getAssetByName("targeted_offer_minimized_xml")?.content;
+  constructor(offerController, mallOffer) {
+    super(offerController, null);
+    this._mallOffer = mallOffer;
+    let content = this._controller?.catalog.assets.getAssetByName("targeted_offer_minimized_xml")?.content;
     if (
-      r == null ||
+      content == null ||
       this._controller == null ||
-      ((this._window = this._controller.catalog.windowManager.buildFromXML(r)), this._window == null)
+      ((this._window = this._controller.catalog.windowManager.buildFromXML(content)), this._window == null)
     )
       return;
-    let a = this._window.findChildByName("txt_title");
-    let s = this._window.findChildByName("bmp_icon");
-    let o = this._controller.catalog.getProperty("image.library.url");
-    if (a != null) {
-      a.text = this.getLocalization(t.title);
+    let childByName = this._window.findChildByName("txt_title");
+    let childByName2 = this._window.findChildByName("bmp_icon");
+    let property = this._controller.catalog.getProperty("image.library.url");
+    if (childByName != null) {
+      childByName.text = this.getLocalization(mallOffer.title);
     }
-    if (s != null) {
-      s.assetUri = `${o}${MallOfferMinimizedView.IMAGE_DEFAULT_URL}`;
+    if (childByName2 != null) {
+      childByName2.assetUri = `${property}${MallOfferMinimizedView.IMAGE_DEFAULT_URL}`;
     }
     this._window.procedure = this.onInput;
     this._controller.attachExtension(this._window);

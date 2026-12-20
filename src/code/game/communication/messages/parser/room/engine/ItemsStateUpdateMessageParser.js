@@ -13,11 +13,11 @@ var ItemsStateUpdateMessageParser = class {
     this._items = [];
     return true;
   }
-  parse(e) {
-    if (!e) return false;
-    let t = e.readInteger();
+  parse(wrapper) {
+    if (!wrapper) return false;
+    let count = wrapper.readInteger();
     this._items = [];
-    for (let r = 0; r < t; r++) this._items.push(new ItemData(e.readInteger(), e.readString()));
+    for (let i = 0; i < count; i++) this._items.push(new ItemData(wrapper.readInteger(), wrapper.readString()));
     return true;
   }
 };

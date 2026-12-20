@@ -13,17 +13,17 @@ var ObjectsDataUpdateMessageParser = class {
     this._objects = [];
     return true;
   }
-  parse(e) {
-    if (!e) return false;
-    let t = e.readInteger();
+  parse(wrapper) {
+    if (!wrapper) return false;
+    let count = wrapper.readInteger();
     this._objects = [];
-    for (let r = 0; r < t; r++) {
-      let a = e.readInteger();
-      let s = ObjectDataParser.parseStuffData(e);
+    for (let i = 0; i < count; i++) {
+      let a = wrapper.readInteger();
+      let s = ObjectDataParser.parseStuffData(wrapper);
       let o = 0;
-      let d = s.getLegacyString();
-      if (!Number.isNaN(Number.parseFloat(d))) {
-        o = Number.parseInt(d, 10);
+      let legacyString = s.getLegacyString();
+      if (!Number.isNaN(Number.parseFloat(legacyString))) {
+        o = Number.parseInt(legacyString, 10);
       }
       this._objects.push(new ObjectData(a, o, s));
     }

@@ -7,10 +7,10 @@ var WiredContextMenuCategoriesMessageParser = class {
     this.categories = null;
     return true;
   }
-  parse(e) {
+  parse(wrapper) {
     this.categories = [];
-    let t = e.readInteger();
-    for (let r = 0; r < t; r++) this.categories.push(new OptionCategory(e));
+    let count = wrapper.readInteger();
+    for (let i = 0; i < count; i++) this.categories.push(new OptionCategory(wrapper));
     return true;
   }
 };

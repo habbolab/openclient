@@ -11,13 +11,13 @@ var GuideSessionStartedMessageParser = class {
   flush() {
     return true;
   }
-  parse(e) {
-    this._requesterUserId = e.readInteger();
-    this._requesterName = e.readString();
-    this._requesterFigure = e.readString();
-    this._guideUserId = e.readInteger();
-    this._guideName = e.readString();
-    this._guideFigure = e.readString();
+  parse(wrapper) {
+    this._requesterUserId = wrapper.readInteger();
+    this._requesterName = wrapper.readString();
+    this._requesterFigure = wrapper.readString();
+    this._guideUserId = wrapper.readInteger();
+    this._guideName = wrapper.readString();
+    this._guideFigure = wrapper.readString();
     return true;
   }
   get requesterUserId() {

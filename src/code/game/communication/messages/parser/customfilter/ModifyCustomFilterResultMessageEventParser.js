@@ -13,9 +13,9 @@ var ModifyCustomFilterResultMessageEventParser = class {
   flush() {
     return true;
   }
-  parse(e) {
-    this._result = e.readInteger();
-    this._word = e.readString();
+  parse(wrapper) {
+    this._result = wrapper.readInteger();
+    this._word = wrapper.readString();
     return true;
   }
 };

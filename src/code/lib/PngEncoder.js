@@ -72,12 +72,12 @@ var PngEncoder = class extends IOBuffer {
     writeCrc(this, e.length + 4);
   }
   encodeData() {
-    let { width: e, height: t, channels: r, depth: a, data: s } = this._png;
-    let o = a <= 8 ? Math.ceil((e * a) / 8) * r : Math.ceil((((e * a) / 8) * r) / 2);
+    let { width: png, height: png2, channels: png3, depth: a, data: s } = this._png;
+    let o = a <= 8 ? Math.ceil((png * a) / 8) * png3 : Math.ceil((((png * a) / 8) * png3) / 2);
     let d = new IOBuffer().setBigEndian();
     let c = 0;
     if (this._interlaceMethod === InterlaceMethod.NO_INTERLACE)
-      for (let b = 0; b < t; b++) {
+      for (let i = 0; i < png2; i++) {
         d.writeByte(0);
         if (a === 16) {
           c = writeDataUint16(s, d, o, c);
@@ -93,18 +93,19 @@ var PngEncoder = class extends IOBuffer {
     this.encodeIDAT(l);
   }
   _checkData(e) {
-    let { colorType: t, channels: r, depth: a } = getColorType(e, e.palette);
+    let { colorType, channels: colorType2, depth: colorType3 } = getColorType(e, e.palette);
     let s = {
       width: checkInteger(e.width, "width"),
       height: checkInteger(e.height, "height"),
-      channels: r,
+      channels: colorType2,
       data: e.data,
-      depth: a,
+      depth: colorType3,
       text: e.text,
       palette: e.palette,
     };
-    this._colorType = t;
-    let o = a < 8 ? Math.ceil((s.width * a) / 8) * s.height * r : s.width * s.height * r;
+    this._colorType = colorType;
+    let o =
+      colorType3 < 8 ? Math.ceil((s.width * colorType3) / 8) * s.height * colorType2 : s.width * s.height * colorType2;
     if (s.data.length !== o) throw new RangeError(`wrong data size. Found ${s.data.length}, expected ${o}`);
     return s;
   }

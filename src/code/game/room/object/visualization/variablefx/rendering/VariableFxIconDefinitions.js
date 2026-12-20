@@ -4,9 +4,9 @@ var VariableFxIconDefinitions = class {
   }
   static METADATA_ASSET_NAME = "variablefx_icon_metadata";
   static ICON_ASSET_PREFIX = "variablefx_icon_";
-  static resolve(e, t) {
+  static resolve(variableFxAssetProvider, t) {
     let r = this.trim(t);
-    let s = this.resolveMetadata(e)[r];
+    let s = this.resolveMetadata(variableFxAssetProvider)[r];
     return new VariableFxIconDefinition(
       r,
       this.ICON_ASSET_PREFIX + r.replace(/\./g, "_"),
@@ -14,8 +14,8 @@ var VariableFxIconDefinitions = class {
       s == null ? 0 : s.offsetY | 0,
     );
   }
-  static resolveMetadata(e) {
-    let t = e == null ? null : e.getXml(this.METADATA_ASSET_NAME);
+  static resolveMetadata(variableFxAssetProvider) {
+    let t = variableFxAssetProvider == null ? null : variableFxAssetProvider.getXml(this.METADATA_ASSET_NAME);
     let r = {};
     if (t == null) return r;
     for (let a of t.children()) {

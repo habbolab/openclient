@@ -1,19 +1,19 @@
 var PollContentDialog = class {
-  constructor(e, t, r, a, s) {
+  constructor(e, t, pollQuestions, widget, npsPoll) {
     this._id = e;
-    this._pollQuestions = r;
-    this._widget = a;
-    this._npsPoll = s;
+    this._pollQuestions = pollQuestions;
+    this._widget = widget;
+    this._npsPoll = npsPoll;
     this.answerableQuestionCount();
-    let o = this._widget?.assets?.getAssetByName("poll_question");
+    let assetByName = this._widget?.assets?.getAssetByName("poll_question");
     if (
-      o?.content == null ||
-      ((this._window = this._widget?.windowManager?.buildFromXML(o.content)), this._window == null)
+      assetByName?.content == null ||
+      ((this._window = this._widget?.windowManager?.buildFromXML(assetByName.content)), this._window == null)
     )
       return;
-    let d = this._window.findChildByName("poll_question_headline");
-    if (d != null) {
-      d.text = t;
+    let childByName = this._window.findChildByName("poll_question_headline");
+    if (childByName != null) {
+      childByName.text = t;
     }
     this._window.center();
     this._window.findChildByName("header_button_close")?.addEventListener(WindowMouseEvent.CLICK, this.onClose);
@@ -68,35 +68,35 @@ var PollContentDialog = class {
       return;
     }
     if (this._window == null) return;
-    let e = this._window.findChildByName("poll_question_text");
-    if (e != null) {
-      e.text = this._currentQuestion.questionText;
+    let childByName = this._window.findChildByName("poll_question_text");
+    if (childByName != null) {
+      childByName.text = this._currentQuestion.questionText;
     }
-    let t = this._window.findChildByName("poll_question_number");
-    if (t != null) {
-      t.text = "${poll_question_number}";
-      let s = t.text;
+    let childByName2 = this._window.findChildByName("poll_question_number");
+    if (childByName2 != null) {
+      childByName2.text = "${poll_question_number}";
+      let s = childByName2.text;
       s = s.replace("%number%", String(this._question + 1));
       s = s.replace("%count%", String(this._answerableQuestionCount));
-      t.text = s;
+      childByName2.text = s;
     }
-    let r = this._window.findChildByName("poll_question_answer_container");
-    if (r != null) {
-      for (; r.numChildren > 0;) r.getChildAt(0)?.dispose();
-      r.invalidate();
+    let childByName3 = this._window.findChildByName("poll_question_answer_container");
+    if (childByName3 != null) {
+      for (; childByName3.numChildren > 0;) childByName3.getChildAt(0)?.dispose();
+      childByName3.invalidate();
     }
     switch (this._currentQuestion.questionType) {
       case PollQuestionTypeEnum.RADIOBUTTON:
-        this.populateRadionButtonType(r, this._currentQuestion.questionChoices);
+        this.populateRadionButtonType(childByName3, this._currentQuestion.questionChoices);
         break;
       case PollQuestionTypeEnum.CHECKBOX:
-        this.populateCheckBoxType(r, this._currentQuestion.questionChoices);
+        this.populateCheckBoxType(childByName3, this._currentQuestion.questionChoices);
         break;
       case PollQuestionTypeEnum.TEXT_LINE:
-        this.populateTextLineType(r);
+        this.populateTextLineType(childByName3);
         break;
       case PollQuestionTypeEnum.TEXT_AREA:
-        this.populateTextAreaType(r);
+        this.populateTextAreaType(childByName3);
         break;
       default:
         this.nextQuestion();
@@ -125,19 +125,19 @@ var PollContentDialog = class {
       : null;
   }
   populateRadionButtonType(e, t) {
-    let r = this._widget?.assets?.getAssetByName("poll_answer_radiobutton_input");
-    if (r?.content == null || e == null) return;
-    let a = this._widget?.windowManager?.buildFromXML(r.content);
+    let assetByName = this._widget?.assets?.getAssetByName("poll_answer_radiobutton_input");
+    if (assetByName?.content == null || e == null) return;
+    let a = this._widget?.windowManager?.buildFromXML(assetByName.content);
     if (a != null) {
       this.populateSelectionList(t, a);
       e.addChild(a);
     }
   }
-  resolveRadionButtonTypeAnswer(e) {
+  resolveRadionButtonTypeAnswer(pollQuestion) {
     let t = [];
-    let a = this._window?.findChildByName("poll_answer_selector")?.getSelected();
-    if (a != null) {
-      let s = e.questionChoices[a.id] ?? null;
+    let selected = this._window?.findChildByName("poll_answer_selector")?.getSelected();
+    if (selected != null) {
+      let s = pollQuestion.questionChoices[selected.id] ?? null;
       if (s != null) {
         this._nextQuestionCategory = this._npsPoll ? s.choiceType : PollQuestion.CATEGORY_NONE;
         t.push(s.value);
@@ -146,49 +146,52 @@ var PollContentDialog = class {
     return t;
   }
   populateCheckBoxType(e, t) {
-    let r = this._widget?.assets?.getAssetByName("poll_answer_checkbox_input");
-    if (r?.content == null || e == null) return;
-    let a = this._widget?.windowManager?.buildFromXML(r.content);
+    let assetByName = this._widget?.assets?.getAssetByName("poll_answer_checkbox_input");
+    if (assetByName?.content == null || e == null) return;
+    let a = this._widget?.windowManager?.buildFromXML(assetByName.content);
     if (a != null) {
       this.populateSelectionList(t, a);
       e.addChild(a);
     }
   }
-  resolveCheckBoxTypeAnswer(e) {
+  resolveCheckBoxTypeAnswer(pollQuestion) {
     let t = [];
-    let r = this._window?.findChildByName("poll_answer_itemlist");
-    if (r != null)
-      for (let a = 0; a < r.numListItems; a += 1)
+    let childByName = this._window?.findChildByName("poll_answer_itemlist");
+    if (childByName != null)
+      for (let i = 0; i < childByName.numListItems; i += 1)
         if (
-          r.getListItemAt(a)?.findChildByName("poll_answer_checkbox")?.testStateFlag(WindowState.WINDOW_STATE_SELECTED)
+          childByName
+            .getListItemAt(i)
+            ?.findChildByName("poll_answer_checkbox")
+            ?.testStateFlag(WindowState.WINDOW_STATE_SELECTED)
         ) {
-          t.push(e.questionChoices[a].value);
+          t.push(pollQuestion.questionChoices[i].value);
         }
     return t;
   }
   populateSelectionList(e, t) {
-    let r = t.findChildByName("poll_answer_itemlist");
-    if (r == null) return;
+    let childByName = t.findChildByName("poll_answer_itemlist");
+    if (childByName == null) return;
     let a = t.findChildByName("poll_answer_entity");
     if (a != null) {
-      for (let s = 1; s < e.length; s += 1) r.addListItem(a.clone());
-      for (let s = 0; s < e.length; s += 1) {
-        a = r.getListItemAt(s);
-        let o = a?.findChildByName("poll_answer_entity_text");
-        if (o != null) {
-          o.text = e[s].choiceText;
+      for (let i = 1; i < e.length; i += 1) childByName.addListItem(a.clone());
+      for (let i = 0; i < e.length; i += 1) {
+        a = childByName.getListItemAt(i);
+        let childByName2 = a?.findChildByName("poll_answer_entity_text");
+        if (childByName2 != null) {
+          childByName2.text = e[i].choiceText;
         }
-        let d = a?.findChildByTag("POLL_SELECTABLE_ITEM");
-        if (d != null) {
-          d.id = s;
+        let childByTag = a?.findChildByTag("POLL_SELECTABLE_ITEM");
+        if (childByTag != null) {
+          childByTag.id = i;
         }
       }
     }
   }
   populateTextLineType(e) {
-    let t = this._widget?.assets?.getAssetByName("poll_answer_text_input");
-    if (t?.content == null || e == null) return;
-    let r = this._widget?.windowManager?.buildFromXML(t.content);
+    let assetByName = this._widget?.assets?.getAssetByName("poll_answer_text_input");
+    if (assetByName?.content == null || e == null) return;
+    let r = this._widget?.windowManager?.buildFromXML(assetByName.content);
     if (r != null) {
       e.addChild(r);
     }
@@ -237,19 +240,19 @@ var PollContentDialog = class {
         return;
     }
     let r = [];
-    let a = new RoomWidgetPollMessage(RoomWidgetPollMessage.ANSWER, this._id);
-    a.questionId = e.questionId;
+    let roomWidgetPollMessage = new RoomWidgetPollMessage(RoomWidgetPollMessage.ANSWER, this._id);
+    roomWidgetPollMessage.questionId = e.questionId;
     if (e.questionChoices.length > 0) for (let s of t) r.push(s);
     else r.push(t);
-    a.answers = r;
-    this._widget?.messageListener?.processWidgetMessage(a);
+    roomWidgetPollMessage.answers = r;
+    this._widget?.messageListener?.processWidgetMessage(roomWidgetPollMessage);
     this.nextQuestion();
   }
   showCancelConfirm() {
     if (this._cancelConfirmWindow != null) return;
-    let e = this._widget?.assets?.getAssetByName("poll_cancel_confirm");
-    if (e?.content != null) {
-      this._cancelConfirmWindow = this._widget?.windowManager?.buildFromXML(e.content, 2);
+    let assetByName = this._widget?.assets?.getAssetByName("poll_cancel_confirm");
+    if (assetByName?.content != null) {
+      this._cancelConfirmWindow = this._widget?.windowManager?.buildFromXML(assetByName.content, 2);
       if (this._cancelConfirmWindow != null) {
         this._cancelConfirmWindow.center();
         this._cancelConfirmWindow

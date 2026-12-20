@@ -2,8 +2,8 @@ var CallForHelpPendingCallsDeletedMessageEvent = class extends CoreMessageEvent 
   static {
     __name(this, "CallForHelpPendingCallsDeletedMessageEvent");
   }
-  constructor(e) {
-    super(e, CallForHelpPendingCallsDeletedMessageParser);
+  constructor(callback) {
+    super(callback, CallForHelpPendingCallsDeletedMessageParser);
   }
   getParser() {
     return this._parser;

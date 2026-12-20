@@ -19,9 +19,9 @@ var initAlphaMask = __esm(() => {
         this.init(e.mask);
       }
     }
-    init(e) {
-      this.mask = e;
-      this.renderMaskToTexture = !(e instanceof Sprite);
+    init(mask) {
+      this.mask = mask;
+      this.renderMaskToTexture = !(mask instanceof Sprite);
       this.mask.renderable = this.renderMaskToTexture;
       this.mask.includeInBuild = !this.renderMaskToTexture;
       this.mask.measurable = false;
@@ -41,8 +41,8 @@ var initAlphaMask = __esm(() => {
       addMaskLocalBounds(this.mask, e, t);
     }
     containsPoint(e, t) {
-      let r = this.mask;
-      return t(r, e);
+      let mask = this.mask;
+      return t(mask, e);
     }
     destroy() {
       this.reset();

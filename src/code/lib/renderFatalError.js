@@ -1,9 +1,9 @@
 function renderFatalError(i) {
-  let e = document.getElementById("app") ?? document.body;
-  let t = document.createElement("pre");
-  t.className = "fatal-error";
-  t.textContent = i;
-  e.appendChild(t);
+  let elementById = document.getElementById("app") ?? document.body;
+  let element = document.createElement("pre");
+  element.className = "fatal-error";
+  element.textContent = i;
+  elementById.appendChild(element);
 }
 __name(renderFatalError, "renderFatalError");
 main().catch((i) => {

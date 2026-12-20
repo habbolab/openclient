@@ -30,23 +30,23 @@ function detachResource(i, e) {
 }
 function getTextureBatchBindGroup(i, e, t) {
   let r = Object.create(null);
-  let a = new Map();
+  let map = new Map();
   let s = 0;
   for (let d = 0; d < t; d++) {
     let c = d < e ? i[d] : Texture.EMPTY.source;
     r[s++] = c.source;
     r[s++] = c.style;
     if (d < e) {
-      a.set(c.source, (a.get(c.source) || 0) + 1);
-      a.set(c.style, (a.get(c.style) || 0) + 1);
+      map.set(c.source, (map.get(c.source) || 0) + 1);
+      map.set(c.style, (map.get(c.style) || 0) + 1);
     }
   }
   if (e < t) {
-    let d = Texture.EMPTY.source;
-    a.set(d, (a.get(d) || 0) + t - e);
-    a.set(d.style, (a.get(d.style) || 0) + t - e);
+    let source = Texture.EMPTY.source;
+    map.set(source, (map.get(source) || 0) + t - e);
+    map.set(source.style, (map.get(source.style) || 0) + t - e);
   }
-  return new TextureBatchBindGroup(r, a);
+  return new TextureBatchBindGroup(r, map);
 }
 var resourceGroupMap;
 var TextureBatchBindGroup;
@@ -62,28 +62,28 @@ var initTextureBatchBindGroup = __esm(() => {
     static {
       __name(this, "TextureBatchBindGroup");
     }
-    constructor(e, t) {
+    constructor(resources, resourceCounts) {
       super();
-      this.resources = e;
-      this._resourceCounts = t;
-      for (let r of t.keys()) attachResource(r, this);
+      this.resources = resources;
+      this._resourceCounts = resourceCounts;
+      for (let r of resourceCounts.keys()) attachResource(r, this);
     }
     setResource(e, t) {
       let r = this.resources[t];
       if (e === r) return;
-      let a = this._resourceCounts;
+      let resourceCounts = this._resourceCounts;
       if (r) {
-        let s = a.get(r);
+        let s = resourceCounts.get(r);
         if (s > 1) {
-          a.set(r, s - 1);
+          resourceCounts.set(r, s - 1);
         } else {
-          a.delete(r);
+          resourceCounts.delete(r);
           detachResource(r, this);
         }
       }
       if (e) {
-        let s = a.get(e) || 0;
-        a.set(e, s + 1);
+        let s = resourceCounts.get(e) || 0;
+        resourceCounts.set(e, s + 1);
         if (s === 0) {
           attachResource(e, this);
         }
@@ -94,10 +94,10 @@ var initTextureBatchBindGroup = __esm(() => {
     _touch(e) {
       for (let t of this._resourceCounts.keys()) t._gcLastUsed = e;
     }
-    onResourceChange(e) {
-      super.onResourceChange(e);
-      if (e.destroyed) {
-        this._resourceCounts.delete(e);
+    onResourceChange(event) {
+      super.onResourceChange(event);
+      if (event.destroyed) {
+        this._resourceCounts.delete(event);
       }
     }
     destroy() {

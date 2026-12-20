@@ -8,10 +8,10 @@ var initGlUniformGroupSystem = __esm(() => {
     static {
       __name(this, "GlUniformGroupSystem");
     }
-    constructor(e) {
+    constructor(renderer) {
       this._cache = {};
       this._uniformGroupSyncHash = {};
-      this._renderer = e;
+      this._renderer = renderer;
       this.gl = null;
       this._cache = {};
     }
@@ -41,9 +41,9 @@ var initGlUniformGroupSystem = __esm(() => {
       return generateUniformsSync(e, t);
     }
     _getSignature(e, t, r) {
-      let a = e.uniforms;
+      let uniforms = e.uniforms;
       let s = [`${r}-`];
-      for (let o in a) {
+      for (let o in uniforms) {
         s.push(o);
         if (t[o]) {
           s.push(t[o].type);

@@ -168,9 +168,9 @@ var initPath = __esm(() => {
       let t = e === 47;
       let r = -1;
       let a = true;
-      let s = this.getProtocol(i);
+      let protocol = this.getProtocol(i);
       let o = i;
-      i = i.slice(s.length);
+      i = i.slice(protocol.length);
       for (let d = i.length - 1; d >= 1; --d)
         if (((e = i.charCodeAt(d)), e === 47)) {
           if (!a) {
@@ -178,7 +178,15 @@ var initPath = __esm(() => {
             break;
           }
         } else a = false;
-      return r === -1 ? (t ? "/" : this.isUrl(o) ? s + i : s) : t && r === 1 ? "//" : s + i.slice(0, r);
+      return r === -1
+        ? t
+          ? "/"
+          : this.isUrl(o)
+            ? protocol + i
+            : protocol
+        : t && r === 1
+          ? "//"
+          : protocol + i.slice(0, r);
     },
     rootname(i) {
       assertPath(i);
@@ -190,9 +198,9 @@ var initPath = __esm(() => {
         e = this.getProtocol(i);
       }
       if (this.isUrl(i)) {
-        let t = i.indexOf("/", e.length);
-        if (t !== -1) {
-          e = i.slice(0, t);
+        let index = i.indexOf("/", e.length);
+        if (index !== -1) {
+          e = i.slice(0, index);
         } else {
           e = i;
         }

@@ -25,12 +25,12 @@ var WeeklyGameRewardParser = class {
     this._rewardingOn = true;
     return true;
   }
-  parse(e) {
-    this._gameTypeId = e.readInteger();
-    let t = e.readInteger();
-    for (let r = 0; r < t; ++r) this._products.push(new CatalogPageMessageProductData(e));
-    this._minutesUntilNextWeek = e.readInteger();
-    this._rewardingOn = e.readBoolean();
+  parse(wrapper) {
+    this._gameTypeId = wrapper.readInteger();
+    let count = wrapper.readInteger();
+    for (let i = 0; i < count; ++i) this._products.push(new CatalogPageMessageProductData(wrapper));
+    this._minutesUntilNextWeek = wrapper.readInteger();
+    this._rewardingOn = wrapper.readBoolean();
     return true;
   }
 };

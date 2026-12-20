@@ -31,20 +31,20 @@ var initCache = __esm(() => {
     set(e, t) {
       let r = convertToList(e);
       let a;
-      for (let c = 0; c < this.parsers.length; c++) {
-        let f = this.parsers[c];
+      for (let i = 0; i < this.parsers.length; i++) {
+        let f = this.parsers[i];
         if (f.test(t)) {
           a = f.getCacheableAssets(r, t);
           break;
         }
       }
-      let s = new Map(Object.entries(a || {}));
+      let map = new Map(Object.entries(a || {}));
       if (!a) {
         r.forEach((c) => {
-          s.set(c, t);
+          map.set(c, t);
         });
       }
-      let o = [...s.keys()];
+      let o = [...map.keys()];
       let d = { cacheKeys: o, keys: r };
       r.forEach((c) => {
         this._cacheMap.set(c, d);
@@ -54,7 +54,7 @@ var initCache = __esm(() => {
         if (this._cache.has(c) && this._cache.get(c) !== f) {
           warn("[Cache] already has key:", c);
         }
-        this._cache.set(c, s.get(c));
+        this._cache.set(c, map.get(c));
       });
     }
     remove(e) {

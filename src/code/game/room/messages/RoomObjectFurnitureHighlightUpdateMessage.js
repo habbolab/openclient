@@ -1,12 +1,12 @@
 var RoomObjectFurnitureHighlightUpdateMessage = class extends RoomObjectUpdateMessage {
-  constructor(t, r, a, s, o, d = false) {
+  constructor(highlightType, strength, color, animationMode, easingMode, initialize = false) {
     super(null, null);
-    this._highlightType = t;
-    this._strength = r;
-    this._color = a;
-    this._animationMode = s;
-    this._easingMode = o;
-    this._initialize = d;
+    this._highlightType = highlightType;
+    this._strength = strength;
+    this._color = color;
+    this._animationMode = animationMode;
+    this._easingMode = easingMode;
+    this._initialize = initialize;
     this._highlightType |= 0;
     this._strength |= 0;
     this._color |= 0;

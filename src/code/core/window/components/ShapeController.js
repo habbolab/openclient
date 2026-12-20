@@ -35,10 +35,10 @@ var ShapeController = class ShapeController extends ContainerController {
   get strokeColor() {
     return this._strokeColor;
   }
-  set strokeColor(e) {
-    e >>>= 0;
-    if (this._strokeColor !== e) {
-      this._strokeColor = e;
+  set strokeColor(strokeColor) {
+    strokeColor >>>= 0;
+    if (this._strokeColor !== strokeColor) {
+      this._strokeColor = strokeColor;
       this.invalidate();
     }
   }

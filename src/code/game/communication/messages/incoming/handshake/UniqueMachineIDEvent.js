@@ -2,8 +2,8 @@ var UniqueMachineIDEvent = class extends CoreMessageEvent {
   static {
     __name(this, "UniqueMachineIDEvent");
   }
-  constructor(e) {
-    super(e, UniqueMachineIDParser);
+  constructor(callback) {
+    super(callback, UniqueMachineIDParser);
   }
   getParser() {
     return this._parser;

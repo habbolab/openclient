@@ -1,12 +1,12 @@
 var SimpleAlertDialog = class SimpleAlertDialog {
-  constructor(e, t, r, a, s, o, d, c, f, l) {
-    this._windowManager = e;
-    this._alertLinkCallback = f;
-    this._closeCallback = l;
-    let _ = this._windowManager?.assets.getAssetByName("simple_alert_xml")?.content;
-    if (_ == null || this._windowManager == null)
+  constructor(windowManager, t, r, a, s, o, map, c, alertLinkCallback, closeCallback) {
+    this._windowManager = windowManager;
+    this._alertLinkCallback = alertLinkCallback;
+    this._closeCallback = closeCallback;
+    let content = this._windowManager?.assets.getAssetByName("simple_alert_xml")?.content;
+    if (content == null || this._windowManager == null)
       throw new Error("Failed to initialize simple alert dialog; missing asset!");
-    this._modalDialog = this._windowManager.buildModalDialogFromXML(_);
+    this._modalDialog = this._windowManager.buildModalDialogFromXML(content);
     this._window = this._modalDialog?.rootWindow;
     this._list = this._window?.findChildByName("list");
     this._listTop = this._window?.findChildByName("list_top");
@@ -27,11 +27,11 @@ var SimpleAlertDialog = class SimpleAlertDialog {
     if (this._simpleAlertMessageText != null) {
       this._simpleAlertMessageText.caption = a;
     }
-    if (d != null && this._windowManager.localization != null) {
+    if (map != null && this._windowManager.localization != null) {
       for (let p of [t, r, a, s])
         if (p != null && p.startsWith("${") && p.includes("}")) {
           let m = p.substring(2, p.indexOf("}"));
-          for (let v of d.getKeys()) this._windowManager.localization.registerParameter(m, v, d.getValue(v) ?? "");
+          for (let v of map.getKeys()) this._windowManager.localization.registerParameter(m, v, map.getValue(v) ?? "");
         }
     }
     if (r != null && r !== "") {
@@ -121,8 +121,8 @@ var SimpleAlertDialog = class SimpleAlertDialog {
       this._modalDialog = null;
     }
   }
-  windowProcedure(e, t) {
-    if (e.type === WindowMouseEvent.CLICK && t.name === "close_button") {
+  windowProcedure(windowEvent, windowModel) {
+    if (windowEvent.type === WindowMouseEvent.CLICK && windowModel.name === "close_button") {
       this.dispose();
     }
   }
@@ -155,10 +155,10 @@ var SimpleAlertDialog = class SimpleAlertDialog {
   }, "onDesktopResized");
   resizeWindow() {
     this._listBottom?.arrangeListItems();
-    let e = this._window?.context?.getDesktopWindow();
-    if (e && this._alertMessageText && this._simpleAlertMessageText && this._list && this._listBottom) {
+    let desktopWindow = this._window?.context?.getDesktopWindow();
+    if (desktopWindow && this._alertMessageText && this._simpleAlertMessageText && this._list && this._listBottom) {
       let t =
-        e.height -
+        desktopWindow.height -
         2 * SimpleAlertDialog.WINDOW_MARGIN -
         40 -
         this._listBottom.height -

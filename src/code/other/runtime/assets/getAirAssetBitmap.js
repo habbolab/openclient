@@ -1,15 +1,15 @@
 function getAirAssetBitmap(i) {
   let e = airAssetBitmapCache.get(i);
   if (e != null) return e.clone();
-  let t = getAirAssetLibrary();
-  if (t == null) throw new Error(`HabboAir asset library is not loaded. Tried to resolve "${i}".`);
-  let a = t.getAssetByName(i)?.content;
-  if (a == null) throw new Error(`HabboAir asset "${i}" is missing from the preloaded asset library.`);
+  let airAssetLibrary = getAirAssetLibrary();
+  if (airAssetLibrary == null) throw new Error(`HabboAir asset library is not loaded. Tried to resolve "${i}".`);
+  let content = airAssetLibrary.getAssetByName(i)?.content;
+  if (content == null) throw new Error(`HabboAir asset "${i}" is missing from the preloaded asset library.`);
   let s;
-  if (a instanceof BitmapData) {
-    s = a.clone();
+  if (content instanceof BitmapData) {
+    s = content.clone();
   } else {
-    s = airAssetImageDecoder.decode(toAssetByteArray(a));
+    s = airAssetImageDecoder.decode(toAssetByteArray(content));
   }
   airAssetBitmapCache.set(i, s);
   return s.clone();

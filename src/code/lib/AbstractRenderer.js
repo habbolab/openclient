@@ -31,7 +31,7 @@ var initAbstractRenderer = __esm(() => {
     static {
       __name(this, "_AbstractRenderer");
     }
-    constructor(e) {
+    constructor(config) {
       super();
       this.tick = 0;
       this.uid = uid("renderer");
@@ -39,26 +39,27 @@ var initAbstractRenderer = __esm(() => {
       this.renderPipes = Object.create(null);
       this._initOptions = {};
       this._systemsHash = Object.create(null);
-      this.type = e.type;
-      this.name = e.name;
-      this.config = e;
+      this.type = config.type;
+      this.name = config.name;
+      this.config = config;
       let t = [...defaultRunners, ...(this.config.runners ?? [])];
       this._addRunners(...t);
       this._unsafeEvalCheck();
     }
-    async init(e = {}) {
-      let t = e.skipExtensionImports === true ? true : e.manageImports === false;
+    async init(initOptions = {}) {
+      let t = initOptions.skipExtensionImports === true ? true : initOptions.manageImports === false;
       await loadEnvironmentExtensions(t);
       if (!t && this.config.loaders) {
         await Promise.all(this.config.loaders.map((r) => r.value.load()));
       }
       this._addSystems(this.config.systems);
       this._addPipes(this.config.renderPipes, this.config.renderPipeAdaptors);
-      for (let r in this._systemsHash) e = { ...this._systemsHash[r].constructor.defaultOptions, ...e };
-      e = { ...AbstractRenderer.defaultOptions, ...e };
-      this._roundPixels = e.roundPixels ? 1 : 0;
-      for (let r = 0; r < this.runners.init.items.length; r++) await this.runners.init.items[r].init(e);
-      this._initOptions = e;
+      for (let r in this._systemsHash)
+        initOptions = { ...this._systemsHash[r].constructor.defaultOptions, ...initOptions };
+      initOptions = { ...AbstractRenderer.defaultOptions, ...initOptions };
+      this._roundPixels = initOptions.roundPixels ? 1 : 0;
+      for (let i = 0; i < this.runners.init.items.length; i++) await this.runners.init.items[i].init(initOptions);
+      this._initOptions = initOptions;
     }
     render(e, t) {
       this.tick++;
@@ -96,10 +97,10 @@ var initAbstractRenderer = __esm(() => {
       }
     }
     resize(e, t, r) {
-      let a = this.view.resolution;
+      let resolution = this.view.resolution;
       this.view.resize(e, t, r);
       this.emit("resize", this.view.screen.width, this.view.screen.height, this.view.resolution);
-      if (r !== void 0 && r !== a) {
+      if (r !== void 0 && r !== resolution) {
         this.runners.resolutionChange.emit(r);
       }
     }
@@ -167,11 +168,11 @@ var initAbstractRenderer = __esm(() => {
         return a;
       }, {});
       e.forEach((a) => {
-        let s = a.value;
-        let o = a.name;
-        let d = r[o];
-        this.renderPipes[o] = new s(this, d ? new d() : null);
-        this.runners.destroy.add(this.renderPipes[o]);
+        let value = a.value;
+        let name = a.name;
+        let d = r[name];
+        this.renderPipes[name] = new value(this, d ? new d() : null);
+        this.runners.destroy.add(this.renderPipes[name]);
       });
     }
     destroy(e = false) {

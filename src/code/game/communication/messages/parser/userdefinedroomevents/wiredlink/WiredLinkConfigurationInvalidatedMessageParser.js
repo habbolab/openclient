@@ -11,10 +11,10 @@ var WiredLinkConfigurationInvalidatedMessageParser = class {
     this._deletedNetworkId = "0";
     return true;
   }
-  parse(e) {
-    this._roomId = e.readInteger();
-    this._furniId = e.readInteger();
-    this._deletedNetworkId = e.readString();
+  parse(wrapper) {
+    this._roomId = wrapper.readInteger();
+    this._furniId = wrapper.readInteger();
+    this._deletedNetworkId = wrapper.readString();
     return true;
   }
   get roomId() {

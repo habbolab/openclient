@@ -6,11 +6,11 @@ var FurniSlotItem = class {
   _category;
   _typeId;
   _xxxExtra;
-  constructor(e, t, r = 0, a = null) {
+  constructor(e, category, typeId = 0, xxxExtra = null) {
     this._id = e;
-    this._category = t;
-    this._typeId = r;
-    this._xxxExtra = a;
+    this._category = category;
+    this._typeId = typeId;
+    this._xxxExtra = xxxExtra;
   }
   get id() {
     return this._id;

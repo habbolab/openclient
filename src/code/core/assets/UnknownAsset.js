@@ -1,7 +1,7 @@
 var UnknownAsset = class {
-  constructor(e, t = null) {
-    this._decl = e;
-    this._url = t;
+  constructor(decl, url = null) {
+    this._decl = decl;
+    this._url = url;
   }
   static {
     __name(this, "UnknownAsset");
@@ -28,11 +28,11 @@ var UnknownAsset = class {
       this._url = null;
     }
   }
-  setUnknownContent(e) {
-    this._content = e;
+  setUnknownContent(content) {
+    this._content = content;
   }
-  setFromOtherAsset(e) {
-    this._content = e.content;
+  setFromOtherAsset(soundAsset) {
+    this._content = soundAsset.content;
   }
   setParamsDesc(e) {}
   toString() {

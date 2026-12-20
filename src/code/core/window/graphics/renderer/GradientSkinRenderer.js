@@ -33,18 +33,25 @@ var GradientSkinRenderer = class GradientSkinRenderer extends SkinRenderer {
     let t = (e >>> 24) & 255;
     return t === 0 ? 1 : t / 255;
   }
-  draw(e, t, r, a, s) {
-    if (!(!(e instanceof GradientController) || r.width <= 0 || r.height <= 0)) {
-      GradientSkinRenderer.drawGradient(t, r, e.color1, e.color2, e.mode, e.direction);
+  draw(windowModel, bitmapData, r, a, s) {
+    if (!(!(windowModel instanceof GradientController) || r.width <= 0 || r.height <= 0)) {
+      GradientSkinRenderer.drawGradient(
+        bitmapData,
+        r,
+        windowModel.color1,
+        windowModel.color2,
+        windowModel.mode,
+        windowModel.direction,
+      );
     }
   }
-  static drawGradient(e, t, r, a, s, o) {
+  static drawGradient(bitmapData, t, r, a, s, o) {
     let d = GradientController.normalizeMode(s) === GradientController.MODE_RADIAL ? "radial" : "linear";
     let c = d === "linear" ? this.angleForDirection(o) : 0;
     this.MATRIX.createGradientBox(t.width, t.height, c, t.x, t.y);
-    let f = this.SHAPE.graphics;
-    f.clear();
-    f.beginGradientFill_(
+    let graphics = this.SHAPE.graphics;
+    graphics.clear();
+    graphics.beginGradientFill_(
       d,
       [this.rgbFromColor(r), this.rgbFromColor(a)],
       [this.alphaFromColor(r), this.alphaFromColor(a)],
@@ -53,11 +60,11 @@ var GradientSkinRenderer = class GradientSkinRenderer extends SkinRenderer {
       "pad",
       "rgb",
     );
-    f.drawRect(t.x, t.y, t.width, t.height);
-    f.endFill();
-    e.fillRect(t, 0);
-    e.draw(this.SHAPE, void 0, null, null, t);
-    f.clear();
+    graphics.drawRect(t.x, t.y, t.width, t.height);
+    graphics.endFill();
+    bitmapData.fillRect(t, 0);
+    bitmapData.draw(this.SHAPE, void 0, null, null, t);
+    graphics.clear();
   }
   isStateDrawable(e) {
     return true;

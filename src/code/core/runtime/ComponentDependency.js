@@ -1,9 +1,9 @@
 var ComponentDependency = class {
-  constructor(e, t, r = true, a = null) {
-    this._identifier = e;
-    this._dependencySetter = t;
-    this._isRequired = r;
-    this._eventListeners = a;
+  constructor(identifier, dependencySetter, isRequired = true, eventListeners = null) {
+    this._identifier = identifier;
+    this._dependencySetter = dependencySetter;
+    this._isRequired = isRequired;
+    this._eventListeners = eventListeners;
   }
   static {
     __name(this, "ComponentDependency");

@@ -17,20 +17,20 @@ var DailyTaskInfo = class DailyTaskInfo {
   _secondsLeft;
   _receiveTime = new Date();
   _rewards;
-  constructor(e) {
-    this._taskId = e.readLong();
-    this._taskCode = e.readString();
-    this._questTypeCode = e.readString();
-    this._isBonus = e.readBoolean();
-    this._imageVersion = e.readString();
-    this._catalogName = e.readString();
-    this._requiredRepeats = e.readInteger();
-    this._repeats = e.readInteger();
-    this._status = e.readByte();
-    this._secondsLeft = e.readInteger();
+  constructor(wrapper) {
+    this._taskId = wrapper.readLong();
+    this._taskCode = wrapper.readString();
+    this._questTypeCode = wrapper.readString();
+    this._isBonus = wrapper.readBoolean();
+    this._imageVersion = wrapper.readString();
+    this._catalogName = wrapper.readString();
+    this._requiredRepeats = wrapper.readInteger();
+    this._repeats = wrapper.readInteger();
+    this._status = wrapper.readByte();
+    this._secondsLeft = wrapper.readInteger();
     this._rewards = [];
-    let t = e.readInteger();
-    for (let r = 0; r < t; r++) this._rewards.push(new DailyTaskReward(e));
+    let count = wrapper.readInteger();
+    for (let i = 0; i < count; i++) this._rewards.push(new DailyTaskReward(wrapper));
   }
   get taskId() {
     return this._taskId;
@@ -56,14 +56,14 @@ var DailyTaskInfo = class DailyTaskInfo {
   get repeats() {
     return this._repeats;
   }
-  set repeats(e) {
-    this._repeats = e;
+  set repeats(repeats) {
+    this._repeats = repeats;
   }
   get status() {
     return this._status;
   }
-  set status(e) {
-    this._status = e;
+  set status(status) {
+    this._status = status;
   }
   get secondsLeft() {
     if (this._secondsLeft <= 0) return 0;

@@ -128,29 +128,29 @@ var initTicker = __esm(() => {
         this._head = null;
       }
     }
-    update(e = performance.now()) {
+    update(lastTime = performance.now()) {
       let r;
-      if (e > this.lastTime) {
-        r = this.elapsedMS = e - this.lastTime;
+      if (lastTime > this.lastTime) {
+        r = this.elapsedMS = lastTime - this.lastTime;
         if (r > this._maxElapsedMS) {
           r = this._maxElapsedMS;
         }
         r *= this.speed;
         if (this._minElapsedMS) {
-          let s = (e - this._lastFrame) | 0;
+          let s = (lastTime - this._lastFrame) | 0;
           if (s < this._minElapsedMS) return;
-          this._lastFrame = e - (s % this._minElapsedMS);
+          this._lastFrame = lastTime - (s % this._minElapsedMS);
         }
         this.deltaMS = r;
         this.deltaTime = this.deltaMS * Ticker.targetFPMS;
-        let t = this._head;
-        let i = t.next;
+        let head = this._head;
+        let i = head.next;
         for (; i;) i = i.emit(this);
-        if (!t.next) {
+        if (!head.next) {
           this._cancelIfNeeded();
         }
       } else this.deltaTime = this.deltaMS = this.elapsedMS = 0;
-      this.lastTime = e;
+      this.lastTime = lastTime;
     }
     get FPS() {
       return 1e3 / this.elapsedMS;
@@ -158,24 +158,24 @@ var initTicker = __esm(() => {
     get minFPS() {
       return 1e3 / this._maxElapsedMS;
     }
-    set minFPS(e) {
-      let r = Math.min(Math.max(0, e) / 1e3, Ticker.targetFPMS);
+    set minFPS(maxFPS) {
+      let r = Math.min(Math.max(0, maxFPS) / 1e3, Ticker.targetFPMS);
       this._maxElapsedMS = 1 / r;
-      if (this._minElapsedMS && e > this.maxFPS) {
-        this.maxFPS = e;
+      if (this._minElapsedMS && maxFPS > this.maxFPS) {
+        this.maxFPS = maxFPS;
       }
     }
     get maxFPS() {
       return this._minElapsedMS ? Math.round(1e3 / this._minElapsedMS) : 0;
     }
-    set maxFPS(e) {
-      if (e === 0) {
+    set maxFPS(minFPS) {
+      if (minFPS === 0) {
         this._minElapsedMS = 0;
       } else {
-        if (e < this.minFPS) {
-          this.minFPS = e;
+        if (minFPS < this.minFPS) {
+          this.minFPS = minFPS;
         }
-        this._minElapsedMS = 1 / (e / 1e3);
+        this._minElapsedMS = 1 / (minFPS / 1e3);
       }
     }
     static get shared() {

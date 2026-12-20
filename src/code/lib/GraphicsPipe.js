@@ -28,20 +28,20 @@ var initGraphicsPipe = __esm(() => {
     static {
       __name(this, "GraphicsPipe");
     }
-    constructor(e, t) {
+    constructor(renderer, adaptor) {
       this.state = StateExport.for2d();
-      this.renderer = e;
-      this._adaptor = t;
+      this.renderer = renderer;
+      this._adaptor = adaptor;
       this.renderer.runners.contextChange.add(this);
-      this._managedGraphics = new GCManagedHash({ renderer: e, type: "renderable", priority: -1, name: "graphics" });
+      this._managedGraphics = new GCManagedHash({ renderer, type: "renderable", priority: -1, name: "graphics" });
     }
     contextChange() {
       this._adaptor.contextChange(this.renderer);
     }
     validateRenderable(e) {
-      let t = e.context;
+      let context = e.context;
       let r = !!e._gpuData;
-      let s = this.renderer.graphicsContext.updateGpuContext(t);
+      let s = this.renderer.graphicsContext.updateGpuContext(context);
       return !!(s.isBatchable || r !== s.isBatchable);
     }
     addRenderable(e, t) {
@@ -57,23 +57,23 @@ var initGraphicsPipe = __esm(() => {
       }
     }
     updateRenderable(e) {
-      let r = this._getGpuDataForRenderable(e).batches;
-      for (let a = 0; a < r.length; a++) {
-        let s = r[a];
+      let batches = this._getGpuDataForRenderable(e).batches;
+      for (let i = 0; i < batches.length; i++) {
+        let s = batches[i];
         s._batcher.updateElement(s);
       }
     }
     execute(e) {
       if (!e.isRenderable) return;
-      let t = this.renderer;
-      let r = e.context;
-      if (!t.graphicsContext.getGpuContext(r).batches.length) return;
-      let s = r.customShader || this._adaptor.shader;
+      let renderer = this.renderer;
+      let context = e.context;
+      if (!renderer.graphicsContext.getGpuContext(context).batches.length) return;
+      let customShader = context.customShader || this._adaptor.shader;
       this.state.blendMode = e.groupBlendMode;
-      let o = s.resources.localUniforms.uniforms;
-      o.uTransformMatrix = e.groupTransform;
-      o.uRound = t._roundPixels | e._roundPixels;
-      color32BitToUniform(e.groupColorAlpha, o.uColor, 0);
+      let uniforms = customShader.resources.localUniforms.uniforms;
+      uniforms.uTransformMatrix = e.groupTransform;
+      uniforms.uRound = renderer._roundPixels | e._roundPixels;
+      color32BitToUniform(e.groupColorAlpha, uniforms.uColor, 0);
       this._adaptor.execute(this, e);
     }
     _rebuild(e) {
@@ -85,27 +85,27 @@ var initGraphicsPipe = __esm(() => {
       }
     }
     _addToBatcher(e, t) {
-      let r = this.renderer.renderPipes.batch;
-      let a = this._getGpuDataForRenderable(e).batches;
-      for (let s = 0; s < a.length; s++) {
-        let o = a[s];
-        r.addToBatch(o, t);
+      let batch = this.renderer.renderPipes.batch;
+      let batches = this._getGpuDataForRenderable(e).batches;
+      for (let i = 0; i < batches.length; i++) {
+        let o = batches[i];
+        batch.addToBatch(o, t);
       }
     }
     _getGpuDataForRenderable(e) {
       return e._gpuData[this.renderer.uid] || this._initGpuDataForRenderable(e);
     }
     _initGpuDataForRenderable(e) {
-      let t = new GraphicsGpuData();
-      e._gpuData[this.renderer.uid] = t;
+      let graphicsGpuData = new GraphicsGpuData();
+      e._gpuData[this.renderer.uid] = graphicsGpuData;
       this._managedGraphics.add(e);
-      return t;
+      return graphicsGpuData;
     }
     _updateBatchesForRenderable(e, t) {
-      let r = e.context;
-      let s = this.renderer.graphicsContext.getGpuContext(r);
+      let context = e.context;
+      let gpuContext = this.renderer.graphicsContext.getGpuContext(context);
       let o = this.renderer._roundPixels | e._roundPixels;
-      t.batches = s.batches.map((d) => {
+      t.batches = gpuContext.batches.map((d) => {
         let c = BigPool.get(BatchableGraphics);
         d.copyTo(c);
         c.renderable = e;

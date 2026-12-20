@@ -1,10 +1,10 @@
 var RoomObjectAvatarFigureUpdateMessage = class extends RoomObjectUpdateStateMessage {
-  constructor(t, r = null, a = null, s = false) {
+  constructor(figure, gender = null, race = null, isRiding = false) {
     super();
-    this._figure = t;
-    this._gender = r;
-    this._race = a;
-    this._isRiding = s;
+    this._figure = figure;
+    this._gender = gender;
+    this._race = race;
+    this._isRiding = isRiding;
   }
   static {
     __name(this, "RoomObjectAvatarFigureUpdateMessage");

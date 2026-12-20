@@ -23,12 +23,12 @@ var SongStartRequestData = class {
   get fadeOutSeconds() {
     return this._fadeOutSeconds;
   }
-  constructor(e, t, r, a = 2, s = 1) {
-    this._songId = e;
-    this._startPos = t;
-    this._playLength = r;
-    this._fadeInSeconds = a;
-    this._fadeOutSeconds = s;
+  constructor(songId, startPos, playLength, fadeInSeconds = 2, fadeOutSeconds = 1) {
+    this._songId = songId;
+    this._startPos = startPos;
+    this._playLength = playLength;
+    this._fadeInSeconds = fadeInSeconds;
+    this._fadeOutSeconds = fadeOutSeconds;
     this._playRequestTime = getTimer();
   }
 };

@@ -26,30 +26,30 @@ var PixelFontRenderer = class PixelFontRenderer {
     let f = Array.from(t);
     let l = c.stringToGlyphs(t);
     let b = this.layoutGlyphAdvances(t, o, c);
-    let _ = this.getGlyphScale(o);
-    let u = this.unscaleLineMetrics(s, _);
+    let glyphScale = this.getGlyphScale(o);
+    let u = this.unscaleLineMetrics(s, glyphScale);
     let p = PixelFontRenderer.GLYPH_RASTER_SIZE / Math.max(1, c.unitsPerEm);
     let m = Math.round(s.baseline);
     let v = o.antiAliasType === "advanced" && isNearWhiteColor(o.color);
-    for (let w = 0; w < f.length; w++) {
-      let I = l[w];
+    for (let i = 0; i < f.length; i++) {
+      let I = l[i];
       if (I == null) {
         d();
         return true;
       }
-      let C = this.getGlyphBitmap(f[w], I, c, o, u, p, v);
-      if (C == null) {
+      let glyphBitmap = this.getGlyphBitmap(f[i], I, c, o, u, p, v);
+      if (glyphBitmap == null) {
         d();
         return true;
       }
       e.save();
       e.imageSmoothingEnabled = false;
       e.drawImage(
-        C.surface,
-        Math.round(r + b.positions[w] + C.glyphOffsetX),
-        Math.round(a - m + C.glyphOffsetY),
-        C.glyphDrawWidth,
-        C.glyphDrawHeight,
+        glyphBitmap.surface,
+        Math.round(r + b.positions[i] + glyphBitmap.glyphOffsetX),
+        Math.round(a - m + glyphBitmap.glyphOffsetY),
+        glyphBitmap.glyphDrawWidth,
+        glyphBitmap.glyphDrawHeight,
       );
       e.restore();
     }
@@ -69,8 +69,8 @@ var PixelFontRenderer = class PixelFontRenderer {
   resolveParsedFont(e) {
     let t = e.bold ? "700" : "400";
     let r = e.italic ? "italic" : "normal";
-    let a = getParsedFont(e.fontFamily, t, r);
-    if (a != null) return a;
+    let parsedFont = getParsedFont(e.fontFamily, t, r);
+    if (parsedFont != null) return parsedFont;
     if (isVolterFontFamily(e.fontFamily)) {
       if (e.fontFamily.trim().toLowerCase() === "volter bold") return getParsedFont("Volter", "700", r);
       if (e.bold) return getParsedFont("Volter Bold", "400", r);
@@ -82,10 +82,10 @@ var PixelFontRenderer = class PixelFontRenderer {
     let s = t.fontSize / Math.max(1, r.unitsPerEm);
     let o = [];
     let d = 0;
-    for (let c = 0; c < a.length; c++) {
+    for (let i = 0; i < a.length; i++) {
       o.push(Math.round(d));
-      d += (a[c].advanceWidth ?? r.unitsPerEm) * s;
-      if (c + 1 < a.length) {
+      d += (a[i].advanceWidth ?? r.unitsPerEm) * s;
+      if (i + 1 < a.length) {
         d += t.letterSpacing;
       }
     }
@@ -114,46 +114,46 @@ var PixelFontRenderer = class PixelFontRenderer {
     return !Number.isFinite(t) || !Number.isFinite(r) ? 0 : Math.max(0, r - t);
   }
   getGlyphBitmap(e, t, r, a, s, o, d) {
-    let c = this.getGlyphScale(a);
-    let f = t.getPath(0, 0, PixelFontRenderer.GLYPH_RASTER_SIZE);
+    let glyphScale = this.getGlyphScale(a);
+    let path = t.getPath(0, 0, PixelFontRenderer.GLYPH_RASTER_SIZE);
     let l = Math.max(1, Math.round((t.advanceWidth ?? r.unitsPerEm) * o));
-    let b = Math.max(l, Math.ceil(this.measurePathWidth(f.commands)));
+    let b = Math.max(l, Math.ceil(this.measurePathWidth(path.commands)));
     let _ = d ? 2 : 1;
     let u = Math.round(s.baseline);
     let p = Math.max(1, Math.ceil(s.lineHeight));
-    let m = this.createGlyphCacheKey(e, a, b, p, u, _, d);
-    let v = PixelFontRenderer._glyphBitmapCache.get(m);
+    let glyphCacheKey = this.createGlyphCacheKey(e, a, b, p, u, _, d);
+    let v = PixelFontRenderer._glyphBitmapCache.get(glyphCacheKey);
     if (v != null) {
-      PixelFontRenderer._glyphBitmapCache.delete(m);
-      PixelFontRenderer._glyphBitmapCache.set(m, v);
+      PixelFontRenderer._glyphBitmapCache.delete(glyphCacheKey);
+      PixelFontRenderer._glyphBitmapCache.set(glyphCacheKey, v);
       return v;
     }
     let w = Math.max(1, b + _ * 2);
     let I = Math.max(1, p + _ * 2);
-    let C = this.getScratchCanvas(w, I);
-    let W = this._scratchContext;
-    if (C == null || W == null) return null;
-    W.clearRect(0, 0, w, I);
-    W.imageSmoothingEnabled = false;
-    let T = W.createImageData(w, I);
-    this.rasterizeGlyphPath(T, f.commands, _, u + _);
-    thresholdGlyphCoverage(T, a.color, {
+    let scratchCanvas = this.getScratchCanvas(w, I);
+    let scratchContext = this._scratchContext;
+    if (scratchCanvas == null || scratchContext == null) return null;
+    scratchContext.clearRect(0, 0, w, I);
+    scratchContext.imageSmoothingEnabled = false;
+    let imageData = scratchContext.createImageData(w, I);
+    this.rasterizeGlyphPath(imageData, path.commands, _, u + _);
+    thresholdGlyphCoverage(imageData, a.color, {
       threshold: a.bold ? 88 : 104,
       haloAlpha: Math.round(0.3 * 255),
       cornerHalo: d,
     });
-    let k = createCanvasSurface(w, I);
-    let S = getCanvasContext2d(k);
-    if (k == null || S == null) return null;
-    S.putImageData(T, 0, 0);
+    let canvasSurface = createCanvasSurface(w, I);
+    let canvasContext2d = getCanvasContext2d(canvasSurface);
+    if (canvasSurface == null || canvasContext2d == null) return null;
+    canvasContext2d.putImageData(imageData, 0, 0);
     let V = {
-      surface: k,
-      glyphOffsetX: -(_ * c),
-      glyphOffsetY: -(_ * c),
-      glyphDrawWidth: Math.max(1, Math.round(w * c)),
-      glyphDrawHeight: Math.max(1, Math.round(I * c)),
+      surface: canvasSurface,
+      glyphOffsetX: -(_ * glyphScale),
+      glyphOffsetY: -(_ * glyphScale),
+      glyphDrawWidth: Math.max(1, Math.round(w * glyphScale)),
+      glyphDrawHeight: Math.max(1, Math.round(I * glyphScale)),
     };
-    PixelFontRenderer._glyphBitmapCache.set(m, V);
+    PixelFontRenderer._glyphBitmapCache.set(glyphCacheKey, V);
     this.trimGlyphCache();
     return V;
   }
@@ -174,23 +174,23 @@ var PixelFontRenderer = class PixelFontRenderer {
   }
   trimGlyphCache() {
     for (; PixelFontRenderer._glyphBitmapCache.size > PixelFontRenderer.GLYPH_CACHE_LIMIT;) {
-      let e = PixelFontRenderer._glyphBitmapCache.keys().next().value;
-      if (typeof e != "string") break;
-      PixelFontRenderer._glyphBitmapCache.delete(e);
+      let value = PixelFontRenderer._glyphBitmapCache.keys().next().value;
+      if (typeof value != "string") break;
+      PixelFontRenderer._glyphBitmapCache.delete(value);
     }
   }
   rasterizeGlyphPath(e, t, r, a) {
     let s = this.pathCommandsToContours(t);
     if (s.length === 0) return;
-    let o = e.data;
-    let d = e.width;
-    let c = e.height;
-    for (let f = 0; f < c; f++)
-      for (let l = 0; l < d; l++) {
-        let b = l + 0.5 - r;
-        let _ = f + 0.5 - a;
+    let data = e.data;
+    let width = e.width;
+    let height = e.height;
+    for (let i = 0; i < height; i++)
+      for (let j = 0; j < width; j++) {
+        let b = j + 0.5 - r;
+        let _ = i + 0.5 - a;
         if (this.isPointInContours(b, _, s)) {
-          o[(f * d + l) * 4 + 3] = 255;
+          data[(i * width + j) * 4 + 3] = 255;
         }
       }
   }

@@ -1,11 +1,15 @@
 var NameChangeController = class {
-  constructor(e) {
-    this._habboHelp = e;
-    let t = this._habboHelp?.communicationManager;
-    t?.addHabboConnectionMessageEvent(new UserObjectEvent(this.onUserObject));
-    t?.addHabboConnectionMessageEvent(new UserNameChangedMessageEvent(this.onUserNameChange));
-    t?.addHabboConnectionMessageEvent(new ChangeUserNameResultMessageEvent(this.onChangeUserNameResult));
-    t?.addHabboConnectionMessageEvent(new CheckUserNameResultMessageEvent(this.onCheckUserNameResult));
+  constructor(habboHelp) {
+    this._habboHelp = habboHelp;
+    let communicationManager = this._habboHelp?.communicationManager;
+    communicationManager?.addHabboConnectionMessageEvent(new UserObjectEvent(this.onUserObject));
+    communicationManager?.addHabboConnectionMessageEvent(new UserNameChangedMessageEvent(this.onUserNameChange));
+    communicationManager?.addHabboConnectionMessageEvent(
+      new ChangeUserNameResultMessageEvent(this.onChangeUserNameResult),
+    );
+    communicationManager?.addHabboConnectionMessageEvent(
+      new CheckUserNameResultMessageEvent(this.onCheckUserNameResult),
+    );
   }
   static {
     __name(this, "NameChangeController");
@@ -48,11 +52,11 @@ var NameChangeController = class {
     this.prepareForTutorial();
   }
   buildXmlWindow(e, t = 1) {
-    let r = this._habboHelp?.assets;
-    let a = this._habboHelp?.windowManager;
-    if (r == null || a == null) return null;
-    let o = r.getAssetByName(`${e}_xml`)?.content;
-    return o == null ? null : a.buildFromXML(o, t);
+    let assets = this._habboHelp?.assets;
+    let windowManager = this._habboHelp?.windowManager;
+    if (assets == null || windowManager == null) return null;
+    let content = assets.getAssetByName(`${e}_xml`)?.content;
+    return content == null ? null : windowManager.buildFromXML(content, t);
   }
   disposeView() {
     this._nameChangeView?.dispose();
@@ -71,8 +75,8 @@ var NameChangeController = class {
       new HabboHelpTutorialEvent(HabboHelpTutorialEvent.AVATAR_EDITOR_TUTORIAL_START),
     );
   }
-  windowProcedure(e, t) {
-    if (e.type === WindowMouseEvent.CLICK && t.name === "header_button_close") {
+  windowProcedure(windowEvent, windowModel) {
+    if (windowEvent.type === WindowMouseEvent.CLICK && windowModel.name === "header_button_close") {
       this.disposeView();
     }
   }
@@ -82,12 +86,12 @@ var NameChangeController = class {
   checkName(e) {
     this._habboHelp?.sendMessage(new CheckUserNameMessageComposer(e));
   }
-  onUserNameChanged(e) {
-    let t = this._habboHelp?.localization;
-    let r = this._habboHelp?.windowManager;
-    if (!(t == null || r == null)) {
-      t.registerParameter("help.tutorial.name.changed", "name", e);
-      r.alert("${generic.notice}", "${help.tutorial.name.changed}", 0, (...a) => {
+  onUserNameChanged(event) {
+    let localization = this._habboHelp?.localization;
+    let windowManager = this._habboHelp?.windowManager;
+    if (!(localization == null || windowManager == null)) {
+      localization.registerParameter("help.tutorial.name.changed", "name", event);
+      windowManager.alert("${generic.notice}", "${help.tutorial.name.changed}", 0, (...a) => {
         a[0]?.dispose();
       });
     }

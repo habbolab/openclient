@@ -1,6 +1,6 @@
 var OfferingNodeView = class {
-  constructor(e) {
-    this._window = e;
+  constructor(window) {
+    this._window = window;
   }
   static {
     __name(this, "OfferingNodeView");
@@ -16,10 +16,10 @@ var OfferingNodeView = class {
   get window() {
     return this._window;
   }
-  initialize(e, t, r, a) {
-    this._tradeRequirementsModel = e;
-    this._parentView = t;
-    this._ruleNode = r;
+  initialize(tradeRequirementsModel, parentView, ruleNode, a) {
+    this._tradeRequirementsModel = tradeRequirementsModel;
+    this._parentView = parentView;
+    this._ruleNode = ruleNode;
     this._i_ = a;
     this.initializeUI();
   }
@@ -41,19 +41,20 @@ var OfferingNodeView = class {
     }
   }
   initializeUI() {
-    let e = this._ruleNode;
+    let ruleNode = this._ruleNode;
     if (
-      !(this._window == null || e == null) &&
-      (this.furniIcon != null && (this.furniIcon.visible = e.type === TradeRequirementNode.TYPE_FURNI),
-      this.coinIcon != null && (this.coinIcon.visible = e.type === TradeRequirementNode.TYPE_COIN),
+      !(this._window == null || ruleNode == null) &&
+      (this.furniIcon != null && (this.furniIcon.visible = ruleNode.type === TradeRequirementNode.TYPE_FURNI),
+      this.coinIcon != null && (this.coinIcon.visible = ruleNode.type === TradeRequirementNode.TYPE_COIN),
       this.andText != null && (this.andText.visible = this._i_ > 0),
       this.amountText != null &&
-        ((this.amountText.visible = e.amount > 1), e.amount > 1 && (this.amountText.text = `${e.amount}x`)),
-      e.type === TradeRequirementNode.TYPE_FURNI && e.itemType != null)
+        ((this.amountText.visible = ruleNode.amount > 1),
+        ruleNode.amount > 1 && (this.amountText.text = `${ruleNode.amount}x`)),
+      ruleNode.type === TradeRequirementNode.TYPE_FURNI && ruleNode.itemType != null)
     ) {
-      let t = this.furniIcon?.widget;
-      if (t != null) {
-        t.productInfo = new ChestItemTypeRenderableWrapper(e.itemType);
+      let widget = this.furniIcon?.widget;
+      if (widget != null) {
+        widget.productInfo = new ChestItemTypeRenderableWrapper(ruleNode.itemType);
       }
     }
   }

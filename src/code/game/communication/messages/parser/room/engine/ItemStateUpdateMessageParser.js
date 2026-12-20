@@ -20,10 +20,10 @@ var ItemStateUpdateMessageParser = class {
     this._state = 0;
     return true;
   }
-  parse(e) {
-    return e
-      ? ((this._id = e.readInteger()),
-        (this._itemData = e.readString()),
+  parse(wrapper) {
+    return wrapper
+      ? ((this._id = wrapper.readInteger()),
+        (this._itemData = wrapper.readString()),
         (this._state = 0),
         Number.isNaN(Number.parseFloat(this._itemData)) || (this._state = Number.parseInt(this._itemData, 10)),
         true)

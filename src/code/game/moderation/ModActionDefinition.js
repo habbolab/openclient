@@ -1,10 +1,10 @@
 var ModActionDefinition = class {
-  constructor(e, t, r, a, s) {
-    this._actionId = e;
-    this._name = t;
-    this._actionType = r;
-    this._sanctionTypeId = a;
-    this._actionLengthHours = s;
+  constructor(actionId, name, actionType, sanctionTypeId, actionLengthHours) {
+    this._actionId = actionId;
+    this._name = name;
+    this._actionType = actionType;
+    this._sanctionTypeId = sanctionTypeId;
+    this._actionLengthHours = actionLengthHours;
   }
   static {
     __name(this, "ModActionDefinition");

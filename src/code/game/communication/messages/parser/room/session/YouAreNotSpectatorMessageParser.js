@@ -9,8 +9,8 @@ var YouAreNotSpectatorMessageParser = class {
   flush() {
     return true;
   }
-  parse(e) {
-    this._flatId = e.readInteger();
+  parse(wrapper) {
+    this._flatId = wrapper.readInteger();
     return true;
   }
 };

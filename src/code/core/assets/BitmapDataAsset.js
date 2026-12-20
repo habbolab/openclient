@@ -1,8 +1,8 @@
 var bitmapDataAssetMarker = Symbol.for("habbo.core.BitmapDataAsset");
 var BitmapDataAsset = class BitmapDataAsset {
-  constructor(e, t = null) {
-    this._declaration = e;
-    this._url = t;
+  constructor(declaration, url = null) {
+    this._declaration = declaration;
+    this._url = url;
     Object.defineProperty(this, bitmapDataAssetMarker, {
       value: true,
       enumerable: false,
@@ -123,18 +123,18 @@ var BitmapDataAsset = class BitmapDataAsset {
           Math.max(1, Math.trunc(this._sourceRegion.height)),
         );
       else {
-        let e = this.nativeTexture;
-        if (e != null)
+        let nativeTexture = this.nativeTexture;
+        if (nativeTexture != null)
           this._rectangle = new FlashRectangle(
             0,
             0,
-            Math.max(1, Math.round(e.orig.width)),
-            Math.max(1, Math.round(e.orig.height)),
+            Math.max(1, Math.round(nativeTexture.orig.width)),
+            Math.max(1, Math.round(nativeTexture.orig.height)),
           );
         else {
-          let t = this.content;
-          if (t != null) {
-            this._rectangle = t.rect;
+          let content = this.content;
+          if (content != null) {
+            this._rectangle = content.rect;
           }
         }
       }
@@ -176,15 +176,15 @@ var BitmapDataAsset = class BitmapDataAsset {
       this._disposed = true;
     }
   }
-  setUnknownContent(e) {
+  setUnknownContent(unknown) {
     if (this._bitmap_ != null) {
-      if (this._bitmap_ === e) return;
+      if (this._bitmap_ === unknown) return;
       if (this._ownsBitmap) {
         this._bitmap_.dispose();
       }
     }
     this.releaseTextures();
-    this._unknown = e;
+    this._unknown = unknown;
     this._bitmap_ = null;
     this._lazyBitmapFactory = null;
     this._sourceRegionApplied = false;
@@ -198,11 +198,11 @@ var BitmapDataAsset = class BitmapDataAsset {
     this._nativeTexture = e;
     this._ownsSourceTexture = t?.ownsTexture ?? false;
     this._sourceRegionApplied = false;
-    let r = t?.alphaHitMaskFactory ?? null;
-    if (r != null) {
-      let a = e.source;
-      if (a._alphaHitMaskProvider == null) {
-        a._alphaHitMaskProvider = r;
+    let alphaHitMaskFactory = t?.alphaHitMaskFactory ?? null;
+    if (alphaHitMaskFactory != null) {
+      let source = e.source;
+      if (source._alphaHitMaskProvider == null) {
+        source._alphaHitMaskProvider = alphaHitMaskFactory;
       }
     }
   }
@@ -286,50 +286,50 @@ var BitmapDataAsset = class BitmapDataAsset {
         }
     }
   }
-  setFromOtherAsset(e) {
-    if (!(e instanceof BitmapDataAsset)) throw new Error("Provided asset should be of type BitmapDataAsset!");
+  setFromOtherAsset(soundAsset) {
+    if (!(soundAsset instanceof BitmapDataAsset)) throw new Error("Provided asset should be of type BitmapDataAsset!");
     this.releaseTextures();
     this._unknown = null;
     this._bitmap_ = null;
-    this._lazyBitmapFactory = e._lazyBitmapFactory;
-    this._sourceTexture = e._sourceTexture;
-    this._nativeTexture = e._nativeTexture;
+    this._lazyBitmapFactory = soundAsset._lazyBitmapFactory;
+    this._sourceTexture = soundAsset._sourceTexture;
+    this._nativeTexture = soundAsset._nativeTexture;
     this._ownsSourceTexture = false;
     this._objectUrl = null;
-    this._offset = e._offset?.clone() ?? new FlashPoint();
-    this._rectangle = e._rectangle?.clone() ?? null;
-    this._sourceRegion = e._sourceRegion?.clone() ?? null;
-    this._spriteSourceSize = e._spriteSourceSize?.clone() ?? null;
-    this._sourceSize = e._sourceSize?.clone() ?? null;
-    this._flipH = e._flipH;
-    this._flipV = e._flipV;
-    this._sourceRegionApplied = e._sourceRegionApplied;
-    if (e._bitmap_ != null) {
-      this._bitmap_ = e._bitmap_;
+    this._offset = soundAsset._offset?.clone() ?? new FlashPoint();
+    this._rectangle = soundAsset._rectangle?.clone() ?? null;
+    this._sourceRegion = soundAsset._sourceRegion?.clone() ?? null;
+    this._spriteSourceSize = soundAsset._spriteSourceSize?.clone() ?? null;
+    this._sourceSize = soundAsset._sourceSize?.clone() ?? null;
+    this._flipH = soundAsset._flipH;
+    this._flipV = soundAsset._flipV;
+    this._sourceRegionApplied = soundAsset._sourceRegionApplied;
+    if (soundAsset._bitmap_ != null) {
+      this._bitmap_ = soundAsset._bitmap_;
       this._ownsBitmap = false;
       return;
     }
-    if (e._unknown instanceof BitmapDataAsset) {
-      this._unknown = e._unknown;
+    if (soundAsset._unknown instanceof BitmapDataAsset) {
+      this._unknown = soundAsset._unknown;
       this._ownsBitmap = false;
       return;
     }
-    if (e._unknown instanceof BitmapData) {
-      this._bitmap_ = e._unknown;
+    if (soundAsset._unknown instanceof BitmapData) {
+      this._bitmap_ = soundAsset._unknown;
       this._ownsBitmap = false;
       return;
     }
-    if (e._unknown instanceof Bitmap) {
-      this._bitmap_ = e._unknown.bitmapData;
+    if (soundAsset._unknown instanceof Bitmap) {
+      this._bitmap_ = soundAsset._unknown.bitmapData;
       this._ownsBitmap = false;
       return;
     }
-    if (e._unknown instanceof ByteArray) {
-      this._unknown = e._unknown.clone();
+    if (soundAsset._unknown instanceof ByteArray) {
+      this._unknown = soundAsset._unknown.clone();
       this._ownsBitmap = true;
       return;
     }
-    this._unknown = e._unknown;
+    this._unknown = soundAsset._unknown;
     this._ownsBitmap = true;
   }
   setParamsDesc(e) {
@@ -387,20 +387,20 @@ var BitmapDataAsset = class BitmapDataAsset {
   }
   applySourceRegion() {
     if (this._bitmap_ == null || this._sourceRegion == null || this._sourceRegionApplied) return;
-    let e = this._bitmap_;
+    let bitmap_ = this._bitmap_;
     let t = this._sourceRegion.clone();
     let r = this._spriteSourceSize?.clone() ?? new FlashRectangle();
     let a = Math.max(1, Math.trunc(this._sourceSize?.x ?? this._rectangle?.width ?? t.width));
     let s = Math.max(1, Math.trunc(this._sourceSize?.y ?? this._rectangle?.height ?? t.height));
-    let o = new BitmapData(a, s, true, 16777215);
-    let d = new FlashPoint(Math.trunc(r.x), Math.trunc(r.y));
+    let bitmapData = new BitmapData(a, s, true, 16777215);
+    let flashPoint = new FlashPoint(Math.trunc(r.x), Math.trunc(r.y));
     if (this._sourceTexture == null) {
-      this._sourceTexture = e.texture;
+      this._sourceTexture = bitmap_.texture;
       this._ownsSourceTexture = false;
     }
-    o.copyPixels(e, t, d, null, null, true);
-    BitmapDataAsset._allocatedBitmapBytes += o.width * o.height * 4;
-    this._bitmap_ = o;
+    bitmapData.copyPixels(bitmap_, t, flashPoint, null, null, true);
+    BitmapDataAsset._allocatedBitmapBytes += bitmapData.width * bitmapData.height * 4;
+    this._bitmap_ = bitmapData;
     this._rectangle = new FlashRectangle(0, 0, a, s);
     this._ownsBitmap = true;
     this._sourceRegionApplied = true;
@@ -443,33 +443,33 @@ var BitmapDataAsset = class BitmapDataAsset {
       return this.createTextureFromBytes(this._unknown);
     if (this._unknown instanceof BitmapData) return this.attachBitmapHitMask(this._unknown.texture, this._unknown);
     if (this._unknown instanceof Bitmap) {
-      let e = this._unknown.bitmapData;
-      return e != null ? this.attachBitmapHitMask(e.texture, e) : null;
+      let bitmapData = this._unknown.bitmapData;
+      return bitmapData != null ? this.attachBitmapHitMask(bitmapData.texture, bitmapData) : null;
     }
     return null;
   }
   hasImageMimeType() {
-    let e = this._declaration?.mimeType ?? "";
-    return e === "image/png" || e === "image/jpeg" || e === "image/gif";
+    let mimeType = this._declaration?.mimeType ?? "";
+    return mimeType === "image/png" || mimeType === "image/jpeg" || mimeType === "image/gif";
   }
   createTextureFromBytes(e) {
     if (typeof Blob > "u" || typeof URL > "u") return null;
-    let t = this._declaration?.mimeType ?? "image/png";
+    let mimeType = this._declaration?.mimeType ?? "image/png";
     let r = e.toUint8Array();
-    let a = t === "image/png" ? this.decodePngTexture(r) : null;
-    let s = a?.texture ?? this.createTextureFromObjectUrl(r, t);
-    if (s == null) return null;
-    let o = s.source;
-    if (o._alphaHitMaskProvider == null) {
+    let a = mimeType === "image/png" ? this.decodePngTexture(r) : null;
+    let texture = a?.texture ?? this.createTextureFromObjectUrl(r, mimeType);
+    if (texture == null) return null;
+    let source = texture.source;
+    if (source._alphaHitMaskProvider == null) {
       if (a?.alphaHitMaskFactory != null) {
-        o._alphaHitMaskProvider = a.alphaHitMaskFactory;
+        source._alphaHitMaskProvider = a.alphaHitMaskFactory;
       } else {
-        if (t === "image/png") {
-          o._alphaHitMaskProvider = () => decodePngAlphaHitMask(r);
+        if (mimeType === "image/png") {
+          source._alphaHitMaskProvider = () => decodePngAlphaHitMask(r);
         }
       }
     }
-    this._sourceTexture = s;
+    this._sourceTexture = texture;
     this._objectUrl = a == null ? this._objectUrl : null;
     this._ownsSourceTexture = true;
     return this._sourceTexture;
@@ -488,12 +488,12 @@ var BitmapDataAsset = class BitmapDataAsset {
       });
       let a = convertChannelsToRgba(r.data, r.channels, t.width, t.height);
       if (a == null) return null;
-      let s = createPremultipliedTexture(t.width, t.height, a);
-      let o = s.source;
+      let premultipliedTexture = createPremultipliedTexture(t.width, t.height, a);
+      let source = premultipliedTexture.source;
       return {
-        texture: s,
+        texture: premultipliedTexture,
         alphaHitMaskFactory: __name(
-          () => (o.resource instanceof Uint8Array ? buildAlphaHitMaskFromRgba(o.resource) : null),
+          () => (source.resource instanceof Uint8Array ? buildAlphaHitMaskFromRgba(source.resource) : null),
           "alphaHitMaskFactory",
         ),
       };
@@ -501,15 +501,17 @@ var BitmapDataAsset = class BitmapDataAsset {
       return null;
     }
   }
-  createTextureFromObjectUrl(e, t) {
-    let r = URL.createObjectURL(new Blob([new Uint8Array(e)], { type: t }));
-    let a = createTextureFromImageUrl(r);
-    return a == null ? (URL.revokeObjectURL(r), null) : ((this._objectUrl = r), a);
+  createTextureFromObjectUrl(e, type) {
+    let objectURL = URL.createObjectURL(new Blob([new Uint8Array(e)], { type }));
+    let textureFromImageUrl = createTextureFromImageUrl(objectURL);
+    return textureFromImageUrl == null
+      ? (URL.revokeObjectURL(objectURL), null)
+      : ((this._objectUrl = objectURL), textureFromImageUrl);
   }
   attachBitmapHitMask(e, t) {
-    let r = e.source;
-    if (r._alphaHitMaskProvider == null) {
-      r._alphaHitMaskProvider = () => t.createAlphaHitMask();
+    let source = e.source;
+    if (source._alphaHitMaskProvider == null) {
+      source._alphaHitMaskProvider = () => t.createAlphaHitMask();
     }
     return e;
   }

@@ -1,6 +1,6 @@
 var TopicsFlowHelpController = class TopicsFlowHelpController {
-  constructor(e) {
-    this._habboHelp = e;
+  constructor(habboHelp) {
+    this._habboHelp = habboHelp;
   }
   static {
     __name(this, "TopicsFlowHelpController");
@@ -80,9 +80,9 @@ var TopicsFlowHelpController = class TopicsFlowHelpController {
     this._reportingUserName = true;
     this.showReportingDialog(-1, false);
     this._selectedTopic = this.getTopic(TopicsFlowHelpController.TOPIC_NAME_BAD_USER_NAME);
-    let e = this._view?.findChildByName("message_phase_title");
-    if (e != null && this._habboHelp?.localization != null && this._selectedTopic != null) {
-      e.caption = `${this._habboHelp.localization.getLocalization("generic.reason")} ${this._habboHelp.localization.getLocalization(`help.cfh.topic.${this._selectedTopic.id}`)}`;
+    let childByName = this._view?.findChildByName("message_phase_title");
+    if (childByName != null && this._habboHelp?.localization != null && this._selectedTopic != null) {
+      childByName.caption = `${this._habboHelp.localization.getLocalization("generic.reason")} ${this._habboHelp.localization.getLocalization(`help.cfh.topic.${this._selectedTopic.id}`)}`;
     }
     this.showContainer(TopicsFlowHelpController.MESSAGE_CONTAINER);
   }
@@ -230,8 +230,8 @@ var TopicsFlowHelpController = class TopicsFlowHelpController {
         break;
     }
   }
-  showReportingDialog(e, t) {
-    this._activeReportType = e;
+  showReportingDialog(activeReportType, t) {
+    this._activeReportType = activeReportType;
     if (this._helpModalDialog == null) {
       this.openWindow();
     }
@@ -259,31 +259,31 @@ var TopicsFlowHelpController = class TopicsFlowHelpController {
     this._userList?.removeListItems();
     this._reasonList?.removeListItems();
     this._chatList?.removeListItems();
-    let e = this._view.findChildByName(TopicsFlowHelpController.HELP_MESSAGE)?.widget;
-    if (e) {
-      e.maxChars = TopicsFlowHelpController.FIELD_MAX_CHARS;
+    let widget = this._view.findChildByName(TopicsFlowHelpController.HELP_MESSAGE)?.widget;
+    if (widget) {
+      widget.maxChars = TopicsFlowHelpController.FIELD_MAX_CHARS;
     }
-    let t = this._view.findChildByName("third_party_licenses_link");
-    if (t != null) {
-      t.caption =
+    let childByName = this._view.findChildByName("third_party_licenses_link");
+    if (childByName != null) {
+      childByName.caption =
         this._habboHelp.localization?.getLocalization("memenu.settings.other.licenses", "Third-party licenses") ??
         "Third-party licenses";
     }
     if (!this._habboHelp.getBoolean("my.reports.status.enabled") && this._helpModalDialog?.rootWindow != null) {
-      let r = this._helpModalDialog.rootWindow.findChildByName("reports_status_bitmap");
-      let a = this._helpModalDialog.rootWindow.findChildByName("reports_status");
-      if (r) {
-        r.visible = false;
+      let childByName2 = this._helpModalDialog.rootWindow.findChildByName("reports_status_bitmap");
+      let childByName3 = this._helpModalDialog.rootWindow.findChildByName("reports_status");
+      if (childByName2) {
+        childByName2.visible = false;
       }
-      if (a) {
-        a.visible = false;
+      if (childByName3) {
+        childByName3.visible = false;
       }
       let s = this._view.findChildByName("third_party_licenses_icon");
-      if (a != null && t != null) {
-        t.y = a.y;
+      if (childByName3 != null && childByName != null) {
+        childByName.y = childByName3.y;
       }
-      if (r != null && s != null) {
-        s.y = r.y;
+      if (childByName2 != null && s != null) {
+        s.y = childByName2.y;
       }
     }
     this.deselectChatEntries();
@@ -294,37 +294,37 @@ var TopicsFlowHelpController = class TopicsFlowHelpController {
     this._view = null;
     this._currentContainer = TopicsFlowHelpController.START_CONTAINER;
   }
-  showContainer(e) {
+  showContainer(currentContainer) {
     if (this._view != null) {
       for (let t of this._containers) {
-        let r = this._view.findChildByName(t);
-        if (r != null) {
-          r.visible = false;
+        let childByName = this._view.findChildByName(t);
+        if (childByName != null) {
+          childByName.visible = false;
         }
       }
       this._view.findChildByName(TopicsFlowHelpController.CONTINUE_BUTTON).visible =
-        TopicsFlowHelpController.REQUIRES_CONTINUE_BUTTON.includes(e);
+        TopicsFlowHelpController.REQUIRES_CONTINUE_BUTTON.includes(currentContainer);
       this._view.findChildByName(TopicsFlowHelpController.USER_CONTAINER).visible =
-        TopicsFlowHelpController.REQUIRES_USER_DATA.includes(e);
-      this._currentContainer = e;
+        TopicsFlowHelpController.REQUIRES_USER_DATA.includes(currentContainer);
+      this._currentContainer = currentContainer;
       this.updateBackButtonVisibility();
-      this._view.findChildByName(e).visible = true;
-      if (e === TopicsFlowHelpController.MESSAGE_CONTAINER) {
+      this._view.findChildByName(currentContainer).visible = true;
+      if (currentContainer === TopicsFlowHelpController.MESSAGE_CONTAINER) {
         let t = this._unlawfulCategories.includes(this._reportCategory);
-        let r = this._view.findChildByName(TopicsFlowHelpController.UNLAWFUL_MESSAGE_CONTENT);
-        let a = this._view.findChildByName(TopicsFlowHelpController.HELP_MESSAGE);
-        let s = this._view.findChildByName(TopicsFlowHelpController.MESSAGE_CONTAINER_DESCRIPTION);
-        if (r) {
-          r.visible = t;
+        let childByName = this._view.findChildByName(TopicsFlowHelpController.UNLAWFUL_MESSAGE_CONTENT);
+        let childByName2 = this._view.findChildByName(TopicsFlowHelpController.HELP_MESSAGE);
+        let childByName3 = this._view.findChildByName(TopicsFlowHelpController.MESSAGE_CONTAINER_DESCRIPTION);
+        if (childByName) {
+          childByName.visible = t;
         }
-        if (a != null) {
-          a.height = t ? 120 : 220;
+        if (childByName2 != null) {
+          childByName2.height = t ? 120 : 220;
         }
-        if (s != null) {
-          s.caption = `\${${t ? TopicsFlowHelpController.UNLAWFUL_REPORT_MESSAGE_TITLE : TopicsFlowHelpController.DEFAULT_REPORT_MESSAGE_DESCRIPTION}}`;
+        if (childByName3 != null) {
+          childByName3.caption = `\${${t ? TopicsFlowHelpController.UNLAWFUL_REPORT_MESSAGE_TITLE : TopicsFlowHelpController.DEFAULT_REPORT_MESSAGE_DESCRIPTION}}`;
         }
       }
-      if (TopicsFlowHelpController.REQUIRES_USER_DATA.includes(e)) {
+      if (TopicsFlowHelpController.REQUIRES_USER_DATA.includes(currentContainer)) {
         this.updateUserData();
       }
     }
@@ -362,10 +362,10 @@ var TopicsFlowHelpController = class TopicsFlowHelpController {
   }
   verifyMessage() {
     if (this._unlawfulCategories.includes(this._reportCategory)) {
-      let e = this._view?.findChildByName(TopicsFlowHelpController.UNLAWFUL_MESSAGE_CONFIRM);
-      let t = this._view?.findChildByName(TopicsFlowHelpController.MESSAGE_NAME_INPUT)?.widget?.message ?? "";
-      let r = this._view?.findChildByName(TopicsFlowHelpController.MESSAGE_EMAIL_INPUT)?.widget?.message ?? "";
-      if (!(e?.isSelected ?? false) || t === "" || r === "") {
+      let childByName = this._view?.findChildByName(TopicsFlowHelpController.UNLAWFUL_MESSAGE_CONFIRM);
+      let message = this._view?.findChildByName(TopicsFlowHelpController.MESSAGE_NAME_INPUT)?.widget?.message ?? "";
+      let message2 = this._view?.findChildByName(TopicsFlowHelpController.MESSAGE_EMAIL_INPUT)?.widget?.message ?? "";
+      if (!(childByName?.isSelected ?? false) || message === "" || message2 === "") {
         this._habboHelp?.windowManager?.alertWithModal(
           "${generic.alert.title}",
           `\${${TopicsFlowHelpController.DEFAULT_REPORT_MESSAGE_DESCRIPTION}}`,
@@ -540,31 +540,31 @@ var TopicsFlowHelpController = class TopicsFlowHelpController {
     let e = 0;
     let t = false;
     for (let r of this._habboHelp.userRegistry.getRegistry().getKeys()) {
-      let a = this._habboHelp.userRegistry.getRegistry().getValue(r);
-      if (a == null || this._habboHelp.chatRegistry.getItemsByUser(a.userId).length === 0) continue;
+      let value = this._habboHelp.userRegistry.getRegistry().getValue(r);
+      if (value == null || this._habboHelp.chatRegistry.getItemsByUser(value.userId).length === 0) continue;
       let s = this._reportUserItemTemplate.clone();
-      let o = a.userId === this._habboHelp.reportedUserId;
-      let d = s.findChildByName("user_bg");
-      s.name = `${a.userId}`;
+      let o = value.userId === this._habboHelp.reportedUserId;
+      let childByName = s.findChildByName("user_bg");
+      s.name = `${value.userId}`;
       s.procedure = this.onUserSelectEvent;
-      s.findChildByName("user_name").caption = a.userName;
-      if (d) {
-        d.blend = o ? 1 : 0;
+      s.findChildByName("user_name").caption = value.userName;
+      if (childByName) {
+        childByName.blend = o ? 1 : 0;
       }
-      s.findChildByName("room_name").id = a.roomId;
+      s.findChildByName("room_name").id = value.roomId;
       s.findChildByName("room_name").caption =
-        a.roomName !== ""
+        value.roomName !== ""
           ? (this._habboHelp.localization?.getLocalizationWithParams(
               "help.emergency.main.step.two.room.name",
               "",
               "room_name",
-              a.roomName,
+              value.roomName,
             ) ?? "")
           : "";
       if (o) {
-        this._habboHelp.reportedRoomId = a.roomId;
+        this._habboHelp.reportedRoomId = value.roomId;
       }
-      (s.findChildByName("user_avatar")?.widget).figure = a.figure;
+      (s.findChildByName("user_avatar")?.widget).figure = value.figure;
       this._userList.addListItemAt(s, e);
       if (o) {
         e = 1;
@@ -591,11 +591,11 @@ var TopicsFlowHelpController = class TopicsFlowHelpController {
   }
   refreshUserList() {
     if (!(this._userList == null || this._habboHelp == null))
-      for (let e = 0; e < this._userList.numListItems; e++) {
-        let t = this._userList.getListItemAt(e);
-        let r = t?.findChildByName("user_bg");
-        if (r != null && t != null) {
-          r.blend = Number(t.name) === this._habboHelp.reportedUserId ? 1 : 0;
+      for (let i = 0; i < this._userList.numListItems; i++) {
+        let t = this._userList.getListItemAt(i);
+        let childByName = t?.findChildByName("user_bg");
+        if (childByName != null && t != null) {
+          childByName.blend = Number(t.name) === this._habboHelp.reportedUserId ? 1 : 0;
         }
       }
   }
@@ -614,21 +614,21 @@ var TopicsFlowHelpController = class TopicsFlowHelpController {
   populateRoomReportButton() {
     if (this._reasonList == null || this._reportReasonItemTemplate == null || this._habboHelp == null) return;
     this._reasonList.destroyListItems();
-    let e = this._reasonList.height;
+    let height = this._reasonList.height;
     this._reasonList.height = 0;
-    this._reasonList.height = e;
+    this._reasonList.height = height;
     let t = 34;
     let r = "inappropiate_room_group_event";
     let a = this._reportReasonItemTemplate.clone();
-    let s = a.findChildByName("name");
+    let childByName = a.findChildByName("name");
     this._habboHelp.localization?.registerParameter(`help.cfh.topic.${t}`, "name", this._reportedUserName);
-    if (s != null) {
-      s.caption = `\${help.cfh.topic.${t}}`;
-      if (s.height < s.textHeight) {
-        s.height = s.textHeight + 5;
+    if (childByName != null) {
+      childByName.caption = `\${help.cfh.topic.${t}}`;
+      if (childByName.height < childByName.textHeight) {
+        childByName.height = childByName.textHeight + 5;
       }
-      if (a.height < s.height + s.y * 2 + 5) {
-        a.height = s.height + s.y * 2 + 5;
+      if (a.height < childByName.height + childByName.y * 2 + 5) {
+        a.height = childByName.height + childByName.y * 2 + 5;
       }
     }
     a.name = r;
@@ -637,10 +637,10 @@ var TopicsFlowHelpController = class TopicsFlowHelpController {
     this._reportCategory = "room_report";
   }
   populateTopicsEvent = __name((e) => {
-    let t = e.target;
-    if (t != null) {
-      this.populateTopics(t.name);
-      this._reportCategory = t.name;
+    let target = e.target;
+    if (target != null) {
+      this.populateTopics(target.name);
+      this._reportCategory = target.name;
     }
   }, "populateTopicsEvent");
   populateTopics(e) {
@@ -653,20 +653,20 @@ var TopicsFlowHelpController = class TopicsFlowHelpController {
       }
     if (t == null || t.length === 0) return false;
     this._reasonList.destroyListItems();
-    let r = this._reasonList.height;
+    let height = this._reasonList.height;
     this._reasonList.height = 0;
-    this._reasonList.height = r;
+    this._reasonList.height = height;
     for (let a of t) {
       let s = this._reportReasonItemTemplate.clone();
-      let o = s.findChildByName("name");
+      let childByName = s.findChildByName("name");
       this._habboHelp.localization?.registerParameter(`help.cfh.topic.${a.id}`, "name", this._reportedUserName);
-      if (o != null) {
-        o.caption = `\${help.cfh.topic.${a.id}}`;
-        if (o.height < o.textHeight) {
-          o.height = o.textHeight + 5;
+      if (childByName != null) {
+        childByName.caption = `\${help.cfh.topic.${a.id}}`;
+        if (childByName.height < childByName.textHeight) {
+          childByName.height = childByName.textHeight + 5;
         }
-        if (s.height < o.height + o.y * 2 + 5) {
-          s.height = o.height + o.y * 2 + 5;
+        if (s.height < childByName.height + childByName.y * 2 + 5) {
+          s.height = childByName.height + childByName.y * 2 + 5;
         }
       }
       s.name = a.name;
@@ -688,21 +688,21 @@ var TopicsFlowHelpController = class TopicsFlowHelpController {
     for (let t of e) {
       if (t.userId === this._habboHelp.ownUserId) continue;
       let r = this._reportChatItemTemplate.clone();
-      let a = r.findChildByName("chat_text");
-      let s = r.findChildByName("chat_check");
-      if (a != null) {
-        a.caption = t.text;
-        if (a.height < a.textHeight) {
-          a.height = a.textHeight + 5;
+      let childByName = r.findChildByName("chat_text");
+      let childByName2 = r.findChildByName("chat_check");
+      if (childByName != null) {
+        childByName.caption = t.text;
+        if (childByName.height < childByName.textHeight) {
+          childByName.height = childByName.textHeight + 5;
         }
-        if (r.height < a.height + a.y * 2) {
-          r.height = a.height + a.y * 2;
+        if (r.height < childByName.height + childByName.y * 2) {
+          r.height = childByName.height + childByName.y * 2;
         }
       }
       r.id = t.index;
       r.procedure = this.onChatEntryEvent;
-      if (s) {
-        s.isSelected = t.selected;
+      if (childByName2) {
+        childByName2.isSelected = t.selected;
       }
       this._chatList.addListItem(r);
     }
@@ -713,12 +713,12 @@ var TopicsFlowHelpController = class TopicsFlowHelpController {
       this._habboHelp.instantMessageRegistry.holdPurges = true;
       for (let e of this._habboHelp.instantMessageRegistry.getItemsByUser(this._habboHelp.reportedUserId) ?? []) {
         let t = this._reportChatItemTemplate.clone();
-        let r = t.findChildByName("chat_check");
+        let childByName = t.findChildByName("chat_check");
         t.findChildByName("chat_text").caption = e.text;
         t.id = e.index;
         t.procedure = this.onInstantMessageEntryEvent;
-        if (r) {
-          r.isSelected = e.selected;
+        if (childByName) {
+          childByName.isSelected = e.selected;
         }
         this._chatList.addListItem(t);
       }
@@ -734,26 +734,26 @@ var TopicsFlowHelpController = class TopicsFlowHelpController {
     if (e.type !== WindowMouseEvent.CLICK || this._habboHelp == null) return;
     let r = t.id;
     let a = null;
-    let s = t.parent;
-    if (s != null) {
-      if (t === s.findChildByName("chat_text")) {
-        r = s.id;
-        a = s.findChildByName("chat_check");
+    let parent = t.parent;
+    if (parent != null) {
+      if (t === parent.findChildByName("chat_text")) {
+        r = parent.id;
+        a = parent.findChildByName("chat_check");
       } else {
-        if (t === s.findChildByName("chat_check")) {
-          r = s.id;
+        if (t === parent.findChildByName("chat_check")) {
+          r = parent.id;
           a = t;
         }
       }
     }
-    let o = this._habboHelp.chatRegistry.getItem(r);
-    if (o != null) {
-      if (!o.selected && o.roomId !== this._habboHelp.reportedRoomId) {
-        this._habboHelp.reportedRoomId = o.roomId;
+    let item = this._habboHelp.chatRegistry.getItem(r);
+    if (item != null) {
+      if (!item.selected && item.roomId !== this._habboHelp.reportedRoomId) {
+        this._habboHelp.reportedRoomId = item.roomId;
       }
-      o.selected = !o.selected;
+      item.selected = !item.selected;
       if (a) {
-        a.isSelected = o.selected;
+        a.isSelected = item.selected;
       }
     }
   }, "onChatEntryEvent");
@@ -772,11 +772,11 @@ var TopicsFlowHelpController = class TopicsFlowHelpController {
         }
       }
     }
-    let s = this._habboHelp.instantMessageRegistry.getItem(this._habboHelp.reportedUserId, r);
-    if (s != null) {
-      s.selected = !s.selected;
+    let item = this._habboHelp.instantMessageRegistry.getItem(this._habboHelp.reportedUserId, r);
+    if (item != null) {
+      item.selected = !item.selected;
       if (a) {
-        a.isSelected = s.selected;
+        a.isSelected = item.selected;
       }
     }
   }, "onInstantMessageEntryEvent");
@@ -797,8 +797,8 @@ var TopicsFlowHelpController = class TopicsFlowHelpController {
     if (this._helpModalDialog == null) {
       this.openWindow();
     }
-    let t = e?.target;
-    this._selectedTopic = t != null ? this.getTopic(t.name) : null;
+    let target = e?.target;
+    this._selectedTopic = target != null ? this.getTopic(target.name) : null;
     this.showContainer(TopicsFlowHelpController.MESSAGE_CONTAINER);
   }, "onReportTopic");
   isNotNeededToSelectUser() {
@@ -848,10 +848,10 @@ var TopicsFlowHelpController = class TopicsFlowHelpController {
           break;
         default:
           if (this._habboHelp.reportedUserId > 0) {
-            let e = this._habboHelp.userRegistry.getEntry(this._habboHelp.reportedUserId);
-            if (e != null) {
-              this._reportedUserName = e.userName;
-              (this._view.findChildByName("reported_user_avatar")?.widget).figure = e.figure;
+            let entry = this._habboHelp.userRegistry.getEntry(this._habboHelp.reportedUserId);
+            if (entry != null) {
+              this._reportedUserName = entry.userName;
+              (this._view.findChildByName("reported_user_avatar")?.widget).figure = entry.figure;
             } else {
               if (this._view.findChildByName("reported_user_avatar")) {
                 this._view.findChildByName("reported_user_avatar").visible = false;

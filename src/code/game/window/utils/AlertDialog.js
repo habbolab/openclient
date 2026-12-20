@@ -13,26 +13,26 @@ var AlertDialog = class AlertDialog {
   _callback = null;
   _window;
   _modalDialog = null;
-  constructor(e, t, r, a, s, o, d) {
+  constructor(windowManagerComponent, t, title, summary, s, callback, d) {
     if (d) {
-      this._modalDialog = e.buildModalDialogFromXML(t);
+      this._modalDialog = windowManagerComponent.buildModalDialogFromXML(t);
       this._window = this._modalDialog?.rootWindow;
     } else {
-      this._window = e.buildFromXML(t, 2);
+      this._window = windowManagerComponent.buildFromXML(t, 2);
     }
     if (s === HabboAlertDialogFlag.NULL) {
       s = HabboAlertDialogFlag.BUTTON_OK | HabboAlertDialogFlag.TEXT_TITLE | HabboAlertDialogFlag.TEXT_SUMMARY;
     }
-    let c = this._window?.findChildByName(AlertDialog.LIST_BUTTONS);
-    if (c != null) {
+    let childByName = this._window?.findChildByName(AlertDialog.LIST_BUTTONS);
+    if (childByName != null) {
       if ((s & HabboAlertDialogFlag.BUTTON_OK) === 0) {
-        c.getListItemByName(AlertDialog.BUTTON_OK)?.dispose();
+        childByName.getListItemByName(AlertDialog.BUTTON_OK)?.dispose();
       }
       if ((s & HabboAlertDialogFlag.BUTTON_CANCEL) === 0) {
-        c.getListItemByName(AlertDialog.BUTTON_CANCEL)?.dispose();
+        childByName.getListItemByName(AlertDialog.BUTTON_CANCEL)?.dispose();
       }
       if ((s & HabboAlertDialogFlag.BUTTON_CUSTOM) === 0) {
-        c.getListItemByName(AlertDialog.BUTTON_CUSTOM)?.dispose();
+        childByName.getListItemByName(AlertDialog.BUTTON_CUSTOM)?.dispose();
       }
     }
     if (this._window != null) {
@@ -42,18 +42,18 @@ var AlertDialog = class AlertDialog {
       };
       this._window.center();
     }
-    this.title = r;
-    this.summary = a;
-    this.callback = o;
+    this.title = title;
+    this.summary = summary;
+    this.callback = callback;
   }
   get disposed() {
     return this._disposed;
   }
   bringToFront() {
-    let e = this._window;
-    if (e == null) return;
-    let t = e.parent;
-    t?.setChildIndex(e, t.numChildren - 1);
+    let window = this._window;
+    if (window == null) return;
+    let parent = window.parent;
+    parent?.setChildIndex(window, parent.numChildren - 1);
   }
   dispose() {
     if (!this._disposed) {
@@ -70,10 +70,10 @@ var AlertDialog = class AlertDialog {
       this._disposed = true;
     }
   }
-  dialogEventProc(e, t) {
-    if (e.type !== WindowMouseEvent.CLICK) return;
+  dialogEventProc(windowEvent, windowModel) {
+    if (windowEvent.type !== WindowMouseEvent.CLICK) return;
     let r = null;
-    switch (t.name) {
+    switch (windowModel.name) {
       case AlertDialog.BUTTON_OK:
         if (this._callback != null) {
           r = WindowEvent.allocate(WindowEvent.WINDOW_EVENT_OK, null, null);
@@ -111,7 +111,7 @@ var AlertDialog = class AlertDialog {
       }
     return t != null ? new AlertDialogCaption(t.caption, t.toolTipCaption, t.visible) : null;
   }
-  setButtonCaption(e, t) {
+  setButtonCaption(e, mouseCursorControl) {
     let r = null;
     if (!this._disposed && this._window != null)
       switch (e) {
@@ -126,13 +126,13 @@ var AlertDialog = class AlertDialog {
           break;
       }
     if (r != null) {
-      r.caption = t.text;
-      r.toolTipCaption = t.toolTip;
-      r.visible = t.visible;
+      r.caption = mouseCursorControl.text;
+      r.toolTipCaption = mouseCursorControl.toolTip;
+      r.visible = mouseCursorControl.visible;
     }
   }
-  set title(e) {
-    this._title = e;
+  set title(title) {
+    this._title = title;
     if (this._window != null) {
       this._window.caption = this._title;
     }
@@ -140,12 +140,12 @@ var AlertDialog = class AlertDialog {
   get title() {
     return this._title;
   }
-  set summary(e) {
-    this._summary = e;
+  set summary(summary) {
+    this._summary = summary;
     if (this._window != null) {
-      let t = this._window.findChildByTag("DESCRIPTION");
-      if (t != null) {
-        t.text = this._summary;
+      let childByTag = this._window.findChildByTag("DESCRIPTION");
+      if (childByTag != null) {
+        childByTag.text = this._summary;
       }
     }
   }
@@ -160,8 +160,8 @@ var AlertDialog = class AlertDialog {
   get titleBarColor() {
     return this._window?.color ?? 0;
   }
-  set callback(e) {
-    this._callback = e;
+  set callback(callback) {
+    this._callback = callback;
   }
   get callback() {
     return this._callback;

@@ -30,9 +30,9 @@ var Queue = class extends Motion {
   tick(e) {
     if ((super.tick(e), !!this._currentMotion && (this._currentMotion.tick(e), this._currentMotion.complete))) {
       this._currentMotion.stop();
-      let t = this._queue.indexOf(this._currentMotion);
-      t < this._queue.length - 1
-        ? ((this._currentMotion = this._queue[t + 1] ?? null),
+      let index = this._queue.indexOf(this._currentMotion);
+      index < this._queue.length - 1
+        ? ((this._currentMotion = this._queue[index + 1] ?? null),
           (this._target = this._currentMotion?.target ?? null),
           this._currentMotion?.start())
         : (this._complete = !0);

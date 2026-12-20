@@ -36,15 +36,17 @@ var RoomObjectManager = class {
     return r == null ? false : (this.getObjectsForType(r.getType(), false)?.remove(t), r.dispose(), true);
   }
   reset() {
-    for (let e = 0; e < this._objects.length; e++) this._objects.getWithIndex(e)?.dispose();
+    for (let i = 0; i < this._objects.length; i++) this._objects.getWithIndex(i)?.dispose();
     this._objects.reset();
-    for (let e = 0; e < this._objectsPerType.length; e++) this._objectsPerType.getWithIndex(e)?.dispose();
+    for (let i = 0; i < this._objectsPerType.length; i++) this._objectsPerType.getWithIndex(i)?.dispose();
     this._objectsPerType.reset();
   }
-  addObject(e, t, r) {
+  addObject(e, t, roomObjectController) {
     return this._objects.getValue(e) != null
-      ? (r.dispose(), null)
-      : (this._objects.add(e, r), this.getObjectsForType(t)?.add(e, r), r);
+      ? (roomObjectController.dispose(), null)
+      : (this._objects.add(e, roomObjectController),
+        this.getObjectsForType(t)?.add(e, roomObjectController),
+        roomObjectController);
   }
   getObjectsForType(e, t = true) {
     let r = this._objectsPerType.getValue(e) ?? null;

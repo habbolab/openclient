@@ -1,7 +1,7 @@
 var FloorPlanPreviewer = class FloorPlanPreviewer {
-  constructor(e) {
-    this._bcFloorPlanEditor = e;
-    this._floorPlan = e.floorPlanCache;
+  constructor(bcFloorPlanEditor) {
+    this._bcFloorPlanEditor = bcFloorPlanEditor;
+    this._floorPlan = bcFloorPlanEditor.floorPlanCache;
     this._tileImages.push(this._bcFloorPlanEditor.getBitmapAsset("tile_preview_0_png"));
     this._tileImages.push(this._bcFloorPlanEditor.getBitmapAsset("tile_preview_1_png"));
     this._tileImages.push(this._bcFloorPlanEditor.getBitmapAsset("tile_preview_2_png"));
@@ -31,24 +31,24 @@ var FloorPlanPreviewer = class FloorPlanPreviewer {
     let r = Number.MAX_SAFE_INTEGER;
     let a = Number.MIN_SAFE_INTEGER;
     let s = Number.MIN_SAFE_INTEGER;
-    for (let l = 0; l < this._floorPlan.floorHeight; l += 1)
-      for (let b = 0; b < this._floorPlan.floorWidth; b += 1) {
-        let _ = this._floorPlan.getHeightAt(b, l);
+    for (let i = 0; i < this._floorPlan.floorHeight; i += 1)
+      for (let j = 0; j < this._floorPlan.floorWidth; j += 1) {
+        let _ = this._floorPlan.getHeightAt(j, i);
         if (_ < 0) continue;
-        let u = FloorPlanPreviewer.getCanvasPoint(b, l, _);
-        t = Math.min(t, u.x);
-        r = Math.min(r, u.y);
-        a = Math.max(a, u.x);
-        s = Math.max(s, u.y);
+        let canvasPoint = FloorPlanPreviewer.getCanvasPoint(j, i, _);
+        t = Math.min(t, canvasPoint.x);
+        r = Math.min(r, canvasPoint.y);
+        a = Math.max(a, canvasPoint.x);
+        s = Math.max(s, canvasPoint.y);
         let p = _ + 1;
-        let m = this._floorPlan.getHeightAt(b - 1, l - 1);
-        let v = this._floorPlan.getHeightAt(b, l - 1);
-        let w = this._floorPlan.getHeightAt(b + 1, l - 1);
-        let I = this._floorPlan.getHeightAt(b - 1, l);
-        let C = this._floorPlan.getHeightAt(b + 1, l);
-        let W = this._floorPlan.getHeightAt(b - 1, l + 1);
-        let T = this._floorPlan.getHeightAt(b, l + 1);
-        let k = this._floorPlan.getHeightAt(b + 1, l + 1);
+        let m = this._floorPlan.getHeightAt(j - 1, i - 1);
+        let v = this._floorPlan.getHeightAt(j, i - 1);
+        let w = this._floorPlan.getHeightAt(j + 1, i - 1);
+        let I = this._floorPlan.getHeightAt(j - 1, i);
+        let C = this._floorPlan.getHeightAt(j + 1, i);
+        let W = this._floorPlan.getHeightAt(j - 1, i + 1);
+        let T = this._floorPlan.getHeightAt(j, i + 1);
+        let k = this._floorPlan.getHeightAt(j + 1, i + 1);
         let S =
           (m === p || v === p || I === p ? 1 : 0) |
           (w === p || v === p || C === p ? 2 : 0) |
@@ -57,22 +57,22 @@ var FloorPlanPreviewer = class FloorPlanPreviewer {
         if (S === 15) {
           S = 0;
         }
-        if (this._floorPlan.isEntryPoint(b, l)) {
+        if (this._floorPlan.isEntryPoint(j, i)) {
           S = this._tileImages.length - 1;
         }
-        e.push({ point: u, type: S });
+        e.push({ point: canvasPoint, type: S });
       }
     let o = Math.min(a - t + 18, TrackedBitmapData.DEFAULT_SIZE);
     let d = Math.min(s - r + 18, TrackedBitmapData.DEFAULT_SIZE);
-    let c = new BitmapData(o, d, false, 4294967295);
-    let f = new FlashPoint(-t, -r);
+    let bitmapData = new BitmapData(o, d, false, 4294967295);
+    let flashPoint = new FlashPoint(-t, -r);
     for (let l of e) {
       let b = this._tileImages[l.type];
       if (b != null) {
-        c.copyPixels(b, b.rect, l.point.add(f));
+        bitmapData.copyPixels(b, b.rect, l.point.add(flashPoint));
       }
     }
-    this._bcFloorPlanEditor.updatePreviewBitmap(c);
+    this._bcFloorPlanEditor.updatePreviewBitmap(bitmapData);
   }
   static getCanvasPoint(e, t, r) {
     return new FlashPoint(8 * (e - t), 4 * (e + t) - 8 * r);

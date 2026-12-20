@@ -1,10 +1,10 @@
 var RoomToolsHistory = class RoomToolsHistory {
-  constructor(e, t, r) {
-    this._windowManager = e;
-    this._assets = t;
-    this._handler = r;
-    let a = this._assets?.getAssetByName("room_tools_history_xml")?.content;
-    this._window = a != null ? this._windowManager?.buildFromXML(a) : null;
+  constructor(windowManager, assets, handler) {
+    this._windowManager = windowManager;
+    this._assets = assets;
+    this._handler = handler;
+    let content = this._assets?.getAssetByName("room_tools_history_xml")?.content;
+    this._window = content != null ? this._windowManager?.buildFromXML(content) : null;
   }
   static {
     __name(this, "RoomToolsHistory");
@@ -17,8 +17,8 @@ var RoomToolsHistory = class RoomToolsHistory {
     this.clearItems();
     let t = null;
     for (let r of e) {
-      let a = this._assets?.getAssetByName("room_tools_history_item_xml")?.content;
-      let s = a != null ? this._windowManager?.buildFromXML(a) : null;
+      let content = this._assets?.getAssetByName("room_tools_history_item_xml")?.content;
+      let s = content != null ? this._windowManager?.buildFromXML(content) : null;
       if (!(s == null || this._window == null)) {
         this._window.addChild(s);
         s.findChildByName("room_name").caption = r.roomName;

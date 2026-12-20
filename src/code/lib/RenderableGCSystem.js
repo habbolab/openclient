@@ -9,8 +9,8 @@ var initRenderableGCSystem = __esm(() => {
     static {
       __name(this, "_RenderableGCSystem");
     }
-    constructor(e) {
-      this._renderer = e;
+    constructor(renderer) {
+      this._renderer = renderer;
     }
     init(e) {
       e = { ...RenderableGCSystem.defaultOptions, ...e };

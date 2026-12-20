@@ -20,10 +20,10 @@ var BotCommandConfigurationParser = class {
     this._data = "";
     return true;
   }
-  parse(e) {
-    this._botId = e.readInteger();
-    this._commandId = e.readInteger();
-    this._data = e.readString();
+  parse(wrapper) {
+    this._botId = wrapper.readInteger();
+    this._commandId = wrapper.readInteger();
+    this._data = wrapper.readString();
     return true;
   }
 };

@@ -1,8 +1,8 @@
 var AssetLoaderStruct = class extends EventDispatcherWrapper {
-  constructor(t, r) {
+  constructor(assetName, assetLoader) {
     super();
-    this.assetName = t;
-    this._assetLoader = r;
+    this.assetName = assetName;
+    this._assetLoader = assetLoader;
   }
   static {
     __name(this, "AssetLoaderStruct");

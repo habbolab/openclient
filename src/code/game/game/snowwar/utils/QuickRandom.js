@@ -20,7 +20,7 @@ var QuickRandom = class {
   }
   static bitPrint(e) {
     let t = "";
-    for (let r = 31; r >= 0; r--) t += (e & (1 << r)) > 0 ? "1" : "0";
+    for (let i = 31; i >= 0; i--) t += (e & (1 << i)) > 0 ? "1" : "0";
     return t;
   }
 };

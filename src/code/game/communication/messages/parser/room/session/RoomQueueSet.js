@@ -5,9 +5,9 @@ var RoomQueueSet = class {
   _name;
   _target;
   _queues;
-  constructor(e, t) {
-    this._name = e;
-    this._target = t;
+  constructor(name, target) {
+    this._name = name;
+    this._target = target;
     this._queues = new HabboMap();
   }
   get name() {

@@ -7,9 +7,9 @@ var DeBouncer = class {
   _disposed = false;
   _timer;
   _callback;
-  constructor(e, t, r) {
-    this._tolerateImmediateTimeout = t;
-    this._callback = r;
+  constructor(e, tolerateImmediateTimeout, callback) {
+    this._tolerateImmediateTimeout = tolerateImmediateTimeout;
+    this._callback = callback;
     this._timer = new Timer(e, 1);
     this._timer.addEventListener(TimerEvent.TIMER_COMPLETE, this.onDebounceTimerCompleteBound);
   }

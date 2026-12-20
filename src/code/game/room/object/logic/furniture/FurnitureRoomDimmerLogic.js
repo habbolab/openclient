@@ -32,19 +32,19 @@ var FurnitureRoomDimmerLogic = class extends FurnitureLogic {
     }
     super.dispose();
   }
-  processUpdateMessage(e) {
-    let t = e instanceof RoomObjectDataUpdateMessage ? e : null;
+  processUpdateMessage(roomObjectUpdateMessage) {
+    let t = roomObjectUpdateMessage instanceof RoomObjectDataUpdateMessage ? roomObjectUpdateMessage : null;
     if (t != null) {
       if (t.data != null && this.object != null) {
-        let r = t.data.getLegacyString();
+        let legacyString = t.data.getLegacyString();
         if (this.object.getModelController().getNumber(RoomObjectVariableEnum.FURNITURE_REAL_ROOM_OBJECT) === 1) {
-          this.dispatchColorUpdateEvent(r);
+          this.dispatchColorUpdateEvent(legacyString);
         }
-        super.processUpdateMessage(new RoomObjectDataUpdateMessage(this.readState(r), t.data));
+        super.processUpdateMessage(new RoomObjectDataUpdateMessage(this.readState(legacyString), t.data));
       }
       return;
     }
-    super.processUpdateMessage(e);
+    super.processUpdateMessage(roomObjectUpdateMessage);
   }
   update(e) {
     super.update(e);
@@ -52,10 +52,10 @@ var FurnitureRoomDimmerLogic = class extends FurnitureLogic {
       this.object != null &&
       this.object.getModelController().getNumber(RoomObjectVariableEnum.FURNITURE_REAL_ROOM_OBJECT) === 1
     ) {
-      let t = this.object.getModelController().getString(RoomObjectVariableEnum.FURNITURE_DATA);
-      if (t != null && t.length > 0) {
+      let string = this.object.getModelController().getString(RoomObjectVariableEnum.FURNITURE_DATA);
+      if (string != null && string.length > 0) {
         this.object.getModelController().setString(RoomObjectVariableEnum.FURNITURE_DATA, "");
-        this.dispatchColorUpdateEvent(t);
+        this.dispatchColorUpdateEvent(string);
       }
     }
   }

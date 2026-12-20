@@ -2,25 +2,25 @@ var PresentHandler = class extends BaseHandler {
   static {
     __name(this, "PresentHandler");
   }
-  constructor(e, t) {
-    super(e, t);
-    e.addMessageEvent(new PresentOpenedMessageEvent((r) => this.onPresentOpened(r)));
+  constructor(connection, roomHandlerListener) {
+    super(connection, roomHandlerListener);
+    connection.addMessageEvent(new PresentOpenedMessageEvent((event) => this.onPresentOpened(event)));
   }
-  onPresentOpened(e) {
-    let t = e.getParser();
-    let r = t == null ? null : this.listener?.getSession(this._sessionRoomId);
-    if (!(t == null || r == null)) {
+  onPresentOpened(messageEvent) {
+    let parser = messageEvent.getParser();
+    let r = parser == null ? null : this.listener?.getSession(this._sessionRoomId);
+    if (!(parser == null || r == null)) {
       this.dispatch(
         new RoomSessionPresentEvent(
           RoomSessionPresentEvent.ROOM_SESSION_PRESENT_OPENED,
           r,
-          t.classId,
-          t.itemType,
-          t.productCode,
-          t.placedItemId,
-          t.placedItemType,
-          t.placedInRoom,
-          t.petFigureString,
+          parser.classId,
+          parser.itemType,
+          parser.productCode,
+          parser.placedItemId,
+          parser.placedItemType,
+          parser.placedInRoom,
+          parser.petFigureString,
         ),
       );
     }

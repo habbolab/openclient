@@ -2,8 +2,8 @@ var TorsoModel = class extends CategoryBaseModel {
   static {
     __name(this, "TorsoModel");
   }
-  constructor(e) {
-    super(e);
+  constructor(avatarEditor) {
+    super(avatarEditor);
   }
   init() {
     super.init();

@@ -16,10 +16,10 @@ var initGpu3dMipmapGenerator = __esm(() => {
     static {
       __name(this, "Gpu3dMipmapGenerator");
     }
-    constructor(e) {
+    constructor(device) {
       this._pipelines = {};
-      this._device = e;
-      this._sampler = e.createSampler({ magFilter: "linear", minFilter: "linear" });
+      this._device = device;
+      this._sampler = device.createSampler({ magFilter: "linear", minFilter: "linear" });
     }
     _getMipmapPipeline(e) {
       var t;
@@ -59,35 +59,35 @@ var initGpu3dMipmapGenerator = __esm(() => {
       if (e.mipLevelCount < 2) return;
       assertMipmap3dTexture(e.format, (e.usage & GPUTextureUsage.STORAGE_BINDING) !== 0);
       let t = this._getMipmapPipeline(e.format);
-      let r = t.getBindGroupLayout(0);
-      let a = this._device.createCommandEncoder({ label: "Gpu3dMipmapGenerator" });
-      let s = a.beginComputePass();
+      let bindGroupLayout = t.getBindGroupLayout(0);
+      let commandEncoder = this._device.createCommandEncoder({ label: "Gpu3dMipmapGenerator" });
+      let s = commandEncoder.beginComputePass();
       s.setPipeline(t);
       let o = e.width;
       let d = e.height;
       let c = e.depthOrArrayLayers;
       let f = e.createView({ dimension: "3d", baseMipLevel: 0, mipLevelCount: 1 });
-      for (let l = 1; l < e.mipLevelCount; l++) {
+      for (let i = 1; i < e.mipLevelCount; i++) {
         o = Math.max(1, o >> 1);
         d = Math.max(1, d >> 1);
         c = Math.max(1, c >> 1);
-        let b = e.createView({ dimension: "3d", baseMipLevel: l, mipLevelCount: 1 });
+        let view = e.createView({ dimension: "3d", baseMipLevel: i, mipLevelCount: 1 });
         s.setBindGroup(
           0,
           this._device.createBindGroup({
-            layout: r,
+            layout: bindGroupLayout,
             entries: [
               { binding: 0, resource: this._sampler },
               { binding: 1, resource: f },
-              { binding: 2, resource: b },
+              { binding: 2, resource: view },
             ],
           }),
         );
         s.dispatchWorkgroups(Math.ceil(o / 4), Math.ceil(d / 4), Math.ceil(c / 4));
-        f = b;
+        f = view;
       }
       s.end();
-      this._device.queue.submit([a.finish()]);
+      this._device.queue.submit([commandEncoder.finish()]);
     }
   };
 });

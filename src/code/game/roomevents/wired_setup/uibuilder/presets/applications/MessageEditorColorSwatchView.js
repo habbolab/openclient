@@ -1,17 +1,17 @@
 var MessageEditorColorSwatchView = class {
-  constructor(e, t, r, a, s, o, d) {
-    this._window = e;
-    this._tagName = t;
-    this._rgb = r;
-    this._onColorSelected = o;
-    this._onHoverChanged = d;
+  constructor(window, tagName, rgb, a, s, onColorSelected, onHoverChanged) {
+    this._window = window;
+    this._tagName = tagName;
+    this._rgb = rgb;
+    this._onColorSelected = onColorSelected;
+    this._onHoverChanged = onHoverChanged;
     this._rgb >>>= 0;
     a >>>= 0;
     this.swatchColor.color = (4278190080 | a) >>> 0;
-    e.toolTipCaption = s;
-    e.addEventListener(WindowMouseEvent.CLICK, this.onWindowClick);
-    e.addEventListener(WindowMouseEvent.OVER, this.onOver);
-    e.addEventListener(WindowMouseEvent.OUT, this.onOut);
+    window.toolTipCaption = s;
+    window.addEventListener(WindowMouseEvent.CLICK, this.onWindowClick);
+    window.addEventListener(WindowMouseEvent.OVER, this.onOver);
+    window.addEventListener(WindowMouseEvent.OUT, this.onOut);
   }
   static {
     __name(this, "MessageEditorColorSwatchView");

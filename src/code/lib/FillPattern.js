@@ -19,17 +19,17 @@ var initFillPattern = __esm(() => {
     static {
       __name(this, "FillPattern");
     }
-    constructor(e, t) {
+    constructor(e, repetition) {
       this.uid = uid("fillPattern");
       this._tick = 0;
       this.transform = new Matrix();
-      let r = isFillPatternOptions(e) ? e : { texture: e, repetition: t };
+      let r = isFillPatternOptions(e) ? e : { texture: e, repetition };
       this.texture = r.texture;
       this.textureSpace = r.textureSpace ?? "global";
-      let a = r.repetition;
-      if (a) {
-        this.texture.source.style.addressModeU = repetitionMap[a].addressModeU;
-        this.texture.source.style.addressModeV = repetitionMap[a].addressModeV;
+      let repetition2 = r.repetition;
+      if (repetition2) {
+        this.texture.source.style.addressModeU = repetitionMap[repetition2].addressModeU;
+        this.texture.source.style.addressModeV = repetitionMap[repetition2].addressModeV;
       }
     }
     setTransform(e) {
@@ -45,9 +45,9 @@ var initFillPattern = __esm(() => {
     get texture() {
       return this._texture;
     }
-    set texture(e) {
-      if (this._texture !== e) {
-        this._texture = e;
+    set texture(texture) {
+      if (this._texture !== texture) {
+        this._texture = texture;
         this._tick++;
       }
     }

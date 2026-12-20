@@ -5,12 +5,12 @@ var Game2TeamScoreData = class {
   _score;
   _teamReference;
   _players;
-  constructor(e) {
-    this._teamReference = e.readInteger();
-    this._score = e.readInteger();
+  constructor(wrapper) {
+    this._teamReference = wrapper.readInteger();
+    this._score = wrapper.readInteger();
     this._players = [];
-    let t = e.readInteger();
-    for (let r = 0; r < t; r++) this._players.push(new Game2TeamPlayerData(this._teamReference, e));
+    let count = wrapper.readInteger();
+    for (let i = 0; i < count; i++) this._players.push(new Game2TeamPlayerData(this._teamReference, wrapper));
   }
   get score() {
     return this._score;

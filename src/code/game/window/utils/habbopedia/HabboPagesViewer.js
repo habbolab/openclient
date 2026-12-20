@@ -1,6 +1,6 @@
 var HabboPagesViewer = class {
-  constructor(e) {
-    this._windowManager = e;
+  constructor(windowManager) {
+    this._windowManager = windowManager;
     this._styleSheet = this.createStyleSheet();
     this._windowManager?.context.addLinkEventTracker(this);
   }
@@ -37,44 +37,44 @@ var HabboPagesViewer = class {
     if (this._windowManager == null) return;
     let r = `${this._windowManager.getProperty("habbopages.url")}${e}`;
     if (this._windowManager.assets.hasAsset(r)) {
-      let s = this._windowManager.assets.getAssetByName(r);
-      if (s != null) {
-        this._windowManager.assets.removeAsset(s);
+      let assetByName = this._windowManager.assets.getAssetByName(r);
+      if (assetByName != null) {
+        this._windowManager.assets.removeAsset(assetByName);
       }
     }
-    let a = this._windowManager.assets.loadAssetFromFile(r, new URLRequest(r), "text/plain");
-    a.addEventListener(AssetLoaderEvent.ASSET_LOADER_EVENT_COMPLETE, (...s) => {
+    let assetFromFile = this._windowManager.assets.loadAssetFromFile(r, new URLRequest(r), "text/plain");
+    assetFromFile.addEventListener(AssetLoaderEvent.ASSET_LOADER_EVENT_COMPLETE, (...s) => {
       this.onDownloadComplete(s[0] ?? null);
     });
-    a.addEventListener(AssetLoaderEvent.ASSET_LOADER_EVENT_ERROR, (...s) => {
+    assetFromFile.addEventListener(AssetLoaderEvent.ASSET_LOADER_EVENT_ERROR, (...s) => {
       this.onDownloadError(s[0] ?? null);
     });
   }
   createStyleSheet() {
-    let e = new FlashStyleSheet();
-    let t = this._windowManager?.assets.getAssetByName("habbopedia_css");
-    let r = typeof t?.content == "string" ? t.content : "";
+    let flashStyleSheet = new FlashStyleSheet();
+    let assetByName = this._windowManager?.assets.getAssetByName("habbopedia_css");
+    let r = typeof assetByName?.content == "string" ? assetByName.content : "";
     if (r.length > 0) {
-      e.parseCSS(r);
+      flashStyleSheet.parseCSS(r);
     }
-    return e;
+    return flashStyleSheet;
   }
   set visible(e) {
     if ((this._window == null || this._window.disposed) && e) {
-      let r = this._windowManager?.assets.getAssetByName("habbopedia_xml")?.content;
+      let content = this._windowManager?.assets.getAssetByName("habbopedia_xml")?.content;
       if (
-        r == null ||
+        content == null ||
         this._windowManager == null ||
-        ((this._window = this._windowManager.buildFromXML(r)), this._window == null)
+        ((this._window = this._windowManager.buildFromXML(content)), this._window == null)
       )
         return;
       this._window.procedure = (...s) => {
         let [o, d] = s;
         this.windowProcedure(o, d);
       };
-      let a = this._window.findChildByName("content");
-      a.styleSheet = this._styleSheet;
-      a?.addEventListener(WindowEvent.WINDOW_EVENT_CHANGE, (...s) => {
+      let childByName = this._window.findChildByName("content");
+      childByName.styleSheet = this._styleSheet;
+      childByName?.addEventListener(WindowEvent.WINDOW_EVENT_CHANGE, (...s) => {
         this.onChanged(s[0]);
       });
     }
@@ -85,15 +85,15 @@ var HabboPagesViewer = class {
   parseAndSetHtml(e, t) {
     if (this._window == null) return;
     this._window.caption = t;
-    let r = this._window.findChildByName("content");
-    if (r != null) {
-      r.htmlText = e;
-      r.styleSheet = this._styleSheet;
+    let childByName = this._window.findChildByName("content");
+    if (childByName != null) {
+      childByName.htmlText = e;
+      childByName.styleSheet = this._styleSheet;
     }
   }
-  windowProcedure(e, t) {
-    if (e.type === WindowMouseEvent.CLICK)
-      switch (t.name) {
+  windowProcedure(windowEvent, windowModel) {
+    if (windowEvent.type === WindowMouseEvent.CLICK)
+      switch (windowModel.name) {
         case "header_button_close":
         case "close":
           this.visible = false;
@@ -101,9 +101,9 @@ var HabboPagesViewer = class {
       }
   }
   onChanged = __name((e) => {
-    let t = this._window?.findChildByName("scroller");
-    if (t != null) {
-      t.scrollV = 0;
+    let childByName = this._window?.findChildByName("scroller");
+    if (childByName != null) {
+      childByName.scrollV = 0;
     }
   }, "onChanged");
   onDownloadError = __name((e = null) => {
@@ -111,11 +111,11 @@ var HabboPagesViewer = class {
     HabboWebTools.logEventLog(`habbopages download error ${t?.status ?? 0}`);
   }, "onDownloadError");
   onDownloadComplete = __name((e = null) => {
-    let t = e?.target;
-    if (t == null) return;
-    let r = t.assetLoader.content;
-    if (r == null) return;
-    let a = r.split(/\n\r|\n|\r/gm);
+    let target = e?.target;
+    if (target == null) return;
+    let content = target.assetLoader.content;
+    if (content == null) return;
+    let a = content.split(/\n\r|\n|\r/gm);
     let s = a.shift() ?? "";
     let o = a.join("");
     this.visible = true;

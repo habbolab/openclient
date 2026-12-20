@@ -1,7 +1,7 @@
 var RoomWidgetSelectEffectMessage = class extends RoomWidgetMessage {
-  constructor(t, r = -1) {
+  constructor(t, effectType = -1) {
     super(t);
-    this.effectType = r;
+    this.effectType = effectType;
   }
   static {
     __name(this, "RoomWidgetSelectEffectMessage");

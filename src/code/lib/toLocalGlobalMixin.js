@@ -15,18 +15,18 @@ var initToLocalGlobalMixin = __esm(() => {
       return i;
     },
     toGlobal(i, e, t = false) {
-      let r = this.getGlobalTransform(matrixPool.get(), t);
-      e = r.apply(i, e);
-      matrixPool.return(r);
+      let globalTransform = this.getGlobalTransform(matrixPool.get(), t);
+      e = globalTransform.apply(i, e);
+      matrixPool.return(globalTransform);
       return e;
     },
     toLocal(i, e, t, r) {
       if (e) {
         i = e.toGlobal(i, t, r);
       }
-      let a = this.getGlobalTransform(matrixPool.get(), r);
-      t = a.applyInverse(i, t);
-      matrixPool.return(a);
+      let globalTransform = this.getGlobalTransform(matrixPool.get(), r);
+      t = globalTransform.applyInverse(i, t);
+      matrixPool.return(globalTransform);
       return t;
     },
   };

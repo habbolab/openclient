@@ -1,9 +1,10 @@
 var ChestItemGridOverlayWidget = class {
-  constructor(e, t) {
-    this._widgetWindow = e;
-    this._windowManager = t;
-    let r = this._windowManager?.assets.getAssetByName("chest_overlay_griditem_xml")?.content;
-    this._widgetRoot = r != null && this._windowManager != null ? this._windowManager.buildFromXML(r) : null;
+  constructor(widgetWindow, windowManager) {
+    this._widgetWindow = widgetWindow;
+    this._windowManager = windowManager;
+    let content = this._windowManager?.assets.getAssetByName("chest_overlay_griditem_xml")?.content;
+    this._widgetRoot =
+      content != null && this._windowManager != null ? this._windowManager.buildFromXML(content) : null;
     if (this._widgetWindow != null) {
       this._widgetWindow.rootWindow = this._widgetRoot ?? null;
     }
@@ -29,26 +30,26 @@ var ChestItemGridOverlayWidget = class {
   get iterator() {
     return EmptyIterator.INSTANCE;
   }
-  set contentsCount(e) {
-    this._contentsCount = e;
-    let t = this._widgetRoot?.findChildByName("chest_plaque_number_bitmap");
-    if (t != null && this._windowManager != null) {
-      t.bitmap = LimitedItemOverlayNumberBitmapGenerator.createBitmap(
+  set contentsCount(contentsCount) {
+    this._contentsCount = contentsCount;
+    let childByName = this._widgetRoot?.findChildByName("chest_plaque_number_bitmap");
+    if (childByName != null && this._windowManager != null) {
+      childByName.bitmap = LimitedItemOverlayNumberBitmapGenerator.createBitmap(
         this._windowManager.assets,
         this._contentsCount,
-        t.width,
-        t.height,
+        childByName.width,
+        childByName.height,
       );
     }
   }
   get contentsCount() {
     return this._contentsCount;
   }
-  set color(e) {
-    this._color = e;
-    let t = this._widgetRoot?.findChildByName("chest_plaque_bitmap");
-    if (t != null) {
-      t.assetUri = `chest_overlay_${e}_plaque`;
+  set color(color) {
+    this._color = color;
+    let childByName = this._widgetRoot?.findChildByName("chest_plaque_bitmap");
+    if (childByName != null) {
+      childByName.assetUri = `chest_overlay_${color}_plaque`;
     }
   }
   get color() {

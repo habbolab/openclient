@@ -1,20 +1,20 @@
 var FurnitureOffer = class FurnitureOffer {
-  constructor(e, t, r = -1, a = false, s = null) {
-    this._furniData = e;
-    this._catalog = t;
+  constructor(furniData, catalog, explicitOfferId = -1, explicitRentOffer = false, s = null) {
+    this._furniData = furniData;
+    this._catalog = catalog;
     if (this._furniData == null) throw new Error("FurnitureOffer requires furniture data.");
-    this._explicitOfferId = r;
-    this._explicitRentOffer = a;
+    this._explicitOfferId = explicitOfferId;
+    this._explicitRentOffer = explicitRentOffer;
     let o = s != null && s.length > 0 ? s : this._furniData.className;
-    this._productContainer = new FurniProductContainer(this, [], t, this._furniData);
+    this._productContainer = new FurniProductContainer(this, [], catalog, this._furniData);
     this._product = new Product(
       this._furniData.type,
       this._furniData.id,
       this._furniData.customParams,
       1,
-      t.getProductData(o),
+      catalog.getProductData(o),
       this._furniData,
-      t,
+      catalog,
     );
   }
   static {
@@ -38,8 +38,8 @@ var FurnitureOffer = class FurnitureOffer {
   get page() {
     return this._page;
   }
-  set page(e) {
-    this._page = e;
+  set page(page) {
+    this._page = page;
   }
   get offerId() {
     return this._explicitOfferId > -1
@@ -84,8 +84,8 @@ var FurnitureOffer = class FurnitureOffer {
   get previewCallbackId() {
     return this._previewCallbackId;
   }
-  set previewCallbackId(e) {
-    this._previewCallbackId = e;
+  set previewCallbackId(previewCallbackId) {
+    this._previewCallbackId = previewCallbackId;
   }
   get bundlePurchaseAllowed() {
     return false;
@@ -105,10 +105,12 @@ var FurnitureOffer = class FurnitureOffer {
     return "";
   }
   get localizationName() {
-    let e = this._furniData?._r3852e66cb6df46;
-    if (e != null) return e;
-    let t = this._product?.productData ?? null;
-    return t?.name != null && t.name.length > 0 ? t.name : (this._furniData?.localizedName ?? "");
+    let r3852e66cb6df46 = this._furniData?._r3852e66cb6df46;
+    if (r3852e66cb6df46 != null) return r3852e66cb6df46;
+    let productData = this._product?.productData ?? null;
+    return productData?.name != null && productData.name.length > 0
+      ? productData.name
+      : (this._furniData?.localizedName ?? "");
   }
   get localizationDescription() {
     return this._furniData?.description ?? "";

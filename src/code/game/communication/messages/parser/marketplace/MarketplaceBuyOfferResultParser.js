@@ -21,11 +21,11 @@ var MarketplaceBuyOfferResultParser = class {
   flush() {
     return true;
   }
-  parse(e) {
-    this._result = e.readInteger();
-    this._buyResultOfferId = e.readInteger();
-    this._buyResultNewPrice = e.readInteger();
-    this._requestedOfferId = e.readInteger();
+  parse(wrapper) {
+    this._result = wrapper.readInteger();
+    this._buyResultOfferId = wrapper.readInteger();
+    this._buyResultNewPrice = wrapper.readInteger();
+    this._requestedOfferId = wrapper.readInteger();
     return true;
   }
 };

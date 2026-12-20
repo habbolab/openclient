@@ -1,14 +1,14 @@
 var GuestRoomPasswordInput = class {
-  constructor(e) {
-    this._navigator = e;
+  constructor(navigator) {
+    this._navigator = navigator;
   }
   static {
     __name(this, "GuestRoomPasswordInput");
   }
   _window = null;
   _roomData = null;
-  show(e, t = null) {
-    this._roomData = e;
+  show(roomData, t = null) {
+    this._roomData = roomData;
     if (this._roomData == null || (this.createWindow(), this._window == null)) return;
     if (t != null) {
       t.offset(-(this._window.width / 2), -(this._window.height / 2));
@@ -16,13 +16,13 @@ var GuestRoomPasswordInput = class {
     }
     this._window.visible = true;
     this._window.activate();
-    let r = this._window.findChildByName("room_name");
-    if (r != null) {
-      r.text = e.roomName;
+    let childByName = this._window.findChildByName("room_name");
+    if (childByName != null) {
+      childByName.text = roomData.roomName;
     }
-    let a = this._window.findChildByName("password_input");
-    if (a != null) {
-      a.text = "";
+    let childByName2 = this._window.findChildByName("password_input");
+    if (childByName2 != null) {
+      childByName2.text = "";
     }
     this.setInfoText("${navigator.password.info}");
   }
@@ -40,26 +40,26 @@ var GuestRoomPasswordInput = class {
   }
   createWindow() {
     if (this._window != null) return;
-    let e = this._navigator?.assets.getAssetByName("password_input_xml");
-    this._window = this._navigator?.windowManager.buildFromXML(e?.content, 2);
+    let assetByName = this._navigator?.assets.getAssetByName("password_input_xml");
+    this._window = this._navigator?.windowManager.buildFromXML(assetByName?.content, 2);
     if (this._window == null) return;
-    let t = this._window.findChildByName("try");
-    let r = this._window.findChildByName("cancel_region");
-    let a = this._window.findChildByTag("close");
-    t?.addEventListener(WindowMouseEvent.CLICK, this.onTry);
-    r?.addEventListener(WindowMouseEvent.CLICK, this.close);
-    a?.addEventListener(WindowMouseEvent.CLICK, this.close);
+    let childByName = this._window.findChildByName("try");
+    let childByName2 = this._window.findChildByName("cancel_region");
+    let childByTag = this._window.findChildByTag("close");
+    childByName?.addEventListener(WindowMouseEvent.CLICK, this.onTry);
+    childByName2?.addEventListener(WindowMouseEvent.CLICK, this.close);
+    childByTag?.addEventListener(WindowMouseEvent.CLICK, this.close);
   }
   setInfoText(e) {
-    let t = this._window?.findChildByName("info");
-    if (t != null) {
-      t.caption = e;
+    let childByName = this._window?.findChildByName("info");
+    if (childByName != null) {
+      childByName.caption = e;
     }
   }
   onTry = __name((e) => {
-    let t = this._window?.findChildByName("password_input");
-    if (!(t == null || this._roomData == null)) {
-      this._navigator?.goToRoom(this._roomData.flatId, true, t.text);
+    let childByName = this._window?.findChildByName("password_input");
+    if (!(childByName == null || this._roomData == null)) {
+      this._navigator?.goToRoom(this._roomData.flatId, true, childByName.text);
       this.hide();
     }
   }, "onTry");

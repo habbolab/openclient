@@ -1,7 +1,7 @@
 var RoomObjectItemDataUpdateMessage = class extends RoomObjectUpdateMessage {
-  constructor(t) {
+  constructor(itemData) {
     super(null, null);
-    this._itemData = t;
+    this._itemData = itemData;
   }
   static {
     __name(this, "RoomObjectItemDataUpdateMessage");

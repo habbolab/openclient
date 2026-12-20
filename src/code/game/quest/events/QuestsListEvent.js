@@ -1,8 +1,8 @@
 var QuestsListEvent = class QuestsListEvent extends FlashEvent {
-  constructor(t, r, a, s = false, o = false) {
+  constructor(t, quests, openWindow, s = false, o = false) {
     super(t, s, o);
-    this._quests = r;
-    this._openWindow = a;
+    this._quests = quests;
+    this._openWindow = openWindow;
   }
   static {
     __name(this, "QuestsListEvent");

@@ -35,8 +35,8 @@ var NavigatorView = class NavigatorView {
   _widgetSlotsCenterRight = null;
   _leftPaneMargin = 0;
   roomInfoGlobalRectangle = new FlashRectangle();
-  constructor(e) {
-    this._navigator = e;
+  constructor(navigator) {
+    this._navigator = navigator;
   }
   set visible(e) {
     if (e && this._navigator.isReady) {
@@ -72,48 +72,53 @@ var NavigatorView = class NavigatorView {
   get visible() {
     return this._window?.visible ?? false;
   }
-  setInitialWindowDimensions(e, t, r, a, s) {
+  setInitialWindowDimensions(savedWindowX, savedWindowY, savedWindowHeight, lastLeftPaneHidden, s) {
     if (this._window) {
-      this.setLeftPaneVisibility(!a);
-      this._window.x = e;
-      this._window.y = t;
-      this._window.height = r;
+      this.setLeftPaneVisibility(!lastLeftPaneHidden);
+      this._window.x = savedWindowX;
+      this._window.y = savedWindowY;
+      this._window.height = savedWindowHeight;
     } else {
-      this._savedWindowX = e;
-      this._savedWindowY = t;
-      this._savedWindowHeight = r;
-      this._lastLeftPaneHidden = a;
+      this._savedWindowX = savedWindowX;
+      this._savedWindowY = savedWindowY;
+      this._savedWindowHeight = savedWindowHeight;
+      this._lastLeftPaneHidden = lastLeftPaneHidden;
     }
   }
-  onSavedSearches(e) {
-    this._quickLinksView?.setQuickLinks(e);
+  onSavedSearches(event) {
+    this._quickLinksView?.setQuickLinks(event);
   }
-  onSearchResults(e, t = "") {
+  onSearchResults(searchResultContainer, t = "") {
     if (!(
       this._navigator.newResultsRendered ||
       !this._roomEntryElementFactory ||
       !this._blockResultsView ||
       !this._window
     )) {
-      this._roomEntryElementFactory.viewMode = ViewMode.getViewMode(e.searchCodeOriginal);
+      this._roomEntryElementFactory.viewMode = ViewMode.getViewMode(searchResultContainer.searchCodeOriginal);
       this._blockResultsView.displayCurrentResults();
-      if (this._navigator.contextContainer.hasContextFor(e.searchCodeOriginal)) {
-        let r = this._navigator.contextContainer.getTopLevelSearches().indexOf(e.searchCodeOriginal);
-        if (r !== -1) {
-          this._topViewSelector?.selectTabByIndex(r);
+      if (this._navigator.contextContainer.hasContextFor(searchResultContainer.searchCodeOriginal)) {
+        let index = this._navigator.contextContainer
+          .getTopLevelSearches()
+          .indexOf(searchResultContainer.searchCodeOriginal);
+        if (index !== -1) {
+          this._topViewSelector?.selectTabByIndex(index);
         }
       }
       this.requireChild("create_room").procedure = this.wrapProcedure(this.createRoomProcedure.bind(this));
       this.requireChild("random_room_border").visible = false;
       this.requireChild("promote_room_border").visible = false;
-      if (e.searchCodeOriginal === ViewMode.ROOM_ADS_VIEW_CODE || e.searchCodeOriginal === ViewMode.MYWORLD_VIEW_CODE) {
+      if (
+        searchResultContainer.searchCodeOriginal === ViewMode.ROOM_ADS_VIEW_CODE ||
+        searchResultContainer.searchCodeOriginal === ViewMode.MYWORLD_VIEW_CODE
+      ) {
         this.requireChild("promote_room_border").visible = true;
         this.requireChild("promote_room").procedure = this.wrapProcedure(this.promoteRoomProcedure.bind(this));
       } else {
         this.requireChild("random_room_border").visible = true;
         this.requireChild("random_room").procedure = this.wrapProcedure(this.randomRoomProcedure.bind(this));
       }
-      this._searchView?.setTextAndSearchModeFromFilter(e.filteringData, t);
+      this._searchView?.setTextAndSearchModeFromFilter(searchResultContainer.filteringData, t);
       this._navigator.newResultsRendered = true;
       this.isBusy = false;
       this._roomInfoPopup?.show(false);
@@ -125,7 +130,7 @@ var NavigatorView = class NavigatorView {
   refreshLiftedRooms() {
     this._liftedRoomsView?.refresh();
   }
-  showRoomInfoBubbleAt(e, t, r, a = false) {
+  showRoomInfoBubbleAt(guestRoomData, t, r, a = false) {
     this._roomInfoBubbleShown = true;
     if (this._window) {
       if (!this._roomInfoPopup) {
@@ -134,13 +139,16 @@ var NavigatorView = class NavigatorView {
       if (this._roomInfoPopup.visible && !a) {
         this._roomInfoPopup.show(false);
       } else {
-        this._roomInfoPopup.setData(e);
-        if (e.habboGroupId !== 0 && this._navigator.getCachedGroupDetails(e.habboGroupId) == null) {
-          this._navigator.getGuildInfo(e.habboGroupId, false);
-          this._waitingForGroupDetails = e.habboGroupId;
+        this._roomInfoPopup.setData(guestRoomData);
+        if (
+          guestRoomData.habboGroupId !== 0 &&
+          this._navigator.getCachedGroupDetails(guestRoomData.habboGroupId) == null
+        ) {
+          this._navigator.getGuildInfo(guestRoomData.habboGroupId, false);
+          this._waitingForGroupDetails = guestRoomData.habboGroupId;
         }
         this._roomInfoPopup.showAt(true, t, r);
-        this._navigator.trackEventLog("browse.openroominfo", "Results", e.roomName, e.flatId);
+        this._navigator.trackEventLog("browse.openroominfo", "Results", guestRoomData.roomName, guestRoomData.flatId);
         this._popupHideCountdownMs = NavigatorView.POPUP_HIDE_DELAY_MS;
       }
     }
@@ -148,12 +156,12 @@ var NavigatorView = class NavigatorView {
   get mainWindow() {
     return this._window;
   }
-  set isBusy(e) {
+  set isBusy(isBusy) {
     if (this._window) {
-      this._window.caption = e ? "${navigator.title.is.busy}" : "${navigator.title}";
-      this.requireChild("search_waiting_for_results_mask").visible = e;
+      this._window.caption = isBusy ? "${navigator.title.is.busy}" : "${navigator.title}";
+      this.requireChild("search_waiting_for_results_mask").visible = isBusy;
     }
-    this._isBusy = e;
+    this._isBusy = isBusy;
   }
   get isBusy() {
     return this._isBusy;
@@ -187,8 +195,8 @@ var NavigatorView = class NavigatorView {
     this.requireChild("top_view_select_tab_context").x = a;
   }
   update(e) {
-    let t = getTimer();
-    if (this.windowPreferencesChanged && t - this._lastWindowPreferencesSaveTime > 5e3) {
+    let timer = getTimer();
+    if (this.windowPreferencesChanged && timer - this._lastWindowPreferencesSaveTime > 5e3) {
       this.sendWindowPreferences();
     }
     this.keepWindowInsideScreenRegion();
@@ -206,8 +214,8 @@ var NavigatorView = class NavigatorView {
   get disposed() {
     return false;
   }
-  onGroupDetailsArrived(e) {
-    if (this._waitingForGroupDetails === e) {
+  onGroupDetailsArrived(event) {
+    if (this._waitingForGroupDetails === event) {
       this._waitingForGroupDetails = -1;
     }
   }
@@ -238,27 +246,27 @@ var NavigatorView = class NavigatorView {
   createMainWindow() {
     let e = this._navigator.windowManager.buildFromXML(xmlFactory(this.requireAssetContent("navigator_frame_2_xml")));
     e.findChildByName("block_results").autoHideScrollBar = false;
-    let t = e.findChildByName("navigator_entry_row_container");
+    let childByName = e.findChildByName("navigator_entry_row_container");
     let r = e.findChildByName("navigator_entry_tile_container").clone();
     let a = this.requireListItem(r, "navigator_entry_tile").clone();
-    let s = e.findChildByName("category_container");
-    let o = e.findChildByName("category_container_collapsed");
+    let childByName2 = e.findChildByName("category_container");
+    let childByName3 = e.findChildByName("category_container_collapsed");
     let d = e.findChildByName("no_results_container");
     let c = e.findChildByName("quick_link");
     let f = e.findChildByName("top_view_select_tab_context");
     let l = this.requireTabItemAt(f, 0).clone();
-    this._roomEntryElementFactory.rowEntryTemplate = t.clone();
-    t.destroy();
+    this._roomEntryElementFactory.rowEntryTemplate = childByName.clone();
+    childByName.destroy();
     this._roomEntryElementFactory.tileEntryTemplate = a;
     r.destroyListItems();
     this._roomEntryElementFactory.tileContainerTemplate = r;
     e.findChildByName("category_content").destroyListItems();
-    this._categoryElementFactory.categoryTemplate = s.clone();
+    this._categoryElementFactory.categoryTemplate = childByName2.clone();
     e.findChildByName("block_results").removeListItemAt(0);
-    s.destroy();
-    this._categoryElementFactory.collapsedCategoryTemplate = o.clone();
+    childByName2.destroy();
+    this._categoryElementFactory.collapsedCategoryTemplate = childByName3.clone();
     e.findChildByName("block_results").removeListItemAt(0);
-    o.destroy();
+    childByName3.destroy();
     this._categoryElementFactory.noResultsTemplate = d.clone();
     e.findChildByName("block_results").removeListItemAt(0);
     d.destroy();
@@ -297,37 +305,37 @@ var NavigatorView = class NavigatorView {
     }
     this._lastWindowPreferencesSaveTime = getTimer();
   }
-  refreshSearchResults(e, t) {
-    if (e.type === WindowMouseEvent.CLICK && t.name === "refreshButton") {
+  refreshSearchResults(windowEvent, windowModel) {
+    if (windowEvent.type === WindowMouseEvent.CLICK && windowModel.name === "refreshButton") {
       this._navigator.performLastSearch();
     }
   }
-  headerProcedure(e, t) {
-    if (e.type === WindowMouseEvent.CLICK && t.name === "header_button_close") {
+  headerProcedure(windowEvent, windowModel) {
+    if (windowEvent.type === WindowMouseEvent.CLICK && windowModel.name === "header_button_close") {
       this.visible = false;
     }
   }
-  createRoomProcedure(e, t) {
-    if (e.type === WindowMouseEvent.CLICK) {
+  createRoomProcedure(windowEvent, windowModel) {
+    if (windowEvent.type === WindowMouseEvent.CLICK) {
       this._navigator.createRoom();
       this._roomInfoPopup?.show(false);
     }
   }
-  promoteRoomProcedure(e, t) {
-    if (e.type === WindowMouseEvent.CLICK) {
+  promoteRoomProcedure(windowEvent, windowModel) {
+    if (windowEvent.type === WindowMouseEvent.CLICK) {
       this._navigator.context.createLinkEvent("catalog/open/room_ad");
       this._roomInfoPopup?.show(false);
     }
   }
-  randomRoomProcedure(e, t) {
-    if (e.type === WindowMouseEvent.CLICK) {
+  randomRoomProcedure(windowEvent, windowModel) {
+    if (windowEvent.type === WindowMouseEvent.CLICK) {
       this._navigator.context.createLinkEvent("navigator/goto/random_friending_room");
       this._roomInfoPopup?.show(false);
       this.visible = false;
     }
   }
-  leftPaneShowHideProcedure(e, t) {
-    if (e.type === WindowMouseEvent.CLICK && this._window) {
+  leftPaneShowHideProcedure(windowEvent, windowModel) {
+    if (windowEvent.type === WindowMouseEvent.CLICK && this._window) {
       let r = this.requireChild("left_pane");
       this.setLeftPaneVisibility(!r.visible);
       this._roomInfoPopup?.show(false);
@@ -372,25 +380,25 @@ var NavigatorView = class NavigatorView {
       : false;
   }
   requireAssetContent(e) {
-    let t = this._navigator.assets.getAssetByName(e);
-    if (t == null) throw new Error(`Missing navigator asset: ${e}`);
-    return t.content;
+    let assetByName = this._navigator.assets.getAssetByName(e);
+    if (assetByName == null) throw new Error(`Missing navigator asset: ${e}`);
+    return assetByName.content;
   }
   requireChild(e) {
     if (this._window == null) throw new Error("Navigator main window has not been created yet.");
-    let t = this._window.findChildByName(e);
-    if (t == null) throw new Error(`Missing navigator child window: ${e}`);
-    return t;
+    let childByName = this._window.findChildByName(e);
+    if (childByName == null) throw new Error(`Missing navigator child window: ${e}`);
+    return childByName;
   }
   requireChildOf(e, t) {
-    let r = e.findChildByName(t);
-    if (r == null) throw new Error(`Missing navigator child window: ${t}`);
-    return r;
+    let childByName = e.findChildByName(t);
+    if (childByName == null) throw new Error(`Missing navigator child window: ${t}`);
+    return childByName;
   }
   requireListItem(e, t) {
-    let r = e.getListItemByName(t);
-    if (r == null) throw new Error(`Missing navigator list item: ${t}`);
-    return r;
+    let listItemByName = e.getListItemByName(t);
+    if (listItemByName == null) throw new Error(`Missing navigator list item: ${t}`);
+    return listItemByName;
   }
   requireTabItemAt(e, t) {
     let r = e.getTabItemAt(t);

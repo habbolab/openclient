@@ -4,9 +4,9 @@ var OfficialRoomsData = class {
   }
   _entries = [];
   _disposed = false;
-  constructor(e) {
-    let t = e.readInteger();
-    for (let r = 0; r < t; r++) this._entries.push(new OfficialRoomEntryData(e));
+  constructor(wrapper) {
+    let count = wrapper.readInteger();
+    for (let i = 0; i < count; i++) this._entries.push(new OfficialRoomEntryData(wrapper));
   }
   get disposed() {
     return this._disposed;

@@ -8,17 +8,17 @@ var WiredTransactionSuccessContents = class WiredTransactionSuccessContents {
   _rewardContents = null;
   _rewardText = null;
   _transactionSuccessTypeId;
-  constructor(e, t) {
-    this._internalId = e;
-    this._transactionSuccessTypeId = t.readInteger();
+  constructor(internalId, wrapper) {
+    this._internalId = internalId;
+    this._transactionSuccessTypeId = wrapper.readInteger();
     let r = false;
     if (
       this._transactionSuccessTypeId === WiredTransactionSuccessContents.SUCCESS_TYPE_REWARD &&
-      t.bytesAvailable > 0
+      wrapper.bytesAvailable > 0
     ) {
-      this._rewardContents = TradeRequirementRule.readFromMessage(t);
-      this._rewardText = t.readString();
-      r = t.readBoolean();
+      this._rewardContents = TradeRequirementRule.readFromMessage(wrapper);
+      this._rewardText = wrapper.readString();
+      r = wrapper.readBoolean();
     }
     this._openByDefault = r;
   }

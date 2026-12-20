@@ -1,10 +1,10 @@
 var AssetButtonParam = class {
-  constructor(e, t, r, a = false, s = false) {
-    this._assetName = e;
-    this._tooltip = t;
-    this._onClick = r;
-    this._isFollowedBySplitter = a;
-    this._alignRight = s;
+  constructor(assetName, tooltip, onClick, isFollowedBySplitter = false, alignRight = false) {
+    this._assetName = assetName;
+    this._tooltip = tooltip;
+    this._onClick = onClick;
+    this._isFollowedBySplitter = isFollowedBySplitter;
+    this._alignRight = alignRight;
   }
   static {
     __name(this, "AssetButtonParam");

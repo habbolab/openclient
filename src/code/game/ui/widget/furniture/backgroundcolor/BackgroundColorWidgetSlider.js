@@ -11,13 +11,13 @@ var BackgroundColorWidgetSlider = class BackgroundColorWidgetSlider {
   _sliderButtonBitmap = null;
   _referenceWidth = 0;
   _settingValue = false;
-  constructor(e, t, r, a = 0) {
-    this._widget = e;
-    this._parameter = t;
-    this._sliderContainer = r;
-    let s = e.assets?.getAssetByName("dimmer_slider_base");
+  constructor(widget, parameter, sliderContainer, a = 0) {
+    this._widget = widget;
+    this._parameter = parameter;
+    this._sliderContainer = sliderContainer;
+    let s = widget.assets?.getAssetByName("dimmer_slider_base");
     this._sliderBaseBitmap = s?.content instanceof BitmapData ? s.content.clone() : null;
-    s = e.assets?.getAssetByName("dimmer_slider_button");
+    s = widget.assets?.getAssetByName("dimmer_slider_button");
     this._sliderButtonBitmap = s?.content instanceof BitmapData ? s.content.clone() : null;
     this.displaySlider();
     this.setValue(a);
@@ -30,10 +30,10 @@ var BackgroundColorWidgetSlider = class BackgroundColorWidgetSlider {
   }
   setValue(e) {
     if (this._sliderContainer == null) return;
-    let t = this._sliderContainer.findChildByName("slider_button");
-    if (t != null) {
+    let childByName = this._sliderContainer.findChildByName("slider_button");
+    if (childByName != null) {
       this._settingValue = true;
-      t.x = this.getSliderPosition(e);
+      childByName.x = this.getSliderPosition(e);
       this._settingValue = false;
     }
   }
@@ -64,9 +64,9 @@ var BackgroundColorWidgetSlider = class BackgroundColorWidgetSlider {
       e.bitmap = new BitmapData(this._sliderBaseBitmap.width, this._sliderBaseBitmap.height, true, 16777215);
       e.bitmap.copyPixels(this._sliderBaseBitmap, this._sliderBaseBitmap.rect, new FlashPoint(0, 0), null, null, true);
     }
-    let t = this._sliderContainer.findChildByName("slider_movement_area");
-    if (t != null) {
-      e = t.findChildByName("slider_button");
+    let childByName = this._sliderContainer.findChildByName("slider_movement_area");
+    if (childByName != null) {
+      e = childByName.findChildByName("slider_button");
       if (e != null && this._sliderButtonBitmap != null) {
         e.bitmap?.dispose();
         e.bitmap = new BitmapData(this._sliderButtonBitmap.width, this._sliderButtonBitmap.height, true, 16777215);
@@ -79,7 +79,7 @@ var BackgroundColorWidgetSlider = class BackgroundColorWidgetSlider {
           true,
         );
         e.procedure = this.buttonProcedure;
-        this._referenceWidth = t.width - e.width;
+        this._referenceWidth = childByName.width - e.width;
       }
     }
   }

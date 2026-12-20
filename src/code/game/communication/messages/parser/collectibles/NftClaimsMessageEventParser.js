@@ -10,10 +10,10 @@ var NftClaimsMessageEventParser = class {
     this._nftClaims = [];
     return true;
   }
-  parse(e) {
+  parse(wrapper) {
     this._nftClaims = [];
-    let t = e.readInteger();
-    for (let r = 0; r < t; r++) this._nftClaims.push(new NftClaim(e));
+    let count = wrapper.readInteger();
+    for (let i = 0; i < count; i++) this._nftClaims.push(new NftClaim(wrapper));
     return true;
   }
 };

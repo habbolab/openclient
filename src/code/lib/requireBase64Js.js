@@ -17,13 +17,13 @@ var requireBase64Js = __commonJS((lfe) => {
   ju[45] = 62;
   ju[95] = 63;
   function slt(i) {
-    var e = i.length;
-    if (e % 4 > 0) throw new Error("Invalid string. Length must be a multiple of 4");
+    var length = i.length;
+    if (length % 4 > 0) throw new Error("Invalid string. Length must be a multiple of 4");
     var t = i.indexOf("=");
     if (t === -1) {
-      t = e;
+      t = length;
     }
-    var r = t === e ? 0 : 4 - (t % 4);
+    var r = t === length ? 0 : 4 - (t % 4);
     return [t, r];
   }
   __name(slt, "getLens");
@@ -43,7 +43,7 @@ var requireBase64Js = __commonJS((lfe) => {
     var t = slt(i);
     var r = t[0];
     var a = t[1];
-    var s = new Qvt(Xvt(i, r, a));
+    var qvt = new Qvt(Xvt(i, r, a));
     var o = 0;
     var d = a > 0 ? r - 4 : r;
     var c;
@@ -53,20 +53,20 @@ var requireBase64Js = __commonJS((lfe) => {
         (ju[i.charCodeAt(c + 1)] << 12) |
         (ju[i.charCodeAt(c + 2)] << 6) |
         ju[i.charCodeAt(c + 3)];
-      s[o++] = (e >> 16) & 255;
-      s[o++] = (e >> 8) & 255;
-      s[o++] = e & 255;
+      qvt[o++] = (e >> 16) & 255;
+      qvt[o++] = (e >> 8) & 255;
+      qvt[o++] = e & 255;
     }
     if (a === 2) {
       e = (ju[i.charCodeAt(c)] << 2) | (ju[i.charCodeAt(c + 1)] >> 4);
-      s[o++] = e & 255;
+      qvt[o++] = e & 255;
     }
     if (a === 1) {
       e = (ju[i.charCodeAt(c)] << 10) | (ju[i.charCodeAt(c + 1)] << 4) | (ju[i.charCodeAt(c + 2)] >> 2);
-      s[o++] = (e >> 8) & 255;
-      s[o++] = e & 255;
+      qvt[o++] = (e >> 8) & 255;
+      qvt[o++] = e & 255;
     }
-    return s;
+    return qvt;
   }
   __name(Kvt, "toByteArray");
   function $vt(i) {
@@ -82,14 +82,14 @@ var requireBase64Js = __commonJS((lfe) => {
   }
   __name(Zvt, "encodeChunk");
   function qvt(i) {
-    for (var e, t = i.length, r = t % 3, a = [], s = 16383, o = 0, d = t - r; o < d; o += s)
+    for (var e, length = i.length, r = length % 3, a = [], s = 16383, o = 0, d = length - r; o < d; o += s)
       a.push(Zvt(i, o, o + s > d ? d : o + s));
     if (r === 1) {
-      e = i[t - 1];
+      e = i[length - 1];
       a.push(M4[e >> 2] + M4[(e << 4) & 63] + "==");
     } else {
       if (r === 2) {
-        e = (i[t - 2] << 8) + i[t - 1];
+        e = (i[length - 2] << 8) + i[length - 1];
         a.push(M4[e >> 10] + M4[(e >> 4) & 63] + M4[(e << 2) & 63] + "=");
       }
     }

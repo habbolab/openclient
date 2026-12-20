@@ -20,13 +20,13 @@ var PetCommandsMessageParser = class {
     this._enabledCommands = null;
     return true;
   }
-  parse(e) {
-    if (!e) return false;
-    this._petId = e.readInteger();
-    let t = e.readInteger();
-    for (this._allCommands = []; t-- > 0;) this._allCommands.push(e.readInteger());
-    let r = e.readInteger();
-    for (this._enabledCommands = []; r-- > 0;) this._enabledCommands.push(e.readInteger());
+  parse(wrapper) {
+    if (!wrapper) return false;
+    this._petId = wrapper.readInteger();
+    let t = wrapper.readInteger();
+    for (this._allCommands = []; t-- > 0;) this._allCommands.push(wrapper.readInteger());
+    let r = wrapper.readInteger();
+    for (this._enabledCommands = []; r-- > 0;) this._enabledCommands.push(wrapper.readInteger());
     return true;
   }
 };

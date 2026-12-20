@@ -1,8 +1,8 @@
 var GroupsOverviewView = class {
-  constructor(e) {
-    this._controller = e;
-    this._window = e.createFrame("groups_overview");
-    this._list = new GroupsOverviewList(e, this._r4aca681c0d5ead);
+  constructor(controller) {
+    this._controller = controller;
+    this._window = controller.createFrame("groups_overview");
+    this._list = new GroupsOverviewList(controller, this._r4aca681c0d5ead);
     this._r87a37725906256(true);
     this._window.center();
     this._r873d88e2ffb96e();
@@ -26,8 +26,8 @@ var GroupsOverviewView = class {
     this.nextButton[t](WindowMouseEvent.CLICK, this.onNext);
     this.searchInput[t](WindowEvent.WINDOW_EVENT_CHANGE, this.onSearchChanged);
     this.searchInput[t](WindowKeyboardEvent.WINDOW_EVENT_KEY_DOWN, this._rce799ff485962f);
-    for (let r = 0; r < 6; r++) {
-      let a = this._re45ddce0a2a0fb(r);
+    for (let i = 0; i < 6; i++) {
+      let a = this._re45ddce0a2a0fb(i);
       a[t](WindowMouseEvent.CLICK, this._ra6860fc390623e);
       a[t](WindowMouseEvent.OVER, this._r965b3f813b2ff5);
       a[t](WindowMouseEvent.OUT, this._r965b3f813b2ff5);
@@ -72,10 +72,10 @@ var GroupsOverviewView = class {
     }
   }, "_rce799ff485962f");
   _r910673c045d2f1() {
-    for (let e = 0; e < 6; e++) {
-      this._rbd6867c0c4ba4b(e, this._re45ddce0a2a0fb(e).testStateFlag(WindowState.WINDOW_STATE_HOVERING));
-      this._r1068ec982b693f(e).textColor = e === this._controller._r29479b22697430 ? 16777215 : 4539966;
-      this._r1068ec982b693f(e).bold = e === this._controller._r29479b22697430;
+    for (let i = 0; i < 6; i++) {
+      this._rbd6867c0c4ba4b(i, this._re45ddce0a2a0fb(i).testStateFlag(WindowState.WINDOW_STATE_HOVERING));
+      this._r1068ec982b693f(i).textColor = i === this._controller._r29479b22697430 ? 16777215 : 4539966;
+      this._r1068ec982b693f(i).bold = i === this._controller._r29479b22697430;
     }
     this.sectionTitle.caption = "${groups.list." + this._controller._r29479b22697430 + "}";
     this._rcdcb22e2d618b3.caption = "${groups.list.description." + this._controller._r29479b22697430 + "}";
@@ -107,20 +107,20 @@ var GroupsOverviewView = class {
     this.updatePaging();
   }
   updatePaging() {
-    let e = this._controller;
-    this.pageText.text = e.localization.getLocalizationWithParams(
+    let controller = this._controller;
+    this.pageText.text = controller.localization.getLocalizationWithParams(
       "groups.page",
       "",
       "page",
-      String(e.pageIndex + 1),
+      String(controller.pageIndex + 1),
       "pages",
-      String(e.pageCount),
+      String(controller.pageCount),
       "total",
-      String(e._r64bc5e13ca9876),
+      String(controller._r64bc5e13ca9876),
     );
-    WindowUtils.disableSection(this.previousButton, e.pageIndex === 0);
-    WindowUtils.disableSection(this.nextButton, e.pageIndex + 1 >= e.pageCount);
-    this.statusText.visible = e.entries.length === 0;
+    WindowUtils.disableSection(this.previousButton, controller.pageIndex === 0);
+    WindowUtils.disableSection(this.nextButton, controller.pageIndex + 1 >= controller.pageCount);
+    this.statusText.visible = controller.entries.length === 0;
     if (this.statusText.visible) {
       this.statusText.caption = this._rc08b49dc36316a;
     }
@@ -151,10 +151,11 @@ var GroupsOverviewView = class {
     this._list._r1a725ed4733423(e);
   }
   get _rc08b49dc36316a() {
-    let e = this._controller;
-    return e.search &&
-      (e._r29479b22697430 === HabboGroupBrowser._r3e251f92f49029 || e._r29479b22697430 === HabboGroupBrowser.NEW)
-      ? "${groups.empty.search." + e._r29479b22697430 + "}"
+    let controller = this._controller;
+    return controller.search &&
+      (controller._r29479b22697430 === HabboGroupBrowser._r3e251f92f49029 ||
+        controller._r29479b22697430 === HabboGroupBrowser.NEW)
+      ? "${groups.empty.search." + controller._r29479b22697430 + "}"
       : "${groups.empty}";
   }
   dispose() {

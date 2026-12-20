@@ -3,7 +3,7 @@ var SpeechVisibilityContext = class {
     __name(this, "SpeechVisibilityContext");
   }
   _r1c3cdef5952a59;
-  constructor(e) {
-    this._r1c3cdef5952a59 = e.readBoolean();
+  constructor(wrapper) {
+    this._r1c3cdef5952a59 = wrapper.readBoolean();
   }
 };

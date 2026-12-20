@@ -1,6 +1,6 @@
 var QuestCompleted = class QuestCompleted {
-  constructor(e) {
-    this._questEngine = e;
+  constructor(questEngine) {
+    this._questEngine = questEngine;
   }
   static {
     __name(this, "QuestCompleted");
@@ -23,53 +23,53 @@ var QuestCompleted = class QuestCompleted {
   get disposed() {
     return this._questEngine == null;
   }
-  onQuest(e) {
+  onQuest(questMessageData) {
     this.close();
   }
   onQuestCancelled() {
     this.close();
   }
-  onQuestCompleted(e, t) {
+  onQuestCompleted(questMessageData, t) {
     if (t) {
-      this.prepare(e);
+      this.prepare(questMessageData);
       this._msecsUntilShown = QuestCompleted.SHOW_DELAY_IN_MSECS;
     }
   }
-  prepare(e) {
+  prepare(quest) {
     if (this._questEngine == null) return;
-    this._quest = e;
+    this._quest = quest;
     if (this._window == null) {
       this._window = this._questEngine.getXmlWindow("QuestCompletedDialog");
       if (this._window == null) return;
-      let u = this._window.findChildByTag("close");
-      let p = this._window.findChildByName("next_quest_button");
-      let m = this._window.findChildByName("more_quests_button");
-      let v = this._window.findChildByName("catalog_link_region");
-      if (u != null) {
-        u.procedure = (...w) => this.onNextQuest(w[0], w[1]);
+      let childByTag = this._window.findChildByTag("close");
+      let childByName = this._window.findChildByName("next_quest_button");
+      let childByName2 = this._window.findChildByName("more_quests_button");
+      let childByName3 = this._window.findChildByName("catalog_link_region");
+      if (childByTag != null) {
+        childByTag.procedure = (...w) => this.onNextQuest(w[0], w[1]);
       }
-      if (p != null) {
-        p.procedure = (...w) => this.onNextQuest(w[0], w[1]);
+      if (childByName != null) {
+        childByName.procedure = (...w) => this.onNextQuest(w[0], w[1]);
       }
-      if (m != null) {
-        m.procedure = (...w) => this.onMoreQuests(w[0], w[1]);
+      if (childByName2 != null) {
+        childByName2.procedure = (...w) => this.onMoreQuests(w[0], w[1]);
       }
-      if (v != null) {
-        v.procedure = (...w) => this.onCatalogLink(w[0], w[1]);
+      if (childByName3 != null) {
+        childByName3.procedure = (...w) => this.onCatalogLink(w[0], w[1]);
       }
       this._twinkleAnimation = this._questEngine.getTwinkleAnimation(this._window);
     }
-    let t = this._window.findChildByName("catalog_link_txt");
-    let r = this._window.findChildByName("reward_txt");
-    let a = this._window.findChildByName("congrats_txt");
+    let childByName = this._window.findChildByName("catalog_link_txt");
+    let childByName2 = this._window.findChildByName("reward_txt");
+    let childByName3 = this._window.findChildByName("congrats_txt");
     let s = this._window.findChildByName("more_quests_button");
     let o = this._window.findChildByName("campaign_reward_icon");
     let d = this._window.findChildByName("catalog_link_region");
     let c = this._window.findChildByName("next_quest_button");
     let f = this._window.findChildByName("reward_icon");
     let l = this._window.findChildByName("campaign_pic_bitmap");
-    if (t != null && this._questEngine.catalog != null) {
-      t.caption = this._questEngine.localization.getLocalizationWithParams(
+    if (childByName != null && this._questEngine.catalog != null) {
+      childByName.caption = this._questEngine.localization.getLocalizationWithParams(
         "quests.completed.cataloglink",
         "",
         "currencyname",
@@ -85,13 +85,13 @@ var QuestCompleted = class QuestCompleted {
         this._questEngine.catalog.getActivityPointName(this._quest.activityPointType),
       );
     }
-    if (r != null) {
-      r.caption = this._questEngine.localization.getLocalization(b, b);
-      r.visible = this._quest.activityPointType >= 0 && this._quest.rewardCurrencyAmount > 0;
+    if (childByName2 != null) {
+      childByName2.caption = this._questEngine.localization.getLocalization(b, b);
+      childByName2.visible = this._quest.activityPointType >= 0 && this._quest.rewardCurrencyAmount > 0;
     }
     this._window.visible = false;
-    if (a != null) {
-      a.caption = this._questEngine.localization.getLocalization(
+    if (childByName3 != null) {
+      childByName3.caption = this._questEngine.localization.getLocalization(
         this._quest.lastQuestInCampaign ? "quests.completed.campaign.caption" : "quests.completed.quest.caption",
       );
     }
@@ -116,13 +116,13 @@ var QuestCompleted = class QuestCompleted {
     this.setWindowTitle(
       this._quest.lastQuestInCampaign ? "quests.completed.campaign.title" : "quests.completed.quest.title",
     );
-    this._questEngine.setupCampaignImage(this._window, e, this._quest.lastQuestInCampaign);
+    this._questEngine.setupCampaignImage(this._window, quest, this._quest.lastQuestInCampaign);
     let _ = this._window.findChildByName("desc_txt");
     if (_ != null) {
-      let u = _.height;
+      let height = _.height;
       this.setDesc(`${this._quest.getQuestLocalizationKey()}.completed`);
       _.height = Math.max(QuestCompleted.MIN_DESC_HEIGHT, _.textHeight + QuestCompleted.TEXT_HEIGHT_SPACING);
-      this._window.height += _.height - u;
+      this._window.height += _.height - height;
     }
   }
   update(e) {
@@ -146,8 +146,8 @@ var QuestCompleted = class QuestCompleted {
       this._window.visible = false;
     }
   }
-  onNextQuest(e, t) {
-    if (!(e.type !== WindowMouseEvent.CLICK || this._questEngine == null)) {
+  onNextQuest(windowEvent, windowModel) {
+    if (!(windowEvent.type !== WindowMouseEvent.CLICK || this._questEngine == null)) {
       if (this._window != null) {
         this._window.visible = false;
       }
@@ -157,8 +157,8 @@ var QuestCompleted = class QuestCompleted {
       this._questEngine.send(new OpenQuestTrackerMessageComposer());
     }
   }
-  onMoreQuests(e, t) {
-    if (!(e.type !== WindowMouseEvent.CLICK || this._questEngine == null)) {
+  onMoreQuests(windowEvent, windowModel) {
+    if (!(windowEvent.type !== WindowMouseEvent.CLICK || this._questEngine == null)) {
       if (this._window != null) {
         this._window.visible = false;
       }
@@ -174,13 +174,13 @@ var QuestCompleted = class QuestCompleted {
   }
   setDesc(e) {
     if (this._questEngine == null || this._window == null) return;
-    let t = this._window.findChildByName("desc_txt");
-    if (t != null) {
-      t.caption = this._questEngine.localization.getLocalization(e, e);
+    let childByName = this._window.findChildByName("desc_txt");
+    if (childByName != null) {
+      childByName.caption = this._questEngine.localization.getLocalization(e, e);
     }
   }
-  onCatalogLink(e, t = null) {
-    if (!(e.type !== WindowMouseEvent.CLICK || this._questEngine == null || this._quest == null)) {
+  onCatalogLink(windowEvent, windowModel = null) {
+    if (!(windowEvent.type !== WindowMouseEvent.CLICK || this._questEngine == null || this._quest == null)) {
       this._questEngine.openCatalog(this._quest);
     }
   }

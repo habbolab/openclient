@@ -7,8 +7,8 @@ var BundleDiscountRulesetMessageParser = class {
     this.bundleDiscountRuleset = null;
     return true;
   }
-  parse(e) {
-    this.bundleDiscountRuleset = new BundleDiscountRuleset(e);
+  parse(wrapper) {
+    this.bundleDiscountRuleset = new BundleDiscountRuleset(wrapper);
     return true;
   }
 };

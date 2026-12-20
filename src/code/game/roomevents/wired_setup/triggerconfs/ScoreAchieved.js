@@ -13,8 +13,8 @@ var ScoreAchieved = class extends DefaultTriggerConf {
   get inputMode() {
     return DefaultTriggerConf.INPUTS_TYPE_UI_BUILDER;
   }
-  buildInputs(e, t, r) {
-    this._teamSelection = e.createRadioGroup(
+  buildInputs(presetManager, wiredStyle, wiredUIBuilder) {
+    this._teamSelection = presetManager.createRadioGroup(
       [
         new RadioButtonParam(0, this.l("team.any"), null, null, true),
         new RadioButtonParam(1, this.l("team.1")),
@@ -25,7 +25,7 @@ var ScoreAchieved = class extends DefaultTriggerConf {
       null,
       2,
     );
-    this._scoreSlider = e.createSliderSection(
+    this._scoreSlider = presetManager.createSliderSection(
       "wiredfurni.params.setscore2",
       "points",
       new SliderValueInteger(),
@@ -34,10 +34,10 @@ var ScoreAchieved = class extends DefaultTriggerConf {
       1,
     );
     this._scoreSlider.value = 1;
-    r.addElements(e.createSection(this.l("team"), this._teamSelection), this._scoreSlider);
+    wiredUIBuilder.addElements(presetManager.createSection(this.l("team"), this._teamSelection), this._scoreSlider);
   }
-  onEditStart(e) {
-    this._scoreSlider.value = e.intParams[0];
-    this._teamSelection.selected = e.intParams[1];
+  onEditStart(triggerable) {
+    this._scoreSlider.value = triggerable.intParams[0];
+    this._teamSelection.selected = triggerable.intParams[1];
   }
 };

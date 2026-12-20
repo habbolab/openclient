@@ -18,9 +18,9 @@ var AvatarFigureContainer = class {
   getPartColorIds(e) {
     return this._parts.getValue(e)?.colorIds ?? [];
   }
-  updatePart(e, t, r) {
+  updatePart(e, setId, r) {
     this._parts.remove(e);
-    this._parts.add(e, { type: e, setId: t, colorIds: r.slice() });
+    this._parts.add(e, { type: e, setId, colorIds: r.slice() });
   }
   removePart(e) {
     this._parts.remove(e);
@@ -28,9 +28,9 @@ var AvatarFigureContainer = class {
   getFigureString() {
     let e = [];
     for (let t of this._parts.getKeys()) {
-      let r = this._parts.getValue(t);
-      if (r != null) {
-        e.push([r.type, String(r.setId), ...r.colorIds.map((a) => String(a))].join("-"));
+      let value = this._parts.getValue(t);
+      if (value != null) {
+        e.push([value.type, String(value.setId), ...value.colorIds.map((a) => String(a))].join("-"));
       }
     }
     return e.join(".");

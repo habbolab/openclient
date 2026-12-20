@@ -1,11 +1,11 @@
 var RoomObjectRoomAdUpdateMessage = class extends RoomObjectUpdateMessage {
-  constructor(t, r, a, s = -1, o = null) {
+  constructor(type, asset, clickUrl, objectId = -1, bitmapData = null) {
     super(null, null);
-    this._type = t;
-    this._asset = r;
-    this._clickUrl = a;
-    this._objectId = s;
-    this._bitmapData = o;
+    this._type = type;
+    this._asset = asset;
+    this._clickUrl = clickUrl;
+    this._objectId = objectId;
+    this._bitmapData = bitmapData;
   }
   static {
     __name(this, "RoomObjectRoomAdUpdateMessage");

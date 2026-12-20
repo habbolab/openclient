@@ -30,30 +30,30 @@ var RoomSessionManager = class RoomSessionManager extends Component {
     return super.dependencies.concat([
       new ComponentDependency(
         new IIDHabboCommunicationManager(),
-        (e) => {
-          this._communication = e;
+        (communication) => {
+          this._communication = communication;
         },
         (this.flags & RoomSessionManager.SETUP_WITHOUT_COMMUNICATION) === 0,
       ),
       new ComponentDependency(
         new IIDHabboTracking(),
-        (e) => {
-          this._habboTracking = e;
+        (habboTracking) => {
+          this._habboTracking = habboTracking;
         },
         (this.flags & RoomSessionManager.SETUP_WITHOUT_TRACKING) === 0,
       ),
       new ComponentDependency(
         new IIDHabboFreeFlowChat(),
-        (e) => {
-          this._freeFlowChat = e;
+        (freeFlowChat) => {
+          this._freeFlowChat = freeFlowChat;
         },
         false,
       ),
       new ComponentDependency(new IIDHabboConfigurationManager(), null, false),
       new ComponentDependency(
         new IIDRoomEngine(),
-        (e) => {
-          this._roomEngine = e;
+        (roomEngine) => {
+          this._roomEngine = roomEngine;
           if (this._roomEngine?.isInitialized === true) {
             this._roomEngineReady = true;
             this.executePendingSessionRequest();
@@ -63,14 +63,14 @@ var RoomSessionManager = class RoomSessionManager extends Component {
         [
           {
             type: RoomEngineEvent.ROOM_ENGINE_INITIALIZED,
-            callback: __name((e) => this.onRoomEngineInitialized(e), "callback"),
+            callback: __name((event) => this.onRoomEngineInitialized(event), "callback"),
           },
         ],
       ),
       new ComponentDependency(
         new IIDAvatarRenderManager(),
-        (e) => {
-          this._avatarRenderer = e;
+        (avatarRenderer) => {
+          this._avatarRenderer = avatarRenderer;
         },
         false,
       ),
@@ -89,7 +89,7 @@ var RoomSessionManager = class RoomSessionManager extends Component {
     this.createHandlers();
     if (this.roomViewerMode && this._communication != null) {
       this._communication.addHabboConnectionMessageEvent(
-        new RoomVisualizationSettingsEvent((e) => this.onRoomVisualizationSettings(e)),
+        new RoomVisualizationSettingsEvent((event) => this.onRoomVisualizationSettings(event)),
       );
     }
     this.executePendingSessionRequest();
@@ -97,8 +97,8 @@ var RoomSessionManager = class RoomSessionManager extends Component {
   dispose() {
     if (!this.disposed) {
       for (; this._sessions.length > 0;) {
-        let e = this._sessions.getKey(0);
-        (e == null ? null : this._sessions.remove(e))?.dispose();
+        let key = this._sessions.getKey(0);
+        (key == null ? null : this._sessions.remove(key))?.dispose();
       }
       this._sessions.dispose();
       for (let e of this._handlers) e.dispose();
@@ -115,46 +115,46 @@ var RoomSessionManager = class RoomSessionManager extends Component {
     }
   }
   gotoRoom(e, t = "", r = "", a = false) {
-    let s = new RoomSession();
-    s.roomId = e;
-    s.roomPassword = t;
-    s.roomResources = r;
-    s.skipOpc = a;
-    s.habboTracking = this._habboTracking;
-    return this.createSession(s);
+    let roomSession = new RoomSession();
+    roomSession.roomId = e;
+    roomSession.roomPassword = t;
+    roomSession.roomResources = r;
+    roomSession.skipOpc = a;
+    roomSession.habboTracking = this._habboTracking;
+    return this.createSession(roomSession);
   }
   gotoRoomNetwork(e, t) {
-    let r = new RoomSession();
-    r.roomId = 1;
-    r.roomPassword = "";
-    r.habboTracking = this._habboTracking;
-    r.openConnectionComposer = new RoomNetworkOpenConnectionMessageComposer(e, t);
-    return this.createSession(r);
+    let roomSession = new RoomSession();
+    roomSession.roomId = 1;
+    roomSession.roomPassword = "";
+    roomSession.habboTracking = this._habboTracking;
+    roomSession.openConnectionComposer = new RoomNetworkOpenConnectionMessageComposer(e, t);
+    return this.createSession(roomSession);
   }
-  startSession(e) {
-    return e.state === RoomSessionEvent.STARTED
+  startSession(roomSession) {
+    return roomSession.state === RoomSessionEvent.STARTED
       ? false
-      : e.isGameSession
+      : roomSession.isGameSession
         ? true
-        : e.start()
+        : roomSession.start()
           ? ((this._sessionStarting = false),
-            this.events.dispatchEvent?.(new RoomSessionEvent(RoomSessionEvent.STARTED, e)),
-            this.updateHandlers(e),
+            this.events.dispatchEvent?.(new RoomSessionEvent(RoomSessionEvent.STARTED, roomSession)),
+            this.updateHandlers(roomSession),
             true)
-          : (this.disposeSession(e.roomId), (this._sessionStarting = false), false);
+          : (this.disposeSession(roomSession.roomId), (this._sessionStarting = false), false);
   }
   startGameSession() {
-    let e = new RoomSession();
-    e.roomId = 1;
-    e.habboTracking = this._habboTracking;
-    e.isGameSession = true;
-    e.connection = this._communication?.connection ?? null;
-    this._sessions.add(this.getRoomIdentifier(e.roomId), e);
-    this.events.dispatchEvent?.(new RoomSessionEvent(RoomSessionEvent.CREATED, e));
+    let roomSession = new RoomSession();
+    roomSession.roomId = 1;
+    roomSession.habboTracking = this._habboTracking;
+    roomSession.isGameSession = true;
+    roomSession.connection = this._communication?.connection ?? null;
+    this._sessions.add(this.getRoomIdentifier(roomSession.roomId), roomSession);
+    this.events.dispatchEvent?.(new RoomSessionEvent(RoomSessionEvent.CREATED, roomSession));
   }
   disposeGameSession() {
-    let e = this._sessions.getValue(this.getRoomIdentifier(1));
-    if (e != null && e.isGameSession) {
+    let value = this._sessions.getValue(this.getRoomIdentifier(1));
+    if (value != null && value.isGameSession) {
       this.disposeSession(1, false);
     }
   }
@@ -197,26 +197,26 @@ var RoomSessionManager = class RoomSessionManager extends Component {
       System.pauseForGCIfCollectionImminent(RoomSessionManager.GC_IMMINENCE);
     }
   }
-  onRoomEngineInitialized(e) {
+  onRoomEngineInitialized(roomEngineEvent) {
     this._roomEngineReady = true;
     this.executePendingSessionRequest();
   }
   createHandlers() {
-    let e = this._communication?.connection;
-    if (e != null) {
+    let connection = this._communication?.connection;
+    if (connection != null) {
       this._handlers = [
-        new RoomSessionHandler(e, this),
-        new RoomChatHandler(e, this),
-        new RoomUsersHandler(e, this),
-        new RoomPermissionsHandler(e, this),
-        new AvatarEffectsHandler(e, this),
-        new RoomDataHandler(e, this),
-        new PresentHandler(e, this),
-        new GenericErrorHandler(e, this),
-        new PollHandler(e, this),
-        new WordQuizHandler(e, this),
-        new RoomDimmerPresetsHandler(e, this),
-        new PetPackageHandler(e, this),
+        new RoomSessionHandler(connection, this),
+        new RoomChatHandler(connection, this),
+        new RoomUsersHandler(connection, this),
+        new RoomPermissionsHandler(connection, this),
+        new AvatarEffectsHandler(connection, this),
+        new RoomDataHandler(connection, this),
+        new PresentHandler(connection, this),
+        new GenericErrorHandler(connection, this),
+        new PollHandler(connection, this),
+        new WordQuizHandler(connection, this),
+        new RoomDimmerPresetsHandler(connection, this),
+        new PetPackageHandler(connection, this),
       ];
     }
   }
@@ -226,77 +226,77 @@ var RoomSessionManager = class RoomSessionManager extends Component {
       this._pendingSession = null;
     }
   }
-  onRoomVisualizationSettings(e) {
+  onRoomVisualizationSettings(roomVisualizationSettingsEvent) {
     if (this._viewerCanvasCreated || !this.roomViewerMode) return;
     this._viewerCanvasCreated = true;
-    let t = this.getSession(0);
-    if (t == null || this._roomEngine == null) return;
-    let r = this._roomEngine.createRoomCanvas(
-      t.roomId,
+    let session = this.getSession(0);
+    if (session == null || this._roomEngine == null) return;
+    let roomCanvas = this._roomEngine.createRoomCanvas(
+      session.roomId,
       RoomSessionManager.VIEWER_CANVAS_ID,
       RoomSessionManager.VIEWER_CANVAS_WIDTH,
       RoomSessionManager.VIEWER_CANVAS_HEIGHT,
       64,
     );
-    if (r != null) {
-      this.context.displayObjectContainer_?.addChild(r);
+    if (roomCanvas != null) {
+      this.context.displayObjectContainer_?.addChild(roomCanvas);
       this.context.displayObjectContainer_?.addEventListener?.(FlashEvent.RESIZE, this.onResize);
-      this._roomEngine.setRoomCanvasMask(t.roomId, RoomSessionManager.VIEWER_CANVAS_ID, true);
+      this._roomEngine.setRoomCanvasMask(session.roomId, RoomSessionManager.VIEWER_CANVAS_ID, true);
       this._roomEngine
-        .getRoomCanvasGeometry(t.roomId, RoomSessionManager.VIEWER_CANVAS_ID)
+        .getRoomCanvasGeometry(session.roomId, RoomSessionManager.VIEWER_CANVAS_ID)
         ?.adjustLocation?.(
           new Vector3d(RoomSessionManager.ROOM_VIEW_LOCATION_X, RoomSessionManager.ROOM_VIEW_LOCATION_Y, 0),
           30,
         );
       this._roomEngine.setRoomCanvasScreenOffset(
-        t.roomId,
+        session.roomId,
         RoomSessionManager.VIEWER_CANVAS_ID,
         new FlashPoint(0, -400),
       );
     }
-    let a = this._freeFlowChat?.displayObject;
-    if (a != null) {
-      this.context.displayObjectContainer_?.addChild(a);
+    let displayObject = this._freeFlowChat?.displayObject;
+    if (displayObject != null) {
+      this.context.displayObjectContainer_?.addChild(displayObject);
     }
   }
-  onResize(e) {
+  onResize(event) {
     if (!this.roomViewerMode) return;
-    let t = this.getSession(0);
-    if (t != null) {
+    let session = this.getSession(0);
+    if (session != null) {
       this._roomEngine?.modifyRoomCanvas(
-        t.roomId,
+        session.roomId,
         RoomSessionManager.VIEWER_CANVAS_ID,
         this.context.displayObjectContainer_?.width ?? 0,
         this.context.displayObjectContainer_?.height ?? 0,
       );
     }
   }
-  createSession(e) {
+  createSession(roomSession) {
     if (!this.initialized) {
-      this._pendingSession = e;
+      this._pendingSession = roomSession;
       return false;
     }
-    let t = this.getRoomIdentifier(e.roomId);
+    let roomIdentifier = this.getRoomIdentifier(roomSession.roomId);
     this._sessionStarting = true;
-    if (this._sessions.getValue(t) != null) {
-      this.disposeSession(e.roomId, false);
+    if (this._sessions.getValue(roomIdentifier) != null) {
+      this.disposeSession(roomSession.roomId, false);
     }
-    e.connection = this._communication?.connection ?? null;
-    this._sessions.add(t, e);
-    this.events.dispatchEvent?.(new RoomSessionEvent(RoomSessionEvent.CREATED, e));
+    roomSession.connection = this._communication?.connection ?? null;
+    this._sessions.add(roomIdentifier, roomSession);
+    this.events.dispatchEvent?.(new RoomSessionEvent(RoomSessionEvent.CREATED, roomSession));
     if (this.roomViewerMode) {
       this._roomEngine?.events.addEventListener?.("RCLE_SUCCESS", this.onRoomContentLoaded);
       this._roomViewerMode = [];
-      this._sessionAwaitingResources = e;
+      this._sessionAwaitingResources = roomSession;
       if (this._roomViewerMode.length === 0) {
-        this.startSession(e);
+        this.startSession(roomSession);
       }
     }
     return true;
   }
-  onRoomContentLoaded(e) {
+  onRoomContentLoaded(event) {
     if (this._roomViewerMode == null || this._roomViewerMode.length === 0) return;
-    let t = e.contentType == null ? -1 : this._roomViewerMode.indexOf(e.contentType);
+    let t = event.contentType == null ? -1 : this._roomViewerMode.indexOf(event.contentType);
     if (t !== -1) {
       this._roomViewerMode.splice(t, 1);
     }
@@ -304,8 +304,8 @@ var RoomSessionManager = class RoomSessionManager extends Component {
       this.startSession(this._sessionAwaitingResources);
     }
   }
-  updateHandlers(e) {
-    for (let t of this._handlers) t._sessionRoomId = e.roomId;
+  updateHandlers(roomSession) {
+    for (let t of this._handlers) t._sessionRoomId = roomSession.roomId;
   }
   getRoomIdentifier(e) {
     return RoomSessionManager.HARD_CODED_ROOM_ID;

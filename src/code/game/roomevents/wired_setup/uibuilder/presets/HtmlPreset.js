@@ -6,16 +6,16 @@ var HtmlPreset = class extends TextPreset {
   constructor(e, t, r) {
     super(e, t, r);
   }
-  setupPreset(e, t) {
-    super.setupPreset(e, t);
-    this._htmlTextParam = t;
+  setupPreset(e, htmlTextParam) {
+    super.setupPreset(e, htmlTextParam);
+    this._htmlTextParam = htmlTextParam;
     this.window.selectable = this._htmlTextParam.selectable;
   }
   createView() {
     return this._presetWiredStyle.createHtmlView();
   }
-  initializeMode(e) {
-    super.initializeMode(e);
+  initializeMode(textParam) {
+    super.initializeMode(textParam);
     this._window.multiline = false;
   }
   dispose() {

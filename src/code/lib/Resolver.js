@@ -48,14 +48,14 @@ var initResolver = __esm(() => {
       });
       this._resolverHash = {};
     }
-    set basePath(e) {
-      this._basePath = e;
+    set basePath(basePath) {
+      this._basePath = basePath;
     }
     get basePath() {
       return this._basePath;
     }
-    set rootPath(e) {
-      this._rootPath = e;
+    set rootPath(rootPath) {
+      this._rootPath = rootPath;
     }
     get rootPath() {
       return this._rootPath;
@@ -74,10 +74,10 @@ var initResolver = __esm(() => {
       this._bundles = {};
       this._defaultSearchParams = null;
     }
-    setDefaultSearchParams(e) {
-      if (typeof e == "string") this._defaultSearchParams = e;
+    setDefaultSearchParams(defaultSearchParams) {
+      if (typeof defaultSearchParams == "string") this._defaultSearchParams = defaultSearchParams;
       else {
-        let t = e;
+        let t = defaultSearchParams;
         this._defaultSearchParams = Object.keys(t)
           .map((r) => `${encodeURIComponent(r)}=${encodeURIComponent(t[r])}`)
           .join("&");
@@ -99,12 +99,12 @@ var initResolver = __esm(() => {
         }
       }
     }
-    addManifest(e) {
+    addManifest(manifest) {
       if (this._manifest) {
         warn("[Resolver] Manifest already exists, this will be overwritten");
       }
-      this._manifest = e;
-      e.bundles.forEach((t) => {
+      this._manifest = manifest;
+      manifest.bundles.forEach((t) => {
         this.addBundle(t.name, t.assets);
       });
     }
@@ -117,19 +117,19 @@ var initResolver = __esm(() => {
         );
       }
       a.forEach((s) => {
-        let o = s.src;
-        let d = s.alias;
+        let src = s.src;
+        let alias = s.alias;
         let c;
-        if (typeof d == "string") {
-          let f = this._createBundleAssetId(e, d);
+        if (typeof alias == "string") {
+          let f = this._createBundleAssetId(e, alias);
           r.push(f);
-          c = [d, f];
+          c = [alias, f];
         } else {
-          let f = d.map((l) => this._createBundleAssetId(e, l));
+          let f = alias.map((l) => this._createBundleAssetId(e, l));
           r.push(...f);
-          c = [...d, ...f];
+          c = [...alias, ...f];
         }
-        this.add({ ...s, alias: c, src: o });
+        this.add({ ...s, alias: c, src });
       });
       this._bundles[e] = r;
     }
@@ -152,11 +152,11 @@ var initResolver = __esm(() => {
         let b = convertToList(o).map((m) =>
           typeof m == "string" ? createStringVariations(m) : Array.isArray(m) ? m : [m],
         );
-        let _ = this.getAlias(s);
-        if (Array.isArray(_)) {
-          _.forEach(r);
+        let alias = this.getAlias(s);
+        if (Array.isArray(alias)) {
+          alias.forEach(r);
         } else {
-          r(_);
+          r(alias);
         }
         let u = [];
         let p = __name((m) => {
@@ -177,9 +177,9 @@ var initResolver = __esm(() => {
               }
               w = { ...p(v.src), ...v };
             }
-            if (!_) throw new Error(`[Resolver] alias is undefined for this asset: ${w.src}`);
+            if (!alias) throw new Error(`[Resolver] alias is undefined for this asset: ${w.src}`);
             w = this._buildResolvedAsset(w, {
-              aliases: _,
+              aliases: alias,
               data: d,
               format: c,
               loadParser: f,
@@ -189,7 +189,7 @@ var initResolver = __esm(() => {
             u.push(w);
           });
         });
-        _.forEach((m) => {
+        alias.forEach((m) => {
           this._assetMap[m] = u;
         });
       });
@@ -251,8 +251,8 @@ var initResolver = __esm(() => {
       return !!this._bundles[e];
     }
     _getPreferredOrder(e) {
-      for (let t = 0; t < e.length; t++) {
-        let r = e[t];
+      for (let i = 0; i < e.length; i++) {
+        let r = e[i];
         let a = this._preferredOrder.find((s) => s.params.format.includes(r.format));
         if (a) return a;
       }

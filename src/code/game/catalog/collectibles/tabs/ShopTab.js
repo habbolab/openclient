@@ -1,7 +1,7 @@
 var ShopTab = class ShopTab {
-  constructor(e, t) {
-    this._collectiblesView = e;
-    this._collectiblesController = t;
+  constructor(collectiblesView, collectiblesController) {
+    this._collectiblesView = collectiblesView;
+    this._collectiblesController = collectiblesController;
     this._previewWidgetWindow = this._collectiblesView.window.findChildByName("shopContainer");
     this._navigationList = this._previewWidgetWindow?.findChildByName("navigationList");
     this._navigationItemTemplate =
@@ -80,17 +80,17 @@ var ShopTab = class ShopTab {
       }
     }
   }
-  activateCategory(e) {
-    if (this._activeNavigationNode !== e) {
+  activateCategory(activeNavigationNode) {
+    if (this._activeNavigationNode !== activeNavigationNode) {
       this._activeNavigationNode?.deactivate();
-      this._activeNavigationNode = e;
+      this._activeNavigationNode = activeNavigationNode;
       this._activeNavigationNode.activate();
       this.populateGridItems();
     }
   }
-  selectItem(e) {
+  selectItem(shopCollectibleItemRenderer) {
     this._selectedItem?.deactivate();
-    this._selectedItem = e ?? null;
+    this._selectedItem = shopCollectibleItemRenderer ?? null;
     if (this._selectedItem != null) {
       this._selectedItem.activate();
       this.initItemPreview();
@@ -131,18 +131,18 @@ var ShopTab = class ShopTab {
   createNavigationNodes() {
     this._offersByCategory = {};
     for (let e of this._storeOffers) {
-      let t = this._collectiblesController.localizationManager.getLocalization(
+      let localization = this._collectiblesController.localizationManager.getLocalization(
         this.getNavigationCategory(e.productInfo.productTypeId),
       );
-      if (this._offersByCategory[t] == null) {
-        this._offersByCategory[t] = [];
-        let r = new ShopNavigationNodeRenderer(this, t);
-        if (r.window != null) {
-          this._navigationList?.addListItem(r.window);
+      if (this._offersByCategory[localization] == null) {
+        this._offersByCategory[localization] = [];
+        let shopNavigationNodeRenderer = new ShopNavigationNodeRenderer(this, localization);
+        if (shopNavigationNodeRenderer.window != null) {
+          this._navigationList?.addListItem(shopNavigationNodeRenderer.window);
         }
-        this._renderableItems.push(r);
+        this._renderableItems.push(shopNavigationNodeRenderer);
       }
-      this._offersByCategory[t].push(e);
+      this._offersByCategory[localization].push(e);
     }
   }
   getNavigationCategory(e) {
@@ -158,14 +158,14 @@ var ShopTab = class ShopTab {
         return "product.type.other";
     }
   }
-  setReady(e) {
+  setReady(isReady) {
     if (this.loadedContainer != null) {
-      this.loadedContainer.visible = e;
+      this.loadedContainer.visible = isReady;
     }
     if (this.loadingContainer != null) {
-      this.loadingContainer.visible = !e;
+      this.loadingContainer.visible = !isReady;
     }
-    this._isReady = e;
+    this._isReady = isReady;
   }
   requestNftStoreOffers() {
     this.clearNavigationList();
@@ -180,9 +180,9 @@ var ShopTab = class ShopTab {
       for (let t of e) {
         let r = this._gridItemTemplate?.clone();
         if (r == null) continue;
-        let a = new ShopCollectibleItemRenderer(this.controller, t, r, this);
+        let shopCollectibleItemRenderer = new ShopCollectibleItemRenderer(this.controller, t, r, this);
         this.itemGrid?.addGridItem(r);
-        this._gridItems.push(a);
+        this._gridItems.push(shopCollectibleItemRenderer);
       }
       if (this._gridItems.length > 0) {
         this.selectItem(this._gridItems[0]);
@@ -196,25 +196,25 @@ var ShopTab = class ShopTab {
     this.itemGrid?.destroyGridItems();
   }
   initItemPreview() {
-    let e = this._selectedItem;
-    if (e == null) return;
-    let t = e.offer;
+    let selectedItem = this._selectedItem;
+    if (selectedItem == null) return;
+    let offer = selectedItem.offer;
     this._previewer.clearPreviewer();
-    this._collectiblesController.previewImage(e.renderableItem, this._previewer);
+    this._collectiblesController.previewImage(selectedItem.renderableItem, this._previewer);
     if (this.productNameText != null) {
-      this.productNameText.caption = this._collectiblesController.getProductName(e.renderableItem);
+      this.productNameText.caption = this._collectiblesController.getProductName(selectedItem.renderableItem);
     }
     if (this.emeraldPriceText != null) {
-      this.emeraldPriceText.caption = `${t.emeraldPrice}`;
+      this.emeraldPriceText.caption = `${offer.emeraldPrice}`;
     }
-    let r = t.mintLimit > 0;
+    let r = offer.mintLimit > 0;
     if (this.mintLimitContainer != null) {
       this.mintLimitContainer.visible = r;
     }
     if (r && this.mintLimitText != null) {
-      this.mintLimitText.caption = `${t.mintedCount}/${t.mintLimit}`;
+      this.mintLimitText.caption = `${offer.mintedCount}/${offer.mintLimit}`;
     }
-    if (t.mintedCount < t.mintLimit || t.mintLimit === -1) {
+    if (offer.mintedCount < offer.mintLimit || offer.mintLimit === -1) {
       this.buyButton?.enable();
     } else {
       this.buyButton?.disable();
@@ -222,13 +222,13 @@ var ShopTab = class ShopTab {
   }
   onClickBuy = __name((e) => {
     if (this._selectedItem == null) return;
-    let t = new NftStorePurchaseOffer(this._selectedItem.offer);
-    let r = this.controller.catalog;
-    if (r.getPurse().emeraldBalance < t.priceInEmerald) {
-      r.showNotEnoughActivityPointsAlert(0);
+    let nftStorePurchaseOffer = new NftStorePurchaseOffer(this._selectedItem.offer);
+    let catalog = this.controller.catalog;
+    if (catalog.getPurse().emeraldBalance < nftStorePurchaseOffer.priceInEmerald) {
+      catalog.showNotEnoughActivityPointsAlert(0);
       return;
     }
-    r.showPurchaseConfirmation(t, -1, this.activeWallet ?? "", 1, null);
+    catalog.showPurchaseConfirmation(nftStorePurchaseOffer, -1, this.activeWallet ?? "", 1, null);
   }, "onClickBuy");
   clearNavigationList() {
     this._activeNavigationNode = null;

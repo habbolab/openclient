@@ -15,10 +15,10 @@ var BotSkillListUpdateParser = class {
     this._skillList = [];
     return true;
   }
-  parse(e) {
-    this._botId = e.readInteger();
-    let t = e.readInteger();
-    for (let r = 0; r < t; r++) this._skillList.push(new BotSkillData(e));
+  parse(wrapper) {
+    this._botId = wrapper.readInteger();
+    let count = wrapper.readInteger();
+    for (let i = 0; i < count; i++) this._skillList.push(new BotSkillData(wrapper));
     return true;
   }
 };

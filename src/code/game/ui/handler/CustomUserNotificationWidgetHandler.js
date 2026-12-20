@@ -9,10 +9,10 @@ var CustomUserNotificationWidgetHandler = class {
   get type() {
     return RoomWidgetEnum.CUSTOM_USER_NOTIFICATION;
   }
-  set widget(e) {
-    this._widget = e;
+  set widget(widget) {
+    this._widget = widget;
   }
-  set container(e) {
+  set container(container) {
     if (
       this._container?.connection != null &&
       this._customUserNotificationWidgetHandlerCustomUserNotificationEvent != null
@@ -21,7 +21,7 @@ var CustomUserNotificationWidgetHandler = class {
         this._customUserNotificationWidgetHandlerCustomUserNotificationEvent,
       );
     }
-    this._container = e;
+    this._container = container;
     if (this._container?.connection != null) {
       this._customUserNotificationWidgetHandlerCustomUserNotificationEvent = new CustomUserNotificationMessageEvent(
         this.onFurnitureUsageRequirementMissingMessage,
@@ -35,13 +35,13 @@ var CustomUserNotificationWidgetHandler = class {
   getWidgetMessages() {
     return [];
   }
-  processWidgetMessage(e) {
+  processWidgetMessage(roomWidgetMessage) {
     return null;
   }
   getProcessedEvents() {
     return [];
   }
-  processEvent(e) {}
+  processEvent(event) {}
   update() {}
   dispose() {
     if (!this.disposed) {
@@ -63,9 +63,9 @@ var CustomUserNotificationWidgetHandler = class {
     return this._previewerDisposed;
   }
   onFurnitureUsageRequirementMissingMessage = __name((e) => {
-    let t = e.getParser().code;
+    let code = e.getParser().code;
     if (this._widget != null)
-      switch (t) {
+      switch (code) {
         case 1:
           this._widget.open(CustomUserNotificationWidget.TYPE_COSTUMEHOPPER);
           break;

@@ -20,8 +20,8 @@ var ChatRegistry = class ChatRegistry {
     this._registry.push(new ChatRegistryItem(this._nextRegistryItemId++, e, t, r, a, s));
     this.purgeRegistry();
   }
-  set holdPurges(e) {
-    this._holdPurges = e;
+  set holdPurges(holdPurges) {
+    this._holdPurges = holdPurges;
   }
   getItem(e) {
     for (let t of this._registry) if (t.index === e) return t;

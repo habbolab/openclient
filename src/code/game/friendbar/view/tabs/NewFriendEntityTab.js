@@ -40,15 +40,15 @@ var NewFriendEntityTab = class NewFriendEntityTab extends Tab {
   _isInGame = false;
   _gameType = "";
   _avatarListenerAdded = false;
-  static allocate(e) {
+  static allocate(friendEntity) {
     let t = NewFriendEntityTab.POOL.length > 0 ? NewFriendEntityTab.POOL.pop() : new NewFriendEntityTab();
     t._recycled = false;
-    t.friend = e;
-    if (e.notifications.length > 0) for (let r of e.notifications) t.addNotificationToken(r);
+    t.friend = friendEntity;
+    if (friendEntity.notifications.length > 0) for (let r of friendEntity.notifications) t.addNotificationToken(r);
     return t;
   }
-  set friend(e) {
-    this._friend = e;
+  set friend(friend) {
+    this._friend = friend;
     this.refresh();
   }
   get friend() {
@@ -73,8 +73,8 @@ var NewFriendEntityTab = class NewFriendEntityTab extends Tab {
   }
   select(e) {
     if (this.selected || this._window == null || this._friend == null) return;
-    let t = this._window.getChildByName(NewFriendEntityTab.PIECES);
-    if (t == null) return;
+    let childByName = this._window.getChildByName(NewFriendEntityTab.PIECES);
+    if (childByName == null) return;
     let r = false;
     if (this._friend.realName != null && this._friend.realName !== "") {
       let a = Tab.WINDOWING.buildFromXML(
@@ -82,29 +82,29 @@ var NewFriendEntityTab = class NewFriendEntityTab extends Tab {
       );
       if (a != null) {
         a.name = NewFriendEntityTab.FACEBOOK;
-        let s = a.getChildByName(NewFriendEntityTab.NAME);
-        if (s != null) {
-          s.caption = this._friend.realName;
-          if (!s.wordWrap && Tab.CROPPER != null) {
-            Tab.CROPPER.crop(s);
+        let childByName2 = a.getChildByName(NewFriendEntityTab.NAME);
+        if (childByName2 != null) {
+          childByName2.caption = this._friend.realName;
+          if (!childByName2.wordWrap && Tab.CROPPER != null) {
+            Tab.CROPPER.crop(childByName2);
           }
         }
-        let o = a.getChildByName(NewFriendEntityTab.ICON);
-        if (o != null) {
-          o.bitmap = Tab.ASSETS.getAssetByName(o.bitmapAssetName)?.content;
-          if (o.bitmap != null) {
-            o.width = o.bitmap.width;
-            o.height = o.bitmap.height;
+        let childByName3 = a.getChildByName(NewFriendEntityTab.ICON);
+        if (childByName3 != null) {
+          childByName3.bitmap = Tab.ASSETS.getAssetByName(childByName3.bitmapAssetName)?.content;
+          if (childByName3.bitmap != null) {
+            childByName3.width = childByName3.bitmap.width;
+            childByName3.height = childByName3.bitmap.height;
           }
         }
-        t.addListItem(a);
+        childByName.addListItem(a);
         r = true;
       }
     }
     if (this._notificationTokens != null)
       for (let a of this._notificationTokens)
         if (a.windowElement != null) {
-          t.addListItem(a.windowElement);
+          childByName.addListItem(a.windowElement);
           r = true;
         }
     if (this._friend.online) {
@@ -115,30 +115,30 @@ var NewFriendEntityTab = class NewFriendEntityTab extends Tab {
         a.name = NewFriendEntityTab.CONTROLS;
         a.getChildByName(NewFriendEntityTab.MESSAGE)?.addEventListener(WindowMouseEvent.CLICK, this.onButtonClick);
         if (this._isInGame) {
-          let c = a.getChildByName(NewFriendEntityTab.VISIT);
-          if (c != null) {
-            c.visible = false;
+          let childByName = a.getChildByName(NewFriendEntityTab.VISIT);
+          if (childByName != null) {
+            childByName.visible = false;
           }
-          let f = a.getChildByName(NewFriendEntityTab.BTN_GAME);
-          if (f != null) {
-            let l = Tab.LOCALIZATION.getLocalization(`gamecenter.${this._gameType}.name`);
-            Tab.LOCALIZATION.registerParameter("friend.bar.game", "game", l);
-            Tab.LOCALIZATION.registerParameter("friend.bar.game.tip", "game", l);
-            f.visible = true;
-            f.addEventListener(WindowMouseEvent.CLICK, this.onButtonClick);
+          let childByName2 = a.getChildByName(NewFriendEntityTab.BTN_GAME);
+          if (childByName2 != null) {
+            let localization = Tab.LOCALIZATION.getLocalization(`gamecenter.${this._gameType}.name`);
+            Tab.LOCALIZATION.registerParameter("friend.bar.game", "game", localization);
+            Tab.LOCALIZATION.registerParameter("friend.bar.game.tip", "game", localization);
+            childByName2.visible = true;
+            childByName2.addEventListener(WindowMouseEvent.CLICK, this.onButtonClick);
           }
         } else {
-          let c = a.getChildByName(NewFriendEntityTab.BTN_GAME);
-          if (c != null) {
-            c.visible = false;
+          let childByName = a.getChildByName(NewFriendEntityTab.BTN_GAME);
+          if (childByName != null) {
+            childByName.visible = false;
           }
-          let f = a.getChildByName(NewFriendEntityTab.VISIT);
-          if (f != null) {
+          let childByName2 = a.getChildByName(NewFriendEntityTab.VISIT);
+          if (childByName2 != null) {
             if (this._friend.allowFollow) {
-              f.visible = true;
-              f.addEventListener(WindowMouseEvent.CLICK, this.onButtonClick);
+              childByName2.visible = true;
+              childByName2.addEventListener(WindowMouseEvent.CLICK, this.onButtonClick);
             } else {
-              f.visible = false;
+              childByName2.visible = false;
             }
           }
         }
@@ -147,7 +147,7 @@ var NewFriendEntityTab = class NewFriendEntityTab extends Tab {
           WindowMouseEvent.CLICK,
           this.onButtonClick,
         );
-        t.addListItem(a);
+        childByName.addListItem(a);
         a.x = 30;
         r = true;
       }
@@ -155,16 +155,19 @@ var NewFriendEntityTab = class NewFriendEntityTab extends Tab {
     if (e && Tab.MOTIONS_ENABLED && r && Motions.getMotionByTarget(this._window) == null) {
       Motions.runMotion(
         new Combo(
-          new EaseOut(new ResizeTo(this._window, Tab._MOTION_TIME, this._window.width, t.height), Tab.MOTION_EASE_RATE),
           new EaseOut(
-            new MoveTo(this._window, Tab._MOTION_TIME, this._window.x, NewFriendEntityTab.HEIGHT - t.height),
+            new ResizeTo(this._window, Tab._MOTION_TIME, this._window.width, childByName.height),
+            Tab.MOTION_EASE_RATE,
+          ),
+          new EaseOut(
+            new MoveTo(this._window, Tab._MOTION_TIME, this._window.x, NewFriendEntityTab.HEIGHT - childByName.height),
             Tab.MOTION_EASE_RATE,
           ),
         ),
       );
     } else {
       if (r) {
-        this._window.height = t.height;
+        this._window.height = childByName.height;
         this._window.y = NewFriendEntityTab.HEIGHT - this._window.height;
       }
     }
@@ -184,26 +187,26 @@ var NewFriendEntityTab = class NewFriendEntityTab extends Tab {
     if (this.selected && this._window != null) {
       NewFriendEntityTab.purgeEntityPieces(this._window);
       if (this._notificationTokens != null)
-        for (let r = this._notificationTokens.length - 1; r > -1; r--) {
-          let a = this._notificationTokens[r];
+        for (let i = this._notificationTokens.length - 1; i > -1; i--) {
+          let a = this._notificationTokens[i];
           if (a.viewOnce) {
             this.removeNotificationToken(a.typeCode, e);
           }
         }
       super.deselect(e);
     }
-    let t = this._window?.findChildByName(NewFriendEntityTab.BUBBLE);
-    if (t != null) {
-      t.visible = false;
+    let childByName = this._window?.findChildByName(NewFriendEntityTab.BUBBLE);
+    if (childByName != null) {
+      childByName.visible = false;
     }
   }
   expose() {
     super.expose();
     if (this._window != null) {
       this._window.color = this.exposed ? NewFriendEntityTab.EXPOSED_COLOR : NewFriendEntityTab.DEFAULT_COLOR;
-      let e = this._window.findChildByTag(NewFriendEntityTab.LABEL);
-      if (e != null) {
-        e.underline = this.exposed;
+      let childByTag = this._window.findChildByTag(NewFriendEntityTab.LABEL);
+      if (childByTag != null) {
+        childByTag.underline = this.exposed;
       }
     }
   }
@@ -211,40 +214,40 @@ var NewFriendEntityTab = class NewFriendEntityTab extends Tab {
     super.conceal();
     if (this._window != null) {
       this._window.color = this.exposed ? NewFriendEntityTab.EXPOSED_COLOR : NewFriendEntityTab.DEFAULT_COLOR;
-      let e = this._window.findChildByTag(NewFriendEntityTab.LABEL);
-      if (e != null) {
-        e.underline = this.exposed;
+      let childByTag = this._window.findChildByTag(NewFriendEntityTab.LABEL);
+      if (childByTag != null) {
+        childByTag.underline = this.exposed;
       }
     }
   }
-  addNotificationToken(e) {
+  addNotificationToken(friendNotification) {
     if (this._friend == null) return;
-    this.removeNotificationToken(e.typeCode, false);
+    this.removeNotificationToken(friendNotification.typeCode, false);
     if (this._notificationTokens == null) {
       this._notificationTokens = [];
     }
-    let t = this.selected;
-    if (t) {
-      let s = this._notificationTokens;
+    let selected = this.selected;
+    if (selected) {
+      let notificationTokens = this._notificationTokens;
       this._notificationTokens = null;
       this.deselect(false);
-      this._notificationTokens = s;
+      this._notificationTokens = notificationTokens;
     }
     let r = null;
     let a = NewFriendEntityTab.TOKEN_ICON_TAG_NONE;
-    switch (e.typeCode) {
+    switch (friendNotification.typeCode) {
       case FriendNotification.TYPE_ROOM_EVENT:
-        r = new RoomEventToken(this._friend, e);
+        r = new RoomEventToken(this._friend, friendNotification);
         r.iconElement?.addEventListener(WindowMouseEvent.CLICK, this.onMouseClick);
         a = NewFriendEntityTab.TOKEN_ICON_TAG_NOTIFY;
         break;
       case FriendNotification.TYPE_ACHIEVEMENT:
-        r = new AchievementToken(this._friend, e, Tab.LOCALIZATION);
+        r = new AchievementToken(this._friend, friendNotification, Tab.LOCALIZATION);
         r.iconElement?.addEventListener(WindowMouseEvent.CLICK, this.onMouseClick);
         a = NewFriendEntityTab.TOKEN_ICON_TAG_NOTIFY;
         break;
       case FriendNotification.TYPE_QUEST:
-        r = new QuestToken(this._friend, e);
+        r = new QuestToken(this._friend, friendNotification);
         r.iconElement?.addEventListener(WindowMouseEvent.CLICK, this.onMouseClick);
         a = NewFriendEntityTab.TOKEN_ICON_TAG_NOTIFY;
         break;
@@ -252,7 +255,7 @@ var NewFriendEntityTab = class NewFriendEntityTab extends Tab {
         a = NewFriendEntityTab.TOKEN_ICON_TAG_MESSAGE;
         break;
       case FriendNotification.TYPE_PLAYING_GAME:
-        r = new GameToken(this._friend, e);
+        r = new GameToken(this._friend, friendNotification);
         if (r.iconElement != null) {
           r.iconElement.name = NewFriendEntityTab.GAME_ICON;
           r.iconElement.addEventListener(WindowMouseEvent.CLICK, this.onMouseClick);
@@ -266,31 +269,31 @@ var NewFriendEntityTab = class NewFriendEntityTab extends Tab {
         this._isInGame = false;
         return;
       default:
-        throw new Error(`Unknown friend notification type: ${e.typeCode}!`);
+        throw new Error(`Unknown friend notification type: ${friendNotification.typeCode}!`);
     }
     if (r != null && (this._notificationTokens.push(r), a != null && this._window != null)) {
-      let s = this._window.findChildByName(NewFriendEntityTab.ICONS);
-      if (s != null && s.getListItemByTag(a) == null && r.iconElement != null) {
+      let childByName = this._window.findChildByName(NewFriendEntityTab.ICONS);
+      if (childByName != null && childByName.getListItemByTag(a) == null && r.iconElement != null) {
         if (!r.iconElement.tags.includes(a)) {
           r.iconElement.tags.push(a);
         }
-        s.addListItemAt(r.iconElement, 0);
+        childByName.addListItemAt(r.iconElement, 0);
       }
     }
-    if (t) {
+    if (selected) {
       this.select(false);
     }
   }
   removeNotificationToken(e, t) {
     if (!(this._notificationTokens == null || this._friend == null))
-      for (let r = this._notificationTokens.length - 1; r > -1; r--) {
-        let a = this._notificationTokens[r];
+      for (let i = this._notificationTokens.length - 1; i > -1; i--) {
+        let a = this._notificationTokens[i];
         if (a.typeCode === e) {
-          this._notificationTokens.splice(r, 1);
+          this._notificationTokens.splice(i, 1);
           if (t) {
-            let s = this._friend.notifications.indexOf(a.notification);
-            if (s >= 0) {
-              this._friend.notifications.splice(s, 1);
+            let index = this._friend.notifications.indexOf(a.notification);
+            if (index >= 0) {
+              this._friend.notifications.splice(index, 1);
             }
           }
           a.dispose();
@@ -306,33 +309,38 @@ var NewFriendEntityTab = class NewFriendEntityTab extends Tab {
       this._window = this.allocateFriendTabWindow();
     }
     if (this._window == null || this._friend == null || Tab.AVATAR_RENDER_MANAGER == null) return;
-    let e = Tab.AVATAR_RENDER_MANAGER;
-    if (!e.isReady) {
-      if (!this._avatarListenerAdded && e.events != null) {
-        e.events.addEventListener?.(AvatarRenderEvent.AVATAR_RENDER_READY, this.onAvatarRendererReady);
+    let AVATAR_RENDER_MANAGER = Tab.AVATAR_RENDER_MANAGER;
+    if (!AVATAR_RENDER_MANAGER.isReady) {
+      if (!this._avatarListenerAdded && AVATAR_RENDER_MANAGER.events != null) {
+        AVATAR_RENDER_MANAGER.events.addEventListener?.(
+          AvatarRenderEvent.AVATAR_RENDER_READY,
+          this.onAvatarRendererReady,
+        );
         this._avatarListenerAdded = true;
       }
       return;
     }
     this._window.id = this._friend.id;
-    let r = this._window.getChildByName(NewFriendEntityTab.PIECES)?.getListItemByName(NewFriendEntityTab.HEADER);
-    if (r == null) return;
-    let a = r.findChildByName(NewFriendEntityTab.NAME);
-    if (a != null) {
-      a.caption = this._friend.name;
+    let listItemByName = this._window
+      .getChildByName(NewFriendEntityTab.PIECES)
+      ?.getListItemByName(NewFriendEntityTab.HEADER);
+    if (listItemByName == null) return;
+    let childByName = listItemByName.findChildByName(NewFriendEntityTab.NAME);
+    if (childByName != null) {
+      childByName.caption = this._friend.name;
       if (Tab.CROPPER != null) {
-        Tab.CROPPER.crop(a);
+        Tab.CROPPER.crop(childByName);
       }
     }
-    let s = r.findChildByName(NewFriendEntityTab.CANVAS);
-    if (s != null) {
-      s.bitmap =
+    let childByName2 = listItemByName.findChildByName(NewFriendEntityTab.CANVAS);
+    if (childByName2 != null) {
+      childByName2.bitmap =
         this._friend.id > 0
           ? Tab.VIEW.getAvatarFaceBitmap(this._friend.figure)
           : Tab.VIEW.getGroupIconBitmap(this._friend.figure);
-      if (s.bitmap != null) {
-        s.width = s.bitmap.width;
-        s.height = s.bitmap.height;
+      if (childByName2.bitmap != null) {
+        childByName2.width = childByName2.bitmap.width;
+        childByName2.height = childByName2.bitmap.height;
       }
     }
   }
@@ -342,9 +350,9 @@ var NewFriendEntityTab = class NewFriendEntityTab extends Tab {
       null ??
       Tab.WINDOWING.buildFromXML(Tab.ASSETS.getAssetByName(NewFriendEntityTab.ENTITY_WINDOW_RESOURCE)?.content);
     if (t == null) return null;
-    let r = t.findChildByName(NewFriendEntityTab.CANVAS);
-    let a = t.findChildByName(NewFriendEntityTab.HEADER);
-    let s = t.findChildByName(NewFriendEntityTab.PROFILE);
+    let childByName = t.findChildByName(NewFriendEntityTab.CANVAS);
+    let childByName2 = t.findChildByName(NewFriendEntityTab.HEADER);
+    let childByName3 = t.findChildByName(NewFriendEntityTab.PROFILE);
     let o = t.findChildByName(NewFriendEntityTab.ICONS);
     let d = t.findChildByName(NewFriendEntityTab.BUBBLE);
     t.x = 0;
@@ -354,19 +362,19 @@ var NewFriendEntityTab = class NewFriendEntityTab extends Tab {
     t.addEventListener(WindowMouseEvent.CLICK, this.onMouseClick);
     t.addEventListener(WindowMouseEvent.OVER, this.onMouseOver);
     t.addEventListener(WindowMouseEvent.OUT, this.onMouseOut);
-    a?.addEventListener(WindowMouseEvent.CLICK, this.onMouseClick);
-    a?.addEventListener(WindowMouseEvent.OVER, this.onMouseOver);
-    a?.addEventListener(WindowMouseEvent.OUT, this.onMouseOut);
-    if (s != null) {
-      s.addEventListener(WindowMouseEvent.CLICK, this.onProfileMouseEvent);
-      s.toolTipCaption = Tab.LOCALIZATION.getLocalization("infostand.profile.link.tooltip", "");
-      s.toolTipDelay = 100;
+    childByName2?.addEventListener(WindowMouseEvent.CLICK, this.onMouseClick);
+    childByName2?.addEventListener(WindowMouseEvent.OVER, this.onMouseOver);
+    childByName2?.addEventListener(WindowMouseEvent.OUT, this.onMouseOut);
+    if (childByName3 != null) {
+      childByName3.addEventListener(WindowMouseEvent.CLICK, this.onProfileMouseEvent);
+      childByName3.toolTipCaption = Tab.LOCALIZATION.getLocalization("infostand.profile.link.tooltip", "");
+      childByName3.toolTipDelay = 100;
     }
     o?.addEventListener(WindowMouseEvent.CLICK, this.onMouseClick);
     o?.addEventListener(WindowMouseEvent.OVER, this.onMouseOver);
     o?.addEventListener(WindowMouseEvent.OUT, this.onMouseOut);
-    if (r != null) {
-      r.disposesBitmap = true;
+    if (childByName != null) {
+      childByName.disposesBitmap = true;
     }
     if (d != null) {
       d.procedure = this.bubbleEventProc;
@@ -381,14 +389,14 @@ var NewFriendEntityTab = class NewFriendEntityTab extends Tab {
     e.removeEventListener(WindowMouseEvent.CLICK, this.onMouseClick);
     e.removeEventListener(WindowMouseEvent.OVER, this.onMouseOver);
     e.removeEventListener(WindowMouseEvent.OUT, this.onMouseOut);
-    let t = e.findChildByName(NewFriendEntityTab.HEADER);
-    t?.removeEventListener(WindowMouseEvent.CLICK, this.onMouseClick);
-    t?.removeEventListener(WindowMouseEvent.OVER, this.onMouseOver);
-    t?.removeEventListener(WindowMouseEvent.OUT, this.onMouseOut);
-    let r = e.findChildByName(NewFriendEntityTab.ICONS);
-    r?.removeEventListener(WindowMouseEvent.CLICK, this.onMouseClick);
-    r?.removeEventListener(WindowMouseEvent.OVER, this.onMouseOver);
-    r?.removeEventListener(WindowMouseEvent.OUT, this.onMouseOut);
+    let childByName = e.findChildByName(NewFriendEntityTab.HEADER);
+    childByName?.removeEventListener(WindowMouseEvent.CLICK, this.onMouseClick);
+    childByName?.removeEventListener(WindowMouseEvent.OVER, this.onMouseOver);
+    childByName?.removeEventListener(WindowMouseEvent.OUT, this.onMouseOut);
+    let childByName2 = e.findChildByName(NewFriendEntityTab.ICONS);
+    childByName2?.removeEventListener(WindowMouseEvent.CLICK, this.onMouseClick);
+    childByName2?.removeEventListener(WindowMouseEvent.OVER, this.onMouseOver);
+    childByName2?.removeEventListener(WindowMouseEvent.OUT, this.onMouseOut);
     e.findChildByName(NewFriendEntityTab.PROFILE)?.removeEventListener(
       WindowMouseEvent.CLICK,
       this.onProfileMouseEvent,
@@ -396,13 +404,13 @@ var NewFriendEntityTab = class NewFriendEntityTab extends Tab {
     e.width = NewFriendEntityTab.WIDTH;
     e.height = NewFriendEntityTab.HEIGHT;
     e.color = NewFriendEntityTab.DEFAULT_COLOR;
-    let s = e.findChildByName(NewFriendEntityTab.CANVAS);
-    if (s != null) {
-      s.bitmap = null;
+    let childByName3 = e.findChildByName(NewFriendEntityTab.CANVAS);
+    if (childByName3 != null) {
+      childByName3.bitmap = null;
     }
-    let o = e.findChildByTag(NewFriendEntityTab.LABEL);
-    if (o != null) {
-      o.underline = false;
+    let childByTag = e.findChildByTag(NewFriendEntityTab.LABEL);
+    if (childByTag != null) {
+      childByTag.underline = false;
     }
     NewFriendEntityTab.purgeEntityPieces(e);
     if (!NewFriendEntityTab.WINDOW_POOL.includes(e)) {
@@ -410,21 +418,24 @@ var NewFriendEntityTab = class NewFriendEntityTab extends Tab {
     }
   }
   static purgeEntityPieces(e) {
-    let t = e.getChildByName(NewFriendEntityTab.PIECES);
-    if (t == null) return;
-    t.getListItemByName(NewFriendEntityTab.FACEBOOK)?.dispose();
-    t.getListItemByName(NewFriendEntityTab.CONTROLS)?.dispose();
+    let childByName = e.getChildByName(NewFriendEntityTab.PIECES);
+    if (childByName == null) return;
+    childByName.getListItemByName(NewFriendEntityTab.FACEBOOK)?.dispose();
+    childByName.getListItemByName(NewFriendEntityTab.CONTROLS)?.dispose();
     let r = [];
-    t.groupListItemsWithTag(NewFriendEntityTab.NOTIFICATION, r);
+    childByName.groupListItemsWithTag(NewFriendEntityTab.NOTIFICATION, r);
     for (let a of r) a.parent = null;
     e.height = NewFriendEntityTab.HEIGHT;
     e.y = 0;
   }
   onAvatarRendererReady = __name(() => {
     this._avatarListenerAdded = false;
-    let e = Tab.AVATAR_RENDER_MANAGER;
-    if (e?.events != null) {
-      e.events.removeEventListener?.(AvatarRenderEvent.AVATAR_RENDER_READY, this.onAvatarRendererReady);
+    let AVATAR_RENDER_MANAGER = Tab.AVATAR_RENDER_MANAGER;
+    if (AVATAR_RENDER_MANAGER?.events != null) {
+      AVATAR_RENDER_MANAGER.events.removeEventListener?.(
+        AvatarRenderEvent.AVATAR_RENDER_READY,
+        this.onAvatarRendererReady,
+      );
     }
     this.refresh();
   }, "onAvatarRendererReady");

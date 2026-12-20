@@ -12,56 +12,56 @@ var BadgeLayerOptions = class BadgeLayerOptions {
     this._gridY = Math.floor(e / 3);
   }
   clone() {
-    let e = new BadgeLayerOptions();
-    e._layerIndex = this._layerIndex;
-    e._partIndex = this._partIndex;
-    e._colorIndex = this._colorIndex;
-    e._gridX = this._gridX;
-    e._gridY = this._gridY;
-    return e;
+    let badgeLayerOptions = new BadgeLayerOptions();
+    badgeLayerOptions._layerIndex = this._layerIndex;
+    badgeLayerOptions._partIndex = this._partIndex;
+    badgeLayerOptions._colorIndex = this._colorIndex;
+    badgeLayerOptions._gridX = this._gridX;
+    badgeLayerOptions._gridY = this._gridY;
+    return badgeLayerOptions;
   }
-  equalVisuals(e) {
+  equalVisuals(badgeLayerOptions) {
     return !(
-      e == null ||
-      this._gridX !== e.gridX ||
-      this._gridY !== e.gridY ||
-      this._colorIndex !== e.colorIndex ||
-      (this._layerIndex === 0 && e.layerIndex_ !== 0) ||
-      (this._layerIndex !== 0 && e.layerIndex_ === 0)
+      badgeLayerOptions == null ||
+      this._gridX !== badgeLayerOptions.gridX ||
+      this._gridY !== badgeLayerOptions.gridY ||
+      this._colorIndex !== badgeLayerOptions.colorIndex ||
+      (this._layerIndex === 0 && badgeLayerOptions.layerIndex_ !== 0) ||
+      (this._layerIndex !== 0 && badgeLayerOptions.layerIndex_ === 0)
     );
   }
-  isGridEqual(e) {
-    return e.gridX === this._gridX && e.gridY === this._gridY;
+  isGridEqual(badgeLayerOptions) {
+    return badgeLayerOptions.gridX === this._gridX && badgeLayerOptions.gridY === this._gridY;
   }
   get layerIndex_() {
     return this._layerIndex;
   }
-  set layerIndex_(e) {
-    this._layerIndex = e;
+  set layerIndex_(layerIndex) {
+    this._layerIndex = layerIndex;
   }
   get partIndex() {
     return this._partIndex;
   }
-  set partIndex(e) {
-    this._partIndex = e;
+  set partIndex(partIndex) {
+    this._partIndex = partIndex;
   }
   get colorIndex() {
     return this._colorIndex;
   }
-  set colorIndex(e) {
-    this._colorIndex = e;
+  set colorIndex(colorIndex) {
+    this._colorIndex = colorIndex;
   }
   get gridX() {
     return this._gridX;
   }
-  set gridX(e) {
-    this._gridX = e;
+  set gridX(gridX) {
+    this._gridX = gridX;
   }
   get gridY() {
     return this._gridY;
   }
-  set gridY(e) {
-    this._gridY = e;
+  set gridY(gridY) {
+    this._gridY = gridY;
   }
   get position() {
     return this.gridY * 3 + this.gridX;

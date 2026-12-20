@@ -56,24 +56,24 @@ var VariableFxEditorMetadata = class {
     this.initialize();
     return this.rendererOptionById(e);
   }
-  static getSubRendererOptions(e) {
+  static getSubRendererOptions(variableFxStyleDefinition) {
     this.initialize();
-    return e.extra.hasKey("sub_renderer")
-      ? e.defaultRenderer.id === VariableFxRendererType.LEVEL_WITH_PROGRESS_ID
+    return variableFxStyleDefinition.extra.hasKey("sub_renderer")
+      ? variableFxStyleDefinition.defaultRenderer.id === VariableFxRendererType.LEVEL_WITH_PROGRESS_ID
         ? [
             this.getRenderer(VariableFxRendererType.BLOCK_PROGRESS_ID),
             this.getRenderer(VariableFxRendererType.STRIPED_PROGRESS_ID),
             this.getRenderer(VariableFxRendererType.ARROW_PROGRESS_ID),
           ]
-        : [this.getRenderer(Number(e.extra.getValue("sub_renderer")) | 0)]
+        : [this.getRenderer(Number(variableFxStyleDefinition.extra.getValue("sub_renderer")) | 0)]
       : [];
   }
-  static optionIn(e, t, r) {
+  static optionIn(e, t, variableFxOption) {
     for (let a of e) if (a.id === t) return a;
-    return r;
+    return variableFxOption;
   }
-  static categoryHasStyleMatching(e, t) {
-    for (let r of this.getCategory(e).styles) if (t(r)) return true;
+  static categoryHasStyleMatching(e, callback) {
+    for (let r of this.getCategory(e).styles) if (callback(r)) return true;
     return false;
   }
   static initialize() {
@@ -101,36 +101,36 @@ var VariableFxEditorMetadata = class {
     for (let e of VariableFxIdResolver.getCategoryIds()) this.addCategory(e);
   }
   static addCategory(e) {
-    let t = VariableFxPreviewStyleDefinitions.getByCategoryId(e);
+    let byCategoryId = VariableFxPreviewStyleDefinitions.getByCategoryId(e);
     let r = [];
-    let a = t.length === 0 ? "" : t[0].category;
-    for (let s of t) r.push(this.styleFromPreviewDefinition(s));
+    let a = byCategoryId.length === 0 ? "" : byCategoryId[0].category;
+    for (let s of byCategoryId) r.push(this.styleFromPreviewDefinition(s));
     this._categories[e] = new VariableFxCategoryDefinition(e, a, r);
   }
-  static styleFromPreviewDefinition(e) {
-    let t = this.colorByRuntimeValue(e.defaultColor);
-    let r = this.widthByRuntimeValue(e.defaultWidth);
-    let a = this.rendererByRuntimeValue(e.defaultRenderer);
+  static styleFromPreviewDefinition(variableFxPreviewStyleDefinition) {
+    let t = this.colorByRuntimeValue(variableFxPreviewStyleDefinition.defaultColor);
+    let r = this.widthByRuntimeValue(variableFxPreviewStyleDefinition.defaultWidth);
+    let a = this.rendererByRuntimeValue(variableFxPreviewStyleDefinition.defaultRenderer);
     return new VariableFxStyleDefinition(
-      e.variableFxStyleId,
-      `wiredfurni.params.variablefx.style.${this.localizationCategory(e.category)}.${e.variableFxStyleId}`,
-      e.defaultRenderer,
-      this.colorOptions(e.allowedColors),
-      this.widthOptions(e.allowedWidths),
-      this.rendererOptions(e.allowedRenderers),
+      variableFxPreviewStyleDefinition.variableFxStyleId,
+      `wiredfurni.params.variablefx.style.${this.localizationCategory(variableFxPreviewStyleDefinition.category)}.${variableFxPreviewStyleDefinition.variableFxStyleId}`,
+      variableFxPreviewStyleDefinition.defaultRenderer,
+      this.colorOptions(variableFxPreviewStyleDefinition.allowedColors),
+      this.widthOptions(variableFxPreviewStyleDefinition.allowedWidths),
+      this.rendererOptions(variableFxPreviewStyleDefinition.allowedRenderers),
       t ?? this.colorOptionById(VariableFxIdResolver.resolveColorId(VariableFxColorType.NOT_APPLICABLE)),
       r ?? this.widthOptionById(VariableFxIdResolver.resolveWidthId(VariableFxWidth.NOT_APPLICABLE)),
       a ?? this.rendererOptionById(VariableFxRendererType.CLASSIC_PROGRESS_ID),
-      this.copyMap(e.defaultConfigExtra),
-      this.copyMap(e.defaultStatusExtra),
-      this.supportsIcon(e),
+      this.copyMap(variableFxPreviewStyleDefinition.defaultConfigExtra),
+      this.copyMap(variableFxPreviewStyleDefinition.defaultStatusExtra),
+      this.supportsIcon(variableFxPreviewStyleDefinition),
     );
   }
   static localizationCategory(e) {
     return e;
   }
-  static supportsIcon(e) {
-    return e.categoryId === VariableFxIdResolver.CATEGORY_NUMBER_DISPLAY_ID;
+  static supportsIcon(variableFxPreviewStyleDefinition) {
+    return variableFxPreviewStyleDefinition.categoryId === VariableFxIdResolver.CATEGORY_NUMBER_DISPLAY_ID;
   }
   static colorOptions(e) {
     let t = [];
@@ -162,8 +162,8 @@ var VariableFxEditorMetadata = class {
     }
     return t;
   }
-  static copyMap(e) {
-    return e == null ? new HabboMap() : e.clone();
+  static copyMap(map) {
+    return map == null ? new HabboMap() : map.clone();
   }
   static addColor(e) {
     this._colors[e] = new VariableFxOption(

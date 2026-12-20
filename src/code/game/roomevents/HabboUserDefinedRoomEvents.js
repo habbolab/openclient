@@ -16,20 +16,20 @@ var HabboUserDefinedRoomEvents = class extends Component {
   _variablesSynchronizer = null;
   _wiredEnvironment = null;
   _variablePickerHelper = null;
-  constructor(e, t = 0, r = null) {
-    super(e, t, r);
+  constructor(e, t = 0, assetLibraryCollection = null) {
+    super(e, t, assetLibraryCollection);
     this._wiredCtrl = new UserDefinedRoomEventsCtrl(this);
     this._variablesSynchronizer = new WiredVariablesSynchronizer(this);
     this._wiredEnvironment = new WiredEnvironment(this);
-    this._wiredMenu = new WiredMenuController(this, e, 0, r);
-    this._wiredChest = new WiredChestController(this, e, 0, r);
-    this._wiredLinkController = new WiredLinkController(e, 0, r);
-    this._transactionLogs = new WiredTransactionLogsController(this, e, 0, r);
-    this._transactionDetails = new WiredTransactionDetailsController(this, e, 0, r);
+    this._wiredMenu = new WiredMenuController(this, e, 0, assetLibraryCollection);
+    this._wiredChest = new WiredChestController(this, e, 0, assetLibraryCollection);
+    this._wiredLinkController = new WiredLinkController(e, 0, assetLibraryCollection);
+    this._transactionLogs = new WiredTransactionLogsController(this, e, 0, assetLibraryCollection);
+    this._transactionDetails = new WiredTransactionDetailsController(this, e, 0, assetLibraryCollection);
     this._variablePickerHelper = new NewVariablePickerHelper(this);
     this._wiredContractController = new WiredContractController(this);
-    this._rewardNotificationController = new RewardNotificationController(this, e, 0, r);
-    this._selfDonationTool = new SelfDonationTool(this, e, 0, r);
+    this._rewardNotificationController = new RewardNotificationController(this, e, 0, assetLibraryCollection);
+    this._selfDonationTool = new SelfDonationTool(this, e, 0, assetLibraryCollection);
     this.context.attachComponent(this._wiredMenu, [new IIDWiredMenuController()]);
     this.context.attachComponent(this._wiredChest, [new IIDWiredChestController()]);
     this.context.attachComponent(this._transactionLogs, [new IIDTransactionLogsController()]);
@@ -43,10 +43,10 @@ var HabboUserDefinedRoomEvents = class extends Component {
   get dependencies() {
     let e = __name((a) => this.roomObjectAddedHandler(a), "roomObjectAddedHandlerCallback");
     let t = __name((a) => this.roomSessionStateEventHandler(a), "roomSessionStateEventHandlerCallback");
-    let r = __name((a) => this.onHabboToolbarEvent(a), "onHabboToolbarEventCallback");
+    let r = __name((event) => this.onHabboToolbarEvent(event), "onHabboToolbarEventCallback");
     return super.dependencies.concat([
-      new ComponentDependency(new IIDHabboCommunicationManager(), (a) => {
-        this._communication = a;
+      new ComponentDependency(new IIDHabboCommunicationManager(), (communication) => {
+        this._communication = communication;
         if (this._communication != null) {
           if (this._incomingMessages == null) {
             this._incomingMessages = new RoomEventsIncomingMessages(this);
@@ -56,29 +56,29 @@ var HabboUserDefinedRoomEvents = class extends Component {
           this._wiredContractController?.onCommunicationReady();
         }
       }),
-      new ComponentDependency(new IIDHabboWindowManager(), (a) => {
-        this._windowManager = a;
+      new ComponentDependency(new IIDHabboWindowManager(), (windowManager) => {
+        this._windowManager = windowManager;
       }),
-      new ComponentDependency(new IIDHabboLocalizationManager(), (a) => {
-        this._localization = a;
+      new ComponentDependency(new IIDHabboLocalizationManager(), (localization) => {
+        this._localization = localization;
       }),
-      new ComponentDependency(new IIDHabboSoundManager(), (a) => {
-        this._soundManager = a;
+      new ComponentDependency(new IIDHabboSoundManager(), (soundManager) => {
+        this._soundManager = soundManager;
       }),
-      new ComponentDependency(new IIDHabboNotifications(), (a) => {
-        this._notifications = a;
+      new ComponentDependency(new IIDHabboNotifications(), (notifications) => {
+        this._notifications = notifications;
       }),
       new ComponentDependency(
         new IIDHabboCatalog(),
-        (a) => {
-          this._catalog = a;
+        (catalog) => {
+          this._catalog = catalog;
         },
         false,
       ),
       new ComponentDependency(
         new IIDRoomEngine(),
-        (a) => {
-          this._roomEngine = a;
+        (roomEngine) => {
+          this._roomEngine = roomEngine;
         },
         true,
         [{ type: RoomEngineObjectEvent.ADDED, callback: e }],
@@ -86,8 +86,8 @@ var HabboUserDefinedRoomEvents = class extends Component {
       new ComponentDependency(new IIDRoomObjectVisualizationFactory(), (a) =>
         this.setRoomObjectVisualizationFactory(a),
       ),
-      new ComponentDependency(new IIDAvatarRenderManager(), (a) => this.onAvatarRenderManagerReady(a), false),
-      new ComponentDependency(new IIDHabboGroupsManager(), (a) => this.onGroupsManagerAvailable(a), false),
+      new ComponentDependency(new IIDAvatarRenderManager(), (event) => this.onAvatarRenderManagerReady(event), false),
+      new ComponentDependency(new IIDHabboGroupsManager(), (event) => this.onGroupsManagerAvailable(event), false),
       new ComponentDependency(new IIDHabboRoomSessionManager(), null, false, [
         { type: RoomSessionEvent.CREATED, callback: t },
         { type: RoomSessionEvent.STARTED, callback: t },
@@ -95,8 +95,8 @@ var HabboUserDefinedRoomEvents = class extends Component {
       ]),
       new ComponentDependency(
         new IIDSessionDataManager(),
-        (a) => {
-          this._sessionDataManager = a;
+        (sessionDataManager) => {
+          this._sessionDataManager = sessionDataManager;
         },
         true,
         [
@@ -108,29 +108,30 @@ var HabboUserDefinedRoomEvents = class extends Component {
       ),
       new ComponentDependency(
         new IIDHabboRoomUI(),
-        (a) => {
-          this._roomUI = a;
+        (roomUI) => {
+          this._roomUI = roomUI;
         },
         false,
       ),
       new ComponentDependency(
         new IIDHabboToolbar(),
-        (a) => {
-          this._toolbar = a;
+        (toolbar) => {
+          this._toolbar = toolbar;
         },
         false,
         [{ type: HabboToolbarEvent.TOOLBAR_CLICK, callback: r }],
       ),
     ]);
   }
-  setRoomObjectVisualizationFactory(e) {
-    if (e == null) {
+  setRoomObjectVisualizationFactory(roomObjectVisualizationFactory) {
+    if (roomObjectVisualizationFactory == null) {
       this._variableFxAssetProvider = null;
       this._variableFxRendererRegistry = null;
       return;
     }
-    if (!(e instanceof Component)) throw new TypeError("Room object visualization factory must be a Component");
-    this._variableFxAssetProvider = new AssetLibraryVariableFxAssetProvider(e.assets);
+    if (!(roomObjectVisualizationFactory instanceof Component))
+      throw new TypeError("Room object visualization factory must be a Component");
+    this._variableFxAssetProvider = new AssetLibraryVariableFxAssetProvider(roomObjectVisualizationFactory.assets);
     this._variableFxRendererRegistry = VariableFxRendererRegistry.createDefault(this._variableFxAssetProvider);
   }
   get variableFxAssetProvider() {
@@ -142,15 +143,15 @@ var HabboUserDefinedRoomEvents = class extends Component {
   get variableLeaderboardController() {
     return this._variableLeaderboardController ?? null;
   }
-  onAvatarRenderManagerReady(e) {
-    if (this._avatarRenderManager !== e) {
-      this._avatarRenderManager = e;
+  onAvatarRenderManagerReady(avatarRenderManager) {
+    if (this._avatarRenderManager !== avatarRenderManager) {
+      this._avatarRenderManager = avatarRenderManager;
       this._variableLeaderboardController?.updateViewDependencies(this._avatarRenderManager, this._groupsManager);
     }
   }
-  onGroupsManagerAvailable(e) {
-    if (this._groupsManager !== e) {
-      this._groupsManager = e;
+  onGroupsManagerAvailable(groupsManager) {
+    if (this._groupsManager !== groupsManager) {
+      this._groupsManager = groupsManager;
       this._variableLeaderboardController?.updateViewDependencies(this._avatarRenderManager, this._groupsManager);
     }
   }
@@ -167,7 +168,7 @@ var HabboUserDefinedRoomEvents = class extends Component {
       this._avatarRenderManager,
       this._groupsManager,
     );
-    this.onRoomEngineEvent = (e) => this.handleRoomEngineEvent(e);
+    this.onRoomEngineEvent = (event) => this.handleRoomEngineEvent(event);
     this._roomEngine?.events.addEventListener?.(RoomEngineEvent.ROOM_DISPOSED, this.onRoomEngineEvent);
   }
   dispose() {
@@ -246,8 +247,8 @@ var HabboUserDefinedRoomEvents = class extends Component {
   get userName() {
     return this._userName;
   }
-  set userName(e) {
-    this._userName = e;
+  set userName(userName) {
+    this._userName = userName;
   }
   get wiredMenu() {
     return this._wiredMenu;
@@ -286,8 +287,8 @@ var HabboUserDefinedRoomEvents = class extends Component {
     this._wiredCtrl.stuffAdded(e);
   }
   stuffSelected(e) {
-    let t = this._roomEngine?.getPlacedObjectData(this.roomId);
-    if (t != null && t.id === -e) {
+    let placedObjectData = this._roomEngine?.getPlacedObjectData(this.roomId);
+    if (placedObjectData != null && placedObjectData.id === -e) {
       this._roomEngine?.setPlacedObjectData(this.roomId, null);
       return;
     }
@@ -324,8 +325,8 @@ var HabboUserDefinedRoomEvents = class extends Component {
   hasWiredUIOpen() {
     return this._wiredCtrl.hasUIOpen() || this._wiredMenu.hasUIOpen();
   }
-  send(e) {
-    this._communication.connection.send(e);
+  send(messageComposer) {
+    this._communication.connection.send(messageComposer);
   }
   createLinkEvent(e) {
     this.context.createLinkEvent(e);
@@ -333,35 +334,35 @@ var HabboUserDefinedRoomEvents = class extends Component {
   getXmlWindow(e) {
     let t = null;
     try {
-      let a = this.assets.getAssetByName(`${e}_xml`);
-      t = this._windowManager.buildFromXML(a?.content);
+      let assetByName = this.assets.getAssetByName(`${e}_xml`);
+      t = this._windowManager.buildFromXML(assetByName?.content);
     } catch {}
     return t;
   }
-  refreshButton(e, t, r, a, s, o = null) {
+  refreshButton(e, t, r, callback, s, o = null) {
     let d = o ?? t;
-    let c = e.findChildByName(t);
-    if (c != null) {
+    let childByName = e.findChildByName(t);
+    if (childByName != null) {
       if (!r) {
-        c.visible = false;
+        childByName.visible = false;
         return;
       }
-      this.prepareButton(c, d, a, s);
-      c.visible = true;
+      this.prepareButton(childByName, d, callback, s);
+      childByName.visible = true;
     }
   }
   getButtonImage(e, t = "_png") {
     let r = `${e}${t}`;
     return this.assets.getAssetByName(r)?.content?.clone() ?? null;
   }
-  prepareButton(e, t, r, a) {
-    e.id = a;
-    e.procedure = r;
-    if (e.bitmap == null) {
-      e.bitmap = this.getButtonImage(t);
-      if (e.bitmap != null) {
-        e.width = e.bitmap.width;
-        e.height = e.bitmap.height;
+  prepareButton(bitmapWrapperController, t, callback, a) {
+    bitmapWrapperController.id = a;
+    bitmapWrapperController.procedure = callback;
+    if (bitmapWrapperController.bitmap == null) {
+      bitmapWrapperController.bitmap = this.getButtonImage(t);
+      if (bitmapWrapperController.bitmap != null) {
+        bitmapWrapperController.width = bitmapWrapperController.bitmap.width;
+        bitmapWrapperController.height = bitmapWrapperController.bitmap.height;
       }
     }
   }

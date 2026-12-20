@@ -1,7 +1,7 @@
 var WiredTransactionDetailsView = class WiredTransactionDetailsView {
-  constructor(e, t) {
-    this._controller = e;
-    this._windowManager = t;
+  constructor(controller, windowManager) {
+    this._controller = controller;
+    this._windowManager = windowManager;
     this._window = this._windowManager.buildFromXML(
       this._controller.assets.getAssetByName("transaction_details_xml").content,
       WiredTransactionDetailsView.DESKTOP_WINDOW_LAYER,
@@ -35,16 +35,16 @@ var WiredTransactionDetailsView = class WiredTransactionDetailsView {
   }
   hide() {
     if (this.isShowing()) {
-      let e = this._windowManager.getDesktop(WiredTransactionDetailsView.DESKTOP_WINDOW_LAYER);
-      e?.removeChild(this._window);
+      let desktop = this._windowManager.getDesktop(WiredTransactionDetailsView.DESKTOP_WINDOW_LAYER);
+      desktop?.removeChild(this._window);
       this.clear();
     }
   }
   show() {
     if (!this.isShowing()) {
-      let e = this._windowManager.getDesktop(WiredTransactionDetailsView.DESKTOP_WINDOW_LAYER);
-      if (e != null) {
-        e.addChild(this._window);
+      let desktop = this._windowManager.getDesktop(WiredTransactionDetailsView.DESKTOP_WINDOW_LAYER);
+      if (desktop != null) {
+        desktop.addChild(this._window);
         this._window.center();
       }
     }
@@ -59,28 +59,28 @@ var WiredTransactionDetailsView = class WiredTransactionDetailsView {
   }
   updateUI() {
     if (this._controller.details == null) return;
-    let e = this._controller.details;
-    let t = e.transactionInfo;
+    let details = this._controller.details;
+    let transactionInfo = details.transactionInfo;
     this.getValueWindow(WiredTransactionDetailsView.PROPERTY_TRANSACTION_TYPE).text = this.loc(
-      `wired_transactions.type.${t.transactionType}`,
+      `wired_transactions.type.${transactionInfo.transactionType}`,
     );
-    this.getValueWindow(WiredTransactionDetailsView.PROPERTY_TIMESTAMP).text = t.readableTimestamp;
-    this.getValueWindow(WiredTransactionDetailsView.PROPERTY_ROOM_ID).text = `${t.flatId}`;
-    this.getValueWindow(WiredTransactionDetailsView.PROPERTY_CHEST_IDS).text = e.chestIds.join(", ");
-    this.getValueWindow(WiredTransactionDetailsView.PROPERTY_USERNAME).text = t.userName;
+    this.getValueWindow(WiredTransactionDetailsView.PROPERTY_TIMESTAMP).text = transactionInfo.readableTimestamp;
+    this.getValueWindow(WiredTransactionDetailsView.PROPERTY_ROOM_ID).text = `${transactionInfo.flatId}`;
+    this.getValueWindow(WiredTransactionDetailsView.PROPERTY_CHEST_IDS).text = details.chestIds.join(", ");
+    this.getValueWindow(WiredTransactionDetailsView.PROPERTY_USERNAME).text = transactionInfo.userName;
     this.getValueWindow(WiredTransactionDetailsView.PROPERTY_EXTRA).text =
-      t.transactionDefinitionInfo === "" ? "-" : t.transactionDefinitionInfo;
+      transactionInfo.transactionDefinitionInfo === "" ? "-" : transactionInfo.transactionDefinitionInfo;
     this._withdrawalsOverview.itemsInitialize(
-      t.withdrawCoinsCount,
-      e.withdrawnFurnis,
-      t.withdrawFurniCount,
-      e.isIncompleteData,
+      transactionInfo.withdrawCoinsCount,
+      details.withdrawnFurnis,
+      transactionInfo.withdrawFurniCount,
+      details.isIncompleteData,
     );
     this._depositsOverview.itemsInitialize(
-      t.depositCoinsCount,
-      e.depositedFurnis,
-      t.depositFurniCount,
-      e.isIncompleteData,
+      transactionInfo.depositCoinsCount,
+      details.depositedFurnis,
+      transactionInfo.depositFurniCount,
+      details.isIncompleteData,
     );
     this._extraInfoBubble.visible = false;
     this._window.activate();

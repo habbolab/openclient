@@ -17,24 +17,24 @@ var RewardTrackTaskLevelView = class RewardTrackTaskLevelView {
     this._progressBar = new RewardTrackTaskProgressBarView(this.loadingBar);
     this._defaultBorderColor = this.levelBorder.color;
   }
-  static create(e, t, r, a, s, o) {
+  static create(e, rewardTrackController, rewardTrackTask, rewardTrackTaskLevel, s, rewardTrackTheme) {
     let d = this._recycledLevelViews.length > 0 ? this._recycledLevelViews.pop() : new RewardTrackTaskLevelView(e);
-    d.initialize(t, r, a, s, o);
+    d.initialize(rewardTrackController, rewardTrackTask, rewardTrackTaskLevel, s, rewardTrackTheme);
     return d;
   }
-  initialize(e, t, r, a, s) {
-    this._controller = e;
-    this._task = t;
-    this._level = r;
-    this._index = a;
-    this._theme = s;
-    this.levelNameText.text = e.localizationManager.getLocalizationWithParams(
+  initialize(controller, task, level, index, theme) {
+    this._controller = controller;
+    this._task = task;
+    this._level = level;
+    this._index = index;
+    this._theme = theme;
+    this.levelNameText.text = controller.localizationManager.getLocalizationWithParams(
       "reward_track.levels.level",
       "",
       "level",
-      String(a + 1),
+      String(index + 1),
     );
-    this.rewardText.text = String(r.pointsReward);
+    this.rewardText.text = String(level.pointsReward);
     this.refresh(false);
   }
   refresh(e) {

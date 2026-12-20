@@ -1,7 +1,7 @@
 var MenuItemView = class {
-  constructor(e, t) {
-    this._presetContainer = e;
-    this._menuItem = t;
+  constructor(presetContainer, menuItem) {
+    this._presetContainer = presetContainer;
+    this._menuItem = menuItem;
     this._window = this._presetContainer.menuItemTemplate.clone();
     this.textWindow.text = this._menuItem.name;
     this.checkboxWindow.visible = this._menuItem.hasCheckbox;
@@ -81,8 +81,8 @@ var MenuItemView = class {
   get disabled() {
     return this._disabled;
   }
-  set disabled(e) {
-    this._disabled = e;
+  set disabled(disabled) {
+    this._disabled = disabled;
     this.updateUI();
   }
   get requestedMinWidth() {

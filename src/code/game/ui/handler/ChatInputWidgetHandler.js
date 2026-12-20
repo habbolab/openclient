@@ -10,11 +10,11 @@ var ChatInputWidgetHandler = class ChatInputWidgetHandler {
   get container() {
     return this._container;
   }
-  set container(e) {
-    this._container = e;
+  set container(container) {
+    this._container = container;
   }
-  set widget(e) {
-    this._widget = e;
+  set widget(widget) {
+    this._widget = widget;
   }
   get disposed() {
     return this._previewerDisposed;
@@ -34,25 +34,27 @@ var ChatInputWidgetHandler = class ChatInputWidgetHandler {
       RoomWidgetChatSelectAvatarMessage.WIDGET_MESSAGE_SELECT_AVATAR,
     ];
   }
-  processWidgetMessage(e) {
-    let t = this._container;
-    if (t == null) return null;
-    switch (e.type) {
+  processWidgetMessage(roomWidgetMessage) {
+    let container = this._container;
+    if (container == null) return null;
+    switch (roomWidgetMessage.type) {
       case RoomWidgetChatTypingMessage.TYPING_STATUS: {
-        if (!(e instanceof RoomWidgetChatTypingMessage)) return null;
-        let r = e;
-        t.roomSession?.sendChatTypingMessage(r.isTyping);
+        if (!(roomWidgetMessage instanceof RoomWidgetChatTypingMessage)) return null;
+        let r = roomWidgetMessage;
+        container.roomSession?.sendChatTypingMessage(r.isTyping);
         return null;
       }
       case RoomWidgetChatMessage.WIDGET_MESSAGE_CHAT:
-        return e instanceof RoomWidgetChatMessage ? this.processChatMessage(e, t) : null;
+        return roomWidgetMessage instanceof RoomWidgetChatMessage
+          ? this.processChatMessage(roomWidgetMessage, container)
+          : null;
       case RoomWidgetChatSelectAvatarMessage.WIDGET_MESSAGE_SELECT_AVATAR: {
-        if (!(e instanceof RoomWidgetChatSelectAvatarMessage)) return null;
-        let r = e;
-        t.roomEngine?.selectAvatar(r.roomId, r.objectId);
-        let a = t.roomSession?.userDataManager.getUserDataByIndex(r.objectId) ?? null;
-        if (a != null) {
-          t.moderation?.userSelected(a.webID, r.userName);
+        if (!(roomWidgetMessage instanceof RoomWidgetChatSelectAvatarMessage)) return null;
+        let r = roomWidgetMessage;
+        container.roomEngine?.selectAvatar(r.roomId, r.objectId);
+        let userDataByIndex = container.roomSession?.userDataManager.getUserDataByIndex(r.objectId) ?? null;
+        if (userDataByIndex != null) {
+          container.moderation?.userSelected(userDataByIndex.webID, r.userName);
         }
         return null;
       }
@@ -68,12 +70,12 @@ var ChatInputWidgetHandler = class ChatInputWidgetHandler {
     if (a.length > 0) {
       let d = a[0]?.toLowerCase() ?? "";
       if (d.startsWith(":") && s === "x") {
-        let c = t.roomEngine?.getSelectedAvatarId() ?? -1;
-        if (c > -1) {
-          let f = t.roomSession.userDataManager.getUserDataByIndex(c);
-          if (f != null) {
-            s = f.name;
-            r = e.text.replace(" x", ` ${f.name}`);
+        let selectedAvatarId = t.roomEngine?.getSelectedAvatarId() ?? -1;
+        if (selectedAvatarId > -1) {
+          let userDataByIndex = t.roomSession.userDataManager.getUserDataByIndex(selectedAvatarId);
+          if (userDataByIndex != null) {
+            s = userDataByIndex.name;
+            r = e.text.replace(" x", ` ${userDataByIndex.name}`);
           }
         }
       }
@@ -153,9 +155,9 @@ var ChatInputWidgetHandler = class ChatInputWidgetHandler {
           }
           return null;
         case ":fps": {
-          let c = t.roomEngine?.context?.displayObjectContainer_;
-          if (c?.stage != null) {
-            c.stage.setFrameRate(MathUtil.clamp(Number(s) | 0, 5, 1e4));
+          let displayObjectContainer_ = t.roomEngine?.context?.displayObjectContainer_;
+          if (displayObjectContainer_?.stage != null) {
+            displayObjectContainer_.stage.setFrameRate(MathUtil.clamp(Number(s) | 0, 5, 1e4));
           }
           return null;
         }
@@ -267,9 +269,9 @@ var ChatInputWidgetHandler = class ChatInputWidgetHandler {
         case ":tgl": {
           if (!false) break;
           HabboWebTools.showGame(s);
-          let c = new Timer(15e3, 1);
-          c.addEventListener(TimerEvent.TIMER_COMPLETE, () => HabboWebTools.hideGame());
-          c.start();
+          let timer = new Timer(15e3, 1);
+          timer.addEventListener(TimerEvent.TIMER_COMPLETE, () => HabboWebTools.hideGame());
+          timer.start();
           return null;
         }
         case ":li": {
@@ -288,18 +290,18 @@ var ChatInputWidgetHandler = class ChatInputWidgetHandler {
         }
         case ":kick":
           if (t.roomSession.roomControllerLevel >= RoomControllerLevelEnum.ROOM_CONTROLLER) {
-            let c = t.roomSession.userDataManager.getUserDataByName(s);
-            if (c != null) {
-              t.roomSession.kickUser(c.webID);
+            let userDataByName = t.roomSession.userDataManager.getUserDataByName(s);
+            if (userDataByName != null) {
+              t.roomSession.kickUser(userDataByName.webID);
             }
           }
           return null;
         case ":shutup":
         case ":mute":
           if (t.roomSession.roomControllerLevel >= RoomControllerLevelEnum.ROOM_CONTROLLER) {
-            let c = t.roomSession.userDataManager.getUserDataByName(s);
-            if (c != null) {
-              t.roomSession.muteUser(c.webID, 2);
+            let userDataByName = t.roomSession.userDataManager.getUserDataByName(s);
+            if (userDataByName != null) {
+              t.roomSession.muteUser(userDataByName.webID, 2);
             }
           }
           return null;
@@ -353,9 +355,9 @@ var ChatInputWidgetHandler = class ChatInputWidgetHandler {
         case ":cam":
         case ":camera":
           if (t.sessionDataManager?.isPerkAllowed?.("CAMERA") === true) {
-            let c = new HabboToolbarEvent(HabboToolbarEvent.CAMERA_TOGGLE);
-            c.iconName = HabboToolbarEvent.CAMERA_LAUNCH_ORIGIN_CHAT;
-            t.toolbar?.events.dispatchEvent?.(c);
+            let habboToolbarEvent = new HabboToolbarEvent(HabboToolbarEvent.CAMERA_TOGGLE);
+            habboToolbarEvent.iconName = HabboToolbarEvent.CAMERA_LAUNCH_ORIGIN_CHAT;
+            t.toolbar?.events.dispatchEvent?.(habboToolbarEvent);
           }
           return null;
         case ":fs":
@@ -364,10 +366,10 @@ var ChatInputWidgetHandler = class ChatInputWidgetHandler {
           return null;
         case ":ss":
         case ":screenshot": {
-          let c = t.navigator?.enteredGuestRoomData?.roomName ?? null;
+          let roomName = t.navigator?.enteredGuestRoomData?.roomName ?? null;
           let f = a.slice(1).map((f) => f.toLowerCase());
           let l = f.includes("bg") || f.includes("background");
-          t.roomEngine?._rd39ae8a7ddd4b3(t.roomSession.roomId, t.getFirstCanvasId(), c, {
+          t.roomEngine?._rd39ae8a7ddd4b3(t.roomSession.roomId, t.getFirstCanvasId(), roomName, {
             bgColor: l ? (4278190080 | t.roomBackgroundColor) >>> 0 : 0,
             _r67c1baeb6e659e: f.includes("view"),
             layer: f.find((t) => t === "me" || t === "avatars" || t === "noavatars"),
@@ -450,18 +452,18 @@ var ChatInputWidgetHandler = class ChatInputWidgetHandler {
     ];
   }
   update() {}
-  processEvent(e) {
-    let t = this._container;
-    if (t?.events == null) return;
+  processEvent(event) {
+    let container = this._container;
+    if (container?.events == null) return;
     let r = null;
-    switch (e.type) {
+    switch (event.type) {
       case RoomSessionChatEvent.ROOM_SESSION_FLOODCONTROL_EVENT: {
-        let a = e;
+        let a = event;
         r = new RoomWidgetFloodControlEvent(Number.parseInt(a.text));
         break;
       }
       case HideRoomWidgetEvent.HIDE_ROOM_WIDGET:
-        this.handleHideWidgetEvent(e);
+        this.handleHideWidgetEvent(event);
         return;
       case FriendBarResizeEvent.FRIENDBAR_RESIZE_EVENT:
         this._widget?.checkChatInputPosition();
@@ -471,7 +473,7 @@ var ChatInputWidgetHandler = class ChatInputWidgetHandler {
         return;
     }
     if (r != null) {
-      t.events.dispatchEvent?.(r);
+      container.events.dispatchEvent?.(r);
     }
   }
   onRollbackConfirmed = __name((e, t) => {
@@ -486,8 +488,8 @@ var ChatInputWidgetHandler = class ChatInputWidgetHandler {
     }
     e.dispose();
   }, "onReloadConfirmed");
-  handleHideWidgetEvent(e) {
-    if (e.widgetType === this.type) {
+  handleHideWidgetEvent(hideRoomWidgetEvent) {
+    if (hideRoomWidgetEvent.widgetType === this.type) {
       this._widget?.hide();
     }
   }

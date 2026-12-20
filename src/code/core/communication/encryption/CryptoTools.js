@@ -24,10 +24,10 @@ var CryptoTools = class CryptoTools {
     return t;
   }
   static stringToByteArray(e) {
-    let t = new ByteArray();
-    for (let r = 0; r < e.length; r++) t.writeByte(e.charCodeAt(r));
-    t.position = 0;
-    return t;
+    let byteArray = new ByteArray();
+    for (let i = 0; i < e.length; i++) byteArray.writeByte(e.charCodeAt(i));
+    byteArray.position = 0;
+    return byteArray;
   }
   static byteArrayToHexString(e, t = false) {
     e.position = 0;
@@ -42,14 +42,14 @@ var CryptoTools = class CryptoTools {
     return t ? r.toUpperCase() : r;
   }
   static hexStringToByteArray(e) {
-    let t = new ByteArray();
+    let byteArray = new ByteArray();
     let r = e.length % 2 === 0 ? e : `0${e}`;
-    for (let a = 0; a < r.length - 1; a += 2) {
-      let s = Number.parseInt(r.charAt(a), 16);
-      let o = Number.parseInt(r.charAt(a + 1), 16);
-      t.writeByte((s << 4) | o);
+    for (let i = 0; i < r.length - 1; i += 2) {
+      let s = Number.parseInt(r.charAt(i), 16);
+      let o = Number.parseInt(r.charAt(i + 1), 16);
+      byteArray.writeByte((s << 4) | o);
     }
-    return t;
+    return byteArray;
   }
   static BigIntegerToRadix(e, t = 16) {
     return "";
@@ -58,8 +58,8 @@ var CryptoTools = class CryptoTools {
     let a = t;
     let s = r;
     let o = e.toUint8Array();
-    for (let d = 0; d < o.length; d++) {
-      a = (a + o[d]) % 255;
+    for (let i = 0; i < o.length; i++) {
+      a = (a + o[i]) % 255;
       s = (a + s) % 255;
     }
     return (a + s) % 100;

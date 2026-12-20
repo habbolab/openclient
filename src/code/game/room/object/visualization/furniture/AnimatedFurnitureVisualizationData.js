@@ -5,40 +5,40 @@ var AnimatedFurnitureVisualizationData = class extends FurnitureVisualizationDat
   createSizeData(e, t, r) {
     return new AnimationSizeData(t, r);
   }
-  processVisualizationElement(e, t) {
-    if (e == null || t == null) return false;
+  processVisualizationElement(sizeData, t) {
+    if (sizeData == null || t == null) return false;
     if (String(t.name()) === "animations") {
-      let r = e instanceof AnimationSizeData ? e : null;
+      let r = sizeData instanceof AnimationSizeData ? sizeData : null;
       return r != null ? r.defineAnimations(t) : false;
     }
-    return super.processVisualizationElement(e, t);
+    return super.processVisualizationElement(sizeData, t);
   }
   hasAnimation(e, t) {
-    let r = this.getSizeData(e);
-    return r instanceof AnimationSizeData ? r.hasAnimation(t) : false;
+    let sizeData = this.getSizeData(e);
+    return sizeData instanceof AnimationSizeData ? sizeData.hasAnimation(t) : false;
   }
   getAnimationCount(e) {
-    let t = this.getSizeData(e);
-    return t instanceof AnimationSizeData ? t.getAnimationCount() : 0;
+    let sizeData = this.getSizeData(e);
+    return sizeData instanceof AnimationSizeData ? sizeData.getAnimationCount() : 0;
   }
   getAnimationId(e, t) {
-    let r = this.getSizeData(e);
-    return r instanceof AnimationSizeData ? r.getAnimationId(t) : 0;
+    let sizeData = this.getSizeData(e);
+    return sizeData instanceof AnimationSizeData ? sizeData.getAnimationId(t) : 0;
   }
   isImmediateChange(e, t, r) {
-    let a = this.getSizeData(e);
-    return a instanceof AnimationSizeData ? a.isImmediateChange(t, r) : false;
+    let sizeData = this.getSizeData(e);
+    return sizeData instanceof AnimationSizeData ? sizeData.isImmediateChange(t, r) : false;
   }
   getStartFrame(e, t, r) {
-    let a = this.getSizeData(e);
-    return a instanceof AnimationSizeData ? a.getStartFrame(t, r) : 0;
+    let sizeData = this.getSizeData(e);
+    return sizeData instanceof AnimationSizeData ? sizeData.getStartFrame(t, r) : 0;
   }
   getFrame(e, t, r, a, s) {
-    let o = this.getSizeData(e);
-    return o instanceof AnimationSizeData ? o.getFrame(t, r, a, s) : null;
+    let sizeData = this.getSizeData(e);
+    return sizeData instanceof AnimationSizeData ? sizeData.getFrame(t, r, a, s) : null;
   }
   getFrameFromSequence(e, t, r, a, s, o, d) {
-    let c = this.getSizeData(e);
-    return c instanceof AnimationSizeData ? c.getFrameFromSequence(t, r, a, s, o, d) : null;
+    let sizeData = this.getSizeData(e);
+    return sizeData instanceof AnimationSizeData ? sizeData.getFrameFromSequence(t, r, a, s, o, d) : null;
   }
 };

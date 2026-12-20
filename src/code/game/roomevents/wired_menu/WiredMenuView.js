@@ -1,7 +1,7 @@
 var WiredMenuView = class WiredMenuView {
-  constructor(e, t) {
-    this._controller = e;
-    this._windowManager = t;
+  constructor(controller, windowManager) {
+    this._controller = controller;
+    this._windowManager = windowManager;
     this._tabConfigs = new WiredMenuTabConfigs(this._controller);
     this._window = this._windowManager.buildFromXML(
       this._controller.assets.getAssetByName("wired_menu_view_xml").content,
@@ -39,8 +39,8 @@ var WiredMenuView = class WiredMenuView {
   }
   show() {
     if (this._windowManager != null && this._window != null && this._window.parent == null) {
-      let e = this._windowManager.getDesktop(WiredMenuView.DESKTOP_WINDOW_LAYER);
-      e?.addChild(this._window);
+      let desktop = this._windowManager.getDesktop(WiredMenuView.DESKTOP_WINDOW_LAYER);
+      desktop?.addChild(this._window);
     }
     if (!this._isViewing) {
       this.activeTab.startViewing();
@@ -53,8 +53,8 @@ var WiredMenuView = class WiredMenuView {
   }
   hide() {
     if (!this.isShowing()) return;
-    let e = this._windowManager.getDesktop(WiredMenuView.DESKTOP_WINDOW_LAYER);
-    e?.removeChild(this._window);
+    let desktop = this._windowManager.getDesktop(WiredMenuView.DESKTOP_WINDOW_LAYER);
+    desktop?.removeChild(this._window);
     if (this._isViewing) {
       this.activeTab.stopViewing();
       this._isViewing = false;
@@ -64,9 +64,9 @@ var WiredMenuView = class WiredMenuView {
     for (let e of this._tabs?.values() ?? []) e.permissionsUpdated();
   }
   selectTab(e) {
-    let t = this.getTabConfigById(e);
-    if (!(t == null || !t.isEnabled)) {
-      this.tabContext.selector?.setSelected(this._window.findChildByName(t.tabButtonName));
+    let tabConfigById = this.getTabConfigById(e);
+    if (!(tabConfigById == null || !tabConfigById.isEnabled)) {
+      this.tabContext.selector?.setSelected(this._window.findChildByName(tabConfigById.tabButtonName));
     }
   }
   dispose() {
@@ -74,15 +74,15 @@ var WiredMenuView = class WiredMenuView {
       this.hide();
       this.closeButton.removeEventListener(WindowMouseEvent.CLICK, this.onWindowClose);
       for (let e of this.tabConfigs) {
-        let t = this.getTabById(e.id);
-        if (t != null) {
+        let tabById = this.getTabById(e.id);
+        if (tabById != null) {
           if (e.id === this._activeTabId) {
             if (this._isViewing) {
-              t.stopViewing();
+              tabById.stopViewing();
             }
-            t.setTabInactive();
+            tabById.setTabInactive();
           }
-          t.dispose();
+          tabById.dispose();
         }
         this._window
           .findChildByName(e.tabButtonName)
@@ -121,8 +121,8 @@ var WiredMenuView = class WiredMenuView {
   }
   alignTabs() {
     let e = 0;
-    for (let t = 0; t < this.tabContext.numTabItems; t += 1) {
-      let r = this.tabContext.getTabItemAt(t);
+    for (let i = 0; i < this.tabContext.numTabItems; i += 1) {
+      let r = this.tabContext.getTabItemAt(i);
       if (this.getTabConfigByTabName(r.name).isEnabled) {
         e += 1;
       } else {
@@ -130,8 +130,8 @@ var WiredMenuView = class WiredMenuView {
         r.width = 0;
       }
     }
-    for (let t = 0; t < this.tabContext.numTabItems; t += 1) {
-      let r = this.tabContext.getTabItemAt(t);
+    for (let i = 0; i < this.tabContext.numTabItems; i += 1) {
+      let r = this.tabContext.getTabItemAt(i);
       if (r.visible) {
         r.width = r.parent.width / e;
       }
@@ -143,10 +143,10 @@ var WiredMenuView = class WiredMenuView {
     }
   }, "onWindowClose");
   onTabSelected = __name((e) => {
-    let t = e.target;
+    let target = e.target;
     let r = null;
     for (let a of this.tabConfigs)
-      if (a.tabButtonName === t.name) {
+      if (a.tabButtonName === target.name) {
         r = a.id;
         break;
       }
@@ -154,30 +154,33 @@ var WiredMenuView = class WiredMenuView {
       this.setActiveTab(r);
     }
   }, "onTabSelected");
-  setActiveTab(e) {
-    let t = this.getTabConfigById(e);
-    if (t.id === this._activeTabId) return;
+  setActiveTab(activeTabId) {
+    let tabConfigById = this.getTabConfigById(activeTabId);
+    if (tabConfigById.id === this._activeTabId) return;
     if (this._activeTabId != null) {
-      let a = this.getTabById(this._activeTabId);
-      let s = this.getTabConfigById(this._activeTabId);
+      let tabById = this.getTabById(this._activeTabId);
+      let tabConfigById = this.getTabConfigById(this._activeTabId);
       if (this._isViewing) {
-        a.stopViewing();
+        tabById.stopViewing();
       }
-      a.setTabInactive();
-      if (!s.isReusable) {
-        a.dispose();
+      tabById.setTabInactive();
+      if (!tabConfigById.isReusable) {
+        tabById.dispose();
         this._tabs.delete(this._activeTabId);
       }
-      this._window.findChildByName(s.containerName).visible = false;
+      this._window.findChildByName(tabConfigById.containerName).visible = false;
     }
-    this._activeTabId = e;
-    let r = this.getOrCreateTab(e);
-    this._window.findChildByName(t.containerName).visible = true;
-    r.setTabActive();
+    this._activeTabId = activeTabId;
+    let orCreateTab = this.getOrCreateTab(activeTabId);
+    this._window.findChildByName(tabConfigById.containerName).visible = true;
+    orCreateTab.setTabActive();
     if (this._isViewing) {
-      r.startViewing();
+      orCreateTab.startViewing();
     }
-    this.headerTitle.text = this._controller.localizationManager.getLocalization(t.titleLocalizationKey, t.id);
+    this.headerTitle.text = this._controller.localizationManager.getLocalization(
+      tabConfigById.titleLocalizationKey,
+      tabConfigById.id,
+    );
   }
   get tabConfigs() {
     return this._tabConfigs.menuTabs;
@@ -194,10 +197,10 @@ var WiredMenuView = class WiredMenuView {
     return this._tabs.get(e);
   }
   getOrCreateTab(e) {
-    let t = this.getTabConfigById(e);
+    let tabConfigById = this.getTabConfigById(e);
     let r = this._tabs.get(e) ?? null;
     if (r == null) {
-      r = t.createTab(this._controller, this._window.findChildByName(t.containerName));
+      r = tabConfigById.createTab(this._controller, this._window.findChildByName(tabConfigById.containerName));
       this._tabs.set(e, r);
     }
     return r;

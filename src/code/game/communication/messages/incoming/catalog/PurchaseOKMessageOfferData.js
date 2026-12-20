@@ -12,18 +12,18 @@ var PurchaseOKMessageOfferData = class {
   products;
   clubLevel;
   bundlePurchaseAllowed;
-  constructor(e) {
-    this.offerId = e.readInteger();
-    this.localizationId = e.readString();
-    this.isRent = e.readBoolean();
-    this.priceInCredits = e.readInteger();
-    this.priceInActivityPoints = e.readInteger();
-    this.activityPointType = e.readInteger();
-    this.giftable = e.readBoolean();
-    let t = e.readInteger();
+  constructor(wrapper) {
+    this.offerId = wrapper.readInteger();
+    this.localizationId = wrapper.readString();
+    this.isRent = wrapper.readBoolean();
+    this.priceInCredits = wrapper.readInteger();
+    this.priceInActivityPoints = wrapper.readInteger();
+    this.activityPointType = wrapper.readInteger();
+    this.giftable = wrapper.readBoolean();
+    let count = wrapper.readInteger();
     this.products = [];
-    for (let r = 0; r < t; r++) this.products.push(new CatalogPageMessageProductData(e));
-    this.clubLevel = e.readInteger();
-    this.bundlePurchaseAllowed = e.readBoolean();
+    for (let i = 0; i < count; i++) this.products.push(new CatalogPageMessageProductData(wrapper));
+    this.clubLevel = wrapper.readInteger();
+    this.bundlePurchaseAllowed = wrapper.readBoolean();
   }
 };

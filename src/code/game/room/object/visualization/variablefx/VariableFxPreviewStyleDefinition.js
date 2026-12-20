@@ -1,15 +1,28 @@
 var VariableFxPreviewStyleDefinition = class {
-  constructor(e, t, r, a, s, o, d, c, f, l, b = null, _ = null) {
-    this.allowedColors = e;
-    this.allowedRenderers = t;
-    this.allowedWidths = r;
-    this.category = a;
-    this.categoryId = s;
-    this.defaultColor = o;
-    this.defaultRenderer = d;
-    this.defaultWidth = c;
-    this.serverStyle = f;
-    this.variableFxStyleId = l;
+  constructor(
+    allowedColors,
+    allowedRenderers,
+    allowedWidths,
+    category,
+    categoryId,
+    defaultColor,
+    defaultRenderer,
+    defaultWidth,
+    serverStyle,
+    variableFxStyleId,
+    b = null,
+    _ = null,
+  ) {
+    this.allowedColors = allowedColors;
+    this.allowedRenderers = allowedRenderers;
+    this.allowedWidths = allowedWidths;
+    this.category = category;
+    this.categoryId = categoryId;
+    this.defaultColor = defaultColor;
+    this.defaultRenderer = defaultRenderer;
+    this.defaultWidth = defaultWidth;
+    this.serverStyle = serverStyle;
+    this.variableFxStyleId = variableFxStyleId;
     this.defaultConfigExtra = b ?? new HabboMap();
     this.defaultStatusExtra = _ ?? new HabboMap();
   }

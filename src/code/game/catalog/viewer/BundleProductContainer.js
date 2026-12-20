@@ -3,10 +3,10 @@ var BundleProductContainer = class extends ProductContainer {
     __name(this, "BundleProductContainer");
   }
   _dealIconBitmap;
-  constructor(e, t, r) {
-    super(e, t, r);
-    let a = r.assets.getAssetByName("ctlg_pic_deal_icon_narrow");
-    this._dealIconBitmap = a?.content?.clone() ?? new BitmapData(1, 1, true, 16777215);
+  constructor(unknownIHabboCatalog1, t, catalog) {
+    super(unknownIHabboCatalog1, t, catalog);
+    let assetByName = catalog.assets.getAssetByName("ctlg_pic_deal_icon_narrow");
+    this._dealIconBitmap = assetByName?.content?.clone() ?? new BitmapData(1, 1, true, 16777215);
   }
   dispose() {
     if (!this.disposed) {
@@ -14,33 +14,33 @@ var BundleProductContainer = class extends ProductContainer {
       super.dispose();
     }
   }
-  initProductIcon(e, t = null) {
+  initProductIcon(roomEngine, stuffData = null) {
     this.setIconImage(this._dealIconBitmap.clone(), true);
   }
-  populateItemGrid(e, t) {
+  populateItemGrid(itemGridWindow, t) {
     let r = this.catalog?.windowManager.buildFromXML(t);
     if (r != null)
       for (let a of this.offer.productContainer?.products ?? []) {
         if (a.productType === ProductTypeEnum.PRODUCT_TYPE_BADGE) continue;
         let s = r.clone();
-        let o = s.findChildByName("clubLevelIcon");
-        if (o != null) {
-          o.visible = false;
+        let childByName = s.findChildByName("clubLevelIcon");
+        if (childByName != null) {
+          childByName.visible = false;
         }
-        e.addGridItem(s);
+        itemGridWindow.addGridItem(s);
         a.view = s;
         a.initIcon(this)?.dispose();
         a.grid = this;
       }
   }
   setBundleCounter(e) {
-    let t = this._view?.findChildByName("bundleCounter");
-    if (t != null) {
-      t.caption = e.toString();
+    let childByName = this._view?.findChildByName("bundleCounter");
+    if (childByName != null) {
+      childByName.caption = e.toString();
     }
   }
-  select(e, t) {}
-  startDragAndDrop(e) {
+  select(productGridItem, t) {}
+  startDragAndDrop(productGridItem) {
     return false;
   }
   set view(e) {

@@ -1,16 +1,16 @@
 function fillRenderTexture(i, e, t = 1) {
-  let r = getApplicationRenderer();
-  if (r == null) return false;
-  let a = new Sprite(Texture.WHITE);
-  a.tint = e >>> 0;
-  a.alpha = t;
-  a.width = i.width;
-  a.height = i.height;
+  let applicationRenderer = getApplicationRenderer();
+  if (applicationRenderer == null) return false;
+  let sprite = new Sprite(Texture.WHITE);
+  sprite.tint = e >>> 0;
+  sprite.alpha = t;
+  sprite.width = i.width;
+  sprite.height = i.height;
   try {
-    r.render({ container: a, target: i, clear: true });
+    applicationRenderer.render({ container: sprite, target: i, clear: true });
     return true;
   } finally {
-    a.destroy();
+    sprite.destroy();
   }
 }
 __name(fillRenderTexture, "fillRenderTexture");

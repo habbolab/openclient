@@ -1,19 +1,19 @@
 var TextFieldManager = class {
-  constructor(e, t, r = 1e3, a = null, s = null) {
-    this._navigator = e;
-    this._input = t;
-    this._maxTextLen = r;
-    this._enterPressCallback = a;
+  constructor(navigator, input, maxTextLen = 1e3, enterPressCallback = null, infoText = null) {
+    this._navigator = navigator;
+    this._input = input;
+    this._maxTextLen = maxTextLen;
+    this._enterPressCallback = enterPressCallback;
     if (this._input == null) {
       this._originalTextBackground = false;
       this._orgTextBackgroundColor = 0;
       return;
     }
-    this._input.maxChars = r;
-    if (s != null) {
+    this._input.maxChars = maxTextLen;
+    if (infoText != null) {
       this._includeInfo = true;
-      this._infoText = s;
-      this._input.text = s;
+      this._infoText = infoText;
+      this._input.text = infoText;
     }
     NavigatorUtil.setProcDirectly(this._input, this.onInputClick);
     this._input.addEventListener(WindowKeyboardEvent.WINDOW_EVENT_KEY_DOWN, this.checkEnterPress);
@@ -59,22 +59,22 @@ var TextFieldManager = class {
       this._navigator.refreshButton(this._errorPopup, "popup_arrow_down", true, null, 0);
       this._input.parent?.addChild(this._errorPopup);
     }
-    let t = this._errorPopup.findChildByName("error_text");
-    if (t == null) return;
-    t.text = e;
-    t.width = t.textWidth + 5;
-    let r = this._errorPopup.findChildByName("border");
-    if (r != null) {
-      r.width = t.width + 15;
+    let childByName = this._errorPopup.findChildByName("error_text");
+    if (childByName == null) return;
+    childByName.text = e;
+    childByName.width = childByName.textWidth + 5;
+    let childByName2 = this._errorPopup.findChildByName("border");
+    if (childByName2 != null) {
+      childByName2.width = childByName.width + 15;
     }
-    this._errorPopup.width = t.width + 15;
-    let a = new FlashPoint();
-    this._input.getLocalPosition(a);
-    this._errorPopup.x = a.x;
-    this._errorPopup.y = a.y - this._errorPopup.height + 3;
-    let s = this._errorPopup.findChildByName("popup_arrow_down");
-    if (s != null) {
-      s.x = this._errorPopup.width / 2 - s.width / 2;
+    this._errorPopup.width = childByName.width + 15;
+    let flashPoint = new FlashPoint();
+    this._input.getLocalPosition(flashPoint);
+    this._errorPopup.x = flashPoint.x;
+    this._errorPopup.y = flashPoint.y - this._errorPopup.height + 3;
+    let childByName3 = this._errorPopup.findChildByName("popup_arrow_down");
+    if (childByName3 != null) {
+      childByName3.x = this._errorPopup.width / 2 - childByName3.width / 2;
     }
     this._errorPopup.x += (this._input.width - this._errorPopup.width) / 2;
     this._errorPopup.visible = true;
@@ -123,9 +123,9 @@ var TextFieldManager = class {
   }, "checkEnterPress");
   checkMaxLen = __name((...e) => {
     if (this._input == null) return;
-    let t = this._input.text;
-    if (t.length > this._maxTextLen) {
-      this._input.text = t.substring(0, this._maxTextLen);
+    let text = this._input.text;
+    if (text.length > this._maxTextLen) {
+      this._input.text = text.substring(0, this._maxTextLen);
     }
   }, "checkMaxLen");
 };

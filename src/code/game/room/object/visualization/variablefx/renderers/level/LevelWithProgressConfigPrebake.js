@@ -1,15 +1,15 @@
 var LevelWithProgressConfigPrebake = class {
-  constructor(e) {
-    this.badgePainter = e;
+  constructor(badgePainter) {
+    this.badgePainter = badgePainter;
   }
   static {
     __name(this, "LevelWithProgressConfigPrebake");
   }
   disposed = false;
   _progressRendererConfig = null;
-  getOrCreateProgressRendererConfig(e) {
+  getOrCreateProgressRendererConfig(callback) {
     if (this._progressRendererConfig == null) {
-      this._progressRendererConfig = e();
+      this._progressRendererConfig = callback();
     }
     return this._progressRendererConfig;
   }

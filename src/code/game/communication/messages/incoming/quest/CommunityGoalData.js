@@ -12,18 +12,18 @@ var CommunityGoalData = class {
   _goalCode;
   _timeRemainingInSeconds;
   _rewardUserLimits = [];
-  constructor(e) {
-    this._hasGoalExpired = e.readBoolean();
-    this._personalContributionScore = e.readInteger();
-    this._personalContributionRank = e.readInteger();
-    this._communityTotalScore = e.readInteger();
-    this._communityHighestAchievedLevel = e.readInteger();
-    this._scoreRemainingUntilNextLevel = e.readInteger();
-    this._percentCompletionTowardsNextLevel = e.readInteger();
-    this._goalCode = e.readString();
-    this._timeRemainingInSeconds = e.readInteger();
-    let t = e.readInteger();
-    for (let r = 0; r < t; r++) this._rewardUserLimits?.push(e.readInteger());
+  constructor(wrapper) {
+    this._hasGoalExpired = wrapper.readBoolean();
+    this._personalContributionScore = wrapper.readInteger();
+    this._personalContributionRank = wrapper.readInteger();
+    this._communityTotalScore = wrapper.readInteger();
+    this._communityHighestAchievedLevel = wrapper.readInteger();
+    this._scoreRemainingUntilNextLevel = wrapper.readInteger();
+    this._percentCompletionTowardsNextLevel = wrapper.readInteger();
+    this._goalCode = wrapper.readString();
+    this._timeRemainingInSeconds = wrapper.readInteger();
+    let count = wrapper.readInteger();
+    for (let i = 0; i < count; i++) this._rewardUserLimits?.push(wrapper.readInteger());
   }
   dispose() {
     this._rewardUserLimits = null;

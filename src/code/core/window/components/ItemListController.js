@@ -27,9 +27,9 @@ var ItemListController = class extends WindowController {
   get spacing() {
     return this._spacing;
   }
-  set spacing(e) {
-    if (e !== this._spacing) {
-      this._spacing = e;
+  set spacing(spacing) {
+    if (spacing !== this._spacing) {
+      this._spacing = spacing;
       this.updateScrollAreaRegion();
     }
   }
@@ -54,26 +54,26 @@ var ItemListController = class extends WindowController {
   get isPartOfGridWindow() {
     return this._isPartOfGridWindow;
   }
-  set isPartOfGridWindow(e) {
-    this._isPartOfGridWindow = e;
+  set isPartOfGridWindow(isPartOfGridWindow) {
+    this._isPartOfGridWindow = isPartOfGridWindow;
   }
   get allowShiftScrollHorizontal() {
     return this._allowShiftScrollHorizontal;
   }
-  set allowShiftScrollHorizontal(e) {
-    this._allowShiftScrollHorizontal = e;
+  set allowShiftScrollHorizontal(allowShiftScrollHorizontal) {
+    this._allowShiftScrollHorizontal = allowShiftScrollHorizontal;
   }
   get disableMouseWheel() {
     return this._disableMouseWheel;
   }
-  set disableMouseWheel(e) {
-    this._disableMouseWheel = e;
+  set disableMouseWheel(disableMouseWheel) {
+    this._disableMouseWheel = disableMouseWheel;
   }
   get disableAutodrag() {
     return this._disableAutodrag;
   }
-  set disableAutodrag(e) {
-    this._disableAutodrag = e;
+  set disableAutodrag(disableAutodrag) {
+    this._disableAutodrag = disableAutodrag;
   }
   get scrollableWindow() {
     return this;
@@ -89,36 +89,42 @@ var ItemListController = class extends WindowController {
   get scrollableRegion() {
     return this._container.rectangle;
   }
-  set scaleToFitItems(e) {
-    if (this._scaleToFitItems !== e) {
-      this._scaleToFitItems = e;
+  set scaleToFitItems(scaleToFitItems) {
+    if (this._scaleToFitItems !== scaleToFitItems) {
+      this._scaleToFitItems = scaleToFitItems;
       this.updateScrollAreaRegion();
     }
   }
   get scaleToFitItems() {
     return this._scaleToFitItems;
   }
-  set autoArrangeItems(e) {
-    this._arrangeListItems = e;
+  set autoArrangeItems(arrangeListItems) {
+    this._arrangeListItems = arrangeListItems;
     this.updateScrollAreaRegion();
   }
   get autoArrangeItems() {
     return this._arrangeListItems;
   }
-  set resizeOnItemUpdate(e) {
-    this._resizeOnItemUpdate = e;
+  set resizeOnItemUpdate(resizeOnItemUpdate) {
+    this._resizeOnItemUpdate = resizeOnItemUpdate;
   }
   get resizeOnItemUpdate() {
     return this._resizeOnItemUpdate;
   }
-  set inverseResizeOnItemUpdate(e) {
-    if (e !== this._inverseResizeOnItemUpdate) {
-      this._inverseResizeOnItemUpdate = e;
+  set inverseResizeOnItemUpdate(inverseResizeOnItemUpdate) {
+    if (inverseResizeOnItemUpdate !== this._inverseResizeOnItemUpdate) {
+      this._inverseResizeOnItemUpdate = inverseResizeOnItemUpdate;
       if (this._container != null) {
         if (this._horizontal) {
-          this._container.setParamFlag(WindowParam.WINDOW_PARAM_REFLECT_VERTICAL_RESIZE_TO_PARENT, e);
+          this._container.setParamFlag(
+            WindowParam.WINDOW_PARAM_REFLECT_VERTICAL_RESIZE_TO_PARENT,
+            inverseResizeOnItemUpdate,
+          );
         } else {
-          this._container.setParamFlag(WindowParam.WINDOW_PARAM_REFLECT_HORIZONTAL_RESIZE_TO_PARENT, e);
+          this._container.setParamFlag(
+            WindowParam.WINDOW_PARAM_REFLECT_HORIZONTAL_RESIZE_TO_PARENT,
+            inverseResizeOnItemUpdate,
+          );
         }
       }
       this.updateScrollAreaRegion();
@@ -149,18 +155,22 @@ var ItemListController = class extends WindowController {
     return this._container != null ? this._container.numChildren : 0;
   }
   constructWindow(e, t, r, a, s, o, d, c = null, f = null, l = null, b = 0, _ = "") {
-    let u = s.getWindowFactory().getThemeManager();
+    let themeManager = s.getWindowFactory().getThemeManager();
     this._scrollRatioH = 0;
     this._scrollRatioV = 0;
     this._scrollAreaWidth = 0;
     this._scrollAreaHeight = 0;
     this._horizontal = t === WindowType.WINDOW_TYPE_ITEMLIST_HORIZONTAL;
-    this._spacing = Number(u.getPropertyDefaults(r).get(PropertyKeys.ITEM_SPACING).value);
-    this._arrangeListItems = !!u.getPropertyDefaults(r).get(PropertyKeys.AUTO_ARRANGE_ITEMS).value;
-    this._scaleToFitItems = !!u.getPropertyDefaults(r).get(PropertyKeys.SCALE_TO_FIT_ITEMS).value;
-    this._resizeOnItemUpdate = !!u.getPropertyDefaults(r).get(PropertyKeys.RESIZE_ON_ITEM_UPDATE).value;
-    this._inverseResizeOnItemUpdate = !!u.getPropertyDefaults(r).get(PropertyKeys.INVERSE_RESIZE_ON_ITEM_UPDATE).value;
-    this._allowShiftScrollHorizontal = !!u.getPropertyDefaults(r).get(PropertyKeys.ALLOW_SHIFT_SCROLL_HORIZONTAL).value;
+    this._spacing = Number(themeManager.getPropertyDefaults(r).get(PropertyKeys.ITEM_SPACING).value);
+    this._arrangeListItems = !!themeManager.getPropertyDefaults(r).get(PropertyKeys.AUTO_ARRANGE_ITEMS).value;
+    this._scaleToFitItems = !!themeManager.getPropertyDefaults(r).get(PropertyKeys.SCALE_TO_FIT_ITEMS).value;
+    this._resizeOnItemUpdate = !!themeManager.getPropertyDefaults(r).get(PropertyKeys.RESIZE_ON_ITEM_UPDATE).value;
+    this._inverseResizeOnItemUpdate = !!themeManager
+      .getPropertyDefaults(r)
+      .get(PropertyKeys.INVERSE_RESIZE_ON_ITEM_UPDATE).value;
+    this._allowShiftScrollHorizontal = !!themeManager
+      .getPropertyDefaults(r)
+      .get(PropertyKeys.ALLOW_SHIFT_SCROLL_HORIZONTAL).value;
     super.constructWindow(e, t, r, a, s, o, d, c, f, l, b, _);
     this._pixelHitTestEnabled =
       this._background || !this.testParamFlag(WindowParam.WINDOW_PARAM_USE_PARENT_GRAPHIC_CONTEXT);
@@ -180,22 +190,22 @@ var ItemListController = class extends WindowController {
       "",
       [WindowController.TAG_INTERNAL, WindowController.TAG_EXCLUDE],
     );
-    let p = this._containerEventListener;
-    this._container.addEventListener(WindowEvent.WINDOW_EVENT_RESIZED, p);
-    this._container.addEventListener(WindowEvent.WINDOW_EVENT_CHILD_REMOVED, p);
-    this._container.addEventListener(WindowEvent.WINDOW_EVENT_CHILD_RESIZED, p);
-    this._container.addEventListener(WindowEvent.WINDOW_EVENT_CHILD_VISIBILITY, p);
-    this._container.addEventListener(WindowEvent.WINDOW_EVENT_CHILD_RELOCATED, p);
+    let containerEventListener = this._containerEventListener;
+    this._container.addEventListener(WindowEvent.WINDOW_EVENT_RESIZED, containerEventListener);
+    this._container.addEventListener(WindowEvent.WINDOW_EVENT_CHILD_REMOVED, containerEventListener);
+    this._container.addEventListener(WindowEvent.WINDOW_EVENT_CHILD_RESIZED, containerEventListener);
+    this._container.addEventListener(WindowEvent.WINDOW_EVENT_CHILD_VISIBILITY, containerEventListener);
+    this._container.addEventListener(WindowEvent.WINDOW_EVENT_CHILD_RELOCATED, containerEventListener);
     this._container.clipping = this.clipping;
   }
   dispose() {
     if (!this._disposed) {
-      let e = this._containerEventListener;
-      this._container?.removeEventListener(WindowEvent.WINDOW_EVENT_RESIZED, e);
-      this._container?.removeEventListener(WindowEvent.WINDOW_EVENT_CHILD_REMOVED, e);
-      this._container?.removeEventListener(WindowEvent.WINDOW_EVENT_CHILD_RESIZED, e);
-      this._container?.removeEventListener(WindowEvent.WINDOW_EVENT_CHILD_VISIBILITY, e);
-      this._container?.removeEventListener(WindowEvent.WINDOW_EVENT_CHILD_RELOCATED, e);
+      let containerEventListener = this._containerEventListener;
+      this._container?.removeEventListener(WindowEvent.WINDOW_EVENT_RESIZED, containerEventListener);
+      this._container?.removeEventListener(WindowEvent.WINDOW_EVENT_CHILD_REMOVED, containerEventListener);
+      this._container?.removeEventListener(WindowEvent.WINDOW_EVENT_CHILD_RESIZED, containerEventListener);
+      this._container?.removeEventListener(WindowEvent.WINDOW_EVENT_CHILD_VISIBILITY, containerEventListener);
+      this._container?.removeEventListener(WindowEvent.WINDOW_EVENT_CHILD_RELOCATED, containerEventListener);
       this._horizontalSmoothScroller?.dispose();
       this._horizontalSmoothScroller = null;
       this._verticalSmoothScroller?.dispose();
@@ -203,35 +213,35 @@ var ItemListController = class extends WindowController {
     }
     super.dispose();
   }
-  cloneChildWindows(e) {
-    for (let t = 0; t < this.numListItems; t++) {
-      let r = this.getListItemAt(t);
+  cloneChildWindows(windowController) {
+    for (let i = 0; i < this.numListItems; i++) {
+      let r = this.getListItemAt(i);
       if (r != null) {
-        e.addListItem(r.clone());
+        windowController.addListItem(r.clone());
       }
     }
   }
-  addListItem(e) {
+  addListItem(windowModel) {
     this._updating = true;
     if (this._horizontal) {
-      e.x = this._scrollAreaWidth + (this.numListItems > 0 ? this._spacing : 0);
-      this._scrollAreaWidth = e.right;
+      windowModel.x = this._scrollAreaWidth + (this.numListItems > 0 ? this._spacing : 0);
+      this._scrollAreaWidth = windowModel.right;
       this._container.width = this._scrollAreaWidth;
     } else {
       if (this.autoArrangeItems) {
-        e.y = this._scrollAreaHeight + (this.numListItems > 0 ? this._spacing : 0);
-        this._scrollAreaHeight = e.bottom;
+        windowModel.y = this._scrollAreaHeight + (this.numListItems > 0 ? this._spacing : 0);
+        this._scrollAreaHeight = windowModel.bottom;
       } else {
-        this._scrollAreaHeight = Math.max(this._scrollAreaHeight, e.bottom);
+        this._scrollAreaHeight = Math.max(this._scrollAreaHeight, windowModel.bottom);
       }
       this._container.height = this._scrollAreaHeight;
     }
-    let t = this._container.addChild(e);
+    let t = this._container.addChild(windowModel);
     this._updating = false;
     return t;
   }
-  addListItemAt(e, t) {
-    let r = this._container.addChildAt(e, t);
+  addListItemAt(windowModel, t) {
+    let r = this._container.addChildAt(windowModel, t);
     this.updateScrollAreaRegion();
     return r;
   }
@@ -247,11 +257,11 @@ var ItemListController = class extends WindowController {
   getListItemByTag(e) {
     return this._container.getChildByTag(e);
   }
-  getListItemIndex(e) {
-    return this._container.getChildIndex(e);
+  getListItemIndex(windowModel) {
+    return this._container.getChildIndex(windowModel);
   }
-  removeListItem(e) {
-    let t = this._container.removeChild(e);
+  removeListItem(windowModel) {
+    let t = this._container.removeChild(windowModel);
     if (t != null) {
       this.updateScrollAreaRegion();
     }
@@ -260,8 +270,8 @@ var ItemListController = class extends WindowController {
   removeListItemAt(e) {
     return this._container.removeChildAt(e);
   }
-  setListItemIndex(e, t) {
-    this._container.setChildIndex(e, t);
+  setListItemIndex(windowModel, t) {
+    this._container.setChildIndex(windowModel, t);
   }
   swapListItems(e, t) {
     this._container.swapChildren(e, t);
@@ -294,9 +304,9 @@ var ItemListController = class extends WindowController {
     this._container.populate(e);
     this.updateScrollAreaRegion();
   }
-  update(e, t) {
-    let r = super.update(e, t);
-    switch (t.type) {
+  update(windowController, windowEvent) {
+    let r = super.update(windowController, windowEvent);
+    switch (windowEvent.type) {
       case WindowEvent.WINDOW_EVENT_RESIZE:
         this._resizing = true;
         break;
@@ -312,19 +322,19 @@ var ItemListController = class extends WindowController {
         this._resizing = false;
         break;
       default:
-        r = this.process(t);
+        r = this.process(windowEvent);
     }
     return r;
   }
-  validateLocalPointIntersection(e, t) {
+  validateLocalPointIntersection(e, bitmapData) {
     return this.isInWindowBounds(e);
   }
-  process(e) {
-    if (!(e instanceof WindowMouseEvent)) return false;
-    switch (e.type) {
+  process(windowEvent) {
+    if (!(windowEvent instanceof WindowMouseEvent)) return false;
+    switch (windowEvent.type) {
       case WindowMouseEvent.WHEEL:
       case WindowMouseEvent.WHEEL_HORIZONTAL:
-        return this._isPartOfGridWindow ? false : this.handleScrollWheelEvent(e);
+        return this._isPartOfGridWindow ? false : this.handleScrollWheelEvent(windowEvent);
     }
     return false;
   }
@@ -335,14 +345,14 @@ var ItemListController = class extends WindowController {
     return this.getSmoothScroller(t).scrollWithWheel(e);
   }
   get properties() {
-    let e = super.properties;
-    e.push(this.createProperty(PropertyKeys.ITEM_SPACING, this._spacing));
-    e.push(this.createProperty(PropertyKeys.AUTO_ARRANGE_ITEMS, this._arrangeListItems));
-    e.push(this.createProperty(PropertyKeys.SCALE_TO_FIT_ITEMS, this._scaleToFitItems));
-    e.push(this.createProperty(PropertyKeys.RESIZE_ON_ITEM_UPDATE, this._resizeOnItemUpdate));
-    e.push(this.createProperty(PropertyKeys.INVERSE_RESIZE_ON_ITEM_UPDATE, this._inverseResizeOnItemUpdate));
-    e.push(this.createProperty(PropertyKeys.ALLOW_SHIFT_SCROLL_HORIZONTAL, this._allowShiftScrollHorizontal));
-    return e;
+    let properties = super.properties;
+    properties.push(this.createProperty(PropertyKeys.ITEM_SPACING, this._spacing));
+    properties.push(this.createProperty(PropertyKeys.AUTO_ARRANGE_ITEMS, this._arrangeListItems));
+    properties.push(this.createProperty(PropertyKeys.SCALE_TO_FIT_ITEMS, this._scaleToFitItems));
+    properties.push(this.createProperty(PropertyKeys.RESIZE_ON_ITEM_UPDATE, this._resizeOnItemUpdate));
+    properties.push(this.createProperty(PropertyKeys.INVERSE_RESIZE_ON_ITEM_UPDATE, this._inverseResizeOnItemUpdate));
+    properties.push(this.createProperty(PropertyKeys.ALLOW_SHIFT_SCROLL_HORIZONTAL, this._allowShiftScrollHorizontal));
+    return properties;
   }
   set properties(e) {
     for (let t of e)
@@ -374,14 +384,14 @@ var ItemListController = class extends WindowController {
     this._updating = true;
     let e = Math.max(0, -this._container.x);
     let t = Math.max(0, -this._container.y);
-    let r = this._container.numChildren;
+    let numChildren = this._container.numChildren;
     let a = 0;
     if (this._horizontal) {
       this._scrollAreaWidth = 0;
       this._scrollAreaHeight = this._modelHeight;
       a = 0;
-      for (let s = 0; s < r; s++) {
-        let o = this._container.getChildAt(s);
+      for (let i = 0; i < numChildren; i++) {
+        let o = this._container.getChildAt(i);
         if (o?.visible) {
           o.x = this._scrollAreaWidth;
           this._scrollAreaWidth += o.width + this._spacing;
@@ -390,20 +400,20 @@ var ItemListController = class extends WindowController {
             this._scrollAreaHeight = d > this._scrollAreaHeight ? d : this._scrollAreaHeight;
           }
           if (this._inverseResizeOnItemUpdate) {
-            let d = this.getChildRequiredVerticalSpace(o);
-            a = d > a ? d : a;
+            let childRequiredVerticalSpace = this.getChildRequiredVerticalSpace(o);
+            a = childRequiredVerticalSpace > a ? childRequiredVerticalSpace : a;
           }
         }
       }
-      if (r > 0) {
+      if (numChildren > 0) {
         this._scrollAreaWidth -= this._spacing;
       }
     } else {
       this._scrollAreaWidth = this._modelWidth;
       this._scrollAreaHeight = 0;
       a = 0;
-      for (let s = 0; s < r; s++) {
-        let o = this._container.getChildAt(s);
+      for (let i = 0; i < numChildren; i++) {
+        let o = this._container.getChildAt(i);
         if (o?.visible) {
           o.y = this._scrollAreaHeight;
           this._scrollAreaHeight += o.height + this._spacing;
@@ -412,12 +422,12 @@ var ItemListController = class extends WindowController {
             this._scrollAreaWidth = d > this._scrollAreaWidth ? d : this._scrollAreaWidth;
           }
           if (this._inverseResizeOnItemUpdate) {
-            let d = this.getChildRequiredHorizontalSpace(o);
-            a = d > a ? d : a;
+            let childRequiredHorizontalSpace = this.getChildRequiredHorizontalSpace(o);
+            a = childRequiredHorizontalSpace > a ? childRequiredHorizontalSpace : a;
           }
         }
       }
-      if (r > 0) {
+      if (numChildren > 0) {
         this._scrollAreaHeight -= this._spacing;
       }
     }
@@ -477,43 +487,43 @@ var ItemListController = class extends WindowController {
     return this.maxScrollV;
   }
   setAbsoluteScrollH(e) {
-    let t = this.maxScrollH;
-    if (!Number.isFinite(t) || t <= 0) {
+    let maxScrollH = this.maxScrollH;
+    if (!Number.isFinite(maxScrollH) || maxScrollH <= 0) {
       this._scrollRatioH = 0;
       this._container.x = 0;
       return;
     }
-    e = Math.max(0, Math.min(e, t));
-    this._scrollRatioH = e / t;
+    e = Math.max(0, Math.min(e, maxScrollH));
+    this._scrollRatioH = e / maxScrollH;
     this._container.x = -e;
   }
   setAbsoluteScrollV(e) {
-    let t = this.maxScrollV;
-    if (!Number.isFinite(t) || t <= 0) {
+    let maxScrollV = this.maxScrollV;
+    if (!Number.isFinite(maxScrollV) || maxScrollV <= 0) {
       this._scrollRatioV = 0;
       this._container.y = 0;
       return;
     }
-    e = Math.max(0, Math.min(e, t));
-    this._scrollRatioV = e / t;
+    e = Math.max(0, Math.min(e, maxScrollV));
+    this._scrollRatioV = e / maxScrollV;
     this._container.y = -e;
   }
-  setScrollH(e, t) {
-    let r = this.maxScrollH;
-    if (!Number.isFinite(r) || r <= 0) {
-      e = 0;
+  setScrollH(scrollRatioH, t) {
+    let maxScrollH = this.maxScrollH;
+    if (!Number.isFinite(maxScrollH) || maxScrollH <= 0) {
+      scrollRatioH = 0;
     }
-    if (e < 0) {
-      e = 0;
+    if (scrollRatioH < 0) {
+      scrollRatioH = 0;
     }
-    if (e > 1) {
-      e = 1;
+    if (scrollRatioH > 1) {
+      scrollRatioH = 1;
     }
-    let a = e - this._scrollRatioH;
+    let a = scrollRatioH - this._scrollRatioH;
     if (
-      e !== this._scrollRatioH &&
-      ((this._scrollRatioH = e),
-      (this._container.x = -this._scrollRatioH * r),
+      scrollRatioH !== this._scrollRatioH &&
+      ((this._scrollRatioH = scrollRatioH),
+      (this._container.x = -this._scrollRatioH * maxScrollH),
       this._context.invalidate(this._container, this.visibleRegion, WindowRedrawFlag.REDRAW),
       this._events != null)
     ) {
@@ -525,22 +535,22 @@ var ItemListController = class extends WindowController {
       this._horizontalSmoothScroller.adjustStartPosition(a);
     }
   }
-  setScrollV(e, t) {
-    let r = this.maxScrollV;
-    if (!Number.isFinite(r) || r <= 0) {
-      e = 0;
+  setScrollV(scrollRatioV, t) {
+    let maxScrollV = this.maxScrollV;
+    if (!Number.isFinite(maxScrollV) || maxScrollV <= 0) {
+      scrollRatioV = 0;
     }
-    if (e < 0) {
-      e = 0;
+    if (scrollRatioV < 0) {
+      scrollRatioV = 0;
     }
-    if (e > 1) {
-      e = 1;
+    if (scrollRatioV > 1) {
+      scrollRatioV = 1;
     }
-    let a = e - this._scrollRatioV;
+    let a = scrollRatioV - this._scrollRatioV;
     if (
-      e !== this._scrollRatioV &&
-      ((this._scrollRatioV = e),
-      (this._container.y = -this._scrollRatioV * r),
+      scrollRatioV !== this._scrollRatioV &&
+      ((this._scrollRatioV = scrollRatioV),
+      (this._container.y = -this._scrollRatioV * maxScrollV),
       this._context.invalidate(this._container, this.visibleRegion, WindowRedrawFlag.REDRAW),
       this._events != null)
     ) {
@@ -552,26 +562,32 @@ var ItemListController = class extends WindowController {
       this._verticalSmoothScroller.adjustStartPosition(a);
     }
   }
-  handleScrollWheelEvent(e) {
-    let t = e;
-    let r = this.getScrollWheelHorizontal(t);
-    return t.type === WindowMouseEvent.WHEEL_HORIZONTAL && !r
+  handleScrollWheelEvent(windowEvent) {
+    let t = windowEvent;
+    let scrollWheelHorizontal = this.getScrollWheelHorizontal(t);
+    return t.type === WindowMouseEvent.WHEEL_HORIZONTAL && !scrollWheelHorizontal
       ? false
-      : this.scrollWithWheel(this.getScrollWheelDelta(t), r);
+      : this.scrollWithWheel(this.getScrollWheelDelta(t), scrollWheelHorizontal);
   }
-  getScrollWheelHorizontal(e) {
-    return e.type === WindowMouseEvent.WHEEL && e.shiftKey && this._allowShiftScrollHorizontal
+  getScrollWheelHorizontal(windowMouseEvent) {
+    return windowMouseEvent.type === WindowMouseEvent.WHEEL &&
+      windowMouseEvent.shiftKey &&
+      this._allowShiftScrollHorizontal
       ? true
       : this.isScrollHorizontal;
   }
-  getScrollWheelDelta(e) {
-    return e == null ? 0 : e.type === WindowMouseEvent.WHEEL_HORIZONTAL ? -e.delta : e.delta;
+  getScrollWheelDelta(windowMouseEvent) {
+    return windowMouseEvent == null
+      ? 0
+      : windowMouseEvent.type === WindowMouseEvent.WHEEL_HORIZONTAL
+        ? -windowMouseEvent.delta
+        : windowMouseEvent.delta;
   }
   getSmoothScroller(e) {
     return e ? this.horizontalSmoothScroller : this.verticalSmoothScroller;
   }
-  containerEventHandler(e) {
-    switch (e.type) {
+  containerEventHandler(windowEvent) {
+    switch (windowEvent.type) {
       case WindowEvent.WINDOW_EVENT_CHILD_REMOVED:
         this.updateScrollAreaRegion();
         break;
@@ -604,30 +620,30 @@ var ItemListController = class extends WindowController {
         break;
     }
   }
-  getChildRequiredHorizontalSpace(e) {
-    let t = e.param & WindowParam.WINDOW_PARAM_RELATIVE_HORIZONTAL_SCALE_MASK;
+  getChildRequiredHorizontalSpace(windowModel) {
+    let t = windowModel.param & WindowParam.WINDOW_PARAM_RELATIVE_HORIZONTAL_SCALE_MASK;
     if (t === WindowParam.WINDOW_PARAM_RELATIVE_HORIZONTAL_SCALE_STRECH) {
-      let r = Math.max(0, e.x);
-      let a = Math.max(0, this._modelWidth - e.x - e.width);
-      return e.limits.minWidth + r + a;
+      let r = Math.max(0, windowModel.x);
+      let a = Math.max(0, this._modelWidth - windowModel.x - windowModel.width);
+      return windowModel.limits.minWidth + r + a;
     }
     return t === WindowParam.WINDOW_PARAM_RELATIVE_HORIZONTAL_SCALE_MOVE
-      ? this._modelWidth - e.x
+      ? this._modelWidth - windowModel.x
       : t === WindowParam.WINDOW_PARAM_RELATIVE_HORIZONTAL_SCALE_CENTER
-        ? e.width
-        : e.x + e.width;
+        ? windowModel.width
+        : windowModel.x + windowModel.width;
   }
-  getChildRequiredVerticalSpace(e) {
-    let t = e.param & WindowParam.WINDOW_PARAM_RELATIVE_VERTICAL_SCALE_MASK;
+  getChildRequiredVerticalSpace(windowModel) {
+    let t = windowModel.param & WindowParam.WINDOW_PARAM_RELATIVE_VERTICAL_SCALE_MASK;
     if (t === WindowParam.WINDOW_PARAM_RELATIVE_VERTICAL_SCALE_STRECH) {
-      let r = e.y;
-      let a = this._modelHeight - e.y - e.height;
-      return e.limits.minWidth + r + a;
+      let r = windowModel.y;
+      let a = this._modelHeight - windowModel.y - windowModel.height;
+      return windowModel.limits.minWidth + r + a;
     }
     return t === WindowParam.WINDOW_PARAM_RELATIVE_VERTICAL_SCALE_MOVE
-      ? this._modelHeight - e.y
+      ? this._modelHeight - windowModel.y
       : t === WindowParam.WINDOW_PARAM_RELATIVE_VERTICAL_SCALE_CENTER
-        ? e.height
-        : e.y + e.height;
+        ? windowModel.height
+        : windowModel.y + windowModel.height;
   }
 };

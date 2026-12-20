@@ -4,9 +4,9 @@ var AbstractContract = class extends AbstractUbuntuWiredUI {
   }
   _contractId = -1;
   _parentController;
-  constructor(e, t) {
-    super(e.roomEvents, t);
-    this._parentController = e;
+  constructor(parentController, presetManager) {
+    super(parentController.roomEvents, presetManager);
+    this._parentController = parentController;
   }
   get isBoundToParentRect() {
     return true;
@@ -14,8 +14,8 @@ var AbstractContract = class extends AbstractUbuntuWiredUI {
   get contractId() {
     return this._contractId;
   }
-  set contractId(e) {
-    this._contractId = e;
+  set contractId(contractId) {
+    this._contractId = contractId;
   }
   get parentController() {
     return this._parentController;
@@ -30,8 +30,8 @@ var AbstractContract = class extends AbstractUbuntuWiredUI {
     }
     super.hideFrame();
   }
-  show(e) {
-    this.contractId = e.contractId;
+  show(wiredContractContentsMessageParser) {
+    this.contractId = wiredContractContentsMessageParser.contractId;
     this.footerPreset.saveButtonDisabled = !this.roomEvents.wiredMenu.hasWritePermission;
   }
   createNewDefinitionFromUI() {

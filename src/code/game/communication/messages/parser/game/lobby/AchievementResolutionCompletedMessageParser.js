@@ -9,9 +9,9 @@ var AchievementResolutionCompletedMessageParser = class {
     this._badgeCode = "";
     return true;
   }
-  parse(e) {
-    this._stuffCode = e.readString();
-    this._badgeCode = e.readString();
+  parse(wrapper) {
+    this._stuffCode = wrapper.readString();
+    this._badgeCode = wrapper.readString();
     return true;
   }
   get stuffCode() {

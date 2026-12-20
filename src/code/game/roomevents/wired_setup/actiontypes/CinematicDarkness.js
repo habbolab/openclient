@@ -67,27 +67,27 @@ var CinematicDarkness = class extends DefaultActionType {
       e.createSection(this.l("darkness.transition"), this._rb07ae8d0101965),
     );
   }
-  onEditStart(e) {
-    this._targetUsers = e.getBoolean(10);
-    this._action.selectedId = e.getInt(0);
-    let t = e.wiredContext.roomVariablesList;
+  onEditStart(event) {
+    this._targetUsers = event.getBoolean(10);
+    this._action.selectedId = event.getInt(0);
+    let roomVariablesList = event.wiredContext.roomVariablesList;
     this._re59073ce91bb5b.init(
-      t,
-      e.getInt(1) === ValueOrVariableSection.OPTION_LITERAL ? WiredVariable.NO_VARIABLE_ID : e.variableIds[0],
-      e.getInt(3),
-      e.getInt(1),
-      e.getInt(2),
+      roomVariablesList,
+      event.getInt(1) === ValueOrVariableSection.OPTION_LITERAL ? WiredVariable.NO_VARIABLE_ID : event.variableIds[0],
+      event.getInt(3),
+      event.getInt(1),
+      event.getInt(2),
     );
     this._radius.init(
-      t,
-      e.getInt(4) === ValueOrVariableSection.OPTION_LITERAL ? WiredVariable.NO_VARIABLE_ID : e.variableIds[1],
-      e.getInt(6),
-      e.getInt(4),
-      e.getInt(5),
+      roomVariablesList,
+      event.getInt(4) === ValueOrVariableSection.OPTION_LITERAL ? WiredVariable.NO_VARIABLE_ID : event.variableIds[1],
+      event.getInt(6),
+      event.getInt(4),
+      event.getInt(5),
     );
-    this._shape.selectedId = e.getInt(7);
-    this._r188bec0aedf623.selectedId = e.getInt(8);
-    this._rb07ae8d0101965.selectedId = e.getInt(9);
+    this._shape.selectedId = event.getInt(7);
+    this._r188bec0aedf623.selectedId = event.getInt(8);
+    this._rb07ae8d0101965.selectedId = event.getInt(9);
     this._r6179e969d921b2();
   }
   onEditInitialized() {

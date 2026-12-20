@@ -3,17 +3,17 @@ var PhotoSplashScreen = class PhotoSplashScreen extends FlashSprite {
     __name(this, "PhotoSplashScreen");
   }
   static SPLASH_PHOTO_COUNT = 30;
-  constructor(e = null) {
+  constructor(displayObjectContainer = null) {
     super();
-    let t = new Bitmap(getAirAssetBitmap("splash_bg_png"));
-    let r = new Bitmap(
+    let bitmap = new Bitmap(getAirAssetBitmap("splash_bg_png"));
+    let bitmap2 = new Bitmap(
       getAirAssetBitmap(`userphoto_${1 + Math.floor(Math.random() * PhotoSplashScreen.SPLASH_PHOTO_COUNT)}_png`),
     );
-    let a = new Bitmap(getAirAssetBitmap("splash_top_png"));
-    r.x = 96;
-    r.y = 51;
-    this.addChild(t);
-    this.addChild(r);
-    this.addChild(a);
+    let bitmap3 = new Bitmap(getAirAssetBitmap("splash_top_png"));
+    bitmap2.x = 96;
+    bitmap2.y = 51;
+    this.addChild(bitmap);
+    this.addChild(bitmap2);
+    this.addChild(bitmap3);
   }
 };

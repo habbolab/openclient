@@ -2,8 +2,8 @@ var RewardTrackPremiumPurchaseResultMessageEvent = class extends CoreMessageEven
   static {
     __name(this, "RewardTrackPremiumPurchaseResultMessageEvent");
   }
-  constructor(e) {
-    super(e, RewardTrackPremiumPurchaseResultMessageParser);
+  constructor(callback) {
+    super(callback, RewardTrackPremiumPurchaseResultMessageParser);
   }
   getParser() {
     return this._parser;

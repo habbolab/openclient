@@ -1,15 +1,15 @@
 var FurniThumbnailRendererBase = class FurniThumbnailRendererBase {
-  constructor(e, t, r) {
-    this._data = e;
-    this._window = t;
-    this._widget = r;
+  constructor(data, window, widget) {
+    this._data = data;
+    this._window = window;
+    this._widget = widget;
     this.requestIconFromRoomEngine(this.furnitureData);
     this.updateItemCount();
     if (this._window != null) {
       this._window.procedure = this.onMouseDown;
-      let a = this._window.findChildByName("tooltip");
-      if (a != null) {
-        a.toolTipCaption = this._data?.furnitureData?.localizedName ?? "";
+      let childByName = this._window.findChildByName("tooltip");
+      if (childByName != null) {
+        childByName.toolTipCaption = this._data?.furnitureData?.localizedName ?? "";
       }
     }
   }
@@ -24,50 +24,50 @@ var FurniThumbnailRendererBase = class FurniThumbnailRendererBase {
     this._widget = null;
     this._data = null;
   }
-  requestIconFromRoomEngine(e) {
-    if (this._widget == null || e == null) return;
+  requestIconFromRoomEngine(furnitureData) {
+    if (this._widget == null || furnitureData == null) return;
     let t = null;
-    switch (e.type) {
+    switch (furnitureData.type) {
       case ProductTypeEnum.PRODUCT_TYPE_STUFF:
-        t = this._widget.handler.container?.roomEngine?.getFurnitureIcon(e.id, this) ?? null;
+        t = this._widget.handler.container?.roomEngine?.getFurnitureIcon(furnitureData.id, this) ?? null;
         break;
       case ProductTypeEnum.PRODUCT_TYPE_ITEM:
-        t = this._widget.handler.container?.roomEngine?.getWallItemIcon(e.id, this) ?? null;
+        t = this._widget.handler.container?.roomEngine?.getWallItemIcon(furnitureData.id, this) ?? null;
         break;
     }
     if (t?.data != null) {
       this.imageReady(0, t.data);
     }
   }
-  imageReady(e, t) {
+  imageReady(e, bitmapData) {
     if (this._window == null) return;
-    let r = this._window.findChildByTag("BITMAP");
-    if (r != null && t != null) {
-      r.bitmap = t;
+    let childByTag = this._window.findChildByTag("BITMAP");
+    if (childByTag != null && bitmapData != null) {
+      childByTag.bitmap = bitmapData;
     }
   }
   imageFailed(e) {}
   updateItemCount() {}
   hideItemCount() {
-    let e = this._window?.findChildByName("number_container") ?? null;
-    if (e != null) {
-      e.visible = false;
+    let childByName = this._window?.findChildByName("number_container") ?? null;
+    if (childByName != null) {
+      childByName.visible = false;
     }
   }
   updateGroupItemCount(e) {
     if (this._window == null || this._window.disposed) return;
-    let t = this._window.findChildByName("number_container") ?? null;
-    if (t != null && ((t.visible = e > 0), e > 0)) {
-      let r = this._window.findChildByName("number");
-      if (r != null) {
-        r.text = String(e);
+    let childByName = this._window.findChildByName("number_container") ?? null;
+    if (childByName != null && ((childByName.visible = e > 0), e > 0)) {
+      let childByName = this._window.findChildByName("number");
+      if (childByName != null) {
+        childByName.text = String(e);
       }
     }
   }
   updateBitmapBlend(e) {
-    let t = this._window?.findChildByName("bitmap");
-    if (t != null) {
-      t.blend = e
+    let childByName = this._window?.findChildByName("bitmap");
+    if (childByName != null) {
+      childByName.blend = e
         ? FurniThumbnailRendererBase.THUMB_BLEND_ITEMS_AVAILABLE
         : FurniThumbnailRendererBase.THUMB_BLEND_ITEMS_NOT_AVAILABLE;
     }

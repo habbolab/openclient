@@ -1,6 +1,6 @@
 var CraftingProgressBarController = class {
-  constructor(e) {
-    this._widget = e;
+  constructor(widget) {
+    this._widget = widget;
     this._progressTimer = new Timer(70);
     this._progressTimer.addEventListener(TimerEvent.TIMER, this.onProgressTimerEvent);
   }
@@ -14,10 +14,10 @@ var CraftingProgressBarController = class {
     this._widget = null;
   }
   setProgress(e) {
-    let t = this.container?.findChildByName("bar") ?? null;
-    let r = this.container?.findChildByName("btn_cancel") ?? null;
-    if (t != null && r != null) {
-      t.width = r.width * e;
+    let childByName = this.container?.findChildByName("bar") ?? null;
+    let childByName2 = this.container?.findChildByName("btn_cancel") ?? null;
+    if (childByName != null && childByName2 != null) {
+      childByName.width = childByName2.width * e;
     }
   }
   onProgressTimerEvent = __name((e) => {

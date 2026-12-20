@@ -14,62 +14,62 @@ var PerformAction = class PerformAction extends DefaultTriggerConf {
   get code() {
     return TriggerConfCodes.PERFORM_ACTION;
   }
-  onEditStart(e) {
-    this._actionDropdown.selectedId = e.intParams[0];
-    this.updateExtraSections(e.stringParam);
+  onEditStart(triggerable) {
+    this._actionDropdown.selectedId = triggerable.intParams[0];
+    this.updateExtraSections(triggerable.stringParam);
   }
   readStringParamFromForm() {
-    let e = this.getSelectedAction();
-    if (e != null && e.hasExtra) {
-      let t = this.getSelectedExtraCode(e.code);
-      if (t !== -1) return e.convertCodeToExtraString(t);
+    let selectedAction = this.getSelectedAction();
+    if (selectedAction != null && selectedAction.hasExtra) {
+      let selectedExtraCode = this.getSelectedExtraCode(selectedAction.code);
+      if (selectedExtraCode !== -1) return selectedAction.convertCodeToExtraString(selectedExtraCode);
     }
     return "";
   }
   readIntParamsFromForm() {
-    let e = this.getSelectedAction();
-    return [e == null ? 0 : e.code];
+    let selectedAction = this.getSelectedAction();
+    return [selectedAction == null ? 0 : selectedAction.code];
   }
   get inputMode() {
     return DefaultTriggerConf.INPUTS_TYPE_UI_BUILDER;
   }
-  buildInputs(e, t, r) {
-    this._actionDropdown = e.createDropdown(
+  buildInputs(presetManager, wiredStyle, wiredUIBuilder) {
+    this._actionDropdown = presetManager.createDropdown(
       new DropdownParam(this.loc("wiredfurni.tooltip.action"), this.buildActionOptions(), (...d) => {
         this.onActionSelected(d[0]);
       }),
     );
-    let a = e.createSection(this.l("action_selection"), this._actionDropdown);
-    this._signDropdown = e.createDropdown(
+    let section = presetManager.createSection(this.l("action_selection"), this._actionDropdown);
+    this._signDropdown = presetManager.createDropdown(
       new DropdownParam(this.loc("wiredfurni.tooltip.sign"), this.buildSignOptions()),
     );
-    let s = new CheckboxOptionParam(this.l("sign_filter"), 0);
-    s.extra2 = this._signDropdown;
-    this._signFilterCheckbox = e.createCheckboxGroup([s]);
-    this._signSection = e.createSection(this.l("sign_selection"), this._signFilterCheckbox);
-    this._danceDropdown = e.createDropdown(
+    let checkboxOptionParam = new CheckboxOptionParam(this.l("sign_filter"), 0);
+    checkboxOptionParam.extra2 = this._signDropdown;
+    this._signFilterCheckbox = presetManager.createCheckboxGroup([checkboxOptionParam]);
+    this._signSection = presetManager.createSection(this.l("sign_selection"), this._signFilterCheckbox);
+    this._danceDropdown = presetManager.createDropdown(
       new DropdownParam(this.loc("wiredfurni.tooltip.dance"), this.buildDanceOptions()),
     );
-    let o = new CheckboxOptionParam(this.l("dance_filter"), 0);
-    o.extra2 = this._danceDropdown;
-    this._danceFilterCheckbox = e.createCheckboxGroup([o]);
-    this._danceSection = e.createSection(this.l("dance_selection"), this._danceFilterCheckbox);
+    let checkboxOptionParam2 = new CheckboxOptionParam(this.l("dance_filter"), 0);
+    checkboxOptionParam2.extra2 = this._danceDropdown;
+    this._danceFilterCheckbox = presetManager.createCheckboxGroup([checkboxOptionParam2]);
+    this._danceSection = presetManager.createSection(this.l("dance_selection"), this._danceFilterCheckbox);
     this._signSection.visible = false;
     this._danceSection.visible = false;
-    r.addElements(a, this._signSection, this._danceSection);
+    wiredUIBuilder.addElements(section, this._signSection, this._danceSection);
   }
-  onActionSelected(e) {
+  onActionSelected(expandableDropdownOption) {
     this.updateExtraSections();
   }
   updateExtraSections(e = "") {
-    let t = this.getSelectedAction();
-    if (t == null || !t.hasExtra) {
+    let selectedAction = this.getSelectedAction();
+    if (selectedAction == null || !selectedAction.hasExtra) {
       this._signSection.visible = false;
       this._danceSection.visible = false;
       return;
     }
-    let r = t.code === PerformAction.SIGN_ACTION_CODE;
-    let a = t.code === PerformAction.DANCE_ACTION_CODE;
+    let r = selectedAction.code === PerformAction.SIGN_ACTION_CODE;
+    let a = selectedAction.code === PerformAction.DANCE_ACTION_CODE;
     this._signSection.visible = r;
     this._danceSection.visible = a;
     if (r) {
@@ -78,7 +78,7 @@ var PerformAction = class PerformAction extends DefaultTriggerConf {
         this._signDropdown.selectedId = -1;
       } else {
         this._signFilterCheckbox.get(0).selected = true;
-        this._signDropdown.selectedId = t.convertExtraStringToCode(e);
+        this._signDropdown.selectedId = selectedAction.convertExtraStringToCode(e);
       }
     }
     if (a) {
@@ -87,7 +87,7 @@ var PerformAction = class PerformAction extends DefaultTriggerConf {
         this._danceDropdown.selectedId = -1;
       } else {
         this._danceFilterCheckbox.get(0).selected = true;
-        this._danceDropdown.selectedId = t.convertExtraStringToCode(e);
+        this._danceDropdown.selectedId = selectedAction.convertExtraStringToCode(e);
       }
     }
   }
@@ -114,12 +114,12 @@ var PerformAction = class PerformAction extends DefaultTriggerConf {
   }
   buildSignOptions() {
     let e = [];
-    for (let t = 0; t <= 17; t += 1) e.push(new ExpandableDropdownOption(t, this.l(`action.sign.${t}`)));
+    for (let i = 0; i <= 17; i += 1) e.push(new ExpandableDropdownOption(i, this.l(`action.sign.${i}`)));
     return e;
   }
   buildDanceOptions() {
     let e = [];
-    for (let t = 1; t <= 4; t += 1) e.push(new ExpandableDropdownOption(t, this.l(`action.dance.${t}`)));
+    for (let i = 1; i <= 4; i += 1) e.push(new ExpandableDropdownOption(i, this.l(`action.dance.${i}`)));
     return e;
   }
 };

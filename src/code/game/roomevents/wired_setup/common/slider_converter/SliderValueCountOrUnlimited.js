@@ -1,6 +1,6 @@
 var SliderValueCountOrUnlimited = class {
-  constructor(e) {
-    this._unlimitedValue = e;
+  constructor(unlimitedValue) {
+    this._unlimitedValue = unlimitedValue;
   }
   static {
     __name(this, "SliderValueCountOrUnlimited");

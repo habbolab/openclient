@@ -1,4 +1,4 @@
-async function finalizeLibraryBundle(i, e, t) {
+async function finalizeLibraryBundle(i, e, resolvedUrl) {
   if (isLoadedLibraryBundle(i)) {
     let o = appendGeneratedXmlAssets(i.assets, collectAssetNames(i.assets));
     return {
@@ -9,21 +9,21 @@ async function finalizeLibraryBundle(i, e, t) {
       definitions: i.definitions instanceof Map ? i.definitions : new Map(),
       sourceType: "hab",
       sourceUrl: e.sourceUrl,
-      resolvedUrl: t,
+      resolvedUrl,
     };
   }
   let r = decodeBundleEntries(i.assets ?? []);
-  let a = i.aliases ?? [];
+  let aliases = i.aliases ?? [];
   let s = appendGeneratedXmlAssets(r, collectAssetNames(r));
   return {
     name: i.name ?? e.libraryName,
-    manifest: i.manifest ?? buildManifestXml(i.name ?? e.libraryName, s, a),
+    manifest: i.manifest ?? buildManifestXml(i.name ?? e.libraryName, s, aliases),
     assets: s,
-    aliases: a,
+    aliases,
     definitions: new Map(Object.entries(i.definitions ?? {})),
     sourceType: "hab",
     sourceUrl: e.sourceUrl,
-    resolvedUrl: t,
+    resolvedUrl,
   };
 }
 __name(finalizeLibraryBundle, "finalizeLibraryBundle");

@@ -11,23 +11,23 @@ var HabboNotificationItemStyle = class {
   _customView = null;
   _extraData;
   _styleName;
-  constructor(e, t, r, a, s, o, d) {
-    this._iconAssetUri = r;
-    if (e != null && r == null) {
-      this._icon = e.getValue("icon") ?? null;
-      this._internalLink = e.getValue("internallink") ?? null;
-      this._customLayout = e.getValue("customlayout") ?? null;
-      this._customView = e.getValue("customview") ?? null;
+  constructor(map, icon, iconAssetUri, disposeIcon, iconSrc, extraData, styleName) {
+    this._iconAssetUri = iconAssetUri;
+    if (map != null && iconAssetUri == null) {
+      this._icon = map.getValue("icon") ?? null;
+      this._internalLink = map.getValue("internallink") ?? null;
+      this._customLayout = map.getValue("customlayout") ?? null;
+      this._customView = map.getValue("customview") ?? null;
     }
-    if (t != null) {
-      this._icon = t;
-      this._disposeIcon = a;
+    if (icon != null) {
+      this._icon = icon;
+      this._disposeIcon = disposeIcon;
     } else {
       this._disposeIcon = false;
     }
-    this._iconSrc = s;
-    this._extraData = o;
-    this._styleName = d;
+    this._iconSrc = iconSrc;
+    this._extraData = extraData;
+    this._styleName = styleName;
   }
   dispose() {
     if (this._disposeIcon && this._icon != null) {
@@ -41,8 +41,8 @@ var HabboNotificationItemStyle = class {
   get internalLink() {
     return this._internalLink;
   }
-  set internalLink(e) {
-    this._internalLink = e;
+  set internalLink(internalLink) {
+    this._internalLink = internalLink;
   }
   get iconSrc() {
     return this._iconSrc;

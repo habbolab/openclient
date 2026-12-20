@@ -1,7 +1,7 @@
 function replaceBytes(i, e) {
-  let t = i.position;
+  let position = i.position;
   i.clear();
   i.writeBytes(toByteArray(e));
-  i.position = Math.min(t, i.length);
+  i.position = Math.min(position, i.length);
 }
 __name(replaceBytes, "replaceBytes_");

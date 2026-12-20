@@ -1,7 +1,7 @@
 var QuestController = class {
-  constructor(e, t = null) {
-    this._questEngine = e;
-    this._seasonalCalendarWindow = t;
+  constructor(questEngine, seasonalCalendarWindow = null) {
+    this._questEngine = questEngine;
+    this._seasonalCalendarWindow = seasonalCalendarWindow;
     this._questsList = new QuestsList(this._questEngine);
     this._questDetails = new QuestDetails(this._questEngine);
     this._questCompleted = new QuestCompleted(this._questEngine);
@@ -26,33 +26,33 @@ var QuestController = class {
   getTracker(e) {
     return this.getOrCreateTracker(e, false);
   }
-  onQuest(e) {
-    let t = this.getOrCreateTracker(e.campaignChainCode);
-    if (t != null) {
-      t.onQuest(e);
-      if (t.campaignChainCode == null) {
-        this._questTrackers.delete(e.campaignChainCode);
+  onQuest(questMessageData) {
+    let orCreateTracker = this.getOrCreateTracker(questMessageData.campaignChainCode);
+    if (orCreateTracker != null) {
+      orCreateTracker.onQuest(questMessageData);
+      if (orCreateTracker.campaignChainCode == null) {
+        this._questTrackers.delete(questMessageData.campaignChainCode);
       }
-      this._questDetails.onQuest(e);
-      this._questCompleted.onQuest(e);
-      this._nextQuestTimer.onQuest(e);
+      this._questDetails.onQuest(questMessageData);
+      this._questCompleted.onQuest(questMessageData);
+      this._nextQuestTimer.onQuest(questMessageData);
     }
   }
-  onQuestCompleted(e, t) {
-    this.getOrCreateTracker(e.campaignChainCode)?.onQuestCompleted(e, t);
-    this._questDetails.onQuestCompleted(e);
-    this._questCompleted.onQuestCompleted(e, t);
+  onQuestCompleted(questMessageData, t) {
+    this.getOrCreateTracker(questMessageData.campaignChainCode)?.onQuestCompleted(questMessageData, t);
+    this._questDetails.onQuestCompleted(questMessageData);
+    this._questCompleted.onQuestCompleted(questMessageData, t);
   }
-  onQuestCancelled(e) {
-    this.getOrCreateTracker(e, false)?.onQuestCancelled();
-    this._questDetails.onQuestCancelled(e);
+  onQuestCancelled(event) {
+    this.getOrCreateTracker(event, false)?.onQuestCancelled();
+    this._questDetails.onQuestCancelled(event);
     this._questCompleted.onQuestCancelled();
     this._nextQuestTimer.onQuestCancelled();
   }
   onRoomEnter() {
-    let e = this.getDefaultCampaign();
-    if (e !== "") {
-      this.getOrCreateTracker(e)?.startDefaultCampaign(e);
+    let defaultCampaign = this.getDefaultCampaign();
+    if (defaultCampaign !== "") {
+      this.getOrCreateTracker(defaultCampaign)?.startDefaultCampaign(defaultCampaign);
     }
   }
   onRoomExit() {

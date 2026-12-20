@@ -8,17 +8,18 @@ var WardrobeView = class WardrobeView {
   _slotsColumnsList = null;
   _slotsColumnTemplate = null;
   _slotTemplate = null;
-  constructor(e) {
-    this._model = e;
-    let t = e.controller.manager.assets.getAssetByName("avatareditor_wardrobe_base");
-    this._window = t != null ? e.controller.manager.windowManager.buildFromXML(t.content) : null;
+  constructor(model) {
+    this._model = model;
+    let assetByName = model.controller.manager.assets.getAssetByName("avatareditor_wardrobe_base");
+    this._window =
+      assetByName != null ? model.controller.manager.windowManager.buildFromXML(assetByName.content) : null;
     this._slotsColumnsList = this._window?.findChildByName("slots_columns_list");
     this._slotsColumnTemplate = this._slotsColumnsList?.findChildByName("slots_column_template");
     this._slotTemplate = this._slotsColumnTemplate?.findChildByName("slot_template") ?? null;
     this._slotsColumnTemplate?.removeListItems();
     this._slotsColumnsList?.removeListItems();
-    let r = Math.trunc((e.availableSlots + WardrobeView.SLOTS_PER_COL - 1) / WardrobeView.SLOTS_PER_COL);
-    for (let a = 0; a < r; a += 1) {
+    let r = Math.trunc((model.availableSlots + WardrobeView.SLOTS_PER_COL - 1) / WardrobeView.SLOTS_PER_COL);
+    for (let i = 0; i < r; i += 1) {
       let s = this._slotsColumnTemplate?.clone();
       if (s != null) {
         this._slotsColumnsList?.addListItem(s);
@@ -40,12 +41,12 @@ var WardrobeView = class WardrobeView {
   }
   reset() {}
   update() {
-    for (let e = 0; e < (this._slotsColumnsList?.numListItems ?? 0); e += 1)
-      this._slotsColumnsList?.getListItemAt(e)?.removeListItems();
-    for (let e = 0; e < (this._model?.slots.length ?? 0); e++) {
-      let t = this._model?.slots[e];
+    for (let i = 0; i < (this._slotsColumnsList?.numListItems ?? 0); i += 1)
+      this._slotsColumnsList?.getListItemAt(i)?.removeListItems();
+    for (let i = 0; i < (this._model?.slots.length ?? 0); i++) {
+      let t = this._model?.slots[i];
       if (t == null) continue;
-      let r = Math.trunc(e / WardrobeView.SLOTS_PER_COL);
+      let r = Math.trunc(i / WardrobeView.SLOTS_PER_COL);
       let a = this._slotsColumnsList?.getListItemAt(r);
       if (a != null) {
         a.addListItem(t.view);

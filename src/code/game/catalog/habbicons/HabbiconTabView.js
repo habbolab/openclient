@@ -1,7 +1,7 @@
 var HabbiconTabView = class {
-  constructor(e, t) {
-    this._window = e;
-    this._tabSelectedCallback = t;
+  constructor(window, tabSelectedCallback) {
+    this._window = window;
+    this._tabSelectedCallback = tabSelectedCallback;
     this.tabAllSets.addEventListener(WindowEvent.WINDOW_EVENT_SELECTED, this.onTabButtonSelected);
     this.tabOwned.addEventListener(WindowEvent.WINDOW_EVENT_SELECTED, this.onTabButtonSelected);
     this.tabFavourited.addEventListener(WindowEvent.WINDOW_EVENT_SELECTED, this.onTabButtonSelected);
@@ -11,24 +11,24 @@ var HabbiconTabView = class {
   }
   _activeMode = null;
   _disposed = false;
-  select(e) {
-    let t = this.getTabByMode(e);
-    if (!(t == null || e === this._activeMode)) {
-      this._activeMode = e;
-      if (this.tabContext.selector.getSelected() !== t) {
-        this.tabContext.selector.setSelected(t);
+  select(activeMode) {
+    let tabByMode = this.getTabByMode(activeMode);
+    if (!(tabByMode == null || activeMode === this._activeMode)) {
+      this._activeMode = activeMode;
+      if (this.tabContext.selector.getSelected() !== tabByMode) {
+        this.tabContext.selector.setSelected(tabByMode);
       }
     }
   }
   onTabButtonSelected = __name((e) => {
-    let t = this.getModeByTab(e.target);
-    if (!(t == null || t === this._activeMode)) {
-      this._activeMode = t;
-      this._tabSelectedCallback(t);
+    let modeByTab = this.getModeByTab(e.target);
+    if (!(modeByTab == null || modeByTab === this._activeMode)) {
+      this._activeMode = modeByTab;
+      this._tabSelectedCallback(modeByTab);
     }
   }, "onTabButtonSelected");
-  getModeByTab(e) {
-    switch (e.name) {
+  getModeByTab(windowModel) {
+    switch (windowModel.name) {
       case "tab_all_sets":
         return HabbiconTabMode.ALL_SETS;
       case "tab_owned":

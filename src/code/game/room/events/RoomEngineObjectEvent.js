@@ -1,9 +1,9 @@
 var RoomEngineObjectEvent = class extends RoomEngineEvent {
-  constructor(t, r, a, s, o = false, d = false, c = false) {
+  constructor(t, r, objectId, category, o = false, d = false, modifierKey = false) {
     super(t, r, o, d);
-    this._objectId = a;
-    this._category = s;
-    this._modifierKey = c;
+    this._objectId = objectId;
+    this._category = category;
+    this._modifierKey = modifierKey;
     this._modifierKey = !!this._modifierKey;
   }
   static {

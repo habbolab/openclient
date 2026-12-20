@@ -1,7 +1,7 @@
 var AbstractModToolTab = class {
-  constructor(e, t) {
-    this._tool = e;
-    this._window = t;
+  constructor(tool, window) {
+    this._tool = tool;
+    this._window = window;
     this._window.visible = false;
   }
   static {
@@ -9,10 +9,10 @@ var AbstractModToolTab = class {
   }
   _visible = false;
   _previewerDisposed = false;
-  set visible(e) {
-    if (this._visible !== e) {
-      this._visible = e;
-      this._window.visible = e;
+  set visible(visible) {
+    if (this._visible !== visible) {
+      this._visible = visible;
+      this._window.visible = visible;
     }
   }
   get tool() {

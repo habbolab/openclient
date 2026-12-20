@@ -29,7 +29,7 @@ for (let i = 0; i < 256; i++) {
 var crcMask = 4294967295;
 function updateCrc(i, e, t) {
   let r = i;
-  for (let a = 0; a < t; a++) r = pngCrcTable[(r ^ e[a]) & 255] ^ (r >>> 8);
+  for (let i = 0; i < t; i++) r = pngCrcTable[(r ^ e[i]) & 255] ^ (r >>> 8);
   return r;
 }
 __name(updateCrc, "updateCrc");

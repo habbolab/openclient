@@ -37,12 +37,12 @@ var baseLength = new Array(TREES_LENGTH_CODES);
 zeroFill(baseLength);
 var baseDist = new Array(TREES_D_CODES);
 zeroFill(baseDist);
-function StaticTreeDesc(i, e, t, r, a) {
-  this.static_tree = i;
-  this.extra_bits = e;
-  this.extra_base = t;
-  this.elems = r;
-  this.max_length = a;
-  this.has_stree = i && i.length;
+function StaticTreeDesc(static_tree, extra_bits, extra_base, elems, max_length) {
+  this.static_tree = static_tree;
+  this.extra_bits = extra_bits;
+  this.extra_base = extra_base;
+  this.elems = elems;
+  this.max_length = max_length;
+  this.has_stree = static_tree && static_tree.length;
 }
 __name(StaticTreeDesc, "StaticTreeDesc");

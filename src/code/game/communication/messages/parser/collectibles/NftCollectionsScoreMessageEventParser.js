@@ -17,10 +17,10 @@ var NftCollectionsScoreMessageEventParser = class {
   flush() {
     return true;
   }
-  parse(e) {
-    this._score = e.readInteger();
-    this._highestScore = e.readInteger();
-    this._level = e.readInteger();
+  parse(wrapper) {
+    this._score = wrapper.readInteger();
+    this._highestScore = wrapper.readInteger();
+    this._level = wrapper.readInteger();
     return true;
   }
 };

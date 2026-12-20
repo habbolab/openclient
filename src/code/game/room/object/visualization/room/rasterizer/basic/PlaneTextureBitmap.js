@@ -1,18 +1,18 @@
 var PlaneTextureBitmap = class PlaneTextureBitmap {
   constructor(
-    e,
-    t = PlaneTextureBitmap.MIN_NORMAL_COORDINATE_VALUE,
-    r = PlaneTextureBitmap.MAX_NORMAL_COORDINATE_VALUE,
-    a = PlaneTextureBitmap.MIN_NORMAL_COORDINATE_VALUE,
-    s = PlaneTextureBitmap.MAX_NORMAL_COORDINATE_VALUE,
-    o = null,
+    bitmap,
+    normalMinX = PlaneTextureBitmap.MIN_NORMAL_COORDINATE_VALUE,
+    normalMaxX = PlaneTextureBitmap.MAX_NORMAL_COORDINATE_VALUE,
+    normalMinY = PlaneTextureBitmap.MIN_NORMAL_COORDINATE_VALUE,
+    normalMaxY = PlaneTextureBitmap.MAX_NORMAL_COORDINATE_VALUE,
+    assetName = null,
   ) {
-    this.bitmap = e;
-    this.normalMinX = t;
-    this.normalMaxX = r;
-    this.normalMinY = a;
-    this.normalMaxY = s;
-    this.assetName = o;
+    this.bitmap = bitmap;
+    this.normalMinX = normalMinX;
+    this.normalMaxX = normalMaxX;
+    this.normalMinY = normalMinY;
+    this.normalMaxY = normalMaxY;
+    this.assetName = assetName;
   }
   static {
     __name(this, "PlaneTextureBitmap");

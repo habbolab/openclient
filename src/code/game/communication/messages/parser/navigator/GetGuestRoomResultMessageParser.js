@@ -13,18 +13,18 @@ var GetGuestRoomResultMessageParser = class {
   flush() {
     return true;
   }
-  parse(e) {
-    this._enterRoom = e.readBoolean();
-    this._data = new GuestRoomData(e);
-    this._roomForward = e.readBoolean();
-    this._staffPick = e.readBoolean();
-    this._isGroupMember = e.readBoolean();
-    let t = e.readBoolean();
-    this._roomModerationSettings = new RoomModerationSettings(e);
+  parse(wrapper) {
+    this._enterRoom = wrapper.readBoolean();
+    this._data = new GuestRoomData(wrapper);
+    this._roomForward = wrapper.readBoolean();
+    this._staffPick = wrapper.readBoolean();
+    this._isGroupMember = wrapper.readBoolean();
+    let t = wrapper.readBoolean();
+    this._roomModerationSettings = new RoomModerationSettings(wrapper);
     this._data.allInRoomMuted = t;
-    this._data.canMute = e.readBoolean();
-    this._chatSettings = RoomChatSettings.fromFloodSensitivity(e.readInteger());
-    this._openingConnection = e.readBoolean();
+    this._data.canMute = wrapper.readBoolean();
+    this._chatSettings = RoomChatSettings.fromFloodSensitivity(wrapper.readInteger());
+    this._openingConnection = wrapper.readBoolean();
     return true;
   }
   dispose() {

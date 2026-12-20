@@ -14,29 +14,29 @@ var TriggererMatches = class extends DefaultConditionType {
   get inputMode() {
     return DefaultConditionType.INPUTS_TYPE_UI_BUILDER;
   }
-  buildInputs(e, t, r) {
-    this._userTypeGroup = e.createRadioGroup([
+  buildInputs(presetManager, wiredStyle, wiredUIBuilder) {
+    this._userTypeGroup = presetManager.createRadioGroup([
       new RadioButtonParam(1, this.l("usertype.1")),
       new RadioButtonParam(2, this.l("usertype.2")),
       new RadioButtonParam(4, this.l("usertype.4")),
     ]);
-    this._avatarNameInput = e.createTextInput(
+    this._avatarNameInput = presetManager.createTextInput(
       new TextInputParam("", 32, null, -1, null, true, this.loc("wiredfurni.tooltip.avatarname")),
     );
-    this._pickTriggererGroup = e.createRadioGroup([
+    this._pickTriggererGroup = presetManager.createRadioGroup([
       new RadioButtonParam(0, this.l("anyavatar")),
       new RadioButtonParam(1, this.l("certainavatar"), null, this._avatarNameInput),
     ]);
-    r.addElements(
-      e.createSection(this.l("usertype"), this._userTypeGroup),
-      e.createSection(this.l("picktriggerer"), this._pickTriggererGroup),
+    wiredUIBuilder.addElements(
+      presetManager.createSection(this.l("usertype"), this._userTypeGroup),
+      presetManager.createSection(this.l("picktriggerer"), this._pickTriggererGroup),
     );
   }
-  onEditStart(e) {
-    this._userTypeGroup.selected = e.intParams[0];
-    if (e.stringParam !== "") {
+  onEditStart(triggerable) {
+    this._userTypeGroup.selected = triggerable.intParams[0];
+    if (triggerable.stringParam !== "") {
       this._pickTriggererGroup.selected = 1;
-      this._avatarNameInput.text = e.stringParam;
+      this._avatarNameInput.text = triggerable.stringParam;
     } else {
       this._pickTriggererGroup.selected = 0;
       this._avatarNameInput.text = "";

@@ -11,21 +11,21 @@ var GiftWrappingConfigurationParser = class {
   flush() {
     return true;
   }
-  parse(e) {
+  parse(wrapper) {
     this.stuffTypes = [];
     this.boxTypes = [];
     this.ribbonTypes = [];
     this.defaultStuffTypes = [];
-    this.isWrappingEnabled = e.readBoolean();
-    this.wrappingPrice = e.readInteger();
-    let t = e.readInteger();
-    for (let r = 0; r < t; r++) this.stuffTypes.push(e.readInteger());
-    t = e.readInteger();
-    for (let r = 0; r < t; r++) this.boxTypes.push(e.readInteger());
-    t = e.readInteger();
-    for (let r = 0; r < t; r++) this.ribbonTypes.push(e.readInteger());
-    t = e.readInteger();
-    for (let r = 0; r < t; r++) this.defaultStuffTypes.push(e.readInteger());
+    this.isWrappingEnabled = wrapper.readBoolean();
+    this.wrappingPrice = wrapper.readInteger();
+    let count = wrapper.readInteger();
+    for (let i = 0; i < count; i++) this.stuffTypes.push(wrapper.readInteger());
+    count = wrapper.readInteger();
+    for (let i = 0; i < count; i++) this.boxTypes.push(wrapper.readInteger());
+    count = wrapper.readInteger();
+    for (let i = 0; i < count; i++) this.ribbonTypes.push(wrapper.readInteger());
+    count = wrapper.readInteger();
+    for (let i = 0; i < count; i++) this.defaultStuffTypes.push(wrapper.readInteger());
     return true;
   }
 };

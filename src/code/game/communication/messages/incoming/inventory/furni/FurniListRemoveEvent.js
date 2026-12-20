@@ -2,8 +2,8 @@ var FurniListRemoveEvent = class extends CoreMessageEvent {
   static {
     __name(this, "FurniListRemoveEvent");
   }
-  constructor(e) {
-    super(e, FurniListRemoveParser);
+  constructor(callback) {
+    super(callback, FurniListRemoveParser);
   }
   getParser() {
     return this._parser;

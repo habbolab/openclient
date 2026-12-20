@@ -5,10 +5,10 @@ var GuildKickData = class {
   _kickTargetId;
   _kickGuildId;
   _targetBlocked;
-  constructor(e, t, r = false) {
-    this._kickTargetId = e;
-    this._kickGuildId = t;
-    this._targetBlocked = r;
+  constructor(kickTargetId, kickGuildId, targetBlocked = false) {
+    this._kickTargetId = kickTargetId;
+    this._kickGuildId = kickGuildId;
+    this._targetBlocked = targetBlocked;
   }
   get kickTargetId() {
     return this._kickTargetId;

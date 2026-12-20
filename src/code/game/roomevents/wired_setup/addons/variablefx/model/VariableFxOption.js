@@ -1,8 +1,8 @@
 var VariableFxOption = class {
-  constructor(e, t, r = null) {
+  constructor(e, key, r = null) {
     this.id = e;
-    this.key = t;
-    this.runtimeValue = r ?? t;
+    this.key = key;
+    this.runtimeValue = r ?? key;
   }
   static {
     __name(this, "VariableFxOption");

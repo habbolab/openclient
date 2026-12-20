@@ -1,6 +1,6 @@
 var VideoOfferTypeEnum = class VideoOfferTypeEnum {
-  constructor(e) {
-    this._value = e;
+  constructor(value) {
+    this._value = value;
   }
   static {
     __name(this, "VideoOfferTypeEnum");
@@ -10,7 +10,7 @@ var VideoOfferTypeEnum = class VideoOfferTypeEnum {
   get value() {
     return this._value;
   }
-  equals(e) {
-    return e != null && e._value === this._value;
+  equals(videoOfferTypeEnum) {
+    return videoOfferTypeEnum != null && videoOfferTypeEnum._value === this._value;
   }
 };

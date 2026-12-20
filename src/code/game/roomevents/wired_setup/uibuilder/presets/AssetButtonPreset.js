@@ -10,8 +10,8 @@ var AssetButtonPreset = class extends WiredUIPreset {
   constructor(e, t, r) {
     super(e, t, r);
   }
-  setupPreset(e, t, r) {
-    this._onClick = r;
+  setupPreset(e, t, onClick) {
+    this._onClick = onClick;
     this._container = this._presetWiredStyle.createAssetButton();
     this.staticBitmap.assetUri = this.resolveAssetFullName(e);
     this._container.toolTipCaption = t;
@@ -77,8 +77,8 @@ var AssetButtonPreset = class extends WiredUIPreset {
   get selected() {
     return this._selected;
   }
-  set selected(e) {
-    this._selected = e;
+  set selected(selected) {
+    this._selected = selected;
     this.updateVisuals();
   }
   hasStaticWidth() {

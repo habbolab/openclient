@@ -4,27 +4,27 @@ var ProfilerViewer = class ProfilerViewer extends TextField {
   }
   _disposed = false;
   _profiler = null;
-  constructor(e) {
+  constructor(profiler) {
     super();
-    let t = new FlashTextFormat("Courier New", 8);
-    this.defaultTextFormat = t;
-    this.setTextFormat(t);
+    let flashTextFormat = new FlashTextFormat("Courier New", 8);
+    this.defaultTextFormat = flashTextFormat;
+    this.setTextFormat(flashTextFormat);
     this.textColor = 16777215;
     this.width = 10;
     this.height = 10;
     this.autoSize = "left";
     this.mouseEnabled = false;
     this.selectable = false;
-    if (e != null) {
-      this.profiler = e;
+    if (profiler != null) {
+      this.profiler = profiler;
     }
   }
   get disposed() {
     return this._disposed;
   }
-  set profiler(e) {
-    if (this._profiler == null && e != null) {
-      this._profiler = e;
+  set profiler(profiler) {
+    if (this._profiler == null && profiler != null) {
+      this._profiler = profiler;
       this._profiler.addStopEventListener(this.refresh);
     }
   }
@@ -45,15 +45,16 @@ var ProfilerViewer = class ProfilerViewer extends TextField {
   refresh = __name(() => {
     if (this._profiler == null) return;
     this.text = `${ProfilerViewer.padAlign("task", 30)}|${ProfilerViewer.padAlign("#rounds", 10, " ", true)}|${ProfilerViewer.padAlign("latest ms", 10, " ", true)}|${ProfilerViewer.padAlign("average ms", 10, " ", true)}|${ProfilerViewer.padAlign("total ms", 10, " ", true)}|\r${ProfilerViewer.padAlign("", 30, "-")}|${ProfilerViewer.padAlign("", 10, "-")}|${ProfilerViewer.padAlign("", 10, "-")}|${ProfilerViewer.padAlign("", 10, "-")}|${ProfilerViewer.padAlign("", 10, "-")}|\r`;
-    let e = this._profiler.getProfilerAgentsInArray();
-    for (; e.length > 0;) this.recursiveUpdate(e.pop(), 0);
+    let profilerAgentsInArray = this._profiler.getProfilerAgentsInArray();
+    for (; profilerAgentsInArray.length > 0;) this.recursiveUpdate(profilerAgentsInArray.pop(), 0);
     if (this.parent != null) {
       this.parent.swapChildren(this, this.parent.getChildAt(this.parent.numChildren - 1));
     }
   }, "refresh");
-  recursiveUpdate(e, t) {
-    this.text += `${ProfilerViewer.padAlign(String(e.name), 30)}|${ProfilerViewer.padAlign(String(e.rounds), 10)}|${ProfilerViewer.padAlign(String(e.latest), 10)}|${ProfilerViewer.padAlign(String(e.average), 10)}|${ProfilerViewer.padAlign(String(e.total), 10)}|\r`;
-    for (let r = 0; r < e.numSubTasks; r++) this.recursiveUpdate(e.getSubTaskAt(r), t + 1);
+  recursiveUpdate(profilerAgentTask, t) {
+    this.text += `${ProfilerViewer.padAlign(String(profilerAgentTask.name), 30)}|${ProfilerViewer.padAlign(String(profilerAgentTask.rounds), 10)}|${ProfilerViewer.padAlign(String(profilerAgentTask.latest), 10)}|${ProfilerViewer.padAlign(String(profilerAgentTask.average), 10)}|${ProfilerViewer.padAlign(String(profilerAgentTask.total), 10)}|\r`;
+    for (let i = 0; i < profilerAgentTask.numSubTasks; i++)
+      this.recursiveUpdate(profilerAgentTask.getSubTaskAt(i), t + 1);
   }
   static padAlign(e, t, r = " ", a = false) {
     let s = t - e.length;

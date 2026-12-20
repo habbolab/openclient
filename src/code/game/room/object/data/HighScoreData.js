@@ -10,16 +10,16 @@ var HighScoreData = class {
   get score() {
     return this._score;
   }
-  set score(e) {
-    this._score = e;
+  set score(score) {
+    this._score = score;
   }
   get users() {
     return this._users;
   }
-  set users(e) {
-    this._users = e;
+  set users(users) {
+    this._users = users;
   }
-  addUser(e) {
-    this._users.push(e);
+  addUser(user) {
+    this._users.push(user);
   }
 };

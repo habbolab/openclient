@@ -2,8 +2,8 @@ var AvatarEffectActivatedComposer = class {
   static {
     __name(this, "AvatarEffectActivatedComposer");
   }
-  constructor(e) {
-    this._type = e;
+  constructor(type) {
+    this._type = type;
   }
   getMessageArray() {
     return [this._type];

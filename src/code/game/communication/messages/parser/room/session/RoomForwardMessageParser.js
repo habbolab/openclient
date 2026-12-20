@@ -9,8 +9,8 @@ var RoomForwardMessageParser = class {
   flush() {
     return true;
   }
-  parse(e) {
-    this._roomId = e.readInteger();
+  parse(wrapper) {
+    this._roomId = wrapper.readInteger();
     return true;
   }
 };

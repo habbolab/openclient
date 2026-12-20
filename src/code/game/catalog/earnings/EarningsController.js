@@ -5,43 +5,43 @@ var EarningsController = class extends Component {
   _view = null;
   _isFirstRewardStatus = true;
   _showingIndicator = false;
-  constructor(e, t = 0, r = null) {
-    super(e, t, r);
+  constructor(e, t = 0, assetLibraryCollection = null) {
+    super(e, t, assetLibraryCollection);
   }
   get dependencies() {
     return super.dependencies.concat([
       new ComponentDependency(
         new IIDHabboCommunicationManager(),
-        (e) => {
-          this._communicationManager = e;
+        (communicationManager) => {
+          this._communicationManager = communicationManager;
         },
         true,
       ),
-      new ComponentDependency(new IIDSessionDataManager(), (e) => {
-        this._sessionDataManager = e;
+      new ComponentDependency(new IIDSessionDataManager(), (sessionDataManager) => {
+        this._sessionDataManager = sessionDataManager;
       }),
-      new ComponentDependency(new IIDHabboWindowManager(), (e) => {
-        this._windowManager = e;
+      new ComponentDependency(new IIDHabboWindowManager(), (windowManager) => {
+        this._windowManager = windowManager;
       }),
-      new ComponentDependency(new IIDHabboLocalizationManager(), (e) => {
-        this._localizationManager = e;
+      new ComponentDependency(new IIDHabboLocalizationManager(), (localizationManager) => {
+        this._localizationManager = localizationManager;
       }),
-      new ComponentDependency(new IIDHabboNotifications(), (e) => {
-        this._notifications = e;
+      new ComponentDependency(new IIDHabboNotifications(), (notifications) => {
+        this._notifications = notifications;
       }),
-      new ComponentDependency(new IIDHabboCatalog(), (e) => {
-        this._catalog = e;
+      new ComponentDependency(new IIDHabboCatalog(), (catalog) => {
+        this._catalog = catalog;
       }),
-      new ComponentDependency(new IIDHabboToolbar(), (e) => {
-        this._toolbar = e;
+      new ComponentDependency(new IIDHabboToolbar(), (toolbar) => {
+        this._toolbar = toolbar;
       }),
     ]);
   }
   initComponent() {
     this._messageEvents = [];
-    this.addMessageEvent(new IncomeRewardStatusMessageEvent((e) => this.onIncomeRewardStatusMessageEvent(e)));
+    this.addMessageEvent(new IncomeRewardStatusMessageEvent((event) => this.onIncomeRewardStatusMessageEvent(event)));
     this.addMessageEvent(
-      new IncomeRewardClaimResponseMessageEvent((e) => this.onIncomeRewardClaimResponseMessageEvent(e)),
+      new IncomeRewardClaimResponseMessageEvent((event) => this.onIncomeRewardClaimResponseMessageEvent(event)),
     );
     this.addMessageEvent(new IncomeRewardNotificationMessageEvent(() => this.onIncomeRewardNotificationMessageEvent()));
     this.context.addLinkEventTracker(this);
@@ -95,9 +95,9 @@ var EarningsController = class extends Component {
       super.dispose();
     }
   }
-  addMessageEvent(e) {
+  addMessageEvent(messageEvent) {
     if (this._communicationManager != null) {
-      this._messageEvents?.push(this._communicationManager.addHabboConnectionMessageEvent(e));
+      this._messageEvents?.push(this._communicationManager.addHabboConnectionMessageEvent(messageEvent));
     }
   }
   onIncomeRewardStatusMessageEvent = __name((e) => {

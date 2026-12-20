@@ -20,22 +20,22 @@ var MessageEditorPalettePreset = class MessageEditorPalettePreset extends WiredU
   constructor(e, t, r) {
     super(e, t, r);
   }
-  setupPreset(e, t) {
-    this._onColorSelected = e;
-    this._onHoverChanged = t;
+  setupPreset(onColorSelected, onHoverChanged) {
+    this._onColorSelected = onColorSelected;
+    this._onHoverChanged = onHoverChanged;
     this._container = this._presetWiredStyle.createMessageEditorPalette();
     this._container.enableLookupCache();
     this._container.visible = false;
     let r = this.swatchList.removeListItem(this.swatchList.findChildByName("swatch_template"));
     for (let a of MessageEditorPalettePreset.COLOR_OPTIONS) {
-      let s = new MessageEditorColorSwatchView(
+      let messageEditorColorSwatchView = new MessageEditorColorSwatchView(
         r.clone(),
         ...a,
         (o, d) => this.onSwatchSelected(o, d),
-        (o) => this.onSwatchHoverChanged(o),
+        (event) => this.onSwatchHoverChanged(event),
       );
-      this._swatches.push(s);
-      this.swatchList.addListItem(s.window);
+      this._swatches.push(messageEditorColorSwatchView);
+      this.swatchList.addListItem(messageEditorColorSwatchView.window);
     }
     r.dispose();
   }
@@ -53,10 +53,10 @@ var MessageEditorPalettePreset = class MessageEditorPalettePreset extends WiredU
     this.hide();
     this._onColorSelected(e, t);
   }
-  onSwatchHoverChanged(e) {
-    if (this._swatchHovered !== e) {
-      this._swatchHovered = e;
-      this._onHoverChanged(e);
+  onSwatchHoverChanged(swatchHovered) {
+    if (this._swatchHovered !== swatchHovered) {
+      this._swatchHovered = swatchHovered;
+      this._onHoverChanged(swatchHovered);
     }
   }
   get window() {

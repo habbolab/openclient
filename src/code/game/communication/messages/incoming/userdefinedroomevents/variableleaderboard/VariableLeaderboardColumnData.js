@@ -13,9 +13,9 @@ var VariableLeaderboardColumnData = class VariableLeaderboardColumnData {
   _type;
   _label;
   _width;
-  constructor(e, t, r) {
+  constructor(e, label, r) {
     this._type = e | 0;
-    this._label = t;
+    this._label = label;
     this._width = r | 0;
   }
   get type() {

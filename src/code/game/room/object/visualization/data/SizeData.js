@@ -11,12 +11,12 @@ var SizeData = class SizeData {
   _colors;
   _lastDirectionData = null;
   _lastDirection = -1;
-  constructor(e, t) {
-    e = Math.min(SizeData.LAYER_LIMIT, Math.max(0, e));
-    t = Math.min(360, Math.max(1, t));
-    this._layerCount = e;
-    this._angle = t;
-    this._defaultDirection = new DirectionData(e);
+  constructor(layerCount, angle) {
+    layerCount = Math.min(SizeData.LAYER_LIMIT, Math.max(0, layerCount));
+    angle = Math.min(360, Math.max(1, angle));
+    this._layerCount = layerCount;
+    this._angle = angle;
+    this._defaultDirection = new DirectionData(layerCount);
     this._directions = new HabboMap();
     this._colors = new HabboMap();
   }
@@ -24,13 +24,13 @@ var SizeData = class SizeData {
     this._defaultDirection?.dispose();
     this._defaultDirection = null;
     if (this._directions != null) {
-      for (let e = 0; e < this._directions.length; e++) this._directions.getWithIndex(e)?.dispose();
+      for (let i = 0; i < this._directions.length; i++) this._directions.getWithIndex(i)?.dispose();
       this._directions.dispose();
       this._directions = null;
     }
     this._lastDirectionData = null;
     if (this._colors != null) {
-      for (let e = 0; e < this._colors.length; e++) this._colors.getWithIndex(e)?.dispose();
+      for (let i = 0; i < this._colors.length; i++) this._colors.getWithIndex(i)?.dispose();
       this._colors.dispose();
       this._colors = null;
     }
@@ -52,13 +52,13 @@ var SizeData = class SizeData {
       let s = Number.parseInt(String(a.attribute("id") ?? "0"), 10);
       let o = String(s);
       if (this._directions.getValue(o) != null) return false;
-      let d = new DirectionData(this._layerCount);
-      d.copyValues(this._defaultDirection);
-      if (!this.defineDirection(d, a.child("layer"))) {
-        d.dispose();
+      let directionData = new DirectionData(this._layerCount);
+      directionData.copyValues(this._defaultDirection);
+      if (!this.defineDirection(directionData, a.child("layer"))) {
+        directionData.dispose();
         return false;
       }
-      this._directions.add(o, d);
+      this._directions.add(o, directionData);
       this._lastDirection = -1;
       this._lastDirectionData = null;
     }
@@ -73,18 +73,18 @@ var SizeData = class SizeData {
       let s = a;
       let o = String(s.attribute("id") ?? "");
       if (this._colors.getValue(o) != null) return false;
-      let d = new ColorData(this._layerCount);
+      let colorData = new ColorData(this._layerCount);
       for (let c of s.child("colorLayer").toArray()) {
         if (!(c instanceof Object) || !("attribute" in c) || !XMLValidator.checkRequiredAttributes(c, r)) {
-          d.dispose();
+          colorData.dispose();
           return false;
         }
         let f = c;
         let l = Number.parseInt(String(f.attribute("id") ?? "0"), 10);
         let b = Number.parseInt(String(f.attribute("color") ?? "0"), 16);
-        d.setColor(b, l);
+        colorData.setColor(b, l);
       }
-      this._colors.add(o, d);
+      this._colors.add(o, colorData);
     }
     return true;
   }
@@ -95,15 +95,15 @@ var SizeData = class SizeData {
     t = ((e % 360) + 360) % 360;
     let r = -1;
     let a = -1;
-    for (let s = 0; s < this._directions.length; s++) {
-      let o = this._directions.getKey(s);
-      let c = (Number.parseInt(String(o ?? "0"), 10) * this._angle - t + 360) % 360;
+    for (let i = 0; i < this._directions.length; i++) {
+      let key = this._directions.getKey(i);
+      let c = (Number.parseInt(String(key ?? "0"), 10) * this._angle - t + 360) % 360;
       if (c > 180) {
         c = 360 - c;
       }
       if (c < r || r < 0) {
         r = c;
-        a = s;
+        a = i;
       }
     }
     return a >= 0 ? Number.parseInt(String(this._directions.getKey(a) ?? "0"), 10) : SizeData.DEFAULT_DIRECTION;
@@ -132,18 +132,18 @@ var SizeData = class SizeData {
   getZOffset(e, t) {
     return this.getDirectionData(e)?.getZOffset(t) ?? LayerData.DEFAULT_Z_OFFSET;
   }
-  getDirectionData(e) {
-    if (e === this._lastDirection && this._lastDirectionData != null) return this._lastDirectionData;
-    let t = this._directions?.getValue(String(e)) ?? null;
+  getDirectionData(lastDirection) {
+    if (lastDirection === this._lastDirection && this._lastDirectionData != null) return this._lastDirectionData;
+    let t = this._directions?.getValue(String(lastDirection)) ?? null;
     if (t == null) {
       t = this._defaultDirection;
     }
-    this._lastDirection = e;
+    this._lastDirection = lastDirection;
     this._lastDirectionData = t;
     return t;
   }
-  defineDirection(e, t) {
-    if (e == null || t == null) return false;
+  defineDirection(directionData, t) {
+    if (directionData == null || t == null) return false;
     let r = ["id"];
     for (let a of t.toArray()) {
       if (!(a instanceof Object) || !("attribute" in a) || !XMLValidator.checkRequiredAttributes(a, r)) return false;
@@ -151,48 +151,48 @@ var SizeData = class SizeData {
       let o = Number.parseInt(String(s.attribute("id") ?? "0"), 10);
       if (o < 0 || o >= this._layerCount) return false;
       let d = String(s.attribute("tag") ?? "");
-      switch ((d.length > 0 && e.setTag(o, d), String(s.attribute("ink") ?? ""))) {
+      switch ((d.length > 0 && directionData.setTag(o, d), String(s.attribute("ink") ?? ""))) {
         case "ADD":
-          e.setInk(o, LayerData.INK_ADD);
+          directionData.setInk(o, LayerData.INK_ADD);
           break;
         case "SUBTRACT":
-          e.setInk(o, LayerData.INK_SUBTRACT);
+          directionData.setInk(o, LayerData.INK_SUBTRACT);
           break;
         case "DARKEN":
-          e.setInk(o, LayerData.INK_DARKEN);
+          directionData.setInk(o, LayerData.INK_DARKEN);
           break;
         case "DIFFERENCE":
-          e.setInk(o, LayerData.INK_DIFFERENCE);
+          directionData.setInk(o, LayerData.INK_DIFFERENCE);
           break;
         case "MULTIPLY":
-          e.setInk(o, LayerData.INK_MULTIPLY);
+          directionData.setInk(o, LayerData.INK_MULTIPLY);
           break;
         case "INVERT":
-          e.setInk(o, LayerData.INK_INVERT);
+          directionData.setInk(o, LayerData.INK_INVERT);
           break;
         case "SCREEN":
-          e.setInk(o, LayerData.INK_SCREEN);
+          directionData.setInk(o, LayerData.INK_SCREEN);
           break;
       }
       let c = String(s.attribute("alpha") ?? "");
       if (c.length > 0) {
-        e.setAlpha(o, Number.parseInt(c, 10));
+        directionData.setAlpha(o, Number.parseInt(c, 10));
       }
       let f = String(s.attribute("ignoreMouse") ?? "");
       if (f.length > 0) {
-        e.setIgnoreMouse(o, Number.parseInt(f, 10) !== 0);
+        directionData.setIgnoreMouse(o, Number.parseInt(f, 10) !== 0);
       }
       let l = String(s.attribute("x") ?? "");
       if (l.length > 0) {
-        e.setXOffset(o, Number.parseInt(l, 10));
+        directionData.setXOffset(o, Number.parseInt(l, 10));
       }
       let b = String(s.attribute("y") ?? "");
       if (b.length > 0) {
-        e.setYOffset(o, Number.parseInt(b, 10));
+        directionData.setYOffset(o, Number.parseInt(b, 10));
       }
       let _ = String(s.attribute("z") ?? "");
       if (_.length > 0) {
-        e.setZOffset(o, Number.parseInt(_, 10) / -1e3);
+        directionData.setZOffset(o, Number.parseInt(_, 10) / -1e3);
       }
     }
     return true;

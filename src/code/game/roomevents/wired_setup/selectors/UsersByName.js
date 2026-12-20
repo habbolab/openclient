@@ -12,12 +12,12 @@ var UsersByName = class extends DefaultSelectorType {
   readStringParamFromForm() {
     return this._namesTextArea.text.replace(/\n\r/g, "	").replace(/\r/g, "	").replace(/\n/g, "	");
   }
-  onEditStart(e) {
-    this._namesTextArea.text = e.stringParam.replace(/\t/g, "\r");
+  onEditStart(triggerable) {
+    this._namesTextArea.text = triggerable.stringParam.replace(/\t/g, "\r");
   }
-  buildInputs(e, t, r) {
-    this._namesTextArea = e.createTextArea(new TextAreaParam(140, -1, 20, -1, 1e3));
-    let a = e.createSection("${wiredfurni.params.enter_names}", this._namesTextArea);
-    r.addElements(a);
+  buildInputs(presetManager, wiredStyle, wiredUIBuilder) {
+    this._namesTextArea = presetManager.createTextArea(new TextAreaParam(140, -1, 20, -1, 1e3));
+    let section = presetManager.createSection("${wiredfurni.params.enter_names}", this._namesTextArea);
+    wiredUIBuilder.addElements(section);
   }
 };

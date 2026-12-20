@@ -3,9 +3,9 @@ var ItemGridIterator = class extends FlashProxy {
     __name(this, "ItemGridIterator");
   }
   _iteratedWindow;
-  constructor(e) {
+  constructor(iteratedWindow) {
     super();
-    this._iteratedWindow = e;
+    this._iteratedWindow = iteratedWindow;
   }
   get length() {
     return this._iteratedWindow.numGridItems;
@@ -18,9 +18,9 @@ var ItemGridIterator = class extends FlashProxy {
   }
   setProperty(e, t) {
     let r = t;
-    let a = this._iteratedWindow.getGridItemIndex(r);
-    if (a !== e) {
-      if (a > -1) {
+    let gridItemIndex = this._iteratedWindow.getGridItemIndex(r);
+    if (gridItemIndex !== e) {
+      if (gridItemIndex > -1) {
         this._iteratedWindow.removeGridItem(r);
       }
       this._iteratedWindow.addGridItemAt(r, Number(e));

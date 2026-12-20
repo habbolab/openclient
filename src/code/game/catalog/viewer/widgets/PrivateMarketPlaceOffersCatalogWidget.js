@@ -3,19 +3,25 @@ var PrivateMarketPlaceOffersCatalogWidget = class extends CatalogWidget {
     __name(this, "PrivateMarketPlaceOffersCatalogWidget");
   }
   init() {
-    let e = this.page;
-    let t = this.window;
-    if (e == null || t == null) return false;
-    let r = getPrivateMarketplacePage(e.pageId);
-    let a = e.viewer.catalog;
+    let page = this.page;
+    let window = this.window;
+    if (page == null || window == null) return false;
+    let privateMarketplacePage = getPrivateMarketplacePage(page.pageId);
+    let catalog = page.viewer.catalog;
     return (
-      r != null && (a.marketPlace?.openPrivateOffers(t, r.direction, e.viewer.viewerTags.includes("UBUNTU")) ?? false)
+      privateMarketplacePage != null &&
+      (catalog.marketPlace?.openPrivateOffers(
+        window,
+        privateMarketplacePage.direction,
+        page.viewer.viewerTags.includes("UBUNTU"),
+      ) ??
+        false)
     );
   }
   dispose() {
-    let e = this.page?.viewer.catalog;
+    let catalog = this.page?.viewer.catalog;
     if (this.window != null) {
-      e?.marketPlace?.closePrivateOffers(this.window);
+      catalog?.marketPlace?.closePrivateOffers(this.window);
     }
     super.dispose();
   }

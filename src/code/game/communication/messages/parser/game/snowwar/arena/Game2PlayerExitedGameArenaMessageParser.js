@@ -9,9 +9,9 @@ var Game2PlayerExitedGameArenaMessageParser = class {
     this._playerGameObjectId = NaN;
     return true;
   }
-  parse(e) {
-    this._userId = e.readInteger();
-    this._playerGameObjectId = e.readInteger();
+  parse(wrapper) {
+    this._userId = wrapper.readInteger();
+    this._playerGameObjectId = wrapper.readInteger();
     return true;
   }
   get userId() {

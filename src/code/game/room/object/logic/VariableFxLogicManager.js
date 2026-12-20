@@ -5,12 +5,12 @@ var VariableFxLogicManager = class {
   _configs = new HabboMap();
   _updateId = 0;
   _disposed = false;
-  upsertConfig(e) {
-    e.updateId = ++this._updateId;
-    if (this._configs.hasKey(e.configId)) {
-      this._configs.replace(e.configId, e);
+  upsertConfig(variableFxLogicConfig) {
+    variableFxLogicConfig.updateId = ++this._updateId;
+    if (this._configs.hasKey(variableFxLogicConfig.configId)) {
+      this._configs.replace(variableFxLogicConfig.configId, variableFxLogicConfig);
     } else {
-      this._configs.add(e.configId, e);
+      this._configs.add(variableFxLogicConfig.configId, variableFxLogicConfig);
     }
   }
   getConfig(e) {

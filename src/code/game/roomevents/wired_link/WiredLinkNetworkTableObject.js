@@ -1,8 +1,8 @@
 var WiredLinkNetworkTableObject = class WiredLinkNetworkTableObject {
-  constructor(e, t, r) {
-    this._controller = e;
-    this._network = t;
-    this._current = r;
+  constructor(controller, network, current) {
+    this._controller = controller;
+    this._network = network;
+    this._current = current;
   }
   static {
     __name(this, "WiredLinkNetworkTableObject");
@@ -46,8 +46,8 @@ var WiredLinkNetworkTableObject = class WiredLinkNetworkTableObject {
     }
     return null;
   }
-  isPropertyUpdated(e, t) {
-    let r = TypeCast.as({ value: t, classType: WiredLinkNetworkTableObject });
+  isPropertyUpdated(e, value) {
+    let r = TypeCast.as({ value, classType: WiredLinkNetworkTableObject });
     switch (e) {
       case "name":
         return this._network.name !== r._network.name;

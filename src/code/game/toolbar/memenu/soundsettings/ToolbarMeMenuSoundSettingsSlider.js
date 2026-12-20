@@ -7,11 +7,11 @@ var ToolbarMeMenuSoundSettingsSlider = class {
   _referenceWidth = 0;
   _minValue;
   _maxValue;
-  constructor(e, t, r, a = 0, s = 1) {
-    this._soundSettingsItem = e;
-    this._sliderContainer = t;
-    this._minValue = a;
-    this._maxValue = s;
+  constructor(soundSettingsItem, sliderContainer, r, minValue = 0, maxValue = 1) {
+    this._soundSettingsItem = soundSettingsItem;
+    this._sliderContainer = sliderContainer;
+    this._minValue = minValue;
+    this._maxValue = maxValue;
     this.displaySlider();
   }
   dispose() {
@@ -20,9 +20,9 @@ var ToolbarMeMenuSoundSettingsSlider = class {
   }
   setValue(e) {
     if (this._sliderContainer == null) return;
-    let t = this._sliderContainer.findChildByName("slider_button");
-    if (t != null) {
-      t.x = this.getSliderPosition(e);
+    let childByName = this._sliderContainer.findChildByName("slider_button");
+    if (childByName != null) {
+      childByName.x = this.getSliderPosition(e);
     }
   }
   getSliderPosition(e) {
@@ -38,11 +38,11 @@ var ToolbarMeMenuSoundSettingsSlider = class {
   }, "buttonProcedure");
   displaySlider() {
     if (this._sliderContainer == null) return;
-    let e = this._sliderContainer.findChildByName("slider_movement_area");
-    let t = e?.findChildByName("slider_button");
-    if (e != null && t != null) {
-      t.procedure = this.buttonProcedure;
-      this._referenceWidth = e.width - t.width;
+    let childByName = this._sliderContainer.findChildByName("slider_movement_area");
+    let childByName2 = childByName?.findChildByName("slider_button");
+    if (childByName != null && childByName2 != null) {
+      childByName2.procedure = this.buttonProcedure;
+      this._referenceWidth = childByName.width - childByName2.width;
     }
   }
 };

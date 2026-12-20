@@ -16,90 +16,90 @@ var MessageData = class MessageData {
   _adminName = "";
   _adminOperationTimeAsSeccondsAgo = 0;
   _authorPostCount = 0;
-  static readFromMessage(e) {
-    let t = new MessageData();
-    t.messageId = e.readInteger();
-    t.messageIndex = e.readInteger();
-    t.authorId = e.readInteger();
-    t.authorName = e.readString();
-    t.authorFigure = e.readString();
-    t.creationTimeAsSecondsAgo = e.readInteger();
-    t.messageText = e.readString();
-    t.state = e.readByte();
-    t.adminId = e.readInteger();
-    t.adminName = e.readString();
-    t.adminOperationTimeAsSeccondsAgo = e.readInteger();
-    t.authorPostCount = e.readInteger();
-    return t;
+  static readFromMessage(wrapper) {
+    let messageData = new MessageData();
+    messageData.messageId = wrapper.readInteger();
+    messageData.messageIndex = wrapper.readInteger();
+    messageData.authorId = wrapper.readInteger();
+    messageData.authorName = wrapper.readString();
+    messageData.authorFigure = wrapper.readString();
+    messageData.creationTimeAsSecondsAgo = wrapper.readInteger();
+    messageData.messageText = wrapper.readString();
+    messageData.state = wrapper.readByte();
+    messageData.adminId = wrapper.readInteger();
+    messageData.adminName = wrapper.readString();
+    messageData.adminOperationTimeAsSeccondsAgo = wrapper.readInteger();
+    messageData.authorPostCount = wrapper.readInteger();
+    return messageData;
   }
   get state() {
     return this._state;
   }
-  set state(e) {
-    this._state = e;
+  set state(state) {
+    this._state = state;
   }
   get adminId() {
     return this._adminId;
   }
-  set adminId(e) {
-    this._adminId = e;
+  set adminId(adminId) {
+    this._adminId = adminId;
   }
   get adminName() {
     return this._adminName;
   }
-  set adminName(e) {
-    this._adminName = e;
+  set adminName(adminName) {
+    this._adminName = adminName;
   }
   get adminOperationTimeAsSeccondsAgo() {
     return this._adminOperationTimeAsSeccondsAgo;
   }
-  set adminOperationTimeAsSeccondsAgo(e) {
-    this._adminOperationTimeAsSeccondsAgo = e;
+  set adminOperationTimeAsSeccondsAgo(adminOperationTimeAsSeccondsAgo) {
+    this._adminOperationTimeAsSeccondsAgo = adminOperationTimeAsSeccondsAgo;
   }
   get MessageId() {
     return this._messageId;
   }
-  set MessageId(e) {
-    this._messageId = e;
+  set MessageId(messageId) {
+    this._messageId = messageId;
   }
   get creationTime() {
     return this._creationTime;
   }
-  set creationTime(e) {
-    this._creationTime = e;
+  set creationTime(creationTime) {
+    this._creationTime = creationTime;
   }
   get authorName() {
     return this._authorName;
   }
-  set authorName(e) {
-    this._authorName = e;
+  set authorName(authorName) {
+    this._authorName = authorName;
   }
   get authorFigure() {
     return this._authorFigure;
   }
-  set authorFigure(e) {
-    this._authorFigure = e;
+  set authorFigure(authorFigure) {
+    this._authorFigure = authorFigure;
   }
   get threadId() {
     return this._threadId;
   }
-  set threadId(e) {
-    this._threadId = e;
+  set threadId(threadId) {
+    this._threadId = threadId;
   }
   get messageId() {
     return this._messageId;
   }
-  set messageId(e) {
-    this._messageId = e;
+  set messageId(messageId) {
+    this._messageId = messageId;
   }
   get messageIndex() {
     return this._messageIndex;
   }
-  set messageIndex(e) {
-    this._messageIndex = e;
+  set messageIndex(messageIndex) {
+    this._messageIndex = messageIndex;
   }
-  set groupID(e) {
-    this._groupId = e;
+  set groupID(groupId) {
+    this._groupId = groupId;
   }
   get groupId() {
     return this._groupId;
@@ -107,25 +107,25 @@ var MessageData = class MessageData {
   get authorId() {
     return this._authorId;
   }
-  set authorId(e) {
-    this._authorId = e;
+  set authorId(authorId) {
+    this._authorId = authorId;
   }
   get creationTimeAsSecondsAgo() {
     return this._creationTime;
   }
-  set creationTimeAsSecondsAgo(e) {
-    this._creationTime = e;
+  set creationTimeAsSecondsAgo(creationTime) {
+    this._creationTime = creationTime;
   }
   get messageText() {
     return this._messageText;
   }
-  set messageText(e) {
-    this._messageText = e;
+  set messageText(messageText) {
+    this._messageText = messageText;
   }
   get authorPostCount() {
     return this._authorPostCount;
   }
-  set authorPostCount(e) {
-    this._authorPostCount = e;
+  set authorPostCount(authorPostCount) {
+    this._authorPostCount = authorPostCount;
   }
 };

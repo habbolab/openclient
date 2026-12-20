@@ -32,26 +32,26 @@ var RoomPlaneBitmapMaskParser = class {
       if (f.length !== 1) return false;
       let l = f[0];
       if (typeof l == "string" || !XMLValidator.checkRequiredAttributes(l, r)) return false;
-      let b = new Vector3d(
+      let vector3d = new Vector3d(
         Number(String(l.attribute("x"))),
         Number(String(l.attribute("y"))),
         Number(String(l.attribute("z"))),
       );
-      this._masks.add(o, new RoomPlaneBitmapMaskData(d, b, c));
+      this._masks.add(o, new RoomPlaneBitmapMaskData(d, vector3d, c));
     }
     return true;
   }
   reset() {
     if (this._masks != null) {
-      for (let e = 0; e < this._masks.length; e++) this._masks.getWithIndex(e)?.dispose();
+      for (let i = 0; i < this._masks.length; i++) this._masks.getWithIndex(i)?.dispose();
       this._masks.reset();
     }
   }
-  addMask(e, t, r, a) {
-    if (this._masks == null || e == null || e === "" || t == null || t === "" || r == null) return false;
-    let s = new RoomPlaneBitmapMaskData(t, r, a);
+  addMask(e, t, vector3d, a) {
+    if (this._masks == null || e == null || e === "" || t == null || t === "" || vector3d == null) return false;
+    let roomPlaneBitmapMaskData = new RoomPlaneBitmapMaskData(t, vector3d, a);
     this._masks.remove(e)?.dispose();
-    this._masks.add(e, s);
+    this._masks.add(e, roomPlaneBitmapMaskData);
     return true;
   }
   removeMask(e) {
@@ -59,17 +59,17 @@ var RoomPlaneBitmapMaskParser = class {
     return t != null ? (t.dispose(), true) : false;
   }
   getXML() {
-    let e = createXmlElement("planeMasks");
-    for (let t = 0; t < this.maskCount; t++) {
-      let r = this.getMaskType(t);
-      let a = this.getMaskCategory(t);
-      let s = this.getMaskLocation(t);
-      if (r == null || a == null || s == null) continue;
-      let o = createXmlElement("planeMask", { id: t, type: r, category: a });
-      o.appendChildElement("location", { x: s.x, y: s.y, z: s.z });
-      e.appendChild(o);
+    let xmlElement = createXmlElement("planeMasks");
+    for (let i = 0; i < this.maskCount; i++) {
+      let maskType = this.getMaskType(i);
+      let maskCategory = this.getMaskCategory(i);
+      let maskLocation = this.getMaskLocation(i);
+      if (maskType == null || maskCategory == null || maskLocation == null) continue;
+      let xmlElement2 = createXmlElement("planeMask", { id: i, type: maskType, category: maskCategory });
+      xmlElement2.appendChildElement("location", { x: maskLocation.x, y: maskLocation.y, z: maskLocation.z });
+      xmlElement.appendChild(xmlElement2);
     }
-    return e;
+    return xmlElement;
   }
   getMaskLocation(e) {
     return e < 0 || e >= this.maskCount ? null : (this._masks?.getWithIndex(e)?.loc ?? null);

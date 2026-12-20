@@ -1,14 +1,14 @@
 var CatalogNode = class CatalogNode {
-  constructor(e, t, r, a) {
-    this._navigator = e;
-    this._depth = r;
-    this._parent = a;
+  constructor(navigator, nodeData, depth, parent) {
+    this._navigator = navigator;
+    this._depth = depth;
+    this._parent = parent;
     this._children = [];
-    this._offerIds = t.offerIds;
-    this._localization = t.localization;
-    this._pageId = t.pageId;
-    this._pageName = t.pageName;
-    this._iconId = t.icon;
+    this._offerIds = nodeData.offerIds;
+    this._localization = nodeData.localization;
+    this._pageId = nodeData.pageId;
+    this._pageName = nodeData.pageName;
+    this._iconId = nodeData.icon;
   }
   static {
     __name(this, "CatalogNode");
@@ -56,8 +56,8 @@ var CatalogNode = class CatalogNode {
   get parent() {
     return this._parent;
   }
-  set parent(e) {
-    this._parent = e;
+  set parent(parent) {
+    this._parent = parent;
   }
   dispose() {
     for (let e of this._children) e.dispose();
@@ -67,9 +67,9 @@ var CatalogNode = class CatalogNode {
     this._pageName = "";
     this._localization = "";
   }
-  addChild(e) {
-    if (e != null) {
-      this._children.push(e);
+  addChild(catalogNode) {
+    if (catalogNode != null) {
+      this._children.push(catalogNode);
     }
   }
   activate() {}

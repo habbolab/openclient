@@ -1,8 +1,8 @@
 var ActiveConversationsCountEvent = class ActiveConversationsCountEvent extends FlashEvent {
-  constructor(t, r) {
+  constructor(activeConversationsCount, hasUnread) {
     super(ActiveConversationsCountEvent.ACTIVE_MESSENGER_CONVERSATION_EVENT);
-    this.activeConversationsCount = t;
-    this.hasUnread = r;
+    this.activeConversationsCount = activeConversationsCount;
+    this.hasUnread = hasUnread;
   }
   static {
     __name(this, "ActiveConversationsCountEvent");

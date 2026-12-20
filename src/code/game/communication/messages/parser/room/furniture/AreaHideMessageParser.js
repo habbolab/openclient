@@ -10,7 +10,7 @@ var AreaHideMessageParser = class {
     this._areaHideMessageData = null;
     return true;
   }
-  parse(e) {
-    return e ? ((this._areaHideMessageData = new AreaHideMessageData(e)), true) : false;
+  parse(wrapper) {
+    return wrapper ? ((this._areaHideMessageData = new AreaHideMessageData(wrapper)), true) : false;
   }
 };

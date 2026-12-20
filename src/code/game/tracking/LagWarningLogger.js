@@ -5,8 +5,8 @@ var LagWarningLogger = class {
   _lastWarning = 0;
   _warningCount = 0;
   _habboTracking;
-  constructor(e) {
-    this._habboTracking = e;
+  constructor(habboTracking) {
+    this._habboTracking = habboTracking;
   }
   chatLagDetected(e) {
     if (!(!this.enabled || this.warningInterval <= 0)) {
@@ -17,11 +17,14 @@ var LagWarningLogger = class {
   update(e) {
     this.reportWarningsAsNeeded(e);
   }
-  reportWarningsAsNeeded(e) {
-    if (this._warningCount !== 0 && (this._lastWarning === 0 || e - this._lastWarning > this.warningInterval)) {
-      let t = new LagWarningReportMessageComposer(this._warningCount);
-      this._habboTracking.send(t);
-      this._lastWarning = e;
+  reportWarningsAsNeeded(lastWarning) {
+    if (
+      this._warningCount !== 0 &&
+      (this._lastWarning === 0 || lastWarning - this._lastWarning > this.warningInterval)
+    ) {
+      let lagWarningReportMessageComposer = new LagWarningReportMessageComposer(this._warningCount);
+      this._habboTracking.send(lagWarningReportMessageComposer);
+      this._lastWarning = lastWarning;
       this._warningCount = 0;
     }
   }

@@ -16,9 +16,9 @@ var Combo = class extends Motion {
     super.tick(e);
     let t = this._completedMotions.pop();
     for (; t;) {
-      let r = this._runningMotions.indexOf(t);
-      if (r >= 0) {
-        this._runningMotions.splice(r, 1);
+      let index = this._runningMotions.indexOf(t);
+      if (index >= 0) {
+        this._runningMotions.splice(index, 1);
       }
       if (t.running) {
         t.stop();

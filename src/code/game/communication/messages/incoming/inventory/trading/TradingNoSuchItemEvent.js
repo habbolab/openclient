@@ -2,8 +2,8 @@ var TradingNoSuchItemEvent = class extends CoreMessageEvent {
   static {
     __name(this, "TradingNoSuchItemEvent");
   }
-  constructor(e, t = TradingNoSuchItemParser) {
-    super(e, t);
+  constructor(callback, t = TradingNoSuchItemParser) {
+    super(callback, t);
   }
   getParser() {
     return this._parser;

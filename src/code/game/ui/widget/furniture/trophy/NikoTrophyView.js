@@ -1,7 +1,7 @@
 var NikoTrophyView = class {
-  constructor(e, t) {
-    this._widget = e;
-    this._viewType = t;
+  constructor(widget, viewType) {
+    this._widget = widget;
+    this._viewType = viewType;
   }
   static {
     __name(this, "NikoTrophyView");
@@ -13,28 +13,28 @@ var NikoTrophyView = class {
     this._widget = null;
   }
   showInterface() {
-    let e = this._widget?.assets?.getAssetByName("niko_trophy");
-    if (e?.content == null) return false;
+    let assetByName = this._widget?.assets?.getAssetByName("niko_trophy");
+    if (assetByName?.content == null) return false;
     if (this._window == null) {
-      this._window = this._widget?.windowManager?.buildFromXML(e.content);
+      this._window = this._widget?.windowManager?.buildFromXML(assetByName.content);
     }
     this._window?.center();
     this._window?.findChildByName("header_button_close")?.addEventListener(WindowMouseEvent.CLICK, this.onCloseElem);
-    let r = this._window?.findChildByName("html_textbox");
-    if (r != null && this._widget?.localizations != null)
+    let childByName = this._window?.findChildByName("html_textbox");
+    if (childByName != null && this._widget?.localizations != null)
       switch (this._viewType) {
         case TrophyFurniWidget.VIEW_NIKO_GOLD:
-          r.text = this._widget.localizations.getLocalization("niko.trophy.description.gold");
+          childByName.text = this._widget.localizations.getLocalization("niko.trophy.description.gold");
           break;
         case TrophyFurniWidget.VIEW_NIKO_SILVER:
-          r.text = this._widget.localizations.getLocalization("niko.trophy.description.silver");
+          childByName.text = this._widget.localizations.getLocalization("niko.trophy.description.silver");
           break;
       }
     this._window?.findChildByName("store_link")?.addEventListener(WindowMouseEvent.CLICK, this.onAppstoreLink);
-    let s = this._window?.findChildByName("date");
-    if (s != null && this._widget?.localizations != null) {
+    let childByName2 = this._window?.findChildByName("date");
+    if (childByName2 != null && this._widget?.localizations != null) {
       this._widget.localizations.registerParameter("trophy.niko.date", "date", this._widget.date);
-      s.text = this._widget.localizations.getLocalization("trophy.niko.date");
+      childByName2.text = this._widget.localizations.getLocalization("trophy.niko.date");
     }
     let o = this._window?.findChildByName("preview_image");
     if (o != null) {
@@ -55,8 +55,8 @@ var NikoTrophyView = class {
     this._window = null;
   }
   onAppstoreLink = __name((e) => {
-    let t = this._widget?.configuration?.getProperty("niko.appstore.link.url") ?? "";
-    HabboWebTools.openWebPage(t, "habboMain");
+    let property = this._widget?.configuration?.getProperty("niko.appstore.link.url") ?? "";
+    HabboWebTools.openWebPage(property, "habboMain");
   }, "onAppstoreLink");
   onCloseElem = __name((e) => {
     this.disposeInterface();

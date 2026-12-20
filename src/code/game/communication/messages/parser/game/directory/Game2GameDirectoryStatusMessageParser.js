@@ -36,13 +36,13 @@ var Game2GameDirectoryStatusMessageParser = class {
   flush() {
     return false;
   }
-  parse(e) {
-    this._status = e.readInteger();
-    this._workletBlockLength = e.readInteger();
-    this._gamesPlayed = e.readInteger();
-    this._freeGamesLeft = e.readInteger();
-    this._deathMatchEnabled = e.bytesAvailable > 0 && e.readBoolean();
-    this._cooperativeEnabled = e.bytesAvailable > 0 && e.readBoolean();
+  parse(wrapper) {
+    this._status = wrapper.readInteger();
+    this._workletBlockLength = wrapper.readInteger();
+    this._gamesPlayed = wrapper.readInteger();
+    this._freeGamesLeft = wrapper.readInteger();
+    this._deathMatchEnabled = wrapper.bytesAvailable > 0 && wrapper.readBoolean();
+    this._cooperativeEnabled = wrapper.bytesAvailable > 0 && wrapper.readBoolean();
     return true;
   }
 };

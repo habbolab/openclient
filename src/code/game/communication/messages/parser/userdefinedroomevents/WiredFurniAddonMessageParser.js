@@ -7,8 +7,8 @@ var WiredFurniAddonMessageParser = class {
     this._def = null;
     return true;
   }
-  parse(e) {
-    this._def = new AddonDefinition(e);
+  parse(wrapper) {
+    this._def = new AddonDefinition(wrapper);
     return true;
   }
   get def() {

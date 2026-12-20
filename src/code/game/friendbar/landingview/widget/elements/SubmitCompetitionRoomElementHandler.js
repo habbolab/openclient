@@ -6,11 +6,11 @@ var SubmitCompetitionRoomElementHandler = class extends AbstractButtonElementHan
   _goalCode = "";
   _isPartOf = false;
   _targetId = 0;
-  initialize(e, t, r, a) {
-    super.initialize(e, t, r, a);
+  initialize(landingView, windowModel, r, genericWidget) {
+    super.initialize(landingView, windowModel, r, genericWidget);
     this._submittedKey = r[2] ?? "";
     this._goalCode = r[3] ?? "";
-    e.communicationManager?.addHabboConnectionMessageEvent(
+    landingView.communicationManager?.addHabboConnectionMessageEvent(
       new IsUserPartOfCompetitionMessageEvent((s) => {
         this.onInfo(s);
       }),
@@ -30,10 +30,10 @@ var SubmitCompetitionRoomElementHandler = class extends AbstractButtonElementHan
       this.landingView.tracking?.trackGoogle("landingView", "click_startsubmit");
     }
   }
-  onInfo(e) {
-    let t = e.getParser();
-    this._isPartOf = t?.isPartOf ?? false;
-    this._targetId = t?.targetId ?? 0;
+  onInfo(isUserPartOfCompetitionMessageEvent) {
+    let parser = isUserPartOfCompetitionMessageEvent.getParser();
+    this._isPartOf = parser?.isPartOf ?? false;
+    this._targetId = parser?.targetId ?? 0;
     if (this._isPartOf) {
       this.window.caption = "${" + this._submittedKey + "}";
     }

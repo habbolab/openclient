@@ -30,12 +30,12 @@ var NowPlayingMessageParser = class {
     this._syncCount = -1;
     return true;
   }
-  parse(e) {
-    this._currentSongId = e.readInteger();
-    this._currentPosition = e.readInteger();
-    this._nextSongId = e.readInteger();
-    this._nextPosition = e.readInteger();
-    this._syncCount = e.readInteger();
+  parse(wrapper) {
+    this._currentSongId = wrapper.readInteger();
+    this._currentPosition = wrapper.readInteger();
+    this._nextSongId = wrapper.readInteger();
+    this._nextPosition = wrapper.readInteger();
+    this._syncCount = wrapper.readInteger();
     return true;
   }
 };

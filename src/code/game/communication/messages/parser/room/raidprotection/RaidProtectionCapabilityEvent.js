@@ -2,8 +2,8 @@ var RaidProtectionCapabilityEvent = class extends CoreMessageEvent {
   static {
     __name(this, "RaidProtectionCapabilityEvent");
   }
-  constructor(e) {
-    super(e, RaidProtectionCapabilityParser);
+  constructor(callback) {
+    super(callback, RaidProtectionCapabilityParser);
   }
   getParser() {
     return this._parser;

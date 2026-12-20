@@ -2,8 +2,8 @@ var HabboSearchResultEvent = class extends CoreMessageEvent {
   static {
     __name(this, "HabboSearchResultEvent");
   }
-  constructor(e) {
-    super(e, HabboSearchResultMessageParser);
+  constructor(callback) {
+    super(callback, HabboSearchResultMessageParser);
   }
   getParser() {
     return this._parser;

@@ -4,9 +4,9 @@ var FakeMainViewCtrl = class {
   }
   _habboNewNavigator;
   _oldNavigator;
-  constructor(e, t) {
-    this._habboNewNavigator = e;
-    this._oldNavigator = t;
+  constructor(habboNewNavigator, oldNavigator) {
+    this._habboNewNavigator = habboNewNavigator;
+    this._oldNavigator = oldNavigator;
   }
   get disposed() {
     return this._habboNewNavigator == null && this._oldNavigator == null;

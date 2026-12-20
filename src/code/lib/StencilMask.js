@@ -17,8 +17,8 @@ var initStencilMask = __esm(() => {
         this.init(e.mask);
       }
     }
-    init(e) {
-      this.mask = e;
+    init(mask) {
+      this.mask = mask;
       this.mask.includeInBuild = false;
       this.mask.measurable = false;
     }
@@ -36,8 +36,8 @@ var initStencilMask = __esm(() => {
       addMaskLocalBounds(this.mask, e, t);
     }
     containsPoint(e, t) {
-      let r = this.mask;
-      return t(r, e);
+      let mask = this.mask;
+      return t(mask, e);
     }
     destroy() {
       this.reset();

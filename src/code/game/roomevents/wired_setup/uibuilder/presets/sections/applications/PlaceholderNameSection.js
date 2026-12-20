@@ -9,8 +9,8 @@ var PlaceholderNameSection = class extends AbstractSectionPreset {
   constructor(e, t, r) {
     super(e, t, r);
   }
-  setupPreset(e, t) {
-    this._placeholderPrefix = t;
+  setupPreset(e, placeholderPrefix) {
+    this._placeholderPrefix = placeholderPrefix;
     this._name = this._presetManager.createTextInput(new TextInputParam("", 32, null, -1, "a-zA-Z_0-9 "));
     this._preview = this._presetManager.createHtml(
       this.l("texts.placeholder_preview").replace(
@@ -27,9 +27,9 @@ var PlaceholderNameSection = class extends AbstractSectionPreset {
     this.initializeSection(e, this._list);
   }
   onPlaceholderChange = __name((e) => {
-    let t = this._name.text;
+    let text = this._name.text;
     let r = e.split(" ").join("_").toLowerCase();
-    if (t !== r) {
+    if (text !== r) {
       this._name.text = r;
     }
     let a = this._roomEvents.localization

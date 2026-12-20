@@ -13,19 +13,23 @@ var AssetButtonRowPreset = class extends WiredUIPreset {
     this._buttons = [];
     this._elements = [];
     for (let t of e) {
-      let r = this._presetManager.createAssetButtonPreset(t.assetName, t.tooltip, t.onClick);
-      this._buttons.push(r);
+      let assetButtonPreset = this._presetManager.createAssetButtonPreset(t.assetName, t.tooltip, t.onClick);
+      this._buttons.push(assetButtonPreset);
       if (t.alignRight) {
-        this._elements.push(r.alignRight());
+        this._elements.push(assetButtonPreset.alignRight());
       } else {
-        this._elements.push(r);
+        this._elements.push(assetButtonPreset);
       }
       if (t.isFollowedBySplitter) {
-        let a = r.window.height;
-        if (a === 0) throw new Error("AssetButtonRowPreset requires button height to resolve splitter height");
-        let s = new VerticalSplitterPreset(this._roomEvents, this._presetManager, this._presetWiredStyle);
-        s.setupPreset(a);
-        this._elements.push(s);
+        let height = assetButtonPreset.window.height;
+        if (height === 0) throw new Error("AssetButtonRowPreset requires button height to resolve splitter height");
+        let verticalSplitterPreset = new VerticalSplitterPreset(
+          this._roomEvents,
+          this._presetManager,
+          this._presetWiredStyle,
+        );
+        verticalSplitterPreset.setupPreset(height);
+        this._elements.push(verticalSplitterPreset);
       }
     }
     this._list = this._presetManager.createSimpleListView(false, this._elements);

@@ -22,10 +22,10 @@ function parseMaxpTable(i, e) {
   return t;
 }
 __name(parseMaxpTable, "parseMaxpTable");
-function makeMaxpTable(i) {
+function makeMaxpTable(value) {
   return new table.Table("maxp", [
     { name: "version", type: "FIXED", value: 20480 },
-    { name: "numGlyphs", type: "USHORT", value: i },
+    { name: "numGlyphs", type: "USHORT", value },
   ]);
 }
 __name(makeMaxpTable, "makeMaxpTable");

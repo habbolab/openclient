@@ -12,11 +12,11 @@ var AchievementResolutionsMessageParser = class {
     this._endTime = -1;
     return true;
   }
-  parse(e) {
-    this._stuffId = e.readInteger();
-    let t = e.readInteger();
-    for (let r = 0; r < t; r++) this._achievements.push(new AchievementResolutionData(e));
-    this._endTime = e.readInteger();
+  parse(wrapper) {
+    this._stuffId = wrapper.readInteger();
+    let count = wrapper.readInteger();
+    for (let i = 0; i < count; i++) this._achievements.push(new AchievementResolutionData(wrapper));
+    this._endTime = wrapper.readInteger();
     return true;
   }
   get stuffId() {

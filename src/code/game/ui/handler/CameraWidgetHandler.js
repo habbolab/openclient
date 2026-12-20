@@ -1,6 +1,6 @@
 var CameraWidgetHandler = class {
-  constructor(e) {
-    this._roomDesktop = e;
+  constructor(roomDesktop) {
+    this._roomDesktop = roomDesktop;
     this._messageEvents = [
       new CameraStorageUrlMessageEvent(this.onCameraStorageUrlEvent),
       new CameraPurchaseOKMessageEvent(this.onPurchaseOK),
@@ -34,8 +34,8 @@ var CameraWidgetHandler = class {
   get roomDesktop() {
     return this._roomDesktop;
   }
-  set roomDesktop(e) {
-    this._roomDesktop = e;
+  set roomDesktop(roomDesktop) {
+    this._roomDesktop = roomDesktop;
   }
   get creditPrice() {
     return this._creditPrice;
@@ -46,19 +46,19 @@ var CameraWidgetHandler = class {
   get publishDucketPrice() {
     return this._publishDucketPrice;
   }
-  set widget(e) {
-    this._widget = e;
+  set widget(widget) {
+    this._widget = widget;
   }
   get containerRef() {
     return this._container;
   }
-  set container(e) {
+  set container(container) {
     if (this._container?.toolbar != null) {
       this._container.toolbar.events?.removeEventListener?.(HabboToolbarEvent.CAMERA_TOGGLE, this.onCameraRequested);
     }
     this.unregisterLinkEventTracker();
     for (let t of this._messageEvents) this._container?.connection?.removeMessageEvent(t);
-    this._container = e;
+    this._container = container;
     if (this._container?.toolbar != null) {
       this._container.toolbar.events?.addEventListener?.(HabboToolbarEvent.CAMERA_TOGGLE, this.onCameraRequested);
     }
@@ -68,13 +68,13 @@ var CameraWidgetHandler = class {
   getWidgetMessages() {
     return [];
   }
-  processWidgetMessage(e) {
+  processWidgetMessage(roomWidgetMessage) {
     return null;
   }
   getProcessedEvents() {
     return [];
   }
-  processEvent(e) {}
+  processEvent(event) {}
   update() {}
   dispose() {
     if (!this._disposed) {
@@ -118,15 +118,15 @@ var CameraWidgetHandler = class {
   }
   openCamera(e) {
     if (this._container?.toolbar == null || !this._container.sessionDataManager?.isPerkAllowed(PerkEnum.CAMERA)) return;
-    let t = new HabboToolbarEvent(HabboToolbarEvent.CAMERA_TOGGLE);
-    t.iconName = e;
-    this._container.toolbar.events.dispatchEvent?.(t);
+    let habboToolbarEvent = new HabboToolbarEvent(HabboToolbarEvent.CAMERA_TOGGLE);
+    habboToolbarEvent.iconName = e;
+    this._container.toolbar.events.dispatchEvent?.(habboToolbarEvent);
   }
   _initCameraEvent = __name((e) => {
-    let r = e.getParser();
-    this._creditPrice = r.getCreditPrice();
-    this._ducketPrice = r.getDucketPrice();
-    this._publishDucketPrice = r.getPublishDucketPrice();
+    let parser = e.getParser();
+    this._creditPrice = parser.getCreditPrice();
+    this._ducketPrice = parser.getDucketPrice();
+    this._publishDucketPrice = parser.getPublishDucketPrice();
   }, "_initCameraEvent");
   onPurchaseOK = __name((e) => {
     this._widget?.purchaseSuccessful();
@@ -138,8 +138,8 @@ var CameraWidgetHandler = class {
     this._widget?.competitionStatus(e);
   }, "onCompetitionStatus");
   onCameraStorageUrlEvent = __name((e) => {
-    let r = e.getParser().url;
-    this._widget?.setRenderedPhotoUrl(r);
+    let url = e.getParser().url;
+    this._widget?.setRenderedPhotoUrl(url);
   }, "onCameraStorageUrlEvent");
   onCameraRequested = __name((e) => {
     let t = e;
@@ -164,7 +164,7 @@ var CameraWidgetHandler = class {
           this._roomDesktop.roomBackgroundColor,
         );
   }
-  sendPhotoData(e) {
-    this._container?.connection?.send(e);
+  sendPhotoData(renderRoomMessageComposer) {
+    this._container?.connection?.send(renderRoomMessageComposer);
   }
 };

@@ -4,26 +4,26 @@ var LegacyStuffData = class LegacyStuffData extends StuffDataBase {
   }
   static FORMAT_KEY = StuffDataType.LEGACY_TYPE_KEY;
   _data = "";
-  initializeFromIncomingMessage(e) {
-    this._data = e.readString();
-    super.initializeFromIncomingMessage(e);
+  initializeFromIncomingMessage(wrapper) {
+    this._data = wrapper.readString();
+    super.initializeFromIncomingMessage(wrapper);
   }
-  initializeFromRoomObjectModel(e) {
-    super.initializeFromRoomObjectModel(e);
-    this._data = e.getString(RoomObjectVariableEnum.FURNITURE_DATA);
+  initializeFromRoomObjectModel(roomObjectModel) {
+    super.initializeFromRoomObjectModel(roomObjectModel);
+    this._data = roomObjectModel.getString(RoomObjectVariableEnum.FURNITURE_DATA);
   }
-  writeRoomObjectModel(e) {
-    super.writeRoomObjectModel(e);
-    e.setNumber(RoomObjectVariableEnum.FURNITURE_DATA_FORMAT, LegacyStuffData.FORMAT_KEY);
-    e.setString(RoomObjectVariableEnum.FURNITURE_DATA, this._data);
+  writeRoomObjectModel(roomObjectModelController) {
+    super.writeRoomObjectModel(roomObjectModelController);
+    roomObjectModelController.setNumber(RoomObjectVariableEnum.FURNITURE_DATA_FORMAT, LegacyStuffData.FORMAT_KEY);
+    roomObjectModelController.setString(RoomObjectVariableEnum.FURNITURE_DATA, this._data);
   }
   getLegacyString() {
     return this._data;
   }
-  setString(e) {
-    this._data = e;
+  setString(data) {
+    this._data = data;
   }
-  compare(e) {
-    return this._data === e.getLegacyString();
+  compare(stuffData) {
+    return this._data === stuffData.getLegacyString();
   }
 };

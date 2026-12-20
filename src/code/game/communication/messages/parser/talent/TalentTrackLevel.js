@@ -7,30 +7,30 @@ var TalentTrackLevel = class {
   _tasks = [];
   _rewardPerks = [];
   _rewardProducts = [];
-  parse(e) {
-    this._level = e.readInteger();
-    this._state = e.readInteger();
+  parse(wrapper) {
+    this._level = wrapper.readInteger();
+    this._state = wrapper.readInteger();
     this._tasks = [];
     this._rewardPerks = [];
     this._rewardProducts = [];
-    let t = e.readInteger();
-    for (let r = 0; r < t; r++) this._tasks.push(new TalentTrackTask(e));
-    t = e.readInteger();
-    for (let r = 0; r < t; r++) this._rewardPerks.push(new TalentTrackRewardPerk(e));
-    t = e.readInteger();
-    for (let r = 0; r < t; r++) this._rewardProducts.push(new TalentTrackRewardProduct(e));
+    let count = wrapper.readInteger();
+    for (let i = 0; i < count; i++) this._tasks.push(new TalentTrackTask(wrapper));
+    count = wrapper.readInteger();
+    for (let i = 0; i < count; i++) this._rewardPerks.push(new TalentTrackRewardPerk(wrapper));
+    count = wrapper.readInteger();
+    for (let i = 0; i < count; i++) this._rewardProducts.push(new TalentTrackRewardProduct(wrapper));
   }
   get level() {
     return this._level;
   }
-  set level(e) {
-    this._level = e;
+  set level(level) {
+    this._level = level;
   }
   get state() {
     return this._state;
   }
-  set state(e) {
-    this._state = e;
+  set state(state) {
+    this._state = state;
   }
   get tasks() {
     return this._tasks;

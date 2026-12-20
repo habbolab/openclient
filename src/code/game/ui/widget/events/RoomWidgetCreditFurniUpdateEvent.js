@@ -1,9 +1,9 @@
 var RoomWidgetCreditFurniUpdateEvent = class extends RoomWidgetUpdateEvent {
-  constructor(t, r, a, s, o = false, d = false) {
+  constructor(t, objectId, creditValue, isNftCredit, o = false, d = false) {
     super(t, o, d);
-    this.objectId = r;
-    this.creditValue = a;
-    this.isNftCredit = s;
+    this.objectId = objectId;
+    this.creditValue = creditValue;
+    this.isNftCredit = isNftCredit;
   }
   static {
     __name(this, "RoomWidgetCreditFurniUpdateEvent");

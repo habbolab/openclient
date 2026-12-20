@@ -7,8 +7,8 @@ var CallForHelpReplyMessageParser = class {
     this._message = null;
     return true;
   }
-  parse(e) {
-    this._message = e.readString();
+  parse(wrapper) {
+    this._message = wrapper.readString();
     return true;
   }
   get message() {

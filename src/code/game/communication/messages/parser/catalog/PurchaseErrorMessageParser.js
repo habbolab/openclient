@@ -7,8 +7,8 @@ var PurchaseErrorMessageParser = class {
     this.errorCode = 0;
     return true;
   }
-  parse(e) {
-    this.errorCode = e.readInteger();
+  parse(wrapper) {
+    this.errorCode = wrapper.readInteger();
     return true;
   }
 };

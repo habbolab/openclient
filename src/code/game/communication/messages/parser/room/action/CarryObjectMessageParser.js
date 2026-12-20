@@ -15,7 +15,7 @@ var CarryObjectMessageParser = class {
     this._itemType = 0;
     return true;
   }
-  parse(e) {
-    return e ? ((this._userId = e.readInteger()), (this._itemType = e.readInteger()), true) : false;
+  parse(wrapper) {
+    return wrapper ? ((this._userId = wrapper.readInteger()), (this._itemType = wrapper.readInteger()), true) : false;
   }
 };

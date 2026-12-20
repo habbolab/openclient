@@ -35,34 +35,34 @@ var GuestRoomData = class GuestRoomData {
   _canMute = false;
   _disposed = false;
   _officialRoomPicRef = null;
-  constructor(e) {
-    this._flatId = e.readInteger();
-    this._roomName = e.readString();
-    this._ownerId = e.readInteger();
-    this._ownerName = e.readString();
-    this._doorMode = e.readInteger();
-    this._userCount = e.readInteger();
-    this._maxUserCount = e.readInteger();
-    this._description = e.readString();
-    this._tradeMode = e.readInteger();
-    this._score = e.readInteger();
-    this._ranking = e.readInteger();
-    this._categoryId = e.readInteger();
-    let t = e.readInteger();
-    for (let a = 0; a < t; a++) this._tags.push(e.readString());
-    let r = e.readInteger();
+  constructor(wrapper) {
+    this._flatId = wrapper.readInteger();
+    this._roomName = wrapper.readString();
+    this._ownerId = wrapper.readInteger();
+    this._ownerName = wrapper.readString();
+    this._doorMode = wrapper.readInteger();
+    this._userCount = wrapper.readInteger();
+    this._maxUserCount = wrapper.readInteger();
+    this._description = wrapper.readString();
+    this._tradeMode = wrapper.readInteger();
+    this._score = wrapper.readInteger();
+    this._ranking = wrapper.readInteger();
+    this._categoryId = wrapper.readInteger();
+    let count = wrapper.readInteger();
+    for (let i = 0; i < count; i++) this._tags.push(wrapper.readString());
+    let r = wrapper.readInteger();
     if ((r & GuestRoomData.THUMBNAIL_BITMASK) > 0) {
-      this._officialRoomPicRef = e.readString();
+      this._officialRoomPicRef = wrapper.readString();
     }
     if ((r & GuestRoomData.GROUPDATA_BITMASK) > 0) {
-      this._habboGroupId = e.readInteger();
-      this._groupName = e.readString();
-      this._groupBadgeCode = e.readString();
+      this._habboGroupId = wrapper.readInteger();
+      this._groupName = wrapper.readString();
+      this._groupBadgeCode = wrapper.readString();
     }
     if ((r & GuestRoomData.ROOMAD_BITMASK) > 0) {
-      this._roomAdName = e.readString();
-      this._roomAdDescription = e.readString();
-      this._roomAdExpiresInMin = e.readInteger();
+      this._roomAdName = wrapper.readString();
+      this._roomAdDescription = wrapper.readString();
+      this._roomAdExpiresInMin = wrapper.readInteger();
     }
     this._showOwner = (r & GuestRoomData.SHOWOWNER_BITMASK) > 0;
     this._allowPets = (r & GuestRoomData.ALLOW_PETS_BITMASK) > 0;
@@ -79,8 +79,8 @@ var GuestRoomData = class GuestRoomData {
   get roomName() {
     return this._roomName;
   }
-  set roomName(e) {
-    this._roomName = e;
+  set roomName(roomName) {
+    this._roomName = roomName;
   }
   get showOwner() {
     return this._showOwner;
@@ -148,8 +148,8 @@ var GuestRoomData = class GuestRoomData {
   get allInRoomMuted() {
     return this._allInRoomMuted;
   }
-  set allInRoomMuted(e) {
-    this._allInRoomMuted = e;
+  set allInRoomMuted(allInRoomMuted) {
+    this._allInRoomMuted = allInRoomMuted;
   }
   get officialRoomPicRef() {
     return this._officialRoomPicRef;
@@ -157,8 +157,8 @@ var GuestRoomData = class GuestRoomData {
   get canMute() {
     return this._canMute;
   }
-  set canMute(e) {
-    this._canMute = e;
+  set canMute(canMute) {
+    this._canMute = canMute;
   }
   dispose() {
     if (!this._disposed) {

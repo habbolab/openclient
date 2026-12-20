@@ -2,15 +2,15 @@ var SetAreaHideDataComposer = class {
   static {
     __name(this, "SetAreaHideDataComposer");
   }
-  constructor(e, t, r, a, s, o, d, c) {
-    this._furniId = e;
-    this._rootX = t;
-    this._rootY = r;
-    this._width = a;
-    this._length = s;
-    this._invisibilityEnabled = o;
-    this._wallItemsEnabled = d;
-    this._invert = c;
+  constructor(furniId, rootX, rootY, width, length, invisibilityEnabled, wallItemsEnabled, invert) {
+    this._furniId = furniId;
+    this._rootX = rootX;
+    this._rootY = rootY;
+    this._width = width;
+    this._length = length;
+    this._invisibilityEnabled = invisibilityEnabled;
+    this._wallItemsEnabled = wallItemsEnabled;
+    this._invert = invert;
   }
   getMessageArray() {
     return [

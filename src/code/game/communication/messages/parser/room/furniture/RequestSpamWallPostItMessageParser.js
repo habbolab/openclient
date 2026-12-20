@@ -15,7 +15,7 @@ var RequestSpamWallPostItMessageParser = class {
     this._location = "";
     return true;
   }
-  parse(e) {
-    return e ? ((this._itemId = e.readInteger()), (this._location = e.readString()), true) : false;
+  parse(wrapper) {
+    return wrapper ? ((this._itemId = wrapper.readInteger()), (this._location = wrapper.readString()), true) : false;
   }
 };

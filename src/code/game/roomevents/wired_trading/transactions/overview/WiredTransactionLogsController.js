@@ -8,10 +8,10 @@ var WiredTransactionLogsController = class WiredTransactionLogsController extend
   _messageEvents;
   _view = null;
   _logs = null;
-  constructor(e, t, r = 0, a = null) {
-    super(t, r, a);
-    this._roomEvents = e;
-    this._messageEvents = [new WiredTransactionLogListMessageEvent((s) => this.onLogList(s))];
+  constructor(roomEvents, t, r = 0, assetLibraryCollection = null) {
+    super(t, r, assetLibraryCollection);
+    this._roomEvents = roomEvents;
+    this._messageEvents = [new WiredTransactionLogListMessageEvent((event) => this.onLogList(event))];
     for (let s of this._messageEvents) this.addMessageEvent(s);
   }
   get dependencies() {
@@ -19,21 +19,21 @@ var WiredTransactionLogsController = class WiredTransactionLogsController extend
     return super.dependencies.concat([
       new ComponentDependency(
         new IIDHabboCommunicationManager(),
-        (t) => {
-          this._communicationManager = t;
+        (communicationManager) => {
+          this._communicationManager = communicationManager;
         },
         true,
       ),
-      new ComponentDependency(new IIDHabboWindowManager(), (t) => {
-        this._windowManager = t;
+      new ComponentDependency(new IIDHabboWindowManager(), (windowManager) => {
+        this._windowManager = windowManager;
       }),
-      new ComponentDependency(new IIDHabboLocalizationManager(), (t) => {
-        this._localizationManager = t;
+      new ComponentDependency(new IIDHabboLocalizationManager(), (localizationManager) => {
+        this._localizationManager = localizationManager;
       }),
       new ComponentDependency(
         new IIDRoomEngine(),
-        (t) => {
-          this._roomEngine = t;
+        (roomEngine) => {
+          this._roomEngine = roomEngine;
         },
         false,
         [{ type: RoomEngineEvent.ROOM_DISPOSED, callback: e }],
@@ -52,14 +52,14 @@ var WiredTransactionLogsController = class WiredTransactionLogsController extend
   get view() {
     return this._view;
   }
-  send(e) {
-    this._communicationManager?.connection.send(e);
+  send(messageComposer) {
+    this._communicationManager?.connection.send(messageComposer);
   }
-  addMessageEvent(e) {
-    this._communicationManager?.addHabboConnectionMessageEvent(e);
+  addMessageEvent(messageEvent) {
+    this._communicationManager?.addHabboConnectionMessageEvent(messageEvent);
   }
-  removeMessageEvent(e) {
-    this._communicationManager?.removeHabboConnectionMessageEvent(e);
+  removeMessageEvent(messageEvent) {
+    this._communicationManager?.removeHabboConnectionMessageEvent(messageEvent);
   }
   dispose() {
     if (!this._previewerDisposed) {
@@ -77,14 +77,14 @@ var WiredTransactionLogsController = class WiredTransactionLogsController extend
       super.dispose();
     }
   }
-  onLogList(e) {
-    let r = e.getParser().logs;
+  onLogList(wiredTransactionLogListMessageEvent) {
+    let logs = wiredTransactionLogListMessageEvent.getParser().logs;
     if (
-      r != null &&
-      r.amount !== WiredTransactionLogsController.TRANSACTIONS_PREVIEW_AMOUNT &&
-      r.amount === TransactionConfig.PAGE_SIZE
+      logs != null &&
+      logs.amount !== WiredTransactionLogsController.TRANSACTIONS_PREVIEW_AMOUNT &&
+      logs.amount === TransactionConfig.PAGE_SIZE
     ) {
-      this._logs = r;
+      this._logs = logs;
       if (this._view == null) {
         this._view = new WiredTransactionLogsView(this, this._windowManager);
       }

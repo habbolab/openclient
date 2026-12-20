@@ -1,7 +1,7 @@
 var RoomInstance = class {
-  constructor(e, t) {
+  constructor(e, container) {
     this.id = e;
-    this._container = t;
+    this._container = container;
   }
   static {
     __name(this, "RoomInstance");
@@ -54,36 +54,37 @@ var RoomInstance = class {
       }
     }
   }
-  addObjectUpdateCategory(e) {
-    if (!this._updateCategories.includes(e)) {
-      this._updateCategories.push(e);
+  addObjectUpdateCategory(updateCategorie) {
+    if (!this._updateCategories.includes(updateCategorie)) {
+      this._updateCategories.push(updateCategorie);
     }
   }
-  removeObjectUpdateCategory(e) {
-    let t = this._updateCategories.indexOf(e);
-    if (t >= 0) {
-      this._updateCategories.splice(t, 1);
+  removeObjectUpdateCategory(updateCategorie) {
+    let index = this._updateCategories.indexOf(updateCategorie);
+    if (index >= 0) {
+      this._updateCategories.splice(index, 1);
     }
   }
   update() {
-    let e = getTimer();
-    for (let t = this._updateCategories.length - 1; t >= 0; t--) {
-      let r = this.getObjectManager(this._updateCategories[t]);
-      if (r != null)
-        for (let a = r.getObjectCount() - 1; a >= 0; a--) r.getObjectWithIndex(a)?.getEventHandler()?.update(e);
+    let timer = getTimer();
+    for (let i = this._updateCategories.length - 1; i >= 0; i--) {
+      let objectManager = this.getObjectManager(this._updateCategories[i]);
+      if (objectManager != null)
+        for (let j = objectManager.getObjectCount() - 1; j >= 0; j--)
+          objectManager.getObjectWithIndex(j)?.getEventHandler()?.update(timer);
     }
   }
   createRoomObject(e, t, r) {
     return this._container?.createRoomObject(this.id, e, t, r) ?? null;
   }
   createObjectInternal(e, t, r, a) {
-    let s = this.createObjectManager(a);
-    if (s == null) return null;
-    let o = s.createObject(e, t, r);
-    if (o != null) {
-      this._renderer?.feedRoomObject(o);
+    let objectManager = this.createObjectManager(a);
+    if (objectManager == null) return null;
+    let object = objectManager.createObject(e, t, r);
+    if (object != null) {
+      this._renderer?.feedRoomObject(object);
     }
-    return o;
+    return object;
   }
   getObject(e, t) {
     return this.getObjectManager(t)?.getObject(e) ?? null;
@@ -104,35 +105,38 @@ var RoomInstance = class {
     return this.getObjectManager(t)?.getObjectCountForType(e) ?? 0;
   }
   disposeObject(e, t) {
-    let r = this.getObjectManager(t);
-    let a = r?.getObject(e) ?? null;
-    return r == null || a == null ? false : (a.tearDown(), this._renderer?.removeRoomObject(a), r.disposeObject(e));
+    let objectManager = this.getObjectManager(t);
+    let object = objectManager?.getObject(e) ?? null;
+    return objectManager == null || object == null
+      ? false
+      : (object.tearDown(), this._renderer?.removeRoomObject(object), objectManager.disposeObject(e));
   }
   disposeObjects(e) {
-    let t = this.getObjectManager(e);
-    if (t == null) return 0;
-    let r = t.getObjectCount();
-    for (let a = 0; a < r; a++) {
-      let s = t.getObjectWithIndex(a);
-      if (s != null) {
-        this._renderer?.removeRoomObject(s);
-        s.dispose();
+    let objectManager = this.getObjectManager(e);
+    if (objectManager == null) return 0;
+    let objectCount = objectManager.getObjectCount();
+    for (let i = 0; i < objectCount; i++) {
+      let objectWithIndex = objectManager.getObjectWithIndex(i);
+      if (objectWithIndex != null) {
+        this._renderer?.removeRoomObject(objectWithIndex);
+        objectWithIndex.dispose();
       }
     }
-    t.reset();
-    return r;
+    objectManager.reset();
+    return objectCount;
   }
-  setRenderer(e) {
-    if (e === this._renderer || (this._renderer?.dispose(), (this._renderer = e), this._renderer == null)) return;
+  setRenderer(renderer) {
+    if (renderer === this._renderer || (this._renderer?.dispose(), (this._renderer = renderer), this._renderer == null))
+      return;
     this._renderer.reset();
-    let t = this.getObjectManagerIds();
-    for (let r = t.length - 1; r >= 0; r--) {
-      let a = t[r];
-      let s = this.getObjectCount(a);
-      for (let o = s - 1; o >= 0; o--) {
-        let d = this.getObjectWithIndex(o, a);
-        if (d != null) {
-          this._renderer.feedRoomObject(d);
+    let objectManagerIds = this.getObjectManagerIds();
+    for (let i = objectManagerIds.length - 1; i >= 0; i--) {
+      let a = objectManagerIds[i];
+      let objectCount = this.getObjectCount(a);
+      for (let j = objectCount - 1; j >= 0; j--) {
+        let objectWithIndex = this.getObjectWithIndex(j, a);
+        if (objectWithIndex != null) {
+          this._renderer.feedRoomObject(objectWithIndex);
         }
       }
     }
@@ -148,15 +152,15 @@ var RoomInstance = class {
   }
   hasUninitializedObjects() {
     for (let e of this._managers.getValues()) {
-      let t = e.getObjectCount();
-      for (let r = 0; r < t; r++) if (!e.getObjectWithIndex(r)?.isInitialized()) return true;
+      let objectCount = e.getObjectCount();
+      for (let i = 0; i < objectCount; i++) if (!e.getObjectWithIndex(i)?.isInitialized()) return true;
     }
     return false;
   }
   createObjectManager(e) {
     let t = String(e);
-    let r = this._managers.getValue(t) ?? null;
-    if (r != null) return r;
+    let value = this._managers.getValue(t) ?? null;
+    if (value != null) return value;
     let a = this._container?.isContentAvailable() ?? null;
     if (a != null) {
       this._managers.add(t, a);

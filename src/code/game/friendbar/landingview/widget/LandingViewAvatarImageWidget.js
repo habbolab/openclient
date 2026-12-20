@@ -1,6 +1,6 @@
 var LandingViewAvatarImageWidget = class {
-  constructor(e) {
-    this._landingView = e;
+  constructor(landingView) {
+    this._landingView = landingView;
     this._userObjectEvent = new UserObjectEvent((t) => {
       this.onUserObject(t);
     });
@@ -57,12 +57,12 @@ var LandingViewAvatarImageWidget = class {
   refresh() {
     this.refreshAvatarInfo();
   }
-  onUserObject(e) {
-    this.refreshAvatarInfo(e.getParser()?.figure ?? null);
+  onUserObject(event) {
+    this.refreshAvatarInfo(event.getParser()?.figure ?? null);
   }
-  onUserChange(e) {
-    if (e.id === -1) {
-      this.refreshAvatarInfo(e.figure);
+  onUserChange(event) {
+    if (event.id === -1) {
+      this.refreshAvatarInfo(event.figure);
     }
   }
   _r79016bc6f47884 = __name((e) => {
@@ -70,9 +70,9 @@ var LandingViewAvatarImageWidget = class {
   }, "_r79016bc6f47884");
   refreshAvatarInfo(e = null) {
     e ??= this._landingView?.sessionDataManager?.figure ?? null;
-    let t = this._hostWidgetWindow?.widget;
-    if (t != null && e != null) {
-      t.figure = e;
+    let widget = this._hostWidgetWindow?.widget;
+    if (widget != null && e != null) {
+      widget.figure = e;
     }
   }
 };

@@ -1,9 +1,10 @@
 var LimitedItemSupplyLeftOverlayWidget = class {
-  constructor(e, t) {
-    this._widgetWindow = e;
-    this._windowManager = t;
-    let r = this._windowManager?.assets.getAssetByName("unique_item_overlay_supply_xml")?.content;
-    this._widgetRoot = r != null && this._windowManager != null ? this._windowManager.buildFromXML(r) : null;
+  constructor(widgetWindow, windowManager) {
+    this._widgetWindow = widgetWindow;
+    this._windowManager = windowManager;
+    let content = this._windowManager?.assets.getAssetByName("unique_item_overlay_supply_xml")?.content;
+    this._widgetRoot =
+      content != null && this._windowManager != null ? this._windowManager.buildFromXML(content) : null;
     if (this._widgetWindow != null) {
       this._widgetWindow.rootWindow = this._widgetRoot ?? null;
     }
@@ -16,26 +17,26 @@ var LimitedItemSupplyLeftOverlayWidget = class {
   _supplyLeft = 0;
   _seriesSize = 0;
   _animated = false;
-  set supplyLeft(e) {
-    this._supplyLeft = e;
-    let t = this._widgetRoot?.findChildByName("items_left_count");
-    if (t != null) {
-      t.text = String(e);
+  set supplyLeft(supplyLeft) {
+    this._supplyLeft = supplyLeft;
+    let childByName = this._widgetRoot?.findChildByName("items_left_count");
+    if (childByName != null) {
+      childByName.text = String(supplyLeft);
     }
-    let r = this._widgetRoot?.findChildByName("unique_item_sold_out_bitmap");
-    if (r != null) {
-      r.visible = false;
+    let childByName2 = this._widgetRoot?.findChildByName("unique_item_sold_out_bitmap");
+    if (childByName2 != null) {
+      childByName2.visible = false;
     }
   }
   get supplyLeft() {
     return this._supplyLeft;
   }
   set serialNumber(e) {}
-  set seriesSize(e) {
-    this._seriesSize = e;
-    let t = this._widgetRoot?.findChildByName("items_total_count");
-    if (t != null) {
-      t.text = String(e);
+  set seriesSize(seriesSize) {
+    this._seriesSize = seriesSize;
+    let childByName = this._widgetRoot?.findChildByName("items_total_count");
+    if (childByName != null) {
+      childByName.text = String(seriesSize);
     }
   }
   get serialNumber() {
@@ -47,8 +48,8 @@ var LimitedItemSupplyLeftOverlayWidget = class {
   get animated() {
     return this._animated;
   }
-  set animated(e) {
-    this._animated = e;
+  set animated(animated) {
+    this._animated = animated;
   }
   get properties() {
     return [];

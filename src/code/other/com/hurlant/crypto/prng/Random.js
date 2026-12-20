@@ -34,23 +34,23 @@ var Random = class {
     this.seeded = true;
   }
   autoSeed() {
-    let e = new ByteArray();
+    let byteArray = new ByteArray();
     let t =
       typeof navigator < "u"
         ? `${navigator.userAgent}|${navigator.platform}|${navigator.language}`
         : typeof process < "u"
           ? `${process.platform}|${process.version}`
           : "unknown";
-    e.writeUnsignedInt(System.totalMemory >>> 0);
-    e.writeUTF(t);
-    e.writeUnsignedInt(getTimer() >>> 0);
-    e.writeUnsignedInt(Date.now() >>> 0);
+    byteArray.writeUnsignedInt(System.totalMemory >>> 0);
+    byteArray.writeUTF(t);
+    byteArray.writeUnsignedInt(getTimer() >>> 0);
+    byteArray.writeUnsignedInt(Date.now() >>> 0);
     for (let r of FlashFont.enumerateFonts(true)) {
-      e.writeUTF(r.fontName);
-      e.writeUTF(r.fontStyle);
-      e.writeUTF(r.fontType);
+      byteArray.writeUTF(r.fontName);
+      byteArray.writeUTF(r.fontStyle);
+      byteArray.writeUTF(r.fontType);
     }
-    for (e.position = 0; e.bytesAvailable >= 4;) this.seed(e.readUnsignedInt());
+    for (byteArray.position = 0; byteArray.bytesAvailable >= 4;) this.seed(byteArray.readUnsignedInt());
   }
   nextBytes(e, t) {
     for (; t-- > 0;) e.writeByte(this.nextByte());

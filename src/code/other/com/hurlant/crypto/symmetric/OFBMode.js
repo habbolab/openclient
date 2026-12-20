@@ -16,14 +16,14 @@ var OFBMode = class extends IVMode {
   }
   core(e, t) {
     let r = byteArrayToNumbers(e);
-    let a = r.length;
+    let length = r.length;
     let s = t.slice();
-    for (let o = 0; o < r.length; o += this.blockSize) {
+    for (let i = 0; i < r.length; i += this.blockSize) {
       let d = toByteArray(s);
       this.key?.encrypt(d);
       let c = byteArrayToNumbers(d);
-      let f = o + this.blockSize < a ? this.blockSize : a - o;
-      for (let l = 0; l < f; l++) r[o + l] = (r[o + l] ?? 0) ^ (c[l] ?? 0);
+      let f = i + this.blockSize < length ? this.blockSize : length - i;
+      for (let j = 0; j < f; j++) r[i + j] = (r[i + j] ?? 0) ^ (c[j] ?? 0);
       s.splice(0, s.length, ...c);
     }
     replaceBytes(e, r);

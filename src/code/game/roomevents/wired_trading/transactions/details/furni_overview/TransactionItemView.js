@@ -1,7 +1,7 @@
 var TransactionItemView = class TransactionItemView {
-  constructor(e, t) {
-    this._controller = t;
-    this._window = e.clone();
+  constructor(regionWindow, controller) {
+    this._controller = controller;
+    this._window = regionWindow.clone();
     this._window.addEventListener(WindowMouseEvent.OVER, this.onOver);
     this._window.addEventListener(WindowMouseEvent.OUT, this.onOut);
   }
@@ -30,11 +30,11 @@ var TransactionItemView = class TransactionItemView {
   get numItems() {
     return this._count;
   }
-  initialize(e, t, r = null) {
-    this._count = e;
-    this._type = t;
-    this._itemType = r;
-    this._chestBasedItemSample = r == null ? null : new TransactionChestItemWrapper(r);
+  initialize(count, type, itemType = null) {
+    this._count = count;
+    this._type = type;
+    this._itemType = itemType;
+    this._chestBasedItemSample = itemType == null ? null : new TransactionChestItemWrapper(itemType);
     let a = "";
     if (this._type === TransactionItemView.TYPE_FURNI) {
       a = TransactionItemView.getChestBasedItemName(
@@ -114,28 +114,28 @@ var TransactionItemView = class TransactionItemView {
       return;
     }
     e.furniIcon.visible = true;
-    let r = t.stuffData;
-    let a = r.uniqueSerialNumber > 0;
+    let stuffData = t.stuffData;
+    let a = stuffData.uniqueSerialNumber > 0;
     e.ltdBackgroundBitmap.visible = a;
     e.ltdOverlayWidget.visible = a;
     if (a) {
-      let d = e.ltdOverlayWidget.widget;
-      if (d != null) {
-        d.serialNumber = r.uniqueSerialNumber;
-        d.seriesSize = r.uniqueSeriesSize;
+      let widget = e.ltdOverlayWidget.widget;
+      if (widget != null) {
+        widget.serialNumber = stuffData.uniqueSerialNumber;
+        widget.seriesSize = stuffData.uniqueSeriesSize;
       }
     }
     let s = t.specialType === FurniCategory.MONSTERPLANT_SEED;
     e.rarityOverlayWidget.visible = s;
     if (s) {
-      let d = e.rarityOverlayWidget.widget;
-      if (d != null) {
-        d.rarityLevel = r.rarityLevel;
+      let widget = e.rarityOverlayWidget.widget;
+      if (widget != null) {
+        widget.rarityLevel = stuffData.rarityLevel;
       }
     }
-    let o = e.furniIcon.widget;
-    if (o != null) {
-      o.productInfo = {
+    let widget = e.furniIcon.widget;
+    if (widget != null) {
+      widget.productInfo = {
         productTypeId: t.type.isWallItem ? 0 : 1,
         itemTypeId: `${t.type.typeId}`,
         extraData: t.type.legacyPosterId,
@@ -147,12 +147,12 @@ var TransactionItemView = class TransactionItemView {
   }
   static getChestBasedItemName(e, t, r) {
     let a;
-    let s = e.type;
-    if (s.isWallItem) {
-      if (e.specialType === FurniCategory.POSTER && s.legacyPosterId !== "")
-        return t.getLocalization(`poster_${s.legacyPosterId}_name`);
-      a = r.getWallItemData(s.typeId);
-    } else a = r.getFloorItemData(s.typeId);
+    let type = e.type;
+    if (type.isWallItem) {
+      if (e.specialType === FurniCategory.POSTER && type.legacyPosterId !== "")
+        return t.getLocalization(`poster_${type.legacyPosterId}_name`);
+      a = r.getWallItemData(type.typeId);
+    } else a = r.getFloorItemData(type.typeId);
     return a == null ? "(missing item name)" : a.localizedName;
   }
   get border() {

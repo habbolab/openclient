@@ -7,13 +7,13 @@ var CachedAssetLoader = class extends EventDispatcherWrapper {
   _mimeType;
   _bytes;
   _id;
-  constructor(e, t, r, a = null, s = -1) {
+  constructor(url, mimeType, content, a = null, s = -1) {
     super();
-    this._url = e;
-    this._mimeType = t;
-    this._content = r;
+    this._url = url;
+    this._mimeType = mimeType;
+    this._content = content;
     this._id = s;
-    this._bytes = a ?? this.buildBytes(r);
+    this._bytes = a ?? this.buildBytes(content);
     if (this._bytes != null) {
       this._bytes.position = 0;
     }
@@ -42,9 +42,9 @@ var CachedAssetLoader = class extends EventDispatcherWrapper {
   get id() {
     return this._id;
   }
-  load(e) {
-    if (e != null) {
-      this._url = e.url;
+  load(urlRequest) {
+    if (urlRequest != null) {
+      this._url = urlRequest.url;
     }
     queueMicrotask(() => {
       if (!this.disposed) {

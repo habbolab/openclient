@@ -5,10 +5,10 @@ var BlurFilter = class BlurFilter {
   _blurX = 4;
   _blurY = 4;
   _quality = 1;
-  constructor(e = 4, t = 4, r = 1) {
-    this.blurX = e;
-    this.blurY = t;
-    this.quality = r;
+  constructor(blurX = 4, blurY = 4, quality = 1) {
+    this.blurX = blurX;
+    this.blurY = blurY;
+    this.quality = quality;
   }
   get blurX() {
     return this._blurX;

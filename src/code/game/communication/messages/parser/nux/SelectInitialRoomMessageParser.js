@@ -13,9 +13,9 @@ var SelectInitialRoomMessageParser = class {
   flush() {
     return true;
   }
-  parse(e) {
-    this._status = e.readShort();
-    this._roomId = e.readInteger();
+  parse(wrapper) {
+    this._status = wrapper.readShort();
+    this._roomId = wrapper.readInteger();
     return true;
   }
 };

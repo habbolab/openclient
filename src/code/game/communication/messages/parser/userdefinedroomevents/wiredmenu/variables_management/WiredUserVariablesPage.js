@@ -9,16 +9,16 @@ var WiredUserVariablesPage = class {
   _totalEntries;
   _userTypeFilter;
   _variableId;
-  constructor(e) {
-    this._variableId = e.readString();
-    this._totalEntries = e.readInteger();
-    this._currentPage = e.readInteger();
-    this._amount = e.readInteger();
+  constructor(wrapper) {
+    this._variableId = wrapper.readString();
+    this._totalEntries = wrapper.readInteger();
+    this._currentPage = wrapper.readInteger();
+    this._amount = wrapper.readInteger();
     this._elements = [];
-    let t = e.readInteger();
-    for (let r = 0; r < t; r++) this._elements.push(new WiredUserVariablesElement(e));
-    this._userTypeFilter = e.readInteger();
-    this._sortTypFilter = e.readInteger();
+    let count = wrapper.readInteger();
+    for (let i = 0; i < count; i++) this._elements.push(new WiredUserVariablesElement(wrapper));
+    this._userTypeFilter = wrapper.readInteger();
+    this._sortTypFilter = wrapper.readInteger();
   }
   get variableId() {
     return this._variableId;

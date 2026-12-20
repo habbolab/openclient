@@ -11,14 +11,14 @@ var FurnitureVoteCounterVisualization = class FurnitureVoteCounterVisualization 
     return true;
   }
   getFrameNumber(e, t) {
-    let a = this.object?.getModel()?.getNumber(RoomObjectVariableEnum.FURNITURE_VOTE_COUNTER_COUNT) ?? 0;
+    let number = this.object?.getModel()?.getNumber(RoomObjectVariableEnum.FURNITURE_VOTE_COUNTER_COUNT) ?? 0;
     switch (this.getSpriteTag(e, this.direction, t)) {
       case FurnitureVoteCounterVisualization.ONES_SPRITE_TAG:
-        return a % 10;
+        return number % 10;
       case FurnitureVoteCounterVisualization.TENS_SPRITE_TAG:
-        return Math.trunc(a / 10) % 10;
+        return Math.trunc(number / 10) % 10;
       case FurnitureVoteCounterVisualization.HUNDREDS_SPRITE_TAG:
-        return Math.trunc(a / 100) % 10;
+        return Math.trunc(number / 100) % 10;
       default:
         return super.getFrameNumber(e, t);
     }

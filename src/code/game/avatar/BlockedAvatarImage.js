@@ -4,8 +4,8 @@ var BlockedAvatarImage = class BlockedAvatarImage extends AvatarImage {
   }
   static _fullImageCache = new Map();
   static _fullImageTopCropYCache = new Map();
-  constructor(e, t, r, a, s) {
-    super(e, t, r, a, s, null);
+  constructor(avatarStructure, assetAliasCollection, avatarFigureContainer, a, effectAssetDownloadManager) {
+    super(avatarStructure, assetAliasCollection, avatarFigureContainer, a, effectAssetDownloadManager, null);
   }
   getFullImage(e) {
     return BlockedAvatarImage._fullImageCache.get(e) ?? null;
@@ -13,9 +13,9 @@ var BlockedAvatarImage = class BlockedAvatarImage extends AvatarImage {
   getFullImageTopCropY(e) {
     return BlockedAvatarImage._fullImageTopCropYCache.get(e) ?? -1;
   }
-  cacheFullImage(e, t, r) {
+  cacheFullImage(e, bitmapData, r) {
     BlockedAvatarImage._fullImageCache.get(e)?.dispose();
-    BlockedAvatarImage._fullImageCache.set(e, t);
+    BlockedAvatarImage._fullImageCache.set(e, bitmapData);
     BlockedAvatarImage._fullImageTopCropYCache.set(e, r | 0);
   }
   appendAction(e, ...t) {

@@ -11,34 +11,40 @@ var initGpuBatchAdaptor = __esm(() => {
     static {
       __name(this, "GpuBatchAdaptor");
     }
-    start(e, t, r) {
-      let a = e.renderer;
-      let s = a.encoder;
-      let o = r.gpuProgram;
-      this._shader = r;
-      this._geometry = t;
-      s.setGeometry(t, o);
+    start(e, geometry, shader) {
+      let renderer = e.renderer;
+      let encoder = renderer.encoder;
+      let gpuProgram = shader.gpuProgram;
+      this._shader = shader;
+      this._geometry = geometry;
+      encoder.setGeometry(geometry, gpuProgram);
       gpuBatchTempState.blendMode = "normal";
-      a.pipeline.getPipeline(t, o, gpuBatchTempState, void 0, r._overrides);
-      let d = a.globalUniforms.bindGroup;
-      s.resetBindGroup(1);
-      s.setBindGroup(0, d, o);
+      renderer.pipeline.getPipeline(geometry, gpuProgram, gpuBatchTempState, void 0, shader._overrides);
+      let bindGroup = renderer.globalUniforms.bindGroup;
+      encoder.resetBindGroup(1);
+      encoder.setBindGroup(0, bindGroup, gpuProgram);
     }
     execute(e, t) {
-      let r = this._shader.gpuProgram;
-      let a = e.renderer;
-      let s = a.encoder;
+      let gpuProgram = this._shader.gpuProgram;
+      let renderer = e.renderer;
+      let encoder = renderer.encoder;
       if (!t.bindGroup) {
-        let c = t.textures;
-        t.bindGroup = getTextureBatchBindGroup(c.textures, c.count, a.limits.maxBatchableTextures);
+        let textures = t.textures;
+        t.bindGroup = getTextureBatchBindGroup(textures.textures, textures.count, renderer.limits.maxBatchableTextures);
       }
       gpuBatchTempState.blendMode = t.blendMode;
-      let o = a.bindGroup.getBindGroup(t.bindGroup, r, 1);
-      let d = a.pipeline.getPipeline(this._geometry, r, gpuBatchTempState, t.topology, this._shader._overrides);
-      t.bindGroup._touch(a.gc.now);
-      s.setPipeline(d);
-      s.renderPassEncoder.setBindGroup(1, o);
-      s.renderPassEncoder.drawIndexed(t.size, 1, t.start);
+      let bindGroup = renderer.bindGroup.getBindGroup(t.bindGroup, gpuProgram, 1);
+      let pipeline = renderer.pipeline.getPipeline(
+        this._geometry,
+        gpuProgram,
+        gpuBatchTempState,
+        t.topology,
+        this._shader._overrides,
+      );
+      t.bindGroup._touch(renderer.gc.now);
+      encoder.setPipeline(pipeline);
+      encoder.renderPassEncoder.setBindGroup(1, bindGroup);
+      encoder.renderPassEncoder.drawIndexed(t.size, 1, t.start);
     }
   };
   GpuBatchAdaptor.extension = { type: [ExtensionType.WebGPUPipesAdaptor], name: "batch" };

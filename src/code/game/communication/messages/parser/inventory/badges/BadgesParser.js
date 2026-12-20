@@ -12,15 +12,15 @@ var BadgesParser = class {
     }
     return true;
   }
-  parse(e) {
-    this._totalFragments = e.readInteger();
-    this._fragmentNo = e.readInteger();
+  parse(wrapper) {
+    this._totalFragments = wrapper.readInteger();
+    this._fragmentNo = wrapper.readInteger();
     this._currentFragment = new HabboMap();
-    let t = e.readInteger();
-    for (let r = 0; r < t; r++) {
-      let a = e.readInteger();
-      let s = e.readString();
-      this._currentFragment.add(s, new BadgeInventoryData(a, s, e.readInteger(), e.readInteger()));
+    let count = wrapper.readInteger();
+    for (let i = 0; i < count; i++) {
+      let a = wrapper.readInteger();
+      let s = wrapper.readString();
+      this._currentFragment.add(s, new BadgeInventoryData(a, s, wrapper.readInteger(), wrapper.readInteger()));
     }
     return true;
   }

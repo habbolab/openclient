@@ -26,9 +26,9 @@ function getULong(i, e) {
 }
 __name(getULong, "getULong");
 function getFixed(i, e) {
-  var t = i.getInt16(e, false);
-  var r = i.getUint16(e + 2, false);
-  return t + r / 65535;
+  var int16 = i.getInt16(e, false);
+  var uint16 = i.getUint16(e + 2, false);
+  return int16 + uint16 / 65535;
 }
 __name(getFixed, "getFixed");
 function getTag(i, e) {

@@ -1,10 +1,10 @@
 var Theme = class {
-  constructor(e, t, r, a, s) {
-    this._name = e;
-    this._isReal = t;
-    this._baseStyle = r;
-    this._styleCount = a;
-    this._propertyDefaults = s;
+  constructor(name, isReal, baseStyle, styleCount, propertyDefaults) {
+    this._name = name;
+    this._isReal = isReal;
+    this._baseStyle = baseStyle;
+    this._styleCount = styleCount;
+    this._propertyDefaults = propertyDefaults;
   }
   static {
     __name(this, "Theme");

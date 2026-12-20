@@ -1,7 +1,7 @@
 var ExtraInfoBundlesInfoItem = class extends ExtraInfoListItem {
-  constructor(t, r, a, s) {
-    super(t, r, a, ExtraInfoListItem.ALIGN_OVERLAY, true);
-    this._catalog = s;
+  constructor(bundlePurchaseExtraInfoWidget, r, extraInfoItemData, catalog) {
+    super(bundlePurchaseExtraInfoWidget, r, extraInfoItemData, ExtraInfoListItem.ALIGN_OVERLAY, true);
+    this._catalog = catalog;
   }
   static {
     __name(this, "ExtraInfoBundlesInfoItem");

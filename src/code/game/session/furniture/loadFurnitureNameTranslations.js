@@ -1,16 +1,16 @@
 function loadFurnitureNameTranslations(i, e) {
   return new Promise((t, r) => {
-    let a = new URLLoader();
-    a.addEventListener(IOErrorEvent.IO_ERROR, r);
-    a.addEventListener(FlashEvent.COMPLETE, () => {
+    let urlLoader = new URLLoader();
+    urlLoader.addEventListener(IOErrorEvent.IO_ERROR, r);
+    urlLoader.addEventListener(FlashEvent.COMPLETE, () => {
       try {
         e?.throwIfAborted();
-        t(parseFurnitureNameTranslations(String(a.data ?? "").trim()));
-      } catch (s) {
-        r(s);
+        t(parseFurnitureNameTranslations(String(urlLoader.data ?? "").trim()));
+      } catch (error) {
+        r(error);
       }
     });
-    a.load(new URLRequest(i), e);
+    urlLoader.load(new URLRequest(i), e);
   });
 }
 __name(loadFurnitureNameTranslations, "loadFurnitureNameTranslations");

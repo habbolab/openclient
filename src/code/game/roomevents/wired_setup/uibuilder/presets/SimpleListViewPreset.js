@@ -11,13 +11,13 @@ var SimpleListViewPreset = class extends WiredUIPreset {
   constructor(e, t, r) {
     super(e, t, r);
   }
-  setupPreset(e, t, r) {
-    this._container = e
+  setupPreset(vertical, t, center) {
+    this._container = vertical
       ? this._presetManager.createLayout("vertical_list_view")
       : this._presetManager.createLayout("horizontal_list_view");
-    this._vertical = e;
-    this._center = r;
-    this._container.spacing = e
+    this._vertical = vertical;
+    this._center = center;
+    this._container.spacing = vertical
       ? this._presetWiredStyle.genericHorizontalSpacing
       : this._presetWiredStyle.genericVerticalSpacing;
     this._elements = [];
@@ -26,7 +26,7 @@ var SimpleListViewPreset = class extends WiredUIPreset {
       this._container.addListItem(a.window);
       a.invisibilityListener = this;
     }
-    if (!e) {
+    if (!vertical) {
       this._allChildrenStaticWidth = true;
       this._staticWidth = 0;
       for (let a of this._elements) {
@@ -44,7 +44,7 @@ var SimpleListViewPreset = class extends WiredUIPreset {
       }
     }
   }
-  onInvisibilityChanged(e, t) {
+  onInvisibilityChanged(wiredUIPreset, t) {
     this._container.arrangeListItems();
     this.resize();
   }

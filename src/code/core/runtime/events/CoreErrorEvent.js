@@ -1,9 +1,9 @@
 var CoreErrorEvent = class extends WarningEvent {
-  constructor(t, r, a, s, o = null) {
+  constructor(t, r, critical, category, error = null) {
     super(t, r);
-    this._critical = a;
-    this._category = s;
-    this._error = o;
+    this._critical = critical;
+    this._category = category;
+    this._error = error;
   }
   static {
     __name(this, "FlashErrorEvent");

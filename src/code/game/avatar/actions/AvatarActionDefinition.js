@@ -37,22 +37,22 @@ var AvatarActionDefinition = class AvatarActionDefinition {
     this._isAnimation = getXmlBooleanAttribute(e, "animation");
     this._startFromFrameZero = getXmlAttribute(e, "startfromframezero") === "true";
     this._preventHeadTurn = getXmlAttribute(e, "preventheadturn") === "true";
-    let t = getXmlAttribute(e, "prevents");
-    if (t !== "") {
-      this._prevents = t.split(",");
+    let xmlAttribute = getXmlAttribute(e, "prevents");
+    if (xmlAttribute !== "") {
+      this._prevents = xmlAttribute.split(",");
     }
     for (let r of getXmlChildren(e, "param")) {
-      let a = getXmlAttribute(r, "id");
-      let s = getXmlAttribute(r, "value");
-      if (a === "default") {
-        this._defaultParameterValue = s;
+      let xmlAttribute = getXmlAttribute(r, "id");
+      let xmlAttribute2 = getXmlAttribute(r, "value");
+      if (xmlAttribute === "default") {
+        this._defaultParameterValue = xmlAttribute2;
       } else {
-        this._params.set(a, s);
+        this._params.set(xmlAttribute, xmlAttribute2);
       }
     }
     for (let r of getXmlChildren(e, "type")) {
-      let a = getXmlAttribute(r, "id");
-      this._types.set(a, new ActionType(r));
+      let xmlAttribute = getXmlAttribute(r, "id");
+      this._types.set(xmlAttribute, new ActionType(r));
     }
   }
   setOffsets(e, t, r) {
@@ -121,34 +121,34 @@ var AvatarActionDefinition = class AvatarActionDefinition {
   get params() {
     return this._params;
   }
-  setGeometryType(e) {
-    this._geometryType = e;
+  setGeometryType(geometryType) {
+    this._geometryType = geometryType;
   }
-  setState(e) {
-    this._state = e;
+  setState(state) {
+    this._state = state;
   }
-  setAssetPartDefinition(e) {
-    this._assetPartDefinition = e;
+  setAssetPartDefinition(assetPartDefinition) {
+    this._assetPartDefinition = assetPartDefinition;
   }
   copy() {
-    let e = new AvatarActionDefinition();
-    e._id = this._id;
-    e._state = this._state;
-    e._precedence = this._precedence;
-    e._activePartSet = this._activePartSet;
-    e._assetPartDefinition = this._assetPartDefinition;
-    e._lay = this._lay;
-    e._geometryType = this._geometryType;
-    e._isMain = this._isMain;
-    e._isDefault = this._isDefault;
-    e._isAnimation = this._isAnimation;
-    e._startFromFrameZero = this._startFromFrameZero;
-    e._prevents = this._prevents.slice();
-    e._preventHeadTurn = this._preventHeadTurn;
-    e._canvasOffsets = this._canvasOffsets;
-    e._types = this._types;
-    e._params = this._params;
-    e._defaultParameterValue = this._defaultParameterValue;
-    return e;
+    let avatarActionDefinition = new AvatarActionDefinition();
+    avatarActionDefinition._id = this._id;
+    avatarActionDefinition._state = this._state;
+    avatarActionDefinition._precedence = this._precedence;
+    avatarActionDefinition._activePartSet = this._activePartSet;
+    avatarActionDefinition._assetPartDefinition = this._assetPartDefinition;
+    avatarActionDefinition._lay = this._lay;
+    avatarActionDefinition._geometryType = this._geometryType;
+    avatarActionDefinition._isMain = this._isMain;
+    avatarActionDefinition._isDefault = this._isDefault;
+    avatarActionDefinition._isAnimation = this._isAnimation;
+    avatarActionDefinition._startFromFrameZero = this._startFromFrameZero;
+    avatarActionDefinition._prevents = this._prevents.slice();
+    avatarActionDefinition._preventHeadTurn = this._preventHeadTurn;
+    avatarActionDefinition._canvasOffsets = this._canvasOffsets;
+    avatarActionDefinition._types = this._types;
+    avatarActionDefinition._params = this._params;
+    avatarActionDefinition._defaultParameterValue = this._defaultParameterValue;
+    return avatarActionDefinition;
   }
 };

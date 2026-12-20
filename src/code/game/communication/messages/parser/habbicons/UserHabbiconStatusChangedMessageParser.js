@@ -15,9 +15,9 @@ var UserHabbiconStatusChangedMessageParser = class {
     this._habbiconState = 0;
     return true;
   }
-  parse(e) {
-    this._habbiconId = e.readInteger();
-    this._habbiconState = e.readInteger();
+  parse(wrapper) {
+    this._habbiconId = wrapper.readInteger();
+    this._habbiconState = wrapper.readInteger();
     return true;
   }
 };

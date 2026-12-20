@@ -1,8 +1,8 @@
 var CatalogWidgetSpinnerEvent = class extends FlashEvent {
-  constructor(t, r = 1, a = null) {
+  constructor(t, value = 1, skipSteps = null) {
     super(t);
-    this._value = r;
-    this._skipSteps = a;
+    this._value = value;
+    this._skipSteps = skipSteps;
   }
   static {
     __name(this, "CatalogWidgetSpinnerEvent");

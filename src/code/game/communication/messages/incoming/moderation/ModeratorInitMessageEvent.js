@@ -2,8 +2,8 @@ var ModeratorInitMessageEvent = class extends CoreMessageEvent {
   static {
     __name(this, "ModeratorInitMessageEvent");
   }
-  constructor(e) {
-    super(e, ModeratorInitMessageParser);
+  constructor(callback) {
+    super(callback, ModeratorInitMessageParser);
   }
   getParser() {
     return this._parser;

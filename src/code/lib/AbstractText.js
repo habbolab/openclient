@@ -2,14 +2,14 @@ var AbstractText = class extends ViewContainer {
   static {
     __name(this, "AbstractText");
   }
-  constructor(e, t) {
+  constructor(e, styleClass) {
     let { text: r, resolution: a, style: s, anchor: o, width: d, height: c, roundPixels: f, ...l } = e;
     super({ ...l });
     this.batched = true;
     this._resolution = null;
     this._autoResolution = true;
     this._didTextUpdate = true;
-    this._styleClass = t;
+    this._styleClass = styleClass;
     this.text = r ?? "";
     this.style = s;
     this.resolution = a ?? null;
@@ -40,19 +40,19 @@ var AbstractText = class extends ViewContainer {
       this._anchor.copyFrom(e);
     }
   }
-  set text(e) {
-    e = e.toString();
-    if (this._text !== e) {
-      this._text = e;
+  set text(text) {
+    text = text.toString();
+    if (this._text !== text) {
+      this._text = text;
       this.onViewUpdate();
     }
   }
   get text() {
     return this._text;
   }
-  set resolution(e) {
-    this._autoResolution = e === null;
-    this._resolution = e;
+  set resolution(resolution) {
+    this._autoResolution = resolution === null;
+    this._resolution = resolution;
     this.onViewUpdate();
   }
   get resolution() {
@@ -61,15 +61,15 @@ var AbstractText = class extends ViewContainer {
   get style() {
     return this._style;
   }
-  set style(e) {
-    if (!e) {
-      e = {};
+  set style(style) {
+    if (!style) {
+      style = {};
     }
     this._style?.off("update", this.onViewUpdate, this);
-    if (e instanceof this._styleClass) {
-      this._style = e;
+    if (style instanceof this._styleClass) {
+      this._style = style;
     } else {
-      this._style = new this._styleClass(e);
+      this._style = new this._styleClass(style);
     }
     this._style.on("update", this.onViewUpdate, this);
     this.onViewUpdate();
@@ -109,11 +109,11 @@ var AbstractText = class extends ViewContainer {
     }
   }
   containsPoint(e) {
-    let t = this.bounds.width;
-    let r = this.bounds.height;
-    let a = -t * this.anchor.x;
+    let width = this.bounds.width;
+    let height = this.bounds.height;
+    let a = -width * this.anchor.x;
     let s = 0;
-    return e.x >= a && e.x <= a + t && ((s = -r * this.anchor.y), e.y >= s && e.y <= s + r);
+    return e.x >= a && e.x <= a + width && ((s = -height * this.anchor.y), e.y >= s && e.y <= s + height);
   }
   onViewUpdate() {
     if (!this.didViewUpdate) {

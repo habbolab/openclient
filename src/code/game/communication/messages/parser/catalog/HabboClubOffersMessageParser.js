@@ -8,11 +8,11 @@ var HabboClubOffersMessageParser = class {
     this.offers = [];
     return true;
   }
-  parse(e) {
+  parse(wrapper) {
     this.offers = [];
-    let t = e.readInteger();
-    for (let r = 0; r < t; r++) this.offers.push(new ClubOfferData(e));
-    this.source = e.readInteger();
+    let count = wrapper.readInteger();
+    for (let i = 0; i < count; i++) this.offers.push(new ClubOfferData(wrapper));
+    this.source = wrapper.readInteger();
     return true;
   }
 };

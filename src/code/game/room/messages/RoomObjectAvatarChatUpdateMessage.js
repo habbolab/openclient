@@ -1,7 +1,7 @@
 var RoomObjectAvatarChatUpdateMessage = class extends RoomObjectUpdateStateMessage {
-  constructor(t) {
+  constructor(numberOfWords) {
     super();
-    this._numberOfWords = t;
+    this._numberOfWords = numberOfWords;
   }
   static {
     __name(this, "RoomObjectAvatarChatUpdateMessage");

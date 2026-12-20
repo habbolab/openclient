@@ -8,9 +8,9 @@ var TradingCloseParser = class {
   flush() {
     return true;
   }
-  parse(e) {
-    this._userId = e.readInteger();
-    this._reason = e.readInteger();
+  parse(wrapper) {
+    this._userId = wrapper.readInteger();
+    this._reason = wrapper.readInteger();
     return true;
   }
   get userID() {

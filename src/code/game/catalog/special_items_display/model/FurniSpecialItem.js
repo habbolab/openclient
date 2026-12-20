@@ -4,12 +4,12 @@ var FurniSpecialItem = class extends AbstractSpecialItem {
   }
   _typeId = -1;
   _furniName = "";
-  constructor(e, t, r, a, s) {
-    super(e, t, r, a);
-    let o = a.sessionDataManager?.getFloorItemDataByName(s) ?? null;
-    if (o != null) {
-      this._typeId = o.id;
-      this._furniName = o.localizedName;
+  constructor(e, t, r, specialItemsController, s) {
+    super(e, t, r, specialItemsController);
+    let floorItemDataByName = specialItemsController.sessionDataManager?.getFloorItemDataByName(s) ?? null;
+    if (floorItemDataByName != null) {
+      this._typeId = floorItemDataByName.id;
+      this._furniName = floorItemDataByName.localizedName;
     }
   }
   get productTypeId() {

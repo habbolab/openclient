@@ -405,14 +405,14 @@ var VariableFxPreviewStyleDefinitions = class {
     return this.extra("current_level", "1", "is_maxed", "false", "max_level", "25");
   }
   static extra(e, t, r = null, a = null, s = null, o = null) {
-    let d = new HabboMap();
-    d.add(e, t);
+    let habboMap = new HabboMap();
+    habboMap.add(e, t);
     if (r != null) {
-      d.add(r, a);
+      habboMap.add(r, a);
     }
     if (s != null) {
-      d.add(s, o);
+      habboMap.add(s, o);
     }
-    return d;
+    return habboMap;
   }
 };

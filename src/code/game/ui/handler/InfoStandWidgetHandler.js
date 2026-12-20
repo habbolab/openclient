@@ -10,8 +10,8 @@ var InfoStandWidgetHandler = class InfoStandWidgetHandler {
   _widget = null;
   _groupDetailsEvent = null;
   _relationshipStatusInfoEvent = null;
-  constructor(e) {
-    this._musicController = e;
+  constructor(musicController) {
+    this._musicController = musicController;
     this._musicController?.events.addEventListener?.(
       NowPlayingEvent.NOW_PLAYING_SONG_CHANGED,
       this.onNowPlayingChanged,
@@ -21,8 +21,8 @@ var InfoStandWidgetHandler = class InfoStandWidgetHandler {
       this.onSongInfoReceivedEvent,
     );
   }
-  set widget(e) {
-    this._widget = e;
+  set widget(widget) {
+    this._widget = widget;
   }
   get container() {
     return this._container;
@@ -33,21 +33,24 @@ var InfoStandWidgetHandler = class InfoStandWidgetHandler {
   get type() {
     return RoomWidgetEnum.INFOSTAND_WIDGET;
   }
-  set container(e) {
+  set container(container) {
     if (this._container != null) {
-      let r = this._container.roomSessionManager?.events ?? null;
-      r?.removeEventListener?.(RoomSessionUserFigureUpdateEvent.USER_FIGURE, this.onFigureUpdate);
-      r?.removeEventListener?.(RoomSessionPetInfoUpdateEvent.PET_INFO, this.onPetInfo);
-      r?.removeEventListener?.(RoomSessionPetCommandsUpdateEvent.PET_COMMANDS, this.onPetCommands);
-      r?.removeEventListener?.(
+      let events = this._container.roomSessionManager?.events ?? null;
+      events?.removeEventListener?.(RoomSessionUserFigureUpdateEvent.USER_FIGURE, this.onFigureUpdate);
+      events?.removeEventListener?.(RoomSessionPetInfoUpdateEvent.PET_INFO, this.onPetInfo);
+      events?.removeEventListener?.(RoomSessionPetCommandsUpdateEvent.PET_COMMANDS, this.onPetCommands);
+      events?.removeEventListener?.(
         RoomSessionFavouriteGroupUpdateEvent.FAVOURITE_GROUP_UPDATE,
         this.onFavouriteGroupUpdated,
       );
-      r?.removeEventListener?.(RoomSessionPetFigureUpdateEvent.PET_FIGURE_UPDATE, this.onPetFigureUpdate);
-      r?.removeEventListener?.(RoomSessionPetBreedingResultEvent.PET_BREEDING_RESULT, this.onPetBreedingResult);
-      r?.removeEventListener?.(RoomSessionPetBreedingEvent.PET_BREEDING, this.onPetBreedingEvent);
-      r?.removeEventListener?.(RoomSessionConfirmPetBreedingEvent.CONFIRM_PET_BREEDING, this.onConfirmPetBreedingEvent);
-      r?.removeEventListener?.(
+      events?.removeEventListener?.(RoomSessionPetFigureUpdateEvent.PET_FIGURE_UPDATE, this.onPetFigureUpdate);
+      events?.removeEventListener?.(RoomSessionPetBreedingResultEvent.PET_BREEDING_RESULT, this.onPetBreedingResult);
+      events?.removeEventListener?.(RoomSessionPetBreedingEvent.PET_BREEDING, this.onPetBreedingEvent);
+      events?.removeEventListener?.(
+        RoomSessionConfirmPetBreedingEvent.CONFIRM_PET_BREEDING,
+        this.onConfirmPetBreedingEvent,
+      );
+      events?.removeEventListener?.(
         RoomSessionConfirmPetBreedingResultEvent.CONFIRM_PET_BREEDING_RESULT,
         this.onConfirmPetBreedingResultEvent,
       );
@@ -62,18 +65,21 @@ var InfoStandWidgetHandler = class InfoStandWidgetHandler {
         this._relationshipStatusInfoEvent = null;
       }
     }
-    this._container = e;
+    this._container = container;
     if (this._container == null) return;
-    let t = this._container.roomSessionManager?.events ?? null;
-    t?.addEventListener?.(RoomSessionUserFigureUpdateEvent.USER_FIGURE, this.onFigureUpdate);
-    t?.addEventListener?.(RoomSessionPetInfoUpdateEvent.PET_INFO, this.onPetInfo);
-    t?.addEventListener?.(RoomSessionPetCommandsUpdateEvent.PET_COMMANDS, this.onPetCommands);
-    t?.addEventListener?.(RoomSessionFavouriteGroupUpdateEvent.FAVOURITE_GROUP_UPDATE, this.onFavouriteGroupUpdated);
-    t?.addEventListener?.(RoomSessionPetFigureUpdateEvent.PET_FIGURE_UPDATE, this.onPetFigureUpdate);
-    t?.addEventListener?.(RoomSessionPetBreedingResultEvent.PET_BREEDING_RESULT, this.onPetBreedingResult);
-    t?.addEventListener?.(RoomSessionPetBreedingEvent.PET_BREEDING, this.onPetBreedingEvent);
-    t?.addEventListener?.(RoomSessionConfirmPetBreedingEvent.CONFIRM_PET_BREEDING, this.onConfirmPetBreedingEvent);
-    t?.addEventListener?.(
+    let events = this._container.roomSessionManager?.events ?? null;
+    events?.addEventListener?.(RoomSessionUserFigureUpdateEvent.USER_FIGURE, this.onFigureUpdate);
+    events?.addEventListener?.(RoomSessionPetInfoUpdateEvent.PET_INFO, this.onPetInfo);
+    events?.addEventListener?.(RoomSessionPetCommandsUpdateEvent.PET_COMMANDS, this.onPetCommands);
+    events?.addEventListener?.(
+      RoomSessionFavouriteGroupUpdateEvent.FAVOURITE_GROUP_UPDATE,
+      this.onFavouriteGroupUpdated,
+    );
+    events?.addEventListener?.(RoomSessionPetFigureUpdateEvent.PET_FIGURE_UPDATE, this.onPetFigureUpdate);
+    events?.addEventListener?.(RoomSessionPetBreedingResultEvent.PET_BREEDING_RESULT, this.onPetBreedingResult);
+    events?.addEventListener?.(RoomSessionPetBreedingEvent.PET_BREEDING, this.onPetBreedingEvent);
+    events?.addEventListener?.(RoomSessionConfirmPetBreedingEvent.CONFIRM_PET_BREEDING, this.onConfirmPetBreedingEvent);
+    events?.addEventListener?.(
       RoomSessionConfirmPetBreedingResultEvent.CONFIRM_PET_BREEDING_RESULT,
       this.onConfirmPetBreedingResultEvent,
     );
@@ -172,29 +178,29 @@ var InfoStandWidgetHandler = class InfoStandWidgetHandler {
       RoomWidgetUserActionMessage.AMBASSADOR_UNMUTE_USER,
     ];
   }
-  processWidgetMessage(e) {
-    if (e == null || this._container == null) return null;
+  processWidgetMessage(roomWidgetMessage) {
+    if (roomWidgetMessage == null || this._container == null) return null;
     let t = 0;
     let r = null;
-    let a = e instanceof RoomWidgetUserActionMessage ? e : null;
+    let a = roomWidgetMessage instanceof RoomWidgetUserActionMessage ? roomWidgetMessage : null;
     if (
       a != null &&
       ((t = a.userId),
-      e.type === RoomWidgetUserActionMessage.REQUEST_PET_UPDATE ||
-      e.type === RoomWidgetUserActionMessage.RESPECT_PET ||
-      e.type === RoomWidgetUserActionMessage.PICK_UP_PET ||
-      e.type === RoomWidgetUserActionMessage.WIRED_INSPECT_PET ||
-      e.type === RoomWidgetUserActionMessage.MOUNT_PET ||
-      e.type === RoomWidgetUserActionMessage.TOGGLE_PET_RIDING_PERMISSION ||
-      e.type === RoomWidgetUserActionMessage.TOGGLE_PET_BREEDING_PERMISSION ||
-      e.type === RoomWidgetUserActionMessage.DISMOUNT_PET ||
-      e.type === RoomWidgetUserActionMessage.SADDLE_OFF ||
-      e.type === RoomWidgetUserActionMessage.GIVE_CARRY_ITEM_TO_PET ||
-      e.type === RoomWidgetUserActionMessage.GIVE_WATER_TO_PET ||
-      e.type === RoomWidgetUserActionMessage.GIVE_LIGHT_TO_PET ||
-      e.type === RoomWidgetUserActionMessage.TREAT_PET
+      roomWidgetMessage.type === RoomWidgetUserActionMessage.REQUEST_PET_UPDATE ||
+      roomWidgetMessage.type === RoomWidgetUserActionMessage.RESPECT_PET ||
+      roomWidgetMessage.type === RoomWidgetUserActionMessage.PICK_UP_PET ||
+      roomWidgetMessage.type === RoomWidgetUserActionMessage.WIRED_INSPECT_PET ||
+      roomWidgetMessage.type === RoomWidgetUserActionMessage.MOUNT_PET ||
+      roomWidgetMessage.type === RoomWidgetUserActionMessage.TOGGLE_PET_RIDING_PERMISSION ||
+      roomWidgetMessage.type === RoomWidgetUserActionMessage.TOGGLE_PET_BREEDING_PERMISSION ||
+      roomWidgetMessage.type === RoomWidgetUserActionMessage.DISMOUNT_PET ||
+      roomWidgetMessage.type === RoomWidgetUserActionMessage.SADDLE_OFF ||
+      roomWidgetMessage.type === RoomWidgetUserActionMessage.GIVE_CARRY_ITEM_TO_PET ||
+      roomWidgetMessage.type === RoomWidgetUserActionMessage.GIVE_WATER_TO_PET ||
+      roomWidgetMessage.type === RoomWidgetUserActionMessage.GIVE_LIGHT_TO_PET ||
+      roomWidgetMessage.type === RoomWidgetUserActionMessage.TREAT_PET
         ? (r = this._container.roomSession?.userDataManager.getPetUserData(t) ?? null)
-        : e.type === RoomWidgetUserActionMessage.WIRED_INSPECT_BOT
+        : roomWidgetMessage.type === RoomWidgetUserActionMessage.WIRED_INSPECT_BOT
           ? (r = this._container.roomSession?.userDataManager.getRentableBotUserData(t) ?? null)
           : (r = this._container.roomSession?.userDataManager.getUserData(t) ?? null),
       r == null)
@@ -202,12 +208,16 @@ var InfoStandWidgetHandler = class InfoStandWidgetHandler {
       return null;
     let s = 0;
     let o = 0;
-    let d = e instanceof RoomWidgetFurniActionMessage ? e : null;
-    switch ((d != null && ((s = d.furniId), (o = d.furniCategory)), e.type)) {
+    let d = roomWidgetMessage instanceof RoomWidgetFurniActionMessage ? roomWidgetMessage : null;
+    switch ((d != null && ((s = d.furniId), (o = d.furniCategory)), roomWidgetMessage.type)) {
       case RoomWidgetRoomObjectMessage.GET_OBJECT_INFO:
-        return e instanceof RoomWidgetRoomObjectMessage ? this.handleGetObjectInfoMessage(e) : null;
+        return roomWidgetMessage instanceof RoomWidgetRoomObjectMessage
+          ? this.handleGetObjectInfoMessage(roomWidgetMessage)
+          : null;
       case RoomWidgetRoomObjectMessage.GET_OBJECT_NAME:
-        return e instanceof RoomWidgetRoomObjectMessage ? this.handleGetObjectNameMessage(e) : null;
+        return roomWidgetMessage instanceof RoomWidgetRoomObjectMessage
+          ? this.handleGetObjectNameMessage(roomWidgetMessage)
+          : null;
       case RoomWidgetUserActionMessage.SEND_FRIEND_REQUEST:
         this._container.friendList?.askForAFriend(t, r.name);
         break;
@@ -215,26 +225,37 @@ var InfoStandWidgetHandler = class InfoStandWidgetHandler {
         this._container.sessionDataManager?.giveRespect(t);
         break;
       case RoomWidgetUserActionMessage.REPLENISH_RESPECT: {
-        let c = this._container.catalog?.getPurse().getActivityPointsForType(ActivityPointTypeEnum.DUCKET) ?? 0;
-        let f = this._container.config?.getInteger("respect.replenish_cost_duckets", 50) ?? 50;
-        if (c < f) {
-          let l =
+        let activityPointsForType =
+          this._container.catalog?.getPurse().getActivityPointsForType(ActivityPointTypeEnum.DUCKET) ?? 0;
+        let integer = this._container.config?.getInteger("respect.replenish_cost_duckets", 50) ?? 50;
+        if (activityPointsForType < integer) {
+          let localizationWithParams =
             this._container.localization?.getLocalizationWithParams(
               "respect.replenish.not_enough_duckets.title",
               "",
               "amount",
-              String(f),
+              String(integer),
             ) ?? "${respect.replenish.not_enough_duckets.title}";
-          this._container.windowManager?.alert("${respect.replenish.not_enough_duckets.title}", l, 0, null);
+          this._container.windowManager?.alert(
+            "${respect.replenish.not_enough_duckets.title}",
+            localizationWithParams,
+            0,
+            null,
+          );
         } else {
-          let l =
+          let localizationWithParams =
             this._container.localization?.getLocalizationWithParams(
               "respect.replenish.desc",
               "",
               "amount",
-              String(f),
+              String(integer),
             ) ?? "";
-          this._container.windowManager?.confirm("${respect.replenish.title}", l, 0, this.onRespectReplenishClicked);
+          this._container.windowManager?.confirm(
+            "${respect.replenish.title}",
+            localizationWithParams,
+            0,
+            this.onRespectReplenishClicked,
+          );
         }
         break;
       }
@@ -269,7 +290,7 @@ var InfoStandWidgetHandler = class InfoStandWidgetHandler {
       case RoomWidgetUserActionMessage.BAN_USER_DAY:
       case RoomWidgetUserActionMessage.BAN_USER_HOUR:
       case RoomWidgetUserActionMessage.BAN_USER_PERM:
-        this._container.roomSession?.banUserWithDuration(r.webID, e.type);
+        this._container.roomSession?.banUserWithDuration(r.webID, roomWidgetMessage.type);
         break;
       case RoomWidgetUserActionMessage.MUTE_USER_2MIN:
         this._container.roomSession?.muteUser(r.webID, 2);
@@ -287,9 +308,9 @@ var InfoStandWidgetHandler = class InfoStandWidgetHandler {
         this._container.roomSession?.removeRights(r.webID);
         break;
       case RoomWidgetUserActionMessage.START_TRADING: {
-        let c = this._container.roomSession?.userDataManager.getUserData(a?.userId ?? t) ?? null;
-        if (c != null) {
-          this._container.inventory?.setupTrading(c.roomObjectId, c.name);
+        let userData = this._container.roomSession?.userDataManager.getUserData(a?.userId ?? t) ?? null;
+        if (userData != null) {
+          this._container.inventory?.setupTrading(userData.roomObjectId, userData.name);
         }
         break;
       }
@@ -368,20 +389,20 @@ var InfoStandWidgetHandler = class InfoStandWidgetHandler {
         this._widget.showRecolor(s, o);
         break;
       case RoomWidgetFurniActionMessage.SAVE_STUFF_DATA: {
-        let c = d?.objectData ?? null;
-        if (c != null) {
-          let f = new HabboMap();
-          for (let l of c.split("	")) {
+        let objectData = d?.objectData ?? null;
+        if (objectData != null) {
+          let habboMap = new HabboMap();
+          for (let l of objectData.split("	")) {
             let b = l.split("=", 2);
             if (b.length === 2) {
-              f.add(b[0] ?? "", b[1] ?? "");
+              habboMap.add(b[0] ?? "", b[1] ?? "");
             }
           }
           this._container.roomEngine?.modifyRoomObjectDataWithMap(
             s,
             o,
             RoomObjectOperationEnum.OBJECT_SAVE_STUFF_DATA,
-            f,
+            habboMap,
           );
         }
         break;
@@ -390,19 +411,19 @@ var InfoStandWidgetHandler = class InfoStandWidgetHandler {
         this._container.roomSession?.userDataManager.requestPetInfo(t);
         break;
       case RoomWidgetRoomTagSearchMessage.ROOM_TAG_SEARCH:
-        if (e instanceof RoomWidgetRoomTagSearchMessage) {
-          this._container.navigator?.performTagSearch(e.tag);
+        if (roomWidgetMessage instanceof RoomWidgetRoomTagSearchMessage) {
+          this._container.navigator?.performTagSearch(roomWidgetMessage.tag);
         }
         break;
       case RoomWidgetGetBadgeDetailsMessage.WIDGET_MESSAGE_GET_BADGE_DETAILS: {
-        if (!(e instanceof RoomWidgetGetBadgeDetailsMessage)) break;
-        let c = e;
+        if (!(roomWidgetMessage instanceof RoomWidgetGetBadgeDetailsMessage)) break;
+        let c = roomWidgetMessage;
         this._container.habboGroupsManager?.showGroupBadgeInfo(c.own, c.groupId);
         break;
       }
       case RoomWidgetGetBadgeImageMessage.WIDGET_MESSAGE_GET_BADGE_IMAGE:
-        if (e instanceof RoomWidgetGetBadgeImageMessage) {
-          this._widget?.refreshBadge(e.badgeId);
+        if (roomWidgetMessage instanceof RoomWidgetGetBadgeImageMessage) {
+          this._widget?.refreshBadge(roomWidgetMessage.badgeId);
         }
         break;
       case RoomWidgetUserActionMessage.REPORT:
@@ -412,30 +433,30 @@ var InfoStandWidgetHandler = class InfoStandWidgetHandler {
         this._container.habboHelp?.reportUser(t, 124, null);
         break;
       case RoomWidgetPetCommandMessage.REQUEST_COMMANDS:
-        if (e instanceof RoomWidgetPetCommandMessage) {
-          this._container.roomSession?.requestPetCommands(e.petId);
+        if (roomWidgetMessage instanceof RoomWidgetPetCommandMessage) {
+          this._container.roomSession?.requestPetCommands(roomWidgetMessage.petId);
         }
         break;
       case RoomWidgetPetCommandMessage.PET_COMMAND:
-        if (e instanceof RoomWidgetPetCommandMessage) {
-          this._container.roomSession?.sendChatMessage(e.value ?? "");
+        if (roomWidgetMessage instanceof RoomWidgetPetCommandMessage) {
+          this._container.roomSession?.sendChatMessage(roomWidgetMessage.value ?? "");
         }
         break;
       case RoomWidgetChangeMottoMessage.CHANGE_MOTTO:
-        if (e instanceof RoomWidgetChangeMottoMessage) {
-          this._container.roomSession?.sendChangeMottoMessage(e.motto);
+        if (roomWidgetMessage instanceof RoomWidgetChangeMottoMessage) {
+          this._container.roomSession?.sendChangeMottoMessage(roomWidgetMessage.motto);
         }
         break;
       case RoomWidgetOpenProfileMessage.OPEN_USER_PROFILE: {
-        if (!(e instanceof RoomWidgetOpenProfileMessage)) break;
-        let c = e;
+        if (!(roomWidgetMessage instanceof RoomWidgetOpenProfileMessage)) break;
+        let c = roomWidgetMessage;
         this._container.habboTracking?.trackGoogle("extendedProfile", c.trackingLocation);
         this._container.connection?.send(new GetExtendedProfileMessageComposer(c.userId));
         break;
       }
       case RoomWidgetPresentOpenMessage.OPEN_PRESENT: {
-        if (!(e instanceof RoomWidgetPresentOpenMessage)) break;
-        let c = e;
+        if (!(roomWidgetMessage instanceof RoomWidgetPresentOpenMessage)) break;
+        let c = roomWidgetMessage;
         if (this._widget?.furniData.id === c.objectId && this._widget.isFurniViewVisible()) {
           this._widget.close();
         }
@@ -477,9 +498,9 @@ var InfoStandWidgetHandler = class InfoStandWidgetHandler {
   getProcessedEvents() {
     return [RoomSessionUserBadgesEvent.USER_BADGES];
   }
-  processEvent(e) {
-    if (e.type === RoomSessionUserBadgesEvent.USER_BADGES && this._widget != null) {
-      let t = e;
+  processEvent(event) {
+    if (event.type === RoomSessionUserBadgesEvent.USER_BADGES && this._widget != null) {
+      let t = event;
       this._widget.refreshBadges(t.userId, t.selectedBadges);
     }
   }
@@ -488,38 +509,40 @@ var InfoStandWidgetHandler = class InfoStandWidgetHandler {
     return this._container?.config?.getBoolean("activity.point.display.enabled") ?? false;
   }
   get canConfigureSelectedFurniture() {
-    let e = this._container;
-    let t = e?.sessionDataManager;
-    if (t?.hasSecurity(SecurityLevelEnum.MODERATOR)) return true;
-    let r = this._widget?.furniData;
+    let container = this._container;
+    let sessionDataManager = container?.sessionDataManager;
+    if (sessionDataManager?.hasSecurity(SecurityLevelEnum.MODERATOR)) return true;
+    let furniData = this._widget?.furniData;
     if (
-      !SandboxEnvironments.isSandboxEnvironmentId(e?.config?.getProperty(HabboProperty.ENVIRONMENT_ID) ?? "") ||
-      r?.category !== RoomObjectCategoryEnum.OBJECT_CATEGORY_FURNITURE
+      !SandboxEnvironments.isSandboxEnvironmentId(container?.config?.getProperty(HabboProperty.ENVIRONMENT_ID) ?? "") ||
+      furniData?.category !== RoomObjectCategoryEnum.OBJECT_CATEGORY_FURNITURE
     )
       return false;
-    let a = e?.roomSession;
+    let roomSession = container?.roomSession;
     if (
-      a == null ||
-      (!a.isRoomOwner && r.ownerId !== t?.userId && a.roomControllerLevel < RoomControllerLevelEnum.ROOM_CONTROLLER)
+      roomSession == null ||
+      (!roomSession.isRoomOwner &&
+        furniData.ownerId !== sessionDataManager?.userId &&
+        roomSession.roomControllerLevel < RoomControllerLevelEnum.ROOM_CONTROLLER)
     )
       return false;
-    let s = t?.getFloorItemData(r.classId);
-    return s != null && InfoStandWidgetHandler.SANDBOX_CONFIGURABLE_FURNI.includes(s.className);
+    let floorItemData = sessionDataManager?.getFloorItemData(furniData.classId);
+    return floorItemData != null && InfoStandWidgetHandler.SANDBOX_CONFIGURABLE_FURNI.includes(floorItemData.className);
   }
-  setObjectData(e) {
-    let t = this._container;
-    let r = this._widget;
-    if (t != null && r != null && this.canConfigureSelectedFurniture && r.furniData.id > 0) {
-      t.connection?.send(new SetObjectDataMessageComposer(r.furniData.id, e));
+  setObjectData(map) {
+    let container = this._container;
+    let widget = this._widget;
+    if (container != null && widget != null && this.canConfigureSelectedFurniture && widget.furniData.id > 0) {
+      container.connection?.send(new SetObjectDataMessageComposer(widget.furniData.id, map));
     }
   }
   onGroupDetails = __name((e) => {
-    let t = e.data;
-    let r = this._widget;
-    let a = r?.furniView ?? null;
-    if (r?.furniData.groupId === t.groupId && a != null) {
-      a.groupBadgeId = t.badgeCode;
-      a.groupName = t.groupName;
+    let data = e.data;
+    let widget = this._widget;
+    let furniView = widget?.furniView ?? null;
+    if (widget?.furniData.groupId === data.groupId && furniView != null) {
+      furniView.groupBadgeId = data.badgeCode;
+      furniView.groupName = data.groupName;
     }
   }, "onGroupDetails");
   onRespectReplenishClicked = __name((e, t) => {
@@ -551,32 +574,36 @@ var InfoStandWidgetHandler = class InfoStandWidgetHandler {
       this._container.roomEngine?.modifyRoomObject(e, t, RoomObjectOperationEnum.OBJECT_PICKUP);
     }
   }
-  handleGetObjectNameMessage(e) {
-    let t = this._container?.roomSession?.roomId ?? 0;
+  handleGetObjectNameMessage(roomWidgetRoomObjectMessage) {
+    let roomId = this._container?.roomSession?.roomId ?? 0;
     let r = null;
     let a = 0;
     let s = 0;
     let o = 0;
-    switch (e.category) {
+    switch (roomWidgetRoomObjectMessage.category) {
       case RoomObjectCategoryEnum.OBJECT_CATEGORY_FURNITURE:
       case RoomObjectCategoryEnum.OBJECT_CATEGORY_WALLITEM: {
         if (this._container?.events == null || this._container.roomEngine == null) return null;
-        let d = this._container.roomEngine.getRoomObject(t, e.id, e.category);
-        if (d == null) return null;
-        let c = d.getType();
-        if (c.indexOf("poster") === 0) {
-          r = `\${poster_${Number.parseInt(c.replace("poster", ""), 10)}_name}`;
-          s = d.getId();
+        let roomObject = this._container.roomEngine.getRoomObject(
+          roomId,
+          roomWidgetRoomObjectMessage.id,
+          roomWidgetRoomObjectMessage.category,
+        );
+        if (roomObject == null) return null;
+        let type = roomObject.getType();
+        if (type.indexOf("poster") === 0) {
+          r = `\${poster_${Number.parseInt(type.replace("poster", ""), 10)}_name}`;
+          s = roomObject.getId();
           o = -1;
         } else {
-          let f = d.getModel()?.getNumber(RoomObjectVariableEnum.FURNITURE_TYPE_ID) ?? 0;
+          let number = roomObject.getModel()?.getNumber(RoomObjectVariableEnum.FURNITURE_TYPE_ID) ?? 0;
           let l =
-            e.category === RoomObjectCategoryEnum.OBJECT_CATEGORY_FURNITURE
-              ? this._container.sessionDataManager?.getFloorItemData(f)
-              : this._container.sessionDataManager?.getWallItemData(f);
+            roomWidgetRoomObjectMessage.category === RoomObjectCategoryEnum.OBJECT_CATEGORY_FURNITURE
+              ? this._container.sessionDataManager?.getFloorItemData(number)
+              : this._container.sessionDataManager?.getWallItemData(number);
           if (l == null) return null;
           r = l.localizedName;
-          s = d.getId();
+          s = roomObject.getId();
           o = l.id;
         }
         break;
@@ -590,26 +617,30 @@ var InfoStandWidgetHandler = class InfoStandWidgetHandler {
           this._container.friendList == null
         )
           return null;
-        let d = this._container.roomSession.userDataManager.getUserDataByIndex(e.id);
-        if (d == null) return null;
-        r = d.name;
-        a = d.type;
-        s = d.roomObjectId;
-        o = d.webID;
+        let userDataByIndex = this._container.roomSession.userDataManager.getUserDataByIndex(
+          roomWidgetRoomObjectMessage.id,
+        );
+        if (userDataByIndex == null) return null;
+        r = userDataByIndex.name;
+        a = userDataByIndex.type;
+        s = userDataByIndex.roomObjectId;
+        o = userDataByIndex.webID;
         break;
       }
     }
     if (r != null) {
-      this._container?.events?.dispatchEvent?.(new RoomWidgetRoomObjectNameEvent(o, e.category, r, a, s));
+      this._container?.events?.dispatchEvent?.(
+        new RoomWidgetRoomObjectNameEvent(o, roomWidgetRoomObjectMessage.category, r, a, s),
+      );
     }
     return null;
   }
-  handleGetObjectInfoMessage(e) {
-    let t = this._container?.roomSession?.roomId ?? 0;
-    switch (e.category) {
+  handleGetObjectInfoMessage(roomWidgetRoomObjectMessage) {
+    let roomId = this._container?.roomSession?.roomId ?? 0;
+    switch (roomWidgetRoomObjectMessage.category) {
       case RoomObjectCategoryEnum.OBJECT_CATEGORY_FURNITURE:
       case RoomObjectCategoryEnum.OBJECT_CATEGORY_WALLITEM:
-        this.handleGetFurniInfoMessage(e, t);
+        this.handleGetFurniInfoMessage(roomWidgetRoomObjectMessage, roomId);
         break;
       case RoomObjectCategoryEnum.OBJECT_CATEGORY_USER: {
         if (
@@ -620,170 +651,196 @@ var InfoStandWidgetHandler = class InfoStandWidgetHandler {
           this._container.friendList == null
         )
           return null;
-        let r = this._container.roomSession.userDataManager.getUserDataByIndex(e.id);
-        if (r == null) return null;
-        switch (r.type) {
+        let userDataByIndex = this._container.roomSession.userDataManager.getUserDataByIndex(
+          roomWidgetRoomObjectMessage.id,
+        );
+        if (userDataByIndex == null) return null;
+        switch (userDataByIndex.type) {
           case RoomObjectTypeEnum.OBJECT_TYPE_PET:
-            this.handleGetPetInfoMessage(r.webID);
+            this.handleGetPetInfoMessage(userDataByIndex.webID);
             break;
           case RoomObjectTypeEnum.OBJECT_TYPE_USER:
-            this.handleGetUserInfoMessage(t, e.id, e.category, r);
+            this.handleGetUserInfoMessage(
+              roomId,
+              roomWidgetRoomObjectMessage.id,
+              roomWidgetRoomObjectMessage.category,
+              userDataByIndex,
+            );
             break;
           case RoomObjectTypeEnum.OBJECT_TYPE_BOT:
-            this.handleGetBotInfoMessage(t, e.id, e.category, r);
+            this.handleGetBotInfoMessage(
+              roomId,
+              roomWidgetRoomObjectMessage.id,
+              roomWidgetRoomObjectMessage.category,
+              userDataByIndex,
+            );
             break;
           case RoomObjectTypeEnum.OBJECT_TYPE_RENTABLE_BOT:
-            this.handleGetRentableBotInfoMessage(t, e.id, e.category, r);
+            this.handleGetRentableBotInfoMessage(
+              roomId,
+              roomWidgetRoomObjectMessage.id,
+              roomWidgetRoomObjectMessage.category,
+              userDataByIndex,
+            );
             break;
         }
-        this._container.userDefinedRoomEvents?.userSelected(e.id);
+        this._container.userDefinedRoomEvents?.userSelected(roomWidgetRoomObjectMessage.id);
         break;
       }
     }
     return null;
   }
-  handleGetPetInfoMessage(e) {
+  handleGetPetInfoMessage(event) {
     if (this._container?.config?.getBoolean("petSelect.enabled") ?? false) {
-      this._container?.connection?.send(new PetSelectedMessageComposer(e));
+      this._container?.connection?.send(new PetSelectedMessageComposer(event));
     }
-    this._container?.roomSession?.userDataManager.requestPetInfo(e);
+    this._container?.roomSession?.userDataManager.requestPetInfo(event);
   }
-  handleGetBotInfoMessage(e, t, r, a) {
+  handleGetBotInfoMessage(e, t, r, userData) {
     if (this._container == null) return;
-    let s = new RoomWidgetUserInfoUpdateEvent(RoomWidgetUserInfoUpdateEvent.BOT);
-    s.name = a.name;
-    s.motto = a.custom;
-    s.webID = a.webID;
-    s.userRoomId = t;
-    s.userType = a.type;
-    let o = this._container.roomEngine?.getRoomObject(e, t, r) ?? null;
-    if (o != null) {
-      s.carryItem = o.getModel()?.getNumber(RoomObjectVariableEnum.AVATAR_CARRY_OBJECT) ?? 0;
+    let roomWidgetUserInfoUpdateEvent = new RoomWidgetUserInfoUpdateEvent(RoomWidgetUserInfoUpdateEvent.BOT);
+    roomWidgetUserInfoUpdateEvent.name = userData.name;
+    roomWidgetUserInfoUpdateEvent.motto = userData.custom;
+    roomWidgetUserInfoUpdateEvent.webID = userData.webID;
+    roomWidgetUserInfoUpdateEvent.userRoomId = t;
+    roomWidgetUserInfoUpdateEvent.userType = userData.type;
+    let roomObject = this._container.roomEngine?.getRoomObject(e, t, r) ?? null;
+    if (roomObject != null) {
+      roomWidgetUserInfoUpdateEvent.carryItem =
+        roomObject.getModel()?.getNumber(RoomObjectVariableEnum.AVATAR_CARRY_OBJECT) ?? 0;
     }
-    s.amIOwner = this._container.roomSession?.isRoomOwner ?? false;
-    s.isGuildRoom = this._container.roomSession?.isGuildRoom ?? false;
-    s.myRoomControllerLevel =
+    roomWidgetUserInfoUpdateEvent.amIOwner = this._container.roomSession?.isRoomOwner ?? false;
+    roomWidgetUserInfoUpdateEvent.isGuildRoom = this._container.roomSession?.isGuildRoom ?? false;
+    roomWidgetUserInfoUpdateEvent.myRoomControllerLevel =
       this._container.roomSession?.roomControllerLevel ?? RoomControllerLevelEnum.NOT_CONTROLLER;
-    s.amIAnyRoomController = this._container.sessionDataManager?.isAnyRoomController ?? false;
-    s.canBeKicked = this._container.roomSession?.isRoomOwner ?? false;
-    s.badges = [RoomWidgetUserInfoUpdateEvent.DEFAULT_BOT_BADGE_ID];
-    s.figure = a.figure;
-    this._container.events?.dispatchEvent?.(s);
+    roomWidgetUserInfoUpdateEvent.amIAnyRoomController =
+      this._container.sessionDataManager?.isAnyRoomController ?? false;
+    roomWidgetUserInfoUpdateEvent.canBeKicked = this._container.roomSession?.isRoomOwner ?? false;
+    roomWidgetUserInfoUpdateEvent.badges = [RoomWidgetUserInfoUpdateEvent.DEFAULT_BOT_BADGE_ID];
+    roomWidgetUserInfoUpdateEvent.figure = userData.figure;
+    this._container.events?.dispatchEvent?.(roomWidgetUserInfoUpdateEvent);
   }
-  handleGetRentableBotInfoMessage(e, t, r, a) {
+  handleGetRentableBotInfoMessage(e, t, r, userData) {
     if (this._container == null) return;
-    let s = new RoomWidgetRentableBotInfoUpdateEvent();
-    s.name = a.name;
-    s.motto = a.custom;
-    s.webID = a.webID;
-    s.userRoomId = t;
-    s.ownerId = a.ownerId;
-    s.ownerName = a.ownerName;
-    s.botSkills = a.botSkills;
-    let o = this._container.roomEngine?.getRoomObject(e, t, r) ?? null;
-    if (o != null) {
-      s.carryItem = o.getModel()?.getNumber(RoomObjectVariableEnum.AVATAR_CARRY_OBJECT) ?? 0;
+    let roomWidgetRentableBotInfoUpdateEvent = new RoomWidgetRentableBotInfoUpdateEvent();
+    roomWidgetRentableBotInfoUpdateEvent.name = userData.name;
+    roomWidgetRentableBotInfoUpdateEvent.motto = userData.custom;
+    roomWidgetRentableBotInfoUpdateEvent.webID = userData.webID;
+    roomWidgetRentableBotInfoUpdateEvent.userRoomId = t;
+    roomWidgetRentableBotInfoUpdateEvent.ownerId = userData.ownerId;
+    roomWidgetRentableBotInfoUpdateEvent.ownerName = userData.ownerName;
+    roomWidgetRentableBotInfoUpdateEvent.botSkills = userData.botSkills;
+    let roomObject = this._container.roomEngine?.getRoomObject(e, t, r) ?? null;
+    if (roomObject != null) {
+      roomWidgetRentableBotInfoUpdateEvent.carryItem =
+        roomObject.getModel()?.getNumber(RoomObjectVariableEnum.AVATAR_CARRY_OBJECT) ?? 0;
     }
-    s.amIOwner = this._container.roomSession?.isRoomOwner ?? false;
-    s.myRoomControllerLevel =
+    roomWidgetRentableBotInfoUpdateEvent.amIOwner = this._container.roomSession?.isRoomOwner ?? false;
+    roomWidgetRentableBotInfoUpdateEvent.myRoomControllerLevel =
       this._container.roomSession?.roomControllerLevel ?? RoomControllerLevelEnum.NOT_CONTROLLER;
-    s.amIAnyRoomController = this._container.sessionDataManager?.isAnyRoomController ?? false;
-    s.badges = [RoomWidgetUserInfoUpdateEvent.DEFAULT_BOT_BADGE_ID];
-    s.figure = a.figure;
-    this._container.events?.dispatchEvent?.(s);
+    roomWidgetRentableBotInfoUpdateEvent.amIAnyRoomController =
+      this._container.sessionDataManager?.isAnyRoomController ?? false;
+    roomWidgetRentableBotInfoUpdateEvent.badges = [RoomWidgetUserInfoUpdateEvent.DEFAULT_BOT_BADGE_ID];
+    roomWidgetRentableBotInfoUpdateEvent.figure = userData.figure;
+    this._container.events?.dispatchEvent?.(roomWidgetRentableBotInfoUpdateEvent);
   }
-  handleGetUserInfoMessage(e, t, r, a) {
+  handleGetUserInfoMessage(e, t, r, userData) {
     if (this._container == null) return;
     let s =
-      a.webID === (this._container.sessionDataManager?.userId ?? -1)
+      userData.webID === (this._container.sessionDataManager?.userId ?? -1)
         ? RoomWidgetUserInfoUpdateEvent.OWN_USER
         : RoomWidgetUserInfoUpdateEvent.PEER;
-    let o = new RoomWidgetUserInfoUpdateEvent(s);
-    o.isSpectatorMode = this._container.roomSession?.isSpectatorMode ?? false;
-    o.name = a.name;
-    o.motto = a.custom;
+    let roomWidgetUserInfoUpdateEvent = new RoomWidgetUserInfoUpdateEvent(s);
+    roomWidgetUserInfoUpdateEvent.isSpectatorMode = this._container.roomSession?.isSpectatorMode ?? false;
+    roomWidgetUserInfoUpdateEvent.name = userData.name;
+    roomWidgetUserInfoUpdateEvent.motto = userData.custom;
     if (this.isActivityDisplayEnabled) {
-      o.achievementScore = a.achievementScore;
+      roomWidgetUserInfoUpdateEvent.achievementScore = userData.achievementScore;
     }
-    o.webID = a.webID;
-    o.userRoomId = t;
-    o.userType = RoomObjectTypeEnum.OBJECT_TYPE_USER;
-    o.badgesRank = a.badgesRank;
-    let d = this._container.roomEngine?.getRoomObject(e, t, r) ?? null;
-    if (d != null) {
-      o.carryItem = d.getModel()?.getNumber(RoomObjectVariableEnum.AVATAR_CARRY_OBJECT) ?? 0;
+    roomWidgetUserInfoUpdateEvent.webID = userData.webID;
+    roomWidgetUserInfoUpdateEvent.userRoomId = t;
+    roomWidgetUserInfoUpdateEvent.userType = RoomObjectTypeEnum.OBJECT_TYPE_USER;
+    roomWidgetUserInfoUpdateEvent.badgesRank = userData.badgesRank;
+    let roomObject = this._container.roomEngine?.getRoomObject(e, t, r) ?? null;
+    if (roomObject != null) {
+      roomWidgetUserInfoUpdateEvent.carryItem =
+        roomObject.getModel()?.getNumber(RoomObjectVariableEnum.AVATAR_CARRY_OBJECT) ?? 0;
     }
     if (s === RoomWidgetUserInfoUpdateEvent.OWN_USER) {
-      o.realName = this._container.sessionDataManager?.realName ?? "";
-      o.allowNameChange = this._container.sessionDataManager?.nameChangeAllowed ?? false;
+      roomWidgetUserInfoUpdateEvent.realName = this._container.sessionDataManager?.realName ?? "";
+      roomWidgetUserInfoUpdateEvent.allowNameChange = this._container.sessionDataManager?.nameChangeAllowed ?? false;
     }
-    o.amIOwner = this._container.roomSession?.isRoomOwner ?? false;
-    o.isGuildRoom = this._container.roomSession?.isGuildRoom ?? false;
-    o.myRoomControllerLevel =
+    roomWidgetUserInfoUpdateEvent.amIOwner = this._container.roomSession?.isRoomOwner ?? false;
+    roomWidgetUserInfoUpdateEvent.isGuildRoom = this._container.roomSession?.isGuildRoom ?? false;
+    roomWidgetUserInfoUpdateEvent.myRoomControllerLevel =
       this._container.roomSession?.roomControllerLevel ?? RoomControllerLevelEnum.NOT_CONTROLLER;
-    o.amIAnyRoomController = this._container.sessionDataManager?.isAnyRoomController ?? false;
-    o.amIAnAmbassador = this._container.sessionDataManager?.isAmbassador ?? false;
+    roomWidgetUserInfoUpdateEvent.amIAnyRoomController =
+      this._container.sessionDataManager?.isAnyRoomController ?? false;
+    roomWidgetUserInfoUpdateEvent.amIAnAmbassador = this._container.sessionDataManager?.isAmbassador ?? false;
     if (s === RoomWidgetUserInfoUpdateEvent.PEER) {
-      o.isBlocked = this._container.sessionDataManager?.isBlocked(a.webID) ?? false;
-      o.canBeAskedAsFriend = this._container.friendList?.canBeAskedForAFriend(a.webID) ?? false;
-      let f = this._container.friendList?.getFriend(a.webID) ?? null;
-      if (f != null) {
-        o.realName = f.realName;
-        o.isFriend = true;
+      roomWidgetUserInfoUpdateEvent.isBlocked = this._container.sessionDataManager?.isBlocked(userData.webID) ?? false;
+      roomWidgetUserInfoUpdateEvent.canBeAskedAsFriend =
+        this._container.friendList?.canBeAskedForAFriend(userData.webID) ?? false;
+      let friend = this._container.friendList?.getFriend(userData.webID) ?? null;
+      if (friend != null) {
+        roomWidgetUserInfoUpdateEvent.realName = friend.realName;
+        roomWidgetUserInfoUpdateEvent.isFriend = true;
       }
-      if (d != null) {
-        let _ = d.getModel()?.getNumber(RoomObjectVariableEnum.AVATAR_FLAT_CONTROL) ?? Number.NaN;
-        if (!Number.isNaN(_)) {
-          o.targetRoomControllerLevel = _;
+      if (roomObject != null) {
+        let number = roomObject.getModel()?.getNumber(RoomObjectVariableEnum.AVATAR_FLAT_CONTROL) ?? Number.NaN;
+        if (!Number.isNaN(number)) {
+          roomWidgetUserInfoUpdateEvent.targetRoomControllerLevel = number;
         }
-        o.canBeMuted = this.determineCanBeMuted(o);
-        o.canBeKicked = this.determineCanBeKicked(o);
-        o.canBeBanned = this.determineCanBeBanned(o);
+        roomWidgetUserInfoUpdateEvent.canBeMuted = this.determineCanBeMuted(roomWidgetUserInfoUpdateEvent);
+        roomWidgetUserInfoUpdateEvent.canBeKicked = this.determineCanBeKicked(roomWidgetUserInfoUpdateEvent);
+        roomWidgetUserInfoUpdateEvent.canBeBanned = this.determineCanBeBanned(roomWidgetUserInfoUpdateEvent);
       }
-      o.isIgnored = this._container.sessionDataManager?.isIgnored(a.webID) ?? false;
-      o.respectLeft = this._container.sessionDataManager?.respectLeft ?? 0;
-      o.respectReplenishesLeft = this._container.sessionDataManager?.respectReplenishesLeft ?? 0;
+      roomWidgetUserInfoUpdateEvent.isIgnored = this._container.sessionDataManager?.isIgnored(userData.webID) ?? false;
+      roomWidgetUserInfoUpdateEvent.respectLeft = this._container.sessionDataManager?.respectLeft ?? 0;
+      roomWidgetUserInfoUpdateEvent.respectReplenishesLeft =
+        this._container.sessionDataManager?.respectReplenishesLeft ?? 0;
       let l = !(this._container.sessionDataManager?.systemShutDown ?? false);
-      let b = this._container.roomSession?.tradeMode ?? RoomTradingLevelEnum.NO_TRADING;
-      if (!l) o.canTrade = false;
+      let tradeMode = this._container.roomSession?.tradeMode ?? RoomTradingLevelEnum.NO_TRADING;
+      if (!l) roomWidgetUserInfoUpdateEvent.canTrade = false;
       else
-        switch (b) {
+        switch (tradeMode) {
           default:
-            o.canTrade = false;
+            roomWidgetUserInfoUpdateEvent.canTrade = false;
             break;
           case RoomTradingLevelEnum.ROOM_CONTROLLER_REQUIRED: {
             let _ =
-              o.myRoomControllerLevel !== RoomControllerLevelEnum.NOT_CONTROLLER &&
-              o.myRoomControllerLevel !== RoomControllerLevelEnum.GUILD_MEMBER;
+              roomWidgetUserInfoUpdateEvent.myRoomControllerLevel !== RoomControllerLevelEnum.NOT_CONTROLLER &&
+              roomWidgetUserInfoUpdateEvent.myRoomControllerLevel !== RoomControllerLevelEnum.GUILD_MEMBER;
             let u =
-              o.targetRoomControllerLevel !== RoomControllerLevelEnum.NOT_CONTROLLER &&
-              o.targetRoomControllerLevel !== RoomControllerLevelEnum.GUILD_MEMBER;
-            o.canTrade = _ || u;
+              roomWidgetUserInfoUpdateEvent.targetRoomControllerLevel !== RoomControllerLevelEnum.NOT_CONTROLLER &&
+              roomWidgetUserInfoUpdateEvent.targetRoomControllerLevel !== RoomControllerLevelEnum.GUILD_MEMBER;
+            roomWidgetUserInfoUpdateEvent.canTrade = _ || u;
             break;
           }
           case RoomTradingLevelEnum.FREE_TRADING:
-            o.canTrade = true;
+            roomWidgetUserInfoUpdateEvent.canTrade = true;
             break;
         }
-      o.canTradeReason = RoomWidgetUserInfoUpdateEvent.TRADE_REASON_OK;
+      roomWidgetUserInfoUpdateEvent.canTradeReason = RoomWidgetUserInfoUpdateEvent.TRADE_REASON_OK;
       if (!l) {
-        o.canTradeReason = RoomWidgetUserInfoUpdateEvent.TRADE_REASON_SHUTDOWN;
+        roomWidgetUserInfoUpdateEvent.canTradeReason = RoomWidgetUserInfoUpdateEvent.TRADE_REASON_SHUTDOWN;
       }
-      if (b !== RoomTradingLevelEnum.FREE_TRADING) {
-        o.canTradeReason = RoomWidgetUserInfoUpdateEvent.TRADE_REASON_NO_TRADINGROOM;
+      if (tradeMode !== RoomTradingLevelEnum.FREE_TRADING) {
+        roomWidgetUserInfoUpdateEvent.canTradeReason = RoomWidgetUserInfoUpdateEvent.TRADE_REASON_NO_TRADINGROOM;
       }
     }
-    o.groupId = Number.parseInt(a.groupID ?? "0", 10) || 0;
-    o.groupBadgeId = this._container.sessionDataManager?.getGroupBadgeId(o.groupId) ?? "";
-    o.groupName = a.groupName;
-    this._container.roomSession?.userDataManager.requestUserSelectedBadges(a.webID);
-    let c = this._container.roomSession?.userDataManager.getUserSelectedBadges(a.webID) ?? [];
-    o.selectedBadges = c;
-    o.badges = this.getBadgeCodesFromSelectedBadges(c);
-    o.figure = a.figure;
-    this._container.events?.dispatchEvent?.(o);
-    this._container.habboGroupsManager?.updateVisibleExtendedProfile(a.webID);
-    this._container.connection?.send(new GetRelationshipStatusInfoMessageComposer(a.webID));
+    roomWidgetUserInfoUpdateEvent.groupId = Number.parseInt(userData.groupID ?? "0", 10) || 0;
+    roomWidgetUserInfoUpdateEvent.groupBadgeId =
+      this._container.sessionDataManager?.getGroupBadgeId(roomWidgetUserInfoUpdateEvent.groupId) ?? "";
+    roomWidgetUserInfoUpdateEvent.groupName = userData.groupName;
+    this._container.roomSession?.userDataManager.requestUserSelectedBadges(userData.webID);
+    let userSelectedBadges = this._container.roomSession?.userDataManager.getUserSelectedBadges(userData.webID) ?? [];
+    roomWidgetUserInfoUpdateEvent.selectedBadges = userSelectedBadges;
+    roomWidgetUserInfoUpdateEvent.badges = this.getBadgeCodesFromSelectedBadges(userSelectedBadges);
+    roomWidgetUserInfoUpdateEvent.figure = userData.figure;
+    this._container.events?.dispatchEvent?.(roomWidgetUserInfoUpdateEvent);
+    this._container.habboGroupsManager?.updateVisibleExtendedProfile(userData.webID);
+    this._container.connection?.send(new GetRelationshipStatusInfoMessageComposer(userData.webID));
   }
   getBadgeCodesFromSelectedBadges(e) {
     let t = [];
@@ -793,22 +850,28 @@ var InfoStandWidgetHandler = class InfoStandWidgetHandler {
       }
     return t;
   }
-  determineCanBeMuted(e) {
-    return this.determineModerationLevel(e, (t, r) => this.checkUserWithRightsModerationLevel(e, r.whoCanMute));
-  }
-  determineCanBeKicked(e) {
-    return this.determineModerationLevel(e, (t, r) =>
-      r.whoCanKick === 2 ? true : this.checkUserWithRightsModerationLevel(e, r.whoCanKick),
+  determineCanBeMuted(roomWidgetUserInfoUpdateEvent) {
+    return this.determineModerationLevel(roomWidgetUserInfoUpdateEvent, (t, r) =>
+      this.checkUserWithRightsModerationLevel(roomWidgetUserInfoUpdateEvent, r.whoCanMute),
     );
   }
-  determineCanBeBanned(e) {
-    return this.determineModerationLevel(e, (t, r) => this.checkUserWithRightsModerationLevel(e, r.whoCanBan));
+  determineCanBeKicked(roomWidgetUserInfoUpdateEvent) {
+    return this.determineModerationLevel(roomWidgetUserInfoUpdateEvent, (t, r) =>
+      r.whoCanKick === 2 ? true : this.checkUserWithRightsModerationLevel(roomWidgetUserInfoUpdateEvent, r.whoCanKick),
+    );
   }
-  checkUserWithRightsModerationLevel(e, t) {
+  determineCanBeBanned(roomWidgetUserInfoUpdateEvent) {
+    return this.determineModerationLevel(roomWidgetUserInfoUpdateEvent, (t, r) =>
+      this.checkUserWithRightsModerationLevel(roomWidgetUserInfoUpdateEvent, r.whoCanBan),
+    );
+  }
+  checkUserWithRightsModerationLevel(roomWidgetUserInfoUpdateEvent, t) {
     let r =
-      e.myRoomControllerLevel === RoomControllerLevelEnum.ROOM_CONTROLLER ||
-      e.myRoomControllerLevel >= RoomControllerLevelEnum.ROOM_OWNER;
-    let a = e.isGuildRoom && e.myRoomControllerLevel >= RoomControllerLevelEnum.GUILD_ADMIN;
+      roomWidgetUserInfoUpdateEvent.myRoomControllerLevel === RoomControllerLevelEnum.ROOM_CONTROLLER ||
+      roomWidgetUserInfoUpdateEvent.myRoomControllerLevel >= RoomControllerLevelEnum.ROOM_OWNER;
+    let a =
+      roomWidgetUserInfoUpdateEvent.isGuildRoom &&
+      roomWidgetUserInfoUpdateEvent.myRoomControllerLevel >= RoomControllerLevelEnum.GUILD_ADMIN;
     switch (t) {
       case 4:
         return a;
@@ -817,114 +880,151 @@ var InfoStandWidgetHandler = class InfoStandWidgetHandler {
       case 5:
         return r || a;
       default:
-        return e.myRoomControllerLevel >= RoomControllerLevelEnum.ROOM_OWNER;
+        return roomWidgetUserInfoUpdateEvent.myRoomControllerLevel >= RoomControllerLevelEnum.ROOM_OWNER;
     }
   }
-  determineModerationLevel(e, t) {
+  determineModerationLevel(roomWidgetUserInfoUpdateEvent, callback) {
     if (!(this._container?.roomSession?.isPrivateRoom ?? false)) return false;
-    let r = this._container?.roomSession?.roomModerationSettings ?? null;
-    return (r != null ? t(e, r) : false) && e.targetRoomControllerLevel < RoomControllerLevelEnum.ROOM_OWNER;
+    let roomModerationSettings = this._container?.roomSession?.roomModerationSettings ?? null;
+    return (
+      (roomModerationSettings != null ? callback(roomWidgetUserInfoUpdateEvent, roomModerationSettings) : false) &&
+      roomWidgetUserInfoUpdateEvent.targetRoomControllerLevel < RoomControllerLevelEnum.ROOM_OWNER
+    );
   }
-  handleGetFurniInfoMessage(e, t) {
-    if (this._container?.events == null || this._container.roomEngine == null || e.id < 0) return;
-    let r = new RoomWidgetFurniInfoUpdateEvent(RoomWidgetFurniInfoUpdateEvent.FURNI);
-    r.id = e.id;
-    r.category = e.category;
-    let a = this._container.roomEngine.getRoomObject(t, e.id, e.category);
-    if (a == null) return;
-    let s = a.getModel();
-    if (s == null) return;
-    let o = s.getString(RoomWidgetInfostandExtraParamEnum.INFOSTAND_EXTRAPARAM);
-    if (o != null) {
-      r.extraParam = o;
+  handleGetFurniInfoMessage(roomWidgetRoomObjectMessage, t) {
+    if (this._container?.events == null || this._container.roomEngine == null || roomWidgetRoomObjectMessage.id < 0)
+      return;
+    let roomWidgetFurniInfoUpdateEvent = new RoomWidgetFurniInfoUpdateEvent(RoomWidgetFurniInfoUpdateEvent.FURNI);
+    roomWidgetFurniInfoUpdateEvent.id = roomWidgetRoomObjectMessage.id;
+    roomWidgetFurniInfoUpdateEvent.category = roomWidgetRoomObjectMessage.category;
+    let roomObject = this._container.roomEngine.getRoomObject(
+      t,
+      roomWidgetRoomObjectMessage.id,
+      roomWidgetRoomObjectMessage.category,
+    );
+    if (roomObject == null) return;
+    let model = roomObject.getModel();
+    if (model == null) return;
+    let string = model.getString(RoomWidgetInfostandExtraParamEnum.INFOSTAND_EXTRAPARAM);
+    if (string != null) {
+      roomWidgetFurniInfoUpdateEvent.extraParam = string;
     }
-    let d = s.getNumber(RoomObjectVariableEnum.FURNITURE_DATA_FORMAT);
-    let c = StuffDataFactory.getStuffDataWrapperForType(d);
-    c?.initializeFromRoomObjectModel(s);
-    r.stuffData = c;
-    let f = a.getType();
-    if (f.indexOf("poster") === 0) {
-      let p = Number.parseInt(f.replace("poster", ""), 10);
-      r.name = `\${poster_${p}_name}`;
-      r.description = `\${poster_${p}_desc}`;
+    let number = model.getNumber(RoomObjectVariableEnum.FURNITURE_DATA_FORMAT);
+    let stuffDataWrapperForType = StuffDataFactory.getStuffDataWrapperForType(number);
+    stuffDataWrapperForType?.initializeFromRoomObjectModel(model);
+    roomWidgetFurniInfoUpdateEvent.stuffData = stuffDataWrapperForType;
+    let type = roomObject.getType();
+    if (type.indexOf("poster") === 0) {
+      let p = Number.parseInt(type.replace("poster", ""), 10);
+      roomWidgetFurniInfoUpdateEvent.name = `\${poster_${p}_name}`;
+      roomWidgetFurniInfoUpdateEvent.description = `\${poster_${p}_desc}`;
     } else {
-      let p = s.getNumber(RoomObjectVariableEnum.FURNITURE_TYPE_ID);
+      let number = model.getNumber(RoomObjectVariableEnum.FURNITURE_TYPE_ID);
       let m =
-        e.category === RoomObjectCategoryEnum.OBJECT_CATEGORY_FURNITURE
-          ? this._container.sessionDataManager?.getFloorItemData(p)
-          : this._container.sessionDataManager?.getWallItemData(p);
+        roomWidgetRoomObjectMessage.category === RoomObjectCategoryEnum.OBJECT_CATEGORY_FURNITURE
+          ? this._container.sessionDataManager?.getFloorItemData(number)
+          : this._container.sessionDataManager?.getWallItemData(number);
       if (m != null) {
-        let v = e.category === RoomObjectCategoryEnum.OBJECT_CATEGORY_FURNITURE ? "roomItem" : "wallItem";
-        r.name = `\${${v}.name.${m.id}}`;
-        r.isNft = m.className.indexOf("nft_") === 0;
-        r.description = m.description;
-        r.purchaseOfferId = m.purchaseOfferId;
-        r.bcOfferId = m.bcOfferId;
-        r.tradeable = m.tradeable;
-        r.purchaseCouldBeUsedForBuyout = m.purchaseCouldBeUsedForBuyout;
-        r.rentOfferId = m.rentOfferId;
-        r.rentCouldBeUsedForBuyout = m.rentCouldBeUsedForBuyout;
-        r.availableForBuildersClub = m.availableForBuildersClub;
-        r.classId = p;
+        let v =
+          roomWidgetRoomObjectMessage.category === RoomObjectCategoryEnum.OBJECT_CATEGORY_FURNITURE
+            ? "roomItem"
+            : "wallItem";
+        roomWidgetFurniInfoUpdateEvent.name = `\${${v}.name.${m.id}}`;
+        roomWidgetFurniInfoUpdateEvent.isNft = m.className.indexOf("nft_") === 0;
+        roomWidgetFurniInfoUpdateEvent.description = m.description;
+        roomWidgetFurniInfoUpdateEvent.purchaseOfferId = m.purchaseOfferId;
+        roomWidgetFurniInfoUpdateEvent.bcOfferId = m.bcOfferId;
+        roomWidgetFurniInfoUpdateEvent.tradeable = m.tradeable;
+        roomWidgetFurniInfoUpdateEvent.purchaseCouldBeUsedForBuyout = m.purchaseCouldBeUsedForBuyout;
+        roomWidgetFurniInfoUpdateEvent.rentOfferId = m.rentOfferId;
+        roomWidgetFurniInfoUpdateEvent.rentCouldBeUsedForBuyout = m.rentCouldBeUsedForBuyout;
+        roomWidgetFurniInfoUpdateEvent.availableForBuildersClub = m.availableForBuildersClub;
+        roomWidgetFurniInfoUpdateEvent.classId = number;
       }
     }
-    if (e.category === RoomObjectCategoryEnum.OBJECT_CATEGORY_FURNITURE) {
-      this._container.userDefinedRoomEvents?.stuffSelected(a.getId());
+    if (roomWidgetRoomObjectMessage.category === RoomObjectCategoryEnum.OBJECT_CATEGORY_FURNITURE) {
+      this._container.userDefinedRoomEvents?.stuffSelected(roomObject.getId());
     } else {
-      if (e.category === RoomObjectCategoryEnum.OBJECT_CATEGORY_WALLITEM) {
-        this._container.userDefinedRoomEvents?.stuffSelected(-a.getId());
+      if (roomWidgetRoomObjectMessage.category === RoomObjectCategoryEnum.OBJECT_CATEGORY_WALLITEM) {
+        this._container.userDefinedRoomEvents?.stuffSelected(-roomObject.getId());
       }
     }
-    if (f.indexOf("post_it") > -1) {
-      r.isStickie = true;
+    if (type.indexOf("post_it") > -1) {
+      roomWidgetFurniInfoUpdateEvent.isStickie = true;
     }
-    let l = s.getNumber(RoomObjectVariableEnum.FURNITURE_EXPIRY_TIME);
-    let b = s.getNumber(RoomObjectVariableEnum.FURNITURE_EXPIRY_TIMESTAMP);
-    r.expiration = l < 0 ? l : Math.max(0, l - (Date.now() - b) / 1e3);
-    let _ = this._container.roomEngine.getRoomObjectImage(t, e.id, e.category, new Vector3d(180, 0, 0), 64, null);
+    let number2 = model.getNumber(RoomObjectVariableEnum.FURNITURE_EXPIRY_TIME);
+    let number3 = model.getNumber(RoomObjectVariableEnum.FURNITURE_EXPIRY_TIMESTAMP);
+    roomWidgetFurniInfoUpdateEvent.expiration =
+      number2 < 0 ? number2 : Math.max(0, number2 - (Date.now() - number3) / 1e3);
+    let _ = this._container.roomEngine.getRoomObjectImage(
+      t,
+      roomWidgetRoomObjectMessage.id,
+      roomWidgetRoomObjectMessage.category,
+      new Vector3d(180, 0, 0),
+      64,
+      null,
+    );
     if (_?.data == null || _.data.width > 140 || _.data.height > 200) {
-      _ = this._container.roomEngine.getRoomObjectImage(t, e.id, e.category, new Vector3d(180, 0, 0), 1, null);
+      _ = this._container.roomEngine.getRoomObjectImage(
+        t,
+        roomWidgetRoomObjectMessage.id,
+        roomWidgetRoomObjectMessage.category,
+        new Vector3d(180, 0, 0),
+        1,
+        null,
+      );
     }
-    r.image = _?.data ?? null;
-    r.isWallItem = e.category === RoomObjectCategoryEnum.OBJECT_CATEGORY_WALLITEM;
-    r.isRoomOwner = this._container.roomSession?.isRoomOwner ?? false;
-    r.roomControllerLevel = this._container.roomSession?.roomControllerLevel ?? RoomControllerLevelEnum.NOT_CONTROLLER;
-    r.isAnyRoomController = this._container.sessionDataManager?.isAnyRoomController ?? false;
-    r.ownerId = s.getNumber(RoomObjectVariableEnum.FURNITURE_OWNER_ID);
-    r.ownerName = s.getString(RoomObjectVariableEnum.FURNITURE_OWNER_NAME);
-    r.usagePolicy = s.getNumber(RoomObjectVariableEnum.FURNITURE_USAGE_POLICY);
-    let u = Math.trunc(s.getNumber(RoomObjectVariableEnum.FURNITURE_GUILD_CUSTOMIZED_GUILD_ID));
+    roomWidgetFurniInfoUpdateEvent.image = _?.data ?? null;
+    roomWidgetFurniInfoUpdateEvent.isWallItem =
+      roomWidgetRoomObjectMessage.category === RoomObjectCategoryEnum.OBJECT_CATEGORY_WALLITEM;
+    roomWidgetFurniInfoUpdateEvent.isRoomOwner = this._container.roomSession?.isRoomOwner ?? false;
+    roomWidgetFurniInfoUpdateEvent.roomControllerLevel =
+      this._container.roomSession?.roomControllerLevel ?? RoomControllerLevelEnum.NOT_CONTROLLER;
+    roomWidgetFurniInfoUpdateEvent.isAnyRoomController =
+      this._container.sessionDataManager?.isAnyRoomController ?? false;
+    roomWidgetFurniInfoUpdateEvent.ownerId = model.getNumber(RoomObjectVariableEnum.FURNITURE_OWNER_ID);
+    roomWidgetFurniInfoUpdateEvent.ownerName = model.getString(RoomObjectVariableEnum.FURNITURE_OWNER_NAME);
+    roomWidgetFurniInfoUpdateEvent.usagePolicy = model.getNumber(RoomObjectVariableEnum.FURNITURE_USAGE_POLICY);
+    let u = Math.trunc(model.getNumber(RoomObjectVariableEnum.FURNITURE_GUILD_CUSTOMIZED_GUILD_ID));
     // patch 066-furni-group-id
     if (Number.isFinite(u) && u !== 0) {
       // end patch 066-furni-group-id
-      r.groupId = u;
+      roomWidgetFurniInfoUpdateEvent.groupId = u;
       this._container.connection?.send(new GetHabboGroupDetailsMessageComposer(u, false));
     }
-    if (this._container.isOwnerOfFurniture(a)) {
-      r.isOwner = true;
+    if (this._container.isOwnerOfFurniture(roomObject)) {
+      roomWidgetFurniInfoUpdateEvent.isOwner = true;
     }
-    this._container.events.dispatchEvent?.(r);
-    if (r.extraParam != null && r.extraParam.length > 0) {
+    this._container.events.dispatchEvent?.(roomWidgetFurniInfoUpdateEvent);
+    if (roomWidgetFurniInfoUpdateEvent.extraParam != null && roomWidgetFurniInfoUpdateEvent.extraParam.length > 0) {
       let p = -1;
       let m = "";
       let v = "";
       let w = "";
-      if (r.extraParam === RoomWidgetInfostandExtraParamEnum.INFOSTAND_EXTRAPARAM_JUKEBOX) {
-        let I = this._musicController?.getRoomItemPlaylist() ?? null;
-        if (I != null) {
-          p = I.nowPlayingSongId;
+      if (
+        roomWidgetFurniInfoUpdateEvent.extraParam === RoomWidgetInfostandExtraParamEnum.INFOSTAND_EXTRAPARAM_JUKEBOX
+      ) {
+        let roomItemPlaylist = this._musicController?.getRoomItemPlaylist() ?? null;
+        if (roomItemPlaylist != null) {
+          p = roomItemPlaylist.nowPlayingSongId;
           w = RoomWidgetSongUpdateEvent.SONG_PLAYING_CHANGED;
         }
-      } else if (r.extraParam.indexOf(RoomWidgetInfostandExtraParamEnum.INFOSTAND_EXTRAPARAM_SONGDISK) === 0) {
-        let I = r.extraParam.slice(RoomWidgetInfostandExtraParamEnum.INFOSTAND_EXTRAPARAM_SONGDISK.length);
+      } else if (
+        roomWidgetFurniInfoUpdateEvent.extraParam.indexOf(
+          RoomWidgetInfostandExtraParamEnum.INFOSTAND_EXTRAPARAM_SONGDISK,
+        ) === 0
+      ) {
+        let I = roomWidgetFurniInfoUpdateEvent.extraParam.slice(
+          RoomWidgetInfostandExtraParamEnum.INFOSTAND_EXTRAPARAM_SONGDISK.length,
+        );
         p = Number.parseInt(I, 10);
         w = RoomWidgetSongUpdateEvent.SONG_DATA_RECEIVED;
       }
       if (p !== -1) {
-        let I = this._musicController?.getSongInfo(p) ?? null;
-        if (I != null) {
-          m = I.name;
-          v = I.creator;
+        let songInfo = this._musicController?.getSongInfo(p) ?? null;
+        if (songInfo != null) {
+          m = songInfo.name;
+          v = songInfo.creator;
         }
         this._container.events.dispatchEvent?.(new RoomWidgetSongUpdateEvent(w, p, m, v));
       }
@@ -932,76 +1032,77 @@ var InfoStandWidgetHandler = class InfoStandWidgetHandler {
   }
   onFigureUpdate = __name((e) => {
     if (this._container == null || e.userId < 0) return;
-    let t = this._container.roomSession?.userDataManager.getUserDataByIndex(e.userId) ?? null;
-    if (t == null) return;
-    let r = t.webID;
-    let a = r === (this._container.sessionDataManager?.userId ?? -1);
-    this._widget?.updateUserData(r, e.figure, e.achievementScore, e.customInfo, a, e.badgesRank);
+    let userDataByIndex = this._container.roomSession?.userDataManager.getUserDataByIndex(e.userId) ?? null;
+    if (userDataByIndex == null) return;
+    let webID = userDataByIndex.webID;
+    let a = webID === (this._container.sessionDataManager?.userId ?? -1);
+    this._widget?.updateUserData(webID, e.figure, e.achievementScore, e.customInfo, a, e.badgesRank);
   }, "onFigureUpdate");
   onPetInfo = __name((e) => {
-    let t = e.petInfo;
-    let r = this._container?.roomSession?.userDataManager.getPetUserData(t.petId) ?? null;
-    if (this._container?.events == null || r == null) return;
-    let a = r.figure;
-    let s = this.getPetType(a);
-    let o = this.getPetRace(a);
+    let petInfo = e.petInfo;
+    let petUserData = this._container?.roomSession?.userDataManager.getPetUserData(petInfo.petId) ?? null;
+    if (this._container?.events == null || petUserData == null) return;
+    let figure = petUserData.figure;
+    let petType = this.getPetType(figure);
+    let petRace = this.getPetRace(figure);
     let d = null;
-    if (s === PetTypeEnum.MONSTERPLANT) {
-      d = t.level >= t.adultLevel ? "std" : `grw${t.level}`;
+    if (petType === PetTypeEnum.MONSTERPLANT) {
+      d = petInfo.level >= petInfo.adultLevel ? "std" : `grw${petInfo.level}`;
     }
-    let c = a + (d != null ? `/posture=${d}` : "");
+    let c = figure + (d != null ? `/posture=${d}` : "");
     let f = this._cachedPetImages.get(c) ?? null;
     if (f == null) {
-      f = this.getPetImage(a, d);
+      f = this.getPetImage(figure, d);
       this._cachedPetImages.set(c, f);
     }
-    let l = t.ownerId === (this._container.sessionDataManager?.userId ?? -1);
-    let b = new RoomWidgetPetInfoUpdateEvent(
-      s,
-      o,
-      r.name,
-      t.petId,
+    let l = petInfo.ownerId === (this._container.sessionDataManager?.userId ?? -1);
+    let roomWidgetPetInfoUpdateEvent = new RoomWidgetPetInfoUpdateEvent(
+      petType,
+      petRace,
+      petUserData.name,
+      petInfo.petId,
       f,
       l,
-      t.ownerId,
-      t.ownerName,
-      r.roomObjectId,
-      t.breedId,
+      petInfo.ownerId,
+      petInfo.ownerName,
+      petUserData.roomObjectId,
+      petInfo.breedId,
     );
-    b.level = t.level;
-    b.levelMax = t.levelMax;
-    b.experience = t.experience;
-    b.experienceMax = t.experienceMax;
-    b.energy = t.energy;
-    b.energyMax = t.energyMax;
-    b.nutrition = t.nutrition;
-    b.nutritionMax = t.nutritionMax;
-    b.petRespect = t.respect;
-    b.petRespectLeft = this._container.sessionDataManager?.petRespectLeft ?? 0;
-    b.age = t.age;
-    b.hasFreeSaddle = t.hasFreeSaddle;
-    b.isRiding = t.isRiding;
-    b.canBreed = t.canBreed;
-    b.canHarvest = t.canHarvest;
-    b.canRevive = t.canRevive;
-    b.rarityLevel = t.rarityLevel;
-    b.skillTresholds = t.skillTresholds;
-    b.canRemovePet = false;
-    b.accessRights = t.accessRights;
-    b.maxWellBeingSeconds = t.maxWellBeingSeconds;
-    b.remainingWellBeingSeconds = t.remainingWellBeingSeconds;
-    b.remainingGrowingSeconds = t.remainingGrowingSeconds;
-    b.hasBreedingPermission = t.hasBreedingPermission;
-    let _ = this._container.roomSession;
+    roomWidgetPetInfoUpdateEvent.level = petInfo.level;
+    roomWidgetPetInfoUpdateEvent.levelMax = petInfo.levelMax;
+    roomWidgetPetInfoUpdateEvent.experience = petInfo.experience;
+    roomWidgetPetInfoUpdateEvent.experienceMax = petInfo.experienceMax;
+    roomWidgetPetInfoUpdateEvent.energy = petInfo.energy;
+    roomWidgetPetInfoUpdateEvent.energyMax = petInfo.energyMax;
+    roomWidgetPetInfoUpdateEvent.nutrition = petInfo.nutrition;
+    roomWidgetPetInfoUpdateEvent.nutritionMax = petInfo.nutritionMax;
+    roomWidgetPetInfoUpdateEvent.petRespect = petInfo.respect;
+    roomWidgetPetInfoUpdateEvent.petRespectLeft = this._container.sessionDataManager?.petRespectLeft ?? 0;
+    roomWidgetPetInfoUpdateEvent.age = petInfo.age;
+    roomWidgetPetInfoUpdateEvent.hasFreeSaddle = petInfo.hasFreeSaddle;
+    roomWidgetPetInfoUpdateEvent.isRiding = petInfo.isRiding;
+    roomWidgetPetInfoUpdateEvent.canBreed = petInfo.canBreed;
+    roomWidgetPetInfoUpdateEvent.canHarvest = petInfo.canHarvest;
+    roomWidgetPetInfoUpdateEvent.canRevive = petInfo.canRevive;
+    roomWidgetPetInfoUpdateEvent.rarityLevel = petInfo.rarityLevel;
+    roomWidgetPetInfoUpdateEvent.skillTresholds = petInfo.skillTresholds;
+    roomWidgetPetInfoUpdateEvent.canRemovePet = false;
+    roomWidgetPetInfoUpdateEvent.accessRights = petInfo.accessRights;
+    roomWidgetPetInfoUpdateEvent.maxWellBeingSeconds = petInfo.maxWellBeingSeconds;
+    roomWidgetPetInfoUpdateEvent.remainingWellBeingSeconds = petInfo.remainingWellBeingSeconds;
+    roomWidgetPetInfoUpdateEvent.remainingGrowingSeconds = petInfo.remainingGrowingSeconds;
+    roomWidgetPetInfoUpdateEvent.hasBreedingPermission = petInfo.hasBreedingPermission;
+    let roomSession = this._container.roomSession;
     if (
       l ||
-      (_?.isRoomOwner ?? false) ||
+      (roomSession?.isRoomOwner ?? false) ||
       (this._container.sessionDataManager?.isAnyRoomController ?? false) ||
-      (_?.roomControllerLevel ?? RoomControllerLevelEnum.NOT_CONTROLLER) >= RoomControllerLevelEnum.ROOM_CONTROLLER
+      (roomSession?.roomControllerLevel ?? RoomControllerLevelEnum.NOT_CONTROLLER) >=
+        RoomControllerLevelEnum.ROOM_CONTROLLER
     ) {
-      b.canRemovePet = true;
+      roomWidgetPetInfoUpdateEvent.canRemovePet = true;
     }
-    this._container.events.dispatchEvent?.(b);
+    this._container.events.dispatchEvent?.(roomWidgetPetInfoUpdateEvent);
   }, "onPetInfo");
   onPetFigureUpdate = __name((e) => {
     let t = this._cachedPetImages.get(e.figure) ?? null;
@@ -1013,54 +1114,64 @@ var InfoStandWidgetHandler = class InfoStandWidgetHandler {
   }, "onPetFigureUpdate");
   onPetBreedingResult = __name((e) => {
     if (this._container?.events == null) return;
-    let t = new BreedPetsResultInfo();
-    t.stuffId = e.resultData.stuffId;
-    t.classId = e.resultData.classId;
-    t.productCode = e.resultData.productCode;
-    t.userId = e.resultData.userId;
-    t.userName = e.resultData.userName;
-    t.rarityLevel = e.resultData.rarityLevel;
-    t.hasMutation = e.resultData.hasMutation;
-    let r = new BreedPetsResultInfo();
-    r.stuffId = e.otherResultData.stuffId;
-    r.classId = e.otherResultData.classId;
-    r.productCode = e.otherResultData.productCode;
-    r.userId = e.otherResultData.userId;
-    r.userName = e.otherResultData.userName;
-    r.rarityLevel = e.otherResultData.rarityLevel;
-    r.hasMutation = e.otherResultData.hasMutation;
-    this._container.events.dispatchEvent?.(new RoomWidgetPetBreedingResultEvent(t, r));
+    let breedPetsResultInfo = new BreedPetsResultInfo();
+    breedPetsResultInfo.stuffId = e.resultData.stuffId;
+    breedPetsResultInfo.classId = e.resultData.classId;
+    breedPetsResultInfo.productCode = e.resultData.productCode;
+    breedPetsResultInfo.userId = e.resultData.userId;
+    breedPetsResultInfo.userName = e.resultData.userName;
+    breedPetsResultInfo.rarityLevel = e.resultData.rarityLevel;
+    breedPetsResultInfo.hasMutation = e.resultData.hasMutation;
+    let breedPetsResultInfo2 = new BreedPetsResultInfo();
+    breedPetsResultInfo2.stuffId = e.otherResultData.stuffId;
+    breedPetsResultInfo2.classId = e.otherResultData.classId;
+    breedPetsResultInfo2.productCode = e.otherResultData.productCode;
+    breedPetsResultInfo2.userId = e.otherResultData.userId;
+    breedPetsResultInfo2.userName = e.otherResultData.userName;
+    breedPetsResultInfo2.rarityLevel = e.otherResultData.rarityLevel;
+    breedPetsResultInfo2.hasMutation = e.otherResultData.hasMutation;
+    this._container.events.dispatchEvent?.(
+      new RoomWidgetPetBreedingResultEvent(breedPetsResultInfo, breedPetsResultInfo2),
+    );
   }, "onPetBreedingResult");
   onPetBreedingEvent = __name((e) => {
     if (this._container?.events == null) return;
-    let t = new RoomWidgetPetBreedingEvent();
-    t.state = e.state;
-    t.ownPetId = e.ownPetId;
-    t.otherPetId = e.otherPetId;
-    this._container.events.dispatchEvent?.(t);
+    let roomWidgetPetBreedingEvent = new RoomWidgetPetBreedingEvent();
+    roomWidgetPetBreedingEvent.state = e.state;
+    roomWidgetPetBreedingEvent.ownPetId = e.ownPetId;
+    roomWidgetPetBreedingEvent.otherPetId = e.otherPetId;
+    this._container.events.dispatchEvent?.(roomWidgetPetBreedingEvent);
   }, "onPetBreedingEvent");
   onConfirmPetBreedingEvent = __name((e) => {
     if (this._container?.events == null) return;
-    let t = new ConfirmPetBreedingPetData();
-    t.webId = e.pet1.webId;
-    t.name = e.pet1.name;
-    t.level = e.pet1.level;
-    t.figure = e.pet1.figure;
-    t.owner = e.pet1.owner;
-    let r = new ConfirmPetBreedingPetData();
-    r.webId = e.pet2.webId;
-    r.name = e.pet2.name;
-    r.level = e.pet2.level;
-    r.figure = e.pet2.figure;
-    r.owner = e.pet2.owner;
+    let confirmPetBreedingPetData = new ConfirmPetBreedingPetData();
+    confirmPetBreedingPetData.webId = e.pet1.webId;
+    confirmPetBreedingPetData.name = e.pet1.name;
+    confirmPetBreedingPetData.level = e.pet1.level;
+    confirmPetBreedingPetData.figure = e.pet1.figure;
+    confirmPetBreedingPetData.owner = e.pet1.owner;
+    let confirmPetBreedingPetData2 = new ConfirmPetBreedingPetData();
+    confirmPetBreedingPetData2.webId = e.pet2.webId;
+    confirmPetBreedingPetData2.name = e.pet2.name;
+    confirmPetBreedingPetData2.level = e.pet2.level;
+    confirmPetBreedingPetData2.figure = e.pet2.figure;
+    confirmPetBreedingPetData2.owner = e.pet2.owner;
     let a = [];
     for (let s of e.rarityCategories) {
-      let o = new BreedingRarityCategoryData();
-      o.chance = s.chance;
-      o.breeds = s.breeds.slice();
-      a.push(o);
+      let breedingRarityCategoryData = new BreedingRarityCategoryData();
+      breedingRarityCategoryData.chance = s.chance;
+      breedingRarityCategoryData.breeds = s.breeds.slice();
+      a.push(breedingRarityCategoryData);
     }
-    this._container.events.dispatchEvent?.(new RoomWidgetConfirmPetBreedingEvent(e.nestId, t, r, a, e.resultPetTypeId));
+    this._container.events.dispatchEvent?.(
+      new RoomWidgetConfirmPetBreedingEvent(
+        e.nestId,
+        confirmPetBreedingPetData,
+        confirmPetBreedingPetData2,
+        a,
+        e.resultPetTypeId,
+      ),
+    );
   }, "onConfirmPetBreedingEvent");
   onConfirmPetBreedingResultEvent = __name((e) => {
     this._container?.events?.dispatchEvent?.(
@@ -1076,19 +1187,19 @@ var InfoStandWidgetHandler = class InfoStandWidgetHandler {
     this._widget?.favouriteGroupUpdated(e.roomIndex, e.habboGroupId, e.status, e.habboGroupName);
   }, "onFavouriteGroupUpdated");
   getPetImage(e, t = null) {
-    let r = new PetFigureData(e);
+    let petFigureData = new PetFigureData(e);
     return (
       (
         this._container?.roomEngine?.getPetImage(
-          r.typeId,
-          r.paletteId,
-          r.color,
+          petFigureData.typeId,
+          petFigureData.paletteId,
+          petFigureData.color,
           new Vector3d(90, 0, 0),
           64,
           null,
           true,
           0,
-          r.customParts,
+          petFigureData.customParts,
           t,
         ) ?? null
       )?.data ?? new BitmapData(30, 30, false, 4289374890)
@@ -1113,10 +1224,10 @@ var InfoStandWidgetHandler = class InfoStandWidgetHandler {
     let r = "";
     let a = "";
     if (t !== -1) {
-      let s = this._musicController.getSongInfo(t);
-      if (s != null) {
-        r = s.name;
-        a = s.creator;
+      let songInfo = this._musicController.getSongInfo(t);
+      if (songInfo != null) {
+        r = songInfo.name;
+        a = songInfo.creator;
       }
     }
     this._container.events.dispatchEvent?.(
@@ -1125,17 +1236,22 @@ var InfoStandWidgetHandler = class InfoStandWidgetHandler {
   }, "onNowPlayingChanged");
   onSongInfoReceivedEvent = __name((e) => {
     if (this._musicController == null || this._container?.events == null) return;
-    let t = this._musicController.getSongInfo(e.id);
-    if (t != null) {
+    let songInfo = this._musicController.getSongInfo(e.id);
+    if (songInfo != null) {
       this._container.events.dispatchEvent?.(
-        new RoomWidgetSongUpdateEvent(RoomWidgetSongUpdateEvent.SONG_DATA_RECEIVED, e.id, t.name, t.creator),
+        new RoomWidgetSongUpdateEvent(
+          RoomWidgetSongUpdateEvent.SONG_DATA_RECEIVED,
+          e.id,
+          songInfo.name,
+          songInfo.creator,
+        ),
       );
     }
   }, "onSongInfoReceivedEvent");
   onRelationshipStatusEvent = __name((e) => {
-    let t = this._widget;
-    if (t != null && (t.mainWindow?.visible ?? false) && e.relationshipStatusMap != null) {
-      t.setRelationshipStatus(e.userId, e.relationshipStatusMap);
+    let widget = this._widget;
+    if (widget != null && (widget.mainWindow?.visible ?? false) && e.relationshipStatusMap != null) {
+      widget.setRelationshipStatus(e.userId, e.relationshipStatusMap);
     }
   }, "onRelationshipStatusEvent");
   getContainerRoomEngine() {

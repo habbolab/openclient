@@ -23,9 +23,9 @@ var CinematicZoom = class extends DefaultActionType {
       e.createSection(this.l("cinematic.camera"), e.createSimpleListView(true, [this._duration, this._zoom])),
     );
   }
-  onEditStart(e) {
-    this._duration.value = e.getInt(0);
-    this._zoom.value = e.getInt(1);
+  onEditStart(event) {
+    this._duration.value = event.getInt(0);
+    this._zoom.value = event.getInt(1);
   }
   readIntParamsFromForm() {
     return [this._duration.value, this._zoom.value];

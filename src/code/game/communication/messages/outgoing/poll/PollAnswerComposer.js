@@ -6,7 +6,7 @@ var PollAnswerComposer = class {
   constructor(e, t, r) {
     this._data = [e, t];
     this._data.push(r.length);
-    for (let a = 0; a < r.length; a++) this._data.push(String(r[a]));
+    for (let i = 0; i < r.length; i++) this._data.push(String(r[i]));
   }
   getMessageArray() {
     return this._data;

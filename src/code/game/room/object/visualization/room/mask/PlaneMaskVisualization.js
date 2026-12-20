@@ -10,18 +10,24 @@ var PlaneMaskVisualization = class PlaneMaskVisualization {
     this._bitmaps = [];
   }
   addBitmap(
-    e,
+    graphicAsset,
     t = PlaneMaskVisualization.MIN_NORMAL_COORDINATE_VALUE,
     r = PlaneMaskVisualization.MAX_NORMAL_COORDINATE_VALUE,
     a = PlaneMaskVisualization.MIN_NORMAL_COORDINATE_VALUE,
     s = PlaneMaskVisualization.MAX_NORMAL_COORDINATE_VALUE,
   ) {
-    this._bitmaps.push(new PlaneMaskBitmap(e, t, r, a, s));
+    this._bitmaps.push(new PlaneMaskBitmap(graphicAsset, t, r, a, s));
   }
-  getAsset(e) {
-    if (e == null) return null;
+  getAsset(vector3d) {
+    if (vector3d == null) return null;
     for (let t of this._bitmaps)
-      if (e.x >= t.normalMinX && e.x <= t.normalMaxX && e.y >= t.normalMinY && e.y <= t.normalMaxY) return t.asset;
+      if (
+        vector3d.x >= t.normalMinX &&
+        vector3d.x <= t.normalMaxX &&
+        vector3d.y >= t.normalMinY &&
+        vector3d.y <= t.normalMaxY
+      )
+        return t.asset;
     return null;
   }
 };

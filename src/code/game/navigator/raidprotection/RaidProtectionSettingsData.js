@@ -1,15 +1,26 @@
 var RaidProtectionSettingsData = class RaidProtectionSettingsData {
-  constructor(e, t, r, a, s, o, d, c, f, l) {
-    this._roomId = e;
-    this._enabled = t;
-    this._detectionSensitivity = r;
-    this._actionType = a;
-    this._banDurationSeconds = s;
-    this._guardEnabled = o;
-    this._guardDurationSeconds = d;
-    this._guardSensitivity = c;
-    this._incidentActive = f;
-    this._lastRaidAtEpochSeconds = l;
+  constructor(
+    roomId,
+    enabled,
+    detectionSensitivity,
+    actionType,
+    banDurationSeconds,
+    guardEnabled,
+    guardDurationSeconds,
+    guardSensitivity,
+    incidentActive,
+    lastRaidAtEpochSeconds,
+  ) {
+    this._roomId = roomId;
+    this._enabled = enabled;
+    this._detectionSensitivity = detectionSensitivity;
+    this._actionType = actionType;
+    this._banDurationSeconds = banDurationSeconds;
+    this._guardEnabled = guardEnabled;
+    this._guardDurationSeconds = guardDurationSeconds;
+    this._guardSensitivity = guardSensitivity;
+    this._incidentActive = incidentActive;
+    this._lastRaidAtEpochSeconds = lastRaidAtEpochSeconds;
   }
   static {
     __name(this, "RaidProtectionSettingsData");
@@ -19,30 +30,30 @@ var RaidProtectionSettingsData = class RaidProtectionSettingsData {
   static SENSITIVITY_HIGH = 2;
   static ACTION_KICK = 0;
   static ACTION_TEMPORARY_BAN = 1;
-  static fromSnapshot(e) {
+  static fromSnapshot(raidProtectionSettingsSnapshot) {
     return new RaidProtectionSettingsData(
-      e.roomId,
-      e.enabled,
-      e.detectionSensitivity,
-      e.actionType,
-      e.banDurationSeconds,
-      e.guardEnabled,
-      e.guardDurationSeconds,
-      e.guardSensitivity,
-      e.incidentActive,
-      e.lastRaidAtEpochSeconds,
+      raidProtectionSettingsSnapshot.roomId,
+      raidProtectionSettingsSnapshot.enabled,
+      raidProtectionSettingsSnapshot.detectionSensitivity,
+      raidProtectionSettingsSnapshot.actionType,
+      raidProtectionSettingsSnapshot.banDurationSeconds,
+      raidProtectionSettingsSnapshot.guardEnabled,
+      raidProtectionSettingsSnapshot.guardDurationSeconds,
+      raidProtectionSettingsSnapshot.guardSensitivity,
+      raidProtectionSettingsSnapshot.incidentActive,
+      raidProtectionSettingsSnapshot.lastRaidAtEpochSeconds,
     );
   }
-  matchesEditable(e) {
+  matchesEditable(raidProtectionSettingsData) {
     return (
-      e !== null &&
-      this._enabled === e.enabled &&
-      this._detectionSensitivity === e.detectionSensitivity &&
-      this._actionType === e.actionType &&
-      this._banDurationSeconds === e.banDurationSeconds &&
-      this._guardEnabled === e.guardEnabled &&
-      this._guardDurationSeconds === e.guardDurationSeconds &&
-      this._guardSensitivity === e.guardSensitivity
+      raidProtectionSettingsData !== null &&
+      this._enabled === raidProtectionSettingsData.enabled &&
+      this._detectionSensitivity === raidProtectionSettingsData.detectionSensitivity &&
+      this._actionType === raidProtectionSettingsData.actionType &&
+      this._banDurationSeconds === raidProtectionSettingsData.banDurationSeconds &&
+      this._guardEnabled === raidProtectionSettingsData.guardEnabled &&
+      this._guardDurationSeconds === raidProtectionSettingsData.guardDurationSeconds &&
+      this._guardSensitivity === raidProtectionSettingsData.guardSensitivity
     );
   }
   get roomId() {

@@ -8,8 +8,8 @@ var FurnitureVimeoDisplayWidgetHandler = class FurnitureVimeoDisplayWidgetHandle
   get type() {
     return RoomWidgetEnum.VIMEO;
   }
-  set container(e) {
-    this._container = e;
+  set container(container) {
+    this._container = container;
   }
   get container() {
     return this._container;
@@ -17,32 +17,33 @@ var FurnitureVimeoDisplayWidgetHandler = class FurnitureVimeoDisplayWidgetHandle
   get disposed() {
     return this._container == null;
   }
-  set widget(e) {
-    this._widget = e;
+  set widget(widget) {
+    this._widget = widget;
   }
   getWidgetMessages() {
     return [];
   }
-  processWidgetMessage(e) {
+  processWidgetMessage(roomWidgetMessage) {
     return null;
   }
   getProcessedEvents() {
     return [RoomEngineToWidgetEvent.REQUEST_OPEN_WIDGET, RoomEngineToWidgetEvent.REQUEST_CLOSE_WIDGET];
   }
-  processEvent(e) {
-    let t = e;
+  processEvent(event) {
+    let t = event;
     if (t == null || this._container?.roomEngine == null) return;
-    let r = this._container.roomEngine.getRoomObject(t.roomId, t.objectId, t.category);
-    switch (e.type) {
+    let roomObject = this._container.roomEngine.getRoomObject(t.roomId, t.objectId, t.category);
+    switch (event.type) {
       case RoomEngineToWidgetEvent.REQUEST_OPEN_WIDGET:
-        if (r != null) {
-          let a = r.getModel()?.getStringToStringMap(RoomObjectVariableEnum.FURNITURE_DATA) ?? null;
-          let s = Number(a?.getValue(FurnitureVimeoDisplayWidgetHandler.VIDEO_ID_KEY) ?? 0);
-          this._widget?.show(r, false, Number.isFinite(s) ? s : 0);
+        if (roomObject != null) {
+          let stringToStringMap =
+            roomObject.getModel()?.getStringToStringMap(RoomObjectVariableEnum.FURNITURE_DATA) ?? null;
+          let s = Number(stringToStringMap?.getValue(FurnitureVimeoDisplayWidgetHandler.VIDEO_ID_KEY) ?? 0);
+          this._widget?.show(roomObject, false, Number.isFinite(s) ? s : 0);
         }
         break;
       case RoomEngineToWidgetEvent.REQUEST_CLOSE_WIDGET:
-        this._widget?.hide(r);
+        this._widget?.hide(roomObject);
         break;
     }
   }

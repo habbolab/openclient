@@ -3,8 +3,8 @@ var VariableNameSection = class extends AbstractSectionPreset {
     __name(this, "VariableNameSection");
   }
   _name;
-  constructor(e, t, r) {
-    super(e, t, r);
+  constructor(userDefinedRoomEvents, presetManager, wiredStyle) {
+    super(userDefinedRoomEvents, presetManager, wiredStyle);
   }
   setupPreset() {
     this._name = this._presetManager.createTextInput(new TextInputParam("", 40));
@@ -12,9 +12,9 @@ var VariableNameSection = class extends AbstractSectionPreset {
     this.initializeSection(this.l("variables.variable_name"), this._name);
   }
   onPlaceholderChange = __name((e) => {
-    let t = this._name.text;
+    let text = this._name.text;
     let r = e.split(" ").join("_").toLowerCase();
-    if (t !== r) {
+    if (text !== r) {
       this._name.text = r;
     }
   }, "onPlaceholderChange");

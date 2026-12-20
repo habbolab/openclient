@@ -3,9 +3,9 @@ var LibraryLoadedEvent = class extends FlashEvent {
     __name(this, "LibraryLoadedEvent");
   }
   _libName;
-  constructor(e, t) {
+  constructor(e, libName) {
     super(e);
-    this._libName = t;
+    this._libName = libName;
   }
   get library() {
     return this._libName;

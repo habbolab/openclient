@@ -6,8 +6,8 @@ var GuestRoomSearchResultMessageParser = class {
   flush() {
     return true;
   }
-  parse(e) {
-    this._data = new GuestRoomSearchResultData(e);
+  parse(wrapper) {
+    this._data = new GuestRoomSearchResultData(wrapper);
     return true;
   }
   get data() {

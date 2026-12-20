@@ -1,6 +1,6 @@
 var ApplicationDomain = class {
-  constructor(e) {
-    this._definitions = e;
+  constructor(definitions) {
+    this._definitions = definitions;
   }
   static {
     __name(this, "ApplicationDomain");

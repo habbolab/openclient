@@ -13,8 +13,8 @@ var MarketplaceChart = class {
   _xMin = -30;
   _yMax = 0;
   draw(e, t) {
-    let r = new BitmapData(e, t, true, 16777215);
-    if (!this.available) return r;
+    let bitmapData = new BitmapData(e, t, true, 16777215);
+    if (!this.available) return bitmapData;
     this._yMax = 0;
     for (let l of this._y)
       if (l > this._yMax) {
@@ -22,42 +22,49 @@ var MarketplaceChart = class {
       }
     let a = Math.pow(10, Math.max(this._yMax.toString().length - 1, 0));
     this._yMax = Math.ceil(this._yMax / a) * a;
-    let s = new TextField();
-    s.embedFonts = true;
-    let o = new FlashTextFormat();
-    o.font = "Volter";
-    o.size = 9;
-    s.defaultTextFormat = o;
-    s.text = this._yMax.toString();
-    r.draw(s);
-    this._chartWidth = e - s.textWidth - 2;
-    this._plotHeight = t - s.textHeight;
-    let d = s.textWidth;
-    s.text = "0";
-    r.draw(s, { a: 1, b: 0, c: 0, d: 1, tx: d - s.textWidth + 1, ty: t - s.textHeight - 1 });
-    let f = r.getSyncedSurfaceCanvas?.()?.getContext?.("2d") ?? null;
-    if (f == null) return r;
-    f.save();
-    f.translate(e - this._chartWidth, (t - this._plotHeight) / 2);
-    f.strokeStyle = "#cccccc";
-    f.lineWidth = 1;
-    f.beginPath();
-    f.moveTo(0, 0);
-    f.lineTo(0, this._plotHeight);
-    for (let l = 0; l <= 5; l++) {
-      let b = ((this._plotHeight - 1) / 5) * l;
-      f.moveTo(0, b);
-      f.lineTo(this._chartWidth - 1, b);
+    let textField = new TextField();
+    textField.embedFonts = true;
+    let flashTextFormat = new FlashTextFormat();
+    flashTextFormat.font = "Volter";
+    flashTextFormat.size = 9;
+    textField.defaultTextFormat = flashTextFormat;
+    textField.text = this._yMax.toString();
+    bitmapData.draw(textField);
+    this._chartWidth = e - textField.textWidth - 2;
+    this._plotHeight = t - textField.textHeight;
+    let textWidth = textField.textWidth;
+    textField.text = "0";
+    bitmapData.draw(textField, {
+      a: 1,
+      b: 0,
+      c: 0,
+      d: 1,
+      tx: textWidth - textField.textWidth + 1,
+      ty: t - textField.textHeight - 1,
+    });
+    let context = bitmapData.getSyncedSurfaceCanvas?.()?.getContext?.("2d") ?? null;
+    if (context == null) return bitmapData;
+    context.save();
+    context.translate(e - this._chartWidth, (t - this._plotHeight) / 2);
+    context.strokeStyle = "#cccccc";
+    context.lineWidth = 1;
+    context.beginPath();
+    context.moveTo(0, 0);
+    context.lineTo(0, this._plotHeight);
+    for (let i = 0; i <= 5; i++) {
+      let b = ((this._plotHeight - 1) / 5) * i;
+      context.moveTo(0, b);
+      context.lineTo(this._chartWidth - 1, b);
     }
-    f.stroke();
-    f.strokeStyle = "#0000ff";
-    f.lineWidth = 2;
-    f.beginPath();
-    f.moveTo(this.getX(0), this.getY(0));
-    for (let l = 1; l < this._x.length; l++) f.lineTo(this.getX(l), this.getY(l));
-    f.stroke();
-    f.restore();
-    return r;
+    context.stroke();
+    context.strokeStyle = "#0000ff";
+    context.lineWidth = 2;
+    context.beginPath();
+    context.moveTo(this.getX(0), this.getY(0));
+    for (let i = 1; i < this._x.length; i++) context.lineTo(this.getX(i), this.getY(i));
+    context.stroke();
+    context.restore();
+    return bitmapData;
   }
   get available() {
     return this._x != null && this._y != null && this._x.length > 1;

@@ -19,20 +19,20 @@ var WiredMenuSettingsTab = class extends WiredMenuDefaultTab {
   _ignoringCheckboxEvents = false;
   _ignoringTimezoneEvents = false;
   _ignoringUiStyleEvents = false;
-  constructor(e, t) {
-    super(e, t);
-    this.addMessageEvent(new WiredRoomSettingsEvent((r) => this.onWiredSettings(r)));
+  constructor(wiredMenuController, t) {
+    super(wiredMenuController, t);
+    this.addMessageEvent(new WiredRoomSettingsEvent((event) => this.onWiredSettings(event)));
     this.updateLoadingState();
     this.requestData();
     for (let r of this.MODIFY_PERMISSION_OPTIONS) {
-      let a = this.getModifyCheckbox(r);
-      a.addEventListener(WindowEvent.WINDOW_EVENT_SELECTED, this.onPermissionsChanged);
-      a.addEventListener(WindowEvent.WINDOW_EVENT_UNSELECTED, this.onPermissionsChanged);
+      let modifyCheckbox = this.getModifyCheckbox(r);
+      modifyCheckbox.addEventListener(WindowEvent.WINDOW_EVENT_SELECTED, this.onPermissionsChanged);
+      modifyCheckbox.addEventListener(WindowEvent.WINDOW_EVENT_UNSELECTED, this.onPermissionsChanged);
     }
     for (let r of this.READ_PERMISSION_OPTIONS) {
-      let a = this.getReadCheckbox(r);
-      a.addEventListener(WindowEvent.WINDOW_EVENT_SELECTED, this.onPermissionsChanged);
-      a.addEventListener(WindowEvent.WINDOW_EVENT_UNSELECTED, this.onPermissionsChanged);
+      let readCheckbox = this.getReadCheckbox(r);
+      readCheckbox.addEventListener(WindowEvent.WINDOW_EVENT_SELECTED, this.onPermissionsChanged);
+      readCheckbox.addEventListener(WindowEvent.WINDOW_EVENT_UNSELECTED, this.onPermissionsChanged);
     }
     this.toolbarCheckbox.addEventListener(WindowEvent.WINDOW_EVENT_SELECTED, this.onPreferencesChanged);
     this.toolbarCheckbox.addEventListener(WindowEvent.WINDOW_EVENT_UNSELECTED, this.onPreferencesChanged);
@@ -46,7 +46,7 @@ var WiredMenuSettingsTab = class extends WiredMenuDefaultTab {
     this.saveReloadButton.addEventListener(WindowMouseEvent.CLICK, this.onClickReload);
     this.rollbackButton.addEventListener(WindowMouseEvent.CLICK, this.onClickRollback);
     this.timezoneDropdown.addEventListener(WindowEvent.WINDOW_EVENT_SELECTED, this.onSelectTimezone);
-    this.wiredStyleBorder.visible = e.getBoolean("wired.ui_picker_enabled");
+    this.wiredStyleBorder.visible = wiredMenuController.getBoolean("wired.ui_picker_enabled");
   }
   permissionsUpdated() {
     this.updateButtonsUI();
@@ -86,11 +86,11 @@ var WiredMenuSettingsTab = class extends WiredMenuDefaultTab {
   onClickReload = __name((e) => {
     this.controller.send(new WiredUpdateRoomComposer(false));
   }, "onClickReload");
-  onWiredSettings(e) {
-    let t = e.getParser();
-    this._modifyPermissionMask = t.modifyPermissionMask;
-    this._readPermissionMask = t.readPermissionMask;
-    this._timezone = t.timezone;
+  onWiredSettings(wiredRoomSettingsEvent) {
+    let parser = wiredRoomSettingsEvent.getParser();
+    this._modifyPermissionMask = parser.modifyPermissionMask;
+    this._readPermissionMask = parser.readPermissionMask;
+    this._timezone = parser.timezone;
     this.updateLoadingState();
   }
   requestData() {
@@ -98,9 +98,9 @@ var WiredMenuSettingsTab = class extends WiredMenuDefaultTab {
   }
   onPermissionsChanged = __name((e) => {
     if (this._ignoringCheckboxEvents) return;
-    let t = e.target;
-    let r = t.id;
-    let a = t.name.indexOf("modify_") === 0;
+    let target = e.target;
+    let r = target.id;
+    let a = target.name.indexOf("modify_") === 0;
     let s = e.type === WindowEvent.WINDOW_EVENT_SELECTED;
     if (a) {
       if (s) {
@@ -123,11 +123,11 @@ var WiredMenuSettingsTab = class extends WiredMenuDefaultTab {
   }, "onPermissionsChanged");
   onSelectTimezone = __name((e) => {
     if (this._ignoringTimezoneEvents) return;
-    let t = this.timezoneDropdown.selection;
-    if (t < 0 || t >= this.timezoneDropdown.numMenuItems) {
+    let selection = this.timezoneDropdown.selection;
+    if (selection < 0 || selection >= this.timezoneDropdown.numMenuItems) {
       this._timezone = "";
     } else {
-      this._timezone = this.timezoneDropdown.enumerateSelection()[t];
+      this._timezone = this.timezoneDropdown.enumerateSelection()[selection];
     }
     this.controller.send(
       new WiredSetRoomSettingsMessageComposer(this._modifyPermissionMask, this._readPermissionMask, this._timezone),
@@ -135,14 +135,14 @@ var WiredMenuSettingsTab = class extends WiredMenuDefaultTab {
   }, "onSelectTimezone");
   updateButtonsUI() {
     let e = this.controller.isRoomOwnerOrStaff();
-    let t = this.controller.hasWritePermission;
-    RoomEventsUtil.disableSection(this.saveReloadButton, !t);
+    let hasWritePermission = this.controller.hasWritePermission;
+    RoomEventsUtil.disableSection(this.saveReloadButton, !hasWritePermission);
     RoomEventsUtil.disableSection(this.rollbackButton, !e);
   }
   updateTimezoneUI() {
     this._ignoringTimezoneEvents = true;
-    let e = this.controller.getProperty("wired.timezones");
-    let t = e == null || e === "" ? ["UTC"] : e.split(",");
+    let property = this.controller.getProperty("wired.timezones");
+    let t = property == null || property === "" ? ["UTC"] : property.split(",");
     let r = [];
     if (this._timezone !== "") {
       r.push(this._timezone);
@@ -193,15 +193,15 @@ var WiredMenuSettingsTab = class extends WiredMenuDefaultTab {
     if (this.getReadCheckbox(RoomControllerLevelEnum.NOT_CONTROLLER).isSelected)
       for (let t of this.READ_PERMISSION_OPTIONS) {
         if (t === RoomControllerLevelEnum.NOT_CONTROLLER) continue;
-        let r = this.getReadCheckbox(t);
-        r.select();
-        RoomEventsUtil.disableSection(r);
+        let readCheckbox = this.getReadCheckbox(t);
+        readCheckbox.select();
+        RoomEventsUtil.disableSection(readCheckbox);
       }
     for (let t of this.MODIFY_PERMISSION_OPTIONS)
       if (this.getModifyCheckbox(t).isSelected) {
-        let a = this.getReadCheckbox(t);
-        a.select();
-        RoomEventsUtil.disableSection(a);
+        let readCheckbox = this.getReadCheckbox(t);
+        readCheckbox.select();
+        RoomEventsUtil.disableSection(readCheckbox);
       }
     this._ignoringCheckboxEvents = false;
   }

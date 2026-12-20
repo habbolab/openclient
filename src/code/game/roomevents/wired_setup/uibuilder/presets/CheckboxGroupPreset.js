@@ -10,10 +10,10 @@ var CheckboxGroupPreset = class extends WiredUIPreset {
   constructor(e, t, r) {
     super(e, t, r);
   }
-  setupPreset(e, t, r = 1) {
+  setupPreset(e, onChange, columns = 1) {
     this._container = this._presetManager.createLayout("vertical_list_view");
-    this._columns = r;
-    this._onChange = t;
+    this._columns = columns;
+    this._onChange = onChange;
     let a = 0;
     let s = null;
     if (this._columns > 0) {
@@ -25,22 +25,22 @@ var CheckboxGroupPreset = class extends WiredUIPreset {
         o.id = a;
       }
       let d = e[e.length - 1] === o;
-      let c = this._presetManager.createCheckboxOption(o, d);
-      this._optionPresets.add(o.id, c);
-      if (r > 1) {
-        if (a % r === 0) {
+      let checkboxOption = this._presetManager.createCheckboxOption(o, d);
+      this._optionPresets.add(o.id, checkboxOption);
+      if (columns > 1) {
+        if (a % columns === 0) {
           s = this._presetManager.createLayout("horizontal_list_view");
           s.spacing = this._presetWiredStyle.genericHorizontalSpacing;
           this._rowLists.push(s);
           this._container.addListItem(s);
         }
-        s.addListItem(c.window);
+        s.addListItem(checkboxOption.window);
       } else {
-        this._container.addListItem(c.window);
+        this._container.addListItem(checkboxOption.window);
       }
-      if (t != null) {
-        c.checkbox.addEventListener(WindowEvent.WINDOW_EVENT_SELECTED, this.onSelectionChange);
-        c.checkbox.addEventListener(WindowEvent.WINDOW_EVENT_UNSELECTED, this.onSelectionChange);
+      if (onChange != null) {
+        checkboxOption.checkbox.addEventListener(WindowEvent.WINDOW_EVENT_SELECTED, this.onSelectionChange);
+        checkboxOption.checkbox.addEventListener(WindowEvent.WINDOW_EVENT_UNSELECTED, this.onSelectionChange);
       }
       a += 1;
     }

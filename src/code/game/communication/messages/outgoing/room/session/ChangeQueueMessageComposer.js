@@ -2,8 +2,8 @@ var ChangeQueueMessageComposer = class {
   static {
     __name(this, "ChangeQueueMessageComposer");
   }
-  constructor(e) {
-    this._targetQueue = e;
+  constructor(targetQueue) {
+    this._targetQueue = targetQueue;
   }
   get disposed() {
     return true;

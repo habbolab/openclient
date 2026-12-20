@@ -2,8 +2,8 @@ var BodyModel = class extends CategoryBaseModel {
   static {
     __name(this, "BodyModel");
   }
-  constructor(e) {
-    super(e);
+  constructor(avatarEditor) {
+    super(avatarEditor);
   }
   init() {
     super.init();
@@ -18,46 +18,50 @@ var BodyModel = class extends CategoryBaseModel {
     this._view?.switchCategory(e);
   }
   selectColor(e, t, r) {
-    let a = this._categories?.getValue(e) ?? null;
-    if (a == null) return;
-    a.selectColorIndex(t, r);
-    if (a.getSelectedColor(r)?.isDisabledForWearing) {
+    let value = this._categories?.getValue(e) ?? null;
+    if (value == null) return;
+    value.selectColorIndex(t, r);
+    if (value.getSelectedColor(r)?.isDisabledForWearing) {
       this._controller?.openHabboClubAdWindow();
       return;
     }
-    this._controller?.figureData.savePartSetColourId(e, a.getSelectedColorIds() ?? [], true);
+    this._controller?.figureData.savePartSetColourId(e, value.getSelectedColorIds() ?? [], true);
     this.updateSelectionsFromFigure(AvatarFigurePartType.HEAD);
   }
   avatarImageReady(e) {
-    let t = this.getFaceCategoryData();
-    if (t != null) {
-      this.updateIconImage(t, e);
+    let faceCategoryData = this.getFaceCategoryData();
+    if (faceCategoryData != null) {
+      this.updateIconImage(faceCategoryData, e);
     }
   }
   updateSelectionsFromFigure(e) {
-    let t = this.getFaceCategoryData();
-    if (t != null) {
-      this.updateIconImage(t);
+    let faceCategoryData = this.getFaceCategoryData();
+    if (faceCategoryData != null) {
+      this.updateIconImage(faceCategoryData);
     }
   }
   getFaceCategoryData() {
-    let e = this._categories?.getValue(AvatarFigurePartType.HEAD) ?? null;
-    return e == null || this._controller == null
+    let value = this._categories?.getValue(AvatarFigurePartType.HEAD) ?? null;
+    return value == null || this._controller == null
       ? null
-      : (e.selectPartId(this._controller.figureData.getPartSetId(AvatarFigurePartType.HEAD)),
-        e.selectColorIds(this._controller.figureData.getColourIds(AvatarFigurePartType.HEAD)),
-        e);
+      : (value.selectPartId(this._controller.figureData.getPartSetId(AvatarFigurePartType.HEAD)),
+        value.selectColorIds(this._controller.figureData.getColourIds(AvatarFigurePartType.HEAD)),
+        value);
   }
-  updateIconImage(e, t = null) {
-    for (let r of e.parts)
+  updateIconImage(categoryData, t = null) {
+    for (let r of categoryData.parts)
       if (r.partSet != null) {
-        let a = this._controller?.figureData.getFigureStringWithFace(r.id) ?? "";
-        if (t == null || t === a) {
-          let s =
-            this._controller?.manager.avatarRenderManager_.createAvatarImage(a, AvatarScaleType.LARGE, null, this) ??
-            null;
-          r.iconImage = s?.getCroppedImage(AvatarSetType.HEAD) ?? null;
-          s?.dispose();
+        let figureStringWithFace = this._controller?.figureData.getFigureStringWithFace(r.id) ?? "";
+        if (t == null || t === figureStringWithFace) {
+          let avatarImage =
+            this._controller?.manager.avatarRenderManager_.createAvatarImage(
+              figureStringWithFace,
+              AvatarScaleType.LARGE,
+              null,
+              this,
+            ) ?? null;
+          r.iconImage = avatarImage?.getCroppedImage(AvatarSetType.HEAD) ?? null;
+          avatarImage?.dispose();
         }
       }
   }

@@ -1,18 +1,18 @@
 var AchievementCategory = class {
-  constructor(e) {
-    this._code = e;
+  constructor(code) {
+    this._code = code;
   }
   static {
     __name(this, "AchievementCategory");
   }
   _achievements = [];
-  add(e) {
-    this._achievements.push(e);
+  add(achievementData) {
+    this._achievements.push(achievementData);
   }
-  update(e) {
-    for (let t = 0; t < this._achievements.length; t++)
-      if (this._achievements[t]?.achievementId === e.achievementId) {
-        this._achievements[t] = e;
+  update(achievementData) {
+    for (let i = 0; i < this._achievements.length; i++)
+      if (this._achievements[i]?.achievementId === achievementData.achievementId) {
+        this._achievements[i] = achievementData;
       }
   }
   getProgress() {

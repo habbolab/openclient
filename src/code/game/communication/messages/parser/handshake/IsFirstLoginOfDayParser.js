@@ -6,8 +6,8 @@ var IsFirstLoginOfDayParser = class {
   flush() {
     return false;
   }
-  parse(e) {
-    this._isFirstLoginOfDay = e.readBoolean();
+  parse(wrapper) {
+    this._isFirstLoginOfDay = wrapper.readBoolean();
     return true;
   }
   get isFirstLoginOfDay() {

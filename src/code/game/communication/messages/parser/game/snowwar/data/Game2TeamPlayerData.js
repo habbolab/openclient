@@ -10,14 +10,14 @@ var Game2TeamPlayerData = class {
   _playerStats = null;
   _teamId = 0;
   _willRejoin = false;
-  constructor(e, t) {
-    this._teamId = e;
-    this._userName = t.readString();
-    this._userId = t.readInteger();
-    this._figure = t.readString();
-    this._gender = t.readString();
-    this._score = t.readInteger();
-    this._playerStats = new Game2PlayerStatsData(t);
+  constructor(teamId, wrapper) {
+    this._teamId = teamId;
+    this._userName = wrapper.readString();
+    this._userId = wrapper.readInteger();
+    this._figure = wrapper.readString();
+    this._gender = wrapper.readString();
+    this._score = wrapper.readInteger();
+    this._playerStats = new Game2PlayerStatsData(wrapper);
     this._willRejoin = false;
   }
   get userId() {
@@ -44,7 +44,7 @@ var Game2TeamPlayerData = class {
   get willRejoin() {
     return this._willRejoin;
   }
-  set willRejoin(e) {
-    this._willRejoin = e;
+  set willRejoin(willRejoin) {
+    this._willRejoin = willRejoin;
   }
 };

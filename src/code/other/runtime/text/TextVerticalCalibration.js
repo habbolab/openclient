@@ -23,40 +23,40 @@ var TextVerticalCalibration = class TextVerticalCalibration {
     return [e.fontFamily, e.fontSize, e.bold ? "bold" : "normal"].join("|");
   }
   getCalibratedScaleY(e) {
-    let t = this.getCacheKey(e);
-    let r = this._scaleYByKey.get(t);
+    let cacheKey = this.getCacheKey(e);
+    let r = this._scaleYByKey.get(cacheKey);
     if (r != null) return r;
     let a = TextVerticalCalibration.inverseScale(e.textRenderScale);
     let s = this.probeScaleY(e, a, 0);
-    this.storeBaselineShift(t, e, s);
-    return this.searchScaleY(t, a, (o) =>
+    this.storeBaselineShift(cacheKey, e, s);
+    return this.searchScaleY(cacheKey, a, (o) =>
       TextVerticalCalibration.roundScaleKey(o) === TextVerticalCalibration.roundScaleKey(a)
         ? s
         : this.probeScaleY(e, o),
     );
   }
   getBaselineShift(e) {
-    let t = this.getCacheKey(e);
-    let r = this._baselineShiftByKey.get(t);
+    let cacheKey = this.getCacheKey(e);
+    let r = this._baselineShiftByKey.get(cacheKey);
     if (r != null) return r;
     let a = this.computeBaselineShift(
       e,
       this.probeScaleY(e, TextVerticalCalibration.inverseScale(e.textRenderScale), 0),
     );
-    this._baselineShiftByKey.set(t, a);
+    this._baselineShiftByKey.set(cacheKey, a);
     return a;
   }
   searchScaleY(e, t, r) {
     let a = this._scaleYByKey.get(e);
     if (a != null) return a;
     let s = Math.max(Number.EPSILON, t);
-    let o = new Map();
+    let map = new Map();
     let d = __name((u) => {
       let p = TextVerticalCalibration.roundScaleKey(u);
-      let m = o.get(p);
+      let m = map.get(p);
       if (m === void 0) {
         m = r(u);
-        o.set(p, m);
+        map.set(p, m);
       }
       return m;
     }, "measureAtScale");
@@ -81,11 +81,15 @@ var TextVerticalCalibration = class TextVerticalCalibration {
     return { scaleX: o, scaleY: a, offsetY: TextVerticalCalibration.computeProbeOffsetY(d, s, a) };
   }
   static analyzeProbeImage(e) {
-    let t = TextVerticalCalibration.findBottomInkRow(e);
-    if (t < 0) return null;
-    let r = TextVerticalCalibration.findStrongestRowSpan(e, t, TextVerticalCalibration.STRONG_INK_THRESHOLD);
-    if (r == null) return null;
-    let a = Math.trunc((r.start + r.end) / 2);
+    let bottomInkRow = TextVerticalCalibration.findBottomInkRow(e);
+    if (bottomInkRow < 0) return null;
+    let strongestRowSpan = TextVerticalCalibration.findStrongestRowSpan(
+      e,
+      bottomInkRow,
+      TextVerticalCalibration.STRONG_INK_THRESHOLD,
+    );
+    if (strongestRowSpan == null) return null;
+    let a = Math.trunc((strongestRowSpan.start + strongestRowSpan.end) / 2);
     let s = TextVerticalCalibration.scanColumnForInk(
       e,
       a,
@@ -102,9 +106,9 @@ var TextVerticalCalibration = class TextVerticalCalibration {
     let l = (c + f) / 2;
     let b = 0;
     let _ = 0;
-    for (let m = 0; m < d; m++) {
-      let v = TextVerticalCalibration.luminanceAt(e, a, o + m);
-      let w = TextVerticalCalibration.luminanceAt(e, a, s - m);
+    for (let i = 0; i < d; i++) {
+      let v = TextVerticalCalibration.luminanceAt(e, a, o + i);
+      let w = TextVerticalCalibration.luminanceAt(e, a, s - i);
       b += v * v;
       _ += w * w;
     }
@@ -151,49 +155,57 @@ var TextVerticalCalibration = class TextVerticalCalibration {
     let c = Math.max(16, Math.ceil(a.ascent + a.descent) + o * 2);
     let f = Math.max(1, e.textRenderScale);
     let l = Math.max(f, e.supersampleScale);
-    let b = createCanvasSurface(Math.max(1, Math.ceil(d * l)), Math.max(1, Math.ceil(c * l)));
-    let _ = getCanvasContext2d(b);
-    let u = createCanvasSurface(Math.max(1, Math.ceil(d * f)), Math.max(1, Math.ceil(c * f)));
-    let p = getCanvasContext2d(u);
-    let m = createCanvasSurface(d, c);
-    let v = getCanvasContext2d(m);
-    if (b == null || _ == null || u == null || p == null || m == null || v == null) return null;
+    let canvasSurface = createCanvasSurface(Math.max(1, Math.ceil(d * l)), Math.max(1, Math.ceil(c * l)));
+    let canvasContext2d = getCanvasContext2d(canvasSurface);
+    let canvasSurface2 = createCanvasSurface(Math.max(1, Math.ceil(d * f)), Math.max(1, Math.ceil(c * f)));
+    let canvasContext2d2 = getCanvasContext2d(canvasSurface2);
+    let canvasSurface3 = createCanvasSurface(d, c);
+    let canvasContext2d3 = getCanvasContext2d(canvasSurface3);
+    if (
+      canvasSurface == null ||
+      canvasContext2d == null ||
+      canvasSurface2 == null ||
+      canvasContext2d2 == null ||
+      canvasSurface3 == null ||
+      canvasContext2d3 == null
+    )
+      return null;
     let w = Math.max(s, Math.round((d - a.width) / 2));
     let I = o + a.ascent;
     let C = Math.max(0, r ?? this._baselineShiftByKey.get(this.getCacheKey(e)) ?? 0);
     let W = TextVerticalCalibration.positiveDifference(I, C);
-    let T = u.height * t;
+    let T = canvasSurface2.height * t;
     let k = TextVerticalCalibration.computeProbeOffsetY(W, f, t);
-    _.setTransform(1, 0, 0, 1, 0, 0);
-    _.clearRect(0, 0, b.width, b.height);
-    _.fillStyle = "#000000";
-    _.fillRect(0, 0, b.width, b.height);
-    _.setTransform(l, 0, 0, l, 0, 0);
-    _.textBaseline = "alphabetic";
-    _.font = e.font;
-    _.fillStyle = "#ffffff";
-    _.fillText(TextVerticalCalibration.PROBE_GLYPH, w, I);
-    p.setTransform(1, 0, 0, 1, 0, 0);
-    p.clearRect(0, 0, u.width, u.height);
-    p.fillStyle = "#000000";
-    p.fillRect(0, 0, u.width, u.height);
-    p.imageSmoothingEnabled = true;
-    p.imageSmoothingQuality = "high";
-    p.drawImage(b, 0, 0, u.width, u.height);
-    v.setTransform(1, 0, 0, 1, 0, 0);
-    v.clearRect(0, 0, d, c);
-    v.fillStyle = "#000000";
-    v.fillRect(0, 0, d, c);
-    v.imageSmoothingEnabled = true;
-    v.imageSmoothingQuality = "high";
-    v.drawImage(u, 0, k, d, T);
-    return v.getImageData(0, 0, d, c);
+    canvasContext2d.setTransform(1, 0, 0, 1, 0, 0);
+    canvasContext2d.clearRect(0, 0, canvasSurface.width, canvasSurface.height);
+    canvasContext2d.fillStyle = "#000000";
+    canvasContext2d.fillRect(0, 0, canvasSurface.width, canvasSurface.height);
+    canvasContext2d.setTransform(l, 0, 0, l, 0, 0);
+    canvasContext2d.textBaseline = "alphabetic";
+    canvasContext2d.font = e.font;
+    canvasContext2d.fillStyle = "#ffffff";
+    canvasContext2d.fillText(TextVerticalCalibration.PROBE_GLYPH, w, I);
+    canvasContext2d2.setTransform(1, 0, 0, 1, 0, 0);
+    canvasContext2d2.clearRect(0, 0, canvasSurface2.width, canvasSurface2.height);
+    canvasContext2d2.fillStyle = "#000000";
+    canvasContext2d2.fillRect(0, 0, canvasSurface2.width, canvasSurface2.height);
+    canvasContext2d2.imageSmoothingEnabled = true;
+    canvasContext2d2.imageSmoothingQuality = "high";
+    canvasContext2d2.drawImage(canvasSurface, 0, 0, canvasSurface2.width, canvasSurface2.height);
+    canvasContext2d3.setTransform(1, 0, 0, 1, 0, 0);
+    canvasContext2d3.clearRect(0, 0, d, c);
+    canvasContext2d3.fillStyle = "#000000";
+    canvasContext2d3.fillRect(0, 0, d, c);
+    canvasContext2d3.imageSmoothingEnabled = true;
+    canvasContext2d3.imageSmoothingQuality = "high";
+    canvasContext2d3.drawImage(canvasSurface2, 0, k, d, T);
+    return canvasContext2d3.getImageData(0, 0, d, c);
   }
   static measureProbeGlyph(e) {
-    let t = TextVerticalCalibration._measureContext;
-    if (t == null) return { width: 12, ascent: 9, descent: 3 };
-    t.font = e;
-    let r = t.measureText(TextVerticalCalibration.PROBE_GLYPH);
+    let measureContext = TextVerticalCalibration._measureContext;
+    if (measureContext == null) return { width: 12, ascent: 9, descent: 3 };
+    measureContext.font = e;
+    let r = measureContext.measureText(TextVerticalCalibration.PROBE_GLYPH);
     return {
       width: Math.max(1, r.width),
       ascent: Math.max(1, r.actualBoundingBoxAscent ?? r.fontBoundingBoxAscent ?? 9),
@@ -212,27 +224,27 @@ var TextVerticalCalibration = class TextVerticalCalibration {
     return Math.max(0, a - t.inkCenterY);
   }
   static findBottomInkRow(e) {
-    for (let t = e.height - 1; t >= 0; t--)
-      if (TextVerticalCalibration.findStrongestRowSpan(e, t, TextVerticalCalibration.STRONG_INK_THRESHOLD) != null)
-        return t;
+    for (let i = e.height - 1; i >= 0; i--)
+      if (TextVerticalCalibration.findStrongestRowSpan(e, i, TextVerticalCalibration.STRONG_INK_THRESHOLD) != null)
+        return i;
     return -1;
   }
   static findStrongestRowSpan(e, t, r) {
     let a = null;
     let s = -1;
     let o = 0;
-    for (let d = 0; d < e.width; d++) {
-      let c = TextVerticalCalibration.luminanceAt(e, d, t);
+    for (let i = 0; i < e.width; i++) {
+      let c = TextVerticalCalibration.luminanceAt(e, i, t);
       if (c > r) {
         if (s < 0) {
-          s = d;
+          s = i;
           o = 0;
         }
         o += c;
         continue;
       }
       if (s >= 0) {
-        let f = { start: s, end: d - 1, strength: o };
+        let f = { start: s, end: i - 1, strength: o };
         if (a == null || f.strength > a.strength) {
           a = f;
         }
@@ -271,7 +283,7 @@ var TextVerticalCalibration = class TextVerticalCalibration {
     if (r <= 1 || Math.abs(s - a) <= Number.EPSILON) return [a];
     let o = (s - a) / (r - 1);
     let d = [];
-    for (let c = 0; c < r; c++) d.push(a + o * c);
+    for (let i = 0; i < r; i++) d.push(a + o * i);
     return d;
   }
   static narrowRangeAround(e, t) {
@@ -297,13 +309,13 @@ var TextVerticalCalibration = class TextVerticalCalibration {
     let o = Number.NEGATIVE_INFINITY;
     let d = e;
     let c = t;
-    for (let f = 0; f < TextVerticalCalibration.SEARCH_PASSES; f++) {
+    for (let i = 0; i < TextVerticalCalibration.SEARCH_PASSES; i++) {
       let l = TextVerticalCalibration.sampleScaleRange(d, c, TextVerticalCalibration.SEARCH_SAMPLES);
       let b = null;
       let _ = Number.NEGATIVE_INFINITY;
       let u = -1;
-      for (let m = 0; m < l.length; m++) {
-        let v = l[m];
+      for (let j = 0; j < l.length; j++) {
+        let v = l[j];
         let w = r(v);
         if (w == null) continue;
         let I = a(w);
@@ -315,7 +327,7 @@ var TextVerticalCalibration = class TextVerticalCalibration {
           if (I > _) {
             _ = I;
             b = v;
-            u = m;
+            u = j;
           }
         }
       }
@@ -330,9 +342,9 @@ var TextVerticalCalibration = class TextVerticalCalibration {
   static roundScaleKey(e) {
     return Math.round(e * 1e12) / 1e12;
   }
-  logCalibration(e, t, r, a) {
+  logCalibration(cacheKey, scaleY, fromCache, a) {
     if (!(!TextVerticalCalibration.LOG_CALIBRATION || typeof console > "u")) {
-      console.info("[FlashTextVerticalCalibration]", { cacheKey: e, scaleY: t, fromCache: r, ...a });
+      console.info("[FlashTextVerticalCalibration]", { cacheKey, scaleY, fromCache, ...a });
     }
   }
 };

@@ -1,14 +1,14 @@
 var VariableFxVisualizer = class {
-  constructor(e, t, r, a, s) {
-    this._config = e;
-    this._status = t;
-    this._assetProvider = a;
-    this._registry = s;
+  constructor(config, status, r, assetProvider, registry) {
+    this._config = config;
+    this._status = status;
+    this._assetProvider = assetProvider;
+    this._registry = registry;
     this._context = this.createContext();
-    let o = this.resolveRendererFactory(e);
-    if (o == null) throw new Error(this.createMissingRendererMessage(e));
+    let o = this.resolveRendererFactory(config);
+    if (o == null) throw new Error(this.createMissingRendererMessage(config));
     this._renderer = o(this._context);
-    this._rendererPrebake = e.rendererPrebake;
+    this._rendererPrebake = config.rendererPrebake;
     this._renderer.updateData(this._context, r);
   }
   static {
@@ -24,8 +24,8 @@ var VariableFxVisualizer = class {
   get requiresAnimationTick() {
     return this._requiresAnimationTick;
   }
-  updateData(e, t) {
-    this._status = e;
+  updateData(status, t) {
+    this._status = status;
     this._context = this.createContext();
     this._requiresAnimationTick = true;
     this._renderer.updateData(this._context, t);
@@ -52,24 +52,28 @@ var VariableFxVisualizer = class {
     this._renderer.dispose();
   }
   createContext() {
-    let e = this._status.effectiveOverrideMinValue;
-    let t = this._status.effectiveOverrideMaxValue;
-    let r = e == null ? this._config.defaultMinValue : Number(e);
-    let a = t == null ? this._config.defaultMaxValue : Number(t);
+    let effectiveOverrideMinValue = this._status.effectiveOverrideMinValue;
+    let effectiveOverrideMaxValue = this._status.effectiveOverrideMaxValue;
+    let r = effectiveOverrideMinValue == null ? this._config.defaultMinValue : Number(effectiveOverrideMinValue);
+    let a = effectiveOverrideMaxValue == null ? this._config.defaultMaxValue : Number(effectiveOverrideMaxValue);
     let s = this.calculateProgress(this._status.value, r, a);
     return new VariableFxRendererContext(this._assetProvider, this._config, this._status, r, a, s, this._registry);
   }
-  resolveRendererFactory(e) {
-    if (e.rendererId >= 0) {
-      let t = this._registry.resolveByServerRenderer(e.rendererId);
+  resolveRendererFactory(variableFxConfigData) {
+    if (variableFxConfigData.rendererId >= 0) {
+      let t = this._registry.resolveByServerRenderer(variableFxConfigData.rendererId);
       if (t != null) return t;
     }
-    return this._registry.resolve(e.category, e.renderer);
+    return this._registry.resolve(variableFxConfigData.category, variableFxConfigData.renderer);
   }
-  createMissingRendererMessage(e) {
-    return e.rendererId >= 0
-      ? "No Variable FX renderer registered for server renderer id '" + e.rendererId + "'."
-      : "No Variable FX renderer registered for category '" + e.category + "' and renderer '" + e.renderer + "'.";
+  createMissingRendererMessage(variableFxConfigData) {
+    return variableFxConfigData.rendererId >= 0
+      ? "No Variable FX renderer registered for server renderer id '" + variableFxConfigData.rendererId + "'."
+      : "No Variable FX renderer registered for category '" +
+          variableFxConfigData.category +
+          "' and renderer '" +
+          variableFxConfigData.renderer +
+          "'.";
   }
   isRendererPrebakeStale() {
     return this._rendererPrebake != null && this._config.rendererPrebake !== this._rendererPrebake;

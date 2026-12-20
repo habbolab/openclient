@@ -10,10 +10,10 @@ var RoomModerationSettings = class {
   _whoCanMute;
   _whoCanKick;
   _whoCanBan;
-  constructor(e) {
-    this._whoCanMute = e.readInteger();
-    this._whoCanKick = e.readInteger();
-    this._whoCanBan = e.readInteger();
+  constructor(wrapper) {
+    this._whoCanMute = wrapper.readInteger();
+    this._whoCanKick = wrapper.readInteger();
+    this._whoCanBan = wrapper.readInteger();
   }
   get whoCanMute() {
     return this._whoCanMute;

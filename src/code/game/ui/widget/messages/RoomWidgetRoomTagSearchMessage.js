@@ -1,7 +1,7 @@
 var RoomWidgetRoomTagSearchMessage = class RoomWidgetRoomTagSearchMessage extends RoomWidgetMessage {
-  constructor(t) {
+  constructor(tag) {
     super(RoomWidgetRoomTagSearchMessage.ROOM_TAG_SEARCH);
-    this.tag = t;
+    this.tag = tag;
   }
   static {
     __name(this, "RoomWidgetRoomTagSearchMessage");

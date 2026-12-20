@@ -20,10 +20,10 @@ var ConcurrentUsersGoalProgressMessageParser = class {
     this._userCountGoal = -1;
     return true;
   }
-  parse(e) {
-    this._state = e.readInteger();
-    this._userCount = e.readInteger();
-    this._userCountGoal = e.readInteger();
+  parse(wrapper) {
+    this._state = wrapper.readInteger();
+    this._userCount = wrapper.readInteger();
+    this._userCountGoal = wrapper.readInteger();
     return true;
   }
 };

@@ -7,7 +7,7 @@ var RendererSettings = class {
   static get host() {
     return this._host;
   }
-  static install(e) {
-    this._host = e;
+  static install(host) {
+    this._host = host;
   }
 };

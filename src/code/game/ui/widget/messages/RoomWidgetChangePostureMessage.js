@@ -6,9 +6,9 @@ var RoomWidgetChangePostureMessage = class RoomWidgetChangePostureMessage extend
   static POSTURE_STAND = 0;
   static WIDGET_MESSAGE_CHANGE_POSTURE = "RWCPM_MESSAGE_CHANGE_POSTURE";
   _posture;
-  constructor(e) {
+  constructor(posture) {
     super(RoomWidgetChangePostureMessage.WIDGET_MESSAGE_CHANGE_POSTURE);
-    this._posture = e;
+    this._posture = posture;
   }
   get posture() {
     return this._posture;

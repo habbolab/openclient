@@ -13,8 +13,8 @@ var LatencyTracker = class {
   _latencyValues = null;
   _pingSendTimes = null;
   _habboTracking;
-  constructor(e) {
-    this._habboTracking = e;
+  constructor(habboTracking) {
+    this._habboTracking = habboTracking;
   }
   get disposed() {
     return this._habboTracking == null;
@@ -45,14 +45,14 @@ var LatencyTracker = class {
       this.testLatency();
     }
   }
-  onPingResponse(e) {
+  onPingResponse(latencyPingResponseMessageEvent) {
     if (this._pingSendTimes == null || this._latencyValues == null || this._habboTracking == null) return;
-    let t = ClassUtils.getParserAs(e, LatencyPingResponseMessageParser);
+    let t = ClassUtils.getParserAs(latencyPingResponseMessageEvent, LatencyPingResponseMessageParser);
     if (t == null) return;
-    let r = this._pingSendTimes.getValue(t.requestId);
-    if (r == null) return;
+    let value = this._pingSendTimes.getValue(t.requestId);
+    if (value == null) return;
     this._pingSendTimes.remove(t.requestId);
-    let a = getTimer() - r;
+    let a = getTimer() - value;
     this._latestLatency = a;
     this._latencyValues.push(a);
     if (this._latencyValues.length === this._reportIndex && this._reportIndex > 0) {
@@ -73,8 +73,8 @@ var LatencyTracker = class {
       let f = Math.trunc(o / d);
       if (Math.abs(c - this._lastReportedLatency) > this._reportDelta || this._lastReportedLatency === 0) {
         this._lastReportedLatency = c;
-        let l = new LatencyPingReportMessageComposer(c, f, this._latencyValues.length);
-        this._habboTracking.send(l);
+        let latencyPingReportMessageComposer = new LatencyPingReportMessageComposer(c, f, this._latencyValues.length);
+        this._habboTracking.send(latencyPingReportMessageComposer);
       }
       this._latencyValues = [];
     }

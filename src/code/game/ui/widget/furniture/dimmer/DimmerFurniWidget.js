@@ -29,30 +29,30 @@ var DimmerFurniWidget = class DimmerFurniWidget extends RoomWidgetBase {
   get selectedPresetIndex() {
     return this._selectedPresetIndex;
   }
-  set selectedPresetIndex(e) {
-    this._selectedPresetIndex = e;
+  set selectedPresetIndex(selectedPresetIndex) {
+    this._selectedPresetIndex = selectedPresetIndex;
   }
-  constructor(e, t, r = null, a = null) {
-    super(e, t, r, a);
+  constructor(roomWidgetHandler, windowManagerComponent, assetLibraryCollection = null, localizationManager = null) {
+    super(roomWidgetHandler, windowManagerComponent, assetLibraryCollection, localizationManager);
   }
   dispose() {
     this.disposeInterface();
     this._presets = null;
     super.dispose();
   }
-  registerUpdateEvents(e) {
-    if (e != null) {
-      e.addEventListener?.(RoomWidgetDimmerUpdateEvent.PRESETS, this.onPresets);
-      e.addEventListener?.(RoomWidgetDimmerUpdateEvent.DIMMER_HIDE, this.onHide);
-      e.addEventListener?.(RoomWidgetDimmerStateUpdateEvent.DIMMER_STATE, this.onDimmerState);
-      super.registerUpdateEvents(e);
+  registerUpdateEvents(eventDispatcher) {
+    if (eventDispatcher != null) {
+      eventDispatcher.addEventListener?.(RoomWidgetDimmerUpdateEvent.PRESETS, this.onPresets);
+      eventDispatcher.addEventListener?.(RoomWidgetDimmerUpdateEvent.DIMMER_HIDE, this.onHide);
+      eventDispatcher.addEventListener?.(RoomWidgetDimmerStateUpdateEvent.DIMMER_STATE, this.onDimmerState);
+      super.registerUpdateEvents(eventDispatcher);
     }
   }
-  unregisterUpdateEvents(e) {
-    if (e != null) {
-      e.removeEventListener?.(RoomWidgetDimmerUpdateEvent.PRESETS, this.onPresets);
-      e.removeEventListener?.(RoomWidgetDimmerUpdateEvent.DIMMER_HIDE, this.onHide);
-      e.removeEventListener?.(RoomWidgetDimmerStateUpdateEvent.DIMMER_STATE, this.onDimmerState);
+  unregisterUpdateEvents(eventDispatcher) {
+    if (eventDispatcher != null) {
+      eventDispatcher.removeEventListener?.(RoomWidgetDimmerUpdateEvent.PRESETS, this.onPresets);
+      eventDispatcher.removeEventListener?.(RoomWidgetDimmerUpdateEvent.DIMMER_HIDE, this.onHide);
+      eventDispatcher.removeEventListener?.(RoomWidgetDimmerStateUpdateEvent.DIMMER_STATE, this.onDimmerState);
     }
   }
   onPresets = __name((e) => {
@@ -105,21 +105,36 @@ var DimmerFurniWidget = class DimmerFurniWidget extends RoomWidgetBase {
     if (!this._isOn || this.messageListener == null) return;
     let t = this._selectedPresetIndex + 1;
     if (this._presets == null || t < 0 || t > this._presets.length) return;
-    let r = this._view?.selectedType ?? 0;
-    let a = this._view?.selectedColor ?? 0;
-    let s = this._view?.selectedBrightness ?? 0;
-    let o = this._view?.dimmerLighting ?? false;
+    let selectedType = this._view?.selectedType ?? 0;
+    let selectedColor = this._view?.selectedColor ?? 0;
+    let selectedBrightness = this._view?.selectedBrightness ?? 0;
+    let dimmerLighting = this._view?.dimmerLighting ?? false;
     let d = this._presets[this._selectedPresetIndex] ?? null;
-    if (!(d != null && d.type === r && d.color === a && d.light === s && d.dimmerLighting === o && !e)) {
+    if (!(
+      d != null &&
+      d.type === selectedType &&
+      d.color === selectedColor &&
+      d.light === selectedBrightness &&
+      d.dimmerLighting === dimmerLighting &&
+      !e
+    )) {
       if (d != null) {
-        d.type = r;
-        d.color = a;
-        d.light = s;
-        d.dimmerLighting = o;
+        d.type = selectedType;
+        d.color = selectedColor;
+        d.light = selectedBrightness;
+        d.dimmerLighting = dimmerLighting;
       }
-      if (this.validateBrightness(s, r)) {
+      if (this.validateBrightness(selectedBrightness, selectedType)) {
         this.messageListener.processWidgetMessage(
-          new RoomWidgetDimmerSavePresetMessage(t, r, a, s, e, this._itemId, o),
+          new RoomWidgetDimmerSavePresetMessage(
+            t,
+            selectedType,
+            selectedColor,
+            selectedBrightness,
+            e,
+            this._itemId,
+            dimmerLighting,
+          ),
         );
       }
     }

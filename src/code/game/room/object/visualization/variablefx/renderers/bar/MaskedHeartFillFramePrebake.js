@@ -1,8 +1,8 @@
 var MaskedHeartFillFramePrebake = class MaskedHeartFillFramePrebake {
-  constructor(e) {
-    this._assets = e;
-    this.frameWidth = e.background.width;
-    this.frameHeight = e.background.height;
+  constructor(assets) {
+    this._assets = assets;
+    this.frameWidth = assets.background.width;
+    this.frameHeight = assets.background.height;
     this.progressPixelWidth = Math.max(
       0,
       this.frameWidth - MaskedHeartFillFramePrebake.FILL_X - MaskedHeartFillFramePrebake.FILL_RIGHT_PADDING,
@@ -31,31 +31,32 @@ var MaskedHeartFillFramePrebake = class MaskedHeartFillFramePrebake {
     this._assets = null;
   }
   createFrame(e, t) {
-    let r = new BitmapData(this.frameWidth, this.frameHeight, true, 0);
-    let a = this.createProgressClip(t);
-    let s = this._assets;
-    r.lock();
+    let bitmapData = new BitmapData(this.frameWidth, this.frameHeight, true, 0);
+    let progressClip = this.createProgressClip(t);
+    let assets = this._assets;
+    bitmapData.lock();
     try {
-      let o = new VariableFxBitmapComposer(r);
-      o.drawLayer(s.background, 0, 0, BlendMode.NORMAL, 255);
-      if (t > 0 && a != null) {
-        o.drawTintedLayer(s.bar, 0, 0, e, BlendMode.NORMAL, 255, a);
-        this.drawEndPointer(o, s.endPointer, s.mask, t);
-        if (s.metallic != null) {
-          o.drawLayer(s.metallic, 0, 0, BlendMode.ADD, 255, a);
+      let variableFxBitmapComposer = new VariableFxBitmapComposer(bitmapData);
+      variableFxBitmapComposer.drawLayer(assets.background, 0, 0, BlendMode.NORMAL, 255);
+      if (t > 0 && progressClip != null) {
+        variableFxBitmapComposer.drawTintedLayer(assets.bar, 0, 0, e, BlendMode.NORMAL, 255, progressClip);
+        this.drawEndPointer(variableFxBitmapComposer, assets.endPointer, assets.mask, t);
+        if (assets.metallic != null) {
+          variableFxBitmapComposer.drawLayer(assets.metallic, 0, 0, BlendMode.ADD, 255, progressClip);
         }
-        for (let d of s.overlays) o.drawLayer(d.layer, 0, 0, d.blendMode, 255, a);
+        for (let d of assets.overlays)
+          variableFxBitmapComposer.drawLayer(d.layer, 0, 0, d.blendMode, 255, progressClip);
       }
     } finally {
-      r.unlock();
+      bitmapData.unlock();
     }
-    return r;
+    return bitmapData;
   }
-  drawEndPointer(e, t, r, a) {
+  drawEndPointer(variableFxBitmapComposer, t, r, a) {
     let s = MaskedHeartFillFramePrebake.FILL_X + a - 1;
     let o = r.width >= this.frameWidth ? 0 : s - ((r.width / 2) | 0);
     let d = r.height >= this.frameHeight ? 0 : ((this.frameHeight - r.height) / 2) | 0;
-    e.drawMaskedLayer(
+    variableFxBitmapComposer.drawMaskedLayer(
       t,
       r,
       s - MaskedHeartFillFramePrebake.END_POINTER_OFFSET_X,

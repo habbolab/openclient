@@ -15,10 +15,10 @@ var LegacyNavigator = class {
   _roomEventInfoCtrl;
   _roomFilterCtrl;
   _enforceCategoryCtrl;
-  constructor(e, t) {
-    this._habboNewNavigator = e;
-    this._oldNavigator = t;
-    this._fakeMainViewCtrl = new FakeMainViewCtrl(e, t);
+  constructor(habboNewNavigator, oldNavigator) {
+    this._habboNewNavigator = habboNewNavigator;
+    this._oldNavigator = oldNavigator;
+    this._fakeMainViewCtrl = new FakeMainViewCtrl(habboNewNavigator, oldNavigator);
     this._roomSettingsCtrl = new RoomSettingsCtrl(this);
     this._roomInfoViewCtrl = new RoomInfoViewCtrl(this);
     this._roomCreateViewCtrl = new RoomCreateViewCtrl(this);
@@ -30,8 +30,8 @@ var LegacyNavigator = class {
     this._roomFilterCtrl = new RoomFilterCtrl(this);
     this._enforceCategoryCtrl = new EnforceCategoryCtrl(this);
   }
-  set oldNavigator(e) {
-    this._oldNavigator = e;
+  set oldNavigator(oldNavigator) {
+    this._oldNavigator = oldNavigator;
   }
   get assets() {
     return this.requireOldNavigator().assets;
@@ -99,8 +99,8 @@ var LegacyNavigator = class {
   get raidProtectionSettingsController() {
     return this._oldNavigator == null ? null : this._oldNavigator.raidProtectionSettingsController;
   }
-  send(e, t = false) {
-    this.requireOldNavigator().send(e, t);
+  send(messageComposer, t = false) {
+    this.requireOldNavigator().send(messageComposer, t);
   }
   getXmlWindow(e, t = 1) {
     return this.requireOldNavigator().getXmlWindow(e, t);
@@ -111,11 +111,11 @@ var LegacyNavigator = class {
   registerParameter(e, t, r, a) {
     return this.requireOldNavigator().registerParameter(e, t, r, a);
   }
-  getButton(e, t, r, a = 0, s = 0, o = 0) {
-    return this.requireOldNavigator().getButton(e, t, r, a, s, o);
+  getButton(e, t, callback, a = 0, s = 0, o = 0) {
+    return this.requireOldNavigator().getButton(e, t, callback, a, s, o);
   }
-  refreshButton(e, t, r, a, s, o) {
-    this.requireOldNavigator().refreshButton(e, t, r, a, s, o);
+  refreshButton(e, t, r, callback, s, o) {
+    this.requireOldNavigator().refreshButton(e, t, r, callback, s, o);
   }
   getButtonImage(e, t = "_png") {
     return this.requireOldNavigator().getButtonImage(e, t);
@@ -216,8 +216,8 @@ var LegacyNavigator = class {
   canRateRoom() {
     return this.requireOldNavigator().canRateRoom();
   }
-  queueInterface(e, t) {
-    return this._newNavigator().queueInterface(e, t || void 0);
+  queueInterface(e, callback) {
+    return this._newNavigator().queueInterface(e, callback || void 0);
   }
   registerUpdateReceiver(e, t) {
     this._newNavigator().registerUpdateReceiver(e, t);

@@ -1,9 +1,9 @@
 var OpenUserInfo = class {
-  constructor(e, t, r, a) {
-    this._frame = e;
-    this._main = t;
-    this._userId = a;
-    r.procedure = this.onClick;
+  constructor(frame, main, windowModel, userId) {
+    this._frame = frame;
+    this._main = main;
+    this._userId = userId;
+    windowModel.procedure = this.onClick;
   }
   static {
     __name(this, "OpenUserInfo");

@@ -1,6 +1,6 @@
 var HelpController = class {
-  constructor(e) {
-    this._guideHelp = e;
+  constructor(guideHelp) {
+    this._guideHelp = guideHelp;
     this._habboHelp = this._guideHelp?.habboHelp ?? null;
   }
   static {
@@ -43,12 +43,12 @@ var HelpController = class {
       }
     }
   }
-  showPendingTicket(e) {
+  showPendingTicket(pendingGuideTicket) {
     if (this._habboHelp == null) return;
     let t = "";
-    if (e.isGuide) t = "pending_guide_session";
+    if (pendingGuideTicket.isGuide) t = "pending_guide_session";
     else
-      switch (e.type) {
+      switch (pendingGuideTicket.type) {
         case GuideTicketType.NEW_USER_TOUR:
         case GuideTicketType.USER_TOUR:
           t = "pending_tour_request";
@@ -67,18 +67,25 @@ var HelpController = class {
       this._pendingRequestWindow != null &&
       (this._pendingRequestWindow.center(),
       (this._pendingRequestWindow.procedure = this.onPendingReuqestEvent),
-      !e.isGuide)
+      !pendingGuideTicket.isGuide)
     )
-      switch (e.type) {
+      switch (pendingGuideTicket.type) {
         case GuideTicketType.INSTRUCTIONS:
-          this._pendingRequestWindow.findChildByName("description").caption = e.description ?? "";
-          (this._pendingRequestWindow.findChildByName("timestamp")?.widget).timeStamp = Date.now() - e.secondsAgo * 1e3;
+          this._pendingRequestWindow.findChildByName("description").caption = pendingGuideTicket.description ?? "";
+          (this._pendingRequestWindow.findChildByName("timestamp")?.widget).timeStamp =
+            Date.now() - pendingGuideTicket.secondsAgo * 1e3;
           break;
         case GuideTicketType.BULLY_REPORT:
-          this._pendingRequestWindow.findChildByName("user_name").caption = e.otherPartyName ?? "";
-          (this._pendingRequestWindow.findChildByName("user_avatar")?.widget).figure = e.otherPartyFigure ?? "";
-          (this._pendingRequestWindow.findChildByName("timestamp")?.widget).timeStamp = Date.now() - e.secondsAgo * 1e3;
-          this._habboHelp.localization?.registerParameter("guide.pending.bully.room", "room", e.roomName ?? "");
+          this._pendingRequestWindow.findChildByName("user_name").caption = pendingGuideTicket.otherPartyName ?? "";
+          (this._pendingRequestWindow.findChildByName("user_avatar")?.widget).figure =
+            pendingGuideTicket.otherPartyFigure ?? "";
+          (this._pendingRequestWindow.findChildByName("timestamp")?.widget).timeStamp =
+            Date.now() - pendingGuideTicket.secondsAgo * 1e3;
+          this._habboHelp.localization?.registerParameter(
+            "guide.pending.bully.room",
+            "room",
+            pendingGuideTicket.roomName ?? "",
+          );
           break;
       }
   }
@@ -94,53 +101,55 @@ var HelpController = class {
   }
   windowEventProcedure = __name((e, t) => {
     if (this._disposed || e.type !== WindowMouseEvent.CLICK) return;
-    let r = this._habboHelp;
-    if (r != null)
+    let habboHelp = this._habboHelp;
+    if (habboHelp != null)
       switch (t.name) {
         case "header_button_close":
           this.closeWindow();
           break;
         case "tour_button":
-          this._guideHelp?.createHelpRequest(r.newIdentity ? GuideTicketType.NEW_USER_TOUR : GuideTicketType.USER_TOUR);
-          r.trackGoogle("helpWindow", "click_userTour");
+          this._guideHelp?.createHelpRequest(
+            habboHelp.newIdentity ? GuideTicketType.NEW_USER_TOUR : GuideTicketType.USER_TOUR,
+          );
+          habboHelp.trackGoogle("helpWindow", "click_userTour");
           this.closeWindow();
           break;
         case "bully_button":
           this.closeWindow();
-          r.toggleNewHelpWindow();
-          r.trackGoogle("helpWindow", "click_reportBully");
+          habboHelp.toggleNewHelpWindow();
+          habboHelp.trackGoogle("helpWindow", "click_reportBully");
           break;
         case "instructions_button":
           this._guideHelp?.createHelpRequest(GuideTicketType.INSTRUCTIONS);
-          r.trackGoogle("helpWindow", "click_instructions");
+          habboHelp.trackGoogle("helpWindow", "click_instructions");
           this.closeWindow();
           break;
         case "self_help_link":
-          HabboWebTools.openWebPage(r.getProperty("zendesk.url"), "habboMain");
-          r.trackGoogle("helpWindow", "click_selfHelp");
+          HabboWebTools.openWebPage(habboHelp.getProperty("zendesk.url"), "habboMain");
+          habboHelp.trackGoogle("helpWindow", "click_selfHelp");
           this.closeWindow();
           break;
         case "habboway_link":
-          if (r.getBoolean("habboway.enabled")) {
-            r.showHabboWay();
+          if (habboHelp.getBoolean("habboway.enabled")) {
+            habboHelp.showHabboWay();
           } else {
-            HabboWebTools.openWebPage(r.getProperty("habboway.url"), "habboMain");
+            HabboWebTools.openWebPage(habboHelp.getProperty("habboway.url"), "habboMain");
           }
-          r.trackGoogle("helpWindow", "click_habboWay");
+          habboHelp.trackGoogle("helpWindow", "click_habboWay");
           this.closeWindow();
           break;
         case "safetybooklet_link":
-          r.showSafetyBooklet();
-          r.trackGoogle("helpWindow", "click_showSafetyBooklet");
+          habboHelp.showSafetyBooklet();
+          habboHelp.trackGoogle("helpWindow", "click_showSafetyBooklet");
           this.closeWindow();
           break;
         case "emergency_button": {
           if (this._helpModalDialog?.rootWindow?.findChildByName("leave_room")?.isSelected) {
-            r.sendMessage(new QuitMessageComposer());
+            habboHelp.sendMessage(new QuitMessageComposer());
           }
           this.closeWindow();
-          r.startEmergencyRequest();
-          r.trackGoogle("helpWindow", "click_emergency");
+          habboHelp.startEmergencyRequest();
+          habboHelp.trackGoogle("helpWindow", "click_emergency");
           break;
         }
       }
@@ -151,24 +160,24 @@ var HelpController = class {
   }
   tourPopupEventProcedure = __name((e, t) => {
     if (this._disposed || e.type !== WindowMouseEvent.CLICK) return;
-    let r = this._habboHelp;
-    if (r == null) return;
+    let habboHelp = this._habboHelp;
+    if (habboHelp == null) return;
     let a = Math.trunc((this._tourPopupShowTime - getTimer()) / 1e3);
     switch (t.name) {
       case "refuse_tour":
-        r.tracking?.trackEventLog("Help", "", "tour.new_user.cancel", "", a);
-        r.trackGoogle("newbieTourWindow", "click_refuseTour");
+        habboHelp.tracking?.trackEventLog("Help", "", "tour.new_user.cancel", "", a);
+        habboHelp.trackGoogle("newbieTourWindow", "click_refuseTour");
         this.closeTourPopup();
         break;
       case "header_button_close":
-        r.tracking?.trackEventLog("Help", "", "tour.new_user.dismiss", "", a);
-        r.trackGoogle("newbieTourWindow", "click_closeWindow");
+        habboHelp.tracking?.trackEventLog("Help", "", "tour.new_user.dismiss", "", a);
+        habboHelp.trackGoogle("newbieTourWindow", "click_closeWindow");
         this.closeTourPopup();
         break;
       case "take_tour":
         this._guideHelp?.createHelpRequest(GuideTicketType.NEW_USER_TOUR);
-        r.tracking?.trackEventLog("Help", "", "tour.new_user.accept", "", a);
-        r.trackGoogle("newbieTourWindow", "click_acceptTour");
+        habboHelp.tracking?.trackEventLog("Help", "", "tour.new_user.accept", "", a);
+        habboHelp.trackGoogle("newbieTourWindow", "click_acceptTour");
         this.closeTourPopup();
         break;
     }

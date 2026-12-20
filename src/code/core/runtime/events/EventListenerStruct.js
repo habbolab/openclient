@@ -6,16 +6,16 @@ var EventListenerStruct = class {
   useCapture;
   priority;
   useWeakReference;
-  constructor(e, t = false, r = 0, a = false) {
-    this._callback = e;
-    this.useCapture = t;
-    this.priority = r;
-    this.useWeakReference = a;
+  constructor(callback, useCapture = false, priority = 0, useWeakReference = false) {
+    this._callback = callback;
+    this.useCapture = useCapture;
+    this.priority = priority;
+    this.useWeakReference = useWeakReference;
   }
   get callback() {
     return this._callback;
   }
-  set callback(e) {
-    this._callback = e;
+  set callback(callback) {
+    this._callback = callback;
   }
 };

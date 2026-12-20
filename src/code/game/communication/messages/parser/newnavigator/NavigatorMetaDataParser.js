@@ -7,9 +7,9 @@ var NavigatorMetaDataParser = class {
     this._topLevelContexts = [];
     return true;
   }
-  parse(e) {
-    let t = e.readInteger();
-    for (let r = 0; r < t; r++) this._topLevelContexts.push(new TopLevelContext(e));
+  parse(wrapper) {
+    let count = wrapper.readInteger();
+    for (let i = 0; i < count; i++) this._topLevelContexts.push(new TopLevelContext(wrapper));
     return true;
   }
   get topLevelContexts() {

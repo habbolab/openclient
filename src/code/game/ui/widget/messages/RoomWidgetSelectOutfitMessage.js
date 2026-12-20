@@ -1,7 +1,7 @@
 var RoomWidgetSelectOutfitMessage = class RoomWidgetSelectOutfitMessage extends RoomWidgetMessage {
-  constructor(t) {
+  constructor(outfitId) {
     super(RoomWidgetSelectOutfitMessage.SELECT_OUTFIT);
-    this._outfitId = t;
+    this._outfitId = outfitId;
   }
   static {
     __name(this, "RoomWidgetSelectOutfitMessage");

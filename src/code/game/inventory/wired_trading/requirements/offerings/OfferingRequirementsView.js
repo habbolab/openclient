@@ -1,6 +1,6 @@
 var OfferingRequirementsView = class OfferingRequirementsView {
-  constructor(e) {
-    this._window = e;
+  constructor(window) {
+    this._window = window;
     this._requirementTemplate = this.rulesList?.removeListItemAt(0);
   }
   static {
@@ -31,18 +31,18 @@ var OfferingRequirementsView = class OfferingRequirementsView {
   get window() {
     return this._window;
   }
-  initialize(e, t, r, a, s) {
-    this._tradeRequirementsModel = e;
-    this._requirementType = t;
-    this._rules = r;
-    this._text = a;
-    this._offeringType = s;
+  initialize(tradeRequirementsModel, requirementType, rules, text, offeringType) {
+    this._tradeRequirementsModel = tradeRequirementsModel;
+    this._requirementType = requirementType;
+    this._rules = rules;
+    this._text = text;
+    this._offeringType = offeringType;
     this._ruleViews = [];
-    for (let o = 0; o < (r?.length ?? 0); o++) {
-      let d = r?.[o];
+    for (let i = 0; i < (rules?.length ?? 0); i++) {
+      let d = rules?.[i];
       if (d == null || this._requirementTemplate == null) continue;
       let c = OfferingRequirementsView.claimRuleView(this._requirementTemplate);
-      c.initialize(e, this, d, o);
+      c.initialize(tradeRequirementsModel, this, d, i);
       this._ruleViews.push(c);
     }
     this.initializeUI();
@@ -54,9 +54,9 @@ var OfferingRequirementsView = class OfferingRequirementsView {
     this._text = null;
     this._offeringType = 0;
     for (let e of this._ruleViews) {
-      let t = e.window?.parent;
-      if (t != null && e.window != null) {
-        t.removeChild(e.window);
+      let parent = e.window?.parent;
+      if (parent != null && e.window != null) {
+        parent.removeChild(e.window);
       }
       OfferingRequirementsView.releaseRuleView(e);
     }
@@ -93,9 +93,9 @@ var OfferingRequirementsView = class OfferingRequirementsView {
     let t = OfferingRequirementsView.RULE_VIEW_POOL.pop();
     return t ?? new OfferingRuleView(e.clone());
   }
-  static releaseRuleView(e) {
-    e.recycle();
-    OfferingRequirementsView.RULE_VIEW_POOL.push(e);
+  static releaseRuleView(offeringRuleView) {
+    offeringRuleView.recycle();
+    OfferingRequirementsView.RULE_VIEW_POOL.push(offeringRuleView);
   }
   initializeUI() {
     if (this._window != null) {

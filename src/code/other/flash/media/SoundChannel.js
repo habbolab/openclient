@@ -1,10 +1,10 @@
 var SoundChannel = class extends EventDispatcher {
-  constructor(t, r = 0, a = 0, s = new SoundTransform()) {
+  constructor(onSampleData, r = 0, a = 0, soundTransform = new SoundTransform()) {
     super();
-    this.onSampleData = t;
+    this.onSampleData = onSampleData;
     this._startOffsetSeconds = Math.max(0, r);
     this._loopsRemaining = Math.max(0, a | 0);
-    this._soundTransform = s;
+    this._soundTransform = soundTransform;
   }
   static {
     __name(this, "SoundChannel");
@@ -27,17 +27,19 @@ var SoundChannel = class extends EventDispatcher {
   get position() {
     if (this._bufferSourceNode == null && this._workletNode == null && !this._workletStarting)
       return this._startOffsetSeconds * 1e3;
-    let t = this._context;
-    return t == null || (this._workletNode != null && !this._workletStarted) || this._workletStarting
+    let context = this._context;
+    return context == null || (this._workletNode != null && !this._workletStarted) || this._workletStarting
       ? this._startOffsetSeconds * 1e3
-      : Math.min(this._duration, Math.max(0, this._startOffsetSeconds + (t.currentTime - this._contextStartTime))) *
-          1e3;
+      : Math.min(
+          this._duration,
+          Math.max(0, this._startOffsetSeconds + (context.currentTime - this._contextStartTime)),
+        ) * 1e3;
   }
   get soundTransform() {
     return this._soundTransform;
   }
-  set soundTransform(t) {
-    this._soundTransform = t;
+  set soundTransform(soundTransform) {
+    this._soundTransform = soundTransform;
     this.applySoundTransform();
   }
   start() {
@@ -51,17 +53,18 @@ var SoundChannel = class extends EventDispatcher {
     if (!this._channelStopped) {
       this._workletStarting = true;
       try {
-        let r = getAudioContext(t.sampleRate);
-        if (r == null || r.sampleRate !== t.sampleRate) throw new Error("Requested audio sample rate is unavailable");
-        this._context = r;
+        let audioContext = getAudioContext(t.sampleRate);
+        if (audioContext == null || audioContext.sampleRate !== t.sampleRate)
+          throw new Error("Requested audio sample rate is unavailable");
+        this._context = audioContext;
         this._duration = Math.max(0, t.frames / t.sampleRate);
-        if (r.state === "suspended") {
-          r.resume().catch(() => {});
+        if (audioContext.state === "suspended") {
+          audioContext.resume().catch(() => {});
         }
-        this.createOutputNodes(r);
-        this.createWorkletNode(r, t);
-      } catch (r) {
-        queueMicrotask(() => this.failPlayback(r));
+        this.createOutputNodes(audioContext);
+        this.createWorkletNode(audioContext, t);
+      } catch (error) {
+        queueMicrotask(() => this.failPlayback(error));
       }
     }
   }
@@ -69,15 +72,15 @@ var SoundChannel = class extends EventDispatcher {
     try {
       await loadAudioWorkletModule(t, r.name, r.module);
       if (this._channelStopped) return;
-      let a = new AudioWorkletNode(t, r.name, {
+      let audioWorkletNode = new AudioWorkletNode(t, r.name, {
         numberOfInputs: 0,
         numberOfOutputs: 1,
         outputChannelCount: [2],
         processorOptions: r.options,
       });
-      this._workletNode = a;
-      a.port.onmessage = (s) => {
-        if (!(this._channelStopped || this._workletNode !== a)) {
+      this._workletNode = audioWorkletNode;
+      audioWorkletNode.port.onmessage = (s) => {
+        if (!(this._channelStopped || this._workletNode !== audioWorkletNode)) {
           if (s.data[0] === "started") {
             this._contextStartTime = s.data[1];
             this._workletStarted = true;
@@ -87,17 +90,17 @@ var SoundChannel = class extends EventDispatcher {
           }
         }
       };
-      a.onprocessorerror = () => this.failPlayback(new Error("AudioWorklet processor failed"));
+      audioWorkletNode.onprocessorerror = () => this.failPlayback(new Error("AudioWorklet processor failed"));
       if (this._fadeGainNode != null) {
-        a.connect(this._fadeGainNode);
+        audioWorkletNode.connect(this._fadeGainNode);
       }
       this._workletStarting = false;
       if (this._fadeEndTime != null) {
-        a.port.postMessage(["fade", this._fadeEndTime]);
+        audioWorkletNode.port.postMessage(["fade", this._fadeEndTime]);
       }
-    } catch (a) {
+    } catch (error) {
       forgetAudioWorkletModule(t, r.name);
-      this.failPlayback(a);
+      this.failPlayback(error);
     }
   }
   createOutputNodes(t) {
@@ -114,13 +117,13 @@ var SoundChannel = class extends EventDispatcher {
     this.applySoundTransform();
   }
   fadeOutOver(t) {
-    let r = this._context;
-    if (r == null || this._fadeGainNode == null || this._fadeEndTime != null) return;
-    this._fadeEndTime = r.currentTime + Math.max(0, t);
-    let a = this._fadeGainNode.gain;
-    a.cancelScheduledValues(r.currentTime);
-    a.setValueAtTime(a.value, r.currentTime);
-    a.linearRampToValueAtTime(0, this._fadeEndTime);
+    let context = this._context;
+    if (context == null || this._fadeGainNode == null || this._fadeEndTime != null) return;
+    this._fadeEndTime = context.currentTime + Math.max(0, t);
+    let gain = this._fadeGainNode.gain;
+    gain.cancelScheduledValues(context.currentTime);
+    gain.setValueAtTime(gain.value, context.currentTime);
+    gain.linearRampToValueAtTime(0, this._fadeEndTime);
     this._workletNode?.port.postMessage(["fade", this._fadeEndTime]);
   }
   failPlayback(t) {
@@ -137,31 +140,31 @@ var SoundChannel = class extends EventDispatcher {
     this.releaseAudioNodes();
   }
   playAudioBuffer(t, r) {
-    let a = getAudioContext();
-    this._context = a;
-    if (a == null) return;
-    if (a.state === "suspended") {
-      a.resume().catch(() => {});
+    let audioContext = getAudioContext();
+    this._context = audioContext;
+    if (audioContext == null) return;
+    if (audioContext.state === "suspended") {
+      audioContext.resume().catch(() => {});
     }
     this.releaseAudioNodes();
-    let s = a.createBufferSource();
-    let o = a.createGain();
-    let d = typeof a.createStereoPanner == "function" ? a.createStereoPanner() : null;
-    s.buffer = t;
-    s.connect(o);
+    let bufferSource = audioContext.createBufferSource();
+    let gain = audioContext.createGain();
+    let d = typeof audioContext.createStereoPanner == "function" ? audioContext.createStereoPanner() : null;
+    bufferSource.buffer = t;
+    bufferSource.connect(gain);
     if (d != null) {
-      o.connect(d);
-      d.connect(a.destination);
+      gain.connect(d);
+      d.connect(audioContext.destination);
     } else {
-      o.connect(a.destination);
+      gain.connect(audioContext.destination);
     }
-    this._bufferSourceNode = s;
-    this._volumeGainNode = o;
+    this._bufferSourceNode = bufferSource;
+    this._volumeGainNode = gain;
     this._stereoPannerNode = d;
     this._startOffsetSeconds = Math.max(0, r);
-    this._contextStartTime = a.currentTime;
+    this._contextStartTime = audioContext.currentTime;
     this.applySoundTransform();
-    s.onended = () => {
+    bufferSource.onended = () => {
       if (!this._channelStopped) {
         if (this._loopsRemaining > 0) {
           this._loopsRemaining -= 1;
@@ -172,7 +175,7 @@ var SoundChannel = class extends EventDispatcher {
         this.dispatchEvent(new FlashEvent(FlashEvent.COMPLETE));
       }
     };
-    s.start(0, Math.min(this._startOffsetSeconds, t.duration));
+    bufferSource.start(0, Math.min(this._startOffsetSeconds, t.duration));
   }
   applySoundTransform() {
     if (this._volumeGainNode != null) {

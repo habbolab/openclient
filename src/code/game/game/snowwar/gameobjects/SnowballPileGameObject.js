@@ -5,16 +5,19 @@ var SnowballPileGameObject = class SnowballPileGameObject extends SnowballGiving
   static BOUNDING_DATA_PER_SNOWBALL = 100;
   _boundingData;
   _maxSnowballs;
-  constructor(e, t) {
+  constructor(snowballPileGameObjectData, snowWarGameStage) {
     super(
-      e.id,
-      e.snowballCount,
-      t.getTileAt(Tile.convertToTileX(e.locationX3D), Tile.convertToTileY(e.locationY3D)),
-      e.fuseObjectId,
+      snowballPileGameObjectData.id,
+      snowballPileGameObjectData.snowballCount,
+      snowWarGameStage.getTileAt(
+        Tile.convertToTileX(snowballPileGameObjectData.locationX3D),
+        Tile.convertToTileY(snowballPileGameObjectData.locationY3D),
+      ),
+      snowballPileGameObjectData.fuseObjectId,
     );
-    this._maxSnowballs = e.maxSnowballs;
+    this._maxSnowballs = snowballPileGameObjectData.maxSnowballs;
     if (this._snowballCount > 0) {
-      t.addGameObjectToTile(this);
+      snowWarGameStage.addGameObjectToTile(this);
     }
     this._boundingData = [this._snowballCount * SnowballPileGameObject.BOUNDING_DATA_PER_SNOWBALL];
   }

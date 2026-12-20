@@ -3,10 +3,12 @@ var IncomeRewardStatusMessageEventParser = class {
     __name(this, "IncomeRewardStatusMessageEventParser");
   }
   _data = [];
-  parse(e) {
-    let t = e.readInteger();
-    for (let r = 0; r < t; r++)
-      this._data.push(new IncomeReward(e.readByte(), e.readByte(), e.readInteger(), e.readString()));
+  parse(wrapper) {
+    let count = wrapper.readInteger();
+    for (let i = 0; i < count; i++)
+      this._data.push(
+        new IncomeReward(wrapper.readByte(), wrapper.readByte(), wrapper.readInteger(), wrapper.readString()),
+      );
     return true;
   }
   flush() {
@@ -16,7 +18,7 @@ var IncomeRewardStatusMessageEventParser = class {
   get data() {
     return this._data;
   }
-  set data(e) {
-    this._data = e;
+  set data(data) {
+    this._data = data;
   }
 };

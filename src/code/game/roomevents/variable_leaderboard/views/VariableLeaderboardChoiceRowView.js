@@ -1,9 +1,9 @@
 var VariableLeaderboardChoiceRowView = class VariableLeaderboardChoiceRowView {
-  constructor(e, t, r, a) {
-    this._variableId = t;
-    this._selectCallback = a;
-    this._window = e.clone();
-    this.displayName = r;
+  constructor(regionWindow, variableId, displayName, selectCallback) {
+    this._variableId = variableId;
+    this._selectCallback = selectCallback;
+    this._window = regionWindow.clone();
+    this.displayName = displayName;
     this._window.addEventListener(WindowMouseEvent.CLICK, this.onClick);
     this._window.addEventListener(WindowMouseEvent.OVER, this.onOver);
     this._window.addEventListener(WindowMouseEvent.OUT, this.onOut);

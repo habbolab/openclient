@@ -2,8 +2,8 @@ var GetHabbiconInfoMessageComposer = class {
   static {
     __name(this, "GetHabbiconInfoMessageComposer");
   }
-  constructor(e) {
-    this._habbiconId = e;
+  constructor(habbiconId) {
+    this._habbiconId = habbiconId;
   }
   getMessageArray() {
     return [this._habbiconId];

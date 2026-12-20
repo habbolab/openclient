@@ -14,7 +14,7 @@ function __li(i, e) {
         ~u && ((_ = b % 4 ? _ * 64 + u : u), b++ % 4) ? (f += String.fromCharCode(255 & (_ >> ((-2 * b) & 6)))) : 0
       )
         u = c.indexOf(u);
-      for (let b = 0, _ = f.length; b < _; b++) l += "%" + ("00" + f.charCodeAt(b).toString(16)).slice(-2);
+      for (let i = 0, length = f.length; i < length; i++) l += "%" + ("00" + f.charCodeAt(i).toString(16)).slice(-2);
       return decodeURIComponent(l);
     }, "_0x211f7b");
     __li.VsSwTd = a;

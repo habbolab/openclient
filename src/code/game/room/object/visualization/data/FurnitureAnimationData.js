@@ -26,14 +26,14 @@ var FurnitureAnimationData = class FurnitureAnimationData {
   }
   dispose() {
     if (this._layers != null) {
-      for (let e = 0; e < this._layers.length; e++) this._layers.getWithIndex(e)?.dispose();
+      for (let i = 0; i < this._layers.length; i++) this._layers.getWithIndex(i)?.dispose();
       this._layers.dispose();
       this._layers = null;
     }
     this._immediateChanges = null;
   }
-  setImmediateChanges(e) {
-    this._immediateChanges = e;
+  setImmediateChanges(immediateChanges) {
+    this._immediateChanges = immediateChanges;
   }
   isImmediateChange(e) {
     return this._immediateChanges?.includes(e) ?? false;
@@ -49,10 +49,10 @@ var FurnitureAnimationData = class FurnitureAnimationData {
       if (!(a instanceof Object) || !("attribute" in a) || !XMLValidator.checkRequiredAttributes(a, r)) return false;
       let s = a;
       let o = Number.parseInt(String(s.attribute("id") ?? "0"), 10);
-      let d = this.getIntAttribute(s, "loopCount", 1);
-      let c = this.getIntAttribute(s, "frameRepeat", 1);
+      let intAttribute = this.getIntAttribute(s, "loopCount", 1);
+      let intAttribute2 = this.getIntAttribute(s, "frameRepeat", 1);
       let f = this.getIntAttribute(s, "random", 0) !== 0;
-      if (!this.addLayer(o, d, c, f, s)) return false;
+      if (!this.addLayer(o, intAttribute, intAttribute2, f, s)) return false;
     }
     return true;
   }
@@ -63,36 +63,36 @@ var FurnitureAnimationData = class FurnitureAnimationData {
     return this._layers.getValue(t)?.getFrameFromSequence(e, r, a, s) ?? null;
   }
   addLayer(e, t, r, a, s) {
-    let o = new FurnitureAnimationLayerData(t < 0 ? 0 : t, r < 1 ? 1 : r, a);
+    let furnitureAnimationLayerData = new FurnitureAnimationLayerData(t < 0 ? 0 : t, r < 1 ? 1 : r, a);
     let d = ["id"];
     for (let c of s.child("frameSequence").toArray()) {
       if (!(c instanceof Object) || !("attribute" in c)) {
-        o.dispose();
+        furnitureAnimationLayerData.dispose();
         return false;
       }
       let f = c;
-      let l = this.getIntAttribute(f, "loopCount", 1);
+      let intAttribute = this.getIntAttribute(f, "loopCount", 1);
       let b = this.getIntAttribute(f, "random", 0) !== 0;
-      let _ = o.addFrameSequence(l, b);
+      let _ = furnitureAnimationLayerData.addFrameSequence(intAttribute, b);
       for (let u of f.child("frame").toArray()) {
         if (!(u instanceof Object) || !("attribute" in u) || !XMLValidator.checkRequiredAttributes(u, d)) {
-          o.dispose();
+          furnitureAnimationLayerData.dispose();
           return false;
         }
         let p = u;
-        let m = this.getIntAttribute(p, "id");
-        let v = this.getIntAttribute(p, "x");
-        let w = this.getIntAttribute(p, "y");
+        let intAttribute = this.getIntAttribute(p, "id");
+        let intAttribute2 = this.getIntAttribute(p, "x");
+        let intAttribute3 = this.getIntAttribute(p, "y");
         let I = this.getIntAttribute(p, "randomX");
         let C = this.getIntAttribute(p, "randomY");
         let W = this.readDirectionalOffsets(p);
-        _.addFrame(m, v, w, I, C, W);
+        _.addFrame(intAttribute, intAttribute2, intAttribute3, I, C, W);
       }
       _.initialize();
     }
-    o.calculateLength();
-    this._layers.add(e, o);
-    this._frameCount = Math.max(this._frameCount, o.frameCount);
+    furnitureAnimationLayerData.calculateLength();
+    this._layers.add(e, furnitureAnimationLayerData);
+    this._frameCount = Math.max(this._frameCount, furnitureAnimationLayerData.frameCount);
     return true;
   }
   readDirectionalOffsets(e) {
@@ -106,13 +106,13 @@ var FurnitureAnimationData = class FurnitureAnimationData {
     for (let d of o.child("offset").toArray()) {
       if (!(d instanceof Object) || !("attribute" in d) || !XMLValidator.checkRequiredAttributes(d, a)) continue;
       let c = d;
-      let f = this.getIntAttribute(c, "direction");
-      let l = this.getIntAttribute(c, "x");
-      let b = this.getIntAttribute(c, "y");
+      let intAttribute = this.getIntAttribute(c, "direction");
+      let intAttribute2 = this.getIntAttribute(c, "x");
+      let intAttribute3 = this.getIntAttribute(c, "y");
       if (t == null) {
         t = new DirectionalOffsetData();
       }
-      t.setOffset(f, l, b);
+      t.setOffset(intAttribute, intAttribute2, intAttribute3);
     }
     return t;
   }

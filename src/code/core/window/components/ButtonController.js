@@ -9,20 +9,20 @@ var ButtonController = class ButtonController extends InteractiveController {
   }
   set caption(e) {
     super.caption = e;
-    let t = this.getChildByName(ButtonController.TEXT_FIELD_NAME);
-    if (t !== null) {
-      t.caption = this.caption;
+    let childByName = this.getChildByName(ButtonController.TEXT_FIELD_NAME);
+    if (childByName !== null) {
+      childByName.caption = this.caption;
     }
   }
   get textStyle() {
-    let e = this.textWindow;
-    return e !== null ? e.textStyle : null;
+    let textWindow = this.textWindow;
+    return textWindow !== null ? textWindow.textStyle : null;
   }
-  set textStyle(e) {
-    if (e == null) return;
-    let t = this.textWindow;
-    if (t !== null) {
-      t.textStyle = e;
+  set textStyle(textStyle) {
+    if (textStyle == null) return;
+    let textWindow = this.textWindow;
+    if (textWindow !== null) {
+      textWindow.textStyle = textStyle;
     }
   }
   get blend() {
@@ -30,58 +30,58 @@ var ButtonController = class ButtonController extends InteractiveController {
   }
   set blend(e) {
     super.blend = e;
-    let t = this.getChildByName(ButtonController.TEXT_FIELD_NAME);
-    let r = this.getStateFlag(WindowState.WINDOW_STATE_DISABLED);
-    if (t !== null) {
-      t.blend = r ? e / 2 : e;
+    let childByName = this.getChildByName(ButtonController.TEXT_FIELD_NAME);
+    let stateFlag = this.getStateFlag(WindowState.WINDOW_STATE_DISABLED);
+    if (childByName !== null) {
+      childByName.blend = stateFlag ? e / 2 : e;
     }
   }
   constructWindow(e, t, r, a, s, o, d, c, f = null, l = null, b = 0, _ = "") {
     super.constructWindow(e, t, r, a | WindowParam.WINDOW_PARAM_EXPAND_TO_ACCOMMODATE_CHILDREN, s, o, d, c, f, l, b, _);
   }
   get properties() {
-    let e = super.properties;
-    let t = this.textWindow;
-    if (t !== null && t.textStyle != null) {
-      e.push(this.createProperty(PropertyKeys.TEXT_STYLE, t.textStyle.name));
+    let properties = super.properties;
+    let textWindow = this.textWindow;
+    if (textWindow !== null && textWindow.textStyle != null) {
+      properties.push(this.createProperty(PropertyKeys.TEXT_STYLE, textWindow.textStyle.name));
     }
-    return e;
+    return properties;
   }
   set properties(e) {
     for (let t of e)
       if (t.key === PropertyKeys.TEXT_STYLE) {
-        let r = TextStyleManager.getStyle(t.value);
-        if (r != null) {
-          this.textStyle = r;
+        let style = TextStyleManager.getStyle(t.value);
+        if (style != null) {
+          this.textStyle = style;
         }
       }
     super.properties = e;
   }
-  update(e, t) {
-    switch (t.type) {
+  update(windowController, windowEvent) {
+    switch (windowEvent.type) {
       case WindowEvent.WINDOW_EVENT_CHILD_RESIZED:
         this.width = 0;
         break;
       case WindowEvent.WINDOW_EVENT_ENABLED:
         try {
-          let r = this.getChildByName(ButtonController.TEXT_FIELD_NAME);
-          if (r !== null) {
-            r.blend += ButtonController.CAPTION_BLEND_CHANGE;
+          let childByName = this.getChildByName(ButtonController.TEXT_FIELD_NAME);
+          if (childByName !== null) {
+            childByName.blend += ButtonController.CAPTION_BLEND_CHANGE;
           }
         } catch {}
         break;
       case WindowEvent.WINDOW_EVENT_DISABLED:
         try {
-          let r = this.getChildByName(ButtonController.TEXT_FIELD_NAME);
-          if (r !== null) {
-            r.blend -= ButtonController.CAPTION_BLEND_CHANGE;
+          let childByName = this.getChildByName(ButtonController.TEXT_FIELD_NAME);
+          if (childByName !== null) {
+            childByName.blend -= ButtonController.CAPTION_BLEND_CHANGE;
           }
         } catch {}
         break;
     }
-    if (t instanceof WindowTouchEvent) {
+    if (windowEvent instanceof WindowTouchEvent) {
       let r = WindowEvent.UNKNOWN;
-      switch (t.type) {
+      switch (windowEvent.type) {
         case WindowTouchEvent.WINDOW_EVENT_TOUCH_BEGIN:
           r = WindowMouseEvent.DOWN;
           break;
@@ -92,7 +92,7 @@ var ButtonController = class ButtonController extends InteractiveController {
           r = WindowMouseEvent.CLICK;
           break;
       }
-      let a = t;
+      let a = windowEvent;
       let s = WindowMouseEvent.allocate(
         r,
         a.window,
@@ -107,11 +107,11 @@ var ButtonController = class ButtonController extends InteractiveController {
         true,
         0,
       );
-      let o = super.update(e, s);
+      let o = super.update(windowController, s);
       s.recycle();
       return o;
     }
-    return super.update(e, t);
+    return super.update(windowController, windowEvent);
   }
   get textWindow() {
     return this.getChildByName(ButtonController.TEXT_FIELD_NAME);

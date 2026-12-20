@@ -4,8 +4,8 @@ var MeMenuDanceView = class {
   }
   _widget = null;
   _window = null;
-  init(e, t) {
-    this._widget = e;
+  init(widget, t) {
+    this._widget = widget;
     this.createWindow(t);
   }
   dispose() {
@@ -18,25 +18,25 @@ var MeMenuDanceView = class {
   }
   updateUnseenItemCount(e, t) {}
   createWindow(e) {
-    let r = this._widget?.assets?.getAssetByName("memenu_dance");
-    if (r != null) {
-      this._window = this._widget?.windowManager?.buildFromXML(r.content);
+    let assetByName = this._widget?.assets?.getAssetByName("memenu_dance");
+    if (assetByName != null) {
+      this._window = this._widget?.windowManager?.buildFromXML(assetByName.content);
     }
     if (this._window == null) throw new Error("Failed to construct dance view window from XML!");
     this._window.name = e;
     let a = [this._window.findChildByName("stop_dancing_button"), this._window.findChildByName("back_btn")];
     for (let f of a) f?.addEventListener(WindowMouseEvent.CLICK, this.onButtonClicked);
-    let s = this._window.findChildByName("buttonContainer");
-    let d = this._widget?.assets?.getAssetByName("memenu_dance_button");
-    if (s == null || d == null || this._widget?.windowManager == null) return;
-    for (let f = 1; f <= 4; f++) {
-      if (!(RoomWidgetDanceMessage.CLUB_STYLE.indexOf(f) >= 0 ? this._widget.allowHabboClubDances : true)) continue;
-      let b = this._widget.windowManager.buildFromXML(d.content);
+    let childByName = this._window.findChildByName("buttonContainer");
+    let assetByName2 = this._widget?.assets?.getAssetByName("memenu_dance_button");
+    if (childByName == null || assetByName2 == null || this._widget?.windowManager == null) return;
+    for (let i = 1; i <= 4; i++) {
+      if (!(RoomWidgetDanceMessage.CLUB_STYLE.indexOf(i) >= 0 ? this._widget.allowHabboClubDances : true)) continue;
+      let b = this._widget.windowManager.buildFromXML(assetByName2.content);
       if (b != null) {
-        b.name = `dance_${f}_button`;
-        b.caption = `\${widget.memenu.dance${f}}`;
+        b.name = `dance_${i}_button`;
+        b.caption = `\${widget.memenu.dance${i}}`;
         b.addEventListener(WindowMouseEvent.CLICK, this.onButtonClicked);
-        s.addListItemAt(b, Math.max(0, s.numListItems - 1));
+        childByName.addListItemAt(b, Math.max(0, childByName.numListItems - 1));
         if (this._widget.hasEffectOn) {
           b.disable();
         } else {
@@ -44,19 +44,19 @@ var MeMenuDanceView = class {
         }
       }
     }
-    let c = this._window.findChildByName("club_info");
-    if (c != null && this._widget.isHabboClubActive) {
-      c.visible = false;
+    let childByName2 = this._window.findChildByName("club_info");
+    if (childByName2 != null && this._widget.isHabboClubActive) {
+      childByName2.visible = false;
     }
   }
   onButtonClicked = __name((e) => {
-    let r = e.target?.name ?? "";
-    switch (r) {
+    let name = e.target?.name ?? "";
+    switch (name) {
       case "dance_1_button":
       case "dance_2_button":
       case "dance_3_button":
       case "dance_4_button": {
-        let a = r.split("_");
+        let a = name.split("_");
         let s = Number.parseInt(a[1] ?? "0", 10);
         this._widget?.messageListener?.processWidgetMessage(new RoomWidgetDanceMessage(s));
         if (this._widget != null) {

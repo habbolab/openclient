@@ -11,12 +11,12 @@ var ChatReviewSessionResultsMessageParser = class {
     this._finalStatus = null;
     return true;
   }
-  parse(e) {
-    this._winningVoteCode = e.readInteger();
-    this._ownVoteCode = e.readInteger();
+  parse(wrapper) {
+    this._winningVoteCode = wrapper.readInteger();
+    this._ownVoteCode = wrapper.readInteger();
     this._finalStatus = [];
-    let t = e.readInteger();
-    for (let r = 0; r < t; r++) this._finalStatus.push(e.readInteger());
+    let count = wrapper.readInteger();
+    for (let i = 0; i < count; i++) this._finalStatus.push(wrapper.readInteger());
     return true;
   }
   get winningVoteCode() {

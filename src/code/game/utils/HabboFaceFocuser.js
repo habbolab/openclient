@@ -17,34 +17,34 @@ var HabboFaceFocuser = class HabboFaceFocuser {
     }
     let f = e;
     f.setDirection(t, r);
-    let l = f.getImage(t, true, a);
-    let b = new BitmapData(s, o, true, 0);
-    if (l == null) return b;
+    let image = f.getImage(t, true, a);
+    let bitmapData = new BitmapData(s, o, true, 0);
+    if (image == null) return bitmapData;
     let _ = (o - c) / 2;
-    let u = new FlashRectangle(
+    let flashRectangle = new FlashRectangle(
       (HabboFaceFocuser.FACE_CROP_X[r] ?? 0) * a,
       (HabboFaceFocuser.FACE_CROP_Y[r] ?? 0) * a,
       d,
       c,
     );
-    b.copyPixels(l, u, new FlashPoint(0, _));
-    return b;
+    bitmapData.copyPixels(image, flashRectangle, new FlashPoint(0, _));
+    return bitmapData;
   }
-  static cutCircleFromBitmap(e, t) {
-    let r = e.width;
-    let a = e.height;
-    let s = new BitmapData(r, a, true, 0);
-    let o = r / 2;
-    let d = a / 2;
+  static cutCircleFromBitmap(bitmapData, t) {
+    let width = bitmapData.width;
+    let height = bitmapData.height;
+    let bitmapData2 = new BitmapData(width, height, true, 0);
+    let o = width / 2;
+    let d = height / 2;
     let c = t * t;
-    for (let f = 0; f < a; f++)
-      for (let l = 0; l < r; l++) {
-        let b = l - o;
-        let _ = f - d;
+    for (let i = 0; i < height; i++)
+      for (let j = 0; j < width; j++) {
+        let b = j - o;
+        let _ = i - d;
         if (b * b + _ * _ <= c) {
-          s.setPixel32(l, f, e.getPixel32(l, f));
+          bitmapData2.setPixel32(j, i, bitmapData.getPixel32(j, i));
         }
       }
-    return s;
+    return bitmapData2;
   }
 };

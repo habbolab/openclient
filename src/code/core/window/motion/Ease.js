@@ -3,9 +3,9 @@ var Ease = class extends Interval {
     __name(this, "Ease");
   }
   _easedInterval;
-  constructor(e) {
-    super(e.target, e.duration);
-    this._easedInterval = e;
+  constructor(easedInterval) {
+    super(easedInterval.target, easedInterval.duration);
+    this._easedInterval = easedInterval;
   }
   start() {
     super.start();

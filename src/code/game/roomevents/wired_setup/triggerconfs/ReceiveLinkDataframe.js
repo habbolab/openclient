@@ -15,12 +15,12 @@ var ReceiveLinkDataframe = class extends DefaultTriggerConf {
   get widthModifier() {
     return 1.4;
   }
-  buildInputs(e, t, r) {
-    this._dataframe = e.createLinkDataframeReceive();
-    r.addElements(this._dataframe);
+  buildInputs(presetManager, wiredStyle, wiredUIBuilder) {
+    this._dataframe = presetManager.createLinkDataframeReceive();
+    wiredUIBuilder.addElements(this._dataframe);
   }
-  onEditStart(e) {
-    this._dataframe.initialize(e);
+  onEditStart(triggerable) {
+    this._dataframe.initialize(triggerable);
   }
   onEditEnd() {
     super.onEditEnd();

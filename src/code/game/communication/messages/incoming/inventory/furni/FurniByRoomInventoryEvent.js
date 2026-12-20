@@ -2,13 +2,13 @@ var FurniByRoomInventoryEvent = class extends CoreMessageEvent {
   static {
     __name(this, "FurniByRoomInventoryEvent");
   }
-  constructor(e) {
-    super(e, FurniByRoomInventoryParser);
+  constructor(callback) {
+    super(callback, FurniByRoomInventoryParser);
   }
   getParser() {
-    let e = this.parser;
-    if (!(e instanceof FurniByRoomInventoryParser))
+    let parser = this.parser;
+    if (!(parser instanceof FurniByRoomInventoryParser))
       throw new Error("FurniByRoomInventoryEvent requires a FurniByRoomInventoryParser");
-    return e;
+    return parser;
   }
 };

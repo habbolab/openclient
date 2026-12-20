@@ -1,8 +1,8 @@
 var NameChangeDialog = class NameChangeDialog {
-  constructor(e, t, r) {
-    this._context = e;
-    this._container = t;
-    this._dialogWidth = r;
+  constructor(context, container, dialogWidth) {
+    this._context = context;
+    this._container = container;
+    this._dialogWidth = dialogWidth;
     this.init();
     this._inputField?.addEventListener(FlashFocusEvent.FOCUS_IN, this.onInputFocused);
     this._changeUserNameResultEvent =
@@ -83,8 +83,8 @@ var NameChangeDialog = class NameChangeDialog {
       this._disposed = true;
     }
   }
-  setNameChangeCompleted(e) {
-    this._nameChangeCompleted = e;
+  setNameChangeCompleted(nameChangeCompleted) {
+    this._nameChangeCompleted = nameChangeCompleted;
   }
   submitName() {
     this.claimName(this._inputField?.text ?? "");
@@ -124,7 +124,7 @@ var NameChangeDialog = class NameChangeDialog {
       this._context?.showHideButtons(this.nameIsCorrect);
     }
   }
-  onCheckNameRequested(e) {
+  onCheckNameRequested(event) {
     false;
   }
   checkNameResponse(e, t, r) {
@@ -162,14 +162,14 @@ var NameChangeDialog = class NameChangeDialog {
       }
     }
   }
-  onCheckNameFailed(e) {
+  onCheckNameFailed(event) {
     false;
     if (this._waitIndicator != null) {
       this._waitIndicator.visible = false;
     }
   }
-  set preSelectedGender(e) {
-    this._preSelectedGender = e;
+  set preSelectedGender(preSelectedGender) {
+    this._preSelectedGender = preSelectedGender;
   }
   init() {
     this._dialogFrame = LoaderUI.createFrame(
@@ -180,7 +180,7 @@ var NameChangeDialog = class NameChangeDialog {
     );
     let e = 23;
     let t = this._dialogWidth - e * 2;
-    let r = LoaderUI.createTextField(
+    let textField = LoaderUI.createTextField(
       this._context?.getLocalization(
         "rename.description",
         "In Habbo, we all sign in using a unique name, so go ahead and enter yours. There's no need to use your real one - stage names are perfectly ok.",
@@ -191,27 +191,27 @@ var NameChangeDialog = class NameChangeDialog {
       true,
     );
     this._dialogFrame.x = 5;
-    this._dialogFrame.addChild(r);
-    r.x = e;
-    r.width = t;
-    LoaderUI.addEtching(r);
-    let a = new FlashSprite();
+    this._dialogFrame.addChild(textField);
+    textField.x = e;
+    textField.width = t;
+    LoaderUI.addEtching(textField);
+    let flashSprite = new FlashSprite();
     this._inputFieldBackground = NineSplitSprite.INPUT_FIELD.render(t, 50);
-    a.addChild(this._inputFieldBackground);
-    this._dialogFrame.addChild(a);
-    a.x = e;
-    a.y = r.y + r.height + 25;
-    let s = LoaderUI.createTextField(
+    flashSprite.addChild(this._inputFieldBackground);
+    this._dialogFrame.addChild(flashSprite);
+    flashSprite.x = e;
+    flashSprite.y = textField.y + textField.height + 25;
+    let textField2 = LoaderUI.createTextField(
       this._context?.getLocalization("rename.accepted", "WE ACCEPT LETTERS AND NUMBERS. NOT VISA OR MASTERCARD.") ?? "",
       9,
       4342338,
       true,
     );
-    this._dialogFrame.addChild(s);
-    s.x = e + 5;
-    s.y = a.y + a.height + 8;
-    LoaderUI.addEtching(s);
-    let o = LoaderUI.createTextField(
+    this._dialogFrame.addChild(textField2);
+    textField2.x = e + 5;
+    textField2.y = flashSprite.y + flashSprite.height + 8;
+    LoaderUI.addEtching(textField2);
+    let textField3 = LoaderUI.createTextField(
       this._context?.getLocalization(
         "rename.warning",
         "Once you've selected a name for your character, you can't change it anymore, so please pay a bit of attention to your selection.",
@@ -221,31 +221,31 @@ var NameChangeDialog = class NameChangeDialog {
       false,
       true,
     );
-    o.width = t - 66;
-    let d = NineSplitSprite.BORDER_SUNK.render(t, o.height + 24);
+    textField3.width = t - 66;
+    let d = NineSplitSprite.BORDER_SUNK.render(t, textField3.height + 24);
     this._errorContainer = new FlashSprite();
     this._errorContainer.addChild(d);
-    this._errorContainer.addChild(o);
-    o.x = 50;
-    o.y = 12;
+    this._errorContainer.addChild(textField3);
+    textField3.x = 50;
+    textField3.y = 12;
     this._dialogFrame.addChild(this._errorContainer);
     this._errorContainer.x = e;
-    this._errorContainer.y = s.y + s.height + 12;
+    this._errorContainer.y = textField2.y + textField2.height + 12;
     this._inputDefaultString =
       this._context?.getLocalization("name", "Click here to type a name") ?? "Click here to type a name";
     this._inputField = LoaderUI.createTextField(this._inputDefaultString, 14, 8947848, true, false, true);
     this._inputField.autoSize = TextFieldAutoSize.NONE;
     this._dialogFrame.addChild(this._inputField);
-    this._inputField.x = a.x + 16;
-    this._inputField.y = a.y + Math.trunc((a.height - this._inputField.height) / 2);
-    this._inputField.width = a.width - 30;
+    this._inputField.x = flashSprite.x + 16;
+    this._inputField.y = flashSprite.y + Math.trunc((flashSprite.height - this._inputField.height) / 2);
+    this._inputField.width = flashSprite.width - 30;
     this._inputField.addEventListener(FlashEvent.CHANGE, this.onInputChange);
     this._waitIndicator = new WaitIndicator(this._style);
     this._dialogFrame.addChild(this._waitIndicator);
-    this._waitIndicator.y = a.y + Math.trunc(a.height / 2);
-    this._waitIndicator.x = a.x + a.width - 25;
+    this._waitIndicator.y = flashSprite.y + Math.trunc(flashSprite.height / 2);
+    this._waitIndicator.x = flashSprite.x + flashSprite.width - 25;
     this._waitIndicator.visible = false;
-    a.addEventListener(FlashMouseEvent.CLICK, this.onInputBackgroundClicked);
+    flashSprite.addEventListener(FlashMouseEvent.CLICK, this.onInputBackgroundClicked);
     let c = Math.max(this._errorContainer.y + this._errorContainer.height + 20, 220);
     LoaderUI.resizeFrame(this._dialogFrame, this._dialogWidth, c);
     this._dialogFrame.y = -Math.trunc(c / 2);
@@ -309,14 +309,14 @@ var NameChangeDialog = class NameChangeDialog {
         (this._context?.getLocalization("name", this._inputDefaultString) ?? this._inputDefaultString)
     );
   }
-  onChangeUserNameResult(e) {
-    let t = ClassUtils.getParserAs(e, ChangeUserNameResultMessageParser);
+  onChangeUserNameResult(changeUserNameResultMessageEvent) {
+    let t = ClassUtils.getParserAs(changeUserNameResultMessageEvent, ChangeUserNameResultMessageParser);
     if (t != null && t != null) {
       this.claimNameResponse(t.resultCode, t.name, t.nameSuggestions);
     }
   }
-  onCheckUserNameResult(e) {
-    let t = ClassUtils.getParserAs(e, CheckUserNameResultMessageParser);
+  onCheckUserNameResult(checkUserNameResultMessageEvent) {
+    let t = ClassUtils.getParserAs(checkUserNameResultMessageEvent, CheckUserNameResultMessageParser);
     if (t != null && t != null) {
       this.checkNameResponse(t.resultCode, t.name, t.nameSuggestions);
     }
@@ -341,45 +341,48 @@ var NameChangeDialog = class NameChangeDialog {
   }
   showErrorMessage(e) {
     if (this._inputFieldBackground == null || this._dialogFrame == null) return;
-    let t = this._inputFieldBackground.width;
-    let r = this._inputFieldBackground.height;
+    let width = this._inputFieldBackground.width;
+    let height = this._inputFieldBackground.height;
     this._inputFieldBackground.bitmapData = (
       this._style === LoaderUI.STYLE_HITCH
-        ? NineSplitSprite.INPUT_ERROR_HITCH.render(t, r)
-        : NineSplitSprite.INPUT_ERROR.render(t, r)
+        ? NineSplitSprite.INPUT_ERROR_HITCH.render(width, height)
+        : NineSplitSprite.INPUT_ERROR.render(width, height)
     ).bitmapData;
     this.removeIndicators();
     if (this._nameAlertIcon != null) {
       this._nameAlertIcon.visible = true;
     }
-    let a = LoaderUI.createTextField(
+    let textField = LoaderUI.createTextField(
       e,
       this._style === LoaderUI.STYLE_ILLUMINA ? 9 : 10,
       16777215,
       this._style === LoaderUI.STYLE_ILLUMINA,
     );
     if (this._style === LoaderUI.STYLE_ILLUMINA) {
-      let s = LoaderUI.createBalloon(a.width + 30, a.height + 17, -1, true, 11411485);
+      let balloon = LoaderUI.createBalloon(textField.width + 30, textField.height + 17, -1, true, 11411485);
       this._errorBalloon = new FlashSprite();
-      this._errorBalloon.addChild(s);
-      this._errorBalloon.addChild(a);
-      a.x = 15;
-      a.y = 14;
+      this._errorBalloon.addChild(balloon);
+      this._errorBalloon.addChild(textField);
+      textField.x = 15;
+      textField.y = 14;
       this._errorBalloon.x = Math.trunc((this._dialogFrame.width - this._errorBalloon.width) / 2);
       this._errorBalloon.y = this._inputFieldBackground.parent.y + this._inputFieldBackground.height;
       this._errorBalloon.filters = [new GlowFilter(0, 0.24, 6, 6)];
     } else {
-      let o =
+      let bitmapData =
         createOnboardingBitmap("input_error_alert_hitch_png").bitmapData ?? new BitmapData(12, 12, true, 4286327089);
-      let d = LoaderUI.createScale9GridShapeFromImage(o, new FlashRectangle(3, 3, 5, 5));
-      let c = Math.max(t, a.width + 20);
-      d.width = c;
-      d.height = r - 11;
+      let scale9GridShapeFromImage = LoaderUI.createScale9GridShapeFromImage(
+        bitmapData,
+        new FlashRectangle(3, 3, 5, 5),
+      );
+      let c = Math.max(width, textField.width + 20);
+      scale9GridShapeFromImage.width = c;
+      scale9GridShapeFromImage.height = height - 11;
       this._errorBalloon = new FlashSprite();
-      this._errorBalloon.addChild(d);
-      this._errorBalloon.addChild(a);
-      a.x = 16;
-      a.y = Math.trunc((d.height - a.height) / 2);
+      this._errorBalloon.addChild(scale9GridShapeFromImage);
+      this._errorBalloon.addChild(textField);
+      textField.x = 16;
+      textField.y = Math.trunc((scale9GridShapeFromImage.height - textField.height) / 2);
       this._errorBalloon.x = this._inputFieldBackground.parent.x;
       this._errorBalloon.y = this._inputFieldBackground.parent.y + this._inputFieldBackground.height + 4;
     }
@@ -387,13 +390,13 @@ var NameChangeDialog = class NameChangeDialog {
   }
   removeIndicators() {
     if (this._errorBalloon != null && this._dialogFrame?.contains(this._errorBalloon)) {
-      let e = this._inputFieldBackground?.width ?? 0;
-      let t = this._inputFieldBackground?.height ?? 0;
+      let width = this._inputFieldBackground?.width ?? 0;
+      let height = this._inputFieldBackground?.height ?? 0;
       if (this._inputFieldBackground != null) {
         this._inputFieldBackground.bitmapData = (
           this._style === LoaderUI.STYLE_HITCH
-            ? NineSplitSprite.INPUT_CORRECTED_HITCH.render(e, t)
-            : NineSplitSprite.INPUT_CORRECTED.render(e, t)
+            ? NineSplitSprite.INPUT_CORRECTED_HITCH.render(width, height)
+            : NineSplitSprite.INPUT_CORRECTED.render(width, height)
         ).bitmapData;
       }
       this._dialogFrame.removeChild(this._errorBalloon);

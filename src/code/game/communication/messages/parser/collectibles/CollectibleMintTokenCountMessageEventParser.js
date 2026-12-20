@@ -10,8 +10,8 @@ var CollectibleMintTokenCountMessageEventParser = class {
     this._totalTokens = 0;
     return true;
   }
-  parse(e) {
-    this._totalTokens = e.readInteger();
+  parse(wrapper) {
+    this._totalTokens = wrapper.readInteger();
     return true;
   }
 };

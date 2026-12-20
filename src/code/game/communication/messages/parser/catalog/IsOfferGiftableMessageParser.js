@@ -7,9 +7,9 @@ var IsOfferGiftableMessageParser = class {
   flush() {
     return true;
   }
-  parse(e) {
-    this.offerId = e.readInteger();
-    this.isGiftable = e.readBoolean();
+  parse(wrapper) {
+    this.offerId = wrapper.readInteger();
+    this.isGiftable = wrapper.readBoolean();
     return true;
   }
 };

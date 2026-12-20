@@ -9,10 +9,10 @@ var CatalogIndexMessageParser = class {
     this.root = null;
     return true;
   }
-  parse(e) {
-    this.root = new NodeData(e);
-    this.newAdditionsAvailable = e.readBoolean();
-    this.catalogType = e.readString();
+  parse(wrapper) {
+    this.root = new NodeData(wrapper);
+    this.newAdditionsAvailable = wrapper.readBoolean();
+    this.catalogType = wrapper.readString();
     return true;
   }
 };

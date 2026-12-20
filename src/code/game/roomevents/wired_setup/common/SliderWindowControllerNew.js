@@ -1,10 +1,10 @@
 var SliderWindowControllerNew = class extends EventDispatcherWrapper {
-  constructor(t, r = 0, a = 1, s = 0) {
+  constructor(sliderContainer, minValue = 0, maxValue = 1, stepValue = 0) {
     super();
-    this._sliderContainer = t;
-    this._minValue = r;
-    this._maxValue = a;
-    this._stepValue = s;
+    this._sliderContainer = sliderContainer;
+    this._minValue = minValue;
+    this._maxValue = maxValue;
+    this._stepValue = stepValue;
     this.sliderButton.procedure = this.sliderProcedure;
   }
   static {
@@ -17,10 +17,10 @@ var SliderWindowControllerNew = class extends EventDispatcherWrapper {
     this._sliderContainer?.dispose();
     this._sliderContainer = null;
   }
-  setValue(t, r = true, a = true) {
-    t = Math.max(this._minValue, t);
-    t = Math.min(this._maxValue, t);
-    this._currentValue = t;
+  setValue(currentValue, r = true, a = true) {
+    currentValue = Math.max(this._minValue, currentValue);
+    currentValue = Math.min(this._maxValue, currentValue);
+    this._currentValue = currentValue;
     if (r) {
       this.updateSliderPosition();
     }
@@ -31,11 +31,11 @@ var SliderWindowControllerNew = class extends EventDispatcherWrapper {
   getValue() {
     return this._currentValue;
   }
-  set min(t) {
-    this._minValue = t;
+  set min(minValue) {
+    this._minValue = minValue;
   }
-  set max(t) {
-    this._maxValue = t;
+  set max(maxValue) {
+    this._maxValue = maxValue;
   }
   moveSliderToRight() {
     this._sliderDragging = false;
@@ -51,11 +51,11 @@ var SliderWindowControllerNew = class extends EventDispatcherWrapper {
   }
   updateSliderPosition() {
     if (this._sliderContainer == null) return;
-    let t = this._sliderContainer.findChildByName("slider_button");
-    if (t != null) {
-      t.x = this.getSliderPosition(this._currentValue);
+    let childByName = this._sliderContainer.findChildByName("slider_button");
+    if (childByName != null) {
+      childByName.x = this.getSliderPosition(this._currentValue);
     }
-    t?.parent?.invalidate();
+    childByName?.parent?.invalidate();
   }
   getSliderPosition(t) {
     return Math.trunc(this.referenceWidth * ((t - this._minValue) / (this._maxValue - this._minValue)));
@@ -71,8 +71,8 @@ var SliderWindowControllerNew = class extends EventDispatcherWrapper {
       this._sliderDragging = false;
     }
     if (!(!this._sliderDragging || t.type !== WindowEvent.WINDOW_EVENT_RELOCATED) && this._stepValue !== 0) {
-      let a = this.getValueAtPosition(r.x);
-      let s = Math.round(a / this._stepValue) * this._stepValue;
+      let valueAtPosition = this.getValueAtPosition(r.x);
+      let s = Math.round(valueAtPosition / this._stepValue) * this._stepValue;
       this.setValue(s, false);
     }
   }, "sliderProcedure");

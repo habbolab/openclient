@@ -9,10 +9,10 @@ var initGlStencilSystem = __esm(() => {
     static {
       __name(this, "GlStencilSystem");
     }
-    constructor(e) {
+    constructor(renderer) {
       this._stencilCache = { enabled: false, stencilReference: 0, stencilMode: STENCIL_MODES.NONE };
-      this._renderer = e;
-      e.renderTarget.onRenderTargetChange.add(this);
+      this._renderer = renderer;
+      renderer.renderTarget.onRenderTargetChange.add(this);
     }
     contextChange(e) {
       this._gl = e;
@@ -39,12 +39,12 @@ var initGlStencilSystem = __esm(() => {
       this._activeGpuRenderTarget = null;
       this.resetState();
     }
-    onRenderTargetChange(e) {
-      if (this._activeRenderTarget === e) return;
-      this._activeRenderTarget = e;
-      let t = this._renderer.renderTarget.getGpuRenderTarget(e);
-      this._activeGpuRenderTarget = t;
-      this.setStencilMode(t.stencilMode, t.stencilReference);
+    onRenderTargetChange(activeRenderTarget) {
+      if (this._activeRenderTarget === activeRenderTarget) return;
+      this._activeRenderTarget = activeRenderTarget;
+      let gpuRenderTarget = this._renderer.renderTarget.getGpuRenderTarget(activeRenderTarget);
+      this._activeGpuRenderTarget = gpuRenderTarget;
+      this.setStencilMode(gpuRenderTarget.stencilMode, gpuRenderTarget.stencilReference);
     }
     resetState() {
       this._stencilCache.enabled = false;
@@ -52,14 +52,14 @@ var initGlStencilSystem = __esm(() => {
       this._stencilCache.stencilReference = 0;
     }
     setStencilMode(e, t) {
-      let r =
+      let activeGpuRenderTarget =
         this._activeGpuRenderTarget ??
         (this._activeGpuRenderTarget = this._renderer.renderTarget.getGpuRenderTarget(this._activeRenderTarget));
       let a = this._gl;
       let s = GpuStencilModesToPixi[e];
-      let o = this._stencilCache;
-      r.stencilMode = e;
-      r.stencilReference = t;
+      let stencilCache = this._stencilCache;
+      activeGpuRenderTarget.stencilMode = e;
+      activeGpuRenderTarget.stencilReference = t;
       if (e === STENCIL_MODES.DISABLED) {
         if (this._stencilCache.enabled) {
           this._stencilCache.enabled = false;
@@ -71,9 +71,9 @@ var initGlStencilSystem = __esm(() => {
         this._stencilCache.enabled = true;
         a.enable(a.STENCIL_TEST);
       }
-      if (e !== o.stencilMode || o.stencilReference !== t) {
-        o.stencilMode = e;
-        o.stencilReference = t;
+      if (e !== stencilCache.stencilMode || stencilCache.stencilReference !== t) {
+        stencilCache.stencilMode = e;
+        stencilCache.stencilReference = t;
         a.stencilFunc(this._comparisonFuncMapping[s.stencilBack.compare], t, 255);
         a.stencilOp(a.KEEP, a.KEEP, this._stencilOpsMapping[s.stencilBack.passOp]);
       }

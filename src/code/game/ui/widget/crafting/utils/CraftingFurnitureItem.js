@@ -1,9 +1,9 @@
 var CraftingFurnitureItem = class extends EventDispatcher {
-  constructor(t, r, a) {
+  constructor(recipeCode, productCode, furnitureData) {
     super();
-    this._recipeCode = t;
-    this._productCode = r;
-    this._furnitureData = a;
+    this._recipeCode = recipeCode;
+    this._productCode = productCode;
+    this._furnitureData = furnitureData;
   }
   static {
     __name(this, "CraftingFurnitureItem");
@@ -36,9 +36,9 @@ var CraftingFurnitureItem = class extends EventDispatcher {
   }
   returnItemToInventory(t) {
     this._inventoryIds.push(t);
-    let r = this._mixerIds.indexOf(t);
-    if (r >= 0) {
-      this._mixerIds.splice(r, 1);
+    let index = this._mixerIds.indexOf(t);
+    if (index >= 0) {
+      this._mixerIds.splice(index, 1);
     }
   }
 };

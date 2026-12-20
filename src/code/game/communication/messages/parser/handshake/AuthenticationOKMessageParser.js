@@ -11,11 +11,11 @@ var AuthenticationOKMessageParser = class {
     this._identityId = -1;
     return true;
   }
-  parse(e) {
-    this._accountId = e.readInteger();
-    let t = e.readInteger();
-    for (let r = 0; r < t; r++) this._suggestedLoginActions.push(e.readShort());
-    this._identityId = e.readInteger();
+  parse(wrapper) {
+    this._accountId = wrapper.readInteger();
+    let count = wrapper.readInteger();
+    for (let i = 0; i < count; i++) this._suggestedLoginActions.push(wrapper.readShort());
+    this._identityId = wrapper.readInteger();
     return true;
   }
   get accountId() {

@@ -1,7 +1,7 @@
 var RoomObjectAvatarPlayerValueUpdateMessage = class extends RoomObjectUpdateStateMessage {
-  constructor(t) {
+  constructor(value) {
     super();
-    this._value = t;
+    this._value = value;
   }
   static {
     __name(this, "RoomObjectAvatarPlayerValueUpdateMessage");

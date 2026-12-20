@@ -15,9 +15,9 @@ var HasClaimedProductResponseParser = class {
     this._hasClaimed = false;
     return true;
   }
-  parse(e) {
-    this._claimId = e.readString();
-    this._hasClaimed = e.readBoolean();
+  parse(wrapper) {
+    this._claimId = wrapper.readString();
+    this._hasClaimed = wrapper.readBoolean();
     return true;
   }
 };

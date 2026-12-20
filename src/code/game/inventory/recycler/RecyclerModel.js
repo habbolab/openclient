@@ -1,10 +1,10 @@
 var RecyclerModel = class RecyclerModel {
-  constructor(e, t, r, a, s, o) {
-    this._inventory = e;
-    this._communication = r;
-    this._assetSource = a;
-    this._roomEngine = s;
-    this._localization = o;
+  constructor(inventory, windowManagerComponent, communication, assetSource, roomEngine, localization) {
+    this._inventory = inventory;
+    this._communication = communication;
+    this._assetSource = assetSource;
+    this._roomEngine = roomEngine;
+    this._localization = localization;
   }
   static {
     __name(this, "RecyclerModel");
@@ -24,8 +24,8 @@ var RecyclerModel = class RecyclerModel {
   get state() {
     return this._state;
   }
-  set state(e) {
-    this._state = e;
+  set state(state) {
+    this._state = state;
   }
   get disposed() {
     return this._disposed;
@@ -71,14 +71,18 @@ var RecyclerModel = class RecyclerModel {
   }
   lockSelectedFurni() {
     if (this._itemList == null || this._inventory?.furniModel == null) return 0;
-    let e = this._inventory.furniModel.requestSelectedFurniToRecycler();
-    return e == null ? 0 : (this._itemList.hasKey(e.id) || this._itemList.add(e.id, e), e.id);
+    let selectedFurniToRecycler = this._inventory.furniModel.requestSelectedFurniToRecycler();
+    return selectedFurniToRecycler == null
+      ? 0
+      : (this._itemList.hasKey(selectedFurniToRecycler.id) ||
+          this._itemList.add(selectedFurniToRecycler.id, selectedFurniToRecycler),
+        selectedFurniToRecycler.id);
   }
   releaseFurni(e) {
     if (this._itemList == null) return true;
-    let t = this._itemList.getValue(e);
-    let r = this._inventory?.furniModel;
-    return t == null || r == null ? false : (r.removeLockFrom(e), this._itemList.remove(e), true);
+    let value = this._itemList.getValue(e);
+    let furniModel = this._inventory?.furniModel;
+    return value == null || furniModel == null ? false : (furniModel.removeLockFrom(e), this._itemList.remove(e), true);
   }
   getOwnItemsInRecycler() {
     return this._itemList?.getKeys() ?? [];
@@ -113,13 +117,15 @@ var RecyclerModel = class RecyclerModel {
   selectItemById(e) {}
   getSlotContent(e) {
     if (this._itemList == null || e < 0 || e >= this.numberOfSlots) return null;
-    let t = this._itemList.getWithIndex(e);
-    return t == null ? null : new FurniSlotItem(t.id, t.category, t.type, t.stuffData.getLegacyString());
+    let withIndex = this._itemList.getWithIndex(e);
+    return withIndex == null
+      ? null
+      : new FurniSlotItem(withIndex.id, withIndex.category, withIndex.type, withIndex.stuffData.getLegacyString());
   }
   releaseSlot(e) {
-    let t = this._itemList?.getWithIndex(e);
-    if (t != null) {
-      this.releaseFurni(t.id);
+    let withIndex = this._itemList?.getWithIndex(e);
+    if (withIndex != null) {
+      this.releaseFurni(withIndex.id);
     }
   }
   placeObjectAtSlot(e, t, r, a, s, o = false) {

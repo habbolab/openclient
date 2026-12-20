@@ -2,9 +2,9 @@ var GetBotCommandConfigurationDataComposer = class {
   static {
     __name(this, "GetBotCommandConfigurationDataComposer");
   }
-  constructor(e, t) {
-    this._botId = e;
-    this._skillType = t;
+  constructor(botId, skillType) {
+    this._botId = botId;
+    this._skillType = skillType;
   }
   getMessageArray() {
     return [this._botId, this._skillType];

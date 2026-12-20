@@ -13,16 +13,16 @@ var initExtractSystem = __esm(() => {
     static {
       __name(this, "_ExtractSystem");
     }
-    constructor(e) {
-      this._renderer = e;
+    constructor(renderer) {
+      this._renderer = renderer;
     }
     _normalizeOptions(e, t = {}) {
       return e instanceof Container || e instanceof Texture ? { target: e, ...t } : { ...t, ...e };
     }
     async image(e) {
-      let t = DOMAdapter.get().createImage();
-      t.src = await this.base64(e);
-      return t;
+      let image = DOMAdapter.get().createImage();
+      image.src = await this.base64(e);
+      return image;
     }
     async base64(e) {
       e = this._normalizeOptions(e, ExtractSystem.defaultImageOptions);
@@ -36,10 +36,10 @@ var initExtractSystem = __esm(() => {
                 o(new Error("ICanvas.toBlob failed!"));
                 return;
               }
-              let c = new FileReader();
-              c.onload = () => s(c.result);
-              c.onerror = o;
-              c.readAsDataURL(d);
+              let fileReader = new FileReader();
+              fileReader.onload = () => s(fileReader.result);
+              fileReader.onerror = o;
+              fileReader.readAsDataURL(d);
             },
             imageTypes[t],
             r,
@@ -49,10 +49,10 @@ var initExtractSystem = __esm(() => {
       if (a.convertToBlob !== void 0) {
         let s = await a.convertToBlob({ type: imageTypes[t], quality: r });
         return new Promise((o, d) => {
-          let c = new FileReader();
-          c.onload = () => o(c.result);
-          c.onerror = d;
-          c.readAsDataURL(s);
+          let fileReader = new FileReader();
+          fileReader.onload = () => o(fileReader.result);
+          fileReader.onerror = d;
+          fileReader.readAsDataURL(s);
         });
       }
       throw new Error(
@@ -61,24 +61,24 @@ var initExtractSystem = __esm(() => {
     }
     canvas(e) {
       e = this._normalizeOptions(e);
-      let t = e.target;
-      let r = this._renderer;
-      if (t instanceof Texture) return r.texture.generateCanvas(t);
-      let a = r.textureGenerator.generateTexture(e);
-      let s = r.texture.generateCanvas(a);
+      let target = e.target;
+      let renderer = this._renderer;
+      if (target instanceof Texture) return renderer.texture.generateCanvas(target);
+      let a = renderer.textureGenerator.generateTexture(e);
+      let s = renderer.texture.generateCanvas(a);
       a.destroy(true);
       return s;
     }
     pixels(e) {
       e = this._normalizeOptions(e);
-      let t = e.target;
-      let r = this._renderer;
-      let a = t instanceof Texture ? t : r.textureGenerator.generateTexture(e);
-      let s = r.texture.getPixels(a);
-      if (t instanceof Container) {
+      let target = e.target;
+      let renderer = this._renderer;
+      let a = target instanceof Texture ? target : renderer.textureGenerator.generateTexture(e);
+      let pixels = renderer.texture.getPixels(a);
+      if (target instanceof Container) {
         a.destroy(true);
       }
-      return s;
+      return pixels;
     }
     texture(e) {
       e = this._normalizeOptions(e);
@@ -87,20 +87,20 @@ var initExtractSystem = __esm(() => {
     download(e) {
       e = this._normalizeOptions(e);
       let t = this.canvas(e);
-      let r = document.createElement("a");
-      r.download = e.filename ?? "image.png";
-      r.href = t.toDataURL("image/png");
-      document.body.appendChild(r);
-      r.click();
-      document.body.removeChild(r);
+      let element = document.createElement("a");
+      element.download = e.filename ?? "image.png";
+      element.href = t.toDataURL("image/png");
+      document.body.appendChild(element);
+      element.click();
+      document.body.removeChild(element);
     }
     log(e) {
-      let t = e.width ?? 200;
+      let width = e.width ?? 200;
       e = this._normalizeOptions(e);
       let a = this.canvas(e).toDataURL();
       let s = [
         "font-size: 1px;",
-        `padding: ${t}px 300px;`,
+        `padding: ${width}px 300px;`,
         `background: url(${a}) no-repeat;`,
         "background-size: contain;",
       ].join(" ");

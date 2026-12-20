@@ -1,6 +1,6 @@
 var CraftingGridControllerBase = class {
-  constructor(e) {
-    this._widget = e;
+  constructor(widget) {
+    this._widget = widget;
   }
   static {
     __name(this, "CraftingGridControllerBase");

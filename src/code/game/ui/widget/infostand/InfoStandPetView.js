@@ -31,8 +31,8 @@ var InfoStandPetView = class InfoStandPetView {
   _petCommandTool = null;
   _petData = new HabboMap();
   _currentPetId = 0;
-  constructor(e, t) {
-    this._widget = e;
+  constructor(widget, t) {
+    this._widget = widget;
     this.createWindow(t);
   }
   dispose() {
@@ -49,131 +49,144 @@ var InfoStandPetView = class InfoStandPetView {
   get window() {
     return this._window;
   }
-  updateImage(e, t) {
+  updateImage(e, image) {
     if (this._currentPetId === e) {
-      this.image = t;
+      this.image = image;
       this.updateWindow();
-      this.updatePetCommandToolImage(t);
+      this.updatePetCommandToolImage(image);
     }
   }
-  update(e) {
-    this.name = e.name;
-    this.image = e.image;
-    this.ownerName = e.ownerName;
+  update(infoStandPetData) {
+    this.name = infoStandPetData.name;
+    this.image = infoStandPetData.image;
+    this.ownerName = infoStandPetData.ownerName;
     this.breedText =
-      this._widget?.localizations?.getLocalization(this.getBreedLocalizationKey(e.type, e.breedId)) ?? "";
-    this.updatePetRespect(e.petRespect, e.type !== PetTypeEnum.MONSTERPLANT);
-    this.ageText = e.age;
-    this.setLevelText(e.level, e.levelMax, e.type !== PetTypeEnum.MONSTERPLANT);
-    this.setSpecialSkillLevel(e.level, e.skillTresholds, e.type);
-    this.setRarityLevel(e.rarityLevel, e.type);
-    if (e.type === PetTypeEnum.MONSTERPLANT) {
+      this._widget?.localizations?.getLocalization(
+        this.getBreedLocalizationKey(infoStandPetData.type, infoStandPetData.breedId),
+      ) ?? "";
+    this.updatePetRespect(infoStandPetData.petRespect, infoStandPetData.type !== PetTypeEnum.MONSTERPLANT);
+    this.ageText = infoStandPetData.age;
+    this.setLevelText(
+      infoStandPetData.level,
+      infoStandPetData.levelMax,
+      infoStandPetData.type !== PetTypeEnum.MONSTERPLANT,
+    );
+    this.setSpecialSkillLevel(infoStandPetData.level, infoStandPetData.skillTresholds, infoStandPetData.type);
+    this.setRarityLevel(infoStandPetData.rarityLevel, infoStandPetData.type);
+    if (infoStandPetData.type === PetTypeEnum.MONSTERPLANT) {
       this.showStatusContainer("default", false);
       this.showStatusContainer("monsterplant", true);
-      let d = InfoStandTimeFormatter.formatSeconds(e.remainingWellBeingSeconds);
+      let d = InfoStandTimeFormatter.formatSeconds(infoStandPetData.remainingWellBeingSeconds);
       this.updateStateElement(
         InfoStandPetView.STATE_WELLBEING,
-        e.remainingWellBeingSeconds,
-        e.maxWellBeingSeconds,
+        infoStandPetData.remainingWellBeingSeconds,
+        infoStandPetData.maxWellBeingSeconds,
         InfoStandPetView.STATUS_BAR_WELLBEING_CONTENT_COLOR,
         InfoStandPetView.STATUS_BAR_WELLBEING_HIGHLIGHT_COLOR,
         d,
       );
-      this.updateStateWidget(InfoStandPetView.STATE_GROWTH, e.remainingGrowingSeconds);
+      this.updateStateWidget(InfoStandPetView.STATE_GROWTH, infoStandPetData.remainingGrowingSeconds);
       this.showButton("petrespect", false);
-      if (e.energy > 0) {
-        let c = e.energy;
-        let f = e.energyMax;
-        this.showButton("pettreat", c / f < 0.98);
+      if (infoStandPetData.energy > 0) {
+        let energy = infoStandPetData.energy;
+        let energyMax = infoStandPetData.energyMax;
+        this.showButton("pettreat", energy / energyMax < 0.98);
       } else this.showButton("pettreat", false);
       this.showButton("train", false);
       this.showButton("buy_food", false);
       this.showButton("kick", false);
-      this.showButton("pick", e.canRemovePet);
-      this.showRarityItem(e.rarityLevel >= 0, e);
+      this.showButton("pick", infoStandPetData.canRemovePet);
+      this.showRarityItem(infoStandPetData.rarityLevel >= 0, infoStandPetData);
     } else {
       this.showStatusContainer("default", true);
       this.showStatusContainer("monsterplant", false);
       this.showButton("petrespect", true);
       this.showButton("pettreat", false);
-      this.showButton("train", e.isOwnPet);
-      this.showButton("pick", e.isOwnPet);
+      this.showButton("train", infoStandPetData.isOwnPet);
+      this.showButton("pick", infoStandPetData.isOwnPet);
       this.showButton("buy_food", true);
-      this.showButton("kick", e.canRemovePet);
+      this.showButton("kick", infoStandPetData.canRemovePet);
       this.updateStateElement(
         InfoStandPetView.STATE_HAPPINESS,
-        e.nutrition,
-        e.nutritionMax,
+        infoStandPetData.nutrition,
+        infoStandPetData.nutritionMax,
         InfoStandPetView.STATUS_BAR_HAPPINESS_CONTENT_COLOR,
         InfoStandPetView.STATUS_BAR_HAPPINESS_HIGHLIGHT_COLOR,
       );
       this.updateStateElement(
         InfoStandPetView.STATE_EXPERIENCE,
-        e.experience,
-        e.experienceMax,
+        infoStandPetData.experience,
+        infoStandPetData.experienceMax,
         InfoStandPetView.STATUS_BAR_EXPERIENCE_CONTENT_COLOR,
         InfoStandPetView.STATUS_BAR_EXPERIENCE_HIGHLIGHT_COLOR,
       );
       this.updateStateElement(
         InfoStandPetView.STATE_ENERGY,
-        e.energy,
-        e.energyMax,
+        infoStandPetData.energy,
+        infoStandPetData.energyMax,
         InfoStandPetView.STATUS_BAR_ENERGY_CONTENT_COLOR,
         InfoStandPetView.STATUS_BAR_ENERGY_HIGHLIGHT_COLOR,
       );
       this.updateRespectButton();
     }
-    let t = this._widget?.handlerContainer?.roomSession ?? null;
-    let r = t?.playTestMode ?? false;
-    let a = t?.roomControllerLevel ?? 0;
-    let s = this._widget?.handlerContainer?.sessionDataManager?.isAnyRoomController ?? false;
-    let o = !r && (a >= RoomControllerLevelEnum.ROOM_CONTROLLER || e.isOwnPet || s);
-    this.showButton("rename", e.isOwnPet && (e.type !== PetTypeEnum.MONSTERPLANT || !e.canRevive));
-    this.showButton("move", o && e.type === PetTypeEnum.MONSTERPLANT);
-    this.showButton("rotate", o && e.type === PetTypeEnum.MONSTERPLANT);
+    let roomSession = this._widget?.handlerContainer?.roomSession ?? null;
+    let playTestMode = roomSession?.playTestMode ?? false;
+    let roomControllerLevel = roomSession?.roomControllerLevel ?? 0;
+    let isAnyRoomController = this._widget?.handlerContainer?.sessionDataManager?.isAnyRoomController ?? false;
+    let o =
+      !playTestMode &&
+      (roomControllerLevel >= RoomControllerLevelEnum.ROOM_CONTROLLER ||
+        infoStandPetData.isOwnPet ||
+        isAnyRoomController);
+    this.showButton(
+      "rename",
+      infoStandPetData.isOwnPet && (infoStandPetData.type !== PetTypeEnum.MONSTERPLANT || !infoStandPetData.canRevive),
+    );
+    this.showButton("move", o && infoStandPetData.type === PetTypeEnum.MONSTERPLANT);
+    this.showButton("rotate", o && infoStandPetData.type === PetTypeEnum.MONSTERPLANT);
     this.updateWindow();
-    this._currentPetId = e.id;
-    this._petData.remove(e.id);
-    this._petData.add(e.id, e);
-    if (this._petCommandTool?.isVisible() && e.isOwnPet) {
-      let d = this.getLowerSkillTreshold(e.level, e.skillTresholds);
-      let c = e.experience / e.experienceMax;
+    this._currentPetId = infoStandPetData.id;
+    this._petData.remove(infoStandPetData.id);
+    this._petData.add(infoStandPetData.id, infoStandPetData);
+    if (this._petCommandTool?.isVisible() && infoStandPetData.isOwnPet) {
+      let lowerSkillTreshold = this.getLowerSkillTreshold(infoStandPetData.level, infoStandPetData.skillTresholds);
+      let c = infoStandPetData.experience / infoStandPetData.experienceMax;
       this._petCommandTool.showCommandToolForPet(
-        e.id,
-        e.name,
-        e.image,
-        e.type,
-        e.level - d,
+        infoStandPetData.id,
+        infoStandPetData.name,
+        infoStandPetData.image,
+        infoStandPetData.type,
+        infoStandPetData.level - lowerSkillTreshold,
         c,
-        this.getUpperSkillTreshold(e.level, e.skillTresholds) - d,
-        e.skillTresholds,
+        this.getUpperSkillTreshold(infoStandPetData.level, infoStandPetData.skillTresholds) - lowerSkillTreshold,
+        infoStandPetData.skillTresholds,
       );
     }
   }
   getCurrentPetId() {
     return this._currentPetId;
   }
-  updateEnabledTrainingCommands(e, t) {
-    this._petCommandTool?.setEnabledCommands(e, t);
+  updateEnabledTrainingCommands(e, commandConfiguration) {
+    this._petCommandTool?.setEnabledCommands(e, commandConfiguration);
   }
   openTrainView() {
     if (this._petCommandTool == null) {
       this._petCommandTool = new PetCommandTool(this._widget);
     }
-    let e = this._petData.getValue(this._currentPetId) ?? null;
-    if (e == null) return;
+    let value = this._petData.getValue(this._currentPetId) ?? null;
+    if (value == null) return;
     this._petCommandTool.showWindow(true);
-    let t = this.getLowerSkillTreshold(e.level, e.skillTresholds);
-    let r = e.experience / e.experienceMax;
+    let lowerSkillTreshold = this.getLowerSkillTreshold(value.level, value.skillTresholds);
+    let r = value.experience / value.experienceMax;
     this._petCommandTool.showCommandToolForPet(
-      e.id,
-      e.name,
-      e.image,
-      e.type,
-      e.level - t,
+      value.id,
+      value.name,
+      value.image,
+      value.type,
+      value.level - lowerSkillTreshold,
       r,
-      this.getUpperSkillTreshold(e.level, e.skillTresholds) - t,
-      e.skillTresholds,
+      this.getUpperSkillTreshold(value.level, value.skillTresholds) - lowerSkillTreshold,
+      value.skillTresholds,
     );
   }
   closeTrainView() {
@@ -206,15 +219,15 @@ var InfoStandPetView = class InfoStandPetView {
       this._widget?.refreshContainer();
     }
   }
-  updatePetCommandToolImage(e) {
-    this._petCommandTool?.updatePetImage(e);
+  updatePetCommandToolImage(bitmapData) {
+    this._petCommandTool?.updatePetImage(bitmapData);
   }
   setRarityLevel(e, t) {
     let r = [PetTypeEnum.MONSTERPLANT, PetTypeEnum.GNOME];
     let a = t !== PetTypeEnum.MONSTERPLANT ? "default" : "monsterplant";
-    let o = this.getStatusContainer(a)?.getListItemByName("status_rarity_level");
-    if (o != null) {
-      o.visible = r.indexOf(t) > -1;
+    let listItemByName = this.getStatusContainer(a)?.getListItemByName("status_rarity_level");
+    if (listItemByName != null) {
+      listItemByName.visible = r.indexOf(t) > -1;
       this._widget?.localizations?.registerParameter(
         "infostand.pet.text.raritylevel",
         "level",
@@ -227,8 +240,8 @@ var InfoStandPetView = class InfoStandPetView {
     return `pet.breed.${e}.${t}`;
   }
   createWindow(e) {
-    let t = this._widget?.assets?.getAssetByName("pet_view");
-    this._window = this._widget?.windowManager?.buildFromXML(t?.content);
+    let assetByName = this._widget?.assets?.getAssetByName("pet_view");
+    this._window = this._widget?.windowManager?.buildFromXML(assetByName?.content);
     if (this._window == null) throw new Error("Failed to construct window from XML!");
     this._border = this._window.getListItemByName("info_border");
     this._infostandElementList = this._border?.findChildByName("infostand_element_list");
@@ -240,9 +253,9 @@ var InfoStandPetView = class InfoStandPetView {
     let a = [];
     this._buttonsContainer.groupChildrenWithTag("CMD_BUTTON", a, -1);
     for (let o of a) o.addEventListener(WindowMouseEvent.CLICK, this.onButtonClicked);
-    let s = this._buttonsContainer.findChildByName("btn_rename");
-    if (s != null) {
-      s.caption =
+    let childByName = this._buttonsContainer.findChildByName("btn_rename");
+    if (childByName != null) {
+      childByName.caption =
         this._widget?.localizations?.getLocalization("infostand.pet.rename.title", "Rename pet") ?? "Rename pet";
     }
     this.setElementBitmapAsset("petrespect_icon", "icon_petrespect");
@@ -259,55 +272,58 @@ var InfoStandPetView = class InfoStandPetView {
     }
   }
   setElementBitmapAsset(e, t) {
-    let r = this._border?.findChildByName(e);
-    let s = this._widget?.assets?.getAssetByName(t)?.content;
-    if (r != null && s != null) {
-      r.bitmap = s.clone();
+    let childByName = this._border?.findChildByName(e);
+    let content = this._widget?.assets?.getAssetByName(t)?.content;
+    if (childByName != null && content != null) {
+      childByName.bitmap = content.clone();
     }
   }
   set name(e) {
-    let t = this._infostandElementList?.getListItemByName("name_text");
-    if (t != null) {
-      t.text = e;
-      t.visible = true;
+    let listItemByName = this._infostandElementList?.getListItemByName("name_text");
+    if (listItemByName != null) {
+      listItemByName.text = e;
+      listItemByName.visible = true;
     }
   }
-  set image(e) {
-    let r = this._infostandElementList?.getListItemByName("image_container")?.findChildByName("avatar_image");
-    if (e == null || r == null) return;
-    let a = new BitmapData(r.width, r.height, true, 0);
-    let s = new FlashPoint(Math.round((r.width - e.width) / 2), Math.round((r.height - e.height) / 2));
-    a.copyPixels(e, e.rect, s);
-    r.bitmap = a;
-    r.invalidate();
+  set image(bitmapData) {
+    let childByName = this._infostandElementList?.getListItemByName("image_container")?.findChildByName("avatar_image");
+    if (bitmapData == null || childByName == null) return;
+    let bitmapData2 = new BitmapData(childByName.width, childByName.height, true, 0);
+    let flashPoint = new FlashPoint(
+      Math.round((childByName.width - bitmapData.width) / 2),
+      Math.round((childByName.height - bitmapData.height) / 2),
+    );
+    bitmapData2.copyPixels(bitmapData, bitmapData.rect, flashPoint);
+    childByName.bitmap = bitmapData2;
+    childByName.invalidate();
     this.updateWindow();
   }
   setLevelText(e, t, r = true) {
-    let s = this._infostandElementList?.getListItemByName("image_container")?.findChildByName("level_text");
-    if (s != null) {
-      s.visible = r;
+    let childByName = this._infostandElementList?.getListItemByName("image_container")?.findChildByName("level_text");
+    if (childByName != null) {
+      childByName.visible = r;
       this._widget?.localizations?.registerParameter("pet.level", "level", String(e));
       this._widget?.localizations?.registerParameter("pet.level", "maxlevel", String(t));
       this.updateWindow();
     }
   }
   setSpecialSkillLevel(e, t, r) {
-    let a = this._infostandElementList?.getListItemByName("image_container");
-    let s = a?.findChildByName("status_skill_text");
-    if (a == null || s == null) return;
+    let listItemByName = this._infostandElementList?.getListItemByName("image_container");
+    let childByName = listItemByName?.findChildByName("status_skill_text");
+    if (listItemByName == null || childByName == null) return;
     let o = (this._widget?.config?.getBoolean("pet.enhancements.enabled") ?? false) && r === 15;
-    s.visible = o;
-    let d = a.findChildByName("status_skill_text");
-    if (d != null) {
-      d.caption = `\${infostand.pet.text.skill.${r}}`;
+    childByName.visible = o;
+    let childByName2 = listItemByName.findChildByName("status_skill_text");
+    if (childByName2 != null) {
+      childByName2.caption = `\${infostand.pet.text.skill.${r}}`;
     }
-    let c = a.findChildByName("skill_level_indicator");
-    if (c != null) {
-      c.visible = o;
-      let f = this.getSkillLevelIndex(e, t);
-      let b = this._widget?.assets?.getAssetByName(`pet_skill_level_${f}`)?.content;
-      if (b != null) {
-        c.bitmap = b.clone();
+    let childByName3 = listItemByName.findChildByName("skill_level_indicator");
+    if (childByName3 != null) {
+      childByName3.visible = o;
+      let skillLevelIndex = this.getSkillLevelIndex(e, t);
+      let content = this._widget?.assets?.getAssetByName(`pet_skill_level_${skillLevelIndex}`)?.content;
+      if (content != null) {
+        childByName3.bitmap = content.clone();
       }
     }
     this.updateWindow();
@@ -317,9 +333,9 @@ var InfoStandPetView = class InfoStandPetView {
     this.updateWindow();
   }
   set breedText(e) {
-    let t = this._infostandElementList?.getListItemByName("breed_text");
-    if (t != null) {
-      t.text = e;
+    let listItemByName = this._infostandElementList?.getListItemByName("breed_text");
+    if (listItemByName != null) {
+      listItemByName.text = e;
       this.updateWindow();
     }
   }
@@ -331,45 +347,45 @@ var InfoStandPetView = class InfoStandPetView {
   }
   updatePetRespect(e, t) {
     this._widget?.localizations?.registerParameter("infostand.text.petrespect", "count", String(e));
-    let r = this._infostandElementList?.getListItemByName("petrespect_container");
-    let a = r?.findChildByName("petrespect_text");
-    let s = r?.findChildByName("petrespect_icon");
-    if (!(a == null || s == null)) {
-      a.visible = t;
-      s.visible = t;
-      s.x = a.x + a.width + 2;
+    let listItemByName = this._infostandElementList?.getListItemByName("petrespect_container");
+    let childByName = listItemByName?.findChildByName("petrespect_text");
+    let childByName2 = listItemByName?.findChildByName("petrespect_icon");
+    if (!(childByName == null || childByName2 == null)) {
+      childByName.visible = t;
+      childByName2.visible = t;
+      childByName2.x = childByName.x + childByName.width + 2;
       this.updateWindow();
     }
   }
   showStatusContainer(e, t) {
-    let r = this.getStatusContainer(e);
-    if (r != null) {
-      r.visible = t;
+    let statusContainer = this.getStatusContainer(e);
+    if (statusContainer != null) {
+      statusContainer.visible = t;
     }
   }
   getStatusContainer(e) {
     return this._infostandElementList?.getListItemByName("status_container")?.findChildByName(`status_item_list_${e}`);
   }
   updateStateWidget(e, t) {
-    let r = this._infostandElementList?.getListItemByName("status_container");
-    let a = r?.findChildByName(`${e}_status_widget`);
-    let s = a?.widget;
-    if (!(r == null || s == null))
+    let listItemByName = this._infostandElementList?.getListItemByName("status_container");
+    let childByName = listItemByName?.findChildByName(`${e}_status_widget`);
+    let widget = childByName?.widget;
+    if (!(listItemByName == null || widget == null))
       switch (e) {
         case InfoStandPetView.STATE_GROWTH: {
-          let o = s;
+          let o = widget;
           o.seconds = t;
           let d = t > 0;
-          let c = a?.visible !== d;
-          if (a != null) {
-            a.visible = d;
+          let c = childByName?.visible !== d;
+          if (childByName != null) {
+            childByName.visible = d;
           }
-          let f = r.findChildByName(`${e}_status_text`);
-          if (f != null) {
-            f.visible = d;
+          let childByName2 = listItemByName.findChildByName(`${e}_status_text`);
+          if (childByName2 != null) {
+            childByName2.visible = d;
           }
           if (c) {
-            r.findChildByName("status_item_list_monsterplant")?.arrangeListItems();
+            listItemByName.findChildByName("status_item_list_monsterplant")?.arrangeListItems();
           }
           break;
         }
@@ -378,28 +394,28 @@ var InfoStandPetView = class InfoStandPetView {
       }
   }
   updateStateElement(e, t, r, a, s, o = null) {
-    let d = this._infostandElementList?.getListItemByName("status_container");
-    if (d == null) return;
-    let c = d.findChildByName(`status_${e}_value_text`);
-    if (c != null) {
-      c.text = o ?? `${t}/${r}`;
+    let listItemByName = this._infostandElementList?.getListItemByName("status_container");
+    if (listItemByName == null) return;
+    let childByName = listItemByName.findChildByName(`status_${e}_value_text`);
+    if (childByName != null) {
+      childByName.text = o ?? `${t}/${r}`;
     }
-    let f = d.findChildByName(`status_${e}_bitmap`);
-    if (f != null) {
-      let l = this.createPercentageBar(t, r, a, s);
-      f.bitmap = l;
-      f.width = l.width;
-      f.height = l.height;
-      f.invalidate();
+    let childByName2 = listItemByName.findChildByName(`status_${e}_bitmap`);
+    if (childByName2 != null) {
+      let percentageBar = this.createPercentageBar(t, r, a, s);
+      childByName2.bitmap = percentageBar;
+      childByName2.width = percentageBar.width;
+      childByName2.height = percentageBar.height;
+      childByName2.invalidate();
     }
     this.updateWindow();
   }
   onButtonClicked = __name((e) => {
-    let t = e.target;
-    if (t == null) return;
+    let target = e.target;
+    if (target == null) return;
     let r = null;
     let a = null;
-    switch (t.name) {
+    switch (target.name) {
       case "btn_rename":
         this._widget?.openPetRename();
         break;
@@ -440,9 +456,15 @@ var InfoStandPetView = class InfoStandPetView {
     }
     if (a != null) {
       if (a === RoomWidgetFurniActionMessage.MOVE || a === RoomWidgetFurniActionMessage.ROTATE) {
-        let s = this._petData.getValue(this._currentPetId) ?? null;
-        if (s != null) {
-          r = new RoomWidgetFurniActionMessage(a, s.roomIndex, RoomObjectCategoryEnum.OBJECT_CATEGORY_USER, -1, null);
+        let value = this._petData.getValue(this._currentPetId) ?? null;
+        if (value != null) {
+          r = new RoomWidgetFurniActionMessage(
+            a,
+            value.roomIndex,
+            RoomObjectCategoryEnum.OBJECT_CATEGORY_USER,
+            -1,
+            null,
+          );
         }
       } else {
         let s = this._petData.getValue(this._currentPetId)?.id ?? this._currentPetId;
@@ -458,37 +480,37 @@ var InfoStandPetView = class InfoStandPetView {
     this._widget?.close();
   }, "onClose");
   updateRespectButton() {
-    let e = this._widget?.userData?.petRespectLeft ?? 0;
-    this._widget?.localizations?.registerParameter("infostand.button.petrespect", "count", String(e));
-    this.showButton("petrespect", e > 0);
+    let petRespectLeft = this._widget?.userData?.petRespectLeft ?? 0;
+    this._widget?.localizations?.registerParameter("infostand.button.petrespect", "count", String(petRespectLeft));
+    this.showButton("petrespect", petRespectLeft > 0);
   }
   showButton(e, t) {
-    let r = this._buttonsContainer?.getChildByName(e) ?? null;
-    if (r != null) {
-      r.visible = t;
+    let childByName = this._buttonsContainer?.getChildByName(e) ?? null;
+    if (childByName != null) {
+      childByName.visible = t;
       this.arrangeButtons();
     }
   }
   onButtonResized = __name((e) => {
-    let t = e.window;
-    if (t == null) return;
-    let r = t.parent;
-    if (r != null && r.tags.indexOf("CMD_BUTTON_REGION") > -1) {
-      r.width = t.width;
+    let window = e.window;
+    if (window == null) return;
+    let parent = window.parent;
+    if (parent != null && parent.tags.indexOf("CMD_BUTTON_REGION") > -1) {
+      parent.width = window.width;
     }
   }, "onButtonResized");
   arrangeButtons() {
     if (this._buttonsContainer == null) return;
-    let e = InfoStandPetView.BUTTONS_MAX_WIDTH;
-    this._buttonsContainer.width = e;
+    let BUTTONS_MAX_WIDTH = InfoStandPetView.BUTTONS_MAX_WIDTH;
+    this._buttonsContainer.width = BUTTONS_MAX_WIDTH;
     let t = [];
     this._buttonsContainer.groupChildrenWithTag("CMD_BUTTON_REGION", t, -1);
-    let r = e;
+    let r = BUTTONS_MAX_WIDTH;
     let a = 0;
     for (let s of t)
       if (s.visible) {
         if (r - s.width < 0) {
-          r = e;
+          r = BUTTONS_MAX_WIDTH;
           a += InfoStandPetView.BUTTON_HEIGHT + InfoStandPetView.BUTTON_MARGIN;
         }
         s.x = r - s.width;
@@ -514,22 +536,22 @@ var InfoStandPetView = class InfoStandPetView {
     return r;
   }
   getUpperSkillTreshold(e, t) {
-    let r = this.getLowerSkillTreshold(e, t);
-    let a = t.indexOf(r);
-    let s = r;
-    if (a < t.length - 1) {
-      s = t[a + 1];
+    let lowerSkillTreshold = this.getLowerSkillTreshold(e, t);
+    let index = t.indexOf(lowerSkillTreshold);
+    let s = lowerSkillTreshold;
+    if (index < t.length - 1) {
+      s = t[index + 1];
     }
     return s;
   }
-  showRarityItem(e, t) {
-    let a = this._infostandElementList
+  showRarityItem(e, infoStandPetData) {
+    let childByName = this._infostandElementList
       ?.getListItemByName("status_container")
       ?.findChildByName("rarity_item_overlay_widget");
-    let s = a?.widget;
-    if (!(a == null || s == null)) {
-      a.visible = e;
-      s.rarityLevel = t.rarityLevel;
+    let widget = childByName?.widget;
+    if (!(childByName == null || widget == null)) {
+      childByName.visible = e;
+      widget.rarityLevel = infoStandPetData.rarityLevel;
     }
   }
   createPercentageBar(e, t, r, a) {
@@ -540,21 +562,29 @@ var InfoStandPetView = class InfoStandPetView {
     }
     let s = e / t;
     let o = 1;
-    let d = new BitmapData(InfoStandPetView.STATUS_BAR_WIDTH, InfoStandPetView.STATUS_BAR_HEIGHT, false);
-    d.fillRect(new FlashRectangle(0, 0, d.width, d.height), InfoStandPetView.STATUS_BAR_BORDER_COLOR);
-    let c = new FlashRectangle(o, o, d.width - o * 2, d.height - o * 2);
-    d.fillRect(c, InfoStandPetView.STATUS_BAR_BG_COLOR);
-    let f = new FlashRectangle(
+    let bitmapData = new BitmapData(InfoStandPetView.STATUS_BAR_WIDTH, InfoStandPetView.STATUS_BAR_HEIGHT, false);
+    bitmapData.fillRect(
+      new FlashRectangle(0, 0, bitmapData.width, bitmapData.height),
+      InfoStandPetView.STATUS_BAR_BORDER_COLOR,
+    );
+    let flashRectangle = new FlashRectangle(o, o, bitmapData.width - o * 2, bitmapData.height - o * 2);
+    bitmapData.fillRect(flashRectangle, InfoStandPetView.STATUS_BAR_BG_COLOR);
+    let flashRectangle2 = new FlashRectangle(
       o,
       o + InfoStandPetView.STATUS_BAR_HIGHLIGHT_HEIGHT,
-      d.width - o * 2,
-      d.height - o * 2 - InfoStandPetView.STATUS_BAR_HIGHLIGHT_HEIGHT,
+      bitmapData.width - o * 2,
+      bitmapData.height - o * 2 - InfoStandPetView.STATUS_BAR_HIGHLIGHT_HEIGHT,
     );
-    f.width = s * f.width;
-    d.fillRect(f, r);
-    let l = new FlashRectangle(o, o, d.width - o * 2, InfoStandPetView.STATUS_BAR_HIGHLIGHT_HEIGHT);
-    l.width = s * l.width;
-    d.fillRect(l, a);
-    return d;
+    flashRectangle2.width = s * flashRectangle2.width;
+    bitmapData.fillRect(flashRectangle2, r);
+    let flashRectangle3 = new FlashRectangle(
+      o,
+      o,
+      bitmapData.width - o * 2,
+      InfoStandPetView.STATUS_BAR_HIGHLIGHT_HEIGHT,
+    );
+    flashRectangle3.width = s * flashRectangle3.width;
+    bitmapData.fillRect(flashRectangle3, a);
+    return bitmapData;
   }
 };

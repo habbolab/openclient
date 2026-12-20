@@ -3,8 +3,8 @@ var FurniListRemoveParser = class {
     __name(this, "FurniListRemoveParser");
   }
   _itemId = 0;
-  parse(e) {
-    this._itemId = e.readInteger();
+  parse(wrapper) {
+    this._itemId = wrapper.readInteger();
     return true;
   }
   flush() {

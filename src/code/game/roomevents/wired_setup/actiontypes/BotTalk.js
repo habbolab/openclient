@@ -14,11 +14,11 @@ var BotTalk = class BotTalk extends DefaultBotActionType {
   get inputMode() {
     return DefaultActionType.INPUTS_TYPE_UI_BUILDER;
   }
-  buildInputs(e, t, r) {
-    this._botName = e.createTextInput(
+  buildInputs(presetManager, wiredStyle, wiredUIBuilder) {
+    this._botName = presetManager.createTextInput(
       new TextInputParam("", 32, null, -1, null, true, this.loc("wiredfurni.tooltip.bot.name")),
     );
-    this._chatMessage = e.createMessageEditor(
+    this._chatMessage = presetManager.createMessageEditor(
       new TextAreaParam(40, -1, 8, -1, 400, "${wiredfurni.tooltip.bot.chatmessage}"),
       () => SystemChatStyleEnum.BOT_RENTABLE,
       () => this._bubbleWidthDropdown.selectedId,
@@ -30,39 +30,47 @@ var BotTalk = class BotTalk extends DefaultBotActionType {
       EmojiFilter.filter,
     );
     this._botName.addListener(this.onPreviewSettingsChanged);
-    this.previewBubbleWidth = e.createRadioGroup(
+    this.previewBubbleWidth = presetManager.createRadioGroup(
       [new RadioButtonParam(0, this.l("talk")), new RadioButtonParam(1, this.l("shout"))],
       this.onPreviewSettingsChanged,
     );
-    this._hideBotNameOption = e.createCheckboxGroup(
+    this._hideBotNameOption = presetManager.createCheckboxGroup(
       [new CheckboxOptionParam("${wiredfurni.params.bot_talk.hide_bot_name}")],
       this.onPreviewSettingsChanged,
     );
-    let a = e.createSimpleListView(true, [this._chatMessage, this.previewBubbleWidth, this._hideBotNameOption]);
+    let simpleListView = presetManager.createSimpleListView(true, [
+      this._chatMessage,
+      this.previewBubbleWidth,
+      this._hideBotNameOption,
+    ]);
     let s = [
       new ExpandableDropdownOption(-1, "${wiredfurni.params.show_message.bubble_width.-1}"),
       new ExpandableDropdownOption(0, "${wiredfurni.params.show_message.bubble_width.0}"),
       new ExpandableDropdownOption(1, "${wiredfurni.params.show_message.bubble_width.1}"),
       new ExpandableDropdownOption(2, "${wiredfurni.params.show_message.bubble_width.2}"),
     ];
-    this._bubbleWidthDropdown = e.createDropdown(
+    this._bubbleWidthDropdown = presetManager.createDropdown(
       new DropdownParam("${wiredfurni.params.show_message.bubble_width.title}", s, this.onPreviewSettingsChanged),
     );
-    let o = e.createSection(
+    let section = presetManager.createSection(
       "${wiredfurni.params.show_message.bubble_width.title}",
       this._bubbleWidthDropdown,
       SectionParam.COLLAPSED,
     );
-    r.addElements(e.createSection(this.l("bot.name"), this._botName), e.createSection(this.l("message"), a), o);
+    wiredUIBuilder.addElements(
+      presetManager.createSection(this.l("bot.name"), this._botName),
+      presetManager.createSection(this.l("message"), simpleListView),
+      section,
+    );
   }
-  onEditStart(e) {
-    let t = e.stringParam.split(BotTalk.STRING_PARAM_DELIMITER);
+  onEditStart(triggerable) {
+    let t = triggerable.stringParam.split(BotTalk.STRING_PARAM_DELIMITER);
     this._botName.text = t.length >= 1 ? t[0] : "";
     this._chatMessage.text = t.length === 2 ? t[1] : "";
-    this._chatMessage.setTextReferences(e.wiredContext.textPlaceholders);
-    this.previewBubbleWidth.selected = e.intParams[0] ?? 0;
-    this._bubbleWidthDropdown.selectedId = e.intParams[1] ?? 0;
-    this._hideBotNameOption.get(0).selected = e.getBoolean(2);
+    this._chatMessage.setTextReferences(triggerable.wiredContext.textPlaceholders);
+    this.previewBubbleWidth.selected = triggerable.intParams[0] ?? 0;
+    this._bubbleWidthDropdown.selectedId = triggerable.intParams[1] ?? 0;
+    this._hideBotNameOption.get(0).selected = triggerable.getBoolean(2);
   }
   readStringParamFromForm() {
     return `${this._botName.text}${BotTalk.STRING_PARAM_DELIMITER}${this._chatMessage.text}`;

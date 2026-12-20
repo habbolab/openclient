@@ -2,8 +2,8 @@ var HeadModel = class extends CategoryBaseModel {
   static {
     __name(this, "HeadModel");
   }
-  constructor(e) {
-    super(e);
+  constructor(avatarEditor) {
+    super(avatarEditor);
   }
   init() {
     super.init();

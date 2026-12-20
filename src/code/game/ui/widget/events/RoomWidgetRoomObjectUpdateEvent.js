@@ -1,10 +1,10 @@
 var RoomWidgetRoomObjectUpdateEvent = class extends RoomWidgetUpdateEvent {
-  constructor(t, r, a, s, o = false, d = false, c = false) {
+  constructor(t, r, category, roomId, o = false, d = false, modifierKey = false) {
     super(t, o, d);
     this.id = r;
-    this.category = a;
-    this.roomId = s;
-    this.modifierKey = c;
+    this.category = category;
+    this.roomId = roomId;
+    this.modifierKey = modifierKey;
   }
   static {
     __name(this, "RoomWidgetRoomObjectUpdateEvent");

@@ -9,8 +9,8 @@ var CommunityVoteReceivedParser = class {
   flush() {
     return true;
   }
-  parse(e) {
-    this._acknowledged = e.readBoolean();
+  parse(wrapper) {
+    this._acknowledged = wrapper.readBoolean();
     return true;
   }
 };

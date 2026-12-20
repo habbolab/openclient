@@ -14,48 +14,48 @@ var WiredContractController = class {
   _xCache = Number.MAX_SAFE_INTEGER;
   _yCache = Number.MAX_SAFE_INTEGER;
   _messageEventsRegistered = false;
-  constructor(e) {
-    this._roomEvents = e;
-    this._presetManager = new UbuntuPresetManager(e);
+  constructor(roomEvents) {
+    this._roomEvents = roomEvents;
+    this._presetManager = new UbuntuPresetManager(roomEvents);
     this._messageEvents = [];
-    this._messageEvents.push(new WiredOpenContractMessageEvent((t) => this.onOpenContract(t)));
-    this._messageEvents.push(new WiredContractContentsMessageEvent((t) => this.onContractContents(t)));
-    this._messageEvents.push(new WiredContractUpdateResultMessageEvent((t) => this.onContractUpdateResult(t)));
+    this._messageEvents.push(new WiredOpenContractMessageEvent((event) => this.onOpenContract(event)));
+    this._messageEvents.push(new WiredContractContentsMessageEvent((event) => this.onContractContents(event)));
+    this._messageEvents.push(new WiredContractUpdateResultMessageEvent((event) => this.onContractUpdateResult(event)));
     for (let t of this._messageEvents) this.addMessageEvent(t);
   }
   onCommunicationReady() {
     if (!this._messageEventsRegistered) for (let e of this._messageEvents ?? []) this.addMessageEvent(e);
   }
-  onOpenContract(e) {
-    let t = e.getParser();
-    this._pendingContractId = t.contractId;
+  onOpenContract(wiredOpenContractMessageEvent) {
+    let parser = wiredOpenContractMessageEvent.getParser();
+    this._pendingContractId = parser.contractId;
     this.communicationManager.connection.send(new WiredOpenContractMessageComposer(this._pendingContractId));
   }
-  onContractContents(e) {
-    let t = e.getParser();
-    if (t.contractId !== this._pendingContractId) return;
+  onContractContents(wiredContractContentsMessageEvent) {
+    let parser = wiredContractContentsMessageEvent.getParser();
+    if (parser.contractId !== this._pendingContractId) return;
     this._pendingContractId = -1;
     this.closeAllOpenFrames();
     let r = null;
-    if (t.contractType === WiredContractContentsMessageParser.CONTRACT_TYPE_PAYMENT) {
+    if (parser.contractType === WiredContractContentsMessageParser.CONTRACT_TYPE_PAYMENT) {
       if (this._paymentContract == null) {
         this._paymentContract = new PaymentContract(this, this._presetManager);
       }
-      this._paymentContract.show(t);
+      this._paymentContract.show(parser);
       r = this._paymentContract;
     } else {
-      if (t.contractType === WiredContractContentsMessageParser.CONTRACT_TYPE_TRADE) {
+      if (parser.contractType === WiredContractContentsMessageParser.CONTRACT_TYPE_TRADE) {
         if (this._tradeContract == null) {
           this._tradeContract = new TradeContract(this, this._presetManager);
         }
-        this._tradeContract.show(t);
+        this._tradeContract.show(parser);
         r = this._tradeContract;
       } else {
-        if (t.contractType === WiredContractContentsMessageParser.CONTRACT_TYPE_REWARD) {
+        if (parser.contractType === WiredContractContentsMessageParser.CONTRACT_TYPE_REWARD) {
           if (this._rewardContract == null) {
             this._rewardContract = new RewardContract(this, this._presetManager);
           }
-          this._rewardContract.show(t);
+          this._rewardContract.show(parser);
           r = this._rewardContract;
         }
       }
@@ -65,23 +65,23 @@ var WiredContractController = class {
       r.window.x = this._xCache;
     }
   }
-  saveContract(e) {
-    let t = e.validate();
+  saveContract(abstractContract) {
+    let t = abstractContract.validate();
     if (t != null) {
       this._roomEvents.windowManager.alert("${wiredfurni.error.title}", t, 0, null);
       return;
     }
     let r = [];
-    e.addContentsToComposer(r);
+    abstractContract.addContentsToComposer(r);
     this.communicationManager.connection.send(new WiredUpdateContractMessageComposer(r));
   }
-  onContractUpdateResult(e) {
-    let t = e.getParser();
-    if (t.isSuccess) this.closeAllOpenFrames();
+  onContractUpdateResult(wiredContractUpdateResultMessageEvent) {
+    let parser = wiredContractUpdateResultMessageEvent.getParser();
+    if (parser.isSuccess) this.closeAllOpenFrames();
     else {
-      let r = `wiredcontracts.error.${t.failCode}`;
-      let a = this._roomEvents.localization.getLocalizationWithParams(r, r);
-      this._roomEvents.windowManager.alert("${wiredfurni.error.title}", a, 0, null);
+      let r = `wiredcontracts.error.${parser.failCode}`;
+      let localizationWithParams = this._roomEvents.localization.getLocalizationWithParams(r, r);
+      this._roomEvents.windowManager.alert("${wiredfurni.error.title}", localizationWithParams, 0, null);
     }
   }
   clear() {
@@ -104,9 +104,9 @@ var WiredContractController = class {
       }
     }
   }
-  cacheWindowLocation(e) {
-    this._yCache = e.y;
-    this._xCache = e.x;
+  cacheWindowLocation(windowModel) {
+    this._yCache = windowModel.y;
+    this._xCache = windowModel.x;
   }
   get addEditContractElement() {
     if (this._addEditElement == null) {
@@ -117,16 +117,16 @@ var WiredContractController = class {
   get communicationManager() {
     return this._roomEvents.communication;
   }
-  addMessageEvent(e) {
-    let t = this._roomEvents?.communication;
-    if (t != null) {
-      t.addHabboConnectionMessageEvent(e);
+  addMessageEvent(messageEvent) {
+    let communication = this._roomEvents?.communication;
+    if (communication != null) {
+      communication.addHabboConnectionMessageEvent(messageEvent);
       this._messageEventsRegistered = true;
     }
   }
-  removeMessageEvent(e) {
-    let t = this._roomEvents?.communication;
-    t?.removeHabboConnectionMessageEvent(e);
+  removeMessageEvent(messageEvent) {
+    let communication = this._roomEvents?.communication;
+    communication?.removeHabboConnectionMessageEvent(messageEvent);
   }
   get roomEvents() {
     return this._roomEvents;

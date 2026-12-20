@@ -1,7 +1,7 @@
 var TransactionOverviewView = class TransactionOverviewView {
-  constructor(e, t) {
-    this._parentController = e;
-    this._window = t;
+  constructor(parentController, window) {
+    this._parentController = parentController;
+    this._window = window;
     this._itemTemplate = this.itemGrid.removeGridItemAt(0);
   }
   static {
@@ -20,17 +20,17 @@ var TransactionOverviewView = class TransactionOverviewView {
     for (let e of this._shownViews) this.recycleView(e);
     this._shownViews = [];
   }
-  itemsInitialize(e, t, r, a) {
+  itemsInitialize(e, map, r, a) {
     this.clear();
     let s = [];
     if (e !== 0) {
       s.push(this.claimView(e, TransactionItemView.TYPE_COINS));
     }
     let o = 0;
-    for (let d of t.getKeys()) {
-      let c = t.getValue(d) ?? 0;
-      let f = this.claimView(c, TransactionItemView.TYPE_FURNI, d);
-      o += c;
+    for (let d of map.getKeys()) {
+      let value = map.getValue(d) ?? 0;
+      let f = this.claimView(value, TransactionItemView.TYPE_FURNI, d);
+      o += value;
       if (f != null) {
         s.push(f);
       }
@@ -59,20 +59,20 @@ var TransactionOverviewView = class TransactionOverviewView {
       this._disposed = true;
     }
   }
-  claimView(e, t, r = null) {
+  claimView(e, t, chestItemType = null) {
     let a =
       this._recycledViews.length > 0
         ? this._recycledViews.pop()
         : new TransactionItemView(this._itemTemplate, this._parentController);
-    a.initialize(e, t, r);
+    a.initialize(e, t, chestItemType);
     return a;
   }
-  recycleView(e) {
+  recycleView(transactionItemView) {
     if (this._recycledViews.length < TransactionOverviewView.ITEM_POOL_MAX_SIZE) {
-      e.recycle();
-      this._recycledViews.push(e);
+      transactionItemView.recycle();
+      this._recycledViews.push(transactionItemView);
     } else {
-      e.dispose();
+      transactionItemView.dispose();
     }
   }
   get itemGrid() {

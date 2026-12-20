@@ -1,15 +1,15 @@
 var HeightMapEditor = class HeightMapEditor {
-  constructor(e) {
-    this._bcFloorPlanEditor = e;
+  constructor(bcFloorPlanEditor) {
+    this._bcFloorPlanEditor = bcFloorPlanEditor;
     this._bcFloorPlanEditor.heightMapBitmapElement.procedure = this.editorWindowProcedure;
     this._bcFloorPlanEditor.heightMapMouseCapturer.procedure = this.editorWindowProcedure;
-    this._floorPlan = e.floorPlanCache;
+    this._floorPlan = bcFloorPlanEditor.floorPlanCache;
     this._tileImageBase = this._bcFloorPlanEditor.getBitmapAsset("floor_editor_tile_base_png");
     this._tileImageEntry = this._bcFloorPlanEditor.getBitmapAsset("floor_editor_tile_entry_png");
     this._tileImageBaseLarge = this._bcFloorPlanEditor.getBitmapAsset("floor_editor_tile_base_large_png");
     this._tileImageEntryLarge = this._bcFloorPlanEditor.getBitmapAsset("floor_editor_tile_entry_large_png");
-    for (let t = 0; t < HeightMapEditor.LEVELS; t += 1) {
-      let r = 0.6 - (t / HeightMapEditor.LEVELS) * 0.85;
+    for (let i = 0; i < HeightMapEditor.LEVELS; i += 1) {
+      let r = 0.6 - (i / HeightMapEditor.LEVELS) * 0.85;
       if (r < 0) {
         r = 1 + r;
       }
@@ -49,8 +49,8 @@ var HeightMapEditor = class HeightMapEditor {
   get drawingHeight() {
     return this._drawingHeight;
   }
-  set drawing(e) {
-    this._drawing = e;
+  set drawing(drawing) {
+    this._drawing = drawing;
   }
   refreshFromCache() {
     this._bitmapElement = this._bcFloorPlanEditor.heightMapBitmapElement;
@@ -60,8 +60,8 @@ var HeightMapEditor = class HeightMapEditor {
   get colorPickMode() {
     return this._colorPickMode;
   }
-  set colorPickMode(e) {
-    this._colorPickMode = e;
+  set colorPickMode(colorPickMode) {
+    this._colorPickMode = colorPickMode;
   }
   get zoomLevel() {
     return this._zoomLevel;
@@ -127,7 +127,7 @@ var HeightMapEditor = class HeightMapEditor {
         this._bcFloorPlanEditor.floorPlanCache.clearTemporaryCache();
         this._bcFloorPlanEditor.floorPlanCache.attemptExpandRows(c);
         this._bcFloorPlanEditor.floorPlanCache.attemptExpandColumns(o);
-        for (let b = s; b <= o; b += 1) for (let _ = d; _ <= c; _ += 1) this.applyDraw(b, _);
+        for (let i = s; i <= o; i += 1) for (let j = d; j <= c; j += 1) this.applyDraw(i, j);
         this.updateView();
       } else {
         if (this._lastDrawAddress.x !== a.x || this._lastDrawAddress.y !== a.y) {
@@ -155,15 +155,15 @@ var HeightMapEditor = class HeightMapEditor {
       }
     return { x: t, y: r };
   }
-  getMousePositionRelativeToBitmap(e, t) {
-    let r = new FlashPoint(e.localX, e.localY);
-    t.convertPointFromLocalToGlobalSpace(r);
-    this._bcFloorPlanEditor.heightMapBitmapElement.convertPointFromGlobalToLocalSpace(r);
-    return r;
+  getMousePositionRelativeToBitmap(windowMouseEvent, windowModel) {
+    let flashPoint = new FlashPoint(windowMouseEvent.localX, windowMouseEvent.localY);
+    windowModel.convertPointFromLocalToGlobalSpace(flashPoint);
+    this._bcFloorPlanEditor.heightMapBitmapElement.convertPointFromGlobalToLocalSpace(flashPoint);
+    return flashPoint;
   }
-  getTileAddressFromMousePoint(e, t) {
-    let r = this.getMousePositionRelativeToBitmap(e, t);
-    return this.transformFromScreenSpace(r.x, r.y);
+  getTileAddressFromMousePoint(windowMouseEvent, windowModel) {
+    let mousePositionRelativeToBitmap = this.getMousePositionRelativeToBitmap(windowMouseEvent, windowModel);
+    return this.transformFromScreenSpace(mousePositionRelativeToBitmap.x, mousePositionRelativeToBitmap.y);
   }
   applyDraw(e, t) {
     let r;
@@ -200,25 +200,25 @@ var HeightMapEditor = class HeightMapEditor {
     let r = Number.MAX_SAFE_INTEGER;
     let a = Number.MIN_SAFE_INTEGER;
     let s = Number.MIN_SAFE_INTEGER;
-    for (let c = 0; c < this._floorPlan.floorHeight; c += 1)
-      for (let f = 0; f < this._floorPlan.floorWidth; f += 1) {
-        let l = this.transformToScreenSpace(f, c);
+    for (let i = 0; i < this._floorPlan.floorHeight; i += 1)
+      for (let j = 0; j < this._floorPlan.floorWidth; j += 1) {
+        let l = this.transformToScreenSpace(j, i);
         t = Math.min(t, l.x);
         r = Math.min(r, l.y);
         a = Math.max(a, l.x);
         s = Math.max(s, l.y);
-        if (this._floorPlan.isEntryPoint(f, c)) e.push({ point: l, image: this.getEntryTile() });
+        if (this._floorPlan.isEntryPoint(j, i)) e.push({ point: l, image: this.getEntryTile() });
         else {
-          let b = Math.min(this._floorPlan.getHeightAt(f, c), HeightMapEditor.LEVELS - 1);
+          let b = Math.min(this._floorPlan.getHeightAt(j, i), HeightMapEditor.LEVELS - 1);
           if (b >= 0) {
-            e.push({ point: l, image: this.getColoredTile(b, this._floorPlan.isTileReserved(f, c)) });
+            e.push({ point: l, image: this.getColoredTile(b, this._floorPlan.isTileReserved(j, i)) });
           }
         }
       }
-    let o = new BitmapData(a - t + 18, s - r + 27, false, 0);
-    let d = new FlashPoint(-t, -r);
-    for (let c of e) o.copyPixels(c.image, c.image.rect, c.point.add(d));
-    this._bcFloorPlanEditor.heightMapBitmapElement.bitmap = o;
+    let bitmapData = new BitmapData(a - t + 18, s - r + 27, false, 0);
+    let flashPoint = new FlashPoint(-t, -r);
+    for (let c of e) bitmapData.copyPixels(c.image, c.image.rect, c.point.add(flashPoint));
+    this._bcFloorPlanEditor.heightMapBitmapElement.bitmap = bitmapData;
   }
   getColoredTile(e, t) {
     let r = t
@@ -242,9 +242,9 @@ var HeightMapEditor = class HeightMapEditor {
   transformFromScreenSpace(e, t) {
     let r = e / 16 / this._zoomLevel;
     let a = t / 8 / this._zoomLevel;
-    let s = this._floorPlan.floorHeight;
-    let o = a + (r - s / 2);
-    let d = a - (r - s / 2);
+    let floorHeight = this._floorPlan.floorHeight;
+    let o = a + (r - floorHeight / 2);
+    let d = a - (r - floorHeight / 2);
     return new FlashPoint(Math.trunc(o), Math.trunc(d));
   }
   transformToScreenSpace(e, t) {

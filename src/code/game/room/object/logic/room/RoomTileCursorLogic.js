@@ -8,20 +8,20 @@ var RoomTileCursorLogic = class RoomTileCursorLogic extends ObjectLogicBase {
   _lastSourceEventId = null;
   _hiddenOnPurpose = false;
   initialize(e) {
-    let t = this.object?.getModelController();
-    if (this.object != null && t != null) {
-      t.setNumber(RoomObjectVariableEnum.FURNITURE_ALPHA_MULTIPLIER, 1);
+    let modelController = this.object?.getModelController();
+    if (this.object != null && modelController != null) {
+      modelController.setNumber(RoomObjectVariableEnum.FURNITURE_ALPHA_MULTIPLIER, 1);
       this.object.setState(RoomTileCursorLogic.STATE_DISABLED, 0);
     }
   }
-  processUpdateMessage(e) {
-    let t = e instanceof RoomObjectTileCursorUpdateMessage ? e : null;
+  processUpdateMessage(roomObjectUpdateMessage) {
+    let t = roomObjectUpdateMessage instanceof RoomObjectTileCursorUpdateMessage ? roomObjectUpdateMessage : null;
     if (t != null) {
       if (!(this._lastSourceEventId != null && this._lastSourceEventId === t.sourceEventId)) {
         if (t.toggleVisibility) {
           this._hiddenOnPurpose = !this._hiddenOnPurpose;
         }
-        super.processUpdateMessage(e);
+        super.processUpdateMessage(roomObjectUpdateMessage);
         if (this.object != null) {
           if (this._hiddenOnPurpose || !t.visible) {
             this.object.setState(RoomTileCursorLogic.STATE_DISABLED, 0);

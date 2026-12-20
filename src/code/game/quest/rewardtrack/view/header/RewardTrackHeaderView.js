@@ -1,8 +1,8 @@
 var RewardTrackHeaderView = class {
-  constructor(e, t, r) {
-    this._controller = e;
-    this._window = t;
-    this._track = r;
+  constructor(controller, window, track) {
+    this._controller = controller;
+    this._window = window;
+    this._track = track;
     this.initialize();
   }
   static {

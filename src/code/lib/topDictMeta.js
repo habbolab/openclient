@@ -138,7 +138,7 @@ function parseCFFCharstring(i, e, t) {
   var a;
   var s;
   var o;
-  var d = new Path();
+  var path = new Path();
   var c = [];
   var f = 0;
   var l = false;
@@ -165,9 +165,9 @@ function parseCFFCharstring(i, e, t) {
   var W = v;
   function T(V, z) {
     if (b) {
-      d.closePath();
+      path.closePath();
     }
-    d.moveTo(V, z);
+    path.moveTo(V, z);
     b = true;
   }
   __name(T, "newContour");
@@ -204,19 +204,19 @@ function parseCFFCharstring(i, e, t) {
           for (; c.length > 0;) {
             _ += c.shift();
             u += c.shift();
-            d.lineTo(_, u);
+            path.lineTo(_, u);
           }
           break;
         case 6:
-          for (; c.length > 0 && ((_ += c.shift()), d.lineTo(_, u), c.length !== 0);) {
+          for (; c.length > 0 && ((_ += c.shift()), path.lineTo(_, u), c.length !== 0);) {
             u += c.shift();
-            d.lineTo(_, u);
+            path.lineTo(_, u);
           }
           break;
         case 7:
-          for (; c.length > 0 && ((u += c.shift()), d.lineTo(_, u), c.length !== 0);) {
+          for (; c.length > 0 && ((u += c.shift()), path.lineTo(_, u), c.length !== 0);) {
             _ += c.shift();
-            d.lineTo(_, u);
+            path.lineTo(_, u);
           }
           break;
         case 8:
@@ -227,7 +227,7 @@ function parseCFFCharstring(i, e, t) {
             o = a + c.shift();
             _ = s + c.shift();
             u = o + c.shift();
-            d.curveTo(r, a, s, o, _, u);
+            path.curveTo(r, a, s, o, _, u);
           }
           break;
         case 10:
@@ -255,8 +255,8 @@ function parseCFFCharstring(i, e, t) {
               _ = q + c.shift();
               u = pe + c.shift();
               c.shift();
-              d.curveTo(r, a, s, o, Ue, me);
-              d.curveTo(Ye, Ct, q, pe, _, u);
+              path.curveTo(r, a, s, o, Ue, me);
+              path.curveTo(Ye, Ct, q, pe, _, u);
               break;
             case 34:
               r = _ + c.shift();
@@ -270,8 +270,8 @@ function parseCFFCharstring(i, e, t) {
               q = Ye + c.shift();
               pe = u;
               _ = q + c.shift();
-              d.curveTo(r, a, s, o, Ue, me);
-              d.curveTo(Ye, Ct, q, pe, _, u);
+              path.curveTo(r, a, s, o, Ue, me);
+              path.curveTo(Ye, Ct, q, pe, _, u);
               break;
             case 36:
               r = _ + c.shift();
@@ -285,8 +285,8 @@ function parseCFFCharstring(i, e, t) {
               q = Ye + c.shift();
               pe = Ct + c.shift();
               _ = q + c.shift();
-              d.curveTo(r, a, s, o, Ue, me);
-              d.curveTo(Ye, Ct, q, pe, _, u);
+              path.curveTo(r, a, s, o, Ue, me);
+              path.curveTo(Ye, Ct, q, pe, _, u);
               break;
             case 37:
               r = _ + c.shift();
@@ -304,8 +304,8 @@ function parseCFFCharstring(i, e, t) {
               } else {
                 u = pe + c.shift();
               }
-              d.curveTo(r, a, s, o, Ue, me);
-              d.curveTo(Ye, Ct, q, pe, _, u);
+              path.curveTo(r, a, s, o, Ue, me);
+              path.curveTo(Ye, Ct, q, pe, _, u);
               break;
             default:
               c.length = 0;
@@ -317,7 +317,7 @@ function parseCFFCharstring(i, e, t) {
             l = true;
           }
           if (b) {
-            d.closePath();
+            path.closePath();
             b = false;
           }
           break;
@@ -357,17 +357,17 @@ function parseCFFCharstring(i, e, t) {
             o = a + c.shift();
             _ = s + c.shift();
             u = o + c.shift();
-            d.curveTo(r, a, s, o, _, u);
+            path.curveTo(r, a, s, o, _, u);
           }
           _ += c.shift();
           u += c.shift();
-          d.lineTo(_, u);
+          path.lineTo(_, u);
           break;
         case 25:
           for (; c.length > 6;) {
             _ += c.shift();
             u += c.shift();
-            d.lineTo(_, u);
+            path.lineTo(_, u);
           }
           r = _ + c.shift();
           a = u + c.shift();
@@ -375,7 +375,7 @@ function parseCFFCharstring(i, e, t) {
           o = a + c.shift();
           _ = s + c.shift();
           u = o + c.shift();
-          d.curveTo(r, a, s, o, _, u);
+          path.curveTo(r, a, s, o, _, u);
           break;
         case 26:
           for (c.length % 2 && (_ += c.shift()); c.length > 0;) {
@@ -385,7 +385,7 @@ function parseCFFCharstring(i, e, t) {
             o = a + c.shift();
             _ = s;
             u = o + c.shift();
-            d.curveTo(r, a, s, o, _, u);
+            path.curveTo(r, a, s, o, _, u);
           }
           break;
         case 27:
@@ -396,7 +396,7 @@ function parseCFFCharstring(i, e, t) {
             o = a + c.shift();
             _ = s + c.shift();
             u = o;
-            d.curveTo(r, a, s, o, _, u);
+            path.curveTo(r, a, s, o, _, u);
           }
           break;
         case 28:
@@ -422,7 +422,7 @@ function parseCFFCharstring(i, e, t) {
             (o = a + c.shift()),
             (_ = s + c.shift()),
             (u = o + (c.length === 1 ? c.shift() : 0)),
-            d.curveTo(r, a, s, o, _, u),
+            path.curveTo(r, a, s, o, _, u),
             c.length !== 0);
           ) {
             r = _ + c.shift();
@@ -431,7 +431,7 @@ function parseCFFCharstring(i, e, t) {
             o = a + c.shift();
             u = o + c.shift();
             _ = s + (c.length === 1 ? c.shift() : 0);
-            d.curveTo(r, a, s, o, _, u);
+            path.curveTo(r, a, s, o, _, u);
           }
           break;
         case 31:
@@ -444,7 +444,7 @@ function parseCFFCharstring(i, e, t) {
             (o = a + c.shift()),
             (u = o + c.shift()),
             (_ = s + (c.length === 1 ? c.shift() : 0)),
-            d.curveTo(r, a, s, o, _, u),
+            path.curveTo(r, a, s, o, _, u),
             c.length !== 0);
           ) {
             r = _;
@@ -453,7 +453,7 @@ function parseCFFCharstring(i, e, t) {
             o = a + c.shift();
             _ = s + c.shift();
             u = o + (c.length === 1 ? c.shift() : 0);
-            d.curveTo(r, a, s, o, _, u);
+            path.curveTo(r, a, s, o, _, u);
           }
           break;
         default:
@@ -487,7 +487,7 @@ function parseCFFCharstring(i, e, t) {
   __name(S, "parse");
   S(t);
   e.advanceWidth = W;
-  return d;
+  return path;
 }
 __name(parseCFFCharstring, "parseCFFCharstring");
 function parseCFFFDSelect(i, e, t, r) {
@@ -586,8 +586,8 @@ function parseCFFTable(i, e, t, r) {
   t.glyphs = new glyphset.GlyphSet(t);
   if (r.lowMemory)
     t._push = function (S) {
-      var V = getCffIndexObject(S, C.offsets, i, e + l.charStrings);
-      t.glyphs.push(S, glyphset.cffGlyphLoader(t, S, parseCFFCharstring, V));
+      var cffIndexObject = getCffIndexObject(S, C.offsets, i, e + l.charStrings);
+      t.glyphs.push(S, glyphset.cffGlyphLoader(t, S, parseCFFCharstring, cffIndexObject));
     };
   else
     for (var T = 0; T < t.nGlyphs; T += 1) {
@@ -648,9 +648,9 @@ function makeTopDict(i, e) {
   return t;
 }
 __name(makeTopDict, "makeTopDict");
-function makeTopDictIndex(i) {
+function makeTopDictIndex(value) {
   var e = new table.Record("Top DICT INDEX", [{ name: "topDicts", type: "INDEX", value: [] }]);
-  e.topDicts = [{ name: "topDict_0", type: "TABLE", value: i }];
+  e.topDicts = [{ name: "topDict_0", type: "TABLE", value }];
   return e;
 }
 __name(makeTopDictIndex, "makeTopDictIndex");
@@ -680,12 +680,12 @@ function makeCharsets(i, e) {
 __name(makeCharsets, "makeCharsets");
 function glyphToOps(i) {
   var e = [];
-  var t = i.path;
+  var path = i.path;
   e.push({ name: "width", type: "NUMBER", value: i.advanceWidth });
-  for (var r = 0, a = 0, s = 0; s < t.commands.length; s += 1) {
+  for (var r = 0, a = 0, s = 0; s < path.commands.length; s += 1) {
     var o = void 0;
     var d = void 0;
-    var c = t.commands[s];
+    var c = path.commands[s];
     if (c.type === "Q") {
       var f = 0.3333333333333333;
       var l = 2 / 3;

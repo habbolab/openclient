@@ -4,10 +4,10 @@ var RoomEngineObjectPlacedOnUserEvent = class extends RoomEngineObjectEvent {
   }
   _droppedObjectId;
   _droppedObjectCategory;
-  constructor(e, t, r, a, s, o, d = false, c = false) {
+  constructor(e, t, r, a, droppedObjectId, droppedObjectCategory, d = false, c = false) {
     super(e, t, r, a, d, c);
-    this._droppedObjectId = s;
-    this._droppedObjectCategory = o;
+    this._droppedObjectId = droppedObjectId;
+    this._droppedObjectCategory = droppedObjectCategory;
   }
   get droppedObjectId() {
     return this._droppedObjectId;

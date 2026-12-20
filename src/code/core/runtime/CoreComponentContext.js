@@ -22,28 +22,28 @@ var CoreComponentContext = class CoreComponentContext extends ComponentContext {
   _arguments;
   _assetLibraryLoaders = new WeakSet();
   _rebootOnNextFrame = false;
-  constructor(e, t, r, a) {
+  constructor(displayObjectContainer, t, setupFlags, a) {
     super(null, Component.COMPONENT_FLAG_CONTEXT, new AssetLibraryCollection("_core_assets"));
-    this._displayObjectContainer = e;
+    this._displayObjectContainer = displayObjectContainer;
     this._errorReporter = t ?? new DefaultCoreErrorReporter();
     this._arguments = a ?? new Map();
-    this._setupFlags = r;
-    this._debug = (r & Core.CORE_SETUP_DEBUG) === Core.CORE_SETUP_DEBUG;
+    this._setupFlags = setupFlags;
+    this._debug = (setupFlags & Core.CORE_SETUP_DEBUG) === Core.CORE_SETUP_DEBUG;
     this._frameUpdateHandler = this.simpleFrameUpdateHandler;
-    for (let s = 0; s < CoreComponentContext.NUM_UPDATE_RECEIVER_LEVELS; s++) {
+    for (let i = 0; i < CoreComponentContext.NUM_UPDATE_RECEIVER_LEVELS; i++) {
       this._updateReceivers.push([]);
       this._skippedFramesByPriority.push(0);
     }
     this.attachComponent(this, [new IIDCore()]);
     this._displayObjectContainer?.addEventListener(FlashEvent.ENTER_FRAME, this.onCoreEnterFrame);
-    this.selectFrameUpdateHandler(r & Core.CORE_SETUP_FRAME_UPDATE_MASK);
+    this.selectFrameUpdateHandler(setupFlags & Core.CORE_SETUP_FRAME_UPDATE_MASK);
     Core.registerInstance(this);
   }
   static get fileProxy() {
     return this._fileProxy;
   }
-  static set fileProxy(e) {
-    this._fileProxy = e;
+  static set fileProxy(fileProxy) {
+    this._fileProxy = fileProxy;
   }
   get fileProxy() {
     return CoreComponentContext._fileProxy;
@@ -51,9 +51,9 @@ var CoreComponentContext = class CoreComponentContext extends ComponentContext {
   get arguments() {
     return this._arguments;
   }
-  error(e, t, r = -1, a = null) {
-    super.error(e, t, r, a);
-    this._errorReporter.logError(e, t, r, a);
+  error(e, t, r = -1, error = null) {
+    super.error(e, t, r, error);
+    this._errorReporter.logError(e, t, r, error);
     return t && this.isCrashOnCriticalError() && !this.isExcludedFromCrash(r) && !this.disposed
       ? (this.dispose(), true)
       : false;
@@ -68,10 +68,10 @@ var CoreComponentContext = class CoreComponentContext extends ComponentContext {
   purge() {
     super.purge();
   }
-  hibernate(e, t = 1) {
+  hibernate(hibernationLevel, t = 1) {
     if (!this.hibernating) {
       PurgeTrigger.stop();
-      this._hibernationLevel = e;
+      this._hibernationLevel = hibernationLevel;
       this._hibernationUpdateFrequency = 1e3 / Math.max(1, t);
     }
   }
@@ -94,9 +94,9 @@ var CoreComponentContext = class CoreComponentContext extends ComponentContext {
   getLockedComponents() {
     return this._components.filter((e) => e.locked);
   }
-  readConfigDocument(e, t = null) {
+  readConfigDocument(e, loadingEventDelegate = null) {
     this.debug("Parsing config document");
-    this._loadingEventDelegate = t;
+    this._loadingEventDelegate = loadingEventDelegate;
     if (this._libraryLoaderQueue == null) {
       this._libraryLoaderQueue = new LibraryLoaderQueue(this._debug);
     }
@@ -109,16 +109,16 @@ var CoreComponentContext = class CoreComponentContext extends ComponentContext {
       ...this.collectLibraryEntries(r.child("component-libraries").child("library"), "component"),
     ];
     for (let o of s) {
-      let d = new LibraryLoader(a, true, this._debug);
-      d.addEventListener(LibraryLoaderEvent.LIBRARY_LOADER_EVENT_COMPLETE, this.updateLoadingProcess);
-      d.addEventListener(LibraryLoaderEvent.LIBRARY_LOADER_EVENT_ERROR, this.errorInLoadingProcess);
-      d.addEventListener(LibraryLoaderEvent.LIBRARY_LOADER_EVENT_PROGRESS, this.updateLoadingProgress);
+      let libraryLoader = new LibraryLoader(a, true, this._debug);
+      libraryLoader.addEventListener(LibraryLoaderEvent.LIBRARY_LOADER_EVENT_COMPLETE, this.updateLoadingProcess);
+      libraryLoader.addEventListener(LibraryLoaderEvent.LIBRARY_LOADER_EVENT_ERROR, this.errorInLoadingProcess);
+      libraryLoader.addEventListener(LibraryLoaderEvent.LIBRARY_LOADER_EVENT_PROGRESS, this.updateLoadingProgress);
       if (o.kind === "asset") {
-        this._assetLibraryLoaders.add(d);
-        this.assets.loadFromFile(d, true);
+        this._assetLibraryLoaders.add(libraryLoader);
+        this.assets.loadFromFile(libraryLoader, true);
       }
-      d.load(new URLRequest(this.updateUrlProtocol(o.url)));
-      this._libraryLoaderQueue.push(d);
+      libraryLoader.load(new URLRequest(this.updateUrlProtocol(o.url)));
+      this._libraryLoaderQueue.push(libraryLoader);
       this._numberOfFilesInConfig += 1;
     }
     if (!this.disposed && this.getNumberOfFilesPending() === 0) {
@@ -144,12 +144,12 @@ var CoreComponentContext = class CoreComponentContext extends ComponentContext {
         this._profilerViewer = new ProfilerViewer(this._profiler);
         this._displayObjectContainer?.addChild(this._profilerViewer);
       }
-      for (let t = 0; t < CoreComponentContext.NUM_UPDATE_RECEIVER_LEVELS; t++) {
-        let r = this._updateReceivers[t];
-        for (let a = r.length - 1; a >= 0; a--) {
-          let s = r[a];
+      for (let i = 0; i < CoreComponentContext.NUM_UPDATE_RECEIVER_LEVELS; i++) {
+        let r = this._updateReceivers[i];
+        for (let j = r.length - 1; j >= 0; j--) {
+          let s = r[j];
           if (s instanceof UpdateDelegate) {
-            r[a] = s.receiver;
+            r[j] = s.receiver;
             s.dispose();
           }
         }
@@ -161,12 +161,12 @@ var CoreComponentContext = class CoreComponentContext extends ComponentContext {
     }
     this.selectFrameUpdateHandler(this._setupFlags & Core.CORE_SETUP_FRAME_UPDATE_MASK);
     if ((this._setupFlags & Core.CORE_SETUP_FRAME_UPDATE_MASK) === Core.CORE_SETUP_FRAME_UPDATE_EXPERIMENT)
-      for (let t = 0; t < CoreComponentContext.NUM_UPDATE_RECEIVER_LEVELS; t++) {
-        let r = this._updateReceivers[t];
-        for (let a = r.length - 1; a >= 0; a--) {
-          let s = r[a];
+      for (let i = 0; i < CoreComponentContext.NUM_UPDATE_RECEIVER_LEVELS; i++) {
+        let r = this._updateReceivers[i];
+        for (let j = r.length - 1; j >= 0; j--) {
+          let s = r[j];
           if (s != null && !(s instanceof UpdateDelegate)) {
-            r[a] = new UpdateDelegate(s, this, t);
+            r[j] = new UpdateDelegate(s, this, i);
           }
         }
       }
@@ -220,21 +220,21 @@ var CoreComponentContext = class CoreComponentContext extends ComponentContext {
       this._profiler != null
         ? Core.CORE_SETUP_FRAME_UPDATE_PROFILER
         : this._setupFlags & Core.CORE_SETUP_FRAME_UPDATE_MASK;
-    for (let r = 0; r < CoreComponentContext.NUM_UPDATE_RECEIVER_LEVELS; r++) {
-      let a = this._updateReceivers[r];
+    for (let i = 0; i < CoreComponentContext.NUM_UPDATE_RECEIVER_LEVELS; i++) {
+      let a = this._updateReceivers[i];
       if (t === Core.CORE_SETUP_FRAME_UPDATE_EXPERIMENT)
-        for (let s = 0; s < a.length; s++) {
-          let o = a[s];
+        for (let j = 0; j < a.length; j++) {
+          let o = a[j];
           if (o instanceof UpdateDelegate && o.receiver === e) {
             o.dispose();
-            a.splice(s, 1);
+            a.splice(j, 1);
             return;
           }
         }
       else {
-        let s = a.indexOf(e);
-        if (s >= 0) {
-          a[s] = null;
+        let index = a.indexOf(e);
+        if (index >= 0) {
+          a[index] = null;
           return;
         }
       }
@@ -265,9 +265,9 @@ var CoreComponentContext = class CoreComponentContext extends ComponentContext {
   writeStringToProxy(e, t) {
     try {
       if (this.fileProxy == null) return false;
-      let r = new ByteArray();
-      r.writeUTFBytes(t ?? "");
-      this.fileProxy.writeCache(e, r);
+      let byteArray = new ByteArray();
+      byteArray.writeUTFBytes(t ?? "");
+      this.fileProxy.writeCache(e, byteArray);
       return true;
     } catch {
       return false;
@@ -275,11 +275,11 @@ var CoreComponentContext = class CoreComponentContext extends ComponentContext {
   }
   static writeObjectToProxy(e, t) {
     try {
-      let a = Core.instance?.fileProxy;
-      if (a == null) return false;
-      let s = new ByteArray();
-      s.writeObject(this.serializeProxyValue(t));
-      a.writeCache(e, s);
+      let fileProxy = Core.instance?.fileProxy;
+      if (fileProxy == null) return false;
+      let byteArray = new ByteArray();
+      byteArray.writeObject(this.serializeProxyValue(t));
+      fileProxy.writeCache(e, byteArray);
       return true;
     } catch {
       return false;
@@ -287,9 +287,9 @@ var CoreComponentContext = class CoreComponentContext extends ComponentContext {
   }
   static readObjectFromProxy(e) {
     try {
-      let r = Core.instance?.fileProxy;
-      if (r == null) return null;
-      let a = r.readCache(e);
+      let fileProxy = Core.instance?.fileProxy;
+      if (fileProxy == null) return null;
+      let a = fileProxy.readCache(e);
       return a == null ? null : ((a.position = 0), this.deserializeProxyValue(a.readObject()));
     } catch {
       return null;
@@ -416,16 +416,16 @@ var CoreComponentContext = class CoreComponentContext extends ComponentContext {
     return this.getBoolean("error_handling.crash_on_critical_error");
   }
   isExcludedFromCrash(e) {
-    let t = this.getProperty("error_handling.exclude_crashing");
-    return t ? t.split(",").includes(String(e)) : false;
+    let property = this.getProperty("error_handling.exclude_crashing");
+    return property ? property.split(",").includes(String(e)) : false;
   }
-  collectLibraryEntries(e, t) {
+  collectLibraryEntries(e, kind) {
     let r = [];
     for (let a of e.toArray()) {
       let s = a;
       let o = String(s.attribute("url") || s.attribute("path"));
       if (o.length > 0) {
-        r.push({ kind: t, url: o });
+        r.push({ kind, url: o });
       }
     }
     return r;
@@ -472,14 +472,14 @@ var CoreComponentContext = class CoreComponentContext extends ComponentContext {
     }
   }, "onCoreEnterFrame");
   updateLoadingProcess = __name((e) => {
-    let t = e.target;
-    if (t != null) {
-      this.removeLibraryLoaderListeners(t);
-      if (!this._assetLibraryLoaders.has(t) && t.resource != null) {
-        this.prepareComponent(t.resource, Component.COMPONENT_FLAG_NULL, t.domain);
+    let target = e.target;
+    if (target != null) {
+      this.removeLibraryLoaderListeners(target);
+      if (!this._assetLibraryLoaders.has(target) && target.resource != null) {
+        this.prepareComponent(target.resource, Component.COMPONENT_FLAG_NULL, target.domain);
       }
       if (!this.disposed) {
-        this.dispatchLibraryProgress(t);
+        this.dispatchLibraryProgress(target);
         if (this.getNumberOfFilesPending() === 0) {
           this.finalizeLoadingEventDelegate();
           this.debug("All libraries loaded, Core is now running");
@@ -489,16 +489,16 @@ var CoreComponentContext = class CoreComponentContext extends ComponentContext {
   }, "updateLoadingProcess");
   errorInLoadingProcess = __name((e) => {
     let t = e;
-    let r = t.target;
-    if (r != null) {
-      this.removeLibraryLoaderListeners(r);
+    let target = t.target;
+    if (target != null) {
+      this.removeLibraryLoaderListeners(target);
       this.error(
-        `Failed to download library "${r.url}" HTTP status ${t.status} bytes loaded ${t.bytesLoaded}/${t.bytesTotal} : ${r.getLastErrorMessage()}`,
+        `Failed to download library "${target.url}" HTTP status ${t.status} bytes loaded ${t.bytesLoaded}/${t.bytesTotal} : ${target.getLastErrorMessage()}`,
         true,
         Core.ERROR_CATEGORY_DOWNLOAD_LIBRARY,
       );
       if (!this.disposed) {
-        this.dispatchLibraryProgress(r);
+        this.dispatchLibraryProgress(target);
         if (this.getNumberOfFilesPending() === 0) {
           this.finalizeLoadingEventDelegate();
         }
@@ -507,17 +507,17 @@ var CoreComponentContext = class CoreComponentContext extends ComponentContext {
   }, "errorInLoadingProcess");
   updateLoadingProgress = __name((e) => {
     let t = e;
-    let r = t.target;
-    if (r != null) {
+    let target = t.target;
+    if (target != null) {
       this._loadingEventDelegate?.dispatchEvent?.(
-        new LibraryProgressEvent(r.url ?? "", t.bytesLoaded, t.bytesTotal, r.elapsedTime),
+        new LibraryProgressEvent(target.url ?? "", t.bytesLoaded, t.bytesTotal, target.elapsedTime),
       );
     }
   }, "updateLoadingProgress");
   simpleFrameUpdateHandler = __name((e, t) => {
-    for (let r = 0; r < this.maxPriority; r++) {
-      this._skippedFramesByPriority[r] = 0;
-      this.updateReceiversAtLevel(r, t, false, false);
+    for (let i = 0; i < this.maxPriority; i++) {
+      this._skippedFramesByPriority[i] = 0;
+      this.updateReceiversAtLevel(i, t, false, false);
     }
   }, "simpleFrameUpdateHandler");
   complexFrameUpdateHandler = __name((e, t) => {
@@ -538,30 +538,30 @@ var CoreComponentContext = class CoreComponentContext extends ComponentContext {
   }, "complexFrameUpdateHandler");
   profilerFrameUpdateHandler = __name((e, t) => {
     this._profiler?.start();
-    for (let r = 0; r < this.maxPriority; r++) {
-      this._skippedFramesByPriority[r] = 0;
-      this.updateReceiversAtLevel(r, t, true, false);
+    for (let i = 0; i < this.maxPriority; i++) {
+      this._skippedFramesByPriority[i] = 0;
+      this.updateReceiversAtLevel(i, t, true, false);
     }
     this._profiler?.stop();
   }, "profilerFrameUpdateHandler");
   experimentalFrameUpdateHandler = __name(() => {
-    for (let e = 0; e < CoreComponentContext.NUM_UPDATE_RECEIVER_LEVELS; e++) {
-      let t = this._updateReceivers[e];
-      for (let r = t.length - 1; r >= 0; r--) {
-        let a = t[r];
+    for (let i = 0; i < CoreComponentContext.NUM_UPDATE_RECEIVER_LEVELS; i++) {
+      let t = this._updateReceivers[i];
+      for (let j = t.length - 1; j >= 0; j--) {
+        let a = t[j];
         if (a == null || (a instanceof UpdateDelegate && a.disposed)) {
           if (a instanceof UpdateDelegate) {
             a.dispose();
           }
-          t.splice(r, 1);
+          t.splice(j, 1);
         }
       }
     }
   }, "experimentalFrameUpdateHandler");
   debugFrameUpdateHandler = __name((e, t) => {
-    for (let r = 0; r < this.maxPriority; r++) {
-      this._skippedFramesByPriority[r] = 0;
-      this.updateReceiversAtLevel(r, t, false, false, true);
+    for (let i = 0; i < this.maxPriority; i++) {
+      this._skippedFramesByPriority[i] = 0;
+      this.updateReceiversAtLevel(i, t, false, false, true);
     }
   }, "debugFrameUpdateHandler");
   updateReceiversAtLevel(e, t, r, a, s = false) {
@@ -586,8 +586,8 @@ var CoreComponentContext = class CoreComponentContext extends ComponentContext {
         } else {
           c.update(t);
         }
-      } catch (f) {
-        let l = f instanceof Error ? f : new Error(String(f));
+      } catch (error) {
+        let l = error instanceof Error ? error : new Error(String(error));
         let b = `Error in update receiver "${getQualifiedClassName(c)}": ${s ? l : l.message}`;
         if (s) this.error(b, false, l instanceof Error ? 0 : -1, l);
         else if (this.error(b, true, 0, l) && a) return false;
@@ -608,12 +608,12 @@ var UpdateDelegate = class {
   _framesSkipped = 0;
   _eventDispatcher;
   _eventType;
-  constructor(e, t, r) {
-    this._receiver = e;
-    this._context = t;
-    this._priority = r;
-    this._eventType = r === 0 ? FlashEvent.EXIT_FRAME : FlashEvent.ENTER_FRAME;
-    this._eventDispatcher = t.displayObjectContainer_?.stage ?? t.displayObjectContainer_;
+  constructor(receiver, context, priority) {
+    this._receiver = receiver;
+    this._context = context;
+    this._priority = priority;
+    this._eventType = priority === 0 ? FlashEvent.EXIT_FRAME : FlashEvent.ENTER_FRAME;
+    this._eventDispatcher = context.displayObjectContainer_?.stage ?? context.displayObjectContainer_;
     this._eventDispatcher?.addEventListener?.(this._eventType, this.onFrameUpdate);
   }
   get receiver() {
@@ -633,8 +633,8 @@ var UpdateDelegate = class {
     let t = e - this._lastUpdateTimeMs;
     this._lastUpdateTimeMs = e;
     if (this._priority > 0 && this._framesSkipped < this._priority) {
-      let r = this._context.displayObjectContainer_?.stage?.frameRate ?? 60;
-      if (t > 1e3 / r) {
+      let frameRate = this._context.displayObjectContainer_?.stage?.frameRate ?? 60;
+      if (t > 1e3 / frameRate) {
         this._framesSkipped += 1;
         return;
       }
@@ -642,8 +642,8 @@ var UpdateDelegate = class {
     this._framesSkipped = 0;
     try {
       this._receiver.update(t);
-    } catch (r) {
-      let a = r instanceof Error ? r : new Error(String(r));
+    } catch (error) {
+      let a = error instanceof Error ? error : new Error(String(error));
       this._context.error(
         `Error in update receiver "${getQualifiedClassName(this._receiver)}": ${a.message}`,
         true,

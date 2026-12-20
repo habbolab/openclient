@@ -3,9 +3,9 @@ var SharedGlobalPlaceholderList = class {
     __name(this, "SharedGlobalPlaceholderList");
   }
   _sharedPlaceholders = [];
-  constructor(e) {
-    let t = e.readInteger();
-    for (let r = 0; r < t; r++) this._sharedPlaceholders.push(new SharedGlobalPlaceholder(e));
+  constructor(wrapper) {
+    let count = wrapper.readInteger();
+    for (let i = 0; i < count; i++) this._sharedPlaceholders.push(new SharedGlobalPlaceholder(wrapper));
   }
   get sharedPlaceholders() {
     return this._sharedPlaceholders;

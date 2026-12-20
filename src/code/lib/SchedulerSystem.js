@@ -17,7 +17,7 @@ var initSchedulerSystem = __esm(() => {
     init() {
       TickerExport.system.add(this._update, this);
     }
-    repeat(e, t, r = true) {
+    repeat(func, duration, r = true) {
       let a = schedulerUid++;
       let s = 0;
       if (r) {
@@ -25,8 +25,8 @@ var initSchedulerSystem = __esm(() => {
         s = this._offset;
       }
       this._tasks.push({
-        func: e,
-        duration: t,
+        func,
+        duration,
         start: performance.now(),
         offset: s,
         last: performance.now(),
@@ -36,16 +36,16 @@ var initSchedulerSystem = __esm(() => {
       return a;
     }
     cancel(e) {
-      for (let t = 0; t < this._tasks.length; t++)
-        if (this._tasks[t].id === e) {
-          this._tasks.splice(t, 1);
+      for (let i = 0; i < this._tasks.length; i++)
+        if (this._tasks[i].id === e) {
+          this._tasks.splice(i, 1);
           return;
         }
     }
     _update() {
       let e = performance.now();
-      for (let t = 0; t < this._tasks.length; t++) {
-        let r = this._tasks[t];
+      for (let i = 0; i < this._tasks.length; i++) {
+        let r = this._tasks[i];
         if (e - r.offset - r.last >= r.duration) {
           let a = e - r.start;
           r.func(a);

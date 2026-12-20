@@ -5,10 +5,10 @@ var RoomWidgetOpenProfileMessage = class extends RoomWidgetMessage {
   static OPEN_USER_PROFILE = "RWOPEM_OPEN_USER_PROFILE";
   _userId;
   _trackingLocation;
-  constructor(e, t, r) {
+  constructor(e, userId, trackingLocation) {
     super(e);
-    this._userId = t;
-    this._trackingLocation = r;
+    this._userId = userId;
+    this._trackingLocation = trackingLocation;
   }
   get userId() {
     return this._userId;

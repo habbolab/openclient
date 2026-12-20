@@ -4,14 +4,14 @@ var AvatarImagePreset = class extends WiredUIPreset {
   }
   _container;
   _avatarWidget = null;
-  constructor(e, t, r) {
-    super(e, t, r);
+  constructor(userDefinedRoomEvents, presetManager, wiredStyle) {
+    super(userDefinedRoomEvents, presetManager, wiredStyle);
   }
   setupPreset() {
     this._container = this._presetManager.createLayout("avatar_image_view");
-    let e = this._container.findChildByName("avatar_image");
-    if (e != null) {
-      this._avatarWidget = e.widget;
+    let childByName = this._container.findChildByName("avatar_image");
+    if (childByName != null) {
+      this._avatarWidget = childByName.widget;
     }
   }
   set figure(e) {

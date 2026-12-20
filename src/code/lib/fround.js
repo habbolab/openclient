@@ -13,21 +13,21 @@ __name(rasterizeAir32GrayscaleAdfDistances, "rasterizeAir32GrayscaleAdfDistances
 function rasterizeAir32AdfDistancesAtScale(i, e, t) {
   validate(i, e);
   let r = e.width * t;
-  let a = e.height;
+  let height = e.height;
   let s = fround(1 / t);
   let o = 1;
   let d = t;
   let c = 1;
   let f = fround(Math.max(Math.abs(fround(e.outsideCutoff)), Math.abs(fround(e.insideCutoff))));
-  let l = new Float32Array(r * a);
-  l.fill(farDistance);
-  let b = { width: r, height: a, stepX: s, stepY: o, inverseX: d, inverseY: c, values: l };
+  let float32Array = new Float32Array(r * height);
+  float32Array.fill(farDistance);
+  let b = { width: r, height, stepX: s, stepY: o, inverseX: d, inverseY: c, values: float32Array };
   if (f !== 0) {
     for (let _ of i) rasterizeLineRectangle(_, f, b);
     for (let _ of i) rasterizeEndpoint(_.to, f, b);
   }
   applyWindingSigns(i, b);
-  return { width: r, height: a, values: l };
+  return { width: r, height, values: float32Array };
 }
 __name(rasterizeAir32AdfDistancesAtScale, "rasterizeAir32AdfDistancesAtScale");
 function rasterizeLineRectangle(i, e, t) {
@@ -45,7 +45,7 @@ function rasterizeLineRectangle(i, e, t) {
   }
   let b = fround(e * f);
   let _ = fround(e * l);
-  let u = __name((S, V, z) => ({ x: fround(S * t.inverseX), y: fround(V * t.inverseY), distance: z }), "vertex");
+  let u = __name((S, V, distance) => ({ x: fround(S * t.inverseX), y: fround(V * t.inverseY), distance }), "vertex");
   let p = u(r.x - b, r.y - _, -e);
   let m = u(r.x + b, r.y + _, e);
   let v = u(a.x - b, a.y - _, -e);
@@ -66,13 +66,13 @@ function makeEdge(i, e, t, r) {
   let c = fround(o - a.y);
   let f = fround(c * t + a.x);
   let l = fround(c * r + a.distance);
-  let b = new Map();
-  for (let _ = o; _ <= d; _++) {
-    b.set(_, { x: f, distance: l });
+  let map = new Map();
+  for (let i = o; i <= d; i++) {
+    map.set(i, { x: f, distance: l });
     f = fround(f + t);
     l = fround(l + r);
   }
-  return b;
+  return map;
 }
 __name(makeEdge, "makeEdge");
 function rasterizePolygonRows(i, e, t) {
@@ -109,17 +109,17 @@ function rasterizeEndpoint(i, e, t) {
   let s = Math.max(0, Math.ceil((i.y - e) * t.inverseY));
   let o = Math.min(t.height - 1, Math.ceil((i.y + e) * t.inverseY) - 1);
   if (r > a || s > o) return;
-  let d = new Float32Array(a - r + 1);
+  let float32Array = new Float32Array(a - r + 1);
   let c = fround(r * t.stepX - i.x);
-  for (let l = 0; l < d.length; l++) {
-    d[l] = c;
+  for (let i = 0; i < float32Array.length; i++) {
+    float32Array[i] = c;
     c = fround(c + t.stepX);
   }
   let f = fround(s * t.stepY - i.y);
-  for (let l = s; l <= o; l++) {
-    let b = l * t.width + r;
+  for (let i = s; i <= o; i++) {
+    let b = i * t.width + r;
     for (let _ = r; _ <= a; _++, b++) {
-      let u = d[_ - r];
+      let u = float32Array[_ - r];
       let p = fround(u * u + f * f);
       if (t.values[b] * t.values[b] >= p) {
         t.values[b] = -fround(Math.sqrt(p));
@@ -142,9 +142,9 @@ function rasterizeAxisLine(i, e, t, r, a) {
   if (!(l > b || _ > u))
     if (s) {
       let p = fround(i.from.x - l * a.stepX);
-      for (let m = _; m <= u; m++) {
+      for (let i = _; i <= u; i++) {
         let v = p;
-        let w = m * a.width + l;
+        let w = i * a.width + l;
         for (let I = l; I <= b; I++, w++) {
           let C = -Math.abs(v);
           if (Math.abs(C) <= Math.abs(a.values[w])) {
@@ -155,9 +155,9 @@ function rasterizeAxisLine(i, e, t, r, a) {
       }
     } else {
       let p = fround(i.from.y - _ * a.stepY);
-      for (let m = _; m <= u; m++) {
+      for (let i = _; i <= u; i++) {
         let v = -Math.abs(p);
-        let w = m * a.width + l;
+        let w = i * a.width + l;
         for (let I = l; I <= b; I++, w++)
           if (Math.abs(v) <= Math.abs(a.values[w])) {
             a.values[w] = v;
@@ -168,13 +168,13 @@ function rasterizeAxisLine(i, e, t, r, a) {
 }
 __name(rasterizeAxisLine, "rasterizeAxisLine");
 function applyWindingSigns(i, e) {
-  let t = new Int8Array(e.width * e.height);
-  for (let r of i) rasterizeWindingLine(r, t, e);
-  for (let r = 0; r < e.height; r++) {
+  let int8Array = new Int8Array(e.width * e.height);
+  for (let r of i) rasterizeWindingLine(r, int8Array, e);
+  for (let i = 0; i < e.height; i++) {
     let a = 0;
-    let s = r * e.width;
+    let s = i * e.width;
     for (let o = 0; o < e.width; o++, s++) {
-      a = (a + t[s]) & 255;
+      a = (a + int8Array[s]) & 255;
       if (a !== 0) {
         e.values[s] = -e.values[s];
       }

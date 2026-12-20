@@ -1,10 +1,10 @@
 var DimmerFurniWidgetPresetItem = class {
-  constructor(e, t, r, a, s) {
+  constructor(e, type, color, light, dimmerLighting) {
     this._id = e;
-    this._type = t;
-    this._color = r;
-    this._light = a;
-    this.dimmerLighting = s;
+    this._type = type;
+    this._color = color;
+    this._light = light;
+    this.dimmerLighting = dimmerLighting;
   }
   static {
     __name(this, "DimmerFurniWidgetPresetItem");
@@ -21,13 +21,13 @@ var DimmerFurniWidgetPresetItem = class {
   get light() {
     return this._light;
   }
-  set type(e) {
-    this._type = e;
+  set type(type) {
+    this._type = type;
   }
-  set color(e) {
-    this._color = e;
+  set color(color) {
+    this._color = color;
   }
-  set light(e) {
-    this._light = e;
+  set light(light) {
+    this._light = light;
   }
 };

@@ -7,8 +7,8 @@ var VerificationCodeInputView = class VerificationCodeInputView {
   _window = null;
   _inputTextNeedsClearing = true;
   _waitTimer = null;
-  constructor(e) {
-    this._component = e;
+  constructor(component) {
+    this._component = component;
     this.createWindow();
   }
   dispose() {
@@ -18,33 +18,38 @@ var VerificationCodeInputView = class VerificationCodeInputView {
     this._waitTimer = null;
     this._component = null;
   }
-  handleSubmitFailure(e) {
-    this._component?.windowManager.alert("${generic.alert.title}", "${phone.number.verify.error." + e + "}", 0, null);
-    let t = this._window?.findChildByName("verification_code_input");
-    if (t != null) {
-      t.textColor = 16711680;
-      t.enable();
+  handleSubmitFailure(event) {
+    this._component?.windowManager.alert(
+      "${generic.alert.title}",
+      "${phone.number.verify.error." + event + "}",
+      0,
+      null,
+    );
+    let childByName = this._window?.findChildByName("verification_code_input");
+    if (childByName != null) {
+      childByName.textColor = 16711680;
+      childByName.enable();
     }
     this._inputTextNeedsClearing = true;
   }
   showRetry() {
-    let e = this._window?.findChildByName("did_not_receive_code_link");
-    if (e != null) {
-      e.visible = true;
+    let childByName = this._window?.findChildByName("did_not_receive_code_link");
+    if (childByName != null) {
+      childByName.visible = true;
     }
-    let t = this._window?.findChildByName("retry_wait_label");
-    if (t != null) {
-      t.visible = false;
+    let childByName2 = this._window?.findChildByName("retry_wait_label");
+    if (childByName2 != null) {
+      childByName2.visible = false;
     }
   }
   showWaitForRetry() {
-    let e = this._window?.findChildByName("did_not_receive_code_link");
-    if (e != null) {
-      e.visible = false;
+    let childByName = this._window?.findChildByName("did_not_receive_code_link");
+    if (childByName != null) {
+      childByName.visible = false;
     }
-    let t = this._window?.findChildByName("retry_wait_label");
-    if (t != null) {
-      t.visible = true;
+    let childByName2 = this._window?.findChildByName("retry_wait_label");
+    if (childByName2 != null) {
+      childByName2.visible = true;
     }
     this.onWaitTimer();
     this._waitTimer = new Timer(1e3);
@@ -79,9 +84,9 @@ var VerificationCodeInputView = class VerificationCodeInputView {
     } else {
       this.showWaitForRetry();
     }
-    let e = this._window?.findChildByName("verification_code_input");
-    if (e != null) {
-      e.maxChars = VerificationCodeInputView.INPUT_MAX_CHARS;
+    let childByName = this._window?.findChildByName("verification_code_input");
+    if (childByName != null) {
+      childByName.maxChars = VerificationCodeInputView.INPUT_MAX_CHARS;
     }
     this._inputTextNeedsClearing = true;
   }
@@ -104,16 +109,16 @@ var VerificationCodeInputView = class VerificationCodeInputView {
           break;
         case "verification_code_input":
           if (this._inputTextNeedsClearing) {
-            let a = this._window?.findChildByName("verification_code_input");
-            if (a != null) {
-              a.caption = "";
+            let childByName = this._window?.findChildByName("verification_code_input");
+            if (childByName != null) {
+              childByName.caption = "";
             }
             this._inputTextNeedsClearing = false;
           }
           this._window?.findChildByName("ok_button")?.enable();
-          let r = this._window?.findChildByName("verification_code_input");
-          if (r != null) {
-            r.textColor = 0;
+          let childByName = this._window?.findChildByName("verification_code_input");
+          if (childByName != null) {
+            childByName.textColor = 0;
           }
           break;
       }
@@ -123,9 +128,9 @@ var VerificationCodeInputView = class VerificationCodeInputView {
     let t = this._component.localizationManager.getLocalization("phone.number.verify.wait.remaining", "");
     let r = Math.max(0, Math.trunc((this._component.retryEnableTime - getTimer()) / 1e3));
     t = t.replace("{0}", `${r}`);
-    let a = this._window.findChildByName("retry_wait_label");
-    if (a != null) {
-      a.text = t;
+    let childByName = this._window.findChildByName("retry_wait_label");
+    if (childByName != null) {
+      childByName.text = t;
     }
     if (r === 0) {
       this._waitTimer?.stop();

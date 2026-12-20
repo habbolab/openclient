@@ -3,8 +3,8 @@ var VisitUserMessageComposer = class {
     __name(this, "VisitUserMessageComposer");
   }
   _username;
-  constructor(e) {
-    this._username = e;
+  constructor(username) {
+    this._username = username;
   }
   dispose() {
     this._username = null;

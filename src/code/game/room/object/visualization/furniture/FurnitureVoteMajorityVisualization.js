@@ -12,23 +12,23 @@ var FurnitureVoteMajorityVisualization = class FurnitureVoteMajorityVisualizatio
     return true;
   }
   getFrameNumber(e, t) {
-    let a = this.object?.getModel()?.getNumber(RoomObjectVariableEnum.FURNITURE_VOTE_MAJORITY_RESULT) ?? 0;
+    let number = this.object?.getModel()?.getNumber(RoomObjectVariableEnum.FURNITURE_VOTE_MAJORITY_RESULT) ?? 0;
     switch (this.getSpriteTag(e, this.direction, t)) {
       case FurnitureVoteMajorityVisualization.ONES_SPRITE_TAG:
-        return a % 10;
+        return number % 10;
       case FurnitureVoteMajorityVisualization.TENS_SPRITE_TAG:
-        return Math.trunc(a / 10) % 10;
+        return Math.trunc(number / 10) % 10;
       case FurnitureVoteMajorityVisualization.HUNDREDS_SPRITE_TAG:
-        return Math.trunc(a / 100) % 10;
+        return Math.trunc(number / 100) % 10;
       default:
         return super.getFrameNumber(e, t);
     }
   }
   getSpriteAlpha(e, t, r) {
-    let s = this.object?.getModel()?.getNumber(RoomObjectVariableEnum.FURNITURE_VOTE_MAJORITY_RESULT) ?? 0;
+    let number = this.object?.getModel()?.getNumber(RoomObjectVariableEnum.FURNITURE_VOTE_MAJORITY_RESULT) ?? 0;
     if (
       FurnitureVoteMajorityVisualization.HIDE_RESULTS_STATES.includes(this.object?.getState(0) ?? 0) ||
-      s === FurnitureVoteMajorityVisualization.RESULT_HIDDEN
+      number === FurnitureVoteMajorityVisualization.RESULT_HIDDEN
     )
       switch (this.getSpriteTag(e, t, r)) {
         case FurnitureVoteMajorityVisualization.ONES_SPRITE_TAG:

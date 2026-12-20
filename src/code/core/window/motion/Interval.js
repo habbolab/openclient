@@ -4,10 +4,10 @@ var Interval = class extends Motion {
   }
   _startTimeMs = 0;
   _duration;
-  constructor(e, t) {
-    super(e);
+  constructor(windowModel, duration) {
+    super(windowModel);
     this._complete = false;
-    this._duration = t;
+    this._duration = duration;
   }
   get duration() {
     return this._duration;

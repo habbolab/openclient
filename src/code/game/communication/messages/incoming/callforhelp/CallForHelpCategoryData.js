@@ -5,10 +5,10 @@ var CallForHelpCategoryData = class {
   name;
   topics = [];
   _disposed = false;
-  constructor(e) {
-    this.name = e.readString();
-    let t = e.readInteger();
-    for (let r = 0; r < t; r++) this.topics.push(new CallForHelpTopicData(e));
+  constructor(wrapper) {
+    this.name = wrapper.readString();
+    let count = wrapper.readInteger();
+    for (let i = 0; i < count; i++) this.topics.push(new CallForHelpTopicData(wrapper));
   }
   get disposed() {
     return this._disposed;

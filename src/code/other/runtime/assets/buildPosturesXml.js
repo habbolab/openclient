@@ -1,6 +1,6 @@
 function buildPosturesXml(i) {
-  let e = i.postures?.defaultPosture ?? i.defaultPosture;
-  if (i.postures == null && e == null) return null;
+  let defaultPosture = i.postures?.defaultPosture ?? i.defaultPosture;
+  if (i.postures == null && defaultPosture == null) return null;
   let t = (i.postures?.postures ?? [])
     .map((a) => {
       let s = joinXmlAttributes([
@@ -10,7 +10,7 @@ function buildPosturesXml(i) {
       return s !== "" ? `         <posture ${s} />` : "";
     })
     .filter((a) => a !== "");
-  let r = joinXmlAttributes([["defaultPosture", e]]);
+  let r = joinXmlAttributes([["defaultPosture", defaultPosture]]);
   return t.length === 0
     ? r !== ""
       ? `      <postures ${r} />`

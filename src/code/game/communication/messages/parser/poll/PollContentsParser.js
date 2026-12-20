@@ -34,33 +34,35 @@ var PollContentsParser = class {
     this._questionArray = null;
     return true;
   }
-  parse(e) {
-    this._id = e.readInteger();
-    this._startMessage = e.readString();
-    this._endMessage = e.readString();
-    this._numQuestions = e.readInteger();
+  parse(wrapper) {
+    this._id = wrapper.readInteger();
+    this._startMessage = wrapper.readString();
+    this._endMessage = wrapper.readString();
+    this._numQuestions = wrapper.readInteger();
     this._questionArray = [];
-    for (let t = 0; t < this._numQuestions; t++) {
-      let r = this.parseQuestion(e);
-      let a = e.readInteger();
-      for (let s = 0; s < a; s++) r.children.push(this.parseQuestion(e));
+    for (let i = 0; i < this._numQuestions; i++) {
+      let r = this.parseQuestion(wrapper);
+      let count = wrapper.readInteger();
+      for (let j = 0; j < count; j++) r.children.push(this.parseQuestion(wrapper));
       this._questionArray.push(r);
     }
-    this._npsPoll = e.readBoolean();
+    this._npsPoll = wrapper.readBoolean();
     return true;
   }
-  parseQuestion(e) {
-    let t = new PollQuestion();
-    t.questionId = e.readInteger();
-    t.sortOrder = e.readInteger();
-    t.questionType = e.readInteger();
-    t.questionText = e.readString();
-    t.questionCategory = e.readInteger();
-    t.questionAnswerType = e.readInteger();
-    t.questionAnswerCount = e.readInteger();
-    if (t.questionType === 1 || t.questionType === 2)
-      for (let r = 0; r < t.questionAnswerCount; r++)
-        t.questionChoices.push(new PollChoice(e.readString(), e.readString(), e.readInteger()));
-    return t;
+  parseQuestion(wrapper) {
+    let pollQuestion = new PollQuestion();
+    pollQuestion.questionId = wrapper.readInteger();
+    pollQuestion.sortOrder = wrapper.readInteger();
+    pollQuestion.questionType = wrapper.readInteger();
+    pollQuestion.questionText = wrapper.readString();
+    pollQuestion.questionCategory = wrapper.readInteger();
+    pollQuestion.questionAnswerType = wrapper.readInteger();
+    pollQuestion.questionAnswerCount = wrapper.readInteger();
+    if (pollQuestion.questionType === 1 || pollQuestion.questionType === 2)
+      for (let i = 0; i < pollQuestion.questionAnswerCount; i++)
+        pollQuestion.questionChoices.push(
+          new PollChoice(wrapper.readString(), wrapper.readString(), wrapper.readInteger()),
+        );
+    return pollQuestion;
   }
 };

@@ -1,8 +1,8 @@
 var InventoryEffectsModel = class InventoryEffectsModel {
-  constructor(e, t, r, a, s) {
-    this._controller = e;
-    this._communication = r;
-    this._assets = a;
+  constructor(controller, t, communication, assets, s) {
+    this._controller = controller;
+    this._communication = communication;
+    this._assets = assets;
     this._activeEffectsProxy = new EffectListProxy(this, InventoryEffectsModel.FILTER_INCLUDE_ACTIVE);
     this._inactiveEffectsProxy = new EffectListProxy(this, InventoryEffectsModel.FILTER_INCLUDE_INACTIVE);
   }
@@ -42,12 +42,12 @@ var InventoryEffectsModel = class InventoryEffectsModel {
   requestInitialization() {}
   categorySwitch(e) {}
   addEffect(e, t = true) {
-    let r = this.getEffect(e.type);
-    if (r != null) r.amountInInventory++;
+    let effect = this.getEffect(e.type);
+    if (effect != null) effect.amountInInventory++;
     else {
-      let s = this._assets?.getAssetByName(`fx_icon_${e.type}_png`)?.content;
-      if (s != null) {
-        e.iconImage = s;
+      let content = this._assets?.getAssetByName(`fx_icon_${e.type}_png`)?.content;
+      if (content != null) {
+        e.iconImage = content;
       }
       this._effects.push(e);
     }
@@ -65,33 +65,33 @@ var InventoryEffectsModel = class InventoryEffectsModel {
     this._controller?.communication?.connection.send(new AvatarEffectActivatedComposer(e));
   }
   setEffectActivated(e) {
-    let t = this.getEffect(e);
-    if (t != null) {
+    let effect = this.getEffect(e);
+    if (effect != null) {
       this.stopUsingAllEffects(false, false);
-      t.isActive = true;
-      t.isInUse = true;
+      effect.isActive = true;
+      effect.isInUse = true;
       this.refreshViews();
     }
   }
-  useEffect(e) {
+  useEffect(lastActivatedEffect) {
     this.stopUsingAllEffects(false, false, true);
-    let t = this.getEffect(e);
-    if (t != null) {
-      if (!t.isActive) {
-        this.requestEffectActivated(t.type);
+    let effect = this.getEffect(lastActivatedEffect);
+    if (effect != null) {
+      if (!effect.isActive) {
+        this.requestEffectActivated(effect.type);
       }
-      if (!t.isInUse) {
-        t.isInUse = true;
-        this._controller?.communication?.connection.send(new AvatarEffectSelectedComposer(e));
-        this._lastActivatedEffect = e;
+      if (!effect.isInUse) {
+        effect.isInUse = true;
+        this._controller?.communication?.connection.send(new AvatarEffectSelectedComposer(lastActivatedEffect));
+        this._lastActivatedEffect = lastActivatedEffect;
         this.refreshViews();
       }
     }
   }
   stopUsingEffect(e, t = false) {
-    let r = this.getEffect(e);
-    if (r != null && r.isInUse) {
-      r.isInUse = false;
+    let effect = this.getEffect(e);
+    if (effect != null && effect.isInUse) {
+      effect.isInUse = false;
       if (t) {
         this._controller?.communication?.connection.send(new AvatarEffectSelectedComposer(-1));
         this._lastActivatedEffect = -1;
@@ -112,9 +112,9 @@ var InventoryEffectsModel = class InventoryEffectsModel {
     }
   }
   toggleEffectSelected(e) {
-    let t = this.getEffect(e);
-    if (t != null) {
-      if (t.isSelected) {
+    let effect = this.getEffect(e);
+    if (effect != null) {
+      if (effect.isSelected) {
         this.setEffectDeselected(e);
       } else {
         this.setEffectSelected(e);
@@ -126,17 +126,17 @@ var InventoryEffectsModel = class InventoryEffectsModel {
     return this.getEffect(e);
   }
   setEffectSelected(e) {
-    let t = this.getEffect(e);
-    if (t != null) {
+    let effect = this.getEffect(e);
+    if (effect != null) {
       this.setAllEffectsDeselected(false);
-      t.isSelected = true;
+      effect.isSelected = true;
       this.refreshViews();
     }
   }
   setEffectDeselected(e) {
-    let t = this.getEffect(e);
-    if (t != null) {
-      t.isSelected = false;
+    let effect = this.getEffect(e);
+    if (effect != null) {
+      effect.isSelected = false;
       this.refreshViews();
     }
   }
@@ -153,19 +153,19 @@ var InventoryEffectsModel = class InventoryEffectsModel {
   }
   setEffectExpired(e) {
     this._lastActivatedEffect = -1;
-    let t = this.getEffect(e);
-    if (t != null) {
-      if (t.amountInInventory > 1) {
-        t.setOneEffectExpired();
+    let effect = this.getEffect(e);
+    if (effect != null) {
+      if (effect.amountInInventory > 1) {
+        effect.setOneEffectExpired();
         this.refreshViews();
       } else {
-        this.removeEffect(t.type);
+        this.removeEffect(effect.type);
       }
     }
   }
   getItemInIndex(e, t = InventoryEffectsModel.FILTER_NONE) {
-    let r = this.getEffects(t);
-    return e < 0 || e >= r.length ? null : (r[e] ?? null);
+    let effects = this.getEffects(t);
+    return e < 0 || e >= effects.length ? null : (effects[e] ?? null);
   }
   getWindowContainer() {
     return this._view?.getWindowContainer() ?? null;
@@ -190,9 +190,9 @@ var InventoryEffectsModel = class InventoryEffectsModel {
     return this._effects.find((t) => t.type === e) ?? null;
   }
   removeEffect(e) {
-    let t = this._effects.findIndex((r) => r.type === e);
-    if (t >= 0) {
-      this._effects.splice(t, 1);
+    let index = this._effects.findIndex((r) => r.type === e);
+    if (index >= 0) {
+      this._effects.splice(index, 1);
       this.refreshViews();
     }
   }

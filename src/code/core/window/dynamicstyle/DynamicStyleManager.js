@@ -11,17 +11,17 @@ var DynamicStyleManager = class {
   }
   static fillStyleTable() {
     this._styles = new Map();
-    let e = new DynamicStyle(DynamicStyle.STYLE_LIFTED_HOVER);
-    e.defaultStyles = {};
-    e.pressedSyles = { offsetX: 1, colorTransform: [1, 0.7, 0.7, 0.7, 0, 0, 0, 0] };
-    e.hoverStyles = { offsetY: -1, offsetX: -1 };
-    let t = new DynamicStyle();
-    t.defaultStyles = { etchingColor: 1207959552, etchingPoint: [1, 1] };
-    t.hoverStyles = { etchingColor: 2147483648, etchingPoint: [2, 2] };
-    t.pressedSyles = { etchingColor: 1207959552, etchingPoint: [-1, -1] };
-    e.childDynamicStyles.set("#icon", t);
-    let r = new DynamicStyle(DynamicStyle.BRIGHTNESS_AND_SHADOW_UNDER);
-    r.defaultStyles = {};
+    let dynamicStyle = new DynamicStyle(DynamicStyle.STYLE_LIFTED_HOVER);
+    dynamicStyle.defaultStyles = {};
+    dynamicStyle.pressedSyles = { offsetX: 1, colorTransform: [1, 0.7, 0.7, 0.7, 0, 0, 0, 0] };
+    dynamicStyle.hoverStyles = { offsetY: -1, offsetX: -1 };
+    let dynamicStyle2 = new DynamicStyle();
+    dynamicStyle2.defaultStyles = { etchingColor: 1207959552, etchingPoint: [1, 1] };
+    dynamicStyle2.hoverStyles = { etchingColor: 2147483648, etchingPoint: [2, 2] };
+    dynamicStyle2.pressedSyles = { etchingColor: 1207959552, etchingPoint: [-1, -1] };
+    dynamicStyle.childDynamicStyles.set("#icon", dynamicStyle2);
+    let dynamicStyle3 = new DynamicStyle(DynamicStyle.BRIGHTNESS_AND_SHADOW_UNDER);
+    dynamicStyle3.defaultStyles = {};
     let a = new DynamicStyle();
     a.defaultStyles = { etchingColor: 1207959552, etchingPoint: [0, 1] };
     a.pressedSyles = {
@@ -31,13 +31,13 @@ var DynamicStyleManager = class {
       colorTransform: [0.7, 0.7, 0.7, 1, 0, 0, 0, 0],
     };
     a.hoverStyles = { etchingColor: 1207959552, etchingPoint: [0, 1], colorTransform: [1, 1, 1, 1, 77, 77, 77, 0] };
-    r.childDynamicStyles.set("#icon", a);
+    dynamicStyle3.childDynamicStyles.set("#icon", a);
     let s = new DynamicStyle();
     s.defaultStyles = { etchingColor: 1207959552, etchingPoint: [0, 1] };
     s.pressedSyles = { etchingColor: 2147483648, etchingPoint: [0, 0], colorTransform: [0.9, 0.9, 0.9, 1, 0, 0, 0, 0] };
     s.hoverStyles = { etchingColor: 1207959552, etchingPoint: [0, 1], colorTransform: [1, 1, 1, 1, 77, 77, 77, 0] };
     s.disabledStyles = { colorTransform: [0.5, 0.5, 0.5, 0.7, 0, 0, 0, 0] };
-    r.childDynamicStyles.set("#bg", s);
+    dynamicStyle3.childDynamicStyles.set("#bg", s);
     let o = new DynamicStyle(DynamicStyle.BRIGHTNESS_AND_SHADOW_UNDER_GENTLE);
     o.defaultStyles = {};
     let d = new DynamicStyle();
@@ -87,8 +87,8 @@ var DynamicStyleManager = class {
       colorTransform: [1.1, 1.1, 1.1, 1, 15, 15, 15, 0],
     };
     l.childDynamicStyles.set("#icon", b);
-    this._styles.set(DynamicStyle.STYLE_LIFTED_HOVER, e);
-    this._styles.set(DynamicStyle.BRIGHTNESS_AND_SHADOW_UNDER, r);
+    this._styles.set(DynamicStyle.STYLE_LIFTED_HOVER, dynamicStyle);
+    this._styles.set(DynamicStyle.BRIGHTNESS_AND_SHADOW_UNDER, dynamicStyle3);
     this._styles.set(DynamicStyle.BRIGHTNESS_AND_SHADOW_UNDER_GENTLE, o);
     this._styles.set(DynamicStyle.REWARD_TRACK_ITEM, c);
     this._styles.set(DynamicStyle.BUTTON, l);

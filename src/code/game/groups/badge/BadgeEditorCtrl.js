@@ -14,8 +14,8 @@ var BadgeEditorCtrl = class {
   _partSelectGrid = null;
   _partEditContainer = null;
   _badgePreviewImages = null;
-  constructor(e) {
-    this._manager = e;
+  constructor(manager) {
+    this._manager = manager;
     this._manager.events.addEventListener?.(HabboGroupsEditorData.EDIT_INFO, this.onHabboGroupsEditorData);
     this._badgeSelectPartCtrl = new BadgeSelectPartCtrl(this._manager, this);
     this._layers = [
@@ -75,23 +75,23 @@ var BadgeEditorCtrl = class {
     this._badgeSelectPartCtrl?.loadData();
     this.createWindow(null, null);
   }, "onHabboGroupsEditorData");
-  createWindow(e, t) {
+  createWindow(hostContainer, savedLayerOptions) {
     if (
       this._window != null ||
       this._disposed ||
-      (e != null && (this._hostContainer = e),
-      t != null && (this._savedLayerOptions = t),
+      (hostContainer != null && (this._hostContainer = hostContainer),
+      savedLayerOptions != null && (this._savedLayerOptions = savedLayerOptions),
       this._hostContainer == null || this._savedLayerOptions == null || this._manager?.guildEditorData == null) ||
       ((this._window = this._manager.getXmlWindow("badge_editor")), this._window == null)
     )
       return;
-    let r = this._window.findChildByName("guild_badge");
+    let childByName = this._window.findChildByName("guild_badge");
     this._badgePreviewImages = [
-      r?.findChildByName("layer_0"),
-      r?.findChildByName("layer_1"),
-      r?.findChildByName("layer_2"),
-      r?.findChildByName("layer_3"),
-      r?.findChildByName("layer_4"),
+      childByName?.findChildByName("layer_0"),
+      childByName?.findChildByName("layer_1"),
+      childByName?.findChildByName("layer_2"),
+      childByName?.findChildByName("layer_3"),
+      childByName?.findChildByName("layer_4"),
     ];
     this._partEditContainer = this._window.findChildByName("part_edit");
     this._partSelectContainer = this._window.findChildByName("part_select");
@@ -103,7 +103,7 @@ var BadgeEditorCtrl = class {
     this.resetLayerOptions(this._savedLayerOptions);
     this._hostContainer.addChild(this._window);
   }
-  resetLayerOptions(e) {
+  resetLayerOptions(savedLayerOptions) {
     if (this.isIntialized) {
       if (this._partSelectContainer?.visible) {
         this._partSelectContainer.visible = false;
@@ -111,19 +111,19 @@ var BadgeEditorCtrl = class {
       if (this._partEditContainer != null) {
         this._partEditContainer.visible = true;
       }
-      this._savedLayerOptions = e;
+      this._savedLayerOptions = savedLayerOptions;
       this._currentLayerOptions = null;
       this._badgeSelectPartCtrl?.loadData();
-      for (let t = 0; t < (this._layers?.length ?? 0); t++) {
-        let r = this.createLayerOption(t);
-        this._layers?.[t].setLayerOptions(r);
-        this._layers?.[t].updateSelectedPart();
+      for (let i = 0; i < (this._layers?.length ?? 0); i++) {
+        let layerOption = this.createLayerOption(i);
+        this._layers?.[i].setLayerOptions(layerOption);
+        this._layers?.[i].updateSelectedPart();
       }
     }
   }
-  onPartSelected(e) {
+  onPartSelected(badgeSelectPartCtrl) {
     if (this._currentLayerOptions != null) {
-      this._currentLayerOptions.partIndex = e.getSelectedPartIndex();
+      this._currentLayerOptions.partIndex = badgeSelectPartCtrl.getSelectedPartIndex();
       this._layers?.[this._currentLayerOptions.layerIndex_].setLayerOptions(this._currentLayerOptions);
       if (this._partEditContainer != null) {
         this._partEditContainer.visible = true;
@@ -133,30 +133,30 @@ var BadgeEditorCtrl = class {
       }
     }
   }
-  onPartHover(e) {
-    if (e.layerOptions != null) {
-      this.updatePreviewImage(e.layerOptions);
+  onPartHover(badgeSelectPartCtrl) {
+    if (badgeSelectPartCtrl.layerOptions != null) {
+      this.updatePreviewImage(badgeSelectPartCtrl.layerOptions);
     }
   }
-  onPartChanged(e) {
-    this.updatePreviewImage(e.layerOptions);
+  onPartChanged(badgeLayerCtrl) {
+    this.updatePreviewImage(badgeLayerCtrl.layerOptions);
   }
-  updatePreviewImage(e) {
-    let t = this._badgeSelectPartCtrl?.getPartItemImage(e) ?? null;
-    let r = this._badgePreviewImages?.[e.layerIndex_] ?? null;
+  updatePreviewImage(badgeLayerOptions) {
+    let partItemImage = this._badgeSelectPartCtrl?.getPartItemImage(badgeLayerOptions) ?? null;
+    let r = this._badgePreviewImages?.[badgeLayerOptions.layerIndex_] ?? null;
     if (r != null) {
-      if (t != null) {
-        r.bitmap = t.clone();
+      if (partItemImage != null) {
+        r.bitmap = partItemImage.clone();
         r.visible = true;
       } else {
         r.visible = false;
       }
     }
   }
-  onShowSelectPart(e) {
-    let t = this._currentLayerOptions;
-    this._currentLayerOptions = e.layerOptions.clone();
-    if (t == null || !e.layerOptions.equalVisuals(t)) {
+  onShowSelectPart(badgeLayerCtrl) {
+    let currentLayerOptions = this._currentLayerOptions;
+    this._currentLayerOptions = badgeLayerCtrl.layerOptions.clone();
+    if (currentLayerOptions == null || !badgeLayerCtrl.layerOptions.equalVisuals(currentLayerOptions)) {
       this._badgeSelectPartCtrl?.updateGrid();
     } else {
       this._badgeSelectPartCtrl.layerOptions = this._currentLayerOptions.clone();
@@ -180,11 +180,11 @@ var BadgeEditorCtrl = class {
   getBadgeSettings() {
     let e = [];
     for (let t of this._layers ?? []) {
-      let r = this.getLayerPartId(t.layerOptions);
-      if (r < 0) continue;
-      let a = this.getLayerColorId(t.layerOptions);
-      if (!(a < 0)) {
-        e.push(r, a, t.layerOptions.position);
+      let layerPartId = this.getLayerPartId(t.layerOptions);
+      if (layerPartId < 0) continue;
+      let layerColorId = this.getLayerColorId(t.layerOptions);
+      if (!(layerColorId < 0)) {
+        e.push(layerPartId, layerColorId, t.layerOptions.position);
       }
     }
     return e;
@@ -202,60 +202,60 @@ var BadgeEditorCtrl = class {
     return this._layers?.[0].layerOptions.colorIndex ?? 0;
   }
   getBadgeBitmap() {
-    let e = new BitmapData(BadgeEditorPartItem.IMAGE_WIDTH, BadgeEditorPartItem.IMAGE_HEIGHT, true, 15329761);
+    let bitmapData = new BitmapData(BadgeEditorPartItem.IMAGE_WIDTH, BadgeEditorPartItem.IMAGE_HEIGHT, true, 15329761);
     for (let t of this._badgePreviewImages ?? [])
       if (t?.visible && t.bitmap != null) {
-        e.copyPixels(t.bitmap, e.rect, new FlashPoint(), null, null, true);
+        bitmapData.copyPixels(t.bitmap, bitmapData.rect, new FlashPoint(), null, null, true);
       }
-    return e;
+    return bitmapData;
   }
   createLayerOption(e) {
     let t = this._savedLayerOptions?.[e];
-    let r = new BadgeLayerOptions();
-    r.layerIndex_ = e;
-    r.colorIndex = 0;
-    if (t == null || this._manager?.guildEditorData == null) return r;
-    r.setGrid(t.position);
-    for (let a = 0; a < this._manager.guildEditorData.badgeColors.length; a++)
-      if (this._manager.guildEditorData.badgeColors[a].id === t.colorId) {
-        r.colorIndex = a;
+    let badgeLayerOptions = new BadgeLayerOptions();
+    badgeLayerOptions.layerIndex_ = e;
+    badgeLayerOptions.colorIndex = 0;
+    if (t == null || this._manager?.guildEditorData == null) return badgeLayerOptions;
+    badgeLayerOptions.setGrid(t.position);
+    for (let i = 0; i < this._manager.guildEditorData.badgeColors.length; i++)
+      if (this._manager.guildEditorData.badgeColors[i].id === t.colorId) {
+        badgeLayerOptions.colorIndex = i;
         break;
       }
     if (e === BadgeLayerCtrl.BASE_LAYER_INDEX) {
-      for (let a = 0; a < this._manager.guildEditorData.baseParts.length; a++)
-        if (this._manager.guildEditorData.baseParts[a].id === t.partId) {
-          r.partIndex = a;
+      for (let i = 0; i < this._manager.guildEditorData.baseParts.length; i++)
+        if (this._manager.guildEditorData.baseParts[i].id === t.partId) {
+          badgeLayerOptions.partIndex = i;
           break;
         }
     } else {
       // patch 071-badge-backgrounds-as-symbols
-      for (let a = 0; a < this._manager.guildEditorData.symbolParts.length; a++)
-        if (this._manager.guildEditorData.symbolParts[a].id === t.partId) {
-          r.partIndex = a;
+      for (let i = 0; i < this._manager.guildEditorData.symbolParts.length; i++)
+        if (this._manager.guildEditorData.symbolParts[i].id === t.partId) {
+          badgeLayerOptions.partIndex = i;
           break;
         }
       // end patch 071-badge-backgrounds-as-symbols
     }
-    return r;
+    return badgeLayerOptions;
   }
-  getLayerPartId(e) {
+  getLayerPartId(badgeLayerOptions) {
     // patch 071-badge-backgrounds-as-symbols
-    return e.partIndex < 0 || this._manager?.guildEditorData == null
+    return badgeLayerOptions.partIndex < 0 || this._manager?.guildEditorData == null
       ? -1
-      : e.layerIndex_ === BadgeLayerCtrl.BASE_LAYER_INDEX
-        ? e.partIndex >= this._manager.guildEditorData.baseParts.length
+      : badgeLayerOptions.layerIndex_ === BadgeLayerCtrl.BASE_LAYER_INDEX
+        ? badgeLayerOptions.partIndex >= this._manager.guildEditorData.baseParts.length
           ? -1
-          : this._manager.guildEditorData.baseParts[e.partIndex].id
-        : e.partIndex >= this._manager.guildEditorData.symbolParts.length
+          : this._manager.guildEditorData.baseParts[badgeLayerOptions.partIndex].id
+        : badgeLayerOptions.partIndex >= this._manager.guildEditorData.symbolParts.length
           ? -1
-          : this._manager.guildEditorData.symbolParts[e.partIndex].id;
+          : this._manager.guildEditorData.symbolParts[badgeLayerOptions.partIndex].id;
     // end patch 071-badge-backgrounds-as-symbols
   }
-  getLayerColorId(e) {
+  getLayerColorId(badgeLayerOptions) {
     return this._manager?.guildEditorData == null ||
-      e.colorIndex < 0 ||
-      e.colorIndex >= this._manager.guildEditorData.badgeColors.length
+      badgeLayerOptions.colorIndex < 0 ||
+      badgeLayerOptions.colorIndex >= this._manager.guildEditorData.badgeColors.length
       ? -1
-      : this._manager.guildEditorData.badgeColors[e.colorIndex].id;
+      : this._manager.guildEditorData.badgeColors[badgeLayerOptions.colorIndex].id;
   }
 };

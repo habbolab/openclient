@@ -41,9 +41,9 @@ var initTextureSource = __esm(() => {
     static {
       __name(this, "_TextureSource");
     }
-    constructor(e = {}) {
+    constructor(options = {}) {
       super();
-      this.options = e;
+      this.options = options;
       this._gpuData = Object.create(null);
       this._gcLastUsed = -1;
       this.uid = uid("textureSource");
@@ -69,40 +69,40 @@ var initTextureSource = __esm(() => {
       this.storage = false;
       this._batchTick = -1;
       this._textureBindLocation = -1;
-      let t = e;
-      e = { ...TextureSource.defaultOptions, ...e };
-      let r = resolveViewDimension(e);
+      let t = options;
+      options = { ...TextureSource.defaultOptions, ...options };
+      let r = resolveViewDimension(options);
       let a = r === "3d" || r === "1d" ? r : "2d";
       validateTextureShape(t, r, a);
-      this.label = e.label ?? "";
-      this.resource = e.resource;
-      this.autoGarbageCollect = e.autoGarbageCollect;
-      this._resolution = e.resolution;
-      if (e.width) {
-        this.pixelWidth = e.width * this._resolution;
+      this.label = options.label ?? "";
+      this.resource = options.resource;
+      this.autoGarbageCollect = options.autoGarbageCollect;
+      this._resolution = options.resolution;
+      if (options.width) {
+        this.pixelWidth = options.width * this._resolution;
       } else {
         this.pixelWidth = this.resource ? (this.resourceWidth ?? 1) : 1;
       }
-      if (e.height) {
-        this.pixelHeight = e.height * this._resolution;
+      if (options.height) {
+        this.pixelHeight = options.height * this._resolution;
       } else {
         this.pixelHeight = this.resource ? (this.resourceHeight ?? 1) : 1;
       }
       this.width = this.pixelWidth / this._resolution;
       this.height = this.pixelHeight / this._resolution;
-      this.format = e.format;
+      this.format = options.format;
       this.dimension = a;
       this.viewDimension = r;
-      this.arrayLayerCount = e.arrayLayerCount;
-      this.depth = a === "3d" ? (e.depth ?? 1) : 1;
-      this.mipLevelCount = e.mipLevelCount;
-      this.autoGenerateMipmaps = e.autoGenerateMipmaps;
-      this.sampleCount = e.sampleCount;
-      this.antialias = a === "3d" ? false : e.antialias;
-      this.transient = e.transient ?? false;
-      this.storage = e.storage ?? false;
-      this.alphaMode = e.alphaMode;
-      this.style = new PixiTextureStyle(definedProps(e));
+      this.arrayLayerCount = options.arrayLayerCount;
+      this.depth = a === "3d" ? (options.depth ?? 1) : 1;
+      this.mipLevelCount = options.mipLevelCount;
+      this.autoGenerateMipmaps = options.autoGenerateMipmaps;
+      this.sampleCount = options.sampleCount;
+      this.antialias = a === "3d" ? false : options.antialias;
+      this.transient = options.transient ?? false;
+      this.storage = options.storage ?? false;
+      this.alphaMode = options.alphaMode;
+      this.style = new PixiTextureStyle(definedProps(options));
       this._ownsStyle = true;
       this.destroyed = false;
       this._refreshPOT();
@@ -116,11 +116,11 @@ var initTextureSource = __esm(() => {
     get style() {
       return this._style;
     }
-    set style(e) {
-      if (this.style !== e) {
+    set style(style) {
+      if (this.style !== style) {
         this._ownsStyle = false;
         this._style?.off("change", this._onStyleChange, this);
-        this._style = e;
+        this._style = style;
         this._style?.on("change", this._onStyleChange, this);
         this._onStyleChange();
       }
@@ -178,8 +178,8 @@ var initTextureSource = __esm(() => {
     }
     update() {
       if (this.resource) {
-        let e = this._resolution;
-        if (this.resize(this.resourceWidth / e, this.resourceHeight / e)) return;
+        let resolution = this._resolution;
+        if (this.resize(this.resourceWidth / resolution, this.resourceHeight / resolution)) return;
       }
       this.emit("update", this);
     }
@@ -215,16 +215,16 @@ var initTextureSource = __esm(() => {
     get resolution() {
       return this._resolution;
     }
-    set resolution(e) {
-      if (this._resolution !== e) {
-        this._resolution = e;
-        this.width = this.pixelWidth / e;
-        this.height = this.pixelHeight / e;
+    set resolution(resolution) {
+      if (this._resolution !== resolution) {
+        this._resolution = resolution;
+        this.width = this.pixelWidth / resolution;
+        this.height = this.pixelHeight / resolution;
       }
     }
-    resize(e, t, r) {
-      if (!r) {
-        r = this._resolution;
+    resize(e, t, resolution) {
+      if (!resolution) {
+        resolution = this._resolution;
       }
       if (!e) {
         e = this.width;
@@ -232,11 +232,11 @@ var initTextureSource = __esm(() => {
       if (!t) {
         t = this.height;
       }
-      let a = Math.round(e * r);
-      let s = Math.round(t * r);
-      this.width = a / r;
-      this.height = s / r;
-      this._resolution = r;
+      let a = Math.round(e * resolution);
+      let s = Math.round(t * resolution);
+      this.width = a / resolution;
+      this.height = s / resolution;
+      this._resolution = resolution;
       return this.pixelWidth === a && this.pixelHeight === s
         ? false
         : (this._refreshPOT(),

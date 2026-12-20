@@ -1,9 +1,9 @@
 var UnseenItemTracker = class {
-  constructor(e, t, r) {
-    this._communication = e;
-    this._events = t;
-    this._inventory = r;
-    this._communication?.addHabboConnectionMessageEvent(new UnseenItemsEvent((a) => this.onUnseenItems(a)));
+  constructor(communication, events, inventory) {
+    this._communication = communication;
+    this._events = events;
+    this._inventory = inventory;
+    this._communication?.addHabboConnectionMessageEvent(new UnseenItemsEvent((event) => this.onUnseenItems(event)));
   }
   static {
     __name(this, "UnseenItemTracker");
@@ -68,31 +68,31 @@ var UnseenItemTracker = class {
   isUnseenItemMovedToTop(e, t) {
     return this._itemsMovedToTop.get(e)?.contains(t) ?? false;
   }
-  onUnseenItems(e) {
-    let t = e.getParser();
-    for (let r of t.getCategories()) this.addItems(r, t.getItemsByCategory(r));
+  onUnseenItems(unseenItemsEvent) {
+    let parser = unseenItemsEvent.getParser();
+    for (let r of parser.getCategories()) this.addItems(r, parser.getItemsByCategory(r));
     this.onUnseenItemsUpdate();
   }
   onUnseenItemsUpdate() {
-    let e = this._inventory;
-    if (e?.isInitialized) {
-      e.updateUnseenItemCounts();
-      e.furniModel?.updateUnseenItemsThumbs?.();
-      e.petsModel?.updateView?.();
-      e.botsModel?.updateView?.();
+    let inventory = this._inventory;
+    if (inventory?.isInitialized) {
+      inventory.updateUnseenItemCounts();
+      inventory.furniModel?.updateUnseenItemsThumbs?.();
+      inventory.petsModel?.updateView?.();
+      inventory.botsModel?.updateView?.();
     }
     this.sendUpdateEvent();
   }
   sendUpdateEvent() {
-    let e = new HabboUnseenItemsUpdatedEvent();
+    let habboUnseenItemsUpdatedEvent = new HabboUnseenItemsUpdatedEvent();
     for (let t of UnseenItemCategoryEnum.INVENTORY_CATEGORIES) {
-      let r = this.getCount(t);
-      e.setCategoryCount(t, r);
+      let count = this.getCount(t);
+      habboUnseenItemsUpdatedEvent.setCategoryCount(t, count);
       if (UnseenItemCategoryEnum.INVENTORY_CATEGORIES.indexOf(t) >= 0) {
-        e.inventoryCount += r;
+        habboUnseenItemsUpdatedEvent.inventoryCount += count;
       }
     }
-    this._events?.dispatchEvent?.(e);
+    this._events?.dispatchEvent?.(habboUnseenItemsUpdatedEvent);
   }
   addItems(e, t, r = this._unseenItems) {
     if (t == null) return;

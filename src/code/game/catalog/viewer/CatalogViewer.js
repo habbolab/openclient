@@ -1,8 +1,8 @@
 var CatalogViewer = class {
-  constructor(e, t, r = "") {
-    this._catalog = e;
-    this._container = t;
-    this._catalogType = r;
+  constructor(catalog, container, catalogType = "") {
+    this._catalog = catalog;
+    this._container = container;
+    this._catalogType = catalogType;
   }
   static {
     __name(this, "CatalogViewer");
@@ -38,7 +38,7 @@ var CatalogViewer = class {
     this._container = null;
     this._catalogType = "";
   }
-  showCatalogPage(e, t, r, a, s, o) {
+  showCatalogPage(e, t, pageLocalization, a, s, o) {
     if (this._page != null) {
       if (!this._forceRefresh && this._page.pageId === e) {
         if (s > -1) {
@@ -48,13 +48,13 @@ var CatalogViewer = class {
       }
       this.disposeCurrentPage();
     }
-    let d = new CatalogPage(this, e, t, r, a, this.catalog, o);
-    this._page = d;
+    let catalogPage = new CatalogPage(this, e, t, pageLocalization, a, this.catalog, o);
+    this._page = catalogPage;
     this._previousPageId = e > CatalogNavigator.DUMMY_PAGE_ID_FOR_OFFER_SEARCH ? e : this._previousPageId;
-    if (d.window != null && this._container != null) {
-      this._container.addChild(d.window);
-      d.window.height = this._container.height;
-      this._container.width = d.window.width;
+    if (catalogPage.window != null && this._container != null) {
+      this._container.addChild(catalogPage.window);
+      catalogPage.window.height = this._container.height;
+      this._container.width = catalogPage.window.width;
       if (this._container.parent != null) {
         this._container.x = this._container.parent.width - this._container.width - 8;
       }
@@ -62,7 +62,7 @@ var CatalogViewer = class {
       this._container.visible = true;
     }
     this._forceRefresh = false;
-    d.selectOffer(s);
+    catalogPage.selectOffer(s);
   }
   disposeCurrentPage() {
     if (this._page != null) {
@@ -77,26 +77,26 @@ var CatalogViewer = class {
   closeCurrentPage() {
     this._page?.closed();
   }
-  dispatchWidgetEvent(e) {
-    return this._page?.dispatchWidgetEvent(e) ?? false;
+  dispatchWidgetEvent(event) {
+    return this._page?.dispatchWidgetEvent(event) ?? false;
   }
   getCurrentLayoutCode() {
     return this._page?.layoutCode ?? "";
   }
   showSearchResults(e, t = false) {
     let r = t ? this._page?.selectedOffer : null;
-    let a = r?.product;
+    let product = r?.product;
     let s =
-      a == null
+      product == null
         ? null
         : e.find(
             (d) =>
               d.offerId === r?.offerId &&
-              d.product?.productType === a.productType &&
-              d.product.productClassId === a.productClassId,
+              d.product?.productType === product.productType &&
+              d.product.productClassId === product.productClassId,
           );
     this.disposeCurrentPage();
-    let o = new CatalogPage(
+    let catalogPage = new CatalogPage(
       this,
       -1,
       "default_3x3",
@@ -106,30 +106,30 @@ var CatalogViewer = class {
       false,
       CatalogPage.MODE_SEARCH,
     );
-    this._page = o;
-    if (o.window != null && this._container != null) {
-      this._container.addChild(o.window);
-      o.window.width = this._container.width;
-      o.window.height = this._container.height;
+    this._page = catalogPage;
+    if (catalogPage.window != null && this._container != null) {
+      this._container.addChild(catalogPage.window);
+      catalogPage.window.width = this._container.width;
+      catalogPage.window.height = this._container.height;
       this._container.visible = true;
     }
     if (s != null) {
-      o._rd1c34ed2930966(s);
+      catalogPage._rd1c34ed2930966(s);
     }
   }
   setForceRefresh() {
     this._forceRefresh = true;
   }
   setLeftPaneVisibility(e) {
-    let t = this.mainContainer;
-    if (t == null) return;
-    let r = t.findChildByName("navigationContainer");
-    if (r != null) {
-      r.visible = e;
+    let mainContainer = this.mainContainer;
+    if (mainContainer == null) return;
+    let childByName = mainContainer.findChildByName("navigationContainer");
+    if (childByName != null) {
+      childByName.visible = e;
     }
-    let a = t.findChildByName("searchContainer");
-    if (a != null) {
-      a.visible = e;
+    let childByName2 = mainContainer.findChildByName("searchContainer");
+    if (childByName2 != null) {
+      childByName2.visible = e;
     }
   }
 };

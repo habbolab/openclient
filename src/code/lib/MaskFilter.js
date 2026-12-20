@@ -19,10 +19,10 @@ var initMaskFilter = __esm(() => {
     }
     constructor(e) {
       let { sprite: t, ...r } = e;
-      let a = new TextureMatrix(t.texture);
-      let s = new UniformGroupExport({
+      let textureMatrix = new TextureMatrix(t.texture);
+      let uniformGroupExport = new UniformGroupExport({
         uFilterMatrix: { value: new Matrix(), type: "mat3x3<f32>" },
-        uMaskClamp: { value: a.uClampFrame, type: "vec4<f32>" },
+        uMaskClamp: { value: textureMatrix.uClampFrame, type: "vec4<f32>" },
         uAlpha: { value: 1, type: "f32" },
         uInverse: { value: e.inverse ? 1 : 0, type: "f32" },
         uChannel: { value: e.channel === "alpha" ? 1 : 0, type: "f32" },
@@ -37,13 +37,13 @@ var initMaskFilter = __esm(() => {
         gpuProgram: o,
         glProgram: d,
         clipToViewport: false,
-        resources: { filterUniforms: s, uMaskTexture: t.texture.source },
+        resources: { filterUniforms: uniformGroupExport, uMaskTexture: t.texture.source },
       });
       this.sprite = t;
-      this._textureMatrix = a;
+      this._textureMatrix = textureMatrix;
     }
-    setSprite(e) {
-      this.sprite = e;
+    setSprite(sprite) {
+      this.sprite = sprite;
       let t = this._getSafeTexture();
       this._textureMatrix.texture = t;
       this.resources.uMaskTexture = t.source;
@@ -70,13 +70,13 @@ var initMaskFilter = __esm(() => {
       e.applyFilter(this, t, r, a);
     }
     _getSafeTexture() {
-      let e = this.sprite.texture;
-      return e.destroyed || !e.source || e.source.destroyed
+      let texture = this.sprite.texture;
+      return texture.destroyed || !texture.source || texture.source.destroyed
         ? (warn(
             "[MaskFilter] The mask texture was destroyed while the mask is still in use. Remove the mask before destroying its texture.",
           ),
           Texture.EMPTY)
-        : e;
+        : texture;
     }
     destroy(e = false) {
       this._textureMatrix.destroy();

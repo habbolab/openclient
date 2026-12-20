@@ -9,10 +9,10 @@ var RewardTrackPointIndicatorView = class {
   constructor(e) {
     this._window = e.clone();
   }
-  initialize(e, t) {
-    this._track = e;
-    this._requiredPoints = t;
-    this.pointsText.text = String(t);
+  initialize(track, requiredPoints) {
+    this._track = track;
+    this._requiredPoints = requiredPoints;
+    this.pointsText.text = String(requiredPoints);
     this.refreshAvailability();
   }
   refreshAvailability() {

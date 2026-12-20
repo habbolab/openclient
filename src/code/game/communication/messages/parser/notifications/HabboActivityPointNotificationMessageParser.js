@@ -17,10 +17,10 @@ var HabboActivityPointNotificationMessageParser = class {
   flush() {
     return true;
   }
-  parse(e) {
-    this._amount = e.readInteger();
-    this._change = e.readInteger();
-    this._type = e.readInteger();
+  parse(wrapper) {
+    this._amount = wrapper.readInteger();
+    this._change = wrapper.readInteger();
+    this._type = wrapper.readInteger();
     return true;
   }
 };

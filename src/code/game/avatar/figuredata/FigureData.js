@@ -16,15 +16,15 @@ var FigureData = class FigureData {
   _previewerDisposed = false;
   _direction = 4;
   _avatarEffectType = -1;
-  constructor(e) {
+  constructor(avatarEditor) {
     this._direction = FigureDataView.PREVIEW_AVATAR_DIRECTION;
-    this._avatarEditor = e;
+    this._avatarEditor = avatarEditor;
     this._view = new FigureDataView(this);
   }
-  loadAvatarData(e, t) {
+  loadAvatarData(e, gender) {
     this._data = new Map();
     this._colors = new Map();
-    this._gender = t;
+    this._gender = gender;
     this.parseFigureString(e);
     this.updateView();
   }
@@ -113,8 +113,8 @@ var FigureData = class FigureData {
   avatarImageReady(e) {
     this.updateView();
   }
-  set avatarEffectType(e) {
-    this._avatarEffectType = e;
+  set avatarEffectType(avatarEffectType) {
+    this._avatarEffectType = avatarEffectType;
   }
   get avatarEffectType() {
     return this._avatarEffectType;
@@ -126,8 +126,8 @@ var FigureData = class FigureData {
   get direction() {
     return this._direction;
   }
-  set direction(e) {
-    this._direction = e;
+  set direction(direction) {
+    this._direction = direction;
     this.updateView();
   }
   parseFigureString(e) {

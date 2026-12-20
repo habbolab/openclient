@@ -61,12 +61,12 @@ var initTexturePool = __esm(() => {
       }
       return this._textureStyle;
     }
-    set textureStyle(e) {
+    set textureStyle(textureStyle) {
       deprecation(
         v8_21_0,
         "TexturePool.textureStyle is no longer used, pooled textures carry their own style. Pass scaleMode in the request instead.",
       );
-      this._textureStyle = e;
+      this._textureStyle = textureStyle;
     }
     get enableFullScreen() {
       deprecation(
@@ -75,12 +75,12 @@ var initTexturePool = __esm(() => {
       );
       return this._enableFullScreen;
     }
-    set enableFullScreen(e) {
+    set enableFullScreen(enableFullScreen) {
       deprecation(
         v8_21_0,
         "TexturePool.enableFullScreen is no longer used, the pool sizes textures to the screens registered with setScreenSize.",
       );
-      this._enableFullScreen = e;
+      this._enableFullScreen = enableFullScreen;
     }
     createTexture(...e) {
       let t = e[0];
@@ -91,9 +91,9 @@ var initTexturePool = __esm(() => {
         );
         t = { width: t, height: e[1], antialias: e[2] ?? false, autoGenerateMipmaps: e[3] ?? false };
       }
-      let r = t.format ?? this.textureOptions.format ?? TextureSourceRef.defaultOptions.format;
-      let a = t.scaleMode ?? this.textureOptions.scaleMode ?? PixiTextureStyle.defaultOptions.scaleMode;
-      let s = new TextureSourceRef({
+      let format = t.format ?? this.textureOptions.format ?? TextureSourceRef.defaultOptions.format;
+      let scaleMode = t.scaleMode ?? this.textureOptions.scaleMode ?? PixiTextureStyle.defaultOptions.scaleMode;
+      let textureSourceRef = new TextureSourceRef({
         ...this.textureOptions,
         width: t.width,
         height: t.height,
@@ -101,10 +101,10 @@ var initTexturePool = __esm(() => {
         antialias: t.antialias ?? false,
         autoGarbageCollect: false,
         autoGenerateMipmaps: t.autoGenerateMipmaps ?? false,
-        format: r,
-        scaleMode: a,
+        format,
+        scaleMode,
       });
-      return new Texture({ source: s, label: `texturePool_${pooledTextureCount++}` });
+      return new Texture({ source: textureSourceRef, label: `texturePool_${pooledTextureCount++}` });
     }
     getOptimalTexture(...e) {
       let t = e[0];
@@ -121,20 +121,20 @@ var initTexturePool = __esm(() => {
           autoGenerateMipmaps: e[4] ?? false,
         };
       }
-      let r = t.width;
-      let a = t.height;
-      let s = t.resolution ?? 1;
-      let o = t.antialias ?? false;
-      let d = t.autoGenerateMipmaps ?? false;
-      let c = t.format ?? this.textureOptions.format ?? TextureSourceRef.defaultOptions.format;
-      let f = t.scaleMode ?? this.textureOptions.scaleMode ?? PixiTextureStyle.defaultOptions.scaleMode;
-      let { width: l, height: b } = this.getOptimalSize(r, a, s);
-      if (l > maxTexturePoolKeySize || b > maxTexturePoolKeySize) {
+      let width = t.width;
+      let height = t.height;
+      let resolution = t.resolution ?? 1;
+      let antialias = t.antialias ?? false;
+      let autoGenerateMipmaps = t.autoGenerateMipmaps ?? false;
+      let format = t.format ?? this.textureOptions.format ?? TextureSourceRef.defaultOptions.format;
+      let scaleMode = t.scaleMode ?? this.textureOptions.scaleMode ?? PixiTextureStyle.defaultOptions.scaleMode;
+      let { width: optimalSize, height: optimalSize2 } = this.getOptimalSize(width, height, resolution);
+      if (optimalSize > maxTexturePoolKeySize || optimalSize2 > maxTexturePoolKeySize) {
         warn(
-          `TexturePool: ${l}x${b} is larger than the ${maxTexturePoolKeySize}px pool key limit, textures of this size may be pooled together`,
+          `TexturePool: ${optimalSize}x${optimalSize2} is larger than the ${maxTexturePoolKeySize}px pool key limit, textures of this size may be pooled together`,
         );
       }
-      let _ = bucketKey(l, b, o, d, c, f);
+      let _ = bucketKey(optimalSize, optimalSize2, antialias, autoGenerateMipmaps, format, scaleMode);
       let u = this._buckets.get(_);
       if (!u) {
         u = [];
@@ -142,18 +142,25 @@ var initTexturePool = __esm(() => {
       }
       let p = u.pop();
       if (!p) {
-        p = this.createTexture({ width: l, height: b, antialias: o, autoGenerateMipmaps: d, format: c, scaleMode: f });
+        p = this.createTexture({
+          width: optimalSize,
+          height: optimalSize2,
+          antialias,
+          autoGenerateMipmaps,
+          format,
+          scaleMode,
+        });
         this._poolStyle[p.uid] = p.source.style;
       }
-      p.source._resolution = s;
-      p.source.width = l / s;
-      p.source.height = b / s;
-      p.source.pixelWidth = l;
-      p.source.pixelHeight = b;
+      p.source._resolution = resolution;
+      p.source.width = optimalSize / resolution;
+      p.source.height = optimalSize2 / resolution;
+      p.source.pixelWidth = optimalSize;
+      p.source.pixelHeight = optimalSize2;
       p.frame.x = 0;
       p.frame.y = 0;
-      p.frame.width = r;
-      p.frame.height = a;
+      p.frame.width = width;
+      p.frame.height = height;
       p.updateUvs();
       this._poolKey[p.uid] = _;
       return p;
@@ -162,30 +169,33 @@ var initTexturePool = __esm(() => {
       let a = Math.ceil(e * r - 1e-6);
       let s = Math.ceil(t * r - 1e-6);
       let o = nextPow2(a);
-      let d = this._screens.getFittingWidth(a);
+      let fittingWidth = this._screens.getFittingWidth(a);
       let c = nextPow2(s);
-      let f = this._screens.getFittingHeight(s);
-      return { width: d !== void 0 ? Math.min(d, o) : o, height: f !== void 0 ? Math.min(f, c) : c };
+      let fittingHeight = this._screens.getFittingHeight(s);
+      return {
+        width: fittingWidth !== void 0 ? Math.min(fittingWidth, o) : o,
+        height: fittingHeight !== void 0 ? Math.min(fittingHeight, c) : c,
+      };
     }
-    getSameSizeTexture(e, t = false) {
-      let r = e.source;
-      return this.getOptimalTexture({ width: e.width, height: e.height, resolution: r._resolution, antialias: t });
+    getSameSizeTexture(e, antialias = false) {
+      let source = e.source;
+      return this.getOptimalTexture({ width: e.width, height: e.height, resolution: source._resolution, antialias });
     }
     returnTexture(e, t = false) {
-      let r = e.uid;
-      let a = this._poolKey[r];
+      let uid = e.uid;
+      let a = this._poolKey[uid];
       if (a === void 0) {
         warn("TexturePool: returnTexture was passed a texture that did not come from this pool, ignoring it");
         return;
       }
-      let s = this._poolStyle[r];
+      let s = this._poolStyle[uid];
       if (t && e.source.style !== s) {
         e.source.style = s;
       }
       let o = this._buckets.get(a);
       if (!o) {
-        delete this._poolKey[r];
-        delete this._poolStyle[r];
+        delete this._poolKey[uid];
+        delete this._poolStyle[uid];
         e.destroy(true);
         return;
       }
@@ -213,8 +223,8 @@ var initTexturePool = __esm(() => {
       }
     }
     _dropTextures(e, t) {
-      for (let r = 0; r < e.length; r++) {
-        let a = e[r];
+      for (let i = 0; i < e.length; i++) {
+        let a = e[i];
         delete this._poolKey[a.uid];
         delete this._poolStyle[a.uid];
         if (t) {

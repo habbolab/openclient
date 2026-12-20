@@ -11,31 +11,31 @@ var AnimationAction = class AnimationAction {
   constructor(e) {
     this._id = getXmlAttribute(e, "id");
     for (let r of getXmlChildren(e, "part")) {
-      let a = new AnimationActionPart(r);
-      this._actionParts.set(getXmlAttribute(r, "set-type"), a);
-      this._frameCount = Math.max(this._frameCount, a.frames.length);
+      let animationActionPart = new AnimationActionPart(r);
+      this._actionParts.set(getXmlAttribute(r, "set-type"), animationActionPart);
+      this._frameCount = Math.max(this._frameCount, animationActionPart.frames.length);
     }
     let t = getXmlChildren(e, "offsets")[0];
     for (let r of getXmlChildren(t, "frame")) {
-      let a = getXmlIntAttribute(r, "id");
-      this._frameCount = Math.max(this._frameCount, a);
-      let s = new HabboMap();
-      this._bodyPartOffsets.add(a, s);
+      let xmlIntAttribute = getXmlIntAttribute(r, "id");
+      this._frameCount = Math.max(this._frameCount, xmlIntAttribute);
+      let habboMap = new HabboMap();
+      this._bodyPartOffsets.add(xmlIntAttribute, habboMap);
       let o = getXmlChildren(r, "directions")[0];
       for (let c of getXmlChildren(o, "direction")) {
-        let f = getXmlIntAttribute(c, "id");
-        let l = new HabboMap();
-        s.add(f, l);
+        let xmlIntAttribute = getXmlIntAttribute(c, "id");
+        let habboMap2 = new HabboMap();
+        habboMap.add(xmlIntAttribute, habboMap2);
         for (let b of getXmlChildren(c, "bodypart")) {
-          let _ = getXmlAttribute(b, "id");
+          let xmlAttribute = getXmlAttribute(b, "id");
           let u = b.hasAttribute("dx") ? getXmlIntAttribute(b, "dx") : 0;
           let p = b.hasAttribute("dy") ? getXmlIntAttribute(b, "dy") : 0;
-          l.add(_, new FlashPoint(u, p));
+          habboMap2.add(xmlAttribute, new FlashPoint(u, p));
         }
       }
-      this._frameIndexes.push(a);
+      this._frameIndexes.push(xmlIntAttribute);
       let d = getXmlIntAttribute(r, "repeats");
-      if (d > 1) for (; --d > 0;) this._frameIndexes.push(a);
+      if (d > 1) for (; --d > 0;) this._frameIndexes.push(xmlIntAttribute);
     }
   }
   getPart(e) {

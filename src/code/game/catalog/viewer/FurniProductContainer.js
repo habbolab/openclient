@@ -1,12 +1,12 @@
 var FurniProductContainer = class extends ProductContainer {
-  constructor(t, r, a, s) {
-    super(t, r, a);
-    this._furnitureData = s;
+  constructor(unknownIHabboCatalog1, r, catalog, furnitureData) {
+    super(unknownIHabboCatalog1, r, catalog);
+    this._furnitureData = furnitureData;
   }
   static {
     __name(this, "FurniProductContainer");
   }
-  initProductIcon(t, r = null) {
+  initProductIcon(roomEngine, stuffData = null) {
     let a = null;
     switch (this._furnitureData.type) {
       case "s":
@@ -22,11 +22,11 @@ var FurniProductContainer = class extends ProductContainer {
   }
   activate() {
     super.activate();
-    let t = this._offer.page?.isBuilderPage ?? false;
+    let isBuilderPage = this._offer.page?.isBuilderPage ?? false;
     if (this._offer.offerId > -1) {
       this.catalog?.sendGetProductOffer(this._offer.offerId);
     } else {
-      if (this._furnitureData.rentOfferId > -1 && !t) {
+      if (this._furnitureData.rentOfferId > -1 && !isBuilderPage) {
         this.catalog?.sendGetProductOffer(this._furnitureData.rentOfferId);
       } else {
         if (this._furnitureData.purchaseOfferId > -1) {

@@ -1,6 +1,6 @@
 var IgnoredUsersManager = class {
-  constructor(e) {
-    this._sessionDataManager = e;
+  constructor(sessionDataManager) {
+    this._sessionDataManager = sessionDataManager;
     if (this._sessionDataManager?.communication != null) {
       this._ignoreResultEvent = this._sessionDataManager.communication.addHabboConnectionMessageEvent(
         new IgnoreResultMessageEvent(this.onIgnoreResult),
@@ -37,36 +37,36 @@ var IgnoredUsersManager = class {
   unignoreUser(e) {
     this._sessionDataManager?.send(new UnignoreUserMessageComposer(e));
   }
-  isIgnored(e) {
-    return this._ignoredUserIds.includes(e);
+  isIgnored(ignoredUserId) {
+    return this._ignoredUserIds.includes(ignoredUserId);
   }
   onIgnoreList = __name((e) => {
     this._ignoredUserIds = [...e.ignoredUserIds];
   }, "onIgnoreList");
   onIgnoreResult = __name((e) => {
-    let t = e.userId;
+    let userId = e.userId;
     switch (e.result) {
       case 1:
-        this.addUserToIgnoreList(t);
+        this.addUserToIgnoreList(userId);
         break;
       case 2:
-        this.addUserToIgnoreList(t);
+        this.addUserToIgnoreList(userId);
         this._ignoredUserIds.shift();
         break;
       case 3:
-        this.removeUserFromIgnoreList(t);
+        this.removeUserFromIgnoreList(userId);
         break;
     }
   }, "onIgnoreResult");
-  addUserToIgnoreList(e) {
-    if (!this._ignoredUserIds.includes(e)) {
-      this._ignoredUserIds.push(e);
+  addUserToIgnoreList(ignoredUserId) {
+    if (!this._ignoredUserIds.includes(ignoredUserId)) {
+      this._ignoredUserIds.push(ignoredUserId);
     }
   }
-  removeUserFromIgnoreList(e) {
-    let t = this._ignoredUserIds.indexOf(e);
-    if (t >= 0) {
-      this._ignoredUserIds.splice(t, 1);
+  removeUserFromIgnoreList(ignoredUserId) {
+    let index = this._ignoredUserIds.indexOf(ignoredUserId);
+    if (index >= 0) {
+      this._ignoredUserIds.splice(index, 1);
     }
   }
 };

@@ -9,9 +9,9 @@ var FaqTextMessageParser = class {
     this._answerText = null;
     return true;
   }
-  parse(e) {
-    this._questionId = e.readInteger();
-    this._answerText = e.readString();
+  parse(wrapper) {
+    this._questionId = wrapper.readInteger();
+    this._answerText = wrapper.readString();
     return true;
   }
   get questionId() {

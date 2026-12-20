@@ -2,8 +2,8 @@ var MessengerErrorEvent = class extends CoreMessageEvent {
   static {
     __name(this, "MessengerErrorEvent");
   }
-  constructor(e) {
-    super(e, MessengerErrorMessageParser);
+  constructor(callback) {
+    super(callback, MessengerErrorMessageParser);
   }
   getParser() {
     return this._parser;

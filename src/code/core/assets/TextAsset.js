@@ -1,7 +1,7 @@
 var TextAsset = class TextAsset {
-  constructor(e, t = null) {
-    this._decl = e;
-    this._url = t;
+  constructor(decl, url = null) {
+    this._decl = decl;
+    this._url = url;
   }
   static {
     __name(this, "TextAsset");
@@ -28,28 +28,28 @@ var TextAsset = class TextAsset {
       this._url = null;
     }
   }
-  setUnknownContent(e) {
-    if (typeof e == "string") {
-      this._content = e;
+  setUnknownContent(content) {
+    if (typeof content == "string") {
+      this._content = content;
       return;
     }
-    if (e instanceof ByteArray) {
-      this._content = e.readUTFBytes(e.length);
+    if (content instanceof ByteArray) {
+      this._content = content.readUTFBytes(content.length);
       return;
     }
-    if (e instanceof Uint8Array) {
-      this._content = ByteArray.fromBytesCopy(e).readUTFBytes(e.length);
+    if (content instanceof Uint8Array) {
+      this._content = ByteArray.fromBytesCopy(content).readUTFBytes(content.length);
       return;
     }
-    if (e instanceof TextAsset) {
-      this._content = e._content;
+    if (content instanceof TextAsset) {
+      this._content = content._content;
       return;
     }
-    this._content = e == null ? "" : String(e);
+    this._content = content == null ? "" : String(content);
   }
-  setFromOtherAsset(e) {
-    if (!(e instanceof TextAsset)) throw new Error("Provided asset is not of type TextAsset!");
-    this._content = e._content;
+  setFromOtherAsset(soundAsset) {
+    if (!(soundAsset instanceof TextAsset)) throw new Error("Provided asset is not of type TextAsset!");
+    this._content = soundAsset._content;
   }
   setParamsDesc(e) {}
 };

@@ -23,8 +23,8 @@ var JsonPlaneDrawingData = class {
   get masks() {
     return this._masks;
   }
-  addMask(e) {
-    this._masks.push(e);
+  addMask(jsonMaskDrawingData) {
+    this._masks.push(jsonMaskDrawingData);
   }
   get color() {
     return this._color;
@@ -35,14 +35,14 @@ var JsonPlaneDrawingData = class {
   get bottomAligned() {
     return this._isBottomAligned;
   }
-  setBottomAligned(e) {
-    this._isBottomAligned = e;
+  setBottomAligned(isBottomAligned) {
+    this._isBottomAligned = isBottomAligned;
   }
   get texCols() {
     return this._texCols;
   }
-  addTexCol(e) {
-    this._texCols.push(e);
+  addTexCol(jsonTextureColumnData) {
+    this._texCols.push(jsonTextureColumnData);
   }
   toJSON() {
     return {

@@ -46,9 +46,9 @@ var initCanvasGraphicsContextSystem = __esm(() => {
     static {
       __name(this, "_CanvasGraphicsContextSystem");
     }
-    constructor(e) {
-      this._renderer = e;
-      this._managedContexts = new GCManagedHash({ renderer: e, type: "resource", name: "graphicsContext" });
+    constructor(renderer) {
+      this._renderer = renderer;
+      this._managedContexts = new GCManagedHash({ renderer, type: "resource", name: "graphicsContext" });
     }
     init(e) {
       CanvasGraphicsContextSystem.defaultOptions.bezierSmoothness =
@@ -58,9 +58,9 @@ var initCanvasGraphicsContextSystem = __esm(() => {
       return this.getGpuContext(e).graphicsData || this._initContextRenderData(e);
     }
     updateGpuContext(e) {
-      let t = e._gpuData;
-      let r = !!t[this._renderer.uid];
-      let a = t[this._renderer.uid] || this._initContext(e);
+      let gpuData = e._gpuData;
+      let r = !!gpuData[this._renderer.uid];
+      let a = gpuData[this._renderer.uid] || this._initContext(e);
       if (e.dirty || !r) {
         if (r) {
           a.reset();
@@ -74,18 +74,18 @@ var initCanvasGraphicsContextSystem = __esm(() => {
       return e._gpuData[this._renderer.uid] || this._initContext(e);
     }
     _initContextRenderData(e) {
-      let t = new CanvasGraphicsContextRenderData();
-      let r = this.getGpuContext(e);
-      r.graphicsData = t;
-      t.init();
-      return t;
+      let canvasGraphicsContextRenderData = new CanvasGraphicsContextRenderData();
+      let gpuContext = this.getGpuContext(e);
+      gpuContext.graphicsData = canvasGraphicsContextRenderData;
+      canvasGraphicsContextRenderData.init();
+      return canvasGraphicsContextRenderData;
     }
     _initContext(e) {
-      let t = new CanvasGraphicsContext();
-      t.context = e;
-      e._gpuData[this._renderer.uid] = t;
+      let canvasGraphicsContext = new CanvasGraphicsContext();
+      canvasGraphicsContext.context = e;
+      e._gpuData[this._renderer.uid] = canvasGraphicsContext;
       this._managedContexts.add(e);
-      return t;
+      return canvasGraphicsContext;
     }
     destroy() {
       this._managedContexts.destroy();

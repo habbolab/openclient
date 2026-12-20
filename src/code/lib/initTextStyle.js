@@ -1,22 +1,22 @@
 function convertV7Tov8Style(i) {
   let e = i;
   if (typeof e.dropShadow == "boolean" && e.dropShadow) {
-    let t = PixiTextStyleRef.defaultDropShadow;
+    let defaultDropShadow = PixiTextStyleRef.defaultDropShadow;
     i.dropShadow = {
-      alpha: e.dropShadowAlpha ?? t.alpha,
-      angle: e.dropShadowAngle ?? t.angle,
-      blur: e.dropShadowBlur ?? t.blur,
-      color: e.dropShadowColor ?? t.color,
-      distance: e.dropShadowDistance ?? t.distance,
+      alpha: e.dropShadowAlpha ?? defaultDropShadow.alpha,
+      angle: e.dropShadowAngle ?? defaultDropShadow.angle,
+      blur: e.dropShadowBlur ?? defaultDropShadow.blur,
+      color: e.dropShadowColor ?? defaultDropShadow.color,
+      distance: e.dropShadowDistance ?? defaultDropShadow.distance,
     };
   }
   if (e.strokeThickness !== void 0) {
     deprecation(v8_0_0, "strokeThickness is now a part of stroke");
-    let t = e.stroke;
+    let stroke = e.stroke;
     let r = {};
-    if (___a.isColorLike(t)) r.color = t;
-    else if (t instanceof PixiFillGradient || t instanceof FillPattern) r.fill = t;
-    else if (Object.hasOwnProperty.call(t, "color") || Object.hasOwnProperty.call(t, "fill")) r = t;
+    if (___a.isColorLike(stroke)) r.color = stroke;
+    else if (stroke instanceof PixiFillGradient || stroke instanceof FillPattern) r.fill = stroke;
+    else if (Object.hasOwnProperty.call(stroke, "color") || Object.hasOwnProperty.call(stroke, "fill")) r = stroke;
     else throw new Error("Invalid stroke value.");
     i.stroke = { ...r, width: e.strokeThickness };
   }
@@ -27,13 +27,13 @@ function convertV7Tov8Style(i) {
     if (e.fill.length !== e.fillGradientStops.length) {
       warn("The number of fill colors must match the number of fill gradient stops.");
     }
-    let t = new PixiFillGradient({ start: { x: 0, y: 0 }, end: { x: 0, y: 1 }, textureSpace: "local" });
+    let pixiFillGradient = new PixiFillGradient({ start: { x: 0, y: 0 }, end: { x: 0, y: 1 }, textureSpace: "local" });
     let r = e.fillGradientStops.slice();
     let a = e.fill.map((s) => ___a.shared.setValue(s).toNumber());
     r.forEach((s, o) => {
-      t.addColorStop(s, a[o]);
+      pixiFillGradient.addColorStop(s, a[o]);
     });
-    i.fill = { fill: t };
+    i.fill = { fill: pixiFillGradient };
   }
 }
 var PixiTextStyleClass;
@@ -76,18 +76,18 @@ var initTextStyle = __esm(() => {
     get align() {
       return this._align;
     }
-    set align(e) {
-      if (this._align !== e) {
-        this._align = e;
+    set align(align) {
+      if (this._align !== align) {
+        this._align = align;
         this.update();
       }
     }
     get breakWords() {
       return this._breakWords;
     }
-    set breakWords(e) {
-      if (this._breakWords !== e) {
-        this._breakWords = e;
+    set breakWords(breakWords) {
+      if (this._breakWords !== breakWords) {
+        this._breakWords = breakWords;
         this.update();
       }
     }
@@ -107,21 +107,21 @@ var initTextStyle = __esm(() => {
     get fontFamily() {
       return this._fontFamily;
     }
-    set fontFamily(e) {
-      if (this._fontFamily !== e) {
-        this._fontFamily = e;
+    set fontFamily(fontFamily) {
+      if (this._fontFamily !== fontFamily) {
+        this._fontFamily = fontFamily;
         this.update();
       }
     }
     get fontSize() {
       return this._fontSize;
     }
-    set fontSize(e) {
-      if (this._fontSize !== e) {
-        if (typeof e == "string") {
-          this._fontSize = parseInt(e, 10);
+    set fontSize(fontSize) {
+      if (this._fontSize !== fontSize) {
+        if (typeof fontSize == "string") {
+          this._fontSize = parseInt(fontSize, 10);
         } else {
-          this._fontSize = e;
+          this._fontSize = fontSize;
         }
         this.update();
       }
@@ -138,54 +138,54 @@ var initTextStyle = __esm(() => {
     get fontVariant() {
       return this._fontVariant;
     }
-    set fontVariant(e) {
-      if (this._fontVariant !== e) {
-        this._fontVariant = e;
+    set fontVariant(fontVariant) {
+      if (this._fontVariant !== fontVariant) {
+        this._fontVariant = fontVariant;
         this.update();
       }
     }
     get fontWeight() {
       return this._fontWeight;
     }
-    set fontWeight(e) {
-      if (this._fontWeight !== e) {
-        this._fontWeight = e;
+    set fontWeight(fontWeight) {
+      if (this._fontWeight !== fontWeight) {
+        this._fontWeight = fontWeight;
         this.update();
       }
     }
     get leading() {
       return this._leading;
     }
-    set leading(e) {
-      if (this._leading !== e) {
-        this._leading = e;
+    set leading(leading) {
+      if (this._leading !== leading) {
+        this._leading = leading;
         this.update();
       }
     }
     get letterSpacing() {
       return this._letterSpacing;
     }
-    set letterSpacing(e) {
-      if (this._letterSpacing !== e) {
-        this._letterSpacing = e;
+    set letterSpacing(letterSpacing) {
+      if (this._letterSpacing !== letterSpacing) {
+        this._letterSpacing = letterSpacing;
         this.update();
       }
     }
     get lineHeight() {
       return this._lineHeight;
     }
-    set lineHeight(e) {
-      if (this._lineHeight !== e) {
-        this._lineHeight = e;
+    set lineHeight(lineHeight) {
+      if (this._lineHeight !== lineHeight) {
+        this._lineHeight = lineHeight;
         this.update();
       }
     }
     get padding() {
       return this._padding;
     }
-    set padding(e) {
-      if (this._padding !== e) {
-        this._padding = e;
+    set padding(padding) {
+      if (this._padding !== padding) {
+        this._padding = padding;
         this.update();
       }
     }
@@ -201,75 +201,78 @@ var initTextStyle = __esm(() => {
     get trim() {
       return this._trim;
     }
-    set trim(e) {
-      if (this._trim !== e) {
-        this._trim = e;
+    set trim(trim) {
+      if (this._trim !== trim) {
+        this._trim = trim;
         this.update();
       }
     }
     get textBaseline() {
       return this._textBaseline;
     }
-    set textBaseline(e) {
-      if (this._textBaseline !== e) {
-        this._textBaseline = e;
+    set textBaseline(textBaseline) {
+      if (this._textBaseline !== textBaseline) {
+        this._textBaseline = textBaseline;
         this.update();
       }
     }
     get whiteSpace() {
       return this._whiteSpace;
     }
-    set whiteSpace(e) {
-      if (this._whiteSpace !== e) {
-        this._whiteSpace = e;
+    set whiteSpace(whiteSpace) {
+      if (this._whiteSpace !== whiteSpace) {
+        this._whiteSpace = whiteSpace;
         this.update();
       }
     }
     get wordWrap() {
       return this._wordWrap;
     }
-    set wordWrap(e) {
-      if (this._wordWrap !== e) {
-        this._wordWrap = e;
+    set wordWrap(wordWrap) {
+      if (this._wordWrap !== wordWrap) {
+        this._wordWrap = wordWrap;
         this.update();
       }
     }
     get wordWrapWidth() {
       return this._wordWrapWidth;
     }
-    set wordWrapWidth(e) {
-      if (this._wordWrapWidth !== e) {
-        this._wordWrapWidth = e;
+    set wordWrapWidth(wordWrapWidth) {
+      if (this._wordWrapWidth !== wordWrapWidth) {
+        this._wordWrapWidth = wordWrapWidth;
         this.update();
       }
     }
     get fill() {
       return this._originalFill;
     }
-    set fill(e) {
-      if (e !== this._originalFill) {
-        this._originalFill = e;
-        if (this._isFillStyle(e)) {
-          this._originalFill = this._createProxy({ ...GraphicsContextExport.defaultFillStyle, ...e }, () => {
+    set fill(originalFill) {
+      if (originalFill !== this._originalFill) {
+        this._originalFill = originalFill;
+        if (this._isFillStyle(originalFill)) {
+          this._originalFill = this._createProxy({ ...GraphicsContextExport.defaultFillStyle, ...originalFill }, () => {
             this._fill = toFillStyle({ ...this._originalFill }, GraphicsContextExport.defaultFillStyle);
           });
         }
-        this._fill = toFillStyle(e === 0 ? "black" : e, GraphicsContextExport.defaultFillStyle);
+        this._fill = toFillStyle(originalFill === 0 ? "black" : originalFill, GraphicsContextExport.defaultFillStyle);
         this.update();
       }
     }
     get stroke() {
       return this._originalStroke;
     }
-    set stroke(e) {
-      if (e !== this._originalStroke) {
-        this._originalStroke = e;
-        if (this._isFillStyle(e)) {
-          this._originalStroke = this._createProxy({ ...GraphicsContextExport.defaultStrokeStyle, ...e }, () => {
-            this._stroke = toStrokeStyle({ ...this._originalStroke }, GraphicsContextExport.defaultStrokeStyle);
-          });
+    set stroke(originalStroke) {
+      if (originalStroke !== this._originalStroke) {
+        this._originalStroke = originalStroke;
+        if (this._isFillStyle(originalStroke)) {
+          this._originalStroke = this._createProxy(
+            { ...GraphicsContextExport.defaultStrokeStyle, ...originalStroke },
+            () => {
+              this._stroke = toStrokeStyle({ ...this._originalStroke }, GraphicsContextExport.defaultStrokeStyle);
+            },
+          );
         }
-        this._stroke = toStrokeStyle(e, GraphicsContextExport.defaultStrokeStyle);
+        this._stroke = toStrokeStyle(originalStroke, GraphicsContextExport.defaultStrokeStyle);
         this.update();
       }
     }
@@ -288,8 +291,8 @@ var initTextStyle = __esm(() => {
       this.emit("update", this);
     }
     reset() {
-      let e = PixiTextStyleClass.defaultTextStyle;
-      for (let t in e) this[t] = e[t];
+      let defaultTextStyle = PixiTextStyleClass.defaultTextStyle;
+      for (let t in defaultTextStyle) this[t] = defaultTextStyle[t];
     }
     assign(e) {
       for (let t in e) {
@@ -337,7 +340,7 @@ var initTextStyle = __esm(() => {
     }
     _getFinalPadding() {
       let e = 0;
-      if (this._filters) for (let t = 0; t < this._filters.length; t++) e += this._filters[t].padding;
+      if (this._filters) for (let i = 0; i < this._filters.length; i++) e += this._filters[i].padding;
       return Math.max(this._padding, e);
     }
     destroy(e = false) {

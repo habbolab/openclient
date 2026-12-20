@@ -2,8 +2,8 @@ var MiscModel = class extends CategoryBaseModel {
   static {
     __name(this, "MiscModel");
   }
-  constructor(e) {
-    super(e);
+  constructor(avatarEditor) {
+    super(avatarEditor);
   }
   init() {
     super.init();

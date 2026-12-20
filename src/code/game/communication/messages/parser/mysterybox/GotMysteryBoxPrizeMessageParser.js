@@ -8,9 +8,9 @@ var GotMysteryBoxPrizeMessageParser = class {
     this._contentType = null;
     return true;
   }
-  parse(e) {
-    this._contentType = e.readString();
-    this._classId = e.readInteger();
+  parse(wrapper) {
+    this._contentType = wrapper.readString();
+    this._classId = wrapper.readInteger();
     return true;
   }
   get contentType() {

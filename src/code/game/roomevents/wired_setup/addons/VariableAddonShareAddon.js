@@ -3,13 +3,19 @@ var VariableAddonShareAddon = class extends AbstractVariableAddonSharingAddon {
     __name(this, "VariableAddonShareAddon");
   }
   _synchronizeButton;
-  buildInputs(e, t, r) {
-    super.buildInputs(e, t, r);
-    this._synchronizeButton = e.createButton("${wiredfurni.params.variables.addon_share.synchronize}", () =>
+  buildInputs(presetManager, wiredStyle, wiredUIBuilder) {
+    super.buildInputs(presetManager, wiredStyle, wiredUIBuilder);
+    this._synchronizeButton = presetManager.createButton("${wiredfurni.params.variables.addon_share.synchronize}", () =>
       this.synchronize(),
     );
-    r.addElements(
-      e.createPaddedContainerPreset(this._synchronizeButton, t.sectionLeftRightMargin, 0, t.sectionLeftRightMargin, 0),
+    wiredUIBuilder.addElements(
+      presetManager.createPaddedContainerPreset(
+        this._synchronizeButton,
+        wiredStyle.sectionLeftRightMargin,
+        0,
+        wiredStyle.sectionLeftRightMargin,
+        0,
+      ),
     );
   }
   onEditInitialized() {

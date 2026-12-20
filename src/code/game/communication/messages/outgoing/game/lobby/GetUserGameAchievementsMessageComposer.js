@@ -2,8 +2,8 @@ var GetUserGameAchievementsMessageComposer = class {
   static {
     __name(this, "GetUserGameAchievementsMessageComposer");
   }
-  constructor(e) {
-    this._gameTypeId = e;
+  constructor(gameTypeId) {
+    this._gameTypeId = gameTypeId;
   }
   getMessageArray() {
     return [this._gameTypeId];

@@ -12,28 +12,28 @@ var ChatRecordData = class {
   _recordType;
   _context = new Map();
   _chatlog = [];
-  constructor(e) {
-    this._recordType = e.readByte();
-    let t = e.readShort();
-    for (let a = 0; a < t; a++) {
-      let s = e.readString();
-      let o = e.readByte();
+  constructor(wrapper) {
+    this._recordType = wrapper.readByte();
+    let t = wrapper.readShort();
+    for (let i = 0; i < t; i++) {
+      let s = wrapper.readString();
+      let o = wrapper.readByte();
       switch (o) {
         case 0:
-          this._context.set(s, e.readBoolean());
+          this._context.set(s, wrapper.readBoolean());
           break;
         case 1:
-          this._context.set(s, e.readInteger());
+          this._context.set(s, wrapper.readInteger());
           break;
         case 2:
-          this._context.set(s, e.readString());
+          this._context.set(s, wrapper.readString());
           break;
         default:
           throw new Error(`Unknown data type ${o}`);
       }
     }
-    let r = e.readShort();
-    for (let a = 0; a < r; a++) this._chatlog.push(new ChatlineData(e));
+    let r = wrapper.readShort();
+    for (let i = 0; i < r; i++) this._chatlog.push(new ChatlineData(wrapper));
   }
   get recordType() {
     return this._recordType;

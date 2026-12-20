@@ -9,14 +9,14 @@ var BotMove = class extends DefaultBotActionType {
   get inputMode() {
     return DefaultActionType.INPUTS_TYPE_UI_BUILDER;
   }
-  buildInputs(e, t, r) {
-    this._botName = e.createTextInput(
+  buildInputs(presetManager, wiredStyle, wiredUIBuilder) {
+    this._botName = presetManager.createTextInput(
       new TextInputParam("", 32, null, -1, null, true, this.loc("wiredfurni.tooltip.bot.name")),
     );
-    r.addElements(e.createSection(this.l("bot.name"), this._botName));
+    wiredUIBuilder.addElements(presetManager.createSection(this.l("bot.name"), this._botName));
   }
-  onEditStart(e) {
-    this._botName.text = e.stringParam;
+  onEditStart(triggerable) {
+    this._botName.text = triggerable.stringParam;
   }
   readStringParamFromForm() {
     return this._botName.text;

@@ -6,30 +6,33 @@ var ColorButton = class extends Button {
   _club = false;
   _color = -1;
   _colorBmd;
-  constructor(e, t, r, a = 16777215, s = 16777215) {
-    super("", new FlashRectangle(e, t, 44, 46), false, r, a);
+  constructor(e, t, callback, a = 16777215, color = 16777215) {
+    super("", new FlashRectangle(e, t, 44, 46), false, callback, a);
     this._colorBmd = getLoaderUiBitmapData("button_color_inside_png");
-    this._color = s;
-    if (s > 0) {
-      this.setColor(s);
+    this._color = color;
+    if (color > 0) {
+      this.setColor(color);
     }
   }
-  setColor(e) {
-    this._color = e;
-    let t = getLoaderUiBitmapData("button_color_inside_png");
-    let r = new ColorTransform();
-    r.color = e;
-    t.colorTransform(new FlashRectangle(0, 0, t.width, t.height), r);
-    this._colorBmd = t;
+  setColor(color) {
+    this._color = color;
+    let loaderUiBitmapData = getLoaderUiBitmapData("button_color_inside_png");
+    let colorTransform = new ColorTransform();
+    colorTransform.color = color;
+    loaderUiBitmapData.colorTransform(
+      new FlashRectangle(0, 0, loaderUiBitmapData.width, loaderUiBitmapData.height),
+      colorTransform,
+    );
+    this._colorBmd = loaderUiBitmapData;
   }
-  set index(e) {
-    this._index = e;
+  set index(index) {
+    this._index = index;
   }
   get index() {
     return this._index;
   }
-  set club(e) {
-    this._club = e;
+  set club(club) {
+    this._club = club;
   }
   get club() {
     return this._club;

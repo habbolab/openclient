@@ -10,12 +10,12 @@ var BotInventoryMessageParser = class {
     }
     return true;
   }
-  parse(e) {
+  parse(wrapper) {
     this._items = new HabboMap();
-    let t = e.readInteger();
-    for (let r = 0; r < t; r++) {
-      let a = new BotData(e);
-      this._items.add(a.id, a);
+    let count = wrapper.readInteger();
+    for (let i = 0; i < count; i++) {
+      let botData = new BotData(wrapper);
+      this._items.add(botData.id, botData);
     }
     return true;
   }

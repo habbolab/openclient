@@ -65,11 +65,11 @@ var Tween = class Tween extends EventDispatcher {
   }
   animate(e, t) {
     if (this._target == null) return;
-    let r = this._properties.length;
-    this._properties[r] = Tween.getPropertyName(e);
-    this.mStartValues[r] = Number.NaN;
-    this._endValues[r] = t;
-    this.mEndValues[r] = this.getUpdateFuncFromProperty(e);
+    let length = this._properties.length;
+    this._properties[length] = Tween.getPropertyName(e);
+    this.mStartValues[length] = Number.NaN;
+    this._endValues[length] = t;
+    this.mEndValues[length] = this.getUpdateFuncFromProperty(e);
   }
   scaleTo(e) {
     this.animate("scaleX", e);
@@ -87,7 +87,7 @@ var Tween = class Tween extends EventDispatcher {
   }
   advanceTime(e) {
     if (e === 0 || (this._repeatCount === 1 && this._currentTime === this.mTotalTime)) return;
-    let t = this._currentTime;
+    let currentTime = this._currentTime;
     let r = this.mTotalTime - this._currentTime;
     let a = e > r ? e - r : 0;
     this._currentTime += e;
@@ -95,22 +95,22 @@ var Tween = class Tween extends EventDispatcher {
     if (this._currentTime > this.mTotalTime) {
       this._currentTime = this.mTotalTime;
     }
-    if (this._currentCycle < 0 && t <= 0 && this._currentTime > 0) {
+    if (this._currentCycle < 0 && currentTime <= 0 && this._currentTime > 0) {
       this._currentCycle++;
       this._onStart?.apply(this, this._onStartArgs ?? []);
     }
     let s = this._currentTime / this.mTotalTime;
-    let o = this._transitionFunc ?? Transitions.getTransition(Transitions.LINEAR);
+    let transitionFunc = this._transitionFunc ?? Transitions.getTransition(Transitions.LINEAR);
     let d = this._reverse && this._currentCycle % 2 === 1;
-    this.mProgress = d ? (o?.(1 - s) ?? 1 - s) : (o?.(s) ?? s);
-    for (let c = 0; c < this.mStartValues.length; c++) {
-      if (Number.isNaN(this.mStartValues[c] ?? Number.NaN)) {
-        this.mStartValues[c] = Number(this._target?.[this._properties[c] ?? ""] ?? 0);
+    this.mProgress = d ? (transitionFunc?.(1 - s) ?? 1 - s) : (transitionFunc?.(s) ?? s);
+    for (let i = 0; i < this.mStartValues.length; i++) {
+      if (Number.isNaN(this.mStartValues[i] ?? Number.NaN)) {
+        this.mStartValues[i] = Number(this._target?.[this._properties[i] ?? ""] ?? 0);
       }
-      this.mEndValues[c]?.(this._properties[c] ?? "", this.mStartValues[c] ?? 0, this._endValues[c] ?? 0);
+      this.mEndValues[i]?.(this._properties[i] ?? "", this.mStartValues[i] ?? 0, this._endValues[i] ?? 0);
     }
     this._onUpdate?.apply(this, this._onUpdateArgs ?? []);
-    if (t < this.mTotalTime && this._currentTime >= this.mTotalTime)
+    if (currentTime < this.mTotalTime && this._currentTime >= this.mTotalTime)
       if (this._repeatCount === 0 || this._repeatCount > 1) {
         this._currentTime = -this._repeatDelay;
         this._currentCycle++;
@@ -119,10 +119,10 @@ var Tween = class Tween extends EventDispatcher {
         }
         this.mOnRepeat?.apply(this, this._onRepeatArgs ?? []);
       } else {
-        let c = this._onComplete;
-        let f = this._onCompleteArgs;
+        let onComplete = this._onComplete;
+        let onCompleteArgs = this._onCompleteArgs;
         this.dispatchEvent(new FlashEvent(Tween.REMOVE_FROM_JUGGLER));
-        c?.apply(this, f ?? []);
+        onComplete?.apply(this, onCompleteArgs ?? []);
         if (this._currentTime === 0) {
           a = 0;
         }
@@ -132,9 +132,9 @@ var Tween = class Tween extends EventDispatcher {
     }
   }
   getEndValue(e) {
-    let t = this._properties.indexOf(e);
-    if (t === -1) throw new Error(`The property '${e}' is not animated`);
-    return this._endValues[t] ?? 0;
+    let index = this._properties.indexOf(e);
+    if (index === -1) throw new Error(`The property '${e}' is not animated`);
+    return this._endValues[index] ?? 0;
   }
   get isComplete() {
     return this._currentTime >= this.mTotalTime && this._repeatCount === 1;
@@ -145,17 +145,17 @@ var Tween = class Tween extends EventDispatcher {
   get transition() {
     return this.mTransitionName;
   }
-  set transition(e) {
-    this.mTransitionName = e;
-    this._transitionFunc = Transitions.getTransition(e);
-    if (this._transitionFunc == null) throw new Error(`Invalid transiton: ${e}`);
+  set transition(mTransitionName) {
+    this.mTransitionName = mTransitionName;
+    this._transitionFunc = Transitions.getTransition(mTransitionName);
+    if (this._transitionFunc == null) throw new Error(`Invalid transiton: ${mTransitionName}`);
   }
   get transitionFunc() {
     return this._transitionFunc;
   }
-  set transitionFunc(e) {
+  set transitionFunc(transitionFunc) {
     this.mTransitionName = "custom";
-    this._transitionFunc = e;
+    this._transitionFunc = transitionFunc;
   }
   get totalTime() {
     return this.mTotalTime;
@@ -169,113 +169,113 @@ var Tween = class Tween extends EventDispatcher {
   get delay() {
     return this._delay;
   }
-  set delay(e) {
-    this._currentTime = this._currentTime + this._delay - e;
-    this._delay = e;
+  set delay(delay) {
+    this._currentTime = this._currentTime + this._delay - delay;
+    this._delay = delay;
   }
   get repeatCount() {
     return this._repeatCount;
   }
-  set repeatCount(e) {
-    this._repeatCount = e;
+  set repeatCount(repeatCount) {
+    this._repeatCount = repeatCount;
   }
   get repeatDelay() {
     return this._repeatDelay;
   }
-  set repeatDelay(e) {
-    this._repeatDelay = e;
+  set repeatDelay(repeatDelay) {
+    this._repeatDelay = repeatDelay;
   }
   get reverse() {
     return this._reverse;
   }
-  set reverse(e) {
-    this._reverse = e;
+  set reverse(reverse) {
+    this._reverse = reverse;
   }
   get roundToInt() {
     return this._roundToInt;
   }
-  set roundToInt(e) {
-    this._roundToInt = e;
+  set roundToInt(roundToInt) {
+    this._roundToInt = roundToInt;
   }
   get onStart() {
     return this._onStart;
   }
-  set onStart(e) {
-    this._onStart = e;
+  set onStart(onStart) {
+    this._onStart = onStart;
   }
   get onUpdate() {
     return this._onUpdate;
   }
-  set onUpdate(e) {
-    this._onUpdate = e;
+  set onUpdate(onUpdate) {
+    this._onUpdate = onUpdate;
   }
   get onRepeat() {
     return this.mOnRepeat;
   }
-  set onRepeat(e) {
-    this.mOnRepeat = e;
+  set onRepeat(mOnRepeat) {
+    this.mOnRepeat = mOnRepeat;
   }
   get onComplete() {
     return this._onComplete;
   }
-  set onComplete(e) {
-    this._onComplete = e;
+  set onComplete(onComplete) {
+    this._onComplete = onComplete;
   }
   get onStartArgs() {
     return this._onStartArgs;
   }
-  set onStartArgs(e) {
-    this._onStartArgs = e;
+  set onStartArgs(onStartArgs) {
+    this._onStartArgs = onStartArgs;
   }
   get onUpdateArgs() {
     return this._onUpdateArgs;
   }
-  set onUpdateArgs(e) {
-    this._onUpdateArgs = e;
+  set onUpdateArgs(onUpdateArgs) {
+    this._onUpdateArgs = onUpdateArgs;
   }
   get onRepeatArgs() {
     return this._onRepeatArgs;
   }
-  set onRepeatArgs(e) {
-    this._onRepeatArgs = e;
+  set onRepeatArgs(onRepeatArgs) {
+    this._onRepeatArgs = onRepeatArgs;
   }
   get onCompleteArgs() {
     return this._onCompleteArgs;
   }
-  set onCompleteArgs(e) {
-    this._onCompleteArgs = e;
+  set onCompleteArgs(onCompleteArgs) {
+    this._onCompleteArgs = onCompleteArgs;
   }
   get nextTween() {
     return this.mNextTween;
   }
-  set nextTween(e) {
-    this.mNextTween = e;
+  set nextTween(mNextTween) {
+    this.mNextTween = mNextTween;
   }
   static getPropertyHint(e) {
     if (e.indexOf("color") !== -1 || e.indexOf("Color") !== -1) return "rgb";
-    let t = e.indexOf(Tween.HINT_MARKER);
-    return t !== -1 ? e.substring(t + 1) : null;
+    let index = e.indexOf(Tween.HINT_MARKER);
+    return index !== -1 ? e.substring(index + 1) : null;
   }
   static getPropertyName(e) {
-    let t = e.indexOf(Tween.HINT_MARKER);
-    return t !== -1 ? e.substring(0, t) : e;
+    let index = e.indexOf(Tween.HINT_MARKER);
+    return index !== -1 ? e.substring(0, index) : e;
   }
   static fromPool(e, t, r = "linear") {
     let a = Tween.POOL.pop();
     return a ? a.reset(e, t, r) : new Tween(e, t, r);
   }
-  static toPool(e) {
-    e._onStart = null;
-    e._onUpdate = null;
-    e.mOnRepeat = null;
-    e._onComplete = null;
-    e._onStartArgs = null;
-    e._onUpdateArgs = null;
-    e._onRepeatArgs = null;
-    e._onCompleteArgs = null;
-    e._target = null;
-    e._transitionFunc = null;
-    Tween.POOL.push(e);
+  static toPool(tween) {
+    tween._onStart = null;
+    tween._onUpdate = null;
+    tween.mOnRepeat = null;
+    tween._onComplete = null;
+    tween._onStartArgs = null;
+    tween._onUpdateArgs = null;
+    tween._onRepeatArgs = null;
+    tween._onCompleteArgs = null;
+    tween._target = null;
+    tween._transitionFunc = null;
+    Tween.POOL.push(tween);
   }
   getUpdateFuncFromProperty(e) {
     switch (Tween.getPropertyHint(e)) {

@@ -10,10 +10,10 @@ var DailyTasksTasksAddedMessageParser = class {
     this._tasks = null;
     return true;
   }
-  parse(e) {
+  parse(wrapper) {
     this._tasks = [];
-    let t = e.readInteger();
-    for (let r = 0; r < t; r++) this._tasks.push(new DailyTaskInfo(e));
+    let count = wrapper.readInteger();
+    for (let i = 0; i < count; i++) this._tasks.push(new DailyTaskInfo(wrapper));
     return true;
   }
 };

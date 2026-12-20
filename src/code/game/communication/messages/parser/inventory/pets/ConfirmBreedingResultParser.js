@@ -9,9 +9,9 @@ var ConfirmBreedingResultParser = class {
     this._result = 0;
     return true;
   }
-  parse(e) {
-    this._breedingNestStuffId = e.readInteger();
-    this._result = e.readInteger();
+  parse(wrapper) {
+    this._breedingNestStuffId = wrapper.readInteger();
+    this._result = wrapper.readInteger();
     return true;
   }
   get breedingNestStuffId() {

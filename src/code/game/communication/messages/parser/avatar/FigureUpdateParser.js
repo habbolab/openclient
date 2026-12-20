@@ -9,9 +9,9 @@ var FigureUpdateParser = class {
     this.gender = "";
     return true;
   }
-  parse(e) {
-    this.figure = e.readString();
-    this.gender = e.readString();
+  parse(wrapper) {
+    this.figure = wrapper.readString();
+    this.gender = wrapper.readString();
     if (this.gender) {
       this.gender = this.gender.toUpperCase();
     }

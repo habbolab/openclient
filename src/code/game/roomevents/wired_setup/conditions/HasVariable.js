@@ -11,8 +11,8 @@ var HasVariable = class HasVariable extends DefaultConditionType {
   get negativeCode() {
     return ConditionCodes.NOT_HAS_VARIABLE;
   }
-  static variableSelectionFilter(e) {
-    return !e.alwaysAvailable;
+  static variableSelectionFilter(wiredVariable) {
+    return !wiredVariable.alwaysAvailable;
   }
   readIntParamsFromForm() {
     return [this._variableTarget];
@@ -20,10 +20,10 @@ var HasVariable = class HasVariable extends DefaultConditionType {
   readVariableIdsFromForm() {
     return [this._picker.finalizeSelection];
   }
-  onEditStart(e) {
-    let t = e.variableIds[0];
-    this._variableTarget = e.intParams[0];
-    this._picker.init(e.wiredContext.roomVariablesList, t, this._variableTarget);
+  onEditStart(triggerable) {
+    let t = triggerable.variableIds[0];
+    this._variableTarget = triggerable.intParams[0];
+    this._picker.init(triggerable.wiredContext.roomVariablesList, t, this._variableTarget);
   }
   onEditInitialized() {
     this._section1.getSourceTypeSelector().select(this._variableTarget);
@@ -31,12 +31,19 @@ var HasVariable = class HasVariable extends DefaultConditionType {
   get inputMode() {
     return DefaultConditionType.INPUTS_TYPE_UI_BUILDER;
   }
-  buildInputs(e, t, r) {
-    let a = new SourceTypeSelectorParam(this.mergedSourceOptions(0), this.createSourceTypeListener(0));
-    this._picker = e.createVariablePicker(HasVariable.variableSelectionFilter);
-    let s = new SectionParam(a);
-    this._section1 = e.createSection(this.loc("wiredfurni.params.variables.variable_selection"), this._picker, s);
-    r.addElements(this._section1);
+  buildInputs(presetManager, wiredStyle, wiredUIBuilder) {
+    let sourceTypeSelectorParam = new SourceTypeSelectorParam(
+      this.mergedSourceOptions(0),
+      this.createSourceTypeListener(0),
+    );
+    this._picker = presetManager.createVariablePicker(HasVariable.variableSelectionFilter);
+    let sectionParam = new SectionParam(sourceTypeSelectorParam);
+    this._section1 = presetManager.createSection(
+      this.loc("wiredfurni.params.variables.variable_selection"),
+      this._picker,
+      sectionParam,
+    );
+    wiredUIBuilder.addElements(this._section1);
   }
   mergedSelectionTitle(e) {
     return "wiredfurni.params.sources.merged.title.variables";
@@ -44,8 +51,8 @@ var HasVariable = class HasVariable extends DefaultConditionType {
   mergedSelections() {
     return [[0, 0]];
   }
-  setMergedType(e, t) {
-    this._variableTarget = t;
+  setMergedType(e, variableTarget) {
+    this._variableTarget = variableTarget;
     this._picker.variableTarget = this._variableTarget;
   }
   getMergedType(e) {

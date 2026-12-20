@@ -13,15 +13,15 @@ var ApiKeySection = class extends AbstractSectionPreset {
   constructor(e, t, r) {
     super(e, t, r);
   }
-  setupPreset(e, t, r = null) {
-    this._onGenerateKey = t;
-    this._onKeyChange = r;
-    this._generateButton = this._presetManager.createButton("${wiredfurni.params.web_api.generate}", t);
+  setupPreset(e, onGenerateKey, onKeyChange = null) {
+    this._onGenerateKey = onGenerateKey;
+    this._onKeyChange = onKeyChange;
+    this._generateButton = this._presetManager.createButton("${wiredfurni.params.web_api.generate}", onGenerateKey);
     this._clearButton = this._presetManager.createButton("${wiredfurni.params.web_api.clear}", this.onClearKey);
     this._copyButton = this._presetManager.createButton("${wiredfurni.params.web_api.copy}", this.onCopyKey);
     this._buttons = this._presetManager.createButtonRow([this._generateButton, this._clearButton, this._copyButton]);
-    let a = new TextAreaParam(30, -1, -1, -1, -1, "", null, null, false, true);
-    this._key = this._presetManager.createTextArea(a);
+    let textAreaParam = new TextAreaParam(30, -1, -1, -1, -1, "", null, null, false, true);
+    this._key = this._presetManager.createTextArea(textAreaParam);
     this._mainContainer = this._presetManager.createSimpleListView(true, [this._buttons, this._key]);
     let s = e ? "${wiredfurni.params.web_api.write.title}" : "${wiredfurni.params.web_api.read.title}";
     this.initializeSection(s, this._mainContainer);

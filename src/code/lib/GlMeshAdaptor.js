@@ -26,7 +26,7 @@ var initGlMeshAdaptor = __esm(() => {
       });
     }
     execute(e, t) {
-      let r = e.renderer;
+      let renderer = e.renderer;
       let a = t._shader;
       if (a) {
         if (!a.glProgram) {
@@ -35,15 +35,15 @@ var initGlMeshAdaptor = __esm(() => {
         }
       } else {
         a = this._shader;
-        let s = t.texture;
-        let o = s.source;
-        a.resources.uTexture = o;
-        a.resources.uSampler = o.style;
-        a.resources.textureUniforms.uniforms.uTextureMatrix = s.textureMatrix.mapCoord;
+        let texture = t.texture;
+        let source = texture.source;
+        a.resources.uTexture = source;
+        a.resources.uSampler = source.style;
+        a.resources.textureUniforms.uniforms.uTextureMatrix = texture.textureMatrix.mapCoord;
       }
-      a.groups[100] = r.globalUniforms.bindGroup;
+      a.groups[100] = renderer.globalUniforms.bindGroup;
       a.groups[101] = e.localUniformsBindGroup;
-      r.encoder.draw({ geometry: t._geometry, shader: a, state: t.state });
+      renderer.encoder.draw({ geometry: t._geometry, shader: a, state: t.state });
     }
     destroy() {
       this._shader.destroy(true);

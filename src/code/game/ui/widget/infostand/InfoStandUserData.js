@@ -16,47 +16,47 @@ var InfoStandUserData = class {
   _userRoomId = 0;
   _type = "";
   _petRespectLeft = 0;
-  set userId(e) {
-    this._userId = e;
+  set userId(userId) {
+    this._userId = userId;
   }
-  set userName(e) {
-    this._userName = e;
+  set userName(userName) {
+    this._userName = userName;
   }
-  set badges(e) {
-    this._badges = e;
+  set badges(badges) {
+    this._badges = badges;
   }
   set selectedBadges(e) {
     this._selectedBadges = e ?? [];
   }
-  set badgesRank(e) {
-    this._badgesRank = e;
+  set badgesRank(badgesRank) {
+    this._badgesRank = badgesRank;
   }
-  set groupId(e) {
-    this._groupId = e;
+  set groupId(groupId) {
+    this._groupId = groupId;
   }
-  set groupName(e) {
-    this._groupName = e;
+  set groupName(groupName) {
+    this._groupName = groupName;
   }
-  set groupBadgeId(e) {
-    this._groupBadgeId = e;
+  set groupBadgeId(groupBadgeId) {
+    this._groupBadgeId = groupBadgeId;
   }
-  set respectLeft(e) {
-    this._respectLeft = e;
+  set respectLeft(respectLeft) {
+    this._respectLeft = respectLeft;
   }
-  set respectReplenishesLeft(e) {
-    this._respectReplenishesLeft = e;
+  set respectReplenishesLeft(respectReplenishesLeft) {
+    this._respectReplenishesLeft = respectReplenishesLeft;
   }
-  set carryItem(e) {
-    this._carryItem = e;
+  set carryItem(carryItem) {
+    this._carryItem = carryItem;
   }
-  set userRoomId(e) {
-    this._userRoomId = e;
+  set userRoomId(userRoomId) {
+    this._userRoomId = userRoomId;
   }
-  set type(e) {
-    this._type = e;
+  set type(type) {
+    this._type = type;
   }
-  set petRespectLeft(e) {
-    this._petRespectLeft = e;
+  set petRespectLeft(petRespectLeft) {
+    this._petRespectLeft = petRespectLeft;
   }
   get userId() {
     return this._userId;
@@ -111,19 +111,19 @@ var InfoStandUserData = class {
   isBot() {
     return this.type === RoomWidgetUserInfoUpdateEvent.BOT;
   }
-  setData(e) {
-    this.userId = e.webID;
-    this.userName = e.name;
-    this.badges = e.badges;
-    this.selectedBadges = e.selectedBadges;
-    this.badgesRank = e.badgesRank;
-    this.groupId = e.groupId;
-    this.groupName = e.groupName;
-    this.groupBadgeId = e.groupBadgeId;
-    this.respectLeft = e.respectLeft;
-    this.respectReplenishesLeft = e.respectReplenishesLeft;
-    this.carryItem = e.carryItem;
-    this.userRoomId = e.userRoomId;
-    this.type = e.type;
+  setData(roomWidgetUserInfoUpdateEvent) {
+    this.userId = roomWidgetUserInfoUpdateEvent.webID;
+    this.userName = roomWidgetUserInfoUpdateEvent.name;
+    this.badges = roomWidgetUserInfoUpdateEvent.badges;
+    this.selectedBadges = roomWidgetUserInfoUpdateEvent.selectedBadges;
+    this.badgesRank = roomWidgetUserInfoUpdateEvent.badgesRank;
+    this.groupId = roomWidgetUserInfoUpdateEvent.groupId;
+    this.groupName = roomWidgetUserInfoUpdateEvent.groupName;
+    this.groupBadgeId = roomWidgetUserInfoUpdateEvent.groupBadgeId;
+    this.respectLeft = roomWidgetUserInfoUpdateEvent.respectLeft;
+    this.respectReplenishesLeft = roomWidgetUserInfoUpdateEvent.respectReplenishesLeft;
+    this.carryItem = roomWidgetUserInfoUpdateEvent.carryItem;
+    this.userRoomId = roomWidgetUserInfoUpdateEvent.userRoomId;
+    this.type = roomWidgetUserInfoUpdateEvent.type;
   }
 };

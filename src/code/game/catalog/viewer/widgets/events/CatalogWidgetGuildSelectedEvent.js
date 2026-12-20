@@ -1,10 +1,10 @@
 var CatalogWidgetGuildSelectedEvent = class extends CatalogWidgetEvent {
-  constructor(t, r, a, s) {
+  constructor(guildId, color1, color2, badgeCode) {
     super(CatalogWidgetEventEnum.GUILD_SELECTED);
-    this._guildId = t;
-    this._color1 = r;
-    this._color2 = a;
-    this._badgeCode = s;
+    this._guildId = guildId;
+    this._color1 = color1;
+    this._color2 = color2;
+    this._badgeCode = badgeCode;
   }
   static {
     __name(this, "CatalogWidgetGuildSelectedEvent");

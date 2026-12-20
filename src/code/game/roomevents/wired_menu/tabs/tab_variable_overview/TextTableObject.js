@@ -1,7 +1,7 @@
 var TextTableObject = class {
-  constructor(e, t) {
-    this._value = e;
-    this._text = t;
+  constructor(value, text) {
+    this._value = value;
+    this._text = text;
   }
   static {
     __name(this, "TextTableObject");

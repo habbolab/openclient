@@ -1,7 +1,7 @@
 var AssetLoaderEvent = class AssetLoaderEvent extends FlashEvent {
-  constructor(t, r) {
+  constructor(t, status) {
     super(t, false, false);
-    this.status = r;
+    this.status = status;
   }
   static {
     __name(this, "AssetLoaderEvent");

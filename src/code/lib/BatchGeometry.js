@@ -14,13 +14,13 @@ var initBatchGeometry = __esm(() => {
       __name(this, "BatchGeometry");
     }
     constructor() {
-      let t = new PixiBuffer({
+      let pixiBuffer = new PixiBuffer({
         data: placeHolderBufferData,
         label: "attribute-batch-buffer",
         usage: BufferUsage.VERTEX | BufferUsage.COPY_DST,
         shrinkToFit: false,
       });
-      let r = new PixiBuffer({
+      let pixiBuffer2 = new PixiBuffer({
         data: placeHolderIndexData,
         label: "index-batch-buffer",
         usage: BufferUsage.INDEX | BufferUsage.COPY_DST,
@@ -29,12 +29,12 @@ var initBatchGeometry = __esm(() => {
       let a = 24;
       super({
         attributes: {
-          aPosition: { buffer: t, format: "float32x2", stride: a, offset: 0 },
-          aUV: { buffer: t, format: "float32x2", stride: a, offset: 8 },
-          aColor: { buffer: t, format: "unorm8x4", stride: a, offset: 16 },
-          aTextureIdAndRound: { buffer: t, format: "uint16x2", stride: a, offset: 20 },
+          aPosition: { buffer: pixiBuffer, format: "float32x2", stride: a, offset: 0 },
+          aUV: { buffer: pixiBuffer, format: "float32x2", stride: a, offset: 8 },
+          aColor: { buffer: pixiBuffer, format: "unorm8x4", stride: a, offset: 16 },
+          aTextureIdAndRound: { buffer: pixiBuffer, format: "uint16x2", stride: a, offset: 20 },
         },
-        indexBuffer: r,
+        indexBuffer: pixiBuffer2,
       });
     }
   };

@@ -28,19 +28,19 @@ var WiredContractContentsMessageParser = class WiredContractContentsMessageParse
     this._rewardText = null;
     return true;
   }
-  parse(e) {
-    this._contractId = e.readInteger();
-    this._contractType = e.readShort();
-    this._definition = TradeRequirementRulesDefinition.readFromMessage(e);
+  parse(wrapper) {
+    this._contractId = wrapper.readInteger();
+    this._contractType = wrapper.readShort();
+    this._definition = TradeRequirementRulesDefinition.readFromMessage(wrapper);
     if (this._contractType === WiredContractContentsMessageParser.CONTRACT_TYPE_PAYMENT) {
-      this._paymentMode = e.readShort();
-      this._receiveText = e.readString();
-      this._layoutType = e.readString();
+      this._paymentMode = wrapper.readShort();
+      this._receiveText = wrapper.readString();
+      this._layoutType = wrapper.readString();
     }
     if (this._contractType === WiredContractContentsMessageParser.CONTRACT_TYPE_REWARD) {
-      this._rewardCategory = e.readShort();
-      this._showDialog = e.readBoolean();
-      this._rewardText = e.readString();
+      this._rewardCategory = wrapper.readShort();
+      this._showDialog = wrapper.readBoolean();
+      this._rewardText = wrapper.readString();
     }
     return true;
   }

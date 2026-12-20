@@ -1,8 +1,8 @@
 var RoomLayout = class {
-  constructor(e, t, r) {
-    this._level = e;
-    this._tileSize = t;
-    this._name = r;
+  constructor(level, tileSize, name) {
+    this._level = level;
+    this._tileSize = tileSize;
+    this._name = name;
   }
   static {
     __name(this, "RoomLayout");
@@ -20,7 +20,7 @@ var RoomLayout = class {
   get view() {
     return this._view;
   }
-  set view(e) {
-    this._view = e;
+  set view(view) {
+    this._view = view;
   }
 };

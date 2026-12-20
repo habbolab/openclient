@@ -4,20 +4,20 @@ var TradeRequirementRulesDefinition = class TradeRequirementRulesDefinition {
   }
   _youGetRule;
   _youGiveRule;
-  constructor(e, t) {
-    this._youGiveRule = e;
-    this._youGetRule = t;
+  constructor(youGiveRule, youGetRule) {
+    this._youGiveRule = youGiveRule;
+    this._youGetRule = youGetRule;
   }
-  static readFromMessage(e) {
+  static readFromMessage(wrapper) {
     let t = null;
     let r = null;
-    if (e.readBoolean()) {
+    if (wrapper.readBoolean()) {
       t = [];
-      let a = e.readInteger();
-      for (let s = 0; s < a; s += 1) t.push(TradeRequirementRule.readFromMessage(e));
+      let count = wrapper.readInteger();
+      for (let i = 0; i < count; i += 1) t.push(TradeRequirementRule.readFromMessage(wrapper));
     }
-    if (e.readBoolean()) {
-      r = TradeRequirementRule.readFromMessage(e);
+    if (wrapper.readBoolean()) {
+      r = TradeRequirementRule.readFromMessage(wrapper);
     }
     return new TradeRequirementRulesDefinition(t, r);
   }

@@ -2,8 +2,8 @@ var WiredTradeTransactionNotificationMessageEvent = class extends CoreMessageEve
   static {
     __name(this, "WiredTradeTransactionNotificationMessageEvent");
   }
-  constructor(e) {
-    super(e, WiredTradeTransactionNotificationMessageParser);
+  constructor(callback) {
+    super(callback, WiredTradeTransactionNotificationMessageParser);
   }
   getParser() {
     return this._parser;

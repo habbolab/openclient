@@ -5,16 +5,19 @@ var SnowballMachineGameObject = class SnowballMachineGameObject extends Snowball
   static BOUNDING_DATA = [1200];
   _maxSnowballs;
   _currentDirection;
-  constructor(e, t) {
+  constructor(snowballMachineGameObjectData, snowWarGameStage) {
     super(
-      e.id,
-      e.snowballCount,
-      t.getTileAt(Tile.convertToTileX(e.locationX3D), Tile.convertToTileY(e.locationY3D)),
-      e.fuseObjectId,
+      snowballMachineGameObjectData.id,
+      snowballMachineGameObjectData.snowballCount,
+      snowWarGameStage.getTileAt(
+        Tile.convertToTileX(snowballMachineGameObjectData.locationX3D),
+        Tile.convertToTileY(snowballMachineGameObjectData.locationY3D),
+      ),
+      snowballMachineGameObjectData.fuseObjectId,
     );
-    this._maxSnowballs = e.maxSnowballs;
-    this._currentDirection = Direction8.getDirection8(e.direction);
-    t.addGameObjectToTile(this);
+    this._maxSnowballs = snowballMachineGameObjectData.maxSnowballs;
+    this._currentDirection = Direction8.getDirection8(snowballMachineGameObjectData.direction);
+    snowWarGameStage.addGameObjectToTile(this);
   }
   dispose() {
     super.dispose();

@@ -9,8 +9,8 @@ var MarketplaceMakeOfferResultParser = class {
   flush() {
     return true;
   }
-  parse(e) {
-    this._result = e.readInteger();
+  parse(wrapper) {
+    this._result = wrapper.readInteger();
     return true;
   }
 };

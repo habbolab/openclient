@@ -11,10 +11,10 @@ var WiredWebApiKeyResultParser = class {
     this._key = "";
     return true;
   }
-  parse(e) {
-    this._wiredId = e.readInteger();
-    this._isReadKey = e.readBoolean();
-    this._key = e.readString();
+  parse(wrapper) {
+    this._wiredId = wrapper.readInteger();
+    this._isReadKey = wrapper.readBoolean();
+    this._key = wrapper.readString();
     return true;
   }
   get wiredId() {

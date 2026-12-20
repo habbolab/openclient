@@ -1,10 +1,10 @@
 var VariableValueTableObject = class VariableValueTableObject {
-  constructor(e, t, r, a, s) {
-    this._variable = e;
-    this._value = t;
-    this._canModify = r;
-    this._highlightChanges = a;
-    this._localization = s;
+  constructor(variable, value, canModify, highlightChanges, localization) {
+    this._variable = variable;
+    this._value = value;
+    this._canModify = canModify;
+    this._highlightChanges = highlightChanges;
+    this._localization = localization;
   }
   static {
     __name(this, "VariableValueTableObject");
@@ -51,27 +51,27 @@ var VariableValueTableObject = class VariableValueTableObject {
           )
         : new TableCell(TableCell.TYPE_TEXT, "");
   }
-  static createVariableValueCell(e, t, r, a, s) {
+  static createVariableValueCell(wiredVariable, t, userDefinedRoomEvents, a, s) {
     t |= 0;
-    if (e.hasValue) {
+    if (wiredVariable.hasValue) {
       if (t === 2147483647 || t === -2147483648)
         return new TableCell(
           TableCell.TYPE_TEXT,
-          r.getLocalization("wiredmenu.inspection.flash_restriction.text"),
+          userDefinedRoomEvents.getLocalization("wiredmenu.inspection.flash_restriction.text"),
           false,
           false,
           null,
           null,
           false,
-          r.getLocalization("wiredmenu.inspection.flash_restriction.desc"),
+          userDefinedRoomEvents.getLocalization("wiredmenu.inspection.flash_restriction.desc"),
           16734003,
         );
-      let d = RoomEventsUtil.getPackedVariableText(e, t);
+      let d = RoomEventsUtil.getPackedVariableText(wiredVariable, t);
       return d != null
         ? new TableCell(
             TableCell.TYPE_TEXT,
             d,
-            e.canWriteValue && s,
+            wiredVariable.canWriteValue && s,
             true,
             String(t),
             null,
@@ -79,11 +79,11 @@ var VariableValueTableObject = class VariableValueTableObject {
             d +
               `
 ` +
-              r.getLocalization("wiredmenu.inspection.packed_variable.desc"),
+              userDefinedRoomEvents.getLocalization("wiredmenu.inspection.packed_variable.desc"),
             10158534,
           )
-        : ((d = RoomEventsUtil.variableValueWithString(e, t)),
-          new TableCell(TableCell.TYPE_TEXT, d, e.canWriteValue && s, true, String(t), null, a));
+        : ((d = RoomEventsUtil.variableValueWithString(wiredVariable, t)),
+          new TableCell(TableCell.TYPE_TEXT, d, wiredVariable.canWriteValue && s, true, String(t), null, a));
     }
     return new TableCell(TableCell.TYPE_TEXT, "");
   }

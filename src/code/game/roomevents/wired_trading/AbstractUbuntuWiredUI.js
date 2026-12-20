@@ -8,9 +8,9 @@ var AbstractUbuntuWiredUI = class {
   _presetManager;
   _disposed = false;
   _abstractUbuntuWiredUILocationInitialized = false;
-  constructor(e, t) {
-    this._roomEvents = e;
-    this._presetManager = t;
+  constructor(roomEvents, presetManager) {
+    this._roomEvents = roomEvents;
+    this._presetManager = presetManager;
     this._footerPreset = this.createFooterPreset();
   }
   createFooterPreset() {
@@ -34,8 +34,8 @@ var AbstractUbuntuWiredUI = class {
   }
   showFrame() {
     if (!this.isShowing()) {
-      let e = this._roomEvents.windowManager.getDesktop(1);
-      e?.addChild(this._framePreset.window);
+      let desktop = this._roomEvents.windowManager.getDesktop(1);
+      desktop?.addChild(this._framePreset.window);
       if (!this.isRememberLocation || !this._abstractUbuntuWiredUILocationInitialized) {
         this._framePreset.window.center();
         this._framePreset.window.x += this.xOffsetFromCenter;
@@ -61,14 +61,14 @@ var AbstractUbuntuWiredUI = class {
   }
   hideFrame() {
     if (this.isShowing()) {
-      let e = this._roomEvents.windowManager.getDesktop(1);
-      e?.removeChild(this._framePreset.window);
+      let desktop = this._roomEvents.windowManager.getDesktop(1);
+      desktop?.removeChild(this._framePreset.window);
     }
   }
-  set framePreset(e) {
-    this._framePreset = e;
+  set framePreset(framePreset) {
+    this._framePreset = framePreset;
     if (this.isBoundToParentRect) {
-      e.window.setParamFlag(WindowParam.WINDOW_PARAM_BOUND_TO_PARENT_RECT, true);
+      framePreset.window.setParamFlag(WindowParam.WINDOW_PARAM_BOUND_TO_PARENT_RECT, true);
     }
   }
   get framePreset() {

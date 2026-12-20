@@ -13,10 +13,10 @@ var RoomToolsCtrlBase = class {
   _collapseTimer = null;
   _collapsePending = false;
   _collapseDelay;
-  constructor(e, t, r) {
-    this._widget = e;
-    this._windowManager = t;
-    this._assets = r;
+  constructor(widget, windowManager, assets) {
+    this._widget = widget;
+    this._windowManager = windowManager;
+    this._assets = assets;
     this._collapseDelay = this.handler?.containerRef?.config?.getInteger("room.enter.info.collapse.delay", 5e3) ?? 5e3;
   }
   dispose() {
@@ -31,9 +31,9 @@ var RoomToolsCtrlBase = class {
     this._widget = null;
   }
   setElementVisible(e, t) {
-    let r = this._window?.findChildByName(e);
-    if (r != null) {
-      r.visible = t;
+    let childByName = this._window?.findChildByName(e);
+    if (childByName != null) {
+      childByName.visible = t;
     }
   }
   setCollapsed(e) {}

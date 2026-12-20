@@ -10,14 +10,14 @@ var BitmapData = class BitmapData {
   static _rb6657225518008 = 4096;
   static _ra63455ef9bd5ea = new Map();
   static fromRgbaBytes(e, t, r) {
-    let a = BitmapData.createUninitialized(e, t, true);
-    a.writeRgbaBytes(r);
-    return a;
+    let uninitialized = BitmapData.createUninitialized(e, t, true);
+    uninitialized.writeRgbaBytes(r);
+    return uninitialized;
   }
   static fromNativePixels(e, t, r, a = true) {
-    let s = BitmapData.createUninitialized(e, t, a);
-    s.writeNativePixels(r);
-    return s;
+    let uninitialized = BitmapData.createUninitialized(e, t, a);
+    uninitialized.writeNativePixels(r);
+    return uninitialized;
   }
   static fromTexture(e) {
     let t = extractTextureCanvas(e);
@@ -26,11 +26,11 @@ var BitmapData = class BitmapData {
     return BitmapData.fromRgbaBytes(t.width, t.height, r.getImageData(0, 0, t.width, t.height).data);
   }
   static fromPixelWriter(e, t, r, a = true, s = 0) {
-    let o = BitmapData.createUninitialized(e, t, a, s);
-    o.syncPixelsFromCanvas();
-    r(o._pixels, o.width, o.height);
-    o.markAllPixelsDirty();
-    return o;
+    let uninitialized = BitmapData.createUninitialized(e, t, a, s);
+    uninitialized.syncPixelsFromCanvas();
+    r(uninitialized._pixels, uninitialized.width, uninitialized.height);
+    uninitialized.markAllPixelsDirty();
+    return uninitialized;
   }
   static fromPixelWriterToCanvas(e, t, r) {
     let a = BitmapData.fromPixelWriter(e, t, r);
@@ -68,7 +68,7 @@ var BitmapData = class BitmapData {
   _canvasDirtyTop = 0;
   _canvasDirtyRight = 0;
   _canvasDirtyBottom = 0;
-  constructor(e, t, r = true, a = 4294967295, s = true, o = true) {
+  constructor(e, t, transparent = true, a = 4294967295, s = true, o = true) {
     if (!IS_LITTLE_ENDIAN) throw new Error("BitmapData browser bridge requires a little-endian platform.");
     Object.defineProperty(this, BITMAP_DATA_BRAND, {
       value: true,
@@ -78,7 +78,7 @@ var BitmapData = class BitmapData {
     });
     this.width = BitmapData.normalizeDimension(e);
     this.height = BitmapData.normalizeDimension(t);
-    this.transparent = r;
+    this.transparent = transparent;
     this._fillPixel = this.argbToNativePixel(a >>> 0);
     this._surfaceCanvas = createCanvasSurface(this.width, this.height);
     this._context = getCanvasContext2d(this._surfaceCanvas);
@@ -184,10 +184,10 @@ var BitmapData = class BitmapData {
     let C = e === this ? e._pixels.slice() : e._pixels;
     let W = this.argbToNativePixel(o >>> 0);
     let T = 0;
-    for (let k = m; k < w; k++)
-      for (let S = p; S < v; S++) {
-        let V = e.nativePixelToArgb(C[(b + k) * e.width + l + S]);
-        let z = (u + k) * this.width + _ + S;
+    for (let i = m; i < w; i++)
+      for (let j = p; j < v; j++) {
+        let V = e.nativePixelToArgb(C[(b + i) * e.width + l + j]);
+        let z = (u + i) * this.width + _ + j;
         if (f((V & d) >>> 0, I)) {
           this._pixels[z] = W;
           T++;
@@ -220,13 +220,13 @@ var BitmapData = class BitmapData {
     let s = this.height;
     let o = -1;
     let d = -1;
-    for (let c = 0; c < this.height; c++)
-      for (let f = 0; f < this.width; f++)
-        if (((this.nativePixelToArgb(this._pixels[c * this.width + f]) & e) >>> 0 === t >>> 0) === r) {
-          a = Math.min(a, f);
-          o = Math.max(o, f);
-          s = Math.min(s, c);
-          d = c;
+    for (let i = 0; i < this.height; i++)
+      for (let j = 0; j < this.width; j++)
+        if (((this.nativePixelToArgb(this._pixels[i * this.width + j]) & e) >>> 0 === t >>> 0) === r) {
+          a = Math.min(a, j);
+          o = Math.max(o, j);
+          s = Math.min(s, i);
+          d = i;
         }
     return o < a ? new FlashRectangle() : new FlashRectangle(a, s, o - a + 1, d - s + 1);
   }
@@ -238,15 +238,15 @@ var BitmapData = class BitmapData {
     let s = Math.min(this.height, Math.ceil(e.bottom));
     if (t >= a || r >= s) return [];
     let o = a - t;
-    let d = new Uint32Array((s - r) * o);
+    let uint32Array = new Uint32Array((s - r) * o);
     let c = 0;
-    for (let f = r; f < s; f++) {
-      let l = f * this.width + t;
+    for (let i = r; i < s; i++) {
+      let l = i * this.width + t;
       let b = l + o;
-      d.set(this._pixels.subarray(l, b), c);
+      uint32Array.set(this._pixels.subarray(l, b), c);
       c += o;
     }
-    return Array.from(d, (f) => this.nativePixelToArgb(f >>> 0));
+    return Array.from(uint32Array, (f) => this.nativePixelToArgb(f >>> 0));
   }
   setVector(e, t) {
     this.syncPixelsFromCanvas();
@@ -258,8 +258,8 @@ var BitmapData = class BitmapData {
     let d = Uint32Array.from(t, (l) => this.argbToNativePixel(Number(l ?? 0) >>> 0));
     let c = s - r;
     let f = 0;
-    for (let l = a; l < o; l++) {
-      let b = l * this.width + r;
+    for (let i = a; i < o; i++) {
+      let b = i * this.width + r;
       let _ = d.subarray(f, f + c);
       this._pixels.set(_, b);
       f += c;
@@ -267,28 +267,28 @@ var BitmapData = class BitmapData {
     this.markPixelsDirty(r, a, s - r, o - a);
   }
   getPixels(e) {
-    let t = new ByteArray();
-    for (let r of this.getVector(e)) t.writeUnsignedInt(r);
-    t.position = 0;
-    return t;
+    let byteArray = new ByteArray();
+    for (let r of this.getVector(e)) byteArray.writeUnsignedInt(r);
+    byteArray.position = 0;
+    return byteArray;
   }
   setPixels(e, t) {
     let r = e.intersection(this.rect);
     let a = Math.max(0, Math.ceil(r.right) - Math.floor(r.x)) * Math.max(0, Math.ceil(r.bottom) - Math.floor(r.y));
     if (t.bytesAvailable < a * 4) throw new RangeError("Insufficient pixel data.");
-    let s = new Uint32Array(a);
-    for (let o = 0; o < a; o++) s[o] = t.readUnsignedInt();
-    this.setVector(r, s);
+    let uint32Array = new Uint32Array(a);
+    for (let i = 0; i < a; i++) uint32Array[i] = t.readUnsignedInt();
+    this.setVector(r, uint32Array);
   }
   clone() {
     if (this._pixels === BitmapData.EMPTY_PIXELS && !this._canvasDirty && !this._isDisposed)
       return new BitmapData(this.width, this.height, this.transparent, this.nativePixelToArgb(this._fillPixel));
     this.syncPixelsFromCanvas();
-    let e = new BitmapData(this.width, this.height, this.transparent, 0);
-    e.syncPixelsFromCanvas();
-    e._pixels.set(this._pixels);
-    e.markPixelsDirty(0, 0, e.width, e.height);
-    return e;
+    let bitmapData = new BitmapData(this.width, this.height, this.transparent, 0);
+    bitmapData.syncPixelsFromCanvas();
+    bitmapData._pixels.set(this._pixels);
+    bitmapData.markPixelsDirty(0, 0, bitmapData.width, bitmapData.height);
+    return bitmapData;
   }
   hitTest(e, t, r) {
     let a = Math.floor(r.x - e.x);
@@ -303,14 +303,14 @@ var BitmapData = class BitmapData {
     this.syncPixelsFromCanvas();
     let t = Math.max(0, Math.min(255, e | 0));
     let r = this.width * this.height;
-    let a = new Uint32Array(Math.ceil(r / 32));
-    for (let s = 0; s < r; s++) {
-      if ((((this._pixels[s] ?? 0) >>> 24) & 255) < t) continue;
-      let d = s % 32;
-      let c = (s / 32) | 0;
-      a[c] |= 1 << d;
+    let uint32Array = new Uint32Array(Math.ceil(r / 32));
+    for (let i = 0; i < r; i++) {
+      if ((((this._pixels[i] ?? 0) >>> 24) & 255) < t) continue;
+      let d = i % 32;
+      let c = (i / 32) | 0;
+      uint32Array[c] |= 1 << d;
     }
-    return a;
+    return uint32Array;
   }
   fillRect(e, t) {
     let r = Math.max(0, e.x | 0);
@@ -332,9 +332,9 @@ var BitmapData = class BitmapData {
     }
     this.syncPixelsFromCanvas();
     let d = this.argbToNativePixel(t >>> 0);
-    for (let c = a; c < o; c++) {
-      let f = c * this.width + r;
-      let l = c * this.width + s;
+    for (let i = a; i < o; i++) {
+      let f = i * this.width + r;
+      let l = i * this.width + s;
       this._pixels.fill(d, f, l);
     }
     this.markPixelsDirty(r, a, s - r, o - a);
@@ -393,16 +393,16 @@ var BitmapData = class BitmapData {
       w = Math.min(w, a.height - C);
     }
     if (!(v <= 0 || w <= 0)) {
-      for (let W = 0; W < w; W++) {
-        let T = (m + W) * e.width;
-        let k = (u + W) * this.width;
-        let S = a != null ? (C + W) * a.width : 0;
-        for (let V = 0; V < v; V++) {
-          let z = T + p + V;
-          let X = k + _ + V;
+      for (let i = 0; i < w; i++) {
+        let T = (m + i) * e.width;
+        let k = (u + i) * this.width;
+        let S = a != null ? (C + i) * a.width : 0;
+        for (let j = 0; j < v; j++) {
+          let z = T + p + j;
+          let X = k + _ + j;
           let Y = e._pixels[z] ?? 0;
           if (a != null) {
-            let te = a._pixels[S + I + V] ?? 0;
+            let te = a._pixels[S + I + j] ?? 0;
             Y = (Y & 16777215) | (te & 4278190080);
           }
           this._pixels[X] = o || d ? this.blendPixelOver(Y, this._pixels[X] ?? 0) : Y;
@@ -414,13 +414,13 @@ var BitmapData = class BitmapData {
   copyChannel(e, t, r, a, s) {
     this.syncPixelsFromCanvas();
     e.syncPixelsFromCanvas();
-    let o = this.getChannelShift(a);
-    let d = this.getChannelShift(s);
+    let channelShift = this.getChannelShift(a);
+    let channelShift2 = this.getChannelShift(s);
     let c = Math.max(0, t.x | 0);
     let f = Math.max(0, t.y | 0);
     let l = Math.max(0, t.width | 0);
     let b = Math.max(0, t.height | 0);
-    if (l <= 0 || b <= 0 || o == null || d == null) return;
+    if (l <= 0 || b <= 0 || channelShift == null || channelShift2 == null) return;
     let _ = c;
     let u = f;
     let p = r.x | 0;
@@ -442,17 +442,17 @@ var BitmapData = class BitmapData {
     v = Math.min(v, e.width - _, this.width - p);
     w = Math.min(w, e.height - u, this.height - m);
     if (v <= 0 || w <= 0) return;
-    let I = ~(255 << d);
-    for (let C = 0; C < w; C++) {
-      let W = (u + C) * e.width;
-      let T = (m + C) * this.width;
-      for (let k = 0; k < v; k++) {
-        let S = W + _ + k;
-        let V = T + p + k;
+    let I = ~(255 << channelShift2);
+    for (let i = 0; i < w; i++) {
+      let W = (u + i) * e.width;
+      let T = (m + i) * this.width;
+      for (let j = 0; j < v; j++) {
+        let S = W + _ + j;
+        let V = T + p + j;
         let z = e._pixels[S] ?? 0;
         let X = this._pixels[V] ?? 0;
-        let Y = (z >>> o) & 255;
-        this._pixels[V] = (X & I) | (Y << d);
+        let Y = (z >>> channelShift) & 255;
+        this._pixels[V] = (X & I) | (Y << channelShift2);
       }
     }
     this.markPixelsDirty(p, m, v, w);
@@ -482,11 +482,11 @@ var BitmapData = class BitmapData {
       _ = Math.min(_, e.width - c, this.width - l);
       u = Math.min(u, e.height - f, this.height - b);
       if (!(_ <= 0 || u <= 0)) {
-        for (let p = 0; p < u; p++) {
-          let m = (f + p) * e.width;
-          let v = (b + p) * this.width;
-          for (let w = 0; w < _; w++) {
-            let I = e._pixels[m + c + w] ?? 0;
+        for (let i = 0; i < u; i++) {
+          let m = (f + i) * e.width;
+          let v = (b + i) * this.width;
+          for (let j = 0; j < _; j++) {
+            let I = e._pixels[m + c + j] ?? 0;
             let C = I & 255;
             let W = (I >>> 8) & 255;
             let T = (I >>> 16) & 255;
@@ -497,7 +497,7 @@ var BitmapData = class BitmapData {
                 (o != null ? Number(o[T] ?? 0) >>> 0 : T) +
                 (d != null ? Number(d[k] ?? 0) >>> 0 : k << 24)) >>>
               0;
-            this._pixels[v + l + w] = this.argbToNativePixel(S);
+            this._pixels[v + l + j] = this.argbToNativePixel(S);
           }
         }
         this.markPixelsDirty(l, b, _, u);
@@ -506,45 +506,45 @@ var BitmapData = class BitmapData {
   }
   draw(e, t, r, a, s, o = false) {
     this.flushPixelsToCanvas();
-    let d = this._context;
+    let context = this._context;
     let c = r != null && !this.isIdentityColorTransform(r) ? r : null;
     if (
       e instanceof TextField &&
-      d != null &&
+      context != null &&
       (!a || a === BlendMode.NORMAL) &&
       (t?.a ?? 1) === 1 &&
       (t?.d ?? 1) === 1 &&
       !(t?.b ?? 0) &&
       !(t?.c ?? 0) &&
-      e.drawNativeTextInto(d, t?.tx ?? 0, t?.ty ?? 0, c, s ?? null)
+      e.drawNativeTextInto(context, t?.tx ?? 0, t?.ty ?? 0, c, s ?? null)
     ) {
       this.markCanvasDirty(t?.tx ?? 0, t?.ty ?? 0, e.width, e.height);
       return;
     }
     let f = e instanceof TextField && c != null && e.canDrawNativeDirect() ? c : null;
     let l = this.resolveDrawSource(e, f, !a || a === BlendMode.NORMAL ? t : void 0);
-    let b = l?.surface ?? null;
-    let _ = l?.surfaceOffsetX ?? 0;
-    let u = l?.surfaceOffsetY ?? 0;
-    let p = l?.temporaryBitmapData ?? null;
+    let surface = l?.surface ?? null;
+    let surfaceOffsetX = l?.surfaceOffsetX ?? 0;
+    let surfaceOffsetY = l?.surfaceOffsetY ?? 0;
+    let temporaryBitmapData = l?.temporaryBitmapData ?? null;
     let m = null;
     let v =
-      _ !== 0 || u !== 0
+      surfaceOffsetX !== 0 || surfaceOffsetY !== 0
         ? new FlashMatrix(
             t?.a ?? 1,
             t?.b ?? 0,
             t?.c ?? 0,
             t?.d ?? 1,
-            (t?.tx ?? 0) + (t?.a ?? 1) * _ + (t?.c ?? 0) * u,
-            (t?.ty ?? 0) + (t?.b ?? 0) * _ + (t?.d ?? 1) * u,
+            (t?.tx ?? 0) + (t?.a ?? 1) * surfaceOffsetX + (t?.c ?? 0) * surfaceOffsetY,
+            (t?.ty ?? 0) + (t?.b ?? 0) * surfaceOffsetX + (t?.d ?? 1) * surfaceOffsetY,
           )
         : t;
     try {
-      if (c != null && f == null && b != null) {
-        m = this._r63aa15931f177c(b, c);
+      if (c != null && f == null && surface != null) {
+        m = this._r63aa15931f177c(surface, c);
       }
-      let w = m?.surface ?? b;
-      if (d == null || w == null) return;
+      let surface2 = m?.surface ?? surface;
+      if (context == null || surface2 == null) return;
       let I =
         c != null && f == null && this.isAlphaOnlyColorTransform(c) ? Math.max(0, Math.min(1, c.alphaMultiplier)) : 1;
       let C = this.toCanvasCompositeOperation(a);
@@ -557,7 +557,7 @@ var BitmapData = class BitmapData {
       if (e instanceof BitmapData && k != null)
         switch (T.type) {
           case "native-derived":
-            if (this.drawNativeDerivedBlend(w, v, k, T.blendMode)) return;
+            if (this.drawNativeDerivedBlend(surface2, v, k, T.blendMode)) return;
             break;
           case "cpu-fallback":
             if (this.drawCpuFallbackBlend(e, v, k, I, T.blendMode)) return;
@@ -565,23 +565,23 @@ var BitmapData = class BitmapData {
         }
       if (
         e instanceof BitmapData &&
-        ((s != null && this.drawAxisAlignedClipped(w, v, s, o, I, C)) ||
-          (W != null && this.drawAxisAlignedClipped(w, v, W, o, I, C)))
+        ((s != null && this.drawAxisAlignedClipped(surface2, v, s, o, I, C)) ||
+          (W != null && this.drawAxisAlignedClipped(surface2, v, W, o, I, C)))
       )
         return;
-      d.save();
-      d.imageSmoothingEnabled = o;
+      context.save();
+      context.imageSmoothingEnabled = o;
       if (s != null) {
-        d.setTransform(1, 0, 0, 1, 0, 0);
-        d.beginPath();
-        d.rect(s.x, s.y, s.width, s.height);
-        d.clip();
+        context.setTransform(1, 0, 0, 1, 0, 0);
+        context.beginPath();
+        context.rect(s.x, s.y, s.width, s.height);
+        context.clip();
       }
-      d.setTransform(v?.a ?? 1, v?.b ?? 0, v?.c ?? 0, v?.d ?? 1, v?.tx ?? 0, v?.ty ?? 0);
-      d.globalAlpha = I;
-      d.globalCompositeOperation = C;
-      d.drawImage(w, 0, 0);
-      d.restore();
+      context.setTransform(v?.a ?? 1, v?.b ?? 0, v?.c ?? 0, v?.d ?? 1, v?.tx ?? 0, v?.ty ?? 0);
+      context.globalAlpha = I;
+      context.globalCompositeOperation = C;
+      context.drawImage(surface2, 0, 0);
+      context.restore();
       if (s != null) {
         this.markCanvasDirty(s.x, s.y, s.width, s.height);
       } else {
@@ -591,7 +591,7 @@ var BitmapData = class BitmapData {
       if (m != null) {
         BitmapData._r58f6744950fc63(m);
       }
-      p?.dispose();
+      temporaryBitmapData?.dispose();
     }
   }
   static computeAxisAlignedDrawRect(e, t, r, a, s) {
@@ -632,8 +632,8 @@ var BitmapData = class BitmapData {
       case BlendMode.INVERT: {
         let w = this.cropSurface(e, m, v, u, p);
         if (w == null) return false;
-        let I = this.createTintedSurface(w, 16777215);
-        return I == null ? false : this.compositeSurface(I, b, _, u, p, "difference");
+        let tintedSurface = this.createTintedSurface(w, 16777215);
+        return tintedSurface == null ? false : this.compositeSurface(tintedSurface, b, _, u, p, "difference");
       }
       default:
         return false;
@@ -658,16 +658,16 @@ var BitmapData = class BitmapData {
     this.syncPixelsFromCanvas();
     e.syncPixelsFromCanvas();
     let I = Math.max(0, Math.min(255, Math.round(a * 255)));
-    for (let C = 0; C < m; C += 1) {
-      let W = (w + C) * e.width;
-      let T = (u + C) * this.width;
-      for (let k = 0; k < p; k += 1) {
-        let S = e._pixels[W + v + k] ?? 0;
+    for (let i = 0; i < m; i += 1) {
+      let W = (w + i) * e.width;
+      let T = (u + i) * this.width;
+      for (let j = 0; j < p; j += 1) {
+        let S = e._pixels[W + v + j] ?? 0;
         let V = (S >>> 24) & 255;
         if (V <= 0) continue;
         let z = Math.max(0, Math.min(255, Math.round((V * I) / 255)));
         if (z <= 0) continue;
-        let X = T + _ + k;
+        let X = T + _ + j;
         let Y = this._pixels[X] ?? 0;
         let te = (Y >>> 24) & 255;
         let J = (Y >>> 16) & 255;
@@ -810,10 +810,10 @@ var BitmapData = class BitmapData {
     let o = Math.min(this.height, Math.ceil(e.bottom));
     if (!(r >= s || a >= o)) {
       this.syncPixelsFromCanvas();
-      for (let d = a; d < o; d++) {
-        let c = d * this.width;
-        for (let f = r; f < s; f++) {
-          let l = c + f;
+      for (let i = a; i < o; i++) {
+        let c = i * this.width;
+        for (let j = r; j < s; j++) {
+          let l = c + j;
           let b = this._pixels[l] ?? 0;
           let _ = (b >>> 24) & 255;
           let u = (b >>> 16) & 255;
@@ -859,11 +859,11 @@ var BitmapData = class BitmapData {
       if (a instanceof BlurFilter) throw new Error("BitmapData BlurFilter requires a native canvas and renderer");
       return;
     }
-    let s = e.getSyncedSurfaceCanvas();
+    let syncedSurfaceCanvas = e.getSyncedSurfaceCanvas();
     let o = Math.max(0, t.width | 0);
     let d = Math.max(0, t.height | 0);
-    if (s == null || o <= 0 || d <= 0) return;
-    let c = this.cropSurface(s, Math.max(0, t.x | 0), Math.max(0, t.y | 0), o, d);
+    if (syncedSurfaceCanvas == null || o <= 0 || d <= 0) return;
+    let c = this.cropSurface(syncedSurfaceCanvas, Math.max(0, t.x | 0), Math.max(0, t.y | 0), o, d);
     if (c == null) return;
     let f = a instanceof BlurFilter ? blurCanvas(c, a) : (this.applyGlowFilterToSurface(c, a) ?? c);
     if (f == null) throw new Error("BitmapData BlurFilter requires an initialized native renderer");
@@ -887,12 +887,16 @@ var BitmapData = class BitmapData {
   }
   resolveDrawSource(e, t, r) {
     if (e instanceof BitmapData) {
-      let a = e.getSyncedSurfaceCanvas();
-      return a != null ? { surface: a, surfaceOffsetX: 0, surfaceOffsetY: 0, temporaryBitmapData: null } : null;
+      let syncedSurfaceCanvas = e.getSyncedSurfaceCanvas();
+      return syncedSurfaceCanvas != null
+        ? { surface: syncedSurfaceCanvas, surfaceOffsetX: 0, surfaceOffsetY: 0, temporaryBitmapData: null }
+        : null;
     }
     if (e instanceof Bitmap) {
-      let a = e.bitmapData?.getSyncedSurfaceCanvas() ?? null;
-      return a != null ? { surface: a, surfaceOffsetX: 0, surfaceOffsetY: 0, temporaryBitmapData: null } : null;
+      let syncedSurfaceCanvas = e.bitmapData?.getSyncedSurfaceCanvas() ?? null;
+      return syncedSurfaceCanvas != null
+        ? { surface: syncedSurfaceCanvas, surfaceOffsetX: 0, surfaceOffsetY: 0, temporaryBitmapData: null }
+        : null;
     }
     if (e instanceof TextField) {
       let a = this.renderTextFieldSurface(e, t);
@@ -901,26 +905,32 @@ var BitmapData = class BitmapData {
     return e instanceof DisplayObject ? this.extractDisplayObjectSurface(e, r) : null;
   }
   extractDisplayObjectSurface(e, t) {
-    let r = getApplicationRenderer()?.extract ?? null;
-    let a = e.getPixiContainer();
-    if (r == null || a == null) return null;
-    let s = a.visible;
-    let o = a.alpha;
-    let d = a.renderable;
-    if (s === false) {
-      a.visible = true;
+    let extract = getApplicationRenderer()?.extract ?? null;
+    let pixiContainer = e.getPixiContainer();
+    if (extract == null || pixiContainer == null) return null;
+    let visible = pixiContainer.visible;
+    let alpha = pixiContainer.alpha;
+    let renderable = pixiContainer.renderable;
+    if (visible === false) {
+      pixiContainer.visible = true;
     }
-    if (d === false) {
-      a.renderable = true;
+    if (renderable === false) {
+      pixiContainer.renderable = true;
     }
-    a.alpha = 1;
+    pixiContainer.alpha = 1;
     try {
-      let c = a.getLocalBounds?.() ?? null;
-      let f = Number.isFinite(c?.x) ? (c?.x ?? 0) : 0;
-      let l = Number.isFinite(c?.y) ? (c?.y ?? 0) : 0;
-      let b = Math.max(1, Math.ceil(Number.isFinite(c?.width) ? (c?.width ?? 1) : Math.max(1, e.width)));
-      let _ = Math.max(1, Math.ceil(Number.isFinite(c?.height) ? (c?.height ?? 1) : Math.max(1, e.height)));
-      if (r.texture != null) {
+      let localBounds = pixiContainer.getLocalBounds?.() ?? null;
+      let f = Number.isFinite(localBounds?.x) ? (localBounds?.x ?? 0) : 0;
+      let l = Number.isFinite(localBounds?.y) ? (localBounds?.y ?? 0) : 0;
+      let b = Math.max(
+        1,
+        Math.ceil(Number.isFinite(localBounds?.width) ? (localBounds?.width ?? 1) : Math.max(1, e.width)),
+      );
+      let _ = Math.max(
+        1,
+        Math.ceil(Number.isFinite(localBounds?.height) ? (localBounds?.height ?? 1) : Math.max(1, e.height)),
+      );
+      if (extract.texture != null) {
         let p;
         if (
           t?.a === 1 &&
@@ -929,14 +939,27 @@ var BitmapData = class BitmapData {
           t.c === 0 &&
           Number.isInteger(f + t.tx) &&
           Number.isInteger(l + t.ty) &&
-          c != null &&
+          localBounds != null &&
           (b > this.width || _ > this.height) &&
           ((p = new Rectangle(-t.tx, -t.ty, this.width, this.height)),
-          p.fit(new Rectangle(f, l, Math.max(1, Math.floor(c.width)), Math.max(1, Math.floor(c.height)))),
+          p.fit(
+            new Rectangle(
+              f,
+              l,
+              Math.max(1, Math.floor(localBounds.width)),
+              Math.max(1, Math.floor(localBounds.height)),
+            ),
+          ),
           p.width <= 0 || p.height <= 0)
         )
           return null;
-        let m = r.texture({ target: a, frame: p, resolution: 1, antialias: false, clearColor: "#00000000" });
+        let m = extract.texture({
+          target: pixiContainer,
+          frame: p,
+          resolution: 1,
+          antialias: false,
+          clearColor: "#00000000",
+        });
         try {
           let v = extractTextureCanvas(m);
           return v == null
@@ -946,24 +969,26 @@ var BitmapData = class BitmapData {
           m.destroy(true);
         }
       }
-      let u = r.pixels?.(a) ?? null;
+      let u = extract.pixels?.(pixiContainer) ?? null;
       if (u != null && u.length >= b * _ * 4) {
         let p = BitmapData.fromRgbaBytes(b, _, u);
-        let m = p.getSyncedSurfaceCanvas();
-        if (m != null) return { surface: m, surfaceOffsetX: f, surfaceOffsetY: l, temporaryBitmapData: p };
+        let syncedSurfaceCanvas = p.getSyncedSurfaceCanvas();
+        if (syncedSurfaceCanvas != null)
+          return { surface: syncedSurfaceCanvas, surfaceOffsetX: f, surfaceOffsetY: l, temporaryBitmapData: p };
         p.dispose();
       }
       try {
-        let p = r.canvas?.({ target: a, resolution: 1, antialias: false, clearColor: "#00000000" }) ?? null;
+        let p =
+          extract.canvas?.({ target: pixiContainer, resolution: 1, antialias: false, clearColor: "#00000000" }) ?? null;
         if (p != null) return { surface: p, surfaceOffsetX: f, surfaceOffsetY: l, temporaryBitmapData: null };
       } catch {
         return null;
       }
       return null;
     } finally {
-      a.alpha = o;
-      a.visible = s;
-      a.renderable = d;
+      pixiContainer.alpha = alpha;
+      pixiContainer.visible = visible;
+      pixiContainer.renderable = renderable;
     }
   }
   renderTextFieldSurface(e, t = null) {
@@ -978,26 +1003,28 @@ var BitmapData = class BitmapData {
         return o;
       }
     }
-    let a = createCanvasSurface(e, t);
-    let s = getCanvasContext2d(a);
-    return a != null && s != null ? { surface: a, context: s, key: r, _rcbc176a98fca9a: false } : null;
+    let canvasSurface = createCanvasSurface(e, t);
+    let canvasContext2d = getCanvasContext2d(canvasSurface);
+    return canvasSurface != null && canvasContext2d != null
+      ? { surface: canvasSurface, context: canvasContext2d, key: r, _rcbc176a98fca9a: false }
+      : null;
   }
   static _r58f6744950fc63(e) {
     let { surface: t, key: r } = e;
-    let a = BitmapData._ra63455ef9bd5ea;
-    if (!(r == null || a.has(r))) {
+    let ra63455ef9bd5ea = BitmapData._ra63455ef9bd5ea;
+    if (!(r == null || ra63455ef9bd5ea.has(r))) {
       if (e._rcbc176a98fca9a) {
-        let s = t.width;
-        t.width = s;
+        let width = t.width;
+        t.width = width;
         e._rcbc176a98fca9a = false;
       }
-      if (a.size >= BitmapData._r65d9da87f433cd) {
-        let s = a.keys().next();
+      if (ra63455ef9bd5ea.size >= BitmapData._r65d9da87f433cd) {
+        let s = ra63455ef9bd5ea.keys().next();
         if (!s.done) {
-          a.delete(s.value);
+          ra63455ef9bd5ea.delete(s.value);
         }
       }
-      a.set(r, e);
+      ra63455ef9bd5ea.set(r, e);
     }
   }
   _r63aa15931f177c(e, t) {
@@ -1017,39 +1044,39 @@ var BitmapData = class BitmapData {
       s._rcbc176a98fca9a = true;
       return s;
     }
-    let d = o.getImageData(0, 0, r, a);
-    let c = d.data;
-    for (let f = 0; f < c.length; f += 4) {
-      c[f] = clampColorChannel((c[f] ?? 0) * t.redMultiplier + t.redOffset);
-      c[f + 1] = clampColorChannel((c[f + 1] ?? 0) * t.greenMultiplier + t.greenOffset);
-      c[f + 2] = clampColorChannel((c[f + 2] ?? 0) * t.blueMultiplier + t.blueOffset);
-      c[f + 3] = clampColorChannel((c[f + 3] ?? 0) * t.alphaMultiplier + t.alphaOffset);
+    let imageData = o.getImageData(0, 0, r, a);
+    let data = imageData.data;
+    for (let i = 0; i < data.length; i += 4) {
+      data[i] = clampColorChannel((data[i] ?? 0) * t.redMultiplier + t.redOffset);
+      data[i + 1] = clampColorChannel((data[i + 1] ?? 0) * t.greenMultiplier + t.greenOffset);
+      data[i + 2] = clampColorChannel((data[i + 2] ?? 0) * t.blueMultiplier + t.blueOffset);
+      data[i + 3] = clampColorChannel((data[i + 3] ?? 0) * t.alphaMultiplier + t.alphaOffset);
     }
-    o.putImageData(d, 0, 0);
+    o.putImageData(imageData, 0, 0);
     return s;
   }
   createTintedSurface(e, t, r = 1) {
     let a = Math.max(1, Math.ceil(e.width || 1));
     let s = Math.max(1, Math.ceil(e.height || 1));
-    let o = createCanvasSurface(a, s);
-    let d = getCanvasContext2d(o);
-    return o == null || d == null
+    let canvasSurface = createCanvasSurface(a, s);
+    let canvasContext2d = getCanvasContext2d(canvasSurface);
+    return canvasSurface == null || canvasContext2d == null
       ? null
-      : (d.clearRect(0, 0, a, s),
-        d.drawImage(e, 0, 0),
-        (d.globalCompositeOperation = "source-in"),
-        (d.fillStyle = toCssRgba(t, r)),
-        d.fillRect(0, 0, a, s),
-        (d.globalCompositeOperation = "source-over"),
-        o);
+      : (canvasContext2d.clearRect(0, 0, a, s),
+        canvasContext2d.drawImage(e, 0, 0),
+        (canvasContext2d.globalCompositeOperation = "source-in"),
+        (canvasContext2d.fillStyle = toCssRgba(t, r)),
+        canvasContext2d.fillRect(0, 0, a, s),
+        (canvasContext2d.globalCompositeOperation = "source-over"),
+        canvasSurface);
   }
   cropSurface(e, t, r, a, s) {
     let o = Math.max(1, Math.ceil(a));
     let d = Math.max(1, Math.ceil(s));
-    let c = createCanvasSurface(o, d);
-    let f = getCanvasContext2d(c);
-    if (c == null || f == null) return null;
-    f.clearRect(0, 0, o, d);
+    let canvasSurface = createCanvasSurface(o, d);
+    let canvasContext2d = getCanvasContext2d(canvasSurface);
+    if (canvasSurface == null || canvasContext2d == null) return null;
+    canvasContext2d.clearRect(0, 0, o, d);
     let l = Math.max(0, Math.floor(t));
     let b = Math.max(0, Math.floor(r));
     let _ = Math.max(0, -Math.floor(t));
@@ -1057,9 +1084,9 @@ var BitmapData = class BitmapData {
     let p = Math.max(0, Math.min(e.width - l, o - _));
     let m = Math.max(0, Math.min(e.height - b, d - u));
     if (p > 0 && m > 0) {
-      f.drawImage(e, l, b, p, m, _, u, p, m);
+      canvasContext2d.drawImage(e, l, b, p, m, _, u, p, m);
     }
-    return c;
+    return canvasSurface;
   }
   compositeSurface(e, t, r, a, s, o) {
     return this._context == null || a <= 0 || s <= 0
@@ -1077,37 +1104,37 @@ var BitmapData = class BitmapData {
   applyGlowFilterToSurface(e, t) {
     let r = Math.max(1, Math.ceil(e.width || 1));
     let a = Math.max(1, Math.ceil(e.height || 1));
-    let s = createCanvasSurface(r, a);
-    let o = getCanvasContext2d(s);
-    if (s == null || o == null) return null;
+    let canvasSurface = createCanvasSurface(r, a);
+    let canvasContext2d = getCanvasContext2d(canvasSurface);
+    if (canvasSurface == null || canvasContext2d == null) return null;
     let d = blurCanvas(e, new BlurFilter(t.blurX, t.blurY, t.quality));
-    let c = getCanvasContext2d(e);
+    let canvasContext2d2 = getCanvasContext2d(e);
     let f = d == null ? null : getCanvasContext2d(d);
-    if (c == null || f == null) throw new Error("BitmapData GlowFilter requires a native renderer");
-    let l = c.getImageData(0, 0, r, a).data;
-    let b = f.getImageData(0, 0, r, a).data;
-    let _ = o.createImageData(r, a);
+    if (canvasContext2d2 == null || f == null) throw new Error("BitmapData GlowFilter requires a native renderer");
+    let data = canvasContext2d2.getImageData(0, 0, r, a).data;
+    let data2 = f.getImageData(0, 0, r, a).data;
+    let imageData = canvasContext2d.createImageData(r, a);
     let u = (t.color >>> 16) & 255;
     let p = (t.color >>> 8) & 255;
     let m = t.color & 255;
     let v = Math.max(0, Math.min(255, t.strength));
     let w = Math.max(0, Math.min(1, t.alpha));
-    for (let I = 0; I < l.length; I += 4) {
-      let C = l[I + 3] / 255;
-      let W = b[I + 3] / 255;
+    for (let i = 0; i < data.length; i += 4) {
+      let C = data[i + 3] / 255;
+      let W = data2[i + 3] / 255;
       let T = w * Math.max(0, Math.min(1, (t.inner ? 1 - W : W) * v));
       let k = T * (t.inner ? C : 1 - C);
       let S = t.knockout ? 0 : C * (t.inner ? 1 - T : 1);
       let V = k + S;
       if (V > 0) {
-        _.data[I] = (u * k + l[I] * S) / V;
-        _.data[I + 1] = (p * k + l[I + 1] * S) / V;
-        _.data[I + 2] = (m * k + l[I + 2] * S) / V;
-        _.data[I + 3] = V * 255;
+        imageData.data[i] = (u * k + data[i] * S) / V;
+        imageData.data[i + 1] = (p * k + data[i + 1] * S) / V;
+        imageData.data[i + 2] = (m * k + data[i + 2] * S) / V;
+        imageData.data[i + 3] = V * 255;
       }
     }
-    o.putImageData(_, 0, 0);
-    return s;
+    canvasContext2d.putImageData(imageData, 0, 0);
+    return canvasSurface;
   }
   isIdentityColorTransform(e) {
     return (
@@ -1137,18 +1164,18 @@ var BitmapData = class BitmapData {
   }
   flushPixelsToCanvas() {
     if (!this._pixelsDirty || this._context == null || this._surfaceCanvas == null) return;
-    let e = this.getSurfaceImageData();
-    if (e == null) throw new Error("BitmapData surface image data is unavailable.");
-    let t = this._pixelDirtyLeft;
-    let r = this._pixelDirtyTop;
-    let a = this._pixelDirtyRight - t;
-    let s = this._pixelDirtyBottom - r;
+    let surfaceImageData = this.getSurfaceImageData();
+    if (surfaceImageData == null) throw new Error("BitmapData surface image data is unavailable.");
+    let pixelDirtyLeft = this._pixelDirtyLeft;
+    let pixelDirtyTop = this._pixelDirtyTop;
+    let a = this._pixelDirtyRight - pixelDirtyLeft;
+    let s = this._pixelDirtyBottom - pixelDirtyTop;
     if (a <= 0 || s <= 0) {
       this.clearPixelDirtyBounds();
       this._pixelsDirty = false;
       return;
     }
-    this._context.putImageData(e, 0, 0, t, r, a, s);
+    this._context.putImageData(surfaceImageData, 0, 0, pixelDirtyLeft, pixelDirtyTop, a, s);
     this._pixelsDirty = false;
     this._canvasDirty = false;
     this._textureDirty = true;
@@ -1157,29 +1184,29 @@ var BitmapData = class BitmapData {
   }
   readCanvasIntoPixels() {
     if (this._context == null || !this._canvasDirty) return;
-    let e = this._canvasDirtyLeft;
-    let t = this._canvasDirtyTop;
-    let r = this._canvasDirtyRight - e;
-    let a = this._canvasDirtyBottom - t;
+    let canvasDirtyLeft = this._canvasDirtyLeft;
+    let canvasDirtyTop = this._canvasDirtyTop;
+    let r = this._canvasDirtyRight - canvasDirtyLeft;
+    let a = this._canvasDirtyBottom - canvasDirtyTop;
     if (r <= 0 || a <= 0) {
       this.clearCanvasDirtyBounds();
       this._canvasDirty = false;
       return;
     }
-    let s = this._context.getImageData(e, t, r, a);
-    let o = new Uint32Array(s.data.buffer);
-    if (e === 0 && t === 0 && r === this.width && a === this.height) {
+    let imageData = this._context.getImageData(canvasDirtyLeft, canvasDirtyTop, r, a);
+    let uint32Array = new Uint32Array(imageData.data.buffer);
+    if (canvasDirtyLeft === 0 && canvasDirtyTop === 0 && r === this.width && a === this.height) {
       if (this._pixels === BitmapData.EMPTY_PIXELS) {
-        this._pixels = o;
+        this._pixels = uint32Array;
       } else {
-        this._pixels.set(o);
+        this._pixels.set(uint32Array);
       }
     } else {
       this.ensurePixelsAllocated();
-      for (let d = 0; d < a; d++) {
-        let c = d * r;
-        let f = (t + d) * this.width + e;
-        this._pixels.set(o.subarray(c, c + r), f);
+      for (let i = 0; i < a; i++) {
+        let c = i * r;
+        let f = (canvasDirtyTop + i) * this.width + canvasDirtyLeft;
+        this._pixels.set(uint32Array.subarray(c, c + r), f);
       }
     }
     this._canvasDirty = false;
@@ -1243,21 +1270,23 @@ var BitmapData = class BitmapData {
     f = Math.min(f, e.width - s, this.width - d);
     l = Math.min(l, e.height - o, this.height - c);
     if (f <= 0 || l <= 0) return;
-    let b = a.matrix;
-    for (let _ = 0; _ < l; _++) {
-      let u = (o + _) * e.width;
-      let p = (c + _) * this.width;
-      for (let m = 0; m < f; m++) {
-        let v = e._pixels[u + s + m] ?? 0;
+    let matrix = a.matrix;
+    for (let i = 0; i < l; i++) {
+      let u = (o + i) * e.width;
+      let p = (c + i) * this.width;
+      for (let j = 0; j < f; j++) {
+        let v = e._pixels[u + s + j] ?? 0;
         let w = (v >>> 24) & 255;
         let I = (v >>> 16) & 255;
         let C = (v >>> 8) & 255;
         let W = v & 255;
-        let T = clampColorChannel(W * b[0] + C * b[1] + I * b[2] + w * b[3] + b[4]);
-        let k = clampColorChannel(W * b[5] + C * b[6] + I * b[7] + w * b[8] + b[9]);
-        let S = clampColorChannel(W * b[10] + C * b[11] + I * b[12] + w * b[13] + b[14]);
-        let V = this.transparent ? clampColorChannel(W * b[15] + C * b[16] + I * b[17] + w * b[18] + b[19]) : 255;
-        this._pixels[p + d + m] = ((V << 24) | (S << 16) | (k << 8) | T) >>> 0;
+        let T = clampColorChannel(W * matrix[0] + C * matrix[1] + I * matrix[2] + w * matrix[3] + matrix[4]);
+        let k = clampColorChannel(W * matrix[5] + C * matrix[6] + I * matrix[7] + w * matrix[8] + matrix[9]);
+        let S = clampColorChannel(W * matrix[10] + C * matrix[11] + I * matrix[12] + w * matrix[13] + matrix[14]);
+        let V = this.transparent
+          ? clampColorChannel(W * matrix[15] + C * matrix[16] + I * matrix[17] + w * matrix[18] + matrix[19])
+          : 255;
+        this._pixels[p + d + j] = ((V << 24) | (S << 16) | (k << 8) | T) >>> 0;
       }
     }
     this.markPixelsDirty(d, c, f, l);
@@ -1302,12 +1331,12 @@ var BitmapData = class BitmapData {
     }
     let s = e;
     let o = 0;
-    for (let d = 0; d < t; d++) {
+    for (let i = 0; i < t; i++) {
       let c = Number(s[o] ?? 0) & 255;
       let f = Number(s[o + 1] ?? 0) & 255;
       let l = Number(s[o + 2] ?? 0) & 255;
       let b = Number(s[o + 3] ?? 0) & 255;
-      this._pixels[d] = ((b << 24) | (l << 16) | (f << 8) | c) >>> 0;
+      this._pixels[i] = ((b << 24) | (l << 16) | (f << 8) | c) >>> 0;
       o += 4;
     }
     this.markAllPixelsDirty();
@@ -1335,20 +1364,20 @@ var BitmapData = class BitmapData {
       this.clearCanvasDirtyBounds();
     }
   }
-  markPixelDirtyAt(e, t) {
+  markPixelDirtyAt(pixelDirtyLeft, pixelDirtyTop) {
     this._pixelsDirty = true;
     this._canvasDirty = false;
     this._textureDirty = false;
     if (this._pixelDirtyRight <= this._pixelDirtyLeft || this._pixelDirtyBottom <= this._pixelDirtyTop) {
-      this._pixelDirtyLeft = e;
-      this._pixelDirtyTop = t;
-      this._pixelDirtyRight = e + 1;
-      this._pixelDirtyBottom = t + 1;
+      this._pixelDirtyLeft = pixelDirtyLeft;
+      this._pixelDirtyTop = pixelDirtyTop;
+      this._pixelDirtyRight = pixelDirtyLeft + 1;
+      this._pixelDirtyBottom = pixelDirtyTop + 1;
     } else {
-      this._pixelDirtyLeft = Math.min(this._pixelDirtyLeft, e);
-      this._pixelDirtyTop = Math.min(this._pixelDirtyTop, t);
-      this._pixelDirtyRight = Math.max(this._pixelDirtyRight, e + 1);
-      this._pixelDirtyBottom = Math.max(this._pixelDirtyBottom, t + 1);
+      this._pixelDirtyLeft = Math.min(this._pixelDirtyLeft, pixelDirtyLeft);
+      this._pixelDirtyTop = Math.min(this._pixelDirtyTop, pixelDirtyTop);
+      this._pixelDirtyRight = Math.max(this._pixelDirtyRight, pixelDirtyLeft + 1);
+      this._pixelDirtyBottom = Math.max(this._pixelDirtyBottom, pixelDirtyTop + 1);
     }
     this.clearCanvasDirtyBounds();
   }
@@ -1378,31 +1407,31 @@ var BitmapData = class BitmapData {
     let c = Math.min(this.height, Math.ceil(t + a));
     return [s, o, d, c];
   }
-  growPixelDirtyBounds(e, t, r, a) {
+  growPixelDirtyBounds(pixelDirtyLeft, pixelDirtyTop, pixelDirtyRight, pixelDirtyBottom) {
     if (this._pixelDirtyRight <= this._pixelDirtyLeft || this._pixelDirtyBottom <= this._pixelDirtyTop) {
-      this._pixelDirtyLeft = e;
-      this._pixelDirtyTop = t;
-      this._pixelDirtyRight = r;
-      this._pixelDirtyBottom = a;
+      this._pixelDirtyLeft = pixelDirtyLeft;
+      this._pixelDirtyTop = pixelDirtyTop;
+      this._pixelDirtyRight = pixelDirtyRight;
+      this._pixelDirtyBottom = pixelDirtyBottom;
       return;
     }
-    this._pixelDirtyLeft = Math.min(this._pixelDirtyLeft, e);
-    this._pixelDirtyTop = Math.min(this._pixelDirtyTop, t);
-    this._pixelDirtyRight = Math.max(this._pixelDirtyRight, r);
-    this._pixelDirtyBottom = Math.max(this._pixelDirtyBottom, a);
+    this._pixelDirtyLeft = Math.min(this._pixelDirtyLeft, pixelDirtyLeft);
+    this._pixelDirtyTop = Math.min(this._pixelDirtyTop, pixelDirtyTop);
+    this._pixelDirtyRight = Math.max(this._pixelDirtyRight, pixelDirtyRight);
+    this._pixelDirtyBottom = Math.max(this._pixelDirtyBottom, pixelDirtyBottom);
   }
-  growCanvasDirtyBounds(e, t, r, a) {
+  growCanvasDirtyBounds(canvasDirtyLeft, canvasDirtyTop, canvasDirtyRight, canvasDirtyBottom) {
     if (this._canvasDirtyRight <= this._canvasDirtyLeft || this._canvasDirtyBottom <= this._canvasDirtyTop) {
-      this._canvasDirtyLeft = e;
-      this._canvasDirtyTop = t;
-      this._canvasDirtyRight = r;
-      this._canvasDirtyBottom = a;
+      this._canvasDirtyLeft = canvasDirtyLeft;
+      this._canvasDirtyTop = canvasDirtyTop;
+      this._canvasDirtyRight = canvasDirtyRight;
+      this._canvasDirtyBottom = canvasDirtyBottom;
       return;
     }
-    this._canvasDirtyLeft = Math.min(this._canvasDirtyLeft, e);
-    this._canvasDirtyTop = Math.min(this._canvasDirtyTop, t);
-    this._canvasDirtyRight = Math.max(this._canvasDirtyRight, r);
-    this._canvasDirtyBottom = Math.max(this._canvasDirtyBottom, a);
+    this._canvasDirtyLeft = Math.min(this._canvasDirtyLeft, canvasDirtyLeft);
+    this._canvasDirtyTop = Math.min(this._canvasDirtyTop, canvasDirtyTop);
+    this._canvasDirtyRight = Math.max(this._canvasDirtyRight, canvasDirtyRight);
+    this._canvasDirtyBottom = Math.max(this._canvasDirtyBottom, canvasDirtyBottom);
   }
   markAllPixelsDirty() {
     this._pixelsDirty = true;

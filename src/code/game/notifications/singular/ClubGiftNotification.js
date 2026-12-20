@@ -11,25 +11,29 @@ var ClubGiftNotification = class ClubGiftNotification {
   _toolbar;
   _linkText = null;
   _isCancelled = false;
-  constructor(e, t, r, a, s) {
-    if (t == null || r == null || a == null) {
+  constructor(e, assetLibraryCollection, windowManagerComponent, catalog, toolbar) {
+    if (assetLibraryCollection == null || windowManagerComponent == null || catalog == null) {
       this._catalog = null;
       this._toolbar = null;
       return;
     }
-    this._catalog = a;
-    this._toolbar = s;
-    let o = t.getAssetByName("club_gift_notification_xml");
-    if (o == null || ((this._window = r.buildFromXML(xmlFactory(String(o.content ?? "")))), this._window == null))
+    this._catalog = catalog;
+    this._toolbar = toolbar;
+    let assetByName = assetLibraryCollection.getAssetByName("club_gift_notification_xml");
+    if (
+      assetByName == null ||
+      ((this._window = windowManagerComponent.buildFromXML(xmlFactory(String(assetByName.content ?? "")))),
+      this._window == null)
+    )
       return;
-    let d = this._window;
-    d.procedure = this.eventHandler;
-    this._toolbar?.extensionView?.attachExtension(ClubGiftNotification.TOOLBAR_EXTENSION_ID, d);
-    this._linkText = d.findChildByName("cancel_link");
-    let c = d.findChildByName("cancel_link_region");
-    if (c != null) {
-      c.addEventListener(WindowMouseEvent.OVER, this.onMouseOver);
-      c.addEventListener(WindowMouseEvent.OUT, this.onMouseOut);
+    let window = this._window;
+    window.procedure = this.eventHandler;
+    this._toolbar?.extensionView?.attachExtension(ClubGiftNotification.TOOLBAR_EXTENSION_ID, window);
+    this._linkText = window.findChildByName("cancel_link");
+    let childByName = window.findChildByName("cancel_link_region");
+    if (childByName != null) {
+      childByName.addEventListener(WindowMouseEvent.OVER, this.onMouseOver);
+      childByName.addEventListener(WindowMouseEvent.OUT, this.onMouseOut);
     }
     this.setClubIcon(ClubGiftNotification.ICON_STYLE_CLUB);
   }
@@ -71,10 +75,10 @@ var ClubGiftNotification = class ClubGiftNotification {
     }
   }, "onMouseOut");
   setClubIcon(e) {
-    let t = this._window?.findChildByName("club_icon");
-    if (t != null) {
-      t.style = e;
-      t.invalidate();
+    let childByName = this._window?.findChildByName("club_icon");
+    if (childByName != null) {
+      childByName.style = e;
+      childByName.invalidate();
     }
   }
 };

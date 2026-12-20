@@ -24,18 +24,18 @@ var markGlyphSets = __name(function () {
 }, "markGlyphSets");
 function parseGDEFTable(i, e) {
   e = e || 0;
-  var t = new Parser(i, e);
-  var r = t.parseVersion(1);
+  var parser = new Parser(i, e);
+  var r = parser.parseVersion(1);
   check.argument(r === 1 || r === 1.2 || r === 1.3, "Unsupported GDEF table version.");
   var a = {
     version: r,
-    classDef: t.parsePointer(Parser.classDef),
-    attachList: t.parsePointer(attachList),
-    ligCaretList: t.parsePointer(ligCaretList),
-    markAttachClassDef: t.parsePointer(Parser.classDef),
+    classDef: parser.parsePointer(Parser.classDef),
+    attachList: parser.parsePointer(attachList),
+    ligCaretList: parser.parsePointer(ligCaretList),
+    markAttachClassDef: parser.parsePointer(Parser.classDef),
   };
   if (r >= 1.2) {
-    a.markGlyphSets = t.parsePointer(markGlyphSets);
+    a.markGlyphSets = parser.parsePointer(markGlyphSets);
   }
   return a;
 }

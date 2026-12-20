@@ -2,8 +2,8 @@ var LoveLockEngravingView = class extends FriendFurniEngravingView {
   static {
     __name(this, "LoveLockEngravingView");
   }
-  constructor(e, t) {
-    super(e, t);
+  constructor(friendFurniEngravingWidget, stringArrayStuffData) {
+    super(friendFurniEngravingWidget, stringArrayStuffData);
   }
   assetName() {
     return "lovelock_engraving_xml";

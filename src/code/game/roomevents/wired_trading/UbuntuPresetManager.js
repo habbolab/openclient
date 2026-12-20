@@ -3,9 +3,9 @@ var UbuntuPresetManager = class extends PresetManager {
     __name(this, "UbuntuPresetManager");
   }
   _wiredStyle;
-  constructor(e) {
-    super(e);
-    this._wiredStyle = e.wiredCtrl.getStyleByName(UbuntuWiredStyle.NAME);
+  constructor(userDefinedRoomEvents) {
+    super(userDefinedRoomEvents);
+    this._wiredStyle = userDefinedRoomEvents.wiredCtrl.getStyleByName(UbuntuWiredStyle.NAME);
   }
   get wiredStyle() {
     return this._wiredStyle;

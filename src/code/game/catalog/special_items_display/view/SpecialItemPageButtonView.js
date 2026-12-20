@@ -7,15 +7,15 @@ var SpecialItemPageButtonView = class {
   _index;
   _isSelected = false;
   _disposed = false;
-  constructor(e, t) {
-    this._view = e;
-    this._index = t;
-    this._window = e.pageTemplate?.clone();
+  constructor(view, index) {
+    this._view = view;
+    this._index = index;
+    this._window = view.pageTemplate?.clone();
     this._window?.addEventListener(WindowMouseEvent.CLICK, this.onClick);
     this.selected = false;
   }
-  set selected(e) {
-    this._isSelected = e;
+  set selected(isSelected) {
+    this._isSelected = isSelected;
     if (this.pageImage != null) {
       this.pageImage.assetUri = `progress_disk_etched_${this._isSelected ? "on" : "off"}`;
     }

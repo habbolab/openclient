@@ -7,10 +7,10 @@ var Outfit = class Outfit {
   _gender;
   _view;
   _previewerDisposed = false;
-  constructor(e, t, r) {
-    this._controller = e;
-    this._view = new OutfitView(e.manager.windowManager, e.manager.assets, t !== "");
-    this._figure = t;
+  constructor(controller, figure, r) {
+    this._controller = controller;
+    this._view = new OutfitView(controller.manager.windowManager, controller.manager.assets, figure !== "");
+    this._figure = figure;
     this._gender = Outfit.normalizeGender(r);
     this.update();
   }
@@ -26,23 +26,23 @@ var Outfit = class Outfit {
     return this._previewerDisposed;
   }
   update() {
-    let e = this._controller;
-    if (e == null) return;
-    let t = e.manager.getBoolean("zoom.enabled");
-    let r = e.manager.avatarRenderManager_.createAvatarImage(
+    let controller = this._controller;
+    if (controller == null) return;
+    let boolean = controller.manager.getBoolean("zoom.enabled");
+    let avatarImage = controller.manager.avatarRenderManager_.createAvatarImage(
       this.figure,
-      t ? AvatarScaleType.LARGE : AvatarScaleType.SMALL,
+      boolean ? AvatarScaleType.LARGE : AvatarScaleType.SMALL,
       this._gender,
       this,
     );
-    if (r == null) return;
-    r.setDirection(AvatarSetType.FULL, FigureDataView.PREVIEW_AVATAR_DIRECTION);
-    let a = r.getImage(AvatarSetType.FULL, true, t ? 0.5 : 1);
-    if (a != null) {
-      this._view?.update(a);
-      a.dispose();
+    if (avatarImage == null) return;
+    avatarImage.setDirection(AvatarSetType.FULL, FigureDataView.PREVIEW_AVATAR_DIRECTION);
+    let image = avatarImage.getImage(AvatarSetType.FULL, true, boolean ? 0.5 : 1);
+    if (image != null) {
+      this._view?.update(image);
+      image.dispose();
     }
-    r.dispose();
+    avatarImage.dispose();
   }
   avatarImageReady(e) {
     this.update();

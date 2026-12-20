@@ -32,7 +32,7 @@ var SelectorTypes = class {
   getKey() {
     return "selector";
   }
-  acceptTriggerable(e) {
-    return e instanceof SelectorDefinition;
+  acceptTriggerable(triggerable) {
+    return triggerable instanceof SelectorDefinition;
   }
 };

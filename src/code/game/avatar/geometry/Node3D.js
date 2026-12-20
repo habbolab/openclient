@@ -17,9 +17,9 @@ var Node3D = class {
   get transformedLocation() {
     return this._transformedLocation;
   }
-  applyTransform(e) {
+  applyTransform(matrix4x4) {
     if (this._needsTransformation) {
-      this._transformedLocation = e.vectorMultiplication(this._location);
+      this._transformedLocation = matrix4x4.vectorMultiplication(this._location);
     }
   }
 };

@@ -1,11 +1,13 @@
 var ClubSpecialInfoBubbleView = class ClubSpecialInfoBubbleView {
-  constructor(e, t, r, a) {
-    this._controller = e;
-    this._data = r;
-    this._window = t.buildFromXML(this._controller?.assets.getAssetByName("club_center_special_info_xml")?.content);
+  constructor(controller, windowManagerComponent, data, windowModel) {
+    this._controller = controller;
+    this._data = data;
+    this._window = windowManagerComponent.buildFromXML(
+      this._controller?.assets.getAssetByName("club_center_special_info_xml")?.content,
+    );
     if (this._window == null) return;
     this._window.procedure = this.onInput;
-    this.positionWindow(a);
+    this.positionWindow(windowModel);
     this.setElementText(
       "info_creditsspent",
       this.getLocalization("hccenter.breakdown.creditsspent").replace(
@@ -68,26 +70,27 @@ var ClubSpecialInfoBubbleView = class ClubSpecialInfoBubbleView {
   onStageClick = __name(() => {
     this._controller?.removeBreakdown();
   }, "onStageClick");
-  positionWindow(e) {
-    if (e == null || this._window == null || this._controller?.stage == null) return;
-    let t = new FlashPoint();
-    e.getGlobalPosition(t);
+  positionWindow(windowModel) {
+    if (windowModel == null || this._window == null || this._controller?.stage == null) return;
+    let flashPoint = new FlashPoint();
+    windowModel.getGlobalPosition(flashPoint);
     if (
-      this._controller.stage.stageWidth < t.x + e.width + this._window.width + ClubSpecialInfoBubbleView.MARGIN &&
-      t.x > this._window.width + ClubSpecialInfoBubbleView.MARGIN
+      this._controller.stage.stageWidth <
+        flashPoint.x + windowModel.width + this._window.width + ClubSpecialInfoBubbleView.MARGIN &&
+      flashPoint.x > this._window.width + ClubSpecialInfoBubbleView.MARGIN
     ) {
       this._window.direction = "right";
-      t.x -= this._window.width + ClubSpecialInfoBubbleView.MARGIN;
+      flashPoint.x -= this._window.width + ClubSpecialInfoBubbleView.MARGIN;
     } else {
-      t.x += e.width + ClubSpecialInfoBubbleView.MARGIN;
+      flashPoint.x += windowModel.width + ClubSpecialInfoBubbleView.MARGIN;
     }
-    t.y += e.height * 0.5 - this._window.height * 0.5;
-    this._window.position = t;
+    flashPoint.y += windowModel.height * 0.5 - this._window.height * 0.5;
+    this._window.position = flashPoint;
   }
   setElementText(e, t) {
-    let r = this._window?.findChildByName(e);
-    if (r != null) {
-      r.text = t;
+    let childByName = this._window?.findChildByName(e);
+    if (childByName != null) {
+      childByName.text = t;
     }
   }
   getLocalization(e) {

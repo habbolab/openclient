@@ -4,12 +4,12 @@ var BotSkillData = class {
   }
   _id = 0;
   _data = "";
-  constructor(e) {
-    this.parse(e);
+  constructor(wrapper) {
+    this.parse(wrapper);
   }
-  parse(e) {
-    this._id = e.readInteger();
-    this._data = e.readString();
+  parse(wrapper) {
+    this._id = wrapper.readInteger();
+    this._data = wrapper.readString();
   }
   get id() {
     return this._id;

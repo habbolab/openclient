@@ -8,13 +8,13 @@ var ReceiveLinkMessage = class extends DefaultTriggerConf {
   get inputMode() {
     return DefaultElement.INPUTS_TYPE_UI_BUILDER;
   }
-  buildInputs(e, t, r) {
-    let a = new TextParam(TextParam.MODE_MULTILINE);
-    a.textColor = t.softTextColor;
-    r.addElements(
-      e.createSection(
+  buildInputs(presetManager, wiredStyle, wiredUIBuilder) {
+    let textParam = new TextParam(TextParam.MODE_MULTILINE);
+    textParam.textColor = wiredStyle.softTextColor;
+    wiredUIBuilder.addElements(
+      presetManager.createSection(
         "${wiredfurni.params.general_box_info}",
-        e.createText("${wiredfurni.params.link.receive_message_info}", a),
+        presetManager.createText("${wiredfurni.params.link.receive_message_info}", textParam),
       ),
     );
   }

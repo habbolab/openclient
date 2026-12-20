@@ -30,12 +30,12 @@ var Game2WeeklyLeaderboardParser = class extends Game2LeaderboardParser {
     this._minutesUntilReset = -1;
     return super.flush();
   }
-  parse(e) {
-    this._year = e.readInteger();
-    this._week = e.readInteger();
-    this._maxOffset = e.readInteger();
-    this._currentOffset = e.readInteger();
-    this._minutesUntilReset = e.readInteger();
-    return super.parse(e);
+  parse(wrapper) {
+    this._year = wrapper.readInteger();
+    this._week = wrapper.readInteger();
+    this._maxOffset = wrapper.readInteger();
+    this._currentOffset = wrapper.readInteger();
+    this._minutesUntilReset = wrapper.readInteger();
+    return super.parse(wrapper);
   }
 };

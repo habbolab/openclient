@@ -1,36 +1,36 @@
 function updateRenderGroupTransforms(i, e = false) {
   updateRenderGroupTransform(i);
-  let t = i.childrenToUpdate;
+  let childrenToUpdate = i.childrenToUpdate;
   let r = i.updateTick++;
-  for (let a in t) {
+  for (let a in childrenToUpdate) {
     let s = Number(a);
-    let o = t[a];
-    let d = o.list;
-    let c = o.index;
-    for (let f = 0; f < c; f++) {
-      let l = d[f];
+    let o = childrenToUpdate[a];
+    let list = o.list;
+    let index = o.index;
+    for (let f = 0; f < index; f++) {
+      let l = list[f];
       if (l.parentRenderGroup === i && l.relativeRenderGroupDepth === s) {
         updateTransformAndChildren(l, r, 0);
       }
     }
-    clearList(d, c);
+    clearList(list, index);
     o.index = 0;
   }
   if (e)
     for (let a = 0; a < i.renderGroupChildren.length; a++) updateRenderGroupTransforms(i.renderGroupChildren[a], e);
 }
 function updateRenderGroupTransform(i) {
-  let e = i.root;
+  let root = i.root;
   let t;
   if (i.renderGroupParent) {
-    let r = i.renderGroupParent;
-    i.worldTransform.appendFrom(e.relativeGroupTransform, r.worldTransform);
-    i.worldColor = multiplyColors(e.groupColor, r.worldColor);
-    t = e.groupAlpha * r.worldAlpha;
+    let renderGroupParent = i.renderGroupParent;
+    i.worldTransform.appendFrom(root.relativeGroupTransform, renderGroupParent.worldTransform);
+    i.worldColor = multiplyColors(root.groupColor, renderGroupParent.worldColor);
+    t = root.groupAlpha * renderGroupParent.worldAlpha;
   } else {
-    i.worldTransform.copyFrom(e.localTransform);
-    i.worldColor = e.localColor;
-    t = e.localAlpha;
+    i.worldTransform.copyFrom(root.localTransform);
+    i.worldColor = root.localColor;
+    t = root.localAlpha;
   }
   t = t < 0 ? 0 : t > 1 ? 1 : t;
   i.worldAlpha = t;
@@ -40,30 +40,30 @@ function updateTransformAndChildren(i, e, t) {
   if (e === i.updateTick) return;
   i.updateTick = e;
   i.didChange = false;
-  let r = i.localTransform;
+  let localTransform = i.localTransform;
   i.updateLocalTransform();
-  let a = i.parent;
-  if (a && !a.renderGroup) {
+  let parent = i.parent;
+  if (parent && !parent.renderGroup) {
     t |= i._updateFlags;
-    i.relativeGroupTransform.appendFrom(r, a.relativeGroupTransform);
+    i.relativeGroupTransform.appendFrom(localTransform, parent.relativeGroupTransform);
     if (t & updateColorBlendVisibilityFlags) {
-      updateColorBlendVisibility(i, a, t);
+      updateColorBlendVisibility(i, parent, t);
     }
   } else {
     t = i._updateFlags;
-    i.relativeGroupTransform.copyFrom(r);
+    i.relativeGroupTransform.copyFrom(localTransform);
     if (t & updateColorBlendVisibilityFlags) {
       updateColorBlendVisibility(i, tempContainer, t);
     }
   }
   if (!i.renderGroup) {
-    let s = i.children;
-    let o = s.length;
-    for (let f = 0; f < o; f++) updateTransformAndChildren(s[f], e, t);
-    let d = i.parentRenderGroup;
+    let children = i.children;
+    let length = children.length;
+    for (let i = 0; i < length; i++) updateTransformAndChildren(children[i], e, t);
+    let parentRenderGroup = i.parentRenderGroup;
     let c = i;
-    if (c.renderPipeId && !d.structureDidChange) {
-      d.updateRenderable(c);
+    if (c.renderPipeId && !parentRenderGroup.structureDidChange) {
+      parentRenderGroup.updateRenderable(c);
     }
   }
 }

@@ -11,17 +11,17 @@ var PetPackageFurniWidgetHandler = class {
   get disposed() {
     return this._previewerDisposed;
   }
-  set container(e) {
-    this._container = e;
+  set container(container) {
+    this._container = container;
   }
   getWidgetMessages() {
     return [RoomWidgetOpenPetPackageMessage.WIDGET_MESSAGE_OPEN_PET_PACKAGE];
   }
-  processWidgetMessage(e) {
-    switch (e.type) {
+  processWidgetMessage(roomWidgetMessage) {
+    switch (roomWidgetMessage.type) {
       case RoomWidgetOpenPetPackageMessage.WIDGET_MESSAGE_OPEN_PET_PACKAGE: {
-        if (!(e instanceof RoomWidgetOpenPetPackageMessage)) break;
-        let t = e;
+        if (!(roomWidgetMessage instanceof RoomWidgetOpenPetPackageMessage)) break;
+        let t = roomWidgetMessage;
         this._container?.roomSession?.sendOpenPetPackageMessage(t.objectId, t.name);
         break;
       }
@@ -34,19 +34,19 @@ var PetPackageFurniWidgetHandler = class {
       RoomSessionPetPackageEvent.ROOM_SESSION_OPEN_PET_PACKAGE_RESULT,
     ];
   }
-  processEvent(e) {
+  processEvent(event) {
     if (this._container?.events != null)
-      switch (e.type) {
+      switch (event.type) {
         case RoomSessionPetPackageEvent.ROOM_SESSION_OPEN_PET_PACKAGE_REQUESTED: {
-          let t = e;
+          let t = event;
           this._objectId = t.objectId;
-          let r = this.getPetImage(t.figureData);
+          let petImage = this.getPetImage(t.figureData);
           let a = t.figureData == null ? -1 : t.figureData.typeId;
           this._container.events.dispatchEvent?.(
             new RoomWidgetPetPackageUpdateEvent(
               RoomWidgetPetPackageUpdateEvent.OPEN_PET_PACKAGE_REQUESTED,
               this._objectId,
-              r,
+              petImage,
               -1,
               null,
               a,
@@ -55,7 +55,7 @@ var PetPackageFurniWidgetHandler = class {
           break;
         }
         case RoomSessionPetPackageEvent.ROOM_SESSION_OPEN_PET_PACKAGE_RESULT: {
-          let t = e;
+          let t = event;
           this._objectId = t.objectId;
           this._container.events.dispatchEvent?.(
             new RoomWidgetPetPackageUpdateEvent(
@@ -77,12 +77,12 @@ var PetPackageFurniWidgetHandler = class {
     this._container = null;
     this._objectId = -1;
   }
-  imageReady(e, t) {
+  imageReady(e, bitmapData) {
     this._container?.events?.dispatchEvent?.(
       new RoomWidgetPetPackageUpdateEvent(
         RoomWidgetPetPackageUpdateEvent.OPEN_PET_PACKAGE_UPDATE_PET_IMAGE,
         this._objectId,
-        t,
+        bitmapData,
         -1,
         null,
         -1,
@@ -90,12 +90,20 @@ var PetPackageFurniWidgetHandler = class {
     );
   }
   imageFailed(e) {}
-  getPetImage(e) {
-    if (e == null) return null;
-    let t = Number.parseInt(e.color, 16);
+  getPetImage(petFigureData) {
+    if (petFigureData == null) return null;
+    let t = Number.parseInt(petFigureData.color, 16);
     return (
-      this._container?.roomEngine?.getPetImage(e.typeId, e.paletteId, t, new Vector3d(90), 64, this, true, 0)?.data ??
-      null
+      this._container?.roomEngine?.getPetImage(
+        petFigureData.typeId,
+        petFigureData.paletteId,
+        t,
+        new Vector3d(90),
+        64,
+        this,
+        true,
+        0,
+      )?.data ?? null
     );
   }
 };

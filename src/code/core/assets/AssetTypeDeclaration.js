@@ -1,8 +1,8 @@
 var AssetTypeDeclaration = class {
-  constructor(e, t, r = null, ...a) {
-    this.mimeType = e;
-    this.assetTypeClass = t;
-    this.loaderClass = r;
+  constructor(mimeType, assetTypeClass, loaderClass = null, ...a) {
+    this.mimeType = mimeType;
+    this.assetTypeClass = assetTypeClass;
+    this.loaderClass = loaderClass;
     false;
     false;
     this.fileTypes = a ?? [];

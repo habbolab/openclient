@@ -1,6 +1,6 @@
 function createColorMatrixRenderFilter(i) {
-  let e = new RenderColorMatrixFilter();
-  e.matrix = normalizeColorMatrixOffsets(i);
-  return e;
+  let renderColorMatrixFilter = new RenderColorMatrixFilter();
+  renderColorMatrixFilter.matrix = normalizeColorMatrixOffsets(i);
+  return renderColorMatrixFilter;
 }
 __name(createColorMatrixRenderFilter, "createColorMatrixRenderFilter");

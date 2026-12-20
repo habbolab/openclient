@@ -2,7 +2,7 @@ var FriendRequestTab = class extends NewFriendRequestTab {
   static {
     __name(this, "FriendRequestTab");
   }
-  static allocate(e) {
-    return NewFriendRequestTab.allocate(e);
+  static allocate(friendRequest) {
+    return NewFriendRequestTab.allocate(friendRequest);
   }
 };

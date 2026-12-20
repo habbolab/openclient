@@ -9,8 +9,8 @@ var SnowballVisualizationData = class {
   initialize(e) {
     return true;
   }
-  set assets(e) {
-    this._assets = e;
+  set assets(assets) {
+    this._assets = assets;
   }
   get assets() {
     return this._assets;

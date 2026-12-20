@@ -37,8 +37,8 @@ var WindowRendererItem = class WindowRendererItem {
   static get debug() {
     return this._debugRects;
   }
-  static set debug(e) {
-    this._debugRects = e;
+  static set debug(debugRects) {
+    this._debugRects = debugRects;
   }
   get disposed() {
     return this._disposed;
@@ -46,8 +46,8 @@ var WindowRendererItem = class WindowRendererItem {
   get buffer() {
     return this._buffer;
   }
-  constructor(e) {
-    this._skinContainer = e;
+  constructor(skinContainer) {
+    this._skinContainer = skinContainer;
   }
   dispose() {
     if (!this._disposed) {
@@ -62,55 +62,56 @@ var WindowRendererItem = class WindowRendererItem {
     }
   }
   purge() {}
-  render(e, t, r, a, s) {
-    let d = this._skinContainer?.getSkinRendererByTypeAndStyle(e.type, e.style) ?? null;
-    let c = e.background ? WindowRendererItem.RENDER_TYPE_FILL : WindowRendererItem.RENDER_TYPE_NULL;
-    if (d != null && d.isStateDrawable(this._actualState)) {
+  render(windowModel, t, r, a, bitmapData) {
+    let skinRendererByTypeAndStyle =
+      this._skinContainer?.getSkinRendererByTypeAndStyle(windowModel.type, windowModel.style) ?? null;
+    let c = windowModel.background ? WindowRendererItem.RENDER_TYPE_FILL : WindowRendererItem.RENDER_TYPE_NULL;
+    if (skinRendererByTypeAndStyle != null && skinRendererByTypeAndStyle.isStateDrawable(this._actualState)) {
       c = WindowRendererItem.RENDER_TYPE_SKIN;
     }
-    let f = Math.max(e.renderingWidth, 1);
-    let l = Math.max(e.renderingHeight, 1);
-    let b = new FlashRectangle(0, 0, f, l);
+    let f = Math.max(windowModel.renderingWidth, 1);
+    let l = Math.max(windowModel.renderingHeight, 1);
+    let flashRectangle = new FlashRectangle(0, 0, f, l);
     let _ = true;
-    let u = String(e.name ?? e._name ?? e.constructor?.name ?? "unknown");
+    let u = String(windowModel.name ?? windowModel._name ?? windowModel.constructor?.name ?? "unknown");
     let p = __name((T) => `${T}:${u}`, "withNameSuffix");
-    let m = !e.testParamFlag(WindowParam.WINDOW_PARAM_USE_PARENT_GRAPHIC_CONTEXT);
+    let m = !windowModel.testParamFlag(WindowParam.WINDOW_PARAM_USE_PARENT_GRAPHIC_CONTEXT);
     let v = m && this._cascadePending;
     let w = !m;
-    let I = e.getGraphicContext(false);
-    let C = I instanceof GraphicContext ? I : null;
+    let graphicContext = windowModel.getGraphicContext(false);
+    let C = graphicContext instanceof GraphicContext ? graphicContext : null;
     let W = false;
-    if (I != null) {
-      if (I instanceof GraphicContext) {
-        this.updateLiveResizeState(e, I, f, l);
-        I.liveResizeActive = this._liveResizeActive;
+    if (graphicContext != null) {
+      if (graphicContext instanceof GraphicContext) {
+        this.updateLiveResizeState(windowModel, graphicContext, f, l);
+        graphicContext.liveResizeActive = this._liveResizeActive;
       }
-      if (!I.visible) {
-        I.visible = true;
+      if (!graphicContext.visible) {
+        graphicContext.visible = true;
       }
-      let T = e.testParamFlag(WindowParam.WINDOW_PARAM_FORCE_CLIPPING);
+      let T = windowModel.testParamFlag(WindowParam.WINDOW_PARAM_FORCE_CLIPPING);
       let k = measureResizeProfile(
         "WindowRendererItem.render.setDrawRegion",
         () =>
-          I.setDrawRegion(
-            e.renderingRectangle,
-            !e.testParamFlag(WindowParam.WINDOW_PARAM_USE_PARENT_GRAPHIC_CONTEXT),
+          graphicContext.setDrawRegion(
+            windowModel.renderingRectangle,
+            !windowModel.testParamFlag(WindowParam.WINDOW_PARAM_USE_PARENT_GRAPHIC_CONTEXT),
             T ? a : null,
           ),
         "byPhaseWindow",
         p("WindowRendererItem.render.setDrawRegion"),
       );
       if (k != null) {
-        s = k;
+        bitmapData = k;
         this._refresh = true;
         C?.invalidateDropShadow();
       } else if (m) {
-        let S = I.fetchDrawBuffer();
-        if (S instanceof BitmapData) {
-          s = S;
+        let drawBuffer = graphicContext.fetchDrawBuffer();
+        if (drawBuffer instanceof BitmapData) {
+          bitmapData = drawBuffer;
         }
       }
-      W = I instanceof GraphicContext && I.liveResizeApproximation;
+      W = graphicContext instanceof GraphicContext && graphicContext.liveResizeApproximation;
     }
     if (W && m) {
       recordResizeProfileSample(
@@ -119,9 +120,9 @@ var WindowRendererItem = class WindowRendererItem {
         "byPhaseWindow",
         p("WindowRendererItem.render.liveResizeApproximation"),
       );
-      I.blend = e.blend;
+      graphicContext.blend = windowModel.blend;
       this._lastRenderedState = this._actualState;
-      return s;
+      return bitmapData;
     }
     if (
       (c === WindowRendererItem.RENDER_TYPE_SKIN || (w && c !== WindowRendererItem.RENDER_TYPE_NULL)) &&
@@ -133,7 +134,7 @@ var WindowRendererItem = class WindowRendererItem {
           let T = this.roundBufferSize(f);
           let k = this.roundBufferSize(l);
           this._buffer?.dispose();
-          this._buffer = new TrackedBitmapData(this, T, k, true, e.color);
+          this._buffer = new TrackedBitmapData(this, T, k, true, windowModel.color);
           this._refresh = true;
           _ = false;
           recordResizeProfileSample(
@@ -148,39 +149,39 @@ var WindowRendererItem = class WindowRendererItem {
       );
     }
     if (c === WindowRendererItem.RENDER_TYPE_NULL) {
-      if (m && s != null) {
+      if (m && bitmapData != null) {
         this._refresh = false;
-        s.fillRect(r, 0);
+        bitmapData.fillRect(r, 0);
         C?.invalidateDropShadow();
-        if (this.shouldCaptureOwnContextBase(e)) {
-          this.captureOwnContextBase(s, b, p);
+        if (this.shouldCaptureOwnContextBase(windowModel)) {
+          this.captureOwnContextBase(bitmapData, flashRectangle, p);
         }
         this._ownContextBaseDrawn = true;
       }
       this._lastRenderedState = this._actualState;
-      return s;
+      return bitmapData;
     }
-    if (s == null || (w && this._buffer == null)) {
+    if (bitmapData == null || (w && this._buffer == null)) {
       this._lastRenderedState = this._actualState;
-      return s;
+      return bitmapData;
     }
     if (m && v && !this._refresh && this._ownContextBaseDrawn && this._buffer != null) {
-      s.lock();
-      this.restoreOwnContextBase(s, t, r, p);
-      s.unlock();
+      bitmapData.lock();
+      this.restoreOwnContextBase(bitmapData, t, r, p);
+      bitmapData.unlock();
     }
-    if (c === WindowRendererItem.RENDER_TYPE_SKIN && d != null) {
-      if ((s.lock(), m)) {
+    if (c === WindowRendererItem.RENDER_TYPE_SKIN && skinRendererByTypeAndStyle != null) {
+      if ((bitmapData.lock(), m)) {
         if (this._refresh) {
-          s.fillRect(r, 0);
+          bitmapData.fillRect(r, 0);
           this._refresh = false;
           if (_) {
-            this._buffer?.fillRect(b, e.color);
+            this._buffer?.fillRect(flashRectangle, windowModel.color);
           }
           measureResizeProfile(
             "WindowRendererItem.render.skinDraw",
             () => {
-              d.draw(e, this._buffer, b, this._actualState, false);
+              skinRendererByTypeAndStyle.draw(windowModel, this._buffer, flashRectangle, this._actualState, false);
             },
             "byPhaseWindow",
             p("WindowRendererItem.render.skinDraw"),
@@ -189,46 +190,46 @@ var WindowRendererItem = class WindowRendererItem {
         measureResizeProfile(
           "WindowRendererItem.render.finalCopyPixels",
           () => {
-            s?.copyPixels(this._buffer, r, t, null, null, true);
+            bitmapData?.copyPixels(this._buffer, r, t, null, null, true);
           },
           "byPhaseWindow",
           p("WindowRendererItem.render.finalCopyPixels"),
         );
         C?.invalidateDropShadow();
-        if (this.shouldCaptureOwnContextBase(e)) {
-          this.captureOwnContextBase(s, b, p);
+        if (this.shouldCaptureOwnContextBase(windowModel)) {
+          this.captureOwnContextBase(bitmapData, flashRectangle, p);
         }
-        if (I != null) {
-          I.blend = e.blend;
+        if (graphicContext != null) {
+          graphicContext.blend = windowModel.blend;
         }
       } else {
         if (this._refresh) {
           this._refresh = false;
           if (_) {
-            this._buffer?.fillRect(b, e.color);
+            this._buffer?.fillRect(flashRectangle, windowModel.color);
           }
           measureResizeProfile(
             "WindowRendererItem.render.skinDraw",
             () => {
-              d.draw(e, this._buffer, b, this._actualState, false);
+              skinRendererByTypeAndStyle.draw(windowModel, this._buffer, flashRectangle, this._actualState, false);
             },
             "byPhaseWindow",
             p("WindowRendererItem.render.skinDraw"),
           );
         }
         let T = BlendMode.NORMAL;
-        if (e.tags != null)
-          for (let k of e.tags)
+        if (windowModel.tags != null)
+          for (let k of windowModel.tags)
             if (k.indexOf("BLEND_") === 0) {
               T = k.substring(6).toLowerCase();
             }
-        if ((e.blend < 1 || T !== BlendMode.NORMAL) && !m) {
+        if ((windowModel.blend < 1 || T !== BlendMode.NORMAL) && !m) {
           WindowRendererItem.MATRIX.tx = t.x - r.x;
           WindowRendererItem.MATRIX.ty = t.y - r.y;
           WindowRendererItem.COLOR_TRANSFORM.redMultiplier = 1;
           WindowRendererItem.COLOR_TRANSFORM.greenMultiplier = 1;
           WindowRendererItem.COLOR_TRANSFORM.blueMultiplier = 1;
-          WindowRendererItem.COLOR_TRANSFORM.alphaMultiplier = e.blend;
+          WindowRendererItem.COLOR_TRANSFORM.alphaMultiplier = windowModel.blend;
           WindowRendererItem.COLOR_TRANSFORM.redOffset = 0;
           WindowRendererItem.COLOR_TRANSFORM.greenOffset = 0;
           WindowRendererItem.COLOR_TRANSFORM.blueOffset = 0;
@@ -237,7 +238,14 @@ var WindowRendererItem = class WindowRendererItem {
           measureResizeProfile(
             "WindowRendererItem.render.finalBlendDraw",
             () => {
-              s?.draw(this._buffer, WindowRendererItem.MATRIX, WindowRendererItem.COLOR_TRANSFORM, T, r, false);
+              bitmapData?.draw(
+                this._buffer,
+                WindowRendererItem.MATRIX,
+                WindowRendererItem.COLOR_TRANSFORM,
+                T,
+                r,
+                false,
+              );
             },
             "byPhaseWindow",
             p("WindowRendererItem.render.finalBlendDraw"),
@@ -247,7 +255,7 @@ var WindowRendererItem = class WindowRendererItem {
           measureResizeProfile(
             "WindowRendererItem.render.finalCopyPixels",
             () => {
-              s?.copyPixels(this._buffer, r, t, null, null, true);
+              bitmapData?.copyPixels(this._buffer, r, t, null, null, true);
             },
             "byPhaseWindow",
             p("WindowRendererItem.render.finalCopyPixels"),
@@ -255,12 +263,12 @@ var WindowRendererItem = class WindowRendererItem {
         }
       }
     } else if (c === WindowRendererItem.RENDER_TYPE_FILL) {
-      s.lock();
+      bitmapData.lock();
       if (m) {
         measureResizeProfile(
           "WindowRendererItem.render.finalFillRect",
           () => {
-            s?.fillRect(new FlashRectangle(t.x, t.y, r.width, r.height), e.color);
+            bitmapData?.fillRect(new FlashRectangle(t.x, t.y, r.width, r.height), windowModel.color);
           },
           "byPhaseWindow",
           p("WindowRendererItem.render.finalFillRect"),
@@ -268,19 +276,19 @@ var WindowRendererItem = class WindowRendererItem {
         if (this._refresh) {
           this._refresh = false;
           C?.invalidateDropShadow();
-          if (this.shouldCaptureOwnContextBase(e)) {
-            this.captureOwnContextBase(s, b, p);
+          if (this.shouldCaptureOwnContextBase(windowModel)) {
+            this.captureOwnContextBase(bitmapData, flashRectangle, p);
           }
         }
-        if (I != null) {
-          I.blend = e.blend;
+        if (graphicContext != null) {
+          graphicContext.blend = windowModel.blend;
         }
       } else {
-        this._buffer?.fillRect(b, e.color);
+        this._buffer?.fillRect(flashRectangle, windowModel.color);
         measureResizeProfile(
           "WindowRendererItem.render.finalCopyPixels",
           () => {
-            s?.copyPixels(this._buffer, r, t, null, null, true);
+            bitmapData?.copyPixels(this._buffer, r, t, null, null, true);
           },
           "byPhaseWindow",
           p("WindowRendererItem.render.finalCopyPixels"),
@@ -289,25 +297,28 @@ var WindowRendererItem = class WindowRendererItem {
     }
     if (WindowRendererItem.debug) {
       this.drawRect(
-        s,
+        bitmapData,
         new FlashRectangle(t.x, t.y, r.width, r.height),
         4278190080 | Math.floor(Math.random() * 16777215),
       );
     }
-    s.unlock();
+    bitmapData.unlock();
     this._lastRenderedState = this._actualState;
     if (m) {
       this._ownContextBaseDrawn = true;
     }
-    return s;
+    return bitmapData;
   }
-  testForStateChange(e) {
-    return this._skinContainer?.getTheActualState(e.type, e.style, e.state) !== this._lastRenderedState;
+  testForStateChange(windowModel) {
+    return (
+      this._skinContainer?.getTheActualState(windowModel.type, windowModel.style, windowModel.state) !==
+      this._lastRenderedState
+    );
   }
-  needsRedraw(e) {
-    return this._refresh || this.testForStateChange(e);
+  needsRedraw(windowModel) {
+    return this._refresh || this.testForStateChange(windowModel);
   }
-  invalidate(e, t) {
+  invalidate(windowModel, t) {
     let r = false;
     switch (t) {
       case WindowRedrawFlag.REDRAW:
@@ -324,11 +335,11 @@ var WindowRendererItem = class WindowRendererItem {
         r = true;
         break;
       case WindowRedrawFlag.RELOCATE:
-        if (e.testParamFlag(WindowParam.WINDOW_PARAM_USE_PARENT_GRAPHIC_CONTEXT)) r = true;
+        if (windowModel.testParamFlag(WindowParam.WINDOW_PARAM_USE_PARENT_GRAPHIC_CONTEXT)) r = true;
         else {
-          let a = e.getGraphicContext(true);
-          a.setDrawRegion(e.renderingRectangle, false, null);
-          if (!a.visible) {
+          let graphicContext = windowModel.getGraphicContext(true);
+          graphicContext.setDrawRegion(windowModel.renderingRectangle, false, null);
+          if (!graphicContext.visible) {
             r = true;
           }
         }
@@ -337,19 +348,20 @@ var WindowRendererItem = class WindowRendererItem {
         this.resetLiveResizeState();
         this._ownContextBaseDrawn = false;
         this._cascadePending = false;
-        this._actualState = this._skinContainer?.getTheActualState(e.type, e.style, e.state) ?? 0;
+        this._actualState =
+          this._skinContainer?.getTheActualState(windowModel.type, windowModel.style, windowModel.state) ?? 0;
         if (this._actualState !== this._lastRenderedState) {
           this._refresh = true;
           r = true;
         }
         break;
       case WindowRedrawFlag.BLEND:
-        if (e.testParamFlag(WindowParam.WINDOW_PARAM_USE_PARENT_GRAPHIC_CONTEXT)) {
+        if (windowModel.testParamFlag(WindowParam.WINDOW_PARAM_USE_PARENT_GRAPHIC_CONTEXT)) {
           this._refresh = true;
           r = true;
         } else {
-          let a = e.getGraphicContext(true);
-          a.blend = e.blend;
+          let graphicContext = windowModel.getGraphicContext(true);
+          graphicContext.blend = windowModel.blend;
         }
         break;
       case WindowRedrawFlag.CASCADE:
@@ -371,12 +383,12 @@ var WindowRendererItem = class WindowRendererItem {
     }
   }
   restoreOwnContextBase(e, t, r, a) {
-    let s = this._buffer;
-    if (s != null) {
+    let buffer = this._buffer;
+    if (buffer != null) {
       measureResizeProfile(
         "WindowRendererItem.render.restoreOwnGcBase",
         () => {
-          e.copyPixels(s, r, t, null, null, false);
+          e.copyPixels(buffer, r, t, null, null, false);
         },
         "byPhaseWindow",
         a("WindowRendererItem.render.restoreOwnGcBase"),
@@ -405,9 +417,9 @@ var WindowRendererItem = class WindowRendererItem {
     return false;
   }
   hasDescendantWithOwnContext(e) {
-    let r = e.children ?? null;
-    if (r == null || r.length === 0) return false;
-    for (let a of r)
+    let children = e.children ?? null;
+    if (children == null || children.length === 0) return false;
+    for (let a of children)
       if (
         a.testParamFlag(WindowParam.WINDOW_PARAM_USE_PARENT_GRAPHIC_CONTEXT) ||
         a.testParamFlag(WindowParam.WINDOW_PARAM_FORCE_CLIPPING) ||
@@ -437,17 +449,17 @@ var WindowRendererItem = class WindowRendererItem {
       this.resetLiveResizeState();
       return;
     }
-    let s = t.fetchDrawBuffer();
-    if (!(s instanceof BitmapData)) {
+    let drawBuffer = t.fetchDrawBuffer();
+    if (!(drawBuffer instanceof BitmapData)) {
       this.resetLiveResizeState();
       return;
     }
     if (this._liveResizeSettling)
-      if (s.width === r && s.height === a) {
+      if (drawBuffer.width === r && drawBuffer.height === a) {
         this._liveResizeSettling = false;
         this.resetResizeBurst(r, a);
       } else return;
-    if (s.width === r && s.height === a) {
+    if (drawBuffer.width === r && drawBuffer.height === a) {
       this.resetResizeBurst(r, a);
       return;
     }
@@ -466,9 +478,9 @@ var WindowRendererItem = class WindowRendererItem {
     WindowRendererItem.cancelLiveResizeSettleIfIdle();
   }
   getTopLevelWindowOf(e) {
-    let t = e.context?.getDesktopWindow() ?? null;
+    let desktopWindow = e.context?.getDesktopWindow() ?? null;
     let r = e;
-    for (; r.parent != null && r.parent !== t;) r = r.parent;
+    for (; r.parent != null && r.parent !== desktopWindow;) r = r.parent;
     return r;
   }
   static scheduleLiveResizeSettle() {
@@ -507,37 +519,37 @@ var WindowRendererItem = class WindowRendererItem {
   isLiveResizeSuspended() {
     return this.getCurrentTime() < this._liveResizeSuspendedUntil;
   }
-  registerResizeBurst(e, t) {
-    let r = this.getCurrentTime();
-    if (e !== this._lastResizeWidth || t !== this._lastResizeHeight) {
-      if (r - this._lastResizeTime <= WindowRendererItem.LIVE_RESIZE_BURST_WINDOW_MS) {
+  registerResizeBurst(lastResizeWidth, lastResizeHeight) {
+    let currentTime = this.getCurrentTime();
+    if (lastResizeWidth !== this._lastResizeWidth || lastResizeHeight !== this._lastResizeHeight) {
+      if (currentTime - this._lastResizeTime <= WindowRendererItem.LIVE_RESIZE_BURST_WINDOW_MS) {
         this._resizeBurstCount += 1;
       } else {
         this._resizeBurstCount = 1;
       }
-      this._lastResizeWidth = e;
-      this._lastResizeHeight = t;
-      this._lastResizeTime = r;
+      this._lastResizeWidth = lastResizeWidth;
+      this._lastResizeHeight = lastResizeHeight;
+      this._lastResizeTime = currentTime;
     }
     return this._resizeBurstCount >= WindowRendererItem.LIVE_RESIZE_BURST_COUNT;
   }
-  resetResizeBurst(e, t) {
+  resetResizeBurst(lastResizeWidth, lastResizeHeight) {
     this._resizeBurstCount = 0;
-    this._lastResizeWidth = e;
-    this._lastResizeHeight = t;
+    this._lastResizeWidth = lastResizeWidth;
+    this._lastResizeHeight = lastResizeHeight;
     this._lastResizeTime = this.getCurrentTime();
   }
   getCurrentTime() {
     return globalThis.performance?.now?.() ?? Date.now();
   }
-  drawRect(e, t, r) {
-    for (let a = t.left; a < t.right; a++) {
-      e.setPixel32(a, t.top, r);
-      e.setPixel32(a, t.bottom - 1, r);
+  drawRect(bitmapData, t, r) {
+    for (let i = t.left; i < t.right; i++) {
+      bitmapData.setPixel32(i, t.top, r);
+      bitmapData.setPixel32(i, t.bottom - 1, r);
     }
-    for (let a = t.top; a < t.bottom; a++) {
-      e.setPixel32(t.left, a, r);
-      e.setPixel32(t.right - 1, a, r);
+    for (let i = t.top; i < t.bottom; i++) {
+      bitmapData.setPixel32(t.left, i, r);
+      bitmapData.setPixel32(t.right - 1, i, r);
     }
   }
   roundBufferSize(e) {

@@ -1,15 +1,15 @@
 function readFontVerticalMetrics(i) {
   let e = finiteNumberOrNull(i.tables?.head?.unitsPerEm);
   let t = Math.max(1, e ?? finiteNumberOrNull(i.unitsPerEm) ?? 1e3);
-  let r = i.tables?.os2;
-  let a = i.tables?.hhea;
-  let s = finiteNumberOrNull(r?.sTypoAscender);
-  let o = finiteNumberOrNull(r?.sTypoDescender);
-  let d = finiteNumberOrNull(r?.sTypoLineGap);
-  let c = typeof r?.fsSelection == "number" ? (r.fsSelection & USE_TYPO_METRICS_FLAG) !== 0 : void 0;
-  let f = finiteNumberOrNull(a?.ascender);
-  let l = finiteNumberOrNull(a?.descender);
-  let b = finiteNumberOrNull(a?.lineGap);
+  let os2 = i.tables?.os2;
+  let hhea = i.tables?.hhea;
+  let s = finiteNumberOrNull(os2?.sTypoAscender);
+  let o = finiteNumberOrNull(os2?.sTypoDescender);
+  let d = finiteNumberOrNull(os2?.sTypoLineGap);
+  let c = typeof os2?.fsSelection == "number" ? (os2.fsSelection & USE_TYPO_METRICS_FLAG) !== 0 : void 0;
+  let f = finiteNumberOrNull(hhea?.ascender);
+  let l = finiteNumberOrNull(hhea?.descender);
+  let b = finiteNumberOrNull(hhea?.lineGap);
   return c === true && s != null && o != null && d != null
     ? {
         unitsPerEm: t,

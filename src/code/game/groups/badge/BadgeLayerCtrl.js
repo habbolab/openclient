@@ -17,12 +17,12 @@ var BadgeLayerCtrl = class BadgeLayerCtrl {
   _positionContainer = null;
   _positionPicker = null;
   _positionGrid = null;
-  constructor(e, t, r) {
-    this._manager = e;
-    this._parentCtrl = t;
-    this._layerIndex = r;
+  constructor(manager, parentCtrl, layerIndex) {
+    this._manager = manager;
+    this._parentCtrl = parentCtrl;
+    this._layerIndex = layerIndex;
     this._layerOptions = new BadgeLayerOptions();
-    this._layerOptions.layerIndex_ = r;
+    this._layerOptions.layerIndex_ = layerIndex;
     this._addPartImage = this._manager.getButtonImage("badge_part_add");
   }
   get layerOptions() {
@@ -30,15 +30,15 @@ var BadgeLayerCtrl = class BadgeLayerCtrl {
   }
   createWindow() {
     if (this._layerWindow != null || this._parentCtrl == null || this._manager == null) return;
-    let e = this._parentCtrl.partEditContainer?.findChildByName(BadgeLayerCtrl.PARENT_CONTAINER_NAME);
+    let childByName = this._parentCtrl.partEditContainer?.findChildByName(BadgeLayerCtrl.PARENT_CONTAINER_NAME);
     this._layerWindow = this._manager.getXmlWindow("badge_layer");
-    if (e == null || this._layerWindow == null) return;
-    let t = this._layerWindow.findChildByName("preview_container");
-    this._partPreview = t?.findChildByName("part_preview");
+    if (childByName == null || this._layerWindow == null) return;
+    let childByName2 = this._layerWindow.findChildByName("preview_container");
+    this._partPreview = childByName2?.findChildByName("part_preview");
     if (this._partPreview != null) {
       this._partPreview.bitmap = this._manager.getButtonImage("badge_part_add");
     }
-    this._partButton = t?.findChildByName("part_button");
+    this._partButton = childByName2?.findChildByName("part_button");
     if (this._partButton != null) {
       this._partButton.procedure = (a, s) => {
         this.onPartPreviewButtonClick(a, s);
@@ -67,15 +67,15 @@ var BadgeLayerCtrl = class BadgeLayerCtrl {
         };
       }
     }
-    let r = this._manager.guildEditorData?.badgeColors ?? null;
+    let badgeColors = this._manager.guildEditorData?.badgeColors ?? null;
     this._colorGridCtrl = new ColorGridCtrl(this._manager, (a) => {
       this.onColorSelected(a);
     });
-    this._colorGridCtrl.createAndAttach(this._layerWindow, "color_selector", r);
+    this._colorGridCtrl.createAndAttach(this._layerWindow, "color_selector", badgeColors);
     if (this._layerOptions.layerIndex_ === BadgeLayerCtrl.BASE_LAYER_INDEX) {
-      e.addListItem(this._layerWindow);
+      childByName.addListItem(this._layerWindow);
     } else {
-      e.addListItemAt(this._layerWindow, 0);
+      childByName.addListItemAt(this._layerWindow, 0);
     }
   }
   dispose() {
@@ -95,22 +95,22 @@ var BadgeLayerCtrl = class BadgeLayerCtrl {
       this._disposed = true;
     }
   }
-  setLayerOptions(e) {
-    if (e.layerIndex_ !== this._layerOptions.layerIndex_)
+  setLayerOptions(badgeLayerOptions) {
+    if (badgeLayerOptions.layerIndex_ !== this._layerOptions.layerIndex_)
       throw new Error("Tried to set layer option with invalid layerIndex value");
     let t = false;
-    let r = this._layerOptions;
-    this._layerOptions = e.clone();
-    if (!this._layerOptions.isGridEqual(r)) {
+    let layerOptions = this._layerOptions;
+    this._layerOptions = badgeLayerOptions.clone();
+    if (!this._layerOptions.isGridEqual(layerOptions)) {
       this.updatePositionPicker(false);
       t = true;
     }
-    if (r.colorIndex !== this._layerOptions.colorIndex) {
+    if (layerOptions.colorIndex !== this._layerOptions.colorIndex) {
       this._colorGridCtrl?.setSelectedColorIndex(this._layerOptions.colorIndex, false);
       this._layerOptions.colorIndex = this._colorGridCtrl?.selectedColorIndex ?? this._layerOptions.colorIndex;
       t = true;
     }
-    if (t || r.partIndex !== this._layerOptions.partIndex) {
+    if (t || layerOptions.partIndex !== this._layerOptions.partIndex) {
       this.updateSelectedPart();
     }
   }
@@ -125,9 +125,9 @@ var BadgeLayerCtrl = class BadgeLayerCtrl {
       this._partPreview.bitmap.copyPixels(e, e.rect, new FlashPoint()),
       this._parentCtrl?.onPartChanged(this));
   }
-  onColorSelected(e) {
-    if (this._layerOptions.colorIndex !== e.selectedColorIndex) {
-      this._layerOptions.colorIndex = e.selectedColorIndex;
+  onColorSelected(colorGridCtrl) {
+    if (this._layerOptions.colorIndex !== colorGridCtrl.selectedColorIndex) {
+      this._layerOptions.colorIndex = colorGridCtrl.selectedColorIndex;
       this.updateSelectedPart();
     }
   }
@@ -140,15 +140,15 @@ var BadgeLayerCtrl = class BadgeLayerCtrl {
       this.updateSelectedPart();
     }
   }
-  onPositionGridClick(e, t) {
-    if (e.type !== WindowMouseEvent.CLICK || this._positionPicker == null) return;
-    let r = e;
+  onPositionGridClick(windowEvent, windowModel) {
+    if (windowEvent.type !== WindowMouseEvent.CLICK || this._positionPicker == null) return;
+    let r = windowEvent;
     this._layerOptions.gridX = Math.min(2, Math.max(0, Math.floor(r.localX / 14)));
     this._layerOptions.gridY = Math.min(2, Math.max(0, Math.floor(r.localY / 14)));
     this.updatePositionPicker();
   }
-  onPartPreviewButtonClick(e, t) {
-    if (e.type === WindowMouseEvent.CLICK) {
+  onPartPreviewButtonClick(windowEvent, windowModel) {
+    if (windowEvent.type === WindowMouseEvent.CLICK) {
       this._parentCtrl?.onShowSelectPart(this);
     }
   }

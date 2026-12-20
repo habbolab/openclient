@@ -2,8 +2,8 @@ var PassCarryItemMessageComposer = class {
   static {
     __name(this, "PassCarryItemMessageComposer");
   }
-  constructor(e) {
-    this._userId = e;
+  constructor(userId) {
+    this._userId = userId;
   }
   getMessageArray() {
     return [this._userId];

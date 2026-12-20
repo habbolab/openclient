@@ -3,19 +3,19 @@ var HabbiconShopCollectionDataParser = class {
     __name(this, "HabbiconShopCollectionDataParser");
   }
   _habbiconDataParser = new HabbiconDataParser();
-  parse(e) {
-    let t = new HabbiconShopCollectionData();
-    t.collectionId = e.readInteger();
-    t.name = e.readString();
-    t.completed = e.readBoolean();
-    t.rewardHabbiconId = e.readInteger();
-    t.rewardState = e.readInteger();
-    t.priceCredits = e.readInteger();
-    t.priceActivityPoints = e.readInteger();
-    t.activityPointType = e.readInteger();
-    t.habbicons = [];
-    let r = e.readInteger();
-    for (let a = 0; a < r; a++) t.habbicons.push(this._habbiconDataParser.parse(e));
-    return t;
+  parse(wrapper) {
+    let habbiconShopCollectionData = new HabbiconShopCollectionData();
+    habbiconShopCollectionData.collectionId = wrapper.readInteger();
+    habbiconShopCollectionData.name = wrapper.readString();
+    habbiconShopCollectionData.completed = wrapper.readBoolean();
+    habbiconShopCollectionData.rewardHabbiconId = wrapper.readInteger();
+    habbiconShopCollectionData.rewardState = wrapper.readInteger();
+    habbiconShopCollectionData.priceCredits = wrapper.readInteger();
+    habbiconShopCollectionData.priceActivityPoints = wrapper.readInteger();
+    habbiconShopCollectionData.activityPointType = wrapper.readInteger();
+    habbiconShopCollectionData.habbicons = [];
+    let count = wrapper.readInteger();
+    for (let i = 0; i < count; i++) habbiconShopCollectionData.habbicons.push(this._habbiconDataParser.parse(wrapper));
+    return habbiconShopCollectionData;
   }
 };

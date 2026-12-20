@@ -1,7 +1,7 @@
 var AnimationFrameDirectionalData = class extends AnimationFrameData {
-  constructor(t, r, a, s, o, d, c) {
+  constructor(t, r, a, s, o, directionalOffsets, c) {
     super(t, r, a, s, o, c);
-    this._directionalOffsets = d;
+    this._directionalOffsets = directionalOffsets;
   }
   static {
     __name(this, "AnimationFrameDirectionalData");

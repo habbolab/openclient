@@ -7,13 +7,13 @@ var SkinLayout = class extends ChildEntityArray {
   _height;
   _blendMode;
   _transparent;
-  constructor(e, t, r) {
+  constructor(name, transparent, blendMode) {
     super();
-    this._name = e;
+    this._name = name;
     this._width = 0;
     this._height = 0;
-    this._blendMode = r;
-    this._transparent = t;
+    this._blendMode = blendMode;
+    this._transparent = transparent;
   }
   get name() {
     return this._name;
@@ -31,19 +31,19 @@ var SkinLayout = class extends ChildEntityArray {
     return this._transparent;
   }
   dispose() {
-    let e = this.numChildren;
-    for (let t = 0; t < e; t++) this.removeChildAt(0)?.dispose();
+    let numChildren = this.numChildren;
+    for (let i = 0; i < numChildren; i++) this.removeChildAt(0)?.dispose();
   }
   calculateActualRect(e) {
     let t;
     let r;
-    let a = this.numChildren;
+    let numChildren = this.numChildren;
     e.x = 4294967295;
     e.y = 4294967295;
     e.width = 0;
     e.height = 0;
-    for (let s = 0; s < a; s++) {
-      r = this.getChildAt(s);
+    for (let i = 0; i < numChildren; i++) {
+      r = this.getChildAt(i);
       t = r?.region ?? null;
       if (t != null) {
         e.x = Math.min(e.left, t.left);
@@ -54,65 +54,67 @@ var SkinLayout = class extends ChildEntityArray {
     }
   }
   isFixedWidth() {
-    let e = this.numChildren;
-    if (e === 0) return false;
-    for (let t = 0; t < e; t++) if (this.getChildAt(t)?.scaleH !== SkinLayoutEntity.SCALE_TYPE_FIXED) return false;
+    let numChildren = this.numChildren;
+    if (numChildren === 0) return false;
+    for (let i = 0; i < numChildren; i++)
+      if (this.getChildAt(i)?.scaleH !== SkinLayoutEntity.SCALE_TYPE_FIXED) return false;
     return true;
   }
   calculateWidth() {
     let e = 0;
-    let t = this.numChildren;
-    for (let r = 0; r < t; r++) {
-      let a = this.getChildAt(r)?.region ?? null;
-      if (a != null && a.right > e) {
-        e = a.right;
+    let numChildren = this.numChildren;
+    for (let i = 0; i < numChildren; i++) {
+      let region = this.getChildAt(i)?.region ?? null;
+      if (region != null && region.right > e) {
+        e = region.right;
       }
     }
     return e;
   }
   isFixedHeight() {
-    let e = this.numChildren;
-    if (e === 0) return false;
-    for (let t = 0; t < e; t++) if (this.getChildAt(t)?.scaleV !== SkinLayoutEntity.SCALE_TYPE_FIXED) return false;
+    let numChildren = this.numChildren;
+    if (numChildren === 0) return false;
+    for (let i = 0; i < numChildren; i++)
+      if (this.getChildAt(i)?.scaleV !== SkinLayoutEntity.SCALE_TYPE_FIXED) return false;
     return true;
   }
   calculateHeight() {
     let e = 0;
-    let t = this.numChildren;
-    for (let r = 0; r < t; r++) {
-      let a = this.getChildAt(r)?.region ?? null;
-      if (a != null && a.bottom > e) {
-        e = a.bottom;
+    let numChildren = this.numChildren;
+    for (let i = 0; i < numChildren; i++) {
+      let region = this.getChildAt(i)?.region ?? null;
+      if (region != null && region.bottom > e) {
+        e = region.bottom;
       }
     }
     return e;
   }
   getDefaultRegion(e, t) {
-    let r = this.getChildByName(e);
-    if (r == null || r.region == null) throw new Error(`Entity not found: ${e}!`);
-    t.x = r.region.x;
-    t.y = r.region.y;
-    t.width = r.region.width;
-    t.height = r.region.height;
+    let childByName = this.getChildByName(e);
+    if (childByName == null || childByName.region == null) throw new Error(`Entity not found: ${e}!`);
+    t.x = childByName.region.x;
+    t.y = childByName.region.y;
+    t.width = childByName.region.width;
+    t.height = childByName.region.height;
   }
-  addChild(e) {
-    let t = e;
+  addChild(unknownICoreWindowUtils3) {
+    let t = unknownICoreWindowUtils3;
     if (t.region != null) {
       this._width = t.region.right > this._width ? t.region.right : this._width;
       this._height = t.region.bottom > this._height ? t.region.bottom : this._height;
     }
-    return super.addChild(e);
+    return super.addChild(unknownICoreWindowUtils3);
   }
-  addChildAt(e, t) {
-    let r = e;
+  addChildAt(unknownICoreWindowUtils3, t) {
+    let r = unknownICoreWindowUtils3;
     if (r.region != null) {
       this._width = r.region.right > this._width ? r.region.right : this._width;
       this._height = r.region.bottom > this._height ? r.region.bottom : this._height;
     }
-    return super.addChildAt(e, t);
+    return super.addChildAt(unknownICoreWindowUtils3, t);
   }
-  removeChild(e) {
-    let t = super.removeChild(e);
+  removeChild(unknownICoreWindowUtils3) {
+    let t = super.removeChild(unknownICoreWindowUtils3);
     this._width = this.calculateWidth();
     this._height = this.calculateHeight();
     return t;

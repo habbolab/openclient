@@ -9,8 +9,8 @@ var HumanStartsToMakeASnowballEventData = class extends SnowWarGameEventData {
   constructor(e) {
     super(e);
   }
-  parse(e) {
-    this._humanGameObjectId = e.readInteger();
+  parse(wrapper) {
+    this._humanGameObjectId = wrapper.readInteger();
   }
 };
 SnowWarGameEventData.register(

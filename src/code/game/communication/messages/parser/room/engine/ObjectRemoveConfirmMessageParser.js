@@ -25,15 +25,15 @@ var ObjectRemoveConfirmMessageParser = class {
     this._confirmTitle = null;
     return true;
   }
-  parse(e) {
-    return e
+  parse(wrapper) {
+    return wrapper
       ? ((this._category =
-          e.readInteger() === 1
+          wrapper.readInteger() === 1
             ? RoomObjectCategoryEnum.OBJECT_CATEGORY_WALLITEM
             : RoomObjectCategoryEnum.OBJECT_CATEGORY_FURNITURE),
-        (this._id = e.readInteger()),
-        (this._confirmTitle = e.readString()),
-        (this._confirmBody = e.readString()),
+        (this._id = wrapper.readInteger()),
+        (this._confirmTitle = wrapper.readString()),
+        (this._confirmBody = wrapper.readString()),
         true)
       : false;
   }

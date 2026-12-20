@@ -1,6 +1,6 @@
 var messageClassDefineProperty = Object.defineProperty;
 var messageClassSetFunctionName = __name(
-  (i, e) => messageClassDefineProperty(i, "name", { value: e, configurable: true }),
+  (i, value) => messageClassDefineProperty(i, "name", { value, configurable: true }),
   "__name",
 );
 function IMessageComposer() {}

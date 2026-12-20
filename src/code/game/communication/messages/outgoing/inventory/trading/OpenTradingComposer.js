@@ -2,8 +2,8 @@ var OpenTradingComposer = class {
   static {
     __name(this, "OpenTradingComposer");
   }
-  constructor(e) {
-    this._tradeUserIndex = e;
+  constructor(tradeUserIndex) {
+    this._tradeUserIndex = tradeUserIndex;
   }
   getMessageArray() {
     return [this._tradeUserIndex];

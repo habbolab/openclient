@@ -11,11 +11,11 @@ var FurniVariable = class extends NewDefaultVariableType {
   readIntParamsFromForm() {
     return [this._hasValueCheckbox.get(0).selected ? 1 : 0, this._availabilityGroup.selected];
   }
-  onEditStart(e) {
-    super.onEditStart(e);
-    this._hasValueCheckbox.get(0).selected = e.intParams[0] !== 0;
-    this._availabilityGroup.selected = e.intParams[1] ?? 1;
-    this.initialVariableName = e.stringParam;
+  onEditStart(triggerable) {
+    super.onEditStart(triggerable);
+    this._hasValueCheckbox.get(0).selected = triggerable.intParams[0] !== 0;
+    this._availabilityGroup.selected = triggerable.intParams[1] ?? 1;
+    this.initialVariableName = triggerable.stringParam;
   }
   readStringParamFromForm() {
     return this._variableName.variableName;
@@ -23,16 +23,18 @@ var FurniVariable = class extends NewDefaultVariableType {
   get inputMode() {
     return NewDefaultVariableType.INPUTS_TYPE_UI_BUILDER;
   }
-  buildInputs(e, t, r) {
-    this._variableName = e.createVariableNameSection();
-    this._hasValueCheckbox = e.createCheckboxGroup([new CheckboxOptionParam(this.l("variables.settings.has_value"))]);
-    let a = e.createSection(this.l("variables.settings"), this._hasValueCheckbox);
-    this._availabilityGroup = e.createRadioGroup([
+  buildInputs(presetManager, wiredStyle, wiredUIBuilder) {
+    this._variableName = presetManager.createVariableNameSection();
+    this._hasValueCheckbox = presetManager.createCheckboxGroup([
+      new CheckboxOptionParam(this.l("variables.settings.has_value")),
+    ]);
+    let section = presetManager.createSection(this.l("variables.settings"), this._hasValueCheckbox);
+    this._availabilityGroup = presetManager.createRadioGroup([
       new RadioButtonParam(1, this.l("variables.availability.1")),
       new RadioButtonParam(10, this.l("variables.availability.10")),
     ]);
-    let s = e.createSection(this.l("variables.availability"), this._availabilityGroup);
-    r.addElements(this._variableName, a, s);
+    let section2 = presetManager.createSection(this.l("variables.availability"), this._availabilityGroup);
+    wiredUIBuilder.addElements(this._variableName, section, section2);
   }
   variableType() {
     return WiredVariableTarget.FURNI;

@@ -16,7 +16,7 @@ var initGpuUploadCompressedTextureResource = __esm(() => {
   defaultBlockData = { blockBytes: 4, blockWidth: 1, blockHeight: 1 };
   gpuUploadCompressedTextureResource = {
     type: "compressed",
-    upload(i, e, t, r = 0) {
+    upload(i, texture, t, r = 0) {
       let a = i.pixelWidth;
       let s = i.pixelHeight;
       let o = compressedBlockData[i.format] || defaultBlockData;
@@ -24,7 +24,7 @@ var initGpuUploadCompressedTextureResource = __esm(() => {
         let c = i.resource[d];
         let f = Math.ceil(a / o.blockWidth) * o.blockBytes;
         t.device.queue.writeTexture(
-          { texture: e, mipLevel: d, origin: { x: 0, y: 0, z: r } },
+          { texture, mipLevel: d, origin: { x: 0, y: 0, z: r } },
           c,
           { offset: 0, bytesPerRow: f },
           {

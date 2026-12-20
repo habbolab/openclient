@@ -17,12 +17,12 @@ var LinkDataframeSendRowPreset = class extends WiredUIPreset {
   constructor(e, t, r) {
     super(e, t, r);
   }
-  setupPreset(e, t, r) {
+  setupPreset(e, onChange, r) {
     this._index = e | 0;
-    this._onChange = t;
-    let a = this._presetManager;
-    this._key = a.createTextInput(new TextInputParam("", 40, null, -1, null, true, null, false));
-    this._mode = a.createDropdown(
+    this._onChange = onChange;
+    let presetManager = this._presetManager;
+    this._key = presetManager.createTextInput(new TextInputParam("", 40, null, -1, null, true, null, false));
+    this._mode = presetManager.createDropdown(
       new DropdownParam(
         "",
         [
@@ -30,44 +30,52 @@ var LinkDataframeSendRowPreset = class extends WiredUIPreset {
           new ExpandableDropdownOption(2, "${wiredfurni.params.link.source.variable_text}"),
           new ExpandableDropdownOption(3, "${wiredfurni.params.link.source.message}"),
         ],
-        (f) => this.onModeChanged(f),
+        (event) => this.onModeChanged(event),
       ),
     );
-    this._value = a.createValueOrVariableSection(e, r, "", -2147483648, 2147483647, false, 0, (f) =>
+    this._value = presetManager.createValueOrVariableSection(e, r, "", -2147483648, 2147483647, false, 0, (f) =>
       this.variableSelectionFilter(f),
     );
-    let s = this.createLabel("${wiredfurni.params.link.key}");
-    let o = this.createLabel("${wiredfurni.params.link.value}");
-    let d = this.createLabel("${wiredfurni.params.link.message}");
-    let c = Math.max(s.width, o.width, d.width) | 0;
-    s.width = o.width = d.width = c;
-    this._valueRow = a.createSimpleListView(false, [o, this._value]);
-    this._message = a.createTextInput(new TextInputParam("", LinkDataframeCodec.MAX_MESSAGE_BYTES));
-    this._messageRow = a.createSimpleListView(false, [d, this._message]);
-    this._content = a.createSimpleListView(true, [
-      a.createSimpleListView(false, [s, this._key, this._mode]),
+    let label = this.createLabel("${wiredfurni.params.link.key}");
+    let label2 = this.createLabel("${wiredfurni.params.link.value}");
+    let label3 = this.createLabel("${wiredfurni.params.link.message}");
+    let c = Math.max(label.width, label2.width, label3.width) | 0;
+    label.width = label2.width = label3.width = c;
+    this._valueRow = presetManager.createSimpleListView(false, [label2, this._value]);
+    this._message = presetManager.createTextInput(new TextInputParam("", LinkDataframeCodec.MAX_MESSAGE_BYTES));
+    this._messageRow = presetManager.createSimpleListView(false, [label3, this._message]);
+    this._content = presetManager.createSimpleListView(true, [
+      presetManager.createSimpleListView(false, [label, this._key, this._mode]),
       this._valueRow,
       this._messageRow,
     ]);
-    this._section = a.createSection(
+    this._section = presetManager.createSection(
       this.localizations.getLocalizationWithParams("wiredfurni.params.link.row", "", "number", String(e + 1)),
       this._content,
     );
     this.updateMode();
   }
   createLabel(e) {
-    let t = this._presetManager.createText(e, new TextParam(TextParam.MODE_STRETCH));
-    t.window.y = this._presetWiredStyle.namedInputOffset;
-    return t;
+    let text = this._presetManager.createText(e, new TextParam(TextParam.MODE_STRETCH));
+    text.window.y = this._presetWiredStyle.namedInputOffset;
+    return text;
   }
-  initialize(e, t, r, a, s, o, d) {
+  initialize(
+    e,
+    t,
+    r,
+    a,
+    s,
+    variableId,
+    unknownHabboCommunicationMessagesIncomingUserdefinedroomeventsWiredcontextParams1,
+  ) {
     this._initializing = true;
     this._key.text = e;
-    this._variableId = o;
+    this._variableId = variableId;
     this._mode.selectedId = r === LinkDataframeCodec.NUMBER_VARIABLE ? LinkDataframeCodec.NUMBER_LITERAL : r;
     this._value.init(
-      d,
-      o,
+      unknownHabboCommunicationMessagesIncomingUserdefinedroomeventsWiredcontextParams1,
+      variableId,
       s,
       r === LinkDataframeCodec.NUMBER_VARIABLE || r === LinkDataframeCodec.VARIABLE_TEXT
         ? ValueOrVariableSection.OPTION_VARIABLE
@@ -148,7 +156,7 @@ var LinkDataframeSendRowPreset = class extends WiredUIPreset {
                 ? this.localizations.getLocalization("wiredfurni.params.link.select_source_variable")
                 : null;
   }
-  onModeChanged(e) {
+  onModeChanged(expandableDropdownOption) {
     if (!(this._initializing || this._content == null)) {
       this.hideDetachedWindows();
       if (this._value.variableOnlyOrEmpty && this._value.isEmpty) {
@@ -166,8 +174,8 @@ var LinkDataframeSendRowPreset = class extends WiredUIPreset {
       this._onChange();
     }
   }
-  variableSelectionFilter(e) {
-    return this._mode.selectedId !== LinkDataframeCodec.VARIABLE_TEXT || e.hasTextConnector;
+  variableSelectionFilter(wiredVariable) {
+    return this._mode.selectedId !== LinkDataframeCodec.VARIABLE_TEXT || wiredVariable.hasTextConnector;
   }
   updateMode() {
     this._value.variableOnlyOrEmpty = this.mode === LinkDataframeCodec.VARIABLE_TEXT;

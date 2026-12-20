@@ -11,14 +11,14 @@ var initGlBufferSystem = __esm(() => {
     static {
       __name(this, "GlBufferSystem");
     }
-    constructor(e) {
+    constructor(renderer) {
       this._boundBufferBases = Object.create(null);
       this._minBaseLocation = 0;
       this._nextBindBaseIndex = this._minBaseLocation;
       this._bindCallId = 0;
-      this._renderer = e;
+      this._renderer = renderer;
       this._managedBuffers = new GCManagedHash({
-        renderer: e,
+        renderer,
         type: "resource",
         onUnload: this.onBufferUnload.bind(this),
         name: "glBuffer",
@@ -41,8 +41,8 @@ var initGlBufferSystem = __esm(() => {
     }
     bind(e) {
       let { _gl: t } = this;
-      let r = this.getGlBuffer(e);
-      t.bindBuffer(r.type, r.buffer);
+      let glBuffer = this.getGlBuffer(e);
+      t.bindBuffer(glBuffer.type, glBuffer.buffer);
     }
     bindBufferBase(e, t) {
       let { _gl: r } = this;
@@ -88,8 +88,8 @@ var initGlBufferSystem = __esm(() => {
       return r >= 2 ? -1 : ((e._lastBindCallId = this._bindCallId), (this._boundBufferBases[t] = null), t);
     }
     getLastBindBaseLocation(e) {
-      let t = e._lastBindBaseLocation;
-      return this._boundBufferBases[t] === e ? t : -1;
+      let lastBindBaseLocation = e._lastBindBaseLocation;
+      return this._boundBufferBases[lastBindBaseLocation] === e ? lastBindBaseLocation : -1;
     }
     bindBufferRange(e, t, r, a) {
       let { _gl: s } = this;
@@ -104,30 +104,30 @@ var initGlBufferSystem = __esm(() => {
     }
     updateBuffer(e) {
       let { _gl: t } = this;
-      let r = this.getGlBuffer(e);
-      if (e._updateID === r.updateID) return r;
-      r.updateID = e._updateID;
-      t.bindBuffer(r.type, r.buffer);
-      let a = e.data;
+      let glBuffer = this.getGlBuffer(e);
+      if (e._updateID === glBuffer.updateID) return glBuffer;
+      glBuffer.updateID = e._updateID;
+      t.bindBuffer(glBuffer.type, glBuffer.buffer);
+      let data = e.data;
       let s = e.descriptor.usage & BufferUsage.STATIC ? t.STATIC_DRAW : t.DYNAMIC_DRAW;
-      if (a) {
-        if (r.byteLength >= a.byteLength) {
+      if (data) {
+        if (glBuffer.byteLength >= data.byteLength) {
           t.bufferSubData(
-            r.type,
+            glBuffer.type,
             e._updateOffset,
-            a,
-            e._updateOffset / a.BYTES_PER_ELEMENT,
-            (e._updateSize || a.byteLength) / a.BYTES_PER_ELEMENT,
+            data,
+            e._updateOffset / data.BYTES_PER_ELEMENT,
+            (e._updateSize || data.byteLength) / data.BYTES_PER_ELEMENT,
           );
         } else {
-          r.byteLength = a.byteLength;
-          t.bufferData(r.type, a, s);
+          glBuffer.byteLength = data.byteLength;
+          t.bufferData(glBuffer.type, data, s);
         }
       } else {
-        r.byteLength = e.descriptor.size;
-        t.bufferData(r.type, r.byteLength, s);
+        glBuffer.byteLength = e.descriptor.size;
+        t.bufferData(glBuffer.type, glBuffer.byteLength, s);
       }
-      return r;
+      return glBuffer;
     }
     destroyAll(e = false) {
       this._managedBuffers.removeAll(e);
@@ -150,10 +150,10 @@ var initGlBufferSystem = __esm(() => {
           r = BufferType.UNIFORM_BUFFER;
         }
       }
-      let a = new GlBuffer(t.createBuffer(), r);
-      e._gpuData[this._renderer.uid] = a;
+      let glBuffer = new GlBuffer(t.createBuffer(), r);
+      e._gpuData[this._renderer.uid] = glBuffer;
       this._managedBuffers.add(e);
-      return a;
+      return glBuffer;
     }
     resetState() {
       this._boundBufferBases = Object.create(null);

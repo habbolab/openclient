@@ -3,15 +3,15 @@ var Util = class {
     __name(this, "Util");
   }
   static remove(e, t) {
-    let r = e.indexOf(t);
-    if (r >= 0) {
-      e.splice(r, 1);
+    let index = e.indexOf(t);
+    if (index >= 0) {
+      e.splice(index, 1);
     }
   }
   static getLowestPoint(e) {
     let t = 0;
-    for (let r = 0; r < e.numChildren; r++) {
-      let a = e.getChildAt(r);
+    for (let i = 0; i < e.numChildren; i++) {
+      let a = e.getChildAt(i);
       if (a != null && a.visible) {
         t = Math.max(t, a.y + a.height);
       }
@@ -20,8 +20,8 @@ var Util = class {
   }
   static getRightmostPoint(e) {
     let t = 0;
-    for (let r = 0; r < e.numChildren; r++) {
-      let a = e.getChildAt(r);
+    for (let i = 0; i < e.numChildren; i++) {
+      let a = e.getChildAt(i);
       if (a != null && a.visible) {
         t = Math.max(t, a.x + a.width);
       }
@@ -39,24 +39,24 @@ var Util = class {
     return a;
   }
   static hideChildren(e) {
-    for (let t = 0; t < e.numChildren; t++) {
-      let r = e.getChildAt(t);
+    for (let i = 0; i < e.numChildren; i++) {
+      let r = e.getChildAt(i);
       if (r != null) {
         r.visible = false;
       }
     }
   }
-  static getLocationRelativeTo(e, t, r) {
-    if (e == null) return new FlashRectangle(300, 200, t, r);
-    let a = e.width - t;
-    let s = e.height - r;
-    return new FlashRectangle(e.x + 0.5 * a, e.y + 0.5 * s, t, r);
+  static getLocationRelativeTo(windowModel, t, r) {
+    if (windowModel == null) return new FlashRectangle(300, 200, t, r);
+    let a = windowModel.width - t;
+    let s = windowModel.height - r;
+    return new FlashRectangle(windowModel.x + 0.5 * a, windowModel.y + 0.5 * s, t, r);
   }
   static layoutChildrenInArea(e, t, r) {
     let a = 0;
     let s = 0;
-    for (let o = 0; o < e.numChildren; o++) {
-      let d = e.getChildAt(o);
+    for (let i = 0; i < e.numChildren; i++) {
+      let d = e.getChildAt(i);
       if (!(d == null || !d.visible)) {
         if (a > 0 && a + d.width > t) {
           a = 0;

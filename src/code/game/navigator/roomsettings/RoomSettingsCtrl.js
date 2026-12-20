@@ -1,9 +1,9 @@
 var RoomSettingsCtrl = class RoomSettingsCtrl {
-  constructor(e) {
-    this._navigator = e;
-    this._usersWithRightsListCtrl = new UserListCtrl(e, false);
-    this._friendsListCtrl = new UserListCtrl(e, true);
-    this._bannedUsersListCtrl = new BanListCtrl(e);
+  constructor(navigator) {
+    this._navigator = navigator;
+    this._usersWithRightsListCtrl = new UserListCtrl(navigator, false);
+    this._friendsListCtrl = new UserListCtrl(navigator, true);
+    this._bannedUsersListCtrl = new BanListCtrl(navigator);
   }
   static {
     __name(this, "RoomSettingsCtrl");
@@ -103,9 +103,9 @@ var RoomSettingsCtrl = class RoomSettingsCtrl {
       this._navigator = null;
     }
   }
-  startRoomSettingsEdit(e) {
+  startRoomSettingsEdit(flatId) {
     this.close();
-    this._flatId = e;
+    this._flatId = flatId;
     this._groupId = this._navigator?.data.enteredGuestRoom?.habboGroupId ?? 0;
     this._navigator?.send(new GetRoomSettingsMessageComposer(this._flatId));
     this._navigator?.tracking.trackEventLogOncePerSession("Tutorial", "interaction", "viewed.room.settings");
@@ -113,19 +113,19 @@ var RoomSettingsCtrl = class RoomSettingsCtrl {
       new FlashEvent(HabboRoomSettingsTrackingEvent.HABBO_ROOM_SETTINGS_TRACKING_EVENT_DEFAULT),
     );
   }
-  startRoomSettingsEditFromNavigator(e, t) {
+  startRoomSettingsEditFromNavigator(flatId, groupId) {
     this.close();
-    this._flatId = e;
-    this._groupId = t;
+    this._flatId = flatId;
+    this._groupId = groupId;
     this._navigator?.send(new GetRoomSettingsMessageComposer(this._flatId));
     this._navigator?.tracking.trackEventLogOncePerSession("Tutorial", "interaction", "viewed.room.settings");
     this._navigator?.events.dispatchEvent?.(
       new FlashEvent(HabboRoomSettingsTrackingEvent.HABBO_ROOM_SETTINGS_TRACKING_EVENT_DEFAULT),
     );
   }
-  onRoomSettings(e) {
-    if (e.roomId === this._flatId) {
-      this._originalData = e;
+  onRoomSettings(originalData) {
+    if (originalData.roomId === this._flatId) {
+      this._originalData = originalData;
       this.refresh();
       this.populateForm();
       if (this._window != null) {
@@ -141,9 +141,9 @@ var RoomSettingsCtrl = class RoomSettingsCtrl {
       this.checkFlatControllerRefresh();
     }
   }
-  onFlatControllerAdded(e, t) {
+  onFlatControllerAdded(e, flatControllerData) {
     if (!(!this.isAcceptFlatControllerUpdate(e) || this._originalData == null)) {
-      this._originalData.setFlatController(t.userId, t);
+      this._originalData.setFlatController(flatControllerData.userId, flatControllerData);
       this.checkFlatControllerRefresh();
     }
   }
@@ -270,9 +270,9 @@ var RoomSettingsCtrl = class RoomSettingsCtrl {
       this.refresh();
     }
   }
-  switchToTab(e) {
-    this._currentTab = e;
-    this._tabContext?.selector?.setSelected(this._window?.findChildByName(`tab_${e}`));
+  switchToTab(currentTab) {
+    this._currentTab = currentTab;
+    this._tabContext?.selector?.setSelected(this._window?.findChildByName(`tab_${currentTab}`));
     if (this._window != null) {
       this._window.helpPage = this.getHelpPageWithTab(this._currentTab);
     }
@@ -280,9 +280,9 @@ var RoomSettingsCtrl = class RoomSettingsCtrl {
   isContentVisible(e) {
     return this._currentTab === e;
   }
-  setTagError(e, t, r) {
-    if (e != null && t === e.getText().toLowerCase()) {
-      e.displayError(r);
+  setTagError(textFieldManager, t, r) {
+    if (textFieldManager != null && t === textFieldManager.getText().toLowerCase()) {
+      textFieldManager.displayError(r);
     }
   }
   clearErrors() {
@@ -302,9 +302,9 @@ var RoomSettingsCtrl = class RoomSettingsCtrl {
     for (let c of [1, 2, 3, 4, 5]) this._window.findChildByName(`tab_${c}`).procedure = this.onTab;
     this._window.findChildByName("builders_faq_button").procedure = this.onBuildersClubFaqButtonClick;
     this.showDeleteButton();
-    let e = this._window.findChildByName("doormode_password");
-    e?.addEventListener(WindowEvent.WINDOW_EVENT_SELECT, this.onDoorModePasswordSelect);
-    e?.addEventListener(WindowEvent.WINDOW_EVENT_UNSELECT, this.onDoorModePasswordUnselect);
+    let childByName = this._window.findChildByName("doormode_password");
+    childByName?.addEventListener(WindowEvent.WINDOW_EVENT_SELECT, this.onDoorModePasswordSelect);
+    childByName?.addEventListener(WindowEvent.WINDOW_EVENT_UNSELECT, this.onDoorModePasswordUnselect);
     this._window.findChildByTag("close")?.addEventListener(WindowMouseEvent.CLICK, this.onClose);
     this.getRemoveAllFlatCtrlsButton()?.addEventListener(WindowMouseEvent.CLICK, this.onRemoveAllFlatCtrlsClick);
     this._window
@@ -396,11 +396,11 @@ var RoomSettingsCtrl = class RoomSettingsCtrl {
       c?.addEventListener(WindowEvent.WINDOW_EVENT_SELECTED, this.onRoomBehaviorSettingsChanged);
       c?.addEventListener(WindowEvent.WINDOW_EVENT_UNSELECTED, this.onRoomBehaviorSettingsChanged);
     }
-    let s = this._window.findChildByName("doormode_friends_label");
-    if (s != null) {
+    let childByName2 = this._window.findChildByName("doormode_friends_label");
+    if (childByName2 != null) {
       let c = "roomsettings.access_rights.friends";
-      let f = this._navigator.getText(c);
-      s.caption = f === c ? "Friends Only" : f;
+      let text = this._navigator.getText(c);
+      childByName2.caption = text === c ? "Friends Only" : text;
     }
     for (let c of ["doormode_open", "doormode_doorbell", "doormode_password", "doormode_invisible", "doormode_friends"])
       this._window.findChildByName(c)?.addEventListener(WindowEvent.WINDOW_EVENT_SELECTED, this.onUnfocus);
@@ -415,10 +415,10 @@ var RoomSettingsCtrl = class RoomSettingsCtrl {
     ])
       this._window.findChildByName(c)?.addEventListener(WindowEvent.WINDOW_EVENT_SELECT, this.onUnfocus);
     this.changePasswordField(false);
-    let o = this._window.findChildByName("remove_link");
+    let childByName3 = this._window.findChildByName("remove_link");
     let d = this._window.findChildByName("remove_icon");
-    if (o != null && d != null) {
-      d.x = o.x - 15;
+    if (childByName3 != null && d != null) {
+      d.x = childByName3.x - 15;
     }
     this._window.findChildByName("tradesettings_label").visible = true;
     this._window.findChildByName("tradesettings").visible = true;
@@ -429,16 +429,16 @@ var RoomSettingsCtrl = class RoomSettingsCtrl {
   getTabContainer(e) {
     return this._window?.findChildByName(`tab_container_${e}`);
   }
-  disableWindow(e) {
-    if (e != null) {
-      e.disable();
-      e.blend = 0.5;
+  disableWindow(windowModel) {
+    if (windowModel != null) {
+      windowModel.disable();
+      windowModel.blend = 0.5;
     }
   }
-  enableWindow(e) {
-    if (e != null) {
-      e.enable();
-      e.blend = 1;
+  enableWindow(windowModel) {
+    if (windowModel != null) {
+      windowModel.enable();
+      windowModel.blend = 1;
     }
   }
   getThicknessSelectionIndex(e) {
@@ -456,67 +456,71 @@ var RoomSettingsCtrl = class RoomSettingsCtrl {
   populateForm() {
     if (this._originalData == null || this._window == null) return;
     this._populating = true;
-    let e = this._originalData;
-    this._nameInput?.setText(e.name);
-    this._descInput?.setText(e.description);
+    let originalData = this._originalData;
+    this._nameInput?.setText(originalData.name);
+    this._descInput?.setText(originalData.description);
     this._passwordInput?.setText("");
     this._passwordConfirmInput?.setText("");
-    let t = this._window.findChildByName("doormode");
+    let childByName = this._window.findChildByName("doormode");
     if (this._navigator?.data.enteredGuestRoom != null) {
       switch (
         ((this._window.findChildByName("doormode_override_info").visible =
-          e.hiddenByBc && !this._navigator.sessionData.hasSecurity(SecurityLevelEnum.EMPLOYEE)),
-        e.doorMode)
+          originalData.hiddenByBc && !this._navigator.sessionData.hasSecurity(SecurityLevelEnum.EMPLOYEE)),
+        originalData.doorMode)
       ) {
         case RoomSettingsData.DOORMODE_CLOSED:
-          t?.setSelected(this._window.findChildByName("doormode_doorbell"));
+          childByName?.setSelected(this._window.findChildByName("doormode_doorbell"));
           break;
         case RoomSettingsData.DOORMODE_PASSWORD:
-          t?.setSelected(this._window.findChildByName("doormode_password"));
+          childByName?.setSelected(this._window.findChildByName("doormode_password"));
           break;
         case RoomSettingsData.DOORMODE_INVISIBLE:
-          t?.setSelected(this._window.findChildByName("doormode_invisible"));
+          childByName?.setSelected(this._window.findChildByName("doormode_invisible"));
           break;
         case RoomSettingsData.DOORMODE_FRIENDS_ONLY:
-          t?.setSelected(this._window.findChildByName("doormode_friends"));
+          childByName?.setSelected(this._window.findChildByName("doormode_friends"));
           break;
         default:
-          t?.setSelected(this._window.findChildByName("doormode_open"));
+          childByName?.setSelected(this._window.findChildByName("doormode_open"));
       }
-      this.changePasswordField(e.doorMode === RoomSettingsData.DOORMODE_PASSWORD);
+      this.changePasswordField(originalData.doorMode === RoomSettingsData.DOORMODE_PASSWORD);
     }
-    this.setCategorySelection(e.categoryId);
-    this.setTradeModeSelection(e.tradeMode);
-    this.refreshMaxVisitors(e);
-    RoomSettingsCtrl.setTag(this._tag1Input, e.tags[0]);
-    RoomSettingsCtrl.setTag(this._tag2Input, e.tags[1]);
-    this.setCheckBoxSelected(this._allowPetsCheckBox, e.allowPets);
-    this.setCheckBoxSelected(this._allowFoodConsumeCheckBox, e.allowFoodConsume);
-    this.setCheckBoxSelected(this._muteAllPetsCheckBox, e.muteAllPets);
-    this.setCheckBoxSelected(this._allowWalkThroughCheckBox, e.allowWalkThrough);
-    this.setCheckBoxSelected(this._hideWallsCheckBox, e.hideWalls);
+    this.setCategorySelection(originalData.categoryId);
+    this.setTradeModeSelection(originalData.tradeMode);
+    this.refreshMaxVisitors(originalData);
+    RoomSettingsCtrl.setTag(this._tag1Input, originalData.tags[0]);
+    RoomSettingsCtrl.setTag(this._tag2Input, originalData.tags[1]);
+    this.setCheckBoxSelected(this._allowPetsCheckBox, originalData.allowPets);
+    this.setCheckBoxSelected(this._allowFoodConsumeCheckBox, originalData.allowFoodConsume);
+    this.setCheckBoxSelected(this._muteAllPetsCheckBox, originalData.muteAllPets);
+    this.setCheckBoxSelected(this._allowWalkThroughCheckBox, originalData.allowWalkThrough);
+    this.setCheckBoxSelected(this._hideWallsCheckBox, originalData.hideWalls);
     if (this._doNotLeaveOnDoorTileCheckBox != null) {
-      this.setCheckBoxSelected(this._doNotLeaveOnDoorTileCheckBox, !e.leaveOnDoorTileEnabled);
+      this.setCheckBoxSelected(this._doNotLeaveOnDoorTileCheckBox, !originalData.leaveOnDoorTileEnabled);
     }
-    this.setCheckBoxSelected(this._idleSleepCheckBox, e.idleSleepEnabled);
-    this._idleSleepTimeoutInput?.setText(e.idleSleepTimeoutSeconds > 0 ? `${e.idleSleepTimeoutSeconds}` : "");
-    this.setCheckBoxSelected(this._idleAutokickCheckBox, e.idleAutokickEnabled);
-    this._idleAutokickTimeoutInput?.setText(e.idleAutokickTimeoutSeconds > 0 ? `${e.idleAutokickTimeoutSeconds}` : "");
+    this.setCheckBoxSelected(this._idleSleepCheckBox, originalData.idleSleepEnabled);
+    this._idleSleepTimeoutInput?.setText(
+      originalData.idleSleepTimeoutSeconds > 0 ? `${originalData.idleSleepTimeoutSeconds}` : "",
+    );
+    this.setCheckBoxSelected(this._idleAutokickCheckBox, originalData.idleAutokickEnabled);
+    this._idleAutokickTimeoutInput?.setText(
+      originalData.idleAutokickTimeoutSeconds > 0 ? `${originalData.idleAutokickTimeoutSeconds}` : "",
+    );
     if (this._floodFilterDropMenu != null) {
-      this._floodFilterDropMenu.selection = e.chatSettings?.floodSensitivity ?? 0;
+      this._floodFilterDropMenu.selection = originalData.chatSettings?.floodSensitivity ?? 0;
     }
     if (this._wallThicknessDropMenu != null) {
-      this._wallThicknessDropMenu.selection = this.getThicknessSelectionIndex(e.wallThickness);
+      this._wallThicknessDropMenu.selection = this.getThicknessSelectionIndex(originalData.wallThickness);
     }
     if (this._floorThicknessDropMenu != null) {
-      this._floorThicknessDropMenu.selection = this.getThicknessSelectionIndex(e.floorThickness);
+      this._floorThicknessDropMenu.selection = this.getThicknessSelectionIndex(originalData.floorThickness);
     }
     this.refreshRoomBehaviorSettingsState();
-    this.populateRoomModerationSettings(e);
+    this.populateRoomModerationSettings(originalData);
     this.clearErrors();
     this._populating = false;
   }
-  populateRoomModerationSettings(e) {
+  populateRoomModerationSettings(roomSettingsData) {
     let t = this._groupId > 0;
     this.roomModerationMuteSettings = t
       ? [
@@ -547,28 +551,37 @@ var RoomSettingsCtrl = class RoomSettingsCtrl {
           RoomModerationSettings.MODERATION_LEVEL_USER_WITH_RIGHTS,
           RoomModerationSettings.MODERATION_LEVEL_ALL,
         ];
-    let r = this._window?.findChildByName("moderation_mute_dropdown");
-    r?.populate(this.localizeItems(this.roomModerationMuteSettings));
-    if (r != null) {
-      r.selection = this.normalizeSelection(this.roomModerationMuteSettings, e.roomModerationSettings?.whoCanMute ?? 0);
+    let childByName = this._window?.findChildByName("moderation_mute_dropdown");
+    childByName?.populate(this.localizeItems(this.roomModerationMuteSettings));
+    if (childByName != null) {
+      childByName.selection = this.normalizeSelection(
+        this.roomModerationMuteSettings,
+        roomSettingsData.roomModerationSettings?.whoCanMute ?? 0,
+      );
     }
-    let a = this._window?.findChildByName("moderation_ban_dropdown");
-    a?.populate(this.localizeItems(this.roomModerationBanSettings));
-    if (a != null) {
-      a.selection = this.normalizeSelection(this.roomModerationBanSettings, e.roomModerationSettings?.whoCanBan ?? 0);
+    let childByName2 = this._window?.findChildByName("moderation_ban_dropdown");
+    childByName2?.populate(this.localizeItems(this.roomModerationBanSettings));
+    if (childByName2 != null) {
+      childByName2.selection = this.normalizeSelection(
+        this.roomModerationBanSettings,
+        roomSettingsData.roomModerationSettings?.whoCanBan ?? 0,
+      );
     }
-    let s = this._window?.findChildByName("moderation_kick_dropdown");
-    s?.populate(this.localizeItems(this.roomModerationKickSettings));
-    if (s != null) {
-      s.selection = this.normalizeSelection(this.roomModerationKickSettings, e.roomModerationSettings?.whoCanKick ?? 0);
+    let childByName3 = this._window?.findChildByName("moderation_kick_dropdown");
+    childByName3?.populate(this.localizeItems(this.roomModerationKickSettings));
+    if (childByName3 != null) {
+      childByName3.selection = this.normalizeSelection(
+        this.roomModerationKickSettings,
+        roomSettingsData.roomModerationSettings?.whoCanKick ?? 0,
+      );
     }
-    for (let o of [r, a, s]) {
+    for (let o of [childByName, childByName2, childByName3]) {
       o?.addEventListener(WindowEvent.WINDOW_EVENT_SELECTED, this.onUnfocus);
       o?.addEventListener(WindowEvent.WINDOW_EVENT_UNSELECTED, this.onUnfocus);
     }
   }
   normalizeSelection(e, t) {
-    for (let r = 0; r < e.length; r++) if (e[r] === t) return r;
+    for (let i = 0; i < e.length; i++) if (e[i] === t) return i;
     return RoomModerationSettings.MODERATION_LEVEL_NONE;
   }
   localizeItems(e) {
@@ -599,35 +612,35 @@ var RoomSettingsCtrl = class RoomSettingsCtrl {
   static get useHashTags() {
     return true;
   }
-  static setTag(e, t) {
-    e?.setText(t == null ? "" : (RoomSettingsCtrl.useHashTags ? "#" : "") + t);
+  static setTag(textFieldManager, t) {
+    textFieldManager?.setText(t == null ? "" : (RoomSettingsCtrl.useHashTags ? "#" : "") + t);
   }
-  refreshMaxVisitors(e) {
+  refreshMaxVisitors(roomSettingsData) {
     let t = [];
     let r = -1;
     let a = 0;
     let s = this.VIPFeaturesAllowed()
       ? RoomSettingsCtrl.HC_MAXIMUM_ROOM_VISITORS
       : RoomSettingsCtrl.MAXIMUM_ROOM_VISITORS;
-    for (let d = 10; d <= s; d += 5) {
-      t.push(`${d}`);
-      if (d === e.maximumVisitors) {
+    for (let i = 10; i <= s; i += 5) {
+      t.push(`${i}`);
+      if (i === roomSettingsData.maximumVisitors) {
         r = a;
       }
       a++;
     }
-    if (e.maximumVisitors > s) {
+    if (roomSettingsData.maximumVisitors > s) {
       t.push(`${s}`);
       r = a;
     }
-    let o = this._window?.findChildByName("maxvisitors");
-    o?.populate(t);
-    if (o != null) {
-      o.selection = r > -1 ? r : 0;
+    let childByName = this._window?.findChildByName("maxvisitors");
+    childByName?.populate(t);
+    if (childByName != null) {
+      childByName.selection = r > -1 ? r : 0;
     }
   }
   setCategorySelection(e) {
-    let t = this._window?.findChildByName("categories");
+    let childByName = this._window?.findChildByName("categories");
     let r = [];
     let a = 0;
     let s = 0;
@@ -639,20 +652,20 @@ var RoomSettingsCtrl = class RoomSettingsCtrl {
         }
         s++;
       }
-    t?.populate(r);
-    if (t != null) {
-      t.selection = a;
+    childByName?.populate(r);
+    if (childByName != null) {
+      childByName.selection = a;
     }
   }
   setTradeModeSelection(e) {
-    let t = this._window?.findChildByName("tradesettings");
-    t?.populate([
+    let childByName = this._window?.findChildByName("tradesettings");
+    childByName?.populate([
       "${navigator.roomsettings.trade_not_allowed}",
       "${navigator.roomsettings.trade_not_with_Controller}",
       "${navigator.roomsettings.trade_allowed}",
     ]);
-    if (t != null) {
-      t.selection = e;
+    if (childByName != null) {
+      childByName.selection = e;
     }
   }
   getFlatCategoryByIndex(e, t) {
@@ -681,62 +694,64 @@ var RoomSettingsCtrl = class RoomSettingsCtrl {
   save() {
     if (this._originalData == null || this._window == null || this._window.disposed) return;
     this.clearErrors();
-    let e = new SaveableRoomSettingsData();
-    e.roomId = this._originalData.roomId;
-    e.name = this._nameInput?.getText() ?? "";
-    e.description = this._descInput?.getText() ?? "";
-    let r = this._window.findChildByName("doormode")?.getSelected() ?? null;
-    if (r == null) e.doorMode = this._originalData.doorMode;
+    let saveableRoomSettingsData = new SaveableRoomSettingsData();
+    saveableRoomSettingsData.roomId = this._originalData.roomId;
+    saveableRoomSettingsData.name = this._nameInput?.getText() ?? "";
+    saveableRoomSettingsData.description = this._descInput?.getText() ?? "";
+    let selected = this._window.findChildByName("doormode")?.getSelected() ?? null;
+    if (selected == null) saveableRoomSettingsData.doorMode = this._originalData.doorMode;
     else
-      switch (r.name) {
+      switch (selected.name) {
         case "doormode_doorbell":
-          e.doorMode = RoomSettingsFlatInfo.DOORMODE_CLOSED;
+          saveableRoomSettingsData.doorMode = RoomSettingsFlatInfo.DOORMODE_CLOSED;
           break;
         case "doormode_password":
-          e.doorMode = RoomSettingsFlatInfo.DOORMODE_PASSWORD;
+          saveableRoomSettingsData.doorMode = RoomSettingsFlatInfo.DOORMODE_PASSWORD;
           break;
         case "doormode_invisible":
-          e.doorMode = RoomSettingsFlatInfo.DOORMODE_INVISIBLE;
+          saveableRoomSettingsData.doorMode = RoomSettingsFlatInfo.DOORMODE_INVISIBLE;
           break;
         case "doormode_friends":
-          e.doorMode = RoomSettingsData.DOORMODE_FRIENDS_ONLY;
+          saveableRoomSettingsData.doorMode = RoomSettingsData.DOORMODE_FRIENDS_ONLY;
           break;
         default:
-          e.doorMode = RoomSettingsFlatInfo.DOORMODE_OPEN;
+          saveableRoomSettingsData.doorMode = RoomSettingsFlatInfo.DOORMODE_OPEN;
       }
-    if (e.doorMode === RoomSettingsFlatInfo.DOORMODE_PASSWORD) {
-      let f = this._passwordInput?.getText() ?? "";
-      let l = this._passwordConfirmInput?.getText() ?? "";
-      if (f !== l) {
+    if (saveableRoomSettingsData.doorMode === RoomSettingsFlatInfo.DOORMODE_PASSWORD) {
+      let text = this._passwordInput?.getText() ?? "";
+      let text2 = this._passwordConfirmInput?.getText() ?? "";
+      if (text !== text2) {
         this._passwordInput?.clearErrors();
         this.switchToTab(RoomSettingsCtrl.TAB_ACCESS_RIGHTS);
         this._passwordConfirmInput?.displayError("${navigator.roomsettings.invalidconfirm}");
         return;
       }
-      if (f !== "") {
-        e.password = f;
+      if (text !== "") {
+        saveableRoomSettingsData.password = text;
       }
     }
-    let a = this._window.findChildByName("categories");
-    let s = this.getFlatCategoryByIndex(this._originalData.categoryId, a?.selection ?? 0);
-    e.categoryId = s?.nodeId ?? this._originalData.categoryId;
-    let o = this._window.findChildByName("tradesettings");
-    e.tradeMode = o?.selection ?? this._originalData.tradeMode;
-    let d = this._window.findChildByName("maxvisitors");
-    let c = d?.enumerateSelection() ?? [];
-    e.maximumVisitors = Number(c[d?.selection ?? 0] ?? this._originalData.maximumVisitors);
-    e.allowPets = this._allowPetsCheckBox?.isSelected ?? false;
-    e.allowFoodConsume = this._allowFoodConsumeCheckBox?.isSelected ?? false;
-    e.muteAllPets = this._muteAllPetsCheckBox?.isSelected ?? false;
-    e.allowWalkThrough = this._allowWalkThroughCheckBox?.isSelected ?? false;
-    e.hideWalls = this._hideWallsCheckBox?.isSelected ?? false;
-    e.wallThickness = (this._wallThicknessDropMenu?.selection ?? 2) - 2;
-    e.floorThickness = (this._floorThicknessDropMenu?.selection ?? 2) - 2;
-    e.tags = [];
-    this.addTag(this._tag1Input, e.tags);
-    this.addTag(this._tag2Input, e.tags);
-    this.setModeratorSettings(e);
-    e.chatFloodSensitivity = this._floodFilterDropMenu?.selection ?? 0;
+    let childByName = this._window.findChildByName("categories");
+    let flatCategoryByIndex = this.getFlatCategoryByIndex(this._originalData.categoryId, childByName?.selection ?? 0);
+    saveableRoomSettingsData.categoryId = flatCategoryByIndex?.nodeId ?? this._originalData.categoryId;
+    let childByName2 = this._window.findChildByName("tradesettings");
+    saveableRoomSettingsData.tradeMode = childByName2?.selection ?? this._originalData.tradeMode;
+    let childByName3 = this._window.findChildByName("maxvisitors");
+    let c = childByName3?.enumerateSelection() ?? [];
+    saveableRoomSettingsData.maximumVisitors = Number(
+      c[childByName3?.selection ?? 0] ?? this._originalData.maximumVisitors,
+    );
+    saveableRoomSettingsData.allowPets = this._allowPetsCheckBox?.isSelected ?? false;
+    saveableRoomSettingsData.allowFoodConsume = this._allowFoodConsumeCheckBox?.isSelected ?? false;
+    saveableRoomSettingsData.muteAllPets = this._muteAllPetsCheckBox?.isSelected ?? false;
+    saveableRoomSettingsData.allowWalkThrough = this._allowWalkThroughCheckBox?.isSelected ?? false;
+    saveableRoomSettingsData.hideWalls = this._hideWallsCheckBox?.isSelected ?? false;
+    saveableRoomSettingsData.wallThickness = (this._wallThicknessDropMenu?.selection ?? 2) - 2;
+    saveableRoomSettingsData.floorThickness = (this._floorThicknessDropMenu?.selection ?? 2) - 2;
+    saveableRoomSettingsData.tags = [];
+    this.addTag(this._tag1Input, saveableRoomSettingsData.tags);
+    this.addTag(this._tag2Input, saveableRoomSettingsData.tags);
+    this.setModeratorSettings(saveableRoomSettingsData);
+    saveableRoomSettingsData.chatFloodSensitivity = this._floodFilterDropMenu?.selection ?? 0;
     if (this.VIPFeaturesAllowed()) {
       let f = 0;
       let l = 0;
@@ -765,20 +780,20 @@ var RoomSettingsCtrl = class RoomSettingsCtrl {
         this.displayIdleAutokickTimeoutError();
         return;
       }
-      e.leaveOnDoorTileEnabled = !(this._doNotLeaveOnDoorTileCheckBox?.isSelected ?? false);
-      e.idleSleepEnabled = this._idleSleepCheckBox?.isSelected ?? false;
-      e.idleSleepTimeoutSeconds = e.idleSleepEnabled ? f : 0;
-      e.idleAutokickEnabled = this._idleAutokickCheckBox?.isSelected ?? false;
-      e.idleAutokickTimeoutSeconds = e.idleAutokickEnabled ? l : 0;
+      saveableRoomSettingsData.leaveOnDoorTileEnabled = !(this._doNotLeaveOnDoorTileCheckBox?.isSelected ?? false);
+      saveableRoomSettingsData.idleSleepEnabled = this._idleSleepCheckBox?.isSelected ?? false;
+      saveableRoomSettingsData.idleSleepTimeoutSeconds = saveableRoomSettingsData.idleSleepEnabled ? f : 0;
+      saveableRoomSettingsData.idleAutokickEnabled = this._idleAutokickCheckBox?.isSelected ?? false;
+      saveableRoomSettingsData.idleAutokickTimeoutSeconds = saveableRoomSettingsData.idleAutokickEnabled ? l : 0;
     } else {
-      e.leaveOnDoorTileEnabled = this._originalData.leaveOnDoorTileEnabled;
-      e.idleSleepEnabled = this._originalData.idleSleepEnabled;
-      e.idleSleepTimeoutSeconds = this._originalData.idleSleepTimeoutSeconds;
-      e.idleAutokickEnabled = this._originalData.idleAutokickEnabled;
-      e.idleAutokickTimeoutSeconds = this._originalData.idleAutokickTimeoutSeconds;
+      saveableRoomSettingsData.leaveOnDoorTileEnabled = this._originalData.leaveOnDoorTileEnabled;
+      saveableRoomSettingsData.idleSleepEnabled = this._originalData.idleSleepEnabled;
+      saveableRoomSettingsData.idleSleepTimeoutSeconds = this._originalData.idleSleepTimeoutSeconds;
+      saveableRoomSettingsData.idleAutokickEnabled = this._originalData.idleAutokickEnabled;
+      saveableRoomSettingsData.idleAutokickTimeoutSeconds = this._originalData.idleAutokickTimeoutSeconds;
     }
-    this._savedFlatId = e.roomId;
-    this._navigator?.send(new SaveRoomSettingsMessageComposer(e));
+    this._savedFlatId = saveableRoomSettingsData.roomId;
+    this._navigator?.send(new SaveRoomSettingsMessageComposer(saveableRoomSettingsData));
   }
   refreshRoomBehaviorSettingsState() {
     let e = this.VIPFeaturesAllowed();
@@ -812,20 +827,20 @@ var RoomSettingsCtrl = class RoomSettingsCtrl {
       e,
     );
   }
-  refreshTimeoutFieldState(e, t, r, a, s) {
+  refreshTimeoutFieldState(unknownICoreWindowComponents2, t, textFieldManager, a, s) {
     if (s) {
-      this.enableWindow(e);
+      this.enableWindow(unknownICoreWindowComponents2);
       this.enableWindow(t);
     } else {
-      this.disableWindow(e);
+      this.disableWindow(unknownICoreWindowComponents2);
       this.disableWindow(t);
     }
-    if (s && (e?.isSelected ?? false)) {
-      this.enableWindow(r?.input ?? null);
+    if (s && (unknownICoreWindowComponents2?.isSelected ?? false)) {
+      this.enableWindow(textFieldManager?.input ?? null);
       this.enableWindow(a);
     } else {
-      r?.clearErrors();
-      this.disableWindow(r?.input ?? null);
+      textFieldManager?.clearErrors();
+      this.disableWindow(textFieldManager?.input ?? null);
       this.disableWindow(a);
     }
   }
@@ -841,8 +856,8 @@ var RoomSettingsCtrl = class RoomSettingsCtrl {
         !this.isIdleAutokickOffsetValid(e, t))
     );
   }
-  parsePositiveTimeout(e) {
-    let t = NavigatorUtil.trim(e?.getText() ?? "") ?? "";
+  parsePositiveTimeout(textFieldManager) {
+    let t = NavigatorUtil.trim(textFieldManager?.getText() ?? "") ?? "";
     let r = /^\d+$/;
     if (t.length < 1 || !r.test(t)) return -1;
     let a = Number(t);
@@ -874,8 +889,8 @@ var RoomSettingsCtrl = class RoomSettingsCtrl {
     }
     this._idleAutokickTimeoutInput?.displayError(e);
   }
-  handleCustomRoomSettingSaveError(e) {
-    switch (e) {
+  handleCustomRoomSettingSaveError(event) {
+    switch (event) {
       case "idleSleepTimeoutSeconds":
         this.switchToTab(RoomSettingsCtrl.TAB_CLUB_AND_CHAT);
         this._idleSleepTimeoutInput?.displayError("${navigator.roomsettings.idle_sleep_timeout.invalid}");
@@ -888,22 +903,25 @@ var RoomSettingsCtrl = class RoomSettingsCtrl {
         return false;
     }
   }
-  addTag(e, t) {
-    let r = e?.getText() ?? "";
-    if (r === "") return;
-    let a = r;
+  addTag(textFieldManager, t) {
+    let text = textFieldManager?.getText() ?? "";
+    if (text === "") return;
+    let a = text;
     if (RoomSettingsCtrl.useHashTags && a.charAt(0) === "#") {
       a = a.substring(1);
     }
     t.push(a);
   }
-  setModeratorSettings(e) {
-    let t = this._window?.findChildByName("moderation_mute_dropdown");
-    e.whoCanMute = this.roomModerationMuteSettings[t?.selection ?? 0] ?? RoomModerationSettings.MODERATION_LEVEL_NONE;
-    let r = this._window?.findChildByName("moderation_ban_dropdown");
-    e.whoCanBan = this.roomModerationBanSettings[r?.selection ?? 0] ?? RoomModerationSettings.MODERATION_LEVEL_NONE;
-    let a = this._window?.findChildByName("moderation_kick_dropdown");
-    e.whoCanKick = this.roomModerationKickSettings[a?.selection ?? 0] ?? RoomModerationSettings.MODERATION_LEVEL_NONE;
+  setModeratorSettings(saveableRoomSettingsData) {
+    let childByName = this._window?.findChildByName("moderation_mute_dropdown");
+    saveableRoomSettingsData.whoCanMute =
+      this.roomModerationMuteSettings[childByName?.selection ?? 0] ?? RoomModerationSettings.MODERATION_LEVEL_NONE;
+    let childByName2 = this._window?.findChildByName("moderation_ban_dropdown");
+    saveableRoomSettingsData.whoCanBan =
+      this.roomModerationBanSettings[childByName2?.selection ?? 0] ?? RoomModerationSettings.MODERATION_LEVEL_NONE;
+    let childByName3 = this._window?.findChildByName("moderation_kick_dropdown");
+    saveableRoomSettingsData.whoCanKick =
+      this.roomModerationKickSettings[childByName3?.selection ?? 0] ?? RoomModerationSettings.MODERATION_LEVEL_NONE;
   }
   onDeleteButtonClick = __name((e, t) => {
     if (!(e.type !== WindowMouseEvent.CLICK || this._navigator == null)) {
@@ -956,8 +974,12 @@ var RoomSettingsCtrl = class RoomSettingsCtrl {
       this.close(),
       this._navigator.data.guestRoomSearchResults != null)
     ) {
-      let e = this._navigator.data.guestRoomSearchResults;
-      this._navigator.mainViewCtrl?.startSearch(this._navigator.tabs.getSelected().id, e.searchType, e.searchParam);
+      let guestRoomSearchResults = this._navigator.data.guestRoomSearchResults;
+      this._navigator.mainViewCtrl?.startSearch(
+        this._navigator.tabs.getSelected().id,
+        guestRoomSearchResults.searchType,
+        guestRoomSearchResults.searchParam,
+      );
     }
   }, "onConfirmRoomDelete");
   onDoorModePasswordSelect = __name((e) => {
@@ -967,9 +989,9 @@ var RoomSettingsCtrl = class RoomSettingsCtrl {
     this.changePasswordField(false);
   }, "onDoorModePasswordUnselect");
   changePasswordField(e) {
-    let t = this.getPasswordContainer();
-    if (t != null) {
-      t.visible = e;
+    let passwordContainer = this.getPasswordContainer();
+    if (passwordContainer != null) {
+      passwordContainer.visible = e;
     }
   }
   refreshGroupMemberDisclaimer() {
@@ -999,7 +1021,7 @@ var RoomSettingsCtrl = class RoomSettingsCtrl {
       e = this._originalData.controllerList;
     }
     let t = (this._window.findChildByName("filter_users_input")?.text ?? "").toLowerCase();
-    let r = this.getFriendsWithNoRights();
+    let friendsWithNoRights = this.getFriendsWithNoRights();
     this._usersWithRightsListCtrl.refresh(
       this._window.findChildByName("users_with_rights_item_list"),
       e,
@@ -1008,7 +1030,7 @@ var RoomSettingsCtrl = class RoomSettingsCtrl {
     );
     this._friendsListCtrl.refresh(
       this._window.findChildByName("friends_item_list"),
-      r,
+      friendsWithNoRights,
       t,
       this._originalData.highlightedUserId,
     );
@@ -1019,7 +1041,7 @@ var RoomSettingsCtrl = class RoomSettingsCtrl {
     );
     this._navigator.registerParameter("navigator.flatctrls.friends", "displayed", `${this._friendsListCtrl.userCount}`);
     this._navigator.registerParameter("navigator.flatctrls.userswithrights", "total", `${e.length}`);
-    this._navigator.registerParameter("navigator.flatctrls.friends", "total", `${r.length}`);
+    this._navigator.registerParameter("navigator.flatctrls.friends", "total", `${friendsWithNoRights.length}`);
   }
   refreshBannedUsers() {
     if (
@@ -1039,11 +1061,11 @@ var RoomSettingsCtrl = class RoomSettingsCtrl {
     this._bannedUsersListCtrl.refresh(this._window.findChildByName("moderation_banned_users"), e, "", 0);
   }
   getFriendsWithNoRights() {
-    let e = this._originalData?.controllersById ?? null;
+    let controllersById = this._originalData?.controllersById ?? null;
     let t = [];
-    if (e == null) return t;
+    if (controllersById == null) return t;
     for (let r of this._navigator?.data.friendList.list ?? [])
-      if (e.get(r.userId) == null) {
+      if (controllersById.get(r.userId) == null) {
         t.push(r);
       }
     return t;
@@ -1114,24 +1136,24 @@ var RoomSettingsCtrl = class RoomSettingsCtrl {
   }
   showDeleteButton() {
     if (this._window == null || this._navigator == null) return;
-    let e = this._window.findChildByName("remove_link_region");
-    let t = this._window.findChildByName("remove_link");
-    let r = this._window.findChildByName("remove_icon");
+    let childByName = this._window.findChildByName("remove_link_region");
+    let childByName2 = this._window.findChildByName("remove_link");
+    let childByName3 = this._window.findChildByName("remove_icon");
     if (this._navigator.sessionData.isAccountSafetyLocked()) {
-      e?.disable();
-      if (t != null) {
-        t.blend = 0.5;
+      childByName?.disable();
+      if (childByName2 != null) {
+        childByName2.blend = 0.5;
       }
-      if (r != null) {
-        r.blend = 0.5;
+      if (childByName3 != null) {
+        childByName3.blend = 0.5;
       }
     } else {
-      e?.enable();
-      if (t != null) {
-        t.blend = 1;
+      childByName?.enable();
+      if (childByName2 != null) {
+        childByName2.blend = 1;
       }
-      if (r != null) {
-        r.blend = 1;
+      if (childByName3 != null) {
+        childByName3.blend = 1;
       }
     }
   }
@@ -1140,8 +1162,8 @@ var RoomSettingsCtrl = class RoomSettingsCtrl {
       this._window != null &&
       ((this._tabContext = this._window.findChildByName("tab_context")), this._tabContext != null)
     ) {
-      for (let e = 0; e < this._tabContext.numTabItems; e++) {
-        let t = this._tabContext.getTabItemAt(e);
+      for (let i = 0; i < this._tabContext.numTabItems; i++) {
+        let t = this._tabContext.getTabItemAt(i);
         if (t == null) continue;
         let r =
           this._removeTabsForNavigatorView &&
@@ -1154,15 +1176,15 @@ var RoomSettingsCtrl = class RoomSettingsCtrl {
   resizeTabs() {
     if (this._window == null || this._tabContext == null) return;
     let e = 0;
-    for (let r = 0; r < this._tabContext.numTabItems; r++)
-      if (this._tabContext.getTabItemAt(r)?.visible) {
+    for (let i = 0; i < this._tabContext.numTabItems; i++)
+      if (this._tabContext.getTabItemAt(i)?.visible) {
         e++;
       }
     if (e < 1) return;
     let t = Math.floor(this._window.width / e);
     t -= 1;
-    for (let r = 0; r < this._tabContext.numTabItems; r++) {
-      let a = this._tabContext.getTabItemAt(r);
+    for (let i = 0; i < this._tabContext.numTabItems; i++) {
+      let a = this._tabContext.getTabItemAt(i);
       if (a == null) continue;
       let s =
         this._removeTabsForNavigatorView &&

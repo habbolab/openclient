@@ -2,10 +2,10 @@ var Transform = class {
   static {
     __name(this, "Transform");
   }
-  constructor({ matrix: e, observer: t } = {}) {
+  constructor({ matrix: e, observer } = {}) {
     this.dirty = true;
     this._matrix = e ?? new Matrix();
-    this.observer = t;
+    this.observer = observer;
     this.position = new ObservablePoint(this, 0, 0);
     this.scale = new ObservablePoint(this, 1, 1);
     this.pivot = new ObservablePoint(this, 0, 0);
@@ -17,17 +17,17 @@ var Transform = class {
     this._sy = 1;
   }
   get matrix() {
-    let e = this._matrix;
+    let matrix = this._matrix;
     if (this.dirty) {
-      e.a = this._cx * this.scale.x;
-      e.b = this._sx * this.scale.x;
-      e.c = this._cy * this.scale.y;
-      e.d = this._sy * this.scale.y;
-      e.tx = this.position.x - (this.pivot.x * e.a + this.pivot.y * e.c);
-      e.ty = this.position.y - (this.pivot.x * e.b + this.pivot.y * e.d);
+      matrix.a = this._cx * this.scale.x;
+      matrix.b = this._sx * this.scale.x;
+      matrix.c = this._cy * this.scale.y;
+      matrix.d = this._sy * this.scale.y;
+      matrix.tx = this.position.x - (this.pivot.x * matrix.a + this.pivot.y * matrix.c);
+      matrix.ty = this.position.y - (this.pivot.x * matrix.b + this.pivot.y * matrix.d);
       this.dirty = false;
     }
-    return e;
+    return matrix;
   }
   _onUpdate(e) {
     this.dirty = true;
@@ -53,9 +53,9 @@ var Transform = class {
   get rotation() {
     return this._rotation;
   }
-  set rotation(e) {
-    if (this._rotation !== e) {
-      this._rotation = e;
+  set rotation(rotation) {
+    if (this._rotation !== rotation) {
+      this._rotation = rotation;
       this._onUpdate(this.skew);
     }
   }

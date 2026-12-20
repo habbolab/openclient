@@ -2,8 +2,8 @@ var BotSkillListUpdateEvent = class extends CoreMessageEvent {
   static {
     __name(this, "BotSkillListUpdateEvent");
   }
-  constructor(e) {
-    super(e, BotSkillListUpdateParser);
+  constructor(callback) {
+    super(callback, BotSkillListUpdateParser);
   }
   getParser() {
     return this._parser;

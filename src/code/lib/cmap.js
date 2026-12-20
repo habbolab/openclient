@@ -1163,29 +1163,29 @@ var standardNames = [
   "ccaron",
   "dcroat",
 ];
-function DefaultEncoding(i) {
-  this.font = i;
+function DefaultEncoding(font) {
+  this.font = font;
 }
 __name(DefaultEncoding, "DefaultEncoding");
 DefaultEncoding.prototype.charToGlyphIndex = function (i) {
   var e = i.codePointAt(0);
-  var t = this.font.glyphs;
-  if (t) {
-    for (var r = 0; r < t.length; r += 1)
-      for (var a = t.get(r), s = 0; s < a.unicodes.length; s += 1) if (a.unicodes[s] === e) return r;
+  var glyphs = this.font.glyphs;
+  if (glyphs) {
+    for (var r = 0; r < glyphs.length; r += 1)
+      for (var a = glyphs.get(r), s = 0; s < a.unicodes.length; s += 1) if (a.unicodes[s] === e) return r;
   }
   return null;
 };
-function CmapEncoding(i) {
-  this.cmap = i;
+function CmapEncoding(cmap) {
+  this.cmap = cmap;
 }
 __name(CmapEncoding, "CmapEncoding");
 CmapEncoding.prototype.charToGlyphIndex = function (i) {
   return this.cmap.glyphIndexMap[i.codePointAt(0)] || 0;
 };
-function CffEncoding(i, e) {
-  this.encoding = i;
-  this.charset = e;
+function CffEncoding(encoding, charset) {
+  this.encoding = encoding;
+  this.charset = charset;
 }
 __name(CffEncoding, "CffEncoding");
 CffEncoding.prototype.charToGlyphIndex = function (i) {
@@ -1220,16 +1220,20 @@ function GlyphNames(i) {
   }
 }
 __name(GlyphNames, "GlyphNames");
-GlyphNames.prototype.nameToGlyphIndex = function (i) {
-  return this.names.indexOf(i);
+GlyphNames.prototype.nameToGlyphIndex = function (name) {
+  return this.names.indexOf(name);
 };
 GlyphNames.prototype.glyphIndexToName = function (i) {
   return this.names[i];
 };
 function addGlyphNamesAll(i) {
-  for (var e, t = i.tables.cmap.glyphIndexMap, r = Object.keys(t), a = 0; a < r.length; a += 1) {
+  for (
+    var e, glyphIndexMap = i.tables.cmap.glyphIndexMap, r = Object.keys(glyphIndexMap), a = 0;
+    a < r.length;
+    a += 1
+  ) {
     var s = r[a];
-    var o = t[s];
+    var o = glyphIndexMap[s];
     e = i.glyphs.get(o);
     e.addUnicode(parseInt(s));
   }
@@ -1251,9 +1255,9 @@ function addGlyphNamesAll(i) {
 __name(addGlyphNamesAll, "addGlyphNamesAll");
 function addGlyphNamesToUnicodeMap(i) {
   i._IndexToUnicodeMap = {};
-  for (var e = i.tables.cmap.glyphIndexMap, t = Object.keys(e), r = 0; r < t.length; r += 1) {
+  for (var glyphIndexMap = i.tables.cmap.glyphIndexMap, t = Object.keys(glyphIndexMap), r = 0; r < t.length; r += 1) {
     var a = t[r];
-    var s = e[a];
+    var s = glyphIndexMap[a];
     if (i._IndexToUnicodeMap[s] === void 0) {
       i._IndexToUnicodeMap[s] = { unicodes: [parseInt(a)] };
     } else {

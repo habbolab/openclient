@@ -1,13 +1,13 @@
 var RoomObjectRoomFloorHoleUpdateMessage = class extends RoomObjectUpdateMessage {
-  constructor(t, r, a = 0, s = 0, o = 0, d = 0, c = false) {
+  constructor(type, r, a = 0, s = 0, width = 0, height = 0, invert = false) {
     super(null, null);
-    this._type = t;
+    this._type = type;
     this._id = r;
     this._x = a;
     this._y = s;
-    this._width = o;
-    this._height = d;
-    this._invert = c;
+    this._width = width;
+    this._height = height;
+    this._invert = invert;
   }
   static {
     __name(this, "RoomObjectRoomFloorHoleUpdateMessage");

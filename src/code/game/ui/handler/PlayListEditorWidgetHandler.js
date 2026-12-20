@@ -14,7 +14,7 @@ var PlayListEditorWidgetHandler = class {
   get type() {
     return RoomWidgetEnum.PLAYLIST_EDITOR_WIDGET;
   }
-  set container(e) {
+  set container(container) {
     if (this._container?.soundManager?.events != null) {
       this._container.soundManager.events.removeEventListener?.(
         SongDiskInventoryReceivedEvent.SONG_DISK_INVENTORY_RECEIVED,
@@ -52,8 +52,8 @@ var PlayListEditorWidgetHandler = class {
         this._connection.removeMessageEvent(this._furniListUpdateEvent);
       }
     }
-    this._container = e;
-    this._connection = e?.connection ?? null;
+    this._container = container;
+    this._connection = container?.connection ?? null;
     this._furniListEvent = new FurniListEvent(this.onFurniListUpdated);
     this._furniListRemoveEvent = new FurniListRemoveEvent(this.onFurniListUpdated);
     this._furniListUpdateEvent = new FurniListAddOrUpdateEvent(this.onFurniListUpdated);
@@ -109,15 +109,15 @@ var PlayListEditorWidgetHandler = class {
       RoomWidgetPlayListUserActionMessage.OPEN_CATALOGUE_BUTTON_PRESSED,
     ];
   }
-  processWidgetMessage(e) {
-    switch (e.type) {
+  processWidgetMessage(roomWidgetMessage) {
+    switch (roomWidgetMessage.type) {
       case RoomWidgetFurniToWidgetMessage.WIDGET_MESSAGE_REQUEST_PLAYLIST_EDITOR_WIDGET: {
-        if (!(e instanceof RoomWidgetFurniToWidgetMessage)) break;
-        let t = e;
-        let r = this._container?.roomEngine?.getRoomObject(t.roomId, t.id, t.category);
-        if (r != null && this._container?.roomSession != null) {
-          let a = this._container.isOwnerOfFurniture(r);
-          let s =
+        if (!(roomWidgetMessage instanceof RoomWidgetFurniToWidgetMessage)) break;
+        let t = roomWidgetMessage;
+        let roomObject = this._container?.roomEngine?.getRoomObject(t.roomId, t.id, t.category);
+        if (roomObject != null && this._container?.roomSession != null) {
+          let a = this._container.isOwnerOfFurniture(roomObject);
+          let isRoomOwner =
             this._container.roomSession.isRoomOwner ||
             this._container.roomSession.roomControllerLevel >= RoomControllerLevelEnum.ROOM_CONTROLLER ||
             this._container.sessionDataManager?.isAnyRoomController === true;
@@ -126,28 +126,28 @@ var PlayListEditorWidgetHandler = class {
               new RoomWidgetPlayListEditorEvent(RoomWidgetPlayListEditorEvent.SHOW_PLAYLIST_EDITOR, t.id),
             );
           } else {
-            if (s) {
-              this._connection?.send(new UseFurnitureMessageComposer(r.getId(), -2));
+            if (isRoomOwner) {
+              this._connection?.send(new UseFurnitureMessageComposer(roomObject.getId(), -2));
             }
           }
         }
         break;
       }
       case RoomWidgetPlayListModificationMessage.ADD_TO_PLAYLIST: {
-        if (!(e instanceof RoomWidgetPlayListModificationMessage)) break;
-        let t = e;
+        if (!(roomWidgetMessage instanceof RoomWidgetPlayListModificationMessage)) break;
+        let t = roomWidgetMessage;
         this._connection?.send(new AddJukeboxDiskComposer(t.diskId, t.slotNumber));
         break;
       }
       case RoomWidgetPlayListModificationMessage.REMOVE_FROM_PLAYLIST: {
-        if (!(e instanceof RoomWidgetPlayListModificationMessage)) break;
-        let t = e;
+        if (!(roomWidgetMessage instanceof RoomWidgetPlayListModificationMessage)) break;
+        let t = roomWidgetMessage;
         this._connection?.send(new RemoveJukeboxDiskComposer(t.slotNumber));
         break;
       }
       case RoomWidgetPlayListPlayStateMessage.TOGGLE_PLAY_PAUSE: {
-        if (!(e instanceof RoomWidgetPlayListPlayStateMessage)) break;
-        let t = e;
+        if (!(roomWidgetMessage instanceof RoomWidgetPlayListPlayStateMessage)) break;
+        let t = roomWidgetMessage;
         this._connection?.send(new UseFurnitureMessageComposer(t.furniId, t.position));
         break;
       }
@@ -160,9 +160,9 @@ var PlayListEditorWidgetHandler = class {
   getProcessedEvents() {
     return [RoomEngineSoundMachineEvent.JUKEBOX_DISPOSE];
   }
-  processEvent(e) {
-    if (e.type === RoomEngineSoundMachineEvent.JUKEBOX_DISPOSE) {
-      let t = e;
+  processEvent(event) {
+    if (event.type === RoomEngineSoundMachineEvent.JUKEBOX_DISPOSE) {
+      let t = event;
       this._container?.events?.dispatchEvent?.(
         new RoomWidgetPlayListEditorEvent(RoomWidgetPlayListEditorEvent.HIDE_PLAYLIST_EDITOR, t.objectId),
       );

@@ -63,8 +63,8 @@ var Direction360 = class Direction360 {
   ];
   _currentDirectionValue = 0;
   _disposed = false;
-  constructor(e) {
-    this._currentDirectionValue = e;
+  constructor(currentDirectionValue) {
+    this._currentDirectionValue = currentDirectionValue;
   }
   dispose() {
     this._disposed = true;
@@ -92,8 +92,8 @@ var Direction360 = class Direction360 {
       Direction8.validateDirection8Value(JavaMathUtil.javaDiv(Direction360.validateDirection360Value(e - 22) / 45) + 1),
     );
   }
-  static direction8ToDirection360Value(e) {
-    switch (e.intValue()) {
+  static direction8ToDirection360Value(direction8) {
+    switch (direction8.intValue()) {
       case 0:
         return Direction360.N;
       case 1:

@@ -1,8 +1,8 @@
 var VariableManagementOverviewTableObject = class {
-  constructor(e, t, r) {
-    this._controller = e;
-    this._element = t;
-    this._variable = r;
+  constructor(controller, element, variable) {
+    this._controller = controller;
+    this._element = element;
+    this._variable = variable;
   }
   static {
     __name(this, "VariableManagementOverviewTableObject");

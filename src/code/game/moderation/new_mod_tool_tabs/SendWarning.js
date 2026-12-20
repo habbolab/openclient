@@ -6,8 +6,8 @@ var SendWarning = class SendWarning extends AbstractModToolTab {
   static B = 40;
   _shortWarningAlertShown = false;
   _longWarningAlertShown = false;
-  constructor(e, t) {
-    super(e, t);
+  constructor(newModerationTool, t) {
+    super(newModerationTool, t);
     this.sendWarningButton.addEventListener(WindowMouseEvent.CLICK, this.onSendWarningClick);
   }
   onSendWarningClick = __name(() => {

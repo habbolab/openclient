@@ -1,27 +1,32 @@
 function displayObjectContainsStagePoint(i, e, t) {
-  let r = i.getPixiContainer?.() ?? null;
-  if (r == null) return false;
-  let a = r.hitArea;
-  if (a?.contains != null) {
+  let pixiContainer = i.getPixiContainer?.() ?? null;
+  if (pixiContainer == null) return false;
+  let hitArea = pixiContainer.hitArea;
+  if (hitArea?.contains != null) {
     let f = i.globalToLocal?.bind(i);
     if (f == null) return false;
     let l = f(new FlashPoint(e, t));
-    if (a.contains(l.x, l.y)) return true;
+    if (hitArea.contains(l.x, l.y)) return true;
     if ((i.getDisplayChildren?.().length ?? 0) === 0 || i.mouseChildren === false) return false;
   }
-  let s = r.getBounds?.();
+  let bounds = pixiContainer.getBounds?.();
   if (
-    s != null &&
-    Number.isFinite(s.x) &&
-    Number.isFinite(s.y) &&
-    Number.isFinite(s.width) &&
-    Number.isFinite(s.height)
+    bounds != null &&
+    Number.isFinite(bounds.x) &&
+    Number.isFinite(bounds.y) &&
+    Number.isFinite(bounds.width) &&
+    Number.isFinite(bounds.height)
   )
-    return e >= s.x && t >= s.y && e < s.x + s.width && t < s.y + s.height;
+    return e >= bounds.x && t >= bounds.y && e < bounds.x + bounds.width && t < bounds.y + bounds.height;
   let o = i.globalToLocal?.bind(i);
   if (o == null) return false;
   let d = o(new FlashPoint(e, t));
-  let c = r.getLocalBounds?.();
-  return c == null ? false : d.x >= c.x && d.y >= c.y && d.x < c.x + c.width && d.y < c.y + c.height;
+  let localBounds = pixiContainer.getLocalBounds?.();
+  return localBounds == null
+    ? false
+    : d.x >= localBounds.x &&
+        d.y >= localBounds.y &&
+        d.x < localBounds.x + localBounds.width &&
+        d.y < localBounds.y + localBounds.height;
 }
 __name(displayObjectContainsStagePoint, "displayObjectContainsStagePoint");

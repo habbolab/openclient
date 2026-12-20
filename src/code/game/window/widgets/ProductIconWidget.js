@@ -1,7 +1,7 @@
 var ProductIconWidget = class {
-  constructor(e, t) {
-    this._widgetWindow = e;
-    this._windowManager = t;
+  constructor(widgetWindow, windowManager) {
+    this._widgetWindow = widgetWindow;
+    this._windowManager = windowManager;
     this._widgetRoot = this._windowManager?.buildFromXML(
       this._windowManager.assets.getAssetByName("product_icon_xml")?.content,
     );
@@ -22,9 +22,9 @@ var ProductIconWidget = class {
   get productInfo() {
     return this._info;
   }
-  set productInfo(e) {
-    this._info = e;
-    this.previewImage(e);
+  set productInfo(info) {
+    this._info = info;
+    this.previewImage(info);
   }
   get properties() {
     return [];
@@ -33,65 +33,71 @@ var ProductIconWidget = class {
   get iterator() {
     return EmptyIterator.INSTANCE;
   }
-  previewImage(e) {
-    if (e == null) {
+  previewImage(productDisplayInfo) {
+    if (productDisplayInfo == null) {
       this.setUnknownImage();
       return;
     }
-    switch (e.productTypeId) {
+    switch (productDisplayInfo.productTypeId) {
       case ProductCategoryEnum.UNKNOWN:
         this.setUnknownImage();
         break;
       case ProductCategoryEnum.CLOTHING:
       case ProductCategoryEnum.FLOOR_ITEM: {
-        let t = this._windowManager?.sessionDataManager?.getFloorItemData(parseInt(e.itemTypeId, 10)) ?? null;
-        if (t == null) {
+        let floorItemData =
+          this._windowManager?.sessionDataManager?.getFloorItemData(parseInt(productDisplayInfo.itemTypeId, 10)) ??
+          null;
+        if (floorItemData == null) {
           this.clearPreviewer();
           break;
         }
-        this.imageResult = this._windowManager?.roomEngine?.getFurnitureIcon(t.id, this) ?? null;
+        this.imageResult = this._windowManager?.roomEngine?.getFurnitureIcon(floorItemData.id, this) ?? null;
         break;
       }
       case ProductCategoryEnum.WALL_ITEM: {
-        let t = this._windowManager?.sessionDataManager?.getWallItemData(parseInt(e.itemTypeId, 10)) ?? null;
-        if (t == null) {
+        let wallItemData =
+          this._windowManager?.sessionDataManager?.getWallItemData(parseInt(productDisplayInfo.itemTypeId, 10)) ?? null;
+        if (wallItemData == null) {
           this.clearPreviewer();
           break;
         }
-        if (ProductPreviewUtils.categoryMapping("I", t.id) === 1) {
-          this.imageResult = this._windowManager?.roomEngine?.getWallItemIcon(t.id, this, e.extraData) ?? null;
+        if (ProductPreviewUtils.categoryMapping("I", wallItemData.id) === 1) {
+          this.imageResult =
+            this._windowManager?.roomEngine?.getWallItemIcon(wallItemData.id, this, productDisplayInfo.extraData) ??
+            null;
         } else {
           this.clearPreviewer();
         }
         break;
       }
       case ProductCategoryEnum.AVATAR_EFFECT: {
-        let t = new ImageResult();
-        t.data = this._windowManager?.catalog?.getPixelEffectIcon(parseInt(e.itemTypeId, 10)) ?? null;
-        this.imageResult = t;
+        let imageResult = new ImageResult();
+        imageResult.data =
+          this._windowManager?.catalog?.getPixelEffectIcon(parseInt(productDisplayInfo.itemTypeId, 10)) ?? null;
+        this.imageResult = imageResult;
         break;
       }
       case ProductCategoryEnum.BADGE:
-        this.badgeResult = e.itemTypeId;
+        this.badgeResult = productDisplayInfo.itemTypeId;
         break;
       case ProductCategoryEnum.PET:
-        this.petResult = e.petFigureString;
+        this.petResult = productDisplayInfo.petFigureString;
         break;
       case ProductCategoryEnum.BOT:
-        this.botResult = e.botFigureString;
+        this.botResult = productDisplayInfo.botFigureString;
         break;
       case ProductCategoryEnum.HABBICON:
-        this.habbiconResult = parseInt(e.itemTypeId, 10) | 0;
+        this.habbiconResult = parseInt(productDisplayInfo.itemTypeId, 10) | 0;
         break;
       case ProductCategoryEnum.CHAT_STYLE: {
-        let t = parseInt(e.itemTypeId, 10);
-        let r = new ImageResult();
-        r.data = this._windowManager?.freeFlowChat?.chatStyleLibrary?.getStyle(t)?.selectorPreview ?? null;
-        this.imageResult = r;
+        let t = parseInt(productDisplayInfo.itemTypeId, 10);
+        let imageResult = new ImageResult();
+        imageResult.data = this._windowManager?.freeFlowChat?.chatStyleLibrary?.getStyle(t)?.selectorPreview ?? null;
+        this.imageResult = imageResult;
         break;
       }
       case ProductCategoryEnum.CURRENCY: {
-        let t = parseInt(e.itemTypeId, 10);
+        let t = parseInt(productDisplayInfo.itemTypeId, 10);
         let r = ActivityPointTypeEnum.getIconStyleFor(t, this._windowManager?.context.configuration ?? null, true);
         if (r === 0) {
           this.clearPreviewer();
@@ -124,20 +130,20 @@ var ProductIconWidget = class {
     }
     HabbiconAssetManager.removeEventListener(HabbiconAssetManager.ASSETS_LOADED, this.onHabbiconAssetsLoaded);
   }
-  set imageResult(e) {
+  set imageResult(unknownHabboRoom1) {
     this.clearPreviewer();
-    if (e != null) {
-      this._imageRequestId = e.id;
-      this.setPreviewImage(e.data);
+    if (unknownHabboRoom1 != null) {
+      this._imageRequestId = unknownHabboRoom1.id;
+      this.setPreviewImage(unknownHabboRoom1.data);
     }
   }
   set badgeResult(e) {
     this.clearPreviewer();
     if (this.badgeImageWidget != null) {
       this.badgeImageWidget.visible = true;
-      let t = this.badgeImageWidget.widget;
-      if (t != null) {
-        t.badgeId = e;
+      let widget = this.badgeImageWidget.widget;
+      if (widget != null) {
+        widget.badgeId = e;
       }
     }
   }
@@ -145,9 +151,9 @@ var ProductIconWidget = class {
     this.clearPreviewer();
     if (this.petImageWidget != null) {
       this.petImageWidget.visible = true;
-      let t = this.petImageWidget.widget;
-      if (t != null) {
-        t.figure = e;
+      let widget = this.petImageWidget.widget;
+      if (widget != null) {
+        widget.figure = e;
       }
     }
   }
@@ -159,63 +165,63 @@ var ProductIconWidget = class {
   }
   set botResult(e) {
     this.clearPreviewer();
-    let t = this._windowManager?.avatarRenderer;
-    if (e == null || e.length === 0 || t == null) {
+    let avatarRenderer = this._windowManager?.avatarRenderer;
+    if (e == null || e.length === 0 || avatarRenderer == null) {
       this.setUnknownImage();
       return;
     }
-    let r = t.createAvatarImage(e, AvatarScaleType.LARGE, null, this);
-    if (r == null) {
+    let avatarImage = avatarRenderer.createAvatarImage(e, AvatarScaleType.LARGE, null, this);
+    if (avatarImage == null) {
       this.setUnknownImage();
       return;
     }
-    r.setDirection(AvatarSetType.HEAD, ImageDirectionEnum.SOUTH);
-    let a = r.getCroppedImage(AvatarSetType.HEAD);
-    r.dispose();
-    if (a == null) {
+    avatarImage.setDirection(AvatarSetType.HEAD, ImageDirectionEnum.SOUTH);
+    let croppedImage = avatarImage.getCroppedImage(AvatarSetType.HEAD);
+    avatarImage.dispose();
+    if (croppedImage == null) {
       this.setUnknownImage();
       return;
     }
-    this.setPreviewImage(a);
-    a.dispose();
+    this.setPreviewImage(croppedImage);
+    croppedImage.dispose();
   }
   set habbiconResult(e) {
     this.clearPreviewer();
-    let t = HabbiconAssetManager.getPreviewBitmap(e, false);
-    if (t == null) {
+    let previewBitmap = HabbiconAssetManager.getPreviewBitmap(e, false);
+    if (previewBitmap == null) {
       HabbiconAssetManager.addEventListener(HabbiconAssetManager.ASSETS_LOADED, this.onHabbiconAssetsLoaded);
-      let r = new BitmapData(40, 40, false, 9408399);
-      this.setPreviewImage(r);
-      r.dispose();
+      let bitmapData = new BitmapData(40, 40, false, 9408399);
+      this.setPreviewImage(bitmapData);
+      bitmapData.dispose();
       return;
     }
-    this.setPreviewImage(t);
+    this.setPreviewImage(previewBitmap);
   }
   onHabbiconAssetsLoaded = __name(() => {
     HabbiconAssetManager.removeEventListener(HabbiconAssetManager.ASSETS_LOADED, this.onHabbiconAssetsLoaded);
     if (this._info == null || this._info.productTypeId !== ProductCategoryEnum.HABBICON) return;
-    let e = HabbiconAssetManager.getPreviewBitmap(parseInt(this._info.itemTypeId, 10) | 0, false);
-    if (e != null) {
-      this.setPreviewImage(e);
+    let previewBitmap = HabbiconAssetManager.getPreviewBitmap(parseInt(this._info.itemTypeId, 10) | 0, false);
+    if (previewBitmap != null) {
+      this.setPreviewImage(previewBitmap);
     }
   }, "onHabbiconAssetsLoaded");
-  avatarImageReady(e) {
+  avatarImageReady(botResult) {
     if (
       !this._disposed &&
       this._info != null &&
       this._info.productTypeId === ProductCategoryEnum.BOT &&
-      this._info.botFigureString === e
+      this._info.botFigureString === botResult
     ) {
-      this.botResult = e;
+      this.botResult = botResult;
     }
   }
-  setPreviewImage(e) {
+  setPreviewImage(bitmapData) {
     if (this.productPreviewBitmap != null) {
-      if (e == null) {
+      if (bitmapData == null) {
         this.productPreviewBitmap.visible = false;
         return;
       }
-      this.productPreviewBitmap.bitmap = e.clone();
+      this.productPreviewBitmap.bitmap = bitmapData.clone();
       this.productPreviewBitmap.visible = true;
     }
   }
@@ -227,9 +233,9 @@ var ProductIconWidget = class {
       this.iconWindow.fitToSize();
     }
   }
-  imageReady(e, t) {
+  imageReady(e, bitmapData) {
     if (this._imageRequestId === e && this.productPreviewBitmap != null) {
-      this.setPreviewImage(t);
+      this.setPreviewImage(bitmapData);
     }
   }
   imageFailed(e) {}
@@ -258,20 +264,20 @@ var ProductIconWidget = class {
   get blend() {
     return this._blend;
   }
-  set blend(e) {
-    this._blend = e;
+  set blend(blend) {
+    this._blend = blend;
     if (this.productPreviewBitmap != null) {
-      this.productPreviewBitmap.blend = e;
+      this.productPreviewBitmap.blend = blend;
     }
     if (this.unknownImageWindow != null) {
-      this.unknownImageWindow.blend = e;
+      this.unknownImageWindow.blend = blend;
     }
     if (this.badgeImageWidget != null) {
-      this.badgeImageWidget.blend = e;
+      this.badgeImageWidget.blend = blend;
       this.badgeImageWidget.widget?.refresh();
     }
     if (this.petImageWidget != null) {
-      this.petImageWidget.blend = e;
+      this.petImageWidget.blend = blend;
       this.petImageWidget.widget?.refresh();
     }
   }

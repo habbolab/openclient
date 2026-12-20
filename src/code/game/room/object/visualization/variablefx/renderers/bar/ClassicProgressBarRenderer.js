@@ -21,16 +21,18 @@ var ClassicProgressBarRenderer = class ClassicProgressBarRenderer extends BarVar
   _icon;
   _iconLayout;
   _layout;
-  constructor(e) {
-    super(e);
-    let t = VariableFxConfigRendererPrebake.getOrCreate(e.config, () => this.createPrebake(e)).data;
-    this._assets = t.assets;
-    this._backgroundPrebake = t.backgroundPrebake;
-    this._barEndPrebake = t.barEndPrebake;
-    this._barPrebake = t.barPrebake;
-    this._icon = t.icon;
-    this._iconLayout = t.iconLayout;
-    this._layout = t.layout;
+  constructor(variableFxRendererContext) {
+    super(variableFxRendererContext);
+    let data = VariableFxConfigRendererPrebake.getOrCreate(variableFxRendererContext.config, () =>
+      this.createPrebake(variableFxRendererContext),
+    ).data;
+    this._assets = data.assets;
+    this._backgroundPrebake = data.backgroundPrebake;
+    this._barEndPrebake = data.barEndPrebake;
+    this._barPrebake = data.barPrebake;
+    this._icon = data.icon;
+    this._iconLayout = data.iconLayout;
+    this._layout = data.layout;
     if (this._barPrebake == null) {
       this._barCache = this.createTransparentBitmap(this._iconLayout.frameWidth, this._iconLayout.frameHeight);
       this._barEndCache = this.createTransparentBitmap(this.barEndWidthPx, this._layout.height);
@@ -82,17 +84,24 @@ var ClassicProgressBarRenderer = class ClassicProgressBarRenderer extends BarVar
     return this.createTransparentBitmap(e, t);
   }
   renderFrame(e) {
-    let t = this.mutableFrame.bitmapData;
-    if (t != null) {
-      t.lock();
+    let bitmapData = this.mutableFrame.bitmapData;
+    if (bitmapData != null) {
+      bitmapData.lock();
       try {
-        let r = new VariableFxBitmapComposer(t);
+        let variableFxBitmapComposer = new VariableFxBitmapComposer(bitmapData);
         let a = this.calculateFilledPixelWidth();
-        r.drawLayer(this._backgroundPrebake, 0, 0, BlendMode.NORMAL, 255);
+        variableFxBitmapComposer.drawLayer(this._backgroundPrebake, 0, 0, BlendMode.NORMAL, 255);
         if (a > 0) {
-          r.drawLayer(this.resolveBarPrebakeOrCache(), 0, 0, BlendMode.NORMAL, 255, this.resolveBarBodyClip(a));
+          variableFxBitmapComposer.drawLayer(
+            this.resolveBarPrebakeOrCache(),
+            0,
+            0,
+            BlendMode.NORMAL,
+            255,
+            this.resolveBarBodyClip(a),
+          );
           if (this.shouldDrawBarEnd(a)) {
-            r.drawLayer(
+            variableFxBitmapComposer.drawLayer(
               this.resolveBarEndPrebakeOrCache(),
               this._iconLayout.contentX + (this._layout.fillX | 0) + a - this.barEndWidthPx,
               this._iconLayout.contentY,
@@ -102,9 +111,9 @@ var ClassicProgressBarRenderer = class ClassicProgressBarRenderer extends BarVar
             );
           }
         }
-        this.drawIconOverlay(r, this._layout, this._iconLayout, this._icon);
+        this.drawIconOverlay(variableFxBitmapComposer, this._layout, this._iconLayout, this._icon);
       } finally {
-        t.unlock();
+        bitmapData.unlock();
       }
     }
   }
@@ -115,9 +124,15 @@ var ClassicProgressBarRenderer = class ClassicProgressBarRenderer extends BarVar
     this._barEndCache?.dispose();
     this._barEndCache = null;
   }
-  drawIconOverlay(e, t, r, a) {
-    if (a != null) {
-      e.drawLayer(a.bitmapData, r.iconX, r.iconY, BlendMode.NORMAL, 255);
+  drawIconOverlay(variableFxBitmapComposer, t, variableFxIconOverlayLayout, variableFxConfiguredIcon) {
+    if (variableFxConfiguredIcon != null) {
+      variableFxBitmapComposer.drawLayer(
+        variableFxConfiguredIcon.bitmapData,
+        variableFxIconOverlayLayout.iconX,
+        variableFxIconOverlayLayout.iconY,
+        BlendMode.NORMAL,
+        255,
+      );
     }
   }
   resolveFrameWidth(e) {
@@ -136,60 +151,71 @@ var ClassicProgressBarRenderer = class ClassicProgressBarRenderer extends BarVar
         return 61;
     }
   }
-  resolveMetallicOverlays(e, t) {
+  resolveMetallicOverlays(layer, layer2) {
     return [
-      { blendMode: BlendMode.ADD, layer: t },
-      { blendMode: BlendMode.MULTIPLY, layer: e },
-      { blendMode: BlendMode.ADD, layer: t },
-      { blendMode: BlendMode.MULTIPLY, layer: e },
+      { blendMode: BlendMode.ADD, layer: layer2 },
+      { blendMode: BlendMode.MULTIPLY, layer },
+      { blendMode: BlendMode.ADD, layer: layer2 },
+      { blendMode: BlendMode.MULTIPLY, layer },
     ];
   }
-  resolveNormalOverlays(e, t) {
+  resolveNormalOverlays(layer, layer2) {
     return [
-      { blendMode: BlendMode.MULTIPLY, layer: e },
-      { blendMode: BlendMode.ADD, layer: t },
+      { blendMode: BlendMode.MULTIPLY, layer },
+      { blendMode: BlendMode.ADD, layer: layer2 },
     ];
   }
-  createPrebake(e) {
-    let t = this.resolveLayout(e.config.width);
+  createPrebake(variableFxRendererContext) {
+    let t = this.resolveLayout(variableFxRendererContext.config.width);
     let r = this.resolveAssets();
-    let a = VariableFxConfiguredIcon.resolve(e);
+    let a = VariableFxConfiguredIcon.resolve(variableFxRendererContext);
     let s = this.resolveIconOverlayLayout(t, a);
-    let o = VariableFxColorType.resolvePaintColor(e.config.color, e.config.extra);
-    let d = VariableFxColorType.isDynamicPaintColor(e.config.color);
-    let c = this.createTransparentBitmap(s.frameWidth, s.frameHeight);
+    let o = VariableFxColorType.resolvePaintColor(
+      variableFxRendererContext.config.color,
+      variableFxRendererContext.config.extra,
+    );
+    let d = VariableFxColorType.isDynamicPaintColor(variableFxRendererContext.config.color);
+    let transparentBitmap = this.createTransparentBitmap(s.frameWidth, s.frameHeight);
     let f = d ? null : this.createTransparentBitmap(s.frameWidth, s.frameHeight);
     let l = d ? null : this.createTransparentBitmap(this.barEndWidthPx, t.height);
-    this.prebakeBackground(c, r, t, s);
+    this.prebakeBackground(transparentBitmap, r, t, s);
     if (f != null && l != null) {
       this.drawBarBitmap(f, l, (4278190080 | o.rgb) >>> 0, r, t, s);
     }
     return new VariableFxGenericRendererPrebake(
-      { assets: r, backgroundPrebake: c, barEndPrebake: l, barPrebake: f, icon: a, iconLayout: s, layout: t },
+      {
+        assets: r,
+        backgroundPrebake: transparentBitmap,
+        barEndPrebake: l,
+        barPrebake: f,
+        icon: a,
+        iconLayout: s,
+        layout: t,
+      },
       () => {
-        c.dispose();
+        transparentBitmap.dispose();
         f?.dispose();
         l?.dispose();
       },
     );
   }
-  prebakeBackground(e, t, r, a) {
-    e.lock();
+  prebakeBackground(bitmapData, t, r, variableFxIconOverlayLayout) {
+    bitmapData.lock();
     try {
-      let s = new VariableFxBitmapComposer(e);
-      s.clear(0);
-      s.drawThreeSlice(
+      let variableFxBitmapComposer = new VariableFxBitmapComposer(bitmapData);
+      variableFxBitmapComposer.clear(0);
+      variableFxBitmapComposer.drawThreeSlice(
         t.background,
         VariableFxBarSliceUtils.resolveBackgroundSliceLeftWidth(r),
         VariableFxBarSliceUtils.resolveBackgroundSliceRightWidth(r),
         r.width,
-        a.contentX,
-        a.contentY,
+        variableFxIconOverlayLayout.contentX,
+        variableFxIconOverlayLayout.contentY,
         BlendMode.NORMAL,
         255,
       );
     } finally {
-      e.unlock();
+      bitmapData.unlock();
     }
   }
   resolveBarPrebakeOrCache() {
@@ -199,66 +225,84 @@ var ClassicProgressBarRenderer = class ClassicProgressBarRenderer extends BarVar
     return this._barEndPrebake != null ? this._barEndPrebake : (this.resolveDynamicBarCaches(), this._barEndCache);
   }
   resolveDynamicBarCaches() {
-    let e = this.displayedFillArgb;
-    if (this._barCacheFillArgb !== (e | 0)) {
-      this._barCacheFillArgb = e | 0;
-      this.drawBarBitmap(this._barCache, this._barEndCache, e, this._assets, this._layout, this._iconLayout);
+    let displayedFillArgb = this.displayedFillArgb;
+    if (this._barCacheFillArgb !== (displayedFillArgb | 0)) {
+      this._barCacheFillArgb = displayedFillArgb | 0;
+      this.drawBarBitmap(
+        this._barCache,
+        this._barEndCache,
+        displayedFillArgb,
+        this._assets,
+        this._layout,
+        this._iconLayout,
+      );
     }
   }
-  drawBarBitmap(e, t, r, a, s, o) {
+  drawBarBitmap(e, t, r, a, s, variableFxIconOverlayLayout) {
     e.lock();
     t.lock();
     try {
-      let d = new VariableFxBitmapComposer(e);
-      let c = o.contentX;
-      let f = o.contentY;
-      d.clear(0);
-      d.drawThreeSlice(
+      let variableFxBitmapComposer = new VariableFxBitmapComposer(e);
+      let contentX = variableFxIconOverlayLayout.contentX;
+      let contentY = variableFxIconOverlayLayout.contentY;
+      variableFxBitmapComposer.clear(0);
+      variableFxBitmapComposer.drawThreeSlice(
         a.bar,
         s.sliceLeftWidth,
         s.sliceRightWidth,
         s.fillWidth,
-        c + (s.fillX | 0),
-        f + (s.fillY | 0),
+        contentX + (s.fillX | 0),
+        contentY + (s.fillY | 0),
         BlendMode.NORMAL,
         255,
-        this.resolveFullFillClip(s, o),
+        this.resolveFullFillClip(s, variableFxIconOverlayLayout),
         r,
       );
       if (a.metallic != null) {
-        this.drawOverlayLayer(d, a.metallic, BlendMode.ADD, s.fillWidth, c, f, s);
+        this.drawOverlayLayer(variableFxBitmapComposer, a.metallic, BlendMode.ADD, s.fillWidth, contentX, contentY, s);
       }
-      for (let l of a.overlays) this.drawOverlayLayer(d, l.layer, l.blendMode, s.fillWidth, c, f, s);
-      this.drawBarEndBitmap(t, e, a, s, o);
+      for (let l of a.overlays)
+        this.drawOverlayLayer(variableFxBitmapComposer, l.layer, l.blendMode, s.fillWidth, contentX, contentY, s);
+      this.drawBarEndBitmap(t, e, a, s, variableFxIconOverlayLayout);
     } finally {
       t.unlock();
       e.unlock();
     }
   }
-  drawBarEndBitmap(e, t, r, a, s) {
-    let o = new VariableFxBitmapComposer(e);
-    let d = s.contentX + (a.width | 0) - this.barEndSourceRightPaddingPx - this.barEndWidthPx;
-    let c = s.contentY;
-    o.clear(0);
+  drawBarEndBitmap(e, t, r, a, variableFxIconOverlayLayout) {
+    let variableFxBitmapComposer = new VariableFxBitmapComposer(e);
+    let d = variableFxIconOverlayLayout.contentX + (a.width | 0) - this.barEndSourceRightPaddingPx - this.barEndWidthPx;
+    let contentY = variableFxIconOverlayLayout.contentY;
+    variableFxBitmapComposer.clear(0);
     if (this.usesSeparateBarEndOverlaySource) {
-      d = s.contentX + (a.width | 0) - this.barEndBaseSourceRightPaddingPx - this.barEndWidthPx;
-      o.drawLayer(t, -d, -c, BlendMode.NORMAL, 255);
+      d =
+        variableFxIconOverlayLayout.contentX + (a.width | 0) - this.barEndBaseSourceRightPaddingPx - this.barEndWidthPx;
+      variableFxBitmapComposer.drawLayer(t, -d, -contentY, BlendMode.NORMAL, 255);
       if (r.metallic != null) {
-        this.drawOverlayEndLayer(o, r.metallic, BlendMode.ADD, a);
+        this.drawOverlayEndLayer(variableFxBitmapComposer, r.metallic, BlendMode.ADD, a);
       }
-      for (let f of r.overlays) this.drawOverlayEndLayer(o, f.layer, f.blendMode, a);
+      for (let f of r.overlays) this.drawOverlayEndLayer(variableFxBitmapComposer, f.layer, f.blendMode, a);
       return;
     }
-    o.drawLayer(t, -d, -c, BlendMode.NORMAL, 255);
+    variableFxBitmapComposer.drawLayer(t, -d, -contentY, BlendMode.NORMAL, 255);
   }
-  drawOverlayEndLayer(e, t, r, a) {
+  drawOverlayEndLayer(variableFxBitmapComposer, bitmapData, r, a) {
     let s = (a.fillWidth | 0) - this.barEndSourceRightPaddingPx - this.barEndWidthPx;
-    e.drawThreeSlice(t, this.overlaySlice.leftWidth, this.overlaySlice.rightWidth, a.fillWidth, -s, a.fillY, r, 255);
+    variableFxBitmapComposer.drawThreeSlice(
+      bitmapData,
+      this.overlaySlice.leftWidth,
+      this.overlaySlice.rightWidth,
+      a.fillWidth,
+      -s,
+      a.fillY,
+      r,
+      255,
+    );
   }
-  drawOverlayLayer(e, t, r, a, s, o, d, c = null) {
+  drawOverlayLayer(variableFxBitmapComposer, bitmapData, r, a, s, o, d, variableFxClipRect = null) {
     if (!(a <= 0)) {
-      e.drawThreeSlice(
-        t,
+      variableFxBitmapComposer.drawThreeSlice(
+        bitmapData,
         this.overlaySlice.leftWidth,
         this.overlaySlice.rightWidth,
         Math.min(d.fillWidth | 0, a),
@@ -266,7 +310,7 @@ var ClassicProgressBarRenderer = class ClassicProgressBarRenderer extends BarVar
         o + (d.fillY | 0),
         r,
         255,
-        c,
+        variableFxClipRect,
       );
     }
   }
@@ -284,51 +328,56 @@ var ClassicProgressBarRenderer = class ClassicProgressBarRenderer extends BarVar
   resolveBarEndClip(e) {
     return this.resolveFullFillClip(this._layout, this._iconLayout);
   }
-  resolveFullFillClip(e, t) {
-    return new VariableFxClipRect(t.contentX + (e.fillX | 0), t.contentY + (e.fillY | 0), e.fillWidth, e.fillHeight);
+  resolveFullFillClip(e, variableFxIconOverlayLayout) {
+    return new VariableFxClipRect(
+      variableFxIconOverlayLayout.contentX + (e.fillX | 0),
+      variableFxIconOverlayLayout.contentY + (e.fillY | 0),
+      e.fillWidth,
+      e.fillHeight,
+    );
   }
   createTransparentBitmap(e, t) {
     return new BitmapData(e, t, true, 0);
   }
   resolveAssets() {
     let e = VariableFxColorType.resolvePaintColor(this.context.config.color, this.context.config.extra);
-    let t = this.assetNames;
-    let r = this.getLayer(t.darkening);
-    let a = this.getLayer(t.lighting);
+    let assetNames = this.assetNames;
+    let layer = this.getLayer(assetNames.darkening);
+    let layer2 = this.getLayer(assetNames.lighting);
     return {
-      background: this.getLayer(t.background),
-      bar: this.getLayer(t.bar),
-      metallic: e.isMetallic && t.metallic != null ? this.getLayer(t.metallic) : null,
-      overlays: e.isMetallic ? this.resolveMetallicOverlays(r, a) : this.resolveNormalOverlays(r, a),
+      background: this.getLayer(assetNames.background),
+      bar: this.getLayer(assetNames.bar),
+      metallic: e.isMetallic && assetNames.metallic != null ? this.getLayer(assetNames.metallic) : null,
+      overlays: e.isMetallic ? this.resolveMetallicOverlays(layer, layer2) : this.resolveNormalOverlays(layer, layer2),
     };
   }
   getLayer(e) {
-    let t = this.context.assetProvider?.getBitmapData(e);
-    if (t == null) throw new Error("Missing Variable FX " + this.layerDescription + " layer '" + e + "'.");
-    return t;
+    let bitmapData = this.context.assetProvider?.getBitmapData(e);
+    if (bitmapData == null) throw new Error("Missing Variable FX " + this.layerDescription + " layer '" + e + "'.");
+    return bitmapData;
   }
   resolveLayout(e) {
-    let t = this.context.assetProvider?.getBitmapData(this.assetNames.background);
-    let r = this.baseLayoutMetrics;
+    let bitmapData = this.context.assetProvider?.getBitmapData(this.assetNames.background);
+    let baseLayoutMetrics = this.baseLayoutMetrics;
     let a = this.resolveFrameWidth(e);
-    if (t == null)
+    if (bitmapData == null)
       throw new Error("Missing Variable FX " + this.layerDescription + " background layer for layout resolution.");
     return {
-      fillHeight: Math.max(1, t.height - (r.fillY | 0) * 2),
-      fillWidth: Math.max(0, a - (r.fillX | 0) * 2),
-      fillX: r.fillX | 0,
-      fillY: r.fillY | 0,
-      height: t.height,
-      sliceLeftWidth: r.sliceLeftWidth | 0,
-      sliceRightWidth: r.sliceRightWidth | 0,
+      fillHeight: Math.max(1, bitmapData.height - (baseLayoutMetrics.fillY | 0) * 2),
+      fillWidth: Math.max(0, a - (baseLayoutMetrics.fillX | 0) * 2),
+      fillX: baseLayoutMetrics.fillX | 0,
+      fillY: baseLayoutMetrics.fillY | 0,
+      height: bitmapData.height,
+      sliceLeftWidth: baseLayoutMetrics.sliceLeftWidth | 0,
+      sliceRightWidth: baseLayoutMetrics.sliceRightWidth | 0,
       width: a,
     };
   }
-  resolveIconOverlayLayout(e, t) {
+  resolveIconOverlayLayout(e, variableFxConfiguredIcon) {
     return VariableFxConfiguredIcon.resolveBarIconOverlayLayout(
       e.width,
       e.height,
-      t,
+      variableFxConfiguredIcon,
       VariableFxConfiguredIcon.resolveAlignment(this.context),
       this.iconContentYOffsetPx,
     );

@@ -1,7 +1,7 @@
 var MemoryGraphOutput = class MemoryGraphOutput {
-  constructor(e, t) {
-    this._context = e;
-    this._windowManager = t;
+  constructor(context, windowManager) {
+    this._context = context;
+    this._windowManager = windowManager;
   }
   static {
     __name(this, "MemoryGraphOutput");
@@ -87,33 +87,41 @@ var MemoryGraphOutput = class MemoryGraphOutput {
   }
   refreshBitmapImage(e, t, r) {
     if (!this._window) return;
-    let a = this.getGraphBitmap(e);
-    let s = a.rect;
-    s = a.rect;
+    let graphBitmap = this.getGraphBitmap(e);
+    let s = graphBitmap.rect;
+    s = graphBitmap.rect;
     s.x = 1;
     s.width -= 1;
-    a.copyPixels(a, s, MemoryGraphOutput.POINT_ZERO);
-    s.x = a.width - 1;
+    graphBitmap.copyPixels(graphBitmap, s, MemoryGraphOutput.POINT_ZERO);
+    s.x = graphBitmap.width - 1;
     s.y = 0;
     s.width = 1;
-    s.height = a.height;
-    a.fillRect(s, 4294967295);
-    let o = e > a.height ? a.height : e;
-    s.x = a.width - 1;
+    s.height = graphBitmap.height;
+    graphBitmap.fillRect(s, 4294967295);
+    let o = e > graphBitmap.height ? graphBitmap.height : e;
+    s.x = graphBitmap.width - 1;
     s.y = s.height - o;
     s.width = 1;
     s.height = o;
-    a.fillRect(s, e > a.height ? 4294901760 : 4278190335);
+    graphBitmap.fillRect(s, e > graphBitmap.height ? 4294901760 : 4278190335);
     s.y -= t;
     s.height = t;
-    a.fillRect(s, s.top > a.height ? 4294936576 : 4278225151);
-    let d = this._window.findChildByName("check_purge");
+    graphBitmap.fillRect(s, s.top > graphBitmap.height ? 4294936576 : 4278225151);
+    let childByName = this._window.findChildByName("check_purge");
     if (MemoryGraphPurgeTrigger.isRunning) {
-      a.setPixel32(a.width - 1, a.height - MemoryGraphPurgeTrigger.softPurgeTriggerMegaBytes, 4278190080);
-      a.setPixel32(a.width - 1, a.height - MemoryGraphPurgeTrigger.hardPurgeTriggerMegaBytes, 4294901760);
-      d.select();
+      graphBitmap.setPixel32(
+        graphBitmap.width - 1,
+        graphBitmap.height - MemoryGraphPurgeTrigger.softPurgeTriggerMegaBytes,
+        4278190080,
+      );
+      graphBitmap.setPixel32(
+        graphBitmap.width - 1,
+        graphBitmap.height - MemoryGraphPurgeTrigger.hardPurgeTriggerMegaBytes,
+        4294901760,
+      );
+      childByName.select();
     } else {
-      d.unselect();
+      childByName.unselect();
     }
   }
   dialogEventProc = __name((e, t) => {
@@ -155,34 +163,34 @@ var MemoryGraphOutput = class MemoryGraphOutput {
     }
     if (r.width !== this._canvas.width || r.height !== t) {
       this._canvas.bitmap = null;
-      let a = new BitmapData(this._canvas.width, t, false, 4294967295);
-      let s = new FlashRectangle();
-      let o = new FlashPoint();
-      if (a.width > r.width) {
-        s.width = r.width;
-        o.x = a.width - r.width;
+      let bitmapData = new BitmapData(this._canvas.width, t, false, 4294967295);
+      let flashRectangle = new FlashRectangle();
+      let flashPoint = new FlashPoint();
+      if (bitmapData.width > r.width) {
+        flashRectangle.width = r.width;
+        flashPoint.x = bitmapData.width - r.width;
       } else {
-        s.x = r.width - a.width;
-        s.width = a.width;
+        flashRectangle.x = r.width - bitmapData.width;
+        flashRectangle.width = bitmapData.width;
       }
-      if (a.height > r.height) {
-        s.height = r.height;
-        o.y = a.height - r.height;
+      if (bitmapData.height > r.height) {
+        flashRectangle.height = r.height;
+        flashPoint.y = bitmapData.height - r.height;
       } else {
-        s.y = r.height - a.height;
-        s.height = a.height;
+        flashRectangle.y = r.height - bitmapData.height;
+        flashRectangle.height = bitmapData.height;
       }
-      a.copyPixels(r, s, o);
+      bitmapData.copyPixels(r, flashRectangle, flashPoint);
       r.dispose();
-      r = a;
+      r = bitmapData;
       this._canvas.bitmap = r;
     }
     this._canvas.invalidate();
     return r;
   }
   profiler_dialog_xml() {
-    let e = MemoryGraphOutput._profilerDialogXmlFactory;
-    return e ? e() : new ByteArray();
+    let profilerDialogXmlFactory = MemoryGraphOutput._profilerDialogXmlFactory;
+    return profilerDialogXmlFactory ? profilerDialogXmlFactory() : new ByteArray();
   }
 };
 var MemoryGraphPurgeTrigger = class {

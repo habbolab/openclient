@@ -22,11 +22,11 @@ var initBlendModePipe = __esm(() => {
     static {
       __name(this, "BlendModePipe");
     }
-    constructor(e) {
+    constructor(renderer) {
       this._blendModeStack = [];
       this._isAdvanced = false;
       this._filterHash = Object.create(null);
-      this._renderer = e;
+      this._renderer = renderer;
       this._renderer.runners.prerender.add(this);
     }
     prerender() {
@@ -42,9 +42,9 @@ var initBlendModePipe = __esm(() => {
       let t = this._blendModeStack[this._activeBlendMode.length - 1] ?? "normal";
       this.setBlendMode(null, t, e);
     }
-    setBlendMode(e, t, r) {
+    setBlendMode(e, activeBlendMode, r) {
       let a = e instanceof RenderGroup;
-      if (this._activeBlendMode === t) {
+      if (this._activeBlendMode === activeBlendMode) {
         if (this._isAdvanced && e && !a) {
           this._renderableList?.push(e);
         }
@@ -53,9 +53,9 @@ var initBlendModePipe = __esm(() => {
       if (this._isAdvanced) {
         this._endAdvancedBlendMode(r);
       }
-      this._activeBlendMode = t;
+      this._activeBlendMode = activeBlendMode;
       if (e) {
-        this._isAdvanced = !!BLEND_MODE_FILTERS[t];
+        this._isAdvanced = !!BLEND_MODE_FILTERS[activeBlendMode];
         if (this._isAdvanced) {
           this._beginAdvancedBlendMode(e, r);
         }
@@ -63,12 +63,14 @@ var initBlendModePipe = __esm(() => {
     }
     _beginAdvancedBlendMode(e, t) {
       this._renderer.renderPipes.batch.break(t);
-      let r = this._activeBlendMode;
-      if (!BLEND_MODE_FILTERS[r]) {
-        warn(`Unable to assign BlendMode: '${r}'. You may want to include: import 'pixi.js/advanced-blend-modes'`);
+      let activeBlendMode = this._activeBlendMode;
+      if (!BLEND_MODE_FILTERS[activeBlendMode]) {
+        warn(
+          `Unable to assign BlendMode: '${activeBlendMode}'. You may want to include: import 'pixi.js/advanced-blend-modes'`,
+        );
         return;
       }
-      let a = this._ensureFilterEffect(r);
+      let a = this._ensureFilterEffect(activeBlendMode);
       let s = e instanceof RenderGroup;
       let o = {
         renderPipeId: "filter",

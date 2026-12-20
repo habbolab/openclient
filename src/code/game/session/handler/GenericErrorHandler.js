@@ -2,16 +2,16 @@ var GenericErrorHandler = class extends BaseHandler {
   static {
     __name(this, "GenericErrorHandler");
   }
-  constructor(e, t) {
-    super(e, t);
-    e.addMessageEvent(new GenericErrorEvent((r) => this.onGenericError(r)));
+  constructor(connection, roomHandlerListener) {
+    super(connection, roomHandlerListener);
+    connection.addMessageEvent(new GenericErrorEvent((event) => this.onGenericError(event)));
   }
-  onGenericError(e) {
-    let t = e.getParser();
-    let r = t == null ? null : this.listener?.getSession(this._sessionRoomId);
-    if (t == null || r == null) return;
+  onGenericError(messageEvent) {
+    let parser = messageEvent.getParser();
+    let r = parser == null ? null : this.listener?.getSession(this._sessionRoomId);
+    if (parser == null || r == null) return;
     let a = null;
-    switch (t.errorCode) {
+    switch (parser.errorCode) {
       case GenericErrorEnum.KICKED_BY_OWNER:
         a = RoomSessionErrorMessageEvent.KICKED_BY_OWNER;
         break;

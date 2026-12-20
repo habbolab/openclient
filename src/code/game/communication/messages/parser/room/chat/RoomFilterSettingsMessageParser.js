@@ -9,10 +9,10 @@ var RoomFilterSettingsMessageParser = class {
   flush() {
     return false;
   }
-  parse(e) {
+  parse(wrapper) {
     this._badWords = [];
-    let t = e.readInteger();
-    for (let r = 0; r < t; r++) this._badWords.push(e.readString());
+    let count = wrapper.readInteger();
+    for (let i = 0; i < count; i++) this._badWords.push(wrapper.readString());
     return false;
   }
 };

@@ -5,59 +5,69 @@ var HabboNavigator = class extends Component {
   _toolbarHoverCtrl = null;
   _webRoomReport = true;
   _webRoomReportedName = null;
-  constructor(e, t = 0, r = null) {
-    super(e, t, r);
+  constructor(e, t = 0, assetLibraryCollection = null) {
+    super(e, t, assetLibraryCollection);
   }
   get dependencies() {
     return super.dependencies.concat([
-      new ComponentDependency(new IIDHabboCommunicationManager(), (e) => {
-        this._communication = e;
+      new ComponentDependency(new IIDHabboCommunicationManager(), (communication) => {
+        this._communication = communication;
       }),
-      new ComponentDependency(new IIDHabboConfigurationManager(), (e) => {
-        this._configuration = e;
+      new ComponentDependency(new IIDHabboConfigurationManager(), (configuration) => {
+        this._configuration = configuration;
       }),
-      new ComponentDependency(new IIDHabboRoomSessionManager(), (e) => {
-        this._roomSessionManager = e;
+      new ComponentDependency(new IIDHabboRoomSessionManager(), (roomSessionManager) => {
+        this._roomSessionManager = roomSessionManager;
       }),
       new ComponentDependency(
         new IIDHabboToolbar(),
-        (e) => {
-          this._toolbar = e;
+        (toolbar) => {
+          this._toolbar = toolbar;
         },
         false,
-        [{ type: HabboToolbarEvent.TOOLBAR_CLICK, callback: __name((e) => this.onHabboToolbarEvent(e), "callback") }],
+        [
+          {
+            type: HabboToolbarEvent.TOOLBAR_CLICK,
+            callback: __name((event) => this.onHabboToolbarEvent(event), "callback"),
+          },
+        ],
       ),
       new ComponentDependency(
         new IIDHabboCatalog(),
-        (e) => {
-          this._catalog = e;
+        (catalog) => {
+          this._catalog = catalog;
         },
         false,
       ),
       new ComponentDependency(
         new IIDSessionDataManager(),
-        (e) => {
-          this._sessionData = e;
+        (sessionData) => {
+          this._sessionData = sessionData;
         },
         true,
-        [{ type: PerksUpdatedEvent.PERKS_UPDATED, callback: __name((e) => this.onPerksUpdated(e), "callback") }],
+        [
+          {
+            type: PerksUpdatedEvent.PERKS_UPDATED,
+            callback: __name((event) => this.onPerksUpdated(event), "callback"),
+          },
+        ],
       ),
-      new ComponentDependency(new IIDHabboLocalizationManager(), (e) => {
-        this._localization = e;
+      new ComponentDependency(new IIDHabboLocalizationManager(), (localization) => {
+        this._localization = localization;
       }),
-      new ComponentDependency(new IIDHabboWindowManager(), (e) => {
-        this._windowManager = e;
+      new ComponentDependency(new IIDHabboWindowManager(), (windowManager) => {
+        this._windowManager = windowManager;
       }),
-      new ComponentDependency(new IIDHabboTracking(), (e) => {
-        this._tracking = e;
+      new ComponentDependency(new IIDHabboTracking(), (tracking) => {
+        this._tracking = tracking;
       }),
-      new ComponentDependency(new IIDAvatarRenderManager(), (e) => {
-        this._avatarManager = e;
+      new ComponentDependency(new IIDAvatarRenderManager(), (avatarManager) => {
+        this._avatarManager = avatarManager;
       }),
       new ComponentDependency(
         new IIDHabboHelp(),
-        (e) => {
-          this._habboHelp = e;
+        (habboHelp) => {
+          this._habboHelp = habboHelp;
         },
         false,
       ),
@@ -77,9 +87,9 @@ var HabboNavigator = class extends Component {
     this._roomFilterCtrl ??= new RoomFilterCtrl(this);
     this._enforceCategoryCtrl ??= new EnforceCategoryCtrl(this);
     this._incomingMessages = new NavigatorIncomingMessages(this);
-    let e = this._roomSessionManager?.events;
-    this.onRoomSessionCreatedEvent ??= (r) => this.handleRoomSessionCreatedEvent(r);
-    e?.addEventListener?.(RoomSessionEvent.CREATED, this.onRoomSessionCreatedEvent);
+    let events = this._roomSessionManager?.events;
+    this.onRoomSessionCreatedEvent ??= (event) => this.handleRoomSessionCreatedEvent(event);
+    events?.addEventListener?.(RoomSessionEvent.CREATED, this.onRoomSessionCreatedEvent);
     this._raidProtectionSettingsController = new RaidProtectionSettingsController(this, this._configuration);
     if (!this._sessionData?.isPerkAllowed("NAVIGATOR_PHASE_TWO_2014")) {
       this.context.addLinkEventTracker(this);
@@ -210,9 +220,9 @@ var HabboNavigator = class extends Component {
   get linkPattern() {
     return "navigator/";
   }
-  enterRoomWebRequest = __name((e, t = false, r = null) => {
-    this._webRoomReport = t;
-    this._webRoomReportedName = r;
+  enterRoomWebRequest = __name((e, webRoomReport = false, webRoomReportedName = null) => {
+    this._webRoomReport = webRoomReport;
+    this._webRoomReportedName = webRoomReportedName;
     this.send(new ConvertGlobalRoomIdMessageComposer(e));
   }, "enterRoomWebRequest");
   startRoomCreation() {
@@ -225,8 +235,8 @@ var HabboNavigator = class extends Component {
     this.send(new RemoveOwnRoomRightsRoomMessageComposer(e));
   }
   hasRoomRightsButIsNotOwner(e) {
-    let t = this._roomSessionManager?.getSession(e) ?? null;
-    return t?.roomControllerLevel === RoomControllerLevelEnum.ROOM_CONTROLLER && !t.isRoomOwner;
+    let session = this._roomSessionManager?.getSession(e) ?? null;
+    return session?.roomControllerLevel === RoomControllerLevelEnum.ROOM_CONTROLLER && !session.isRoomOwner;
   }
   goToRoomNetwork(e, t) {
     this._roomInfoViewCtrl?.close();
@@ -238,18 +248,18 @@ var HabboNavigator = class extends Component {
       this._mainViewCtrl?.close();
     }
     this._roomSessionManager?.gotoRoom(e, r, "", s);
-    let o = this._tabs?.getSelected() ?? null;
-    if (o == null) return;
+    let selected = this._tabs?.getSelected() ?? null;
+    if (selected == null) return;
     let d = a > -1 ? a + 1 : 0;
-    switch (o.id) {
+    switch (selected.id) {
       case Tabs.TAB_OFFICIAL:
-        this.trackNavigationDataPoint(o.tabPageDecorator.filterCategory ?? "", "go.official", String(e), d);
+        this.trackNavigationDataPoint(selected.tabPageDecorator.filterCategory ?? "", "go.official", String(e), d);
         break;
       case Tabs.TAB_ME:
-        this.trackNavigationDataPoint(o.tabPageDecorator.filterCategory ?? "", "go.me", String(e), d);
+        this.trackNavigationDataPoint(selected.tabPageDecorator.filterCategory ?? "", "go.me", String(e), d);
         break;
       case Tabs.TAB_ROOMS:
-        this.trackNavigationDataPoint(o.tabPageDecorator.filterCategory ?? "", "go.rooms", String(e), d);
+        this.trackNavigationDataPoint(selected.tabPageDecorator.filterCategory ?? "", "go.rooms", String(e), d);
         break;
       case Tabs.TAB_EVENTS:
         this.trackNavigationDataPoint("Events", "go.events", String(e), d);
@@ -262,57 +272,57 @@ var HabboNavigator = class extends Component {
   goToHomeRoom() {
     return (this._data?.homeRoomId ?? 0) < 1 ? false : (this.goToRoom(this._data?.homeRoomId ?? 0, true), true);
   }
-  send(e, t = false) {
-    this._communication?.connection.send(e);
+  send(messageComposer, t = false) {
+    this._communication?.connection.send(messageComposer);
   }
   getXmlWindow(e, t = 1) {
-    let a = this.assets.getAssetByName(`${e}_xml`)?.content ?? null;
-    return a == null
+    let content = this.assets.getAssetByName(`${e}_xml`)?.content ?? null;
+    return content == null
       ? (ErrorReportStorage.addDebugData("HabboNavigator", `Missing xml asset ${e}_xml`), null)
-      : (this._windowManager?.buildFromXML(a, t) ?? null);
+      : (this._windowManager?.buildFromXML(content, t) ?? null);
   }
   getText(e) {
-    let t = this._localization?.getLocalization(e) ?? "";
-    return t !== "" ? t : e;
+    let localization = this._localization?.getLocalization(e) ?? "";
+    return localization !== "" ? localization : e;
   }
   registerParameter(e, t, r, a = "%") {
     return this._localization?.registerParameter(e, t, r, a) ?? null;
   }
-  getButton(e, t, r, a = 0, s = 0, o = 0) {
-    let d = this.getButtonImage(t);
-    if (d == null) return null;
-    let c = this._windowManager?.createWindow(
+  getButton(e, t, callback, a = 0, s = 0, o = 0) {
+    let buttonImage = this.getButtonImage(t);
+    if (buttonImage == null) return null;
+    let window = this._windowManager?.createWindow(
       e,
       "",
       HabboWindowType.BITMAP_WRAPPER,
       HabboWindowStyle.NULL,
       HabboWindowParam.INPUT_EVENT_PROCESSOR | HabboWindowParam.USE_PARENT_GRAPHIC_CONTEXT,
-      new FlashRectangle(a, s, d.width, d.height),
-      r,
+      new FlashRectangle(a, s, buttonImage.width, buttonImage.height),
+      callback,
       o,
     );
-    if (c != null) {
-      c.bitmap = d;
-      c.disposesBitmap = false;
+    if (window != null) {
+      window.bitmap = buttonImage;
+      window.disposesBitmap = false;
     }
-    return c;
+    return window;
   }
-  refreshButton(e, t, r, a, s, o = null) {
-    let d = e.findChildByName(t);
-    if (d != null) {
+  refreshButton(e, t, r, callback, s, o = null) {
+    let childByName = e.findChildByName(t);
+    if (childByName != null) {
       if (!r) {
-        d.visible = false;
+        childByName.visible = false;
         return;
       }
-      d.id = s;
-      d.procedure = a;
-      if (d.bitmap == null) {
-        d.bitmap = this.getButtonImage(o ?? t);
-        d.disposesBitmap = false;
-        d.width = d.bitmap?.width ?? d.width;
-        d.height = d.bitmap?.height ?? d.height;
+      childByName.id = s;
+      childByName.procedure = callback;
+      if (childByName.bitmap == null) {
+        childByName.bitmap = this.getButtonImage(o ?? t);
+        childByName.disposesBitmap = false;
+        childByName.width = childByName.bitmap?.width ?? childByName.width;
+        childByName.height = childByName.bitmap?.height ?? childByName.height;
       }
-      d.visible = true;
+      childByName.visible = true;
     }
   }
   getButtonImage(e, t = "_png") {
@@ -325,8 +335,8 @@ var HabboNavigator = class extends Component {
     this._catalog?.openCatalogPage("room_ad");
   }
   openCatalogRoomAdsExtendPage(e, t, r, a) {
-    let s = this._data?.enteredGuestRoom?.roomName ?? "";
-    this._catalog?.openRoomAdsExtendPage("room_ad", e, t, s, r, a);
+    let roomName = this._data?.enteredGuestRoom?.roomName ?? "";
+    this._catalog?.openRoomAdsExtendPage("room_ad", e, t, roomName, r, a);
   }
   performTagSearch(e) {
     if (e.includes(" ")) {

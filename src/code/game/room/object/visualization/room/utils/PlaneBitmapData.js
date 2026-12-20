@@ -1,7 +1,7 @@
 var PlaneBitmapData = class {
-  constructor(e, t) {
-    this.texture = e;
-    this.timeStamp = t;
+  constructor(texture, timeStamp) {
+    this.texture = texture;
+    this.timeStamp = timeStamp;
   }
   static {
     __name(this, "PlaneBitmapData");

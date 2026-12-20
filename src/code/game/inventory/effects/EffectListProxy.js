@@ -1,7 +1,7 @@
 var EffectListProxy = class {
-  constructor(e, t) {
-    this._model = e;
-    this._filter = t;
+  constructor(model, filter) {
+    this._model = model;
+    this._filter = filter;
   }
   static {
     __name(this, "EffectListProxy");

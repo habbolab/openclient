@@ -17,10 +17,10 @@ var NftMarketplaceBuyOfferResultParser = class {
   flush() {
     return true;
   }
-  parse(e) {
-    this._result = e.readString();
-    this._offerId = e.readLong();
-    this._price = e.readInteger();
+  parse(wrapper) {
+    this._result = wrapper.readString();
+    this._offerId = wrapper.readLong();
+    this._price = wrapper.readInteger();
     return true;
   }
 };

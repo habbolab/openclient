@@ -6,18 +6,18 @@ async function describeUnavailableRenderer(i, e) {
     "Fresh backend checks after initialization failure (Pixi may cache its own results):",
   ];
   try {
-    let a = document
+    let context = document
       .createElement("canvas")
       .getContext("webgl", { stencil: true, failIfMajorPerformanceCaveat: e.failIfMajorPerformanceCaveat ?? false });
-    let s = a?.getContextAttributes()?.stencil ?? false;
+    let stencil = context?.getContextAttributes()?.stencil ?? false;
     t.push(
-      a == null
+      context == null
         ? "WebGL: no context returned"
-        : `WebGL: context created; stencil=${s}; contextLost=${a.isContextLost()}`,
+        : `WebGL: context created; stencil=${stencil}; contextLost=${context.isContextLost()}`,
     );
-    a?.getExtension("WEBGL_lose_context")?.loseContext();
-  } catch (r) {
-    t.push(`WebGL: ${graphicsErrorMessage(r)}`);
+    context?.getExtension("WEBGL_lose_context")?.loseContext();
+  } catch (error) {
+    t.push(`WebGL: ${graphicsErrorMessage(error)}`);
   }
   try {
     if (navigator.gpu == null) t.push("WebGPU: navigator.gpu unavailable");
@@ -25,14 +25,16 @@ async function describeUnavailableRenderer(i, e) {
       let r = await graphicsProbeWithTimeout(navigator.gpu.requestAdapter(), "requestAdapter");
       if (r == null) t.push("WebGPU: requestAdapter returned null");
       else {
-        let a = r.info;
-        t.push(`WebGPU adapter: ${[a.vendor, a.architecture, a.device].filter(Boolean).join(" ") || "unknown"}`);
+        let info = r.info;
+        t.push(
+          `WebGPU adapter: ${[info.vendor, info.architecture, info.device].filter(Boolean).join(" ") || "unknown"}`,
+        );
         (await graphicsProbeWithTimeout(r.requestDevice(), "requestDevice")).destroy();
         t.push("WebGPU: requestDevice succeeded; rendering not checked");
       }
     }
-  } catch (r) {
-    t.push(`WebGPU: ${graphicsErrorMessage(r)}`);
+  } catch (error) {
+    t.push(`WebGPU: ${graphicsErrorMessage(error)}`);
   }
   return t.join(`
 `);
@@ -55,31 +57,33 @@ __name(graphicsErrorMessage, "graphicsErrorMessage");
 function readRendererName(i) {
   if ("gl" in i) {
     let e = i.gl;
-    let t = e.getExtension("WEBGL_debug_renderer_info");
-    let r = e.getParameter(t?.UNMASKED_RENDERER_WEBGL ?? e.RENDERER);
-    return typeof r == "string" && r.length > 0 ? r : null;
+    let extension = e.getExtension("WEBGL_debug_renderer_info");
+    let parameter = e.getParameter(extension?.UNMASKED_RENDERER_WEBGL ?? e.RENDERER);
+    return typeof parameter == "string" && parameter.length > 0 ? parameter : null;
   }
   if ("gpu" in i) {
-    let e = i.gpu.adapter.info;
-    return e == null ? null : e.description || [e.vendor, e.architecture, e.device].filter(Boolean).join(" ") || null;
+    let info = i.gpu.adapter.info;
+    return info == null
+      ? null
+      : info.description || [info.vendor, info.architecture, info.device].filter(Boolean).join(" ") || null;
   }
   return null;
 }
 __name(readRendererName, "readRendererName");
 function showRendererFallbackNotice() {
-  let i = RendererSettings.host;
-  if (i == null || i.backend === "canvas" || i.preference === i.backend) return;
-  let e = document.createElement("div");
-  e.setAttribute("role", "status");
-  e.style.cssText =
+  let host = RendererSettings.host;
+  if (host == null || host.backend === "canvas" || host.preference === host.backend) return;
+  let element = document.createElement("div");
+  element.setAttribute("role", "status");
+  element.style.cssText =
     "position:fixed;top:16px;left:50%;transform:translateX(-50%);z-index:10000;max-width:90vw;padding:12px;background:#222;color:white;font:14px sans-serif;border:1px solid #aaa;border-radius:6px";
-  e.append(
-    `${rendererBackendLabels[i.preference]} is unavailable. Using ${rendererBackendLabels[i.backend]} for this session. `,
+  element.append(
+    `${rendererBackendLabels[host.preference]} is unavailable. Using ${rendererBackendLabels[host.backend]} for this session. `,
   );
-  let t = document.createElement("button");
-  t.textContent = "OK";
-  t.addEventListener("click", () => e.remove());
-  e.append(t);
-  document.body.append(e);
+  let element2 = document.createElement("button");
+  element2.textContent = "OK";
+  element2.addEventListener("click", () => element.remove());
+  element.append(element2);
+  document.body.append(element);
 }
 __name(showRendererFallbackNotice, "showRendererFallbackNotice");

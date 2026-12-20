@@ -1,8 +1,8 @@
 var RoomWidgetGetBadgeDetailsMessage = class RoomWidgetGetBadgeDetailsMessage extends RoomWidgetMessage {
-  constructor(t, r) {
+  constructor(own, groupId) {
     super(RoomWidgetGetBadgeDetailsMessage.WIDGET_MESSAGE_GET_BADGE_DETAILS);
-    this.own = t;
-    this.groupId = r;
+    this.own = own;
+    this.groupId = groupId;
   }
   static {
     __name(this, "RoomWidgetGetBadgeDetailsMessage");

@@ -2,7 +2,7 @@ var HabboUserDefinedRoomEventsBootstrap = class extends HabboUserDefinedRoomEven
   static {
     __name(this, "HabboUserDefinedRoomEventsBootstrap");
   }
-  constructor(e, t = 0, r = null) {
-    super(e, t, r);
+  constructor(e, t = 0, assetLibraryCollection = null) {
+    super(e, t, assetLibraryCollection);
   }
 };

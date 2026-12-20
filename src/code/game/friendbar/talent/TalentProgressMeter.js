@@ -21,10 +21,10 @@ var TalentProgressMeter = class TalentProgressMeter {
   get progressPerLevelWidth() {
     return Math.floor(MathUtil.lerp(this._talentTrack?.progressPerLevel ?? 0, 0, this.width));
   }
-  constructor(e, t) {
-    this._habboTalent = e;
-    this._controller = t;
-    this._talentTrack = t.talentTrack;
+  constructor(habboTalent, controller) {
+    this._habboTalent = habboTalent;
+    this._controller = controller;
+    this._talentTrack = controller.talentTrack;
     this.createMeter();
   }
   get disposed() {
@@ -62,24 +62,25 @@ var TalentProgressMeter = class TalentProgressMeter {
       0,
       this.width - this._progressNeedle.width,
     );
-    let t = this._meterWindow.findChildByName("avatar_glow");
-    if (t != null) {
-      t.x = this._progressNeedle.x - TalentProgressMeter.AVATAR_GLOW_MARGIN;
-      t.y = this._progressNeedle.y - TalentProgressMeter.AVATAR_GLOW_MARGIN;
-      t.width = this._progressNeedle.width + 2 * TalentProgressMeter.AVATAR_GLOW_MARGIN;
-      t.height = this._progressNeedle.height + 2 * TalentProgressMeter.AVATAR_GLOW_MARGIN;
+    let childByName = this._meterWindow.findChildByName("avatar_glow");
+    if (childByName != null) {
+      childByName.x = this._progressNeedle.x - TalentProgressMeter.AVATAR_GLOW_MARGIN;
+      childByName.y = this._progressNeedle.y - TalentProgressMeter.AVATAR_GLOW_MARGIN;
+      childByName.width = this._progressNeedle.width + 2 * TalentProgressMeter.AVATAR_GLOW_MARGIN;
+      childByName.height = this._progressNeedle.height + 2 * TalentProgressMeter.AVATAR_GLOW_MARGIN;
     }
-    let r = this._meterWindow.findChildByName("progress_balloon");
-    if (r != null) {
-      r.x = this._progressNeedle.x + Math.floor(this._progressNeedle.width / 2) - Math.floor(r.width / 2) + 5;
+    let childByName2 = this._meterWindow.findChildByName("progress_balloon");
+    if (childByName2 != null) {
+      childByName2.x =
+        this._progressNeedle.x + Math.floor(this._progressNeedle.width / 2) - Math.floor(childByName2.width / 2) + 5;
     }
-    for (let a = 1; a < this._talentTrack.levels.length; a++) {
-      let s = this._meterWindow.findChildByName(TalentProgressMeter.DIVIDER_NAME_PREFIX + a);
-      if (s != null) {
-        s.x = a * this.progressPerLevelWidth;
-        s.assetUri =
-          s.x < e ? TalentProgressMeter.ACHIEVED_DIVIDER_ASSET : TalentProgressMeter.UNACHIEVED_DIVIDER_ASSET;
-        s.visible = true;
+    for (let i = 1; i < this._talentTrack.levels.length; i++) {
+      let childByName = this._meterWindow.findChildByName(TalentProgressMeter.DIVIDER_NAME_PREFIX + i);
+      if (childByName != null) {
+        childByName.x = i * this.progressPerLevelWidth;
+        childByName.assetUri =
+          childByName.x < e ? TalentProgressMeter.ACHIEVED_DIVIDER_ASSET : TalentProgressMeter.UNACHIEVED_DIVIDER_ASSET;
+        childByName.visible = true;
       }
     }
     this._meterWindow.invalidate();
@@ -90,10 +91,10 @@ var TalentProgressMeter = class TalentProgressMeter {
       this._divider = this._meterWindow.removeChild(this._meterWindow.findChildByName("progress_level_divider"));
       this._achievedMid = this._meterWindow.findChildByName("achieved_mid");
       this._unachievedMid = this._meterWindow.findChildByName("unachieved_mid");
-      for (let e = 1; e < this._talentTrack.levels.length; e++) {
+      for (let i = 1; i < this._talentTrack.levels.length; i++) {
         let t = this._divider?.clone();
         if (t != null) {
-          t.name = TalentProgressMeter.DIVIDER_NAME_PREFIX + e;
+          t.name = TalentProgressMeter.DIVIDER_NAME_PREFIX + i;
           this._meterWindow.addChild(t);
         }
       }

@@ -5,8 +5,8 @@ var HabboBroadcastMessageEvent = class extends CoreMessageEvent {
   get messageText() {
     return this._parser.messageText;
   }
-  constructor(e) {
-    super(e, HabboBroadcastMessageParser);
+  constructor(callback) {
+    super(callback, HabboBroadcastMessageParser);
   }
   getParser() {
     return this._parser;

@@ -30,29 +30,29 @@ var QuestionParser = class {
     this._question = null;
     return true;
   }
-  parse(e) {
-    this._pollType = e.readString();
-    this._pollId = e.readInteger();
-    this._questionId = e.readInteger();
-    this._duration = e.readInteger();
+  parse(wrapper) {
+    this._pollType = wrapper.readString();
+    this._pollId = wrapper.readInteger();
+    this._questionId = wrapper.readInteger();
+    this._duration = wrapper.readInteger();
     this._question = new Map();
-    this._question.set("id", e.readInteger());
-    this._question.set("number", e.readInteger());
-    this._question.set("type", e.readInteger());
-    this._question.set("content", e.readString());
+    this._question.set("id", wrapper.readInteger());
+    this._question.set("number", wrapper.readInteger());
+    this._question.set("type", wrapper.readInteger());
+    this._question.set("content", wrapper.readString());
     let t = this._question.get("type");
     if (t === 1 || t === 2) {
-      this._question.set("selection_min", e.readInteger());
-      let r = e.readInteger();
+      this._question.set("selection_min", wrapper.readInteger());
+      let r = wrapper.readInteger();
       let a = [];
       let s = [];
       this._question.set("selections", a);
       this._question.set("selection_values", s);
       this._question.set("selection_count", r);
       this._question.set("selection_max", r);
-      for (let o = 0; o < r; o++) {
-        s.push(e.readString());
-        a.push(e.readString());
+      for (let i = 0; i < r; i++) {
+        s.push(wrapper.readString());
+        a.push(wrapper.readString());
       }
     }
     return true;

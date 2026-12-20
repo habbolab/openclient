@@ -17,28 +17,28 @@ var ClientHelloMessageComposer = class extends IPreEncryptionMessage {
     let t = Reflect.get(globalThis, "__HABBO_AIR_HOST_MODE__");
     let r = ClientPlatformEnum.HTML;
     if (t === "electron") {
-      let a = this.getPlatformString();
+      let platformString = this.getPlatformString();
       r = ClientPlatformEnum.UNKNOWN;
-      if (a.includes("windows") || a.includes("win32")) {
+      if (platformString.includes("windows") || platformString.includes("win32")) {
         r = ClientPlatformEnum.WIN;
       } else {
-        if (a.includes("mac")) {
+        if (platformString.includes("mac")) {
           r = ClientPlatformEnum.MACOS;
         } else {
-          if (a.includes("linux")) {
+          if (platformString.includes("linux")) {
             r = ClientPlatformEnum.LINUX;
           }
         }
       }
     }
     // patch 065-protocol-file
-    let o = globalThis.__ocProtocol?.hello ?? {};
-    let d = Array.isArray(o.capabilities)
-      ? o.capabilities.filter((c) => typeof c == "string" && c.length > 0)
+    let hello = globalThis.__ocProtocol?.hello ?? {};
+    let d = Array.isArray(hello.capabilities)
+      ? hello.capabilities.filter((c) => typeof c == "string" && c.length > 0)
       : defaultClientCapabilities;
     return [
-      typeof o.release == "string" ? o.release : e,
-      typeof o.type == "string" ? o.type : this._clientTypeName,
+      typeof hello.release == "string" ? hello.release : e,
+      typeof hello.type == "string" ? hello.type : this._clientTypeName,
       r,
       ClientDeviceCategoryEnum.DESKTOP,
       ...(d.length ? [d.length, ...d] : []),

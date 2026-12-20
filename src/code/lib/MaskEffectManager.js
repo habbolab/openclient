@@ -22,15 +22,15 @@ var initMaskEffectManager = __esm(() => {
         });
       }
     }
-    add(e) {
-      this._tests.push(e);
+    add(test) {
+      this._tests.push(test);
     }
     getMaskEffect(e) {
       if (!this._initialized) {
         this.init();
       }
-      for (let t = 0; t < this._tests.length; t++) {
-        let r = this._tests[t];
+      for (let i = 0; i < this._tests.length; i++) {
+        let r = this._tests[i];
         if (r.test(e)) return BigPool.get(r.maskClass, e);
       }
       return e;

@@ -10,9 +10,9 @@ var Stage = class extends DisplayObjectContainer {
   get quality() {
     return this._quality;
   }
-  set quality(e) {
-    this._quality = e;
-    TextField.defaultStageQuality = e;
+  set quality(quality) {
+    this._quality = quality;
+    TextField.defaultStageQuality = quality;
   }
   _mousePosition = new FlashPoint();
   _ra519591ac9733e = false;
@@ -20,20 +20,20 @@ var Stage = class extends DisplayObjectContainer {
     this._ra519591ac9733e = true;
   }
   _rf6cd3a2baf9a84() {
-    let e = this._ra519591ac9733e;
+    let ra519591ac9733e = this._ra519591ac9733e;
     this._ra519591ac9733e = false;
-    return e;
+    return ra519591ac9733e;
   }
   get focus() {
     return this._focus;
   }
-  set focus(e) {
-    if (this._focus === e) return;
-    let t = this._focus;
-    this._focus = e;
-    t?.dispatchEvent(new FlashFocusEvent(FlashFocusEvent.FOCUS_OUT, true));
-    if (e != null && this._focus === e) {
-      e.dispatchEvent(new FlashFocusEvent(FlashFocusEvent.FOCUS_IN, true));
+  set focus(focus) {
+    if (this._focus === focus) return;
+    let focus2 = this._focus;
+    this._focus = focus;
+    focus2?.dispatchEvent(new FlashFocusEvent(FlashFocusEvent.FOCUS_OUT, true));
+    if (focus != null && this._focus === focus) {
+      focus.dispatchEvent(new FlashFocusEvent(FlashFocusEvent.FOCUS_IN, true));
     }
   }
   _r3197faf107a697(e, t = this.focus ?? this) {
@@ -89,19 +89,23 @@ var Stage = class extends DisplayObjectContainer {
           this._nativeHitTargetCache.set(e, this._eventBoundary.hitTest(e.stageX, e.stageY) ?? null),
         this._nativeHitTargetCache.get(e) ?? null);
   }
-  setFrameRate(e) {
-    if (this.frameRate !== e) {
-      this.frameRate = e;
+  setFrameRate(frameRate) {
+    if (this.frameRate !== frameRate) {
+      this.frameRate = frameRate;
       this.dispatchEvent(new FlashEvent(FlashEvent.FRAME_RATE_CHANGE));
     }
   }
   moveFocusToNextTextField(e = null, t = false) {
-    let r = this.findNextFocusableTextField(e ?? this.focus, t);
-    if (r == null) return false;
+    let nextFocusableTextField = this.findNextFocusableTextField(e ?? this.focus, t);
+    if (nextFocusableTextField == null) return false;
     let a = e ?? this.focus ?? this;
-    let s = new FlashFocusEvent(FlashFocusEvent.KEY_FOCUS_CHANGE, true, true);
-    this._r3197faf107a697(s, a);
-    return s.isDefaultPrevented() ? false : ((this.focus = r), r.setSelection(0, r.length), true);
+    let flashFocusEvent = new FlashFocusEvent(FlashFocusEvent.KEY_FOCUS_CHANGE, true, true);
+    this._r3197faf107a697(flashFocusEvent, a);
+    return flashFocusEvent.isDefaultPrevented()
+      ? false
+      : ((this.focus = nextFocusableTextField),
+        nextFocusableTextField.setSelection(0, nextFocusableTextField.length),
+        true);
   }
   findNextFocusableTextField(e, t) {
     let r = [];

@@ -18,8 +18,8 @@ var UseProductView = class UseProductView extends AvatarContextInfoButtonView {
   get requestRoomObjectId() {
     return this._useProductItem?.requestRoomObjectId ?? 0;
   }
-  constructor(e) {
-    super(e);
+  constructor(avatarInfoWidget) {
+    super(avatarInfoWidget);
     this._fadeAfterDelay = false;
   }
   dispose() {
@@ -31,19 +31,23 @@ var UseProductView = class UseProductView extends AvatarContextInfoButtonView {
     this._useProductItem = null;
     super.dispose();
   }
-  static setup(e, t, r, a, s, o = false) {
-    e._useProductItem = o instanceof UseProductItem ? o : null;
-    AvatarContextInfoButtonView.setup(e, t, r, a, s, false);
+  static setup(useProductView, t, r, a, s, useProductItem = false) {
+    useProductView._useProductItem = useProductItem instanceof UseProductItem ? useProductItem : null;
+    AvatarContextInfoButtonView.setup(useProductView, t, r, a, s, false);
   }
   resolveMode() {
-    let e = this.widget;
-    let t = e?.handler?.roomSession?.roomId ?? 0;
-    let r = this._useProductItem?.requestRoomObjectId ?? 0;
-    let a = e?.handler?.roomEngine?.getRoomObject(t, r, RoomObjectCategoryEnum.OBJECT_CATEGORY_FURNITURE);
+    let widget = this.widget;
+    let roomId = widget?.handler?.roomSession?.roomId ?? 0;
+    let requestRoomObjectId = this._useProductItem?.requestRoomObjectId ?? 0;
+    let roomObject = widget?.handler?.roomEngine?.getRoomObject(
+      roomId,
+      requestRoomObjectId,
+      RoomObjectCategoryEnum.OBJECT_CATEGORY_FURNITURE,
+    );
     let s =
-      a != null
-        ? (e?.handler?.getFurniData(a) ?? null)
-        : (e?.handler?.container?.sessionDataManager?.getFloorItemData(r) ?? null);
+      roomObject != null
+        ? (widget?.handler?.getFurniData(roomObject) ?? null)
+        : (widget?.handler?.container?.sessionDataManager?.getFloorItemData(requestRoomObjectId) ?? null);
     if (s != null)
       switch (((this._mode = UseProductView.MODE_NORMAL), s.category)) {
         case FurniCategory.PET_SHAMPOO:
@@ -70,16 +74,16 @@ var UseProductView = class UseProductView extends AvatarContextInfoButtonView {
       }
   }
   updateWindow() {
-    let e = this.widget;
-    if (e?.assets == null || e.windowManager == null) return;
+    let widget = this.widget;
+    if (widget?.assets == null || widget.windowManager == null) return;
     this.resolveMode();
     if (this.isMinimized) {
       this.activeView = this.getMinimizedView();
       return;
     }
     if (this._window == null) {
-      let r = e.assets.getAssetByName("use_product_menu")?.content ?? null;
-      this._window = r != null ? e.windowManager.buildFromXML(r, 0) : null;
+      let content = widget.assets.getAssetByName("use_product_menu")?.content ?? null;
+      this._window = content != null ? widget.windowManager.buildFromXML(content, 0) : null;
       if (this._window == null) return;
       this._window.addEventListener(WindowMouseEvent.OVER, this.onMouseHoverEvent);
       this._window.addEventListener(WindowMouseEvent.OUT, this.onMouseHoverEvent);
@@ -91,17 +95,17 @@ var UseProductView = class UseProductView extends AvatarContextInfoButtonView {
     if (this._buttons != null) {
       this._buttons.procedure = this.buttonEventProcBound;
     }
-    let t = this._window;
-    t.findChildByName("name").caption = this._userName;
-    t.visible = false;
-    this.activeView = t;
+    let window = this._window;
+    window.findChildByName("name").caption = this._userName;
+    window.visible = false;
+    this.activeView = window;
     this.updateButtons();
   }
   updateButtons() {
     if (!(this._window == null || this._buttons == null)) {
       this._buttons.autoArrangeItems = false;
-      for (let e = 0; e < this._buttons.numListItems; e++) {
-        let t = this._buttons.getListItemAt(e);
+      for (let i = 0; i < this._buttons.numListItems; i++) {
+        let t = this._buttons.getListItemAt(i);
         if (t != null) {
           t.visible = false;
         }
@@ -140,12 +144,12 @@ var UseProductView = class UseProductView extends AvatarContextInfoButtonView {
       this._buttons.visible = true;
     }
   }
-  buttonEventProc(e, t) {
+  buttonEventProc(windowEvent, windowModel) {
     if (this.disposed || this._window?.disposed !== false) return;
     let r = false;
-    if (e.type === WindowMouseEvent.CLICK) {
-      if (t.name === "button")
-        switch (((r = true), t.parent?.name)) {
+    if (windowEvent.type === WindowMouseEvent.CLICK) {
+      if (windowModel.name === "button")
+        switch (((r = true), windowModel.parent?.name)) {
           case "use_product":
           case "use_product_shampoo":
           case "use_product_custom_part":
@@ -162,7 +166,7 @@ var UseProductView = class UseProductView extends AvatarContextInfoButtonView {
             );
             break;
         }
-    } else super.buttonEventProc(e, t);
+    } else super.buttonEventProc(windowEvent, windowModel);
     if (r) {
       this.widget?.removeUseProductViews();
     }

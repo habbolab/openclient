@@ -7,8 +7,8 @@ var WiredFurniTriggerMessageParser = class {
     this._def = null;
     return true;
   }
-  parse(e) {
-    this._def = new TriggerDefinition(e);
+  parse(wrapper) {
+    this._def = new TriggerDefinition(wrapper);
     return true;
   }
   get def() {

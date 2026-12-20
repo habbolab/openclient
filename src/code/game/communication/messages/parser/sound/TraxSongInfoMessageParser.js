@@ -10,15 +10,15 @@ var TraxSongInfoMessageParser = class {
     this._songs = [];
     return true;
   }
-  parse(e) {
-    let t = e.readInteger();
-    for (let r = 0; r < t; r++) {
-      let a = e.readInteger();
-      e.readString();
-      let s = e.readString();
-      let o = e.readString();
-      let d = e.readInteger();
-      let c = e.readString();
+  parse(wrapper) {
+    let count = wrapper.readInteger();
+    for (let i = 0; i < count; i++) {
+      let a = wrapper.readInteger();
+      wrapper.readString();
+      let s = wrapper.readString();
+      let o = wrapper.readString();
+      let d = wrapper.readInteger();
+      let c = wrapper.readString();
       this._songs.push(new SongInfoEntry(a, d, s, c, o));
     }
     return true;

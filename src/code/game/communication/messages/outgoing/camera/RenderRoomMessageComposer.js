@@ -11,16 +11,16 @@ var RenderRoomMessageComposer = class RenderRoomMessageComposer {
   _topSecurityLevel;
   _renderTimestamp;
   _data = [];
-  constructor(e, t, r, a, s) {
+  constructor(e, spritesData, modifiersData, a, s) {
     this._planesData = this.getRoomPlanesDataArray(e);
-    this._spritesData = t;
-    this._modifiersData = r;
+    this._spritesData = spritesData;
+    this._modifiersData = modifiersData;
     this._roomId = a | 0;
     this._topSecurityLevel = s | 0;
     this._renderTimestamp = Date.now();
   }
-  addEffectData(e) {
-    this._filtersData = e;
+  addEffectData(filtersData) {
+    this._filtersData = filtersData;
   }
   setZoom(e) {
     this._zoomLevel = e | 0;
@@ -260,36 +260,43 @@ var RenderRoomMessageComposer = class RenderRoomMessageComposer {
   getRoomPlanesDataArray(e) {
     let t = [];
     for (let r of e) {
-      let a = new JsonPlaneDrawingData();
-      a.z = r.z;
-      let s = r.cornerPoints;
-      a.addCornerPoint(s[0].x, s[0].y);
-      a.addCornerPoint(s[1].x, s[1].y);
-      a.addCornerPoint(s[2].x, s[2].y);
-      a.addCornerPoint(s[3].x, s[3].y);
-      a.color = r.color;
-      let o = r.maskAssetNames;
-      let d = r.maskAssetLocations;
-      let c = r.maskAssetFlipHs;
-      let f = r.maskAssetFlipVs;
-      for (let b = 0; b < o.length; b++)
-        a.addMask(new JsonMaskDrawingData(o[b], new JsonPoint(d[b].x, d[b].y), c[b], f[b]));
-      a.setBottomAligned(r.isBottomAligned());
-      let l = r.assetNameColumns;
-      if (l.length !== 0)
-        for (let b of l) {
-          let _ = new JsonTextureColumnData();
-          for (let u of b) _.addAssetName(u);
-          a.addTexCol(_);
+      let jsonPlaneDrawingData = new JsonPlaneDrawingData();
+      jsonPlaneDrawingData.z = r.z;
+      let cornerPoints = r.cornerPoints;
+      jsonPlaneDrawingData.addCornerPoint(cornerPoints[0].x, cornerPoints[0].y);
+      jsonPlaneDrawingData.addCornerPoint(cornerPoints[1].x, cornerPoints[1].y);
+      jsonPlaneDrawingData.addCornerPoint(cornerPoints[2].x, cornerPoints[2].y);
+      jsonPlaneDrawingData.addCornerPoint(cornerPoints[3].x, cornerPoints[3].y);
+      jsonPlaneDrawingData.color = r.color;
+      let maskAssetNames = r.maskAssetNames;
+      let maskAssetLocations = r.maskAssetLocations;
+      let maskAssetFlipHs = r.maskAssetFlipHs;
+      let maskAssetFlipVs = r.maskAssetFlipVs;
+      for (let i = 0; i < maskAssetNames.length; i++)
+        jsonPlaneDrawingData.addMask(
+          new JsonMaskDrawingData(
+            maskAssetNames[i],
+            new JsonPoint(maskAssetLocations[i].x, maskAssetLocations[i].y),
+            maskAssetFlipHs[i],
+            maskAssetFlipVs[i],
+          ),
+        );
+      jsonPlaneDrawingData.setBottomAligned(r.isBottomAligned());
+      let assetNameColumns = r.assetNameColumns;
+      if (assetNameColumns.length !== 0)
+        for (let b of assetNameColumns) {
+          let jsonTextureColumnData = new JsonTextureColumnData();
+          for (let u of b) jsonTextureColumnData.addAssetName(u);
+          jsonPlaneDrawingData.addTexCol(jsonTextureColumnData);
         }
-      t.push(a);
+      t.push(jsonPlaneDrawingData);
     }
     return t;
   }
   static deflate(e) {
-    let t = new ByteArray();
-    t.writeUTFBytes(e);
-    let r = pngPakoDeflate(t.toUint8Array());
+    let byteArray = new ByteArray();
+    byteArray.writeUTFBytes(e);
+    let r = pngPakoDeflate(byteArray.toUint8Array());
     return ByteArray.fromBytesCopy(r);
   }
 };

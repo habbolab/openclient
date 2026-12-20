@@ -11,8 +11,8 @@ var UnlinkAccountMessageComposer = class {
   static {
     __name(this, "UnlinkAccountMessageComposer");
   }
-  constructor(e) {
-    this._identity = e;
+  constructor(identity) {
+    this._identity = identity;
   }
   getMessageArray() {
     return [new Byte(this._identity.provider), this._identity.identifier];

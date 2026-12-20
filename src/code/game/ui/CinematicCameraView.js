@@ -44,12 +44,12 @@ var CinematicCameraView = class CinematicCameraView {
   _rddeb83cc5dc26a;
   _rf739639e0e28af = 0;
   _r62f9179c3f4de7 = -1;
-  constructor(e, t, r, a, s, o) {
-    this._controller = e;
-    this._parent = t;
-    this._raebe424b253804 = r;
-    let d = s.getAssetByName("cinematic_camera_xml");
-    this._window = o.buildFromXML(d.content);
+  constructor(controller, parent, raebe424b253804, a, s, o) {
+    this._controller = controller;
+    this._parent = parent;
+    this._raebe424b253804 = raebe424b253804;
+    let assetByName = s.getAssetByName("cinematic_camera_xml");
+    this._window = o.buildFromXML(assetByName.content);
     this._effects = new FlashSprite();
     this._effects.mouseEnabled = false;
     this._effects.mouseChildren = false;
@@ -65,8 +65,8 @@ var CinematicCameraView = class CinematicCameraView {
     this._r45f59f610de327.disposesBitmap = true;
     this._r45f59f610de327.bitmap = new BitmapData(this._r45f59f610de327.width, this._r45f59f610de327.height, true, 0);
     this._rbec09ab2e7d418 = this._window.getChildByName("cinematic_skip");
-    let c = a.parent;
-    c.addChildAt(this._rbec09ab2e7d418, c.getChildIndex(a) + 1);
+    let parent2 = a.parent;
+    parent2.addChildAt(this._rbec09ab2e7d418, parent2.getChildIndex(a) + 1);
     this._r5aab24f26f1b48.caption = "${wired.cinematic.skip}";
     this._rfc9cf1ae2fb9b6.disposesBitmap = false;
     this._rfc9cf1ae2fb9b6.bitmap = s.getAssetByName("cinematic_camera_skip").content;
@@ -133,8 +133,8 @@ var CinematicCameraView = class CinematicCameraView {
     this._rb641f2f34f4063(e, r);
     this._window.visible = e > 0 || t.length > 0;
   }
-  _r6640583633e77d(e) {
-    if (e == null || e.opacity === 0) {
+  _r6640583633e77d(re59073ce91bb5b) {
+    if (re59073ce91bb5b == null || re59073ce91bb5b.opacity === 0) {
       if (this._re59073ce91bb5b != null) {
         this._raebe424b253804.removeEventListener(FlashEvent._r33e248aabec696, this._r2e3d96dd857235);
         this._rc88f7e6c3e2ffb.visible = false;
@@ -160,7 +160,7 @@ var CinematicCameraView = class CinematicCameraView {
       }
       this._raebe424b253804.addEventListener(FlashEvent._r33e248aabec696, this._r2e3d96dd857235);
     }
-    this._re59073ce91bb5b = e;
+    this._re59073ce91bb5b = re59073ce91bb5b;
     if (this._raebe424b253804.stage != null) {
       this._raebe424b253804.stage.invalidate();
     }
@@ -171,10 +171,10 @@ var CinematicCameraView = class CinematicCameraView {
       this._r05bf54008c2673.height = this.height;
       this._rc88f7e6c3e2ffb.scrollRect = this._r05bf54008c2673;
     }
-    let e = this._r823ef028351614.graphics;
-    e.clear();
-    let t = this._controller._r006c886d4a2903;
-    if (t == null) e.beginFill(0);
+    let graphics = this._r823ef028351614.graphics;
+    graphics.clear();
+    let r006c886d4a2903 = this._controller._r006c886d4a2903;
+    if (r006c886d4a2903 == null) graphics.beginFill(0);
     else {
       let r = this._re59073ce91bb5b.radius * this._controller._r34acfea44ef7c5;
       let a = r * this._re59073ce91bb5b.verticalScale;
@@ -188,22 +188,22 @@ var CinematicCameraView = class CinematicCameraView {
         c.push(0);
       }
       let f = Math.min(13, 255 - s);
-      for (let b = 0; b <= f; b++) {
-        let _ = b / f;
+      for (let i = 0; i <= f; i++) {
+        let _ = i / f;
         o.push(0);
         d.push(CinematicDarknessState._r3f6c8725fff95f(_));
         c.push(Math.round(s + (255 - s) * _));
       }
-      let l = new FlashMatrix();
-      l.createGradientBox(r * 2, a * 2, 0, t.x - r, t.y - a);
-      e.beginGradientFill_("radial", o, d, c, l);
+      let flashMatrix = new FlashMatrix();
+      flashMatrix.createGradientBox(r * 2, a * 2, 0, r006c886d4a2903.x - r, r006c886d4a2903.y - a);
+      graphics.beginGradientFill_("radial", o, d, c, flashMatrix);
     }
-    e.drawRect(0, 0, this.width, this.height);
-    e.endFill();
+    graphics.drawRect(0, 0, this.width, this.height);
+    graphics.endFill();
     this._r823ef028351614.visible = true;
     this._rf51c7d869edd3f.visible = false;
-    if (this._re59073ce91bb5b._r6f5e4627092fc3 && t != null) {
-      this._r5ac2e2b8f85cc3(t);
+    if (this._re59073ce91bb5b._r6f5e4627092fc3 && r006c886d4a2903 != null) {
+      this._r5ac2e2b8f85cc3(r006c886d4a2903);
     } else {
       this._rf2daf8279afd48();
     }
@@ -213,11 +213,11 @@ var CinematicCameraView = class CinematicCameraView {
   _r5ac2e2b8f85cc3(e) {
     let t = Math.max(1, Math.ceil(this.width));
     let r = Math.max(1, Math.ceil(this.height));
-    let a = getApplicationRenderer();
+    let applicationRenderer = getApplicationRenderer();
     if (this._rf25a2cb0ec4890 != null && this._rf25a2cb0ec4890.generation !== getRendererContextRestoreCount()) {
       this._rf2daf8279afd48();
     }
-    if (a != null && a.name !== "canvas") {
+    if (applicationRenderer != null && applicationRenderer.name !== "canvas") {
       if (this._rf25a2cb0ec4890?.width !== t || this._rf25a2cb0ec4890.height !== r) {
         this._rf2daf8279afd48();
         this._rf25a2cb0ec4890 = new LightMaskRenderer(t, r);
@@ -266,9 +266,9 @@ var CinematicCameraView = class CinematicCameraView {
       this._ra4728e2aa4b9c5 = null;
     }
   }
-  _r150398db4d68b6(e) {
-    if (!(this._blur === 0 && e === 0)) {
-      if (e === 0) {
+  _r150398db4d68b6(blur) {
+    if (!(this._blur === 0 && blur === 0)) {
+      if (blur === 0) {
         this._raebe424b253804.removeEventListener(FlashEvent._r33e248aabec696, this._rb9bce5f904916f);
         this._raebe424b253804.alpha = this._r09882bb77d391e;
         this._rdcb2fa343aceeb.visible = false;
@@ -295,12 +295,12 @@ var CinematicCameraView = class CinematicCameraView {
           }
           this._raebe424b253804.addEventListener(FlashEvent._r33e248aabec696, this._rb9bce5f904916f);
         }
-        this._blurFilter.blurX = this._blurFilter.blurY = e * CinematicCameraView._r2bd6dcd894d112;
+        this._blurFilter.blurX = this._blurFilter.blurY = blur * CinematicCameraView._r2bd6dcd894d112;
         if (this._raebe424b253804.stage != null) {
           this._raebe424b253804.stage.invalidate();
         }
       }
-      this._blur = e;
+      this._blur = blur;
     }
   }
   _rb9bce5f904916f = __name(() => {
@@ -362,12 +362,12 @@ var CinematicCameraView = class CinematicCameraView {
     this._r63c875ad1fa600 = null;
   }
   _rb641f2f34f4063(e, t) {
-    let r = this._r45f59f610de327;
+    let r45f59f610de327 = this._r45f59f610de327;
     this.indicator.visible = e > 0;
     this.indicator.blend = e;
-    r.visible = e > 0;
-    r.blend = e;
-    r.y = Math.max(1, Math.round((this.height * 0.12 * e) / 2 - r.height / 2));
+    r45f59f610de327.visible = e > 0;
+    r45f59f610de327.blend = e;
+    r45f59f610de327.y = Math.max(1, Math.round((this.height * 0.12 * e) / 2 - r45f59f610de327.height / 2));
     this.indicator.y = Math.max(1, Math.round((this.height * 0.12 * e) / 2 - this.indicator.height / 2));
     this._rbec09ab2e7d418.visible = e > 0 && this._controller._reca338e55535df;
     this._rbec09ab2e7d418.blend = e;
@@ -378,17 +378,17 @@ var CinematicCameraView = class CinematicCameraView {
       this._rf739639e0e28af = 0;
       return;
     }
-    let a = Math.trunc(this._rddeb83cc5dc26a.width / r.width);
+    let a = Math.trunc(this._rddeb83cc5dc26a.width / r45f59f610de327.width);
     this._rf739639e0e28af = (this._rf739639e0e28af + t) % (a * CinematicCameraView._rc688b79d3d0b27);
     let s = Math.trunc(this._rf739639e0e28af / CinematicCameraView._rc688b79d3d0b27);
     if (s !== this._r62f9179c3f4de7) {
       this._r62f9179c3f4de7 = s;
-      r.bitmap.copyPixels(
+      r45f59f610de327.bitmap.copyPixels(
         this._rddeb83cc5dc26a,
-        new FlashRectangle(s * r.width, 0, r.width, r.height),
+        new FlashRectangle(s * r45f59f610de327.width, 0, r45f59f610de327.width, r45f59f610de327.height),
         new FlashPoint(),
       );
-      r.invalidate();
+      r45f59f610de327.invalidate();
     }
   }
   fill(e, t) {
@@ -407,21 +407,27 @@ var CinematicCameraView = class CinematicCameraView {
     this.gradient(e, t, this.width - r, 0, r, this.height, Math.PI);
   }
   gradient(e, t, r, a, s, o, d) {
-    let c = new FlashMatrix();
-    c.createGradientBox(s, o, d, r, a);
-    this._effects.graphics.beginGradientFill_("linear", [e, e], [Math.max(0, Math.min(1, t)), 0], [0, 255], c);
+    let flashMatrix = new FlashMatrix();
+    flashMatrix.createGradientBox(s, o, d, r, a);
+    this._effects.graphics.beginGradientFill_(
+      "linear",
+      [e, e],
+      [Math.max(0, Math.min(1, t)), 0],
+      [0, 255],
+      flashMatrix,
+    );
     this._effects.graphics.drawRect(r, a, s, o);
     this._effects.graphics.endFill();
   }
   _r48d0704030d081(e, t) {
-    let r = this._effects.graphics;
-    r.lineStyle(2, 12975103, t * 0.8);
-    for (let a = 0; a < 2; a++) {
-      let s = a === 0 ? 12 : this.width - 12;
-      r.moveTo(s, 0);
-      for (let o = 24; o < this.height; o += 24) r.lineTo(s + Math.sin(o * 2.13 + e * 0.04) * 10, o);
+    let graphics = this._effects.graphics;
+    graphics.lineStyle(2, 12975103, t * 0.8);
+    for (let i = 0; i < 2; i++) {
+      let s = i === 0 ? 12 : this.width - 12;
+      graphics.moveTo(s, 0);
+      for (let j = 24; j < this.height; j += 24) graphics.lineTo(s + Math.sin(j * 2.13 + e * 0.04) * 10, j);
     }
-    r.lineStyle();
+    graphics.lineStyle();
   }
   dispose() {
     if (!this._disposed) {

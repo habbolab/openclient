@@ -1,13 +1,13 @@
 function generateTextureMatrix(i, e, t, r) {
   let a = e.matrix ? i.copyFrom(e.matrix).invert() : i.identity();
   if (e.textureSpace === "local") {
-    let o = t.getBounds(__p_r);
+    let bounds = t.getBounds(__p_r);
     if (e.width) {
-      o.pad(e.width);
+      bounds.pad(e.width);
     }
-    let { x: d, y: c } = o;
-    let f = 1 / o.width;
-    let l = 1 / o.height;
+    let { x: d, y: c } = bounds;
+    let f = 1 / bounds.width;
+    let l = 1 / bounds.height;
     let b = -d * f;
     let _ = -c * l;
     let u = a.a;
@@ -21,17 +21,26 @@ function generateTextureMatrix(i, e, t, r) {
     a.tx = b * u + _ * m + a.tx;
     a.ty = b * p + _ * v + a.ty;
   } else if (e.texture.rotate) {
-    let { uvs: o, orig: d } = e.texture;
-    a.scale(1 / d.width, 1 / d.height);
-    a.prepend(__m_r.set(o.x1 - o.x0, o.y1 - o.y0, o.x3 - o.x0, o.y3 - o.y0, o.x0, o.y0));
+    let { uvs: texture, orig: texture2 } = e.texture;
+    a.scale(1 / texture2.width, 1 / texture2.height);
+    a.prepend(
+      __m_r.set(
+        texture.x1 - texture.x0,
+        texture.y1 - texture.y0,
+        texture.x3 - texture.x0,
+        texture.y3 - texture.y0,
+        texture.x0,
+        texture.y0,
+      ),
+    );
   } else {
     a.translate(e.texture.frame.x, e.texture.frame.y);
     a.scale(1 / e.texture.source.width, 1 / e.texture.source.height);
   }
-  let s = e.texture.source.style;
-  if (!(e.fill instanceof PixiFillGradient) && s.addressMode === "clamp-to-edge") {
-    s.addressMode = "repeat";
-    s.update();
+  let style = e.texture.source.style;
+  if (!(e.fill instanceof PixiFillGradient) && style.addressMode === "clamp-to-edge") {
+    style.addressMode = "repeat";
+    style.update();
   }
   if (r) {
     a.append(__h_r.copyFrom(r).invert());

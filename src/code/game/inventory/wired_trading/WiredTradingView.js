@@ -1,17 +1,22 @@
 var WiredTradingView = class {
-  constructor(e, t, r, a, s, o) {
-    this._model = e;
-    this._windowManager = t;
-    this._roomEngine = a;
-    this._localization = s;
-    this._soundManager = o;
-    let d = r?.getAssetByName("item_popup_xml");
-    let c = d?.content != null ? this._windowManager?.buildFromXML(d.content) : null;
+  constructor(model, windowManager, assetLibraryCollection, roomEngine, localization, soundManager) {
+    this._model = model;
+    this._windowManager = windowManager;
+    this._roomEngine = roomEngine;
+    this._localization = localization;
+    this._soundManager = soundManager;
+    let assetByName = assetLibraryCollection?.getAssetByName("item_popup_xml");
+    let c = assetByName?.content != null ? this._windowManager?.buildFromXML(assetByName.content) : null;
     if (c != null) {
       c.visible = false;
-      this._itemPopupCtrl = new ItemPopupCtrl(c, r, this._windowManager, this._model?.inventory ?? null);
+      this._itemPopupCtrl = new ItemPopupCtrl(
+        c,
+        assetLibraryCollection,
+        this._windowManager,
+        this._model?.inventory ?? null,
+      );
     }
-    this.createWindow(r);
+    this.createWindow(assetLibraryCollection);
   }
   static {
     __name(this, "WiredTradingView");
@@ -89,17 +94,17 @@ var WiredTradingView = class {
   }
   alertTradeCancelled(e) {
     if (e === WiredTradingModel.CANCEL_REASON_NONE) return;
-    let t =
+    let localization =
       this._localization?.getLocalization("wired_transactions.notification.fail.popup.title") ??
       "wired_transactions.notification.fail.popup.title";
-    let r =
+    let localizationWithParams =
       this._localization?.getLocalizationWithParams(
         "wired_transactions.notification.fail",
         "",
         "reason",
         this._localization?.getLocalization(`wired_transactions.notification.fail.${e}`) ?? "",
       ) ?? "wired_transactions.notification.fail";
-    this._windowManager?.alert(t, r, 0, null);
+    this._windowManager?.alert(localization, localizationWithParams, 0, null);
   }
   dispose() {
     if (!this._disposed) {
@@ -126,8 +131,8 @@ var WiredTradingView = class {
     }
   }
   createWindow(e) {
-    let t = e?.getAssetByName("inventory_trading_wired_xml")?.content;
-    let r = t != null ? this._windowManager?.buildFromXML(t) : null;
+    let content = e?.getAssetByName("inventory_trading_wired_xml")?.content;
+    let r = content != null ? this._windowManager?.buildFromXML(content) : null;
     if (r != null) {
       this.setGridThumbProcedure(r.findChildByTag("OWN_USER_GRID"), this.ownThumbEventProc);
       this.setGridThumbProcedure(r.findChildByTag("OTHER_USER_GRID"), this.othersThumbEventProc);
@@ -141,10 +146,10 @@ var WiredTradingView = class {
   }
   setGridThumbProcedure(e, t) {
     if (e != null)
-      for (let r = 0; r < e.numGridItems; r++) {
-        let a = e.getGridItemAt(r);
+      for (let i = 0; i < e.numGridItems; i++) {
+        let a = e.getGridItemAt(i);
         if (a != null) {
-          a.id = r;
+          a.id = i;
           a.procedure = t;
           a.addEventListener(WindowMouseEvent.OVER, t);
           a.addEventListener(WindowMouseEvent.OUT, t);
@@ -217,11 +222,11 @@ var WiredTradingView = class {
     }
   }
   updateSecondsLeftUI() {
-    let e = this._model?.secondsLeft ?? -1;
+    let secondsLeft = this._model?.secondsLeft ?? -1;
     if (this.secondsLeftText != null)
-      if (e >= 0 && e < 120) {
-        let t = Math.trunc(e / 60);
-        let r = e - t * 60;
+      if (secondsLeft >= 0 && secondsLeft < 120) {
+        let t = Math.trunc(secondsLeft / 60);
+        let r = secondsLeft - t * 60;
         this.secondsLeftText.visible = true;
         this.secondsLeftText.text =
           this._localization?.getLocalizationWithParams(

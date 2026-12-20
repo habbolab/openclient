@@ -1,10 +1,10 @@
 var HabbiconSelectorEntry = class {
-  constructor(e, t, r, a) {
-    this.habbiconId = e;
-    this.name = t;
-    this.color = r;
-    this.favorite = a;
-    this.searchName = t != null ? t.toLowerCase() : "";
+  constructor(habbiconId, name, color, favorite) {
+    this.habbiconId = habbiconId;
+    this.name = name;
+    this.color = color;
+    this.favorite = favorite;
+    this.searchName = name != null ? name.toLowerCase() : "";
   }
   static {
     __name(this, "HabbiconSelectorEntry");

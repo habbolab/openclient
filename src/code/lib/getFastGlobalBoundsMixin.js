@@ -17,8 +17,8 @@ var initGetFastGlobalBoundsMixin = __esm(() => {
       if (!e.isValid) {
         e.set(0, 0, 0, 0);
       }
-      let t = this.renderGroup || this.parentRenderGroup;
-      e.applyMatrix(t.worldTransform);
+      let renderGroup = this.renderGroup || this.parentRenderGroup;
+      e.applyMatrix(renderGroup.worldTransform);
       return e;
     },
     _getGlobalBoundsRecursive(i, e, t) {
@@ -36,25 +36,25 @@ var initGetFastGlobalBoundsMixin = __esm(() => {
       if (this.boundsArea) e.addRect(this.boundsArea, this.worldTransform);
       else {
         if (this.renderPipeId) {
-          let o = this.bounds;
-          r.addFrame(o.minX, o.minY, o.maxX, o.maxY, this.groupTransform);
+          let bounds = this.bounds;
+          r.addFrame(bounds.minX, bounds.minY, bounds.maxX, bounds.maxY, this.groupTransform);
         }
-        let s = this.children;
-        for (let o = 0; o < s.length; o++) s[o]._getGlobalBoundsRecursive(i, r, t);
+        let children = this.children;
+        for (let o = 0; o < children.length; o++) children[o]._getGlobalBoundsRecursive(i, r, t);
       }
       if (a) {
         let s = false;
-        let o = this.renderGroup || this.parentRenderGroup;
-        for (let d = 0; d < this.effects.length; d++)
-          if (this.effects[d].addBounds) {
+        let renderGroup = this.renderGroup || this.parentRenderGroup;
+        for (let i = 0; i < this.effects.length; i++)
+          if (this.effects[i].addBounds) {
             if (!s) {
               s = true;
-              r.applyMatrix(o.worldTransform);
+              r.applyMatrix(renderGroup.worldTransform);
             }
-            this.effects[d].addBounds(r, true);
+            this.effects[i].addBounds(r, true);
           }
         if (s) {
-          r.applyMatrix(o.worldTransform.copyTo(tempMatrix).invert());
+          r.applyMatrix(renderGroup.worldTransform.copyTo(tempMatrix).invert());
         }
         e.addBounds(r);
         boundsPool.return(r);

@@ -1,7 +1,7 @@
 var VariableHolderPreviewer = class VariableHolderPreviewer {
-  constructor(e, t) {
-    this._container = e;
-    this._controller = t;
+  constructor(container, controller) {
+    this._container = container;
+    this._controller = controller;
     this.clearPreviewer();
   }
   static {
@@ -32,16 +32,17 @@ var VariableHolderPreviewer = class VariableHolderPreviewer {
     this.clearPreviewer();
     this.previewUserInstructionText.visible = true;
   }
-  setPreviewByUserIndex(e) {
-    if (e === this._previewedUserIndex) return;
+  setPreviewByUserIndex(previewedUserIndex) {
+    if (previewedUserIndex === this._previewedUserIndex) return;
     this.clearPreviewer();
-    let t = this._controller.roomEvents.roomSession.userDataManager.getUserDataByIndex(e);
-    if (t != null) {
-      switch (t.type) {
+    let userDataByIndex =
+      this._controller.roomEvents.roomSession.userDataManager.getUserDataByIndex(previewedUserIndex);
+    if (userDataByIndex != null) {
+      switch (userDataByIndex.type) {
         case RoomObjectTypeEnum.OBJECT_TYPE_PET: {
           this.previewPetWidget.visible = true;
-          let r = this.previewPetWidget.widget;
-          r.figure = t.figure;
+          let widget = this.previewPetWidget.widget;
+          widget.figure = userDataByIndex.figure;
           VariableHolderPreviewer.centerContainer(this.previewPetWidget);
           break;
         }
@@ -49,28 +50,38 @@ var VariableHolderPreviewer = class VariableHolderPreviewer {
         case RoomObjectTypeEnum.OBJECT_TYPE_BOT:
         case RoomObjectTypeEnum.OBJECT_TYPE_RENTABLE_BOT: {
           this.previewAvatarWidget.visible = true;
-          let r = this.previewAvatarWidget.widget;
-          r.figure = t.figure;
+          let widget = this.previewAvatarWidget.widget;
+          widget.figure = userDataByIndex.figure;
           VariableHolderPreviewer.centerContainer(this.previewAvatarWidget);
           break;
         }
       }
-      this._previewedUserIndex = e;
+      this._previewedUserIndex = previewedUserIndex;
     }
   }
-  setFurniByObjectId(e) {
-    if (e === this._shownObjectId || -e === this._shownObjectId) return;
+  setFurniByObjectId(shownObjectId) {
+    if (shownObjectId === this._shownObjectId || -shownObjectId === this._shownObjectId) return;
     this.clearPreviewer();
     let t = RoomObjectCategoryEnum.OBJECT_CATEGORY_FURNITURE;
-    if (e < 0) {
-      e = -e;
+    if (shownObjectId < 0) {
+      shownObjectId = -shownObjectId;
       t = RoomObjectCategoryEnum.OBJECT_CATEGORY_WALLITEM;
     }
-    let r = this._controller.roomEvents.roomEngine;
-    let a = r.getRoomObjectImage(r.activeRoomId, e, t, new Vector3d(180), 64, null);
-    if (a?.data != null) {
-      this.previewImageBitmap.bitmap = a.data.clone();
-      if (a.data.width >= this._container.width - 6 || a.data.height > this._container.height - 6) {
+    let roomEngine = this._controller.roomEvents.roomEngine;
+    let roomObjectImage = roomEngine.getRoomObjectImage(
+      roomEngine.activeRoomId,
+      shownObjectId,
+      t,
+      new Vector3d(180),
+      64,
+      null,
+    );
+    if (roomObjectImage?.data != null) {
+      this.previewImageBitmap.bitmap = roomObjectImage.data.clone();
+      if (
+        roomObjectImage.data.width >= this._container.width - 6 ||
+        roomObjectImage.data.height > this._container.height - 6
+      ) {
         this.previewImageBitmap.zoomX = 0.5;
         this.previewImageBitmap.zoomY = 0.5;
       } else {
@@ -80,17 +91,17 @@ var VariableHolderPreviewer = class VariableHolderPreviewer {
       this.previewImageBitmap.visible = true;
       VariableHolderPreviewer.centerContainer(this.previewImageBitmap);
     }
-    this._shownObjectId = e;
+    this._shownObjectId = shownObjectId;
   }
-  static centerContainer(e) {
-    e.x = e.parent.width / 2 - e.width / 2;
-    e.y = e.parent.height / 2 - e.height / 2;
+  static centerContainer(windowModel) {
+    windowModel.x = windowModel.parent.width / 2 - windowModel.width / 2;
+    windowModel.y = windowModel.parent.height / 2 - windowModel.height / 2;
   }
   setGlobalPlaceholder() {
     this.clearPreviewer();
     this.previewGlobalPlaceholder.visible = true;
   }
-  imageReady(e, t) {}
+  imageReady(e, bitmapData) {}
   imageFailed(e) {}
   dispose() {
     if (!this._disposed) {

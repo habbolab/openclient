@@ -2,7 +2,7 @@ var AddonDefinition = class extends Triggerable {
   static {
     __name(this, "AddonDefinition");
   }
-  constructor(e) {
-    super(e);
+  constructor(wrapper) {
+    super(wrapper);
   }
 };

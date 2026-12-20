@@ -12,17 +12,17 @@ var initDefaultShader = __esm(() => {
     static {
       __name(this, "DefaultShader");
     }
-    constructor(e) {
+    constructor(maxTextures) {
       let t = compileHighShaderGlProgram({
         name: "batch",
-        bits: [colorBitGl, generateTextureBatchBitGl(e), roundPixelsBitGl],
+        bits: [colorBitGl, generateTextureBatchBitGl(maxTextures), roundPixelsBitGl],
       });
       let r = compileHighShaderGpuProgram({
         name: "batch",
-        bits: [colorBit, generateTextureBatchBit(e), roundPixelsBit],
+        bits: [colorBit, generateTextureBatchBit(maxTextures), roundPixelsBit],
       });
-      super({ glProgram: t, gpuProgram: r, resources: { batchSamplers: getBatchSamplersUniformGroup(e) } });
-      this.maxTextures = e;
+      super({ glProgram: t, gpuProgram: r, resources: { batchSamplers: getBatchSamplersUniformGroup(maxTextures) } });
+      this.maxTextures = maxTextures;
     }
   };
 });

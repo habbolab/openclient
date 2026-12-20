@@ -6,10 +6,10 @@ var DailyTaskReward = class {
   rewardTypeId;
   extraParams;
   amount;
-  constructor(e) {
-    this.productItemTypeId = e.readShort();
-    this.rewardTypeId = e.readString();
-    this.extraParams = e.readString();
-    this.amount = e.readInteger();
+  constructor(wrapper) {
+    this.productItemTypeId = wrapper.readShort();
+    this.rewardTypeId = wrapper.readString();
+    this.extraParams = wrapper.readString();
+    this.amount = wrapper.readInteger();
   }
 };

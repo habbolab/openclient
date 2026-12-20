@@ -4,15 +4,15 @@ var SearchContextHistoryManager = class {
   }
   _searchContextHistory = [];
   _browsingOffset = -1;
-  constructor(e) {}
-  addSearchContextAtCurrentOffset(e) {
+  constructor(newNavigator) {}
+  addSearchContextAtCurrentOffset(searchContext) {
     if (this._searchContextHistory.length > this._browsingOffset + 1) {
       this._searchContextHistory.splice(
         this._browsingOffset + 1,
         this._searchContextHistory.length - this._browsingOffset,
       );
     }
-    this._searchContextHistory.push(e);
+    this._searchContextHistory.push(searchContext);
     return ++this._browsingOffset;
   }
   getPreviousSearchContextAndGoBack() {
@@ -29,9 +29,9 @@ var SearchContextHistoryManager = class {
   }
   toString() {
     let e = "history: [";
-    for (let t = 0; t < this._searchContextHistory.length; t++) {
-      e += this._searchContextHistory[t].toString();
-      if (t < this._searchContextHistory.length - 1) {
+    for (let i = 0; i < this._searchContextHistory.length; i++) {
+      e += this._searchContextHistory[i].toString();
+      if (i < this._searchContextHistory.length - 1) {
         e += ",";
       }
     }

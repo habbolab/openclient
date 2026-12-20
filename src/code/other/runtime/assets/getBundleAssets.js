@@ -3,34 +3,44 @@ function getBundleAssets(i) {
 }
 __name(getBundleAssets, "getBundleAssets");
 function readArchiveAsLibraryBundle(i, e) {
-  let t = i.metadata;
-  let r = t.name ?? e;
+  let metadata = i.metadata;
+  let r = metadata.name ?? e;
   let a = [];
-  let s = [...(t.aliases ?? [])];
+  let s = [...(metadata.aliases ?? [])];
   for (let [o, d] of i.files.entries()) {
-    let c = i.getEntryInfo(o);
-    let f = c?.mimeType ?? inferBundleAssetMimeType(o);
-    if (f === "application/json") {
+    let entryInfo = i.getEntryInfo(o);
+    let mimeType = entryInfo?.mimeType ?? inferBundleAssetMimeType(o);
+    if (mimeType === "application/json") {
       let l = d.toString("utf8");
       let b = JSON.parse(l);
       r ??= b.documentClass ?? stripExtension(o);
       for (let [_, u] of Object.entries(b.aliases ?? {})) {
-        let p = u?.link;
-        if (!(typeof p != "string" || p === "")) {
-          s.push({ name: _, ref: p, flipH: u.flipH === true, flipV: u.flipV === true });
+        let link = u?.link;
+        if (!(typeof link != "string" || link === "")) {
+          s.push({ name: _, ref: link, flipH: u.flipH === true, flipV: u.flipV === true });
         }
       }
-      a.push({ name: o, mimeType: f, bytes: new Uint8Array(d.buffer, d.byteOffset, d.byteLength), params: c?.params });
+      a.push({
+        name: o,
+        mimeType,
+        bytes: new Uint8Array(d.buffer, d.byteOffset, d.byteLength),
+        params: entryInfo?.params,
+      });
       continue;
     }
-    a.push({ name: o, mimeType: f, bytes: new Uint8Array(d.buffer, d.byteOffset, d.byteLength), params: c?.params });
+    a.push({
+      name: o,
+      mimeType,
+      bytes: new Uint8Array(d.buffer, d.byteOffset, d.byteLength),
+      params: entryInfo?.params,
+    });
   }
   return {
     name: r ?? inferLibraryNameFromAssets(a),
-    manifest: t.manifest,
+    manifest: metadata.manifest,
     assets: a,
     aliases: s,
-    definitions: t.definitions,
+    definitions: metadata.definitions,
   };
 }
 __name(readArchiveAsLibraryBundle, "readArchiveAsLibraryBundle");

@@ -8,13 +8,13 @@ var CellTemplate = class {
   _elementInput;
   _linkContainer;
   _extraButton;
-  constructor(e) {
-    this._template = e;
-    this._highlightBorderTemplate = e.findChildByName("highlight_border");
-    this._elementText = e.findChildByName("element_text");
-    this._elementInput = e.findChildByName("element_input");
-    this._linkContainer = e.findChildByName("link_container");
-    this._extraButton = e.findChildByName("extra_button");
+  constructor(template) {
+    this._template = template;
+    this._highlightBorderTemplate = template.findChildByName("highlight_border");
+    this._elementText = template.findChildByName("element_text");
+    this._elementInput = template.findChildByName("element_input");
+    this._linkContainer = template.findChildByName("link_container");
+    this._extraButton = template.findChildByName("extra_button");
     this._template.removeChild(this._extraButton);
     this._template.removeChild(this._linkContainer);
     this._template.removeChild(this._elementInput);
@@ -39,13 +39,13 @@ var CellTemplate = class {
   createExtraButton(e) {
     return this.fixAlignmentsAndAdd(this._extraButton, e);
   }
-  fixAlignmentsAndAdd(e, t) {
+  fixAlignmentsAndAdd(windowModel, t) {
     let r = t.width - this._template.width;
-    let a = e.clone();
-    let s = e.param;
-    let o = e.x;
-    let d = e.width;
-    let c = s & WindowParam.WINDOW_PARAM_RELATIVE_HORIZONTAL_SCALE_MASK;
+    let a = windowModel.clone();
+    let param = windowModel.param;
+    let o = windowModel.x;
+    let d = windowModel.width;
+    let c = param & WindowParam.WINDOW_PARAM_RELATIVE_HORIZONTAL_SCALE_MASK;
     if (c === WindowParam.WINDOW_PARAM_RELATIVE_HORIZONTAL_SCALE_STRECH) {
       d += r;
     } else {
@@ -53,7 +53,10 @@ var CellTemplate = class {
         o += r;
       } else {
         if (c === WindowParam.WINDOW_PARAM_RELATIVE_HORIZONTAL_SCALE_CENTER) {
-          if (t.width < e.width && e.getParamFlag(WindowParam.WINDOW_PARAM_USE_PARENT_GRAPHIC_CONTEXT)) {
+          if (
+            t.width < windowModel.width &&
+            windowModel.getParamFlag(WindowParam.WINDOW_PARAM_USE_PARENT_GRAPHIC_CONTEXT)
+          ) {
             o = 0;
           } else {
             o = Math.floor(t.width / 2) - Math.floor(d / 2);

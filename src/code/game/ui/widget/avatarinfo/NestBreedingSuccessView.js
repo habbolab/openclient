@@ -1,6 +1,6 @@
 var NestBreedingSuccessView = class NestBreedingSuccessView {
-  constructor(e) {
-    this._widget = e;
+  constructor(widget) {
+    this._widget = widget;
   }
   static {
     __name(this, "NestBreedingSuccessView");
@@ -22,12 +22,12 @@ var NestBreedingSuccessView = class NestBreedingSuccessView {
       this._window = null;
     }
   }
-  open(e, t) {
-    this._petId = e;
-    this._rarityCategory = t;
-    let r = this._widget.handler?.roomSession?.userDataManager.getUserDataByIndex(e) ?? null;
-    if (r != null) {
-      this.setWindowContent(r.name, r.figure);
+  open(petId, rarityCategory) {
+    this._petId = petId;
+    this._rarityCategory = rarityCategory;
+    let userDataByIndex = this._widget.handler?.roomSession?.userDataManager.getUserDataByIndex(petId) ?? null;
+    if (userDataByIndex != null) {
+      this.setWindowContent(userDataByIndex.name, userDataByIndex.figure);
       if (this._window != null) {
         this._window.visible = true;
       }
@@ -38,16 +38,16 @@ var NestBreedingSuccessView = class NestBreedingSuccessView {
       this._window.visible = false;
     }
   }
-  imageReady(e, t) {
+  imageReady(e, bitmapData) {
     if (!this.disposed) {
-      this.updatePreviewImage(t, "pet_image");
+      this.updatePreviewImage(bitmapData, "pet_image");
     }
   }
   imageFailed(e) {}
   setWindowContent(e, t) {
     if (this._window == null) {
-      let a = this._widget.assets?.getAssetByName("nestBreedingSuccess_xml")?.content ?? null;
-      this._window = a != null ? this._widget.windowManager?.buildFromXML(a) : null;
+      let content = this._widget.assets?.getAssetByName("nestBreedingSuccess_xml")?.content ?? null;
+      this._window = content != null ? this._widget.windowManager?.buildFromXML(content) : null;
       if (this._window == null) return;
       this.addClickListener(NestBreedingSuccessView.ELEM_CLOSE_BUTTON);
     }
@@ -62,31 +62,34 @@ var NestBreedingSuccessView = class NestBreedingSuccessView {
     this._window.invalidate();
   }
   resolvePreviewImage(e, t = 64) {
-    let r = new PetFigureData(e);
+    let petFigureData = new PetFigureData(e);
     return (
       (
         this._widget.handler?.roomEngine?.getPetImage(
-          r.typeId,
-          r.paletteId,
-          r.color,
+          petFigureData.typeId,
+          petFigureData.paletteId,
+          petFigureData.color,
           new Vector3d(90),
           t,
           this,
           true,
           0,
-          r.customParts,
+          petFigureData.customParts,
           "std",
         ) ?? null
       )?.data ?? null
     );
   }
-  updatePreviewImage(e, t) {
-    if (this._window == null || e == null) return;
-    let r = this._window.findChildByName(t);
-    if (r == null) return;
-    r.bitmap = new BitmapData(r.width, r.height, true, 16777215);
-    let a = new FlashPoint((r.width - e.width) / 2, (r.height - e.height) / 2);
-    r.bitmap.copyPixels(e, e.rect, a, null, null, true);
+  updatePreviewImage(bitmapData, t) {
+    if (this._window == null || bitmapData == null) return;
+    let childByName = this._window.findChildByName(t);
+    if (childByName == null) return;
+    childByName.bitmap = new BitmapData(childByName.width, childByName.height, true, 16777215);
+    let flashPoint = new FlashPoint(
+      (childByName.width - bitmapData.width) / 2,
+      (childByName.height - bitmapData.height) / 2,
+    );
+    childByName.bitmap.copyPixels(bitmapData, bitmapData.rect, flashPoint, null, null, true);
   }
   addClickListener(e) {
     this._window?.findChildByName(e)?.addEventListener(WindowMouseEvent.CLICK, this.onMouseClick);

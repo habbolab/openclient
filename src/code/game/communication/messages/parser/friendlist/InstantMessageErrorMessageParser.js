@@ -17,10 +17,10 @@ var InstantMessageErrorMessageParser = class {
   flush() {
     return true;
   }
-  parse(e) {
-    this._errorCode = e.readInteger();
-    this._userId = e.readInteger();
-    this._message = e.readString();
+  parse(wrapper) {
+    this._errorCode = wrapper.readInteger();
+    this._userId = wrapper.readInteger();
+    this._message = wrapper.readString();
     return true;
   }
 };

@@ -18,12 +18,12 @@ var WiredUiInputResultMessageParser = class WiredUiInputResultMessageParser {
     this.value = null;
     return true;
   }
-  parse(e) {
-    this.furniId = e.readInteger();
-    this.requestId = e.readInteger();
-    this._rae37d8d4b335ac = e.readString();
-    this.result = e.readInteger();
-    this.value = e.readString();
+  parse(wrapper) {
+    this.furniId = wrapper.readInteger();
+    this.requestId = wrapper.readInteger();
+    this._rae37d8d4b335ac = wrapper.readString();
+    this.result = wrapper.readInteger();
+    this.value = wrapper.readString();
     return true;
   }
 };

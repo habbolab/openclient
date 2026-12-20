@@ -10,8 +10,8 @@ var LatencyPingResponseMessageParser = class {
     this._requestId = -1;
     return true;
   }
-  parse(e) {
-    this._requestId = e.readInteger();
+  parse(wrapper) {
+    this._requestId = wrapper.readInteger();
     return true;
   }
 };

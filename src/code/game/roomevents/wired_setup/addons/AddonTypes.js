@@ -50,7 +50,7 @@ var AddonTypes = class {
   getKey() {
     return "addon";
   }
-  acceptTriggerable(e) {
-    return e instanceof AddonDefinition;
+  acceptTriggerable(triggerable) {
+    return triggerable instanceof AddonDefinition;
   }
 };

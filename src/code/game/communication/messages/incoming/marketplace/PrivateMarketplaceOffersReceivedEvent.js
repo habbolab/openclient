@@ -2,8 +2,8 @@ var PrivateMarketplaceOffersReceivedEvent = class extends CoreMessageEvent {
   static {
     __name(this, "PrivateMarketplaceOffersReceivedEvent");
   }
-  constructor(e) {
-    super(e, PrivateMarketplaceOffersParser);
+  constructor(callback) {
+    super(callback, PrivateMarketplaceOffersParser);
   }
 };
 var PrivateMarketplaceOffersSentEvent = class extends PrivateMarketplaceOffersReceivedEvent {
@@ -15,15 +15,15 @@ var PrivateMarketplaceBuyOfferResultEvent = class extends CoreMessageEvent {
   static {
     __name(this, "PrivateMarketplaceBuyOfferResultEvent");
   }
-  constructor(e) {
-    super(e, PrivateMarketplaceBuyOfferResultParser);
+  constructor(callback) {
+    super(callback, PrivateMarketplaceBuyOfferResultParser);
   }
 };
 var PrivateMarketplaceCancelOffersResultEvent = class extends CoreMessageEvent {
   static {
     __name(this, "PrivateMarketplaceCancelOffersResultEvent");
   }
-  constructor(e) {
-    super(e, PrivateMarketplaceCancelOffersResultParser);
+  constructor(callback) {
+    super(callback, PrivateMarketplaceCancelOffersResultParser);
   }
 };

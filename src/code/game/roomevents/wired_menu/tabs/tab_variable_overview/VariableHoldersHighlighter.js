@@ -1,9 +1,11 @@
 var VariableHoldersHighlighter = class {
-  constructor(e) {
-    this._roomEvents = e;
-    let t = new GlowFilter(12318714, 1, 4, 4, 4, 1, true, false);
-    let r = new FlashColorMatrixFilter([0.9, 0, 0, 0, 0, 0, 1, 0, 0, 40, 0, 0, 1, 0, 80, 0, 0, 0, 0.85, 0]);
-    this._filter = [r, t];
+  constructor(roomEvents) {
+    this._roomEvents = roomEvents;
+    let glowFilter = new GlowFilter(12318714, 1, 4, 4, 4, 1, true, false);
+    let flashColorMatrixFilter = new FlashColorMatrixFilter([
+      0.9, 0, 0, 0, 0, 0, 1, 0, 0, 40, 0, 0, 1, 0, 80, 0, 0, 0, 0.85, 0,
+    ]);
+    this._filter = [flashColorMatrixFilter, glowFilter];
     this._roomEvents.roomEngine.events.addEventListener?.(RoomEngineObjectEvent.REMOVED, this.onRoomObjectRemoved);
   }
   static {
@@ -24,9 +26,9 @@ var VariableHoldersHighlighter = class {
       if (this._highlightedFurniValues.get(e) === t) return;
       r = false;
     }
-    let a = this.getFurniRoomObject(e);
-    if (a != null) {
-      this.setFurniObjectHighlightAndValue(r, a, t);
+    let furniRoomObject = this.getFurniRoomObject(e);
+    if (furniRoomObject != null) {
+      this.setFurniObjectHighlightAndValue(r, furniRoomObject, t);
       this._highlightedFurniValues.set(e, t);
     }
   }
@@ -36,14 +38,14 @@ var VariableHoldersHighlighter = class {
       if (this._highlightedUserValues.get(e) === t) return;
       r = false;
     }
-    let a = this._roomEvents.roomSession.userDataManager.getUserDataByIndex(e);
-    if (a == null) return;
-    let s = this.getUserRoomObject(e);
-    if (s != null) {
-      if (a.type === RoomObjectTypeEnum.OBJECT_TYPE_PET) {
-        this.setFurniObjectHighlightAndValue(r, s, t);
+    let userDataByIndex = this._roomEvents.roomSession.userDataManager.getUserDataByIndex(e);
+    if (userDataByIndex == null) return;
+    let userRoomObject = this.getUserRoomObject(e);
+    if (userRoomObject != null) {
+      if (userDataByIndex.type === RoomObjectTypeEnum.OBJECT_TYPE_PET) {
+        this.setFurniObjectHighlightAndValue(r, userRoomObject, t);
       } else {
-        this.setUserObjectHighlightAndValue(r, s, t);
+        this.setUserObjectHighlightAndValue(r, userRoomObject, t);
       }
       this._highlightedUserValues.set(e, t);
     }
@@ -52,10 +54,10 @@ var VariableHoldersHighlighter = class {
     let r = [];
     for (let s of this._highlightedFurniValues.keys())
       if (!e.has(s)) {
-        let o = this.getFurniRoomObject(s);
-        if (o != null) {
-          this.removeFurniObjectHighlightAndValue(o);
-          RoomObjectHighLighter.removeFiltersFromFurni(o, this._filter);
+        let furniRoomObject = this.getFurniRoomObject(s);
+        if (furniRoomObject != null) {
+          this.removeFurniObjectHighlightAndValue(furniRoomObject);
+          RoomObjectHighLighter.removeFiltersFromFurni(furniRoomObject, this._filter);
         }
         r.push(s);
       }
@@ -63,13 +65,13 @@ var VariableHoldersHighlighter = class {
     let a = [];
     for (let s of this._highlightedUserValues.keys())
       if (!t.has(s)) {
-        let o = this.getUserRoomObject(s);
-        let d = this._roomEvents.roomSession.userDataManager.getUserDataByIndex(s);
-        if (o != null && d != null) {
-          if (d.type === RoomObjectTypeEnum.OBJECT_TYPE_PET) {
-            this.removeFurniObjectHighlightAndValue(o);
+        let userRoomObject = this.getUserRoomObject(s);
+        let userDataByIndex = this._roomEvents.roomSession.userDataManager.getUserDataByIndex(s);
+        if (userRoomObject != null && userDataByIndex != null) {
+          if (userDataByIndex.type === RoomObjectTypeEnum.OBJECT_TYPE_PET) {
+            this.removeFurniObjectHighlightAndValue(userRoomObject);
           } else {
-            this.removeUserObjectHighlightAndValue(o);
+            this.removeUserObjectHighlightAndValue(userRoomObject);
           }
         }
         a.push(s);
@@ -94,39 +96,45 @@ var VariableHoldersHighlighter = class {
       this._disposed = true;
     }
   }
-  setFurniObjectHighlightAndValue(e, t, r) {
+  setFurniObjectHighlightAndValue(e, roomObject, r) {
     if (e) {
-      RoomObjectHighLighter.addFiltersToFurni(t, this._filter);
+      RoomObjectHighLighter.addFiltersToFurni(roomObject, this._filter);
     }
-    this.updateBubbleForObject(t, r);
+    this.updateBubbleForObject(roomObject, r);
   }
-  setUserObjectHighlightAndValue(e, t, r) {
+  setUserObjectHighlightAndValue(e, roomObject, r) {
     if (e) {
-      t.getModelController().setNumber(RoomObjectVariableEnum.AVATAR_WIRED_VARIABLE_HOLDER_HIGHLIGHT, 1);
+      roomObject.getModelController().setNumber(RoomObjectVariableEnum.AVATAR_WIRED_VARIABLE_HOLDER_HIGHLIGHT, 1);
     }
-    this.updateBubbleForObject(t, r, true);
+    this.updateBubbleForObject(roomObject, r, true);
   }
   onRoomObjectRemoved = __name((e) => {
     for (let t = 0; t < this._assignedBubbles.length; t += 1) {
-      let r = this._assignedBubbles.getWithIndex(t);
-      if (r != null && r.objectId === e.objectId && r.category === e.category) {
+      let withIndex = this._assignedBubbles.getWithIndex(t);
+      if (withIndex != null && withIndex.objectId === e.objectId && withIndex.category === e.category) {
         this._assignedBubbles.remove(this._assignedBubbles.getKey(t));
-        r.setInactive();
-        this._recycledBubbles.push(r);
+        withIndex.setInactive();
+        this._recycledBubbles.push(withIndex);
         t -= 1;
       }
     }
   }, "onRoomObjectRemoved");
-  updateBubbleForObject(e, t, r = false) {
-    let a = this._assignedBubbles.getValue(e) ?? null;
-    if (t == null && a != null) {
-      this.recycleBubbleForObject(e);
+  updateBubbleForObject(roomObject, t, r = false) {
+    let value = this._assignedBubbles.getValue(roomObject) ?? null;
+    if (t == null && value != null) {
+      this.recycleBubbleForObject(roomObject);
     } else {
-      if (t != null && a != null) {
-        a.updateValue(t);
+      if (t != null && value != null) {
+        value.updateValue(t);
       } else {
-        if (t != null && a == null) {
-          this.reuseOrCreateBubble(t, e, e.getId(), this.roomEngineServices.getRoomObjectCategory(e.getType()), r);
+        if (t != null && value == null) {
+          this.reuseOrCreateBubble(
+            t,
+            roomObject,
+            roomObject.getId(),
+            this.roomEngineServices.getRoomObjectCategory(roomObject.getType()),
+            r,
+          );
         }
       }
     }
@@ -134,29 +142,29 @@ var VariableHoldersHighlighter = class {
   get roomEngineServices() {
     return this._roomEvents.roomEngine;
   }
-  removeFurniObjectHighlightAndValue(e) {
-    RoomObjectHighLighter.removeFiltersFromFurni(e, this._filter);
-    this.recycleBubbleForObject(e);
+  removeFurniObjectHighlightAndValue(roomObject) {
+    RoomObjectHighLighter.removeFiltersFromFurni(roomObject, this._filter);
+    this.recycleBubbleForObject(roomObject);
   }
-  removeUserObjectHighlightAndValue(e) {
-    e.getModelController().setNumber(RoomObjectVariableEnum.AVATAR_WIRED_VARIABLE_HOLDER_HIGHLIGHT, 0);
-    this.recycleBubbleForObject(e);
+  removeUserObjectHighlightAndValue(roomObject) {
+    roomObject.getModelController().setNumber(RoomObjectVariableEnum.AVATAR_WIRED_VARIABLE_HOLDER_HIGHLIGHT, 0);
+    this.recycleBubbleForObject(roomObject);
   }
-  recycleBubbleForObject(e) {
-    let t = this._assignedBubbles.remove(e);
+  recycleBubbleForObject(roomObject) {
+    let t = this._assignedBubbles.remove(roomObject);
     if (t != null) {
       t.setInactive();
       this._recycledBubbles.push(t);
     }
   }
-  reuseOrCreateBubble(e, t, r, a, s) {
+  reuseOrCreateBubble(e, roomObject, r, a, s) {
     let o;
     if (this._recycledBubbles.length > 0) {
       o = this._recycledBubbles.pop();
     } else {
       o = new VariableInfoBubbleView(this._roomEvents);
     }
-    this._assignedBubbles.add(t, o);
+    this._assignedBubbles.add(roomObject, o);
     o.setActive(e, r, a, s);
     return o;
   }

@@ -4,8 +4,8 @@ var ToolbarClickTracker = class {
   }
   _tracking;
   _trackedClickCount = 0;
-  constructor(e) {
-    this._tracking = e;
+  constructor(tracking) {
+    this._tracking = tracking;
   }
   track(e) {
     if (this._tracking.getBoolean("toolbar.tracking.enabled")) {

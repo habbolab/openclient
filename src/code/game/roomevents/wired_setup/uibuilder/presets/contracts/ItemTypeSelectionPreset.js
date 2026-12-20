@@ -28,8 +28,8 @@ var ItemTypeSelectionPreset = class ItemTypeSelectionPreset extends WiredUIPrese
   _selectedItem = null;
   _ignoreListeners = false;
   _listeners = [];
-  constructor(e, t, r) {
-    super(e, t, r);
+  constructor(userDefinedRoomEvents, presetManager, wiredStyle) {
+    super(userDefinedRoomEvents, presetManager, wiredStyle);
   }
   setupPreset() {
     this._selectionList = this._presetManager.createLayout("vertical_list_view");
@@ -55,9 +55,9 @@ var ItemTypeSelectionPreset = class ItemTypeSelectionPreset extends WiredUIPrese
     this._searchPreset.addEventListener(WindowEvent.WINDOW_EVENT_CHANGE, this.onSearchChanged);
     this.createTableView();
     this.updateFilters();
-    let e = this._roomEvents.sessionDataManager.events;
-    e.addEventListener?.(SessionDataEvent._rdafd2ce947d42d, this._rf895dd3dc85e72);
-    e.addEventListener?.(SessionDataEvent._rff375bf51cf176, this._r9e166d1e3e98d2);
+    let events = this._roomEvents.sessionDataManager.events;
+    events.addEventListener?.(SessionDataEvent._rdafd2ce947d42d, this._rf895dd3dc85e72);
+    events.addEventListener?.(SessionDataEvent._rff375bf51cf176, this._r9e166d1e3e98d2);
   }
   refreshShowCount() {
     this._showCountText.text = this.localizations.getLocalizationWithParams(
@@ -70,22 +70,28 @@ var ItemTypeSelectionPreset = class ItemTypeSelectionPreset extends WiredUIPrese
   createAllFurnis() {
     this._allFurnis = [];
     this._showingAll = [];
-    let e = this._roomEvents.sessionDataManager;
-    let t = e.getAllFloorItemDatas();
-    let r = e.getAllWallItemDatas();
-    for (let s of t) {
-      let o = s.fullName;
-      if (o === "") continue;
+    let sessionDataManager = this._roomEvents.sessionDataManager;
+    let allFloorItemDatas = sessionDataManager.getAllFloorItemDatas();
+    let allWallItemDatas = sessionDataManager.getAllWallItemDatas();
+    for (let s of allFloorItemDatas) {
+      let fullName = s.fullName;
+      if (fullName === "") continue;
       let d = s.localizedName;
       if (d === "") {
-        d = o;
+        d = fullName;
       }
       this._allFurnis.push(
-        new ItemTypeTableObject(new ChestItemType(false, s.id, null), d, o, s._r7a595823f57f08, s._rbfe288ce7df3d7),
+        new ItemTypeTableObject(
+          new ChestItemType(false, s.id, null),
+          d,
+          fullName,
+          s._r7a595823f57f08,
+          s._rbfe288ce7df3d7,
+        ),
       );
     }
     let a = -1;
-    for (let s of r) {
+    for (let s of allWallItemDatas) {
       if (s.fullName === "") continue;
       if (s.className === ItemTypeSelectionPreset.TYPE_POSTER) {
         a = s.id;
@@ -148,10 +154,10 @@ var ItemTypeSelectionPreset = class ItemTypeSelectionPreset extends WiredUIPrese
   }
   get furniDataForSelectedItem() {
     if (this._selectedItem == null) return null;
-    let e = this._roomEvents.sessionDataManager;
+    let sessionDataManager = this._roomEvents.sessionDataManager;
     return this._selectedItem.isWallItem
-      ? e.getWallItemData(this._selectedItem.typeId)
-      : e.getFloorItemData(this._selectedItem.typeId);
+      ? sessionDataManager.getWallItemData(this._selectedItem.typeId)
+      : sessionDataManager.getFloorItemData(this._selectedItem.typeId);
   }
   resetInteractions() {
     this._ignoreListeners = true;
@@ -167,11 +173,11 @@ var ItemTypeSelectionPreset = class ItemTypeSelectionPreset extends WiredUIPrese
   }, "onSearchChanged");
   _r982f16804e2569(e) {
     let t = `poster_${e}_name`;
-    let r = this._roomEvents.localization;
-    let a = r._r3d86b014dec240(t, "");
+    let localization = this._roomEvents.localization;
+    let a = localization._r3d86b014dec240(t, "");
     return a
-      ? { name: a, language: r.getActiveLocalizationDefinition?.()?.languageCode }
-      : { name: r._r003f477508e8e2(t, t) };
+      ? { name: a, language: localization.getActiveLocalizationDefinition?.()?.languageCode }
+      : { name: localization._r003f477508e8e2(t, t) };
   }
   _r9e166d1e3e98d2 = __name(() => {
     let e = false;
@@ -192,8 +198,8 @@ var ItemTypeSelectionPreset = class ItemTypeSelectionPreset extends WiredUIPrese
     this.updateFilters();
   }, "_rf895dd3dc85e72");
   updateFilters() {
-    let e = this._searchPreset.text;
-    let t = e.length < 2 ? "" : e;
+    let text = this._searchPreset.text;
+    let t = text.length < 2 ? "" : text;
     if (t !== this._searchText) {
       this._searchText = t;
       this._searchTerms = t === "" ? [] : t.toLowerCase().split(" ");
@@ -208,14 +214,15 @@ var ItemTypeSelectionPreset = class ItemTypeSelectionPreset extends WiredUIPrese
   }
   _r0b958e6b93af88(e = false) {
     let t = this._showingAll.filter((o) => this.matchesSearch(o)).sort(ItemTypeSelectionPreset.compareNames);
-    let r = this._r362de2d0c3714b;
+    let r362de2d0c3714b = this._r362de2d0c3714b;
     let a = [];
     let s = 0;
     for (let o of t) {
-      for (; s < r.length && ItemTypeSelectionPreset.compareNames(r[s], o) <= 0;) a.push(r[s++]);
+      for (; s < r362de2d0c3714b.length && ItemTypeSelectionPreset.compareNames(r362de2d0c3714b[s], o) <= 0;)
+        a.push(r362de2d0c3714b[s++]);
       a.push(o);
     }
-    for (; s < r.length;) a.push(r[s++]);
+    for (; s < r362de2d0c3714b.length;) a.push(r362de2d0c3714b[s++]);
     if (
       e &&
       a.length === this._rc81436e08e8d97.length &&
@@ -234,32 +241,34 @@ var ItemTypeSelectionPreset = class ItemTypeSelectionPreset extends WiredUIPrese
   static compareNames(e, t) {
     return e.localizedName.localeCompare(t.localizedName);
   }
-  set selectedItem(e) {
-    this._selectedItem = e;
-    this.notifyListeners(e);
-    if (e == null) {
+  set selectedItem(selectedItem) {
+    this._selectedItem = selectedItem;
+    this.notifyListeners(selectedItem);
+    if (selectedItem == null) {
       this._furniCodeInput.text = "";
       return;
     }
-    let t = this._roomEvents.sessionDataManager;
-    let r = e.isWallItem ? t.getWallItemData(e.typeId) : t.getFloorItemData(e.typeId);
+    let sessionDataManager = this._roomEvents.sessionDataManager;
+    let r = selectedItem.isWallItem
+      ? sessionDataManager.getWallItemData(selectedItem.typeId)
+      : sessionDataManager.getFloorItemData(selectedItem.typeId);
     if (r == null) {
       this._selectedItem = null;
       this._furniCodeInput.text = "";
       this.notifyListeners(null);
       return;
     }
-    if (e.isWallItem && r.className === ItemTypeSelectionPreset.TYPE_POSTER) {
-      this._furniCodeInput.text = `${ItemTypeSelectionPreset.TYPE_POSTER}*${e.legacyPosterId}`;
+    if (selectedItem.isWallItem && r.className === ItemTypeSelectionPreset.TYPE_POSTER) {
+      this._furniCodeInput.text = `${ItemTypeSelectionPreset.TYPE_POSTER}*${selectedItem.legacyPosterId}`;
       return;
     }
     this._furniCodeInput.text = r.fullName;
   }
-  addListener(e) {
-    this._listeners.push(e);
+  addListener(callback) {
+    this._listeners.push(callback);
   }
-  notifyListeners(e) {
-    for (let t of this._listeners) t(e);
+  notifyListeners(chestItemType) {
+    for (let t of this._listeners) t(chestItemType);
   }
   get window() {
     return this._selectionList;
@@ -270,9 +279,9 @@ var ItemTypeSelectionPreset = class ItemTypeSelectionPreset extends WiredUIPrese
     this._furniCodeInput.resizeToWidth(e);
     this._searchPreset.resizeToWidth(e);
     this._showCountText.resizeToWidth(e);
-    let t = this._tableContainer.width;
+    let width = this._tableContainer.width;
     let r = e;
-    if (t !== r) {
+    if (width !== r) {
       this._tableContainer.width = r;
       this._tableView.resizeHorizontally();
     }
@@ -282,9 +291,9 @@ var ItemTypeSelectionPreset = class ItemTypeSelectionPreset extends WiredUIPrese
   }
   dispose() {
     if (this.disposed) return;
-    let e = this._roomEvents.sessionDataManager.events;
-    e.removeEventListener?.(SessionDataEvent._rdafd2ce947d42d, this._rf895dd3dc85e72);
-    e.removeEventListener?.(SessionDataEvent._rff375bf51cf176, this._r9e166d1e3e98d2);
+    let events = this._roomEvents.sessionDataManager.events;
+    events.removeEventListener?.(SessionDataEvent._rdafd2ce947d42d, this._rf895dd3dc85e72);
+    events.removeEventListener?.(SessionDataEvent._rff375bf51cf176, this._r9e166d1e3e98d2);
     this._tableView.dispose();
     this._tableView = null;
     super.dispose();

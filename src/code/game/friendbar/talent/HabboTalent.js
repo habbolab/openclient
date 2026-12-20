@@ -41,25 +41,25 @@ var HabboTalent = class extends AbstractView {
   get newIdentity() {
     return this.getInteger("new.identity", 0) > 0;
   }
-  constructor(e, t, r) {
-    super(e, t, r);
+  constructor(e, t, assetLibraryCollection) {
+    super(e, t, assetLibraryCollection);
   }
   get dependencies() {
     return super.dependencies.concat([
-      new ComponentDependency(new IIDHabboCommunicationManager(), (e) => {
-        this._communicationManager = e;
+      new ComponentDependency(new IIDHabboCommunicationManager(), (communicationManager) => {
+        this._communicationManager = communicationManager;
       }),
-      new ComponentDependency(new IIDHabboHelp(), (e) => {
-        this._habboHelp = e;
+      new ComponentDependency(new IIDHabboHelp(), (habboHelp) => {
+        this._habboHelp = habboHelp;
       }),
-      new ComponentDependency(new IIDHabboNavigator(), (e) => {
-        this._navigator = e;
+      new ComponentDependency(new IIDHabboNavigator(), (navigator) => {
+        this._navigator = navigator;
       }),
-      new ComponentDependency(new IIDHabboToolbar(), (e) => {
-        this._toolbar = e;
+      new ComponentDependency(new IIDHabboToolbar(), (toolbar) => {
+        this._toolbar = toolbar;
       }),
-      new ComponentDependency(new IIDHabboAvatarEditor(), (e) => {
-        this._avatarEditor = e;
+      new ComponentDependency(new IIDHabboAvatarEditor(), (avatarEditor) => {
+        this._avatarEditor = avatarEditor;
       }),
     ]);
   }
@@ -91,21 +91,26 @@ var HabboTalent = class extends AbstractView {
       this._talentPromo.initialize();
     }
   }
-  send(e) {
-    this._communicationManager?.connection.send(e);
+  send(messageComposer) {
+    this._communicationManager?.connection.send(messageComposer);
   }
   getXmlWindow(e, t = 1) {
-    let r = this.assets.getAssetByName(`${e}_xml`)?.content;
-    if (r == null) throw new Error(`Failed to build window ${e}_xml! Missing asset.`);
-    return this._windowManager?.buildFromXML(r, t) ?? null;
+    let content = this.assets.getAssetByName(`${e}_xml`)?.content;
+    if (content == null) throw new Error(`Failed to build window ${e}_xml! Missing asset.`);
+    return this._windowManager?.buildFromXML(content, t) ?? null;
   }
   getModalXmlWindow(e) {
-    let t = this.assets.getAssetByName(`${e}_xml`)?.content;
-    if (t == null) throw new Error(`Failed to build window ${e}_xml! Missing asset.`);
-    return this._windowManager?.buildModalDialogFromXML(t) ?? null;
+    let content = this.assets.getAssetByName(`${e}_xml`)?.content;
+    if (content == null) throw new Error(`Failed to build window ${e}_xml! Missing asset.`);
+    return this._windowManager?.buildModalDialogFromXML(content) ?? null;
   }
-  testLevelUp(e, t) {
-    this._talentLevelUp?.showWindow(e, t.level, t.rewardPerks, t.rewardProducts);
+  testLevelUp(e, talentTrackLevel) {
+    this._talentLevelUp?.showWindow(
+      e,
+      talentTrackLevel.level,
+      talentTrackLevel.rewardPerks,
+      talentTrackLevel.rewardProducts,
+    );
   }
   get linkPattern() {
     return "talent/";

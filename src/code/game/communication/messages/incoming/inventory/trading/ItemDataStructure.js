@@ -19,21 +19,21 @@ var ItemDataStructure = class {
   _roomItemId;
   _secondsToExpiration;
   _stuffData;
-  constructor(e) {
-    this._itemId = e.readInteger();
-    this._itemType = e.readString().toUpperCase();
-    this._roomItemId = e.readInteger();
-    this._itemTypeId = e.readInteger();
-    this._category = e.readInteger();
-    this._isGroupable = e.readBoolean();
-    this._stuffData = ObjectDataParser.parseStuffData(e);
+  constructor(wrapper) {
+    this._itemId = wrapper.readInteger();
+    this._itemType = wrapper.readString().toUpperCase();
+    this._roomItemId = wrapper.readInteger();
+    this._itemTypeId = wrapper.readInteger();
+    this._category = wrapper.readInteger();
+    this._isGroupable = wrapper.readBoolean();
+    this._stuffData = ObjectDataParser.parseStuffData(wrapper);
     this._secondsToExpiration = -1;
     this._expirationTimeStamp = Date.now();
     this._hasRentPeriodStarted = false;
-    this._creationDay = e.readInteger();
-    this._creationMonth = e.readInteger();
-    this._creationYear = e.readInteger();
-    this._extra = this._itemType === "S" ? e.readInteger() : -1;
+    this._creationDay = wrapper.readInteger();
+    this._creationMonth = wrapper.readInteger();
+    this._creationYear = wrapper.readInteger();
+    this._extra = this._itemType === "S" ? wrapper.readInteger() : -1;
     this._flatId = -1;
     this._isRented = false;
     this._isWallItem = this._itemType === "I";

@@ -1,6 +1,6 @@
 var HabboWayPromoWidget = class {
-  constructor(e) {
-    this._landingView = e;
+  constructor(landingView) {
+    this._landingView = landingView;
   }
   static {
     __name(this, "HabboWayPromoWidget");
@@ -35,8 +35,8 @@ var HabboWayPromoWidget = class {
       this._landingView?.habboHelp?.showHabboWay();
     }
   }, "onGoButton");
-  onCommunityGoalProgress(e) {
-    let t = ClassUtils.getParserAs(e, CommunityGoalProgressMessageParser);
+  onCommunityGoalProgress(communityGoalProgressMessageEvent) {
+    let t = ClassUtils.getParserAs(communityGoalProgressMessageEvent, CommunityGoalProgressMessageParser);
     if (t != null) {
       this._promoCommunityTotalScore = t?.data?.communityTotalScore ?? 0;
       this.refreshContent();
@@ -45,9 +45,9 @@ var HabboWayPromoWidget = class {
   refreshContent() {
     let e = String(this._promoCommunityTotalScore);
     for (; e.length < 8;) e = "0" + e;
-    let t = this._container?.findChildByName("counter_txt");
-    if (t != null) {
-      t.caption = e;
+    let childByName = this._container?.findChildByName("counter_txt");
+    if (childByName != null) {
+      childByName.caption = e;
     }
   }
 };

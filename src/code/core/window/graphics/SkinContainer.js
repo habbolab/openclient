@@ -33,13 +33,13 @@ var SkinContainer = class SkinContainer {
     this._intentsByType.clear();
     this._disposed = true;
   }
-  addSkinRenderer(e, t, r, a, s, o) {
+  addSkinRenderer(e, t, r, skinRenderer, s, defaultAttStruct) {
     let d = this._skinRenderersByType.get(e) ?? this.createStyleArray();
     let c = this._defaultAttributesByType.get(e) ?? this.createStyleArray();
     let f = this._windowLayoutsByType.get(e) ?? this.createStyleArray();
     let l = this._intentsByType.get(e) ?? this.createStyleArray();
-    d[t] = a;
-    c[t] = o;
+    d[t] = skinRenderer;
+    c[t] = defaultAttStruct;
     f[t] = s;
     l[t] = r.length > 0 ? r : t.toString();
     this._skinRenderersByType.set(e, d);
@@ -71,9 +71,10 @@ var SkinContainer = class SkinContainer {
     return (this._intentsByType.get(e) ?? null)?.[t] ?? null;
   }
   getTheActualState(e, t, r) {
-    let a = this.getSkinRendererByTypeAndStyle(e, t);
-    if (a == null || SkinContainer.statesByRenderPriority == null) return 0;
-    for (let s of SkinContainer.statesByRenderPriority) if ((r & s) === s && a.isStateDrawable(s)) return s;
+    let skinRendererByTypeAndStyle = this.getSkinRendererByTypeAndStyle(e, t);
+    if (skinRendererByTypeAndStyle == null || SkinContainer.statesByRenderPriority == null) return 0;
+    for (let s of SkinContainer.statesByRenderPriority)
+      if ((r & s) === s && skinRendererByTypeAndStyle.isStateDrawable(s)) return s;
     return 0;
   }
   createStyleArray() {

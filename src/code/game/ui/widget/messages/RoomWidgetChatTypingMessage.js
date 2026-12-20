@@ -4,9 +4,9 @@ var RoomWidgetChatTypingMessage = class RoomWidgetChatTypingMessage extends Room
   }
   static TYPING_STATUS = "RWCTM_TYPING_STATUS";
   _isTyping;
-  constructor(e) {
+  constructor(isTyping) {
     super(RoomWidgetChatTypingMessage.TYPING_STATUS);
-    this._isTyping = e;
+    this._isTyping = isTyping;
   }
   get isTyping() {
     return this._isTyping;

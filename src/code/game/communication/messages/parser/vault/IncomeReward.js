@@ -6,11 +6,11 @@ var IncomeReward = class {
   _rewardType;
   _amount;
   _productCode;
-  constructor(e, t, r, a) {
-    this._rewardCategory = e;
-    this._rewardType = t;
-    this._amount = r;
-    this._productCode = a;
+  constructor(rewardCategory, rewardType, amount, productCode) {
+    this._rewardCategory = rewardCategory;
+    this._rewardType = rewardType;
+    this._amount = amount;
+    this._productCode = productCode;
   }
   get rewardCategory() {
     return this._rewardCategory;

@@ -1,6 +1,6 @@
 var NftStorePurchaseOffer = class NftStorePurchaseOffer {
-  constructor(e) {
-    this._nftStoreOffer = e;
+  constructor(nftStoreOffer) {
+    this._nftStoreOffer = nftStoreOffer;
   }
   static {
     __name(this, "NftStorePurchaseOffer");
@@ -30,7 +30,7 @@ var NftStorePurchaseOffer = class NftStorePurchaseOffer {
   get page() {
     return null;
   }
-  set page(e) {}
+  set page(catalogPage) {}
   get priceType() {
     return Offer.PRICE_TYPE_SILVER;
   }

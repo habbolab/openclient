@@ -7,8 +7,8 @@ var WiredFurniSelectorMessageParser = class {
     this._def = null;
     return true;
   }
-  parse(e) {
-    this._def = new SelectorDefinition(e);
+  parse(wrapper) {
+    this._def = new SelectorDefinition(wrapper);
     return true;
   }
   get def() {

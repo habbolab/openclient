@@ -16,8 +16,8 @@ var ClubDiscountPromoExtension = class ClubDiscountPromoExtension {
   _triggerTimer = null;
   _flashBitmap = null;
   _expirationTimer = null;
-  constructor(e) {
-    this._toolbar = e;
+  constructor(toolbar) {
+    this._toolbar = toolbar;
   }
   dispose() {
     if (!(this._disposed || this._toolbar == null)) {
@@ -28,16 +28,16 @@ var ClubDiscountPromoExtension = class ClubDiscountPromoExtension {
       this._disposed = true;
     }
   }
-  onClubChanged(e) {
+  onClubChanged(inventoryHabboClubEvent) {
     if (this._toolbar != null)
       if (this._toolbar.inventory?.clubIsExpiring && this._view == null && this.isExtensionEnabled()) {
         this._view = this.createWindow();
         if (this._expirationTimer != null) {
           this.destroyExpirationTimer();
         }
-        let t = this._toolbar.inventory.clubMinutesUntilExpiration;
-        if (t < 1440 && t > 0) {
-          this._expirationTimer = new Timer(t * 60 * 1e3, 1);
+        let clubMinutesUntilExpiration = this._toolbar.inventory.clubMinutesUntilExpiration;
+        if (clubMinutesUntilExpiration < 1440 && clubMinutesUntilExpiration > 0) {
+          this._expirationTimer = new Timer(clubMinutesUntilExpiration * 60 * 1e3, 1);
           this._expirationTimer.addEventListener(TimerEvent.TIMER_COMPLETE, this.onExtendOfferExpire);
           this._expirationTimer.start();
         }
@@ -54,22 +54,22 @@ var ClubDiscountPromoExtension = class ClubDiscountPromoExtension {
   }
   createWindow() {
     if (this._toolbar == null) throw new Error("Toolbar is not available.");
-    let e = this._toolbar.assets.getAssetByName("club_discount_promotion_xml");
-    let t = this._toolbar.windowManager.buildFromXML(e?.content, 1);
+    let assetByName = this._toolbar.assets.getAssetByName("club_discount_promotion_xml");
+    let t = this._toolbar.windowManager.buildFromXML(assetByName?.content, 1);
     if (t == null) throw new Error("Failed to construct club discount promo from XML.");
     this._flashingAnimation = t.findChildByName("flashing_animation");
     if (this._flashingAnimation != null) {
-      let a = this._toolbar.assets.getAssetByName("extend_hilite_png");
-      this._flashBitmap = a?.content;
+      let assetByName = this._toolbar.assets.getAssetByName("extend_hilite_png");
+      this._flashBitmap = assetByName?.content;
       if (this._flashBitmap != null) {
         this._flashingAnimation.bitmap = this._flashBitmap.clone();
       }
       this._flashingAnimation.visible = false;
     }
-    let r = t.findChildByName("text_region");
-    r?.addEventListener(WindowMouseEvent.CLICK, this.onTextRegionClicked);
-    r?.addEventListener(WindowMouseEvent.OVER, this.onTextRegionMouseOver);
-    r?.addEventListener(WindowMouseEvent.OUT, this.onTextRegionMouseOut);
+    let childByName = t.findChildByName("text_region");
+    childByName?.addEventListener(WindowMouseEvent.CLICK, this.onTextRegionClicked);
+    childByName?.addEventListener(WindowMouseEvent.OVER, this.onTextRegionMouseOver);
+    childByName?.addEventListener(WindowMouseEvent.OUT, this.onTextRegionMouseOut);
     this.assignState(t);
     return t;
   }
@@ -114,13 +114,13 @@ var ClubDiscountPromoExtension = class ClubDiscountPromoExtension {
   }
   setText(e) {
     if (this._view == null) return;
-    let t = this._view.findChildByName("promo_text");
-    let r = this._view.findChildByName("promo_text_shadow");
-    if (t != null) {
-      t.text = e;
+    let childByName = this._view.findChildByName("promo_text");
+    let childByName2 = this._view.findChildByName("promo_text_shadow");
+    if (childByName != null) {
+      childByName.text = e;
     }
-    if (r != null) {
-      r.text = e;
+    if (childByName2 != null) {
+      childByName2.text = e;
     }
   }
   animate(e) {
@@ -174,9 +174,13 @@ var ClubDiscountPromoExtension = class ClubDiscountPromoExtension {
       this._flashingAnimation.x = 3 + (this._flashAnimFrame / 20) * this._animBlockMoveAmount;
       if (this._flashingAnimation.x > this._animBlockMoveAmount) {
         let t = this._view.width - 4 - this._flashingAnimation.x;
-        let r = new BitmapData(t, this._flashBitmap.height, true, 0);
-        r.copyPixels(this._flashBitmap, new FlashRectangle(0, 0, t, this._flashBitmap.height), new FlashPoint(0, 0));
-        this._flashingAnimation.bitmap = r;
+        let bitmapData = new BitmapData(t, this._flashBitmap.height, true, 0);
+        bitmapData.copyPixels(
+          this._flashBitmap,
+          new FlashRectangle(0, 0, t, this._flashBitmap.height),
+          new FlashPoint(0, 0),
+        );
+        this._flashingAnimation.bitmap = bitmapData;
         this._flashingAnimation.width = t;
       }
       this._flashingAnimation.invalidate();
@@ -187,10 +191,10 @@ var ClubDiscountPromoExtension = class ClubDiscountPromoExtension {
     this.clearAnimation();
   }, "onAnimationTimerComplete");
   setClubIcon(e) {
-    let t = this._view?.findChildByName("club_icon");
-    if (t != null) {
-      t.style = e;
-      t.invalidate();
+    let childByName = this._view?.findChildByName("club_icon");
+    if (childByName != null) {
+      childByName.style = e;
+      childByName.invalidate();
     }
   }
   onTextRegionClicked = __name((e) => {
@@ -202,15 +206,15 @@ var ClubDiscountPromoExtension = class ClubDiscountPromoExtension {
     }
   }, "onTextRegionClicked");
   onTextRegionMouseOver = __name((e) => {
-    let t = this._view?.findChildByName("promo_text");
-    if (t != null) {
-      t.textColor = ClubDiscountPromoExtension.LINK_COLOR_HIGHLIGHT;
+    let childByName = this._view?.findChildByName("promo_text");
+    if (childByName != null) {
+      childByName.textColor = ClubDiscountPromoExtension.LINK_COLOR_HIGHLIGHT;
     }
   }, "onTextRegionMouseOver");
   onTextRegionMouseOut = __name((e) => {
-    let t = this._view?.findChildByName("promo_text");
-    if (t != null) {
-      t.textColor = ClubDiscountPromoExtension.LINK_COLOR_NORMAL;
+    let childByName = this._view?.findChildByName("promo_text");
+    if (childByName != null) {
+      childByName.textColor = ClubDiscountPromoExtension.LINK_COLOR_NORMAL;
     }
   }, "onTextRegionMouseOut");
 };

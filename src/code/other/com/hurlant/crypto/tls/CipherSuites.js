@@ -1,8 +1,8 @@
 var CipherSuites = class CipherSuites {
-  constructor(e, t, r) {
-    this.cipher = e;
-    this.hash = t;
-    this.key = r;
+  constructor(cipher, hash, key) {
+    this.cipher = cipher;
+    this.hash = hash;
+    this.key = key;
   }
   static {
     __name(this, "CipherSuites");

@@ -1,15 +1,26 @@
 var Product = class Product extends ProductGridItem {
-  constructor(t, r, a, s, o, d, c, f = false, l = 0, b = 0) {
-    super(c);
-    this._productType = t;
-    this._productClassId = r;
-    this._extraParam = a;
-    this._productCount = s;
-    this._productData = o;
-    this._furnitureData = d;
-    this._isUniqueLimitedItem = f;
-    this._uniqueLimitedItemSeriesSize = l;
-    this._uniqueLimitedItemsLeft = b;
+  constructor(
+    productType,
+    productClassId,
+    extraParam,
+    productCount,
+    productData,
+    furnitureData,
+    catalog,
+    isUniqueLimitedItem = false,
+    uniqueLimitedItemSeriesSize = 0,
+    uniqueLimitedItemsLeft = 0,
+  ) {
+    super(catalog);
+    this._productType = productType;
+    this._productClassId = productClassId;
+    this._extraParam = extraParam;
+    this._productCount = productCount;
+    this._productData = productData;
+    this._furnitureData = furnitureData;
+    this._isUniqueLimitedItem = isUniqueLimitedItem;
+    this._uniqueLimitedItemSeriesSize = uniqueLimitedItemSeriesSize;
+    this._uniqueLimitedItemsLeft = uniqueLimitedItemsLeft;
   }
   static {
     __name(this, "Product");
@@ -22,8 +33,8 @@ var Product = class Product extends ProductGridItem {
   get productClassId() {
     return this._productClassId;
   }
-  set extraParam(t) {
-    this._extraParam = t;
+  set extraParam(extraParam) {
+    this._extraParam = extraParam;
   }
   get extraParam() {
     return this._extraParam;
@@ -46,8 +57,8 @@ var Product = class Product extends ProductGridItem {
   get uniqueLimitedItemsLeft() {
     return this._uniqueLimitedItemsLeft;
   }
-  set uniqueLimitedItemsLeft(t) {
-    this._uniqueLimitedItemsLeft = t;
+  set uniqueLimitedItemsLeft(uniqueLimitedItemsLeft) {
+    this._uniqueLimitedItemsLeft = uniqueLimitedItemsLeft;
   }
   dispose() {
     if (!this.disposed) {
@@ -79,40 +90,55 @@ var Product = class Product extends ProductGridItem {
             r.productType !== ProductTypeEnum.PRODUCT_TYPE_CHAT_STYLE,
         );
   }
-  initIcon(t, r = null, a = null, s = null, o = null, d = null, c = null) {
+  initIcon(
+    productContainer,
+    unknownIHabboRoom1 = null,
+    unknownIHabboAvatar1 = null,
+    unknownIHabboCatalog1 = null,
+    bitmapWrapperController = null,
+    stuffData = null,
+    callback = null,
+  ) {
     if (this.disposed) return null;
     let f = null;
     let l = null;
-    let b = r ?? this;
-    let _ = s?.page?.viewer.roomEngine ?? t.offer.page?.viewer.roomEngine ?? this.catalog?.roomEngine ?? null;
-    if (_ == null || this.catalog == null) return null;
+    let b = unknownIHabboRoom1 ?? this;
+    let roomEngine =
+      unknownIHabboCatalog1?.page?.viewer.roomEngine ??
+      productContainer.offer.page?.viewer.roomEngine ??
+      this.catalog?.roomEngine ??
+      null;
+    if (roomEngine == null || this.catalog == null) return null;
     switch (this._productType) {
       case ProductTypeEnum.PRODUCT_TYPE_STUFF:
-        l = _.getFurnitureIcon(this._productClassId, b, null, d);
+        l = roomEngine.getFurnitureIcon(this._productClassId, b, null, stuffData);
         break;
       case ProductTypeEnum.PRODUCT_TYPE_ITEM:
-        if (s != null && this._furnitureData != null) {
+        if (unknownIHabboCatalog1 != null && this._furnitureData != null) {
           let u = "";
           switch (this._furnitureData.className) {
             case "floor":
-              u = ["th", this._furnitureData.className, s.product?.extraParam ?? ""].join("_");
+              u = ["th", this._furnitureData.className, unknownIHabboCatalog1.product?.extraParam ?? ""].join("_");
               break;
             case "wallpaper":
-              u = ["th", "wall", s.product?.extraParam ?? ""].join("_");
+              u = ["th", "wall", unknownIHabboCatalog1.product?.extraParam ?? ""].join("_");
               break;
             case "landscape":
-              u = ["th", this._furnitureData.className, (s.product?.extraParam ?? "").replace(".", "_"), "001"].join(
-                "_",
-              );
+              u = [
+                "th",
+                this._furnitureData.className,
+                (unknownIHabboCatalog1.product?.extraParam ?? "").replace(".", "_"),
+                "001",
+              ].join("_");
               break;
             default:
-              l = _.getWallItemIcon(this._productClassId, b, this._extraParam);
+              l = roomEngine.getWallItemIcon(this._productClassId, b, this._extraParam);
               break;
           }
           if (u !== "") {
-            this.catalog.setImageFromAsset(o, u, c);
+            this.catalog.setImageFromAsset(bitmapWrapperController, u, callback);
           }
-        } else l = _.getWallItemIcon(this._productClassId, b, this._extraParam);
+        } else l = roomEngine.getWallItemIcon(this._productClassId, b, this._extraParam);
         break;
       case ProductTypeEnum.PRODUCT_TYPE_EFFECT:
         f = this.catalog.getPixelEffectIcon(this._productClassId);
@@ -129,10 +155,10 @@ var Product = class Product extends ProductGridItem {
           this.onBadgeImageReady,
         );
         f = this.catalog.sessionDataManager?.getBadgeImage(this._extraParam) ?? null;
-        this._productContainer = t;
+        this._productContainer = productContainer;
         break;
       case ProductTypeEnum.PRODUCT_TYPE_RENTABLE_BOT:
-        f = this.renderAvatarImage(this._extraParam, a);
+        f = this.renderAvatarImage(this._extraParam, unknownIHabboAvatar1);
         this.setIconImage(f, false);
         break;
       case ProductTypeEnum.PRODUCT_TYPE_CHAT_STYLE:
@@ -161,22 +187,22 @@ var Product = class Product extends ProductGridItem {
     }
     return f;
   }
-  imageReady(t, r) {
+  imageReady(t, bitmapData) {
     if (!this.disposed) {
-      this.setIconImage(r, true);
+      this.setIconImage(bitmapData, true);
     }
   }
   onProductHabbiconAssetsLoaded = __name((t) => {
     if (this.disposed || this._productType !== ProductTypeEnum.PRODUCT_TYPE_HABBICON) return;
-    let r = this.getHabbiconPreviewBitmap();
-    if (r != null) {
-      this.setIconImage(r, true);
+    let habbiconPreviewBitmap = this.getHabbiconPreviewBitmap();
+    if (habbiconPreviewBitmap != null) {
+      this.setIconImage(habbiconPreviewBitmap, true);
       HabbiconAssetManager.removeEventListener(HabbiconAssetManager.ASSETS_LOADED, this.onProductHabbiconAssetsLoaded);
     }
   }, "onProductHabbiconAssetsLoaded");
   getHabbiconPreviewBitmap() {
-    let t = HabbiconAssetManager.getPreviewBitmap(Number(this._extraParam) | 0, false);
-    return t != null ? t.clone() : null;
+    let previewBitmap = HabbiconAssetManager.getPreviewBitmap(Number(this._extraParam) | 0, false);
+    return previewBitmap != null ? previewBitmap.clone() : null;
   }
   imageFailed(t) {}
   get isColorable() {
@@ -184,13 +210,13 @@ var Product = class Product extends ProductGridItem {
   }
   set view(t) {
     if (t != null && ((super.view = t), this._productCount > 1)) {
-      let r = this._view?.findChildByName("multiContainer");
-      if (r != null) {
-        r.visible = true;
+      let childByName = this._view?.findChildByName("multiContainer");
+      if (childByName != null) {
+        childByName.visible = true;
       }
-      let a = this._view?.findChildByName("multiCounter");
-      if (a != null) {
-        a.text = `x${this.productCount}`;
+      let childByName2 = this._view?.findChildByName("multiCounter");
+      if (childByName2 != null) {
+        childByName2.text = `x${this.productCount}`;
       }
     }
   }

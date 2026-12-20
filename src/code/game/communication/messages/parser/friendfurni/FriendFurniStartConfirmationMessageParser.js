@@ -15,9 +15,9 @@ var FriendFurniStartConfirmationMessageParser = class {
     this._isOwner = false;
     return true;
   }
-  parse(e) {
-    this._stuffId = e.readInteger();
-    this._isOwner = e.readBoolean();
+  parse(wrapper) {
+    this._stuffId = wrapper.readInteger();
+    this._isOwner = wrapper.readBoolean();
     return true;
   }
 };

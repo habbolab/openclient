@@ -2,8 +2,8 @@ var RoomSettingsErrorEvent = class extends CoreMessageEvent {
   static {
     __name(this, "RoomSettingsErrorEvent");
   }
-  constructor(e) {
-    super(e, RoomSettingsErrorMessageParser);
+  constructor(callback) {
+    super(callback, RoomSettingsErrorMessageParser);
   }
   getParser() {
     return this._parser;

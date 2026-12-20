@@ -1,6 +1,6 @@
 var BreedPetsResultView = class BreedPetsResultView {
-  constructor(e) {
-    this._widget = e;
+  constructor(widget) {
+    this._widget = widget;
   }
   static {
     __name(this, "BreedPetsResultView");
@@ -46,16 +46,16 @@ var BreedPetsResultView = class BreedPetsResultView {
       this._window = null;
     }
   }
-  open(e, t) {
-    this._resultData = e;
-    this._resultData2 = t;
+  open(resultData, resultData2) {
+    this._resultData = resultData;
+    this._resultData2 = resultData2;
     this.setWindowContent();
     this.show();
   }
-  imageReady(e, t) {
+  imageReady(e, bitmapData) {
     if (!this.disposed) {
       this.updatePreviewImage(
-        t,
+        bitmapData,
         e === 1 ? BreedPetsResultView.ELEM_PREVIEW_IMAGE2 : BreedPetsResultView.ELEM_PREVIEW_IMAGE,
       );
     }
@@ -97,11 +97,19 @@ var BreedPetsResultView = class BreedPetsResultView {
   }
   setWindowContent() {
     if (this._resultData == null || this._resultData2 == null) return;
-    let e = this._widget.handler?.container?.sessionDataManager ?? null;
-    let t = e?.getFloorItemData(this._resultData.classId) ?? null;
-    let r = e?.getFloorItemData(this._resultData2.classId) ?? null;
-    this._widget.localization?.registerParameter("breedpetsresult.widget.seed1.name", "name", t?.localizedName ?? "");
-    this._widget.localization?.registerParameter("breedpetsresult.widget.seed2.name", "name", r?.localizedName ?? "");
+    let sessionDataManager = this._widget.handler?.container?.sessionDataManager ?? null;
+    let floorItemData = sessionDataManager?.getFloorItemData(this._resultData.classId) ?? null;
+    let floorItemData2 = sessionDataManager?.getFloorItemData(this._resultData2.classId) ?? null;
+    this._widget.localization?.registerParameter(
+      "breedpetsresult.widget.seed1.name",
+      "name",
+      floorItemData?.localizedName ?? "",
+    );
+    this._widget.localization?.registerParameter(
+      "breedpetsresult.widget.seed2.name",
+      "name",
+      floorItemData2?.localizedName ?? "",
+    );
     this._widget.localization?.registerParameter(
       "breedpetsresult.widget.seed1.description",
       "name",
@@ -122,17 +130,17 @@ var BreedPetsResultView = class BreedPetsResultView {
       "level",
       this._resultData2.rarityLevel.toString(),
     );
-    let a = e?.userId ?? 0;
-    let s = this._resultData.userId === a;
-    let o = this._resultData2.userId === a;
+    let userId = sessionDataManager?.userId ?? 0;
+    let s = this._resultData.userId === userId;
+    let o = this._resultData2.userId === userId;
     let d = s || o;
     if (!d) {
       let l = this._resultData.userName !== "" ? this._resultData.userName : (this._resultData2.userName ?? "");
       this._widget.localization?.registerParameter("breedpetsresult.widget.text.sorry", "name", l);
     }
     if (this._window == null) {
-      let l = this._widget.assets?.getAssetByName("breed_pets_result_xml")?.content ?? null;
-      this._window = l != null ? this._widget.windowManager?.buildFromXML(l) : null;
+      let content = this._widget.assets?.getAssetByName("breed_pets_result_xml")?.content ?? null;
+      this._window = content != null ? this._widget.windowManager?.buildFromXML(content) : null;
       if (this._window == null) return;
       this.addClickListener(BreedPetsResultView.ELEM_HEADER_CLOSE_BUTTON);
     }
@@ -190,9 +198,9 @@ var BreedPetsResultView = class BreedPetsResultView {
     this.addClickListener(BreedPetsResultView.ELEM_PICK_BUTTON2);
     this.addClickListener(BreedPetsResultView.ELEM_PREVIEW_IMAGE_REGION);
     this.addClickListener(BreedPetsResultView.ELEM_PREVIEW_IMAGE_REGION2);
-    let c = this.resolvePreviewImage(t?.id ?? 0);
+    let c = this.resolvePreviewImage(floorItemData?.id ?? 0);
     this.updatePreviewImage(c ?? new BitmapData(10, 10), BreedPetsResultView.ELEM_PREVIEW_IMAGE);
-    let f = this.resolvePreviewImage(r?.id ?? 0);
+    let f = this.resolvePreviewImage(floorItemData2?.id ?? 0);
     this.updatePreviewImage(f ?? new BitmapData(10, 10), BreedPetsResultView.ELEM_PREVIEW_IMAGE2);
     this.arrangeListItems();
     this._window.invalidate();
@@ -228,22 +236,25 @@ var BreedPetsResultView = class BreedPetsResultView {
   arrangeListItem(e) {
     this._window?.findChildByName(e)?.arrangeListItems();
   }
-  updatePreviewImage(e, t) {
-    if (this._window == null || e == null) return;
-    let r = this._window.findChildByName(t);
-    if (r == null) return;
-    r.bitmap = new BitmapData(r.width, r.height);
-    let a = this._widget.assets?.getAssetByName("breed_pets_preview_bg_png")?.content;
-    if (a != null) {
-      r.bitmap.copyPixels(a, a.rect, new FlashPoint(0, 0));
+  updatePreviewImage(bitmapData, t) {
+    if (this._window == null || bitmapData == null) return;
+    let childByName = this._window.findChildByName(t);
+    if (childByName == null) return;
+    childByName.bitmap = new BitmapData(childByName.width, childByName.height);
+    let content = this._widget.assets?.getAssetByName("breed_pets_preview_bg_png")?.content;
+    if (content != null) {
+      childByName.bitmap.copyPixels(content, content.rect, new FlashPoint(0, 0));
     }
-    let s = new FlashPoint((r.width - e.width) / 2, (r.height - e.height) / 2);
-    r.bitmap.copyPixels(e, e.rect, s, null, null, true);
+    let flashPoint = new FlashPoint(
+      (childByName.width - bitmapData.width) / 2,
+      (childByName.height - bitmapData.height) / 2,
+    );
+    childByName.bitmap.copyPixels(bitmapData, bitmapData.rect, flashPoint, null, null, true);
   }
   enableElement(e, t) {
-    let r = this._window?.findChildByName(e);
-    if (r != null) {
-      r.visible = t;
+    let childByName = this._window?.findChildByName(e);
+    if (childByName != null) {
+      childByName.visible = t;
     }
   }
   addClickListener(e) {
@@ -296,12 +307,12 @@ var BreedPetsResultView = class BreedPetsResultView {
       this._widget.handler?.container?.inventory?.toggleInventoryPage(InventoryCategory.FURNITURE);
       return true;
     }
-    let r = this.findRoomObject(e);
-    if (r != null) {
-      let a = this._widget.handler?.container?.roomSession?.roomId ?? 0;
+    let roomObject = this.findRoomObject(e);
+    if (roomObject != null) {
+      let roomId = this._widget.handler?.container?.roomSession?.roomId ?? 0;
       this._widget.handler?.container?.roomEngine?.selectRoomObject(
-        a,
-        r.getId(),
+        roomId,
+        roomObject.getId(),
         RoomObjectCategoryEnum.OBJECT_CATEGORY_FURNITURE,
       );
       return true;
@@ -309,10 +320,10 @@ var BreedPetsResultView = class BreedPetsResultView {
     return false;
   }
   pickItemFromRoom(e) {
-    let t = this.findRoomObject(e);
-    return t != null
+    let roomObject = this.findRoomObject(e);
+    return roomObject != null
       ? (this._widget.handler?.container?.roomEngine?.modifyRoomObject(
-          t.getId(),
+          roomObject.getId(),
           RoomObjectCategoryEnum.OBJECT_CATEGORY_FURNITURE,
           RoomObjectOperationEnum.OBJECT_PICKUP,
         ),
@@ -320,14 +331,14 @@ var BreedPetsResultView = class BreedPetsResultView {
       : false;
   }
   placeItemToRoom(e) {
-    let t = this.findInventoryFloorItemById(e);
-    return this.requestSelectedFurniPlacement(t);
+    let inventoryFloorItemById = this.findInventoryFloorItemById(e);
+    return this.requestSelectedFurniPlacement(inventoryFloorItemById);
   }
   findRoomObject(e) {
-    let t = this._widget.handler?.container?.roomSession?.roomId ?? 0;
+    let roomId = this._widget.handler?.container?.roomSession?.roomId ?? 0;
     return (
       this._widget.handler?.container?.roomEngine?.getRoomObject(
-        t,
+        roomId,
         e,
         RoomObjectCategoryEnum.OBJECT_CATEGORY_FURNITURE,
       ) ?? null
@@ -336,40 +347,40 @@ var BreedPetsResultView = class BreedPetsResultView {
   findInventoryFloorItemById(e) {
     return (this._widget.handler?.container?.inventory ?? null)?.getFloorItemById(-e) ?? null;
   }
-  requestSelectedFurniPlacement(e) {
-    let t = this._widget.handler?.container?.inventory ?? null;
-    return e == null ||
-      t == null ||
-      e.category === FurniCategory.FLOOR ||
-      e.category === FurniCategory.WALL_PAPER ||
-      e.category === FurniCategory.LANDSCAPE
+  requestSelectedFurniPlacement(furnitureItem) {
+    let inventory = this._widget.handler?.container?.inventory ?? null;
+    return furnitureItem == null ||
+      inventory == null ||
+      furnitureItem.category === FurniCategory.FLOOR ||
+      furnitureItem.category === FurniCategory.WALL_PAPER ||
+      furnitureItem.category === FurniCategory.LANDSCAPE
       ? false
-      : t.requestSelectedFurniToMover(e);
+      : inventory.requestSelectedFurniToMover(furnitureItem);
   }
-  updateButtons(e, t, r) {
-    if (this._window == null || e == null) return;
-    let a = this._widget.handler?.container?.sessionDataManager?.userId ?? 0;
-    let s = e.userId === a;
+  updateButtons(breedPetsResultData, t, r) {
+    if (this._window == null || breedPetsResultData == null) return;
+    let userId = this._widget.handler?.container?.sessionDataManager?.userId ?? 0;
+    let s = breedPetsResultData.userId === userId;
     let o = false;
     let d = false;
-    if (this.findRoomObject(e.stuffId) != null) {
+    if (this.findRoomObject(breedPetsResultData.stuffId) != null) {
       d = true;
     }
     if (!d) {
-      o = this.findInventoryFloorItemById(e.stuffId) != null;
+      o = this.findInventoryFloorItemById(breedPetsResultData.stuffId) != null;
     }
-    let f = this._window.findChildByName(t);
-    let l = this._window.findChildByName(r);
-    if (f != null) {
-      f.visible = false;
+    let childByName = this._window.findChildByName(t);
+    let childByName2 = this._window.findChildByName(r);
+    if (childByName != null) {
+      childByName.visible = false;
       if (s && (o || (!o && !d))) {
-        f.visible = true;
+        childByName.visible = true;
       }
     }
-    if (l != null) {
-      l.visible = false;
+    if (childByName2 != null) {
+      childByName2.visible = false;
       if (s && d) {
-        l.visible = true;
+        childByName2.visible = true;
       }
     }
   }

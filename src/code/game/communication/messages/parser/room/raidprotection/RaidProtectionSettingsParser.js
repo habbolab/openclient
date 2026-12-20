@@ -3,8 +3,8 @@ var RaidProtectionSettingsParser = class {
     __name(this, "RaidProtectionSettingsParser");
   }
   _settings = null;
-  parse(e) {
-    this._settings = RaidProtectionSettingsSnapshot.readFromMessage(e);
+  parse(wrapper) {
+    this._settings = RaidProtectionSettingsSnapshot.readFromMessage(wrapper);
     return true;
   }
   flush() {

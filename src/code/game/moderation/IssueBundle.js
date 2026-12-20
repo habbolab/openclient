@@ -1,12 +1,12 @@
 var IssueBundle = class {
-  constructor(e, t) {
+  constructor(e, issueMessageData) {
     this._id = e;
-    this._state = t.state;
-    this._pickerUserId = t.pickerUserId;
-    this._pickerName = t.pickerUserName ?? "";
-    this._reportedUserId = t.reportedUserId;
-    this._groupingId = t.groupingId;
-    this.addIssue(t);
+    this._state = issueMessageData.state;
+    this._pickerUserId = issueMessageData.pickerUserId;
+    this._pickerName = issueMessageData.pickerUserName ?? "";
+    this._reportedUserId = issueMessageData.reportedUserId;
+    this._groupingId = issueMessageData.groupingId;
+    this.addIssue(issueMessageData);
   }
   static {
     __name(this, "IssueBundle");
@@ -42,21 +42,21 @@ var IssueBundle = class {
   get issueAgeInMilliseconds() {
     return this._issueAgeInMilliseconds;
   }
-  matches(e, t = false) {
+  matches(issueMessageData, t = false) {
     return !(
       this._groupingId === 0 ||
-      e.groupingId === 0 ||
-      this._groupingId !== e.groupingId ||
-      this._reportedUserId !== e.reportedUserId ||
-      (!t && (this.state !== e.state || this.pickerUserId !== e.pickerUserId))
+      issueMessageData.groupingId === 0 ||
+      this._groupingId !== issueMessageData.groupingId ||
+      this._reportedUserId !== issueMessageData.reportedUserId ||
+      (!t && (this.state !== issueMessageData.state || this.pickerUserId !== issueMessageData.pickerUserId))
     );
   }
   contains(e) {
     return this._issues.getKeys().includes(e);
   }
-  updateIssue(e) {
-    this.removeIssue(e.issueId);
-    this.addIssue(e);
+  updateIssue(issueMessageData) {
+    this.removeIssue(issueMessageData.issueId);
+    this.addIssue(issueMessageData);
   }
   removeIssue(e) {
     let t = this._issues.remove(e) ?? null;
@@ -81,16 +81,16 @@ var IssueBundle = class {
       if (this._issues.length < 1) return null;
       let e = null;
       let t = null;
-      for (let r = 0; r < this._issues.length; r++) {
-        let a = this._issues.getWithIndex(r);
-        if (a == null) continue;
-        if (a.reportedCategoryId > 0 && a.reportedCategoryId < 100) {
-          if (t == null || t.priority > a.priority) {
-            t = a;
+      for (let i = 0; i < this._issues.length; i++) {
+        let withIndex = this._issues.getWithIndex(i);
+        if (withIndex == null) continue;
+        if (withIndex.reportedCategoryId > 0 && withIndex.reportedCategoryId < 100) {
+          if (t == null || t.priority > withIndex.priority) {
+            t = withIndex;
           }
         } else {
-          if (e == null || e.priority > a.priority) {
-            e = a;
+          if (e == null || e.priority > withIndex.priority) {
+            e = withIndex;
           }
         }
       }
@@ -118,14 +118,14 @@ var IssueBundle = class {
     }
     return t?.getOpenTime(e) ?? "";
   }
-  addIssue(e) {
-    this._issues.add(e.issueId, e);
-    this._issueAgeInMilliseconds = e.issueAgeInMilliseconds;
-    if ((e.message ?? "") !== "") {
+  addIssue(oldestIssue) {
+    this._issues.add(oldestIssue.issueId, oldestIssue);
+    this._issueAgeInMilliseconds = oldestIssue.issueAgeInMilliseconds;
+    if ((oldestIssue.message ?? "") !== "") {
       this._messageCount++;
     }
-    if (this._oldestIssue == null || e.issueAgeInMilliseconds > this._oldestIssue.issueAgeInMilliseconds) {
-      this._oldestIssue = e;
+    if (this._oldestIssue == null || oldestIssue.issueAgeInMilliseconds > this._oldestIssue.issueAgeInMilliseconds) {
+      this._oldestIssue = oldestIssue;
     }
     this._highestPriorityIssue = null;
     this.getHighestPriorityIssue();

@@ -14,54 +14,54 @@ var MarketPlaceOffersParser = class MarketPlaceOffersParser {
     this._offers = null;
     return true;
   }
-  parse(e) {
+  parse(wrapper) {
     this._offers = [];
     let t = "";
-    let r = e.readInteger();
-    for (let a = 0; a < r; a++) {
+    let count = wrapper.readInteger();
+    for (let i = 0; i < count; i++) {
       let s = null;
       let o = false;
       let d = false;
       let c = null;
       let f = 0;
-      let l = e.readInteger();
-      let b = e.readInteger();
-      let _ = e.readInteger();
+      let l = wrapper.readInteger();
+      let b = wrapper.readInteger();
+      let _ = wrapper.readInteger();
       let u = 0;
       if (_ === MarketPlaceOffersParser.FURNITYPE_STUFF || _ === MarketPlaceOffersParser.FAKE_FURNITYPE_USABLE) {
-        u = e.readInteger();
-        s = ObjectDataParser.parseStuffData(e);
+        u = wrapper.readInteger();
+        s = ObjectDataParser.parseStuffData(wrapper);
         o = _ === MarketPlaceOffersParser.FAKE_FURNITYPE_USABLE;
         if (o) {
-          d = e.readBoolean();
+          d = wrapper.readBoolean();
           _ = MarketPlaceOffersParser.FURNITYPE_STUFF;
         }
       } else if (_ === MarketPlaceOffersParser.FURNITYPE_WALL) {
-        u = e.readInteger();
-        t = e.readString();
+        u = wrapper.readInteger();
+        t = wrapper.readString();
       } else if (_ === MarketPlaceOffersParser.FAKE_FURNITYPE_UNIQUE) {
-        u = e.readInteger();
+        u = wrapper.readInteger();
         s = StuffDataFactory.getStuffDataWrapperForType(LegacyStuffData.FORMAT_KEY);
         if (!s) return false;
-        s.uniqueSerialNumber = e.readInteger();
-        s.uniqueSeriesSize = e.readInteger();
+        s.uniqueSerialNumber = wrapper.readInteger();
+        s.uniqueSeriesSize = wrapper.readInteger();
         _ = MarketPlaceOffersParser.FURNITYPE_STUFF;
       } else if (_ === MarketPlaceOffersParser.FURNITYPE_NFT) {
-        c = e.readString();
-        u = e.readInteger();
-        f = e.readInteger();
+        c = wrapper.readString();
+        u = wrapper.readInteger();
+        f = wrapper.readInteger();
       }
-      let p = e.readInteger();
-      let m = e.readInteger();
-      let v = e.readInteger();
-      let w = e.readInteger();
-      let I = new MarketPlaceOffer(l, u, _, t, s, p, b, m, v, w, Number.NaN, o, d, c, f);
-      if (a < MarketPlaceOffersParser.MAX_LIST_LENGTH) {
-        this._offers.push(I);
+      let p = wrapper.readInteger();
+      let m = wrapper.readInteger();
+      let v = wrapper.readInteger();
+      let w = wrapper.readInteger();
+      let marketPlaceOffer = new MarketPlaceOffer(l, u, _, t, s, p, b, m, v, w, Number.NaN, o, d, c, f);
+      if (i < MarketPlaceOffersParser.MAX_LIST_LENGTH) {
+        this._offers.push(marketPlaceOffer);
       }
       t = "";
     }
-    this._totalItemsFound = e.readInteger();
+    this._totalItemsFound = wrapper.readInteger();
     return true;
   }
   get offers() {

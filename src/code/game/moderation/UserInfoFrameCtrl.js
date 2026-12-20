@@ -1,8 +1,8 @@
 var UserInfoFrameCtrl = class {
-  constructor(e, t, r = null) {
-    this._main = e;
-    this._userId = t;
-    this._relatedIssue = r;
+  constructor(main, userId, relatedIssue = null) {
+    this._main = main;
+    this._userId = userId;
+    this._relatedIssue = relatedIssue;
   }
   static {
     __name(this, "UserInfoFrameCtrl");

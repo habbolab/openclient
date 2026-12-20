@@ -5,11 +5,11 @@ var NavigatorUtil = class NavigatorUtil {
   static CUT_TO_WIDTH = new CutToWidth();
   static CUT_TO_HEIGHT = new CutToHeight();
   static remove(e, t) {
-    let r = e.indexOf(t);
-    if (r >= 0) {
-      e.splice(r, 1);
+    let index = e.indexOf(t);
+    if (index >= 0) {
+      e.splice(index, 1);
     }
-    return r;
+    return index;
   }
   static getLocationRelativeTo(e, t, r) {
     if (e == null) return new FlashRectangle(300, 200, t, r);
@@ -19,8 +19,8 @@ var NavigatorUtil = class NavigatorUtil {
   }
   static getLowestPoint(e) {
     let t = 0;
-    for (let r = 0; r < e.numChildren; r++) {
-      let a = e.getChildAt(r);
+    for (let i = 0; i < e.numChildren; i++) {
+      let a = e.getChildAt(i);
       if (a?.visible) {
         t = Math.max(t, a.y + a.height);
       }
@@ -28,12 +28,12 @@ var NavigatorUtil = class NavigatorUtil {
     return t;
   }
   static hasVisibleChildren(e) {
-    for (let t = 0; t < e.numChildren; t++) if (e.getChildAt(t)?.visible) return true;
+    for (let i = 0; i < e.numChildren; i++) if (e.getChildAt(i)?.visible) return true;
     return false;
   }
   static hideChildren(e) {
-    for (let t = 0; t < e.numChildren; t++) {
-      let r = e.getChildAt(t);
+    for (let i = 0; i < e.numChildren; i++) {
+      let r = e.getChildAt(i);
       if (r != null) {
         r.visible = false;
       }
@@ -41,28 +41,28 @@ var NavigatorUtil = class NavigatorUtil {
   }
   static moveChildrenToRow(e, t, r, a, s) {
     for (let o of t) {
-      let d = e.getChildByName(o);
-      if (d?.visible) {
-        d.x = r;
-        d.y = a;
-        r += d.width + s;
+      let childByName = e.getChildByName(o);
+      if (childByName?.visible) {
+        childByName.x = r;
+        childByName.y = a;
+        r += childByName.width + s;
       }
     }
   }
   static moveChildrenToColumn(e, t, r, a) {
     for (let s of t) {
-      let o = e.getChildByName(s);
-      if (o?.visible && o.height > 0) {
-        o.y = r;
-        r += o.height + a;
+      let childByName = e.getChildByName(s);
+      if (childByName?.visible && childByName.height > 0) {
+        childByName.y = r;
+        r += childByName.height + a;
       }
     }
   }
   static layoutChildrenInArea(e, t, r, a = 0, s = 0) {
     let o = s;
     let d = 0;
-    for (let c = 0; c < e.numChildren; c++) {
-      let f = e.getChildAt(c);
+    for (let i = 0; i < e.numChildren; i++) {
+      let f = e.getChildAt(i);
       if (!(f == null || !f.visible)) {
         if (o > 0 && o + f.width > t) {
           o = 0;
@@ -75,10 +75,10 @@ var NavigatorUtil = class NavigatorUtil {
     }
   }
   static setProc(e, t, r) {
-    let a = e.findChildByName(t);
-    if (a != null) {
-      a.setParamFlag(HabboWindowParam.INPUT_EVENT_PROCESSOR, true);
-      a.procedure = r;
+    let childByName = e.findChildByName(t);
+    if (childByName != null) {
+      childByName.setParamFlag(HabboWindowParam.INPUT_EVENT_PROCESSOR, true);
+      childByName.procedure = r;
     }
   }
   static setProcDirectly(e, t) {
@@ -121,8 +121,8 @@ var NavigatorUtil = class NavigatorUtil {
     }
   }
   static containsMouse(e) {
-    let t = new FlashPoint();
-    e.getRelativeMousePosition(t);
-    return t.x >= 0 && t.y >= 0 && t.x < e.width && t.y < e.height;
+    let flashPoint = new FlashPoint();
+    e.getRelativeMousePosition(flashPoint);
+    return flashPoint.x >= 0 && flashPoint.y >= 0 && flashPoint.x < e.width && flashPoint.y < e.height;
   }
 };

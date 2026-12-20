@@ -1,7 +1,7 @@
 var RoomObjectAvatarFlatControlUpdateMessage = class extends RoomObjectUpdateStateMessage {
-  constructor(t) {
+  constructor(rawData) {
     super();
-    this._rawData = t;
+    this._rawData = rawData;
   }
   static {
     __name(this, "RoomObjectAvatarFlatControlUpdateMessage");

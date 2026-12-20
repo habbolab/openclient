@@ -15,10 +15,10 @@ var ThumbnailStatusMessageParser = class {
     this._isRenderLimitHit = false;
     return true;
   }
-  parse(e) {
-    if (e.bytesAvailable) {
-      this._isOk = e.readBoolean();
-      this._isRenderLimitHit = e.readBoolean();
+  parse(wrapper) {
+    if (wrapper.bytesAvailable) {
+      this._isOk = wrapper.readBoolean();
+      this._isRenderLimitHit = wrapper.readBoolean();
     }
     return true;
   }

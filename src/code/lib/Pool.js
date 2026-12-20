@@ -6,17 +6,17 @@ var initPool = __esm(() => {
     static {
       __name(this, "Pool");
     }
-    constructor(e, t) {
+    constructor(classType, t) {
       this._pool = [];
       this._count = 0;
       this._index = 0;
-      this._classType = e;
+      this._classType = classType;
       if (t) {
         this.prepopulate(t);
       }
     }
     prepopulate(e) {
-      for (let t = 0; t < e; t++) this._pool[this._index++] = new this._classType();
+      for (let i = 0; i < e; i++) this._pool[this._index++] = new this._classType();
       this._count += e;
     }
     get(e) {
@@ -44,7 +44,7 @@ var initPool = __esm(() => {
       return this._count - this._index;
     }
     clear() {
-      if (this._pool.length > 0 && this._pool[0].destroy) for (let e = 0; e < this._index; e++) this._pool[e].destroy();
+      if (this._pool.length > 0 && this._pool[0].destroy) for (let i = 0; i < this._index; i++) this._pool[i].destroy();
       this._pool.length = 0;
       this._count = 0;
       this._index = 0;

@@ -10,8 +10,8 @@ var SpecialRoomEffectMessageParser = class {
     this._effectId = -1;
     return true;
   }
-  parse(e) {
-    this._effectId = e.readInteger();
+  parse(wrapper) {
+    this._effectId = wrapper.readInteger();
     return true;
   }
 };

@@ -14,11 +14,11 @@ var FriendFurniEngravingWidgetHandler = class {
   get container() {
     return this._container;
   }
-  set container(e) {
-    this._container = e;
+  set container(container) {
+    this._container = container;
   }
-  set widget(e) {
-    this._widget = e;
+  set widget(widget) {
+    this._widget = widget;
   }
   dispose() {
     this._previewerDisposed = true;
@@ -28,21 +28,21 @@ var FriendFurniEngravingWidgetHandler = class {
   getProcessedEvents() {
     return [RoomEngineToWidgetEvent.REQUEST_FRIEND_FURNITURE_ENGRAVING];
   }
-  processEvent(e) {
-    if (!(this.disposed || e == null))
-      switch (e.type) {
+  processEvent(event) {
+    if (!(this.disposed || event == null))
+      switch (event.type) {
         case RoomEngineToWidgetEvent.REQUEST_FRIEND_FURNITURE_ENGRAVING: {
-          let t = e;
-          let r = this._container?.roomEngine?.getRoomObject(t.roomId, t.objectId, t.category);
-          if (r != null) {
-            let a = r.getModel();
-            if (a != null) {
-              let s = new StringArrayStuffData();
-              s.initializeFromRoomObjectModel(a);
+          let t = event;
+          let roomObject = this._container?.roomEngine?.getRoomObject(t.roomId, t.objectId, t.category);
+          if (roomObject != null) {
+            let model = roomObject.getModel();
+            if (model != null) {
+              let stringArrayStuffData = new StringArrayStuffData();
+              stringArrayStuffData.initializeFromRoomObjectModel(model);
               this._widget?.open(
-                r.getId(),
-                a.getNumber(RoomObjectVariableEnum.FURNITURE_FRIENDFURNI_ENGRAVING_TYPE),
-                s,
+                roomObject.getId(),
+                model.getNumber(RoomObjectVariableEnum.FURNITURE_FRIENDFURNI_ENGRAVING_TYPE),
+                stringArrayStuffData,
               );
             }
           }
@@ -54,7 +54,7 @@ var FriendFurniEngravingWidgetHandler = class {
   getWidgetMessages() {
     return [];
   }
-  processWidgetMessage(e) {
+  processWidgetMessage(roomWidgetMessage) {
     return null;
   }
 };

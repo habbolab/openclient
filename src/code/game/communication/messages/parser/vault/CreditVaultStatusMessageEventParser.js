@@ -20,10 +20,10 @@ var CreditVaultStatusMessageEventParser = class {
     this._withdrawBalance = 0;
     return true;
   }
-  parse(e) {
-    this._isUnlocked = e.readBoolean();
-    this._totalBalance = e.readInteger();
-    this._withdrawBalance = e.readInteger();
+  parse(wrapper) {
+    this._isUnlocked = wrapper.readBoolean();
+    this._totalBalance = wrapper.readInteger();
+    this._withdrawBalance = wrapper.readInteger();
     return true;
   }
 };

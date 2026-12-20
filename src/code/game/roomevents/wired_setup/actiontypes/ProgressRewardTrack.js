@@ -13,29 +13,32 @@ var ProgressRewardTrack = class ProgressRewardTrack extends DefaultActionType {
   get inputMode() {
     return DefaultElement.INPUTS_TYPE_UI_BUILDER;
   }
-  buildInputs(e, t, r) {
-    this._trackIdInput = e.createNamedTextInput(
+  buildInputs(presetManager, wiredStyle, wiredUIBuilder) {
+    this._trackIdInput = presetManager.createNamedTextInput(
       new TextInputParam("", 100, null, -1, ProgressRewardTrack.ID_RESTRICT),
       "${wiredfurni.params.reward_track.track_id}",
     );
-    this._taskIdInput = e.createNamedTextInput(
+    this._taskIdInput = presetManager.createNamedTextInput(
       new TextInputParam("", 100, null, -1, ProgressRewardTrack.ID_RESTRICT),
       "${wiredfurni.params.reward_track.task_id}",
     );
-    let a = e.createSimpleListView(true, [this._trackIdInput, this._taskIdInput]);
-    let s = e.createSection("${wiredfurni.params.reward_track.progress.ids}", a);
-    this._addToExistingScore = e.createCheckboxOption(
+    let simpleListView = presetManager.createSimpleListView(true, [this._trackIdInput, this._taskIdInput]);
+    let section = presetManager.createSection("${wiredfurni.params.reward_track.progress.ids}", simpleListView);
+    this._addToExistingScore = presetManager.createCheckboxOption(
       new CheckboxOptionParam("${wiredfurni.params.reward_track.add_to_existing_score}"),
     );
-    let o = e.createSection("${wiredfurni.params.reward_track.progress.mode}", this._addToExistingScore);
-    this._scoreSection = e.createValueOrVariableSection(
+    let section2 = presetManager.createSection(
+      "${wiredfurni.params.reward_track.progress.mode}",
+      this._addToExistingScore,
+    );
+    this._scoreSection = presetManager.createValueOrVariableSection(
       0,
       this.mergedSourceOptions(0),
       "${wiredfurni.params.reward_track.score}",
       1,
       2147483647,
     );
-    r.addElements(s, o, this._scoreSection);
+    wiredUIBuilder.addElements(section, section2, this._scoreSection);
   }
   readIntParamsFromForm() {
     return [
@@ -51,18 +54,18 @@ var ProgressRewardTrack = class ProgressRewardTrack extends DefaultActionType {
   readVariableIdsFromForm() {
     return [this._scoreSection.finalizeSelection];
   }
-  onEditStart(e) {
-    this._trackIdInput.text = e.getString(0);
-    this._taskIdInput.text = e.getString(1);
-    this._addToExistingScore.selected = e.getBoolean(0);
-    let t = e.variableIds[0];
-    let r = e.getInt(1);
-    let a = e.getInt(2);
-    let s = e.getInt(3);
-    if (r === 0) {
+  onEditStart(triggerable) {
+    this._trackIdInput.text = triggerable.getString(0);
+    this._taskIdInput.text = triggerable.getString(1);
+    this._addToExistingScore.selected = triggerable.getBoolean(0);
+    let t = triggerable.variableIds[0];
+    let int = triggerable.getInt(1);
+    let int2 = triggerable.getInt(2);
+    let int3 = triggerable.getInt(3);
+    if (int === 0) {
       t = WiredVariable.NO_VARIABLE_ID;
     }
-    this._scoreSection.init(e.wiredContext.roomVariablesList, t, s, r, a);
+    this._scoreSection.init(triggerable.wiredContext.roomVariablesList, t, int3, int, int2);
   }
   onEditInitialized() {
     this._scoreSection.onEditInitialized();

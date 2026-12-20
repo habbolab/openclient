@@ -3,9 +3,10 @@ var FurnitureStickieVisualization = class extends FurnitureVisualization {
     __name(this, "FurnitureStickieVisualization");
   }
   _stickieVisualizationData = null;
-  initialize(e) {
-    this._stickieVisualizationData = e instanceof FurnitureVisualizationData ? e : null;
-    return super.initialize(e);
+  initialize(roomObjectVisualizationData) {
+    this._stickieVisualizationData =
+      roomObjectVisualizationData instanceof FurnitureVisualizationData ? roomObjectVisualizationData : null;
+    return super.initialize(roomObjectVisualizationData);
   }
   getSpriteColor(e, t, r) {
     return this._stickieVisualizationData == null

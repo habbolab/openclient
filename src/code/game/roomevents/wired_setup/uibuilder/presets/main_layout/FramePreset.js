@@ -26,11 +26,11 @@ var FramePreset = class FramePreset extends WiredUIPreset {
   constructor(e, t, r) {
     super(e, t, r);
   }
-  setupPreset(e, t, r, a, s = false, o = false, d = null) {
-    this.onClosed = t;
-    this._holderKey = r;
-    this._code = a;
-    this._scrollParams = d;
+  setupPreset(e, onClosed, holderKey, code, s = false, o = false, scrollParams = null) {
+    this.onClosed = onClosed;
+    this._holderKey = holderKey;
+    this._code = code;
+    this._scrollParams = scrollParams;
     this._frame = this._presetWiredStyle.createFrame();
     this._leftRightMargin = this._frame.width - this._frame.margins.right + this._frame.margins.left;
     this._topBottomMargin = this._frame.height - this._frame.margins.bottom + this._frame.margins.top;
@@ -52,7 +52,7 @@ var FramePreset = class FramePreset extends WiredUIPreset {
     }
   }
   createListView(e) {
-    let t = this._presetWiredStyle.sectionSpacing;
+    let sectionSpacing = this._presetWiredStyle.sectionSpacing;
     let r = [];
     let a = null;
     let s = null;
@@ -71,43 +71,43 @@ var FramePreset = class FramePreset extends WiredUIPreset {
       s = o[o.length - 1];
       o = o.slice(0, o.length - 1);
     }
-    for (let d = 0; d < o.length; d += 1) {
-      let c = o[d];
+    for (let i = 0; i < o.length; i += 1) {
+      let c = o[i];
       if (c instanceof HeaderPreset) {
         this._headerPreset = c;
       }
       r.push(c);
-      if (d < o.length - 1) {
-        let f = this._presetManager.createSpacer(t);
-        c.blendSpacer = f;
-        r.push(f);
+      if (i < o.length - 1) {
+        let spacer = this._presetManager.createSpacer(sectionSpacing);
+        c.blendSpacer = spacer;
+        r.push(spacer);
       }
     }
     if (this._scrollParams != null) {
       if (a != null || s != null) {
         let d = 0;
         if (a != null) {
-          d += a.window.height + t;
-          r.unshift(this._presetManager.createSpacer(t));
+          d += a.window.height + sectionSpacing;
+          r.unshift(this._presetManager.createSpacer(sectionSpacing));
         }
         if (s != null) {
-          d += s.window.height + t;
-          let u = this._presetManager.createSpacer(t);
+          d += s.window.height + sectionSpacing;
+          let spacer = this._presetManager.createSpacer(sectionSpacing);
           if (o.length > 0) {
-            o[o.length - 1].blendSpacer = u;
+            o[o.length - 1].blendSpacer = spacer;
           }
-          r.push(u);
+          r.push(spacer);
         }
         let c = Math.max(0, this._scrollParams.minHeight - d);
         let f = Math.max(c, this._scrollParams.maxHeight - d);
-        let l = new ListScrollParams(this._scrollParams.alwaysShowScrollbar, c, f, false, false);
-        let b = this._presetManager.createScrollList(r, l);
-        b.spacing = 0;
+        let listScrollParams = new ListScrollParams(this._scrollParams.alwaysShowScrollbar, c, f, false, false);
+        let scrollList = this._presetManager.createScrollList(r, listScrollParams);
+        scrollList.spacing = 0;
         let _ = [];
         if (a != null) {
           _.push(a);
         }
-        _.push(b);
+        _.push(scrollList);
         if (s != null) {
           _.push(s);
         }
@@ -133,18 +133,21 @@ var FramePreset = class FramePreset extends WiredUIPreset {
   }
   updateButtonDisabledStates() {
     if (this._menuPreset == null) return;
-    let e = this._roomEvents.wiredCtrl;
-    let t = this._roomEvents.wiredMenu.hasWritePermission;
-    this._menuPreset.setDisabled(FramePreset.MENU_COPY, !t);
-    this._menuPreset.setDisabled(FramePreset.MENU_PASTE, !t || !e.hasCurrentElementInClipboard());
-    this._menuPreset.setDisabled(FramePreset.MENU_COPY_INTO, !t);
+    let wiredCtrl = this._roomEvents.wiredCtrl;
+    let hasWritePermission = this._roomEvents.wiredMenu.hasWritePermission;
+    this._menuPreset.setDisabled(FramePreset.MENU_COPY, !hasWritePermission);
+    this._menuPreset.setDisabled(
+      FramePreset.MENU_PASTE,
+      !hasWritePermission || !wiredCtrl.hasCurrentElementInClipboard(),
+    );
+    this._menuPreset.setDisabled(FramePreset.MENU_COPY_INTO, !hasWritePermission);
     this._menuPreset.setDisabled(
       FramePreset.MENU_CLEAR_PICKS,
-      !t || e.getStuffIds().length + e.getStuffIds2().length === 0,
+      !hasWritePermission || wiredCtrl.getStuffIds().length + wiredCtrl.getStuffIds2().length === 0,
     );
-    this._menuPreset.setDisabled(FramePreset.MENU_RESET, !t);
+    this._menuPreset.setDisabled(FramePreset.MENU_RESET, !hasWritePermission);
     this._menuPreset.setDisabled(FramePreset.MENU_OPEN_CREATOR_TOOLS, false);
-    this._menuPreset.setDisabled(FramePreset.MENU_SAVE, !t);
+    this._menuPreset.setDisabled(FramePreset.MENU_SAVE, !hasWritePermission);
     this._menuPreset.setDisabled(FramePreset.MENU_CLOSE, false);
   }
   createMenuPreset() {
@@ -180,11 +183,11 @@ var FramePreset = class FramePreset extends WiredUIPreset {
       this._r8833e4068d3942(this._frame.parent);
     }
   }, "onFrameResized");
-  _r8833e4068d3942(e) {
-    if (this._rfdc16e3fde3751 !== e) {
+  _r8833e4068d3942(rfdc16e3fde3751) {
+    if (this._rfdc16e3fde3751 !== rfdc16e3fde3751) {
       this._rfdc16e3fde3751?.removeEventListener(WindowEvent.WINDOW_EVENT_CHILD_RESIZED, this._r871cf73160dc00);
-      this._rfdc16e3fde3751 = e;
-      e?.addEventListener(WindowEvent.WINDOW_EVENT_CHILD_RESIZED, this._r871cf73160dc00);
+      this._rfdc16e3fde3751 = rfdc16e3fde3751;
+      rfdc16e3fde3751?.addEventListener(WindowEvent.WINDOW_EVENT_CHILD_RESIZED, this._r871cf73160dc00);
     }
   }
   _r871cf73160dc00 = __name((e) => {
@@ -224,9 +227,10 @@ var FramePreset = class FramePreset extends WiredUIPreset {
     this._frame.limits.maxHeight = e;
     this._frame.height = e;
     this._ignoreEvents = false;
-    let t = this.headerFrameBackground;
-    if (t != null && this._headerPreset != null) {
-      t.height = this._headerPreset.window.height + this._frame.margins.top + this._presetWiredStyle.sectionSpacing;
+    let headerFrameBackground = this.headerFrameBackground;
+    if (headerFrameBackground != null && this._headerPreset != null) {
+      headerFrameBackground.height =
+        this._headerPreset.window.height + this._frame.margins.top + this._presetWiredStyle.sectionSpacing;
     }
   }
   get childPresets() {

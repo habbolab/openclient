@@ -4,9 +4,9 @@ var PopularTagData = class {
   }
   _tagName;
   _userCount;
-  constructor(e) {
-    this._tagName = e.readString();
-    this._userCount = e.readInteger();
+  constructor(wrapper) {
+    this._tagName = wrapper.readString();
+    this._userCount = wrapper.readInteger();
   }
   get tagName() {
     return this._tagName;

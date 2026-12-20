@@ -9,9 +9,9 @@ var MysteryBoxKeysMessageParser = class {
     this._keyColor = null;
     return true;
   }
-  parse(e) {
-    this._boxColor = e.readString();
-    this._keyColor = e.readString();
+  parse(wrapper) {
+    this._boxColor = wrapper.readString();
+    this._keyColor = wrapper.readString();
     return true;
   }
   get boxColor() {

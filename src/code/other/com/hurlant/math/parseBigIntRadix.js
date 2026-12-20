@@ -8,9 +8,9 @@ function parseBigIntRadix(i, e) {
       r = true;
       continue;
     }
-    let o = radixDigits.indexOf(s);
-    if (!(o < 0 || o >= t)) {
-      a = a * BigInt(t) + BigInt(o);
+    let index = radixDigits.indexOf(s);
+    if (!(index < 0 || index >= t)) {
+      a = a * BigInt(t) + BigInt(index);
     }
   }
   return r ? -a : a;

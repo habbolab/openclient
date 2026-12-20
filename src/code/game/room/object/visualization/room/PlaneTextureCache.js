@@ -37,8 +37,8 @@ var PlaneTextureCache = class PlaneTextureCache {
     this._textures.set(e, t);
     this._ownedTextures.add(t);
     this._ownedTextureLookup.add(t);
-    let r = t.source;
-    r._alphaHitMaskProvider = () => (t.source == null ? null : readTextureAlphaHitMask(t));
+    let source = t.source;
+    source._alphaHitMaskProvider = () => (t.source == null ? null : readTextureAlphaHitMask(t));
     return true;
   }
   owns(e) {
@@ -51,10 +51,10 @@ var PlaneTextureCache = class PlaneTextureCache {
     this._ownedTextures.clear();
   }
   checkRendererContext() {
-    let e = getRendererContextGeneration();
-    if (e !== this._rendererContextGeneration) {
+    let rendererContextGeneration = getRendererContextGeneration();
+    if (rendererContextGeneration !== this._rendererContextGeneration) {
       this.dispose();
-      this._rendererContextGeneration = e;
+      this._rendererContextGeneration = rendererContextGeneration;
     }
   }
 };

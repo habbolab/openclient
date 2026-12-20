@@ -8,10 +8,10 @@ var Game2GameResult = class {
   _isDeathMatch;
   _resultType;
   _winnerId;
-  constructor(e) {
-    this._isDeathMatch = e.readBoolean();
-    this._resultType = e.readInteger();
-    this._winnerId = e.readInteger();
+  constructor(wrapper) {
+    this._isDeathMatch = wrapper.readBoolean();
+    this._resultType = wrapper.readInteger();
+    this._winnerId = wrapper.readInteger();
   }
   get isDeathMatch() {
     return this._isDeathMatch;

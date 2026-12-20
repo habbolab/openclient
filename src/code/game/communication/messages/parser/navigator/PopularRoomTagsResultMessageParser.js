@@ -6,8 +6,8 @@ var PopularRoomTagsResultMessageParser = class {
   flush() {
     return true;
   }
-  parse(e) {
-    this._data = new PopularRoomTagsData(e);
+  parse(wrapper) {
+    this._data = new PopularRoomTagsData(wrapper);
     return true;
   }
   get data() {

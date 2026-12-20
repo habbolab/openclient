@@ -19,8 +19,8 @@ var BatchableMesh = class {
   get topology() {
     return this._topology || this.geometry.topology;
   }
-  set topology(e) {
-    this._topology = e;
+  set topology(topology) {
+    this._topology = topology;
   }
   reset() {
     this.renderable = null;
@@ -31,26 +31,26 @@ var BatchableMesh = class {
     this._uvUpdateId = -1;
     this._textureMatrixUpdateId = -1;
   }
-  setTexture(e) {
-    if (this.texture !== e) {
-      this.texture = e;
+  setTexture(texture) {
+    if (this.texture !== texture) {
+      this.texture = texture;
       this._textureMatrixUpdateId = -1;
     }
   }
   get uvs() {
-    let t = this.geometry.getBuffer("aUV");
-    let r = t.data;
-    let a = r;
-    let s = this.texture.textureMatrix;
-    if (!s.isSimple) {
+    let buffer = this.geometry.getBuffer("aUV");
+    let data = buffer.data;
+    let a = data;
+    let textureMatrix = this.texture.textureMatrix;
+    if (!textureMatrix.isSimple) {
       a = this._transformedUvs;
-      if (this._textureMatrixUpdateId !== s._updateID || this._uvUpdateId !== t._updateID) {
-        if (!a || a.length < r.length) {
-          a = this._transformedUvs = new Float32Array(r.length);
+      if (this._textureMatrixUpdateId !== textureMatrix._updateID || this._uvUpdateId !== buffer._updateID) {
+        if (!a || a.length < data.length) {
+          a = this._transformedUvs = new Float32Array(data.length);
         }
-        this._textureMatrixUpdateId = s._updateID;
-        this._uvUpdateId = t._updateID;
-        s.multiplyUvs(r, a);
+        this._textureMatrixUpdateId = textureMatrix._updateID;
+        this._uvUpdateId = buffer._updateID;
+        textureMatrix.multiplyUvs(data, a);
       }
     }
     return a;

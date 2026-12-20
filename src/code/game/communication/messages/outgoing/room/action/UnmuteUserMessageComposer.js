@@ -2,9 +2,9 @@ var UnmuteUserMessageComposer = class {
   static {
     __name(this, "UnmuteUserMessageComposer");
   }
-  constructor(e, t = 0) {
-    this._userId = e;
-    this._roomId = t;
+  constructor(userId, roomId = 0) {
+    this._userId = userId;
+    this._roomId = roomId;
   }
   _roomId;
   getMessageArray() {

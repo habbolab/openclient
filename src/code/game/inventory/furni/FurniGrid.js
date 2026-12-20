@@ -8,9 +8,9 @@ var furniSortOptions = [
   ["name_za", "Name Z\u2013A"],
 ];
 var FurniGrid = class FurniGrid {
-  constructor(e, t) {
-    this._grid = e;
-    this._pages = t;
+  constructor(grid, pages) {
+    this._grid = grid;
+    this._pages = pages;
     if (this._grid != null) {
       this._grid.shouldRebuildGridOnResize = false;
     }
@@ -57,26 +57,26 @@ var FurniGrid = class FurniGrid {
     this._grid?.removeGridItems();
     this._grid?.destroyGridItems();
   }
-  setFilter(e, t, r, a, s, o, d = "classic") {
-    this._mainFilter = e;
-    this._typeFilter = t;
-    this._showingRentedItems = r;
-    this._mergeRentedItems = a;
-    this._showingNfts = o;
-    this._furniSortOrder = d;
+  setFilter(mainFilter, typeFilter, showingRentedItems, mergeRentedItems, s, showingNfts, furniSortOrder = "classic") {
+    this._mainFilter = mainFilter;
+    this._typeFilter = typeFilter;
+    this._showingRentedItems = showingRentedItems;
+    this._mergeRentedItems = mergeRentedItems;
+    this._showingNfts = showingNfts;
+    this._furniSortOrder = furniSortOrder;
     this._rb6b68b9b05d803(s);
     this._wiredTradeRequirements = null;
     this.update();
   }
-  setFilterByWired(e, t, r, a) {
-    this._mainFilter = e;
-    this._typeFilter = t;
+  setFilterByWired(mainFilter, typeFilter, r, wiredTradeRequirements) {
+    this._mainFilter = mainFilter;
+    this._typeFilter = typeFilter;
     this._showingRentedItems = false;
     this._mergeRentedItems = true;
     this._showingNfts = false;
     this._furniSortOrder = "classic";
     this._rb6b68b9b05d803(r);
-    this._wiredTradeRequirements = a;
+    this._wiredTradeRequirements = wiredTradeRequirements;
     this.update();
   }
   _rb6b68b9b05d803(e) {
@@ -96,8 +96,8 @@ var FurniGrid = class FurniGrid {
   getFirstThumb() {
     return this._grid?.getGridItemAt(0);
   }
-  setItems(e) {
-    this._items = e;
+  setItems(items) {
+    this._items = items;
     this.update();
   }
   updateFurniExtra(e) {
@@ -111,10 +111,10 @@ var FurniGrid = class FurniGrid {
     if (a.length === 0) return false;
     let s = this._passedItems.filter((_) => !e(_));
     let o = a.filter((_) => this.passFilter(_));
-    let d = new Map();
-    for (let [_, u] of this._items.entries()) d.set(u, _);
+    let map = new Map();
+    for (let [_, u] of this._items.entries()) map.set(u, _);
     let c = this._rd8dba04ba34c94();
-    let f = __name((_, u) => (c?.(_, u) ?? 0) || d.get(_) - d.get(u), "compare");
+    let f = __name((_, u) => (c?.(_, u) ?? 0) || map.get(_) - map.get(u), "compare");
     o.sort(f);
     let l = [];
     let b = 0;
@@ -143,10 +143,10 @@ var FurniGrid = class FurniGrid {
     }
     this._rdfa980bae89878(e);
   }
-  _rdfa980bae89878(e) {
-    return e.length === this._passedItems.length && e.every((t, r) => t === this._passedItems[r])
+  _rdfa980bae89878(passedItems) {
+    return passedItems.length === this._passedItems.length && passedItems.every((t, r) => t === this._passedItems[r])
       ? false
-      : ((this._passedItems = e), this.changeToPage(this._currentPage, true), this.updatePaging(), true);
+      : ((this._passedItems = passedItems), this.changeToPage(this._currentPage, true), this.updatePaging(), true);
   }
   _rd8dba04ba34c94() {
     return !this._mergeRentedItems && this._showingRentedItems
@@ -180,61 +180,61 @@ var FurniGrid = class FurniGrid {
     let s = Math.min(a + this._itemsPerPage, this._passedItems.length);
     let o = [];
     let d = [];
-    for (let l = a; l < s; l++) {
-      let b = this._passedItems[l];
-      let _ = b.window;
-      if (_ != null) {
+    for (let i = a; i < s; i++) {
+      let b = this._passedItems[i];
+      let window = b.window;
+      if (window != null) {
         o.push(b);
-        d.push(_);
+        d.push(window);
       }
     }
-    let c = this._grid;
+    let grid = this._grid;
     if (!(
       o.length === this._currentPageItems.length &&
       o.every((l, b) => l === this._currentPageItems[b]) &&
-      (c == null || (c.numGridItems === d.length && d.every((l, b) => l === c.getGridItemAt(b))))
+      (grid == null || (grid.numGridItems === d.length && d.every((l, b) => l === grid.getGridItemAt(b))))
     )) {
       this.clearGrid();
-      for (let l of d) c?.addGridItem(l);
+      for (let l of d) grid?.addGridItem(l);
       this._currentPageItems = o;
     }
   }
   updatePaging() {
     if (this._pages == null || this._pageTemplate == null) return;
-    let e = this.pageCount;
-    this._pages.visible = e > 1;
-    if (this._currentPage >= e) {
-      this._currentPage = e - 1;
+    let pageCount = this.pageCount;
+    this._pages.visible = pageCount > 1;
+    if (this._currentPage >= pageCount) {
+      this._currentPage = pageCount - 1;
     }
     this._currentPage = Math.max(this._currentPage, 0);
-    if (e !== this._pages.numListItems) {
-      for (let t = 0; t < this._pages.numListItems; t++) {
-        let r = this._pages.getListItemAt(t);
+    if (pageCount !== this._pages.numListItems) {
+      for (let i = 0; i < this._pages.numListItems; i++) {
+        let r = this._pages.getListItemAt(i);
         r?.removeEventListener(WindowMouseEvent.CLICK, this.onPageEventProc);
         r?.removeEventListener(WindowMouseEvent.OVER, this.onPageEventProc);
         r?.removeEventListener(WindowMouseEvent.OUT, this.onPageEventProc);
       }
       this._pages.destroyListItems();
-      for (let t = 0; t < e; t++) {
+      for (let i = 0; i < pageCount; i++) {
         let r = this._pageTemplate.clone();
-        r.id = t;
-        r.name = `page_${t}`;
+        r.id = i;
+        r.name = `page_${i}`;
         r.addEventListener(WindowMouseEvent.CLICK, this.onPageEventProc);
         r.addEventListener(WindowMouseEvent.OVER, this.onPageEventProc);
         r.addEventListener(WindowMouseEvent.OUT, this.onPageEventProc);
         this._pages.addListItem(r);
       }
     }
-    for (let t = 0; t < e; t++) {
-      let a = this._pages.getListItemAt(t)?.findChildByTag("PAGE");
-      if (a != null) {
-        a.text = t.toString();
-        if (t === this._currentPage) {
-          a.underline = true;
-          a.textColor = 16711680;
+    for (let i = 0; i < pageCount; i++) {
+      let childByTag = this._pages.getListItemAt(i)?.findChildByTag("PAGE");
+      if (childByTag != null) {
+        childByTag.text = i.toString();
+        if (i === this._currentPage) {
+          childByTag.underline = true;
+          childByTag.textColor = 16711680;
         } else {
-          a.underline = false;
-          a.textColor = 0;
+          childByTag.underline = false;
+          childByTag.textColor = 0;
         }
       }
     }
@@ -242,19 +242,19 @@ var FurniGrid = class FurniGrid {
   onPageEventProc = __name((...e) => {
     let t = e[0];
     let r = t?.window?.id ?? -1;
-    let a = t?.window?.findChildByTag("PAGE");
-    if (!(t == null || a == null || r < 0))
+    let childByTag = t?.window?.findChildByTag("PAGE");
+    if (!(t == null || childByTag == null || r < 0))
       switch (t.type) {
         case WindowMouseEvent.CLICK:
           this.changeToPage(r);
           this.updatePaging();
           break;
         case WindowMouseEvent.OVER:
-          a.textColor = 16711680;
+          childByTag.textColor = 16711680;
           break;
         case WindowMouseEvent.OUT:
           if (r !== this._currentPage) {
-            a.textColor = 0;
+            childByTag.textColor = 0;
           }
           break;
       }
@@ -268,9 +268,9 @@ var FurniGrid = class FurniGrid {
     )
       return false;
     if (this._filter.length > 0) {
-      let t = e._r56a2bcad0104c3;
-      let r = StringUtil.toAlphaNumericLow(e.name, t);
-      let a = t === "tr" ? this._rbca498831edd3c : this._filter;
+      let r56a2bcad0104c3 = e._r56a2bcad0104c3;
+      let r = StringUtil.toAlphaNumericLow(e.name, r56a2bcad0104c3);
+      let a = r56a2bcad0104c3 === "tr" ? this._rbca498831edd3c : this._filter;
       let s = e.description.toLowerCase();
       let o = e.stuffData.chestName.toLowerCase();
       if (

@@ -1,7 +1,7 @@
 var UniqueLimitedItemWidget = class UniqueLimitedItemWidget extends CatalogWidget {
-  constructor(r, t) {
+  constructor(r, catalog) {
     super(r);
-    this._catalog = t;
+    this._catalog = catalog;
   }
   static {
     __name(this, "UniqueLimitedItemWidget");
@@ -31,8 +31,8 @@ var UniqueLimitedItemWidget = class UniqueLimitedItemWidget extends CatalogWidge
   }
   init() {
     if (!super.init()) return false;
-    let r = this.window?.findChildByName("unique_item_overlay_container");
-    this._overlayWidget = r?.widget;
+    let childByName = this.window?.findChildByName("unique_item_overlay_container");
+    this._overlayWidget = childByName?.widget;
     if (this.window != null) {
       this.window.visible = false;
     }
@@ -50,17 +50,20 @@ var UniqueLimitedItemWidget = class UniqueLimitedItemWidget extends CatalogWidge
     this._limitedOffer = r.offer;
     this.update(r.offer);
   }, "onOfferUpdated");
-  update(r, t = false) {
-    if (r.pricingModel === Offer.PRICING_MODEL_SINGLE && r.product?.isUniqueLimitedItem) {
-      if (this._overlayWidget != null && r.product != null) {
-        this._overlayWidget.supplyLeft = r.product.uniqueLimitedItemsLeft;
-        this._overlayWidget.seriesSize = r.product.uniqueLimitedItemSeriesSize;
+  update(unknownIHabboCatalog1, t = false) {
+    if (
+      unknownIHabboCatalog1.pricingModel === Offer.PRICING_MODEL_SINGLE &&
+      unknownIHabboCatalog1.product?.isUniqueLimitedItem
+    ) {
+      if (this._overlayWidget != null && unknownIHabboCatalog1.product != null) {
+        this._overlayWidget.supplyLeft = unknownIHabboCatalog1.product.uniqueLimitedItemsLeft;
+        this._overlayWidget.seriesSize = unknownIHabboCatalog1.product.uniqueLimitedItemSeriesSize;
       }
       if (this.window != null) {
         this.window.visible = true;
       }
       if (t) {
-        this._catalog?.sendGetProductOffer(r.offerId);
+        this._catalog?.sendGetProductOffer(unknownIHabboCatalog1.offerId);
       }
       this._supplyLeftTimer?.start();
       return;

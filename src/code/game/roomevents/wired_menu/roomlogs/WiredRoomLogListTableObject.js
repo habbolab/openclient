@@ -1,7 +1,7 @@
 var WiredRoomLogListTableObject = class WiredRoomLogListTableObject {
-  constructor(e, t) {
-    this._controller = e;
-    this._element = t;
+  constructor(controller, element) {
+    this._controller = controller;
+    this._element = element;
   }
   static {
     __name(this, "WiredRoomLogListTableObject");

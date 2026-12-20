@@ -2,24 +2,26 @@ var FurnitureLabelEntryParser = class {
   static {
     __name(this, "FurnitureLabelEntryParser");
   }
-  static parse(e) {
-    let t = e.readInteger();
-    let r = e.readInteger();
-    let a = e.readString();
+  static parse(wrapper) {
+    let t = wrapper.readInteger();
+    let r = wrapper.readInteger();
+    let a = wrapper.readString();
     if (t === FurnitureLabelData.TYPE_LABEL)
-      return new FurnitureLabelData(r, a, t, e.readInteger(), e.readInteger(), e.readBoolean());
+      return new FurnitureLabelData(r, a, t, wrapper.readInteger(), wrapper.readInteger(), wrapper.readBoolean());
     if (t !== FurnitureLabelData.TYPE_REGION) return null;
-    let s = e.readString();
-    let o = e.readInteger();
-    let d = e.readInteger();
-    let c = e.readInteger();
-    let f = e.readInteger();
-    let l = e.readString();
-    let b = e.readInteger();
+    let s = wrapper.readString();
+    let o = wrapper.readInteger();
+    let d = wrapper.readInteger();
+    let c = wrapper.readInteger();
+    let f = wrapper.readInteger();
+    let l = wrapper.readString();
+    let b = wrapper.readInteger();
     if (b < 0) return null;
     let _ = [];
-    for (let u = 0; u < b; u++)
-      _.push(new FlashRectangle(e.readInteger(), e.readInteger(), e.readInteger(), e.readInteger()));
+    for (let i = 0; i < b; i++)
+      _.push(
+        new FlashRectangle(wrapper.readInteger(), wrapper.readInteger(), wrapper.readInteger(), wrapper.readInteger()),
+      );
     return new FurnitureRegionData(r, a, s, o, d, c, f, l, _);
   }
 };

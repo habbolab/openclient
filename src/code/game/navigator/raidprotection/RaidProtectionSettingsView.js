@@ -1,7 +1,7 @@
 var RaidProtectionSettingsView = class RaidProtectionSettingsView {
-  constructor(e, t) {
-    this._controller = e;
-    this._navigator = t;
+  constructor(controller, navigator) {
+    this._controller = controller;
+    this._navigator = navigator;
   }
   static {
     __name(this, "RaidProtectionSettingsView");
@@ -24,30 +24,34 @@ var RaidProtectionSettingsView = class RaidProtectionSettingsView {
   isShowingRoom(e) {
     return this.visible && this._data !== null && this._data.roomId === e;
   }
-  update(e) {
+  update(data) {
     this.ensureWindow();
-    this._data = e;
+    this._data = data;
     this._updatingControls = true;
-    this.setChecked(this.enabledCheckbox, e.enabled);
-    this.setChecked(this.guardEnabledCheckbox, e.guardEnabled);
-    this.detectionDropdown.selection = RaidProtectionSettingsView.SENSITIVITY_VALUES.indexOf(e.detectionSensitivity);
-    this.actionDropdown.selection = RaidProtectionSettingsView.ACTION_VALUES.indexOf(e.actionType);
-    this.banDurationDropdown.selection = RaidProtectionSettingsView.BAN_DURATION_VALUES.indexOf(e.banDurationSeconds);
-    this.guardDurationDropdown.selection = RaidProtectionSettingsView.GUARD_DURATION_VALUES.indexOf(
-      e.guardDurationSeconds,
+    this.setChecked(this.enabledCheckbox, data.enabled);
+    this.setChecked(this.guardEnabledCheckbox, data.guardEnabled);
+    this.detectionDropdown.selection = RaidProtectionSettingsView.SENSITIVITY_VALUES.indexOf(data.detectionSensitivity);
+    this.actionDropdown.selection = RaidProtectionSettingsView.ACTION_VALUES.indexOf(data.actionType);
+    this.banDurationDropdown.selection = RaidProtectionSettingsView.BAN_DURATION_VALUES.indexOf(
+      data.banDurationSeconds,
     );
-    this.guardSensitivityDropdown.selection = RaidProtectionSettingsView.SENSITIVITY_VALUES.indexOf(e.guardSensitivity);
+    this.guardDurationDropdown.selection = RaidProtectionSettingsView.GUARD_DURATION_VALUES.indexOf(
+      data.guardDurationSeconds,
+    );
+    this.guardSensitivityDropdown.selection = RaidProtectionSettingsView.SENSITIVITY_VALUES.indexOf(
+      data.guardSensitivity,
+    );
     this.incidentInactiveText.text =
-      e.lastRaidAtEpochSeconds > 0
+      data.lastRaidAtEpochSeconds > 0
         ? this._navigator.localization.getLocalizationWithParams(
             "raid.protection.settings.status.inactive.last",
             "",
             "timestamp",
-            new Date(Number(e.lastRaidAtEpochSeconds) * 1e3).toLocaleString(),
+            new Date(Number(data.lastRaidAtEpochSeconds) * 1e3).toLocaleString(),
           )
         : "${raid.protection.settings.status.inactive}";
-    this.incidentActiveText.visible = e.incidentActive;
-    this.incidentInactiveText.visible = !e.incidentActive;
+    this.incidentActiveText.visible = data.incidentActive;
+    this.incidentInactiveText.visible = !data.incidentActive;
     this._updatingControls = false;
     this.refreshState();
   }
@@ -60,8 +64,8 @@ var RaidProtectionSettingsView = class RaidProtectionSettingsView {
       this._window.visible = false;
     }
   }
-  setSaveOutstanding(e) {
-    this._saveOutstanding = e;
+  setSaveOutstanding(saveOutstanding) {
+    this._saveOutstanding = saveOutstanding;
     if (this.visible) {
       this.refreshState();
     }
@@ -142,20 +146,20 @@ var RaidProtectionSettingsView = class RaidProtectionSettingsView {
   }
   refreshState() {
     if (this._window === null) return;
-    let e = this.enabledCheckbox.isSelected;
+    let isSelected = this.enabledCheckbox.isSelected;
     let t =
       this.actionDropdown.selection ===
       RaidProtectionSettingsView.ACTION_VALUES.indexOf(RaidProtectionSettingsData.ACTION_KICK);
-    WindowUtils.disableSection(this.protectionControls, !e);
-    WindowUtils.disableSection(this.banDurationSection, !e || t);
-    WindowUtils.disableSection(this.guardControls, !e || !this.guardEnabledCheckbox.isSelected);
+    WindowUtils.disableSection(this.protectionControls, !isSelected);
+    WindowUtils.disableSection(this.banDurationSection, !isSelected || t);
+    WindowUtils.disableSection(this.guardControls, !isSelected || !this.guardEnabledCheckbox.isSelected);
     WindowUtils.disableSection(this.saveButton, this._saveOutstanding);
   }
-  setChecked(e, t) {
+  setChecked(unknownICoreWindowComponents2, t) {
     if (t) {
-      e.select();
+      unknownICoreWindowComponents2.select();
     } else {
-      e.unselect();
+      unknownICoreWindowComponents2.unselect();
     }
   }
   dispose() {

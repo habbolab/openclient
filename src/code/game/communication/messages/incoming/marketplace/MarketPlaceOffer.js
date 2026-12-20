@@ -17,21 +17,37 @@ var MarketPlaceOffer = class {
   _isUsed;
   _productCode;
   _nftFurniType;
-  constructor(e, t, r, a, s, o, d, c, f, l = -1, b = Number.NaN, _ = false, u = false, p = null, m = 0) {
-    this._offerId = e;
-    this._furniId = t;
-    this._furniType = r;
-    this._extraData = a;
-    this._stuffData = s;
-    this._price = o;
-    this._status = d;
-    this._timeLeftMinutes = c;
-    this._averagePrice = f;
-    this._offerCount = l;
-    this._statusTime = b;
-    this._isUsable = _;
-    this._isUsed = u;
-    this._productCode = p;
+  constructor(
+    offerId,
+    furniId,
+    furniType,
+    extraData,
+    stuffData,
+    price,
+    status,
+    timeLeftMinutes,
+    averagePrice,
+    offerCount = -1,
+    statusTime = Number.NaN,
+    isUsable = false,
+    isUsed = false,
+    productCode = null,
+    m = 0,
+  ) {
+    this._offerId = offerId;
+    this._furniId = furniId;
+    this._furniType = furniType;
+    this._extraData = extraData;
+    this._stuffData = stuffData;
+    this._price = price;
+    this._status = status;
+    this._timeLeftMinutes = timeLeftMinutes;
+    this._averagePrice = averagePrice;
+    this._offerCount = offerCount;
+    this._statusTime = statusTime;
+    this._isUsable = isUsable;
+    this._isUsed = isUsed;
+    this._productCode = productCode;
     this._nftFurniType = m | 0;
   }
   get offerId() {

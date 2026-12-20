@@ -30,13 +30,13 @@ var ThreadMessagesMessageParser = class {
     this._messages = [];
     return true;
   }
-  parse(e) {
-    this._groupId = e.readInteger();
-    this._threadId = e.readInteger();
-    this._startIndex = e.readInteger();
-    this._amount = e.readInteger();
-    for (let t = 0; t < this._amount; t++) {
-      let r = MessageData.readFromMessage(e);
+  parse(wrapper) {
+    this._groupId = wrapper.readInteger();
+    this._threadId = wrapper.readInteger();
+    this._startIndex = wrapper.readInteger();
+    this._amount = wrapper.readInteger();
+    for (let i = 0; i < this._amount; i++) {
+      let r = MessageData.readFromMessage(wrapper);
       r.groupID = this._groupId;
       r.threadId = this._threadId;
       this._messages.push(r);

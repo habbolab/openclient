@@ -4,10 +4,10 @@ var VariableInfoAndHolders = class {
   }
   _holders = [];
   _variable;
-  constructor(e) {
-    this._variable = new WiredVariable(e);
-    let t = e.readInteger();
-    for (let r = 0; r < t; r++) this._holders.push(new ObjectIdAndValuePair(e));
+  constructor(wrapper) {
+    this._variable = new WiredVariable(wrapper);
+    let count = wrapper.readInteger();
+    for (let i = 0; i < count; i++) this._holders.push(new ObjectIdAndValuePair(wrapper));
   }
   get variable() {
     return this._variable;

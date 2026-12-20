@@ -21,50 +21,50 @@ var InfoStandFurniData = class {
   set id(e) {
     this._id = e;
   }
-  set category(e) {
-    this._category = e;
+  set category(category) {
+    this._category = category;
   }
-  set name(e) {
-    this._name = e;
+  set name(name) {
+    this._name = name;
   }
-  set description(e) {
-    this._description = e;
+  set description(description) {
+    this._description = description;
   }
-  set image(e) {
-    this._image = e;
+  set image(image) {
+    this._image = image;
   }
-  set classId(e) {
-    this._classId = e;
+  set classId(classId) {
+    this._classId = classId;
   }
-  set purchaseOfferId(e) {
-    this._purchaseOfferId = e;
+  set purchaseOfferId(purchaseOfferId) {
+    this._purchaseOfferId = purchaseOfferId;
   }
-  set bcOfferId(e) {
-    this._bcOfferId = e;
+  set bcOfferId(bcOfferId) {
+    this._bcOfferId = bcOfferId;
   }
-  set extraParam(e) {
-    this._extraParam = e;
+  set extraParam(extraParam) {
+    this._extraParam = extraParam;
   }
-  set stuffData(e) {
-    this._stuffData = e;
+  set stuffData(stuffData) {
+    this._stuffData = stuffData;
   }
-  set groupId(e) {
-    this._groupId = e;
+  set groupId(groupId) {
+    this._groupId = groupId;
   }
-  set ownerId(e) {
-    this._ownerId = e;
+  set ownerId(ownerId) {
+    this._ownerId = ownerId;
   }
-  set ownerName(e) {
-    this._ownerName = e;
+  set ownerName(ownerName) {
+    this._ownerName = ownerName;
   }
-  set rentOfferId(e) {
-    this._rentOfferId = e;
+  set rentOfferId(rentOfferId) {
+    this._rentOfferId = rentOfferId;
   }
-  set availableForBuildersClub(e) {
-    this._availableForBuildersClub = e;
+  set availableForBuildersClub(availableForBuildersClub) {
+    this._availableForBuildersClub = availableForBuildersClub;
   }
-  set tradeable(e) {
-    this._tradeable = e;
+  set tradeable(tradeable) {
+    this._tradeable = tradeable;
   }
   get id() {
     return this._id;
@@ -114,22 +114,22 @@ var InfoStandFurniData = class {
   get tradeable() {
     return this._tradeable;
   }
-  setData(e) {
-    this.id = e.id;
-    this.category = e.category;
-    this.name = e.name;
-    this.description = e.description;
-    this.image = e.image;
-    this.purchaseOfferId = e.purchaseOfferId;
-    this.extraParam = e.extraParam;
-    this.stuffData = e.stuffData;
-    this.groupId = e.groupId;
-    this.ownerName = e.ownerName;
-    this.ownerId = e.ownerId;
-    this.rentOfferId = e.rentOfferId;
-    this.availableForBuildersClub = e.availableForBuildersClub;
-    this.classId = e.classId;
-    this.bcOfferId = e.bcOfferId;
-    this.tradeable = e.tradeable;
+  setData(roomWidgetFurniInfoUpdateEvent) {
+    this.id = roomWidgetFurniInfoUpdateEvent.id;
+    this.category = roomWidgetFurniInfoUpdateEvent.category;
+    this.name = roomWidgetFurniInfoUpdateEvent.name;
+    this.description = roomWidgetFurniInfoUpdateEvent.description;
+    this.image = roomWidgetFurniInfoUpdateEvent.image;
+    this.purchaseOfferId = roomWidgetFurniInfoUpdateEvent.purchaseOfferId;
+    this.extraParam = roomWidgetFurniInfoUpdateEvent.extraParam;
+    this.stuffData = roomWidgetFurniInfoUpdateEvent.stuffData;
+    this.groupId = roomWidgetFurniInfoUpdateEvent.groupId;
+    this.ownerName = roomWidgetFurniInfoUpdateEvent.ownerName;
+    this.ownerId = roomWidgetFurniInfoUpdateEvent.ownerId;
+    this.rentOfferId = roomWidgetFurniInfoUpdateEvent.rentOfferId;
+    this.availableForBuildersClub = roomWidgetFurniInfoUpdateEvent.availableForBuildersClub;
+    this.classId = roomWidgetFurniInfoUpdateEvent.classId;
+    this.bcOfferId = roomWidgetFurniInfoUpdateEvent.bcOfferId;
+    this.tradeable = roomWidgetFurniInfoUpdateEvent.tradeable;
   }
 };

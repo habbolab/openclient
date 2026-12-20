@@ -11,12 +11,12 @@ var RewardTracksMessageParser = class {
     this._reload = false;
     return true;
   }
-  parse(e) {
-    this._disabled = e.readBoolean();
+  parse(wrapper) {
+    this._disabled = wrapper.readBoolean();
     this._tracks = [];
-    let t = e.readInteger();
-    for (let r = 0; r < t; r++) this._tracks.push(new RewardTrackData(e));
-    this._reload = e.readBoolean();
+    let count = wrapper.readInteger();
+    for (let i = 0; i < count; i++) this._tracks.push(new RewardTrackData(wrapper));
+    this._reload = wrapper.readBoolean();
     return true;
   }
   get disabled() {

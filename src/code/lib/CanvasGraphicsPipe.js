@@ -9,12 +9,12 @@ var initCanvasGraphicsPipe = __esm(() => {
     static {
       __name(this, "CanvasGraphicsPipe");
     }
-    constructor(e, t) {
+    constructor(renderer, adaptor) {
       this.state = StateExport.for2d();
-      this.renderer = e;
-      this._adaptor = t;
+      this.renderer = renderer;
+      this._adaptor = adaptor;
       this.renderer.runners.contextChange.add(this);
-      this._managedGraphics = new GCManagedHash({ renderer: e, type: "renderable", priority: -1, name: "graphics" });
+      this._managedGraphics = new GCManagedHash({ renderer, type: "renderable", priority: -1, name: "graphics" });
     }
     contextChange() {
       this._adaptor.contextChange(this.renderer);

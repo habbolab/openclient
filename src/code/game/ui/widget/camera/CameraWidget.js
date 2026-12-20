@@ -1,7 +1,7 @@
 var CameraWidget = class extends RoomWidgetBase {
-  constructor(t, r, a, s, o, d) {
-    super(t, r, a, o);
-    this._component = d;
+  constructor(roomWidgetHandler, windowManagerComponent, assetLibraryCollection, s, localizationManager, component) {
+    super(roomWidgetHandler, windowManagerComponent, assetLibraryCollection, localizationManager);
+    this._component = component;
     this.handler.widget = this;
     this._viewFinder = new CameraViewFinder(this);
     this.roomEngine?.events.addEventListener?.(RoomEngineEvent.ROOM_DISPOSED, this.onRoomDisposed);
@@ -75,23 +75,28 @@ var CameraWidget = class extends RoomWidgetBase {
       a = this.assets?.getAssetByName(`${t}_xml`) ?? this.assets?.getAssetByName(t) ?? null;
       let s = a;
       return this.windowManager?.buildFromXML(s?.content, r) ?? null;
-    } catch (s) {
-      throw (ErrorReportStorage.addDebugData("HabboRoomUI", `Failed to build window ${t}_xml, ${String(a)}`), s);
+    } catch (error) {
+      throw (ErrorReportStorage.addDebugData("HabboRoomUI", `Failed to build window ${t}_xml, ${String(a)}`), error);
     }
   }
-  snapShotRoomCanvas(t, r, a) {
-    let s = this.container?.roomSession;
-    return s == null
+  snapShotRoomCanvas(bitmapData, r, a) {
+    let roomSession = this.container?.roomSession;
+    return roomSession == null
       ? false
-      : (this.roomEngine?.snapshotRoomCanvasToBitmap(s.roomId, this.container?.getFirstCanvasId() ?? 0, t, r, a) ??
-          false);
+      : (this.roomEngine?.snapshotRoomCanvasToBitmap(
+          roomSession.roomId,
+          this.container?.getFirstCanvasId() ?? 0,
+          bitmapData,
+          r,
+          a,
+        ) ?? false);
   }
   triggetCameraShutterSound() {
     this.container?.soundManager?.playSound(HabboSoundTypesEnum.CAMERA_SHUTTER);
   }
-  editPhoto(t) {
+  editPhoto(bitmapData) {
     this._photoLab = new CameraPhotoLab(this);
-    this._photoLab.openPhotoLab(t);
+    this._photoLab.openPhotoLab(bitmapData);
   }
   changeCaptionFieldText(t, r = false) {
     this._photoLab?.setCaptionText(t);
@@ -109,28 +114,28 @@ var CameraWidget = class extends RoomWidgetBase {
   setRenderedPhotoUrl(t) {
     this._photoLab?.setRenderedPhotoUrl(t);
   }
-  publishingStatus(t) {
-    this._photoLab?.publishingStatus(t);
+  publishingStatus(cameraPublishStatusMessageEvent) {
+    this._photoLab?.publishingStatus(cameraPublishStatusMessageEvent);
   }
-  competitionStatus(t) {
-    this._photoLab?.competitionStatus(t);
+  competitionStatus(competitionStatusMessageEvent) {
+    this._photoLab?.competitionStatus(competitionStatusMessageEvent);
   }
   sendPhotoData() {
-    let t = this._viewFinder?.getRenderRoomMessage() ?? null;
-    return t == null
+    let renderRoomMessage = this._viewFinder?.getRenderRoomMessage() ?? null;
+    return renderRoomMessage == null
       ? false
-      : (this._photoLab && t.addEffectData(this._photoLab.getEffectDataJson()),
-        this._photoLab && t.setZoom(this._photoLab.getZoom()),
-        t.compressData(),
-        t.isSendable() ? (this.handler.sendPhotoData(t), true) : false);
+      : (this._photoLab && renderRoomMessage.addEffectData(this._photoLab.getEffectDataJson()),
+        this._photoLab && renderRoomMessage.setZoom(this._photoLab.getZoom()),
+        renderRoomMessage.compressData(),
+        renderRoomMessage.isSendable() ? (this.handler.sendPhotoData(renderRoomMessage), true) : false);
   }
   release() {
     super.release();
     this.handler.roomDesktop = null;
   }
-  reuse(t) {
-    super.reuse(t);
-    this.handler.roomDesktop = t;
+  reuse(roomDesktop) {
+    super.reuse(roomDesktop);
+    this.handler.roomDesktop = roomDesktop;
   }
   onRoomDisposed = __name((t) => {
     this.hide();

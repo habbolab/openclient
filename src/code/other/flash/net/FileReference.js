@@ -11,12 +11,12 @@ var FileReference = class extends EventDispatcher {
     if (typeof window < "u" && window.showSaveFilePicker != null) {
       this.dispatchSaveResult(
         window.showSaveFilePicker({ suggestedName: t }).then(async (o) => {
-          let d = await o.createWritable();
+          let writable = await o.createWritable();
           try {
-            await d.write(r);
-            await d.close();
-          } catch (c) {
-            throw (await d.abort(), c);
+            await writable.write(r);
+            await writable.close();
+          } catch (error) {
+            throw (await writable.abort(), error);
           }
           return true;
         }),
@@ -24,17 +24,17 @@ var FileReference = class extends EventDispatcher {
       return;
     }
     if (typeof document > "u") throw new Error("File saving requires a browser or native host.");
-    let a = URL.createObjectURL(new Blob([r], { type: "application/octet-stream" }));
-    let s = document.createElement("a");
-    s.href = a;
-    s.download = t;
-    s.hidden = true;
-    document.body.appendChild(s);
+    let objectURL = URL.createObjectURL(new Blob([r], { type: "application/octet-stream" }));
+    let element = document.createElement("a");
+    element.href = objectURL;
+    element.download = t;
+    element.hidden = true;
+    document.body.appendChild(element);
     try {
-      s.click();
+      element.click();
     } finally {
-      s.remove();
-      setTimeout(() => URL.revokeObjectURL(a), 0);
+      element.remove();
+      setTimeout(() => URL.revokeObjectURL(objectURL), 0);
     }
   }
   dispatchSaveResult(e) {

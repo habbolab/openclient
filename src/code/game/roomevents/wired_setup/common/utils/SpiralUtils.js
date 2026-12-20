@@ -6,9 +6,9 @@ var SpiralUtils = class SpiralUtils {
     let r = SpiralUtils.intParamsToBoolMask(e);
     let a = t * 2 + 1;
     let s = [];
-    for (let d = 0; d < a; d++) {
-      s[d] = [];
-      for (let c = 0; c < a; c++) s[d][c] = false;
+    for (let i = 0; i < a; i++) {
+      s[i] = [];
+      for (let j = 0; j < a; j++) s[i][j] = false;
     }
     let o = SpiralUtils.walkSpiral(t);
     for (let d of o)
@@ -36,9 +36,9 @@ var SpiralUtils = class SpiralUtils {
     let o = 0;
     let d = 0;
     let c = [1, 0];
-    for (let f = 1; f <= t; f++)
-      for (let l = 0; l < 2; l++) {
-        for (let b = 0; b < f; b++)
+    for (let i = 1; i <= t; i++)
+      for (let j = 0; j < 2; j++) {
+        for (let k = 0; k < i; k++)
           if ((a.push({ rank: s, x: o, y: d }), (o += c[0]), (d += c[1]), (s += 1), s === r)) return a;
         c = SpiralUtils.nextDirection(c);
       }
@@ -54,33 +54,33 @@ var SpiralUtils = class SpiralUtils {
           : [0, 1];
   }
   static intParamsToBoolMask(e) {
-    let t = new Uint8Array(e.length * 4);
-    let r = new DataView(t.buffer);
-    for (let s = 0; s < e.length; s++) r.setInt32(s * 4, e[s], true);
+    let uint8Array = new Uint8Array(e.length * 4);
+    let dataView = new DataView(uint8Array.buffer);
+    for (let i = 0; i < e.length; i++) dataView.setInt32(i * 4, e[i], true);
     let a = [];
-    for (let s of t) for (let o = 0; o < 8; o++) a.push((s & (1 << o)) > 0);
+    for (let s of uint8Array) for (let i = 0; i < 8; i++) a.push((s & (1 << i)) > 0);
     return a;
   }
   static boolMaskToIntParams(e) {
     let t = Math.ceil(e.length / 8);
     let r = Math.ceil(t / 4) * 4;
-    let a = new Uint8Array(r);
+    let uint8Array = new Uint8Array(r);
     let s = 0;
     let o = 0;
     for (; s < e.length;) {
       let f = 0;
-      for (let l = 0; l < 8; l++) {
+      for (let j = 0; j < 8; j++) {
         if (s < e.length && e[s]) {
-          f |= 1 << l;
+          f |= 1 << j;
         }
         s += 1;
       }
-      a[o] = f;
+      uint8Array[o] = f;
       o += 1;
     }
-    let d = new DataView(a.buffer);
+    let dataView = new DataView(uint8Array.buffer);
     let c = [];
-    for (let f = 0; f + 4 <= a.byteLength; f += 4) c.push(d.getInt32(f, true));
+    for (let f = 0; f + 4 <= uint8Array.byteLength; f += 4) c.push(dataView.getInt32(f, true));
     return c;
   }
 };

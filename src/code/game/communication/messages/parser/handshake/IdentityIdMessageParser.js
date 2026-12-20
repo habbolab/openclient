@@ -10,8 +10,8 @@ var IdentityIdMessageParser = class {
     this._identityId = -1;
     return true;
   }
-  parse(e) {
-    this._identityId = e.readInteger();
+  parse(wrapper) {
+    this._identityId = wrapper.readInteger();
     return true;
   }
 };

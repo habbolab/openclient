@@ -3,8 +3,8 @@ var LagWarningReportMessageComposer = class {
     __name(this, "LagWarningReportMessageComposer");
   }
   _warningCount;
-  constructor(e) {
-    this._warningCount = e;
+  constructor(warningCount) {
+    this._warningCount = warningCount;
   }
   getMessageArray() {
     return [this._warningCount];

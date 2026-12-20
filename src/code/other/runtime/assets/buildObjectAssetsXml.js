@@ -3,15 +3,15 @@ function buildObjectAssetsXml(i, e) {
     .filter(([a]) => !isGeneratedDataAssetName(a, i))
     .map(([a, s]) => {
       let o = [`name="${escapeXmlAttribute(a)}"`];
-      let { offsetX: d, offsetY: c } = getAssetOffsets(e, a, s);
+      let { offsetX: assetOffsets, offsetY: assetOffsets2 } = getAssetOffsets(e, a, s);
       if (s.source != null && s.source !== "") {
         o.push(`source="${escapeXmlAttribute(s.source)}"`);
       }
-      if (d != null) {
-        o.push(`x="${d}"`);
+      if (assetOffsets != null) {
+        o.push(`x="${assetOffsets}"`);
       }
-      if (c != null) {
-        o.push(`y="${c}"`);
+      if (assetOffsets2 != null) {
+        o.push(`y="${assetOffsets2}"`);
       }
       if (s.flipH === true) {
         o.push('flipH="1"');

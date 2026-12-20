@@ -17,8 +17,8 @@ var HabboGroupsManager = class HabboGroupsManager extends Component {
   _roomId = 0;
   _hasVip = false;
   _kickData = null;
-  constructor(e, t = 0, r = null) {
-    super(e, t, r);
+  constructor(e, t = 0, assetLibraryCollection = null) {
+    super(e, t, assetLibraryCollection);
     this._detailsWindowCtrl = new DetailsWindowCtrl(this);
     this._guildMembersWindowCtrl = new GuildMembersWindowCtrl(this);
     this._guildManagementWindowCtrl = new GuildManagementWindowCtrl(this);
@@ -27,39 +27,39 @@ var HabboGroupsManager = class HabboGroupsManager extends Component {
     this._groupCreatedWindowCtrl = new GroupCreatedWindowCtrl(this);
     this._groupRoomInfoCtrl = new GroupRoomInfoCtrl(this);
     this._rec28d339e57cad = new HabboGroupBrowser(this, e);
-    this._badgeLeaderboardController = new BadgeLeaderboardController(this, e, 0, r);
+    this._badgeLeaderboardController = new BadgeLeaderboardController(this, e, 0, assetLibraryCollection);
   }
   get dependencies() {
     return super.dependencies.concat([
-      new ComponentDependency(new IIDHabboWindowManager(), (e) => {
-        this._windowManager = e;
+      new ComponentDependency(new IIDHabboWindowManager(), (windowManager) => {
+        this._windowManager = windowManager;
       }),
-      new ComponentDependency(new IIDHabboCommunicationManager(), (e) => {
-        this._communication = e;
+      new ComponentDependency(new IIDHabboCommunicationManager(), (communication) => {
+        this._communication = communication;
       }),
-      new ComponentDependency(new IIDHabboLocalizationManager(), (e) => {
-        this._localization = e;
+      new ComponentDependency(new IIDHabboLocalizationManager(), (localization) => {
+        this._localization = localization;
       }),
-      new ComponentDependency(new IIDHabboNavigator(), (e) => {
-        this._navigator = e;
+      new ComponentDependency(new IIDHabboNavigator(), (navigator) => {
+        this._navigator = navigator;
       }),
-      new ComponentDependency(new IIDHabboNewNavigator(), (e) => {
-        this._habboNewNavigator = e;
+      new ComponentDependency(new IIDHabboNewNavigator(), (habboNewNavigator) => {
+        this._habboNewNavigator = habboNewNavigator;
       }),
-      new ComponentDependency(new IIDHabboFriendList(), (e) => {
-        this._friendlist = e;
+      new ComponentDependency(new IIDHabboFriendList(), (friendlist) => {
+        this._friendlist = friendlist;
       }),
-      new ComponentDependency(new IIDHabboCatalog(), (e) => {
-        this._catalog = e;
+      new ComponentDependency(new IIDHabboCatalog(), (catalog) => {
+        this._catalog = catalog;
       }),
-      new ComponentDependency(new IIDHabboToolbar(), (e) => {
-        this._toolbar = e;
+      new ComponentDependency(new IIDHabboToolbar(), (toolbar) => {
+        this._toolbar = toolbar;
       }),
-      new ComponentDependency(new IIDSessionDataManager(), (e) => {
-        this._sessionDataManager = e;
+      new ComponentDependency(new IIDSessionDataManager(), (sessionDataManager) => {
+        this._sessionDataManager = sessionDataManager;
       }),
-      new ComponentDependency(new IIDHabboTracking(), (e) => {
-        this._habboTracking = e;
+      new ComponentDependency(new IIDHabboTracking(), (habboTracking) => {
+        this._habboTracking = habboTracking;
       }),
     ]);
   }
@@ -164,20 +164,20 @@ var HabboGroupsManager = class HabboGroupsManager extends Component {
   openGroupInfo(e) {
     this.send(new GetHabboGroupDetailsMessageComposer(e, true));
   }
-  send(e) {
-    this._communication?.connection.send(e);
+  send(messageComposer) {
+    this._communication?.connection.send(messageComposer);
   }
   getXmlWindow(e) {
     try {
-      let r = this.assets.getAssetByName(e)?.content;
-      return r != null ? (this._windowManager?.buildFromXML(r) ?? null) : null;
+      let content = this.assets.getAssetByName(e)?.content;
+      return content != null ? (this._windowManager?.buildFromXML(content) ?? null) : null;
     } catch {
       return null;
     }
   }
   getButtonImage(e) {
-    let r = this.assets.getAssetByName(e)?.content;
-    return r?.clone?.() ?? r ?? new BitmapData(1, 1, true, 0);
+    let content = this.assets.getAssetByName(e)?.content;
+    return content?.clone?.() ?? content ?? new BitmapData(1, 1, true, 0);
   }
   createLinkEvent(e) {
     this.context.createLinkEvent(e);
@@ -271,66 +271,66 @@ var HabboGroupsManager = class HabboGroupsManager extends Component {
   get sessionDataManager() {
     return this._sessionDataManager;
   }
-  addMessageEvent(e) {
+  addMessageEvent(messageEvent) {
     if (!(this._messageEvents == null || this._communication == null)) {
-      this._messageEvents.push(this._communication.addHabboConnectionMessageEvent(e));
+      this._messageEvents.push(this._communication.addHabboConnectionMessageEvent(messageEvent));
     }
   }
-  onGroupDeactivated(e) {
-    let t = e.groupId;
-    this._detailsWindowCtrl?.onGroupDeactivated(t);
-    this._groupRoomInfoCtrl?.onGroupDeactivated(t);
+  onGroupDeactivated(messageEvent) {
+    let groupId = messageEvent.groupId;
+    this._detailsWindowCtrl?.onGroupDeactivated(groupId);
+    this._groupRoomInfoCtrl?.onGroupDeactivated(groupId);
   }
-  onGroupDetails(e) {
-    let t = e.data;
-    this._detailsWindowCtrl?.onGroupDetails(t);
-    this._extendedProfileWindowCtrl?.onGroupDetails(t);
-    this._groupRoomInfoCtrl?.onGroupDetails(t);
+  onGroupDetails(messageEvent) {
+    let data = messageEvent.data;
+    this._detailsWindowCtrl?.onGroupDetails(data);
+    this._extendedProfileWindowCtrl?.onGroupDetails(data);
+    this._groupRoomInfoCtrl?.onGroupDetails(data);
   }
-  onExtendedProfile(e) {
-    let t = e.data;
-    if (t.openProfileWindow && this._extendedProfileWindowCtrl != null) {
+  onExtendedProfile(messageEvent) {
+    let data = messageEvent.data;
+    if (data.openProfileWindow && this._extendedProfileWindowCtrl != null) {
       this._extendedProfileWindowCtrl.badgeUpdateExpected = true;
       this._extendedProfileWindowCtrl.relationshipUpdateExpected = true;
-      this._extendedProfileWindowCtrl.onProfile(t);
+      this._extendedProfileWindowCtrl.onProfile(data);
     }
   }
-  onExtendedProfileChanged(e) {
-    this._extendedProfileWindowCtrl?.onProfileChanged(e.userId);
+  onExtendedProfileChanged(messageEvent) {
+    this._extendedProfileWindowCtrl?.onProfileChanged(messageEvent.userId);
   }
-  onGroupDetailsChanged(e) {
-    let t = e.groupId;
-    if (this._detailsWindowCtrl?.isDisplayingGroup(t) || this._groupRoomInfoCtrl?.isDisplayingGroup(t)) {
-      this.send(new GetHabboGroupDetailsMessageComposer(t, false));
+  onGroupDetailsChanged(messageEvent) {
+    let groupId = messageEvent.groupId;
+    if (this._detailsWindowCtrl?.isDisplayingGroup(groupId) || this._groupRoomInfoCtrl?.isDisplayingGroup(groupId)) {
+      this.send(new GetHabboGroupDetailsMessageComposer(groupId, false));
     }
   }
-  onJoinFailed(e) {
+  onJoinFailed(messageEvent) {
     this._detailsWindowCtrl?.onJoinFailed();
-    let t = e.reason;
-    if (t === HabboGroupJoinFailedMessageParser.INSUFFICIENT_SUBSCRIPTION_LEVEL) {
+    let reason = messageEvent.reason;
+    if (reason === HabboGroupJoinFailedMessageParser.INSUFFICIENT_SUBSCRIPTION_LEVEL) {
       this._hcRequiredWindowCtrl?.show(false);
       return;
     }
-    let r = `group.joinfail.${t}`;
-    let a = this.localization.getLocalization(r, r);
-    this._windowManager?.alert("${group.joinfail.title}", a, 0, this.onAlertClose);
+    let r = `group.joinfail.${reason}`;
+    let localization = this.localization.getLocalization(r, r);
+    this._windowManager?.alert("${group.joinfail.title}", localization, 0, this.onAlertClose);
   }
-  onGuildCreationInfo(e) {
-    this._guildManagementWindowCtrl?.onGuildCreationInfo(e.data);
+  onGuildCreationInfo(messageEvent) {
+    this._guildManagementWindowCtrl?.onGuildCreationInfo(messageEvent.data);
     this.requestGuildEditorData();
   }
-  onGuildEditInfo(e) {
-    this._guildManagementWindowCtrl?.onGuildEditInfo(e.data);
+  onGuildEditInfo(messageEvent) {
+    this._guildManagementWindowCtrl?.onGuildEditInfo(messageEvent.data);
     this.requestGuildEditorData();
   }
-  onRoomLeave(e) {
+  onRoomLeave(messageEvent) {
     this._detailsWindowCtrl?.close();
     this._groupRoomInfoCtrl?.close();
   }
-  onRoomEnter(e) {
+  onRoomEnter(messageEvent) {
     this._detailsWindowCtrl?.close();
     this._groupRoomInfoCtrl?.close();
-    let t = ClassUtils.getParserAs(e, RoomEntryInfoMessageParser);
+    let t = ClassUtils.getParserAs(messageEvent, RoomEntryInfoMessageParser);
     if (t != null) {
       this._roomId = t.guestRoomId;
     }
@@ -338,60 +338,60 @@ var HabboGroupsManager = class HabboGroupsManager extends Component {
   onAlertClose = __name((e, t) => {
     e.dispose();
   }, "onAlertClose");
-  onGuildEditorData(e) {
-    this._guildEditorData = e.data;
+  onGuildEditorData(messageEvent) {
+    this._guildEditorData = messageEvent.data;
     this.events.dispatchEvent?.(new HabboGroupsEditorData());
   }
-  onGuildEditFailed(e) {
-    let t = e.reason;
-    if (t === GuildEditFailedMessageParser.INSUFFICIENT_SUBSCRIPTION_LEVEL) {
+  onGuildEditFailed(messageEvent) {
+    let reason = messageEvent.reason;
+    if (reason === GuildEditFailedMessageParser.INSUFFICIENT_SUBSCRIPTION_LEVEL) {
       this._hcRequiredWindowCtrl?.show(true);
       return;
     }
-    let r = `group.edit.fail.${t}`;
-    let a = this.localization.getLocalization(r, r);
-    this._windowManager?.alert("${group.edit.fail.title}", a, 0, this.onAlertClose);
+    let r = `group.edit.fail.${reason}`;
+    let localization = this.localization.getLocalization(r, r);
+    this._windowManager?.alert("${group.edit.fail.title}", localization, 0, this.onAlertClose);
   }
-  onGuildMembers(e) {
-    this._guildMembersWindowCtrl?.onGuildMembers(e);
+  onGuildMembers(event) {
+    this._guildMembersWindowCtrl?.onGuildMembers(event);
   }
-  onGuildMembershipUpdated(e) {
-    this._guildMembersWindowCtrl?.onGuildMembershipUpdated(e);
+  onGuildMembershipUpdated(event) {
+    this._guildMembersWindowCtrl?.onGuildMembershipUpdated(event);
   }
-  onGuildMembershipRejected(e) {
-    this._guildMembersWindowCtrl?.onGuildMembershipRejected(e);
+  onGuildMembershipRejected(event) {
+    this._guildMembersWindowCtrl?.onGuildMembershipRejected(event);
   }
-  onMembershipRequested(e) {
-    this._guildMembersWindowCtrl?.onMembershipRequested(e);
+  onMembershipRequested(event) {
+    this._guildMembersWindowCtrl?.onMembershipRequested(event);
   }
-  onGuildMemberMgmtFailed(e) {
-    this._guildMembersWindowCtrl?.onGuildMemberMgmtFailed(e);
+  onGuildMemberMgmtFailed(event) {
+    this._guildMembersWindowCtrl?.onGuildMemberMgmtFailed(event);
   }
-  onUserObject(e) {
-    let t = ClassUtils.getParserAs(e, UserObjectMessageParser);
+  onUserObject(messageEvent) {
+    let t = ClassUtils.getParserAs(messageEvent, UserObjectMessageParser);
     if (t != null) {
       this._avatarId = t.id;
     }
   }
-  onFlatCreated(e) {
-    let t = e.getParser();
-    this._guildManagementWindowCtrl?.onFlatCreated(t.flatId, t.flatName);
+  onFlatCreated(messageEvent) {
+    let parser = messageEvent.getParser();
+    this._guildManagementWindowCtrl?.onFlatCreated(parser.flatId, parser.flatName);
   }
-  onGuildCreated(e) {
-    this._groupCreatedWindowCtrl?.show(e.groupId);
+  onGuildCreated(messageEvent) {
+    this._groupCreatedWindowCtrl?.show(messageEvent.groupId);
     this._guildManagementWindowCtrl?.close();
     if (this._groupRoomInfoCtrl != null) {
-      this._groupRoomInfoCtrl.expectedGroupId = e.groupId;
+      this._groupRoomInfoCtrl.expectedGroupId = messageEvent.groupId;
     }
-    if (this._roomId !== e.baseRoomId) {
-      this.navigator?.goToPrivateRoom(e.baseRoomId);
+    if (this._roomId !== messageEvent.baseRoomId) {
+      this.navigator?.goToPrivateRoom(messageEvent.baseRoomId);
     }
   }
-  onKickConfirmation(e) {
+  onKickConfirmation(messageEvent) {
     if (this._kickData == null) return;
-    let t = e.userId();
-    let r = e.furniCount();
-    let a = this._guildMembersWindowCtrl?.data ?? null;
+    let t = messageEvent.userId();
+    let r = messageEvent.furniCount();
+    let data = this._guildMembersWindowCtrl?.data ?? null;
     let s = this._kickData.targetBlocked ? "group.block" : "group.kick";
     if (r > 0) {
       if (t === this._avatarId) {
@@ -402,11 +402,11 @@ var HabboGroupsManager = class HabboGroupsManager extends Component {
           0,
           this.onKickConfirmationClose,
         );
-      } else if (a != null) {
-        let o = a.getUser(t);
-        if (o != null) {
+      } else if (data != null) {
+        let user = data.getUser(t);
+        if (user != null) {
           this.localization.registerParameter(`${s}confirm.desc`, "amount", `${r}`);
-          this.localization.registerParameter(`${s}confirm.desc`, "user", o.userName);
+          this.localization.registerParameter(`${s}confirm.desc`, "user", user.userName);
           this._windowManager?.confirm(
             `\${${s}confirm.title}`,
             `\${${s}confirm.desc}`,
@@ -424,10 +424,10 @@ var HabboGroupsManager = class HabboGroupsManager extends Component {
         0,
         this.onKickConfirmationClose,
       );
-    else if (a != null) {
-      let o = a.getUser(t);
-      if (o != null) {
-        this.localization.registerParameter(`${s}confirm_nofurni.desc`, "user", o.userName);
+    else if (data != null) {
+      let user = data.getUser(t);
+      if (user != null) {
+        this.localization.registerParameter(`${s}confirm_nofurni.desc`, "user", user.userName);
         this._windowManager?.confirm(
           `\${${s}confirm.title}`,
           `\${${s}confirm_nofurni.desc}`,
@@ -460,24 +460,24 @@ var HabboGroupsManager = class HabboGroupsManager extends Component {
     }
     this._kickData = null;
   }, "onKickConfirmationClose");
-  onSubscriptionInfo(e) {
-    let t = ClassUtils.getParserAs(e, ScrSendUserInfoMessageParser);
+  onSubscriptionInfo(messageEvent) {
+    let t = ClassUtils.getParserAs(messageEvent, ScrSendUserInfoMessageParser);
     if (t != null) {
       this._hasVip = t.isVIP && t.minutesUntilExpiration > 0;
       this._guildManagementWindowCtrl?.onSubscriptionChange();
     }
   }
-  onRoomInfo(e) {
-    let t = ClassUtils.getParserAs(e, GetGuestRoomResultMessageParser);
+  onRoomInfo(messageEvent) {
+    let t = ClassUtils.getParserAs(messageEvent, GetGuestRoomResultMessageParser);
     if (t != null && t.enterRoom && t.data != null) {
       this._groupRoomInfoCtrl?.onRoomInfo(t.data);
     }
   }
-  onRelationshipStatusInfo(e) {
-    this._extendedProfileWindowCtrl?.onRelationshipStatusInfo(e.userId, e.relationshipStatusMap);
+  onRelationshipStatusInfo(messageEvent) {
+    this._extendedProfileWindowCtrl?.onRelationshipStatusInfo(messageEvent.userId, messageEvent.relationshipStatusMap);
   }
-  onUserBadgesMessage(e) {
-    this._extendedProfileWindowCtrl?.onUserBadges(e.userId, e.selectedBadges);
+  onUserBadgesMessage(userBadgesMessageEvent) {
+    this._extendedProfileWindowCtrl?.onUserBadges(userBadgesMessageEvent.userId, userBadgesMessageEvent.selectedBadges);
   }
   requestGuildEditorData() {
     if (this._guildEditorData == null) {

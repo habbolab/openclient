@@ -9,9 +9,9 @@ var WiredUiSaveConfigurationResultMessageParser = class {
     this.errorCode = 0;
     return true;
   }
-  parse(e) {
-    this.furniId = e.readInteger();
-    this.errorCode = e.readInteger();
+  parse(wrapper) {
+    this.furniId = wrapper.readInteger();
+    this.errorCode = wrapper.readInteger();
     return true;
   }
 };

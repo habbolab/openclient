@@ -9,11 +9,11 @@ var SlideObjectMessageData = class {
   _target;
   _moveType;
   _readOnly = false;
-  constructor(e, t, r, a = null) {
+  constructor(e, loc, target, moveType = null) {
     this._id = e;
-    this._loc = t;
-    this._target = r;
-    this._moveType = a;
+    this._loc = loc;
+    this._target = target;
+    this._moveType = moveType;
   }
   setReadOnly() {
     this._readOnly = true;
@@ -24,25 +24,25 @@ var SlideObjectMessageData = class {
   get loc() {
     return this._loc;
   }
-  set loc(e) {
+  set loc(loc) {
     if (!this._readOnly) {
-      this._loc = e;
+      this._loc = loc;
     }
   }
   get target() {
     return this._target;
   }
-  set target(e) {
+  set target(target) {
     if (!this._readOnly) {
-      this._target = e;
+      this._target = target;
     }
   }
   get moveType() {
     return this._moveType;
   }
-  set moveType(e) {
+  set moveType(moveType) {
     if (!this._readOnly) {
-      this._moveType = e;
+      this._moveType = moveType;
     }
   }
 };

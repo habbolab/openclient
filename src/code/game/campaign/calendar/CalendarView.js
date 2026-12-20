@@ -1,18 +1,19 @@
 var CalendarView = class CalendarView {
-  constructor(e, t) {
-    this._controller = e;
-    let r = this._controller.assets.getAssetByName("campaign_calendar_xml")?.content;
+  constructor(controller, windowManagerComponent) {
+    this._controller = controller;
+    let content = this._controller.assets.getAssetByName("campaign_calendar_xml")?.content;
     if (
-      r == null ||
-      ((this._modal = t.buildModalDialogFromXML(r)), this._modal?.rootWindow == null || this.itemList == null)
+      content == null ||
+      ((this._modal = windowManagerComponent.buildModalDialogFromXML(content)),
+      this._modal?.rootWindow == null || this.itemList == null)
     )
       return;
     let a = this.itemList.getListItemAt(0);
     if (a != null) {
       this.itemList.removeListItems();
       this.itemList.disableAutodrag = true;
-      for (let s = 0; s < this.calendarData.campaignDays; s += 1) {
-        let o = CalendarItem.populateItem(a, this.calendarData, s);
+      for (let i = 0; i < this.calendarData.campaignDays; i += 1) {
+        let o = CalendarItem.populateItem(a, this.calendarData, i);
         o.procedure = this.onInput;
         this.itemList.addListItem(o);
       }
@@ -34,12 +35,12 @@ var CalendarView = class CalendarView {
     this._modal?.dispose();
     this._modal = null;
   }
-  setReceivedProduct(e, t = null) {
-    this.setInfoText("${campaign.calendar.heading.product.received}", e.name ?? "");
+  setReceivedProduct(productData, t = null) {
+    this.setInfoText("${campaign.calendar.heading.product.received}", productData.name ?? "");
     this.updateThumbnail(t);
   }
-  imageReady(e, t) {
-    this.updateThumbnail(t);
+  imageReady(e, bitmapData) {
+    this.updateThumbnail(bitmapData);
   }
   imageFailed(e) {}
   hide() {
@@ -71,18 +72,18 @@ var CalendarView = class CalendarView {
     }
   }
   onResize = __name((e) => {
-    let t = this._controller.context.displayObjectContainer_?.stage;
-    if (t == null || this._modal?.rootWindow == null) return;
-    this._itemsOnScreen = Math.floor((t.stageWidth - CalendarView.MARGIN * 2) / (this.itemWidth + this.itemGap));
+    let stage = this._controller.context.displayObjectContainer_?.stage;
+    if (stage == null || this._modal?.rootWindow == null) return;
+    this._itemsOnScreen = Math.floor((stage.stageWidth - CalendarView.MARGIN * 2) / (this.itemWidth + this.itemGap));
     this._modal.rootWindow.width = this.calculateItemListWidth(this._itemsOnScreen);
-    let r = this.window.findChildByName("btn_back");
-    let a = this.window.findChildByName("btn_forward");
-    if (r != null && a != null) {
-      a.x = this.scrollerWidth - r.x - a.width;
+    let childByName = this.window.findChildByName("btn_back");
+    let childByName2 = this.window.findChildByName("btn_forward");
+    if (childByName != null && childByName2 != null) {
+      childByName2.x = this.scrollerWidth - childByName.x - childByName2.width;
     }
-    let s = this.window.findChildByName("calendar_scrollbar");
-    if (s != null) {
-      s.width = this.scrollerWidth;
+    let childByName3 = this.window.findChildByName("calendar_scrollbar");
+    if (childByName3 != null) {
+      childByName3.width = this.scrollerWidth;
     }
     this.window.center();
     if (this._selectedIndex > -1) {
@@ -93,10 +94,10 @@ var CalendarView = class CalendarView {
     if (e.type === WindowMouseEvent.DOWN)
       switch (t.name) {
         case "btn_present": {
-          let r = this.itemList.getListItemIndex(e.target?.parent ?? null);
-          if (r < 0) return;
-          if (r !== this._selectedIndex) {
-            this.setSelectedIndex(r);
+          let listItemIndex = this.itemList.getListItemIndex(e.target?.parent ?? null);
+          if (listItemIndex < 0) return;
+          if (listItemIndex !== this._selectedIndex) {
+            this.setSelectedIndex(listItemIndex);
           } else {
             this._controller.openPackage(this._selectedIndex);
           }
@@ -116,14 +117,14 @@ var CalendarView = class CalendarView {
           break;
       }
   }, "onInput");
-  setSelectedIndex(e) {
-    if (e < 0 || e >= this.calendarData.campaignDays) return;
-    this._selectedIndex = e;
-    this.itemList.scrollH = this.scrollPositionForIndex(e);
-    for (let o = 0; o < this.calendarData.campaignDays; o += 1) {
-      let d = this.itemList.getListItemAt(o);
+  setSelectedIndex(selectedIndex) {
+    if (selectedIndex < 0 || selectedIndex >= this.calendarData.campaignDays) return;
+    this._selectedIndex = selectedIndex;
+    this.itemList.scrollH = this.scrollPositionForIndex(selectedIndex);
+    for (let i = 0; i < this.calendarData.campaignDays; i += 1) {
+      let d = this.itemList.getListItemAt(i);
       if (d != null) {
-        CalendarItem.updateState(d, this.calendarData, o, e);
+        CalendarItem.updateState(d, this.calendarData, i, selectedIndex);
       }
     }
     CalendarSpinnerUtil.createGradients(this, this._selectedIndex);
@@ -131,7 +132,7 @@ var CalendarView = class CalendarView {
     if (t != null) {
       t.visible = true;
     }
-    let r = CalendarItem.resolveDayState(this.calendarData, e);
+    let r = CalendarItem.resolveDayState(this.calendarData, selectedIndex);
     let a = "";
     switch (r) {
       case CalendarItem.STATE_LOCKED_AVAILABLE:
@@ -161,18 +162,20 @@ var CalendarView = class CalendarView {
     }
   }
   setInfoText(e, t) {
-    let r = this.window.findChildByName("info_heading");
-    let a = this.window.findChildByName("info_body");
-    if (r != null) {
-      r.text = e ?? "";
+    let childByName = this.window.findChildByName("info_heading");
+    let childByName2 = this.window.findChildByName("info_body");
+    if (childByName != null) {
+      childByName.text = e ?? "";
     }
-    if (a != null) {
-      a.text = t ?? "";
+    if (childByName2 != null) {
+      childByName2.text = t ?? "";
     }
   }
   scrollPositionForIndex(e) {
-    let t = this.itemList.maxScrollH;
-    return t <= 0 ? 0 : (this.calculateItemListWidth(e) - (this.scrollerWidth - this.itemWidth) * 0.5) / t;
+    let maxScrollH = this.itemList.maxScrollH;
+    return maxScrollH <= 0
+      ? 0
+      : (this.calculateItemListWidth(e) - (this.scrollerWidth - this.itemWidth) * 0.5) / maxScrollH;
   }
   get calendarData() {
     return this._controller.calendarData;

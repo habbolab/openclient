@@ -25,7 +25,7 @@ var initGlTextureSystem = __esm(() => {
     static {
       __name(this, "_GlTextureSystem");
     }
-    constructor(e) {
+    constructor(renderer) {
       this._glSamplers = Object.create(null);
       this._boundTextures = [];
       this._integerUnits = 0;
@@ -33,9 +33,9 @@ var initGlTextureSystem = __esm(() => {
       this._boundSamplers = Object.create(null);
       this._premultiplyAlpha = false;
       this._useSeparateSamplers = false;
-      this._renderer = e;
+      this._renderer = renderer;
       this._managedTextures = new GCManagedHash({
-        renderer: e,
+        renderer,
         type: "resource",
         onUnload: this.onSourceUnload.bind(this),
         name: "glTexture",
@@ -64,17 +64,17 @@ var initGlTextureSystem = __esm(() => {
       this._glSamplers = Object.create(null);
       this._boundSamplers = Object.create(null);
       this._premultiplyAlpha = false;
-      for (let t = 0; t < 16; t++) this.bind(Texture.EMPTY, t);
+      for (let i = 0; i < 16; i++) this.bind(Texture.EMPTY, i);
     }
     initSource(e) {
       this.bind(e);
     }
     bind(e, t = 0) {
-      let r = e.source;
+      let source = e.source;
       if (e) {
-        this.bindSource(r, t);
+        this.bindSource(source, t);
         if (this._useSeparateSamplers) {
-          this._bindSampler(r.style, t);
+          this._bindSampler(source.style, t);
         }
       } else {
         this.bindSource(null, t);
@@ -92,8 +92,8 @@ var initGlTextureSystem = __esm(() => {
         if (!e) {
           e = Texture.EMPTY.source;
         }
-        let a = this.getGlSource(e);
-        r.bindTexture(a.target, a.texture);
+        let glSource = this.getGlSource(e);
+        r.bindTexture(glSource.target, glSource.texture);
       }
     }
     unbindIntegerTextures(e) {
@@ -126,31 +126,31 @@ var initGlTextureSystem = __esm(() => {
       }
     }
     unbind(e) {
-      let t = e.source;
-      let r = this._boundTextures;
+      let source = e.source;
+      let boundTextures = this._boundTextures;
       let a = this._gl;
-      for (let s = 0; s < r.length; s++)
-        if (r[s] === t) {
-          this._activateLocation(s);
-          let o = this.getGlSource(t);
-          a.bindTexture(o.target, null);
-          this._setBoundTexture(s, null);
+      for (let i = 0; i < boundTextures.length; i++)
+        if (boundTextures[i] === source) {
+          this._activateLocation(i);
+          let glSource = this.getGlSource(source);
+          a.bindTexture(glSource.target, null);
+          this._setBoundTexture(i, null);
         }
     }
-    _activateLocation(e) {
-      if (this._activeTextureLocation !== e) {
-        this._activeTextureLocation = e;
-        this._gl.activeTexture(this._gl.TEXTURE0 + e);
+    _activateLocation(activeTextureLocation) {
+      if (this._activeTextureLocation !== activeTextureLocation) {
+        this._activeTextureLocation = activeTextureLocation;
+        this._gl.activeTexture(this._gl.TEXTURE0 + activeTextureLocation);
       }
     }
     _initSource(e) {
       let t = this._gl;
-      let r = new GlTexture(t.createTexture());
-      r.type = this._mapFormatToType[e.format];
-      r.internalFormat = this._mapFormatToInternalFormat[e.format];
-      r.format = this._mapFormatToFormat[e.format];
-      r.target = this._mapViewDimensionToGlTarget[e.viewDimension];
-      if (r.target === null)
+      let glTexture = new GlTexture(t.createTexture());
+      glTexture.type = this._mapFormatToType[e.format];
+      glTexture.internalFormat = this._mapFormatToInternalFormat[e.format];
+      glTexture.format = this._mapFormatToFormat[e.format];
+      glTexture.target = this._mapViewDimensionToGlTarget[e.viewDimension];
+      if (glTexture.target === null)
         throw new Error(
           `Unsupported view dimension: ${e.viewDimension} with this webgl version: ${this._renderer.context.webGLVersion}`,
         );
@@ -158,7 +158,7 @@ var initGlTextureSystem = __esm(() => {
         let s = Math.max(e.width, e.height, e.depth);
         e.mipLevelCount = Math.floor(Math.log2(s)) + 1;
       }
-      e._gpuData[this._renderer.uid] = r;
+      e._gpuData[this._renderer.uid] = glTexture;
       if (this._managedTextures.add(e)) {
         e.on("update", this.onSourceUpdate, this);
         e.on("resize", this.onSourceUpdate, this);
@@ -167,15 +167,15 @@ var initGlTextureSystem = __esm(() => {
       }
       this.onSourceUpdate(e);
       this.updateStyle(e, false);
-      return r;
+      return glTexture;
     }
-    onStyleChange(e) {
-      this.updateStyle(e, false);
+    onStyleChange(event) {
+      this.updateStyle(event, false);
     }
     updateStyle(e, t) {
       let r = this._gl;
-      let a = this.getGlSource(e);
-      r.bindTexture(a.target, a.texture);
+      let glSource = this.getGlSource(e);
+      r.bindTexture(glSource.target, glSource.texture);
       this._setBoundTexture(this._activeTextureLocation, e);
       applyStyleParams(
         e.style,
@@ -183,7 +183,7 @@ var initGlTextureSystem = __esm(() => {
         e.mipLevelCount > 1,
         this._renderer.context.extensions.anisotropicFiltering,
         "texParameteri",
-        a.target,
+        glSource.target,
         !this._renderer.context.supports.nonPowOf2wrapping && !e.isPowerOfTwo,
         t,
       );
@@ -201,45 +201,46 @@ var initGlTextureSystem = __esm(() => {
         e.off("updateMipmaps", this.onUpdateMipmaps, this);
       }
     }
-    onSourceUpdate(e) {
+    onSourceUpdate(event) {
       let t = this._gl;
-      let r = this.getGlSource(e);
-      t.bindTexture(r.target, r.texture);
-      this._setBoundTexture(this._activeTextureLocation, e);
+      let glSource = this.getGlSource(event);
+      t.bindTexture(glSource.target, glSource.texture);
+      this._setBoundTexture(this._activeTextureLocation, event);
       let a =
-        e.alphaMode === "premultiply-alpha-on-upload" &&
-        !isIntegerFormat(e.format) &&
-        r.target !== t.TEXTURE_3D &&
-        r.target !== t.TEXTURE_2D_ARRAY;
+        event.alphaMode === "premultiply-alpha-on-upload" &&
+        !isIntegerFormat(event.format) &&
+        glSource.target !== t.TEXTURE_3D &&
+        glSource.target !== t.TEXTURE_2D_ARRAY;
       if (this._premultiplyAlpha !== a) {
         this._premultiplyAlpha = a;
         t.pixelStorei(t.UNPACK_PREMULTIPLY_ALPHA_WEBGL, a);
       }
-      if (this._uploads[e.uploadMethodId])
-        this._uploads[e.uploadMethodId].upload(e, r, t, this._renderer.context.webGLVersion);
-      else if (r.target === t.TEXTURE_2D) this._initEmptyTexture2D(r, e);
-      else if (r.target === t.TEXTURE_2D_ARRAY || r.target === t.TEXTURE_3D) this._initEmptyTexture3D(r, e);
-      else if (r.target === t.TEXTURE_CUBE_MAP) this._initEmptyTextureCube(r, e);
+      if (this._uploads[event.uploadMethodId])
+        this._uploads[event.uploadMethodId].upload(event, glSource, t, this._renderer.context.webGLVersion);
+      else if (glSource.target === t.TEXTURE_2D) this._initEmptyTexture2D(glSource, event);
+      else if (glSource.target === t.TEXTURE_2D_ARRAY || glSource.target === t.TEXTURE_3D)
+        this._initEmptyTexture3D(glSource, event);
+      else if (glSource.target === t.TEXTURE_CUBE_MAP) this._initEmptyTextureCube(glSource, event);
       else throw new Error("[GlTextureSystem] Unsupported texture target for empty allocation.");
-      this._applyMipRange(r, e);
-      if (e.autoGenerateMipmaps && e.mipLevelCount > 1) {
-        this.onUpdateMipmaps(e, false);
+      this._applyMipRange(glSource, event);
+      if (event.autoGenerateMipmaps && event.mipLevelCount > 1) {
+        this.onUpdateMipmaps(event, false);
       }
     }
     onUpdateMipmaps(e, t = true) {
       if (t) {
         this.bindSource(e, 0);
       }
-      let r = this.getGlSource(e);
-      this._gl.generateMipmap(r.target);
+      let glSource = this.getGlSource(e);
+      this._gl.generateMipmap(glSource.target);
     }
     _initEmptyTexture2D(e, t) {
       let r = this._gl;
       r.texImage2D(r.TEXTURE_2D, 0, e.internalFormat, t.pixelWidth, t.pixelHeight, 0, e.format, e.type, null);
       let a = Math.max(t.pixelWidth >> 1, 1);
       let s = Math.max(t.pixelHeight >> 1, 1);
-      for (let o = 1; o < t.mipLevelCount; o++) {
-        r.texImage2D(r.TEXTURE_2D, o, e.internalFormat, a, s, 0, e.format, e.type, null);
+      for (let i = 1; i < t.mipLevelCount; i++) {
+        r.texImage2D(r.TEXTURE_2D, i, e.internalFormat, a, s, 0, e.format, e.type, null);
         a = Math.max(a >> 1, 1);
         s = Math.max(s >> 1, 1);
       }
@@ -250,8 +251,8 @@ var initGlTextureSystem = __esm(() => {
       let s = t.pixelWidth;
       let o = t.pixelHeight;
       let d = t.depthOrArrayLayers;
-      for (let c = 0; c < t.mipLevelCount; c++) {
-        r.texImage3D(e.target, c, e.internalFormat, s, o, d, 0, e.format, e.type, null);
+      for (let i = 0; i < t.mipLevelCount; i++) {
+        r.texImage3D(e.target, i, e.internalFormat, s, o, d, 0, e.format, e.type, null);
         s = Math.max(s >> 1, 1);
         o = Math.max(o >> 1, 1);
         if (a) {
@@ -262,9 +263,9 @@ var initGlTextureSystem = __esm(() => {
     _initEmptyTextureCube(e, t) {
       let r = this._gl;
       let a = 6;
-      for (let d = 0; d < a; d++)
+      for (let i = 0; i < a; i++)
         r.texImage2D(
-          r.TEXTURE_CUBE_MAP_POSITIVE_X + d,
+          r.TEXTURE_CUBE_MAP_POSITIVE_X + i,
           0,
           e.internalFormat,
           t.pixelWidth,
@@ -276,9 +277,9 @@ var initGlTextureSystem = __esm(() => {
         );
       let s = Math.max(t.pixelWidth >> 1, 1);
       let o = Math.max(t.pixelHeight >> 1, 1);
-      for (let d = 1; d < t.mipLevelCount; d++) {
-        for (let c = 0; c < a; c++)
-          r.texImage2D(r.TEXTURE_CUBE_MAP_POSITIVE_X + c, d, e.internalFormat, s, o, 0, e.format, e.type, null);
+      for (let i = 1; i < t.mipLevelCount; i++) {
+        for (let j = 0; j < a; j++)
+          r.texImage2D(r.TEXTURE_CUBE_MAP_POSITIVE_X + j, i, e.internalFormat, s, o, 0, e.format, e.type, null);
         s = Math.max(s >> 1, 1);
         o = Math.max(o >> 1, 1);
       }
@@ -292,15 +293,15 @@ var initGlTextureSystem = __esm(() => {
     }
     _initSampler(e) {
       let t = this._gl;
-      let r = this._gl.createSampler();
-      this._glSamplers[e._resourceId] = r;
+      let sampler = this._gl.createSampler();
+      this._glSamplers[e._resourceId] = sampler;
       applyStyleParams(
         e,
         t,
         this._boundTextures[this._activeTextureLocation].mipLevelCount > 1,
         this._renderer.context.extensions.anisotropicFiltering,
         "samplerParameteri",
-        r,
+        sampler,
         false,
         true,
       );
@@ -314,31 +315,39 @@ var initGlTextureSystem = __esm(() => {
       return e._gpuData[this._renderer.uid] || this._initSource(e);
     }
     generateCanvas(e) {
-      let { pixels: t, width: r, height: a } = this.getPixels(e);
-      let s = DOMAdapter.get().createCanvas();
-      s.width = r;
-      s.height = a;
-      let o = s.getContext("2d");
-      if (o) {
-        let d = o.createImageData(r, a);
-        d.data.set(t);
-        o.putImageData(d, 0, 0);
+      let { pixels, width: pixels2, height: pixels3 } = this.getPixels(e);
+      let canvas = DOMAdapter.get().createCanvas();
+      canvas.width = pixels2;
+      canvas.height = pixels3;
+      let context = canvas.getContext("2d");
+      if (context) {
+        let imageData = context.createImageData(pixels2, pixels3);
+        imageData.data.set(pixels);
+        context.putImageData(imageData, 0, 0);
       }
-      return s;
+      return canvas;
     }
     getPixels(e) {
-      let t = e.source.resolution;
-      let r = e.frame;
-      let a = Math.max(Math.round(r.width * t), 1);
-      let s = Math.max(Math.round(r.height * t), 1);
-      let o = new Uint8Array(__n_r * a * s);
-      let d = this._renderer;
-      let c = d.renderTarget.getRenderTarget(e);
-      let f = d.renderTarget.getGpuRenderTarget(c);
-      let l = d.gl;
-      d.renderTarget.adaptor.bindFramebuffer(f.resolveTargetFramebuffer);
-      l.readPixels(Math.round(r.x * t), Math.round(r.y * t), a, s, l.RGBA, l.UNSIGNED_BYTE, o);
-      return { pixels: new Uint8ClampedArray(o.buffer), width: a, height: s };
+      let resolution = e.source.resolution;
+      let frame = e.frame;
+      let a = Math.max(Math.round(frame.width * resolution), 1);
+      let s = Math.max(Math.round(frame.height * resolution), 1);
+      let uint8Array = new Uint8Array(__n_r * a * s);
+      let renderer = this._renderer;
+      let renderTarget = renderer.renderTarget.getRenderTarget(e);
+      let gpuRenderTarget = renderer.renderTarget.getGpuRenderTarget(renderTarget);
+      let l = renderer.gl;
+      renderer.renderTarget.adaptor.bindFramebuffer(gpuRenderTarget.resolveTargetFramebuffer);
+      l.readPixels(
+        Math.round(frame.x * resolution),
+        Math.round(frame.y * resolution),
+        a,
+        s,
+        l.RGBA,
+        l.UNSIGNED_BYTE,
+        uint8Array,
+      );
+      return { pixels: new Uint8ClampedArray(uint8Array.buffer), width: a, height: s };
     }
     destroy() {
       this._managedTextures.destroy();
@@ -352,10 +361,10 @@ var initGlTextureSystem = __esm(() => {
       this._renderer = null;
     }
     resetState() {
-      let e = this._renderer.limits.maxTextures;
+      let maxTextures = this._renderer.limits.maxTextures;
       this._activeTextureLocation = -1;
       this._boundTextures.fill(null);
-      this._integerUnits = e >= 32 ? -1 : (1 << e) - 1;
+      this._integerUnits = maxTextures >= 32 ? -1 : (1 << maxTextures) - 1;
       this._boundSamplers = Object.create(null);
       let t = this._gl;
       this._premultiplyAlpha = false;

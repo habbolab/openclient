@@ -2,15 +2,15 @@ var HabbiconDataParser = class {
   static {
     __name(this, "HabbiconDataParser");
   }
-  parse(e) {
-    let t = new HabbiconData();
-    t.habbiconId = e.readInteger();
-    t.name = e.readString();
-    t.collectionId = e.readInteger();
-    t.state = e.readInteger();
-    t.priceCredits = e.readInteger();
-    t.priceActivityPoints = e.readInteger();
-    t.activityPointType = e.readInteger();
-    return t;
+  parse(wrapper) {
+    let habbiconData = new HabbiconData();
+    habbiconData.habbiconId = wrapper.readInteger();
+    habbiconData.name = wrapper.readString();
+    habbiconData.collectionId = wrapper.readInteger();
+    habbiconData.state = wrapper.readInteger();
+    habbiconData.priceCredits = wrapper.readInteger();
+    habbiconData.priceActivityPoints = wrapper.readInteger();
+    habbiconData.activityPointType = wrapper.readInteger();
+    return habbiconData;
   }
 };

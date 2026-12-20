@@ -3,7 +3,7 @@ var GoToCompetitionRoomButtonElementHandler = class extends AbstractButtonElemen
     __name(this, "GoToCompetitionRoomButtonElementHandler");
   }
   onClick() {
-    let e = this.landingView.getProperty("landing.view.community.roomcategory");
-    this.landingView.goToRoom(e);
+    let property = this.landingView.getProperty("landing.view.community.roomcategory");
+    this.landingView.goToRoom(property);
   }
 };

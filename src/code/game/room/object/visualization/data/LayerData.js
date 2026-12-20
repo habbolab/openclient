@@ -26,54 +26,54 @@ var LayerData = class LayerData {
   get tag() {
     return this._tag;
   }
-  set tag(e) {
-    this._tag = e;
+  set tag(tag) {
+    this._tag = tag;
   }
   get ink() {
     return this._ink;
   }
-  set ink(e) {
-    this._ink = e;
+  set ink(ink) {
+    this._ink = ink;
   }
   get alpha() {
     return this._alpha;
   }
-  set alpha(e) {
-    this._alpha = e;
+  set alpha(alpha) {
+    this._alpha = alpha;
   }
   get ignoreMouse() {
     return this._ignoreMouse;
   }
-  set ignoreMouse(e) {
-    this._ignoreMouse = e;
+  set ignoreMouse(ignoreMouse) {
+    this._ignoreMouse = ignoreMouse;
   }
   get xOffset() {
     return this._xOffset;
   }
-  set xOffset(e) {
-    this._xOffset = e;
+  set xOffset(xOffset) {
+    this._xOffset = xOffset;
   }
   get yOffset() {
     return this._yOffset;
   }
-  set yOffset(e) {
-    this._yOffset = e;
+  set yOffset(yOffset) {
+    this._yOffset = yOffset;
   }
   get zOffset() {
     return this._zOffset;
   }
-  set zOffset(e) {
-    this._zOffset = e;
+  set zOffset(zOffset) {
+    this._zOffset = zOffset;
   }
-  copyValues(e) {
-    if (e != null) {
-      this.tag = e.tag;
-      this.ink = e.ink;
-      this.alpha = e.alpha;
-      this.ignoreMouse = e.ignoreMouse;
-      this.xOffset = e.xOffset;
-      this.yOffset = e.yOffset;
-      this.zOffset = e.zOffset;
+  copyValues(layerData) {
+    if (layerData != null) {
+      this.tag = layerData.tag;
+      this.ink = layerData.ink;
+      this.alpha = layerData.alpha;
+      this.ignoreMouse = layerData.ignoreMouse;
+      this.xOffset = layerData.xOffset;
+      this.yOffset = layerData.yOffset;
+      this.zOffset = layerData.zOffset;
     }
   }
 };

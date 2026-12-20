@@ -2,39 +2,39 @@ var PollHandler = class extends BaseHandler {
   static {
     __name(this, "PollHandler");
   }
-  constructor(e, t) {
-    super(e, t);
-    e.addMessageEvent(new PollContentsEvent((r) => this.onPollContentsEvent(r)));
-    e.addMessageEvent(new PollOfferEvent((r) => this.onPollOfferEvent(r)));
-    e.addMessageEvent(new PollErrorEvent((r) => this.onPollErrorEvent(r)));
+  constructor(connection, roomHandlerListener) {
+    super(connection, roomHandlerListener);
+    connection.addMessageEvent(new PollContentsEvent((event) => this.onPollContentsEvent(event)));
+    connection.addMessageEvent(new PollOfferEvent((event) => this.onPollOfferEvent(event)));
+    connection.addMessageEvent(new PollErrorEvent((event) => this.onPollErrorEvent(event)));
   }
-  onPollOfferEvent(e) {
-    let t = this.listener?.getSession(this._sessionRoomId);
-    let r = e.getParser();
-    if (t == null || r == null) return;
-    let a = new RoomSessionPollEvent(RoomSessionPollEvent.OFFER, t, r.id);
-    a.headline = r.headline;
-    a.summary = r.summary;
-    this.dispatch(a);
+  onPollOfferEvent(pollOfferEvent) {
+    let session = this.listener?.getSession(this._sessionRoomId);
+    let parser = pollOfferEvent.getParser();
+    if (session == null || parser == null) return;
+    let roomSessionPollEvent = new RoomSessionPollEvent(RoomSessionPollEvent.OFFER, session, parser.id);
+    roomSessionPollEvent.headline = parser.headline;
+    roomSessionPollEvent.summary = parser.summary;
+    this.dispatch(roomSessionPollEvent);
   }
-  onPollErrorEvent(e) {
-    let t = this.listener?.getSession(this._sessionRoomId);
-    if (t == null || e.getParser() == null) return;
-    let r = new RoomSessionPollEvent(RoomSessionPollEvent.ERROR, t, -1);
-    r.headline = "???";
-    r.summary = "???";
-    this.dispatch(r);
+  onPollErrorEvent(pollErrorEvent) {
+    let session = this.listener?.getSession(this._sessionRoomId);
+    if (session == null || pollErrorEvent.getParser() == null) return;
+    let roomSessionPollEvent = new RoomSessionPollEvent(RoomSessionPollEvent.ERROR, session, -1);
+    roomSessionPollEvent.headline = "???";
+    roomSessionPollEvent.summary = "???";
+    this.dispatch(roomSessionPollEvent);
   }
-  onPollContentsEvent(e) {
-    let t = this.listener?.getSession(this._sessionRoomId);
-    let r = e.getParser();
-    if (t == null || r == null) return;
-    let a = new RoomSessionPollEvent(RoomSessionPollEvent.CONTENT, t, r.id);
-    a.startMessage = r.startMessage;
-    a.endMessage = r.endMessage;
-    a.numQuestions = r.numQuestions;
-    a.questionArray = r.questionArray;
-    a.npsPoll = r.npsPoll;
-    this.dispatch(a);
+  onPollContentsEvent(pollContentsEvent) {
+    let session = this.listener?.getSession(this._sessionRoomId);
+    let parser = pollContentsEvent.getParser();
+    if (session == null || parser == null) return;
+    let roomSessionPollEvent = new RoomSessionPollEvent(RoomSessionPollEvent.CONTENT, session, parser.id);
+    roomSessionPollEvent.startMessage = parser.startMessage;
+    roomSessionPollEvent.endMessage = parser.endMessage;
+    roomSessionPollEvent.numQuestions = parser.numQuestions;
+    roomSessionPollEvent.questionArray = parser.questionArray;
+    roomSessionPollEvent.npsPoll = parser.npsPoll;
+    this.dispatch(roomSessionPollEvent);
   }
 };

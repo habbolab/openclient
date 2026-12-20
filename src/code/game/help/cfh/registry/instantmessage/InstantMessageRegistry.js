@@ -9,19 +9,19 @@ var InstantMessageRegistry = class InstantMessageRegistry {
   _addedItemCount = 0;
   _holdPurges = false;
   addItem(e, t, r) {
-    let a = this._registry.getValue(e) ?? [];
-    a.push(new InstantMessageRegistryItem(this._nextRegistryItemId++, e, t, r));
+    let value = this._registry.getValue(e) ?? [];
+    value.push(new InstantMessageRegistryItem(this._nextRegistryItemId++, e, t, r));
     if (this._registry.hasKey(e)) {
       this._registry.remove(e);
     }
-    this._registry.add(e, a);
+    this._registry.add(e, value);
     this._addedItemCount++;
     if (this._addedItemCount % 3 === 0) {
       this.purgeRegistry();
     }
   }
-  set holdPurges(e) {
-    this._holdPurges = e;
+  set holdPurges(holdPurges) {
+    this._holdPurges = holdPurges;
   }
   getItemsByUser(e) {
     return this._registry.getValue(e) ?? null;
@@ -36,8 +36,8 @@ var InstantMessageRegistry = class InstantMessageRegistry {
     return this._registry;
   }
   getItem(e, t) {
-    let r = this.getItemsByUser(e) ?? [];
-    for (let a of r) if (a.index === t) return a;
+    let itemsByUser = this.getItemsByUser(e) ?? [];
+    for (let a of itemsByUser) if (a.index === t) return a;
     return null;
   }
   purgeRegistry() {

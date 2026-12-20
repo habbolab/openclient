@@ -1,17 +1,17 @@
 var VariableNodeListView = class VariableNodeListView {
-  constructor(e, t, r, a = false) {
-    this._picker = e;
+  constructor(picker, t, r, a = false) {
+    this._picker = picker;
     this._window = this._picker.expandedView.overviewTemplate.clone();
     if (!a) {
       this._window.style = 12;
     }
     this._window.width = r;
     if (t != null && t.length > 0) {
-      for (let d = 0; d < t.length; d += 1) {
-        let c = t[d];
-        let f = new VariableNodeView(c, this._picker, this, d);
-        this.nodesList.addListItem(f.window);
-        this._childNodes.push(f);
+      for (let i = 0; i < t.length; i += 1) {
+        let c = t[i];
+        let variableNodeView = new VariableNodeView(c, this._picker, this, i);
+        this.nodesList.addListItem(variableNodeView.window);
+        this._childNodes.push(variableNodeView);
       }
       let s = this._childNodes[0].window.height * t.length;
       this.nodesList.height = Math.min(s, VariableNodeListView.MAX_HEIGHT);
@@ -48,15 +48,15 @@ var VariableNodeListView = class VariableNodeListView {
   get disposed() {
     return this._disposed;
   }
-  setHover(e) {
-    if (e !== this._currentHoveredNode) {
+  setHover(currentHoveredNode) {
+    if (currentHoveredNode !== this._currentHoveredNode) {
       if (this._currentHoveredNode != null) {
         this._currentHoveredNode.hover = false;
         this._currentHoveredNode = null;
       }
-      if (e != null) {
-        this._currentHoveredNode = e;
-        e.hover = true;
+      if (currentHoveredNode != null) {
+        this._currentHoveredNode = currentHoveredNode;
+        currentHoveredNode.hover = true;
       }
     }
   }

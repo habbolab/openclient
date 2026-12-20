@@ -1,10 +1,10 @@
 function createUboElementsSTD40(i) {
-  let e = i.map((s) => ({ data: s, offset: 0, size: 0 }));
+  let e = i.map((data) => ({ data, offset: 0, size: 0 }));
   let t = 16;
   let r = 0;
   let a = 0;
-  for (let s = 0; s < e.length; s++) {
-    let o = e[s];
+  for (let i = 0; i < e.length; i++) {
+    let o = e[i];
     r = wgslToStd40Size[o.data.type];
     if (!r) throw new Error(`Unknown type ${o.data.type}`);
     if (o.data.size > 1) {

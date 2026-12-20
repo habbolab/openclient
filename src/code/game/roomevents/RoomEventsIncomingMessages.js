@@ -1,5 +1,5 @@
 var __yGr = Object.defineProperty;
-var __cb = __name((i, e) => __yGr(i, "name", { value: e, configurable: true }), "__name");
+var __cb = __name((i, value) => __yGr(i, "name", { value, configurable: true }), "__name");
 var RoomEventsIncomingMessages = class {
   static {
     __name(this, "IncomingMessages");
@@ -9,23 +9,23 @@ var RoomEventsIncomingMessages = class {
   }
   _roomEvents;
   _messageEvents;
-  constructor(e) {
-    this._roomEvents = e;
+  constructor(roomEvents) {
+    this._roomEvents = roomEvents;
     this._messageEvents = [];
-    this.addMessageEvent(new OpenEvent((t) => this.onOpen(t)));
+    this.addMessageEvent(new OpenEvent((event) => this.onOpen(event)));
     this.addMessageEvent(new WiredFurniTriggerEvent((t) => this._ra5515958255664(t)));
     this.addMessageEvent(new WiredFurniActionEvent((t) => this._rc99403502d08a0(t)));
     this.addMessageEvent(new WiredFurniConditionEvent((t) => this._r3f59632fc2be84(t)));
     this.addMessageEvent(new WiredFurniAddonEvent((t) => this._r869b1cd6ca04e9(t)));
     this.addMessageEvent(new WiredFurniVariableEvent((t) => this._re7f6c6c6d7caec(t)));
     this.addMessageEvent(new WiredFurniSelectorEvent((t) => this._r96f01ae45cb31d(t)));
-    this.addMessageEvent(new UserObjectEvent((t) => this.onUserObject(t)));
+    this.addMessageEvent(new UserObjectEvent((event) => this.onUserObject(event)));
     this.addMessageEvent(new CloseConnectionMessageEvent(this.onRoomExit));
-    this.addMessageEvent(new ObjectRemoveMessageEvent((t) => this.onObjectRemove(t)));
+    this.addMessageEvent(new ObjectRemoveMessageEvent((event) => this.onObjectRemove(event)));
     this.addMessageEvent(new WiredRewardResultMessageEvent((t) => this._r16aa832cceecb1(t)));
     this.addMessageEvent(new WiredValidationErrorEvent((t) => this._r0dfa04d19b76ba(t)));
     this.addMessageEvent(new WiredSaveSuccessEvent(this.onSaveSuccess));
-    this.addMessageEvent(new GuildMembershipsMessageEvent((t) => this.onGuildMemberships(t)));
+    this.addMessageEvent(new GuildMembershipsMessageEvent((event) => this.onGuildMemberships(event)));
   }
   get disposed() {
     return this._roomEvents == null;
@@ -35,8 +35,9 @@ var RoomEventsIncomingMessages = class {
   }
   dispose() {
     if (this.disposed) return;
-    let e = this._roomEvents.communication;
-    if (this._messageEvents != null) for (let t of this._messageEvents) e.removeHabboConnectionMessageEvent(t);
+    let communication = this._roomEvents.communication;
+    if (this._messageEvents != null)
+      for (let t of this._messageEvents) communication.removeHabboConnectionMessageEvent(t);
     this._messageEvents = null;
     this._roomEvents = null;
   }
@@ -129,12 +130,16 @@ var RoomEventsIncomingMessages = class {
   _r0dfa04d19b76ba = __cb((e) => {
     let t = ClassUtils.getParserAs(e, WiredValidationErrorParser);
     if (t == null) return;
-    let r = new HabboMap();
-    for (let d of t.parameters ?? []) r.add(d.key, d.value);
-    let a = t.localizationKey ?? "";
-    let s = this._roomEvents.localization.getLocalizationWithParamMap(a, a, r);
-    let o = this._roomEvents.localization.getLocalization("wiredfurni.error.title", "Update failed");
-    this._roomEvents.windowManager.alert(o, s, 0, null);
+    let habboMap = new HabboMap();
+    for (let d of t.parameters ?? []) habboMap.add(d.key, d.value);
+    let localizationKey = t.localizationKey ?? "";
+    let localizationWithParamMap = this._roomEvents.localization.getLocalizationWithParamMap(
+      localizationKey,
+      localizationKey,
+      habboMap,
+    );
+    let localization = this._roomEvents.localization.getLocalization("wiredfurni.error.title", "Update failed");
+    this._roomEvents.windowManager.alert(localization, localizationWithParamMap, 0, null);
     this._roomEvents.wiredCtrl.onSaveFailure();
   }, "_r0dfa04d19b76ba");
   onSaveSuccess = __cb(() => {

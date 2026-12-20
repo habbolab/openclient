@@ -16,8 +16,8 @@ var SetSandboxUserEffect = class extends DefaultActionType {
       e.createSection("${wiredfurni.params.give_effect.id}", this._effectId),
     );
   }
-  onEditStart(e) {
-    this._effectId.value = e.getInt(0);
+  onEditStart(event) {
+    this._effectId.value = event.getInt(0);
   }
   readIntParamsFromForm() {
     return [this._effectId.value];

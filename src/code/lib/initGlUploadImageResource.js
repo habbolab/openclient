@@ -34,17 +34,28 @@ var initGlUploadImageResource = __esm(() => {
     id: "image",
     upload(i, e, t, r, a, s = false) {
       let o = a || e.target;
-      let d = i.pixelWidth;
-      let c = i.pixelHeight;
-      let f = i.resourceWidth;
-      let l = i.resourceHeight;
+      let pixelWidth = i.pixelWidth;
+      let pixelHeight = i.pixelHeight;
+      let resourceWidth = i.resourceWidth;
+      let resourceHeight = i.resourceHeight;
       let b = r === 2;
-      let _ = s || e.width !== d || e.height !== c;
-      let u = f >= d && l >= c;
-      let p = i.resource;
-      (b ? uploadImageWebGL2 : uploadImageWebGL1)(t, o, e, d, c, f, l, p, _, u);
-      e.width = d;
-      e.height = c;
+      let _ = s || e.width !== pixelWidth || e.height !== pixelHeight;
+      let u = resourceWidth >= pixelWidth && resourceHeight >= pixelHeight;
+      let resource = i.resource;
+      (b ? uploadImageWebGL2 : uploadImageWebGL1)(
+        t,
+        o,
+        e,
+        pixelWidth,
+        pixelHeight,
+        resourceWidth,
+        resourceHeight,
+        resource,
+        _,
+        u,
+      );
+      e.width = pixelWidth;
+      e.height = pixelHeight;
     },
   };
   __name(uploadImageWebGL2, "uploadImageWebGL2");

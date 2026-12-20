@@ -132,32 +132,32 @@ function tinf_inflate_uncompressed_block(i) {
 }
 __name(tinf_inflate_uncompressed_block, "tinf_inflate_uncompressed_block");
 function tinf_uncompress(i, e) {
-  var t = new Data(i, e);
+  var data = new Data(i, e);
   var r;
   var a;
   var s;
   do {
-    switch (((r = tinf_getbit(t)), (a = tinf_read_bits(t, 2, 0)), a)) {
+    switch (((r = tinf_getbit(data)), (a = tinf_read_bits(data, 2, 0)), a)) {
       case 0:
-        s = tinf_inflate_uncompressed_block(t);
+        s = tinf_inflate_uncompressed_block(data);
         break;
       case 1:
-        s = tinf_inflate_block_data(t, staticLengthTree, staticDistTree);
+        s = tinf_inflate_block_data(data, staticLengthTree, staticDistTree);
         break;
       case 2:
-        tinf_decode_trees(t, t.ltree, t.dtree);
-        s = tinf_inflate_block_data(t, t.ltree, t.dtree);
+        tinf_decode_trees(data, data.ltree, data.dtree);
+        s = tinf_inflate_block_data(data, data.ltree, data.dtree);
         break;
       default:
         s = TINF_DATA_ERROR;
     }
     if (s !== TINF_OK) throw new Error("Data error");
   } while (!r);
-  return t.destLen < t.dest.length
-    ? typeof t.dest.slice == "function"
-      ? t.dest.slice(0, t.destLen)
-      : t.dest.subarray(0, t.destLen)
-    : t.dest;
+  return data.destLen < data.dest.length
+    ? typeof data.dest.slice == "function"
+      ? data.dest.slice(0, data.destLen)
+      : data.dest.subarray(0, data.destLen)
+    : data.dest;
 }
 __name(tinf_uncompress, "tinf_uncompress");
 tinf_build_fixed_trees(staticLengthTree, staticDistTree);

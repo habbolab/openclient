@@ -14,7 +14,7 @@ var DanceMessageParser = class {
     this._userId = 0;
     return true;
   }
-  parse(e) {
-    return e ? ((this._userId = e.readInteger()), (this._danceStyle = e.readInteger()), true) : false;
+  parse(wrapper) {
+    return wrapper ? ((this._userId = wrapper.readInteger()), (this._danceStyle = wrapper.readInteger()), true) : false;
   }
 };

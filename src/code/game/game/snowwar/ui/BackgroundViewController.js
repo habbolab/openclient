@@ -1,6 +1,6 @@
 var BackgroundViewController = class {
-  constructor(e) {
-    this._gameEngine = e;
+  constructor(gameEngine) {
+    this._gameEngine = gameEngine;
   }
   static {
     __name(this, "BackgroundViewController");
@@ -22,12 +22,12 @@ var BackgroundViewController = class {
     return this._background;
   }
   createView() {
-    let e = this._gameEngine.windowManager?.getDesktop(0);
+    let desktop = this._gameEngine.windowManager?.getDesktop(0);
     this._background = SnowWarWindowUtils.createWindow("snowwar_loading_background_xml", 1);
-    !(e == null || this._background == null) &&
-      ((this._background.width = e.width),
-      (this._background.height = e.height),
-      e.addChildAt(this._background, 0),
+    !(desktop == null || this._background == null) &&
+      ((this._background.width = desktop.width),
+      (this._background.height = desktop.height),
+      desktop.addChildAt(this._background, 0),
       this.setBitmap("bg_sky", "sky", this._background),
       this.setBitmap("bg_sunshine", "sunshine", this._background),
       this.setBitmap("bg_vista_1", "vista_1", this._background, true),
@@ -35,19 +35,19 @@ var BackgroundViewController = class {
       this.setBitmap("bg_vista_3", "vista_3", this._background, true));
   }
   setBitmap(e, t, r, a = false) {
-    let s = this._gameEngine.assets?.getAssetByName(e);
-    let o = r.findChildByName(t);
-    let d = s?.content;
-    if (!(o == null || d == null)) {
+    let assetByName = this._gameEngine.assets?.getAssetByName(e);
+    let childByName = r.findChildByName(t);
+    let content = assetByName?.content;
+    if (!(childByName == null || content == null)) {
       if (a) {
-        let c = new BitmapData(r.width, d.height, true, 0);
-        for (let f = 0; f < Math.floor(r.width / d.width) + 1; f++)
-          c.copyPixels(d, d.rect, new FlashPoint(f * d.width, 0));
-        o.bitmap = c;
+        let bitmapData = new BitmapData(r.width, content.height, true, 0);
+        for (let i = 0; i < Math.floor(r.width / content.width) + 1; i++)
+          bitmapData.copyPixels(content, content.rect, new FlashPoint(i * content.width, 0));
+        childByName.bitmap = bitmapData;
         return;
       }
-      o.bitmap = d;
-      o.disposesBitmap = false;
+      childByName.bitmap = content;
+      childByName.disposesBitmap = false;
     }
   }
 };

@@ -23,9 +23,9 @@ var CinematicShake = class extends DefaultActionType {
       e.createSection(this.l("cinematic.shake"), e.createSimpleListView(true, [this._duration, this._strength])),
     );
   }
-  onEditStart(e) {
-    this._duration.value = e.getInt(0);
-    this._strength.value = Math.max(1, Math.min(20, e.getInt(1)));
+  onEditStart(event) {
+    this._duration.value = event.getInt(0);
+    this._strength.value = Math.max(1, Math.min(20, event.getInt(1)));
   }
   readIntParamsFromForm() {
     return [this._duration.value, this._strength.value];

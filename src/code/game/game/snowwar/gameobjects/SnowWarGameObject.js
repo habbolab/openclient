@@ -6,9 +6,9 @@ var SnowWarGameObject = class {
   _gameObjectId = -1;
   _isGhost = false;
   _disposed = false;
-  constructor(e, t) {
-    this._gameObjectId = t ? -e : e;
-    this._isGhost = t;
+  constructor(e, isGhost) {
+    this._gameObjectId = isGhost ? -e : e;
+    this._isGhost = isGhost;
   }
   dispose() {
     this._disposed = true;
@@ -19,8 +19,8 @@ var SnowWarGameObject = class {
   get isActive() {
     return this._active;
   }
-  set isActive(e) {
-    this._active = e;
+  set isActive(active) {
+    this._active = active;
   }
   get numberOfVariables() {
     return -1;
@@ -31,10 +31,10 @@ var SnowWarGameObject = class {
   get gameObjectId() {
     return this._gameObjectId;
   }
-  set gameObjectId(e) {
-    this._gameObjectId = e;
+  set gameObjectId(gameObjectId) {
+    this._gameObjectId = gameObjectId;
   }
-  subturn(e) {}
+  subturn(synchronizedGameStage) {}
   get boundingType() {
     return 0;
   }
@@ -57,8 +57,11 @@ var SnowWarGameObject = class {
   get collisionHeight() {
     return this.boundingData?.[0] ?? 0;
   }
-  testSnowBallCollision(e) {
-    return (e.location3D?.z ?? 0) < this.collisionHeight && CollisionDetection.testForObjectToObjectCollision(this, e);
+  testSnowBallCollision(snowBallGameObject) {
+    return (
+      (snowBallGameObject.location3D?.z ?? 0) < this.collisionHeight &&
+      CollisionDetection.testForObjectToObjectCollision(this, snowBallGameObject)
+    );
   }
-  onSnowBallHit(e, t) {}
+  onSnowBallHit(snowWarGameStage, snowBallGameObject) {}
 };

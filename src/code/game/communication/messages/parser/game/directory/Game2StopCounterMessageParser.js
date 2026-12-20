@@ -5,7 +5,7 @@ var Game2StopCounterMessageParser = class {
   flush() {
     return false;
   }
-  parse(e) {
+  parse(wrapper) {
     return false;
   }
 };

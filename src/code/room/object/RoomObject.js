@@ -1,7 +1,7 @@
 var RoomObject = class RoomObject {
-  constructor(e, t, r) {
+  constructor(e, t, type) {
     this._id = e;
-    this._type = r;
+    this._type = type;
     this._stateValues = new Array(t).fill(0);
     this._model = new RoomObjectModel();
     this._instanceId = RoomObject._nextInstanceId++;
@@ -29,8 +29,8 @@ var RoomObject = class RoomObject {
     this._model?.dispose();
     this._model = null;
   }
-  setInitialized(e) {
-    this._objectInitialized = e;
+  setInitialized(objectInitialized) {
+    this._objectInitialized = objectInitialized;
   }
   isInitialized() {
     return this._objectInitialized;
@@ -64,19 +64,19 @@ var RoomObject = class RoomObject {
   getVisualization() {
     return this._visualization;
   }
-  setLocation(e) {
-    if (this._loc.x !== e.x || this._loc.y !== e.y || this._loc.z !== e.z) {
-      this._loc.x = e.x;
-      this._loc.y = e.y;
-      this._loc.z = e.z;
+  setLocation(vector3d) {
+    if (this._loc.x !== vector3d.x || this._loc.y !== vector3d.y || this._loc.z !== vector3d.z) {
+      this._loc.x = vector3d.x;
+      this._loc.y = vector3d.y;
+      this._loc.z = vector3d.z;
       this._updateID++;
     }
   }
-  setDirection(e) {
-    if (this._dir.x !== e.x || this._dir.y !== e.y || this._dir.z !== e.z) {
-      this._dir.x = ((e.x % 360) + 360) % 360;
-      this._dir.y = ((e.y % 360) + 360) % 360;
-      this._dir.z = ((e.z % 360) + 360) % 360;
+  setDirection(vector3d) {
+    if (this._dir.x !== vector3d.x || this._dir.y !== vector3d.y || this._dir.z !== vector3d.z) {
+      this._dir.x = ((vector3d.x % 360) + 360) % 360;
+      this._dir.y = ((vector3d.y % 360) + 360) % 360;
+      this._dir.z = ((vector3d.z % 360) + 360) % 360;
       this._updateID++;
     }
   }
@@ -85,30 +85,30 @@ var RoomObject = class RoomObject {
       ? false
       : (this._stateValues[t] !== e && ((this._stateValues[t] = e), this._updateID++), true);
   }
-  setVisualization(e) {
-    if (e !== this._visualization) {
+  setVisualization(visualization) {
+    if (visualization !== this._visualization) {
       this._visualization?.dispose();
-      this._visualization = e;
+      this._visualization = visualization;
       if (this._visualization != null) {
         this._visualization.object = this;
       }
     }
   }
-  setEventHandler(e) {
-    if (e === this._eventHandler) return;
-    let t = this._eventHandler;
+  setEventHandler(eventHandler) {
+    if (eventHandler === this._eventHandler) return;
+    let eventHandler2 = this._eventHandler;
     let r = TypeCast.as({
-      value: e,
+      value: eventHandler,
       guard: __name((a) => a != null && typeof a.transferStateFrom == "function", "guard"),
     });
-    if (t != null && r != null) {
-      r.transferStateFrom(t);
+    if (eventHandler2 != null && r != null) {
+      r.transferStateFrom(eventHandler2);
     }
-    if (t != null) {
+    if (eventHandler2 != null) {
       this._eventHandler = null;
-      t.object = null;
+      eventHandler2.object = null;
     }
-    this._eventHandler = e;
+    this._eventHandler = eventHandler;
     if (this._eventHandler != null) {
       this._eventHandler.object = this;
     }

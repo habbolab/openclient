@@ -1,7 +1,7 @@
 var MintInventoryListTab = class MintInventoryListTab {
-  constructor(e, t) {
-    this._collectiblesView = e;
-    this._collectiblesController = t;
+  constructor(collectiblesView, collectiblesController) {
+    this._collectiblesView = collectiblesView;
+    this._collectiblesController = collectiblesController;
     this._previewWidgetWindow = this._collectiblesView.window.findChildByName("mintingContainer");
     this._inventoryItemGrid = this._previewWidgetWindow?.findChildByName("itemgrid_inventory");
     this._inventoryGridItemTemplate = this._inventoryItemGrid?.getGridItemAt(0);
@@ -76,8 +76,8 @@ var MintInventoryListTab = class MintInventoryListTab {
       this.noWalletContainer.visible = e == null;
     }
   }
-  onInventoryInitialize(e) {
-    if (e === InventoryCategory.FURNITURE) {
+  onInventoryInitialize(event) {
+    if (event === InventoryCategory.FURNITURE) {
       this._waitingForFurniInventory = false;
       this.updateReadyState(true);
     }
@@ -85,10 +85,10 @@ var MintInventoryListTab = class MintInventoryListTab {
   amountChangedForItem(e, t, r) {
     if (!(e !== InventoryCategory.FURNITURE || !this._isReady || this._items.length === 0))
       for (let a of this._items) {
-        let s = a.item;
-        if (((s.itemType === "i" && r) || (s.itemType === "s" && !r)) && s.itemTypeId === t) {
-          let d = this.getIdsInInventory(s);
-          a.renderableItem.amount = d.length;
+        let item = a.item;
+        if (((item.itemType === "i" && r) || (item.itemType === "s" && !r)) && item.itemTypeId === t) {
+          let idsInInventory = this.getIdsInInventory(item);
+          a.renderableItem.amount = idsInInventory.length;
           a.updateVisuals();
           if (a === this._selectedItem) {
             this.reloadPreview();
@@ -97,9 +97,9 @@ var MintInventoryListTab = class MintInventoryListTab {
         }
       }
   }
-  selectItem(e) {
+  selectItem(mintInventoryItemRenderer) {
     this._selectedItem?.deactivate();
-    this._selectedItem = e ?? null;
+    this._selectedItem = mintInventoryItemRenderer ?? null;
     if (this._selectedItem != null) {
       this._selectedItem.activate();
       this.initMintItemPreview();
@@ -211,12 +211,12 @@ var MintInventoryListTab = class MintInventoryListTab {
     }
   }, "onMintTokenOffersMessage");
   onSelectTokenOffer = __name((e) => {
-    let t = this.selectedTokenOffer;
-    if (t != null) {
+    let selectedTokenOffer = this.selectedTokenOffer;
+    if (selectedTokenOffer != null) {
       if (this.silverCost != null) {
-        this.silverCost.caption = `${t.silverPrice}`;
+        this.silverCost.caption = `${selectedTokenOffer.silverPrice}`;
       }
-      if (t.silverPrice <= this._collectiblesController.catalog.getPurse().silverBalance) {
+      if (selectedTokenOffer.silverPrice <= this._collectiblesController.catalog.getPurse().silverBalance) {
         this.stampBuyButton?.enable();
       } else {
         this.stampBuyButton?.disable();
@@ -224,15 +224,15 @@ var MintInventoryListTab = class MintInventoryListTab {
     }
   }, "onSelectTokenOffer");
   get selectedTokenOffer() {
-    let e = this.stampsPurchaseDropdown?.selection ?? -1;
-    return e < 0 || e >= this._tokenOffers.length ? null : (this._tokenOffers[e] ?? null);
+    let selection = this.stampsPurchaseDropdown?.selection ?? -1;
+    return selection < 0 || selection >= this._tokenOffers.length ? null : (this._tokenOffers[selection] ?? null);
   }
   onBuyStampsClicked = __name((e) => {
-    let t = this.selectedTokenOffer;
-    let r = this._collectiblesView.activeWallet;
-    if (t == null || r == null) return;
-    let a = new MintTokenPurchaseOffer(t);
-    this._collectiblesController.catalog.showPurchaseConfirmation(a, -1, r, 1, null);
+    let selectedTokenOffer = this.selectedTokenOffer;
+    let activeWallet = this._collectiblesView.activeWallet;
+    if (selectedTokenOffer == null || activeWallet == null) return;
+    let mintTokenPurchaseOffer = new MintTokenPurchaseOffer(selectedTokenOffer);
+    this._collectiblesController.catalog.showPurchaseConfirmation(mintTokenPurchaseOffer, -1, activeWallet, 1, null);
   }, "onBuyStampsClicked");
   initializeData() {
     this._waitingForMintableItemTypes = true;
@@ -253,9 +253,15 @@ var MintInventoryListTab = class MintInventoryListTab {
     for (let t of e) {
       let r = this._inventoryGridItemTemplate?.clone();
       if (r == null) continue;
-      let a = new MintInventoryItemRenderer(this._collectiblesController, t, r, this, this.getIdsInInventory(t).length);
+      let mintInventoryItemRenderer = new MintInventoryItemRenderer(
+        this._collectiblesController,
+        t,
+        r,
+        this,
+        this.getIdsInInventory(t).length,
+      );
       this._inventoryItemGrid?.addGridItem(r);
-      this._items.push(a);
+      this._items.push(mintInventoryItemRenderer);
     }
     this._itemsPopulated = true;
     if (this._items.length > 0) {
@@ -267,39 +273,42 @@ var MintInventoryListTab = class MintInventoryListTab {
       this.previewWindow.visible = this._items.length > 0;
     }
   }
-  getIdsInInventory(e) {
+  getIdsInInventory(collectiblesProductItem) {
     let t = false;
-    if (e.itemType === "i") t = true;
-    else if (e.itemType !== "s") return [];
+    if (collectiblesProductItem.itemType === "i") t = true;
+    else if (collectiblesProductItem.itemType !== "s") return [];
     return (
-      this._collectiblesController.inventory.getNonRentedInventoryIds(InventoryCategory.FURNITURE, e.itemTypeId, t) ??
-      []
+      this._collectiblesController.inventory.getNonRentedInventoryIds(
+        InventoryCategory.FURNITURE,
+        collectiblesProductItem.itemTypeId,
+        t,
+      ) ?? []
     );
   }
   reloadPreview() {
     this.initMintItemPreview();
   }
   initMintItemPreview() {
-    let e = this._selectedItem;
-    if (e == null) return;
+    let selectedItem = this._selectedItem;
+    if (selectedItem == null) return;
     this._previewer.clearPreviewer();
-    this._collectiblesController.previewImage(e.renderableItem, this._previewer);
+    this._collectiblesController.previewImage(selectedItem.renderableItem, this._previewer);
     if (this.productNameText != null) {
-      this.productNameText.caption = this._collectiblesController.getProductName(e.renderableItem);
+      this.productNameText.caption = this._collectiblesController.getProductName(selectedItem.renderableItem);
     }
-    let t = e.renderableItem;
-    let r = e.item;
+    let renderableItem = selectedItem.renderableItem;
+    let item = selectedItem.item;
     let a = this._collectiblesView.activeWallet == null;
-    let s = t.amount === 0;
-    let o = this._totalMintTokens < r.price;
+    let s = renderableItem.amount === 0;
+    let o = this._totalMintTokens < item.price;
     let d = this.isMintPeriodExpired();
     if (this.stampPricingText != null) {
-      this.stampPricingText.caption = `${r.price}`;
+      this.stampPricingText.caption = `${item.price}`;
     }
     if (this.noFurniNotification != null) {
       this.noFurniNotification.visible = s;
     }
-    if (r.regionLocked) {
+    if (item.regionLocked) {
       if (this.mintLockedText != null) {
         this.mintLockedText.caption = this.localization.getLocalization("shop.minting.region_locked");
       }
@@ -342,12 +351,12 @@ var MintInventoryListTab = class MintInventoryListTab {
   onCollectConfirmDialogConfirm = __name((e, t) => {
     e.dispose();
     if (t.type === WindowEvent.WINDOW_EVENT_OK) {
-      let r = this._collectiblesView.activeWallet;
-      if (this._selectedItem == null || r == null) return;
-      let a = this.getIdsInInventory(this._selectedItem.item);
-      if (a.length === 0) return;
+      let activeWallet = this._collectiblesView.activeWallet;
+      if (this._selectedItem == null || activeWallet == null) return;
+      let idsInInventory = this.getIdsInInventory(this._selectedItem.item);
+      if (idsInInventory.length === 0) return;
       this._mintInProgress = true;
-      this._collectiblesController.send(new MintItemMessageComposer(a[0], r));
+      this._collectiblesController.send(new MintItemMessageComposer(idsInInventory[0], activeWallet));
     }
     this.reloadPreview();
   }, "onCollectConfirmDialogConfirm");
@@ -378,8 +387,8 @@ var MintInventoryListTab = class MintInventoryListTab {
       let f = Math.min(1, d / c);
       let l = f <= 0;
       f = Math.max(0, f);
-      let b = this.completionProgressBarPadded?.width ?? 0;
-      let _ = Math.floor(b * f);
+      let width = this.completionProgressBarPadded?.width ?? 0;
+      let _ = Math.floor(width * f);
       if (this.completionProgressBarTop != null) {
         this.completionProgressBarTop.width = _;
       }
@@ -394,8 +403,8 @@ var MintInventoryListTab = class MintInventoryListTab {
           );
           this.collectButton?.disable();
         } else {
-          let u = FriendlyTime.getFriendlyTime(this.localization, d / 1e3);
-          this.completionProgressBarText.caption = `${this.localization.getLocalizationWithParams("shop.minting.time_left", "")}: ${u}`;
+          let friendlyTime = FriendlyTime.getFriendlyTime(this.localization, d / 1e3);
+          this.completionProgressBarText.caption = `${this.localization.getLocalizationWithParams("shop.minting.time_left", "")}: ${friendlyTime}`;
         }
     }
   }

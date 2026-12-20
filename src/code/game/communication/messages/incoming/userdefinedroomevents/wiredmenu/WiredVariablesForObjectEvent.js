@@ -2,8 +2,8 @@ var WiredVariablesForObjectEvent = class extends CoreMessageEvent {
   static {
     __name(this, "WiredVariablesForObjectEvent");
   }
-  constructor(e) {
-    super(e, WiredVariablesForObjectMessageParser);
+  constructor(callback) {
+    super(callback, WiredVariablesForObjectMessageParser);
   }
   getParser() {
     return this._parser;

@@ -2,8 +2,8 @@ var PresentOpenMessageComposer = class {
   static {
     __name(this, "PresentOpenMessageComposer");
   }
-  constructor(e) {
-    this._objectId = e;
+  constructor(objectId) {
+    this._objectId = objectId;
   }
   getMessageArray() {
     return [this._objectId];

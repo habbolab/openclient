@@ -2,8 +2,8 @@ var FaqSearchResultsMessageEvent = class extends CoreMessageEvent {
   static {
     __name(this, "FaqSearchResultsMessageEvent");
   }
-  constructor(e) {
-    super(e, FaqSearchResultsMessageParser);
+  constructor(callback) {
+    super(callback, FaqSearchResultsMessageParser);
   }
   getParser() {
     return this._parser;

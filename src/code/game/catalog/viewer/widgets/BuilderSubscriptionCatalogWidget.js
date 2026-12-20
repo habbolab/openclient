@@ -1,7 +1,7 @@
 var BuilderSubscriptionCatalogWidget = class extends CatalogWidget {
-  constructor(t, r) {
+  constructor(t, catalog) {
     super(t);
-    this._catalog = r;
+    this._catalog = catalog;
   }
   static {
     __name(this, "BuilderSubscriptionCatalogWidget");
@@ -28,35 +28,35 @@ var BuilderSubscriptionCatalogWidget = class extends CatalogWidget {
       : false;
   }
   updateSubscriptionInfo() {
-    let t = this._catalog.builderSecondsLeft;
-    let r = this._window?.findChildByName("subscribe_button");
-    let a = this._window?.findChildByName("subscribe_button_sms");
-    let s = this._window?.findChildByName("subscribe_button_big");
+    let builderSecondsLeft = this._catalog.builderSecondsLeft;
+    let childByName = this._window?.findChildByName("subscribe_button");
+    let childByName2 = this._window?.findChildByName("subscribe_button_sms");
+    let childByName3 = this._window?.findChildByName("subscribe_button_big");
     let o = this._window?.findChildByName("try_button");
-    let d = this._catalog.getCatalogNavigator(CatalogType.BUILDER);
-    let c = this._catalog.getProperty("builders_club.try_page");
-    let f = d?.getOptionalNodeByName(c) != null;
-    if (!(r == null || s == null || o == null || a == null)) {
-      if (t > 0 || !f) {
-        s.visible = true;
-        r.visible = false;
+    let catalogNavigator = this._catalog.getCatalogNavigator(CatalogType.BUILDER);
+    let property = this._catalog.getProperty("builders_club.try_page");
+    let f = catalogNavigator?.getOptionalNodeByName(property) != null;
+    if (!(childByName == null || childByName3 == null || o == null || childByName2 == null)) {
+      if (builderSecondsLeft > 0 || !f) {
+        childByName3.visible = true;
+        childByName.visible = false;
         o.visible = false;
-        a.visible = false;
+        childByName2.visible = false;
       } else {
-        s.visible = false;
-        r.visible = false;
+        childByName3.visible = false;
+        childByName.visible = false;
         o.visible = true;
-        a.visible = false;
+        childByName2.visible = false;
       }
       if (this._buyMembershipPageUrl !== "") {
-        a.visible = true;
+        childByName2.visible = true;
         if (!o.visible) {
-          a.x = o.x;
-          a.y = o.y;
+          childByName2.x = o.x;
+          childByName2.y = o.y;
         }
-        if (s.visible) {
-          s.visible = false;
-          r.visible = false;
+        if (childByName3.visible) {
+          childByName3.visible = false;
+          childByName.visible = false;
         }
       }
     }

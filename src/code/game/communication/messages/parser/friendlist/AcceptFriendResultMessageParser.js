@@ -10,9 +10,9 @@ var AcceptFriendResultMessageParser = class {
     this._failures = [];
     return true;
   }
-  parse(e) {
-    let t = e.readInteger();
-    for (let r = 0; r < t; r++) this._failures.push(new AcceptFriendFailureData(e));
+  parse(wrapper) {
+    let count = wrapper.readInteger();
+    for (let i = 0; i < count; i++) this._failures.push(new AcceptFriendFailureData(wrapper));
     return true;
   }
 };

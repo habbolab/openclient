@@ -1,9 +1,9 @@
 var SendMsgsCtrl = class SendMsgsCtrl {
-  constructor(e, t, r, a) {
-    this._main = e;
-    this._targetUserId = t;
-    this._targetUserName = r;
-    this._relatedIssue = a;
+  constructor(main, targetUserId, targetUserName, relatedIssue) {
+    this._main = main;
+    this._targetUserId = targetUserId;
+    this._targetUserName = targetUserName;
+    this._relatedIssue = relatedIssue;
   }
   static {
     __name(this, "SendMsgsCtrl");

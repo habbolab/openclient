@@ -9,11 +9,11 @@ var QuizResultsMessageParser = class {
     this._questionIdsForWrongAnswers = null;
     return true;
   }
-  parse(e) {
-    this._quizCode = e.readString();
+  parse(wrapper) {
+    this._quizCode = wrapper.readString();
     this._questionIdsForWrongAnswers = [];
-    let t = e.readInteger();
-    for (let r = 0; r < t; r++) this._questionIdsForWrongAnswers.push(e.readInteger());
+    let count = wrapper.readInteger();
+    for (let i = 0; i < count; i++) this._questionIdsForWrongAnswers.push(wrapper.readInteger());
     return true;
   }
   get quizCode() {

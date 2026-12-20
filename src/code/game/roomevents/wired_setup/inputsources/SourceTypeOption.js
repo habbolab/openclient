@@ -1,15 +1,17 @@
 var SourceTypeOption = class {
-  constructor(e, t, r) {
-    this._picker = e;
-    this._container = t;
-    this._option = r;
+  constructor(picker, container, option) {
+    this._picker = picker;
+    this._container = container;
+    this._option = option;
     this._container.addEventListener(WindowMouseEvent.CLICK, this.onClick);
     this._container.addEventListener(WindowMouseEvent.OVER, this.onOver);
     this._container.addEventListener(WindowMouseEvent.OUT, this.onOut);
-    let a = this._picker.roomEvents;
-    let s = WiredInputSourcePicker.getTypeNameForSource(this._option);
-    this._container.toolTipCaption = a.localization.getLocalization(`wiredfurni.params.sourcetype.${s}`);
-    this.bitmapContainer.bitmap = a.getButtonImage(`icon_source_${s}`);
+    let roomEvents = this._picker.roomEvents;
+    let typeNameForSource = WiredInputSourcePicker.getTypeNameForSource(this._option);
+    this._container.toolTipCaption = roomEvents.localization.getLocalization(
+      `wiredfurni.params.sourcetype.${typeNameForSource}`,
+    );
+    this.bitmapContainer.bitmap = roomEvents.getButtonImage(`icon_source_${typeNameForSource}`);
     this.updateColoring();
   }
   static {
@@ -44,16 +46,16 @@ var SourceTypeOption = class {
     }
     return e;
   }
-  set disabled(e) {
-    if (e) {
+  set disabled(disabled) {
+    if (disabled) {
       this._container.disable();
     } else {
       this._container.enable();
     }
-    let t = e ? 0.5 : 1;
+    let t = disabled ? 0.5 : 1;
     this.elements.blend = t;
     this.bitmapContainer.blend = t;
-    this._disabled = e;
+    this._disabled = disabled;
     this.updateColoring();
   }
   dispose() {

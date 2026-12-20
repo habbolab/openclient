@@ -1,8 +1,8 @@
 var NotificationEvent = class NotificationEvent extends FlashEvent {
-  constructor(t, r) {
+  constructor(friendId, notification) {
     super(NotificationEvent.FRIEND_NOTIFICATION_EVENT);
-    this.friendId = t;
-    this.notification = r;
+    this.friendId = friendId;
+    this.notification = notification;
   }
   static {
     __name(this, "NotificationEvent");

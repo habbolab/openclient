@@ -2,8 +2,8 @@ var GiveFurniture = class extends AbstractModToolTab {
   static {
     __name(this, "GiveFurniture");
   }
-  constructor(e, t) {
-    super(e, t);
+  constructor(newModerationTool, t) {
+    super(newModerationTool, t);
     this.plusButton.addEventListener(WindowMouseEvent.CLICK, this.onPlusButtonClick);
     this.minusButton.addEventListener(WindowMouseEvent.CLICK, this.onMinusButtonClick);
     this.donateFurniButton.addEventListener(WindowMouseEvent.CLICK, this.onDonateClick);

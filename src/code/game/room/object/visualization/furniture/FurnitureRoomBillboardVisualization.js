@@ -2,8 +2,8 @@ var FurnitureRoomBillboardVisualization = class extends FurnitureRoomBrandingVis
   static {
     __name(this, "FurnitureRoomBillboardVisualization");
   }
-  getAdClickUrl(e) {
-    return e.getString(RoomObjectVariableEnum.FURNITURE_BRANDING_URL);
+  getAdClickUrl(roomObjectModel) {
+    return roomObjectModel.getString(RoomObjectVariableEnum.FURNITURE_BRANDING_URL);
   }
   getSpriteXOffset(e, t, r) {
     return super.getSpriteXOffset(e, t, r) + this._brandingOffsetX;

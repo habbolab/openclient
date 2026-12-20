@@ -9,13 +9,13 @@ var RoomModerationData = class {
   _ownerName;
   _room;
   _disposed = false;
-  constructor(e) {
-    this._flatId = e.readInteger();
-    this._userCount = e.readInteger();
-    this._ownerInRoom = e.readBoolean();
-    this._ownerId = e.readInteger();
-    this._ownerName = e.readString();
-    this._room = new RoomData(e);
+  constructor(wrapper) {
+    this._flatId = wrapper.readInteger();
+    this._userCount = wrapper.readInteger();
+    this._ownerInRoom = wrapper.readBoolean();
+    this._ownerId = wrapper.readInteger();
+    this._ownerName = wrapper.readString();
+    this._room = new RoomData(wrapper);
   }
   get flatId() {
     return this._flatId;

@@ -1,6 +1,6 @@
 var FrankRecyclerEmotion = class FrankRecyclerEmotion {
-  constructor(e) {
-    this._bitmap_ = e;
+  constructor(bitmap_) {
+    this._bitmap_ = bitmap_;
     if (this._bitmap_ == null) {
       this._velocityY = 0;
       return;
@@ -64,12 +64,12 @@ var FrankRecyclerEmotion = class FrankRecyclerEmotion {
     }
     this._bitmap_.y = this._initialY + this._velocityY * t;
     if (this._bitmap_.y >= -50) return;
-    let a = this._bitmap_;
+    let bitmap_ = this._bitmap_;
     this.stop();
-    if (a.parent != null) {
-      a.parent.removeChild(a);
+    if (bitmap_.parent != null) {
+      bitmap_.parent.removeChild(bitmap_);
     }
-    FrankRecyclerEmotion._bitmapPool.push(a);
+    FrankRecyclerEmotion._bitmapPool.push(bitmap_);
   }, "onTick");
   stop() {
     if (this._timer != null) {

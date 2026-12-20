@@ -1,8 +1,8 @@
 var arabicWordCheck = { startCheck: arabicWordStartCheck, endCheck: arabicWordEndCheck };
 function arabicSentenceStartCheck(i) {
-  var e = i.current;
+  var current = i.current;
   var t = i.get(-1);
-  return (isArabicChar(e) || isTashkeelArabicChar(e)) && !isArabicChar(t);
+  return (isArabicChar(current) || isTashkeelArabicChar(current)) && !isArabicChar(t);
 }
 __name(arabicSentenceStartCheck, "arabicSentenceStartCheck");
 function arabicSentenceEndCheck(i) {

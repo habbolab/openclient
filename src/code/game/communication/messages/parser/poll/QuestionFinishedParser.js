@@ -15,13 +15,13 @@ var QuestionFinishedParser = class {
     this._answerCounts = null;
     return false;
   }
-  parse(e) {
-    this._questionId = e.readInteger();
+  parse(wrapper) {
+    this._questionId = wrapper.readInteger();
     this._answerCounts = new HabboMap();
-    let t = e.readInteger();
-    for (let r = 0; r < t; r++) {
-      let a = e.readString();
-      let s = e.readInteger();
+    let count = wrapper.readInteger();
+    for (let i = 0; i < count; i++) {
+      let a = wrapper.readString();
+      let s = wrapper.readInteger();
       this._answerCounts.add(a, s);
     }
     return true;

@@ -31,14 +31,14 @@ var AvatarEditorView = class AvatarEditorView {
   _gridView = null;
   _effectsGridView = null;
   _avatarEditorNameChangeView = null;
-  constructor(e, t) {
-    this._editor = e;
+  constructor(editor, t) {
+    this._editor = editor;
     this._saveTimer = new Timer(AvatarEditorView.SAVE_TIMEOUT_MS, 1);
     this._saveTimer.addEventListener(TimerEvent.TIMER, this.onUpdate);
-    if (e.manager.getBoolean("effects.in.avatar.editor")) {
+    if (editor.manager.getBoolean("effects.in.avatar.editor")) {
       this._allCategories.push(AvatarEditorFigureCategory.EFFECTS);
     }
-    if (e.manager.getBoolean("clothing.misc.tab.enabled")) {
+    if (editor.manager.getBoolean("clothing.misc.tab.enabled")) {
       this._allCategories.push(AvatarEditorFigureCategory.MISC);
     }
     if (t == null) {
@@ -71,11 +71,12 @@ var AvatarEditorView = class AvatarEditorView {
       this._frameWindow.activate();
       return this._frameWindow;
     }
-    let r = this._editor?.manager.assets.getAssetByName("AvatarEditorFrame");
-    this._frameWindow = r != null ? this._editor?.manager.windowManager.buildFromXML(r.content) : null;
+    let assetByName = this._editor?.manager.assets.getAssetByName("AvatarEditorFrame");
+    this._frameWindow =
+      assetByName != null ? this._editor?.manager.windowManager.buildFromXML(assetByName.content) : null;
     if (this._frameWindow == null) return null;
-    let a = this._frameWindow.findChildByName("maincontent");
-    if (!this.embedToContext(a, e)) {
+    let childByName = this._frameWindow.findChildByName("maincontent");
+    if (!this.embedToContext(childByName, e)) {
       this._frameWindow.dispose();
       this._frameWindow = null;
       return null;
@@ -84,18 +85,18 @@ var AvatarEditorView = class AvatarEditorView {
       this._frameWindow.header.title.text = t;
     }
     this._frameWindow.position = AvatarEditorView.DEFAULT_LOCATION;
-    let s = this._frameWindow.findChildByName("header_button_close");
-    if (s != null) {
-      s.procedure = this.windowEventProc;
+    let childByName2 = this._frameWindow.findChildByName("header_button_close");
+    if (childByName2 != null) {
+      childByName2.procedure = this.windowEventProc;
     }
     return this._frameWindow;
   }
   embedToContext(e, t) {
     if (!this.validateAvailableCategories(t)) return false;
     if (e != null && this._contentWindow != null) {
-      let r = e.getChildIndex(this._contentWindow);
-      if (r >= 0) {
-        e.removeChildAt(r);
+      let childIndex = e.getChildIndex(this._contentWindow);
+      if (childIndex >= 0) {
+        e.removeChildAt(childIndex);
       }
       e.addChild(this._contentWindow);
     } else if (this._contentWindow != null) {
@@ -118,7 +119,7 @@ var AvatarEditorView = class AvatarEditorView {
     let t = e ?? this._allCategories;
     return t.length !== this._availableCategories.length
       ? false
-      : t.every((r) => this._availableCategories.indexOf(r) >= 0);
+      : t.every((availableCategorie) => this._availableCategories.indexOf(availableCategorie) >= 0);
   }
   show() {
     if (this._frameWindow != null) {
@@ -139,9 +140,9 @@ var AvatarEditorView = class AvatarEditorView {
     }
   }
   update() {
-    let e = this._contentWindow?.findChildByName("wardrobeButtonContainer");
-    if (e != null && this._editor?.manager.sessionData != null) {
-      e.visible = this._editor.isSideContentEnabled();
+    let childByName = this._contentWindow?.findChildByName("wardrobeButtonContainer");
+    if (childByName != null && this._editor?.manager.sessionData != null) {
+      childByName.visible = this._editor.isSideContentEnabled();
     }
     let t = AvatarEditorSideCategory.NOTHING;
     if (this._currentSideContentType === AvatarEditorSideCategory.WARDROBE || this._showWardrobeOnUpdate) {
@@ -199,8 +200,9 @@ var AvatarEditorView = class AvatarEditorView {
   }, "onUpdate");
   createWindow() {
     if (this._contentWindow == null) {
-      let a = this._editor?.manager.assets.getAssetByName("AvatarEditorContent");
-      this._contentWindow = a != null ? this._editor?.manager.windowManager.buildFromXML(a.content) : null;
+      let assetByName = this._editor?.manager.assets.getAssetByName("AvatarEditorContent");
+      this._contentWindow =
+        assetByName != null ? this._editor?.manager.windowManager.buildFromXML(assetByName.content) : null;
     }
     if (this._contentWindow == null) return;
     if (AvatarEditorView.THUMB_WINDOW == null) {
@@ -212,35 +214,35 @@ var AvatarEditorView = class AvatarEditorView {
       this._contentWindow.removeChild(AvatarEditorView.COLOUR_WINDOW);
     }
     if (this._editor?.manager.sessionData != null) {
-      let a = this._contentWindow.findChildByName("avatar_name");
-      if (a != null) {
-        a.caption = this._editor.manager.sessionData.userName;
+      let childByName = this._contentWindow.findChildByName("avatar_name");
+      if (childByName != null) {
+        childByName.caption = this._editor.manager.sessionData.userName;
       }
-      let s = this._contentWindow.findChildByName("avatar_name_change");
-      if (s != null) {
-        s.visible = false;
+      let childByName2 = this._contentWindow.findChildByName("avatar_name_change");
+      if (childByName2 != null) {
+        childByName2.visible = false;
       }
     }
     this._contentWindow.procedure = this.windowEventProc;
     this._tabContainer = this._contentWindow.findChildByName("mainTabs");
     let e = [];
-    for (let a = (this._tabContainer?.numTabItems ?? 0) - 1; a >= 0; a--) {
-      let s = this._tabContainer?.getTabItemAt(a) ?? null;
+    for (let i = (this._tabContainer?.numTabItems ?? 0) - 1; i >= 0; i--) {
+      let s = this._tabContainer?.getTabItemAt(i) ?? null;
       if (s != null && (e.push(s.name), this._availableCategories.indexOf(s.name) < 0)) {
         this._tabContainer?.removeTabItem(s);
-        for (let o = a + 1; o < (this._tabContainer?.numTabItems ?? 0); o++) {
-          let d = this._tabContainer?.getTabItemAt(o);
+        for (let j = i + 1; j < (this._tabContainer?.numTabItems ?? 0); j++) {
+          let d = this._tabContainer?.getTabItemAt(j);
           if (d != null) {
             d.x -= s.width;
           }
         }
       }
     }
-    let t = this._contentWindow.findChildByName("contentArea");
+    let childByName = this._contentWindow.findChildByName("contentArea");
     for (let a of e) {
-      let s = t?.findChildByName(`${a}_content`) ?? null;
-      if (s != null && t != null) {
-        this._categoryContainers.set(a, t.removeChild(s));
+      let childByName2 = childByName?.findChildByName(`${a}_content`) ?? null;
+      if (childByName2 != null && childByName != null) {
+        this._categoryContainers.set(a, childByName.removeChild(childByName2));
       }
     }
     this._gridView = new AvatarEditorGridView(this._contentWindow.findChildByName("grid_container"));
@@ -259,94 +261,94 @@ var AvatarEditorView = class AvatarEditorView {
       this.setSideContent(AvatarEditorSideCategory.WARDROBE);
     }
   }
-  setSideContent(e) {
-    if (this._currentSideContentType === e) return;
-    let t = this._contentWindow?.findChildByName("sideContainer");
-    if (t == null) return;
+  setSideContent(currentSideContentType) {
+    if (this._currentSideContentType === currentSideContentType) return;
+    let childByName = this._contentWindow?.findChildByName("sideContainer");
+    if (childByName == null) return;
     let r = null;
-    switch (e) {
+    switch (currentSideContentType) {
       case AvatarEditorSideCategory.WARDROBE:
         r = this._editor?.getSideContentWindowContainer(AvatarEditorSideCategory.WARDROBE) ?? null;
         break;
     }
-    let a = t.numChildren > 0 ? t.removeChildAt(0) : null;
+    let a = childByName.numChildren > 0 ? childByName.removeChildAt(0) : null;
     if (a != null && this._contentWindow != null) {
       this._contentWindow.width -= a.width;
     }
     if (r != null) {
-      t.addChild(r);
+      childByName.addChild(r);
       r.visible = true;
-      t.width = r.width;
+      childByName.width = r.width;
     } else {
-      t.width = 1;
+      childByName.width = 1;
     }
-    this._currentSideContentType = e;
+    this._currentSideContentType = currentSideContentType;
     if (this._frameWindow?.content != null && this._contentWindow != null) {
       this._frameWindow.content.width = this._contentWindow.width;
     }
   }
-  setViewToCategory(e) {
-    if (e == null || e === "" || this._contentWindow == null) return;
-    let t = this._contentWindow.findChildByName("contentArea");
-    if (t == null) return;
-    this.effectsParamViewContainer.visible = e === AvatarEditorFigureCategory.EFFECTS;
+  setViewToCategory(currentViewId) {
+    if (currentViewId == null || currentViewId === "" || this._contentWindow == null) return;
+    let childByName = this._contentWindow.findChildByName("contentArea");
+    if (childByName == null) return;
+    this.effectsParamViewContainer.visible = currentViewId === AvatarEditorFigureCategory.EFFECTS;
     this.collectiblesAvatarInfoContainer.visible = false;
-    let r = this._contentWindow.findChildByName("wardrobe");
-    if (AvatarEditorFigureCategory.NFT_FIGURES === e) {
+    let childByName2 = this._contentWindow.findChildByName("wardrobe");
+    if (AvatarEditorFigureCategory.NFT_FIGURES === currentViewId) {
       this._showWardrobeOnUpdate = false;
-      r?.disable();
+      childByName2?.disable();
       this.setSideContent(AvatarEditorSideCategory.NOTHING);
     } else {
-      r?.enable();
+      childByName2?.enable();
     }
-    if (t.numChildren > 0) {
-      let o = t.getChildAt(0);
+    if (childByName.numChildren > 0) {
+      let o = childByName.getChildAt(0);
       if (o != null) {
-        t.removeChild(o);
-        t.invalidate();
+        childByName.removeChild(o);
+        childByName.invalidate();
       }
     }
-    let a = this._editor?.getCategoryWindowContainer(e) ?? null;
-    if (a == null) return;
+    let categoryWindowContainer = this._editor?.getCategoryWindowContainer(currentViewId) ?? null;
+    if (categoryWindowContainer == null) return;
     if (this._gridView?.window) {
       this._gridView.window.visible = false;
     }
     if (this._effectsGridView?.window) {
       this._effectsGridView.window.visible = false;
     }
-    a.visible = true;
-    t.addChild(a);
-    this._editor?.activateCategory(e);
-    this._currentViewId = e;
-    let s = this._tabContainer?.getTabItemByName(e) ?? null;
-    if (s != null) {
-      this._tabContainer?.selector?.setSelected(s);
+    categoryWindowContainer.visible = true;
+    childByName.addChild(categoryWindowContainer);
+    this._editor?.activateCategory(currentViewId);
+    this._currentViewId = currentViewId;
+    let tabItemByName = this._tabContainer?.getTabItemByName(currentViewId) ?? null;
+    if (tabItemByName != null) {
+      this._tabContainer?.selector?.setSelected(tabItemByName);
     }
   }
   windowEventProc = __name((e, t) => {
     if (e.type === WindowEvent.WINDOW_EVENT_SELECTED) {
-      let r = t.selector?.getSelected()?.name ?? "";
-      if (r !== this._currentViewId) {
+      let name = t.selector?.getSelected()?.name ?? "";
+      if (name !== this._currentViewId) {
         let a = false;
         let s = false;
         let o = false;
-        if (r !== AvatarEditorFigureCategory.EFFECTS && r !== AvatarEditorFigureCategory.HOTLOOKS) {
-          if (this._editor?.hasNftOutfit() && AvatarEditorFigureCategory.NFT_FIGURES === r) {
+        if (name !== AvatarEditorFigureCategory.EFFECTS && name !== AvatarEditorFigureCategory.HOTLOOKS) {
+          if (this._editor?.hasNftOutfit() && AvatarEditorFigureCategory.NFT_FIGURES === name) {
             o = true;
           } else {
-            if (this._editor?.hasNftOutfit() && r !== AvatarEditorFigureCategory.NFT_FIGURES) {
+            if (this._editor?.hasNftOutfit() && name !== AvatarEditorFigureCategory.NFT_FIGURES) {
               a = true;
             } else {
-              if (this._editor?.hasSetNftOutfitInViewer() && r !== AvatarEditorFigureCategory.NFT_FIGURES) {
+              if (this._editor?.hasSetNftOutfitInViewer() && name !== AvatarEditorFigureCategory.NFT_FIGURES) {
                 s = true;
               }
             }
           }
         }
-        if (this._editor?.hasNftOutfit() && r === AvatarEditorFigureCategory.EFFECTS) {
+        if (this._editor?.hasNftOutfit() && name === AvatarEditorFigureCategory.EFFECTS) {
           o = true;
         }
-        this._editor?.toggleAvatarEditorPage(r);
+        this._editor?.toggleAvatarEditorPage(name);
         if (a) {
           this._editor?.loadFallbackFigure();
         } else {

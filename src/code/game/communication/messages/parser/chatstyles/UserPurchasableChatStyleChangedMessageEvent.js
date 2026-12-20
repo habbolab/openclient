@@ -2,8 +2,8 @@ var UserPurchasableChatStyleChangedMessageEvent = class extends CoreMessageEvent
   static {
     __name(this, "UserPurchasableChatStyleChangedMessageEvent");
   }
-  constructor(e) {
-    super(e, UserPurchasableChatStyleChangedMessageParser);
+  constructor(callback) {
+    super(callback, UserPurchasableChatStyleChangedMessageParser);
   }
   getParser() {
     return this._parser;

@@ -1,7 +1,7 @@
 var GroupInviteFriendsView = class GroupInviteFriendsView {
-  constructor(e) {
-    this._controller = e;
-    this._window = e.createFrame("group_invite_friends");
+  constructor(controller) {
+    this._controller = controller;
+    this._window = controller.createFrame("group_invite_friends");
     this._template = this.list.removeListItemAt(0);
     this._r87a37725906256(true);
     this._window.center();
@@ -26,8 +26,8 @@ var GroupInviteFriendsView = class GroupInviteFriendsView {
     this.previousButton[t](WindowMouseEvent.CLICK, this.onPrevious);
     this.nextButton[t](WindowMouseEvent.CLICK, this.onNext);
   }
-  show(e, t) {
-    this._groupId = e;
+  show(groupId, t) {
+    this._groupId = groupId;
     this._page = 0;
     this.groupName.text = t;
     this._updating = true;
@@ -46,13 +46,13 @@ var GroupInviteFriendsView = class GroupInviteFriendsView {
   _rb5f9a2a6c2bac0() {
     let e = this.searchInput.text.trim().toLowerCase();
     this.searchPlaceholder.visible = this.searchInput.text.length === 0;
-    let t = this._controller.friends;
-    t.sort((r, a) => {
+    let friends = this._controller.friends;
+    friends.sort((r, a) => {
       let s = r.name.toLowerCase();
       let o = a.name.toLowerCase();
       return s < o ? -1 : s > o ? 1 : 0;
     });
-    this._filteredFriends = t.filter((r) => r.name.toLowerCase().includes(e));
+    this._filteredFriends = friends.filter((r) => r.name.toLowerCase().includes(e));
     this._page = Math.min(this._page, this.pageCount - 1);
     this.showPage();
   }
@@ -86,14 +86,14 @@ var GroupInviteFriendsView = class GroupInviteFriendsView {
     }
   }
   _r11d5cf63dff6dc() {
-    for (let e = 0; e < this._filteredFriends.length; e++) {
-      let t = this._filteredFriends[e];
-      let r = this._controller.getFriend(t.id);
-      if (!r || r.name !== t.name) {
+    for (let i = 0; i < this._filteredFriends.length; i++) {
+      let t = this._filteredFriends[i];
+      let friend = this._controller.getFriend(t.id);
+      if (!friend || friend.name !== t.name) {
         this._rb5f9a2a6c2bac0();
         return;
       }
-      this._filteredFriends[e] = r;
+      this._filteredFriends[i] = friend;
     }
     for (let e of this._rows) e._rcee9042fc6cc1a(this._controller.getFriend(e.userId));
   }

@@ -3,8 +3,8 @@ var InternalLinkButtonElementHandler = class extends AbstractButtonElementHandle
     __name(this, "InternalLinkButtonElementHandler");
   }
   _link = "";
-  initialize(e, t, r, a) {
-    super.initialize(e, t, r, a);
+  initialize(landingView, windowModel, r, genericWidget) {
+    super.initialize(landingView, windowModel, r, genericWidget);
     this._link = r[2] ?? "";
   }
   onClick() {

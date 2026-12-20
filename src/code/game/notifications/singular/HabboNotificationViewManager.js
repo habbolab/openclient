@@ -1,11 +1,11 @@
 var HabboNotificationViewManager = class HabboNotificationViewManager {
-  constructor(e, t, r, a, s, o) {
-    this._notifications = e;
-    this._assetSource = t;
-    this._windowManager = r;
-    this._toolbar = a;
-    this._styleConfig = s;
-    this._viewConfig = o;
+  constructor(notifications, assetSource, windowManager, toolbar, styleConfig, viewConfig) {
+    this._notifications = notifications;
+    this._assetSource = assetSource;
+    this._windowManager = windowManager;
+    this._toolbar = toolbar;
+    this._styleConfig = styleConfig;
+    this._viewConfig = viewConfig;
     this._toolbar?.events?.addEventListener?.(ExtensionViewEvent.EXTENSION_VIEW_RESIZED, this.refreshTopMargin);
     this._notifications.registerUpdateReceiver(this, 2);
   }
@@ -18,8 +18,8 @@ var HabboNotificationViewManager = class HabboNotificationViewManager {
   get disposed() {
     return this._disposed;
   }
-  replaceIcon(e) {
-    for (let t of this._viewItems) t.replaceIcon(e);
+  replaceIcon(badgeImageReadyEvent) {
+    for (let t of this._viewItems) t.replaceIcon(badgeImageReadyEvent);
   }
   dispose() {
     for (; this._viewItems.length > 0;) this._viewItems.pop()?.dispose();
@@ -43,25 +43,25 @@ var HabboNotificationViewManager = class HabboNotificationViewManager {
     }
     this._disposed = true;
   }
-  showItem(e) {
+  showItem(notificationItem) {
     if (!this.isSpaceAvailable()) return false;
     if (this.countVisibleItems() >= this.getDuplicateFadeThreshold()) {
-      let o = this.findItemToReplace(e);
-      o?.remove();
+      let itemToReplace = this.findItemToReplace(notificationItem);
+      itemToReplace?.remove();
     }
-    let t = e.style.customLayout ?? "layout_notification_xml";
-    let r = e.style.customView;
-    let a = r == null ? this._viewConfig.getValue("view") : this._viewConfig.getValue(r);
-    let s = new HabboNotificationItemView(
+    let customLayout = notificationItem.style.customLayout ?? "layout_notification_xml";
+    let customView = notificationItem.style.customView;
+    let a = customView == null ? this._viewConfig.getValue("view") : this._viewConfig.getValue(customView);
+    let habboNotificationItemView = new HabboNotificationItemView(
       this._notifications.localization,
-      this._assetSource.getAssetByName(t),
+      this._assetSource.getAssetByName(customLayout),
       this._windowManager,
       this._styleConfig,
       a ?? new HabboMap(),
-      e,
+      notificationItem,
     );
-    s.reposition(this.getNextAvailableVerticalPosition());
-    this._viewItems.push(s);
+    habboNotificationItemView.reposition(this.getNextAvailableVerticalPosition());
+    this._viewItems.push(habboNotificationItemView);
     this._viewItems.sort((o, d) => o.verticalPosition - d.verticalPosition);
     return true;
   }
@@ -104,16 +104,16 @@ var HabboNotificationViewManager = class HabboNotificationViewManager {
     return e;
   }
   getDuplicateFadeThreshold() {
-    let e = this.getVisibleCapacity();
-    return e <= 0 ? Number.MAX_SAFE_INTEGER : Math.max(4, e * 0.65);
+    let visibleCapacity = this.getVisibleCapacity();
+    return visibleCapacity <= 0 ? Number.MAX_SAFE_INTEGER : Math.max(4, visibleCapacity * 0.65);
   }
   getVisibleCapacity() {
     if (this._windowManager == null || this._toolbar?.extensionView == null) return 0;
     let e = this._toolbar.extensionView.screenHeight + HabboNotificationViewManager.SPACING;
     let r = (this._windowManager.getDesktop(0)?.height ?? 0) - e;
     if (r <= 0) return 0;
-    let a = this._viewConfig.getValue("view");
-    let s = Number(a?.getValue("height") ?? 0);
+    let value = this._viewConfig.getValue("view");
+    let s = Number(value?.getValue("height") ?? 0);
     if (s <= 0) {
       s = HabboNotificationItemView.MAX_HEIGHT;
     }
@@ -122,21 +122,21 @@ var HabboNotificationViewManager = class HabboNotificationViewManager {
       Math.trunc((r + HabboNotificationViewManager.SPACING) / (s + HabboNotificationViewManager.SPACING)),
     );
   }
-  findItemToReplace(e) {
+  findItemToReplace(notificationItem) {
     let t = new Set();
-    this.findAllItemsToReplace(e, this._viewItems.length - 1, t);
+    this.findAllItemsToReplace(notificationItem, this._viewItems.length - 1, t);
     for (let r of this._viewItems) if (t.has(r)) return r;
     return null;
   }
-  findAllItemsToReplace(e, t, r) {
-    if (e != null) {
-      for (let a = 0; a <= t; a++) {
-        let s = this._viewItems[a];
+  findAllItemsToReplace(notificationItem, t, r) {
+    if (notificationItem != null) {
+      for (let i = 0; i <= t; i++) {
+        let s = this._viewItems[i];
         if (
           s != null &&
           !s.readyOrFading &&
-          s.styleName === e.style.styleName &&
-          s.content === e.content &&
+          s.styleName === notificationItem.style.styleName &&
+          s.content === notificationItem.content &&
           !s.staysVisible
         ) {
           r.add(s);

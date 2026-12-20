@@ -6,8 +6,8 @@ var Game2GameCreatedMessageParser = class {
   flush() {
     return false;
   }
-  parse(e) {
-    this._gameLobbyData = new GameLobbyData(e);
+  parse(wrapper) {
+    this._gameLobbyData = new GameLobbyData(wrapper);
     return true;
   }
   get gameLobbyData() {

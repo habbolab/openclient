@@ -5,8 +5,8 @@ var ChatHistoryBuffer = class ChatHistoryBuffer {
   static MAX_HISTORY_ENTRIES = 1e3;
   _component;
   _entries = [];
-  constructor(e) {
-    this._component = e;
+  constructor(component) {
+    this._component = component;
   }
   dispose() {
     this._component?.chatHistoryScrollView?.deactivateView();
@@ -17,29 +17,30 @@ var ChatHistoryBuffer = class ChatHistoryBuffer {
   get disposed() {
     return this._component == null;
   }
-  insertChat(e) {
-    let t = this._component;
-    if (t?.chatBubbleFactory == null) return;
+  insertChat(chatItem) {
+    let component = this._component;
+    if (component?.chatBubbleFactory == null) return;
     let r;
     try {
-      r = t.chatBubbleFactory.getHistoryLineEntry(e);
-    } catch (s) {
-      if ((typeof s == "object" && s != null && "errorID" in s ? Number(s.errorID) : -1) === 2015) return;
-      throw s;
+      r = component.chatBubbleFactory.getHistoryLineEntry(chatItem);
+    } catch (error) {
+      if ((typeof error == "object" && error != null && "errorID" in error ? Number(error.errorID) : -1) === 2015)
+        return;
+      throw error;
     }
     this._entries.push(r);
     this.checkBufferOverflowAndSpliceTop(r);
-    let a = t.chatHistoryScrollView;
-    if (a?.isActive) {
-      a.addHistoryEntry(this._entries[this._entries.length - 1]);
+    let chatHistoryScrollView = component.chatHistoryScrollView;
+    if (chatHistoryScrollView?.isActive) {
+      chatHistoryScrollView.addHistoryEntry(this._entries[this._entries.length - 1]);
     }
   }
-  insertRoomChange(e) {
-    let t = this._component;
-    if (t?.chatBubbleFactory == null) return;
-    let r = t.chatBubbleFactory.getHistoryRoomChangeEntry(e);
-    this._entries.push(r);
-    this.checkBufferOverflowAndSpliceTop(r);
+  insertRoomChange(guestRoomData) {
+    let component = this._component;
+    if (component?.chatBubbleFactory == null) return;
+    let historyRoomChangeEntry = component.chatBubbleFactory.getHistoryRoomChangeEntry(guestRoomData);
+    this._entries.push(historyRoomChangeEntry);
+    this.checkBufferOverflowAndSpliceTop(historyRoomChangeEntry);
   }
   get entries() {
     return this._entries;
@@ -49,11 +50,13 @@ var ChatHistoryBuffer = class ChatHistoryBuffer {
     for (let t of this._entries) e += t.bitmap.height - t.overlap.y - ChatHistoryLayoutEnum.ENTRY_VERTICAL_OVERLAP;
     return e;
   }
-  checkBufferOverflowAndSpliceTop(e) {
-    let t = this._component;
-    if (t != null && this._entries.length > ChatHistoryBuffer.MAX_HISTORY_ENTRIES) {
-      t.chatHistoryScrollView?.scrollUpAndSpliceTopItem(
-        e.bitmap.height - e.overlap.y - ChatHistoryLayoutEnum.ENTRY_VERTICAL_OVERLAP,
+  checkBufferOverflowAndSpliceTop(chatHistoryEntryBitmapBubble) {
+    let component = this._component;
+    if (component != null && this._entries.length > ChatHistoryBuffer.MAX_HISTORY_ENTRIES) {
+      component.chatHistoryScrollView?.scrollUpAndSpliceTopItem(
+        chatHistoryEntryBitmapBubble.bitmap.height -
+          chatHistoryEntryBitmapBubble.overlap.y -
+          ChatHistoryLayoutEnum.ENTRY_VERTICAL_OVERLAP,
       );
       this._entries.shift()?.bitmap.dispose();
     }

@@ -7,9 +7,9 @@ var RoomRatingMessageParser = class {
   flush() {
     return true;
   }
-  parse(e) {
-    this._rating = e.readInteger();
-    this._canRate = e.readBoolean();
+  parse(wrapper) {
+    this._rating = wrapper.readInteger();
+    this._canRate = wrapper.readBoolean();
     return true;
   }
   get rating() {

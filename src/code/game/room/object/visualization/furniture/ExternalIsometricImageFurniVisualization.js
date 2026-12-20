@@ -6,9 +6,9 @@ var ExternalIsometricImageFurniVisualization = class extends IsometricImageFurni
   _thumbnailRequestId = 0;
   updateModel(e) {
     if (this.object != null) {
-      let t = this.getThumbnailURL();
-      if (this._thumbnailUrl !== t)
-        if (((this._thumbnailUrl = t), this._thumbnailUrl != null && this._thumbnailUrl !== "")) {
+      let thumbnailURL = this.getThumbnailURL();
+      if (this._thumbnailUrl !== thumbnailURL)
+        if (((this._thumbnailUrl = thumbnailURL), this._thumbnailUrl != null && this._thumbnailUrl !== "")) {
           let r = ++this._thumbnailRequestId;
           loadThumbnailBitmapData(this._thumbnailUrl)
             .then((a) => {

@@ -7,9 +7,9 @@ var NavigatorSettingsMessageParser = class {
   flush() {
     return true;
   }
-  parse(e) {
-    this._homeRoomId = e.readInteger();
-    this._roomIdToEnter = e.readInteger();
+  parse(wrapper) {
+    this._homeRoomId = wrapper.readInteger();
+    this._roomIdToEnter = wrapper.readInteger();
     return true;
   }
   get homeRoomId() {

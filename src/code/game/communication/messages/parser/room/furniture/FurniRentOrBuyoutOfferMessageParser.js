@@ -29,13 +29,13 @@ var FurniRentOrBuyoutOfferMessageParser = class {
   flush() {
     return true;
   }
-  parse(e) {
-    this._isWallItem = e.readBoolean();
-    this._furniTypeName = e.readString();
-    this._buyout = e.readBoolean();
-    this._priceInCredits = e.readInteger();
-    this._priceInActivityPoints = e.readInteger();
-    this._activityPointType = e.readInteger();
+  parse(wrapper) {
+    this._isWallItem = wrapper.readBoolean();
+    this._furniTypeName = wrapper.readString();
+    this._buyout = wrapper.readBoolean();
+    this._priceInCredits = wrapper.readInteger();
+    this._priceInActivityPoints = wrapper.readInteger();
+    this._activityPointType = wrapper.readInteger();
     return true;
   }
 };

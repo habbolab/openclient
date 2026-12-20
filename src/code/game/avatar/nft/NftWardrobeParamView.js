@@ -5,9 +5,9 @@ var NftWardrobeParamView = class {
   _model;
   _container;
   _avatarInfoText;
-  constructor(e) {
-    this._model = e;
-    this._container = e.controller.view.collectiblesAvatarInfoContainer;
+  constructor(model) {
+    this._model = model;
+    this._container = model.controller.view.collectiblesAvatarInfoContainer;
     this._avatarInfoText = this._container.findChildByName("avatar_info_text");
     this.updateView(null);
   }
@@ -18,14 +18,14 @@ var NftWardrobeParamView = class {
   get disposed() {
     return this._model == null;
   }
-  updateView(e) {
-    if (e == null) {
+  updateView(nftOutfit) {
+    if (nftOutfit == null) {
       this._container.visible = false;
       return;
     }
     if (this._avatarInfoText != null) {
-      this._avatarInfoText.text = `${this.getLocalizedCollectionName(e.contractKey) ?? ""} #${e.id}`;
-      this._avatarInfoText.textColor = this.getCollectionTextColor(e.contractKey);
+      this._avatarInfoText.text = `${this.getLocalizedCollectionName(nftOutfit.contractKey) ?? ""} #${nftOutfit.id}`;
+      this._avatarInfoText.textColor = this.getCollectionTextColor(nftOutfit.contractKey);
     }
     this._container.visible = true;
   }

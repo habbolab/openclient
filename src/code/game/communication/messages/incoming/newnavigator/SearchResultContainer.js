@@ -5,10 +5,10 @@ var SearchResultContainer = class {
   _searchCodeOriginal;
   _filteringData;
   _resultSet;
-  constructor(e) {
-    this._searchCodeOriginal = e.searchCodeOriginal;
-    this._filteringData = e.filteringData;
-    this._resultSet = e;
+  constructor(resultSet) {
+    this._searchCodeOriginal = resultSet.searchCodeOriginal;
+    this._filteringData = resultSet.filteringData;
+    this._resultSet = resultSet;
   }
   get searchCodeOriginal() {
     return this._searchCodeOriginal;

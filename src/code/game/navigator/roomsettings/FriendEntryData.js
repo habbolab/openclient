@@ -1,7 +1,7 @@
 var FriendEntryData = class {
-  constructor(e, t) {
-    this._userId = e;
-    this._userName = t;
+  constructor(userId, userName) {
+    this._userId = userId;
+    this._userName = userName;
   }
   static {
     __name(this, "FriendEntryData");

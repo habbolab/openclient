@@ -7,9 +7,9 @@ var AlignRightWrapperPreset = class extends WiredUIPreset {
   constructor(e, t, r) {
     super(e, t, r);
   }
-  setupPreset(e) {
+  setupPreset(wrappedPreset) {
     this._window = this._presetManager.createLayout("growing_container_view");
-    this._wrappedPreset = e;
+    this._wrappedPreset = wrappedPreset;
     this._window.addChild(this._wrappedPreset.window);
   }
   get window() {
@@ -19,8 +19,8 @@ var AlignRightWrapperPreset = class extends WiredUIPreset {
     super.resizeToWidth(e);
     if (!this._wrappedPreset.hasStaticWidth())
       throw new Error("Attempting to align UI preset to the right is only possible if a static width is given");
-    let t = this._wrappedPreset.staticWidth;
-    this._wrappedPreset.window.x = Math.max(0, e - t);
+    let staticWidth = this._wrappedPreset.staticWidth;
+    this._wrappedPreset.window.x = Math.max(0, e - staticWidth);
     this._wrappedPreset.resizeToWidth(this._wrappedPreset.staticWidth);
   }
   get childPresets() {

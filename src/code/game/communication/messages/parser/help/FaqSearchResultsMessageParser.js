@@ -10,12 +10,12 @@ var FaqSearchResultsMessageParser = class {
     this._data = null;
     return true;
   }
-  parse(e) {
+  parse(wrapper) {
     this._data = new HabboMap();
-    let t = e.readInteger();
-    for (let r = 0; r < t; r++) {
-      let a = e.readInteger();
-      let s = e.readString();
+    let count = wrapper.readInteger();
+    for (let i = 0; i < count; i++) {
+      let a = wrapper.readInteger();
+      let s = wrapper.readString();
       this._data.add(a, s);
     }
     return true;

@@ -1,45 +1,47 @@
 var questIncomingMessagesDefineProperty = Object.defineProperty;
 var questIncomingMessagesSetName = __name(
-  (i, e) => questIncomingMessagesDefineProperty(i, "name", { value: e, configurable: true }),
+  (i, value) => questIncomingMessagesDefineProperty(i, "name", { value, configurable: true }),
   "__name",
 );
 var QuestIncomingMessages = class {
   static {
     __name(this, "IncomingMessages");
   }
-  constructor(e) {
-    this._questEngine = e;
-    let t = this._questEngine?.communication;
-    t?.addHabboConnectionMessageEvent(new QuestCompletedMessageEvent(this.onQuestCompleted));
-    t?.addHabboConnectionMessageEvent(new QuestCancelledMessageEvent(this.onQuestCancelled));
-    t?.addHabboConnectionMessageEvent(new CloseConnectionMessageEvent(this.onRoomExit));
-    t?.addHabboConnectionMessageEvent(new RoomEntryInfoMessageEvent(this.onRoomEnter));
-    t?.addHabboConnectionMessageEvent(new SeasonalQuestsMessageEvent(this.onSeasonalQuests));
-    t?.addHabboConnectionMessageEvent(new QuestsMessageEvent(this.onQuests));
-    t?.addHabboConnectionMessageEvent(new QuestMessageEvent(this.onQuest));
-    t?.addHabboConnectionMessageEvent(new IsFirstLoginOfDayEvent(this.onIsFirstLoginOfDay));
-    t?.addHabboConnectionMessageEvent(new AchievementsEvent(this.onAchievements));
-    t?.addHabboConnectionMessageEvent(new AchievementResolutionsMessageEvent(this.onAchievementResolutions));
-    t?.addHabboConnectionMessageEvent(
+  constructor(questEngine) {
+    this._questEngine = questEngine;
+    let communication = this._questEngine?.communication;
+    communication?.addHabboConnectionMessageEvent(new QuestCompletedMessageEvent(this.onQuestCompleted));
+    communication?.addHabboConnectionMessageEvent(new QuestCancelledMessageEvent(this.onQuestCancelled));
+    communication?.addHabboConnectionMessageEvent(new CloseConnectionMessageEvent(this.onRoomExit));
+    communication?.addHabboConnectionMessageEvent(new RoomEntryInfoMessageEvent(this.onRoomEnter));
+    communication?.addHabboConnectionMessageEvent(new SeasonalQuestsMessageEvent(this.onSeasonalQuests));
+    communication?.addHabboConnectionMessageEvent(new QuestsMessageEvent(this.onQuests));
+    communication?.addHabboConnectionMessageEvent(new QuestMessageEvent(this.onQuest));
+    communication?.addHabboConnectionMessageEvent(new IsFirstLoginOfDayEvent(this.onIsFirstLoginOfDay));
+    communication?.addHabboConnectionMessageEvent(new AchievementsEvent(this.onAchievements));
+    communication?.addHabboConnectionMessageEvent(
+      new AchievementResolutionsMessageEvent(this.onAchievementResolutions),
+    );
+    communication?.addHabboConnectionMessageEvent(
       new AchievementResolutionProgressMessageEvent(this.onAchievementResolutionProgress),
     );
-    t?.addHabboConnectionMessageEvent(
+    communication?.addHabboConnectionMessageEvent(
       new AchievementResolutionCompletedMessageEvent(this.onAchievementResolutionCompleted),
     );
-    t?.addHabboConnectionMessageEvent(new AchievementEvent(this.onAchievement));
-    t?.addHabboConnectionMessageEvent(new AchievementsScoreEvent(this.onAchievementsScore));
-    t?.addHabboConnectionMessageEvent(new HabboAchievementNotificationMessageEvent(this.onLevelUp));
-    t?.addHabboConnectionMessageEvent(
+    communication?.addHabboConnectionMessageEvent(new AchievementEvent(this.onAchievement));
+    communication?.addHabboConnectionMessageEvent(new AchievementsScoreEvent(this.onAchievementsScore));
+    communication?.addHabboConnectionMessageEvent(new HabboAchievementNotificationMessageEvent(this.onLevelUp));
+    communication?.addHabboConnectionMessageEvent(
       new CompetitionEntrySubmitResultMessageEvent(this.onCompetitionEntrySubmitResult),
     );
-    t?.addHabboConnectionMessageEvent(new CompetitionVotingInfoMessageEvent(this.onCompetitionVotingInfo));
-    t?.addHabboConnectionMessageEvent(new ObjectAddMessageEvent(this.onFurnisChanged));
-    t?.addHabboConnectionMessageEvent(new ObjectRemoveMessageEvent(this.onFurnisChanged));
-    t?.addHabboConnectionMessageEvent(new ObjectRemoveMultipleMessageEvent(this.onFurnisChanged));
-    t?.addHabboConnectionMessageEvent(new RoomSettingsSavedEvent(this.onRoomSettingsSaved));
-    t?.addHabboConnectionMessageEvent(new ScrSendUserInfoEvent(this.onSubscriptionUserInfoEvent));
-    t?.addHabboConnectionMessageEvent(new ActivityPointsMessageEvent(this.onActivityPoints));
-    t?.addHabboConnectionMessageEvent(
+    communication?.addHabboConnectionMessageEvent(new CompetitionVotingInfoMessageEvent(this.onCompetitionVotingInfo));
+    communication?.addHabboConnectionMessageEvent(new ObjectAddMessageEvent(this.onFurnisChanged));
+    communication?.addHabboConnectionMessageEvent(new ObjectRemoveMessageEvent(this.onFurnisChanged));
+    communication?.addHabboConnectionMessageEvent(new ObjectRemoveMultipleMessageEvent(this.onFurnisChanged));
+    communication?.addHabboConnectionMessageEvent(new RoomSettingsSavedEvent(this.onRoomSettingsSaved));
+    communication?.addHabboConnectionMessageEvent(new ScrSendUserInfoEvent(this.onSubscriptionUserInfoEvent));
+    communication?.addHabboConnectionMessageEvent(new ActivityPointsMessageEvent(this.onActivityPoints));
+    communication?.addHabboConnectionMessageEvent(
       new HabboActivityPointNotificationMessageEvent(this.onActivityPointsNotification),
     );
   }
@@ -166,8 +168,8 @@ var QuestIncomingMessages = class {
   onLevelUp = questIncomingMessagesSetName((e) => {
     let t = ClassUtils.getParserAs(e, HabboAchievementNotificationMessageParser);
     if (t == null || t.data == null) return;
-    let r = this._questEngine?.localization.getBadgeBaseName(t.data.badgeCode) ?? t.data.badgeCode;
-    this._questEngine?.send(new EventLogMessageComposer("Achievements", r, "Leveled", "", t.data.level));
+    let badgeBaseName = this._questEngine?.localization.getBadgeBaseName(t.data.badgeCode) ?? t.data.badgeCode;
+    this._questEngine?.send(new EventLogMessageComposer("Achievements", badgeBaseName, "Leveled", "", t.data.level));
     this._questEngine?.achievementsResolutionController.onLevelUp(t.data);
   }, "onLevelUp");
   onIsFirstLoginOfDay = questIncomingMessagesSetName((e) => {
@@ -189,9 +191,9 @@ var QuestIncomingMessages = class {
     }
   }, "onSubscriptionUserInfoEvent");
   onActivityPoints = questIncomingMessagesSetName((e) => {
-    let t = e.points;
+    let points = e.points;
     for (let r of ActivityPointTypeEnum.values()) this._questEngine?.questController.onActivityPoints(r, 0);
-    for (let [r, a] of t.entries()) this._questEngine?.questController.onActivityPoints(r, a);
+    for (let [r, a] of points.entries()) this._questEngine?.questController.onActivityPoints(r, a);
   }, "onActivityPoints");
   onActivityPointsNotification = questIncomingMessagesSetName((e) => {
     this._questEngine?.questController.onActivityPoints(e.type, e.amount);

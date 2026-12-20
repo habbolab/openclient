@@ -57,14 +57,14 @@ var BigInteger = class BigInteger {
   abs() {
     return this._value < 0n ? this.negate() : this;
   }
-  add(e) {
-    return new BigInteger(this._value + e._value);
+  add(bigInteger) {
+    return new BigInteger(this._value + bigInteger._value);
   }
-  and(e) {
-    return new BigInteger(this._value & e._value);
+  and(bigInteger) {
+    return new BigInteger(this._value & bigInteger._value);
   }
-  andNot(e) {
-    return new BigInteger(this._value & ~e._value);
+  andNot(bigInteger) {
+    return new BigInteger(this._value & ~bigInteger._value);
   }
   bitCount() {
     return bigIntBitCount(this._value);
@@ -81,29 +81,29 @@ var BigInteger = class BigInteger {
   clone() {
     return new BigInteger(this._value);
   }
-  compareTo(e) {
-    return this._value < e._value ? -1 : this._value > e._value ? 1 : 0;
+  compareTo(bigInteger) {
+    return this._value < bigInteger._value ? -1 : this._value > bigInteger._value ? 1 : 0;
   }
   dispose() {
-    let e = new Random();
-    this.a = Array.from({ length: Math.max(1, this.a.length) }, () => e.nextByte() & BigInteger.DM);
+    let random = new Random();
+    this.a = Array.from({ length: Math.max(1, this.a.length) }, () => random.nextByte() & BigInteger.DM);
     this._value = 0n;
     this.a.length = 0;
     this.t = 0;
     this.s = 0;
-    e.dispose();
+    random.dispose();
     Memory.gc();
   }
-  divide(e) {
-    return e._value === 0n ? BigInteger.ZERO : new BigInteger(this._value / e._value);
+  divide(bigInteger) {
+    return bigInteger._value === 0n ? BigInteger.ZERO : new BigInteger(this._value / bigInteger._value);
   }
-  divideAndRemainder(e) {
-    return e._value === 0n
+  divideAndRemainder(bigInteger) {
+    return bigInteger._value === 0n
       ? [BigInteger.ZERO, BigInteger.ZERO]
-      : [new BigInteger(this._value / e._value), new BigInteger(this._value % e._value)];
+      : [new BigInteger(this._value / bigInteger._value), new BigInteger(this._value % bigInteger._value)];
   }
-  equals(e) {
-    return this._value === e._value;
+  equals(bigInteger) {
+    return this._value === bigInteger._value;
   }
   flipBit(e) {
     return new BigInteger(this._value ^ (1n << BigInt(e)));
@@ -111,8 +111,8 @@ var BigInteger = class BigInteger {
   fromRadix(e, t = 10) {
     this.setValue(parseBigIntRadix(e, t));
   }
-  gcd(e) {
-    return new BigInteger(bigIntGcd(this._value, e._value));
+  gcd(bigInteger) {
+    return new BigInteger(bigIntGcd(this._value, bigInteger._value));
   }
   getLowestSetBit() {
     return this._value === 0n ? -1 : bigIntLowestSetBit(this._value & -this._value);
@@ -139,13 +139,13 @@ var BigInteger = class BigInteger {
       a >>= 1n;
       s++;
     }
-    for (let o = 0; o < Math.min(BigInteger.lowprimes.length, Math.max(1, (e + 1) >> 1)); o++) {
-      let d = BigInt(BigInteger.lowprimes[o] ?? 2);
+    for (let i = 0; i < Math.min(BigInteger.lowprimes.length, Math.max(1, (e + 1) >> 1)); i++) {
+      let d = BigInt(BigInteger.lowprimes[i] ?? 2);
       if (d >= t) continue;
       let c = bigIntModPow(d, a, t);
       if (c === 1n || c === r) continue;
       let f = true;
-      for (let l = 1; l < s; l++) {
+      for (let j = 1; j < s; j++) {
         c = bigIntModPow(c, 2n, t);
         if (c === r) {
           f = false;
@@ -157,14 +157,14 @@ var BigInteger = class BigInteger {
     }
     return true;
   }
-  max(e) {
-    return this.compareTo(e) > 0 ? this : e;
+  max(bigInteger) {
+    return this.compareTo(bigInteger) > 0 ? this : bigInteger;
   }
-  min(e) {
-    return this.compareTo(e) < 0 ? this : e;
+  min(bigInteger) {
+    return this.compareTo(bigInteger) < 0 ? this : bigInteger;
   }
-  mod(e) {
-    let t = e._value < 0n ? -e._value : e._value;
+  mod(bigInteger) {
+    let t = bigInteger._value < 0n ? -bigInteger._value : bigInteger._value;
     if (t === 0n) return BigInteger.ZERO;
     let r = this._value % t;
     if (r < 0n) {
@@ -172,8 +172,8 @@ var BigInteger = class BigInteger {
     }
     return new BigInteger(r);
   }
-  modInverse(e) {
-    let t = e._value < 0n ? -e._value : e._value;
+  modInverse(bigInteger) {
+    let t = bigInteger._value < 0n ? -bigInteger._value : bigInteger._value;
     if (t === 0n) return BigInteger.ZERO;
     let { gcd: r, x: a } = bigIntExtendedGcd(((this._value % t) + t) % t, t);
     return r !== 1n ? BigInteger.ZERO : new BigInteger(((a % t) + t) % t);
@@ -186,11 +186,11 @@ var BigInteger = class BigInteger {
         ? BigInteger.ZERO
         : new BigInteger(bigIntModPow(this._value, e._value, r));
   }
-  modPowInt(e, t) {
-    return this.modPow(new BigInteger(e), t);
+  modPowInt(e, bigInteger) {
+    return this.modPow(new BigInteger(e), bigInteger);
   }
-  multiply(e) {
-    return new BigInteger(this._value * e._value);
+  multiply(bigInteger) {
+    return new BigInteger(this._value * bigInteger._value);
   }
   negate() {
     return new BigInteger(-this._value);
@@ -198,8 +198,8 @@ var BigInteger = class BigInteger {
   not() {
     return new BigInteger(~this._value);
   }
-  or(e) {
-    return new BigInteger(this._value | e._value);
+  or(bigInteger) {
+    return new BigInteger(this._value | bigInteger._value);
   }
   pow(e) {
     return e < 1 ? BigInteger.ONE : new BigInteger(this._value ** BigInt(e));
@@ -216,8 +216,8 @@ var BigInteger = class BigInteger {
       }
     }
   }
-  remainder(e) {
-    return e._value === 0n ? BigInteger.ZERO : new BigInteger(this._value % e._value);
+  remainder(bigInteger) {
+    return bigInteger._value === 0n ? BigInteger.ZERO : new BigInteger(this._value % bigInteger._value);
   }
   setBit(e) {
     return new BigInteger(this._value | (1n << BigInt(e)));
@@ -234,8 +234,8 @@ var BigInteger = class BigInteger {
   sigNum() {
     return this._value < 0n ? -1 : this._value > 0n ? 1 : 0;
   }
-  subtract(e) {
-    return new BigInteger(this._value - e._value);
+  subtract(bigInteger) {
+    return new BigInteger(this._value - bigInteger._value);
   }
   testBit(e) {
     return e >= 0 && (this._value & (1n << BigInt(e))) !== 0n;
@@ -260,11 +260,11 @@ var BigInteger = class BigInteger {
   valueOf() {
     return Number(this._value);
   }
-  xor(e) {
-    return new BigInteger(this._value ^ e._value);
+  xor(bigInteger) {
+    return new BigInteger(this._value ^ bigInteger._value);
   }
-  setValue(e) {
-    this._value = e;
+  setValue(value) {
+    this._value = value;
     this.sync();
   }
   sync() {
@@ -273,8 +273,8 @@ var BigInteger = class BigInteger {
     let r = 0;
     let a = 0;
     let s = 0;
-    for (let d = e.length - 1; d >= 0; d--) {
-      let c = e[d] ?? 0;
+    for (let i = e.length - 1; i >= 0; i--) {
+      let c = e[i] ?? 0;
       if (s === 0) {
         t[r++] = c;
       } else {

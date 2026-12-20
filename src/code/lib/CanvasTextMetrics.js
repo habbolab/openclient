@@ -18,21 +18,22 @@ var initCanvasTextMetrics = __esm(() => {
     static get experimentalLetterSpacingSupported() {
       let e = CanvasTextMetrics._experimentalLetterSpacingSupported;
       if (e === void 0) {
-        let t = DOMAdapter.get().getCanvasRenderingContext2D().prototype;
-        e = CanvasTextMetrics._experimentalLetterSpacingSupported = "letterSpacing" in t || "textLetterSpacing" in t;
+        let prototype = DOMAdapter.get().getCanvasRenderingContext2D().prototype;
+        e = CanvasTextMetrics._experimentalLetterSpacingSupported =
+          "letterSpacing" in prototype || "textLetterSpacing" in prototype;
       }
       return e;
     }
-    constructor(e, t, r, a, s, o, d, c, f, l) {
-      this.text = e;
-      this.style = t;
-      this.width = r;
-      this.height = a;
-      this.lines = s;
-      this.lineWidths = o;
-      this.lineHeight = d;
-      this.maxLineWidth = c;
-      this.fontProperties = f;
+    constructor(text, style, width, height, lines, lineWidths, lineHeight, maxLineWidth, fontProperties, l) {
+      this.text = text;
+      this.style = style;
+      this.width = width;
+      this.height = height;
+      this.lines = lines;
+      this.lineWidths = lineWidths;
+      this.lineHeight = lineHeight;
+      this.maxLineWidth = maxLineWidth;
+      this.fontProperties = fontProperties;
       if (l) {
         this.runsByLine = l.runsByLine;
         this.lineAscents = l.lineAscents;
@@ -56,7 +57,7 @@ var initCanvasTextMetrics = __esm(() => {
           CanvasTextMetrics.canBreakChars,
           CanvasTextMetrics.wordWrapSplit,
         );
-        let T = new CanvasTextMetrics(
+        let canvasTextMetrics = new CanvasTextMetrics(
           e,
           t,
           W.width,
@@ -74,38 +75,38 @@ var initCanvasTextMetrics = __esm(() => {
             hasDropShadow: W.hasDropShadow,
           },
         );
-        CanvasTextMetrics._measurementCache.set(s, T);
-        return T;
+        CanvasTextMetrics._measurementCache.set(s, canvasTextMetrics);
+        return canvasTextMetrics;
       }
-      let d = t._fontString;
-      let c = CanvasTextMetrics.measureFont(d);
+      let fontString = t._fontString;
+      let c = CanvasTextMetrics.measureFont(fontString);
       if (c.fontSize === 0) {
         c.fontSize = t.fontSize;
         c.ascent = t.fontSize;
         c.descent = 0;
       }
-      let f = CanvasTextMetrics._context;
-      f.font = d;
+      let context = CanvasTextMetrics._context;
+      context.font = fontString;
       let b = (a ? CanvasTextMetrics._wordWrap(e, t, r) : e).split(newlineRegex);
       let _ = new Array(b.length);
       let u = 0;
-      for (let W = 0; W < b.length; W++) {
-        let T = CanvasTextMetrics._measureText(b[W], t.letterSpacing, f);
-        _[W] = T;
+      for (let i = 0; i < b.length; i++) {
+        let T = CanvasTextMetrics._measureText(b[i], t.letterSpacing, context);
+        _[i] = T;
         u = Math.max(u, T);
       }
-      let p = t._stroke?.width ?? 0;
-      let m = t.lineHeight || c.fontSize;
+      let width = t._stroke?.width ?? 0;
+      let lineHeight = t.lineHeight || c.fontSize;
       let v = CanvasTextMetrics._adjustWidthForStyle(u, t);
-      let w = Math.max(m, c.fontSize + p) + (b.length - 1) * (m + t.leading);
+      let w = Math.max(lineHeight, c.fontSize + width) + (b.length - 1) * (lineHeight + t.leading);
       let I = CanvasTextMetrics._adjustHeightForStyle(w, t);
-      let C = new CanvasTextMetrics(e, t, v, I, b, _, m + t.leading, u, c);
-      CanvasTextMetrics._measurementCache.set(s, C);
-      return C;
+      let canvasTextMetrics = new CanvasTextMetrics(e, t, v, I, b, _, lineHeight + t.leading, u, c);
+      CanvasTextMetrics._measurementCache.set(s, canvasTextMetrics);
+      return canvasTextMetrics;
     }
     static _adjustWidthForStyle(e, t) {
-      let r = t._stroke?.width || 0;
-      let a = e + r;
+      let width = t._stroke?.width || 0;
+      let a = e + width;
       if (t.dropShadow) {
         a += t.dropShadow.distance;
       }
@@ -180,12 +181,16 @@ var initCanvasTextMetrics = __esm(() => {
     }
     static measureFont(e) {
       if (CanvasTextMetrics._fonts[e]) return CanvasTextMetrics._fonts[e];
-      let t = CanvasTextMetrics._context;
-      t.font = e;
-      let r = t.measureText(CanvasTextMetrics.METRICS_STRING + CanvasTextMetrics.BASELINE_SYMBOL);
-      let a = r.actualBoundingBoxAscent ?? 0;
-      let s = r.actualBoundingBoxDescent ?? 0;
-      let o = { ascent: a, descent: s, fontSize: a + s };
+      let context = CanvasTextMetrics._context;
+      context.font = e;
+      let r = context.measureText(CanvasTextMetrics.METRICS_STRING + CanvasTextMetrics.BASELINE_SYMBOL);
+      let actualBoundingBoxAscent = r.actualBoundingBoxAscent ?? 0;
+      let actualBoundingBoxDescent = r.actualBoundingBoxDescent ?? 0;
+      let o = {
+        ascent: actualBoundingBoxAscent,
+        descent: actualBoundingBoxDescent,
+        fontSize: actualBoundingBoxAscent + actualBoundingBoxDescent,
+      };
       CanvasTextMetrics._fonts[e] = o;
       return o;
     }
@@ -200,10 +205,10 @@ var initCanvasTextMetrics = __esm(() => {
       if (!CanvasTextMetrics.__canvas) {
         let e;
         try {
-          let t = new OffscreenCanvas(0, 0);
-          if (t.getContext("2d", contextSettings)?.measureText) {
-            CanvasTextMetrics.__canvas = t;
-            return t;
+          let offscreenCanvas = new OffscreenCanvas(0, 0);
+          if (offscreenCanvas.getContext("2d", contextSettings)?.measureText) {
+            CanvasTextMetrics.__canvas = offscreenCanvas;
+            return offscreenCanvas;
           }
           e = DOMAdapter.get().createCanvas();
         } catch {

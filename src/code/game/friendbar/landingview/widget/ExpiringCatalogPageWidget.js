@@ -1,6 +1,6 @@
 var ExpiringCatalogPageWidget = class ExpiringCatalogPageWidget {
-  constructor(e) {
-    this._landingView = e;
+  constructor(landingView) {
+    this._landingView = landingView;
   }
   static {
     __name(this, "ExpiringCatalogPageWidget");
@@ -42,8 +42,8 @@ var ExpiringCatalogPageWidget = class ExpiringCatalogPageWidget {
       this._lastRequestTime = new Date();
     }
   }
-  set settings(e) {
-    WidgetContainerLayout.applyCommonWidgetSettings(this._container, e);
+  set settings(commonWidgetSettings) {
+    WidgetContainerLayout.applyCommonWidgetSettings(this._container, commonWidgetSettings);
   }
   refreshContent() {
     if (this._container == null) return;
@@ -62,9 +62,9 @@ var ExpiringCatalogPageWidget = class ExpiringCatalogPageWidget {
       `page.${this._pageName}`,
       "desc",
     );
-    let e = this._container.findChildByName("promo_bitmap");
-    if (e != null) {
-      e.assetUri =
+    let childByName = this._container.findChildByName("promo_bitmap");
+    if (childByName != null) {
+      childByName.assetUri =
         this._pageImage.length > 0
           ? "${image.library.url}" + this._pageImage
           : "${image.library.url}reception/catalog_teaser_" + this._pageName + ".png";
@@ -72,9 +72,9 @@ var ExpiringCatalogPageWidget = class ExpiringCatalogPageWidget {
     this.refreshTimer();
   }
   refreshTimer() {
-    let t = this._container?.findChildByName("countdown_widget")?.widget;
-    if (t != null) {
-      t.seconds = this._secondsToExpiry;
+    let widget = this._container?.findChildByName("countdown_widget")?.widget;
+    if (widget != null) {
+      widget.seconds = this._secondsToExpiry;
     }
   }
   getText(e, t, r) {
@@ -89,8 +89,8 @@ var ExpiringCatalogPageWidget = class ExpiringCatalogPageWidget {
       this._landingView?.tracking?.trackGoogle("landingView", "click_goToExpiringCatalogPage");
     }
   }, "onOpenCatalogButton");
-  onCatalogPage(e) {
-    let t = ClassUtils.getParserAs(e, CatalogPageWithEarliestExpiryMessageParser);
+  onCatalogPage(messageEvent) {
+    let t = ClassUtils.getParserAs(messageEvent, CatalogPageWithEarliestExpiryMessageParser);
     if (t != null && t != null) {
       this._pageName = t.pageName;
       this._secondsToExpiry = t.secondsToExpiry;

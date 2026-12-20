@@ -1,7 +1,7 @@
 var WiredTransactionLogsView = class WiredTransactionLogsView {
-  constructor(e, t) {
-    this._controller = e;
-    this._windowManager = t;
+  constructor(controller, windowManager) {
+    this._controller = controller;
+    this._windowManager = windowManager;
     this._window = this._windowManager.buildFromXML(
       this._controller.assets.getAssetByName("transaction_overview_xml").content,
       WiredTransactionLogsView.DESKTOP_WINDOW_LAYER,
@@ -42,15 +42,15 @@ var WiredTransactionLogsView = class WiredTransactionLogsView {
   }
   hide() {
     if (this.isShowing()) {
-      let e = this._windowManager.getDesktop(WiredTransactionLogsView.DESKTOP_WINDOW_LAYER);
-      e?.removeChild(this._window);
+      let desktop = this._windowManager.getDesktop(WiredTransactionLogsView.DESKTOP_WINDOW_LAYER);
+      desktop?.removeChild(this._window);
     }
   }
   show() {
     if (!this.isShowing()) {
-      let e = this._windowManager.getDesktop(WiredTransactionLogsView.DESKTOP_WINDOW_LAYER);
-      if (e != null) {
-        e.addChild(this._window);
+      let desktop = this._windowManager.getDesktop(WiredTransactionLogsView.DESKTOP_WINDOW_LAYER);
+      if (desktop != null) {
+        desktop.addChild(this._window);
         this._window.center();
       }
     }
@@ -61,32 +61,32 @@ var WiredTransactionLogsView = class WiredTransactionLogsView {
   displayNewPage() {
     if (this._controller.logs == null) return;
     this._loadingIcon.setVisible(this.loadingIconWindow, false);
-    let e = this._controller.logs;
-    if (e.currentPage === this._pendingPageIndex) {
+    let logs = this._controller.logs;
+    if (logs.currentPage === this._pendingPageIndex) {
       this._pendingPageIndex = -1;
     }
-    this.listTypeValueText.text = this.loc(`wiredchests.logs.type.${e.logListType}`);
+    this.listTypeValueText.text = this.loc(`wiredchests.logs.type.${logs.logListType}`);
     this.idKeyText.text = this.loc(
-      e.logListType === WiredTransactionLogList.LOG_LIST_TYPE_CHEST
+      logs.logListType === WiredTransactionLogList.LOG_LIST_TYPE_CHEST
         ? "wiredchests.logs.chest_id"
         : "wiredchests.logs.room_id",
     );
-    this.idValueText.text = `${e.logListId}`;
+    this.idValueText.text = `${logs.logListId}`;
     let t = this.calculateLastPage();
-    RoomEventsUtil.disableSection(this.firstPageButton, e.currentPage <= 1);
-    RoomEventsUtil.disableSection(this.previousPageButton, e.currentPage <= 1);
-    RoomEventsUtil.disableSection(this.nextPageButton, e.currentPage >= t);
-    RoomEventsUtil.disableSection(this.lastPageButton, e.currentPage >= t);
+    RoomEventsUtil.disableSection(this.firstPageButton, logs.currentPage <= 1);
+    RoomEventsUtil.disableSection(this.previousPageButton, logs.currentPage <= 1);
+    RoomEventsUtil.disableSection(this.nextPageButton, logs.currentPage >= t);
+    RoomEventsUtil.disableSection(this.lastPageButton, logs.currentPage >= t);
     let a = this.loc("wiredchests.logs.bottom_text").split("%page%");
     if (a.length === 2) {
       let o = a[0];
       let d = a[1];
-      this.pageTextStart.text = o.replace("%transaction_count%", `${e.totalLogs}`);
+      this.pageTextStart.text = o.replace("%transaction_count%", `${logs.totalLogs}`);
       this.pageTextEnd.text = d.replace("%page_count%", `${t}`);
-      this.pageNumberInput.text = `${e.currentPage}`;
+      this.pageNumberInput.text = `${logs.currentPage}`;
     }
     let s = [];
-    for (let o of e.logs ?? []) s.push(new TransactionTableObject(this._controller, o));
+    for (let o of logs.logs ?? []) s.push(new TransactionTableObject(this._controller, o));
     this._transactionsTableView.setObjects(s);
     this._transactionsTableView.scrollToTop();
     this._window.activate();
@@ -141,25 +141,27 @@ var WiredTransactionLogsView = class WiredTransactionLogsView {
       this.requestPage(e);
     }
   }
-  requestPage(e) {
-    let t = getTimer();
+  requestPage(pendingPageIndex) {
+    let timer = getTimer();
     if (!(
-      this._lastPageRequestTime > t - WiredTransactionLogsView.REQUEST_PAGE_RATELIMIT ||
-      (e === this._pendingPageIndex &&
-        this._lastPageRequestTime > t - WiredTransactionLogsView.REQUEST_SAME_PAGE_TIMEOUT)
+      this._lastPageRequestTime > timer - WiredTransactionLogsView.REQUEST_PAGE_RATELIMIT ||
+      (pendingPageIndex === this._pendingPageIndex &&
+        this._lastPageRequestTime > timer - WiredTransactionLogsView.REQUEST_SAME_PAGE_TIMEOUT)
     )) {
-      this._pendingPageIndex = e;
-      this._lastPageRequestTime = t;
+      this._pendingPageIndex = pendingPageIndex;
+      this._lastPageRequestTime = timer;
       if (this._controller.logs.logListType === WiredTransactionLogList.LOG_LIST_TYPE_CHEST) {
         this._controller.send(
           new WiredTransactionGetChestLogsMessageComposer(
             this._controller.logs.logListId,
             TransactionConfig.PAGE_SIZE,
-            e,
+            pendingPageIndex,
           ),
         );
       } else {
-        this._controller.send(new WiredTransactionGetRoomLogsMessageComposer(TransactionConfig.PAGE_SIZE, e));
+        this._controller.send(
+          new WiredTransactionGetRoomLogsMessageComposer(TransactionConfig.PAGE_SIZE, pendingPageIndex),
+        );
       }
       this._loadingIcon.setVisible(this.loadingIconWindow, true);
     }

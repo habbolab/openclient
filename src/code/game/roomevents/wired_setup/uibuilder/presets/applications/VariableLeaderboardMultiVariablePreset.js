@@ -15,57 +15,61 @@ var VariableLeaderboardMultiVariablePreset = class VariableLeaderboardMultiVaria
   constructor(e, t, r) {
     super(e, t, r);
   }
-  setupPreset(e) {
-    this._onChange = e;
-    let t = this._presetManager;
-    let r = new TextParam(TextParam.MODE_MULTILINE);
-    r.textColor = this._presetWiredStyle.softTextColor;
-    let a = t.createText("${wiredfurni.params.variable_leaderboard.multi_variable_info}", r);
-    let s = t.createButton("${wiredfurni.params.variable_leaderboard.suggest}", () => this.onSuggest());
-    let o = [a, s];
-    for (let d = 0; d < VariableLeaderboardMultiVariablePreset.MAX_ROWS; d++) {
-      let c = t.createText(" ", new TextParam(TextParam.MODE_STRETCH));
-      let f = t.createTextInput(new TextInputParam("", VariableLeaderboardConfigCodec.MAX_OVERRIDE_LENGTH));
-      f.addListener((b) => this.onDisplayNameChanged(d, b));
-      let l = t.createSimpleListView(false, [c, f], true);
-      l.visible = false;
-      this._rows.push(l);
-      this._labels.push(c);
-      this._displayNameInputs.push(f);
+  setupPreset(onChange) {
+    this._onChange = onChange;
+    let presetManager = this._presetManager;
+    let textParam = new TextParam(TextParam.MODE_MULTILINE);
+    textParam.textColor = this._presetWiredStyle.softTextColor;
+    let text = presetManager.createText("${wiredfurni.params.variable_leaderboard.multi_variable_info}", textParam);
+    let button = presetManager.createButton("${wiredfurni.params.variable_leaderboard.suggest}", () =>
+      this.onSuggest(),
+    );
+    let o = [text, button];
+    for (let i = 0; i < VariableLeaderboardMultiVariablePreset.MAX_ROWS; i++) {
+      let text = presetManager.createText(" ", new TextParam(TextParam.MODE_STRETCH));
+      let textInput = presetManager.createTextInput(
+        new TextInputParam("", VariableLeaderboardConfigCodec.MAX_OVERRIDE_LENGTH),
+      );
+      textInput.addListener((b) => this.onDisplayNameChanged(i, b));
+      let simpleListView = presetManager.createSimpleListView(false, [text, textInput], true);
+      simpleListView.visible = false;
+      this._rows.push(simpleListView);
+      this._labels.push(text);
+      this._displayNameInputs.push(textInput);
       this._variableIds.push(null);
       this._suggestions.push(null);
-      o.push(l);
+      o.push(simpleListView);
     }
-    this._content = t.createSimpleListView(true, o);
+    this._content = presetManager.createSimpleListView(true, o);
   }
-  initialize(e, t) {
+  initialize(variableLeaderboardContext, variableLeaderboardConfig) {
     this._refreshing = true;
     this._rowCount = 0;
-    if (e != null)
-      for (let a of e.choices)
+    if (variableLeaderboardContext != null)
+      for (let a of variableLeaderboardContext.choices)
         this.activateRow(
           a.variableId,
           a.technicalName,
           VariableLeaderboardDisplayNameFormatter.suggest(a.technicalName),
-          t.displayOverrideFor(a.variableId),
+          variableLeaderboardConfig.displayOverrideFor(a.variableId),
         );
-    for (let a = this._rowCount; a < VariableLeaderboardMultiVariablePreset.MAX_ROWS; a++) {
-      this._rows[a].visible = false;
-      this._variableIds[a] = null;
-      this._suggestions[a] = null;
+    for (let i = this._rowCount; i < VariableLeaderboardMultiVariablePreset.MAX_ROWS; i++) {
+      this._rows[i].visible = false;
+      this._variableIds[i] = null;
+      this._suggestions[i] = null;
     }
     let r = 0;
-    for (let a = 0; a < this._rowCount; a++) r = Math.max(r, this._labels[a].width) | 0;
-    for (let a = 0; a < this._rowCount; a++) this._labels[a].width = r;
+    for (let i = 0; i < this._rowCount; i++) r = Math.max(r, this._labels[i].width) | 0;
+    for (let i = 0; i < this._rowCount; i++) this._labels[i].width = r;
     this._content.resize();
     this._refreshing = false;
   }
   get displayOverrides() {
     let e = {};
-    for (let t = 0; t < this._rowCount; t++) {
-      let r = this._displayNameInputs[t].text;
-      if (r.length > 0 && r !== this._suggestions[t]) {
-        e[this._variableIds[t]] = r;
+    for (let i = 0; i < this._rowCount; i++) {
+      let text = this._displayNameInputs[i].text;
+      if (text.length > 0 && text !== this._suggestions[i]) {
+        e[this._variableIds[i]] = text;
       }
     }
     return e;
@@ -82,7 +86,7 @@ var VariableLeaderboardMultiVariablePreset = class VariableLeaderboardMultiVaria
   }
   onSuggest() {
     this._refreshing = true;
-    for (let e = 0; e < this._rowCount; e++) this._displayNameInputs[e].text = this._suggestions[e];
+    for (let i = 0; i < this._rowCount; i++) this._displayNameInputs[i].text = this._suggestions[i];
     this._refreshing = false;
     this.notifyChanged();
   }

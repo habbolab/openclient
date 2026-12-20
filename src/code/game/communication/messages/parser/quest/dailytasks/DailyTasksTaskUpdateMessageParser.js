@@ -25,11 +25,11 @@ var DailyTasksTaskUpdateMessageParser = class {
     this._secondsLeft = 0;
     return true;
   }
-  parse(e) {
-    this._taskId = e.readLong();
-    this._repeats = e.readInteger();
-    this._status = e.readByte();
-    this._secondsLeft = e.readInteger();
+  parse(wrapper) {
+    this._taskId = wrapper.readLong();
+    this._repeats = wrapper.readInteger();
+    this._status = wrapper.readByte();
+    this._secondsLeft = wrapper.readInteger();
     return true;
   }
 };

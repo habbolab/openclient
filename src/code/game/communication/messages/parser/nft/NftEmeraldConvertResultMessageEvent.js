@@ -2,8 +2,8 @@ var NftEmeraldConvertResultMessageEvent = class extends CoreMessageEvent {
   static {
     __name(this, "NftEmeraldConvertResultMessageEvent");
   }
-  constructor(e) {
-    super(e, NftEmeraldConvertResultMessageParser);
+  constructor(callback) {
+    super(callback, NftEmeraldConvertResultMessageParser);
   }
   getParser() {
     return this._parser;

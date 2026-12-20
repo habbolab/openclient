@@ -11,26 +11,26 @@ var initGpuDeviceSystem = __esm(() => {
     static {
       __name(this, "GpuDeviceSystem");
     }
-    constructor(e) {
-      this._renderer = e;
+    constructor(renderer) {
+      this._renderer = renderer;
     }
-    async init(e) {
+    async init(options) {
       return this._initPromise
         ? this._initPromise
-        : ((this._options = e),
-          (this._initPromise = (e.gpu ? Promise.resolve(e.gpu) : this._createDeviceAndAdaptor(e)).then((t) =>
-            this._setGpu(t),
-          )),
+        : ((this._options = options),
+          (this._initPromise = (
+            options.gpu ? Promise.resolve(options.gpu) : this._createDeviceAndAdaptor(options)
+          ).then((t) => this._setGpu(t))),
           this._initPromise);
     }
-    _setGpu(e) {
-      this.gpu = e;
+    _setGpu(gpu) {
+      this.gpu = gpu;
       this.extensions = {
         transientAttachment: typeof GPUTextureUsage.TRANSIENT_ATTACHMENT == "number",
-        tileBased: tileBasedGpuVendors.has(e.adapter?.info?.vendor),
+        tileBased: tileBasedGpuVendors.has(gpu.adapter?.info?.vendor),
       };
       if (!this._options.gpu) {
-        e.device.lost
+        gpu.device.lost
           .then(() => this._restoreDevice())
           .catch((t) => warn("WebGPU device was lost and could not be restored", t));
       }
@@ -49,10 +49,11 @@ var initGpuDeviceSystem = __esm(() => {
       this._renderer.gpu = e;
     }
     async _createDeviceAndAdaptor(e) {
-      let t = await DOMAdapter.get()
+      let adapter = await DOMAdapter.get()
         .getNavigator()
         .gpu.requestAdapter({ powerPreference: e.powerPreference, forceFallbackAdapter: e.forceFallbackAdapter });
-      if (!t) throw new Error("WebGPU not supported. No GPU adapter was returned by navigator.gpu.requestAdapter().");
+      if (!adapter)
+        throw new Error("WebGPU not supported. No GPU adapter was returned by navigator.gpu.requestAdapter().");
       let r = [
         "texture-compression-bc",
         "texture-compression-astc",
@@ -60,15 +61,15 @@ var initGpuDeviceSystem = __esm(() => {
         "indirect-first-instance",
         "bgra8unorm-storage",
         "texture-formats-tier1",
-      ].filter((s) => t.features.has(s));
-      let a = await t.requestDevice({
+      ].filter((s) => adapter.features.has(s));
+      let device = await adapter.requestDevice({
         requiredFeatures: r,
         requiredLimits: {
-          maxSampledTexturesPerShaderStage: t.limits.maxSampledTexturesPerShaderStage,
-          maxSamplersPerShaderStage: t.limits.maxSamplersPerShaderStage,
+          maxSampledTexturesPerShaderStage: adapter.limits.maxSampledTexturesPerShaderStage,
+          maxSamplersPerShaderStage: adapter.limits.maxSamplersPerShaderStage,
         },
       });
-      return { adapter: t, device: a };
+      return { adapter, device };
     }
     destroy() {
       if (!this._options?.gpu) {

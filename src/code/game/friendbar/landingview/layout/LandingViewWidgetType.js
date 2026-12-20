@@ -23,50 +23,50 @@ var LandingViewWidgetType = class LandingViewWidgetType {
   static WIDGETCONTAINER = "widgetcontainer";
   static PROMOARTICLE = "promoarticle";
   static BONUSRARE = "bonusrare";
-  static getWidgetForType(e, t) {
+  static getWidgetForType(e, landingView) {
     switch (e) {
       case LandingViewWidgetType.AVATARIMAGE:
-        return new LandingViewAvatarImageWidget(t);
+        return new LandingViewAvatarImageWidget(landingView);
       case LandingViewWidgetType.ACHIEVEMENTCOMPETITIONHALLOFFAME:
-        return new CommunityGoalHallOfFameWidget(t);
+        return new CommunityGoalHallOfFameWidget(landingView);
       case LandingViewWidgetType.ACHIEVEMENTCOMPETITIONPRIZES:
-        return new CommunityGoalPrizesWidget(t);
+        return new CommunityGoalPrizesWidget(landingView);
       case LandingViewWidgetType.COMMUNITYGOAL:
-        return new CommunityGoalWidget(t);
+        return new CommunityGoalWidget(landingView);
       case LandingViewWidgetType.COMMUNITYGOALVS:
-        return new CommunityGoalVsModeWidget(t);
+        return new CommunityGoalVsModeWidget(landingView);
       case LandingViewWidgetType.COMMUNITYGOALVSVOTE:
-        return new CommunityGoalVsModeWidgetWithVoting(t);
+        return new CommunityGoalVsModeWidgetWithVoting(landingView);
       case LandingViewWidgetType.CATALOGPROMO:
-        return new CatalogPromoWidget(t);
+        return new CatalogPromoWidget(landingView);
       case LandingViewWidgetType.CATALOGPROMOSMALL:
-        return new CatalogPromoWidgetSmall(t);
+        return new CatalogPromoWidgetSmall(landingView);
       case LandingViewWidgetType.DAILYQUEST:
-        return new DailyQuestWidget(t);
+        return new DailyQuestWidget(landingView);
       case LandingViewWidgetType.EXPIRINGCATALOGPAGE:
-        return new ExpiringCatalogPageWidget(t);
+        return new ExpiringCatalogPageWidget(landingView);
       case LandingViewWidgetType.EXPIRING_CATALOG_PAGE_SMALL:
-        return new ExpiringCatalogPageSmallWidget(t);
+        return new ExpiringCatalogPageSmallWidget(landingView);
       case LandingViewWidgetType.NEXT_LIMITED_RARE_COUNTDOWN:
-        return new NextLimitedRareCountdownWidget(t);
+        return new NextLimitedRareCountdownWidget(landingView);
       case LandingViewWidgetType.HABBOMODERATIONPROMO:
-        return new HabboModerationPromoWidget(t);
+        return new HabboModerationPromoWidget(landingView);
       case LandingViewWidgetType.HABBOTALENTSPROMO:
-        return new HabboTalentsPromoWidget(t);
+        return new HabboTalentsPromoWidget(landingView);
       case LandingViewWidgetType.HABBOWAYPROMO:
-        return new HabboWayPromoWidget(t);
+        return new HabboWayPromoWidget(landingView);
       case LandingViewWidgetType.ROOMHOPPERNETWORK:
-        return new RoomHopperNetworkWidget(t);
+        return new RoomHopperNetworkWidget(landingView);
       case LandingViewWidgetType.SAFETYQUIZPROMO:
-        return new SafetyQuizPromoWidget(t);
+        return new SafetyQuizPromoWidget(landingView);
       case LandingViewWidgetType.GENERIC:
-        return new GenericWidget(t);
+        return new GenericWidget(landingView);
       case LandingViewWidgetType.WIDGETCONTAINER:
-        return new WidgetContainerWidget(t);
+        return new WidgetContainerWidget(landingView);
       case LandingViewWidgetType.PROMOARTICLE:
-        return new PromoArticleWidget(t);
+        return new PromoArticleWidget(landingView);
       case LandingViewWidgetType.BONUSRARE:
-        return new BonusRarePromoWidget(t);
+        return new BonusRarePromoWidget(landingView);
       default:
         return null;
     }

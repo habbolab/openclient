@@ -9,9 +9,9 @@ var AvailabilityTimeMessageParser = class {
     this.minutesUntilChange = 0;
     return true;
   }
-  parse(e) {
-    this.isOpen = e.readInteger() > 0;
-    this.minutesUntilChange = e.readInteger();
+  parse(wrapper) {
+    this.isOpen = wrapper.readInteger() > 0;
+    this.minutesUntilChange = wrapper.readInteger();
     return true;
   }
 };

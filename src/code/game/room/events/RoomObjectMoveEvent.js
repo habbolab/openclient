@@ -5,7 +5,7 @@ var RoomObjectMoveEvent = class extends RoomObjectEvent {
   static OBJECT_REMOVED = "ROME_OBJECT_REMOVED";
   static POSITION_CHANGED = "ROME_POSITION_CHANGED";
   static SLIDE_ANIMATION = "ROME_SLIDE_ANIMATION";
-  constructor(e, t, r = false, a = false) {
-    super(e, t, r, a);
+  constructor(e, roomObject, r = false, a = false) {
+    super(e, roomObject, r, a);
   }
 };

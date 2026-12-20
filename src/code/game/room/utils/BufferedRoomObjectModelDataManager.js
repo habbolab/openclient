@@ -16,57 +16,57 @@ var BufferedRoomObjectModelDataManager = class BufferedRoomObjectModelDataManage
       this.removeData(e, t, r, a);
       return;
     }
-    let o = this.getDataByType(e, t, r, true);
-    if (o.hasKey(a)) {
-      o.replace(a, s);
+    let dataByType = this.getDataByType(e, t, r, true);
+    if (dataByType.hasKey(a)) {
+      dataByType.replace(a, s);
     } else {
-      o.add(a, s);
+      dataByType.add(a, s);
     }
   }
   getData(e, t, r, a) {
-    let s = this.getDataByType(e, t, r, false);
-    return s == null ? null : s.getValue(a);
+    let dataByType = this.getDataByType(e, t, r, false);
+    return dataByType == null ? null : dataByType.getValue(a);
   }
   removeData(e, t, r, a) {
-    let s = this.getDataByType(e, t, r, false);
-    if (s == null) return null;
-    let o = s.remove(a);
-    if (s.length === 0) {
-      this.removeObjectData(e, t, r, s);
+    let dataByType = this.getDataByType(e, t, r, false);
+    if (dataByType == null) return null;
+    let o = dataByType.remove(a);
+    if (dataByType.length === 0) {
+      this.removeObjectData(e, t, r, dataByType);
     }
     return o;
   }
   clearDataType(e, t) {
     e |= 0;
-    let r = this._rooms.getValue(e);
-    if (r != null) {
-      for (let a = r.length - 1; a >= 0; a--) {
-        let s = r.getKey(a);
-        let o = r.getWithIndex(a);
-        for (let d = o.length - 1; d >= 0; d--) {
-          let c = o.getKey(d);
-          let f = o.getWithIndex(d);
-          f.remove(t);
-          if (f.length === 0) {
-            o.remove(c);
-            f.dispose();
+    let value = this._rooms.getValue(e);
+    if (value != null) {
+      for (let i = value.length - 1; i >= 0; i--) {
+        let key = value.getKey(i);
+        let withIndex = value.getWithIndex(i);
+        for (let j = withIndex.length - 1; j >= 0; j--) {
+          let key = withIndex.getKey(j);
+          let withIndex2 = withIndex.getWithIndex(j);
+          withIndex2.remove(t);
+          if (withIndex2.length === 0) {
+            withIndex.remove(key);
+            withIndex2.dispose();
           }
         }
-        if (o.length === 0) {
-          r.remove(s);
-          o.dispose();
+        if (withIndex.length === 0) {
+          value.remove(key);
+          withIndex.dispose();
         }
       }
-      if (r.length === 0) {
+      if (value.length === 0) {
         this._rooms.remove(e);
-        r.dispose();
+        value.dispose();
       }
     }
   }
   clearObject(e, t, r) {
-    let a = this.getDataByType(e, t, r, false);
-    if (a != null) {
-      this.removeObjectData(e, t, r, a);
+    let dataByType = this.getDataByType(e, t, r, false);
+    if (dataByType != null) {
+      this.removeObjectData(e, t, r, dataByType);
     }
   }
   clearRoom(e) {
@@ -75,22 +75,30 @@ var BufferedRoomObjectModelDataManager = class BufferedRoomObjectModelDataManage
       BufferedRoomObjectModelDataManager.disposeRoomData(t);
     }
   }
-  captureObject(e, t, r, a) {
+  captureObject(e, t, r, roomObjectController) {
     this._events.dispatchEvent(
-      new BufferedRoomObjectModelDataEvent(BufferedRoomObjectModelDataEvent.CAPTURE, e, t, r, a),
+      new BufferedRoomObjectModelDataEvent(BufferedRoomObjectModelDataEvent.CAPTURE, e, t, r, roomObjectController),
     );
   }
-  restoreObject(e, t, r, a) {
-    let s = this.getDataByType(e, t, r, false);
-    if (s == null) return;
+  restoreObject(e, t, r, roomObjectController) {
+    let dataByType = this.getDataByType(e, t, r, false);
+    if (dataByType == null) return;
     let o = [];
-    for (let d = 0; d < s.length; d++) o.push(String(s.getKey(d)));
+    for (let i = 0; i < dataByType.length; i++) o.push(String(dataByType.getKey(i)));
     for (let d of o) {
-      let c = this.getData(e, t, r, d);
-      if (c == null) continue;
-      let f = new BufferedRoomObjectModelDataEvent(BufferedRoomObjectModelDataEvent.RESTORE, e, t, r, a, d, c);
-      this._events.dispatchEvent(f);
-      if (f.restored && this.getData(e, t, r, d) === c) {
+      let data = this.getData(e, t, r, d);
+      if (data == null) continue;
+      let bufferedRoomObjectModelDataEvent = new BufferedRoomObjectModelDataEvent(
+        BufferedRoomObjectModelDataEvent.RESTORE,
+        e,
+        t,
+        r,
+        roomObjectController,
+        d,
+        data,
+      );
+      this._events.dispatchEvent(bufferedRoomObjectModelDataEvent);
+      if (bufferedRoomObjectModelDataEvent.restored && this.getData(e, t, r, d) === data) {
         this.removeData(e, t, r, d);
       }
     }
@@ -127,29 +135,29 @@ var BufferedRoomObjectModelDataManager = class BufferedRoomObjectModelDataManage
     }
     return d ?? null;
   }
-  removeObjectData(e, t, r, a) {
+  removeObjectData(e, t, r, map) {
     e |= 0;
     t |= 0;
     r |= 0;
-    let s = this._rooms.getValue(e);
-    let o = s.getValue(r);
-    o.remove(t);
-    a.dispose();
-    if (o.length === 0) {
-      s.remove(r);
-      o.dispose();
+    let value = this._rooms.getValue(e);
+    let value2 = value.getValue(r);
+    value2.remove(t);
+    map.dispose();
+    if (value2.length === 0) {
+      value.remove(r);
+      value2.dispose();
     }
-    if (s.length === 0) {
+    if (value.length === 0) {
       this._rooms.remove(e);
-      s.dispose();
+      value.dispose();
     }
   }
-  static disposeRoomData(e) {
-    for (let t = 0; t < e.length; t++) {
-      let r = e.getWithIndex(t);
-      for (let a = 0; a < r.length; a++) r.getWithIndex(a).dispose();
-      r.dispose();
+  static disposeRoomData(map) {
+    for (let i = 0; i < map.length; i++) {
+      let withIndex = map.getWithIndex(i);
+      for (let j = 0; j < withIndex.length; j++) withIndex.getWithIndex(j).dispose();
+      withIndex.dispose();
     }
-    e.dispose();
+    map.dispose();
   }
 };

@@ -11,10 +11,10 @@ var InfoHotelClosedMessageParser = class {
     this.userThrownOutAtClose = false;
     return true;
   }
-  parse(e) {
-    this.openHour = e.readInteger();
-    this.openMinute = e.readInteger();
-    this.userThrownOutAtClose = e.readBoolean();
+  parse(wrapper) {
+    this.openHour = wrapper.readInteger();
+    this.openMinute = wrapper.readInteger();
+    this.userThrownOutAtClose = wrapper.readBoolean();
     return true;
   }
 };

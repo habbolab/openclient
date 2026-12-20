@@ -1,15 +1,15 @@
 var notificationsIncomingMessagesDefineProperty = Object.defineProperty;
 var notificationsIncomingMessagesSetName = __name(
-  (i, e) => notificationsIncomingMessagesDefineProperty(i, "name", { value: e, configurable: true }),
+  (i, value) => notificationsIncomingMessagesDefineProperty(i, "name", { value, configurable: true }),
   "__name",
 );
 var NotificationsIncomingMessages = class NotificationsIncomingMessages {
   static {
     __name(this, "IncomingMessages");
   }
-  constructor(e, t) {
-    this._notifications = e;
-    this._communication = t;
+  constructor(notifications, communication) {
+    this._notifications = notifications;
+    this._communication = communication;
     this.addMessageEvent(new MOTDNotificationEvent(this.onMOTD));
     this.addMessageEvent(new HabboBroadcastMessageEvent(this.onBroadcastMessageEvent));
     this.addMessageEvent(new NotificationDialogMessageEvent(this.onNotificationDialogMessageEvent));
@@ -72,8 +72,8 @@ var NotificationsIncomingMessages = class NotificationsIncomingMessages {
       this.showTreasureHuntWinner(true);
     }
   }
-  handleMOTD(e) {
-    this.onMOTD(e);
+  handleMOTD(event) {
+    this.onMOTD(event);
   }
   onAlert(e, t) {
     if (t.type === WindowEvent.WINDOW_EVENT_OK || t.type === WindowEvent.WINDOW_EVENT_CANCEL) {
@@ -103,43 +103,46 @@ var NotificationsIncomingMessages = class NotificationsIncomingMessages {
       this.useNotificationFeed())
     )
       for (let r of t.messages) {
-        let a = new GenericNotificationItemData();
-        a.title = r;
-        a.timeStamp = getTimer();
-        this._notifications.feedController?.addFeedItem(FeedSettings.FEED_ITEM_TYPE_NOTIFICATION, a);
+        let genericNotificationItemData = new GenericNotificationItemData();
+        genericNotificationItemData.title = r;
+        genericNotificationItemData.timeStamp = getTimer();
+        this._notifications.feedController?.addFeedItem(
+          FeedSettings.FEED_ITEM_TYPE_NOTIFICATION,
+          genericNotificationItemData,
+        );
       }
   }, "onMOTD");
   onLevelUp = notificationsIncomingMessagesSetName((e) => {
     let t = "notification.new.achievement";
     let r = ClassUtils.getParserAs(e, HabboAchievementNotificationMessageParser);
     if (r == null) return;
-    let a = r?.data ?? null;
-    if (a == null) return;
-    let s = this._notifications.localization?.getBadgeName(a.badgeCode) ?? a.badgeCode;
-    this._notifications.localization?.registerParameter(t, "achievement_name", s);
-    let o = this._notifications.localization?.getLocalization(t) ?? "";
-    let d = this._notifications.sessionDataManager?.requestBadgeImage(a.badgeCode) ?? null;
+    let data = r?.data ?? null;
+    if (data == null) return;
+    let badgeName = this._notifications.localization?.getBadgeName(data.badgeCode) ?? data.badgeCode;
+    this._notifications.localization?.registerParameter(t, "achievement_name", badgeName);
+    let localization = this._notifications.localization?.getLocalization(t) ?? "";
+    let badgeImage = this._notifications.sessionDataManager?.requestBadgeImage(data.badgeCode) ?? null;
     this._notifications.singularController?.addItem(
-      o,
+      localization,
       NotificationType.ACHIEVEMENT_RECEIVED,
-      d,
+      badgeImage,
       null,
-      a.badgeCode,
-      `questengine/achievements/${a.category}`,
+      data.badgeCode,
+      `questengine/achievements/${data.category}`,
     );
   }, "onLevelUp");
   onBadgeReceived = notificationsIncomingMessagesSetName((e) => {
     let t = "notification.new.badge";
     let r = ClassUtils.getParserAs(e, BadgeReceivedParser);
     if (r == null || r == null) return;
-    let a = this._notifications.localization?.getBadgeName(r.badgeCode) ?? r.badgeCode;
-    this._notifications.localization?.registerParameter(t, "badge_name", a);
-    let s = this._notifications.localization?.getLocalization(t) ?? "";
-    let o = this._notifications.sessionDataManager?.requestBadgeImage(r.badgeCode) ?? null;
+    let badgeName = this._notifications.localization?.getBadgeName(r.badgeCode) ?? r.badgeCode;
+    this._notifications.localization?.registerParameter(t, "badge_name", badgeName);
+    let localization = this._notifications.localization?.getLocalization(t) ?? "";
+    let badgeImage = this._notifications.sessionDataManager?.requestBadgeImage(r.badgeCode) ?? null;
     this._notifications.singularController?.addItem(
-      s,
+      localization,
       NotificationType.BADGE_RECEIVED,
-      o,
+      badgeImage,
       null,
       r.badgeCode,
       "inventory/open/badges",
@@ -153,21 +156,21 @@ var NotificationsIncomingMessages = class NotificationsIncomingMessages {
       "count",
       String(t.respectTotal),
     );
-    let r = this._notifications.localization?.getLocalizationRaw("notifications.text.respect.1");
-    let a = this._notifications.localization?.getLocalizationRaw("notifications.text.respect.2");
-    if (r?.value != null) {
-      this._notifications.singularController?.addItem(r.value, NotificationType.RESPECT, null);
+    let localizationRaw = this._notifications.localization?.getLocalizationRaw("notifications.text.respect.1");
+    let localizationRaw2 = this._notifications.localization?.getLocalizationRaw("notifications.text.respect.2");
+    if (localizationRaw?.value != null) {
+      this._notifications.singularController?.addItem(localizationRaw.value, NotificationType.RESPECT, null);
     }
-    if (a?.value != null) {
-      this._notifications.singularController?.addItem(a.value, NotificationType.RESPECT, null);
+    if (localizationRaw2?.value != null) {
+      this._notifications.singularController?.addItem(localizationRaw2.value, NotificationType.RESPECT, null);
     }
   }, "onRespectNotification");
   onRecyclerFinished = notificationsIncomingMessagesSetName((e) => {
     let t = ClassUtils.getParserAs(e, RecyclerFinishedMessageParser);
     if (t == null || t == null || t.recyclerFinishedStatus !== RecyclerFinishedMessageEvent.FINISHED_OK) return;
-    let r = this._notifications.localization?.getLocalizationRaw("notifications.text.recycle.ok");
-    if (r?.value != null) {
-      this._notifications.singularController?.addItem(r.value, NotificationType.RECYCLER_FINISHED, null);
+    let localizationRaw = this._notifications.localization?.getLocalizationRaw("notifications.text.recycle.ok");
+    if (localizationRaw?.value != null) {
+      this._notifications.singularController?.addItem(localizationRaw.value, NotificationType.RECYCLER_FINISHED, null);
     }
   }, "onRecyclerFinished");
   onNoOpEvent = notificationsIncomingMessagesSetName((e) => {
@@ -188,12 +191,15 @@ var NotificationsIncomingMessages = class NotificationsIncomingMessages {
         this._notifications.singularController.alertDialogManager.showModeratorCaution(t.message, t.url),
       this.useNotificationFeed())
     ) {
-      let r = new GenericNotificationItemData();
-      r.title = t.message;
-      r.buttonAction = t.url;
-      r.buttonCaption = t.url;
-      r.timeStamp = getTimer();
-      this._notifications.feedController?.addFeedItem(FeedSettings.FEED_ITEM_TYPE_NOTIFICATION, r);
+      let genericNotificationItemData = new GenericNotificationItemData();
+      genericNotificationItemData.title = t.message;
+      genericNotificationItemData.buttonAction = t.url;
+      genericNotificationItemData.buttonCaption = t.url;
+      genericNotificationItemData.timeStamp = getTimer();
+      this._notifications.feedController?.addFeedItem(
+        FeedSettings.FEED_ITEM_TYPE_NOTIFICATION,
+        genericNotificationItemData,
+      );
     }
   }, "onModeratorCaution");
   onModeratorMessage = notificationsIncomingMessagesSetName((e) => {
@@ -205,12 +211,15 @@ var NotificationsIncomingMessages = class NotificationsIncomingMessages {
         this._notifications.singularController.alertDialogManager.showModeratorMessage(t.message, t.url),
       this.useNotificationFeed())
     ) {
-      let r = new GenericNotificationItemData();
-      r.title = t.message;
-      r.buttonAction = t.url;
-      r.buttonCaption = t.url;
-      r.timeStamp = getTimer();
-      this._notifications.feedController?.addFeedItem(FeedSettings.FEED_ITEM_TYPE_NOTIFICATION, r);
+      let genericNotificationItemData = new GenericNotificationItemData();
+      genericNotificationItemData.title = t.message;
+      genericNotificationItemData.buttonAction = t.url;
+      genericNotificationItemData.buttonCaption = t.url;
+      genericNotificationItemData.timeStamp = getTimer();
+      this._notifications.feedController?.addFeedItem(
+        FeedSettings.FEED_ITEM_TYPE_NOTIFICATION,
+        genericNotificationItemData,
+      );
     }
   }, "onModeratorMessage");
   onUserBannedMessageEvent = notificationsIncomingMessagesSetName((e) => {
@@ -263,7 +272,7 @@ var NotificationsIncomingMessages = class NotificationsIncomingMessages {
   onTreasureHuntFail = notificationsIncomingMessagesSetName((e) => {
     let t = ClassUtils.getParserAs(e, TreasureHuntFailMessageParser);
     if (t == null || t == null) return;
-    let r =
+    let localizationWithParams =
       this._notifications.localization?.getLocalizationWithParams(
         "treasure_hunt.level_fail.desc",
         "",
@@ -272,7 +281,7 @@ var NotificationsIncomingMessages = class NotificationsIncomingMessages {
         "level_paying",
         String(t.requiredLevelPaying),
       ) ?? "";
-    this._notifications.addItem(r, NotificationType.TREASURE_HUNT);
+    this._notifications.addItem(localizationWithParams, NotificationType.TREASURE_HUNT);
   }, "onTreasureHuntFail");
   onTreasureHuntFirstWinner = notificationsIncomingMessagesSetName((e) => {
     let t = ClassUtils.getParserAs(e, TreasureHuntFirstWinnerMessageParser);
@@ -282,31 +291,31 @@ var NotificationsIncomingMessages = class NotificationsIncomingMessages {
     }
   }, "onTreasureHuntFirstWinner");
   showTreasureHuntWinner(e = false) {
-    let t = this._bufferedTreasureHuntWinnerInfo;
-    if (t == null) return;
-    let r =
+    let bufferedTreasureHuntWinnerInfo = this._bufferedTreasureHuntWinnerInfo;
+    if (bufferedTreasureHuntWinnerInfo == null) return;
+    let localizationWithParams =
       this._notifications.localization?.getLocalizationWithParams(
         "treasure_hunt.winner.desc",
         "",
         "user_name",
-        t.userName,
+        bufferedTreasureHuntWinnerInfo.userName,
         "hunt_name",
-        this.getHuntName(t.huntId),
+        this.getHuntName(bufferedTreasureHuntWinnerInfo.huntId),
       ) ?? "";
-    let a =
+    let avatarImage =
       this._notifications.avatarRenderManager_?.createAvatarImage(
-        t.userFigure,
+        bufferedTreasureHuntWinnerInfo.userFigure,
         AvatarScaleType.LARGE,
-        t.userGender,
+        bufferedTreasureHuntWinnerInfo.userGender,
         e ? null : this,
       ) ?? null;
     let s = null;
-    if (a != null && !a.isPlaceholder()) {
-      s = HabboFaceFocuser.focusUserFace(a, AvatarSetType.HEAD, 3, 1);
-      a.dispose();
+    if (avatarImage != null && !avatarImage.isPlaceholder()) {
+      s = HabboFaceFocuser.focusUserFace(avatarImage, AvatarSetType.HEAD, 3, 1);
+      avatarImage.dispose();
     }
-    if (a != null || e) {
-      this._notifications.addItemWithBitmap(r, NotificationType.TREASURE_HUNT, s);
+    if (avatarImage != null || e) {
+      this._notifications.addItemWithBitmap(localizationWithParams, NotificationType.TREASURE_HUNT, s);
     }
   }
   onHotelClosing = notificationsIncomingMessagesSetName((e) => {
@@ -359,12 +368,18 @@ var NotificationsIncomingMessages = class NotificationsIncomingMessages {
     if (t == null || t == null) return;
     this._notifications.localization?.registerParameter("notifications.text.petlevel", "pet_name", t.petName);
     this._notifications.localization?.registerParameter("notifications.text.petlevel", "level", String(t.level));
-    let r = this._notifications.localization?.getLocalizationRaw("notifications.text.petlevel");
-    if (r?.value != null) {
-      let a = t.figureData;
+    let localizationRaw = this._notifications.localization?.getLocalizationRaw("notifications.text.petlevel");
+    if (localizationRaw?.value != null) {
+      let figureData = t.figureData;
       let s =
-        a != null ? (this._notifications.petImageUtility?.getPetImage(a.typeId, a.paletteId, a.color) ?? null) : null;
-      this._notifications.singularController?.addItem(r.value, NotificationType.PETLEVEL, s);
+        figureData != null
+          ? (this._notifications.petImageUtility?.getPetImage(
+              figureData.typeId,
+              figureData.paletteId,
+              figureData.color,
+            ) ?? null)
+          : null;
+      this._notifications.singularController?.addItem(localizationRaw.value, NotificationType.PETLEVEL, s);
     }
   }, "onPetLevelNotification");
   onPetReceived = notificationsIncomingMessagesSetName((e) => {
@@ -374,9 +389,11 @@ var NotificationsIncomingMessages = class NotificationsIncomingMessages {
       ? this._notifications.localization?.getLocalizationRaw("notifications.text.petbought")
       : this._notifications.localization?.getLocalizationRaw("notifications.text.petreceived");
     if (r?.value != null) {
-      let a = t.pet;
+      let pet = t.pet;
       let s =
-        a != null ? (this._notifications.petImageUtility?.getPetImage(a.typeId, a.paletteId, a.color) ?? null) : null;
+        pet != null
+          ? (this._notifications.petImageUtility?.getPetImage(pet.typeId, pet.paletteId, pet.color) ?? null)
+          : null;
       this._notifications.singularController?.addItem(r.value, NotificationType.PETLEVEL, s);
     }
   }, "onPetReceived");
@@ -476,10 +493,10 @@ var NotificationsIncomingMessages = class NotificationsIncomingMessages {
     if (t == null) return;
     let r = t?.products?.[0] ?? null;
     if (r == null || this._notifications.localization == null) return;
-    let a = this._notifications.localization.getLocalization("notifications.text.club_gift.received") ?? "";
-    let s =
+    let localization = this._notifications.localization.getLocalization("notifications.text.club_gift.received") ?? "";
+    let productImage =
       this._notifications.productImageUtility?.getProductImage(r.productType, r.furniClassId, r.extraParam) ?? null;
-    this._notifications.singularController?.addItem(a, NotificationType.INFO, s);
+    this._notifications.singularController?.addItem(localization, NotificationType.INFO, productImage);
   }, "onClubGiftSelected");
   onActivityPointNotification = notificationsIncomingMessagesSetName((e) => {
     if (e.change <= 0) return;
@@ -525,17 +542,17 @@ var NotificationsIncomingMessages = class NotificationsIncomingMessages {
   onChatStyleNotification = notificationsIncomingMessagesSetName((e) => {
     let t = ClassUtils.getParserAs(e, UserPurchasableChatStyleChangedMessageParser);
     if (t == null || t == null) return;
-    let r =
+    let localization =
       this._notifications.localization?.getLocalization(
         t.added ? "notification.chatstyles.added" : "notification.chatstyles.removed",
       ) ?? "";
     let a = this._notifications.freeFlowChat?.chatStyleLibrary?.getStyle(t.styleId)?.selectorPreview?.clone() ?? null;
-    this._notifications.addItemWithBitmap(r, NotificationType.INFO, a);
+    this._notifications.addItemWithBitmap(localization, NotificationType.INFO, a);
   }, "onChatStyleNotification");
   onWiredTradeTransactionNotification = notificationsIncomingMessagesSetName((e) => {
     let t = ClassUtils.getParserAs(e, WiredTradeTransactionNotificationMessageParser);
     if (t == null || t == null) return;
-    let r =
+    let localizationWithParams =
       this._notifications.localization?.getLocalizationWithParams(
         "wired_transactions.notification.trade_error",
         "",
@@ -544,32 +561,32 @@ var NotificationsIncomingMessages = class NotificationsIncomingMessages {
           `wired_transactions.notification.trade_error.${t.tradeTransactionNotificationId}`,
         ) ?? "",
       ) ?? "";
-    this._notifications.addItem(r, NotificationType.INFO, "chests_icon_trading_error");
+    this._notifications.addItem(localizationWithParams, NotificationType.INFO, "chests_icon_trading_error");
   }, "onWiredTradeTransactionNotification");
   onWiredTransactionSuccess = notificationsIncomingMessagesSetName((e) => {
     let t = ClassUtils.getParserAs(e, WiredTransactionSuccessMessageParser);
     if (t == null) return;
-    let r = t?.contents;
-    if (r == null) return;
-    let a = `wired_transactions.notification.success.${r.transactionSuccessTypeId}`;
-    if (r.rewardContents != null && !r.openByDefault) {
+    let contents = t?.contents;
+    if (contents == null) return;
+    let a = `wired_transactions.notification.success.${contents.transactionSuccessTypeId}`;
+    if (contents.rewardContents != null && !contents.openByDefault) {
       a += ".click_to_popup";
     }
     let s = null;
-    if (r.rewardContents != null) {
-      s = `wiredrewards/open/${r.internalId}`;
+    if (contents.rewardContents != null) {
+      s = `wiredrewards/open/${contents.internalId}`;
     }
-    let o =
+    let localizationWithParams =
       this._notifications.localization?.getLocalizationWithParams(
         a,
         this._notifications.localization?.getLocalization("wired_transactions.notification.success") ?? "",
       ) ?? "";
-    this._notifications.addItem(o, NotificationType.INFO, "chests_icon_successful", s);
+    this._notifications.addItem(localizationWithParams, NotificationType.INFO, "chests_icon_successful", s);
   }, "onWiredTransactionSuccess");
   onWiredTransactionFail = notificationsIncomingMessagesSetName((e) => {
     let t = ClassUtils.getParserAs(e, WiredTransactionFailMessageParser);
     if (t == null || t == null) return;
-    let r =
+    let localizationWithParams =
       this._notifications.localization?.getLocalizationWithParams(
         "wired_transactions.notification.fail",
         "",
@@ -578,21 +595,22 @@ var NotificationsIncomingMessages = class NotificationsIncomingMessages {
           `wired_transactions.notification.fail.${t.transactionFailureTypeId}`,
         ) ?? "",
       ) ?? "";
-    this._notifications.addItem(r, NotificationType.INFO, "chests_icon_rejected");
+    this._notifications.addItem(localizationWithParams, NotificationType.INFO, "chests_icon_rejected");
   }, "onWiredTransactionFail");
   onClaimProductResult = notificationsIncomingMessagesSetName((e) => {
     let t = ClassUtils.getParserAs(e, ClaimProductResultParser);
     if (t == null || t == null) return;
-    let r = t.claimId ?? "";
-    let a = this._notifications.localization?.getLocalization(`claim_product.name.${r}`, r) ?? r;
-    let s =
+    let claimId = t.claimId ?? "";
+    let localization =
+      this._notifications.localization?.getLocalization(`claim_product.name.${claimId}`, claimId) ?? claimId;
+    let localizationWithParams =
       this._notifications.localization?.getLocalizationWithParams(
         `claim_product.result.${t.result}`,
         "",
         "claim_name",
-        a,
+        localization,
       ) ?? "";
-    this._notifications.addItem(s, NotificationType.INFO);
+    this._notifications.addItem(localizationWithParams, NotificationType.INFO);
   }, "onClaimProductResult");
   onRoomMessagesNotification = notificationsIncomingMessagesSetName((e) => {
     let t = ClassUtils.getParserAs(e, RoomMessageNotificationMessageParser);
@@ -607,10 +625,12 @@ var NotificationsIncomingMessages = class NotificationsIncomingMessages {
       "messages_count",
       String(t.messageCount),
     );
-    let r = this._notifications.localization?.getLocalizationRaw("notifications.text.room.messages.posted");
+    let localizationRaw = this._notifications.localization?.getLocalizationRaw(
+      "notifications.text.room.messages.posted",
+    );
     let s = this._notifications.assets.getAssetByName("if_icon_temp_png")?.content?.clone() ?? null;
-    if (r?.value != null) {
-      this._notifications.singularController?.addItem(r.value, NotificationType.ROOM_MESSAGES_POSTED, s);
+    if (localizationRaw?.value != null) {
+      this._notifications.singularController?.addItem(localizationRaw.value, NotificationType.ROOM_MESSAGES_POSTED, s);
     }
   }, "onRoomMessagesNotification");
 };

@@ -1,8 +1,8 @@
 var FlashFont = class FlashFont {
-  constructor(e = "", t = FlashFont.DEVICE, r = FlashFont.REGULAR) {
-    this.fontName = e;
-    this.fontType = t;
-    this.fontStyle = r;
+  constructor(fontName = "", fontType = FlashFont.DEVICE, fontStyle = FlashFont.REGULAR) {
+    this.fontName = fontName;
+    this.fontType = fontType;
+    this.fontStyle = fontStyle;
   }
   static {
     __name(this, "Font");

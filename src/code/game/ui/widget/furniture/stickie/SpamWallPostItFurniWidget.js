@@ -3,8 +3,8 @@ var SpamWallPostItFurniWidget = class extends StickieFurniWidget {
     __name(this, "SpamWallPostItFurniWidget");
   }
   _location = "";
-  constructor(e, t, r = null) {
-    super(e, t, r);
+  constructor(roomWidgetHandler, windowManagerComponent, assetLibraryCollection = null) {
+    super(roomWidgetHandler, windowManagerComponent, assetLibraryCollection);
     this._windowName = "spamwall_postit_container";
   }
   dispose() {
@@ -12,14 +12,14 @@ var SpamWallPostItFurniWidget = class extends StickieFurniWidget {
     this._location = "";
     super.dispose();
   }
-  registerUpdateEvents(e) {
-    e?.addEventListener?.(RoomWidgetSpamWallPostItEditEvent.OPEN_EDITOR, this.onEditPostItRequest);
-    super.registerUpdateEvents(e);
+  registerUpdateEvents(eventDispatcher) {
+    eventDispatcher?.addEventListener?.(RoomWidgetSpamWallPostItEditEvent.OPEN_EDITOR, this.onEditPostItRequest);
+    super.registerUpdateEvents(eventDispatcher);
   }
-  unregisterUpdateEvents(e) {
-    e?.removeEventListener?.(RoomWidgetSpamWallPostItEditEvent.OPEN_EDITOR, this.onEditPostItRequest);
+  unregisterUpdateEvents(eventDispatcher) {
+    eventDispatcher?.removeEventListener?.(RoomWidgetSpamWallPostItEditEvent.OPEN_EDITOR, this.onEditPostItRequest);
   }
-  onObjectUpdate(e) {}
+  onObjectUpdate(roomWidgetStickieDataUpdateEvent) {}
   sendUpdate() {
     if (this._objectId !== -1) {
       this.storeTextFromField();

@@ -1,17 +1,17 @@
 function logPrettyShaderError(i, e) {
-  let t = i.getShaderSource(e);
-  if (t === null) {
+  let shaderSource = i.getShaderSource(e);
+  if (shaderSource === null) {
     console.error("PixiJS Error: Could not retrieve shader source (WebGL context may be lost).");
     return;
   }
-  let r = t
+  let r = shaderSource
     .split(
       `
 `,
     )
     .map((l, b) => `${b}: ${l}`);
-  let a = i.getShaderInfoLog(e) ?? "";
-  let s = a.split(`
+  let shaderInfoLog = i.getShaderInfoLog(e) ?? "";
+  let s = shaderInfoLog.split(`
 `);
   let o = {};
   let d = s
@@ -25,7 +25,7 @@ function logPrettyShaderError(i, e) {
   let f = r.join(`
 `);
   c[0] = f;
-  console.error(a);
+  console.error(shaderInfoLog);
   console.groupCollapsed("click to view full shader code");
   console.warn(...c);
   console.groupEnd();

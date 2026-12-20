@@ -1,7 +1,7 @@
 var RoomObjectAvatarDanceUpdateMessage = class extends RoomObjectUpdateStateMessage {
-  constructor(t = 0) {
+  constructor(danceStyle = 0) {
     super();
-    this._danceStyle = t;
+    this._danceStyle = danceStyle;
   }
   static {
     __name(this, "RoomObjectAvatarDanceUpdateMessage");

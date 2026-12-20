@@ -15,12 +15,12 @@ var SendLinkDataframe = class extends DefaultActionType {
   get widthModifier() {
     return 1.4;
   }
-  buildInputs(e, t, r) {
-    this._dataframe = e.createLinkDataframeSend(this.mergedSourceOptions(0));
-    r.addElements(this._dataframe);
+  buildInputs(presetManager, wiredStyle, wiredUIBuilder) {
+    this._dataframe = presetManager.createLinkDataframeSend(this.mergedSourceOptions(0));
+    wiredUIBuilder.addElements(this._dataframe);
   }
-  onEditStart(e) {
-    this._dataframe.initialize(e);
+  onEditStart(triggerable) {
+    this._dataframe.initialize(triggerable);
   }
   onEditInitialized() {
     this._dataframe.onEditInitialized();
@@ -46,7 +46,7 @@ var SendLinkDataframe = class extends DefaultActionType {
   }
   mergedSelections() {
     let e = [];
-    for (let t = 0; t < LinkDataframeCodec.MAX_ROWS; t++) e.push([t + 1, t]);
+    for (let i = 0; i < LinkDataframeCodec.MAX_ROWS; i++) e.push([i + 1, i]);
     return e;
   }
   setMergedType(e, t) {

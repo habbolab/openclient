@@ -3,10 +3,10 @@ var UserEventCatsMessageParser = class {
     __name(this, "UserEventCatsMessageParser");
   }
   _eventCategories = null;
-  parse(e) {
+  parse(wrapper) {
     this._eventCategories = [];
-    let t = e.readInteger();
-    for (let r = 0; r < t; r++) this._eventCategories.push(new EventCategory(e));
+    let count = wrapper.readInteger();
+    for (let i = 0; i < count; i++) this._eventCategories.push(new EventCategory(wrapper));
     return true;
   }
   flush() {

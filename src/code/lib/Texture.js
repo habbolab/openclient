@@ -17,12 +17,12 @@ var initTexture = __esm(() => {
     }
     constructor({
       source: e,
-      label: t,
+      label,
       frame: r,
       orig: a,
-      trim: s,
-      defaultAnchor: o,
-      defaultBorders: d,
+      trim,
+      defaultAnchor,
+      defaultBorders,
       rotate: c,
       dynamic: f,
     } = {}) {
@@ -33,30 +33,30 @@ var initTexture = __esm(() => {
       this.noFrame = false;
       this.dynamic = false;
       this.isTexture = true;
-      this.label = t;
+      this.label = label;
       this.source = e?.source ?? new TextureSourceRef();
       this.noFrame = !r;
       if (r) this.frame.copyFrom(r);
       else {
-        let { width: l, height: b } = this._source;
-        this.frame.width = l;
-        this.frame.height = b;
+        let { width: source, height: source2 } = this._source;
+        this.frame.width = source;
+        this.frame.height = source2;
       }
       this.orig = a || this.frame;
-      this.trim = s;
+      this.trim = trim;
       this.rotate = c ?? 0;
-      this.defaultAnchor = o;
-      this.defaultBorders = d;
+      this.defaultAnchor = defaultAnchor;
+      this.defaultBorders = defaultBorders;
       this.destroyed = false;
       this.dynamic = f || false;
       this.updateUvs();
     }
-    set source(e) {
+    set source(source) {
       if (this._source) {
         this._source.off("resize", this.update, this);
       }
-      this._source = e;
-      e.on("resize", this.update, this);
+      this._source = source;
+      source.on("resize", this.update, this);
       this.emit("update", this);
     }
     get source() {
@@ -76,11 +76,11 @@ var initTexture = __esm(() => {
     }
     updateUvs() {
       let { uvs: e, frame: t } = this;
-      let { width: r, height: a } = this._source;
-      let s = t.x / r;
-      let o = t.y / a;
-      let d = t.width / r;
-      let c = t.height / a;
+      let { width: source, height: source2 } = this._source;
+      let s = t.x / source;
+      let o = t.y / source2;
+      let d = t.width / source;
+      let c = t.height / source2;
       let f = this.rotate;
       if (f) {
         let l = d / 2;

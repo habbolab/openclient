@@ -19,13 +19,13 @@ var DropBaseController = class DropBaseController extends InteractiveController 
   get selection() {
     return this._dropSelectedIndex;
   }
-  set selection(e) {
-    if (e > this.numMenuItems - 1) throw new Error("Menu selection index out of range!");
+  set selection(dropSelectedIndex) {
+    if (dropSelectedIndex > this.numMenuItems - 1) throw new Error("Menu selection index out of range!");
     let t = WindowEvent.allocate(WindowEvent.WINDOW_EVENT_SELECT, this, null, true);
     this.update(this, t);
     if (!t.isWindowOperationPrevented()) {
       t.recycle();
-      this._dropSelectedIndex = e;
+      this._dropSelectedIndex = dropSelectedIndex;
       this.closeExpandedMenuView();
       t = WindowEvent.allocate(WindowEvent.WINDOW_EVENT_SELECTED, this, null);
       this.update(this, t);
@@ -37,24 +37,24 @@ var DropBaseController = class DropBaseController extends InteractiveController 
   }
   set caption(e) {
     super.caption = e;
-    let t = this.getTitleLabel();
-    if (t !== null) {
-      t.text = e;
+    let titleLabel = this.getTitleLabel();
+    if (titleLabel !== null) {
+      titleLabel.text = e;
     }
   }
   constructWindow(e, t, r, a, s, o, d, c, f = null, l = null, b = 0, _ = "") {
     a |= WindowParam.WINDOW_PARAM_INPUT_EVENT_PROCESSOR;
     super.constructWindow(e, t, r, a, s, o, d, c, f, l, b, _);
-    let u = this.getRegion();
-    if (u !== null) {
-      u.addEventListener(WindowMouseEvent.DOWN, this._menuItemEventListener);
+    let region = this.getRegion();
+    if (region !== null) {
+      region.addEventListener(WindowMouseEvent.DOWN, this._menuItemEventListener);
     }
   }
   dispose() {
     if (this._disposed) return;
-    let e = this.getRegion();
-    if (e !== null) {
-      e.removeEventListener(WindowMouseEvent.DOWN, this._menuItemEventListener);
+    let region = this.getRegion();
+    if (region !== null) {
+      region.removeEventListener(WindowMouseEvent.DOWN, this._menuItemEventListener);
     }
     if (this._subMenu != null && !this._subMenu.disposed) {
       this._subMenu.destroy();
@@ -68,16 +68,16 @@ var DropBaseController = class DropBaseController extends InteractiveController 
     return this._menuIsOpen ? true : super.activate();
   }
   getTitleLabel() {
-    let e = this.getChildByName(DropBaseController.TEXT_FIELD_NAME);
-    return isLabelWindow(e) ? e : null;
+    let childByName = this.getChildByName(DropBaseController.TEXT_FIELD_NAME);
+    return isLabelWindow(childByName) ? childByName : null;
   }
   getItemList() {
-    let e = this.getChildByName(DropBaseController.ITEM_LIST_NAME);
-    return isItemListWindow(e) ? e : null;
+    let childByName = this.getChildByName(DropBaseController.ITEM_LIST_NAME);
+    return isItemListWindow(childByName) ? childByName : null;
   }
   getRegion() {
-    let e = this.getChildByName(DropBaseController.REGION_NAME);
-    return isRegionWindow(e) ? e : null;
+    let childByName = this.getChildByName(DropBaseController.REGION_NAME);
+    return isRegionWindow(childByName) ? childByName : null;
   }
   populate(e) {
     let t = this._itemArray();
@@ -108,13 +108,13 @@ var DropBaseController = class DropBaseController extends InteractiveController 
         e = this._subMenu.getItemList();
         if (e !== null) {
           e.autoArrangeItems = false;
-          for (let t = 0; t < e.numListItems; t++) {
-            let r = e.getListItemAt(t);
+          for (let i = 0; i < e.numListItems; i++) {
+            let r = e.getListItemAt(i);
             if (isDropListItemController(r)) {
-              let a = r.value;
-              if (a !== null && this._itemArray().indexOf(a) > -1) {
+              let value = r.value;
+              if (value !== null && this._itemArray().indexOf(value) > -1) {
                 r.value = null;
-                a.setParamFlag(WindowParam.WINDOW_PARAM_ROUTE_INPUT_EVENTS_TO_PARENT, false);
+                value.setParamFlag(WindowParam.WINDOW_PARAM_ROUTE_INPUT_EVENTS_TO_PARENT, false);
               }
             }
           }
@@ -129,7 +129,7 @@ var DropBaseController = class DropBaseController extends InteractiveController 
       }
       this._menuIsOpen = false;
       if (!this.disposed) {
-        let t = this.getTitleLabel();
+        let titleLabel = this.getTitleLabel();
         e = this.getItemList();
         if (e !== null) {
           for (; e.numListItems > 0;) e.removeListItemAt(0);
@@ -139,19 +139,19 @@ var DropBaseController = class DropBaseController extends InteractiveController 
             r.y = 0;
             e.addListItem(r);
             e.height = r.height;
-            if (t !== null) {
-              t.visible = false;
+            if (titleLabel !== null) {
+              titleLabel.visible = false;
             }
-          } else if (t !== null) {
-            t.visible = true;
+          } else if (titleLabel !== null) {
+            titleLabel.visible = true;
           }
         }
       }
     }
   }
   getExpandedMenuView() {
-    let e = new FlashRectangle();
-    this.getGlobalRectangle(e);
+    let flashRectangle = new FlashRectangle();
+    this.getGlobalRectangle(flashRectangle);
     if (this._subMenu === null || this._subMenu.disposed) {
       this._subMenu = this.context.create(
         `${this.name}::subMenu`,
@@ -161,7 +161,7 @@ var DropBaseController = class DropBaseController extends InteractiveController 
         WindowParam.WINDOW_PARAM_EXPAND_TO_ACCOMMODATE_CHILDREN |
           Number(this._openUpward ? WindowParam.WINDOW_PARAM_ON_RESIZE_ALIGN_BOTTOM : 0) |
           WindowParam.WINDOW_PARAM_NULL,
-        e,
+        flashRectangle,
         this.subMenuEventProc,
         null,
         0,
@@ -170,25 +170,25 @@ var DropBaseController = class DropBaseController extends InteractiveController 
         [WindowController.TAG_EXCLUDE],
       );
     } else {
-      this._subMenu.setGlobalRectangle(e);
+      this._subMenu.setGlobalRectangle(flashRectangle);
     }
     this._subMenu.activate();
     return this._subMenu;
   }
-  populateExpandedMenu(e, t, r) {
-    let a = t.getItemList();
-    let s = t.getRegion();
-    if (a === null || s === null) return;
-    a.autoArrangeItems = false;
-    s.visible = false;
-    let o = e.length;
-    let d = a.width;
-    let c = d;
+  populateExpandedMenu(e, dropBaseController, callback) {
+    let itemList = dropBaseController.getItemList();
+    let region = dropBaseController.getRegion();
+    if (itemList === null || region === null) return;
+    itemList.autoArrangeItems = false;
+    region.visible = false;
+    let length = e.length;
+    let width = itemList.width;
+    let c = width;
     let f = 0;
-    for (let b = 0; b < o; b++) {
-      let _ = e[b];
+    for (let i = 0; i < length; i++) {
+      let _ = e[i];
       let u = this.context.create(
-        `${this.name}::menuItem[${b}]`,
+        `${this.name}::menuItem[${i}]`,
         _.caption,
         WindowType.WINDOW_TYPE_DROPLIST_ITEM,
         this._style,
@@ -198,9 +198,9 @@ var DropBaseController = class DropBaseController extends InteractiveController 
           WindowParam.WINDOW_PARAM_INPUT_EVENT_PROCESSOR |
           WindowParam.WINDOW_PARAM_NULL,
         null,
-        r,
+        callback,
         null,
-        b,
+        i,
         null,
         "",
         [WindowController.TAG_EXCLUDE],
@@ -212,16 +212,16 @@ var DropBaseController = class DropBaseController extends InteractiveController 
         u.value = _;
         u.width = u.value.width;
         u.height = u.value.height;
-        u.limits.minWidth = d;
+        u.limits.minWidth = width;
         c = Math.max(c, u.width);
         f += u.height;
-        a.addListItem(u);
+        itemList.addListItem(u);
       }
     }
-    if (c > d) {
-      t.width += c - a.width;
-      for (let b = 0; b < o; b++) {
-        let _ = a.getListItemAt(b);
+    if (c > width) {
+      dropBaseController.width += c - itemList.width;
+      for (let i = 0; i < length; i++) {
+        let _ = itemList.getListItemAt(i);
         if (_ !== null) {
           _.limits.minWidth = c;
         }
@@ -245,73 +245,73 @@ var DropBaseController = class DropBaseController extends InteractiveController 
       [WindowController.TAG_EXCLUDE],
     );
     if (l !== null) {
-      a.addListItem(l);
+      itemList.addListItem(l);
       f += l.height;
     }
-    a.autoArrangeItems = true;
-    f += a.spacing * a.numListItems;
-    t.height = Math.max(t.height, f + 4);
+    itemList.autoArrangeItems = true;
+    f += itemList.spacing * itemList.numListItems;
+    dropBaseController.height = Math.max(dropBaseController.height, f + 4);
     if (this.param & WindowParam.WINDOW_PARAM_BOUND_TO_PARENT_RECT) {
-      this.fitToParent(t);
+      this.fitToParent(dropBaseController);
     } else {
-      this.fitToDesktop(t);
+      this.fitToDesktop(dropBaseController);
     }
-    t.activate();
-    a.height = Math.max(a.height, t.height - 4);
-    if (this._dropSelectedIndex > -1 && o > 0) {
-      a.getListItemAt(this._dropSelectedIndex)?.setStateFlag(WindowState.WINDOW_STATE_SELECTED, true);
+    dropBaseController.activate();
+    itemList.height = Math.max(itemList.height, dropBaseController.height - 4);
+    if (this._dropSelectedIndex > -1 && length > 0) {
+      itemList.getListItemAt(this._dropSelectedIndex)?.setStateFlag(WindowState.WINDOW_STATE_SELECTED, true);
     }
   }
-  fitToParent(e) {
-    let t = new FlashRectangle();
-    e.getGlobalRectangle(t);
-    let r = new FlashRectangle();
-    this.parent?.getGlobalRectangle(r);
-    if (t.height > r.height) {
-      e.offset(0, r.top - t.top);
-      e.scale(0, r.height - t.height);
-      e.getGlobalRectangle(t);
+  fitToParent(windowModel) {
+    let flashRectangle = new FlashRectangle();
+    windowModel.getGlobalRectangle(flashRectangle);
+    let flashRectangle2 = new FlashRectangle();
+    this.parent?.getGlobalRectangle(flashRectangle2);
+    if (flashRectangle.height > flashRectangle2.height) {
+      windowModel.offset(0, flashRectangle2.top - flashRectangle.top);
+      windowModel.scale(0, flashRectangle2.height - flashRectangle.height);
+      windowModel.getGlobalRectangle(flashRectangle);
     }
-    if (t.bottom > r.bottom) {
-      e.offset(0, r.bottom - t.bottom);
+    if (flashRectangle.bottom > flashRectangle2.bottom) {
+      windowModel.offset(0, flashRectangle2.bottom - flashRectangle.bottom);
     } else {
-      if (t.top < r.top) {
-        e.offset(0, t.top - r.top);
+      if (flashRectangle.top < flashRectangle2.top) {
+        windowModel.offset(0, flashRectangle.top - flashRectangle2.top);
       }
     }
-    if (t.left < r.left) {
-      e.offset(t.left - r.left, 0);
+    if (flashRectangle.left < flashRectangle2.left) {
+      windowModel.offset(flashRectangle.left - flashRectangle2.left, 0);
     } else {
-      if (t.right > r.right) {
-        e.offset(r.right - t.right, 0);
+      if (flashRectangle.right > flashRectangle2.right) {
+        windowModel.offset(flashRectangle2.right - flashRectangle.right, 0);
       }
     }
   }
-  fitToDesktop(e) {
-    let t = new FlashRectangle();
-    e.getGlobalRectangle(t);
-    if (t.bottom > this.desktop.bottom) {
-      e.offset(0, this.desktop.bottom - t.bottom);
+  fitToDesktop(windowModel) {
+    let flashRectangle = new FlashRectangle();
+    windowModel.getGlobalRectangle(flashRectangle);
+    if (flashRectangle.bottom > this.desktop.bottom) {
+      windowModel.offset(0, this.desktop.bottom - flashRectangle.bottom);
     } else {
-      if (t.top < this.desktop.top) {
-        e.offset(0, t.top - this.desktop.top);
+      if (flashRectangle.top < this.desktop.top) {
+        windowModel.offset(0, flashRectangle.top - this.desktop.top);
       }
     }
-    if (t.left < this.desktop.left) {
-      e.offset(t.left - this.desktop.left, 0);
+    if (flashRectangle.left < this.desktop.left) {
+      windowModel.offset(flashRectangle.left - this.desktop.left, 0);
     } else {
-      if (t.right > this.desktop.right) {
-        e.offset(this.desktop.right - t.right, 0);
+      if (flashRectangle.right > this.desktop.right) {
+        windowModel.offset(this.desktop.right - flashRectangle.right, 0);
       }
     }
-    if (t.height > this.desktop.height - DropBaseController.SUB_WINDOW_MAX_DESKTOP_PADDING) {
-      e.height = this.desktop.height - DropBaseController.SUB_WINDOW_MAX_DESKTOP_PADDING;
-      e.y = DropBaseController.SUB_WINDOW_MAX_DESKTOP_PADDING;
+    if (flashRectangle.height > this.desktop.height - DropBaseController.SUB_WINDOW_MAX_DESKTOP_PADDING) {
+      windowModel.height = this.desktop.height - DropBaseController.SUB_WINDOW_MAX_DESKTOP_PADDING;
+      windowModel.y = DropBaseController.SUB_WINDOW_MAX_DESKTOP_PADDING;
     }
   }
-  menuItemEventHandler(e) {
+  menuItemEventHandler(windowEvent) {
     if (!this.getStateFlag(WindowState.WINDOW_STATE_DISABLED)) {
-      if (e.type === WindowMouseEvent.DOWN || e.type === WindowTouchEvent.WINDOW_EVENT_TOUCH_TAP) {
+      if (windowEvent.type === WindowMouseEvent.DOWN || windowEvent.type === WindowTouchEvent.WINDOW_EVENT_TOUCH_TAP) {
         if (!this._menuIsOpen) {
           this.openExpandedMenuView();
         }
@@ -340,16 +340,16 @@ var DropBaseController = class DropBaseController extends InteractiveController 
         break;
     }
   }
-  resolveSelection(e) {
+  resolveSelection(windowModel) {
     let t = this._itemArray();
-    let r = t.indexOf(e);
-    if (r === -1 && isDropListItemController(e)) {
-      r = t.indexOf(e.value);
+    let r = t.indexOf(windowModel);
+    if (r === -1 && isDropListItemController(windowModel)) {
+      r = t.indexOf(windowModel.value);
     }
     return r === -1 ? this._dropSelectedIndex : r;
   }
-  update(e, t) {
-    switch (t.type) {
+  update(windowController, windowEvent) {
+    switch (windowEvent.type) {
       case WindowTouchEvent.WINDOW_EVENT_TOUCH_BEGIN:
       case WindowMouseEvent.DOWN:
         if (this._menuIsOpen) {
@@ -362,30 +362,30 @@ var DropBaseController = class DropBaseController extends InteractiveController 
         break;
       case WindowEvent.WINDOW_EVENT_ENABLED:
         try {
-          let r = this.getChildByName(DropBaseController.REGION_NAME);
-          let a = this.getChildByName(DropBaseController.TEXT_FIELD_NAME);
-          if (r !== null) {
-            r.visible = true;
+          let childByName = this.getChildByName(DropBaseController.REGION_NAME);
+          let childByName2 = this.getChildByName(DropBaseController.TEXT_FIELD_NAME);
+          if (childByName !== null) {
+            childByName.visible = true;
           }
-          if (a !== null) {
-            a.blend += DropBaseController.CAPTION_BLEND_CHANGE;
+          if (childByName2 !== null) {
+            childByName2.blend += DropBaseController.CAPTION_BLEND_CHANGE;
           }
         } catch {}
         break;
       case WindowEvent.WINDOW_EVENT_DISABLED:
         try {
-          let r = this.getChildByName(DropBaseController.REGION_NAME);
-          let a = this.getChildByName(DropBaseController.TEXT_FIELD_NAME);
-          if (r !== null) {
-            r.visible = false;
+          let childByName = this.getChildByName(DropBaseController.REGION_NAME);
+          let childByName2 = this.getChildByName(DropBaseController.TEXT_FIELD_NAME);
+          if (childByName !== null) {
+            childByName.visible = false;
           }
-          if (a !== null) {
-            a.blend -= DropBaseController.CAPTION_BLEND_CHANGE;
+          if (childByName2 !== null) {
+            childByName2.blend -= DropBaseController.CAPTION_BLEND_CHANGE;
           }
         } catch {}
         break;
     }
-    return super.update(e, t);
+    return super.update(windowController, windowEvent);
   }
   open() {
     if (this.getStateFlag(WindowState.WINDOW_STATE_DEFAULT)) return true;
@@ -421,10 +421,10 @@ var DropBaseController = class DropBaseController extends InteractiveController 
     return this._menuItemArray;
   }
   get properties() {
-    let e = super.properties;
-    e.push(this.createProperty(PropertyKeys.OPEN_UPWARD, this._openUpward));
-    e.push(this.createProperty(PropertyKeys.KEEP_OPEN_ON_DEACTIVATE, this._keepOpenOnDeactivate));
-    return e;
+    let properties = super.properties;
+    properties.push(this.createProperty(PropertyKeys.OPEN_UPWARD, this._openUpward));
+    properties.push(this.createProperty(PropertyKeys.KEEP_OPEN_ON_DEACTIVATE, this._keepOpenOnDeactivate));
+    return properties;
   }
   set properties(e) {
     for (let t of e)

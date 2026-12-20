@@ -1,7 +1,7 @@
 var CatalogWidgetShowWarningTextEvent = class extends CatalogWidgetEvent {
-  constructor(t, r = false, a = false) {
+  constructor(text, r = false, a = false) {
     super(CatalogWidgetEventEnum.SHOW_WARNING_TEXT, r, a);
-    this._text = t;
+    this._text = text;
   }
   static {
     __name(this, "CatalogWidgetShowWarningTextEvent");

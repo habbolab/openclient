@@ -1,8 +1,8 @@
 function validateRenderables(i, e) {
-  let { list: t } = i.childrenRenderablesToUpdate;
+  let { list: childrenRenderablesToUpdate } = i.childrenRenderablesToUpdate;
   let r = false;
   for (let a = 0; a < i.childrenRenderablesToUpdate.index; a++) {
-    let s = t[a];
+    let s = childrenRenderablesToUpdate[a];
     r = e[s.renderPipeId].validateRenderable(s);
     if (r) break;
   }

@@ -1,7 +1,7 @@
 var TrophyCatalogWidget = class TrophyCatalogWidget extends CatalogWidget {
-  constructor(t, r) {
+  constructor(t, catalog) {
     super(t);
-    this._catalog = r;
+    this._catalog = catalog;
   }
   static {
     __name(this, "TrophyCatalogWidget");
@@ -28,41 +28,41 @@ var TrophyCatalogWidget = class TrophyCatalogWidget extends CatalogWidget {
     this.events?.addEventListener?.(CatalogWidgetEventEnum.COLOUR_INDEX, this.onColourIndex);
     this.events?.addEventListener?.(CatalogWidgetEventEnum.TEXT_INPUT, this.onTextInput);
     this.events?.addEventListener?.(CatalogWidgetEventEnum.WIDGETS_INITIALIZED, this.onWidgetsInitialized);
-    let t = this.window?.findChildByName("ctlg_nextmodel_button");
-    let r = this.window?.findChildByName("ctlg_prevmodel_button");
-    t?.addEventListener(WindowMouseEvent.CLICK, this.onClickNext);
-    r?.addEventListener(WindowMouseEvent.CLICK, this.onClickPrev);
+    let childByName = this.window?.findChildByName("ctlg_nextmodel_button");
+    let childByName2 = this.window?.findChildByName("ctlg_prevmodel_button");
+    childByName?.addEventListener(WindowMouseEvent.CLICK, this.onClickNext);
+    childByName2?.addEventListener(WindowMouseEvent.CLICK, this.onClickPrev);
     for (let a of this.page?.offers ?? []) {
       let s = a;
-      let o = this.getBaseNameFromProduct(s.localizationId);
-      let d = this.getTrophyTypeFromProduct(s.localizationId);
-      let c = this._trophyOffers.get(o);
+      let baseNameFromProduct = this.getBaseNameFromProduct(s.localizationId);
+      let trophyTypeFromProduct = this.getTrophyTypeFromProduct(s.localizationId);
+      let c = this._trophyOffers.get(baseNameFromProduct);
       if (c == null) {
         c = new Map();
-        this._trophyOffers.set(o, c);
+        this._trophyOffers.set(baseNameFromProduct, c);
       }
-      c.set(d, s);
+      c.set(trophyTypeFromProduct, s);
     }
     if (
       (this.page?.offers.length ?? 0) === 1 &&
-      (t != null && (t.visible = false),
-      r != null && (r.visible = false),
+      (childByName != null && (childByName.visible = false),
+      childByName2 != null && (childByName2.visible = false),
       (this.page?.offers[0] ?? null)?.product?.isColorable === false)
     ) {
-      let s = this.window?.parent?.findChildByName("colourGridWidget");
-      if (s != null) {
-        s.visible = false;
+      let childByName = this.window?.parent?.findChildByName("colourGridWidget");
+      if (childByName != null) {
+        childByName.visible = false;
       }
     }
     return true;
   }
-  imageReady(t, r) {
+  imageReady(t, bitmapData) {
     if (!(this.disposed || this.page?.offers == null))
       for (let a of this.page.offers) {
         let s = a;
         if (s.previewCallbackId === t) {
           s.previewCallbackId = 0;
-          this.setPreviewImage(r, true);
+          this.setPreviewImage(bitmapData, true);
           break;
         }
       }
@@ -70,31 +70,38 @@ var TrophyCatalogWidget = class TrophyCatalogWidget extends CatalogWidget {
   imageFailed(t) {}
   onWidgetsInitialized = __name((t) => {
     let r = [TrophyCatalogWidget.GOLD, TrophyCatalogWidget.SILVER, TrophyCatalogWidget.BRONZE];
-    let a = this.getSelectedTrophyOffer();
-    if (a != null) {
-      this.events?.dispatchEvent?.(new SelectProductEvent(a));
+    let selectedTrophyOffer = this.getSelectedTrophyOffer();
+    if (selectedTrophyOffer != null) {
+      this.events?.dispatchEvent?.(new SelectProductEvent(selectedTrophyOffer));
     }
     this.events?.dispatchEvent?.(
       new CatalogWidgetColoursEvent(r, "ctlg_clr_40x32_1", "ctlg_clr_40x32_2", "ctlg_clr_40x32_3"),
     );
   }, "onWidgetsInitialized");
   onSelectProduct = __name((t) => {
-    let r = t.offer;
-    let a = r.product;
-    let s = this.page?.viewer.roomEngine ?? null;
-    if (ProductImageConfiguration.hasProductImage(r.localizationId))
-      this.setPreviewFromAsset(ProductImageConfiguration.PRODUCT_IMAGES[r.localizationId]);
+    let offer = t.offer;
+    let product = offer.product;
+    let roomEngine = this.page?.viewer.roomEngine ?? null;
+    if (ProductImageConfiguration.hasProductImage(offer.localizationId))
+      this.setPreviewFromAsset(ProductImageConfiguration.PRODUCT_IMAGES[offer.localizationId]);
     else {
       let o =
-        a == null || s == null
+        product == null || roomEngine == null
           ? null
-          : (s.getFurnitureImage(a.productClassId, new Vector3d(2, 0, 0), 64, this, 0, a.extraParam) ?? null);
-      r.previewCallbackId = o?.id ?? 0;
+          : (roomEngine.getFurnitureImage(
+              product.productClassId,
+              new Vector3d(2, 0, 0),
+              64,
+              this,
+              0,
+              product.extraParam,
+            ) ?? null);
+      offer.previewCallbackId = o?.id ?? 0;
       this.setPreviewImage(o?.data ?? null, true);
     }
     if (this._catalog != null && this.window != null) {
       this._priceOnProductWindow = this._catalog.utils.showPriceOnProduct(
-        r,
+        offer,
         this.window,
         this._priceOnProductWindow,
         this._teaserImage,
@@ -116,17 +123,17 @@ var TrophyCatalogWidget = class TrophyCatalogWidget extends CatalogWidget {
         this._trophyGradeCode = "b";
         break;
     }
-    let r = this.getSelectedTrophyOffer();
-    if (r != null) {
-      this.events?.dispatchEvent?.(new SelectProductEvent(r));
+    let selectedTrophyOffer = this.getSelectedTrophyOffer();
+    if (selectedTrophyOffer != null) {
+      this.events?.dispatchEvent?.(new SelectProductEvent(selectedTrophyOffer));
     }
   }, "onColourIndex");
   onTextInput = __name((t) => {
     this.events?.dispatchEvent?.(new SetExtraPurchaseParameterEvent(t.text));
   }, "onTextInput");
   getBaseNameFromProduct(t) {
-    let r = this.getTrophyTypeFromProduct(t);
-    return r.length > 0 ? t.slice(0, t.length - 1 - r.length) : t;
+    let trophyTypeFromProduct = this.getTrophyTypeFromProduct(t);
+    return trophyTypeFromProduct.length > 0 ? t.slice(0, t.length - 1 - trophyTypeFromProduct.length) : t;
   }
   getTrophyTypeFromProduct(t) {
     if (t.indexOf("prizetrophy_2011_") !== -1) return "";
@@ -145,9 +152,9 @@ var TrophyCatalogWidget = class TrophyCatalogWidget extends CatalogWidget {
     if (this._trophyIndex >= r.length) {
       this._trophyIndex = 0;
     }
-    let a = this.getSelectedTrophyOffer();
-    if (a != null) {
-      this.events?.dispatchEvent?.(new SelectProductEvent(a));
+    let selectedTrophyOffer = this.getSelectedTrophyOffer();
+    if (selectedTrophyOffer != null) {
+      this.events?.dispatchEvent?.(new SelectProductEvent(selectedTrophyOffer));
     }
   }, "onClickNext");
   onClickPrev = __name((t) => {
@@ -156,17 +163,17 @@ var TrophyCatalogWidget = class TrophyCatalogWidget extends CatalogWidget {
     if (this._trophyIndex < 0) {
       this._trophyIndex = r.length - 1;
     }
-    let a = this.getSelectedTrophyOffer();
-    if (a != null) {
-      this.events?.dispatchEvent?.(new SelectProductEvent(a));
+    let selectedTrophyOffer = this.getSelectedTrophyOffer();
+    if (selectedTrophyOffer != null) {
+      this.events?.dispatchEvent?.(new SelectProductEvent(selectedTrophyOffer));
     }
   }, "onClickPrev");
-  setPreviewImage(t, r) {
+  setPreviewImage(bitmapData, r) {
     if (this.window == null || this.window.disposed || this._teaserImage == null) {
-      t?.dispose();
+      bitmapData?.dispose();
       return;
     }
-    let a = t;
+    let a = bitmapData;
     let s = r;
     if (a == null) {
       a = new BitmapData(1, 1);
@@ -176,32 +183,32 @@ var TrophyCatalogWidget = class TrophyCatalogWidget extends CatalogWidget {
       this._teaserImage.bitmap = new BitmapData(this._teaserImage.width, this._teaserImage.height, true, 16777215);
     }
     this._teaserImage.bitmap.fillRect(this._teaserImage.bitmap.rect, 16777215);
-    let o = new FlashPoint((this._teaserImage.width - a.width) / 2, (this._teaserImage.height - a.height) / 2);
-    this._teaserImage.bitmap.copyPixels(a, a.rect, o, null, null, true);
+    let flashPoint = new FlashPoint((this._teaserImage.width - a.width) / 2, (this._teaserImage.height - a.height) / 2);
+    this._teaserImage.bitmap.copyPixels(a, a.rect, flashPoint, null, null, true);
     this._teaserImage.invalidate();
     if (s) {
       a.dispose();
     }
   }
   setPreviewFromAsset(t) {
-    let a = this.page?.viewer.catalog?.assets.getAssetByName(t);
-    if (a == null) {
+    let assetByName = this.page?.viewer.catalog?.assets.getAssetByName(t);
+    if (assetByName == null) {
       this.retrievePreviewAsset(t);
       return;
     }
-    this.setPreviewImage(a.content, false);
+    this.setPreviewImage(assetByName.content, false);
   }
   retrievePreviewAsset(t) {
-    let r = this.page?.viewer.catalog;
-    if (r == null) return;
-    r.assets
-      .loadAssetFromFile(t, new URLRequest(`${r.imageGalleryHost}${t}.gif`), "image/gif")
+    let catalog = this.page?.viewer.catalog;
+    if (catalog == null) return;
+    catalog.assets
+      .loadAssetFromFile(t, new URLRequest(`${catalog.imageGalleryHost}${t}.gif`), "image/gif")
       .addEventListener(AssetLoaderEvent.ASSET_LOADER_EVENT_COMPLETE, this.onPreviewImageReady);
   }
   onPreviewImageReady = __name((t) => {
-    let r = t.target;
-    if (r != null) {
-      this.setPreviewFromAsset(r.assetName);
+    let target = t.target;
+    if (target != null) {
+      this.setPreviewFromAsset(target.assetName);
     }
   }, "onPreviewImageReady");
 };

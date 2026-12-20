@@ -3,8 +3,8 @@ var Long = class {
     __name(this, "Long");
   }
   _numberValue;
-  constructor(e) {
-    this._numberValue = e;
+  constructor(numberValue) {
+    this._numberValue = numberValue;
   }
   get value() {
     return this._numberValue;

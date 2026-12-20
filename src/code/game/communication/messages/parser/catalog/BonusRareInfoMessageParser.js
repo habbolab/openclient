@@ -13,11 +13,11 @@ var BonusRareInfoMessageParser = class {
     this.productClassId = -1;
     return true;
   }
-  parse(e) {
-    this.productType = e.readString();
-    this.productClassId = e.readInteger();
-    this.totalCoinsForBonus = e.readInteger();
-    this.coinsStillRequiredToBuy = e.readInteger();
+  parse(wrapper) {
+    this.productType = wrapper.readString();
+    this.productClassId = wrapper.readInteger();
+    this.totalCoinsForBonus = wrapper.readInteger();
+    this.coinsStillRequiredToBuy = wrapper.readInteger();
     return true;
   }
 };

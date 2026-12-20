@@ -8,16 +8,16 @@ var initBufferResource = __esm(() => {
     static {
       __name(this, "BufferResource");
     }
-    constructor({ buffer: e, offset: t, size: r }) {
+    constructor({ buffer, offset: t, size }) {
       super();
       this.uid = uid("buffer");
       this._resourceType = "bufferResource";
       this._resourceId = uid("resource");
       this._bufferResource = true;
       this.destroyed = false;
-      this.buffer = e;
+      this.buffer = buffer;
       this.offset = t | 0;
-      this.size = r;
+      this.size = size;
       this.buffer.on("change", this.onBufferChange, this);
     }
     get _gcLastUsed() {

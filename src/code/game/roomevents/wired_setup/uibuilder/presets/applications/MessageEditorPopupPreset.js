@@ -24,33 +24,33 @@ var MessageEditorPopupPreset = class MessageEditorPopupPreset extends WiredUIPre
   constructor(e, t, r) {
     super(e, t, r);
   }
-  setupPreset(e, t, r, a, s, o, d, c, f) {
-    this._onTextChanged = a;
-    this._previewStyle = s;
-    this._previewBubbleWidth = o;
-    this._previewChatType = d;
-    this._previewUsername = c;
-    let l = this._presetManager;
-    this._editor = l.createTextArea(
+  setupPreset(e, t, r, onTextChanged, previewStyle, previewBubbleWidth, previewChatType, previewUsername, f) {
+    this._onTextChanged = onTextChanged;
+    this._previewStyle = previewStyle;
+    this._previewBubbleWidth = previewBubbleWidth;
+    this._previewChatType = previewChatType;
+    this._previewUsername = previewUsername;
+    let presetManager = this._presetManager;
+    this._editor = presetManager.createTextArea(
       new TextAreaParam(MessageEditorPopupPreset.EDITOR_HEIGHT, -1, t | 0, -1, e | 0, "", null, null, true, !!r),
       f,
     );
-    this._toolbar = l.createMessageEditorToolbar(
-      (b) => this.onTagRequested(b),
+    this._toolbar = presetManager.createMessageEditorToolbar(
+      (event) => this.onTagRequested(event),
       () => this.onColorRequested(),
       () => this.onAlign(),
-      (b) => this.onPlaceholderSelected(b),
-      (b) => this.onReferenceDropdownOpenChanged(b),
+      (event) => this.onPlaceholderSelected(event),
+      (event) => this.onReferenceDropdownOpenChanged(event),
     );
-    this._palette = l.createMessageEditorPalette(
+    this._palette = presetManager.createMessageEditorPalette(
       (b, _) => this.onColorSelected(b, _),
-      (b) => this.onSwatchHoverChanged(b),
+      (event) => this.onSwatchHoverChanged(event),
     );
-    this._preview = l.createMessageEditorPreview();
-    this._list = l.createSimpleListView(true, [this._toolbar, this._editor, this._preview]);
+    this._preview = presetManager.createMessageEditorPreview();
+    this._list = presetManager.createSimpleListView(true, [this._toolbar, this._editor, this._preview]);
     this._list.spacing = this._presetWiredStyle.genericVerticalSpacing;
-    this._content = l.createPaddedContainerPreset(this._list, 8, 8, 8, 8);
-    this._frame = l.createFramePreset([this._content], () => this.hide());
+    this._content = presetManager.createPaddedContainerPreset(this._list, 8, 8, 8, 8);
+    this._frame = presetManager.createFramePreset([this._content], () => this.hide());
     this._frame.title = this.loc("wiredfurni.params.message_editor.title");
     this._frame.resizeToWidth(MessageEditorPopupPreset.WIDTH);
     this.frameContent.addChild(this._palette.window);
@@ -115,20 +115,20 @@ var MessageEditorPopupPreset = class MessageEditorPopupPreset extends WiredUIPre
       this._onTextChanged(e);
     }
   }, "onEditorTextChanged");
-  onTagRequested(e) {
-    this.applyTag(e);
+  onTagRequested(event) {
+    this.applyTag(event);
   }
   onColorRequested() {
     if (this._palette.isOpen) {
       this._palette.hide();
       return;
     }
-    let e = new FlashPoint();
-    let t = new FlashPoint();
-    this._toolbar.colorButtonWindow.getGlobalPosition(e);
-    this.frameContent.getGlobalPosition(t);
-    this._palette.window.x = e.x - t.x;
-    this._palette.window.y = e.y - t.y + this._toolbar.colorButtonWindow.height;
+    let flashPoint = new FlashPoint();
+    let flashPoint2 = new FlashPoint();
+    this._toolbar.colorButtonWindow.getGlobalPosition(flashPoint);
+    this.frameContent.getGlobalPosition(flashPoint2);
+    this._palette.window.x = flashPoint.x - flashPoint2.x;
+    this._palette.window.y = flashPoint.y - flashPoint2.y + this._toolbar.colorButtonWindow.height;
     this._palette.toggle();
   }
   onColorSelected(e, t) {
@@ -140,16 +140,16 @@ var MessageEditorPopupPreset = class MessageEditorPopupPreset extends WiredUIPre
     this._editor.insertText("[a]");
     this._editor.focus();
   }
-  onPlaceholderSelected(e) {
-    this._editor.insertText(`$(${e})`);
+  onPlaceholderSelected(event) {
+    this._editor.insertText(`$(${event})`);
     this._editor.focus();
   }
-  onSwatchHoverChanged(e) {
-    this._swatchHovered = !!e;
+  onSwatchHoverChanged(event) {
+    this._swatchHovered = !!event;
     this.updateEditorSelectable();
   }
-  onReferenceDropdownOpenChanged(e) {
-    this._referenceDropdownOpen = !!e;
+  onReferenceDropdownOpenChanged(event) {
+    this._referenceDropdownOpen = !!event;
     this.updateEditorSelectable();
   }
   updateEditorSelectable() {

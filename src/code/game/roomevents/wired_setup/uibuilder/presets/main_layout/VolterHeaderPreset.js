@@ -10,9 +10,9 @@ var VolterHeaderPreset = class extends HeaderPreset {
     super.setupPreset(e, t, r, a, s, o, d, c);
   }
   createTopHeaderElement_(e, t) {
-    let r = new TextParam(TextParam.MODE_MULTILINE, true);
-    r.fontSize = this._presetWiredStyle.headerNameFontSize;
-    this._titleText = this._presetManager.createText(e, r);
+    let textParam = new TextParam(TextParam.MODE_MULTILINE, true);
+    textParam.fontSize = this._presetWiredStyle.headerNameFontSize;
+    this._titleText = this._presetManager.createText(e, textParam);
     return this._presetManager.createSimpleListView(false, [
       this._presetManager.createBitmapWrapperPreset(`wired_type_icons_icon_${t.getKey()}`),
       this._titleText,

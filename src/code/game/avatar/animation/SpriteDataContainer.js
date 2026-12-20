@@ -11,18 +11,18 @@ var SpriteDataContainer = class {
   _dx = [];
   _dy = [];
   _dz = [];
-  constructor(e, t) {
-    this._animation = e;
+  constructor(animation, t) {
+    this._animation = animation;
     this._id = getXmlAttribute(t, "id");
     this._ink = getXmlIntAttribute(t, "ink");
     this._member = getXmlAttribute(t, "member");
     this._hasStaticY = getXmlIntAttribute(t, "staticY") !== 0;
     this._hasDirections = getXmlIntAttribute(t, "directions") !== 0;
     for (let r of getXmlChildren(t, "direction")) {
-      let a = getXmlIntAttribute(r, "id");
-      this._dx[a] = getXmlIntAttribute(r, "dx");
-      this._dy[a] = getXmlIntAttribute(r, "dy");
-      this._dz[a] = getXmlIntAttribute(r, "dz");
+      let xmlIntAttribute = getXmlIntAttribute(r, "id");
+      this._dx[xmlIntAttribute] = getXmlIntAttribute(r, "dx");
+      this._dy[xmlIntAttribute] = getXmlIntAttribute(r, "dy");
+      this._dz[xmlIntAttribute] = getXmlIntAttribute(r, "dz");
     }
   }
   getDirectionOffsetX(e) {

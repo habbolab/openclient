@@ -2,8 +2,8 @@ var ChatReviewSessionVotingStatusMessageEvent = class extends CoreMessageEvent {
   static {
     __name(this, "ChatReviewSessionVotingStatusMessageEvent");
   }
-  constructor(e) {
-    super(e, ChatReviewSessionVotingStatusMessageParser);
+  constructor(callback) {
+    super(callback, ChatReviewSessionVotingStatusMessageParser);
   }
   getParser() {
     return this._parser;

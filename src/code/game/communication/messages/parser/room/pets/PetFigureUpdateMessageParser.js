@@ -25,12 +25,12 @@ var PetFigureUpdateMessageParser = class {
   flush() {
     return true;
   }
-  parse(e) {
-    this._roomIndex = e.readInteger();
-    this._petId = e.readInteger();
-    this._figureData = new InventoryPetFigureData(e);
-    this._hasSaddle = e.readBoolean();
-    this._isRiding = e.readBoolean();
+  parse(wrapper) {
+    this._roomIndex = wrapper.readInteger();
+    this._petId = wrapper.readInteger();
+    this._figureData = new InventoryPetFigureData(wrapper);
+    this._hasSaddle = wrapper.readBoolean();
+    this._isRiding = wrapper.readBoolean();
     return true;
   }
 };

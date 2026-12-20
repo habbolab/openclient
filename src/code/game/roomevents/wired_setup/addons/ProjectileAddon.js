@@ -29,8 +29,8 @@ var ProjectileAddon = class extends DefaultAddonType {
       this.onDirectionalIdSet(t.id);
     }
   }, "onDirectionalSystemChange");
-  onDirectionalIdSet(e) {
-    this._directionalSystemImage.assetUri = `wired_misc_directional_system_${e}_png`;
+  onDirectionalIdSet(event) {
+    this._directionalSystemImage.assetUri = `wired_misc_directional_system_${event}_png`;
     this.roomEventsCtrl.updateSourceContainer(WiredInputSourcePicker.USER_SOURCE, 1);
   }
   newDirectionStateChanged = __name((e, t) => {
@@ -44,9 +44,9 @@ var ProjectileAddon = class extends DefaultAddonType {
   onShooterDirectionCheckboxChanged = __name((e, t) => {
     this.roomEventsCtrl.updateSourceContainer(WiredInputSourcePicker.USER_SOURCE, 1);
   }, "onShooterDirectionCheckboxChanged");
-  buildInputs(e, t, r) {
-    let a = e.createUsageInfoSection("${wiredfurni.params.projectile.usage_info}");
-    this._directionalSystemDropdown = e.createNamedDropdown(
+  buildInputs(presetManager, wiredStyle, wiredUIBuilder) {
+    let usageInfoSection = presetManager.createUsageInfoSection("${wiredfurni.params.projectile.usage_info}");
+    this._directionalSystemDropdown = presetManager.createNamedDropdown(
       new DropdownParam(
         "${wiredfurni.params.projectile.directional_system}",
         [
@@ -59,11 +59,11 @@ var ProjectileAddon = class extends DefaultAddonType {
       ),
       "${wiredfurni.params.projectile.directional_system}",
     );
-    this._directionalSystemImage = e.createBitmapWrapperPreset("wired_misc_directional_system_1_png");
-    this._bunnyHopCheckbox = e.createCheckboxGroup([
+    this._directionalSystemImage = presetManager.createBitmapWrapperPreset("wired_misc_directional_system_1_png");
+    this._bunnyHopCheckbox = presetManager.createCheckboxGroup([
       new CheckboxOptionParam("${wiredfurni.params.projectile.bunny_hop}"),
     ]);
-    this._shooterDirectionOverride = e.createCheckboxGroup(
+    this._shooterDirectionOverride = presetManager.createCheckboxGroup(
       [
         new CheckboxOptionParam(
           "${wiredfurni.params.projectile.change_shooter_direction}",
@@ -74,29 +74,35 @@ var ProjectileAddon = class extends DefaultAddonType {
       ],
       this.onShooterDirectionCheckboxChanged,
     );
-    let s = e.createSimpleListView(true, [
+    let simpleListView = presetManager.createSimpleListView(true, [
       this._directionalSystemDropdown,
       this._directionalSystemImage.alignCenter(),
       this._shooterDirectionOverride,
     ]);
-    s.spacing = 10;
-    let o = new CheckboxOptionParam("${wiredfurni.params.projectile.new_direction_enabled}");
-    o.extra2 = s;
-    this._newDirectionCheckbox = e.createCheckboxGroup([o], this.newDirectionStateChanged);
-    let d = e.createSection(
+    simpleListView.spacing = 10;
+    let checkboxOptionParam = new CheckboxOptionParam("${wiredfurni.params.projectile.new_direction_enabled}");
+    checkboxOptionParam.extra2 = simpleListView;
+    this._newDirectionCheckbox = presetManager.createCheckboxGroup(
+      [checkboxOptionParam],
+      this.newDirectionStateChanged,
+    );
+    let section = presetManager.createSection(
       "${wiredfurni.params.projectile.direction}",
       this._newDirectionCheckbox,
       SectionParam.EXPANDED,
     );
-    this._trajectoryExtraInput = e.createNamedNumberInput(
+    this._trajectoryExtraInput = presetManager.createNamedNumberInput(
       new NumberInputParam(0, -1e3, 1e3),
       "${wiredfurni.params.projectile.animation_trajectory.trajectory.1.extra}",
     );
-    let c = new TextParam(TextParam.MODE_MULTILINE);
-    c.textColor = t.softTextColor;
-    let f = e.createText("${wiredfurni.params.projectile.animation_trajectory.trajectory.0.info}", c);
-    this._trajectoryGroup = e.createRadioGroup([
-      new RadioButtonParam(0, "${wiredfurni.params.projectile.animation_trajectory.trajectory.0}", null, f),
+    let textParam = new TextParam(TextParam.MODE_MULTILINE);
+    textParam.textColor = wiredStyle.softTextColor;
+    let text = presetManager.createText(
+      "${wiredfurni.params.projectile.animation_trajectory.trajectory.0.info}",
+      textParam,
+    );
+    this._trajectoryGroup = presetManager.createRadioGroup([
+      new RadioButtonParam(0, "${wiredfurni.params.projectile.animation_trajectory.trajectory.0}", null, text),
       new RadioButtonParam(
         1,
         "${wiredfurni.params.projectile.animation_trajectory.trajectory.1}",
@@ -104,8 +110,11 @@ var ProjectileAddon = class extends DefaultAddonType {
         this._trajectoryExtraInput,
       ),
     ]);
-    let l = e.createSection("${wiredfurni.params.projectile.animation_trajectory.trajectory}", this._trajectoryGroup);
-    this._animationDistanceGroup = e.createRadioGroup(
+    let section2 = presetManager.createSection(
+      "${wiredfurni.params.projectile.animation_trajectory.trajectory}",
+      this._trajectoryGroup,
+    );
+    this._animationDistanceGroup = presetManager.createRadioGroup(
       [
         new RadioButtonParam(0, "${wiredfurni.params.projectile.animation_trajectory.distance.0}"),
         new RadioButtonParam(1, "${wiredfurni.params.projectile.animation_trajectory.distance.1}"),
@@ -113,47 +122,58 @@ var ProjectileAddon = class extends DefaultAddonType {
       ],
       this.animationDistanceModeChanged,
     );
-    let b = e.createSection(
+    let section3 = presetManager.createSection(
       "${wiredfurni.params.projectile.animation_trajectory.distance}",
       this._animationDistanceGroup,
     );
-    this._distanceSelectionSection = e.createValueOrVariableSection(
+    this._distanceSelectionSection = presetManager.createValueOrVariableSection(
       1,
       this.mergedSourceOptions(1),
       "${wiredfurni.params.projectile.animation_trajectory.distance_selection}",
       -64,
       64,
     );
-    let _ = e.createSimpleListView(true, [l, b, this._distanceSelectionSection]);
-    let u = e.createSection("${wiredfurni.params.projectile.animation_trajectory}", _, SectionParam.COLLAPSED);
-    this._animationTime = e.createValueOrVariableSection(
+    let simpleListView2 = presetManager.createSimpleListView(true, [
+      section2,
+      section3,
+      this._distanceSelectionSection,
+    ]);
+    let u = presetManager.createSection(
+      "${wiredfurni.params.projectile.animation_trajectory}",
+      simpleListView2,
+      SectionParam.COLLAPSED,
+    );
+    this._animationTime = presetManager.createValueOrVariableSection(
       0,
       this.mergedSourceOptions(0),
       "${wiredfurni.params.projectile.time_per_tile}",
       1,
       1e5,
     );
-    this._distanceOptions = e.createCheckboxGroup([
+    this._distanceOptions = presetManager.createCheckboxGroup([
       new CheckboxOptionParam("${wiredfurni.params.projectile.distance_x}", 0),
       new CheckboxOptionParam("${wiredfurni.params.projectile.distance_y}", 1),
       new CheckboxOptionParam("${wiredfurni.params.projectile.distance_z}", 2),
     ]);
-    let p = e.createSection("${wiredfurni.params.projectile.distance_options}", this._distanceOptions);
-    this._increaseSpeedInput = e.createNamedNumberInput(
+    let p = presetManager.createSection("${wiredfurni.params.projectile.distance_options}", this._distanceOptions);
+    this._increaseSpeedInput = presetManager.createNamedNumberInput(
       new NumberInputParam(0, 0, 1e5),
       "${wiredfurni.params.projectile.increase_speed}",
     );
-    let m = e.createSection("${wiredfurni.params.projectile.increase_speed.title}", this._increaseSpeedInput);
-    let v = e.createSimpleListView(true, [this._animationTime, p, m]);
-    let w = new CheckboxOptionParam("${wiredfurni.params.projectile.override_animation_time}");
-    w.extra2 = v;
-    this._enableCustomAnimationTime = e.createCheckboxGroup([w]);
-    let I = e.createSection(
+    let m = presetManager.createSection(
+      "${wiredfurni.params.projectile.increase_speed.title}",
+      this._increaseSpeedInput,
+    );
+    let simpleListView3 = presetManager.createSimpleListView(true, [this._animationTime, p, m]);
+    let checkboxOptionParam2 = new CheckboxOptionParam("${wiredfurni.params.projectile.override_animation_time}");
+    checkboxOptionParam2.extra2 = simpleListView3;
+    this._enableCustomAnimationTime = presetManager.createCheckboxGroup([checkboxOptionParam2]);
+    let I = presetManager.createSection(
       "${wiredfurni.params.projectile.animation_time}",
       this._enableCustomAnimationTime,
       SectionParam.COLLAPSED,
     );
-    this._rotationOffsetSlider = e.createSliderSection(
+    this._rotationOffsetSlider = presetManager.createSliderSection(
       "wiredfurni.params.projectile.rotation_offset",
       "offset",
       SliderSection.CONVERTER_ECHO,
@@ -173,41 +193,49 @@ var ProjectileAddon = class extends DefaultAddonType {
       new SubVariableParam(6, "animation.is_travelling", true),
       new SubVariableParam(7, "animation.position"),
     ];
-    this._internalVariables = e.createSubVariableCreator("wiredfurni.params.projectile.variable.", C);
-    let W = e.createSection(
+    this._internalVariables = presetManager.createSubVariableCreator("wiredfurni.params.projectile.variable.", C);
+    let W = presetManager.createSection(
       "${wiredfurni.params.projectile.projectile.variables}",
       this._internalVariables,
       SectionParam.COLLAPSED,
     );
-    r.addElements(a, d, u, I, this._rotationOffsetSlider, W, e.createSplitter());
+    wiredUIBuilder.addElements(
+      usageInfoSection,
+      section,
+      u,
+      I,
+      this._rotationOffsetSlider,
+      W,
+      presetManager.createSplitter(),
+    );
   }
-  onEditStart(e) {
-    let t = e.variableIds[0];
-    let r = e.variableIds[1];
-    let a = e.getBoolean(0);
-    let s = e.getInt(1);
-    let o = e.getBoolean(2);
-    let d = e.getInt(3);
-    let c = e.getInt(4);
-    let f = e.getInt(5);
-    let l = e.getBoolean(6);
-    let b = e.getBoolean(7);
-    let _ = e.getBoolean(8);
-    let u = e.getInt(9);
-    let p = e.getInt(10);
-    let m = e.getInt(11);
-    let v = e.getBoolean(12);
-    let w = e.getBoolean(13);
-    let I = e.getInt(14);
-    let C = e.getInt(15);
-    let W = e.getInt(16);
-    let T = e.getInt(17);
-    let k = e.getInt(18);
-    this._newDirectionCheckbox.get(0).selected = a;
-    this._directionalSystemDropdown.selectedId = s;
-    this._enableCustomAnimationTime.get(0).selected = o;
-    this._animationTime.init(e.wiredContext.roomVariablesList, t, f, d, c);
-    this._distanceOptions.get(0).selected = l;
+  onEditStart(triggerable) {
+    let t = triggerable.variableIds[0];
+    let r = triggerable.variableIds[1];
+    let boolean = triggerable.getBoolean(0);
+    let int = triggerable.getInt(1);
+    let boolean2 = triggerable.getBoolean(2);
+    let int2 = triggerable.getInt(3);
+    let int3 = triggerable.getInt(4);
+    let f = triggerable.getInt(5);
+    let boolean3 = triggerable.getBoolean(6);
+    let b = triggerable.getBoolean(7);
+    let _ = triggerable.getBoolean(8);
+    let u = triggerable.getInt(9);
+    let p = triggerable.getInt(10);
+    let m = triggerable.getInt(11);
+    let v = triggerable.getBoolean(12);
+    let w = triggerable.getBoolean(13);
+    let I = triggerable.getInt(14);
+    let C = triggerable.getInt(15);
+    let W = triggerable.getInt(16);
+    let T = triggerable.getInt(17);
+    let k = triggerable.getInt(18);
+    this._newDirectionCheckbox.get(0).selected = boolean;
+    this._directionalSystemDropdown.selectedId = int;
+    this._enableCustomAnimationTime.get(0).selected = boolean2;
+    this._animationTime.init(triggerable.wiredContext.roomVariablesList, t, f, int2, int3);
+    this._distanceOptions.get(0).selected = boolean3;
     this._distanceOptions.get(1).selected = b;
     this._distanceOptions.get(2).selected = _;
     this._increaseSpeedInput.value = u;
@@ -216,11 +244,11 @@ var ProjectileAddon = class extends DefaultAddonType {
     this._shooterDirectionOverride.get(0).selected = v;
     this._bunnyHopCheckbox.get(0).selected = w;
     this._animationDistanceGroup.selected = I;
-    this._distanceSelectionSection.init(e.wiredContext.roomVariablesList, r, T, C, W);
+    this._distanceSelectionSection.init(triggerable.wiredContext.roomVariablesList, r, T, C, W);
     this._trajectoryGroup.selected = k === 0 ? 0 : 1;
     this._trajectoryExtraInput.value = k;
-    this.newDirectionStateChanged(0, a);
-    this.onDirectionalIdSet(s);
+    this.newDirectionStateChanged(0, boolean);
+    this.onDirectionalIdSet(int);
     this.animationDistanceModeChanged(I);
   }
   onEditInitialized() {

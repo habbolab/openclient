@@ -1,6 +1,6 @@
 var DailyQuestWidget = class DailyQuestWidget {
-  constructor(e) {
-    this._landingView = e;
+  constructor(landingView) {
+    this._landingView = landingView;
   }
   static {
     __name(this, "DailyQuestWidget");
@@ -13,11 +13,11 @@ var DailyQuestWidget = class DailyQuestWidget {
   _headerLineRightEdge = 0;
   _slot = 0;
   _configurationCode = "";
-  set configurationCode(e) {
-    this._configurationCode = e;
+  set configurationCode(configurationCode) {
+    this._configurationCode = configurationCode;
   }
-  set slot(e) {
-    this._slot = e;
+  set slot(slot) {
+    this._slot = slot;
   }
   get container() {
     return this._container;
@@ -44,8 +44,8 @@ var DailyQuestWidget = class DailyQuestWidget {
     this._container.findChildByName("cancel_quest_region").procedure = this.onCancelQuest;
     this._container.findChildByName("easy_region").procedure = this.onEasyRegion;
     this._container.findChildByName("hard_region").procedure = this.onHardRegion;
-    let e = this._container.findChildByName("hdr_line");
-    this._headerLineRightEdge = (e?.x ?? 0) + (e?.width ?? 0);
+    let childByName = this._container.findChildByName("hdr_line");
+    this._headerLineRightEdge = (childByName?.x ?? 0) + (childByName?.width ?? 0);
     GenericWidget.configureLayout(this._landingView, this._slot, this._configurationCode, this._container);
   }
   refresh() {
@@ -57,16 +57,16 @@ var DailyQuestWidget = class DailyQuestWidget {
   }
   static moveChildrenToRow(e, t) {
     let r = 0;
-    for (let a = 0; a < e.numChildren; a++) {
-      let s = e.getChildAt(a);
+    for (let i = 0; i < e.numChildren; i++) {
+      let s = e.getChildAt(i);
       if (s != null) {
         s.x = r;
         r += s.width + t;
       }
     }
   }
-  onDailyQuest(e) {
-    let t = ClassUtils.getParserAs(e, QuestDailyMessageParser);
+  onDailyQuest(messageEvent) {
+    let t = ClassUtils.getParserAs(messageEvent, QuestDailyMessageParser);
     if (t != null) {
       this._data = t?.quest ?? null;
       this._easyQuestCount = t?.easyQuestCount ?? 0;
@@ -103,29 +103,31 @@ var DailyQuestWidget = class DailyQuestWidget {
         this.getQuestName(),
       );
     }
-    let e = this._container.findChildByName("difficulty_container");
-    if (e != null) {
-      let t = e.x + e.width;
-      e.visible = this._data != null && !this._data.accepted && this._easyQuestCount > 0 && this._hardQuestCount > 0;
+    let childByName = this._container.findChildByName("difficulty_container");
+    if (childByName != null) {
+      let t = childByName.x + childByName.width;
+      childByName.visible =
+        this._data != null && !this._data.accepted && this._easyQuestCount > 0 && this._hardQuestCount > 0;
       this.setupDifficultyText("easy_region", this._data != null && !this._data.easy);
       this.setupDifficultyText("hard_region", this._data != null && this._data.easy);
-      DailyQuestWidget.moveChildrenToRow(e, 5);
-      e.width = e.findChildByName("hard_region").x + e.findChildByName("hard_region").width;
-      e.x = t - e.width;
-      let r = this._container.findChildByName("hdr_line");
-      let a = e.visible ? e.x - 5 : this._headerLineRightEdge;
-      if (r != null) {
-        r.width = a - r.x;
+      DailyQuestWidget.moveChildrenToRow(childByName, 5);
+      childByName.width =
+        childByName.findChildByName("hard_region").x + childByName.findChildByName("hard_region").width;
+      childByName.x = t - childByName.width;
+      let childByName2 = this._container.findChildByName("hdr_line");
+      let a = childByName.visible ? childByName.x - 5 : this._headerLineRightEdge;
+      if (childByName2 != null) {
+        childByName2.width = a - childByName2.x;
       }
     }
   }
   setupDifficultyText(e, t) {
-    let r = this._container?.findChildByName(e);
-    let a = r?.findChildByName("label_txt");
-    if (!(r == null || a == null)) {
-      a.width = a.textWidth;
-      a.underline = t;
-      r.width = a.width;
+    let childByName = this._container?.findChildByName(e);
+    let childByName2 = childByName?.findChildByName("label_txt");
+    if (!(childByName == null || childByName2 == null)) {
+      childByName2.width = childByName2.textWidth;
+      childByName2.underline = t;
+      childByName.width = childByName2.width;
     }
   }
   getChainSpecificKey(e) {

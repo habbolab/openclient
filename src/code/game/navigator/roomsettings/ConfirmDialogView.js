@@ -1,14 +1,14 @@
 var ConfirmDialogView = class {
-  constructor(e, t, r, a) {
-    this._onOkCallback = t;
+  constructor(e, onOkCallback, r, a) {
+    this._onOkCallback = onOkCallback;
     this._window = e.getXmlWindow("ros_confirm");
     this._window?.findChildByTag("close")?.addEventListener(WindowMouseEvent.CLICK, this.onCancel);
     this._window?.findChildByName("ok")?.addEventListener(WindowMouseEvent.CLICK, this.onOk);
     if (this._window != null) {
       this._window.caption = r;
-      let s = this._window.findChildByName("message");
-      if (s != null) {
-        s.caption = a;
+      let childByName = this._window.findChildByName("message");
+      if (childByName != null) {
+        childByName.caption = a;
       }
       let o = NavigatorUtil.getLocationRelativeTo(this._window.desktop, this._window.width, this._window.height);
       this._window.x = o.x;

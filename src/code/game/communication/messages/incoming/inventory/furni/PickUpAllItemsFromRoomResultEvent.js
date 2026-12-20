@@ -2,13 +2,13 @@ var PickUpAllItemsFromRoomResultEvent = class extends CoreMessageEvent {
   static {
     __name(this, "PickUpAllItemsFromRoomResultEvent");
   }
-  constructor(e) {
-    super(e, PickUpAllItemsFromRoomResultParser);
+  constructor(callback) {
+    super(callback, PickUpAllItemsFromRoomResultParser);
   }
   getParser() {
-    let e = this.parser;
-    if (!(e instanceof PickUpAllItemsFromRoomResultParser))
+    let parser = this.parser;
+    if (!(parser instanceof PickUpAllItemsFromRoomResultParser))
       throw new Error("PickUpAllItemsFromRoomResultEvent requires a PickUpAllItemsFromRoomResultParser");
-    return e;
+    return parser;
   }
 };

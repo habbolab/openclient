@@ -15,12 +15,12 @@ var AvatarImageActionCache = class {
   getDirectionCache(e) {
     return this._cache.getValue(String(e)) ?? null;
   }
-  updateDirectionCache(e, t) {
+  updateDirectionCache(e, avatarImageDirectionCache) {
     this._cache.remove(String(e));
-    this._cache.add(String(e), t);
+    this._cache.add(String(e), avatarImageDirectionCache);
   }
-  setLastAccessTime(e) {
-    this._lastAccessTime = e;
+  setLastAccessTime(lastAccessTime) {
+    this._lastAccessTime = lastAccessTime;
   }
   getLastAccessTime() {
     return this._lastAccessTime;

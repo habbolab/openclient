@@ -14,10 +14,10 @@ var QuestsMessageParser = class {
     this._quests = [];
     return true;
   }
-  parse(e) {
-    let t = e.readInteger();
-    for (let r = 0; r < t; r++) this._quests.push(new QuestMessageData(e));
-    this._openWindow = e.readBoolean();
+  parse(wrapper) {
+    let count = wrapper.readInteger();
+    for (let i = 0; i < count; i++) this._quests.push(new QuestMessageData(wrapper));
+    this._openWindow = wrapper.readBoolean();
     return true;
   }
 };

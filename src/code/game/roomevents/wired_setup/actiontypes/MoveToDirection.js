@@ -11,30 +11,30 @@ var MoveToDirection = class extends DefaultActionType {
   get inputMode() {
     return DefaultActionType.INPUTS_TYPE_UI_BUILDER;
   }
-  buildInputs(e, t, r) {
+  buildInputs(presetManager, wiredStyle, wiredUIBuilder) {
     let a = [];
-    for (let o = 0; o < 8; o += 1) {
-      let d = new RadioButtonParam(o, "");
-      d.iconAssetName = `move_${o}`;
-      a.push(d);
+    for (let i = 0; i < 8; i += 1) {
+      let radioButtonParam = new RadioButtonParam(i, "");
+      radioButtonParam.iconAssetName = `move_${i}`;
+      a.push(radioButtonParam);
     }
-    this._startDirectionGroup = e.createRadioGroup(a, null, 4);
+    this._startDirectionGroup = presetManager.createRadioGroup(a, null, 4);
     this._startDirectionGroup.selected = 0;
     let s = [];
-    for (let o = 0; o <= 6; o += 1) s.push(new RadioButtonParam(o, this.l(`turn.${o}`)));
-    this._turnGroup = e.createRadioGroup(s);
+    for (let i = 0; i <= 6; i += 1) s.push(new RadioButtonParam(i, this.l(`turn.${i}`)));
+    this._turnGroup = presetManager.createRadioGroup(s);
     this._turnGroup.selected = 0;
-    this._blockOnCollide = e.createCheckboxGroup([new CheckboxOptionParam(this.l("user_collide.0"), 0)]);
-    r.addElements(
-      e.createSection(this.l("startdir"), this._startDirectionGroup),
-      e.createSection(this.l("turn"), this._turnGroup),
-      e.createSection(this.l("user_collide"), this._blockOnCollide),
+    this._blockOnCollide = presetManager.createCheckboxGroup([new CheckboxOptionParam(this.l("user_collide.0"), 0)]);
+    wiredUIBuilder.addElements(
+      presetManager.createSection(this.l("startdir"), this._startDirectionGroup),
+      presetManager.createSection(this.l("turn"), this._turnGroup),
+      presetManager.createSection(this.l("user_collide"), this._blockOnCollide),
     );
   }
-  onEditStart(e) {
-    this._startDirectionGroup.selected = e.intParams[0] ?? 0;
-    this._turnGroup.selected = e.intParams[1] ?? 0;
-    this._blockOnCollide.get(0).selected = (e.intParams[2] ?? 0) !== 0;
+  onEditStart(triggerable) {
+    this._startDirectionGroup.selected = triggerable.intParams[0] ?? 0;
+    this._turnGroup.selected = triggerable.intParams[1] ?? 0;
+    this._blockOnCollide.get(0).selected = (triggerable.intParams[2] ?? 0) !== 0;
   }
   readIntParamsFromForm() {
     return [this._startDirectionGroup.selected, this._turnGroup.selected, this._blockOnCollide.get(0).selected ? 1 : 0];

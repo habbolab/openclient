@@ -16,12 +16,12 @@ var Game2PlayerData = class {
   get disposed() {
     return this._previewerDisposed;
   }
-  parse(e) {
-    this._referenceId = e.readInteger();
-    this._userName = e.readString();
-    this._figureString = e.readString();
-    this._gender = e.readString();
-    this._teamId = e.readInteger();
+  parse(wrapper) {
+    this._referenceId = wrapper.readInteger();
+    this._userName = wrapper.readString();
+    this._figureString = wrapper.readString();
+    this._gender = wrapper.readString();
+    this._teamId = wrapper.readInteger();
   }
   toString() {
     return `[Game Player] ${this._referenceId}: ${this._userName}`;

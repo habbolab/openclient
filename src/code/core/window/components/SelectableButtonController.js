@@ -19,9 +19,9 @@ var SelectableButtonController = class extends ButtonController {
   set isSelected(e) {
     this._selectableSelf.setStateFlag(WindowState.WINDOW_STATE_SELECTED, e);
   }
-  update(e, t) {
+  update(windowController, windowEvent) {
     if (
-      t.type === WindowEvent.WINDOW_EVENT_ACTIVATED &&
+      windowEvent.type === WindowEvent.WINDOW_EVENT_ACTIVATED &&
       this.parent != null &&
       !isSelectorWindowForSelectableButton(this.parent)
     ) {
@@ -37,7 +37,7 @@ var SelectableButtonController = class extends ButtonController {
         r = r.parent;
       }
     }
-    return super.update(e, t);
+    return super.update(windowController, windowEvent);
   }
   select() {
     if (this._selectableSelf.getStateFlag(WindowState.WINDOW_STATE_SELECTED)) return true;

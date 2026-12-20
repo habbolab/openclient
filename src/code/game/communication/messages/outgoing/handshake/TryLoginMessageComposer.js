@@ -5,10 +5,10 @@ var TryLoginMessageComposer = class {
   _username;
   _password;
   _userId;
-  constructor(e, t, r) {
-    this._username = e;
-    this._password = t;
-    this._userId = r;
+  constructor(username, password, userId) {
+    this._username = username;
+    this._password = password;
+    this._userId = userId;
   }
   dispose() {}
   getMessageArray() {

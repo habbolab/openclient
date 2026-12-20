@@ -12,16 +12,16 @@ var ActorIsWearingBadge = class extends DefaultConditionType {
   get inputMode() {
     return DefaultConditionType.INPUTS_TYPE_UI_BUILDER;
   }
-  buildInputs(e, t, r) {
-    this._badgeCodeInput = e.createTextInput(
+  buildInputs(presetManager, wiredStyle, wiredUIBuilder) {
+    this._badgeCodeInput = presetManager.createTextInput(
       new TextInputParam("", 1e3, null, -1, null, true, this.loc("wiredfurni.tooltip.badgecode")),
     );
-    r.addElements(e.createSection(this.l("badgecode"), this._badgeCodeInput));
+    wiredUIBuilder.addElements(presetManager.createSection(this.l("badgecode"), this._badgeCodeInput));
   }
   readStringParamFromForm() {
     return this._badgeCodeInput.text;
   }
-  onEditStart(e) {
-    this._badgeCodeInput.text = e.stringParam;
+  onEditStart(triggerable) {
+    this._badgeCodeInput.text = triggerable.stringParam;
   }
 };

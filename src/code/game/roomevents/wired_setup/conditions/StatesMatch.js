@@ -15,21 +15,21 @@ var StatesMatch = class extends DefaultConditionType {
   get inputMode() {
     return DefaultConditionType.INPUTS_TYPE_UI_BUILDER;
   }
-  buildInputs(e, t, r) {
-    this._stateOptions = e.createCheckboxGroup([
+  buildInputs(presetManager, wiredStyle, wiredUIBuilder) {
+    this._stateOptions = presetManager.createCheckboxGroup([
       new CheckboxOptionParam(this.l("condition.state")),
       new CheckboxOptionParam(this.l("condition.direction")),
       new CheckboxOptionParam(this.l("condition.position")),
       new CheckboxOptionParam(this.l("condition.altitude")),
     ]);
-    r.addElements(e.createSection(this.l("conditions"), this._stateOptions));
+    wiredUIBuilder.addElements(presetManager.createSection(this.l("conditions"), this._stateOptions));
   }
-  onEditStart(e) {
-    for (let t = 0; t < 4; t += 1) this._stateOptions.get(t).selected = e.getBoolean(t);
+  onEditStart(triggerable) {
+    for (let i = 0; i < 4; i += 1) this._stateOptions.get(i).selected = triggerable.getBoolean(i);
   }
   readIntParamsFromForm() {
     let e = [];
-    for (let t = 0; t < 4; t += 1) e.push(this._stateOptions.get(t).selected ? 1 : 0);
+    for (let i = 0; i < 4; i += 1) e.push(this._stateOptions.get(i).selected ? 1 : 0);
     return e;
   }
 };

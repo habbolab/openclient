@@ -18,8 +18,8 @@ var SkinRenderer = class {
   _layoutsByState = new Map();
   _name;
   _disposed = false;
-  constructor(e) {
-    this._name = e;
+  constructor(name) {
+    this._name = name;
   }
   get name() {
     return this._name;
@@ -27,7 +27,7 @@ var SkinRenderer = class {
   get disposed() {
     return this._disposed;
   }
-  parse(e, t, r) {}
+  parse(soundAsset, t, assetLibraryCollection) {}
   dispose() {
     if (!this._disposed) {
       for (let e of this._layoutsByName.values()) e.dispose();
@@ -39,7 +39,7 @@ var SkinRenderer = class {
       this._disposed = true;
     }
   }
-  draw(e, t, r, a, s) {}
+  draw(windowModel, bitmapData, r, a, s) {}
   isStateDrawable(e) {
     return false;
   }
@@ -74,39 +74,39 @@ var SkinRenderer = class {
   hasTemplateForState(e) {
     return this._templatesByState.has(e);
   }
-  addLayout(e) {
-    this._layoutsByName.set(e.name, e);
-    return e;
+  addLayout(skinLayout) {
+    this._layoutsByName.set(skinLayout.name, skinLayout);
+    return skinLayout;
   }
   getLayoutByName(e) {
     return this._layoutsByName.get(e) ?? null;
   }
-  removeLayout(e) {
-    let t = this._layoutsByName.get(e.name) ?? null;
+  removeLayout(skinLayout) {
+    let t = this._layoutsByName.get(skinLayout.name) ?? null;
     if (t != null) {
       for (let [r, a] of this._layoutsByState.entries())
         if (a === t) {
           this.removeLayoutFromRenderState(r);
         }
-      this._layoutsByName.delete(e.name);
+      this._layoutsByName.delete(skinLayout.name);
     }
     return t;
   }
-  addTemplate(e) {
-    this._templatesByName.set(e.name, e);
-    return e;
+  addTemplate(skinTemplate) {
+    this._templatesByName.set(skinTemplate.name, skinTemplate);
+    return skinTemplate;
   }
   getTemplateByName(e) {
     return this._templatesByName.get(e) ?? null;
   }
-  removeTemplate(e) {
-    let t = this._templatesByName.get(e.name) ?? null;
+  removeTemplate(skinTemplate) {
+    let t = this._templatesByName.get(skinTemplate.name) ?? null;
     if (t != null) {
       for (let [r, a] of this._templatesByState.entries())
         if (a === t) {
           this.removeTemplateFromRenderState(r);
         }
-      this._templatesByName.delete(e.name);
+      this._templatesByName.delete(skinTemplate.name);
     }
     return t;
   }

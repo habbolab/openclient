@@ -1,8 +1,8 @@
 var RoomObjectAvatarEffectUpdateMessage = class extends RoomObjectUpdateStateMessage {
-  constructor(t = 0, r = 0) {
+  constructor(effect = 0, delayMilliSeconds = 0) {
     super();
-    this._effect = t;
-    this._delayMilliSeconds = r;
+    this._effect = effect;
+    this._delayMilliSeconds = delayMilliSeconds;
   }
   static {
     __name(this, "RoomObjectAvatarEffectUpdateMessage");

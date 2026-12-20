@@ -9,9 +9,9 @@ var FurnitureFurniChestLogic = class FurnitureFurniChestLogic extends FurnitureC
   getEventTypes() {
     return this.getAllEventTypes(super.getEventTypes(), [RoomObjectFurniIconAssetEvent.LOAD_FURNI_ICON]);
   }
-  processUpdateMessage(e) {
-    super.processUpdateMessage(e);
-    let t = e instanceof RoomObjectDataUpdateMessage ? e : null;
+  processUpdateMessage(roomObjectUpdateMessage) {
+    super.processUpdateMessage(roomObjectUpdateMessage);
+    let t = roomObjectUpdateMessage instanceof RoomObjectDataUpdateMessage ? roomObjectUpdateMessage : null;
     let r = t?.data instanceof MapStuffData ? t.data : null;
     if (t != null && r != null && this.object != null) {
       let s = r.getValue(FurnitureFurniChestLogic.VISUALS_KEY) ?? "";
@@ -27,7 +27,7 @@ var FurnitureFurniChestLogic = class FurnitureFurniChestLogic extends FurnitureC
         this.update(getTimer());
       }
     }
-    let a = e instanceof RoomObjectFurniIconUpdateMessage ? e : null;
+    let a = roomObjectUpdateMessage instanceof RoomObjectFurniIconUpdateMessage ? roomObjectUpdateMessage : null;
     if (a != null && a.assetName !== FurnitureFurniChestLogic.LOADING_ICON_PLACEHOLDER && this.object != null) {
       let s = FurnitureFurniChestLogic.itemTypeToString(a.wallItem, a.typeId, a.extra);
       if (

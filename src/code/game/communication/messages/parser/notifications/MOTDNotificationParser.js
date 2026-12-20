@@ -10,9 +10,9 @@ var MOTDNotificationParser = class {
     this._messages = [];
     return true;
   }
-  parse(e) {
-    let t = e.readInteger();
-    for (let r = 0; r < t; r++) this._messages.push(e.readString());
+  parse(wrapper) {
+    let count = wrapper.readInteger();
+    for (let i = 0; i < count; i++) this._messages.push(wrapper.readString());
     return true;
   }
 };

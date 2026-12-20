@@ -86,10 +86,10 @@ var LoginFlow = class LoginFlow extends FlashSprite {
     this.addChild(this._backgroundRightImage);
     this.habbo_logo_png = new FlashSprite();
     this.addChild(this.habbo_logo_png);
-    let e = new Bitmap(getAirAssetBitmap("logo_new_png"));
-    e.x = 40;
-    e.y = 40;
-    this.habbo_logo_png.addChild(e);
+    let bitmap = new Bitmap(getAirAssetBitmap("logo_new_png"));
+    bitmap.x = 40;
+    bitmap.y = 40;
+    this.habbo_logo_png.addChild(bitmap);
     this._mainSprite = new FlashSprite();
     this.addChild(this._mainSprite);
     this._mainSprite.y = LoginFlow.LOGO_AREA_HEIGHT;
@@ -121,13 +121,13 @@ var LoginFlow = class LoginFlow extends FlashSprite {
   initLogin(e, t) {
     this._loginProvider?.loginWithCredentials(e, t);
   }
-  initLoginWithSsoToken(e, t) {
+  initLoginWithSsoToken(e, ssoToken) {
     this.updateEnvironment(e, false);
-    this._ssoToken = t;
+    this._ssoToken = ssoToken;
     this.dispatchEvent(new FlashEvent(LoginFlow.LOGIN_FLOW_FINISHED_EVENT));
   }
-  loginWithAvatar(e) {
-    this._loginProvider?.loginWithCredentialsWeb(e.uniqueId);
+  loginWithAvatar(avatarData) {
+    this._loginProvider?.loginWithCredentialsWeb(avatarData.uniqueId);
   }
   showScreen(e) {
     switch ((this.hideViews(), e)) {
@@ -166,22 +166,22 @@ var LoginFlow = class LoginFlow extends FlashSprite {
   showErrorMessage(e) {
     if (this._mainSprite == null) return;
     if (this._errorBalloon == null) {
-      let r = LoaderUI.createTextField(e, 12, 16777215, true);
-      LoaderUI.addEtching(r, true);
-      let a = LoaderUI.createBalloon(r.width + 30, r.height + 17, -1, true, 11411485, "down");
+      let textField = LoaderUI.createTextField(e, 12, 16777215, true);
+      LoaderUI.addEtching(textField, true);
+      let balloon = LoaderUI.createBalloon(textField.width + 30, textField.height + 17, -1, true, 11411485, "down");
       this._errorBalloon = new FlashSprite();
-      this._errorBalloon.addChild(a);
-      this._errorBalloon.addChild(r);
-      r.x = 15;
-      r.y = 14;
+      this._errorBalloon.addChild(balloon);
+      this._errorBalloon.addChild(textField);
+      textField.x = 15;
+      textField.y = 14;
       this._mainSprite.addChild(this._errorBalloon);
       this._errorBalloon.x = 300;
       this._errorBalloon.y = 300;
       this._errorBalloon.filters = [new GlowFilter(0, 0.24, 6, 6)];
     }
-    let t = new Timer(3e3, 1);
-    t.addEventListener(TimerEvent.TIMER_COMPLETE, this.onHideError);
-    t.start();
+    let timer = new Timer(3e3, 1);
+    timer.addEventListener(TimerEvent.TIMER_COMPLETE, this.onHideError);
+    timer.start();
     this._errorBalloon.visible = true;
   }
   editorFinished() {
@@ -220,18 +220,18 @@ var LoginFlow = class LoginFlow extends FlashSprite {
     this.showErrorMessage("Error with captcha");
   }
   getProperty(e, t = null) {
-    let r = this._configuration?.getProperty(e, t) ?? "";
-    r.length;
-    return r;
+    let property = this._configuration?.getProperty(e, t) ?? "";
+    property.length;
+    return property;
   }
   createCaptchaView() {
     if (this._promoCloseIcon != null) {
       this.addChild(this._promoCloseIcon);
     }
-    let e = new WebCaptchaView(this._loginProvider);
-    this.addChild(e);
+    let webCaptchaView = new WebCaptchaView(this._loginProvider);
+    this.addChild(webCaptchaView);
     this.layoutMainElements();
-    return e;
+    return webCaptchaView;
   }
   captchaReady() {
     if (this._promoCloseIcon != null && this.contains(this._promoCloseIcon)) {
@@ -255,12 +255,12 @@ var LoginFlow = class LoginFlow extends FlashSprite {
   }
   createFakeContext(e) {
     this._fakeContext = new FakeContext(e);
-    let t = getConfigurationComLibrary();
-    let r = getLocalizationComLibrary();
-    if (t == null || r == null)
+    let configurationComLibrary = getConfigurationComLibrary();
+    let localizationComLibrary = getLocalizationComLibrary();
+    if (configurationComLibrary == null || localizationComLibrary == null)
       throw new Error("HabboAir login dependencies are not loaded. Call loadHabboAirBootstrapAssets() first.");
-    this._configuration = this.createConfiguration(this._fakeContext, t);
-    this._localization = this.createLocalization(this._fakeContext, r);
+    this._configuration = this.createConfiguration(this._fakeContext, configurationComLibrary);
+    this._localization = this.createLocalization(this._fakeContext, localizationComLibrary);
     this._communication = this.createCommunication(this._fakeContext);
     LocalizedSprite.localizationManager = this._localization;
     LocalizedTextField.localizationManager = this._localization;
@@ -302,8 +302,8 @@ var LoginFlow = class LoginFlow extends FlashSprite {
   }
   showError(e) {
     let t = e != null && typeof e == "object" ? e : null;
-    let r = t?.errors;
-    let a = Array.isArray(r) && r.length > 0 ? String(r[0] ?? "") : "";
+    let errors = t?.errors;
+    let a = Array.isArray(errors) && errors.length > 0 ? String(errors[0] ?? "") : "";
     if (a === "" && t != null) {
       if (t.error != null) {
         a = String(t.error);

@@ -1,11 +1,11 @@
 var RewardTrackTaskListView = class {
-  constructor(e, t, r, a, s, o) {
-    this._controller = e;
-    this._window = t;
-    this._taskTemplate = r;
-    this.attachWindow = a;
-    this._track = s;
-    this._theme = o;
+  constructor(controller, window, taskTemplate, attachWindow, track, theme) {
+    this._controller = controller;
+    this._window = window;
+    this._taskTemplate = taskTemplate;
+    this.attachWindow = attachWindow;
+    this._track = track;
+    this._theme = theme;
     this.getPremiumButton.addEventListener(WindowMouseEvent.CLICK, this.onGetPremiumClicked);
     this.initializeFilters();
     this.initializeTasks();
@@ -59,51 +59,51 @@ var RewardTrackTaskListView = class {
     this.applyFilter();
     this.refresh(false);
   }
-  setFilter(e) {
-    if (this._filter !== e) {
-      this._filter = e;
+  setFilter(filter) {
+    if (this._filter !== filter) {
+      this._filter = filter;
       this.refreshFilterButtons();
       this.applyFilter();
     }
   }
-  selectTask(e) {
-    if (this._selectedTask !== null && this._selectedTask !== e) {
-      let r = this.getRowView(this._selectedTask);
-      if (r !== null) {
-        r.setSelected(false);
+  selectTask(selectedTask) {
+    if (this._selectedTask !== null && this._selectedTask !== selectedTask) {
+      let rowView = this.getRowView(this._selectedTask);
+      if (rowView !== null) {
+        rowView.setSelected(false);
       }
     }
-    this._selectedTask = e;
-    let t = this.getRowView(e);
-    if (t !== null) {
-      t.setSelected(true);
+    this._selectedTask = selectedTask;
+    let rowView = this.getRowView(selectedTask);
+    if (rowView !== null) {
+      rowView.setSelected(true);
     }
-    this.attachWindow.selectTask(e, this._shouldAnimate);
+    this.attachWindow.selectTask(selectedTask, this._shouldAnimate);
   }
-  refresh(e) {
-    this._shouldAnimate = e;
+  refresh(shouldAnimate) {
+    this._shouldAnimate = shouldAnimate;
     this.refreshTasksCompletion();
     this.refreshPremiumInfo();
-    for (let t of this._rowViews) t.refresh(e);
+    for (let t of this._rowViews) t.refresh(shouldAnimate);
     if (this._selectedTask !== null) {
-      this.attachWindow.refresh(e);
+      this.attachWindow.refresh(shouldAnimate);
     }
     this.applyFilter();
   }
-  taskProgressUpdated(e, t, r, a) {
-    this._shouldAnimate = a;
-    let s = this.getRowView(e);
-    if (s !== null) {
-      s.refresh(a);
+  taskProgressUpdated(rewardTrackTask, t, r, shouldAnimate) {
+    this._shouldAnimate = shouldAnimate;
+    let rowView = this.getRowView(rewardTrackTask);
+    if (rowView !== null) {
+      rowView.refresh(shouldAnimate);
     }
-    if (r !== e.isComplete) {
+    if (r !== rewardTrackTask.isComplete) {
       this.refreshTasksCompletion();
     }
-    if (this.hasFilterMembershipChanged(e, t, r)) {
+    if (this.hasFilterMembershipChanged(rewardTrackTask, t, r)) {
       this.applyFilter();
     }
-    if (this._selectedTask === e) {
-      this.attachWindow.refresh(a);
+    if (this._selectedTask === rewardTrackTask) {
+      this.attachWindow.refresh(shouldAnimate);
     }
   }
   premiumUpdated() {
@@ -134,29 +134,29 @@ var RewardTrackTaskListView = class {
   }
   clearSelectedTask() {
     if (this._selectedTask !== null) {
-      let e = this.getRowView(this._selectedTask);
-      if (e !== null) {
-        e.setSelected(false);
+      let rowView = this.getRowView(this._selectedTask);
+      if (rowView !== null) {
+        rowView.setSelected(false);
       }
     }
     this._selectedTask = null;
   }
-  matchesFilter(e) {
+  matchesFilter(rewardTrackTask) {
     return this._filter === RewardTrackTaskFilter.IN_PROGRESS
-      ? e.hasProgress && !e.isComplete
+      ? rewardTrackTask.hasProgress && !rewardTrackTask.isComplete
       : this._filter === RewardTrackTaskFilter.COMPLETED
-        ? e.isComplete
+        ? rewardTrackTask.isComplete
         : true;
   }
-  hasFilterMembershipChanged(e, t, r) {
+  hasFilterMembershipChanged(rewardTrackTask, t, r) {
     return this._filter === RewardTrackTaskFilter.IN_PROGRESS
-      ? t !== e.hasProgress || r !== e.isComplete
+      ? t !== rewardTrackTask.hasProgress || r !== rewardTrackTask.isComplete
       : this._filter === RewardTrackTaskFilter.COMPLETED
-        ? r !== e.isComplete
+        ? r !== rewardTrackTask.isComplete
         : false;
   }
-  getRowView(e) {
-    for (let t of this._rowViews) if (t.task === e) return t;
+  getRowView(rewardTrackTask) {
+    for (let t of this._rowViews) if (t.task === rewardTrackTask) return t;
     return null;
   }
   refreshTasksCompletion() {

@@ -43,17 +43,17 @@ var initGraphicsContext = __esm(() => {
       this._boundsDirty = true;
     }
     clone() {
-      let e = new GraphicsContext();
-      e.batchMode = this.batchMode;
-      e.instructions = this.instructions.slice();
-      e._activePath = this._activePath.clone();
-      e._transform = this._transform.clone();
-      e._fillStyle = { ...this._fillStyle };
-      e._strokeStyle = { ...this._strokeStyle };
-      e._stateStack = this._stateStack.slice();
-      e._bounds = this._bounds.clone();
-      e._boundsDirty = true;
-      return e;
+      let graphicsContext = new GraphicsContext();
+      graphicsContext.batchMode = this.batchMode;
+      graphicsContext.instructions = this.instructions.slice();
+      graphicsContext._activePath = this._activePath.clone();
+      graphicsContext._transform = this._transform.clone();
+      graphicsContext._fillStyle = { ...this._fillStyle };
+      graphicsContext._strokeStyle = { ...this._strokeStyle };
+      graphicsContext._stateStack = this._stateStack.slice();
+      graphicsContext._bounds = this._bounds.clone();
+      graphicsContext._boundsDirty = true;
+      return graphicsContext;
     }
     get fillStyle() {
       return this._fillStyle;
@@ -122,9 +122,9 @@ var initGraphicsContext = __esm(() => {
         : this;
     }
     _initNextPathLocation() {
-      let { x: e, y: t } = this._activePath.getLastPoint(Point.shared);
+      let { x: lastPoint, y: lastPoint2 } = this._activePath.getLastPoint(Point.shared);
       this._activePath.clear();
-      this._activePath.moveTo(e, t);
+      this._activePath.moveTo(lastPoint, lastPoint2);
     }
     stroke(e) {
       let t;
@@ -144,8 +144,8 @@ var initGraphicsContext = __esm(() => {
         : this;
     }
     cut() {
-      for (let e = 0; e < 2; e++) {
-        let t = this.instructions[this.instructions.length - 1 - e];
+      for (let i = 0; i < 2; i++) {
+        let t = this.instructions[this.instructions.length - 1 - i];
         let r = this._activePath.clone();
         if (t && (t.action === "stroke" || t.action === "fill"))
           if (t.data.hole) t.data.hole.addPath(r);
@@ -159,38 +159,53 @@ var initGraphicsContext = __esm(() => {
     }
     arc(e, t, r, a, s, o) {
       this._tick++;
-      let d = this._transform;
-      this._activePath.arc(d.a * e + d.c * t + d.tx, d.b * e + d.d * t + d.ty, r, a, s, o);
+      let transform = this._transform;
+      this._activePath.arc(
+        transform.a * e + transform.c * t + transform.tx,
+        transform.b * e + transform.d * t + transform.ty,
+        r,
+        a,
+        s,
+        o,
+      );
       return this;
     }
     arcTo(e, t, r, a, s) {
       this._tick++;
-      let o = this._transform;
+      let transform = this._transform;
       this._activePath.arcTo(
-        o.a * e + o.c * t + o.tx,
-        o.b * e + o.d * t + o.ty,
-        o.a * r + o.c * a + o.tx,
-        o.b * r + o.d * a + o.ty,
+        transform.a * e + transform.c * t + transform.tx,
+        transform.b * e + transform.d * t + transform.ty,
+        transform.a * r + transform.c * a + transform.tx,
+        transform.b * r + transform.d * a + transform.ty,
         s,
       );
       return this;
     }
     arcToSvg(e, t, r, a, s, o, d) {
       this._tick++;
-      let c = this._transform;
-      this._activePath.arcToSvg(e, t, r, a, s, c.a * o + c.c * d + c.tx, c.b * o + c.d * d + c.ty);
+      let transform = this._transform;
+      this._activePath.arcToSvg(
+        e,
+        t,
+        r,
+        a,
+        s,
+        transform.a * o + transform.c * d + transform.tx,
+        transform.b * o + transform.d * d + transform.ty,
+      );
       return this;
     }
     bezierCurveTo(e, t, r, a, s, o, d) {
       this._tick++;
-      let c = this._transform;
+      let transform = this._transform;
       this._activePath.bezierCurveTo(
-        c.a * e + c.c * t + c.tx,
-        c.b * e + c.d * t + c.ty,
-        c.a * r + c.c * a + c.tx,
-        c.b * r + c.d * a + c.ty,
-        c.a * s + c.c * o + c.tx,
-        c.b * s + c.d * o + c.ty,
+        transform.a * e + transform.c * t + transform.tx,
+        transform.b * e + transform.d * t + transform.ty,
+        transform.a * r + transform.c * a + transform.tx,
+        transform.b * r + transform.d * a + transform.ty,
+        transform.a * s + transform.c * o + transform.tx,
+        transform.b * s + transform.d * o + transform.ty,
         d,
       );
       return this;
@@ -217,28 +232,31 @@ var initGraphicsContext = __esm(() => {
     }
     lineTo(e, t) {
       this._tick++;
-      let r = this._transform;
-      this._activePath.lineTo(r.a * e + r.c * t + r.tx, r.b * e + r.d * t + r.ty);
+      let transform = this._transform;
+      this._activePath.lineTo(
+        transform.a * e + transform.c * t + transform.tx,
+        transform.b * e + transform.d * t + transform.ty,
+      );
       return this;
     }
     moveTo(e, t) {
       this._tick++;
-      let r = this._transform;
-      let a = this._activePath.instructions;
-      let s = r.a * e + r.c * t + r.tx;
-      let o = r.b * e + r.d * t + r.ty;
-      return a.length === 1 && a[0].action === "moveTo"
-        ? ((a[0].data[0] = s), (a[0].data[1] = o), this)
+      let transform = this._transform;
+      let instructions = this._activePath.instructions;
+      let s = transform.a * e + transform.c * t + transform.tx;
+      let o = transform.b * e + transform.d * t + transform.ty;
+      return instructions.length === 1 && instructions[0].action === "moveTo"
+        ? ((instructions[0].data[0] = s), (instructions[0].data[1] = o), this)
         : (this._activePath.moveTo(s, o), this);
     }
     quadraticCurveTo(e, t, r, a, s) {
       this._tick++;
-      let o = this._transform;
+      let transform = this._transform;
       this._activePath.quadraticCurveTo(
-        o.a * e + o.c * t + o.tx,
-        o.b * e + o.d * t + o.ty,
-        o.a * r + o.c * a + o.tx,
-        o.b * r + o.d * a + o.ty,
+        transform.a * e + transform.c * t + transform.tx,
+        transform.b * e + transform.d * t + transform.ty,
+        transform.a * r + transform.c * a + transform.tx,
+        transform.b * r + transform.d * a + transform.ty,
         s,
       );
       return this;
@@ -354,61 +372,61 @@ var initGraphicsContext = __esm(() => {
     get bounds() {
       if (!this._boundsDirty) return this._bounds;
       this._boundsDirty = false;
-      let e = this._bounds;
-      e.clear();
-      for (let t = 0; t < this.instructions.length; t++) {
-        let r = this.instructions[t];
-        let a = r.action;
-        if (a === "fill") {
-          let s = r.data;
-          e.addBounds(s.path.bounds);
-        } else if (a === "texture") {
-          let s = r.data;
-          e.addFrame(s.dx, s.dy, s.dx + s.dw, s.dy + s.dh, s.transform);
+      let bounds = this._bounds;
+      bounds.clear();
+      for (let i = 0; i < this.instructions.length; i++) {
+        let r = this.instructions[i];
+        let action = r.action;
+        if (action === "fill") {
+          let data = r.data;
+          bounds.addBounds(data.path.bounds);
+        } else if (action === "texture") {
+          let data = r.data;
+          bounds.addFrame(data.dx, data.dy, data.dx + data.dw, data.dy + data.dh, data.transform);
         }
-        if (a === "stroke") {
-          let s = r.data;
-          let o = s.style.alignment;
-          let d = s.style.width * (1 - o);
-          if (s.style.join === "miter") {
-            d *= getMaxMiterRatio(s.path, s.style.miterLimit);
+        if (action === "stroke") {
+          let data = r.data;
+          let alignment = data.style.alignment;
+          let d = data.style.width * (1 - alignment);
+          if (data.style.join === "miter") {
+            d *= getMaxMiterRatio(data.path, data.style.miterLimit);
           }
-          let c = s.path.bounds;
-          e.addFrame(c.minX - d, c.minY - d, c.maxX + d, c.maxY + d);
+          let bounds2 = data.path.bounds;
+          bounds.addFrame(bounds2.minX - d, bounds2.minY - d, bounds2.maxX + d, bounds2.maxY + d);
         }
       }
-      if (!e.isValid) {
-        e.set(0, 0, 0, 0);
+      if (!bounds.isValid) {
+        bounds.set(0, 0, 0, 0);
       }
-      return e;
+      return bounds;
     }
     containsPoint(e) {
       if (!this.bounds.containsPoint(e.x, e.y)) return false;
-      let t = this.instructions;
+      let instructions = this.instructions;
       let r = false;
-      for (let a = 0; a < t.length; a++) {
-        let s = t[a];
-        let o = s.data;
-        let d = o.path;
-        if (!s.action || !d) continue;
-        let c = o.style;
-        let f = d.shapePath.shapePrimitives;
-        for (let l = 0; l < f.length; l++) {
-          let b = f[l].shape;
-          if (!c || !b) continue;
-          let _ = f[l].transform;
-          let u = _ ? _.applyInverse(e, __q_r) : e;
-          if (s.action === "fill") r = b.contains(u.x, u.y);
+      for (let i = 0; i < instructions.length; i++) {
+        let s = instructions[i];
+        let data = s.data;
+        let path = data.path;
+        if (!s.action || !path) continue;
+        let style = data.style;
+        let shapePrimitives = path.shapePath.shapePrimitives;
+        for (let j = 0; j < shapePrimitives.length; j++) {
+          let shape = shapePrimitives[j].shape;
+          if (!style || !shape) continue;
+          let transform = shapePrimitives[j].transform;
+          let u = transform ? transform.applyInverse(e, __q_r) : e;
+          if (s.action === "fill") r = shape.contains(u.x, u.y);
           else {
-            let m = c;
-            r = b.strokeContains(u.x, u.y, m.width, m.alignment);
+            let m = style;
+            r = shape.strokeContains(u.x, u.y, m.width, m.alignment);
           }
-          let p = o.hole;
-          if (p) {
-            let m = p.shapePath?.shapePrimitives;
-            if (m)
-              for (let v = 0; v < m.length; v++)
-                if (m[v].shape.contains(u.x, u.y)) {
+          let hole = data.hole;
+          if (hole) {
+            let shapePrimitives = hole.shapePath?.shapePrimitives;
+            if (shapePrimitives)
+              for (let k = 0; k < shapePrimitives.length; k++)
+                if (shapePrimitives[k].shape.contains(u.x, u.y)) {
                   r = false;
                 }
           }

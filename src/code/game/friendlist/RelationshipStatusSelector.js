@@ -6,8 +6,8 @@ var RelationshipStatusSelector = class {
   _window = null;
   _friendId = 0;
   _disposed = false;
-  constructor(e) {
-    this._friendList = e;
+  constructor(friendList) {
+    this._friendList = friendList;
     this.createWindow();
   }
   dispose() {
@@ -20,11 +20,11 @@ var RelationshipStatusSelector = class {
     return this._disposed;
   }
   appearAt(e, t) {
-    let r = new FlashPoint();
-    e.getGlobalPosition(r);
+    let flashPoint = new FlashPoint();
+    e.getGlobalPosition(flashPoint);
     if (this._window != null) {
-      this._window.x = r.x;
-      this._window.y = r.y;
+      this._window.x = flashPoint.x;
+      this._window.y = flashPoint.y;
       this._window.visible = true;
       this._window.activate();
     }
@@ -34,13 +34,13 @@ var RelationshipStatusSelector = class {
       this._window.visible = false;
     }
   }
-  set friendId(e) {
-    this._friendId = e;
+  set friendId(friendId) {
+    this._friendId = friendId;
   }
   createWindow() {
-    let t = this._friendList.assets.getAssetByName("relationship_chooser_xml")?.content;
-    if (t == null) throw new Error("Missing relationship_chooser_xml asset.");
-    this._window = this._friendList.windowManager.buildFromXML(t);
+    let content = this._friendList.assets.getAssetByName("relationship_chooser_xml")?.content;
+    if (content == null) throw new Error("Missing relationship_chooser_xml asset.");
+    this._window = this._friendList.windowManager.buildFromXML(content);
     if (this._window != null) {
       this._window.procedure = this.onWindowEvent.bind(this);
       this._window.visible = false;
@@ -50,10 +50,10 @@ var RelationshipStatusSelector = class {
     this._window?.dispose();
     this._window = null;
   }
-  onWindowEvent(e, t) {
+  onWindowEvent(windowEvent, windowModel) {
     if (this._window != null) {
-      if (e.type === WindowMouseEvent.CLICK) {
-        switch (t.name) {
+      if (windowEvent.type === WindowMouseEvent.CLICK) {
+        switch (windowModel.name) {
           case "item_none":
             this._friendList.setRelationshipStatus(this._friendId, RelationshipStatusEnum.NONE);
             break;
@@ -69,7 +69,7 @@ var RelationshipStatusSelector = class {
         }
         this._window.visible = false;
       }
-      if (e.type === WindowEvent.WINDOW_EVENT_UNFOCUSED) {
+      if (windowEvent.type === WindowEvent.WINDOW_EVENT_UNFOCUSED) {
         this._window.visible = false;
       }
     }

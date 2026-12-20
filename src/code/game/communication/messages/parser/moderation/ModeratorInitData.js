@@ -13,29 +13,29 @@ var ModeratorInitData = class {
   _roomAlertPermission;
   _roomKickPermission;
   _disposed = false;
-  constructor(e) {
-    let t = new IssueInfoMessageParser();
+  constructor(wrapper) {
+    let issueInfoMessageParser = new IssueInfoMessageParser();
     this._issues = [];
     this._messageTemplates = [];
     this._roomMessageTemplates = [];
-    let r = e.readInteger();
-    for (let a = 0; a < r; a++)
-      if (t.parse(e)) {
-        this._issues.push(t.issueData);
+    let count = wrapper.readInteger();
+    for (let i = 0; i < count; i++)
+      if (issueInfoMessageParser.parse(wrapper)) {
+        this._issues.push(issueInfoMessageParser.issueData);
       }
-    r = e.readInteger();
-    for (let a = 0; a < r; a++) this._messageTemplates.push(e.readString());
-    r = e.readInteger();
-    for (let a = 0; a < r; a++) e.readString();
-    this._cfhPermission = e.readBoolean();
-    this._chatlogsPermission = e.readBoolean();
-    this._alertPermission = e.readBoolean();
-    this._kickPermission = e.readBoolean();
-    this._banPermission = e.readBoolean();
-    this._roomAlertPermission = e.readBoolean();
-    this._roomKickPermission = e.readBoolean();
-    r = e.readInteger();
-    for (let a = 0; a < r; a++) this._roomMessageTemplates.push(e.readString());
+    count = wrapper.readInteger();
+    for (let i = 0; i < count; i++) this._messageTemplates.push(wrapper.readString());
+    count = wrapper.readInteger();
+    for (let i = 0; i < count; i++) wrapper.readString();
+    this._cfhPermission = wrapper.readBoolean();
+    this._chatlogsPermission = wrapper.readBoolean();
+    this._alertPermission = wrapper.readBoolean();
+    this._kickPermission = wrapper.readBoolean();
+    this._banPermission = wrapper.readBoolean();
+    this._roomAlertPermission = wrapper.readBoolean();
+    this._roomKickPermission = wrapper.readBoolean();
+    count = wrapper.readInteger();
+    for (let i = 0; i < count; i++) this._roomMessageTemplates.push(wrapper.readString());
   }
   dispose() {
     if (!this._disposed) {

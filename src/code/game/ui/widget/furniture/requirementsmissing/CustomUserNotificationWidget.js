@@ -9,9 +9,9 @@ var CustomUserNotificationWidget = class CustomUserNotificationWidget extends Ro
   static TYPE_RESPECT_VOTE_FAILED_NO_AUDIENCE = "respectfailedaudience";
   _window = null;
   _notificationHandler;
-  constructor(e, t, r = null) {
-    super(e, t, r);
-    this._notificationHandler = e;
+  constructor(notificationHandler, windowManagerComponent, assetLibraryCollection = null) {
+    super(notificationHandler, windowManagerComponent, assetLibraryCollection);
+    this._notificationHandler = notificationHandler;
     this._notificationHandler.widget = this;
   }
   dispose() {
@@ -43,44 +43,44 @@ var CustomUserNotificationWidget = class CustomUserNotificationWidget extends Ro
         this.setBitmapUrl("audience");
         break;
     }
-    let t = this._window;
-    if (t != null) {
-      t.center();
-      t.procedure = this.eventProc;
+    let window = this._window;
+    if (window != null) {
+      window.center();
+      window.procedure = this.eventProc;
     }
   }
   buildWindow(e) {
-    let r = this.assets?.getAssetByName(e)?.content;
-    if (r != null) {
-      this._window = this.windowManager?.buildFromXML(r);
+    let content = this.assets?.getAssetByName(e)?.content;
+    if (content != null) {
+      this._window = this.windowManager?.buildFromXML(content);
     }
   }
   setVipRequiredSpecificLocalization(e) {
-    let t = this._window?.findChildByName("title");
-    let r = this._window?.findChildByName("bodytext");
-    if (t != null) {
-      t.caption = "${" + e + ".viprequired.title}";
+    let childByName = this._window?.findChildByName("title");
+    let childByName2 = this._window?.findChildByName("bodytext");
+    if (childByName != null) {
+      childByName.caption = "${" + e + ".viprequired.title}";
     }
-    if (r != null) {
-      r.caption = "${" + e + ".viprequired.bodytext}";
+    if (childByName2 != null) {
+      childByName2.caption = "${" + e + ".viprequired.bodytext}";
     }
   }
   setText(e) {
     let t = "respect.giving.failed.no." + e;
     let r = this._notificationHandler.container?.localization?.getLocalization(t) ?? "";
-    let a = this._notificationHandler.container?.config?.getProperty("respect.talent.show.min.audience") ?? null;
-    if (a != null) {
-      r = r.replace("%users%", a);
+    let property = this._notificationHandler.container?.config?.getProperty("respect.talent.show.min.audience") ?? null;
+    if (property != null) {
+      r = r.replace("%users%", property);
     }
-    let s = this._window?.findChildByName("body_txt");
-    if (s != null) {
-      s.caption = r;
+    let childByName = this._window?.findChildByName("body_txt");
+    if (childByName != null) {
+      childByName.caption = r;
     }
   }
   setBitmapUrl(e) {
-    let t = this._window?.content?.getChildByName("respectFailedNotificationBitmap");
-    if (t != null) {
-      t.assetUri = "${image.library.url}notifications/habbo_talent_show_" + e + ".png";
+    let childByName = this._window?.content?.getChildByName("respectFailedNotificationBitmap");
+    if (childByName != null) {
+      childByName.assetUri = "${image.library.url}notifications/habbo_talent_show_" + e + ".png";
     }
   }
   close() {
@@ -116,16 +116,16 @@ var CustomUserNotificationWidget = class CustomUserNotificationWidget extends Ro
     e?.showVipBenefits();
   }
   openCostumes() {
-    let e = this._notificationHandler.container?.inventory?.getAvatarEffects() ?? [];
+    let avatarEffects = this._notificationHandler.container?.inventory?.getAvatarEffects() ?? [];
     let t = false;
-    for (let a of e)
+    for (let a of avatarEffects)
       if (a.subType === AvatarEffectSubTypeEnum.COSTUME) {
         t = true;
         break;
       }
-    let r = this._notificationHandler.container?.avatarEditor ?? null;
+    let avatarEditor = this._notificationHandler.container?.avatarEditor ?? null;
     if (t) {
-      this.openCostumeEditor(r);
+      this.openCostumeEditor(avatarEditor);
     } else {
       this._notificationHandler.container?.catalog?.openCatalogPage("costumes");
     }

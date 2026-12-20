@@ -1,6 +1,6 @@
 var AvatarEffectSelector = class {
-  constructor(e) {
-    this._windowManager = e;
+  constructor(windowManager) {
+    this._windowManager = windowManager;
   }
   static {
     __name(this, "AvatarEffectSelector");
@@ -9,11 +9,11 @@ var AvatarEffectSelector = class {
   _disposed = false;
   _roomEngine = null;
   _avatarRenderManager = null;
-  set avatarRenderManager_(e) {
-    this._avatarRenderManager = e;
+  set avatarRenderManager_(avatarRenderManager) {
+    this._avatarRenderManager = avatarRenderManager;
   }
-  set roomEngine(e) {
-    this._roomEngine = e;
+  set roomEngine(roomEngine) {
+    this._roomEngine = roomEngine;
   }
   get caption() {
     return "Effect Selector";
@@ -49,36 +49,36 @@ var AvatarEffectSelector = class {
     return this._disposed;
   }
   createWindow() {
-    let e = this._windowManager?.assets.getAssetByName("effect_selector");
-    this._window = this._windowManager?.buildFromXML(e?.content, 2);
+    let assetByName = this._windowManager?.assets.getAssetByName("effect_selector");
+    this._window = this._windowManager?.buildFromXML(assetByName?.content, 2);
     if (this._window == null) return;
     this._window.findChildByName("header_button_close")?.addEventListener(WindowMouseEvent.CLICK, this.onClose);
-    let t = this._window.findChildByName("effect_list");
-    if (t == null || this._avatarRenderManager == null) return;
-    let r = this._avatarRenderManager.getAnimationManager();
-    if (r == null) return;
-    let a = t.getListItemAt(0);
+    let childByName = this._window.findChildByName("effect_list");
+    if (childByName == null || this._avatarRenderManager == null) return;
+    let animationManager = this._avatarRenderManager.getAnimationManager();
+    if (animationManager == null) return;
+    let a = childByName.getListItemAt(0);
     if (a == null) return;
     let s = 0;
-    for (let o of r.animations?.keys() ?? [])
+    for (let o of animationManager.animations?.keys() ?? [])
       if (o.substring(0, 3) === "fx.") {
         s = Math.max(s, Number(o.substring(3)));
       }
-    for (let o = 1; o <= s; o++) {
+    for (let i = 1; i <= s; i++) {
       let d = a.clone();
-      d.name = String(o);
-      let c = r.animations?.get(`fx.${o}`) ?? null;
-      d.caption = c == null ? "Empty effect" : `${c.toString()} (${o})`;
+      d.name = String(i);
+      let c = animationManager.animations?.get(`fx.${i}`) ?? null;
+      d.caption = c == null ? "Empty effect" : `${c.toString()} (${i})`;
       d.addEventListener(WindowMouseEvent.CLICK, this.onEffectListItemClick);
-      t.addListItem(d);
+      childByName.addListItem(d);
     }
   }
   onClose = __name((e) => {
     this.visible = false;
   }, "onClose");
   onEffectListItemClick = __name((e) => {
-    let t = e.target;
-    let r = Number(t?.name ?? 0);
+    let target = e.target;
+    let r = Number(target?.name ?? 0);
     if (r > 0) {
       this._roomEngine?.setAvatarEffect(r);
     }

@@ -20,11 +20,11 @@ var FurnitureBadgeDisplayWidgetHandler = class FurnitureBadgeDisplayWidgetHandle
   get type() {
     return RoomWidgetEnum.FURNI_ACHIEVEMENT_RESOLUTION_ENGRAVING;
   }
-  set container(e) {
+  set container(container) {
     if (this._container?.connection != null && this._badgeInfoEvent != null) {
       this._container.connection.removeMessageEvent(this._badgeInfoEvent);
     }
-    this._container = e;
+    this._container = container;
     if (this._container?.connection != null && this._badgeInfoEvent != null) {
       this._container.connection.addMessageEvent(this._badgeInfoEvent);
     }
@@ -45,15 +45,21 @@ var FurnitureBadgeDisplayWidgetHandler = class FurnitureBadgeDisplayWidgetHandle
       RoomWidgetFurniToWidgetMessage.WIDGET_MESSAGE_REQUEST_BADGE_DISPLAY_ENGRAVING,
     ];
   }
-  processWidgetMessage(e) {
-    if (this.disposed || e == null) return null;
-    switch (e.type) {
+  processWidgetMessage(roomWidgetMessage) {
+    if (this.disposed || roomWidgetMessage == null) return null;
+    switch (roomWidgetMessage.type) {
       case RoomWidgetFurniToWidgetMessage.WIDGET_MESSAGE_REQUEST_BADGE_DISPLAY_ENGRAVING:
-        this.handleEngravingRequest(e instanceof RoomWidgetFurniToWidgetMessage ? e : null, true);
+        this.handleEngravingRequest(
+          roomWidgetMessage instanceof RoomWidgetFurniToWidgetMessage ? roomWidgetMessage : null,
+          true,
+        );
         break;
       case RoomWidgetFurniToWidgetMessage.WIDGET_MESSAGE_REQUEST_ACHIEVEMENT_RESOLUTION_ENGRAVING:
         this.clearPendingBadgeDisplayRequest();
-        this.handleEngravingRequest(e instanceof RoomWidgetFurniToWidgetMessage ? e : null, false);
+        this.handleEngravingRequest(
+          roomWidgetMessage instanceof RoomWidgetFurniToWidgetMessage ? roomWidgetMessage : null,
+          false,
+        );
         break;
       case RoomWidgetFurniToWidgetMessage.WIDGET_MESSAGE_REQUEST_ACHIEVEMENT_RESOLUTION_FAILED:
         this.clearPendingBadgeDisplayRequest();
@@ -73,48 +79,48 @@ var FurnitureBadgeDisplayWidgetHandler = class FurnitureBadgeDisplayWidgetHandle
   getProcessedEvents() {
     return [];
   }
-  processEvent(e) {}
+  processEvent(event) {}
   update() {}
-  handleEngravingRequest(e, t) {
-    let r = this.getStuffData(e);
-    let a = this._container?.localization;
-    if (r == null || a == null) return;
-    let s = r.getValue(1);
-    let o = a.getBadgeName(s);
+  handleEngravingRequest(roomWidgetFurniToWidgetMessage, t) {
+    let stuffData = this.getStuffData(roomWidgetFurniToWidgetMessage);
+    let localization = this._container?.localization;
+    if (stuffData == null || localization == null) return;
+    let value = stuffData.getValue(1);
+    let badgeName = localization.getBadgeName(value);
     let d =
       `\r
-` + a.getBadgeDesc(s);
-    let c = r.getValue(2);
-    let f = r.getValue(3);
+` + localization.getBadgeDesc(value);
+    let value2 = stuffData.getValue(2);
+    let value3 = stuffData.getValue(3);
     let l = t ? "badge.display.engraving.text" : "resolution.engraving.text";
-    let b = a.getLocalizationWithParams(l, "%badgename%", "badgename", o, "badgedesc", d);
+    let b = localization.getLocalizationWithParams(l, "%badgename%", "badgename", badgeName, "badgedesc", d);
     if (b == null) {
-      b = o;
+      b = badgeName;
     }
     if (!t) {
       this.dispatchTrophyDataUpdate(
-        c,
-        f,
+        value2,
+        value3,
         b,
-        a.getLocalization("widget.furni.trophy.title", "Trophy"),
+        localization.getLocalization("widget.furni.trophy.title", "Trophy"),
         TrophyTheme.getHeaderColor(TrophyTheme.GOLD),
         TrophyTheme.GOLD,
         TrophyTheme.DEFAULT_BACKGROUND_TINT,
       );
       return;
     }
-    this._pendingBadgeCode = s;
-    this._pendingUserName = c;
-    this._pendingDate = f;
+    this._pendingBadgeCode = value;
+    this._pendingUserName = value2;
+    this._pendingDate = value3;
     this._pendingMessage = b;
-    this._pendingFrameTitle = a.getLocalization("widget.furni.badge_display.title", "Badge Display");
+    this._pendingFrameTitle = localization.getLocalization("widget.furni.badge_display.title", "Badge Display");
     if (this._container?.connection != null) {
-      this._container.connection.send(new GetBadgeInfoComposer(s));
+      this._container.connection.send(new GetBadgeInfoComposer(value));
       return;
     }
     this.dispatchTrophyDataUpdate(
-      c,
-      f,
+      value2,
+      value3,
       b,
       this._pendingFrameTitle,
       this.getBadgeDisplayHeaderColor(BadgeRarity.COMMON),
@@ -123,28 +129,32 @@ var FurnitureBadgeDisplayWidgetHandler = class FurnitureBadgeDisplayWidgetHandle
     );
     this.clearPendingBadgeDisplayRequest();
   }
-  getStuffData(e) {
-    if (this._container == null || e == null) return null;
-    let t = this._container.roomEngine?.getRoomObject(e.roomId, e.id, e.category);
-    if (t == null) return null;
-    let r = t.getModel();
-    if (r == null) return null;
-    let a = new StringArrayStuffData();
-    a.initializeFromRoomObjectModel(r);
-    return a;
+  getStuffData(roomWidgetFurniToWidgetMessage) {
+    if (this._container == null || roomWidgetFurniToWidgetMessage == null) return null;
+    let roomObject = this._container.roomEngine?.getRoomObject(
+      roomWidgetFurniToWidgetMessage.roomId,
+      roomWidgetFurniToWidgetMessage.id,
+      roomWidgetFurniToWidgetMessage.category,
+    );
+    if (roomObject == null) return null;
+    let model = roomObject.getModel();
+    if (model == null) return null;
+    let stringArrayStuffData = new StringArrayStuffData();
+    stringArrayStuffData.initializeFromRoomObjectModel(model);
+    return stringArrayStuffData;
   }
   onBadgeInfo = __name((e) => {
     if (this.disposed || this._pendingBadgeCode == null || e == null) return;
-    let t = e.getParser();
-    if (!(t == null || t.badgeCode !== this._pendingBadgeCode)) {
+    let parser = e.getParser();
+    if (!(parser == null || parser.badgeCode !== this._pendingBadgeCode)) {
       this.dispatchTrophyDataUpdate(
         this._pendingUserName ?? "",
         this._pendingDate ?? "",
-        this.getBadgeDisplayMessage(this._pendingMessage ?? "", t.badgeRarityId, t.ownerCount),
+        this.getBadgeDisplayMessage(this._pendingMessage ?? "", parser.badgeRarityId, parser.ownerCount),
         this._pendingFrameTitle ?? "",
-        this.getBadgeDisplayHeaderColor(t.badgeRarityId),
-        this.getBadgeDisplayBackgroundTheme(t.badgeRarityId),
-        this.getBadgeDisplayBackgroundColor(t.badgeRarityId),
+        this.getBadgeDisplayHeaderColor(parser.badgeRarityId),
+        this.getBadgeDisplayBackgroundTheme(parser.badgeRarityId),
+        this.getBadgeDisplayBackgroundColor(parser.badgeRarityId),
       );
       this.clearPendingBadgeDisplayRequest();
     }
@@ -187,11 +197,13 @@ var FurnitureBadgeDisplayWidgetHandler = class FurnitureBadgeDisplayWidgetHandle
     );
   }
   getBadgeRarityText(e) {
-    let t = BadgeRarity.getLabelLocalizationKey(e, this.isUncommonBadgeRarityEnabled());
-    return this._container?.localization?.getLocalization(t, t) ?? t;
+    let labelLocalizationKey = BadgeRarity.getLabelLocalizationKey(e, this.isUncommonBadgeRarityEnabled());
+    return (
+      this._container?.localization?.getLocalization(labelLocalizationKey, labelLocalizationKey) ?? labelLocalizationKey
+    );
   }
   dispatchTrophyDataUpdate(e, t, r, a, s, o, d) {
-    let c = new RoomWidgetAchievementResolutionTrophyDataUpdateEvent(
+    let roomWidgetAchievementResolutionTrophyDataUpdateEvent = new RoomWidgetAchievementResolutionTrophyDataUpdateEvent(
       RoomWidgetAchievementResolutionTrophyDataUpdateEvent.UPDATE_TROPHY_DATA,
       o + 1,
       e,
@@ -203,7 +215,7 @@ var FurnitureBadgeDisplayWidgetHandler = class FurnitureBadgeDisplayWidgetHandle
       o,
       d,
     );
-    this._container?.events?.dispatchEvent?.(c);
+    this._container?.events?.dispatchEvent?.(roomWidgetAchievementResolutionTrophyDataUpdateEvent);
   }
   clearPendingBadgeDisplayRequest() {
     this._pendingBadgeCode = null;

@@ -1,8 +1,8 @@
 var TraxSampleSound = class {
-  constructor(e, t, r) {
-    this.sampleId = e;
-    this.roomId = t;
-    this._volume = r;
+  constructor(sampleId, roomId, volume) {
+    this.sampleId = sampleId;
+    this.roomId = roomId;
+    this._volume = volume;
   }
   static {
     __name(this, "TraxSampleSound");
@@ -14,9 +14,9 @@ var TraxSampleSound = class {
   get _r13709688675602() {
     return this._dragRotationStartTime;
   }
-  start(e) {
+  start(onSampleData) {
     if (!this._isFinished) {
-      this.onSampleData = e;
+      this.onSampleData = onSampleData;
       this.play();
     }
   }
@@ -46,10 +46,10 @@ var TraxSampleSound = class {
   get volume() {
     return this._volume;
   }
-  set volume(e) {
-    this._volume = e;
+  set volume(volume) {
+    this._volume = volume;
     if (this._r7f84fa26492cc4 != null) {
-      this._r7f84fa26492cc4.soundTransform = new SoundTransform(e);
+      this._r7f84fa26492cc4.soundTransform = new SoundTransform(volume);
     }
   }
   get position() {

@@ -9,19 +9,19 @@ var FurniOnFurni = class extends DefaultSelectorType {
   get inputMode() {
     return DefaultSelectorType.INPUTS_TYPE_UI_BUILDER;
   }
-  buildInputs(e, t, r) {
-    this.previewBubbleWidth = e.createRadioGroup([
+  buildInputs(presetManager, wiredStyle, wiredUIBuilder) {
+    this.previewBubbleWidth = presetManager.createRadioGroup([
       new RadioButtonParam(0, this.l("onfurni.0")),
       new RadioButtonParam(1, this.l("onfurni.1")),
       new RadioButtonParam(2, this.l("onfurni.2")),
       new RadioButtonParam(3, this.l("onfurni.3")),
     ]);
     this.previewBubbleWidth.selected = 0;
-    let a = e.createSection(this.l("selection_type"), this.previewBubbleWidth);
-    r.addElements(a);
+    let section = presetManager.createSection(this.l("selection_type"), this.previewBubbleWidth);
+    wiredUIBuilder.addElements(section);
   }
-  onEditStart(e) {
-    this.previewBubbleWidth.selected = e.intParams[0];
+  onEditStart(triggerable) {
+    this.previewBubbleWidth.selected = triggerable.intParams[0];
   }
   readIntParamsFromForm() {
     return [this.previewBubbleWidth.selected];

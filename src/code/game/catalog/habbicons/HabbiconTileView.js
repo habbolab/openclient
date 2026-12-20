@@ -32,15 +32,15 @@ var HabbiconTileView = class HabbiconTileView {
   static claim(e) {
     return this.TILE_POOL.length > 0 ? this.TILE_POOL.pop() : new HabbiconTileView(e);
   }
-  static release(e) {
-    e.recycle();
-    this.TILE_POOL.push(e);
+  static release(habbiconTileView) {
+    habbiconTileView.recycle();
+    this.TILE_POOL.push(habbiconTileView);
   }
-  initialize(e, t, r) {
-    this._controller = e;
-    this._onClick = r;
+  initialize(controller, habbiconEntryModel, onClick) {
+    this._controller = controller;
+    this._onClick = onClick;
     this._window.visible = true;
-    this.refresh(t);
+    this.refresh(habbiconEntryModel);
   }
   recycle() {
     if (this._window.parent != null) {
@@ -58,23 +58,23 @@ var HabbiconTileView = class HabbiconTileView {
     this.lockedOverlay.visible = false;
     this.updateLook();
   }
-  refresh(e) {
-    this._item = e;
-    let t = HabbiconAssetManager.getPreviewBitmap(e.habbiconId, false);
-    let r = t != null ? t.clone() : new BitmapData(40, 40, true, 0);
+  refresh(item) {
+    this._item = item;
+    let previewBitmap = HabbiconAssetManager.getPreviewBitmap(item.habbiconId, false);
+    let r = previewBitmap != null ? previewBitmap.clone() : new BitmapData(40, 40, true, 0);
     this.clearBitmap();
-    if (!e.owned && !e.claimable) {
+    if (!item.owned && !item.claimable) {
       r.colorTransform(r.rect, HabbiconTileView.NOT_OWNED_COLOR_TRANSFORM);
     }
     this.bitmap.bitmap = r;
     this.bitmap.invalidate();
-    this.favoriteIcon.visible = e.owned && e.favorite;
-    this.claimableIcon.visible = e.claimable && !e.owned;
-    this.lockedOverlay.visible = !e.owned && !e.claimable;
+    this.favoriteIcon.visible = item.owned && item.favorite;
+    this.claimableIcon.visible = item.claimable && !item.owned;
+    this.lockedOverlay.visible = !item.owned && !item.claimable;
     this.updateLook();
   }
-  setActive(e) {
-    this._active = e;
+  setActive(active) {
+    this._active = active;
     this.updateLook();
   }
   get window() {

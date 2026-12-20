@@ -1,11 +1,11 @@
 var SnowWarAnimatedWindowElement = class {
-  constructor(e, t, r, a, s = 100, o = false) {
-    this._chestBasedItemSample = t;
-    for (let d = 1; d <= a; d++)
-      this._frames.push(e.getAssetByName(`${r}${d}`)?.content ?? new BitmapData(1, 1, true, 0));
+  constructor(assetLibraryCollection, chestBasedItemSample, r, a, s = 100, o = false) {
+    this._chestBasedItemSample = chestBasedItemSample;
+    for (let i = 1; i <= a; i++)
+      this._frames.push(assetLibraryCollection.getAssetByName(`${r}${i}`)?.content ?? new BitmapData(1, 1, true, 0));
     if (o)
-      for (let d = a - 1; d > 1; d--)
-        this._frames.push(e.getAssetByName(`${r}${d}`)?.content ?? new BitmapData(1, 1, true, 0));
+      for (let i = a - 1; i > 1; i--)
+        this._frames.push(assetLibraryCollection.getAssetByName(`${r}${i}`)?.content ?? new BitmapData(1, 1, true, 0));
     this.update();
     this._timer = new Timer(s);
     this._timer.addEventListener(TimerEvent.TIMER, this.onTimer);

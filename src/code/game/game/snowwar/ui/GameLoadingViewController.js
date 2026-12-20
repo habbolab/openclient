@@ -1,12 +1,12 @@
 var GameLoadingViewController = class {
-  constructor(e) {
-    this._gameEngine = e;
+  constructor(gameEngine) {
+    this._gameEngine = gameEngine;
     this.createMainWindow();
     this._backgroundViewController = new BackgroundViewController(this._gameEngine);
-    let t = this._backgroundViewController.background;
-    if (t != null) {
-      t.visible = true;
-      this._gameEngine.windowManager?.getDesktop(0)?.addChild(t);
+    let background = this._backgroundViewController.background;
+    if (background != null) {
+      background.visible = true;
+      this._gameEngine.windowManager?.getDesktop(0)?.addChild(background);
     }
     if (this._gameEngine.windowManager?.getDesktop(1)) {
       this._gameEngine.windowManager.getDesktop(1).visible = false;
@@ -26,9 +26,9 @@ var GameLoadingViewController = class {
   _avatarFigures = [];
   dispose() {
     if (this._disposed) return;
-    let e = this._gameEngine.windowManager?.getDesktop(1);
-    if (e != null) {
-      e.visible = true;
+    let desktop = this._gameEngine.windowManager?.getDesktop(1);
+    if (desktop != null) {
+      desktop.visible = true;
     }
     for (let t of this._loadingAnimations.values()) t.dispose();
     this._loadingAnimations.clear();
@@ -42,21 +42,24 @@ var GameLoadingViewController = class {
   get disposed() {
     return this._disposed;
   }
-  avatarImageReady(e) {
-    if (this._avatarFigures.indexOf(e) === -1) {
+  avatarImageReady(avatarFigure) {
+    if (this._avatarFigures.indexOf(avatarFigure) === -1) {
       this.renderPlayers();
-      this._avatarFigures.push(e);
+      this._avatarFigures.push(avatarFigure);
     }
   }
-  show(e) {
-    this._lobbyData = e;
-    let t = this._window?.findChildByName("arenaPreview");
-    let r = this._gameEngine.assets?.getAssetByName(`arena_${e.fieldType}_preview`);
-    if (t != null && r?.content instanceof BitmapData) {
-      t.bitmap = r.content;
-      t.disposesBitmap = false;
+  show(lobbyData) {
+    this._lobbyData = lobbyData;
+    let childByName = this._window?.findChildByName("arenaPreview");
+    let assetByName = this._gameEngine.assets?.getAssetByName(`arena_${lobbyData.fieldType}_preview`);
+    if (childByName != null && assetByName?.content instanceof BitmapData) {
+      childByName.bitmap = assetByName.content;
+      childByName.disposesBitmap = false;
     }
-    SnowWarWindowUtils.setCaption(this._window?.findChildByName("arenaName") ?? null, this._gameEngine.getArenaName(e));
+    SnowWarWindowUtils.setCaption(
+      this._window?.findChildByName("arenaName") ?? null,
+      this._gameEngine.getArenaName(lobbyData),
+    );
     this.renderPlayers();
   }
   showReadyPlayers(e) {
@@ -65,9 +68,12 @@ var GameLoadingViewController = class {
       this._loadingAnimations.delete(t);
     }
     if (this._loadingAnimations.size === 0 && this._window != null && this._gameEngine.assets != null) {
-      let t = this._window.findChildByName("mainLoadingIcon");
-      if (t != null) {
-        this._loadingAnimations.set(-1, new SnowWarAnimatedWindowElement(this._gameEngine.assets, t, "load_", 8));
+      let childByName = this._window.findChildByName("mainLoadingIcon");
+      if (childByName != null) {
+        this._loadingAnimations.set(
+          -1,
+          new SnowWarAnimatedWindowElement(this._gameEngine.assets, childByName, "load_", 8),
+        );
       }
       SnowWarWindowUtils.setCaption(this._window.findChildByName("loadingText"), "${snowwar.loading_arena}");
     }
@@ -84,13 +90,13 @@ var GameLoadingViewController = class {
     SnowWarWindowUtils.hideElement(this._window, "team1Score");
     SnowWarWindowUtils.hideElement(this._window, "team2Score");
     SnowWarWindowUtils.hideElement(this._window, "statusContainer");
-    let e = this._window.findChildByName("loadingContainer");
-    if (e != null) {
-      e.visible = true;
+    let childByName = this._window.findChildByName("loadingContainer");
+    if (childByName != null) {
+      childByName.visible = true;
     }
-    let t = this._window.findChildByName("leave_link_region");
-    if (t != null) {
-      t.procedure = this.onCancel;
+    let childByName2 = this._window.findChildByName("leave_link_region");
+    if (childByName2 != null) {
+      childByName2.procedure = this.onCancel;
     }
   }
   renderPlayers() {
@@ -103,59 +109,65 @@ var GameLoadingViewController = class {
     let t;
     for (; (t = this._window?.findChildByName(`team${e++}PlayersList`)) != null;) t.destroyListItems();
   }
-  addPlayer(e) {
-    let t = e.teamId;
-    let r = this._window?.findChildByName(`team${t}PlayersList`);
-    let a = SnowWarWindowUtils.createWindow(`snowwar_results_player_team_${t}`);
-    if (r == null || a == null) return;
-    let s = a.getListItemByName("playerImageContainer");
-    let o = a.getListItemByName("playerDataContainer");
-    let d = a.getListItemByName("playerScoreContainer");
-    if (s == null || o == null || d == null) return;
-    if (e.userId === this._gameEngine.sessionDataManager?.userId) {
-      SnowWarWindowUtils.setElementImage(s.findChildByName("playerImageBackground"), this.getBitmap("green_square"));
+  addPlayer(gameLobbyPlayerData) {
+    let teamId = gameLobbyPlayerData.teamId;
+    let childByName = this._window?.findChildByName(`team${teamId}PlayersList`);
+    let window = SnowWarWindowUtils.createWindow(`snowwar_results_player_team_${teamId}`);
+    if (childByName == null || window == null) return;
+    let listItemByName = window.getListItemByName("playerImageContainer");
+    let listItemByName2 = window.getListItemByName("playerDataContainer");
+    let listItemByName3 = window.getListItemByName("playerScoreContainer");
+    if (listItemByName == null || listItemByName2 == null || listItemByName3 == null) return;
+    if (gameLobbyPlayerData.userId === this._gameEngine.sessionDataManager?.userId) {
+      SnowWarWindowUtils.setElementImage(
+        listItemByName.findChildByName("playerImageBackground"),
+        this.getBitmap("green_square"),
+      );
     }
-    let c = t === 2 ? 4 : 2;
+    let c = teamId === 2 ? 4 : 2;
     SnowWarWindowUtils.setElementImage(
-      this.getElement(s, "playerImage"),
-      this.getAvatarFigure(e.teamId, e.figure, e.gender, c),
+      this.getElement(listItemByName, "playerImage"),
+      this.getAvatarFigure(gameLobbyPlayerData.teamId, gameLobbyPlayerData.figure, gameLobbyPlayerData.gender, c),
     );
-    SnowWarWindowUtils.setCaption(this.getElement(o, "playerName"), e.name);
-    SnowWarWindowUtils.hideElement(o, "playerStats");
-    SnowWarWindowUtils.hideElement(d, "playerScore");
-    SnowWarWindowUtils.hideElement(o, "playerTotalStats");
-    let f = o.findChildByName("skillLevel");
-    if (f != null) {
-      f.bitmap?.dispose();
-      f.bitmap = this.getSkillLevelImage(e.skillLevel, e.teamId);
+    SnowWarWindowUtils.setCaption(this.getElement(listItemByName2, "playerName"), gameLobbyPlayerData.name);
+    SnowWarWindowUtils.hideElement(listItemByName2, "playerStats");
+    SnowWarWindowUtils.hideElement(listItemByName3, "playerScore");
+    SnowWarWindowUtils.hideElement(listItemByName2, "playerTotalStats");
+    let childByName2 = listItemByName2.findChildByName("skillLevel");
+    if (childByName2 != null) {
+      childByName2.bitmap?.dispose();
+      childByName2.bitmap = this.getSkillLevelImage(gameLobbyPlayerData.skillLevel, gameLobbyPlayerData.teamId);
     }
-    let l = o.findChildByName("scoreTooltip");
-    if (l != null) {
-      l.toolTipCaption = `${e.totalScore}/${e.scoreToNextLevel}`;
-      l.visible = true;
+    let childByName3 = listItemByName2.findChildByName("scoreTooltip");
+    if (childByName3 != null) {
+      childByName3.toolTipCaption = `${gameLobbyPlayerData.totalScore}/${gameLobbyPlayerData.scoreToNextLevel}`;
+      childByName3.visible = true;
     }
-    r.addListItem(a);
-    let b = d.findChildByName("loadingIcon");
-    (this._loadingAnimations.get(e.userId) ?? null)?.dispose();
+    childByName.addListItem(window);
+    let b = listItemByName3.findChildByName("loadingIcon");
+    (this._loadingAnimations.get(gameLobbyPlayerData.userId) ?? null)?.dispose();
     if (b != null && this._gameEngine.assets != null) {
-      this._loadingAnimations.set(e.userId, new SnowWarAnimatedWindowElement(this._gameEngine.assets, b, "load_", 8));
+      this._loadingAnimations.set(
+        gameLobbyPlayerData.userId,
+        new SnowWarAnimatedWindowElement(this._gameEngine.assets, b, "load_", 8),
+      );
       b.visible = true;
     }
   }
   getSkillLevelImage(e, t) {
     e = Math.min(e, 30);
-    let r = this.getBitmap("star_empty") ?? new BitmapData(1, 1, true, 0);
-    let a = this.getBitmap("star_filled_bronze") ?? r;
-    let s = this.getBitmap("star_filled_silver") ?? r;
-    let o = this.getBitmap("star_filled_gold") ?? r;
+    let bitmap = this.getBitmap("star_empty") ?? new BitmapData(1, 1, true, 0);
+    let bitmap2 = this.getBitmap("star_filled_bronze") ?? bitmap;
+    let bitmap3 = this.getBitmap("star_filled_silver") ?? bitmap;
+    let o = this.getBitmap("star_filled_gold") ?? bitmap;
     let d = e > 0 ? ((e - 1) % 10) + 1 : 0;
-    let c = new BitmapData(150, 13, true, 0);
-    for (let f = 0; f < 10; f++) {
-      let l = t === 1 ? new FlashPoint(f * 15, 0) : new FlashPoint((9 - f) * 15, 0);
-      let b = e > 20 ? (d-- > 0 ? o : r) : e > 10 ? (d-- > 0 ? s : r) : d-- > 0 ? a : r;
-      c.copyPixels(b, b.rect, l);
+    let bitmapData = new BitmapData(150, 13, true, 0);
+    for (let i = 0; i < 10; i++) {
+      let l = t === 1 ? new FlashPoint(i * 15, 0) : new FlashPoint((9 - i) * 15, 0);
+      let b = e > 20 ? (d-- > 0 ? o : bitmap) : e > 10 ? (d-- > 0 ? bitmap3 : bitmap) : d-- > 0 ? bitmap2 : bitmap;
+      bitmapData.copyPixels(b, b.rect, l);
     }
-    return c;
+    return bitmapData;
   }
   getElement(e, t) {
     return e.findChildByName(t);
@@ -164,27 +176,29 @@ var GameLoadingViewController = class {
     return this._gameEngine.assets?.getAssetByName(e)?.content ?? null;
   }
   getAvatarFigure(e, t, r, a) {
-    let s = this._gameEngine.avatarManager?.createFigureContainer(t);
-    if (s == null) return null;
+    let figureContainer = this._gameEngine.avatarManager?.createFigureContainer(t);
+    if (figureContainer == null) return null;
     switch (e) {
       case 1:
-        s.updatePart("ch", 2e4, [1]);
+        figureContainer.updatePart("ch", 2e4, [1]);
         break;
       case 2:
-        s.updatePart("ch", 20001, [1]);
+        figureContainer.updatePart("ch", 20001, [1]);
         break;
       default:
-        s.updatePart("ch", 2e4, [1]);
+        figureContainer.updatePart("ch", 2e4, [1]);
         break;
     }
-    s.removePart(AvatarFigurePartType.COAT_CHEST);
-    let o = this._gameEngine.avatarManager?.createAvatarImage(
-      s.getFigureString(),
+    figureContainer.removePart(AvatarFigurePartType.COAT_CHEST);
+    let avatarImage = this._gameEngine.avatarManager?.createAvatarImage(
+      figureContainer.getFigureString(),
       AvatarScaleType.LARGE_TO_SMALL,
       r,
       this,
     );
-    return o != null ? (o.setDirection(AvatarSetType.FULL, a), o.getCroppedImage(AvatarSetType.FULL)) : null;
+    return avatarImage != null
+      ? (avatarImage.setDirection(AvatarSetType.FULL, a), avatarImage.getCroppedImage(AvatarSetType.FULL))
+      : null;
   }
   onCancel = __name((e) => {
     if (e.type === WindowMouseEvent.CLICK) {

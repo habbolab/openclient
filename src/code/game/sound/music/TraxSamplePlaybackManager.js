@@ -1,13 +1,13 @@
 var TraxSamplePlaybackManager = class TraxSamplePlaybackManager {
-  constructor(e, t, r) {
-    this._soundManager = e;
-    this._roomEngine = t;
-    this._connection = r;
+  constructor(soundManager, roomEngine, connection) {
+    this._soundManager = soundManager;
+    this._roomEngine = roomEngine;
+    this._connection = connection;
     this._r46a438c0f5069b = new PlaySoundSampleMessageEvent((a) => {
       if (!(a instanceof PlaySoundSampleMessageEvent)) return;
-      let s = a.getParser();
-      if (s != null) {
-        this.playSample(s.sampleId, s.roomId);
+      let parser = a.getParser();
+      if (parser != null) {
+        this.playSample(parser.sampleId, parser.roomId);
       }
     });
     this._connection.addMessageEvent(this._r46a438c0f5069b);
@@ -36,26 +36,26 @@ var TraxSamplePlaybackManager = class TraxSamplePlaybackManager {
       !this._r5bab266e3acec0(e)
     )
       return null;
-    let r = new TraxSampleSound(e, t, this._volume);
-    this._ra1303c94968c7e.push(r);
-    let a = this._samplesById.getValue(e);
-    if (a != null) r.start(a);
+    let traxSampleSound = new TraxSampleSound(e, t, this._volume);
+    this._ra1303c94968c7e.push(traxSampleSound);
+    let value = this._samplesById.getValue(e);
+    if (value != null) traxSampleSound.start(value);
     else if (!this._loading.hasKey(e)) {
-      let s = new Sound();
-      this._loading.add(e, s);
-      s.addEventListener(FlashEvent.COMPLETE, this._rc2dfed5bedf674);
-      s.addEventListener(IOErrorEvent.IO_ERROR, this._r329df937987607);
-      s.addEventListener(SecurityErrorEvent.SECURITY_ERROR, this._r329df937987607);
+      let sound = new Sound();
+      this._loading.add(e, sound);
+      sound.addEventListener(FlashEvent.COMPLETE, this._rc2dfed5bedf674);
+      sound.addEventListener(IOErrorEvent.IO_ERROR, this._r329df937987607);
+      sound.addEventListener(SecurityErrorEvent.SECURITY_ERROR, this._r329df937987607);
       let o =
         this._soundManager.getProperty("flash.dynamic.download.url") +
         this._soundManager.getProperty("flash.dynamic.download.samples.template");
       try {
-        s.load(new URLRequest(o.replace(/%typeid%/, String(e))));
+        sound.load(new URLRequest(o.replace(/%typeid%/, String(e))));
       } catch {
-        this._rd139be5c3501b2(s, false);
+        this._rd139be5c3501b2(sound, false);
       }
     }
-    return r;
+    return traxSampleSound;
   }
   _r5bab266e3acec0(e) {
     let t = getTimer() | 0;
@@ -85,35 +85,35 @@ var TraxSamplePlaybackManager = class TraxSamplePlaybackManager {
     e.removeEventListener(SecurityErrorEvent.SECURITY_ERROR, this._r329df937987607);
   }
   _rd139be5c3501b2(e, t) {
-    let r = this._loading.getValues().indexOf(e);
-    if (r === -1) return;
-    let a = this._loading.getKey(r);
+    let index = this._loading.getValues().indexOf(e);
+    if (index === -1) return;
+    let key = this._loading.getKey(index);
     this.detach(e);
-    this._loading.remove(a);
+    this._loading.remove(key);
     if (t) {
-      this._samplesById.add(a, e);
+      this._samplesById.add(key, e);
     }
     for (let s of this._ra1303c94968c7e)
-      if (s.sampleId === a && !s.finished && !s.ready) {
-        if (t && (s.roomId === -1 || s.roomId === this._roomEngine.activeRoomId) && this._r5bab266e3acec0(a)) {
+      if (s.sampleId === key && !s.finished && !s.ready) {
+        if (t && (s.roomId === -1 || s.roomId === this._roomEngine.activeRoomId) && this._r5bab266e3acec0(key)) {
           s.start(e);
         } else {
           s.stop();
         }
       }
   }
-  updateVolume(e) {
-    this._volume = e;
-    for (let t of this._ra1303c94968c7e) t.volume = e;
+  updateVolume(volume) {
+    this._volume = volume;
+    for (let t of this._ra1303c94968c7e) t.volume = volume;
   }
   update() {
-    for (let e = this._ra1303c94968c7e.length - 1; e >= 0; e--) {
-      let t = this._ra1303c94968c7e[e];
+    for (let i = this._ra1303c94968c7e.length - 1; i >= 0; i--) {
+      let t = this._ra1303c94968c7e[i];
       if (t.roomId !== -1 && t.roomId !== this._roomEngine.activeRoomId) {
         t.stop();
       }
       if (t.finished) {
-        this._ra1303c94968c7e.splice(e, 1);
+        this._ra1303c94968c7e.splice(i, 1);
       }
     }
   }

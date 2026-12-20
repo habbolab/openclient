@@ -25,11 +25,11 @@ var UserEffectMatches = class UserEffectMatches extends DefaultConditionType {
     );
     r.addElements(e.createSection("${wiredfurni.params.user_effect.selection}", this._effectDropdown));
   }
-  onEditStart(e) {
+  onEditStart(event) {
     this._initializing = true;
-    this._rd4951cd18132e1 = e.getBoolean(1);
+    this._rd4951cd18132e1 = event.getBoolean(1);
     let t = [];
-    for (let r of e.wiredContext._rulesetVariables) {
+    for (let r of event.wiredContext._rulesetVariables) {
       t.push(
         new ExpandableDropdownOption(r, r === 0 ? this.loc("wiredfurni.params.user_effect.none") : this.loc("fx_" + r)),
       );
@@ -42,7 +42,7 @@ var UserEffectMatches = class UserEffectMatches extends DefaultConditionType {
         );
       }
     }
-    this._effectDropdown.reinit(t, this._rd4951cd18132e1 ? UserEffectMatches._rf09535c96aca76 : e.getInt(0));
+    this._effectDropdown.reinit(t, this._rd4951cd18132e1 ? UserEffectMatches._rf09535c96aca76 : event.getInt(0));
     this._initializing = false;
   }
   _r7c0b4c491dd060(e) {

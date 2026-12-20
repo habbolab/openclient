@@ -13,10 +13,10 @@ var ChatReviewSessionVotingStatusMessageParser = class {
     this._status = null;
     return true;
   }
-  parse(e) {
+  parse(wrapper) {
     this._status = [];
-    let t = e.readInteger();
-    for (let r = 0; r < t; r++) this._status.push(e.readInteger());
+    let count = wrapper.readInteger();
+    for (let i = 0; i < count; i++) this._status.push(wrapper.readInteger());
     return true;
   }
   get status() {

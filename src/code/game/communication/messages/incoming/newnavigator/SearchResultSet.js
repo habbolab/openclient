@@ -5,17 +5,17 @@ var SearchResultSet = class {
   _searchCodeOriginal;
   _filteringData;
   _blocks = [];
-  constructor(e, t = null) {
-    if (t) {
-      this._searchCodeOriginal = t.searchCode;
-      this._filteringData = t.text;
-      this._blocks.push(t);
+  constructor(wrapper, searchResultList = null) {
+    if (searchResultList) {
+      this._searchCodeOriginal = searchResultList.searchCode;
+      this._filteringData = searchResultList.text;
+      this._blocks.push(searchResultList);
       return;
     }
-    this._searchCodeOriginal = e.readString();
-    this._filteringData = e.readString();
-    let r = e.readInteger();
-    for (let a = 0; a < r; a++) this._blocks.push(new SearchResultList(e));
+    this._searchCodeOriginal = wrapper.readString();
+    this._filteringData = wrapper.readString();
+    let count = wrapper.readInteger();
+    for (let i = 0; i < count; i++) this._blocks.push(new SearchResultList(wrapper));
   }
   get searchCodeOriginal() {
     return this._searchCodeOriginal;
@@ -28,8 +28,8 @@ var SearchResultSet = class {
   }
   findGuestRoom(e) {
     for (let t of this._blocks) {
-      let r = t.findGuestRoom(e);
-      if (r) return r;
+      let guestRoom = t.findGuestRoom(e);
+      if (guestRoom) return guestRoom;
     }
     return null;
   }

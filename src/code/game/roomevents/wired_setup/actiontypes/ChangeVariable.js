@@ -14,11 +14,18 @@ var ChangeVariable = class ChangeVariable extends DefaultActionType {
   get inputMode() {
     return DefaultActionType.INPUTS_TYPE_UI_BUILDER;
   }
-  buildInputs(e, t, r) {
-    let a = new SourceTypeSelectorParam(this.mergedSourceOptions(0), this.createSourceTypeListener(0));
-    this._picker = e.createVariablePicker(ChangeVariable.variableSelectionFilter1);
-    this._section1 = e.createSection(this.l("variables.variable_selection"), this._picker, new SectionParam(a));
-    this._operationDropdown = e.createDropdown(
+  buildInputs(presetManager, wiredStyle, wiredUIBuilder) {
+    let sourceTypeSelectorParam = new SourceTypeSelectorParam(
+      this.mergedSourceOptions(0),
+      this.createSourceTypeListener(0),
+    );
+    this._picker = presetManager.createVariablePicker(ChangeVariable.variableSelectionFilter1);
+    this._section1 = presetManager.createSection(
+      this.l("variables.variable_selection"),
+      this._picker,
+      new SectionParam(sourceTypeSelectorParam),
+    );
+    this._operationDropdown = presetManager.createDropdown(
       new DropdownParam(
         this.l("variables.operation.tooltip"),
         ChangeVariable.operatorOptions(this.roomEvents.localization),
@@ -26,8 +33,8 @@ var ChangeVariable = class ChangeVariable extends DefaultActionType {
         this.l("variables.operation.advanced"),
       ),
     );
-    this._section2 = e.createSection(this.l("variables.operation"), this._operationDropdown);
-    this._section3 = e.createValueOrVariableSection(
+    this._section2 = presetManager.createSection(this.l("variables.operation"), this._operationDropdown);
+    this._section3 = presetManager.createValueOrVariableSection(
       1,
       this.mergedSourceOptions(1),
       this.l("variables.reference_value"),
@@ -35,25 +42,25 @@ var ChangeVariable = class ChangeVariable extends DefaultActionType {
       2147483647,
       true,
     );
-    r.addElements(this._section1, this._section2, this._section3);
+    wiredUIBuilder.addElements(this._section1, this._section2, this._section3);
   }
-  onEditStart(e) {
-    let t = e.intParams;
-    let r = e.variableIds[0] ?? WiredVariable.NO_VARIABLE_ID;
-    let a = e.variableIds[1] ?? WiredVariable.NO_VARIABLE_ID;
-    this._variableTarget = t[0] ?? 0;
-    let s = t[1] ?? 0;
-    let o = t[2] ?? 0;
-    let d = t[4] ?? 0;
-    let c = t[5] ?? 0;
-    let f = t.length > 6 && t[6] !== 0;
-    this._picker.init(e.wiredContext.roomVariablesList, r, this._variableTarget);
+  onEditStart(triggerable) {
+    let intParams = triggerable.intParams;
+    let r = triggerable.variableIds[0] ?? WiredVariable.NO_VARIABLE_ID;
+    let a = triggerable.variableIds[1] ?? WiredVariable.NO_VARIABLE_ID;
+    this._variableTarget = intParams[0] ?? 0;
+    let s = intParams[1] ?? 0;
+    let o = intParams[2] ?? 0;
+    let d = intParams[4] ?? 0;
+    let c = intParams[5] ?? 0;
+    let f = intParams.length > 6 && intParams[6] !== 0;
+    this._picker.init(triggerable.wiredContext.roomVariablesList, r, this._variableTarget);
     if (o === 0) {
       a = WiredVariable.NO_VARIABLE_ID;
     } else {
       d = 0;
     }
-    this._section3.init(e.wiredContext.roomVariablesList, a, c, o, d, this._variableTarget, f);
+    this._section3.init(triggerable.wiredContext.roomVariablesList, a, c, o, d, this._variableTarget, f);
     this._operationDropdown.selectedId = s;
     this.onChangeOperator(this._operationDropdown.selected);
   }
@@ -96,13 +103,13 @@ var ChangeVariable = class ChangeVariable extends DefaultActionType {
       [1, 1],
     ];
   }
-  setMergedType(e, t) {
+  setMergedType(e, variableTarget) {
     if (e === 0) {
-      this._variableTarget = t;
+      this._variableTarget = variableTarget;
       this._picker.variableTarget = this._variableTarget;
       this._section3.primaryTarget = this._variableTarget;
     } else {
-      this._section3.target = t;
+      this._section3.target = variableTarget;
     }
   }
   getMergedType(e) {
@@ -130,28 +137,28 @@ var ChangeVariable = class ChangeVariable extends DefaultActionType {
     this._section3.disabled = !this.requiresOperand();
     this.roomEvents.wiredCtrl.updateSourceContainer(WiredInputSourcePicker.MERGED_SOURCE, 1);
   }, "onChangeOperator");
-  static operatorOptions(e) {
+  static operatorOptions(localizationManager) {
     let t = [];
-    for (let r = 0; r < 7; r += 1) this.pushOption(t, r);
+    for (let i = 0; i < 7; i += 1) this.pushOption(t, i);
     this.pushOption(t, 40, true);
     this.pushOption(t, 41, true);
     this.pushOption(t, 50, true);
     this.pushOption(t, 60, true);
-    for (let r = 100; r < 106; r += 1) this.pushOption(t, r, true);
+    for (let i = 100; i < 106; i += 1) this.pushOption(t, i, true);
     this.pushOption(t, 110, true);
     this.pushOption(t, 115, true);
     this.pushOption(t, 116, true);
     this.pushOption(t, 117, true);
     this.pushOption(t, 118, true);
-    for (let r = 111; r <= 114; r++) this.pushOption(t, r, true);
-    for (let r = 119; r <= 122; r++) this.pushOption(t, r, true);
+    for (let i = 111; i <= 114; i++) this.pushOption(t, i, true);
+    for (let i = 119; i <= 122; i++) this.pushOption(t, i, true);
     return t;
   }
   static pushOption(e, t, r = false) {
     e.push(new ExpandableDropdownOption(t, "${wiredfurni.params.variables.operation." + t + "}", r));
     return e;
   }
-  static variableSelectionFilter1(e) {
-    return e.canWriteValue;
+  static variableSelectionFilter1(wiredVariable) {
+    return wiredVariable.canWriteValue;
   }
 };

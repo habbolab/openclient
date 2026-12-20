@@ -13,18 +13,18 @@ var FuseObjectData = class {
   _altitude = 0;
   _canStandOn = false;
   _stuffData = null;
-  parse(e) {
-    this._name = e.readString();
-    this._id = e.readInteger();
-    this._x = e.readInteger();
-    this._y = e.readInteger();
-    this._xDimension = e.readInteger();
-    this._yDimension = e.readInteger();
-    this._height = e.readInteger();
-    this._direction = e.readInteger();
-    this._altitude = e.readInteger();
-    this._canStandOn = e.readBoolean();
-    this._stuffData = ObjectDataParser.parseStuffData(e);
+  parse(wrapper) {
+    this._name = wrapper.readString();
+    this._id = wrapper.readInteger();
+    this._x = wrapper.readInteger();
+    this._y = wrapper.readInteger();
+    this._xDimension = wrapper.readInteger();
+    this._yDimension = wrapper.readInteger();
+    this._height = wrapper.readInteger();
+    this._direction = wrapper.readInteger();
+    this._altitude = wrapper.readInteger();
+    this._canStandOn = wrapper.readBoolean();
+    this._stuffData = ObjectDataParser.parseStuffData(wrapper);
   }
   get name() {
     return this._name;

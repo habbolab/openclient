@@ -6,11 +6,11 @@ var ForumsListData = class {
   _totalAmount = 0;
   _startIndex = 0;
   _forums = [];
-  constructor(e) {
-    this._listCode = e.listCode;
-    this._totalAmount = e.totalAmount;
-    this._startIndex = e.startIndex;
-    this._forums = e.forums ?? [];
+  constructor(getForumsListMessageParser) {
+    this._listCode = getForumsListMessageParser.listCode;
+    this._totalAmount = getForumsListMessageParser.totalAmount;
+    this._startIndex = getForumsListMessageParser.startIndex;
+    this._forums = getForumsListMessageParser.forums ?? [];
   }
   get listCode() {
     return this._listCode;
@@ -36,11 +36,11 @@ var ForumsListData = class {
     for (let t of this._forums) if (t.groupId === e) return t;
     return null;
   }
-  updateUnreadMessages(e, t) {
-    let r = this.getForumData(e.groupId);
-    if (r != null) {
-      r.updateFrom(e);
-      r.lastReadMessageId = t;
+  updateUnreadMessages(forumData, t) {
+    let forumData2 = this.getForumData(forumData.groupId);
+    if (forumData2 != null) {
+      forumData2.updateFrom(forumData);
+      forumData2.lastReadMessageId = t;
     }
   }
 };

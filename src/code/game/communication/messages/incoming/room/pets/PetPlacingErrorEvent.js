@@ -2,8 +2,8 @@ var PetPlacingErrorEvent = class extends CoreMessageEvent {
   static {
     __name(this, "PetPlacingErrorEvent");
   }
-  constructor(e) {
-    super(e, PetPlacingErrorParser);
+  constructor(callback) {
+    super(callback, PetPlacingErrorParser);
   }
   getParser() {
     return this._parser;

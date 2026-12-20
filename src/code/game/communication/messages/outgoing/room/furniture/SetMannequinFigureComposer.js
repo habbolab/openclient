@@ -2,8 +2,8 @@ var SetMannequinFigureComposer = class {
   static {
     __name(this, "SetMannequinFigureComposer");
   }
-  constructor(e) {
-    this._furniId = e;
+  constructor(furniId) {
+    this._furniId = furniId;
   }
   getMessageArray() {
     return [this._furniId];

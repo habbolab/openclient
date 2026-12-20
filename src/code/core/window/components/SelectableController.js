@@ -18,9 +18,9 @@ var SelectableController = class extends InteractiveController {
   set isSelected(e) {
     this.setStateFlag(WindowState.WINDOW_STATE_SELECTED, e);
   }
-  update(e, t) {
+  update(windowController, windowEvent) {
     if (
-      t.type === WindowEvent.WINDOW_EVENT_ACTIVATED &&
+      windowEvent.type === WindowEvent.WINDOW_EVENT_ACTIVATED &&
       !isCheckBoxWindow(this) &&
       this._parent != null &&
       !isSelectorWindow(this._parent)
@@ -36,7 +36,7 @@ var SelectableController = class extends InteractiveController {
         r = r.parent;
       }
     }
-    return super.update(e, t);
+    return super.update(windowController, windowEvent);
   }
   select() {
     if (this.getStateFlag(WindowState.WINDOW_STATE_SELECTED)) return true;

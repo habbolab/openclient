@@ -4,9 +4,9 @@ var PostItPlacedParser = class {
   }
   _id = 0;
   _itemsLeft = 0;
-  parse(e) {
-    this._id = e.readInteger();
-    this._itemsLeft = e.readInteger();
+  parse(wrapper) {
+    this._id = wrapper.readInteger();
+    this._itemsLeft = wrapper.readInteger();
     return true;
   }
   flush() {

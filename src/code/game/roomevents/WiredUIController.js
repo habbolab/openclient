@@ -1,6 +1,6 @@
 var WiredUIController = class {
-  constructor(e) {
-    this.roomEvents = e;
+  constructor(roomEvents) {
+    this.roomEvents = roomEvents;
     this._messageEvents = [
       new WiredEnvironmentMessageEvent((t) => {
         if (t.getParser()._ra295a6edfaa362) {
@@ -13,24 +13,24 @@ var WiredUIController = class {
       }),
       new WiredUiConfigurationMessageEvent((t) => this.onConfiguration(t.getParser().data)),
       new WiredUiSaveConfigurationResultMessageEvent((t) => {
-        let r = t.getParser();
-        this._r5759d82a4f1bad(r.furniId, r.errorCode);
+        let parser = t.getParser();
+        this._r5759d82a4f1bad(parser.furniId, parser.errorCode);
       }),
       new WiredUiShowMessageEvent((t) => this._rc80ec5292a3474(t.getParser().data)),
       new WiredUiHideMessageEvent((t) => this._labelViews.get(t.getParser().furniId)?.hide()),
       new WiredUiInputResultMessageEvent((t) => {
-        let r = t.getParser();
+        let parser = t.getParser();
         this._labelViews
-          .get(r.furniId)
+          .get(parser.furniId)
           ?._r1cc67b248d60eb(
-            r.requestId,
-            r._rae37d8d4b335ac,
-            r.result === WiredUiInputResultMessageParser.ACCEPTED,
-            r.value,
+            parser.requestId,
+            parser._rae37d8d4b335ac,
+            parser.result === WiredUiInputResultMessageParser.ACCEPTED,
+            parser.value,
           );
       }),
     ];
-    for (let t of this._messageEvents) e.communication.addHabboConnectionMessageEvent(t);
+    for (let t of this._messageEvents) roomEvents.communication.addHabboConnectionMessageEvent(t);
   }
   static {
     __name(this, "WiredUIController");
@@ -52,18 +52,18 @@ var WiredUIController = class {
       e === WiredUIConfiguration._r8df93306724445
     );
   }
-  onConfiguration(e) {
-    if (e.furniId !== this._recb7d27f32f47b || !this.isSupported(e.type)) return;
+  onConfiguration(editing) {
+    if (editing.furniId !== this._recb7d27f32f47b || !this.isSupported(editing.type)) return;
     this._recb7d27f32f47b = this._rd2cdca9c647562 = 0;
     this._r2d5e450fc81173?.hide();
-    this._editing = e;
-    let t = this._rc7e6e4cc1425f0.get(e.type);
+    this._editing = editing;
+    let t = this._rc7e6e4cc1425f0.get(editing.type);
     if (!t) {
-      t = new WiredUIConfigurationUI(this, new UbuntuPresetManager(this.roomEvents), e.type);
-      this._rc7e6e4cc1425f0.set(e.type, t);
+      t = new WiredUIConfigurationUI(this, new UbuntuPresetManager(this.roomEvents), editing.type);
+      this._rc7e6e4cc1425f0.set(editing.type, t);
     }
     this._r2d5e450fc81173 = t;
-    t.show(e);
+    t.show(editing);
   }
   _r478dc4290f7fa6() {
     if (!this._editing || !this.roomEvents.wiredMenu.hasWritePermission) return;
@@ -102,18 +102,18 @@ var WiredUIController = class {
     }
     let t = this._labelViews.get(e.furniId);
     if (!t) {
-      let r = e.furniId;
-      let a = __name((s, o) => this._r0b6872c186fa7a(r, s, o), "input");
+      let furniId = e.furniId;
+      let a = __name((s, o) => this._r0b6872c186fa7a(furniId, s, o), "input");
       if (e.type === WiredUIConfiguration._r83a50c55337c8a) {
         t = new WiredUIKeyboardView(this.roomEvents, a);
       } else {
         if (e.type === WiredUIConfiguration._r8df93306724445) {
           t = new WiredUICutsceneView(this.roomEvents, a);
         } else {
-          t = new WiredUIDialogView(this, r);
+          t = new WiredUIDialogView(this, furniId);
         }
       }
-      this._labelViews.set(r, t);
+      this._labelViews.set(furniId, t);
     }
     t.show(e);
   }

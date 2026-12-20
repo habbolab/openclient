@@ -18,18 +18,18 @@ var InNeighborhood = class InNeighborhood extends DefaultSelectorType {
   get inputMode() {
     return DefaultSelectorType.INPUTS_TYPE_UI_BUILDER;
   }
-  onInit(e) {
-    super.onInit(e);
+  onInit(userDefinedRoomEvents) {
+    super.onInit(userDefinedRoomEvents);
     this.setRootTileInternal(0, 0, false);
     let t = SpiralUtils.parseSpiralVector([], NeighborhoodFloor.RADIUS);
     this._floor = new NeighborhoodFloor(t, !this._preferBigMode, this.onDrawingChanged);
   }
-  onEditStart(e) {
+  onEditStart(triggerable) {
     this._inBigMode = this._preferBigMode;
-    this._userSourceSelected = e.getBoolean(0);
-    this.setRootTileInternal(e.intParams[1], e.intParams[2], true);
+    this._userSourceSelected = triggerable.getBoolean(0);
+    this.setRootTileInternal(triggerable.intParams[1], triggerable.intParams[2], true);
     this.setMode("add_tile");
-    let t = SpiralUtils.parseSpiralVector(e.intParams.slice(3), NeighborhoodFloor.RADIUS);
+    let t = SpiralUtils.parseSpiralVector(triggerable.intParams.slice(3), NeighborhoodFloor.RADIUS);
     this._floor = new NeighborhoodFloor(t, !this._inBigMode, this.onDrawingChanged);
     if (!this._inBigMode && !this._floor.smallModeAllowed()) {
       this._floor.smallMode = false;
@@ -51,8 +51,8 @@ var InNeighborhood = class InNeighborhood extends DefaultSelectorType {
     this._screenSizeButton.disabled = !this._floor.smallModeAllowed();
     this._screenSizeButton.assetName = this._inBigMode ? "reduce_image" : "enlarge_image";
   }
-  setMode(e) {
-    this._drawMode = e;
+  setMode(drawMode) {
+    this._drawMode = drawMode;
     if (this._floorDrawing != null) {
       this._floorDrawing.setMode(this._drawMode);
     }
@@ -123,7 +123,7 @@ var InNeighborhood = class InNeighborhood extends DefaultSelectorType {
   onDrawingChanged = __name(() => {
     this.updateResolutionButtonUI();
   }, "onDrawingChanged");
-  buildInputs(e, t, r) {
+  buildInputs(presetManager, wiredStyle, wiredUIBuilder) {
     let a = [
       new AssetButtonParam("add", "", () => {
         this.setMode(InNeighborhood.DRAW_MODES[0]);
@@ -141,28 +141,28 @@ var InNeighborhood = class InNeighborhood extends DefaultSelectorType {
       }),
       new AssetButtonParam("enlarge_image", "", this.toggleScreenSize, false, true),
     ];
-    let s = e.createAssetButtonRow(a);
-    this._floorDrawing = e.createFloorDrawingPreset(this.onRootTileChangedFromPreset);
-    this._floorEditor = e.createFloorEditorPreset(s, this._floorDrawing);
-    this._screenSizeButton = s.buttons[3];
+    let assetButtonRow = presetManager.createAssetButtonRow(a);
+    this._floorDrawing = presetManager.createFloorDrawingPreset(this.onRootTileChangedFromPreset);
+    this._floorEditor = presetManager.createFloorEditorPreset(assetButtonRow, this._floorDrawing);
+    this._screenSizeButton = assetButtonRow.buttons[3];
     if (this._floor != null) {
       this._floorDrawing.setFloor(this._floor);
       this._floorDrawing.setRootTile(this._rootTile.x, this._rootTile.y);
       this._floorDrawing.setMode(this._drawMode);
     }
-    this._rootXInput = e.createNamedNumberInput(new NumberInputParam(0, -64, 64, 20), "x:");
-    this._rootYInput = e.createNamedNumberInput(new NumberInputParam(0, -64, 64, 20), "y:");
+    this._rootXInput = presetManager.createNamedNumberInput(new NumberInputParam(0, -64, 64, 20), "x:");
+    this._rootYInput = presetManager.createNamedNumberInput(new NumberInputParam(0, -64, 64, 20), "y:");
     this._rootXInput.onValueChange = this.onRootXChanged;
     this._rootYInput.onValueChange = this.onRootYChanged;
-    let o = e.createSimpleListView(false, [this._rootXInput, this._rootYInput]);
-    o.spacing = t.genericHorizontalSpacing;
-    let d = s.buttons;
-    for (let l = 0; l < InNeighborhood.DRAW_MODES.length && l < d.length; l += 1)
-      this._drawButtonsByMode[InNeighborhood.DRAW_MODES[l]] = d[l];
+    let simpleListView = presetManager.createSimpleListView(false, [this._rootXInput, this._rootYInput]);
+    simpleListView.spacing = wiredStyle.genericHorizontalSpacing;
+    let buttons = assetButtonRow.buttons;
+    for (let l = 0; l < InNeighborhood.DRAW_MODES.length && l < buttons.length; l += 1)
+      this._drawButtonsByMode[InNeighborhood.DRAW_MODES[l]] = buttons[l];
     this.setMode(this._drawMode);
-    let c = e.createSimpleListView(true, [this._floorEditor, o.alignRight()]);
-    let f = e.createSection(this.l("neighborhood_selection"), c);
-    r.addElements(f);
+    let simpleListView2 = presetManager.createSimpleListView(true, [this._floorEditor, simpleListView.alignRight()]);
+    let section = presetManager.createSection(this.l("neighborhood_selection"), simpleListView2);
+    wiredUIBuilder.addElements(section);
   }
   get widthModifier() {
     return this._inBigMode ? 1.7 : 1;

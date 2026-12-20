@@ -92,13 +92,13 @@ var FurnitureFurniChestVisualization = class FurnitureFurniChestVisualization ex
       : super.getSpriteTag(e, t, r);
   }
   getSpriteAlpha(e, t, r) {
-    let a = super.getSpriteAlpha(e, t, r);
+    let spriteAlpha = super.getSpriteAlpha(e, t, r);
     if (this.isFloatingIcon(r)) {
       let s = r - this.spriteCount + FurnitureFurniChestVisualization.MAX_FLOATING_ICONS;
       let o = this._floatingIconData[s]?.[5];
-      return o != null ? o * a : a;
+      return o != null ? o * spriteAlpha : spriteAlpha;
     }
-    return a;
+    return spriteAlpha;
   }
   getSpriteMouseCapture(e, t, r) {
     return this.isFloatingIcon(r) ? false : super.getSpriteMouseCapture(e, t, r);
@@ -179,22 +179,22 @@ var FurnitureFurniChestVisualization = class FurnitureFurniChestVisualization ex
     this._lastFloatUpdate = this.lastUpdateTime;
     let e = Math.min(FurnitureFurniChestVisualization.MAX_FLOATING_ICONS, this._floatingIconAssetNames.length);
     let t = FurnitureFurniChestVisualization.ICON_POSITIONING[e] ?? [];
-    for (let r = 0; r < e; r++) {
-      let a = this._floatingIconAssetNames[r] ?? "";
-      let s = this.assetCollection?.getAsset(a) ?? null;
-      this._iconAssets.push(s);
-      let o = t[r] ?? [0, 0, 0, 0];
+    for (let i = 0; i < e; i++) {
+      let a = this._floatingIconAssetNames[i] ?? "";
+      let asset = this.assetCollection?.getAsset(a) ?? null;
+      this._iconAssets.push(asset);
+      let o = t[i] ?? [0, 0, 0, 0];
       let d = o[0] + Math.random() * ((o[2] ?? 0) + 1) - (o[2] ?? 0) / 2;
       let c = o[1] + Math.random() * ((o[3] ?? 0) + 1) - (o[3] ?? 0) / 2;
       let f = Math.random() < 0.5;
-      let l = s?.width ?? 30;
-      let b = s?.height ?? 30;
+      let width = asset?.width ?? 30;
+      let height = asset?.height ?? 30;
       let _ = this.calculateAlphaForYOffset(c);
       let u = 0.001 + c / 1e4;
       let p = FurnitureFurniChestVisualization.RANDOMIZE_FLOAT_PHASE
         ? Math.floor(Math.random() * (FurnitureFurniChestVisualization.FLOATING_PIXELS * 2 + 1))
         : 0;
-      this._floatingIconData.push([d, c, f, l, b, _, u, p]);
+      this._floatingIconData.push([d, c, f, width, height, _, u, p]);
     }
   }
   calculateAlphaForYOffset(e) {

@@ -10,10 +10,10 @@ var CollectibleMintTokenOffersMessageEventParser = class {
     this._tokenOffers = null;
     return true;
   }
-  parse(e) {
+  parse(wrapper) {
     this._tokenOffers = [];
-    let t = e.readInteger();
-    for (let r = 0; r < t; r++) this._tokenOffers.push(new MintTokenOffer(e));
+    let count = wrapper.readInteger();
+    for (let i = 0; i < count; i++) this._tokenOffers.push(new MintTokenOffer(wrapper));
     return true;
   }
 };

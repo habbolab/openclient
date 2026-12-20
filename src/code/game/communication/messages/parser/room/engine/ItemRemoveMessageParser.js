@@ -19,11 +19,11 @@ var ItemRemoveMessageParser = class {
     this._byInvisibleFurniManager = false;
     return true;
   }
-  parse(e) {
-    return e
-      ? ((this._itemId = Number(e.readString()) | 0),
-        (this._pickerId = e.readInteger()),
-        (this._byInvisibleFurniManager = e.readBoolean()),
+  parse(wrapper) {
+    return wrapper
+      ? ((this._itemId = Number(wrapper.readString()) | 0),
+        (this._pickerId = wrapper.readInteger()),
+        (this._byInvisibleFurniManager = wrapper.readBoolean()),
         true)
       : false;
   }

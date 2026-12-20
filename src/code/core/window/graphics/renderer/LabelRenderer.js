@@ -9,25 +9,25 @@ var LabelRenderer = class LabelRenderer extends SkinRenderer {
   constructor(e) {
     super(e);
   }
-  draw(e, t, r, a, s) {
-    let o = e;
-    let d = o.textStyle;
-    if (d !== this._cachedTextStyle || this._cachedTextField == null) {
-      this._cachedTextField = TextFieldCache.getTextFieldByStyle(d);
-      this._cachedTextStyle = d;
+  draw(windowModel, bitmapData, r, a, s) {
+    let o = windowModel;
+    let textStyle = o.textStyle;
+    if (textStyle !== this._cachedTextStyle || this._cachedTextField == null) {
+      this._cachedTextField = TextFieldCache.getTextFieldByStyle(textStyle);
+      this._cachedTextStyle = textStyle;
     }
-    let c = this._cachedTextField;
+    let cachedTextField = this._cachedTextField;
     this._matrix.tx = o.glyphOffsetX;
     this._matrix.ty = o.glyphOffsetY;
     this._matrix.a = 1;
     this._matrix.b = 0;
     this._matrix.c = 0;
     this._matrix.d = 1;
-    c.text = o.text;
-    let f = Number(d.color);
-    c.textColor = o.hasTextColor ? o.textColor : f;
-    c.antiAliasType = ___i.ADVANCED;
-    c.gridFitType = GridFitType.PIXEL;
+    cachedTextField.text = o.text;
+    let f = Number(textStyle.color);
+    cachedTextField.textColor = o.hasTextColor ? o.textColor : f;
+    cachedTextField.antiAliasType = ___i.ADVANCED;
+    cachedTextField.gridFitType = GridFitType.PIXEL;
     if (o.vertical) {
       this._matrix.a = 0;
       this._matrix.b = -1;
@@ -35,28 +35,28 @@ var LabelRenderer = class LabelRenderer extends SkinRenderer {
       this._matrix.d = 0;
       this._matrix.ty += o.height;
     }
-    if ((Number(d.etchingColor) & 4278190080) !== 0) {
-      LabelRenderer.TEXT_ETCHING_COLOR_TRANSFORM.redOffset = (Number(d.etchingColor) >> 16) & 255;
-      LabelRenderer.TEXT_ETCHING_COLOR_TRANSFORM.greenOffset = (Number(d.etchingColor) >> 8) & 255;
-      LabelRenderer.TEXT_ETCHING_COLOR_TRANSFORM.blueOffset = Number(d.etchingColor) & 255;
-      let l = SkinRenderer.ETCHING_POSITION.get(String(d.etchingPosition));
+    if ((Number(textStyle.etchingColor) & 4278190080) !== 0) {
+      LabelRenderer.TEXT_ETCHING_COLOR_TRANSFORM.redOffset = (Number(textStyle.etchingColor) >> 16) & 255;
+      LabelRenderer.TEXT_ETCHING_COLOR_TRANSFORM.greenOffset = (Number(textStyle.etchingColor) >> 8) & 255;
+      LabelRenderer.TEXT_ETCHING_COLOR_TRANSFORM.blueOffset = Number(textStyle.etchingColor) & 255;
+      let l = SkinRenderer.ETCHING_POSITION.get(String(textStyle.etchingPosition));
       if (l != null) {
         if (o.vertical) {
           this._matrix.tx += l.y;
           this._matrix.ty -= l.x;
-          t.draw(c, this._matrix, LabelRenderer.TEXT_ETCHING_COLOR_TRANSFORM, null, null, false);
+          bitmapData.draw(cachedTextField, this._matrix, LabelRenderer.TEXT_ETCHING_COLOR_TRANSFORM, null, null, false);
           this._matrix.tx -= l.y;
           this._matrix.ty += l.x;
         } else {
           this._matrix.tx += l.x;
           this._matrix.ty += l.y;
-          t.draw(c, this._matrix, LabelRenderer.TEXT_ETCHING_COLOR_TRANSFORM, null, null, false);
+          bitmapData.draw(cachedTextField, this._matrix, LabelRenderer.TEXT_ETCHING_COLOR_TRANSFORM, null, null, false);
           this._matrix.tx -= l.x;
           this._matrix.ty -= l.y;
         }
       }
     }
-    t.draw(c, this._matrix, e.dynamicStyleColor ?? null, null, null, false);
+    bitmapData.draw(cachedTextField, this._matrix, windowModel.dynamicStyleColor ?? null, null, null, false);
     if (o.vertical) {
       this._matrix.a = 1;
       this._matrix.b = 0;
@@ -64,7 +64,7 @@ var LabelRenderer = class LabelRenderer extends SkinRenderer {
       this._matrix.d = 1;
       this._matrix.ty -= o.height;
     }
-    c.textColor = f;
+    cachedTextField.textColor = f;
   }
   isStateDrawable(e) {
     return e === 0;

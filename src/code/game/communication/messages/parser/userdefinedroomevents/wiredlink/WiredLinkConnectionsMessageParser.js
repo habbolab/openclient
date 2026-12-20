@@ -13,13 +13,13 @@ var WiredLinkConnectionsMessageParser = class {
     this._connections = [];
     return true;
   }
-  parse(e) {
-    this._roomId = e.readInteger();
-    this._furniId = e.readInteger();
-    this._networkId = e.readString();
+  parse(wrapper) {
+    this._roomId = wrapper.readInteger();
+    this._furniId = wrapper.readInteger();
+    this._networkId = wrapper.readString();
     this._connections = [];
-    let t = e.readInteger();
-    for (let r = 0; r < t; r++) this._connections.push(new WiredLinkConnection(e));
+    let count = wrapper.readInteger();
+    for (let i = 0; i < count; i++) this._connections.push(new WiredLinkConnection(wrapper));
     return true;
   }
   get roomId() {

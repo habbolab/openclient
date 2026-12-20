@@ -1,10 +1,10 @@
 var OfficialRoomImageLoader = class {
-  constructor(e, t, r) {
-    this._navigator = e;
-    this._picRef = t;
-    this._targetBitmapWindow = r;
-    let a = this._navigator?.getProperty("image.library.url") ?? "";
-    this._url = `${a}${this._picRef}`;
+  constructor(navigator, picRef, targetBitmapWindow) {
+    this._navigator = navigator;
+    this._picRef = picRef;
+    this._targetBitmapWindow = targetBitmapWindow;
+    let property = this._navigator?.getProperty("image.library.url") ?? "";
+    this._url = `${property}${this._picRef}`;
   }
   static {
     __name(this, "OfficialRoomImageLoader");
@@ -20,10 +20,10 @@ var OfficialRoomImageLoader = class {
       this.setImage();
       return;
     }
-    let e = new URLRequest(this._url);
-    let t = this._navigator.assets.loadAssetFromFile(this._picRef, e, "image/gif");
-    t.addEventListener(AssetLoaderEvent.ASSET_LOADER_EVENT_COMPLETE, this.onImageReady);
-    t.addEventListener(AssetLoaderEvent.ASSET_LOADER_EVENT_ERROR, this.onImageLoadError);
+    let urlRequest = new URLRequest(this._url);
+    let assetFromFile = this._navigator.assets.loadAssetFromFile(this._picRef, urlRequest, "image/gif");
+    assetFromFile.addEventListener(AssetLoaderEvent.ASSET_LOADER_EVENT_COMPLETE, this.onImageReady);
+    assetFromFile.addEventListener(AssetLoaderEvent.ASSET_LOADER_EVENT_ERROR, this.onImageLoadError);
   }
   dispose() {
     if (!this._disposed) {
@@ -44,12 +44,12 @@ var OfficialRoomImageLoader = class {
       this._targetBitmapWindow != null &&
       !this._targetBitmapWindow.disposed
     ) {
-      let e = this._navigator.getButtonImage(this._picRef, "");
-      if (e != null) {
+      let buttonImage = this._navigator.getButtonImage(this._picRef, "");
+      if (buttonImage != null) {
         this._targetBitmapWindow.disposesBitmap = false;
-        this._targetBitmapWindow.bitmap = e;
-        this._targetBitmapWindow.width = e.width;
-        this._targetBitmapWindow.height = e.height;
+        this._targetBitmapWindow.bitmap = buttonImage;
+        this._targetBitmapWindow.width = buttonImage.width;
+        this._targetBitmapWindow.height = buttonImage.height;
         this._targetBitmapWindow.visible = true;
       }
     }

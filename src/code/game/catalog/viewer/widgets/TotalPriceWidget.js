@@ -1,7 +1,7 @@
 var TotalPriceWidget = class TotalPriceWidget extends CatalogWidget {
-  constructor(t, r) {
+  constructor(t, catalog) {
     super(t);
-    this._catalog = r;
+    this._catalog = catalog;
   }
   static {
     __name(this, "TotalPriceWidget");
@@ -111,26 +111,26 @@ var TotalPriceWidget = class TotalPriceWidget extends CatalogWidget {
     }
     if (this._totalLeft != null) {
       this._totalLeft.visible = t !== s;
-      let c = this._totalLeft.findChildByName("text");
-      if (c) {
-        c.caption = this._totalLeft.visible ? String(t) : "0";
+      let childByName = this._totalLeft.findChildByName("text");
+      if (childByName) {
+        childByName.caption = this._totalLeft.visible ? String(t) : "0";
       }
-      let f = this._totalLeft.findChildByName("strike");
-      if (f != null && c != null) {
-        f.width = c.width;
+      let childByName2 = this._totalLeft.findChildByName("strike");
+      if (childByName2 != null && childByName != null) {
+        childByName2.width = childByName.width;
       }
     }
     if (this._totalRight != null) {
       let c = this._offerPriceInSilver > 0 ? a : r;
       let f = this._offerPriceInSilver > 0 ? d : o;
       this._totalRight.visible = c !== f;
-      let l = this._totalRight.findChildByName("text");
-      if (l) {
-        l.caption = this._totalRight.visible ? String(c) : "0";
+      let childByName = this._totalRight.findChildByName("text");
+      if (childByName) {
+        childByName.caption = this._totalRight.visible ? String(c) : "0";
       }
-      let b = this._totalRight.findChildByName("strike");
-      if (b != null && l != null) {
-        b.width = l.width;
+      let childByName2 = this._totalRight.findChildByName("strike");
+      if (childByName2 != null && childByName != null) {
+        childByName2.width = childByName.width;
       }
     }
   }
@@ -183,9 +183,9 @@ var TotalPriceWidget = class TotalPriceWidget extends CatalogWidget {
       if (this._totalRight) {
         this._totalRight.visible = false;
       }
-      let r = this._window.findChildByName(TotalPriceWidget.ELEMENT_CURRENCY_INDICATOR_BITMAP_RIGHT);
-      if (r != null) {
-        r.style = ActivityPointTypeEnum.getIconStyleFor(
+      let childByName = this._window.findChildByName(TotalPriceWidget.ELEMENT_CURRENCY_INDICATOR_BITMAP_RIGHT);
+      if (childByName != null) {
+        childByName.style = ActivityPointTypeEnum.getIconStyleFor(
           this._offerPriceInSilver > 0 ? ActivityPointTypeEnum.SILVER : this._offerActivityPointType,
           this._catalog,
           true,

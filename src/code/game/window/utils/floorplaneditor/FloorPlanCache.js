@@ -1,6 +1,6 @@
 var FloorPlanCache = class FloorPlanCache {
-  constructor(e) {
-    this._bcFloorPlanEditor = e;
+  constructor(bcFloorPlanEditor) {
+    this._bcFloorPlanEditor = bcFloorPlanEditor;
   }
   static {
     __name(this, "FloorPlanCache");
@@ -15,14 +15,14 @@ var FloorPlanCache = class FloorPlanCache {
   _entryPoint = null;
   _entryPointDir = 0;
   _showedPopup = false;
-  onFloorHeightMap(e) {
-    this.updateFloorPlanCache(e.getParser().text);
+  onFloorHeightMap(floorHeightMapMessageEvent) {
+    this.updateFloorPlanCache(floorHeightMapMessageEvent.getParser().text);
     this._showedPopup = false;
   }
-  onOccupiedTiles(e) {
-    let t = e.getParser();
+  onOccupiedTiles(roomOccupiedTilesMessageEvent) {
+    let parser = roomOccupiedTilesMessageEvent.getParser();
     this.resetReservedTiles();
-    for (let r of t.occupiedTiles)
+    for (let r of parser.occupiedTiles)
       if (this._reservedTiles?.[r.y]?.[r.x] != null) {
         this._reservedTiles[r.y][r.x] = true;
       }
@@ -65,20 +65,20 @@ var FloorPlanCache = class FloorPlanCache {
   get entryPoint() {
     return this._entryPoint;
   }
-  set entryPoint(e) {
-    this._entryPoint = e;
+  set entryPoint(entryPoint) {
+    this._entryPoint = entryPoint;
   }
   get entryPointDir() {
     return this._entryPointDir;
   }
-  set entryPointDir(e) {
-    if (e < 0) {
-      e = 7;
+  set entryPointDir(entryPointDir) {
+    if (entryPointDir < 0) {
+      entryPointDir = 7;
     }
-    if (e > 7) {
-      e = 0;
+    if (entryPointDir > 7) {
+      entryPointDir = 0;
     }
-    this._entryPointDir = e;
+    this._entryPointDir = entryPointDir;
   }
   attemptExpandColumns(e) {
     for (; e >= this.floorWidth;) if (!this.addColumn(true)) return false;
@@ -95,8 +95,8 @@ var FloorPlanCache = class FloorPlanCache {
   clearTemporaryCache() {
     if (this._floorPlanCacheBuffer != null) {
       this._floorPlanCache = [];
-      for (let e = 0; e < this._floorPlanCacheBuffer.length; e += 1)
-        this._floorPlanCache.push(this._floorPlanCacheBuffer[e]);
+      for (let i = 0; i < this._floorPlanCacheBuffer.length; i += 1)
+        this._floorPlanCache.push(this._floorPlanCacheBuffer[i]);
       this.checkDimensions();
     }
   }
@@ -105,9 +105,9 @@ var FloorPlanCache = class FloorPlanCache {
   }
   resetReservedTiles() {
     this._reservedTiles = [];
-    for (let e = 0; e < this.floorHeight; e += 1) {
+    for (let i = 0; i < this.floorHeight; i += 1) {
       let t = [];
-      for (let r = 0; r < this.floorWidth; r += 1) t.push(false);
+      for (let j = 0; j < this.floorWidth; j += 1) t.push(false);
       this._reservedTiles.push(t);
     }
   }
@@ -124,13 +124,13 @@ var FloorPlanCache = class FloorPlanCache {
     this._floorWidth = -1;
     this._floorHeight = -1;
     if (this._floorPlanCache.length === 0) return false;
-    let e = this._floorPlanCache[0]?.length ?? 0;
+    let length = this._floorPlanCache[0]?.length ?? 0;
     let t = 0;
     for (let r of this._floorPlanCache) {
       if (r.length === 0) break;
       t += 1;
     }
-    this._floorWidth = e;
+    this._floorWidth = length;
     this._floorHeight = t;
     return true;
   }
@@ -145,13 +145,13 @@ var FloorPlanCache = class FloorPlanCache {
     return this.isFirstColumnZeroOrHasDoorAt(e, t) && this.isFirstRowZeroOrHasDoorAt(e, t);
   }
   isFirstColumnZeroOrHasDoorAt(e, t) {
-    for (let r = 0; r < this._floorHeight; r += 1)
-      if (r !== t && (this._floorPlanCache[r] ?? "").substring(0, 1) !== "x") return false;
+    for (let i = 0; i < this._floorHeight; i += 1)
+      if (i !== t && (this._floorPlanCache[i] ?? "").substring(0, 1) !== "x") return false;
     return true;
   }
   isFirstRowZeroOrHasDoorAt(e, t) {
-    for (let r = 0; r < this._floorWidth; r += 1)
-      if (r !== e && (this._floorPlanCache[0] ?? "").substring(r, r + 1) !== "x") return false;
+    for (let i = 0; i < this._floorWidth; i += 1)
+      if (i !== e && (this._floorPlanCache[0] ?? "").substring(i, i + 1) !== "x") return false;
     return true;
   }
   setCharAt(e, t, r) {
@@ -170,10 +170,10 @@ var FloorPlanCache = class FloorPlanCache {
       }
       return false;
     }
-    for (let t = 0; t < this._floorHeight; t += 1)
-      if ((this._floorPlanCache[t] ?? "").length > 0) {
-        this._floorPlanCache[t] = `${this._floorPlanCache[t]}x`;
-        this._reservedTiles[t].push(false);
+    for (let i = 0; i < this._floorHeight; i += 1)
+      if ((this._floorPlanCache[i] ?? "").length > 0) {
+        this._floorPlanCache[i] = `${this._floorPlanCache[i]}x`;
+        this._reservedTiles[i].push(false);
       }
     this._floorWidth += 1;
     return true;
@@ -192,10 +192,10 @@ var FloorPlanCache = class FloorPlanCache {
       return false;
     }
     let t = "";
-    for (let a = 0; a < this._floorWidth; a += 1) t += "x";
+    for (let i = 0; i < this._floorWidth; i += 1) t += "x";
     this._floorPlanCache.push(t);
     let r = [];
-    for (let a = 0; a < this._floorWidth; a += 1) r.push(false);
+    for (let i = 0; i < this._floorWidth; i += 1) r.push(false);
     this._reservedTiles.push(r);
     this._floorHeight += 1;
     return true;

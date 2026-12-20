@@ -25,20 +25,20 @@ var DefaultElement = class DefaultElement {
   readStringParamFromForm() {
     return "";
   }
-  setRoomEvents(e) {
-    this._roomEvents = e;
+  setRoomEvents(roomEvents) {
+    this._roomEvents = roomEvents;
   }
-  onInit(e) {
-    this._roomEvents = e;
+  onInit(roomEvents) {
+    this._roomEvents = roomEvents;
     this._initialized = true;
   }
-  onEditStart(e) {}
+  onEditStart(triggerable) {}
   onEditInitialized() {}
   onEditEnd() {}
   validate() {
     return null;
   }
-  onGuildMemberships(e) {}
+  onGuildMemberships(guildMembershipsMessageEvent) {}
   furniSelectionTitle(e) {
     return "wiredfurni.params.sources.furni.title";
   }
@@ -76,7 +76,7 @@ var DefaultElement = class DefaultElement {
   get requireConfirmation() {
     return null;
   }
-  buildInputs(e, t, r) {}
+  buildInputs(presetManager, wiredStyle, wiredUIBuilder) {}
   get inputMode() {
     return DefaultElement.INPUTS_TYPE_NONE;
   }

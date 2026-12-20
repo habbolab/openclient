@@ -7,8 +7,8 @@ var WiredTradeTransactionNotificationMessageParser = class {
     this._tradeTransactionNotificationId = 0;
     return true;
   }
-  parse(e) {
-    this._tradeTransactionNotificationId = e.readInteger();
+  parse(wrapper) {
+    this._tradeTransactionNotificationId = wrapper.readInteger();
     return true;
   }
   get tradeTransactionNotificationId() {

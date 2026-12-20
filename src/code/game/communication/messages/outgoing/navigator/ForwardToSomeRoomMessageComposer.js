@@ -3,8 +3,8 @@ var ForwardToSomeRoomMessageComposer = class {
     __name(this, "ForwardToSomeRoomMessageComposer");
   }
   _type;
-  constructor(e) {
-    this._type = e;
+  constructor(type) {
+    this._type = type;
   }
   getMessageArray() {
     return [this._type];

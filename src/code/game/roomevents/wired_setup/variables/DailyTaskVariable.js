@@ -11,17 +11,20 @@ var DailyTaskVariable = class DailyTaskVariable extends NewDefaultVariableType {
   get inputMode() {
     return NewDefaultVariableType.INPUTS_TYPE_UI_BUILDER;
   }
-  buildInputs(e, t, r) {
-    this._variableName = e.createVariableNameSection();
-    this._dailyTaskNameInput = e.createTextInput(new TextInputParam("", 100, "1234.."));
-    let a = e.createSection("${wiredfurni.params.variables.daily_task_name}", this._dailyTaskNameInput);
-    r.addElements(this._variableName, a);
+  buildInputs(presetManager, wiredStyle, wiredUIBuilder) {
+    this._variableName = presetManager.createVariableNameSection();
+    this._dailyTaskNameInput = presetManager.createTextInput(new TextInputParam("", 100, "1234.."));
+    let section = presetManager.createSection(
+      "${wiredfurni.params.variables.daily_task_name}",
+      this._dailyTaskNameInput,
+    );
+    wiredUIBuilder.addElements(this._variableName, section);
   }
   readStringParamFromForm() {
     return this._variableName.variableName + DailyTaskVariable.STRING_PARAM_SPLITTER + this._dailyTaskNameInput.text;
   }
-  onEditStart(e) {
-    let t = e.stringParam.split(DailyTaskVariable.STRING_PARAM_SPLITTER);
+  onEditStart(triggerable) {
+    let t = triggerable.stringParam.split(DailyTaskVariable.STRING_PARAM_SPLITTER);
     this.initialVariableName = t.length > 0 ? t[0] : "";
     this._dailyTaskNameInput.text = t.length > 1 ? t[1] : "";
   }

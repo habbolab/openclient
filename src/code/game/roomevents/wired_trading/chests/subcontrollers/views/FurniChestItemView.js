@@ -10,8 +10,8 @@ var FurniChestItemView = class FurniChestItemView {
   _active = false;
   _hovered = false;
   _window;
-  constructor(e) {
-    this._window = e.clone();
+  constructor(regionWindow) {
+    this._window = regionWindow.clone();
     this._window.addEventListener(WindowMouseEvent.CLICK, this.onClick);
     this._window.addEventListener(WindowMouseEvent.OVER, this.onOver);
     this._window.addEventListener(WindowMouseEvent.OUT, this.onOut);
@@ -19,9 +19,9 @@ var FurniChestItemView = class FurniChestItemView {
   get window() {
     return this._window;
   }
-  initialize(e, t) {
-    this._chestView = e;
-    this._storages = t;
+  initialize(chestView, storages) {
+    this._chestView = chestView;
+    this._storages = storages;
     this.initializeUI();
   }
   get numItems() {
@@ -30,15 +30,15 @@ var FurniChestItemView = class FurniChestItemView {
   peek() {
     return this._storages == null || this._storages.length === 0 ? null : this._storages[0];
   }
-  remove(e) {
-    let t = this._storages.indexOf(e);
-    if (t !== -1) {
-      this._storages.splice(t, 1);
+  remove(chestStorage) {
+    let index = this._storages.indexOf(chestStorage);
+    if (index !== -1) {
+      this._storages.splice(index, 1);
     }
     this.updateUI();
   }
-  add(e) {
-    this._storages.push(e);
+  add(chestStorage) {
+    this._storages.push(chestStorage);
     this.updateUI();
   }
   initializeUI() {
@@ -49,37 +49,37 @@ var FurniChestItemView = class FurniChestItemView {
       this.updateColoring();
     }
   }
-  static initChestBasedIconUI(e, t) {
-    if (t == null) {
-      e.ltdBackgroundBitmap.visible = false;
-      e.ltdOverlayWidget.visible = false;
-      e.rarityOverlayWidget.visible = false;
-      e.furniIcon.visible = false;
+  static initChestBasedIconUI(furniChestItemView, chestStorage) {
+    if (chestStorage == null) {
+      furniChestItemView.ltdBackgroundBitmap.visible = false;
+      furniChestItemView.ltdOverlayWidget.visible = false;
+      furniChestItemView.rarityOverlayWidget.visible = false;
+      furniChestItemView.furniIcon.visible = false;
       return;
     }
-    e.furniIcon.visible = true;
-    let r = t.stuffData;
-    let a = r.uniqueSerialNumber > 0;
-    e.ltdBackgroundBitmap.visible = a;
-    e.ltdOverlayWidget.visible = a;
+    furniChestItemView.furniIcon.visible = true;
+    let stuffData = chestStorage.stuffData;
+    let a = stuffData.uniqueSerialNumber > 0;
+    furniChestItemView.ltdBackgroundBitmap.visible = a;
+    furniChestItemView.ltdOverlayWidget.visible = a;
     if (a) {
-      let d = e.ltdOverlayWidget.widget;
-      if (d != null) {
-        d.serialNumber = r.uniqueSerialNumber;
-        d.seriesSize = r.uniqueSeriesSize;
+      let widget = furniChestItemView.ltdOverlayWidget.widget;
+      if (widget != null) {
+        widget.serialNumber = stuffData.uniqueSerialNumber;
+        widget.seriesSize = stuffData.uniqueSeriesSize;
       }
     }
-    let s = t.specialType === FurniCategory.MONSTERPLANT_SEED;
-    e.rarityOverlayWidget.visible = s;
+    let s = chestStorage.specialType === FurniCategory.MONSTERPLANT_SEED;
+    furniChestItemView.rarityOverlayWidget.visible = s;
     if (s) {
-      let d = e.rarityOverlayWidget.widget;
-      if (d != null) {
-        d.rarityLevel = r.rarityLevel;
+      let widget = furniChestItemView.rarityOverlayWidget.widget;
+      if (widget != null) {
+        widget.rarityLevel = stuffData.rarityLevel;
       }
     }
-    let o = e.furniIcon.widget;
-    if (o != null) {
-      o.productInfo = new ChestViewItemTypeRenderableWrapper(t.type);
+    let widget = furniChestItemView.furniIcon.widget;
+    if (widget != null) {
+      widget.productInfo = new ChestViewItemTypeRenderableWrapper(chestStorage.type);
     }
   }
   updateUI() {

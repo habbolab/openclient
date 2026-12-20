@@ -1,10 +1,10 @@
 var ExtraInfoListItem = class ExtraInfoListItem {
-  constructor(e, t, r, a = ExtraInfoListItem.ALIGN_TOP, s = false) {
-    this._widget = e;
+  constructor(widget, t, data, alignment = ExtraInfoListItem.ALIGN_TOP, alwaysOnTop = false) {
+    this._widget = widget;
     this._id = t;
-    this._data = r;
-    this._alignment = a;
-    this._alwaysOnTop = s;
+    this._data = data;
+    this._alignment = alignment;
+    this._alwaysOnTop = alwaysOnTop;
   }
   static {
     __name(this, "ExtraInfoListItem");
@@ -32,8 +32,8 @@ var ExtraInfoListItem = class ExtraInfoListItem {
   get data() {
     return this._data;
   }
-  set data(e) {
-    this._data = e;
+  set data(data) {
+    this._data = data;
   }
   get alignment() {
     return this._alignment;
@@ -44,8 +44,8 @@ var ExtraInfoListItem = class ExtraInfoListItem {
   get creationSeconds() {
     return this._creationSeconds;
   }
-  set creationSeconds(e) {
-    this._creationSeconds = e;
+  set creationSeconds(creationSeconds) {
+    this._creationSeconds = creationSeconds;
   }
   get isItemRemoved() {
     return this._isItemRemoved;
@@ -53,8 +53,8 @@ var ExtraInfoListItem = class ExtraInfoListItem {
   get removalSeconds() {
     return this._removalSeconds;
   }
-  set removalSeconds(e) {
-    this._removalSeconds = e;
+  set removalSeconds(removalSeconds) {
+    this._removalSeconds = removalSeconds;
     this._isItemRemoved = true;
   }
   getRenderedWindow() {

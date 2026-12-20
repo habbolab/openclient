@@ -1,19 +1,19 @@
 var MessengerHabbiconPickerSectionView = class MessengerHabbiconPickerSectionView {
-  constructor(e, t, r, a, s, o, d, c, f) {
-    this._type = t;
-    this._key = r;
+  constructor(e, type, key, a, s, o, windowManagerComponent, c, f) {
+    this._type = type;
+    this._key = key;
     this._window = e.clone();
     this.sectionTitle.caption = a;
     let l = this.habbiconGrid.getGridItemAt(0);
     this.habbiconGrid.removeGridItems();
-    let b = s.length;
-    let _ = Math.max(1, Math.ceil(b / MessengerHabbiconPickerSectionView.GRID_COLUMNS));
+    let length = s.length;
+    let _ = Math.max(1, Math.ceil(length / MessengerHabbiconPickerSectionView.GRID_COLUMNS));
     let u = _ * MessengerHabbiconPickerSectionView.GRID_COLUMNS;
-    for (let p = 0; p < u; p++) {
-      let m = p < b ? s[p] : null;
-      let v = new MessengerHabbiconPickerTileView(l, m, o, d, c, f);
-      this._tileViews.push(v);
-      this.habbiconGrid.addGridItem(v.window);
+    for (let i = 0; i < u; i++) {
+      let m = i < length ? s[i] : null;
+      let messengerHabbiconPickerTileView = new MessengerHabbiconPickerTileView(l, m, o, windowManagerComponent, c, f);
+      this._tileViews.push(messengerHabbiconPickerTileView);
+      this.habbiconGrid.addGridItem(messengerHabbiconPickerTileView.window);
     }
     this.habbiconGrid.height =
       _ * MessengerHabbiconPickerSectionView.SLOT_SIZE + (_ - 1) * MessengerHabbiconPickerSectionView.SLOT_SPACING;

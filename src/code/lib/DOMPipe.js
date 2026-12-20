@@ -8,9 +8,9 @@ var initDOMPipe = __esm(() => {
     static {
       __name(this, "DOMPipe");
     }
-    constructor(e) {
+    constructor(renderer) {
       this._attachedDomElements = [];
-      this._renderer = e;
+      this._renderer = renderer;
       this._renderer.runners.postrender.add(this);
       this._renderer.runners.init.add(this);
       this._domElement = document.createElement("div");
@@ -23,9 +23,9 @@ var initDOMPipe = __esm(() => {
     init() {
       this._canvasObserver = new CanvasObserver({ domElement: this._domElement, renderer: this._renderer });
     }
-    addRenderable(e, t) {
-      if (!this._attachedDomElements.includes(e)) {
-        this._attachedDomElements.push(e);
+    addRenderable(attachedDomElement, t) {
+      if (!this._attachedDomElements.includes(attachedDomElement)) {
+        this._attachedDomElements.push(attachedDomElement);
       }
     }
     updateRenderable(e) {}
@@ -33,38 +33,38 @@ var initDOMPipe = __esm(() => {
       return true;
     }
     postrender() {
-      let e = this._attachedDomElements;
-      if (e.length === 0) {
+      let attachedDomElements = this._attachedDomElements;
+      if (attachedDomElements.length === 0) {
         this._domElement.remove();
         return;
       }
       this._canvasObserver.ensureAttached();
-      for (let t = 0; t < e.length; t++) {
-        let r = e[t];
-        let a = r.element;
+      for (let t = 0; t < attachedDomElements.length; t++) {
+        let r = attachedDomElements[t];
+        let element = r.element;
         if (!r.parent || r.globalDisplayStatus < 7) {
-          a?.remove();
-          e.splice(t, 1);
+          element?.remove();
+          attachedDomElements.splice(t, 1);
           t--;
         } else {
-          if (!this._domElement.contains(a)) {
-            a.style.position = "absolute";
-            a.style.pointerEvents = "auto";
-            this._domElement.appendChild(a);
+          if (!this._domElement.contains(element)) {
+            element.style.position = "absolute";
+            element.style.pointerEvents = "auto";
+            this._domElement.appendChild(element);
           }
-          let s = r.worldTransform;
-          let o = r._anchor;
-          let d = r.width * o.x;
-          let c = r.height * o.y;
-          a.style.transformOrigin = `${d}px ${c}px`;
-          a.style.transform = `matrix(${s.a}, ${s.b}, ${s.c}, ${s.d}, ${s.tx - d}, ${s.ty - c})`;
-          a.style.opacity = r.groupAlpha.toString();
+          let worldTransform = r.worldTransform;
+          let anchor = r._anchor;
+          let d = r.width * anchor.x;
+          let c = r.height * anchor.y;
+          element.style.transformOrigin = `${d}px ${c}px`;
+          element.style.transform = `matrix(${worldTransform.a}, ${worldTransform.b}, ${worldTransform.c}, ${worldTransform.d}, ${worldTransform.tx - d}, ${worldTransform.ty - c})`;
+          element.style.opacity = r.groupAlpha.toString();
         }
       }
     }
     destroy() {
       this._renderer.runners.postrender.remove(this);
-      for (let e = 0; e < this._attachedDomElements.length; e++) this._attachedDomElements[e].element?.remove();
+      for (let i = 0; i < this._attachedDomElements.length; i++) this._attachedDomElements[i].element?.remove();
       this._attachedDomElements.length = 0;
       this._domElement.remove();
       this._canvasObserver.destroy();

@@ -2,8 +2,8 @@ var PlacePetMessageComposer = class {
   static {
     __name(this, "PlacePetMessageComposer");
   }
-  constructor(e, t, r) {
-    this._petId = e;
+  constructor(petId, t, r) {
+    this._petId = petId;
     this._x = t;
     this._y = r;
   }

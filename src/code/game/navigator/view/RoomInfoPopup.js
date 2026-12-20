@@ -11,8 +11,8 @@ var RoomInfoPopup = class {
   _roomHomeAlteredValue = false;
   _roomFavoriteAltered = false;
   _roomFavoriteAlteredValue = false;
-  constructor(e) {
-    this._navigator = e;
+  constructor(navigator) {
+    this._navigator = navigator;
   }
   show(e) {
     if (e) {
@@ -38,8 +38,12 @@ var RoomInfoPopup = class {
     let a = !this.visible;
     this.show(e);
     if (e && this._window) {
-      let s = new FlashPoint(t, r - this._window.height / 2);
-      if ((this._lastPosition.x !== s.x || this._lastPosition.y !== s.y) && a && this._guestRoomData) {
+      let flashPoint = new FlashPoint(t, r - this._window.height / 2);
+      if (
+        (this._lastPosition.x !== flashPoint.x || this._lastPosition.y !== flashPoint.y) &&
+        a &&
+        this._guestRoomData
+      ) {
         this._navigator.trackEventLog(
           "browse.openroominfo",
           "Results",
@@ -47,16 +51,16 @@ var RoomInfoPopup = class {
           this._guestRoomData.flatId,
         );
       }
-      this.position = s;
+      this.position = flashPoint;
       this._window.activate();
     }
   }
-  setData(e) {
-    if (this._guestRoomData == null || this._guestRoomData.flatId !== e.flatId) {
+  setData(guestRoomData) {
+    if (this._guestRoomData == null || this._guestRoomData.flatId !== guestRoomData.flatId) {
       this._roomHomeAltered = false;
       this._roomFavoriteAltered = false;
     }
-    this._guestRoomData = e;
+    this._guestRoomData = guestRoomData;
   }
   getGlobalRectangle(e) {
     this._window?.getGlobalRectangle(e);
@@ -67,10 +71,10 @@ var RoomInfoPopup = class {
       this.requireChildWindow("home_icon").assetUri = `newnavigator_icon_home_${this.roomIsHome ? "yes" : "no"}`;
     }
   }
-  set position(e) {
+  set position(lastPosition) {
     if (this._window) {
-      this._window.position = e;
-      this._lastPosition = e;
+      this._window.position = lastPosition;
+      this._lastPosition = lastPosition;
     }
   }
   get roomIsHome() {
@@ -80,9 +84,9 @@ var RoomInfoPopup = class {
         : this._navigator.legacyNavigator.isRoomHome(this._guestRoomData.flatId)
       : false;
   }
-  set roomIsHome(e) {
+  set roomIsHome(roomHomeAlteredValue) {
     this._roomHomeAltered = true;
-    this._roomHomeAlteredValue = e;
+    this._roomHomeAlteredValue = roomHomeAlteredValue;
   }
   get roomIsFavorite() {
     return this._guestRoomData
@@ -91,9 +95,9 @@ var RoomInfoPopup = class {
         : this._navigator.legacyNavigator.isFavouriteRoom(this._guestRoomData.flatId)
       : false;
   }
-  set roomIsFavorite(e) {
+  set roomIsFavorite(roomFavoriteAlteredValue) {
     this._roomFavoriteAltered = true;
-    this._roomFavoriteAlteredValue = e;
+    this._roomFavoriteAlteredValue = roomFavoriteAlteredValue;
   }
   populate() {
     if (!this._guestRoomData || !this._window) return;
@@ -140,12 +144,12 @@ var RoomInfoPopup = class {
       this.requireChildWindow("group_name").id = this._guestRoomData.habboGroupId;
       this.requireChildWindow("room_group_region").id = this._guestRoomData.habboGroupId;
       this.requireChildWindow("room_group_region").procedure = this.wrapProcedure(this.groupLinkProcedure.bind(this));
-      let d = this._navigator.getCachedGroupDetails(this._guestRoomData.habboGroupId);
-      if (d) {
-        if (d.isOwner) {
+      let cachedGroupDetails = this._navigator.getCachedGroupDetails(this._guestRoomData.habboGroupId);
+      if (cachedGroupDetails) {
+        if (cachedGroupDetails.isOwner) {
           this.setAssetUri(this.requireChildWindow("group_mode_admin"), "newnavigator_icon_group_owner");
         } else {
-          if (d.isAdmin) {
+          if (cachedGroupDetails.isAdmin) {
             this.setAssetUri(this.requireChildWindow("group_mode_admin"), "newnavigator_icon_group_admin");
           } else {
             this.setAssetUri(this.requireChildWindow("group_mode_admin"), null);
@@ -153,11 +157,13 @@ var RoomInfoPopup = class {
         }
         this.setAssetUri(
           this.requireChildWindow("group_mode_size"),
-          `${this._navigator.imageLibraryBaseUrl}guilds/grouptype_icon_${d.type}.png`,
+          `${this._navigator.imageLibraryBaseUrl}guilds/grouptype_icon_${cachedGroupDetails.type}.png`,
         );
         this.setAssetUri(
           this.requireChildWindow("group_mode_furnish"),
-          d.membersCanDecorate ? `${this._navigator.imageLibraryBaseUrl}guilds/group_decorate_icon.png` : null,
+          cachedGroupDetails.membersCanDecorate
+            ? `${this._navigator.imageLibraryBaseUrl}guilds/group_decorate_icon.png`
+            : null,
         );
       } else {
         this.setAssetUri(this.requireChildWindow("group_mode_admin"), null);
@@ -185,10 +191,10 @@ var RoomInfoPopup = class {
     this._roomTags = [];
     let o = this.requireChildWindow("tag_list");
     o.destroyListItems();
-    for (let d = 0; d < this._guestRoomData.tags.length; d++) {
-      let c = this._guestRoomData.tags[d];
+    for (let i = 0; i < this._guestRoomData.tags.length; i++) {
+      let c = this._guestRoomData.tags[i];
       this._roomTags.push(c);
-      o.addListItem(this.getNewTagItem(c, d));
+      o.addListItem(this.getNewTagItem(c, i));
     }
     this.clearProperties();
     this.addProperty(
@@ -234,31 +240,31 @@ var RoomInfoPopup = class {
   }
   getNewTagItem(e, t) {
     let r = this._navigator.windowManager.buildFromXML(xmlFactory(this.requireAssetContent("tag_xml")));
-    let a = r.findChildByName("tag_region");
-    a.id = t;
-    a.procedure = this.wrapProcedure(this.tagRegionProcedure.bind(this));
+    let childByName = r.findChildByName("tag_region");
+    childByName.id = t;
+    childByName.procedure = this.wrapProcedure(this.tagRegionProcedure.bind(this));
     this.requireChildOf(r, "tag_text").caption = `#${e}`;
-    return a;
+    return childByName;
   }
   createWindow() {
     this._window = this._navigator.windowManager.buildFromXML(
       xmlFactory(this.requireAssetContent("room_info_popup_bubble_xml")),
     );
   }
-  ownerLinkProcedure(e, t) {
-    if (e.type === WindowMouseEvent.CLICK) {
-      this._navigator.getExtendedProfile(t.id);
+  ownerLinkProcedure(windowEvent, windowModel) {
+    if (windowEvent.type === WindowMouseEvent.CLICK) {
+      this._navigator.getExtendedProfile(windowModel.id);
       this.destroy();
     }
   }
-  groupLinkProcedure(e, t) {
-    if (e.type === WindowMouseEvent.CLICK) {
-      this._navigator.getGuildInfo(t.id);
+  groupLinkProcedure(windowEvent, windowModel) {
+    if (windowEvent.type === WindowMouseEvent.CLICK) {
+      this._navigator.getGuildInfo(windowModel.id);
       this.destroy();
     }
   }
-  reportRegionProcedure(e, t) {
-    if (e.type === WindowMouseEvent.CLICK && this._guestRoomData) {
+  reportRegionProcedure(windowEvent, windowModel) {
+    if (windowEvent.type === WindowMouseEvent.CLICK && this._guestRoomData) {
       this._navigator.habboHelp.reportRoom(
         this._guestRoomData.flatId,
         this._guestRoomData.roomName,
@@ -267,14 +273,14 @@ var RoomInfoPopup = class {
       this.destroy();
     }
   }
-  tagRegionProcedure(e, t) {
-    if (e.type === WindowMouseEvent.CLICK) {
-      this._navigator.performTagSearch(this._roomTags[t.id]);
+  tagRegionProcedure(windowEvent, windowModel) {
+    if (windowEvent.type === WindowMouseEvent.CLICK) {
+      this._navigator.performTagSearch(this._roomTags[windowModel.id]);
       this.destroy();
     }
   }
-  settingsRegionProcedure(e, t) {
-    if (e.type === WindowMouseEvent.CLICK && this._guestRoomData) {
+  settingsRegionProcedure(windowEvent, windowModel) {
+    if (windowEvent.type === WindowMouseEvent.CLICK && this._guestRoomData) {
       this._navigator.legacyNavigator.roomSettingsCtrl.startRoomSettingsEditFromNavigator(
         this._guestRoomData.flatId,
         this._guestRoomData.habboGroupId,
@@ -282,8 +288,8 @@ var RoomInfoPopup = class {
       this.destroy();
     }
   }
-  roomFavoriteRegionProcedure(e, t) {
-    if (!(e.type !== WindowMouseEvent.CLICK || !this._guestRoomData || !this._window)) {
+  roomFavoriteRegionProcedure(windowEvent, windowModel) {
+    if (!(windowEvent.type !== WindowMouseEvent.CLICK || !this._guestRoomData || !this._window)) {
       if (this.roomIsFavorite) {
         this._navigator.communication.connection.send(
           new DeleteFavouriteRoomMessageComposer(this._guestRoomData.flatId),
@@ -296,8 +302,8 @@ var RoomInfoPopup = class {
       this.requireChildWindow("favorite_icon").assetUri = `newnavigator_icon_fav_${this.roomIsFavorite ? "yes" : "no"}`;
     }
   }
-  homeRoomRegionProcedure(e, t) {
-    if (!(e.type !== WindowMouseEvent.CLICK || !this._guestRoomData || !this._window)) {
+  homeRoomRegionProcedure(windowEvent, windowModel) {
+    if (!(windowEvent.type !== WindowMouseEvent.CLICK || !this._guestRoomData || !this._window)) {
       if (!this.roomIsHome) {
         this._navigator.communication.connection.send(new UpdateHomeRoomMessageComposer(this._guestRoomData.flatId));
         this.roomIsHome = true;
@@ -310,25 +316,25 @@ var RoomInfoPopup = class {
     this._window = null;
   }
   requireAssetContent(e) {
-    let t = this._navigator.assets.getAssetByName(e);
-    if (t == null) throw new Error(`Missing navigator asset: ${e}`);
-    return t.content;
+    let assetByName = this._navigator.assets.getAssetByName(e);
+    if (assetByName == null) throw new Error(`Missing navigator asset: ${e}`);
+    return assetByName.content;
   }
   requireChildWindow(e) {
     if (this._window == null) throw new Error("Room info popup window has not been created yet.");
-    let t = this._window.findChildByName(e);
-    if (t == null) throw new Error(`Missing room info popup child: ${e}`);
-    return t;
+    let childByName = this._window.findChildByName(e);
+    if (childByName == null) throw new Error(`Missing room info popup child: ${e}`);
+    return childByName;
   }
   requireChildOf(e, t) {
-    let r = e.findChildByName(t);
-    if (r == null) throw new Error(`Missing room info popup child: ${t}`);
-    return r;
+    let childByName = e.findChildByName(t);
+    if (childByName == null) throw new Error(`Missing room info popup child: ${t}`);
+    return childByName;
   }
   requireListItem(e, t) {
-    let r = e.getListItemByName(t);
-    if (r == null) throw new Error(`Missing room info popup list item: ${t}`);
-    return r;
+    let listItemByName = e.getListItemByName(t);
+    if (listItemByName == null) throw new Error(`Missing room info popup list item: ${t}`);
+    return listItemByName;
   }
   setAssetUri(e, t) {
     e.assetUri = t;

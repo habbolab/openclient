@@ -110,7 +110,7 @@ opentypeEncode.REAL = function (i) {
     var r = parseFloat("1e" + ((t[2] ? +t[2] : 0) + t[1].length));
     e = (Math.round(i * r) / r).toString();
   }
-  for (var a = "", s = 0, o = e.length; s < o; s += 1) {
+  for (var a = "", s = 0, length = e.length; s < length; s += 1) {
     var d = e[s];
     if (d === "e") {
       a += e[++s] === "-" ? "c" : "b";
@@ -127,7 +127,7 @@ opentypeEncode.REAL = function (i) {
     }
   }
   a += a.length & 1 ? "f" : "ff";
-  for (var c = [30], f = 0, l = a.length; f < l; f += 2) c.push(parseInt(a.substr(f, 2), 16));
+  for (var c = [30], f = 0, length2 = a.length; f < length2; f += 2) c.push(parseInt(a.substr(f, 2), 16));
   return c;
 };
 opentypeSizeOf.REAL = function (i) {

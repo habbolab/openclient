@@ -18,79 +18,79 @@ var UsersMessageParser = class {
     }
     return t;
   }
-  parse(e) {
+  parse(wrapper) {
     this._users = [];
-    let t = e.readInteger();
-    for (let r = 0; r < t; r++) {
-      let a = e.readInteger();
-      let s = e.readString();
-      let o = e.readString();
-      let d = e.readString();
-      let c = e.readInteger();
-      let f = e.readInteger();
-      let l = e.readInteger();
-      let b = e.readString();
-      let _ = e.readInteger();
-      let u = e.readInteger();
-      let p = new UserMessageData(c);
-      p.dir = _;
-      p.name = s;
-      p.custom = o;
-      p.x = f;
-      p.y = l;
-      p.z = Number(b);
-      this._users.push(p);
+    let count = wrapper.readInteger();
+    for (let i = 0; i < count; i++) {
+      let a = wrapper.readInteger();
+      let s = wrapper.readString();
+      let o = wrapper.readString();
+      let d = wrapper.readString();
+      let c = wrapper.readInteger();
+      let f = wrapper.readInteger();
+      let l = wrapper.readInteger();
+      let b = wrapper.readString();
+      let _ = wrapper.readInteger();
+      let u = wrapper.readInteger();
+      let userMessageData = new UserMessageData(c);
+      userMessageData.dir = _;
+      userMessageData.name = s;
+      userMessageData.custom = o;
+      userMessageData.x = f;
+      userMessageData.y = l;
+      userMessageData.z = Number(b);
+      this._users.push(userMessageData);
       if (u === 1) {
-        p.webID = a;
-        p.userType = RoomObjectTypeEnum.OBJECT_TYPE_USER;
-        p.sex = this.resolveSex(e.readString());
-        p.groupID = `${e.readInteger()}`;
-        p.groupStatus = e.readInteger();
-        p.groupName = e.readString();
-        let m = e.readString();
+        userMessageData.webID = a;
+        userMessageData.userType = RoomObjectTypeEnum.OBJECT_TYPE_USER;
+        userMessageData.sex = this.resolveSex(wrapper.readString());
+        userMessageData.groupID = `${wrapper.readInteger()}`;
+        userMessageData.groupStatus = wrapper.readInteger();
+        userMessageData.groupName = wrapper.readString();
+        let m = wrapper.readString();
         if (m !== "") {
-          d = this.convertSwimFigure(m, d, p.sex);
+          d = this.convertSwimFigure(m, d, userMessageData.sex);
         }
-        p.figure = d;
-        p.achievementScore = e.readInteger();
-        p.isModerator = e.readBoolean();
-        e.readString();
-        p.collectibles = parseWornCollectibles(e);
-        p.badgesRank = e.readInteger();
-        p._r4bf070f206f77c = e.readInteger();
+        userMessageData.figure = d;
+        userMessageData.achievementScore = wrapper.readInteger();
+        userMessageData.isModerator = wrapper.readBoolean();
+        wrapper.readString();
+        userMessageData.collectibles = parseWornCollectibles(wrapper);
+        userMessageData.badgesRank = wrapper.readInteger();
+        userMessageData._r4bf070f206f77c = wrapper.readInteger();
       } else if (u === 2) {
-        p.userType = RoomObjectTypeEnum.OBJECT_TYPE_PET;
-        p.figure = d;
-        p.webID = a;
-        p.subType = e.readInteger().toString();
-        p.ownerId = e.readInteger();
-        p.ownerName = e.readString();
-        p.rarityLevel = e.readInteger();
-        p.hasSaddle = e.readBoolean();
-        p.isRiding = e.readBoolean();
-        p.canBreed = e.readBoolean();
-        p.canHarvest = e.readBoolean();
-        p.canRevive = e.readBoolean();
-        p.hasBreedingPermission = e.readBoolean();
-        p.petLevel = e.readInteger();
-        p.petPosture = e.readString();
+        userMessageData.userType = RoomObjectTypeEnum.OBJECT_TYPE_PET;
+        userMessageData.figure = d;
+        userMessageData.webID = a;
+        userMessageData.subType = wrapper.readInteger().toString();
+        userMessageData.ownerId = wrapper.readInteger();
+        userMessageData.ownerName = wrapper.readString();
+        userMessageData.rarityLevel = wrapper.readInteger();
+        userMessageData.hasSaddle = wrapper.readBoolean();
+        userMessageData.isRiding = wrapper.readBoolean();
+        userMessageData.canBreed = wrapper.readBoolean();
+        userMessageData.canHarvest = wrapper.readBoolean();
+        userMessageData.canRevive = wrapper.readBoolean();
+        userMessageData.hasBreedingPermission = wrapper.readBoolean();
+        userMessageData.petLevel = wrapper.readInteger();
+        userMessageData.petPosture = wrapper.readString();
       } else if (u === 3) {
-        p.userType = RoomObjectTypeEnum.OBJECT_TYPE_BOT;
-        p.webID = a;
-        p.figure = d.indexOf("/") === -1 ? d : "hr-100-.hd-180-1.ch-876-66.lg-270-94.sh-300-64";
-        p.sex = UserMessageData.SEX_MALE;
+        userMessageData.userType = RoomObjectTypeEnum.OBJECT_TYPE_BOT;
+        userMessageData.webID = a;
+        userMessageData.figure = d.indexOf("/") === -1 ? d : "hr-100-.hd-180-1.ch-876-66.lg-270-94.sh-300-64";
+        userMessageData.sex = UserMessageData.SEX_MALE;
       } else if (u === 4) {
-        p.userType = RoomObjectTypeEnum.OBJECT_TYPE_RENTABLE_BOT;
-        p.webID = a;
-        p.sex = this.resolveSex(e.readString());
-        p.figure = d;
-        p.ownerId = e.readInteger();
-        p.ownerName = e.readString();
-        let m = e.readInteger();
+        userMessageData.userType = RoomObjectTypeEnum.OBJECT_TYPE_RENTABLE_BOT;
+        userMessageData.webID = a;
+        userMessageData.sex = this.resolveSex(wrapper.readString());
+        userMessageData.figure = d;
+        userMessageData.ownerId = wrapper.readInteger();
+        userMessageData.ownerName = wrapper.readString();
+        let m = wrapper.readInteger();
         if (m > 0) {
           let v = [];
-          for (let w = 0; w < m; w++) v.push(e.readShort());
-          p.botSkills = v;
+          for (let j = 0; j < m; j++) v.push(wrapper.readShort());
+          userMessageData.botSkills = v;
         }
       }
     }
@@ -149,8 +149,8 @@ var UsersMessageParser = class {
     if (l.length > 1) {
       let u = String(l[1]).split("/")[1] ?? "";
       d = r === "F" ? 10010 : 10011;
-      let p = f.indexOf(u);
-      o = c + p + 1;
+      let index = f.indexOf(u);
+      o = c + index + 1;
     }
     let b = `.bds-10001-${s}.ss-${d}-${o}`;
     return t + b;

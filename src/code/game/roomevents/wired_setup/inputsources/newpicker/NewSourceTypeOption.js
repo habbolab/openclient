@@ -1,17 +1,19 @@
 var NewSourceTypeOption = class {
-  constructor(e, t, r) {
-    this._picker = e;
-    this._container = t;
-    this._option = r;
+  constructor(picker, container, option) {
+    this._picker = picker;
+    this._container = container;
+    this._option = option;
     this._container.addEventListener(WindowMouseEvent.CLICK, this.onClick);
     this._container.addEventListener(WindowMouseEvent.OVER, this.onOver);
     this._container.addEventListener(WindowMouseEvent.OUT, this.onOut);
     this._container.addEventListener(WindowMouseEvent.OUT, this.maybeCancelEvent);
     this._container.addEventListener(WindowMouseEvent.UP, this.maybeCancelEvent);
-    let a = this._picker.roomEvents;
-    let s = WiredInputSourcePicker.getTypeNameForSource(this._option);
-    this._container.toolTipCaption = a.localization.getLocalization(`wiredfurni.params.sourcetype.${s}`);
-    this.typeImage.assetUri = `wired_styles_illumina_icon_source_${s}`;
+    let roomEvents = this._picker.roomEvents;
+    let typeNameForSource = WiredInputSourcePicker.getTypeNameForSource(this._option);
+    this._container.toolTipCaption = roomEvents.localization.getLocalization(
+      `wiredfurni.params.sourcetype.${typeNameForSource}`,
+    );
+    this.typeImage.assetUri = `wired_styles_illumina_icon_source_${typeNameForSource}`;
     this.typeImage.y = (this._container.height + 1) / 2 - (this.typeImage.height + 1) / 2;
     this.updateVisuals();
   }
@@ -48,20 +50,20 @@ var NewSourceTypeOption = class {
     this._container = null;
   }
   updateVisuals() {
-    let e = this._container;
-    e.setStateFlag(WindowState.WINDOW_STATE_PRESSED, this._active);
-    e.setStateFlag(WindowState.WINDOW_STATE_HOVERING, this._hovered);
+    let container = this._container;
+    container.setStateFlag(WindowState.WINDOW_STATE_PRESSED, this._active);
+    container.setStateFlag(WindowState.WINDOW_STATE_HOVERING, this._hovered);
     if (!this._active && !this._hovered) {
       this._container.color = 16777215;
       this._picker.updateColorings();
       return;
     }
-    let t = WiredInputSourcePicker.getColorForSourceType(this._option);
+    let colorForSourceType = WiredInputSourcePicker.getColorForSourceType(this._option);
     let r = 1.26;
     if (this._hovered && !this._active) {
       r = 1.55;
     }
-    this._container.color = RoomEventsUtil.lightenColor(t, r);
+    this._container.color = RoomEventsUtil.lightenColor(colorForSourceType, r);
     this._picker.updateColorings();
   }
   onOut = __name((e) => {

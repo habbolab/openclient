@@ -1,10 +1,10 @@
 var TextSearchInputs = class {
-  constructor(e, t) {
-    this._navigator = e;
-    let r = t.findChildByName("search_str");
+  constructor(navigator, t) {
+    this._navigator = navigator;
+    let childByName = t.findChildByName("search_str");
     this._searchStr = new TextFieldManager(
       this._navigator,
-      r,
+      childByName,
       35,
       this.searchRooms,
       this._navigator?.getText("navigator.search.info") ?? null,
@@ -64,28 +64,28 @@ var TextSearchInputs = class {
     }
   }, "onSearchButtonClick");
   searchRooms = __name(() => {
-    let e = this._searchStr?.getText() ?? "";
-    if (!(e === "" || this._navigator?.mainViewCtrl == null)) {
+    let text = this._searchStr?.getText() ?? "";
+    if (!(text === "" || this._navigator?.mainViewCtrl == null)) {
       if (this._searchType != null)
         switch (this._searchType.selection) {
           case 0:
-            this._navigator.mainViewCtrl.startSearch(5, 8, e);
+            this._navigator.mainViewCtrl.startSearch(5, 8, text);
             break;
           case 1:
-            this._navigator.mainViewCtrl.startSearch(5, 20, e);
+            this._navigator.mainViewCtrl.startSearch(5, 20, text);
             break;
           case 2:
-            this._navigator.mainViewCtrl.startSearch(5, 10, e);
+            this._navigator.mainViewCtrl.startSearch(5, 10, text);
             break;
           case 3:
-            this._navigator.mainViewCtrl.startSearch(5, 9, e);
+            this._navigator.mainViewCtrl.startSearch(5, 9, text);
             break;
           case 4:
-            this._navigator.mainViewCtrl.startSearch(5, 13, e);
+            this._navigator.mainViewCtrl.startSearch(5, 13, text);
             break;
         }
-      else this._navigator.mainViewCtrl.startSearch(5, 8, e);
-      this._navigator.trackNavigationDataPoint("Search", "search", e);
+      else this._navigator.mainViewCtrl.startSearch(5, 8, text);
+      this._navigator.trackNavigationDataPoint("Search", "search", text);
     }
   }, "searchRooms");
 };

@@ -1,16 +1,29 @@
 var RoomWidgetPetInfoUpdateEvent = class RoomWidgetPetInfoUpdateEvent extends RoomWidgetUpdateEvent {
-  constructor(t, r, a, s, o, d, c, f, l, b, _ = false, u = false) {
+  constructor(
+    petType,
+    petRace,
+    name,
+    s,
+    image,
+    isOwnPet,
+    ownerId,
+    ownerName,
+    roomIndex,
+    breedId,
+    _ = false,
+    u = false,
+  ) {
     super(RoomWidgetPetInfoUpdateEvent.PET_INFO, _, u);
-    this._petType = t;
-    this._petRace = r;
-    this._name = a;
+    this._petType = petType;
+    this._petRace = petRace;
+    this._name = name;
     this._id = s;
-    this._image = o;
-    this._isOwnPet = d;
-    this._ownerId = c;
-    this._ownerName = f;
-    this._roomIndex = l;
-    this._breedId = b;
+    this._image = image;
+    this._isOwnPet = isOwnPet;
+    this._ownerId = ownerId;
+    this._ownerName = ownerName;
+    this._roomIndex = roomIndex;
+    this._breedId = breedId;
   }
   static {
     __name(this, "RoomWidgetPetInfoUpdateEvent");
@@ -142,76 +155,76 @@ var RoomWidgetPetInfoUpdateEvent = class RoomWidgetPetInfoUpdateEvent extends Ro
   get hasBreedingPermission() {
     return this._hasBreedingPermission;
   }
-  set level(t) {
-    this._level = t;
+  set level(level) {
+    this._level = level;
   }
-  set levelMax(t) {
-    this._levelMax = t;
+  set levelMax(levelMax) {
+    this._levelMax = levelMax;
   }
-  set experience(t) {
-    this._experience = t;
+  set experience(experience) {
+    this._experience = experience;
   }
-  set experienceMax(t) {
-    this._experienceMax = t;
+  set experienceMax(experienceMax) {
+    this._experienceMax = experienceMax;
   }
-  set energy(t) {
-    this._energy = t;
+  set energy(energy) {
+    this._energy = energy;
   }
-  set energyMax(t) {
-    this._energyMax = t;
+  set energyMax(energyMax) {
+    this._energyMax = energyMax;
   }
-  set nutrition(t) {
-    this._nutrition = t;
+  set nutrition(nutrition) {
+    this._nutrition = nutrition;
   }
-  set nutritionMax(t) {
-    this._nutritionMax = t;
+  set nutritionMax(nutritionMax) {
+    this._nutritionMax = nutritionMax;
   }
-  set petRespectLeft(t) {
-    this._petRespectLeft = t;
+  set petRespectLeft(petRespectLeft) {
+    this._petRespectLeft = petRespectLeft;
   }
-  set canRemovePet(t) {
-    this._canRemovePet = t;
+  set canRemovePet(canRemovePet) {
+    this._canRemovePet = canRemovePet;
   }
-  set petRespect(t) {
-    this._petRespect = t;
+  set petRespect(petRespect) {
+    this._petRespect = petRespect;
   }
-  set age(t) {
-    this._age = t;
+  set age(age) {
+    this._age = age;
   }
-  set hasFreeSaddle(t) {
-    this._hasFreeSaddle = t;
+  set hasFreeSaddle(hasFreeSaddle) {
+    this._hasFreeSaddle = hasFreeSaddle;
   }
-  set isRiding(t) {
-    this._isRiding = t;
+  set isRiding(isRiding) {
+    this._isRiding = isRiding;
   }
-  set canBreed(t) {
-    this._canBreed = t;
+  set canBreed(canBreed) {
+    this._canBreed = canBreed;
   }
-  set skillTresholds(t) {
-    this._skillTresholds = t;
+  set skillTresholds(skillTresholds) {
+    this._skillTresholds = skillTresholds;
   }
-  set accessRights(t) {
-    this._accessRights = t;
+  set accessRights(accessRights) {
+    this._accessRights = accessRights;
   }
-  set canHarvest(t) {
-    this._canHarvest = t;
+  set canHarvest(canHarvest) {
+    this._canHarvest = canHarvest;
   }
-  set canRevive(t) {
-    this._canRevive = t;
+  set canRevive(canRevive) {
+    this._canRevive = canRevive;
   }
-  set rarityLevel(t) {
-    this._rarityLevel = t;
+  set rarityLevel(rarityLevel) {
+    this._rarityLevel = rarityLevel;
   }
-  set maxWellBeingSeconds(t) {
-    this._maxWellBeingSeconds = t;
+  set maxWellBeingSeconds(maxWellBeingSeconds) {
+    this._maxWellBeingSeconds = maxWellBeingSeconds;
   }
-  set remainingWellBeingSeconds(t) {
-    this._remainingWellBeingSeconds = t;
+  set remainingWellBeingSeconds(remainingWellBeingSeconds) {
+    this._remainingWellBeingSeconds = remainingWellBeingSeconds;
   }
-  set remainingGrowingSeconds(t) {
-    this._remainingGrowingSeconds = t;
+  set remainingGrowingSeconds(remainingGrowingSeconds) {
+    this._remainingGrowingSeconds = remainingGrowingSeconds;
   }
-  set hasBreedingPermission(t) {
-    this._hasBreedingPermission = t;
+  set hasBreedingPermission(hasBreedingPermission) {
+    this._hasBreedingPermission = hasBreedingPermission;
   }
 };

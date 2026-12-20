@@ -4,9 +4,9 @@ var UserNameUpdateEvent = class UserNameUpdateEvent extends FlashEvent {
   }
   static NAME_UPDATE = "unue_name_updated";
   _name;
-  constructor(e, t = false, r = false) {
+  constructor(name, t = false, r = false) {
     super(UserNameUpdateEvent.NAME_UPDATE, t, r);
-    this._name = e;
+    this._name = name;
   }
   get name() {
     return this._name;

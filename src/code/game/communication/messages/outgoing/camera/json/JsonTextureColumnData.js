@@ -3,8 +3,8 @@ var JsonTextureColumnData = class {
     __name(this, "JsonTextureColumnData");
   }
   _assetNames = [];
-  addAssetName(e) {
-    this._assetNames.push(e);
+  addAssetName(assetName) {
+    this._assetNames.push(assetName);
   }
   get assetNames() {
     return this._assetNames;

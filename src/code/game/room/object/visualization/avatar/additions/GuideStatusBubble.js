@@ -1,8 +1,8 @@
 var GuideStatusBubble = class {
-  constructor(e, t, r) {
+  constructor(e, avatar, status) {
     this.id = e;
-    this._avatar = t;
-    this._status = r;
+    this._avatar = avatar;
+    this._status = status;
   }
   static {
     __name(this, "GuideStatusBubble");
@@ -16,19 +16,19 @@ var GuideStatusBubble = class {
     this._avatar = null;
     this._asset = null;
   }
-  animate(e) {
-    let t = this._asset?.nativeTexture ?? null;
-    if (e != null && t != null) {
-      e.asset = null;
-      e.nativeTexture = t;
+  animate(roomObjectSprite) {
+    let nativeTexture = this._asset?.nativeTexture ?? null;
+    if (roomObjectSprite != null && nativeTexture != null) {
+      roomObjectSprite.asset = null;
+      roomObjectSprite.nativeTexture = nativeTexture;
     }
     return false;
   }
-  update(e, t) {
-    if (e == null || this._avatar == null) return;
-    e.visible = true;
-    e.relativeDepth = this.relativeDepth;
-    e.alpha = 255;
+  update(roomObjectSprite, t) {
+    if (roomObjectSprite == null || this._avatar == null) return;
+    roomObjectSprite.visible = true;
+    roomObjectSprite.relativeDepth = this.relativeDepth;
+    roomObjectSprite.alpha = 255;
     let r = -19;
     let a = -120;
     let s = 64;
@@ -47,15 +47,15 @@ var GuideStatusBubble = class {
         a += s;
       }
     }
-    let d = this._asset?.nativeTexture ?? null;
-    if (d == null) {
-      e.visible = false;
+    let nativeTexture = this._asset?.nativeTexture ?? null;
+    if (nativeTexture == null) {
+      roomObjectSprite.visible = false;
       return;
     }
-    e.asset = null;
-    e.nativeTexture = d;
-    e.offsetX = r;
-    e.offsetY = a;
-    e.relativeDepth = -0.02;
+    roomObjectSprite.asset = null;
+    roomObjectSprite.nativeTexture = nativeTexture;
+    roomObjectSprite.offsetX = r;
+    roomObjectSprite.offsetY = a;
+    roomObjectSprite.relativeDepth = -0.02;
   }
 };

@@ -30,7 +30,7 @@ var PlaneMaterialCellColumn = class PlaneMaterialCellColumn {
   static isDestroyedTexture(e) {
     return e != null && e.source == null;
   }
-  constructor(e, t, r = PlaneMaterialCellColumn.REPEAT_MODE_ALL) {
+  constructor(e, t, repeatMode = PlaneMaterialCellColumn.REPEAT_MODE_ALL) {
     this._width = e < 1 ? 1 : e;
     if (t != null)
       for (let a of t)
@@ -40,7 +40,7 @@ var PlaneMaterialCellColumn = class PlaneMaterialCellColumn {
             this._isStatic = false;
           }
         }
-    this._repeatMode = r;
+    this._repeatMode = repeatMode;
   }
   dispose() {
     for (let e of this._cells) e.dispose();
@@ -62,14 +62,14 @@ var PlaneMaterialCellColumn = class PlaneMaterialCellColumn {
       this._isCached = false;
     }
   }
-  renderTexture(e, t, r, a) {
+  renderTexture(e, t, cachedOffsetX, cachedOffsetY) {
     if (this._repeatMode === PlaneMaterialCellColumn.REPEAT_MODE_NONE) {
       e = this.getCellsHeight(this._cells, t);
     }
-    let s = getRendererContextGeneration();
-    if (s !== this._rendererContextGeneration) {
+    let rendererContextGeneration = getRendererContextGeneration();
+    if (rendererContextGeneration !== this._rendererContextGeneration) {
       this.clearCache();
-      this._rendererContextGeneration = s;
+      this._rendererContextGeneration = rendererContextGeneration;
     }
     if (this._cachedBitmapNormal == null) {
       this._cachedBitmapNormal = new Vector3d();
@@ -80,8 +80,8 @@ var PlaneMaterialCellColumn = class PlaneMaterialCellColumn {
           !PlaneMaterialCellColumn.isDestroyedTexture(this._cachedRenderTexture) &&
           this._cachedRenderTexture.height === e &&
           Vector3d.isEqual(this._cachedBitmapNormal, t) &&
-          this._cachedOffsetX === r &&
-          this._cachedOffsetY === a
+          this._cachedOffsetX === cachedOffsetX &&
+          this._cachedOffsetY === cachedOffsetY
         )
           return this._cachedRenderTexture;
         this._cachedRenderTexture.destroy(true);
@@ -95,8 +95,8 @@ var PlaneMaterialCellColumn = class PlaneMaterialCellColumn {
     if (this._cachedRenderTexture == null) this._cachedRenderTexture = createNearestRenderTexture(this._width, e);
     else if (!clearRenderTexture(this._cachedRenderTexture)) return null;
     this._cachedBitmapNormal.assign(t);
-    this._cachedOffsetX = r;
-    this._cachedOffsetY = a;
+    this._cachedOffsetX = cachedOffsetX;
+    this._cachedOffsetY = cachedOffsetY;
     if (this._cells.length === 0) return this._cachedRenderTexture;
     switch (this._repeatMode) {
       case PlaneMaterialCellColumn.REPEAT_MODE_NONE:
@@ -115,7 +115,7 @@ var PlaneMaterialCellColumn = class PlaneMaterialCellColumn {
         this.renderRepeatLast(t);
         break;
       default:
-        this.renderRepeatNone_(t, r, a);
+        this.renderRepeatNone_(t, cachedOffsetX, cachedOffsetY);
         break;
     }
     return this._cachedRenderTexture;
@@ -123,19 +123,19 @@ var PlaneMaterialCellColumn = class PlaneMaterialCellColumn {
   getCells() {
     return this._cells;
   }
-  getCellsHeight(e, t) {
+  getCellsHeight(e, vector3d) {
     let r = 0;
-    for (let a of e) r += a.getCellHeight(t);
+    for (let a of e) r += a.getCellHeight(vector3d);
     return r;
   }
-  renderCells(e, t, r, a, s = 0, o = 0) {
+  renderCells(e, t, r, vector3d, s = 0, o = 0) {
     if (e.length === 0 || this._cachedRenderTexture == null) return t;
-    for (let d = 0; d < e.length; d++) {
-      let f = (r ? e[d] : e[e.length - 1 - d])?.render(a, s, o) ?? null;
+    for (let i = 0; i < e.length; i++) {
+      let f = (r ? e[i] : e[e.length - 1 - i])?.render(vector3d, s, o) ?? null;
       if (f == null) continue;
-      let l = PlaneMaterialCellColumn.getRoundedHeight(f);
+      let roundedHeight = PlaneMaterialCellColumn.getRoundedHeight(f);
       if (!r) {
-        t -= l;
+        t -= roundedHeight;
       }
       f.position.set(0, t);
       try {
@@ -144,69 +144,69 @@ var PlaneMaterialCellColumn = class PlaneMaterialCellColumn {
         PlaneMaterialCellColumn.destroyContainer(f);
       }
       if (r) {
-        t += l;
+        t += roundedHeight;
       }
       if ((r && t >= this._cachedRenderTexture.height) || (!r && t <= 0)) return t;
     }
     return t;
   }
-  renderRepeatNone(e) {
-    this.renderCells(this._cells, 0, true, e);
+  renderRepeatNone(vector3d) {
+    this.renderCells(this._cells, 0, true, vector3d);
   }
   renderRepeatNone_(e, t, r) {
     let a = 0;
     for (; this._cachedRenderTexture != null && a < this._cachedRenderTexture.height;)
       if (((a = this.renderCells(this._cells, a, true, e, t, r)), a === 0)) return;
   }
-  renderRepeatBorders(e) {
+  renderRepeatBorders(vector3d) {
     if (this._cachedRenderTexture == null) return;
     let t = this._cells[0] ?? null;
     let r = this._cells[this._cells.length - 1] ?? null;
     let a = this._cells.slice();
-    let s = t?.getCellHeight(e) ?? 0;
-    let o = r?.getCellHeight(e) ?? 0;
+    let cellHeight = t?.getCellHeight(vector3d) ?? 0;
+    let cellHeight2 = r?.getCellHeight(vector3d) ?? 0;
     if (a.length > 1) {
       a = a.slice(1, a.length - 1);
     } else {
       a = [];
     }
     let d = 0;
-    for (d = this.renderCells(a, d, true, e); d < this._cachedRenderTexture.height - o;)
-      d = this.renderCells([t], d, true, e);
-    if (o > 0) {
-      this.renderCells([r], this._cachedRenderTexture.height - o, true, e);
+    for (d = this.renderCells(a, d, true, vector3d); d < this._cachedRenderTexture.height - cellHeight2;)
+      d = this.renderCells([t], d, true, vector3d);
+    if (cellHeight2 > 0) {
+      this.renderCells([r], this._cachedRenderTexture.height - cellHeight2, true, vector3d);
     }
   }
-  renderRepeatCenter(e) {
+  renderRepeatCenter(vector3d) {
     if (this._cachedRenderTexture == null) return;
     let t = Math.floor(this._cells.length / 2);
     let r = this._cells.slice(0, t);
     let a = this._cells.slice(t + 1);
     let s = this._cells.length % 2 === 1 ? [this._cells[t] ?? null].filter(Boolean) : [];
     let o = 0;
-    o = this.renderCells(r, o, true, e);
+    o = this.renderCells(r, o, true, vector3d);
     let d = o;
     let c = this._cachedRenderTexture.height;
-    c = this.renderCells(a, c, false, e);
+    c = this.renderCells(a, c, false, vector3d);
     let f = c - d;
-    let l = this.getCellsHeight(s, e);
-    if (l > 0 && f > 0) {
-      let b = Math.max(1, Math.ceil(f / l));
-      let _ = d + Math.max(0, Math.floor((f - b * l) / 2));
-      for (let u = 0; u < b; u++) _ = this.renderCells(s, _, true, e);
+    let cellsHeight = this.getCellsHeight(s, vector3d);
+    if (cellsHeight > 0 && f > 0) {
+      let b = Math.max(1, Math.ceil(f / cellsHeight));
+      let _ = d + Math.max(0, Math.floor((f - b * cellsHeight) / 2));
+      for (let i = 0; i < b; i++) _ = this.renderCells(s, _, true, vector3d);
     }
   }
-  renderRepeatFirst(e) {
+  renderRepeatFirst(vector3d) {
     if (this._cachedRenderTexture == null) return;
     let t = this._cells[0] ?? null;
-    let r = this.renderCells(this._cells, 0, true, e);
-    for (; t != null && r < this._cachedRenderTexture.height;) r = this.renderCells([t], r, true, e);
+    let r = this.renderCells(this._cells, 0, true, vector3d);
+    for (; t != null && r < this._cachedRenderTexture.height;) r = this.renderCells([t], r, true, vector3d);
   }
-  renderRepeatLast(e) {
+  renderRepeatLast(vector3d) {
     if (this._cachedRenderTexture == null) return;
     let t = this._cells[this._cells.length - 1] ?? null;
-    let r = this.renderCells(this._cells, this._cachedRenderTexture.height, false, e);
-    for (; t != null && r > 0;) r = this.renderCells([t], r, false, e);
+    let r = this.renderCells(this._cells, this._cachedRenderTexture.height, false, vector3d);
+    for (; t != null && r > 0;) r = this.renderCells([t], r, false, vector3d);
   }
   static getRoundedHeight(e) {
     return Math.round(e.height);

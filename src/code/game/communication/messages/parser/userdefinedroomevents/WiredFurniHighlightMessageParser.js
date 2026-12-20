@@ -17,16 +17,16 @@ var WiredFurniHighlightMessageParser = class {
     this._easingMode = 0;
     return true;
   }
-  parse(e) {
-    let t = e.readInteger();
+  parse(wrapper) {
+    let t = wrapper.readInteger();
     if (t < 0) return false;
     this._furniIds = [];
-    for (let r = 0; r < t; r++) this._furniIds.push(e.readInteger());
-    this._highlightType = e.readInteger();
-    this._strength = e.readInteger();
-    this._color = e.readInteger();
-    this._animationMode = e.readInteger();
-    this._easingMode = e.readInteger();
+    for (let i = 0; i < t; i++) this._furniIds.push(wrapper.readInteger());
+    this._highlightType = wrapper.readInteger();
+    this._strength = wrapper.readInteger();
+    this._color = wrapper.readInteger();
+    this._animationMode = wrapper.readInteger();
+    this._easingMode = wrapper.readInteger();
     return true;
   }
   get furniIds() {

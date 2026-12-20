@@ -4,8 +4,8 @@ var AcceptFriendFailureData = class {
   }
   senderId;
   errorCode;
-  constructor(e) {
-    this.senderId = e.readInteger();
-    this.errorCode = e.readInteger();
+  constructor(wrapper) {
+    this.senderId = wrapper.readInteger();
+    this.errorCode = wrapper.readInteger();
   }
 };

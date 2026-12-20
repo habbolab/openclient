@@ -85,13 +85,13 @@ var DropShadowFilter = class DropShadowFilter extends FilterExport {
     Object.assign(this, e);
   }
   apply(e, t, r, a) {
-    let s = TexturePool.getSameSizeTexture(t);
-    e.applyFilter(this, t, s, true);
-    this._blurFilter.apply(e, s, r, a);
+    let sameSizeTexture = TexturePool.getSameSizeTexture(t);
+    e.applyFilter(this, t, sameSizeTexture, true);
+    this._blurFilter.apply(e, sameSizeTexture, r, a);
     if (!this.shadowOnly) {
       e.applyFilter(this._basePass, t, r, false);
     }
-    TexturePool.returnTexture(s);
+    TexturePool.returnTexture(sameSizeTexture);
   }
   get offset() {
     return this.uniforms.uOffset;

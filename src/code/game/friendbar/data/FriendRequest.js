@@ -1,8 +1,8 @@
 var FriendRequest = class {
-  constructor(e, t, r) {
+  constructor(e, name, figure) {
     this.id = e;
-    this.name = t;
-    this.figure = r;
+    this.name = name;
+    this.figure = figure;
   }
   static {
     __name(this, "FriendRequest");

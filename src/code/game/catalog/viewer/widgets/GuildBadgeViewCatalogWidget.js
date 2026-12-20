@@ -1,7 +1,7 @@
 var GuildBadgeViewCatalogWidget = class extends CatalogWidget {
-  constructor(t, r) {
+  constructor(t, guildMembershipsController) {
     super(t);
-    this._guildMembershipsController = r;
+    this._guildMembershipsController = guildMembershipsController;
   }
   static {
     __name(this, "GuildBadgeViewCatalogWidget");
@@ -22,10 +22,10 @@ var GuildBadgeViewCatalogWidget = class extends CatalogWidget {
   }
   onGuildSelected = __name((t) => {
     if (this.disposed) return;
-    let r = this._window?.findChildByName("badge")?.widget;
-    if (r != null) {
-      r.badgeId = t.badgeCode;
-      r.groupId = t.guildId;
+    let widget = this._window?.findChildByName("badge")?.widget;
+    if (widget != null) {
+      widget.badgeId = t.badgeCode;
+      widget.groupId = t.guildId;
     }
   }, "onGuildSelected");
 };

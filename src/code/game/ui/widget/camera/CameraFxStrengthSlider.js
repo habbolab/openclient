@@ -1,8 +1,8 @@
 var CameraFxStrengthSlider = class {
-  constructor(e, t, r) {
-    this._view = e;
-    this._sliderContainer = t;
-    this.storeAssets(r);
+  constructor(view, sliderContainer, assetLibraryCollection) {
+    this._view = view;
+    this._sliderContainer = sliderContainer;
+    this.storeAssets(assetLibraryCollection);
     this.displaySlider();
   }
   static {
@@ -35,9 +35,9 @@ var CameraFxStrengthSlider = class {
     return this._referenceWidth;
   }
   setValue(e) {
-    let t = this._sliderContainer?.findChildByName("slider_button") ?? null;
-    if (t != null) {
-      t.x = e | 0;
+    let childByName = this._sliderContainer?.findChildByName("slider_button") ?? null;
+    if (childByName != null) {
+      childByName.x = e | 0;
     }
   }
   buttonProcedure = __name((e, t) => {
@@ -61,23 +61,35 @@ var CameraFxStrengthSlider = class {
   }, "shaftProcedure");
   displaySlider() {
     if (this._sliderContainer == null) return;
-    let e = this._sliderContainer.findChildByName("shaft_click_area");
-    if (e != null) {
-      e.procedure = this.shaftProcedure;
+    let childByName = this._sliderContainer.findChildByName("shaft_click_area");
+    if (childByName != null) {
+      childByName.procedure = this.shaftProcedure;
     }
-    let t = this._sliderContainer.findChildByName("slider_base");
-    if (t != null && this._sliderBaseBitmap != null) {
-      this._sliderBaseWidth = t.width | 0;
-      t.bitmap = new BitmapData(this._sliderBaseBitmap.width, this._sliderBaseBitmap.height, true, 16777215);
-      t.bitmap.copyPixels(this._sliderBaseBitmap, this._sliderBaseBitmap.rect, new FlashPoint(0, 0), null, null, true);
-      this._activeBaseArea = t;
+    let childByName2 = this._sliderContainer.findChildByName("slider_base");
+    if (childByName2 != null && this._sliderBaseBitmap != null) {
+      this._sliderBaseWidth = childByName2.width | 0;
+      childByName2.bitmap = new BitmapData(this._sliderBaseBitmap.width, this._sliderBaseBitmap.height, true, 16777215);
+      childByName2.bitmap.copyPixels(
+        this._sliderBaseBitmap,
+        this._sliderBaseBitmap.rect,
+        new FlashPoint(0, 0),
+        null,
+        null,
+        true,
+      );
+      this._activeBaseArea = childByName2;
     }
-    let r = this._sliderContainer.findChildByName("slider_movement_area");
-    if (r != null) {
-      let a = r.findChildByName("slider_button");
-      if (a != null && this._sliderButtonBitmap != null) {
-        a.bitmap = new BitmapData(this._sliderButtonBitmap.width, this._sliderButtonBitmap.height, true, 16777215);
-        a.bitmap.copyPixels(
+    let childByName3 = this._sliderContainer.findChildByName("slider_movement_area");
+    if (childByName3 != null) {
+      let childByName = childByName3.findChildByName("slider_button");
+      if (childByName != null && this._sliderButtonBitmap != null) {
+        childByName.bitmap = new BitmapData(
+          this._sliderButtonBitmap.width,
+          this._sliderButtonBitmap.height,
+          true,
+          16777215,
+        );
+        childByName.bitmap.copyPixels(
           this._sliderButtonBitmap,
           this._sliderButtonBitmap.rect,
           new FlashPoint(0, 0),
@@ -85,17 +97,17 @@ var CameraFxStrengthSlider = class {
           null,
           true,
         );
-        a.procedure = this.buttonProcedure;
-        this._referenceWidth = (r.width - a.width) | 0;
+        childByName.procedure = this.buttonProcedure;
+        this._referenceWidth = (childByName3.width - childByName.width) | 0;
         this._sliderStartOffset = ((this._sliderBaseWidth - this._referenceWidth) / 2) | 0;
       }
     }
   }
-  storeAssets(e) {
-    if (e == null) return;
-    let t = e.getAssetByName("camera_fx_slider_bottom_active");
-    let r = e.getAssetByName("camera_fx_slider_button");
-    this._sliderBaseBitmap = t?.content;
-    this._sliderButtonBitmap = r?.content;
+  storeAssets(assetLibraryCollection) {
+    if (assetLibraryCollection == null) return;
+    let assetByName = assetLibraryCollection.getAssetByName("camera_fx_slider_bottom_active");
+    let assetByName2 = assetLibraryCollection.getAssetByName("camera_fx_slider_button");
+    this._sliderBaseBitmap = assetByName?.content;
+    this._sliderButtonBitmap = assetByName2?.content;
   }
 };

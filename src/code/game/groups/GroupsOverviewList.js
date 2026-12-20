@@ -1,7 +1,7 @@
 var GroupsOverviewList = class GroupsOverviewList {
-  constructor(e, t) {
-    this._controller = e;
-    this._container = t;
+  constructor(controller, container) {
+    this._controller = controller;
+    this._container = container;
     this._template = this.list.removeListItemAt(0);
   }
   static {
@@ -19,17 +19,17 @@ var GroupsOverviewList = class GroupsOverviewList {
   _r0ac601c0d7e5f9(e) {
     this.clear();
     for (let t of e) {
-      let r = this.getRow(t);
-      this._rows.push(r);
-      this.list.addListItem(r.window);
+      let row = this.getRow(t);
+      this._rows.push(row);
+      this.list.addListItem(row.window);
     }
     this._r50f1d8da258b80();
     this.list.scrollV = 0;
   }
   _r1a725ed4733423(e) {
-    let t = this.getRow(e);
-    this._rows.unshift(t);
-    this.list.addListItemAt(t.window, 0);
+    let row = this.getRow(e);
+    this._rows.unshift(row);
+    this.list.addListItemAt(row.window, 0);
     this._r50f1d8da258b80();
   }
   recycle(e) {
@@ -42,10 +42,10 @@ var GroupsOverviewList = class GroupsOverviewList {
     this._rows.length = 0;
   }
   _rde1a57a0731286(e) {
-    let t = this._rows.findIndex((r) => r._reaf86645649809 === e);
-    if (!(t < 0)) {
-      this.recycle(this._rows[t]);
-      this._rows.splice(t, 1);
+    let index = this._rows.findIndex((r) => r._reaf86645649809 === e);
+    if (!(index < 0)) {
+      this.recycle(this._rows[index]);
+      this._rows.splice(index, 1);
       this._r50f1d8da258b80();
     }
   }

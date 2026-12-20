@@ -22,11 +22,11 @@ var RoomObjectSpriteVisualization = class RoomObjectSpriteVisualization {
   get assetCollection() {
     return this._assetCollection;
   }
-  set assetCollection(e) {
+  set assetCollection(assetCollection) {
     if (this._assetCollection != null) {
       this._assetCollection.removeReference();
     }
-    this._assetCollection = e;
+    this._assetCollection = assetCollection;
     if (this._assetCollection != null) {
       this._assetCollection.addReference();
     }
@@ -46,18 +46,18 @@ var RoomObjectSpriteVisualization = class RoomObjectSpriteVisualization {
     return this.addSpriteAt(this._sprites.length);
   }
   addSpriteAt(e) {
-    let t = new RoomObjectSprite();
+    let roomObjectSprite = new RoomObjectSprite();
     if (e >= this._sprites.length) {
-      this._sprites.push(t);
+      this._sprites.push(roomObjectSprite);
     } else {
-      this._sprites.splice(Math.max(0, e), 0, t);
+      this._sprites.splice(Math.max(0, e), 0, roomObjectSprite);
     }
-    return t;
+    return roomObjectSprite;
   }
-  removeSprite(e) {
-    let t = this._sprites.indexOf(e);
-    if (t === -1) throw new Error("Trying to remove non-existing sprite!");
-    this._sprites.splice(t, 1)[0]?.dispose();
+  removeSprite(roomObjectSprite) {
+    let index = this._sprites.indexOf(roomObjectSprite);
+    if (index === -1) throw new Error("Trying to remove non-existing sprite!");
+    this._sprites.splice(index, 1)[0]?.dispose();
   }
   get spriteCount() {
     return this._sprites.length;
@@ -71,10 +71,10 @@ var RoomObjectSpriteVisualization = class RoomObjectSpriteVisualization {
   get object() {
     return this._object;
   }
-  set object(e) {
-    this._object = e;
+  set object(object) {
+    this._object = object;
   }
-  update(e, t, r, a) {}
+  update(roomGeometry, t, r, a) {}
   increaseUpdateId() {
     this._updateId++;
   }
@@ -83,135 +83,138 @@ var RoomObjectSpriteVisualization = class RoomObjectSpriteVisualization {
     this._modelUpdateId = 4294967295;
     this._visualizationScale = -1;
   }
-  initialize(e) {
+  initialize(roomObjectVisualizationData) {
     return false;
   }
   get image() {
     return this.getImage(0, -1);
   }
   getImage(e, t) {
-    let r = new FlashRectangle();
+    let flashRectangle = new FlashRectangle();
     let a = [];
     let s = false;
-    for (let f = 0; f < this.spriteCount; f++) {
-      let l = this.getSprite(f);
-      if (l == null || !l.visible) continue;
-      let b = this.getSpriteImageData(l);
-      if (b == null) continue;
-      let _ = b.bitmapData;
-      let u = l.offsetX - b.filterPaddingX;
-      let p = l.offsetY - b.filterPaddingY;
-      let m = u + _.width;
-      let v = p + _.height;
-      a.push(b);
+    for (let i = 0; i < this.spriteCount; i++) {
+      let sprite = this.getSprite(i);
+      if (sprite == null || !sprite.visible) continue;
+      let spriteImageData = this.getSpriteImageData(sprite);
+      if (spriteImageData == null) continue;
+      let bitmapData = spriteImageData.bitmapData;
+      let u = sprite.offsetX - spriteImageData.filterPaddingX;
+      let p = sprite.offsetY - spriteImageData.filterPaddingY;
+      let m = u + bitmapData.width;
+      let v = p + bitmapData.height;
+      a.push(spriteImageData);
       if (!s) {
-        r.left = u;
-        r.top = p;
-        r.right = m;
-        r.bottom = v;
+        flashRectangle.left = u;
+        flashRectangle.top = p;
+        flashRectangle.right = m;
+        flashRectangle.bottom = v;
         s = true;
         continue;
       }
-      if (u < r.left) {
-        r.left = u;
+      if (u < flashRectangle.left) {
+        flashRectangle.left = u;
       }
-      if (p < r.top) {
-        r.top = p;
+      if (p < flashRectangle.top) {
+        flashRectangle.top = p;
       }
-      if (m > r.right) {
-        r.right = m;
+      if (m > flashRectangle.right) {
+        flashRectangle.right = m;
       }
-      if (v > r.bottom) {
-        r.bottom = v;
+      if (v > flashRectangle.bottom) {
+        flashRectangle.bottom = v;
       }
     }
-    if (!s || r.width * r.height === 0) return null;
+    if (!s || flashRectangle.width * flashRectangle.height === 0) return null;
     if (a.length > 1) {
       a.sort((f, l) => f.sourceSprite.relativeDepth - l.sourceSprite.relativeDepth);
       a.reverse();
     }
     let o;
     try {
-      o = new BitmapData(r.width, r.height, true, e);
+      o = new BitmapData(flashRectangle.width, flashRectangle.height, true, e);
     } catch {
       return new BitmapData(1, 1, true, 0);
     }
-    let d = new FlashMatrix();
-    let c = new ColorTransform();
+    let flashMatrix = new FlashMatrix();
+    let colorTransform = new ColorTransform();
     for (let f of a)
       try {
-        let l = f.sourceSprite;
+        let sourceSprite = f.sourceSprite;
         let b = f.bitmapData;
         if (b == null) continue;
-        let _ = l.color;
-        let u = _ >> 16;
-        let p = (_ >> 8) & 255;
-        let m = _ & 255;
+        let color = sourceSprite.color;
+        let u = color >> 16;
+        let p = (color >> 8) & 255;
+        let m = color & 255;
         let v = null;
         if (u < 255 || p < 255 || m < 255) {
-          c.redMultiplier = this.normalizeColourComponent(u);
-          c.greenMultiplier = this.normalizeColourComponent(p);
-          c.blueMultiplier = this.normalizeColourComponent(m);
-          c.alphaMultiplier = f.alphaApplied ? 1 : this.normalizeColourComponent(l.alpha);
-          v = c;
+          colorTransform.redMultiplier = this.normalizeColourComponent(u);
+          colorTransform.greenMultiplier = this.normalizeColourComponent(p);
+          colorTransform.blueMultiplier = this.normalizeColourComponent(m);
+          colorTransform.alphaMultiplier = f.alphaApplied ? 1 : this.normalizeColourComponent(sourceSprite.alpha);
+          v = colorTransform;
         } else {
-          if (l.alpha < 255 && !f.alphaApplied) {
-            c.redMultiplier = 1;
-            c.greenMultiplier = 1;
-            c.blueMultiplier = 1;
-            c.alphaMultiplier = this.normalizeColourComponent(l.alpha);
-            v = c;
+          if (sourceSprite.alpha < 255 && !f.alphaApplied) {
+            colorTransform.redMultiplier = 1;
+            colorTransform.greenMultiplier = 1;
+            colorTransform.blueMultiplier = 1;
+            colorTransform.alphaMultiplier = this.normalizeColourComponent(sourceSprite.alpha);
+            v = colorTransform;
           }
         }
-        if (e === 0 && l.blendMode === BlendMode.ADD) {
+        if (e === 0 && sourceSprite.blendMode === BlendMode.ADD) {
           b = this.convertAdditiveBitmap(b);
         }
-        d.identity();
-        if (l.flipH) {
-          d.scale(-1, 1);
-          d.translate(l.width, 0);
+        flashMatrix.identity();
+        if (sourceSprite.flipH) {
+          flashMatrix.scale(-1, 1);
+          flashMatrix.translate(sourceSprite.width, 0);
         }
-        if (l.flipV) {
-          d.scale(1, -1);
-          d.translate(0, l.height);
+        if (sourceSprite.flipV) {
+          flashMatrix.scale(1, -1);
+          flashMatrix.translate(0, sourceSprite.height);
         }
-        d.translate(l.offsetX - f.filterPaddingX - r.left, l.offsetY - f.filterPaddingY - r.top);
-        o.draw(b, d, v, l.blendMode, null, false);
+        flashMatrix.translate(
+          sourceSprite.offsetX - f.filterPaddingX - flashRectangle.left,
+          sourceSprite.offsetY - f.filterPaddingY - flashRectangle.top,
+        );
+        o.draw(b, flashMatrix, v, sourceSprite.blendMode, null, false);
       } catch {
         continue;
       }
     return o;
   }
   get boundingRectangle() {
-    let e = new FlashRectangle();
+    let flashRectangle = new FlashRectangle();
     let t = false;
-    for (let r = 0; r < this.spriteCount; r++) {
-      let a = this.getSprite(r);
-      if (a == null || !a.visible || (a.asset == null && a.nativeTexture == null)) continue;
-      let s = a.offsetX;
-      let o = a.offsetY;
+    for (let i = 0; i < this.spriteCount; i++) {
+      let sprite = this.getSprite(i);
+      if (sprite == null || !sprite.visible || (sprite.asset == null && sprite.nativeTexture == null)) continue;
+      let offsetX = sprite.offsetX;
+      let offsetY = sprite.offsetY;
       if (!t) {
-        e.left = s;
-        e.top = o;
-        e.right = s + a.width;
-        e.bottom = o + a.height;
+        flashRectangle.left = offsetX;
+        flashRectangle.top = offsetY;
+        flashRectangle.right = offsetX + sprite.width;
+        flashRectangle.bottom = offsetY + sprite.height;
         t = true;
         continue;
       }
-      if (s < e.left) {
-        e.left = s;
+      if (offsetX < flashRectangle.left) {
+        flashRectangle.left = offsetX;
       }
-      if (o < e.top) {
-        e.top = o;
+      if (offsetY < flashRectangle.top) {
+        flashRectangle.top = offsetY;
       }
-      if (s + a.width > e.right) {
-        e.right = s + a.width;
+      if (offsetX + sprite.width > flashRectangle.right) {
+        flashRectangle.right = offsetX + sprite.width;
       }
-      if (o + a.height > e.bottom) {
-        e.bottom = o + a.height;
+      if (offsetY + sprite.height > flashRectangle.bottom) {
+        flashRectangle.bottom = offsetY + sprite.height;
       }
     }
-    return e;
+    return flashRectangle;
   }
   normalizeColourComponent(e) {
     return Math.max(0, Math.min(255, e)) / 255;
@@ -219,8 +222,8 @@ var RoomObjectSpriteVisualization = class RoomObjectSpriteVisualization {
   getSpriteImageData(e) {
     let t = this.resolveSpriteAsset(e);
     if (t == null) return null;
-    let r = this.getSupportedFilters(e.filters);
-    if (r.length === 0)
+    let supportedFilters = this.getSupportedFilters(e.filters);
+    if (supportedFilters.length === 0)
       return { sourceSprite: e, bitmapData: t, filterPaddingX: 0, filterPaddingY: 0, alphaApplied: false };
     let a = this.renderFilteredBitmap(t, e.filters);
     if (a != null)
@@ -231,36 +234,42 @@ var RoomObjectSpriteVisualization = class RoomObjectSpriteVisualization {
         filterPaddingY: a.filterPaddingY,
         alphaApplied: false,
       };
-    let { filterPaddingX: s, filterPaddingY: o } = this.getFilterPadding(r);
+    let { filterPaddingX: filterPadding, filterPaddingY: filterPadding2 } = this.getFilterPadding(supportedFilters);
     let d;
     try {
-      d = new BitmapData(t.width + s * 2, t.height + o * 2, true, 0);
+      d = new BitmapData(t.width + filterPadding * 2, t.height + filterPadding2 * 2, true, 0);
     } catch {
       return { sourceSprite: e, bitmapData: t, filterPaddingX: 0, filterPaddingY: 0, alphaApplied: false };
     }
-    let c = new FlashMatrix();
-    c.translate(s, o);
-    d.draw(t, c);
-    for (let f of r) d.applyFilter(d, d.rect, RoomObjectSpriteVisualization.FILTER_ORIGIN, f);
-    return { sourceSprite: e, bitmapData: d, filterPaddingX: s, filterPaddingY: o, alphaApplied: false };
+    let flashMatrix = new FlashMatrix();
+    flashMatrix.translate(filterPadding, filterPadding2);
+    d.draw(t, flashMatrix);
+    for (let f of supportedFilters) d.applyFilter(d, d.rect, RoomObjectSpriteVisualization.FILTER_ORIGIN, f);
+    return {
+      sourceSprite: e,
+      bitmapData: d,
+      filterPaddingX: filterPadding,
+      filterPaddingY: filterPadding2,
+      alphaApplied: false,
+    };
   }
   resolveSpriteAsset(e) {
-    let t = e.asset;
-    if (t != null) return t;
-    let r = e.assetName;
-    if (r !== "") {
-      let d = (this._assetCollection?.getAsset(r) ?? null)?.asset?.content;
-      if (d != null) {
-        e.asset = d;
-        return d;
+    let asset = e.asset;
+    if (asset != null) return asset;
+    let assetName = e.assetName;
+    if (assetName !== "") {
+      let content = (this._assetCollection?.getAsset(assetName) ?? null)?.asset?.content;
+      if (content != null) {
+        e.asset = content;
+        return content;
       }
     }
-    let a = e.libraryAssetName;
-    if (a !== "") {
-      let d = this._assetCollection?.assetLibrary?.getAssetByName(a)?.content;
-      if (d != null) {
-        e.asset = d;
-        return d;
+    let libraryAssetName = e.libraryAssetName;
+    if (libraryAssetName !== "") {
+      let content = this._assetCollection?.assetLibrary?.getAssetByName(libraryAssetName)?.content;
+      if (content != null) {
+        e.asset = content;
+        return content;
       }
     }
     let s = this.extractTextureBitmap(e.nativeTexture);
@@ -282,12 +291,12 @@ var RoomObjectSpriteVisualization = class RoomObjectSpriteVisualization {
     if (t == null || t.length === 0) return null;
     let r = renderFilteredCanvas(e.texture, t, 1);
     if (r == null) return null;
-    let a = r.getContext("2d");
-    if (a == null || !("getImageData" in a)) return null;
+    let context = r.getContext("2d");
+    if (context == null || !("getImageData" in context)) return null;
     let s = Math.max(1, Math.round(r.width || e.width));
     let o = Math.max(1, Math.round(r.height || e.height));
-    let d = a.getImageData(0, 0, s, o);
-    let c = BitmapData.fromRgbaBytes(s, o, d.data);
+    let imageData = context.getImageData(0, 0, s, o);
+    let c = BitmapData.fromRgbaBytes(s, o, imageData.data);
     let f = Math.max(0, Math.round((s - e.width) / 2));
     let l = Math.max(0, Math.round((o - e.height) / 2));
     return { bitmapData: c, filterPaddingX: f, filterPaddingY: l };
@@ -306,30 +315,35 @@ var RoomObjectSpriteVisualization = class RoomObjectSpriteVisualization {
   }
   extractTextureBitmap(e) {
     if (e == null) return null;
-    let t = getApplicationRenderer();
-    let r = t
-      ? extractRendererCanvas(t, { target: e, resolution: 1, antialias: false, clearColor: "#00000000" })
+    let applicationRenderer = getApplicationRenderer();
+    let r = applicationRenderer
+      ? extractRendererCanvas(applicationRenderer, {
+          target: e,
+          resolution: 1,
+          antialias: false,
+          clearColor: "#00000000",
+        })
       : null;
     if (r != null) {
-      let s = r.getContext("2d");
-      if (s != null && "getImageData" in s) {
+      let context = r.getContext("2d");
+      if (context != null && "getImageData" in context) {
         let o = Math.max(1, Math.round(e.width));
         let d = Math.max(1, Math.round(e.height));
-        let c = s.getImageData(0, 0, o, d);
-        return BitmapData.fromRgbaBytes(o, d, c.data);
+        let imageData = context.getImageData(0, 0, o, d);
+        return BitmapData.fromRgbaBytes(o, d, imageData.data);
       }
     }
-    let a = extractTexturePixels(e)?.pixels ?? null;
-    return a == null
+    let pixels = extractTexturePixels(e)?.pixels ?? null;
+    return pixels == null
       ? null
-      : BitmapData.fromRgbaBytes(Math.max(1, Math.round(e.width)), Math.max(1, Math.round(e.height)), a);
+      : BitmapData.fromRgbaBytes(Math.max(1, Math.round(e.width)), Math.max(1, Math.round(e.height)), pixels);
   }
   convertAdditiveBitmap(e) {
     try {
-      let t = new BitmapData(e.width, e.height, true);
-      let r = e.getVector(e.rect);
-      for (let a = 0; a < r.length; a++) {
-        let s = r[a] ?? 0;
+      let bitmapData = new BitmapData(e.width, e.height, true);
+      let vector = e.getVector(e.rect);
+      for (let i = 0; i < vector.length; i++) {
+        let s = vector[i] ?? 0;
         let o = (s >>> 24) & 255;
         let d = (s >>> 16) & 255;
         let c = (s >>> 8) & 255;
@@ -349,10 +363,10 @@ var RoomObjectSpriteVisualization = class RoomObjectSpriteVisualization {
           f = l & 255;
           s = (((o & 255) << 24) | (d << 16) | (c << 8) | f) >>> 0;
         }
-        r[a] = s >>> 0;
+        vector[i] = s >>> 0;
       }
-      t.setVector(t.rect, r);
-      return t;
+      bitmapData.setVector(bitmapData.rect, vector);
+      return bitmapData;
     } catch {
       return new BitmapData(1, 1, true);
     }

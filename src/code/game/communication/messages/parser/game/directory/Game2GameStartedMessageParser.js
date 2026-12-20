@@ -7,8 +7,8 @@ var Game2GameStartedMessageParser = class {
     this._lobbyData = null;
     return true;
   }
-  parse(e) {
-    this._lobbyData = new GameLobbyData(e);
+  parse(wrapper) {
+    this._lobbyData = new GameLobbyData(wrapper);
     return true;
   }
   get lobbyData() {

@@ -6,13 +6,13 @@ var TickerPlugin = class {
     e = Object.assign({ autoStart: true, sharedTicker: false }, e);
     Object.defineProperty(this, "ticker", {
       configurable: true,
-      set(t) {
+      set(ticker) {
         if (this._ticker) {
           this._ticker.remove(this.render, this);
         }
-        this._ticker = t;
-        if (t) {
-          t.add(this.render, this, UpdatePriority.LOW);
+        this._ticker = ticker;
+        if (ticker) {
+          ticker.add(this.render, this, UpdatePriority.LOW);
         }
       },
       get() {
@@ -33,9 +33,9 @@ var TickerPlugin = class {
   }
   static destroy() {
     if (this._ticker) {
-      let e = this._ticker;
+      let ticker = this._ticker;
       this.ticker = null;
-      e.destroy();
+      ticker.destroy();
     }
   }
 };

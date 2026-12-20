@@ -12,11 +12,11 @@ var WindowToolTipAgent = class extends WindowMouseOperator {
     this._toolTipTimer?.reset();
     if (this._window === null || this._window.disposed) return;
     this._toolTipCaption = isInteractiveWindow(this._window) ? this._window.toolTipCaption : this._window.caption;
-    let t = this._window.context;
+    let context = this._window.context;
     if (
-      t == null ||
+      context == null ||
       ((this._toolTipWindow === null || this._toolTipWindow.disposed) &&
-        (this._toolTipWindow = t.create(
+        (this._toolTipWindow = context.create(
           `${this._window.name}::ToolTip`,
           this._toolTipCaption,
           WindowType.WINDOW_TYPE_TOOLTIP,
@@ -32,29 +32,29 @@ var WindowToolTipAgent = class extends WindowMouseOperator {
       this._toolTipWindow === null)
     )
       return;
-    let r = new FlashPoint();
-    this._window.getGlobalPosition(r);
-    this._toolTipWindow.x = r.x + this._pointerOffset.x + this._toolTipOffset.x;
-    this._toolTipWindow.y = r.y + this._pointerOffset.y + this._toolTipOffset.y;
+    let flashPoint = new FlashPoint();
+    this._window.getGlobalPosition(flashPoint);
+    this._toolTipWindow.x = flashPoint.x + this._pointerOffset.x + this._toolTipOffset.x;
+    this._toolTipWindow.y = flashPoint.y + this._pointerOffset.y + this._toolTipOffset.y;
     this._toolTipWindow.visible = this._toolTipWindow.caption.length > 0;
   }, "showToolTip");
-  constructor(e) {
-    super(e);
+  constructor(displayObject) {
+    super(displayObject);
     this._pointerOffset = new FlashPoint();
     this._toolTipOffset = new FlashPoint(20, 20);
   }
-  begin(e, t = 0) {
-    if (!e.disposed && this._mouse !== null && this._widgetRoot !== null && this._pointerOffset !== null) {
-      if (isInteractiveWindow(e)) {
-        this._toolTipCaption = e.toolTipCaption;
-        this._toolTipDelay = e.toolTipDelay;
+  begin(windowModel, t = 0) {
+    if (!windowModel.disposed && this._mouse !== null && this._widgetRoot !== null && this._pointerOffset !== null) {
+      if (isInteractiveWindow(windowModel)) {
+        this._toolTipCaption = windowModel.toolTipCaption;
+        this._toolTipDelay = windowModel.toolTipDelay;
       } else {
-        this._toolTipCaption = e.caption;
+        this._toolTipCaption = windowModel.caption;
         this._toolTipDelay = 500;
       }
       this._mouse.x = this._widgetRoot.mouseX;
       this._mouse.y = this._widgetRoot.mouseY;
-      this.getMousePositionRelativeTo(e, this._mouse, this._pointerOffset);
+      this.getMousePositionRelativeTo(windowModel, this._mouse, this._pointerOffset);
       if (this._toolTipTimer === null) {
         this._toolTipTimer = new Timer(this._toolTipDelay, 1);
         this._toolTipTimer.addEventListener(TimerEvent.TIMER, this.showToolTip);
@@ -62,16 +62,16 @@ var WindowToolTipAgent = class extends WindowMouseOperator {
       this._toolTipTimer.reset();
       this._toolTipTimer.start();
     }
-    return super.begin(e, t);
+    return super.begin(windowModel, t);
   }
-  end(e) {
+  end(windowModel) {
     if (this._toolTipTimer !== null) {
       this._toolTipTimer.stop();
       this._toolTipTimer.removeEventListener(TimerEvent.TIMER, this.showToolTip);
       this._toolTipTimer = null;
     }
     this.hideToolTip();
-    return super.end(e);
+    return super.end(windowModel);
   }
   operate(e, t) {
     if (!(this._window === null || this._window.disposed || this._mouse === null || this._pointerOffset === null)) {
@@ -84,9 +84,9 @@ var WindowToolTipAgent = class extends WindowMouseOperator {
       }
     }
   }
-  updateCaption(e) {
-    if (e.disposed || this._toolTipWindow === null || this._toolTipWindow.disposed) return;
-    let t = isInteractiveWindow(e) ? e.toolTipCaption : e.caption;
+  updateCaption(windowModel) {
+    if (windowModel.disposed || this._toolTipWindow === null || this._toolTipWindow.disposed) return;
+    let t = isInteractiveWindow(windowModel) ? windowModel.toolTipCaption : windowModel.caption;
     if (t !== this._toolTipCaption) {
       this._toolTipCaption = t;
       if (t.length === 0) {

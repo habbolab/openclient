@@ -19,9 +19,13 @@ var MiscView = class MiscView extends CategoryBaseView {
       this._model.switchCategory(MiscView.DEFAULT_CATEGORY);
     }
   }
-  switchCategory(e) {
+  switchCategory(currentCategoryId) {
     if (!(this._window == null || this._window.disposed)) {
-      switch (((e = e === "" ? this._currentCategoryId : e), this.inactivateTab(this._currentTabName), e)) {
+      switch (
+        ((currentCategoryId = currentCategoryId === "" ? this._currentCategoryId : currentCategoryId),
+        this.inactivateTab(this._currentTabName),
+        currentCategoryId)
+      ) {
         case AvatarFigurePartType.PET:
           this._currentTabName = "tab_pets";
           break;
@@ -29,14 +33,14 @@ var MiscView = class MiscView extends CategoryBaseView {
           this._currentTabName = "tab_misc";
           break;
         default:
-          throw new Error(`[MiscView] Unknown item category: "${e}"`);
+          throw new Error(`[MiscView] Unknown item category: "${currentCategoryId}"`);
       }
-      this._currentCategoryId = e;
+      this._currentCategoryId = currentCategoryId;
       this.activateTab(this._currentTabName);
       if (!this._isInitialized) {
         this.init();
       }
-      this.updateGridView(e);
+      this.updateGridView(currentCategoryId);
     }
   }
   windowEventProc = __name((e, t) => {

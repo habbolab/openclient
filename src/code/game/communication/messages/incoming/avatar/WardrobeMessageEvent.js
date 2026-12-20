@@ -4,8 +4,8 @@ var WardrobeMessageEvent = class extends CoreMessageEvent {
   }
   static WARDROBE_DISABLED = 0;
   static WARDROBE_ENABLED = 1;
-  constructor(e) {
-    super(e, WardrobeMessageParser);
+  constructor(callback) {
+    super(callback, WardrobeMessageParser);
   }
   get outfits() {
     return this.getParser().outfits;

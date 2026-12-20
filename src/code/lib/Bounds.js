@@ -10,16 +10,16 @@ var initBounds = __esm(() => {
     static {
       __name(this, "Bounds");
     }
-    constructor(e = 1 / 0, t = 1 / 0, r = -1 / 0, a = -1 / 0) {
+    constructor(minX = 1 / 0, minY = 1 / 0, maxX = -1 / 0, maxY = -1 / 0) {
       this.minX = 1 / 0;
       this.minY = 1 / 0;
       this.maxX = -1 / 0;
       this.maxY = -1 / 0;
       this.matrix = defaultMatrix;
-      this.minX = e;
-      this.minY = t;
-      this.maxX = r;
-      this.maxY = a;
+      this.minX = minX;
+      this.minY = minY;
+      this.maxX = maxX;
+      this.maxY = maxY;
     }
     isEmpty() {
       return this.minX > this.maxX || this.minY > this.maxY;
@@ -28,16 +28,16 @@ var initBounds = __esm(() => {
       if (!this._rectangle) {
         this._rectangle = new Rectangle();
       }
-      let e = this._rectangle;
+      let rectangle = this._rectangle;
       if (this.minX > this.maxX || this.minY > this.maxY) {
-        e.x = 0;
-        e.y = 0;
-        e.width = 0;
-        e.height = 0;
+        rectangle.x = 0;
+        rectangle.y = 0;
+        rectangle.width = 0;
+        rectangle.height = 0;
       } else {
-        e.copyFromBounds(this);
+        rectangle.copyFromBounds(this);
       }
-      return e;
+      return rectangle;
     }
     clear() {
       this.minX = 1 / 0;
@@ -47,11 +47,11 @@ var initBounds = __esm(() => {
       this.matrix = defaultMatrix;
       return this;
     }
-    set(e, t, r, a) {
-      this.minX = e;
-      this.minY = t;
-      this.maxX = r;
-      this.maxY = a;
+    set(minX, minY, maxX, maxY) {
+      this.minX = minX;
+      this.minY = minY;
+      this.maxX = maxX;
+      this.maxY = maxY;
     }
     addFrame(e, t, r, a, s) {
       if (!s) {
@@ -141,31 +141,31 @@ var initBounds = __esm(() => {
       this.maxY = this.maxY < e.maxY ? this.maxY : e.maxY;
     }
     applyMatrix(e) {
-      let t = this.minX;
-      let r = this.minY;
-      let a = this.maxX;
-      let s = this.maxY;
+      let minX = this.minX;
+      let minY = this.minY;
+      let maxX = this.maxX;
+      let maxY = this.maxY;
       let { a: o, b: d, c, d: f, tx: l, ty: b } = e;
-      let _ = o * t + c * r + l;
-      let u = d * t + f * r + b;
+      let _ = o * minX + c * minY + l;
+      let u = d * minX + f * minY + b;
       this.minX = _;
       this.minY = u;
       this.maxX = _;
       this.maxY = u;
-      _ = o * a + c * r + l;
-      u = d * a + f * r + b;
+      _ = o * maxX + c * minY + l;
+      u = d * maxX + f * minY + b;
       this.minX = _ < this.minX ? _ : this.minX;
       this.minY = u < this.minY ? u : this.minY;
       this.maxX = _ > this.maxX ? _ : this.maxX;
       this.maxY = u > this.maxY ? u : this.maxY;
-      _ = o * t + c * s + l;
-      u = d * t + f * s + b;
+      _ = o * minX + c * maxY + l;
+      u = d * minX + f * maxY + b;
       this.minX = _ < this.minX ? _ : this.minX;
       this.minY = u < this.minY ? u : this.minY;
       this.maxX = _ > this.maxX ? _ : this.maxX;
       this.maxY = u > this.maxY ? u : this.maxY;
-      _ = o * a + c * s + l;
-      u = d * a + f * s + b;
+      _ = o * maxX + c * maxY + l;
+      u = d * maxX + f * maxY + b;
       this.minX = _ < this.minX ? _ : this.minX;
       this.minY = u < this.minY ? u : this.minY;
       this.maxX = _ > this.maxX ? _ : this.maxX;
@@ -186,18 +186,18 @@ var initBounds = __esm(() => {
       }
       return this;
     }
-    fitBounds(e, t, r, a) {
-      if (this.minX < e) {
-        this.minX = e;
+    fitBounds(minX, maxX, minY, maxY) {
+      if (this.minX < minX) {
+        this.minX = minX;
       }
-      if (this.maxX > t) {
-        this.maxX = t;
+      if (this.maxX > maxX) {
+        this.maxX = maxX;
       }
-      if (this.minY < r) {
-        this.minY = r;
+      if (this.minY < minY) {
+        this.minY = minY;
       }
-      if (this.maxY > a) {
-        this.maxY = a;
+      if (this.maxY > maxY) {
+        this.maxY = maxY;
       }
       return this;
     }
@@ -228,18 +228,18 @@ var initBounds = __esm(() => {
     get x() {
       return this.minX;
     }
-    set x(e) {
+    set x(minX) {
       let t = this.maxX - this.minX;
-      this.minX = e;
-      this.maxX = e + t;
+      this.minX = minX;
+      this.maxX = minX + t;
     }
     get y() {
       return this.minY;
     }
-    set y(e) {
+    set y(minY) {
       let t = this.maxY - this.minY;
-      this.minY = e;
-      this.maxY = e + t;
+      this.minY = minY;
+      this.maxY = minY + t;
     }
     get width() {
       return this.maxX - this.minX;
@@ -285,9 +285,9 @@ var initBounds = __esm(() => {
       let _ = a.d;
       let u = a.tx;
       let p = a.ty;
-      for (let m = t; m < r; m += 2) {
-        let v = e[m];
-        let w = e[m + 1];
+      for (let i = t; i < r; i += 2) {
+        let v = e[i];
+        let w = e[i + 1];
         let I = f * v + b * w + u;
         let C = l * v + _ * w + p;
         s = I < s ? I : s;

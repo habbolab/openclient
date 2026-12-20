@@ -9,14 +9,14 @@ var SpecialItemElementView = class SpecialItemElementView {
   _focusValue = 0;
   _point = new FlashPoint();
   _disposed = false;
-  constructor(e, t) {
-    this._view = e;
-    this._item = t;
-    this._window = e.productDisplayTemplate?.clone();
-    let r = this._window?.widget;
-    if (r != null) {
-      r.productInfo = t;
-      r.pivot = PivotPoint.BOTTOM_CENTER;
+  constructor(view, item) {
+    this._view = view;
+    this._item = item;
+    this._window = view.productDisplayTemplate?.clone();
+    let widget = this._window?.widget;
+    if (widget != null) {
+      widget.productInfo = item;
+      widget.pivot = PivotPoint.BOTTOM_CENTER;
     }
   }
   get focusValue() {
@@ -36,8 +36,8 @@ var SpecialItemElementView = class SpecialItemElementView {
     if (this._window == null) return;
     this._window.x = this._point.x * 216 - 80 + 42;
     this._window.y = this._point.y * 73 - 113;
-    let t = this._window.widget;
-    if (t == null) return;
+    let widget = this._window.widget;
+    if (widget == null) return;
     let r = this._point.y;
     if ((this._view?.totalElements ?? 0) <= 4) {
       r = Math.max(0.25, r);
@@ -48,11 +48,11 @@ var SpecialItemElementView = class SpecialItemElementView {
     }
     r = Math.min(r, 1);
     if (
-      Math.abs(t.blend - r) > SpecialItemElementView.BLEND_BUFFERING ||
-      (r === 0 && t.blend !== 0) ||
-      (r === 1 && t.blend !== 1)
+      Math.abs(widget.blend - r) > SpecialItemElementView.BLEND_BUFFERING ||
+      (r === 0 && widget.blend !== 0) ||
+      (r === 1 && widget.blend !== 1)
     ) {
-      t.blend = r;
+      widget.blend = r;
     }
   }
   dispose() {
@@ -64,10 +64,10 @@ var SpecialItemElementView = class SpecialItemElementView {
     }
   }
   updatePointAndFocus(e) {
-    let t = this._view?.totalElements ?? 0;
+    let totalElements = this._view?.totalElements ?? 0;
     let r = this._item.index - e;
-    let a = r + t;
-    let s = r - t;
+    let a = r + totalElements;
+    let s = r - totalElements;
     if (Math.abs(a) < Math.abs(r)) {
       r = a;
     } else {

@@ -10,12 +10,12 @@ var NumberDisplayRendererBase = class {
   _icon;
   _iconAlignment;
   _lastRenderedValue = "";
-  constructor(e, t) {
-    this._design = t;
-    this._displayValue = this.normalizeDisplayValue(e.status.value);
-    this._icon = VariableFxConfiguredIcon.resolve(e);
-    this._iconAlignment = VariableFxConfiguredIcon.resolveAlignment(e);
-    for (let r of t.digits) this._digitsByValue[r.value] = r;
+  constructor(variableFxRendererContext, design) {
+    this._design = design;
+    this._displayValue = this.normalizeDisplayValue(variableFxRendererContext.status.value);
+    this._icon = VariableFxConfiguredIcon.resolve(variableFxRendererContext);
+    this._iconAlignment = VariableFxConfiguredIcon.resolveAlignment(variableFxRendererContext);
+    for (let r of design.digits) this._digitsByValue[r.value] = r;
   }
   get frame() {
     return this._frame;
@@ -23,9 +23,9 @@ var NumberDisplayRendererBase = class {
   get isContinuous() {
     return false;
   }
-  updateData(e, t) {
-    this._displayValue = this.normalizeDisplayValue(e.status.value);
-    this.updateRendererData(e, t);
+  updateData(variableFxRendererContext, t) {
+    this._displayValue = this.normalizeDisplayValue(variableFxRendererContext.status.value);
+    this.updateRendererData(variableFxRendererContext, t);
   }
   needsUpdate(e) {
     return (
@@ -57,7 +57,7 @@ var NumberDisplayRendererBase = class {
     return this._design.digitSpacing == null ? 0 : this._design.digitSpacing | 0;
   }
   drawDigit(e, t, r) {}
-  updateRendererData(e, t) {}
+  updateRendererData(variableFxRendererContext, t) {}
   needsRendererUpdate() {
     return false;
   }
@@ -81,11 +81,11 @@ var NumberDisplayRendererBase = class {
   get contentWidth() {
     let e = 0;
     let t = this.resolveDisplayDigits();
-    for (let r = 0; r < t.length; r++) {
-      if (r > 0) {
+    for (let i = 0; i < t.length; i++) {
+      if (i > 0) {
         e += this.digitSpacing;
       }
-      e += t[r].width | 0;
+      e += t[i].width | 0;
     }
     return Math.max(0, e);
   }
@@ -97,26 +97,26 @@ var NumberDisplayRendererBase = class {
     if (this._frame.bitmapData != null && this._frame.width === e.frameWidth && this._frame.height === e.frameHeight)
       return;
     this._frame.disposeBitmap();
-    let t = new BitmapData(e.frameWidth, e.frameHeight, true, 0);
-    this._frame.bitmapData = t;
+    let bitmapData = new BitmapData(e.frameWidth, e.frameHeight, true, 0);
+    this._frame.bitmapData = bitmapData;
     this._frame.nativeTexture = null;
-    this._frame.width = t.width;
-    this._frame.height = t.height;
+    this._frame.width = bitmapData.width;
+    this._frame.height = bitmapData.height;
     this._lastRenderedValue = "";
   }
   renderFrame() {
-    let e = this._frame.bitmapData;
-    if (e == null) return;
+    let bitmapData = this._frame.bitmapData;
+    if (bitmapData == null) return;
     let t = this.resolveContentLayout();
-    e.lock();
+    bitmapData.lock();
     try {
-      this._composer = new VariableFxBitmapComposer(e);
+      this._composer = new VariableFxBitmapComposer(bitmapData);
       this._composer.clear(0);
       this.drawNumberContent(t.contentX, t.contentY);
       this.drawConfiguredIcons(t);
     } finally {
       this._composer = null;
-      e.unlock();
+      bitmapData.unlock();
     }
   }
   drawNumberContent(e, t) {
@@ -126,13 +126,14 @@ var NumberDisplayRendererBase = class {
       r += (a.width | 0) + this.digitSpacing;
     }
   }
-  drawConfiguredIcons(e) {
+  drawConfiguredIcons(variableFxIconOverlayLayout) {
     if (this._icon != null)
-      for (let t of e.iconPlacements) this.composer.drawLayer(this._icon.bitmapData, t.x, t.y, BlendMode.NORMAL, 255);
+      for (let t of variableFxIconOverlayLayout.iconPlacements)
+        this.composer.drawLayer(this._icon.bitmapData, t.x, t.y, BlendMode.NORMAL, 255);
   }
   resolveDisplayDigits() {
     let e = [];
-    for (let t = 0; t < this._displayValue.length; t++) e.push(this.resolveDigit(this._displayValue.charAt(t)));
+    for (let i = 0; i < this._displayValue.length; i++) e.push(this.resolveDigit(this._displayValue.charAt(i)));
     return e;
   }
   resolveDigit(e) {

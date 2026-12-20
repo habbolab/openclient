@@ -13,9 +13,9 @@ var HighScoreDisplayWidget = class HighScoreDisplayWidget extends RoomWidgetBase
   _roomId = HighScoreDisplayWidget.INVALID_ID;
   _roomObjId = HighScoreDisplayWidget.INVALID_ID;
   _lastBubblePosition = new FlashPoint(0, 0);
-  constructor(e, t, r = null, a = null) {
-    super(e, t, r, a);
-    e.widget = this;
+  constructor(roomWidgetHandler, windowManagerComponent, assetLibraryCollection = null, localizationManager = null) {
+    super(roomWidgetHandler, windowManagerComponent, assetLibraryCollection, localizationManager);
+    roomWidgetHandler.widget = this;
     this._rootContainer = this.windowManager?.createWindow(
       "room_widget_highscore_background_container",
       "",
@@ -40,55 +40,62 @@ var HighScoreDisplayWidget = class HighScoreDisplayWidget extends RoomWidgetBase
     this._rootContainer.dispose();
     super.dispose();
   }
-  open(e, t, r) {
+  open(roomObjId, roomId, highScoreStuffData) {
     if (this._bubble != null) {
       this.destroyWindow();
     }
     let a = false;
-    if (r.clearType !== HighScoreDisplayWidget.INVALID_ID && r.scoreType !== HighScoreDisplayWidget.INVALID_ID) {
-      a = (HighScoreDisplayWidget.SCORETYPE_LOCALIZATION_KEY_POSTFIX[r.scoreType] ?? "").indexOf("time") >= 0;
-      let c = this.handler.container?.localization ?? this.localizations;
-      let f =
-        c?.getLocalization(
-          `high.score.display.cleartype.${HighScoreDisplayWidget.CLEARTYPE_LOCALIZATION_KEY_POSTFIX[r.clearType]}`,
+    if (
+      highScoreStuffData.clearType !== HighScoreDisplayWidget.INVALID_ID &&
+      highScoreStuffData.scoreType !== HighScoreDisplayWidget.INVALID_ID
+    ) {
+      a =
+        (HighScoreDisplayWidget.SCORETYPE_LOCALIZATION_KEY_POSTFIX[highScoreStuffData.scoreType] ?? "").indexOf(
+          "time",
+        ) >= 0;
+      let localization = this.handler.container?.localization ?? this.localizations;
+      let localization2 =
+        localization?.getLocalization(
+          `high.score.display.cleartype.${HighScoreDisplayWidget.CLEARTYPE_LOCALIZATION_KEY_POSTFIX[highScoreStuffData.clearType]}`,
         ) ?? "";
-      let l =
-        c?.getLocalization(
-          `high.score.display.scoretype.${HighScoreDisplayWidget.SCORETYPE_LOCALIZATION_KEY_POSTFIX[r.scoreType]}`,
+      let localization3 =
+        localization?.getLocalization(
+          `high.score.display.scoretype.${HighScoreDisplayWidget.SCORETYPE_LOCALIZATION_KEY_POSTFIX[highScoreStuffData.scoreType]}`,
         ) ?? "";
-      c?.registerParameter("high.score.display.caption", "cleartype", f);
-      c?.registerParameter("high.score.display.caption", "scoretype", l);
+      localization?.registerParameter("high.score.display.caption", "cleartype", localization2);
+      localization?.registerParameter("high.score.display.caption", "scoretype", localization3);
     }
-    this._roomId = t;
-    this._roomObjId = e;
+    this._roomId = roomId;
+    this._roomObjId = roomObjId;
     this.createWindow();
     if (this._entryTemplate == null || this._bubble == null) return;
-    let s = this.handler.container?.localization ?? this.localizations;
-    let o = this._bubble.findChildByName("score_header");
-    if (o != null) {
-      o.caption = s?.getLocalization(a ? "high.score.display.time.header" : "high.score.display.score.header") ?? "";
-      o.invalidate();
+    let localization = this.handler.container?.localization ?? this.localizations;
+    let childByName = this._bubble.findChildByName("score_header");
+    if (childByName != null) {
+      childByName.caption =
+        localization?.getLocalization(a ? "high.score.display.time.header" : "high.score.display.score.header") ?? "";
+      childByName.invalidate();
     }
-    let d = this._bubble.findChildByName("entries");
-    if (d != null) {
-      for (let c of r.entries) {
+    let childByName2 = this._bubble.findChildByName("entries");
+    if (childByName2 != null) {
+      for (let c of highScoreStuffData.entries) {
         let f = this._entryTemplate.clone();
-        let l = f.getChildByName("usernames");
-        let b = f.getChildByName("score");
-        if (l != null) {
-          l.caption = this.getUserNameList(c.users);
+        let childByName = f.getChildByName("usernames");
+        let childByName3 = f.getChildByName("score");
+        if (childByName != null) {
+          childByName.caption = this.getUserNameList(c.users);
         }
         let _ = a
           ? c.score >= 3600
             ? HighScoreDisplayWidget.scoreToTime(c.score, 3)
             : HighScoreDisplayWidget.scoreToTime(c.score, 2)
           : c.score.toString();
-        if (b != null) {
-          b.caption = _;
+        if (childByName3 != null) {
+          childByName3.caption = _;
         }
-        d.addListItem(f);
+        childByName2.addListItem(f);
       }
-      d.invalidate();
+      childByName2.invalidate();
     }
   }
   setRelativePositionToRoomObjectAt(e, t) {
@@ -117,9 +124,9 @@ var HighScoreDisplayWidget = class HighScoreDisplayWidget extends RoomWidgetBase
     this._rootContainer.height = this._rootContainer.desktop.height;
   }, "resizeRootContainerToDesktop");
   createWindow() {
-    let e = this.assets?.getAssetByName("high_score_display_xml");
-    if (e?.content == null) return;
-    let t = this.windowManager?.buildFromXML(e.content);
+    let assetByName = this.assets?.getAssetByName("high_score_display_xml");
+    if (assetByName?.content == null) return;
+    let t = this.windowManager?.buildFromXML(assetByName.content);
     if (t != null) {
       this._entryTemplate = t.findChildByName("entry_template");
       t.findChildByName("entries")?.removeListItem(this._entryTemplate);
@@ -148,15 +155,15 @@ var HighScoreDisplayWidget = class HighScoreDisplayWidget extends RoomWidgetBase
     if (t < 1 || t > r.length) return e.toString();
     let a = "";
     let s = e;
-    for (let o = 0; o < t; o++) {
+    for (let i = 0; i < t; i++) {
       let d;
-      if (o === t - 1) {
+      if (i === t - 1) {
         d = s.toString();
       } else {
-        d = String(s % r[o]);
-        s = Math.floor(s / r[o]);
+        d = String(s % r[i]);
+        s = Math.floor(s / r[i]);
       }
-      if (d.length < 2 && o < 2) {
+      if (d.length < 2 && i < 2) {
         d = `0${d}`;
       }
       a = `${d}:${a}`;

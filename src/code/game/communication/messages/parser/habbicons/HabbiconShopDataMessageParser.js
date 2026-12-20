@@ -11,10 +11,10 @@ var HabbiconShopDataMessageParser = class {
     this._collections = [];
     return true;
   }
-  parse(e) {
+  parse(wrapper) {
     this._collections = [];
-    let t = e.readInteger();
-    for (let r = 0; r < t; r++) this._collections.push(this._collectionDataParser.parse(e));
+    let count = wrapper.readInteger();
+    for (let i = 0; i < count; i++) this._collections.push(this._collectionDataParser.parse(wrapper));
     return true;
   }
 };

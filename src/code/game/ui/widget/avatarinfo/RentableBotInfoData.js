@@ -14,8 +14,8 @@ var RentableBotInfoData = class {
   set id(e) {
     this._id = e;
   }
-  set roomIndex(e) {
-    this._roomIndex = e;
+  set roomIndex(roomIndex) {
+    this._roomIndex = roomIndex;
   }
   get id() {
     return this._id;
@@ -35,44 +35,44 @@ var RentableBotInfoData = class {
   get carryItemType() {
     return this._carryItemType;
   }
-  set isIgnored(e) {
-    this._isIgnored = e;
+  set isIgnored(isIgnored) {
+    this._isIgnored = isIgnored;
   }
-  set amIOwner(e) {
-    this._amIOwner = e;
+  set amIOwner(amIOwner) {
+    this._amIOwner = amIOwner;
   }
-  set amIAnyRoomController(e) {
-    this._amIAnyRoomController = e;
+  set amIAnyRoomController(amIAnyRoomController) {
+    this._amIAnyRoomController = amIAnyRoomController;
   }
-  set carryItemType(e) {
-    this._carryItemType = e;
+  set carryItemType(carryItemType) {
+    this._carryItemType = carryItemType;
   }
   get botSkills() {
     return this._botSkills;
   }
-  set botSkills(e) {
-    this._botSkills = e;
+  set botSkills(botSkills) {
+    this._botSkills = botSkills;
   }
   get botSkillsWithCommands() {
     return this._botSkillsWithCommands;
   }
-  set botSkillsWithCommands(e) {
-    this._botSkillsWithCommands = e;
+  set botSkillsWithCommands(botSkillsWithCommands) {
+    this._botSkillsWithCommands = botSkillsWithCommands;
   }
   get name() {
     return this._name;
   }
-  populate(e) {
-    if (e.webID !== this.id) {
+  populate(roomWidgetRentableBotInfoUpdateEvent) {
+    if (roomWidgetRentableBotInfoUpdateEvent.webID !== this.id) {
       this._botSkillsWithCommands = [];
     }
-    this.id = e.webID;
-    this.roomIndex = e.userRoomId;
-    this.amIOwner = e.amIOwner;
-    this.amIAnyRoomController = e.amIAnyRoomController;
-    this.carryItemType = e.carryItem;
-    this.botSkills = e.botSkills;
-    this._name = e.name;
+    this.id = roomWidgetRentableBotInfoUpdateEvent.webID;
+    this.roomIndex = roomWidgetRentableBotInfoUpdateEvent.userRoomId;
+    this.amIOwner = roomWidgetRentableBotInfoUpdateEvent.amIOwner;
+    this.amIAnyRoomController = roomWidgetRentableBotInfoUpdateEvent.amIAnyRoomController;
+    this.carryItemType = roomWidgetRentableBotInfoUpdateEvent.carryItem;
+    this.botSkills = roomWidgetRentableBotInfoUpdateEvent.botSkills;
+    this._name = roomWidgetRentableBotInfoUpdateEvent.name;
   }
   cloneAndSetSkillsWithCommands(e) {
     this._botSkills = [];

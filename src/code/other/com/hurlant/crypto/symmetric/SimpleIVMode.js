@@ -19,26 +19,26 @@ var SimpleIVMode = class {
   }
   encrypt(e) {
     this.cipher?.encrypt(e);
-    let t = new ByteArray();
-    t.writeBytes(this.mode?.IV ?? new ByteArray());
-    t.writeBytes(e);
+    let byteArray = new ByteArray();
+    byteArray.writeBytes(this.mode?.IV ?? new ByteArray());
+    byteArray.writeBytes(e);
     e.clear();
-    e.writeBytes(t);
+    e.writeBytes(byteArray);
     e.position = 0;
   }
   decrypt(e) {
-    let t = new ByteArray();
-    t.writeBytes(e, 0, this.getBlockSize());
-    t.position = 0;
+    let byteArray = new ByteArray();
+    byteArray.writeBytes(e, 0, this.getBlockSize());
+    byteArray.position = 0;
     if (this.mode != null) {
-      this.mode.IV = t;
+      this.mode.IV = byteArray;
     }
-    let r = new ByteArray();
-    r.writeBytes(e, this.getBlockSize());
-    r.position = 0;
-    this.cipher?.decrypt(r);
+    let byteArray2 = new ByteArray();
+    byteArray2.writeBytes(e, this.getBlockSize());
+    byteArray2.position = 0;
+    this.cipher?.decrypt(byteArray2);
     e.clear();
-    e.writeBytes(r);
+    e.writeBytes(byteArray2);
     e.position = 0;
   }
   toString() {

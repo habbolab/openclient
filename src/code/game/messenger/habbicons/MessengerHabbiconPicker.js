@@ -1,10 +1,10 @@
 var MessengerHabbiconPicker = class MessengerHabbiconPicker {
-  constructor(e, t, r, a, s) {
-    this._window = e;
-    this._controller = t;
-    this._localization = r;
-    this._windowManager = a;
-    this._selectCallback = s;
+  constructor(window, controller, localization, windowManager, selectCallback) {
+    this._window = window;
+    this._controller = controller;
+    this._localization = localization;
+    this._windowManager = windowManager;
+    this._selectCallback = selectCallback;
     this._window.visible = false;
     this._sectionTemplate = this.sectionList.removeListItem(
       this.sectionList.getListItemByName("habbicon_section_template"),
@@ -73,8 +73,8 @@ var MessengerHabbiconPicker = class MessengerHabbiconPicker {
   get visible() {
     return !this._disposed && this._window.visible;
   }
-  containsWindow(e) {
-    return !this._disposed && MessengerHabbiconPicker.isWindowInTree(e, this._window);
+  containsWindow(windowModel) {
+    return !this._disposed && MessengerHabbiconPicker.isWindowInTree(windowModel, this._window);
   }
   focusSearch() {
     if (!this._disposed) {
@@ -127,8 +127,8 @@ var MessengerHabbiconPicker = class MessengerHabbiconPicker {
   get disposed() {
     return this._disposed;
   }
-  _rdce53354f5b907 = __name((e) => {
-    let t = TypeCast.as({ value: e, classType: HabbiconControllerEvent });
+  _rdce53354f5b907 = __name((value) => {
+    let t = TypeCast.as({ value, classType: HabbiconControllerEvent });
     if (t != null && t.habbiconId > 0 && !this._sectionsDirty && !this._layoutDirty) {
       if (this.visible) {
         this.refreshNarrowControllerUpdate();
@@ -192,12 +192,12 @@ var MessengerHabbiconPicker = class MessengerHabbiconPicker {
     this._ownedEntriesById = new Map();
     if (this._controller == null) return;
     for (let r of this._controller.ownedHabbicons) {
-      let a = this.createEntry(r);
-      if (a != null) {
-        this._ownedEntriesById.set(a.habbiconId, a);
-        this._ownedSearchEntries.push(a);
-        if (a.favorite) {
-          e.push(a);
+      let entry = this.createEntry(r);
+      if (entry != null) {
+        this._ownedEntriesById.set(entry.habbiconId, entry);
+        this._ownedSearchEntries.push(entry);
+        if (entry.favorite) {
+          e.push(entry);
         }
       }
     }
@@ -271,18 +271,18 @@ var MessengerHabbiconPicker = class MessengerHabbiconPicker {
     this.renderChangedSections(t);
   }
   refreshSearchResultsSection(e) {
-    let t = this.sectionList.scrollV;
+    let scrollV = this.sectionList.scrollV;
     this.clearSections();
     this.setSearchState(true);
     let r = this.addSearchResultsSection(e);
     this.emptyView.visible = r === 0;
     this.updateHeight();
-    this.sectionList.scrollV = t;
+    this.sectionList.scrollV = scrollV;
   }
   renderChangedSections(e) {
-    let t = this._sectionViews;
-    let r = new Map();
-    let a = this.sectionList.scrollV;
+    let sectionViews = this._sectionViews;
+    let map = new Map();
+    let scrollV = this.sectionList.scrollV;
     if (this.sameSections(e, this._childPresets)) {
       this.emptyView.visible = this._childPresets.length === 0;
       return;
@@ -290,28 +290,32 @@ var MessengerHabbiconPicker = class MessengerHabbiconPicker {
     this.sectionList.removeListItems();
     this._sectionViews = [];
     for (let s of this._childPresets) {
-      let o = this.findSectionIndexByKey(e, s.key);
+      let sectionIndexByKey = this.findSectionIndexByKey(e, s.key);
       let d;
-      if (o >= 0 && o < t.length && this.sameSection(e[o], s)) {
-        d = t[o];
-        r.set(o, true);
+      if (
+        sectionIndexByKey >= 0 &&
+        sectionIndexByKey < sectionViews.length &&
+        this.sameSection(e[sectionIndexByKey], s)
+      ) {
+        d = sectionViews[sectionIndexByKey];
+        map.set(sectionIndexByKey, true);
       } else {
-        if (o >= 0 && o < t.length) {
-          t[o].dispose();
-          r.set(o, true);
+        if (sectionIndexByKey >= 0 && sectionIndexByKey < sectionViews.length) {
+          sectionViews[sectionIndexByKey].dispose();
+          map.set(sectionIndexByKey, true);
         }
         d = this.createSectionView(s);
       }
       this._sectionViews.push(d);
       this.sectionList.addListItem(d.window);
     }
-    for (let s = 0; s < t.length; s++)
-      if (r.get(s) !== true) {
-        t[s].dispose();
+    for (let i = 0; i < sectionViews.length; i++)
+      if (map.get(i) !== true) {
+        sectionViews[i].dispose();
       }
     this.emptyView.visible = this._childPresets.length === 0;
     this.updateHeight();
-    this.sectionList.scrollV = a;
+    this.sectionList.scrollV = scrollV;
   }
   buildRecentEntries() {
     let e = [];
@@ -350,28 +354,28 @@ var MessengerHabbiconPicker = class MessengerHabbiconPicker {
   }
   renderRecentSection() {
     let e = this.recentSectionIndex();
-    let t = this.sectionList.scrollV;
+    let scrollV = this.sectionList.scrollV;
     if (e < 0) {
-      this.removeRecentSectionView(t);
+      this.removeRecentSectionView(scrollV);
       return;
     }
     if (e < this._sectionViews.length && this._sectionViews[e].key === MessengerHabbiconPicker.SECTION_KEY_RECENT) {
       this._sectionViews[e].dispose();
       this._sectionViews.splice(e, 1);
     }
-    let r = this.createSectionView(this._childPresets[e]);
-    this._sectionViews.splice(e, 0, r);
-    this.sectionList.addListItemAt(r.window, e);
+    let sectionView = this.createSectionView(this._childPresets[e]);
+    this._sectionViews.splice(e, 0, sectionView);
+    this.sectionList.addListItemAt(sectionView.window, e);
     this.updateHeight();
-    this.sectionList.scrollV = t;
+    this.sectionList.scrollV = scrollV;
     this.emptyView.visible = this._childPresets.length === 0;
   }
   removeRecentSectionView(e) {
-    for (let t = 0; t < this._sectionViews.length; t++) {
-      let r = this._sectionViews[t];
+    for (let i = 0; i < this._sectionViews.length; i++) {
+      let r = this._sectionViews[i];
       if (r.key === MessengerHabbiconPicker.SECTION_KEY_RECENT) {
         r.dispose();
-        this._sectionViews.splice(t, 1);
+        this._sectionViews.splice(i, 1);
         this.updateHeight();
         this.sectionList.scrollV = e;
         this.emptyView.visible = this._childPresets.length === 0;
@@ -388,7 +392,7 @@ var MessengerHabbiconPicker = class MessengerHabbiconPicker {
   }
   sameEntries(e, t) {
     if (e == null || t == null || e.length !== t.length) return false;
-    for (let r = 0; r < e.length; r++) if (e[r].habbiconId !== t[r].habbiconId) return false;
+    for (let i = 0; i < e.length; i++) if (e[i].habbiconId !== t[i].habbiconId) return false;
     return true;
   }
   sameSection(e, t) {
@@ -403,30 +407,36 @@ var MessengerHabbiconPicker = class MessengerHabbiconPicker {
   }
   sameSections(e, t) {
     if (e == null || t == null || e.length !== t.length) return false;
-    for (let r = 0; r < e.length; r++) if (!this.sameSection(e[r], t[r])) return false;
+    for (let i = 0; i < e.length; i++) if (!this.sameSection(e[i], t[i])) return false;
     return true;
   }
   findSectionIndexByKey(e, t) {
     return e.findIndex((r) => r.key === t);
   }
-  createEntry(e) {
-    let t = e.habbiconState;
-    return t !== HabbiconState.OWNED && t !== HabbiconState.FAVORITED
+  createEntry(unknownHabboCommunicationMessagesParserHabbicons1) {
+    let habbiconState = unknownHabboCommunicationMessagesParserHabbicons1.habbiconState;
+    return habbiconState !== HabbiconState.OWNED && habbiconState !== HabbiconState.FAVORITED
       ? null
       : new MessengerHabbiconPickerEntry(
-          e.habbiconId,
-          this.resolveEntryName(e.habbiconId),
-          t === HabbiconState.FAVORITED,
+          unknownHabboCommunicationMessagesParserHabbicons1.habbiconId,
+          this.resolveEntryName(unknownHabboCommunicationMessagesParserHabbicons1.habbiconId),
+          habbiconState === HabbiconState.FAVORITED,
         );
   }
   resolveEntryName(e) {
-    let t = HabbiconAssetManager.getHabbiconNameKey(e);
-    return t != null && t.length > 0 ? this.localize("habbicon_" + t + "_name", t) : "Habbicon";
+    let habbiconNameKey = HabbiconAssetManager.getHabbiconNameKey(e);
+    return habbiconNameKey != null && habbiconNameKey.length > 0
+      ? this.localize("habbicon_" + habbiconNameKey + "_name", habbiconNameKey)
+      : "Habbicon";
   }
-  resolveCollectionTitle(e) {
-    return e.name == null || e.name.length === 0
+  resolveCollectionTitle(unknownHabboCommunicationMessagesParserHabbicons3) {
+    return unknownHabboCommunicationMessagesParserHabbicons3.name == null ||
+      unknownHabboCommunicationMessagesParserHabbicons3.name.length === 0
       ? "Habbicons"
-      : this.localize("habbicon_collection_" + e.name + "_name", e.name);
+      : this.localize(
+          "habbicon_collection_" + unknownHabboCommunicationMessagesParserHabbicons3.name + "_name",
+          unknownHabboCommunicationMessagesParserHabbicons3.name,
+        );
   }
   refresh(e) {
     let t = 0;
@@ -462,7 +472,7 @@ var MessengerHabbiconPicker = class MessengerHabbiconPicker {
         1);
   }
   addSection(e, t, r, a) {
-    let s = new MessengerHabbiconPickerSectionView(
+    let messengerHabbiconPickerSectionView = new MessengerHabbiconPickerSectionView(
       this._sectionTemplate,
       e,
       t,
@@ -473,16 +483,16 @@ var MessengerHabbiconPicker = class MessengerHabbiconPicker {
       (o) => this.isUnseenHabbicon(o),
       this.onSelectorWheel,
     );
-    this._sectionViews.push(s);
-    this.sectionList.addListItem(s.window);
+    this._sectionViews.push(messengerHabbiconPickerSectionView);
+    this.sectionList.addListItem(messengerHabbiconPickerSectionView.window);
   }
-  createSectionView(e) {
+  createSectionView(messengerHabbiconPickerSection) {
     return new MessengerHabbiconPickerSectionView(
       this._sectionTemplate,
-      e.type,
-      e.key,
-      e.title,
-      e.entries,
+      messengerHabbiconPickerSection.type,
+      messengerHabbiconPickerSection.key,
+      messengerHabbiconPickerSection.title,
+      messengerHabbiconPickerSection.entries,
       (t, r) => this.onHabbiconSelected(t, r),
       this._windowManager,
       (t) => this.isUnseenHabbicon(t),
@@ -529,8 +539,8 @@ var MessengerHabbiconPicker = class MessengerHabbiconPicker {
     this._window.invalidate();
   }
   normalizedQuery() {
-    let e = this.searchInput.text;
-    return e != null ? e.toLowerCase() : "";
+    let text = this.searchInput.text;
+    return text != null ? text.toLowerCase() : "";
   }
   onSearchInputChanged = __name((e) => {
     this.invalidateLayout();

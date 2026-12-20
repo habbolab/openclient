@@ -13,9 +13,9 @@ var CollectableMintableItemTypesMessageEventParser = class {
   hasData() {
     return this._collectibleProductItems.length > 0;
   }
-  parse(e) {
-    let t = e.readInteger();
-    for (let r = 0; r < t; r++) this._collectibleProductItems.push(new CollectiblesProductItem(e));
+  parse(wrapper) {
+    let count = wrapper.readInteger();
+    for (let i = 0; i < count; i++) this._collectibleProductItems.push(new CollectiblesProductItem(wrapper));
     return true;
   }
 };

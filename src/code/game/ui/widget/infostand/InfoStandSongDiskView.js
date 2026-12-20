@@ -6,19 +6,22 @@ var InfoStandSongDiskView = class extends InfoStandFurniView {
   constructor(e, t) {
     super(e, t);
   }
-  update(e) {
-    super.update(e);
-    this._songId = this.getSongIdFromExtraParam(e.extraParam);
+  update(roomWidgetFurniInfoUpdateEvent) {
+    super.update(roomWidgetFurniInfoUpdateEvent);
+    this._songId = this.getSongIdFromExtraParam(roomWidgetFurniInfoUpdateEvent.extraParam);
   }
-  updateSongInfo(e) {
-    if (e.type === RoomWidgetSongUpdateEvent.SONG_DATA_RECEIVED && e.songId === this._songId) {
-      this.trackName = e.songName;
-      this.authorName = e.songAuthor;
+  updateSongInfo(roomWidgetSongUpdateEvent) {
+    if (
+      roomWidgetSongUpdateEvent.type === RoomWidgetSongUpdateEvent.SONG_DATA_RECEIVED &&
+      roomWidgetSongUpdateEvent.songId === this._songId
+    ) {
+      this.trackName = roomWidgetSongUpdateEvent.songName;
+      this.authorName = roomWidgetSongUpdateEvent.songAuthor;
     }
   }
   createWindow(e) {
-    let t = this._widget?.assets?.getAssetByName("songdisk_view");
-    this._window = this._widget?.windowManager?.buildFromXML(t?.content);
+    let assetByName = this._widget?.assets?.getAssetByName("songdisk_view");
+    this._window = this._widget?.windowManager?.buildFromXML(assetByName?.content);
     if (this._window == null) throw new Error("Failed to construct window from XML!");
     this._border = this._window.getListItemByName("info_border");
     this._buttons = this._window.getListItemByName("button_list");
@@ -27,8 +30,8 @@ var InfoStandSongDiskView = class extends InfoStandFurniView {
     this._widget?.mainContainer.addChild(this._window);
     this._border?.findChildByTag("close")?.addEventListener(WindowMouseEvent.CLICK, this.onClose);
     if (this._buttons != null)
-      for (let s = 0; s < this._buttons.numListItems; s++)
-        this._buttons.getListItemAt(s)?.addEventListener(WindowMouseEvent.CLICK, this.onButtonClicked);
+      for (let i = 0; i < this._buttons.numListItems; i++)
+        this._buttons.getListItemAt(i)?.addEventListener(WindowMouseEvent.CLICK, this.onButtonClicked);
     this._catalogButton = this._border?.findChildByTag("catalog") ?? null;
     this._catalogButton?.addEventListener(WindowMouseEvent.CLICK, this.onCatalogButtonClicked);
     this._rentButton = this._border?.findChildByName("rent_button") ?? null;
@@ -39,35 +42,37 @@ var InfoStandSongDiskView = class extends InfoStandFurniView {
     this._buyoutButton?.addEventListener(WindowMouseEvent.CLICK, this.onBuyoutButtonClicked);
     this.setIconBitmapAsset("icon_disc", "jb_icon_disc");
     this.setIconBitmapAsset("icon_composer", "jb_icon_composer");
-    let a = this._infostandElementList?.getListItemByName("owner_region");
-    a?.addEventListener(WindowMouseEvent.CLICK, this.onOwnerRegion);
-    a?.addEventListener(WindowMouseEvent.OVER, this.onOwnerRegion);
-    a?.addEventListener(WindowMouseEvent.OUT, this.onOwnerRegion);
+    let listItemByName = this._infostandElementList?.getListItemByName("owner_region");
+    listItemByName?.addEventListener(WindowMouseEvent.CLICK, this.onOwnerRegion);
+    listItemByName?.addEventListener(WindowMouseEvent.OVER, this.onOwnerRegion);
+    listItemByName?.addEventListener(WindowMouseEvent.OUT, this.onOwnerRegion);
   }
   setIconBitmapAsset(e, t) {
-    let r = this._border?.findChildByName(e);
-    let s = this._widget?.assets?.getAssetByName(t)?.content;
-    if (r != null && s != null) {
-      r.bitmap = s.clone();
+    let childByName = this._border?.findChildByName(e);
+    let content = this._widget?.assets?.getAssetByName(t)?.content;
+    if (childByName != null && content != null) {
+      childByName.bitmap = content.clone();
     }
   }
   set trackName(e) {
-    let r = this._infostandElementList?.getListItemByName("trackname_container")?.getChildByName("track_name_text");
-    if (r != null) {
-      r.text = e;
-      r.visible = true;
-      r.height = r.textHeight + 5;
+    let childByName = this._infostandElementList
+      ?.getListItemByName("trackname_container")
+      ?.getChildByName("track_name_text");
+    if (childByName != null) {
+      childByName.text = e;
+      childByName.visible = true;
+      childByName.height = childByName.textHeight + 5;
       this.updateWindow();
     }
   }
   set authorName(e) {
-    let r = this._infostandElementList
+    let childByName = this._infostandElementList
       ?.getListItemByName("creatorname_container")
       ?.getChildByName("track_creator_text");
-    if (r != null) {
-      r.text = e;
-      r.visible = true;
-      r.height = r.textHeight + 5;
+    if (childByName != null) {
+      childByName.text = e;
+      childByName.visible = true;
+      childByName.height = childByName.textHeight + 5;
       this.updateWindow();
     }
   }

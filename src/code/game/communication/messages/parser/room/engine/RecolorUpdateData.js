@@ -6,12 +6,12 @@ var RecolorUpdateData = class {
   _red;
   _green;
   _blue;
-  constructor(e) {
-    let t = e.readInteger();
-    for (let r = 0; r < t; r++) this._furniIds.push(e.readInteger());
-    this._red = e.readShort();
-    this._green = e.readShort();
-    this._blue = e.readShort();
+  constructor(wrapper) {
+    let count = wrapper.readInteger();
+    for (let i = 0; i < count; i++) this._furniIds.push(wrapper.readInteger());
+    this._red = wrapper.readShort();
+    this._green = wrapper.readShort();
+    this._blue = wrapper.readShort();
   }
   get furniIds() {
     return this._furniIds;

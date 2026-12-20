@@ -5,11 +5,13 @@ var RecolorableNumberDisplayRenderer = class RecolorableNumberDisplayRenderer ex
   _paintRgb;
   _lastRenderedPaintRgb = null;
   _prebake;
-  constructor(e) {
-    super(e, RecolorableNumberDisplayRenderer.resolveDesign(e));
-    let t = RecolorableNumberDisplayRenderer.resolveDesign(e);
-    this._prebake = VariableFxConfigRendererPrebake.getOrCreate(e.config, () => this.createPrebake(e, t));
-    this._paintRgb = this.resolvePaintRgb(e);
+  constructor(variableFxRendererContext) {
+    super(variableFxRendererContext, RecolorableNumberDisplayRenderer.resolveDesign(variableFxRendererContext));
+    let t = RecolorableNumberDisplayRenderer.resolveDesign(variableFxRendererContext);
+    this._prebake = VariableFxConfigRendererPrebake.getOrCreate(variableFxRendererContext.config, () =>
+      this.createPrebake(variableFxRendererContext, t),
+    );
+    this._paintRgb = this.resolvePaintRgb(variableFxRendererContext);
   }
   drawDigit(e, t, r) {
     this.composer.drawSourceRegion(
@@ -27,8 +29,8 @@ var RecolorableNumberDisplayRenderer = class RecolorableNumberDisplayRenderer ex
   resolveBitmapDataClassLayer() {
     return this._prebake.numbersLayer;
   }
-  updateRendererData(e, t) {
-    this._paintRgb = this.resolvePaintRgb(e);
+  updateRendererData(variableFxRendererContext, t) {
+    this._paintRgb = this.resolvePaintRgb(variableFxRendererContext);
   }
   needsRendererUpdate() {
     return this._lastRenderedPaintRgb == null || this._lastRenderedPaintRgb !== this._paintRgb;
@@ -36,34 +38,44 @@ var RecolorableNumberDisplayRenderer = class RecolorableNumberDisplayRenderer ex
   didRenderFrame() {
     this._lastRenderedPaintRgb = this._paintRgb;
   }
-  createPrebake(e, t) {
-    return new RecolorableNumberDisplayColorPrebake(this.resolveLayers(e, t));
+  createPrebake(variableFxRendererContext, t) {
+    return new RecolorableNumberDisplayColorPrebake(this.resolveLayers(variableFxRendererContext, t));
   }
-  resolveLayers(e, t) {
+  resolveLayers(variableFxRendererContext, t) {
     return {
-      darkening: this.getOptionalLayer(e, t.layers.darkening),
-      lighting: this.getOptionalLayer(e, t.layers.lighting),
-      numberLines: this.getOptionalLayer(e, t.layers.numberLines),
-      numbers: this.getLayer(e, t.layers.numbers),
+      darkening: this.getOptionalLayer(variableFxRendererContext, t.layers.darkening),
+      lighting: this.getOptionalLayer(variableFxRendererContext, t.layers.lighting),
+      numberLines: this.getOptionalLayer(variableFxRendererContext, t.layers.numberLines),
+      numbers: this.getLayer(variableFxRendererContext, t.layers.numbers),
     };
   }
-  getOptionalLayer(e, t) {
-    return t == null ? null : this.getLayer(e, t);
+  getOptionalLayer(variableFxRendererContext, t) {
+    return t == null ? null : this.getLayer(variableFxRendererContext, t);
   }
-  getLayer(e, t) {
-    let r = e.assetProvider?.getBitmapData(t);
-    if (r == null) throw new Error("Missing Variable FX number display layer '" + t + "'.");
-    return r;
+  getLayer(variableFxRendererContext, t) {
+    let bitmapData = variableFxRendererContext.assetProvider?.getBitmapData(t);
+    if (bitmapData == null) throw new Error("Missing Variable FX number display layer '" + t + "'.");
+    return bitmapData;
   }
-  resolvePaintRgb(e) {
-    return VariableFxColorType.resolve(e.config.color).typeName === VariableFxColorType.DYNAMIC_TEAM_COLOR
-      ? VariableFxColorType.resolveTargetPaintColor(e.config.color, e.config.extra, 0, e.status.extra).rgb | 0
-      : VariableFxColorType.resolvePaintColor(e.config.color, e.config.extra).rgb | 0;
+  resolvePaintRgb(variableFxRendererContext) {
+    return VariableFxColorType.resolve(variableFxRendererContext.config.color).typeName ===
+      VariableFxColorType.DYNAMIC_TEAM_COLOR
+      ? VariableFxColorType.resolveTargetPaintColor(
+          variableFxRendererContext.config.color,
+          variableFxRendererContext.config.extra,
+          0,
+          variableFxRendererContext.status.extra,
+        ).rgb | 0
+      : VariableFxColorType.resolvePaintColor(
+          variableFxRendererContext.config.color,
+          variableFxRendererContext.config.extra,
+        ).rgb | 0;
   }
-  static resolveDesign(e) {
-    let t = VariableFxColorType.readExtra(e.config.extra, "design");
-    let r = VariableFxNumberDisplayMetadata.getRecolorableDesign(t);
-    if (r == null) throw new Error("Unknown recolorable Variable FX number display design '" + (t ?? "") + "'.");
-    return r;
+  static resolveDesign(variableFxRendererContext) {
+    let t = VariableFxColorType.readExtra(variableFxRendererContext.config.extra, "design");
+    let recolorableDesign = VariableFxNumberDisplayMetadata.getRecolorableDesign(t);
+    if (recolorableDesign == null)
+      throw new Error("Unknown recolorable Variable FX number display design '" + (t ?? "") + "'.");
+    return recolorableDesign;
   }
 };

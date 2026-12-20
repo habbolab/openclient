@@ -4,16 +4,16 @@ var SetActivatedBadgesComposer = class SetActivatedBadgesComposer {
   }
   static MAX_ACTIVATED_BADGES = 5;
   _activatedBadges = [];
-  addActivatedBadge(e) {
+  addActivatedBadge(activatedBadge) {
     if (!(this._activatedBadges.length >= SetActivatedBadgesComposer.MAX_ACTIVATED_BADGES)) {
-      this._activatedBadges.push(e);
+      this._activatedBadges.push(activatedBadge);
     }
   }
   getMessageArray() {
     let e = [];
-    for (let t = 1; t <= SetActivatedBadgesComposer.MAX_ACTIVATED_BADGES; t++) {
-      e.push(t);
-      e.push(t <= this._activatedBadges.length ? this._activatedBadges[t - 1] : "");
+    for (let i = 1; i <= SetActivatedBadgesComposer.MAX_ACTIVATED_BADGES; i++) {
+      e.push(i);
+      e.push(i <= this._activatedBadges.length ? this._activatedBadges[i - 1] : "");
     }
     return e;
   }

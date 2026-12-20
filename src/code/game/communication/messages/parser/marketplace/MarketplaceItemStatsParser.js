@@ -45,23 +45,23 @@ var MarketplaceItemStatsParser = class {
   flush() {
     return true;
   }
-  parse(e) {
-    this._averagePrice = e.readInteger();
-    this._offerCount_ = e.readInteger();
-    this._historyLength = e.readInteger();
-    let t = e.readInteger();
+  parse(wrapper) {
+    this._averagePrice = wrapper.readInteger();
+    this._offerCount_ = wrapper.readInteger();
+    this._historyLength = wrapper.readInteger();
+    let count = wrapper.readInteger();
     this._dayOffsets = [];
     this._averagePrices = [];
     this._soldAmounts = [];
-    for (let r = 0; r < t; r++) {
-      this._dayOffsets.push(e.readInteger());
-      this._averagePrices.push(e.readInteger());
-      this._soldAmounts.push(e.readInteger());
+    for (let i = 0; i < count; i++) {
+      this._dayOffsets.push(wrapper.readInteger());
+      this._averagePrices.push(wrapper.readInteger());
+      this._soldAmounts.push(wrapper.readInteger());
     }
-    this._furniCategoryId = e.readInteger();
-    this._furniTypeId = e.readInteger();
-    this._lowestCurrentPrice = e.readInteger();
-    this._suggestedPrice = e.readInteger();
+    this._furniCategoryId = wrapper.readInteger();
+    this._furniTypeId = wrapper.readInteger();
+    this._lowestCurrentPrice = wrapper.readInteger();
+    this._suggestedPrice = wrapper.readInteger();
     return true;
   }
 };

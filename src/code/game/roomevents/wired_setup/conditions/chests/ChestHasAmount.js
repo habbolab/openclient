@@ -19,19 +19,19 @@ var ChestHasAmount = class extends DefaultConditionType {
   readVariableIdsFromForm() {
     return [this._amountSection.finalizeSelection];
   }
-  onEditStart(e) {
-    let t = e.intParams;
-    let r = e.variableIds[0];
-    let a = t[0];
-    let s = t[1];
-    let o = t[2];
+  onEditStart(triggerable) {
+    let intParams = triggerable.intParams;
+    let r = triggerable.variableIds[0];
+    let a = intParams[0];
+    let s = intParams[1];
+    let o = intParams[2];
     if (s === 0) {
       r = WiredVariable.NO_VARIABLE_ID;
     } else {
       a = 1;
     }
-    this._amountSection.init(e.wiredContext.roomVariablesList, r, o, s, a);
-    let d = t[3];
+    this._amountSection.init(triggerable.wiredContext.roomVariablesList, r, o, s, a);
+    let d = intParams[3];
     this._compareRadioGroup.selected = d;
   }
   onEditInitialized() {
@@ -40,8 +40,8 @@ var ChestHasAmount = class extends DefaultConditionType {
   get inputMode() {
     return DefaultConditionType.INPUTS_TYPE_UI_BUILDER;
   }
-  buildInputs(e, t, r) {
-    this._compareRadioGroup = e.createRadioGroup(
+  buildInputs(presetManager, wiredStyle, wiredUIBuilder) {
+    this._compareRadioGroup = presetManager.createRadioGroup(
       [
         new RadioButtonParam(2, ">"),
         new RadioButtonParam(5, "\u2265"),
@@ -53,15 +53,15 @@ var ChestHasAmount = class extends DefaultConditionType {
       null,
       6,
     );
-    this._comparisonSection = e.createSection(this.l("comparison_selection"), this._compareRadioGroup);
-    this._amountSection = e.createValueOrVariableSection(
+    this._comparisonSection = presetManager.createSection(this.l("comparison_selection"), this._compareRadioGroup);
+    this._amountSection = presetManager.createValueOrVariableSection(
       0,
       this.mergedSourceOptions(0),
       this.l("chest_compare_amount"),
       0,
       1e6,
     );
-    r.addElements(this._comparisonSection, this._amountSection);
+    wiredUIBuilder.addElements(this._comparisonSection, this._amountSection);
   }
   mergedSelectionTitle(e) {
     return "wiredfurni.params.sources.merged.title.variables_reference";

@@ -2,8 +2,8 @@ var GetPetCommandsMessageComposer = class {
   static {
     __name(this, "GetPetCommandsMessageComposer");
   }
-  constructor(e) {
-    this._petId = e;
+  constructor(petId) {
+    this._petId = petId;
   }
   getMessageArray() {
     return [this._petId];

@@ -2,8 +2,8 @@ var CollectibleMintableItemResultMessageEvent = class extends CoreMessageEvent {
   static {
     __name(this, "CollectibleMintableItemResultMessageEvent");
   }
-  constructor(e) {
-    super(e, CollectibleMintableItemResultMessageEventParser);
+  constructor(callback) {
+    super(callback, CollectibleMintableItemResultMessageEventParser);
   }
   getParser() {
     return this._parser;

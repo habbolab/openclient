@@ -12,15 +12,15 @@ var BotAvatarReached = class extends DefaultTriggerConf {
   get inputMode() {
     return DefaultTriggerConf.INPUTS_TYPE_UI_BUILDER;
   }
-  buildInputs(e, t, r) {
-    this._botName = e.createTextInput(
+  buildInputs(presetManager, wiredStyle, wiredUIBuilder) {
+    this._botName = presetManager.createTextInput(
       new TextInputParam("", 32, null, -1, null, true, this.loc("wiredfurni.tooltip.botname")),
     );
-    let a = e.createSection(this.l("bot.name"), this._botName);
-    r.addElements(a);
+    let section = presetManager.createSection(this.l("bot.name"), this._botName);
+    wiredUIBuilder.addElements(section);
   }
-  onEditStart(e) {
-    this._botName.text = e.stringParam;
+  onEditStart(triggerable) {
+    this._botName.text = triggerable.stringParam;
   }
   userSelectionTitle(e) {
     return "wiredfurni.params.sources.users.title.bots";

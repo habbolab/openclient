@@ -13,9 +13,9 @@ var DefaultGameStage = class {
   get disposed() {
     return this._disposed;
   }
-  initialize(e, t) {
-    this._gameArena = e;
-    this._gameLevel = t;
+  initialize(gameArena, gameLevel) {
+    this._gameArena = gameArena;
+    this._gameLevel = gameLevel;
   }
   get gameArena() {
     return this._gameArena;

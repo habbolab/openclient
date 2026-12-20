@@ -12,8 +12,8 @@ var TraxChannel = class {
   get itemCount() {
     return this._items.length;
   }
-  addChannelItem(e) {
-    this._items.push(e);
+  addChannelItem(traxChannelItem) {
+    this._items.push(traxChannelItem);
   }
   getItem(e) {
     return this._items[e] ?? null;

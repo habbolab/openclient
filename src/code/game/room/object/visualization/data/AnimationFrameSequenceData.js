@@ -1,7 +1,7 @@
 var AnimationFrameSequenceData = class {
-  constructor(e, t) {
-    this._loopCount = e;
-    this._isRandom = t;
+  constructor(loopCount, isRandom) {
+    this._loopCount = loopCount;
+    this._isRandom = isRandom;
   }
   static {
     __name(this, "AnimationFrameSequenceData");
@@ -21,17 +21,17 @@ var AnimationFrameSequenceData = class {
   initialize() {
     let e = 1;
     let t = -1;
-    for (let r = this._frameIndexes.length - 1; r >= 0; r--) {
-      if ((this._frameIndexes[r] ?? -1) === t) {
+    for (let i = this._frameIndexes.length - 1; i >= 0; i--) {
+      if ((this._frameIndexes[i] ?? -1) === t) {
         e++;
       } else {
-        t = this._frameIndexes[r] ?? -1;
+        t = this._frameIndexes[i] ?? -1;
         e = 1;
       }
-      this._frameRepeats[r] = e;
+      this._frameRepeats[i] = e;
     }
   }
-  addFrame(e, t, r, a, s, o) {
+  addFrame(e, t, r, a, s, directionalOffsetData) {
     let d = null;
     let c = 1;
     if (this._frames.length > 0) {
@@ -52,7 +52,9 @@ var AnimationFrameSequenceData = class {
       }
     }
     let f =
-      o == null ? new AnimationFrameData(e, t, r, a, s, c) : new AnimationFrameDirectionalData(e, t, r, a, s, o, c);
+      directionalOffsetData == null
+        ? new AnimationFrameData(e, t, r, a, s, c)
+        : new AnimationFrameDirectionalData(e, t, r, a, s, directionalOffsetData, c);
     this._frames.push(f);
     this._frameIndexes.push(this._frames.length - 1);
     this._frameRepeats.push(1);

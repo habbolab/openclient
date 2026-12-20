@@ -13,11 +13,11 @@ var TreasureHuntUpdateMessageParser = class {
     this._isCompleted = false;
     return true;
   }
-  parse(e) {
-    this._huntId = e.readString();
-    this._stepsCompleted = e.readInteger();
-    this._totalSteps = e.readInteger();
-    this._isCompleted = e.readBoolean();
+  parse(wrapper) {
+    this._huntId = wrapper.readString();
+    this._stepsCompleted = wrapper.readInteger();
+    this._totalSteps = wrapper.readInteger();
+    this._isCompleted = wrapper.readBoolean();
     return true;
   }
   get huntId() {

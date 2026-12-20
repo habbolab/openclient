@@ -14,18 +14,18 @@ var NftClaim = class {
   productCode;
   wallet;
   claimItem;
-  constructor(e) {
-    this.claimId = e.readString();
-    this.status = e.readInteger();
-    this.claimedAmount = e.readInteger();
-    this.claimLimit = e.readInteger();
-    this.validFrom = e.readLong();
-    this.validTo = e.readLong();
-    this.createdAt = e.readLong();
-    this.updatedAt = e.readLong();
-    this.collection = e.readString();
-    this.productCode = e.readString();
-    this.wallet = e.readString();
-    this.claimItem = new ClaimItem(e);
+  constructor(wrapper) {
+    this.claimId = wrapper.readString();
+    this.status = wrapper.readInteger();
+    this.claimedAmount = wrapper.readInteger();
+    this.claimLimit = wrapper.readInteger();
+    this.validFrom = wrapper.readLong();
+    this.validTo = wrapper.readLong();
+    this.createdAt = wrapper.readLong();
+    this.updatedAt = wrapper.readLong();
+    this.collection = wrapper.readString();
+    this.productCode = wrapper.readString();
+    this.wallet = wrapper.readString();
+    this.claimItem = new ClaimItem(wrapper);
   }
 };

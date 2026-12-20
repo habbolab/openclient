@@ -1,6 +1,6 @@
 var UseProductConfirmationView = class UseProductConfirmationView {
-  constructor(e) {
-    this._widget = e;
+  constructor(widget) {
+    this._widget = widget;
   }
   static {
     __name(this, "UseProductConfirmationView");
@@ -43,18 +43,22 @@ var UseProductConfirmationView = class UseProductConfirmationView {
       this._previewerDisposed = true;
     }
   }
-  open(e, t, r) {
-    let a = this._widget.handler?.roomSession?.roomId ?? 0;
-    let s = this._widget.handler?.roomEngine?.getRoomObject(a, e, RoomObjectCategoryEnum.OBJECT_CATEGORY_FURNITURE);
-    if (s != null) {
-      this._furnitureData = this._widget.handler?.getFurniData(s) ?? null;
-      this._requestObjectId = s.getId();
+  open(e, targetRoomObjectId, requestObjectId) {
+    let roomId = this._widget.handler?.roomSession?.roomId ?? 0;
+    let roomObject = this._widget.handler?.roomEngine?.getRoomObject(
+      roomId,
+      e,
+      RoomObjectCategoryEnum.OBJECT_CATEGORY_FURNITURE,
+    );
+    if (roomObject != null) {
+      this._furnitureData = this._widget.handler?.getFurniData(roomObject) ?? null;
+      this._requestObjectId = roomObject.getId();
     } else {
       this._furnitureData = this._widget.handler?.container?.sessionDataManager?.getFloorItemData(e) ?? null;
-      this._requestObjectId = r;
+      this._requestObjectId = requestObjectId;
     }
-    this._targetRoomObjectId = t;
-    this._petData = this._widget.handler?.roomSession?.userDataManager.getUserDataByIndex(t) ?? null;
+    this._targetRoomObjectId = targetRoomObjectId;
+    this._petData = this._widget.handler?.roomSession?.userDataManager.getUserDataByIndex(targetRoomObjectId) ?? null;
     if (this._furnitureData == null || this._petData == null) return;
     let o = UseProductConfirmationView.PRODUCT_PAGE_UNKNOWN;
     switch (this._furnitureData.category) {
@@ -90,10 +94,10 @@ var UseProductConfirmationView = class UseProductConfirmationView {
       }
     }
   }
-  imageReady(e, t) {
+  imageReady(e, bitmapData) {
     if (!this.disposed) {
       if (this._previewCallbackId === e) {
-        this.updatePreviewImage(t);
+        this.updatePreviewImage(bitmapData);
         this._previewCallbackId = 0;
       }
     }
@@ -141,8 +145,8 @@ var UseProductConfirmationView = class UseProductConfirmationView {
           o = "use_product_widget_frame_monsterplant_fertilize_xml";
           break;
       }
-      let d = this._widget.assets?.getAssetByName(o)?.content ?? null;
-      this._window = d != null ? this._widget.windowManager?.buildFromXML(d) : null;
+      let content = this._widget.assets?.getAssetByName(o)?.content ?? null;
+      this._window = content != null ? this._widget.windowManager?.buildFromXML(content) : null;
       this.addClickListener(UseProductConfirmationView.ELEM_CLOSE_BUTTON);
     }
     if (this._window == null) return;
@@ -171,15 +175,15 @@ var UseProductConfirmationView = class UseProductConfirmationView {
       "productName",
       this._furnitureData.localizedName,
     );
-    let t = this._window;
-    let r = t.content;
-    if (r == null) return;
-    for (; r.numChildren > 0;) r.removeChildAt(0);
-    let a = this.createWindow(e);
-    if (a != null) {
-      r.addChild(a);
+    let window = this._window;
+    let content = window.content;
+    if (content == null) return;
+    for (; content.numChildren > 0;) content.removeChildAt(0);
+    let window2 = this.createWindow(e);
+    if (window2 != null) {
+      content.addChild(window2);
     }
-    t.resizeToFitContent();
+    window.resizeToFitContent();
     this.addClickListener(UseProductConfirmationView.ELEM_PREVIEW_IMAGE_REGION);
     this.addClickListener(UseProductConfirmationView.ELEM_SAVE_BUTTON);
     this.addClickListener(UseProductConfirmationView.ELEM_CANCEL);
@@ -214,38 +218,42 @@ var UseProductConfirmationView = class UseProductConfirmationView {
       default:
         throw new Error(`Invalid type for Use Product View content creation: ${e}`);
     }
-    let r = this._widget.assets?.getAssetByName(t)?.content ?? null;
-    return r != null ? this._widget.windowManager?.buildFromXML(r) : null;
+    let content = this._widget.assets?.getAssetByName(t)?.content ?? null;
+    return content != null ? this._widget.windowManager?.buildFromXML(content) : null;
   }
-  resolvePreviewImage(e) {
-    if (e == null || this._petData == null) return null;
-    let t = new PetFigureData(this._petData.figure);
-    let r = e.customParams.split(" ");
+  resolvePreviewImage(furnitureData) {
+    if (furnitureData == null || this._petData == null) return null;
+    let petFigureData = new PetFigureData(this._petData.figure);
+    let r = furnitureData.customParams.split(" ");
     let a = null;
     let s = null;
-    switch (e.category) {
+    switch (furnitureData.category) {
       case FurniCategory.PET_SHAMPOO: {
         if (r.length < 2) break;
         let o = r[1] ?? "";
-        let d = this._widget.handler?.roomEngine?.getPetColorsByTag(Number.parseInt(r[0] ?? "-1", 10), o) ?? [];
-        let c = this._widget.handler?.roomEngine?.getPetColor(Number.parseInt(r[0] ?? "-1", 10), t.paletteId);
-        let f = t.paletteId;
-        for (let l of d)
-          if (c != null && l.breed === c.breed) {
+        let petColorsByTag =
+          this._widget.handler?.roomEngine?.getPetColorsByTag(Number.parseInt(r[0] ?? "-1", 10), o) ?? [];
+        let petColor = this._widget.handler?.roomEngine?.getPetColor(
+          Number.parseInt(r[0] ?? "-1", 10),
+          petFigureData.paletteId,
+        );
+        let f = petFigureData.paletteId;
+        for (let l of petColorsByTag)
+          if (petColor != null && l.breed === petColor.breed) {
             f = Number.parseInt(l.id, 10);
             break;
           }
         s =
           this._widget.handler?.roomEngine?.getPetImage(
-            t.typeId,
+            petFigureData.typeId,
             f,
-            t.color,
+            petFigureData.color,
             new Vector3d(90),
             64,
             this,
             true,
             0,
-            t.customParts,
+            petFigureData.customParts,
           ) ?? null;
         break;
       }
@@ -255,20 +263,20 @@ var UseProductConfirmationView = class UseProductConfirmationView {
         let d = (r[2] ?? "").split(",");
         let c = (r[3] ?? "").split(",");
         let f = [];
-        for (let l = 0; l < o.length; l++) {
-          let b = Number.parseInt(o[l] ?? "-1", 10);
-          let _ = t.getCustomPart(b);
-          let u = Number.parseInt(c[l] ?? "-1", 10);
-          if (_ != null) {
-            u = _.paletteId;
+        for (let i = 0; i < o.length; i++) {
+          let b = Number.parseInt(o[i] ?? "-1", 10);
+          let customPart = petFigureData.getCustomPart(b);
+          let u = Number.parseInt(c[i] ?? "-1", 10);
+          if (customPart != null) {
+            u = customPart.paletteId;
           }
-          f.push(new PetCustomPart(b, Number.parseInt(d[l] ?? "-1", 10), u));
+          f.push(new PetCustomPart(b, Number.parseInt(d[i] ?? "-1", 10), u));
         }
         s =
           this._widget.handler?.roomEngine?.getPetImage(
-            t.typeId,
-            t.paletteId,
-            t.color,
+            petFigureData.typeId,
+            petFigureData.paletteId,
+            petFigureData.color,
             new Vector3d(90),
             64,
             this,
@@ -283,16 +291,16 @@ var UseProductConfirmationView = class UseProductConfirmationView {
         let o = (r[1] ?? "").split(",");
         let d = (r[2] ?? "").split(",");
         let c = [];
-        for (let f = 0; f < o.length; f++) {
-          let l = Number.parseInt(o[f] ?? "-1", 10);
-          let _ = t.getCustomPart(l)?.partId ?? -1;
-          c.push(new PetCustomPart(l, _, Number.parseInt(d[f] ?? "-1", 10)));
+        for (let i = 0; i < o.length; i++) {
+          let l = Number.parseInt(o[i] ?? "-1", 10);
+          let partId = petFigureData.getCustomPart(l)?.partId ?? -1;
+          c.push(new PetCustomPart(l, partId, Number.parseInt(d[i] ?? "-1", 10)));
         }
         s =
           this._widget.handler?.roomEngine?.getPetImage(
-            t.typeId,
-            t.paletteId,
-            t.color,
+            petFigureData.typeId,
+            petFigureData.paletteId,
+            petFigureData.color,
             new Vector3d(90),
             64,
             this,
@@ -308,23 +316,23 @@ var UseProductConfirmationView = class UseProductConfirmationView {
         let d = (r[2] ?? "").split(",");
         let c = (r[3] ?? "").split(",");
         let f = [];
-        for (let l = 0; l < o.length; l++)
+        for (let i = 0; i < o.length; i++)
           f.push(
             new PetCustomPart(
-              Number.parseInt(o[l] ?? "-1", 10),
-              Number.parseInt(d[l] ?? "-1", 10),
-              Number.parseInt(c[l] ?? "-1", 10),
+              Number.parseInt(o[i] ?? "-1", 10),
+              Number.parseInt(d[i] ?? "-1", 10),
+              Number.parseInt(c[i] ?? "-1", 10),
             ),
           );
-        for (let l of t.customParts)
+        for (let l of petFigureData.customParts)
           if (o.indexOf(String(l.layerId)) === -1) {
             f.push(l);
           }
         s =
           this._widget.handler?.roomEngine?.getPetImage(
-            t.typeId,
-            t.paletteId,
-            t.color,
+            petFigureData.typeId,
+            petFigureData.paletteId,
+            petFigureData.color,
             new Vector3d(90),
             64,
             this,
@@ -338,22 +346,25 @@ var UseProductConfirmationView = class UseProductConfirmationView {
       case FurniCategory.MONSTERPLANT_REVIVAL:
       case FurniCategory.MONSTERPLANT_FERTILIZE: {
         let o = "rip";
-        let d = this.getRoomUserObject(this._petData.roomObjectId);
-        if (d != null && ((o = d.getModel()?.getString(RoomObjectVariableEnum.AVATAR_POSTURE) ?? o), o === "rip")) {
-          let c = this._petData.petLevel;
-          o = c < 7 ? `grw${c}` : "std";
+        let roomUserObject = this.getRoomUserObject(this._petData.roomObjectId);
+        if (
+          roomUserObject != null &&
+          ((o = roomUserObject.getModel()?.getString(RoomObjectVariableEnum.AVATAR_POSTURE) ?? o), o === "rip")
+        ) {
+          let petLevel = this._petData.petLevel;
+          o = petLevel < 7 ? `grw${petLevel}` : "std";
         }
         s =
           this._widget.handler?.roomEngine?.getPetImage(
-            t.typeId,
-            t.paletteId,
-            t.color,
+            petFigureData.typeId,
+            petFigureData.paletteId,
+            petFigureData.color,
             new Vector3d(90),
             64,
             this,
             true,
             0,
-            t.customParts,
+            petFigureData.customParts,
             o,
           ) ?? null;
         break;
@@ -368,24 +379,30 @@ var UseProductConfirmationView = class UseProductConfirmationView {
     return a;
   }
   getRoomUserObject(e) {
-    let t = this._widget.handler?.roomEngine?.activeRoomId ?? 0;
-    return this._widget.handler?.roomEngine?.getRoomObject(t, e, RoomObjectCategoryEnum.OBJECT_CATEGORY_USER) ?? null;
+    let activeRoomId = this._widget.handler?.roomEngine?.activeRoomId ?? 0;
+    return (
+      this._widget.handler?.roomEngine?.getRoomObject(activeRoomId, e, RoomObjectCategoryEnum.OBJECT_CATEGORY_USER) ??
+      null
+    );
   }
-  updatePreviewImage(e) {
-    if (this._window == null || e == null) return;
-    let t = this._window.findChildByName("preview_image");
-    if (t == null) return;
-    if (t.bitmap == null) {
-      t.bitmap = new BitmapData(t.width, t.height, true, 0);
+  updatePreviewImage(bitmapData) {
+    if (this._window == null || bitmapData == null) return;
+    let childByName = this._window.findChildByName("preview_image");
+    if (childByName == null) return;
+    if (childByName.bitmap == null) {
+      childByName.bitmap = new BitmapData(childByName.width, childByName.height, true, 0);
     } else {
-      t.bitmap.fillRect(t.bitmap.rect, 0);
+      childByName.bitmap.fillRect(childByName.bitmap.rect, 0);
     }
-    let r = this._widget.assets?.getAssetByName("use_product_preview_bg_png")?.content;
-    if (r != null) {
-      t.bitmap.copyPixels(r, r.rect, new FlashPoint(0, 0));
+    let content = this._widget.assets?.getAssetByName("use_product_preview_bg_png")?.content;
+    if (content != null) {
+      childByName.bitmap.copyPixels(content, content.rect, new FlashPoint(0, 0));
     }
-    let a = new FlashPoint((t.width - e.width) / 2, (t.height - e.height) / 2);
-    t.bitmap.copyPixels(e, e.rect, a, null, null, true);
+    let flashPoint = new FlashPoint(
+      (childByName.width - bitmapData.width) / 2,
+      (childByName.height - bitmapData.height) / 2,
+    );
+    childByName.bitmap.copyPixels(bitmapData, bitmapData.rect, flashPoint, null, null, true);
   }
   close() {
     if (this._window != null) {
@@ -422,16 +439,16 @@ var UseProductConfirmationView = class UseProductConfirmationView {
     }
   }, "onMouseClick");
   selectItemFromRoom(e, t) {
-    let r = this.findRoomObject(e, t);
-    if (r != null) {
-      let a = this._widget.handler?.container?.roomSession?.roomId ?? 0;
-      this._widget.handler?.container?.roomEngine?.selectRoomObject(a, r.getId(), t);
+    let roomObject = this.findRoomObject(e, t);
+    if (roomObject != null) {
+      let roomId = this._widget.handler?.container?.roomSession?.roomId ?? 0;
+      this._widget.handler?.container?.roomEngine?.selectRoomObject(roomId, roomObject.getId(), t);
       return true;
     }
     return false;
   }
   findRoomObject(e, t) {
-    let r = this._widget.handler?.container?.roomSession?.roomId ?? 0;
-    return this._widget.handler?.container?.roomEngine?.getRoomObject(r, e, t) ?? null;
+    let roomId = this._widget.handler?.container?.roomSession?.roomId ?? 0;
+    return this._widget.handler?.container?.roomEngine?.getRoomObject(roomId, e, t) ?? null;
   }
 };

@@ -9,10 +9,10 @@ var RecyclerPrizesMessageParser = class {
   flush() {
     return true;
   }
-  parse(e) {
-    let t = e.readInteger();
+  parse(wrapper) {
+    let count = wrapper.readInteger();
     this._prizeLevels = [];
-    for (let r = 0; r < t; r++) this._prizeLevels.push(new PrizeLevelMessageData(e));
+    for (let i = 0; i < count; i++) this._prizeLevels.push(new PrizeLevelMessageData(wrapper));
     return true;
   }
 };

@@ -9,29 +9,29 @@ var PendingGuideTicket = class {
   _otherPartyFigure = null;
   _description = null;
   _roomName = null;
-  constructor(e) {
+  constructor(wrapper) {
     switch (
-      ((this._type = e.readInteger()),
-      (this._secondsAgo = e.readInteger()),
-      (this._isGuide = e.readBoolean()),
+      ((this._type = wrapper.readInteger()),
+      (this._secondsAgo = wrapper.readInteger()),
+      (this._isGuide = wrapper.readBoolean()),
       this._type)
     ) {
       case GuideTicketType.NEW_USER_TOUR:
       case GuideTicketType.USER_TOUR:
-        this._otherPartyName = e.readString();
-        this._otherPartyFigure = e.readString();
+        this._otherPartyName = wrapper.readString();
+        this._otherPartyFigure = wrapper.readString();
         return;
       case GuideTicketType.BULLY_REPORT:
         if (!this.isGuide) {
-          this._otherPartyName = e.readString();
-          this._otherPartyFigure = e.readString();
-          this._roomName = e.readString();
+          this._otherPartyName = wrapper.readString();
+          this._otherPartyFigure = wrapper.readString();
+          this._roomName = wrapper.readString();
         }
         return;
       case GuideTicketType.INSTRUCTIONS:
-        this._otherPartyName = e.readString();
-        this._otherPartyFigure = e.readString();
-        this._description = e.readString();
+        this._otherPartyName = wrapper.readString();
+        this._otherPartyFigure = wrapper.readString();
+        this._description = wrapper.readString();
         return;
     }
   }

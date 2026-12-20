@@ -30,8 +30,8 @@ var SortableSprite = class SortableSprite {
   get sprite() {
     return this._sprite;
   }
-  set sprite(e) {
-    this._sprite = e;
+  set sprite(sprite) {
+    this._sprite = sprite;
   }
   dispose() {
     this._sprite = null;

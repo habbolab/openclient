@@ -2,8 +2,8 @@ var ClubGiftSelectedEvent = class extends CoreMessageEvent {
   static {
     __name(this, "ClubGiftSelectedEvent");
   }
-  constructor(e) {
-    super(e, ClubGiftSelectedParser);
+  constructor(callback) {
+    super(callback, ClubGiftSelectedParser);
   }
   getParser() {
     return this._parser;

@@ -1,6 +1,6 @@
 var RoomSessionPollEvent = class extends RoomSessionEvent {
-  constructor(t, r, a) {
-    super(t, r);
+  constructor(t, roomSession, a) {
+    super(t, roomSession);
     this._id = a;
   }
   static {
@@ -22,43 +22,43 @@ var RoomSessionPollEvent = class extends RoomSessionEvent {
   get headline() {
     return this._headline;
   }
-  set headline(t) {
-    this._headline = t;
+  set headline(headline) {
+    this._headline = headline;
   }
   get summary() {
     return this._summary;
   }
-  set summary(t) {
-    this._summary = t;
+  set summary(summary) {
+    this._summary = summary;
   }
   get numQuestions() {
     return this._numQuestions;
   }
-  set numQuestions(t) {
-    this._numQuestions = t;
+  set numQuestions(numQuestions) {
+    this._numQuestions = numQuestions;
   }
   get startMessage() {
     return this._startMessage;
   }
-  set startMessage(t) {
-    this._startMessage = t;
+  set startMessage(startMessage) {
+    this._startMessage = startMessage;
   }
   get endMessage() {
     return this._endMessage;
   }
-  set endMessage(t) {
-    this._endMessage = t;
+  set endMessage(endMessage) {
+    this._endMessage = endMessage;
   }
   get questionArray() {
     return this._questionArray;
   }
-  set questionArray(t) {
-    this._questionArray = t;
+  set questionArray(questionArray) {
+    this._questionArray = questionArray;
   }
   get npsPoll() {
     return this._npsPoll;
   }
-  set npsPoll(t) {
-    this._npsPoll = t;
+  set npsPoll(npsPoll) {
+    this._npsPoll = npsPoll;
   }
 };

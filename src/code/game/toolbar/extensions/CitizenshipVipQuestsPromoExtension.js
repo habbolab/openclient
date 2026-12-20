@@ -14,16 +14,16 @@ var CitizenshipVipQuestsPromoExtension = class {
   _originalHeight = 216;
   _vipQuestsCampaignName;
   _promoEnabledEvent = null;
-  constructor(e, t, r, a, s, o) {
-    this._windowManager = t;
-    this._assets = r;
-    this._events = a;
-    this._localization = s;
-    this._connection = o;
-    this._extensionView = e.extensionView;
+  constructor(toolbar, windowManager, assets, events, localization, connection) {
+    this._windowManager = windowManager;
+    this._assets = assets;
+    this._events = events;
+    this._localization = localization;
+    this._connection = connection;
+    this._extensionView = toolbar.extensionView;
     this._promoEnabledEvent = new CitizenshipVipOfferPromoEnabledEvent(this.onCitizenshipQuestPromoEnabled);
     this._connection.addMessageEvent(this._promoEnabledEvent);
-    this._vipQuestsCampaignName = e.getProperty("citizenship.vip.tutorial.quest.campaign.name");
+    this._vipQuestsCampaignName = toolbar.getProperty("citizenship.vip.tutorial.quest.campaign.name");
   }
   dispose() {
     if (!this._disposed) {
@@ -43,8 +43,8 @@ var CitizenshipVipQuestsPromoExtension = class {
     }
   }
   createWindow() {
-    let e = this._assets?.getAssetByName("vip_quests_promo_xml");
-    let t = this._windowManager?.buildFromXML(e?.content, 1);
+    let assetByName = this._assets?.getAssetByName("vip_quests_promo_xml");
+    let t = this._windowManager?.buildFromXML(assetByName?.content, 1);
     if (t == null) throw new Error("Failed to construct citizenship VIP quests promo from XML.");
     t.findChildByName("quests_button")?.addEventListener(WindowMouseEvent.CLICK, this.onButtonClicked);
     t.findChildByName("minimize_region")?.addEventListener(WindowMouseEvent.CLICK, this.onMinMax);

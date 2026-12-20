@@ -21,10 +21,10 @@ var RewardTrackPremiumPurchaseResultMessageParser = class {
     this._points = 0;
     return true;
   }
-  parse(e) {
-    this._trackId = e.readString();
-    this._resultCode = e.readInteger();
-    this._points = e.readInteger();
+  parse(wrapper) {
+    this._trackId = wrapper.readString();
+    this._resultCode = wrapper.readInteger();
+    this._points = wrapper.readInteger();
     return true;
   }
   get trackId() {

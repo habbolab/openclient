@@ -7,8 +7,8 @@ var WiredTransactionFailMessageParser = class {
     this._transactionFailureTypeId = 0;
     return true;
   }
-  parse(e) {
-    this._transactionFailureTypeId = e.readInteger();
+  parse(wrapper) {
+    this._transactionFailureTypeId = wrapper.readInteger();
     return true;
   }
   get transactionFailureTypeId() {

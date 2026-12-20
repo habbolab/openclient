@@ -2,10 +2,10 @@ var BanUserWithDurationMessageComposer = class {
   static {
     __name(this, "BanUserWithDurationMessageComposer");
   }
-  constructor(e, t, r = 0) {
-    this._userId = e;
-    this._banType = t;
-    this._roomId = r;
+  constructor(userId, banType, roomId = 0) {
+    this._userId = userId;
+    this._banType = banType;
+    this._roomId = roomId;
   }
   _roomId;
   getMessageArray() {

@@ -19,127 +19,127 @@ var ThreadData = class ThreadData {
   _adminOperationTimeAsSecondsAgo = 0;
   _isSticky = false;
   _isLocked = false;
-  static readFromMessage(e) {
-    let t = new ThreadData();
-    t.threadId = e.readInteger();
-    t.threadAuthorId = e.readInteger();
-    t.threadAuthorName = e.readString();
-    t.header = e.readString();
-    t.isSticky = e.readBoolean();
-    t.isLocked = e.readBoolean();
-    t.creationTimeAsSecondsAgo = e.readInteger();
-    t.nMessages = e.readInteger();
-    t.nUnreadMessages = e.readInteger();
-    t.lastMessageId = e.readInteger();
-    t.lastMessageAuthorId = e.readInteger();
-    t.lastMessageAuthorName = e.readString();
-    t.lastMessageTimeAsSecondsAgo = e.readInteger();
-    t.state = e.readByte();
-    t.adminId = e.readInteger();
-    t.adminName = e.readString();
-    t.adminOperationTimeAsSecondsAgo = e.readInteger();
-    return t;
+  static readFromMessage(wrapper) {
+    let threadData = new ThreadData();
+    threadData.threadId = wrapper.readInteger();
+    threadData.threadAuthorId = wrapper.readInteger();
+    threadData.threadAuthorName = wrapper.readString();
+    threadData.header = wrapper.readString();
+    threadData.isSticky = wrapper.readBoolean();
+    threadData.isLocked = wrapper.readBoolean();
+    threadData.creationTimeAsSecondsAgo = wrapper.readInteger();
+    threadData.nMessages = wrapper.readInteger();
+    threadData.nUnreadMessages = wrapper.readInteger();
+    threadData.lastMessageId = wrapper.readInteger();
+    threadData.lastMessageAuthorId = wrapper.readInteger();
+    threadData.lastMessageAuthorName = wrapper.readString();
+    threadData.lastMessageTimeAsSecondsAgo = wrapper.readInteger();
+    threadData.state = wrapper.readByte();
+    threadData.adminId = wrapper.readInteger();
+    threadData.adminName = wrapper.readString();
+    threadData.adminOperationTimeAsSecondsAgo = wrapper.readInteger();
+    return threadData;
   }
   get adminOperationTimeAsSecondsAgo() {
     return this._adminOperationTimeAsSecondsAgo;
   }
-  set adminOperationTimeAsSecondsAgo(e) {
-    this._adminOperationTimeAsSecondsAgo = e;
+  set adminOperationTimeAsSecondsAgo(adminOperationTimeAsSecondsAgo) {
+    this._adminOperationTimeAsSecondsAgo = adminOperationTimeAsSecondsAgo;
   }
   get lastMessageTimeAsSecondsAgo() {
     return this._lastMessageTimeAsSecondsAgo;
   }
-  set lastMessageTimeAsSecondsAgo(e) {
-    this._lastMessageTimeAsSecondsAgo = e;
+  set lastMessageTimeAsSecondsAgo(lastMessageTimeAsSecondsAgo) {
+    this._lastMessageTimeAsSecondsAgo = lastMessageTimeAsSecondsAgo;
   }
   get threadId() {
     return this._threadId;
   }
-  set threadId(e) {
-    this._threadId = e;
+  set threadId(threadId) {
+    this._threadId = threadId;
   }
   get threadAuthorId() {
     return this._threadAuthorId;
   }
-  set threadAuthorId(e) {
-    this._threadAuthorId = e;
+  set threadAuthorId(threadAuthorId) {
+    this._threadAuthorId = threadAuthorId;
   }
   get threadAuthorName() {
     return this._threadAuthorName;
   }
-  set threadAuthorName(e) {
-    this._threadAuthorName = e;
+  set threadAuthorName(threadAuthorName) {
+    this._threadAuthorName = threadAuthorName;
   }
   get creationTimeAsSecondsAgo() {
     return this._creationTimeAsSecondsAgo;
   }
-  set creationTimeAsSecondsAgo(e) {
-    this._creationTimeAsSecondsAgo = e;
+  set creationTimeAsSecondsAgo(creationTimeAsSecondsAgo) {
+    this._creationTimeAsSecondsAgo = creationTimeAsSecondsAgo;
   }
   get header() {
     return this._header;
   }
-  set header(e) {
-    this._header = e;
+  set header(header) {
+    this._header = header;
   }
   get lastMessageId() {
     return this._lastMessageId;
   }
-  set lastMessageId(e) {
-    this._lastMessageId = e;
+  set lastMessageId(lastMessageId) {
+    this._lastMessageId = lastMessageId;
   }
   get lastMessageAuthorId() {
     return this._lastMessageAuthorId;
   }
-  set lastMessageAuthorId(e) {
-    this._lastMessageAuthorId = e;
+  set lastMessageAuthorId(lastMessageAuthorId) {
+    this._lastMessageAuthorId = lastMessageAuthorId;
   }
   get lastMessageAuthorName() {
     return this._lastMessageAuthorName;
   }
-  set lastMessageAuthorName(e) {
-    this._lastMessageAuthorName = e;
+  set lastMessageAuthorName(lastMessageAuthorName) {
+    this._lastMessageAuthorName = lastMessageAuthorName;
   }
   get nMessages() {
     return this._nMessages;
   }
-  set nMessages(e) {
-    this._nMessages = e;
+  set nMessages(nMessages) {
+    this._nMessages = nMessages;
   }
   get nUnreadMessages() {
     return this._nUnreadMessages;
   }
-  set nUnreadMessages(e) {
-    this._nUnreadMessages = e;
+  set nUnreadMessages(nUnreadMessages) {
+    this._nUnreadMessages = nUnreadMessages;
   }
   get state() {
     return this._state;
   }
-  set state(e) {
-    this._state = e;
+  set state(state) {
+    this._state = state;
   }
   get adminId() {
     return this._adminId;
   }
-  set adminId(e) {
-    this._adminId = e;
+  set adminId(adminId) {
+    this._adminId = adminId;
   }
   get adminName() {
     return this._adminName;
   }
-  set adminName(e) {
-    this._adminName = e;
+  set adminName(adminName) {
+    this._adminName = adminName;
   }
   get isSticky() {
     return this._isSticky;
   }
-  set isSticky(e) {
-    this._isSticky = e;
+  set isSticky(isSticky) {
+    this._isSticky = isSticky;
   }
   get isLocked() {
     return this._isLocked;
   }
-  set isLocked(e) {
-    this._isLocked = e;
+  set isLocked(isLocked) {
+    this._isLocked = isLocked;
   }
 };

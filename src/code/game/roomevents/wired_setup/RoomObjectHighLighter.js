@@ -1,10 +1,12 @@
 var RoomObjectHighLighter = class RoomObjectHighLighter {
-  constructor(e) {
-    this._roomEvents = e;
-    let o = new FlashColorMatrixFilter([0.25, 0, 0, 0, 115.5, 0, 0.25, 0, 0, 141, 0, 0, 0.25, 0, 141, 0, 0, 0, 1, 0]);
-    let d = new GlowFilter(16777215, 1, 5, 5, 3, 1, true, false);
-    this._filterBW = [o, d];
-    this._filterBWWall = [o, d];
+  constructor(roomEvents) {
+    this._roomEvents = roomEvents;
+    let flashColorMatrixFilter = new FlashColorMatrixFilter([
+      0.25, 0, 0, 0, 115.5, 0, 0.25, 0, 0, 141, 0, 0, 0.25, 0, 141, 0, 0, 0, 1, 0,
+    ]);
+    let glowFilter = new GlowFilter(16777215, 1, 5, 5, 3, 1, true, false);
+    this._filterBW = [flashColorMatrixFilter, glowFilter];
+    this._filterBWWall = [flashColorMatrixFilter, glowFilter];
     this._activeWiredFilter = [
       new FlashColorMatrixFilter([0.9, 0, 0, 0, 0, 0, 1, 0, 0, 40, 0, 0, 1, 0, 80, 0, 0, 0, 0.8, 0]),
     ];
@@ -54,48 +56,51 @@ var RoomObjectHighLighter = class RoomObjectHighLighter {
           RoomObjectCategoryEnum.OBJECT_CATEGORY_FURNITURE,
         );
   }
-  activateFurni(e, t, r, a) {
-    RoomObjectHighLighter.addFiltersToFurni(e, t ? this._filterBWWall : this._filterBW, true);
+  activateFurni(roomObject, t, r, a) {
+    RoomObjectHighLighter.addFiltersToFurni(roomObject, t ? this._filterBWWall : this._filterBW, true);
     if (r) {
-      RoomObjectHighLighter.addFiltersToFurni(e, a === 1 ? this._dualPicking1Filter : this._dualPicking2Filter);
+      RoomObjectHighLighter.addFiltersToFurni(
+        roomObject,
+        a === 1 ? this._dualPicking1Filter : this._dualPicking2Filter,
+      );
     }
   }
-  inactivateFurni(e, t, r, a) {
-    RoomObjectHighLighter.removeFiltersFromFurni(e, t ? this._filterBWWall : this._filterBW);
+  inactivateFurni(roomObject, t, r, a) {
+    RoomObjectHighLighter.removeFiltersFromFurni(roomObject, t ? this._filterBWWall : this._filterBW);
     if (r) {
       let s = a === 1 ? this._dualPicking1Filter : this._dualPicking2Filter;
       let o = a === 1 ? this._dualPicking2Filter : this._dualPicking1Filter;
-      RoomObjectHighLighter.removeFiltersFromFurni(e, s);
-      if (RoomObjectHighLighter.hasFilters(e, o)) {
-        RoomObjectHighLighter.addFiltersToFurni(e, t ? this._filterBWWall : this._filterBW, true);
+      RoomObjectHighLighter.removeFiltersFromFurni(roomObject, s);
+      if (RoomObjectHighLighter.hasFilters(roomObject, o)) {
+        RoomObjectHighLighter.addFiltersToFurni(roomObject, t ? this._filterBWWall : this._filterBW, true);
       }
     }
   }
   static getVisualization(e) {
     return e?.getVisualization();
   }
-  static addFiltersToFurni(e, t, r = false) {
-    let a = RoomObjectHighLighter.getVisualization(e);
-    if (a == null || a == null || RoomObjectHighLighter.hasFilters(e, t)) return;
-    let s = a.filters == null ? [] : a.filters.slice();
-    a.filters = r ? t.concat(s) : s.concat(t);
+  static addFiltersToFurni(roomObject, t, r = false) {
+    let visualization = RoomObjectHighLighter.getVisualization(roomObject);
+    if (visualization == null || visualization == null || RoomObjectHighLighter.hasFilters(roomObject, t)) return;
+    let s = visualization.filters == null ? [] : visualization.filters.slice();
+    visualization.filters = r ? t.concat(s) : s.concat(t);
   }
-  static removeFiltersFromFurni(e, t) {
-    let r = RoomObjectHighLighter.getVisualization(e);
-    if (r == null || r == null || r.filters == null) return;
-    let a = r.filters.slice();
+  static removeFiltersFromFurni(roomObject, t) {
+    let visualization = RoomObjectHighLighter.getVisualization(roomObject);
+    if (visualization == null || visualization == null || visualization.filters == null) return;
+    let a = visualization.filters.slice();
     for (let s of t) {
-      let o = a.indexOf(s);
-      if (o !== -1) {
-        a.splice(o, 1);
+      let index = a.indexOf(s);
+      if (index !== -1) {
+        a.splice(index, 1);
       }
     }
-    r.filters = a;
+    visualization.filters = a;
   }
-  static hasFilters(e, t) {
-    let r = RoomObjectHighLighter.getVisualization(e)?.filters;
-    if (r == null) return false;
-    for (let a of t) if (r.indexOf(a) !== -1) return true;
+  static hasFilters(roomObject, t) {
+    let filters = RoomObjectHighLighter.getVisualization(roomObject)?.filters;
+    if (filters == null) return false;
+    for (let a of t) if (filters.indexOf(a) !== -1) return true;
     return false;
   }
 };

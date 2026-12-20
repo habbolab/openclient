@@ -11,9 +11,9 @@ var EffectView = class EffectView {
   _timeLeft = null;
   _timer;
   _hilite = null;
-  constructor(e, t) {
-    this._effect = t;
-    this._widget = e;
+  constructor(widget, effect) {
+    this._effect = effect;
+    this._widget = widget;
     this._timer = new Timer(EffectView.EFFECT_UPDATE_INTERVAL_MS);
     this._timer.addEventListener(TimerEvent.TIMER, this.onUpdate);
     this.update();
@@ -71,10 +71,10 @@ var EffectView = class EffectView {
     } else {
       this._timeLeft.caption = "${widgets.memenu.effects.active.timeleft}";
       e = this._timeLeft.text;
-      let t = this._effect.secondsLeft;
-      let r = Math.floor(t / 3600);
-      let a = Math.floor(t / 60) % 60;
-      let s = t % 60;
+      let secondsLeft = this._effect.secondsLeft;
+      let r = Math.floor(secondsLeft / 3600);
+      let a = Math.floor(secondsLeft / 60) % 60;
+      let s = secondsLeft % 60;
       let o = r < 10 ? "0" : "";
       let d = a < 10 ? "0" : "";
       let c = s < 10 ? "0" : "";
@@ -115,21 +115,21 @@ var EffectView = class EffectView {
         e = "memenu_effect_inactive";
       }
     }
-    let t = this._widget.assets?.getAssetByName(e);
-    let r = this._widget.windowManager?.buildFromXML(t?.content);
+    let assetByName = this._widget.assets?.getAssetByName(e);
+    let r = this._widget.windowManager?.buildFromXML(assetByName?.content);
     if (r == null) return;
     this._window.addChild(r);
-    let a = this._window.findChildByName("effect_name");
-    if (a != null) {
-      a.caption = "${fx_" + this._effect.type + "}";
+    let childByName = this._window.findChildByName("effect_name");
+    if (childByName != null) {
+      childByName.caption = "${fx_" + this._effect.type + "}";
     }
-    let s = this._window.findChildByName("effect_amount");
-    if (s != null) {
-      s.caption = String(this._effect.amountInInventory);
+    let childByName2 = this._window.findChildByName("effect_amount");
+    if (childByName2 != null) {
+      childByName2.caption = String(this._effect.amountInInventory);
     }
-    let o = this._window.findChildByName("effect_amount_bg1");
-    if (this._effect.amountInInventory < 2 && o != null) {
-      o.visible = false;
+    let childByName3 = this._window.findChildByName("effect_amount_bg1");
+    if (this._effect.amountInInventory < 2 && childByName3 != null) {
+      childByName3.visible = false;
     }
     if (e === "memenu_effect_inactive") {
       this._window.findChildByName("activate_effect")?.addEventListener(WindowMouseEvent.CLICK, this.onMouseEvent);
@@ -157,13 +157,13 @@ var EffectView = class EffectView {
     }
     this._window.rectangle = r.rectangle;
   }
-  setElementBitmap(e, t) {
+  setElementBitmap(e, bitmapData) {
     if (this._window == null) return;
-    let r = this._window.findChildByName(e);
-    if (r != null) {
-      r.bitmap?.dispose();
-      r.bitmap = new BitmapData(r.width, r.height, true, 0);
-      r.bitmap.copyPixels(t, t.rect, new FlashPoint(0, 0));
+    let childByName = this._window.findChildByName(e);
+    if (childByName != null) {
+      childByName.bitmap?.dispose();
+      childByName.bitmap = new BitmapData(childByName.width, childByName.height, true, 0);
+      childByName.bitmap.copyPixels(bitmapData, bitmapData.rect, new FlashPoint(0, 0));
     }
   }
   onMouseEvent = __name((e) => {
@@ -186,9 +186,9 @@ var EffectView = class EffectView {
   }, "onMouseEvent");
   setElementImage(e, t) {
     if (this._widget == null) return;
-    let a = this._widget.assets?.getAssetByName(t)?.content;
-    if (a != null) {
-      this.setElementBitmap(e, a);
+    let content = this._widget.assets?.getAssetByName(t)?.content;
+    if (content != null) {
+      this.setElementBitmap(e, content);
     }
   }
 };

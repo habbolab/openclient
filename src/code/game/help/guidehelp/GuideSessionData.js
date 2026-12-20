@@ -53,61 +53,61 @@ var GuideSessionData = class GuideSessionData {
       this._activeWindow === GuideSessionStateEnum.GUARDIAN_CHAT_REVIEW_RESULTS
     );
   }
-  set role(e) {
-    this._role = e;
+  set role(role) {
+    this._role = role;
   }
   get activeWindow() {
     return this._activeWindow;
   }
-  set activeWindow(e) {
-    this._activeWindow = e;
+  set activeWindow(activeWindow) {
+    this._activeWindow = activeWindow;
   }
   get requestType() {
     return this._requestType;
   }
-  set requestType(e) {
-    this._requestType = e;
+  set requestType(requestType) {
+    this._requestType = requestType;
   }
   get requestDescription() {
     return this._requestDescription;
   }
-  set requestDescription(e) {
-    this._requestDescription = e;
+  set requestDescription(requestDescription) {
+    this._requestDescription = requestDescription;
   }
   get userId() {
     return this._userId;
   }
-  set userId(e) {
-    this._userId = e;
+  set userId(userId) {
+    this._userId = userId;
   }
   get userName() {
     return this._userName;
   }
-  set userName(e) {
-    this._userName = e;
+  set userName(userName) {
+    this._userName = userName;
   }
   get userFigure() {
     return this._userFigure;
   }
-  set userFigure(e) {
-    this._userFigure = e;
+  set userFigure(userFigure) {
+    this._userFigure = userFigure;
   }
   get guideId() {
     return this._guideId;
   }
-  set guideId(e) {
-    this._guideId = e;
+  set guideId(guideId) {
+    this._guideId = guideId;
   }
   get guideName() {
     return this._guideName;
   }
-  set guideName(e) {
-    this._guideName = e;
+  set guideName(guideName) {
+    this._guideName = guideName;
   }
   get guideFigure() {
     return this._guideFigure;
   }
-  set guideFigure(e) {
-    this._guideFigure = e;
+  set guideFigure(guideFigure) {
+    this._guideFigure = guideFigure;
   }
 };

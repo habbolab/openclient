@@ -1,8 +1,8 @@
 var AlertDialogCaption = class {
-  constructor(e, t, r) {
-    this.text = e;
-    this.toolTip = t;
-    this.visible = r;
+  constructor(text, toolTip, visible) {
+    this.text = text;
+    this.toolTip = toolTip;
+    this.visible = visible;
   }
   static {
     __name(this, "AlertDialogCaption");

@@ -6,9 +6,9 @@ var NftAvatarsModel = class extends CategoryBaseModel {
   _userNftWardrobeMessageEvent = null;
   _nftWardrobeParamView = null;
   _selectedNftOutfit = null;
-  constructor(e) {
-    super(e);
-    this.requestNftAvatars(e);
+  constructor(avatarEditor) {
+    super(avatarEditor);
+    this.requestNftAvatars(avatarEditor);
   }
   dispose() {
     if (this._userNftWardrobeMessageEvent != null) {
@@ -54,12 +54,12 @@ var NftAvatarsModel = class extends CategoryBaseModel {
     this._view.init();
     this._isInitialized = true;
   }
-  requestNftAvatars(e) {
-    let t = e.manager.communication;
-    if (t != null) {
+  requestNftAvatars(avatarEditor) {
+    let communication = avatarEditor.manager.communication;
+    if (communication != null) {
       this._userNftWardrobeMessageEvent = new UserNftWardrobeMessageEvent(this.onUserNftWardrobeMessage);
-      t.addHabboConnectionMessageEvent(this._userNftWardrobeMessageEvent);
-      t.connection?.send(new GetUserNftWardrobeMessageComposer());
+      communication.addHabboConnectionMessageEvent(this._userNftWardrobeMessageEvent);
+      communication.connection?.send(new GetUserNftWardrobeMessageComposer());
     }
   }
   onUserNftWardrobeMessage = __name((e) => {

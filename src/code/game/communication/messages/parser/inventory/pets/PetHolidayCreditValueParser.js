@@ -10,8 +10,8 @@ var PetHolidayCreditValueParser = class {
     this._petHolidayCreditValue = 0;
     return true;
   }
-  parse(e) {
-    this._petHolidayCreditValue = e.readInteger();
+  parse(wrapper) {
+    this._petHolidayCreditValue = wrapper.readInteger();
     return true;
   }
 };

@@ -1,9 +1,9 @@
 var BadgeLeaderboardResolvedPage = class {
-  constructor(e, t, r, a) {
-    this.data = e;
-    this.chunkIndex = t;
-    this.chunkSyncTime = r;
-    this.isStale = a;
+  constructor(data, chunkIndex, chunkSyncTime, isStale) {
+    this.data = data;
+    this.chunkIndex = chunkIndex;
+    this.chunkSyncTime = chunkSyncTime;
+    this.isStale = isStale;
   }
   static {
     __name(this, "BadgeLeaderboardResolvedPage");

@@ -1,6 +1,6 @@
 var WiredErrorInfoView = class {
-  constructor(e) {
-    this._controller = e;
+  constructor(controller) {
+    this._controller = controller;
     this._window = this._controller.windowManager.buildFromXML(
       this._controller.assets.getAssetByName("error_info_view_xml").content,
       1,
@@ -15,18 +15,20 @@ var WiredErrorInfoView = class {
   get disposed() {
     return this._disposed;
   }
-  initialize(e) {
-    this.errorName.text = e.errorName;
-    this.typeIcon.assetUri = `icon_wired_${e.category.toLowerCase()}_png`;
-    this.errorText.text = this._controller.localizationManager.getLocalization(`wiredmenu.error_info.${e.errorId}`);
+  initialize(wiredErrorData) {
+    this.errorName.text = wiredErrorData.errorName;
+    this.typeIcon.assetUri = `icon_wired_${wiredErrorData.category.toLowerCase()}_png`;
+    this.errorText.text = this._controller.localizationManager.getLocalization(
+      `wiredmenu.error_info.${wiredErrorData.errorId}`,
+    );
     this._window.height = this.contentsContainer.height + 48;
   }
   show() {
     this._window.x = Math.max(this._window.x, 0);
     this._window.y = Math.max(this._window.y, 0);
     if (this._window != null && this._window.parent == null) {
-      let e = this._controller.windowManager.getDesktop(1);
-      e?.addChild(this._window);
+      let desktop = this._controller.windowManager.getDesktop(1);
+      desktop?.addChild(this._window);
     }
     this._window.activate();
   }
@@ -41,8 +43,8 @@ var WiredErrorInfoView = class {
   }
   hide() {
     if (this._window != null && this._window.parent != null) {
-      let e = this._controller.windowManager.getDesktop(1);
-      e?.removeChild(this._window);
+      let desktop = this._controller.windowManager.getDesktop(1);
+      desktop?.removeChild(this._window);
     }
   }
   onWindowClose = __name((e) => {

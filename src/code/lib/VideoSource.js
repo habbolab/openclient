@@ -67,39 +67,43 @@ var initVideoSource = __esm(() => {
     }
     async load() {
       if (this._load) return this._load;
-      let e = this.resource;
-      let t = this.options;
-      if ((e.readyState === e.HAVE_ENOUGH_DATA || e.readyState === e.HAVE_FUTURE_DATA) && e.width && e.height) {
-        e.complete = true;
+      let resource = this.resource;
+      let options = this.options;
+      if (
+        (resource.readyState === resource.HAVE_ENOUGH_DATA || resource.readyState === resource.HAVE_FUTURE_DATA) &&
+        resource.width &&
+        resource.height
+      ) {
+        resource.complete = true;
       }
-      e.addEventListener("play", this._onPlayStart);
-      e.addEventListener("pause", this._onPlayStop);
-      e.addEventListener("seeked", this._onSeeked);
+      resource.addEventListener("play", this._onPlayStart);
+      resource.addEventListener("pause", this._onPlayStop);
+      resource.addEventListener("seeked", this._onSeeked);
       if (this._isSourceReady()) {
         this._mediaReady();
       } else {
-        if (!t.preload) {
-          e.addEventListener("canplay", this._onCanPlay);
+        if (!options.preload) {
+          resource.addEventListener("canplay", this._onCanPlay);
         }
-        e.addEventListener("canplaythrough", this._onCanPlayThrough);
-        e.addEventListener("error", this._onError, true);
+        resource.addEventListener("canplaythrough", this._onCanPlayThrough);
+        resource.addEventListener("error", this._onError, true);
       }
       if (!this.isValid) {
-        e.addEventListener("loadedmetadata", this._onLoadedMetadata);
+        resource.addEventListener("loadedmetadata", this._onLoadedMetadata);
       }
       this.alphaMode = await detectVideoAlphaMode();
-      this._load = new Promise((r, a) => {
+      this._load = new Promise((resolve, reject) => {
         if (this.isValid) {
-          r(this);
+          resolve(this);
         } else {
-          this._resolve = r;
-          this._reject = a;
-          if (t.preloadTimeoutMs !== void 0) {
+          this._resolve = resolve;
+          this._reject = reject;
+          if (options.preloadTimeoutMs !== void 0) {
             this._preloadTimeout = setTimeout(() => {
-              this._onError(new ErrorEvent(`Preload exceeded timeout of ${t.preloadTimeoutMs}ms`));
+              this._onError(new ErrorEvent(`Preload exceeded timeout of ${options.preloadTimeoutMs}ms`));
             });
           }
-          e.load();
+          resource.load();
         }
       });
       return this._load;
@@ -114,8 +118,8 @@ var initVideoSource = __esm(() => {
       }
     }
     _isSourcePlaying() {
-      let e = this.resource;
-      return !e.paused && !e.ended;
+      let resource = this.resource;
+      return !resource.paused && !resource.ended;
     }
     _isSourceReady() {
       return this.resource.readyState > 2;
@@ -151,10 +155,10 @@ var initVideoSource = __esm(() => {
       this._mediaReady();
     }
     _mediaReady() {
-      let e = this.resource;
+      let resource = this.resource;
       if (this.isValid) {
         this.isReady = true;
-        this.resize(e.videoWidth, e.videoHeight);
+        this.resize(resource.videoWidth, resource.videoHeight);
       }
       this._msToNextUpdate = 0;
       this.updateFrame();
@@ -174,36 +178,36 @@ var initVideoSource = __esm(() => {
     }
     destroy() {
       this._configureAutoUpdate();
-      let e = this.resource;
-      if (e) {
-        e.removeEventListener("play", this._onPlayStart);
-        e.removeEventListener("pause", this._onPlayStop);
-        e.removeEventListener("seeked", this._onSeeked);
-        e.removeEventListener("canplay", this._onCanPlay);
-        e.removeEventListener("canplaythrough", this._onCanPlayThrough);
-        e.removeEventListener("loadedmetadata", this._onLoadedMetadata);
-        e.removeEventListener("error", this._onError, true);
-        e.pause();
-        e.src = "";
-        e.load();
+      let resource = this.resource;
+      if (resource) {
+        resource.removeEventListener("play", this._onPlayStart);
+        resource.removeEventListener("pause", this._onPlayStop);
+        resource.removeEventListener("seeked", this._onSeeked);
+        resource.removeEventListener("canplay", this._onCanPlay);
+        resource.removeEventListener("canplaythrough", this._onCanPlayThrough);
+        resource.removeEventListener("loadedmetadata", this._onLoadedMetadata);
+        resource.removeEventListener("error", this._onError, true);
+        resource.pause();
+        resource.src = "";
+        resource.load();
       }
       super.destroy();
     }
     get autoUpdate() {
       return this._autoUpdate;
     }
-    set autoUpdate(e) {
-      if (e !== this._autoUpdate) {
-        this._autoUpdate = e;
+    set autoUpdate(autoUpdate) {
+      if (autoUpdate !== this._autoUpdate) {
+        this._autoUpdate = autoUpdate;
         this._configureAutoUpdate();
       }
     }
     get updateFPS() {
       return this._updateFPS;
     }
-    set updateFPS(e) {
-      if (e !== this._updateFPS) {
-        this._updateFPS = e;
+    set updateFPS(updateFPS) {
+      if (updateFPS !== this._updateFPS) {
+        this._updateFPS = updateFPS;
         this._configureAutoUpdate();
       }
     }

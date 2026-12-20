@@ -14,9 +14,9 @@ var QuestCompletedMessageParser = class {
     this._questData = null;
     return true;
   }
-  parse(e) {
-    this._questData = new QuestMessageData(e);
-    this._showDialog = e.readBoolean();
+  parse(wrapper) {
+    this._questData = new QuestMessageData(wrapper);
+    this._showDialog = wrapper.readBoolean();
     return true;
   }
 };

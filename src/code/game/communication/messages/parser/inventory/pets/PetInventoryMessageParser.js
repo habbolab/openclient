@@ -12,14 +12,14 @@ var PetInventoryMessageParser = class {
     }
     return true;
   }
-  parse(e) {
-    this._totalFragments = e.readInteger();
-    this._fragmentNo = e.readInteger();
+  parse(wrapper) {
+    this._totalFragments = wrapper.readInteger();
+    this._fragmentNo = wrapper.readInteger();
     this._petListFragment = new HabboMap();
-    let t = e.readInteger();
-    for (let r = 0; r < t; r++) {
-      let a = new PetData(e);
-      this._petListFragment.add(a.id, a);
+    let count = wrapper.readInteger();
+    for (let i = 0; i < count; i++) {
+      let petData = new PetData(wrapper);
+      this._petListFragment.add(petData.id, petData);
     }
     return true;
   }

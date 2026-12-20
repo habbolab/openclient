@@ -6,8 +6,8 @@ var TreeGameObjectData = class TreeGameObjectData extends SnowWarGameObjectData 
   constructor(e, t) {
     super(e, t);
   }
-  parse(e) {
-    this.parseVariables(e, TreeGameObjectData.NUMBER_OF_VARIABLES);
+  parse(wrapper) {
+    this.parseVariables(wrapper, TreeGameObjectData.NUMBER_OF_VARIABLES);
   }
   get locationX3D() {
     return this.getVariable(2);

@@ -7,10 +7,10 @@ var WiredTransactionDetailsController = class extends Component {
   _messageEvents;
   _view = null;
   _details = null;
-  constructor(e, t, r = 0, a = null) {
-    super(t, r, a);
-    this._roomEvents = e;
-    this._messageEvents = [new WiredTransactionLogDetailsMessageEvent((s) => this.onTransactionDetails(s))];
+  constructor(roomEvents, t, r = 0, assetLibraryCollection = null) {
+    super(t, r, assetLibraryCollection);
+    this._roomEvents = roomEvents;
+    this._messageEvents = [new WiredTransactionLogDetailsMessageEvent((event) => this.onTransactionDetails(event))];
     for (let s of this._messageEvents) this.addMessageEvent(s);
   }
   get dependencies() {
@@ -18,24 +18,24 @@ var WiredTransactionDetailsController = class extends Component {
     return super.dependencies.concat([
       new ComponentDependency(
         new IIDHabboCommunicationManager(),
-        (t) => {
-          this._communicationManager = t;
+        (communicationManager) => {
+          this._communicationManager = communicationManager;
         },
         true,
       ),
-      new ComponentDependency(new IIDSessionDataManager(), (t) => {
-        this._sessionDataManager = t;
+      new ComponentDependency(new IIDSessionDataManager(), (sessionDataManager) => {
+        this._sessionDataManager = sessionDataManager;
       }),
-      new ComponentDependency(new IIDHabboWindowManager(), (t) => {
-        this._windowManager = t;
+      new ComponentDependency(new IIDHabboWindowManager(), (windowManager) => {
+        this._windowManager = windowManager;
       }),
-      new ComponentDependency(new IIDHabboLocalizationManager(), (t) => {
-        this._localizationManager = t;
+      new ComponentDependency(new IIDHabboLocalizationManager(), (localizationManager) => {
+        this._localizationManager = localizationManager;
       }),
       new ComponentDependency(
         new IIDRoomEngine(),
-        (t) => {
-          this._roomEngine = t;
+        (roomEngine) => {
+          this._roomEngine = roomEngine;
         },
         false,
         [{ type: RoomEngineEvent.ROOM_DISPOSED, callback: e }],
@@ -57,14 +57,14 @@ var WiredTransactionDetailsController = class extends Component {
   get view() {
     return this._view;
   }
-  send(e) {
-    this._communicationManager?.connection.send(e);
+  send(messageComposer) {
+    this._communicationManager?.connection.send(messageComposer);
   }
-  addMessageEvent(e) {
-    this._communicationManager?.addHabboConnectionMessageEvent(e);
+  addMessageEvent(messageEvent) {
+    this._communicationManager?.addHabboConnectionMessageEvent(messageEvent);
   }
-  removeMessageEvent(e) {
-    this._communicationManager?.removeHabboConnectionMessageEvent(e);
+  removeMessageEvent(messageEvent) {
+    this._communicationManager?.removeHabboConnectionMessageEvent(messageEvent);
   }
   dispose() {
     if (!this._previewerDisposed) {
@@ -83,9 +83,9 @@ var WiredTransactionDetailsController = class extends Component {
       super.dispose();
     }
   }
-  onTransactionDetails(e) {
-    let t = e.getParser();
-    this._details = t.details;
+  onTransactionDetails(wiredTransactionLogDetailsMessageEvent) {
+    let parser = wiredTransactionLogDetailsMessageEvent.getParser();
+    this._details = parser.details;
     if (this._view == null) {
       this._view = new WiredTransactionDetailsView(this, this._windowManager);
     }

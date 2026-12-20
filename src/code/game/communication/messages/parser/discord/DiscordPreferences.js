@@ -2,19 +2,19 @@ var DiscordPreferences = class DiscordPreferences {
   static {
     __name(this, "DiscordPreferences");
   }
-  constructor(e, t, r, a, s) {
-    this._version = e;
-    this._showHabbo = t;
-    this._shareActivity = r;
-    this._hideInHiddenRooms = a;
-    this._allowJoining = s;
+  constructor(version, showHabbo, shareActivity, hideInHiddenRooms, allowJoining) {
+    this._version = version;
+    this._showHabbo = showHabbo;
+    this._shareActivity = shareActivity;
+    this._hideInHiddenRooms = hideInHiddenRooms;
+    this._allowJoining = allowJoining;
   }
-  static readFromData(e) {
-    let t = e.readInteger();
-    let r = e.readBoolean();
-    let a = e.readBoolean();
-    let s = e.readBoolean();
-    let o = e.readBoolean();
+  static readFromData(wrapper) {
+    let t = wrapper.readInteger();
+    let r = wrapper.readBoolean();
+    let a = wrapper.readBoolean();
+    let s = wrapper.readBoolean();
+    let o = wrapper.readBoolean();
     return new DiscordPreferences(t, r, a, s, o);
   }
   get version() {

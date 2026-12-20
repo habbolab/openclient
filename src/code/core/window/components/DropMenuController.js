@@ -9,38 +9,38 @@ var DropMenuController = class DropMenuController extends DropBaseController {
     super.dispose();
   }
   populate(e) {
-    let t = this.getStringArray();
-    for (this._dropSelectedIndex = -1; t.length > 0;) t.pop();
-    for (let r of e) t.push(String(r));
+    let stringArray = this.getStringArray();
+    for (this._dropSelectedIndex = -1; stringArray.length > 0;) stringArray.pop();
+    for (let r of e) stringArray.push(String(r));
     this._menuIsOpen = true;
     this.closeExpandedMenuView();
   }
   populateWithVector(e) {
-    let t = this.getStringArray();
-    for (this._dropSelectedIndex = -1; t.length > 0;) t.pop();
-    for (let r of e) t.push(r);
+    let stringArray = this.getStringArray();
+    for (this._dropSelectedIndex = -1; stringArray.length > 0;) stringArray.pop();
+    for (let r of e) stringArray.push(r);
     this._menuIsOpen = true;
     this.closeExpandedMenuView();
   }
-  populateExpandedMenu(e, t, r) {
-    if (!t) return;
-    let a = t.getItemList();
-    let s = t.getRegion();
-    if (a === null || s === null) return;
-    a.autoArrangeItems = false;
-    s.visible = false;
-    let o = this.getStringArray();
-    let d = o.length;
-    let c = a.width;
-    let f = c;
+  populateExpandedMenu(e, dropBaseController, callback) {
+    if (!dropBaseController) return;
+    let itemList = dropBaseController.getItemList();
+    let region = dropBaseController.getRegion();
+    if (itemList === null || region === null) return;
+    itemList.autoArrangeItems = false;
+    region.visible = false;
+    let stringArray = this.getStringArray();
+    let length = stringArray.length;
+    let width = itemList.width;
+    let f = width;
     let l = 0;
-    for (let _ = 0; _ < d; _++) {
-      let u = o[_];
+    for (let i = 0; i < length; i++) {
+      let u = stringArray[i];
       if (u.length > DropMenuController.DROP_MENU_ITEM_MAX_LENGTH) {
         u = `${u.substring(0, DropMenuController.DROP_MENU_ITEM_MAX_LENGTH)}...`;
       }
       let p = this.context.create(
-        `${this.name}::menuItem[${_}]`,
+        `${this.name}::menuItem[${i}]`,
         u,
         WindowType.WINDOW_TYPE_DROPMENU_ITEM,
         this._style,
@@ -50,9 +50,9 @@ var DropMenuController = class DropMenuController extends DropBaseController {
           WindowParam.WINDOW_PARAM_INPUT_EVENT_PROCESSOR |
           WindowParam.WINDOW_PARAM_NULL,
         null,
-        r,
+        callback,
         null,
-        _,
+        i,
         null,
         "",
         [WindowController.TAG_EXCLUDE],
@@ -61,14 +61,14 @@ var DropMenuController = class DropMenuController extends DropBaseController {
         this._itemArray().push(p);
         f = Math.max(f, p.width);
         l += p.height;
-        p.width = c;
-        a.addListItem(p);
+        p.width = width;
+        itemList.addListItem(p);
       }
     }
-    if (f > c) {
-      t.width += f - a.width;
-      for (let _ = 0; _ < d; _++) {
-        let u = a.getListItemAt(_);
+    if (f > width) {
+      dropBaseController.width += f - itemList.width;
+      for (let i = 0; i < length; i++) {
+        let u = itemList.getListItemAt(i);
         if (u !== null) {
           u.width = f;
         }
@@ -92,17 +92,17 @@ var DropMenuController = class DropMenuController extends DropBaseController {
       [WindowController.TAG_EXCLUDE],
     );
     if (b !== null) {
-      a.addListItem(b);
+      itemList.addListItem(b);
       l += b.height;
     }
-    a.autoArrangeItems = true;
-    l += a.spacing * a.numListItems;
-    t.height = Math.max(t.height, l + 4);
-    this.fitToDesktop(t);
-    t.activate();
-    a.height = Math.max(a.height, t.height - 4);
-    if (this._dropSelectedIndex > -1 && d > 0) {
-      a.getListItemAt(this._dropSelectedIndex)?.setStateFlag(WindowState.WINDOW_STATE_SELECTED, true);
+    itemList.autoArrangeItems = true;
+    l += itemList.spacing * itemList.numListItems;
+    dropBaseController.height = Math.max(dropBaseController.height, l + 4);
+    this.fitToDesktop(dropBaseController);
+    dropBaseController.activate();
+    itemList.height = Math.max(itemList.height, dropBaseController.height - 4);
+    if (this._dropSelectedIndex > -1 && length > 0) {
+      itemList.getListItemAt(this._dropSelectedIndex)?.setStateFlag(WindowState.WINDOW_STATE_SELECTED, true);
     }
   }
   closeExpandedMenuView() {
@@ -120,15 +120,15 @@ var DropMenuController = class DropMenuController extends DropBaseController {
       let e = this._itemArray();
       for (; e.length > 0;) e.pop()?.dispose();
       if (!this.disposed) {
-        let t = this.getTitleLabel();
-        if (t !== null) {
-          t.visible = true;
-          t.text =
+        let titleLabel = this.getTitleLabel();
+        if (titleLabel !== null) {
+          titleLabel.visible = true;
+          titleLabel.text =
             this._dropSelectedIndex < this.getStringArray().length && this._dropSelectedIndex > -1
               ? this.getStringArray()[this._dropSelectedIndex]
               : this.caption;
-          let r = this.getRegion();
-          t.width = Math.max(0, r.x + r.width - t.x);
+          let region = this.getRegion();
+          titleLabel.width = Math.max(0, region.x + region.width - titleLabel.x);
           this.invalidate();
         }
       }
@@ -137,8 +137,8 @@ var DropMenuController = class DropMenuController extends DropBaseController {
   enumerateSelection() {
     let e = [];
     if (!this._disposed) {
-      let t = this.getStringArray();
-      for (let r = 0; r < t.length; r++) e.push(t[r]);
+      let stringArray = this.getStringArray();
+      for (let i = 0; i < stringArray.length; i++) e.push(stringArray[i]);
     }
     return e;
   }
@@ -146,9 +146,9 @@ var DropMenuController = class DropMenuController extends DropBaseController {
     return this._stringArray?.length ?? 0;
   }
   get properties() {
-    let e = super.properties;
-    e.push(this.createProperty(PropertyKeys.MENU_ITEM_ARRAY, this.getStringArray()));
-    return e;
+    let properties = super.properties;
+    properties.push(this.createProperty(PropertyKeys.MENU_ITEM_ARRAY, this.getStringArray()));
+    return properties;
   }
   set properties(e) {
     for (let t of e)

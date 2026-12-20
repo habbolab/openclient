@@ -18,18 +18,22 @@ var FurnitureChangeStateWhenStepOnLogic = class extends FurnitureLogic {
   }, "onOwnAvatarMove");
   processOwnAvatarMove(e) {
     if (this.object == null) return;
-    let t = this.object.getLocation();
-    let r = this.object.getDirection();
-    let a = this.object.getModel();
-    let s = e.targetLoc;
-    if (t == null || r == null || a == null || s == null) return;
-    let o = a.getNumber(RoomObjectVariableEnum.FURNITURE_SIZE_X);
-    let d = a.getNumber(RoomObjectVariableEnum.FURNITURE_SIZE_Y);
-    let c = (Math.trunc(r.x + 45) % 360) / 90;
+    let location = this.object.getLocation();
+    let direction = this.object.getDirection();
+    let model = this.object.getModel();
+    let targetLoc = e.targetLoc;
+    if (location == null || direction == null || model == null || targetLoc == null) return;
+    let o = model.getNumber(RoomObjectVariableEnum.FURNITURE_SIZE_X);
+    let d = model.getNumber(RoomObjectVariableEnum.FURNITURE_SIZE_Y);
+    let c = (Math.trunc(direction.x + 45) % 360) / 90;
     if (c === 1 || c === 3) {
       [o, d] = [d, o];
     }
-    let f = s.x >= t.x && s.x < t.x + o && s.y >= t.y && s.y < t.y + d;
+    let f =
+      targetLoc.x >= location.x &&
+      targetLoc.x < location.x + o &&
+      targetLoc.y >= location.y &&
+      targetLoc.y < location.y + d;
     this.object.setState(f ? 1 : 0, 0);
   }
 };

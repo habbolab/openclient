@@ -7,9 +7,9 @@ var TalentTrackMessageParser = class {
     this._talentTrack = null;
     return true;
   }
-  parse(e) {
+  parse(wrapper) {
     this._talentTrack = new TalentTrack();
-    this._talentTrack.parse(e);
+    this._talentTrack.parse(wrapper);
     return true;
   }
   getTalentTrack() {

@@ -1,8 +1,8 @@
 var ChatViewController = class {
-  constructor(e, t, r) {
-    this._component = e;
-    this._flowViewer = t;
-    this._pulldown = r;
+  constructor(component, flowViewer, pulldown) {
+    this._component = component;
+    this._flowViewer = flowViewer;
+    this._pulldown = pulldown;
     this._flowViewerDisplayObject = this._flowViewer.rootDisplayObject;
     this._pulldownDisplayObject = this._pulldown.rootDisplayObject;
     this._rootDisplayObject = new FlashSprite();

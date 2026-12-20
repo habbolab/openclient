@@ -3,8 +3,8 @@ var DoorbellMessageParser = class {
     __name(this, "DoorbellMessageParser");
   }
   _userName = null;
-  parse(e) {
-    this._userName = e.readString();
+  parse(wrapper) {
+    this._userName = wrapper.readString();
     return true;
   }
   flush() {

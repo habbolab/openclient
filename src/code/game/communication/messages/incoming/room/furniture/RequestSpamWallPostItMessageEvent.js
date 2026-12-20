@@ -2,8 +2,8 @@ var RequestSpamWallPostItMessageEvent = class extends CoreMessageEvent {
   static {
     __name(this, "RequestSpamWallPostItMessageEvent");
   }
-  constructor(e) {
-    super(e, RequestSpamWallPostItMessageParser);
+  constructor(callback) {
+    super(callback, RequestSpamWallPostItMessageParser);
   }
   getParser() {
     return this._parser;

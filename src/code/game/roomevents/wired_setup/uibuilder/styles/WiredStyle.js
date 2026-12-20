@@ -1,6 +1,6 @@
 var WiredStyle = class {
-  constructor(e) {
-    this._roomEvents = e;
+  constructor(roomEvents) {
+    this._roomEvents = roomEvents;
   }
   static {
     __name(this, "WiredStyle");
@@ -189,11 +189,11 @@ var WiredStyle = class {
     return this.recreateElement("border");
   }
   createSurroundingBorder() {
-    let e = this.createBorder();
+    let border = this.createBorder();
     if (this.surroundingBorderStyleId > 0) {
-      e.style = this.surroundingBorderStyleId;
+      border.style = this.surroundingBorderStyleId;
     }
-    return e;
+    return border;
   }
   createContainerButton() {
     return this.recreateElement("container_button");

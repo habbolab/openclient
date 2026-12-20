@@ -10,8 +10,8 @@ var YouArePlayingGameMessageParser = class {
     this._isPlaying = false;
     return true;
   }
-  parse(e) {
-    this._isPlaying = e.readBoolean();
+  parse(wrapper) {
+    this._isPlaying = wrapper.readBoolean();
     return true;
   }
 };

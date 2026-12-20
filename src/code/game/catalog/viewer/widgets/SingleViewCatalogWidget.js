@@ -2,8 +2,8 @@ var SingleViewCatalogWidget = class extends ProductViewCatalogWidget {
   static {
     __name(this, "SingleViewCatalogWidget");
   }
-  constructor(e, t) {
-    super(e, t);
+  constructor(e, catalog) {
+    super(e, catalog);
   }
   init() {
     return super.init()

@@ -25,11 +25,11 @@ var ForumThreadsMessageParser = class {
     this._threads = [];
     return true;
   }
-  parse(e) {
-    this._groupId = e.readInteger();
-    this._startIndex = e.readInteger();
-    this._amount = e.readInteger();
-    for (let t = 0; t < this.amount; t++) this._threads.push(ThreadData.readFromMessage(e));
+  parse(wrapper) {
+    this._groupId = wrapper.readInteger();
+    this._startIndex = wrapper.readInteger();
+    this._amount = wrapper.readInteger();
+    for (let i = 0; i < this.amount; i++) this._threads.push(ThreadData.readFromMessage(wrapper));
     return true;
   }
 };

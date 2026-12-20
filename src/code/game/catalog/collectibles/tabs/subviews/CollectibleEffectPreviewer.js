@@ -1,7 +1,7 @@
 var CollectibleEffectPreviewer = class CollectibleEffectPreviewer {
-  constructor(e, t) {
-    this._previewWidgetWindow = e;
-    this._avatarRenderManager = t;
+  constructor(previewWidgetWindow, avatarRenderManager) {
+    this._previewWidgetWindow = previewWidgetWindow;
+    this._avatarRenderManager = avatarRenderManager;
     this.roomPreviewer?.updateRoomWallsAndFloorVisibility(false, false);
   }
   static {
@@ -10,24 +10,24 @@ var CollectibleEffectPreviewer = class CollectibleEffectPreviewer {
   static EFFECT_PREVIEW_AVATAR_DIRECTION = 2;
   _previewerDisposed = false;
   update(e, t) {
-    let r = this.roomPreviewer;
-    if (r?.isRoomEngineReady) {
-      r.addAvatarIntoRoom(e, t);
-      r.updateAvatarDirectionAndLocation(
+    let roomPreviewer = this.roomPreviewer;
+    if (roomPreviewer?.isRoomEngineReady) {
+      roomPreviewer.addAvatarIntoRoom(e, t);
+      roomPreviewer.updateAvatarDirectionAndLocation(
         CollectibleEffectPreviewer.EFFECT_PREVIEW_AVATAR_DIRECTION,
         CollectibleEffectPreviewer.EFFECT_PREVIEW_AVATAR_DIRECTION,
       );
-      r.updatePreviewRoomView(true);
-      r.updateRoomEngine();
+      roomPreviewer.updatePreviewRoomView(true);
+      roomPreviewer.updateRoomEngine();
       return;
     }
-    let a = this._avatarRenderManager?.createAvatarImage(e, AvatarScaleType.LARGE, null, this) ?? null;
-    this.widget?.showPreview(a?.getCroppedImage(AvatarSetType.FULL) ?? null);
+    let avatarImage = this._avatarRenderManager?.createAvatarImage(e, AvatarScaleType.LARGE, null, this) ?? null;
+    this.widget?.showPreview(avatarImage?.getCroppedImage(AvatarSetType.FULL) ?? null);
   }
   avatarImageReady(e) {
     if (this._previewerDisposed) return;
-    let t = this._avatarRenderManager?.createAvatarImage(e, AvatarScaleType.LARGE, null, this) ?? null;
-    this.widget?.showPreview(t?.getCroppedImage(AvatarSetType.FULL) ?? null);
+    let avatarImage = this._avatarRenderManager?.createAvatarImage(e, AvatarScaleType.LARGE, null, this) ?? null;
+    this.widget?.showPreview(avatarImage?.getCroppedImage(AvatarSetType.FULL) ?? null);
   }
   dispose() {
     if (!this._previewerDisposed) {

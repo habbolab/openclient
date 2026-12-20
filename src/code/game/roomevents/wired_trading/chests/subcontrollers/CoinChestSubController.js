@@ -5,12 +5,12 @@ var CoinChestSubController = class CoinChestSubController extends AbstractChestS
   static DARK_THEME_CHEST_NAMES = ["wf_storage_coins1"];
   static CHEST_STATES = CoinChestSubController.initChestStates();
   static initChestStates() {
-    let e = new HabboMap();
-    e.add(0, "zero");
-    e.add(1, "low");
-    e.add(20, "medium");
-    e.add(100, "high");
-    return e;
+    let habboMap = new HabboMap();
+    habboMap.add(0, "zero");
+    habboMap.add(1, "low");
+    habboMap.add(20, "medium");
+    habboMap.add(100, "high");
+    return habboMap;
   }
   _view;
   _coins = 0;
@@ -20,7 +20,7 @@ var CoinChestSubController = class CoinChestSubController extends AbstractChestS
   constructor(e) {
     super(e);
     this._view = this.roomEvents.getXmlWindow("coins_chest_contents");
-    this.addMessageEvent(new CoinsChestContentsMessageEvent((t) => this.onCoinsMessage(t)));
+    this.addMessageEvent(new CoinsChestContentsMessageEvent((event) => this.onCoinsMessage(event)));
     this.withdrawInput.restrict = "0-9";
     this.withdrawButton.addEventListener(WindowMouseEvent.CLICK, this.onWithdrawClick);
   }
@@ -30,19 +30,19 @@ var CoinChestSubController = class CoinChestSubController extends AbstractChestS
       this.parentController.send(new WithdrawCoinsFromChestMessageComposer(this.viewingChestId, e));
     }
   }, "onWithdrawClick");
-  onCoinsMessage(e) {
-    let t = ClassUtils.getParserAs(e, CoinsChestContentsMessageParser);
+  onCoinsMessage(coinsChestContentsMessageEvent) {
+    let t = ClassUtils.getParserAs(coinsChestContentsMessageEvent, CoinsChestContentsMessageParser);
     if (t == null) return;
-    let r = t.chestId;
+    let chestId = t.chestId;
     if (t.isUpdate) {
-      if (this.parentController.activeChestId !== r) return;
+      if (this.parentController.activeChestId !== chestId) return;
       this._coins = t.coins;
     } else {
-      if (this.parentController.requestedChestId !== r) return;
+      if (this.parentController.requestedChestId !== chestId) return;
       this._coins = t.coins;
       this._chestState = CoinChestSubController.CHEST_STATES.getValue(0);
       this._classNameCache = null;
-      this.parentController.setOpenStatus(r, this);
+      this.parentController.setOpenStatus(chestId, this);
     }
     this.coinAmountText.text = String(t.coins);
     this.balanceContainerList.x = this.balanceContainerList.parent.width / 2 - this.balanceContainerList.width / 2;
@@ -84,11 +84,12 @@ var CoinChestSubController = class CoinChestSubController extends AbstractChestS
       this._classNameCache = "";
       return this._classNameCache;
     }
-    let e = this.wrapperView.viewingChestFurni.getModel()?.getNumber(RoomObjectVariableEnum.FURNITURE_TYPE_ID) ?? 0;
-    let t = this.parentController.sessionDataManager.getFloorItemData(e);
-    return t == null
+    let number =
+      this.wrapperView.viewingChestFurni.getModel()?.getNumber(RoomObjectVariableEnum.FURNITURE_TYPE_ID) ?? 0;
+    let floorItemData = this.parentController.sessionDataManager.getFloorItemData(number);
+    return floorItemData == null
       ? ((this._classNameCache = ""), this._classNameCache)
-      : ((this._classNameCache = t.className), this._classNameCache);
+      : ((this._classNameCache = floorItemData.className), this._classNameCache);
   }
   get allowResizing() {
     return false;

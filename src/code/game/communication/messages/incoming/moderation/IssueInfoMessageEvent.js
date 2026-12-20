@@ -2,8 +2,8 @@ var IssueInfoMessageEvent = class extends CoreMessageEvent {
   static {
     __name(this, "IssueInfoMessageEvent");
   }
-  constructor(e) {
-    super(e, IssueInfoMessageParser);
+  constructor(callback) {
+    super(callback, IssueInfoMessageParser);
   }
   getParser() {
     return this._parser;

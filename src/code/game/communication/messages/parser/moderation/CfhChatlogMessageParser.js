@@ -9,8 +9,8 @@ var CfhChatlogMessageParser = class {
   flush() {
     return true;
   }
-  parse(e) {
-    this._data = new CfhChatlogData(e);
+  parse(wrapper) {
+    this._data = new CfhChatlogData(wrapper);
     return true;
   }
 };

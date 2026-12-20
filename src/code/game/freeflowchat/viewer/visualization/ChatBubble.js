@@ -1,10 +1,10 @@
 var ChatBubble = class ChatBubble extends FlashSprite {
-  constructor(t, r, a, s, o, d, c = -1, f = false, l = -1) {
+  constructor(chatItem, style, bitmapData, s, o, component, c = -1, borderLimited = false, l = -1) {
     super();
-    this._chatItem = t;
-    this._style = r;
-    this._component = d;
-    this._borderLimited = f;
+    this._chatItem = chatItem;
+    this._style = style;
+    this._component = component;
+    this._borderLimited = borderLimited;
     this._background = this._style.getNewBackgroundSprite(o);
     this._pointer = this._style.isAnonymous ? null : new Bitmap();
     if (this._pointer != null) {
@@ -33,7 +33,7 @@ var ChatBubble = class ChatBubble extends FlashSprite {
     this._textField.embedFonts = true;
     this._textField.gridFitType = "pixel";
     this._textField.cacheAsBitmap = true;
-    let p = this.createScaledTextFormat(this._style.textFormat, this._component.chatFontSizeScale);
+    let scaledTextFormat = this.createScaledTextFormat(this._style.textFormat, this._component.chatFontSizeScale);
     this._textField.addEventListener(FlashTextEvent.LINK, this.onTextLinkEvent);
     let m = this._chatItem.chatType === RoomSessionChatEvent.CHAT_TYPE_SPEAK;
     let v = this._chatItem.chatType === RoomSessionChatEvent.CHAT_TYPE_SHOUT;
@@ -50,19 +50,19 @@ var ChatBubble = class ChatBubble extends FlashSprite {
     W += `${v ? "<b>" : ""}${this._chatItem.text}${v ? "</b>" : ""}`;
     W += w ? "</i>" : "";
     if (this._chatItem.links != null && this._chatItem.links[0] != null)
-      for (let X = 0; X < this._chatItem.links.length; X++) {
-        let Y = this._chatItem.links[X];
+      for (let i = 0; i < this._chatItem.links.length; i++) {
+        let Y = this._chatItem.links[i];
         if (!Array.isArray(Y) || !Array.isArray(Y[0])) continue;
         let te = String(Y[0][1] ?? "");
         if (this._chatItem.tableTabMarkupEnabled) {
           te = ChatMarkup.escapeTableTabMarker(te);
         }
-        W = W.replace(`{${X}}`, `<a href="${te}">${te}</a>`);
+        W = W.replace(`{${i}}`, `<a href="${te}">${te}</a>`);
       }
     ChatTabLayout.apply(
       this._textField,
       W,
-      p,
+      scaledTextFormat,
       this._style.styleSheet,
       u,
       this._component.chatFontSizeScale,
@@ -88,13 +88,13 @@ var ChatBubble = class ChatBubble extends FlashSprite {
     this._background.y = 0;
     this._background.cacheAsBitmap = true;
     this.addChild(this._background);
-    let V = this._style.getEmblem(S);
-    let z = this._style.getEmblemOffset(S);
-    if (V != null && z != null) {
+    let emblem = this._style.getEmblem(S);
+    let emblemOffset = this._style.getEmblemOffset(S);
+    if (emblem != null && emblemOffset != null) {
       this._emblemBitmap = new Bitmap();
-      this._emblemBitmap.bitmapData = V;
-      this._emblemBitmap.x = z.x;
-      this._emblemBitmap.y = z.y;
+      this._emblemBitmap.bitmapData = emblem;
+      this._emblemBitmap.x = emblemOffset.x;
+      this._emblemBitmap.y = emblemOffset.y;
       this.addChild(this._emblemBitmap);
     }
     if (this._pointer != null) {
@@ -105,12 +105,16 @@ var ChatBubble = class ChatBubble extends FlashSprite {
       this._pointer.y = k - this._style.pointerOffsetToBubbleBottom;
       this.addChild(this._pointer);
     }
-    if (a != null && this._style.faceOffset != null) {
-      let X = a;
-      if (a.height > k) {
-        X = new BitmapData(a.width, k, true, 0);
+    if (bitmapData != null && this._style.faceOffset != null) {
+      let X = bitmapData;
+      if (bitmapData.height > k) {
+        X = new BitmapData(bitmapData.width, k, true, 0);
         this._croppedFaceBitmapData = X;
-        X.copyPixels(a, new FlashRectangle(0, a.height - k, a.width, k), new FlashPoint(0, 0));
+        X.copyPixels(
+          bitmapData,
+          new FlashRectangle(0, bitmapData.height - k, bitmapData.width, k),
+          new FlashPoint(0, 0),
+        );
       }
       this._face = new Bitmap();
       this._face.bitmapData = X;
@@ -235,15 +239,15 @@ var ChatBubble = class ChatBubble extends FlashSprite {
       ? this.height
       : Math.min(Math.trunc(ChatBubble.MAX_HEIGHT * this._component.chatFontSizeScale), this.height);
   }
-  moveTo(t, r) {
-    if (this._moveTargetX !== t || this._moveTargetY !== r) {
+  moveTo(moveTargetX, moveTargetY) {
+    if (this._moveTargetX !== moveTargetX || this._moveTargetY !== moveTargetY) {
       this._moveStartTime = this._timeMs;
       this._moveStartX = this.proxyX;
       this._moveStartY = this.y;
-      this._moveTargetX = t;
-      this._moveTargetY = r;
-      this._moveSpeedX = (t - this.proxyX) / ChatBubble.LINEAR_INTERPOLATION_MS;
-      this._moveSpeedY = (r - this.y) / ChatBubble.LINEAR_INTERPOLATION_MS;
+      this._moveTargetX = moveTargetX;
+      this._moveTargetY = moveTargetY;
+      this._moveSpeedX = (moveTargetX - this.proxyX) / ChatBubble.LINEAR_INTERPOLATION_MS;
+      this._moveSpeedY = (moveTargetY - this.y) / ChatBubble.LINEAR_INTERPOLATION_MS;
     }
   }
   warpTo(t, r) {
@@ -270,8 +274,8 @@ var ChatBubble = class ChatBubble extends FlashSprite {
   get proxyX() {
     return this._proxyX;
   }
-  set proxyX(t) {
-    this._proxyX = t;
+  set proxyX(proxyX) {
+    this._proxyX = proxyX;
     if (this._borderLimited && this.stage != null) {
       let r = this._proxyX + this._roomPanOffsetX;
       this._hasHitDesktopMargin = false;
@@ -304,24 +308,24 @@ var ChatBubble = class ChatBubble extends FlashSprite {
   get readyToRecycle() {
     return this._readyToRecycle;
   }
-  set readyToRecycle(t) {
-    this._readyToRecycle = t;
-    if (t) {
+  set readyToRecycle(readyToRecycle) {
+    this._readyToRecycle = readyToRecycle;
+    if (readyToRecycle) {
       this.removeEventListener(FlashMouseEvent.CLICK, this.onBubbleMouseClick);
     }
   }
   get timeStamp() {
     return this._chatItem.timeStamp;
   }
-  set component(t) {
-    this._component = t;
+  set component(component) {
+    this._component = component;
   }
   get userScreenPos() {
     if (this._chatItem.forcedScreenLocation != null) {
-      let t = this._component.displayObject?.stage;
-      return t == null
+      let stage = this._component.displayObject?.stage;
+      return stage == null
         ? ChatBubble.ZERO_POINT
-        : new FlashPoint(t.stageWidth / 2 + Number(this._chatItem.forcedScreenLocation), 500);
+        : new FlashPoint(stage.stageWidth / 2 + Number(this._chatItem.forcedScreenLocation), 500);
     }
     return (
       this._component.getScreenPointFromRoomLocation(this._chatItem.roomId, this._chatItem.forcedColor) ??
@@ -331,9 +335,9 @@ var ChatBubble = class ChatBubble extends FlashSprite {
   get roomId() {
     return this._chatItem.roomId;
   }
-  set roomPanOffsetX(t) {
-    if (this._roomPanOffsetX !== t) {
-      this._roomPanOffsetX = t;
+  set roomPanOffsetX(roomPanOffsetX) {
+    if (this._roomPanOffsetX !== roomPanOffsetX) {
+      this._roomPanOffsetX = roomPanOffsetX;
       this.warpTo(this._moveTargetX, this._moveTargetY);
     }
   }
@@ -348,37 +352,37 @@ var ChatBubble = class ChatBubble extends FlashSprite {
   get hasHitDesktopMargin() {
     return this._hasHitDesktopMargin;
   }
-  drawToBitmap(t) {
-    let r = new FlashMatrix();
+  drawToBitmap(bitmapData) {
+    let flashMatrix = new FlashMatrix();
     if (this._r9cfcf9d9164f78.bitmapData != null) {
-      r.translate(-Math.min(0, this._r9cfcf9d9164f78.x), -Math.min(0, this._r9cfcf9d9164f78.y));
+      flashMatrix.translate(-Math.min(0, this._r9cfcf9d9164f78.x), -Math.min(0, this._r9cfcf9d9164f78.y));
     }
-    t.draw(this, r);
+    bitmapData.draw(this, flashMatrix);
   }
   get userRelativePosX() {
     return this.userScreenPos.x - this.x;
   }
-  createScaledTextFormat(t, r) {
-    let a = new FlashTextFormat();
-    if (t != null) {
-      a.font = t.font;
-      a.size = t.size;
-      a.color = t.color;
-      a.bold = t.bold;
-      a.italic = t.italic;
-      a.underline = t.underline;
-      a.url = t.url;
-      a.target = t.target;
-      a.align = t.align;
-      a.leftMargin = t.leftMargin;
-      a.rightMargin = t.rightMargin;
-      a.indent = t.indent;
-      a.leading = t.leading;
-      a.kerning = t.kerning;
-      a.letterSpacing = t.letterSpacing;
+  createScaledTextFormat(textFormat, r) {
+    let flashTextFormat = new FlashTextFormat();
+    if (textFormat != null) {
+      flashTextFormat.font = textFormat.font;
+      flashTextFormat.size = textFormat.size;
+      flashTextFormat.color = textFormat.color;
+      flashTextFormat.bold = textFormat.bold;
+      flashTextFormat.italic = textFormat.italic;
+      flashTextFormat.underline = textFormat.underline;
+      flashTextFormat.url = textFormat.url;
+      flashTextFormat.target = textFormat.target;
+      flashTextFormat.align = textFormat.align;
+      flashTextFormat.leftMargin = textFormat.leftMargin;
+      flashTextFormat.rightMargin = textFormat.rightMargin;
+      flashTextFormat.indent = textFormat.indent;
+      flashTextFormat.leading = textFormat.leading;
+      flashTextFormat.kerning = textFormat.kerning;
+      flashTextFormat.letterSpacing = textFormat.letterSpacing;
     }
-    let s = a.size == null ? 12 : Number(a.size);
-    a.size = Math.max(1, s * r);
-    return a;
+    let s = flashTextFormat.size == null ? 12 : Number(flashTextFormat.size);
+    flashTextFormat.size = Math.max(1, s * r);
+    return flashTextFormat;
   }
 };

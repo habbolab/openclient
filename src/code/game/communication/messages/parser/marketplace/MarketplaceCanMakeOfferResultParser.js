@@ -13,9 +13,9 @@ var MarketplaceCanMakeOfferResultParser = class {
   flush() {
     return true;
   }
-  parse(e) {
-    this._result = e.readInteger();
-    this._tokenCount = e.readInteger();
+  parse(wrapper) {
+    this._result = wrapper.readInteger();
+    this._tokenCount = wrapper.readInteger();
     return true;
   }
 };

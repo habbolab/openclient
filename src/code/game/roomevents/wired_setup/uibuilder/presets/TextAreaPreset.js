@@ -13,36 +13,36 @@ var TextAreaPreset = class extends WiredUIPreset {
   constructor(e, t, r) {
     super(e, t, r);
   }
-  setupPreset(e, t = null) {
+  setupPreset(param, t = null) {
     this._container = this._presetManager.createLayout("growing_container_view");
     this._anchorWindow = this._presetWiredStyle.createTextInputView();
     this._textField = this._anchorWindow.findChildByName("field");
     this._fieldMargin = this._anchorWindow.width - this._textField.width;
-    this._param = e;
-    if (e.maxCharacters > 0) {
-      this._textField.maxChars = e.maxCharacters;
+    this._param = param;
+    if (param.maxCharacters > 0) {
+      this._textField.maxChars = param.maxCharacters;
     }
     this._textField.inputTextFilter = t;
     this._textField.text = this.sanitizeText(this._param.initialText);
     this._textField.multiline = true;
-    this._textField.wordWrap = e.wordwrap;
-    if (e.width >= 0) {
-      this._anchorWindow.width = e.width + this._fieldMargin;
+    this._textField.wordWrap = param.wordwrap;
+    if (param.width >= 0) {
+      this._anchorWindow.width = param.width + this._fieldMargin;
     }
-    this._anchorWindow.height = e.height;
-    if (e.maxLines >= 0) {
-      this._textField.maxLines = e.maxLines;
+    this._anchorWindow.height = param.height;
+    if (param.maxLines >= 0) {
+      this._textField.maxLines = param.maxLines;
     }
-    this._textField.editable = e.editable;
-    if (e.restrict != null) {
-      this._textField.restrict = e.restrict;
+    this._textField.editable = param.editable;
+    if (param.restrict != null) {
+      this._textField.restrict = param.restrict;
     }
-    if (e.tooltip != null) {
-      this._textField.toolTipCaption = e.tooltip;
+    if (param.tooltip != null) {
+      this._textField.toolTipCaption = param.tooltip;
     }
     this._container.addChild(this._anchorWindow);
-    if (e.placeholder != null) {
-      this._placeholder = this._presetManager.createText(e.placeholder, new TextParam(TextParam.MODE_MULTILINE));
+    if (param.placeholder != null) {
+      this._placeholder = this._presetManager.createText(param.placeholder, new TextParam(TextParam.MODE_MULTILINE));
       this._placeholder.window.blend = 0.5;
       this._placeholder.window.tags.push("HALF_BLEND");
       this._placeholder.window.x = this._textField.x;
@@ -57,10 +57,10 @@ var TextAreaPreset = class extends WiredUIPreset {
       this._placeholder.visible = this._textField.length === 0;
     }
     this.updateWarn();
-    let t = this.text;
-    if (t !== this._cachedText) {
-      this._cachedText = t;
-      for (let r of this._changeListeners) r(t);
+    let text = this.text;
+    if (text !== this._cachedText) {
+      this._cachedText = text;
+      for (let r of this._changeListeners) r(text);
     }
   }, "textHasChanged");
   get text() {
@@ -87,15 +87,15 @@ var TextAreaPreset = class extends WiredUIPreset {
   set selectable(e) {
     this._textField.selectable = !!e;
   }
-  addChangeListener(e) {
-    if (!this._changeListeners.includes(e)) {
-      this._changeListeners.push(e);
+  addChangeListener(callback) {
+    if (!this._changeListeners.includes(callback)) {
+      this._changeListeners.push(callback);
     }
   }
-  removeChangeListener(e) {
-    let t = this._changeListeners.indexOf(e);
-    if (t !== -1) {
-      this._changeListeners.splice(t, 1);
+  removeChangeListener(callback) {
+    let index = this._changeListeners.indexOf(callback);
+    if (index !== -1) {
+      this._changeListeners.splice(index, 1);
     }
   }
   get currentLength() {
@@ -110,50 +110,64 @@ var TextAreaPreset = class extends WiredUIPreset {
   insertText(e) {
     let t = this.filterText(e);
     if (t.length === 0 && e.length > 0) return false;
-    let r = this._textField.text;
-    let a = this._textField.selectionBeginIndex;
-    let s = this._textField.selectionEndIndex;
+    let text = this._textField.text;
+    let selectionBeginIndex = this._textField.selectionBeginIndex;
+    let selectionEndIndex = this._textField.selectionEndIndex;
     if (
-      (this._param.maxCharacters > 0 && r.length - (s - a) + t.length > this._param.maxCharacters) ||
-      !this.trySetText(r.substring(0, a) + t + r.substring(s))
+      (this._param.maxCharacters > 0 &&
+        text.length - (selectionEndIndex - selectionBeginIndex) + t.length > this._param.maxCharacters) ||
+      !this.trySetText(text.substring(0, selectionBeginIndex) + t + text.substring(selectionEndIndex))
     )
       return false;
-    let o = a + t.length;
+    let o = selectionBeginIndex + t.length;
     this._textField.setSelection(o, o);
     this._textField.focus();
     return true;
   }
   wrapSelection(e, t) {
-    let r = this._textField.text;
-    let a = this._textField.selectionBeginIndex;
-    let s = this._textField.selectionEndIndex;
+    let text = this._textField.text;
+    let selectionBeginIndex = this._textField.selectionBeginIndex;
+    let selectionEndIndex = this._textField.selectionEndIndex;
     if (
-      a >= e.length &&
-      s + t.length <= r.length &&
-      r.substring(a - e.length, a) === e &&
-      r.substring(s, s + t.length) === t
+      selectionBeginIndex >= e.length &&
+      selectionEndIndex + t.length <= text.length &&
+      text.substring(selectionBeginIndex - e.length, selectionBeginIndex) === e &&
+      text.substring(selectionEndIndex, selectionEndIndex + t.length) === t
     ) {
-      if (!this.trySetText(r.substring(0, a - e.length) + r.substring(a, s) + r.substring(s + t.length))) return false;
-      let d = a - e.length;
-      this._textField.setSelection(d, d + s - a);
+      if (
+        !this.trySetText(
+          text.substring(0, selectionBeginIndex - e.length) +
+            text.substring(selectionBeginIndex, selectionEndIndex) +
+            text.substring(selectionEndIndex + t.length),
+        )
+      )
+        return false;
+      let d = selectionBeginIndex - e.length;
+      this._textField.setSelection(d, d + selectionEndIndex - selectionBeginIndex);
       this._textField.focus();
       return true;
     }
     if (
-      (this._param.maxCharacters > 0 && r.length + e.length + t.length > this._param.maxCharacters) ||
-      !this.trySetText(r.substring(0, a) + e + r.substring(a, s) + t + r.substring(s))
+      (this._param.maxCharacters > 0 && text.length + e.length + t.length > this._param.maxCharacters) ||
+      !this.trySetText(
+        text.substring(0, selectionBeginIndex) +
+          e +
+          text.substring(selectionBeginIndex, selectionEndIndex) +
+          t +
+          text.substring(selectionEndIndex),
+      )
     )
       return false;
-    let o = a + e.length;
-    this._textField.setSelection(o, o + s - a);
+    let o = selectionBeginIndex + e.length;
+    this._textField.setSelection(o, o + selectionEndIndex - selectionBeginIndex);
     this._textField.focus();
     return true;
   }
   sanitizeText(e) {
     if (this._textField.inputTextFilter == null) return e;
     let t = this.filterText(e);
-    let r = this._param.maxCharacters;
-    return r > 0 && t.length > r ? this.filterText(t.slice(0, r)) : t;
+    let maxCharacters = this._param.maxCharacters;
+    return maxCharacters > 0 && t.length > maxCharacters ? this.filterText(t.slice(0, maxCharacters)) : t;
   }
   trySetText(e) {
     return this.filterText(e) !== e ? false : ((this._textField.text = e), this.textHasChanged(), true);
@@ -162,20 +176,20 @@ var TextAreaPreset = class extends WiredUIPreset {
     return this._textField.inputTextFilter?.(e) ?? e;
   }
   shouldShowWarn() {
-    let e = this._param.maxCharacters;
-    if (e <= 10) return false;
-    let t = Math.min(30, Math.max(6, Math.trunc(e / 5)));
-    return this._textField.text.length > e - t;
+    let maxCharacters = this._param.maxCharacters;
+    if (maxCharacters <= 10) return false;
+    let t = Math.min(30, Math.max(6, Math.trunc(maxCharacters / 5)));
+    return this._textField.text.length > maxCharacters - t;
   }
   updateWarn() {
-    let e = this.charLimitWarnArea;
-    if (e == null) return;
+    let charLimitWarnArea = this.charLimitWarnArea;
+    if (charLimitWarnArea == null) return;
     let t = this.shouldShowWarn();
-    e.visible = t;
+    charLimitWarnArea.visible = t;
     if (t) {
-      let r = this.limitText;
-      if (r != null) {
-        r.text = `${this._textField.text.length}/${this._param.maxCharacters}`;
+      let limitText = this.limitText;
+      if (limitText != null) {
+        limitText.text = `${this._textField.text.length}/${this._param.maxCharacters}`;
       }
     }
   }

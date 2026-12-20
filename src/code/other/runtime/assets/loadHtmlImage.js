@@ -1,9 +1,9 @@
 function loadHtmlImage(i) {
   return new Promise((e, t) => {
-    let r = new Image();
-    r.onload = () => e(r);
-    r.onerror = () => t(new Error("IOError: Image load failed"));
-    r.src = i;
+    let image = new Image();
+    image.onload = () => e(image);
+    image.onerror = () => t(new Error("IOError: Image load failed"));
+    image.src = i;
   });
 }
 __name(loadHtmlImage, "loadImageElement_");
@@ -13,10 +13,10 @@ function drawImageSourceToBitmapData(i, e, t) {
   let s = typeof OffscreenCanvas < "u" ? new OffscreenCanvas(r, a) : document.createElement("canvas");
   s.width = r;
   s.height = a;
-  let o = s.getContext("2d", { willReadFrequently: true });
-  if (o == null) throw new Error("IOError: Missing 2D context");
-  o.drawImage(i, 0, 0, r, a);
-  let d = o.getImageData(0, 0, r, a);
-  return BitmapData.fromRgbaBytes(r, a, d.data);
+  let context = s.getContext("2d", { willReadFrequently: true });
+  if (context == null) throw new Error("IOError: Missing 2D context");
+  context.drawImage(i, 0, 0, r, a);
+  let imageData = context.getImageData(0, 0, r, a);
+  return BitmapData.fromRgbaBytes(r, a, imageData.data);
 }
 __name(drawImageSourceToBitmapData, "bitmapDataFromImageSource");

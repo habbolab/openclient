@@ -9,34 +9,34 @@ var FurniturePushableLogic = class FurniturePushableLogic extends FurnitureMulti
     super();
     this.setMoveUpdateInterval(MovingObjectLogic.DEFAULT_UPDATE_INTERVAL);
   }
-  processUpdateMessage(e) {
-    if (e == null) return;
-    let t = e instanceof RoomObjectMoveUpdateMessage ? e : null;
-    if (this.object != null && t == null && e.loc != null) {
-      let s = this.object.getLocation();
-      let o = Vector3d.dif(e.loc, s);
+  processUpdateMessage(roomObjectUpdateMessage) {
+    if (roomObjectUpdateMessage == null) return;
+    let t = roomObjectUpdateMessage instanceof RoomObjectMoveUpdateMessage ? roomObjectUpdateMessage : null;
+    if (this.object != null && t == null && roomObjectUpdateMessage.loc != null) {
+      let location = this.object.getLocation();
+      let o = Vector3d.dif(roomObjectUpdateMessage.loc, location);
       if (o != null && Math.abs(o.x) < 2 && Math.abs(o.y) < 2) {
-        let d = s;
+        let d = location;
         if (Math.abs(o.x) > 1 || Math.abs(o.y) > 1) {
-          d = Vector3d.sum(s, Vector3d.product(o, 0.5));
+          d = Vector3d.sum(location, Vector3d.product(o, 0.5));
         }
         if (d != null) {
-          let c = e.dir ?? this.object.getDirection();
-          if (c == null) return;
-          t = new RoomObjectMoveUpdateMessage(d, e.loc, c);
+          let dir = roomObjectUpdateMessage.dir ?? this.object.getDirection();
+          if (dir == null) return;
+          t = new RoomObjectMoveUpdateMessage(d, roomObjectUpdateMessage.loc, dir);
           super.processUpdateMessage(t);
           return;
         }
       }
     }
-    if (e.loc != null && t == null) {
-      let s = e.dir ?? this.object?.getDirection();
-      if (s == null) return;
-      t = new RoomObjectMoveUpdateMessage(e.loc, e.loc, s);
+    if (roomObjectUpdateMessage.loc != null && t == null) {
+      let dir = roomObjectUpdateMessage.dir ?? this.object?.getDirection();
+      if (dir == null) return;
+      t = new RoomObjectMoveUpdateMessage(roomObjectUpdateMessage.loc, roomObjectUpdateMessage.loc, dir);
       super.processUpdateMessage(t);
     }
     let r = t == null || Number.isNaN(t.animationTime) ? MovingObjectLogic.DEFAULT_UPDATE_INTERVAL : t.animationTime;
-    let a = e instanceof RoomObjectDataUpdateMessage ? e : null;
+    let a = roomObjectUpdateMessage instanceof RoomObjectDataUpdateMessage ? roomObjectUpdateMessage : null;
     if (a != null) {
       if (a.state > 0) {
         this.setMoveUpdateInterval(r / this.getUpdateIntervalValue(a.state));
@@ -46,7 +46,7 @@ var FurniturePushableLogic = class FurniturePushableLogic extends FurnitureMulti
       this.handleDataUpdateMessage(a);
       return;
     }
-    super.processUpdateMessage(e);
+    super.processUpdateMessage(roomObjectUpdateMessage);
   }
   update(e) {
     if (this.object != null) {
@@ -66,13 +66,17 @@ var FurniturePushableLogic = class FurniturePushableLogic extends FurnitureMulti
   getAnimationValue(e) {
     return e % FurniturePushableLogic.MAX_ANIMATION_COUNT;
   }
-  handleDataUpdateMessage(e) {
-    let t = this.getAnimationValue(e.state);
-    if (t !== e.state) {
-      let r = new LegacyStuffData();
-      r.setString(String(t));
-      e = new RoomObjectDataUpdateMessage(t, r, e.extra);
+  handleDataUpdateMessage(roomObjectDataUpdateMessage) {
+    let animationValue = this.getAnimationValue(roomObjectDataUpdateMessage.state);
+    if (animationValue !== roomObjectDataUpdateMessage.state) {
+      let legacyStuffData = new LegacyStuffData();
+      legacyStuffData.setString(String(animationValue));
+      roomObjectDataUpdateMessage = new RoomObjectDataUpdateMessage(
+        animationValue,
+        legacyStuffData,
+        roomObjectDataUpdateMessage.extra,
+      );
     }
-    super.processUpdateMessage(e);
+    super.processUpdateMessage(roomObjectDataUpdateMessage);
   }
 };

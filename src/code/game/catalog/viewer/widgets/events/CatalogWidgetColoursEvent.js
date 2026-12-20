@@ -1,11 +1,11 @@
 var CatalogWidgetColoursEvent = class extends CatalogWidgetEvent {
-  constructor(t, r, a, s, o = 0, d = false, c = false) {
+  constructor(colours, backgroundAssetName, colourAssetName, chosenColourAssetName, index = 0, d = false, c = false) {
     super(CatalogWidgetEventEnum.COLOUR_ARRAY, d, c);
-    this._colours = t;
-    this._backgroundAssetName = r;
-    this._colourAssetName = a;
-    this._chosenColourAssetName = s;
-    this._index = o;
+    this._colours = colours;
+    this._backgroundAssetName = backgroundAssetName;
+    this._colourAssetName = colourAssetName;
+    this._chosenColourAssetName = chosenColourAssetName;
+    this._index = index;
   }
   static {
     __name(this, "CatalogWidgetColoursEvent");

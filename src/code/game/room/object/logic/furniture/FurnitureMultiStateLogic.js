@@ -8,9 +8,14 @@ var FurnitureMultiStateLogic = class extends FurnitureLogic {
       RoomObjectFurnitureActionEvent.CURSOR_REQUEST_ARROW,
     ]);
   }
-  mouseEvent(e, t) {
-    if (!(e == null || t == null || this.object == null || this.eventDispatcher == null)) {
-      switch (e.type) {
+  mouseEvent(roomSpriteMouseEvent, roomGeometry) {
+    if (!(
+      roomSpriteMouseEvent == null ||
+      roomGeometry == null ||
+      this.object == null ||
+      this.eventDispatcher == null
+    )) {
+      switch (roomSpriteMouseEvent.type) {
         case FlashMouseEvent.ROLL_OVER:
           this.eventDispatcher?.dispatchEvent?.(
             new RoomObjectFurnitureActionEvent(RoomObjectFurnitureActionEvent.CURSOR_REQUEST_BUTTON, this.object),
@@ -22,7 +27,7 @@ var FurnitureMultiStateLogic = class extends FurnitureLogic {
           );
           break;
       }
-      super.mouseEvent(e, t);
+      super.mouseEvent(roomSpriteMouseEvent, roomGeometry);
     }
   }
 };

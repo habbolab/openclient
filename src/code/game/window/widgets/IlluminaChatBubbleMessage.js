@@ -7,9 +7,9 @@ var IlluminaChatBubbleMessage = class IlluminaChatBubbleMessage {
   _type;
   _text;
   _habbiconId;
-  constructor(e, t = "", r = 0) {
+  constructor(e, text = "", r = 0) {
     this._type = e | 0;
-    this._text = t;
+    this._text = text;
     this._habbiconId = r | 0;
   }
   static text(e) {

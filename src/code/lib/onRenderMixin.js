@@ -4,19 +4,19 @@ var initOnRenderMixin = __esm(() => {
 
   onRenderMixin = {
     _onRender: null,
-    set onRender(i) {
-      let e = this.renderGroup || this.parentRenderGroup;
-      if (!i) {
+    set onRender(onRender) {
+      let renderGroup = this.renderGroup || this.parentRenderGroup;
+      if (!onRender) {
         if (this._onRender) {
-          e?.removeOnRender(this);
+          renderGroup?.removeOnRender(this);
         }
         this._onRender = null;
         return;
       }
       if (!this._onRender) {
-        e?.addOnRender(this);
+        renderGroup?.addOnRender(this);
       }
-      this._onRender = i;
+      this._onRender = onRender;
     },
     get onRender() {
       return this._onRender;

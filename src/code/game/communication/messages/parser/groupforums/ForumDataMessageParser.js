@@ -10,8 +10,8 @@ var ForumDataMessageParser = class {
     this._forumData = null;
     return true;
   }
-  parse(e) {
-    this._forumData = ExtendedForumData.readFromMessage(e);
+  parse(wrapper) {
+    this._forumData = ExtendedForumData.readFromMessage(wrapper);
     return true;
   }
 };

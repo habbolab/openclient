@@ -1,13 +1,13 @@
 var RoomObjectVariableFxStatusUpdateMessage = class extends RoomObjectUpdateMessage {
-  constructor(t, r, a, s, o, d, c) {
+  constructor(configId, variableId, value, overrideMinValue, overrideMaxValue, extra, initialize) {
     super(null, null);
-    this._configId = t;
-    this._variableId = r;
-    this._value = a;
-    this._overrideMinValue = s;
-    this._overrideMaxValue = o;
-    this._extra = d;
-    this._initialize = c;
+    this._configId = configId;
+    this._variableId = variableId;
+    this._value = value;
+    this._overrideMinValue = overrideMinValue;
+    this._overrideMaxValue = overrideMaxValue;
+    this._extra = extra;
+    this._initialize = initialize;
   }
   static {
     __name(this, "RoomObjectVariableFxStatusUpdateMessage");

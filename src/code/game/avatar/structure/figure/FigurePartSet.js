@@ -12,8 +12,8 @@ var FigurePartSet = class {
   _hiddenLayers;
   _isPreSelectable;
   _isSellable;
-  constructor(e, t) {
-    this._type = t;
+  constructor(e, type) {
+    this._type = type;
     this._id = getXmlIntAttribute(e, "id");
     this._gender = getXmlAttribute(e, "gender");
     this._clubLevel = getXmlIntAttribute(e, "club");
@@ -24,12 +24,12 @@ var FigurePartSet = class {
     this._parts = [];
     this._hiddenLayers = [];
     for (let a of getXmlChildren(e, "part")) {
-      let s = new FigurePart(a);
-      let o = this.indexOfPartType(s);
+      let figurePart = new FigurePart(a);
+      let o = this.indexOfPartType(figurePart);
       if (o !== -1) {
-        this._parts.splice(o, 0, s);
+        this._parts.splice(o, 0, figurePart);
       } else {
-        this._parts.push(s);
+        this._parts.push(figurePart);
       }
     }
     let r = getXmlChildren(e, "hiddenlayers")[0];
@@ -40,10 +40,10 @@ var FigurePartSet = class {
     this._parts = [];
     this._hiddenLayers = [];
   }
-  indexOfPartType(e) {
-    for (let t = 0; t < this._parts.length; t++) {
-      let r = this._parts[t];
-      if (r.type === e.type && r.index < e.index) return t;
+  indexOfPartType(figurePart) {
+    for (let i = 0; i < this._parts.length; i++) {
+      let r = this._parts[i];
+      if (r.type === figurePart.type && r.index < figurePart.index) return i;
     }
     return -1;
   }

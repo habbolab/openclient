@@ -2,10 +2,10 @@ var CinematicOperation = class {
   static {
     __name(this, "CinematicOperation");
   }
-  constructor(e, t, r = null) {
-    this.actionCode = e;
-    this.params = t;
-    this.text = r;
+  constructor(actionCode, params, text = null) {
+    this.actionCode = actionCode;
+    this.params = params;
+    this.text = text;
   }
   static _r14bd52e01f604d = 76;
   static STOP = 70;

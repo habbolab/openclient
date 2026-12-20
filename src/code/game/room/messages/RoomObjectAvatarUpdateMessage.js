@@ -1,10 +1,10 @@
 var RoomObjectAvatarUpdateMessage = class extends RoomObjectMoveUpdateMessage {
-  constructor(t, r, a, s, o, d, c = Number.NaN, f = false, l = Number.NaN) {
+  constructor(t, r, a, dirHead, canStandUp, baseY, c = Number.NaN, f = false, jumpingPower = Number.NaN) {
     super(t, r, a, c, false, f);
-    this._dirHead = s;
-    this._canStandUp = o;
-    this._baseY = d;
-    this._jumpingPower = l;
+    this._dirHead = dirHead;
+    this._canStandUp = canStandUp;
+    this._baseY = baseY;
+    this._jumpingPower = jumpingPower;
   }
   static {
     __name(this, "RoomObjectAvatarUpdateMessage");

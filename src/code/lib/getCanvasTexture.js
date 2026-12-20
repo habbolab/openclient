@@ -1,14 +1,14 @@
 function getCanvasTexture(i, e) {
   if (!canvasTextureCache.has(i)) {
-    let t = new Texture({ source: new CanvasSource({ resource: i, ...e }) });
+    let texture = new Texture({ source: new CanvasSource({ resource: i, ...e }) });
     let r = __name(() => {
-      if (canvasTextureCache.get(i) === t) {
+      if (canvasTextureCache.get(i) === texture) {
         canvasTextureCache.delete(i);
       }
     }, "onDestroy");
-    t.once("destroy", r);
-    t.source.once("destroy", r);
-    canvasTextureCache.set(i, t);
+    texture.once("destroy", r);
+    texture.source.once("destroy", r);
+    canvasTextureCache.set(i, texture);
   }
   return canvasTextureCache.get(i);
 }

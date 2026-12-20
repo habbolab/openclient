@@ -7,8 +7,8 @@ var BotForceOpenContextMenuParser = class {
     this._botId = -1;
     return true;
   }
-  parse(e) {
-    this._botId = e.readInteger();
+  parse(wrapper) {
+    this._botId = wrapper.readInteger();
     return true;
   }
   get botId() {

@@ -9,13 +9,13 @@ var XTeaKey = class XTeaKey {
     this._keyWords = [e.readUnsignedInt(), e.readUnsignedInt(), e.readUnsignedInt(), e.readUnsignedInt()];
   }
   static parseKey(e) {
-    let t = new ByteArray();
-    t.writeUnsignedInt(parseInt(e.substr(0, 8), 16));
-    t.writeUnsignedInt(parseInt(e.substr(8, 8), 16));
-    t.writeUnsignedInt(parseInt(e.substr(16, 8), 16));
-    t.writeUnsignedInt(parseInt(e.substr(24, 8), 16));
-    t.position = 0;
-    return new XTeaKey(t);
+    let byteArray = new ByteArray();
+    byteArray.writeUnsignedInt(parseInt(e.substr(0, 8), 16));
+    byteArray.writeUnsignedInt(parseInt(e.substr(8, 8), 16));
+    byteArray.writeUnsignedInt(parseInt(e.substr(16, 8), 16));
+    byteArray.writeUnsignedInt(parseInt(e.substr(24, 8), 16));
+    byteArray.position = 0;
+    return new XTeaKey(byteArray);
   }
   getBlockSize() {
     return 8;
@@ -26,16 +26,16 @@ var XTeaKey = class XTeaKey {
     let a = e.readUnsignedInt() >>> 0;
     let s = 0;
     let o = 2654435769;
-    for (let l = 0; l < this._numRounds; l++) {
+    for (let i = 0; i < this._numRounds; i++) {
       r = (r + ((((a << 4) ^ (a >>> 5)) + a) ^ ((s + this._keyWords[s & 3]) >>> 0))) >>> 0;
       s = (s + o) >>> 0;
       a = (a + ((((r << 4) ^ (r >>> 5)) + r) ^ ((s + this._keyWords[(s >>> 11) & 3]) >>> 0))) >>> 0;
     }
-    let d = new ByteArray();
-    d.writeUnsignedInt(r);
-    d.writeUnsignedInt(a);
+    let byteArray = new ByteArray();
+    byteArray.writeUnsignedInt(r);
+    byteArray.writeUnsignedInt(a);
     let c = byteArrayToNumbers(e);
-    let f = byteArrayToNumbers(d);
+    let f = byteArrayToNumbers(byteArray);
     c.splice(t, f.length, ...f);
     replaceBytes(e, c);
   }
@@ -45,24 +45,24 @@ var XTeaKey = class XTeaKey {
     let a = e.readUnsignedInt() >>> 0;
     let s = 2654435769;
     let o = (s * this._numRounds) >>> 0;
-    for (let l = 0; l < this._numRounds; l++) {
+    for (let i = 0; i < this._numRounds; i++) {
       a = (a - ((((r << 4) ^ (r >>> 5)) + r) ^ ((o + this._keyWords[(o >>> 11) & 3]) >>> 0))) >>> 0;
       o = (o - s) >>> 0;
       r = (r - ((((a << 4) ^ (a >>> 5)) + a) ^ ((o + this._keyWords[o & 3]) >>> 0))) >>> 0;
     }
-    let d = new ByteArray();
-    d.writeUnsignedInt(r);
-    d.writeUnsignedInt(a);
+    let byteArray = new ByteArray();
+    byteArray.writeUnsignedInt(r);
+    byteArray.writeUnsignedInt(a);
     let c = byteArrayToNumbers(e);
-    let f = byteArrayToNumbers(d);
+    let f = byteArrayToNumbers(byteArray);
     c.splice(t, f.length, ...f);
     replaceBytes(e, c);
   }
   dispose() {
-    let e = new Random();
-    for (let t = 0; t < this._keyWords.length; t++) this._keyWords[t] = e.nextByte();
+    let random = new Random();
+    for (let i = 0; i < this._keyWords.length; i++) this._keyWords[i] = random.nextByte();
     this._keyWords = [];
-    e.dispose();
+    random.dispose();
     Memory.gc();
   }
   toString() {

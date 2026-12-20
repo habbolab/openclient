@@ -7,9 +7,9 @@ var AlignCenterWrapperPreset = class extends WiredUIPreset {
   constructor(e, t, r) {
     super(e, t, r);
   }
-  setupPreset(e) {
+  setupPreset(wrappedPreset) {
     this._window = this._presetManager.createLayout("container_view");
-    this._wrappedPreset = e;
+    this._wrappedPreset = wrappedPreset;
     this._window.addChild(this._wrappedPreset.window);
   }
   get window() {

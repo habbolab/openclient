@@ -9,11 +9,11 @@ var GuideOnDutyStatusMessageParser = class {
   flush() {
     return true;
   }
-  parse(e) {
-    this._onDuty = e.readBoolean();
-    this._guidesOnDuty = e.readInteger();
-    this._helpersOnDuty = e.readInteger();
-    this._guardiansOnDuty = e.readInteger();
+  parse(wrapper) {
+    this._onDuty = wrapper.readBoolean();
+    this._guidesOnDuty = wrapper.readInteger();
+    this._helpersOnDuty = wrapper.readInteger();
+    this._guardiansOnDuty = wrapper.readInteger();
     return true;
   }
   get onDuty() {

@@ -21,31 +21,31 @@ var GroupMembershipChange = class GroupMembershipChange extends DefaultTriggerCo
       new RadioButtonParam(0, this.l("grouptype.0")),
       new RadioButtonParam(1, this.l("grouptype.1"), null, this._groupDropdown),
     ]);
-    let a = e.createSection(this.l("groupselection"), this._groupSelection);
+    let section = e.createSection(this.l("groupselection"), this._groupSelection);
     this._reda68d6b8bd8f6 = e.createRadioGroup([
       new RadioButtonParam(0, this.l("group_membership_change.join")),
       new RadioButtonParam(1, this.l("group_membership_change.leave")),
     ]);
-    let s = e.createSection(this.l("group_membership_change"), this._reda68d6b8bd8f6);
-    r.addElements(a, s);
+    let section2 = e.createSection(this.l("group_membership_change"), this._reda68d6b8bd8f6);
+    r.addElements(section, section2);
   }
-  onEditStart(e) {
-    this._reda68d6b8bd8f6.selected = e.getInt(0);
-    this._selectedGroupId = e.stringParam === "" ? -1 : Number(e.stringParam) | 0;
+  onEditStart(event) {
+    this._reda68d6b8bd8f6.selected = event.getInt(0);
+    this._selectedGroupId = event.stringParam === "" ? -1 : Number(event.stringParam) | 0;
     this.initGuilds(this._guilds);
     this.maybeGetGuildMemberships();
-    this._groupSelection.selected = e.stringParam === "" ? 0 : 1;
+    this._groupSelection.selected = event.stringParam === "" ? 0 : 1;
   }
   readIntParamsFromForm() {
     return [this._reda68d6b8bd8f6.selected];
   }
   readStringParamFromForm() {
     if (this._groupSelection.selected !== 1) return "";
-    let e = this._groupDropdown.selected;
-    return e == null ? "" : e.id.toString();
+    let selected = this._groupDropdown.selected;
+    return selected == null ? "" : selected.id.toString();
   }
-  onGuildMemberships(e) {
-    this.initGuilds(e.guilds);
+  onGuildMemberships(event) {
+    this.initGuilds(event.guilds);
   }
   maybeGetGuildMemberships() {
     let e = Date.now();
@@ -54,9 +54,9 @@ var GroupMembershipChange = class GroupMembershipChange extends DefaultTriggerCo
       this.roomEvents.send(new GetGuildMembershipsMessageComposer());
     }
   }
-  initGuilds(e) {
-    this._guilds = e;
-    let t = e.map((r) => new ExpandableDropdownOption(r.groupId, r.groupName));
+  initGuilds(guilds) {
+    this._guilds = guilds;
+    let t = guilds.map((r) => new ExpandableDropdownOption(r.groupId, r.groupName));
     this._groupDropdown.reinit(t, this._selectedGroupId);
   }
 };

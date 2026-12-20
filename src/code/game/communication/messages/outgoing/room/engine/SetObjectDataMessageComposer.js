@@ -3,12 +3,12 @@ var SetObjectDataMessageComposer = class {
     __name(this, "SetObjectDataMessageComposer");
   }
   _data = [];
-  constructor(e, t) {
+  constructor(e, map) {
     this._data.push(e);
-    this._data.push(t.length * 2);
-    for (let r of t.getKeys()) {
+    this._data.push(map.length * 2);
+    for (let r of map.getKeys()) {
       this._data.push(r);
-      this._data.push(t.getValue(r));
+      this._data.push(map.getValue(r));
     }
   }
   getMessageArray() {

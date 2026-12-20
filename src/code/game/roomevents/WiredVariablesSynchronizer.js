@@ -17,18 +17,18 @@ var WiredVariablesSynchronizer = class WiredVariablesSynchronizer {
   _events;
   _messageEvents;
   _messageEventsRegistered = false;
-  constructor(e) {
-    this._events = e;
+  constructor(events) {
+    this._events = events;
     this._messageEvents = [
-      new WiredAllVariablesHashEvent((t) => this.onAllVariablesHashEvent(t)),
-      new WiredAllVariablesDiffsEvent((t) => this.onAllVariablesDiffEvent(t)),
+      new WiredAllVariablesHashEvent((event) => this.onAllVariablesHashEvent(event)),
+      new WiredAllVariablesDiffsEvent((event) => this.onAllVariablesDiffEvent(event)),
     ];
     this.registerMessageEvents();
   }
   get disposed() {
     return this._disposed;
   }
-  getAllVariables(e, t = true, r = 0) {
+  getAllVariables(callback, t = true, r = 0) {
     if (
       this._status !== WiredVariablesSynchronizer.STATUS_IDLE &&
       this._lastVariablesRequestTime < getTimer() - WiredVariablesSynchronizer.INVALIDATE_REQUEST_OFFSET
@@ -36,24 +36,24 @@ var WiredVariablesSynchronizer = class WiredVariablesSynchronizer {
       this._status = WiredVariablesSynchronizer.STATUS_IDLE;
     }
     return this._status !== WiredVariablesSynchronizer.STATUS_IDLE
-      ? (this.addListener(e), false)
+      ? (this.addListener(callback), false)
       : this._lastVariablesRequestTime > getTimer() - WiredVariablesSynchronizer.REQUEST_OFFSET
-        ? (e(this.sortedCachedVariables), true)
+        ? (callback(this.sortedCachedVariables), true)
         : !t && this._variableIdToVariable != null
-          ? (e(this.sortedCachedVariables), true)
+          ? (callback(this.sortedCachedVariables), true)
           : ((this._lastVariablesRequestTime = getTimer()),
             (this._status = WiredVariablesSynchronizer.STATUS_AWAIT_HASH),
-            this.addListener(e),
+            this.addListener(callback),
             r !== 0 ? this.onAllVariablesHash(r) : this._events.send(new WiredGetAllVariablesHashMessageComposer()),
             false);
   }
   getCachedVariableById(e) {
     return this._variableIdToVariable?.get(e) ?? null;
   }
-  removeListener(e) {
-    let t = this._listeners.indexOf(e);
-    if (t !== -1) {
-      this._listeners.splice(t, 1);
+  removeListener(callback) {
+    let index = this._listeners.indexOf(callback);
+    if (index !== -1) {
+      this._listeners.splice(index, 1);
     }
   }
   clear() {
@@ -96,15 +96,15 @@ var WiredVariablesSynchronizer = class WiredVariablesSynchronizer {
   onAllVariablesHashEvent = __name((e) => {
     this.onAllVariablesHash(e.getParser().allVariablesHash);
   }, "onAllVariablesHashEvent");
-  onAllVariablesHash(e) {
+  onAllVariablesHash(allVariablesHash) {
     if (this._status === WiredVariablesSynchronizer.STATUS_AWAIT_HASH) {
       this._lastVariablesRequestTime = getTimer();
-      if (e === this._allVariablesHash) {
+      if (allVariablesHash === this._allVariablesHash) {
         this.updateListeners();
         this._status = WiredVariablesSynchronizer.STATUS_IDLE;
         return;
       }
-      this._allVariablesHash = e;
+      this._allVariablesHash = allVariablesHash;
       this._status = WiredVariablesSynchronizer.STATUS_AWAIT_DIFFS;
       this._events.send(new WiredGetAllVariablesDiffsMessageComposer(this._variableIdToHash));
     }
@@ -112,15 +112,15 @@ var WiredVariablesSynchronizer = class WiredVariablesSynchronizer {
   onAllVariablesDiffEvent = __name((e) => {
     if (this._status !== WiredVariablesSynchronizer.STATUS_AWAIT_DIFFS) return;
     this._lastVariablesRequestTime = getTimer();
-    let t = e.getParser();
-    this._allVariablesHash = t.allVariablesHash;
+    let parser = e.getParser();
+    this._allVariablesHash = parser.allVariablesHash;
     if (this._variableIdToVariable == null) {
       this._variableIdToVariable = new Map();
       this._variableIdToHash = new Map();
     }
-    this.deleteVariablesInCache(t.removedVariables ?? []);
-    this.updateVariablesInCache(t.addedOrUpdated ?? new Map());
-    if (t.isLastChunk) {
+    this.deleteVariablesInCache(parser.removedVariables ?? []);
+    this.updateVariablesInCache(parser.addedOrUpdated ?? new Map());
+    if (parser.isLastChunk) {
       this.updateListeners();
       this._status = WiredVariablesSynchronizer.STATUS_IDLE;
     }
@@ -143,14 +143,14 @@ var WiredVariablesSynchronizer = class WiredVariablesSynchronizer {
     RoomEventsUtil.sortVariables(e);
     return e;
   }
-  addListener(e) {
-    if (this._listeners.indexOf(e) === -1) {
-      this._listeners.push(e);
+  addListener(callback) {
+    if (this._listeners.indexOf(callback) === -1) {
+      this._listeners.push(callback);
     }
   }
   updateListeners() {
-    let e = this.sortedCachedVariables;
-    for (let t of this._listeners) t(e);
+    let sortedCachedVariables = this.sortedCachedVariables;
+    for (let t of this._listeners) t(sortedCachedVariables);
     this._listeners.splice(0, this._listeners.length);
   }
 };

@@ -4,9 +4,9 @@ var ClaimItem = class extends CollectibleBaseItem {
   }
   setId;
   defaultCollectionName;
-  constructor(e) {
-    super(e);
-    this.setId = e.readString();
-    this.defaultCollectionName = e.readString();
+  constructor(wrapper) {
+    super(wrapper);
+    this.setId = wrapper.readString();
+    this.defaultCollectionName = wrapper.readString();
   }
 };

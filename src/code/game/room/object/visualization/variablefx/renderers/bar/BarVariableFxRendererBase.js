@@ -1,6 +1,6 @@
 var BarVariableFxRendererBase = class BarVariableFxRendererBase {
-  constructor(e) {
-    this._context = e;
+  constructor(context) {
+    this._context = context;
   }
   static {
     __name(this, "BarVariableFxRendererBase");
@@ -18,15 +18,15 @@ var BarVariableFxRendererBase = class BarVariableFxRendererBase {
   get isContinuous() {
     return false;
   }
-  updateData(e, t) {
-    this._context = e;
-    if (!this._initialized || e.status.isInitialize) {
-      this.mProgress.snapTo(e.progress, t);
+  updateData(context, t) {
+    this._context = context;
+    if (!this._initialized || context.status.isInitialize) {
+      this.mProgress.snapTo(context.progress, t);
       this._fillColor.snapTo(this.resolveFillColorSource(), t);
       this._initialized = true;
       return;
     }
-    this.mProgress.setTarget(e.progress, t);
+    this.mProgress.setTarget(context.progress, t);
     this._fillColor.setTarget(this.resolveFillColorSource(), t);
   }
   needsUpdate(e) {
@@ -108,12 +108,12 @@ var BarVariableFxRendererBase = class BarVariableFxRendererBase {
     )
       return;
     this._frame.disposeBitmap();
-    let e = this.createFrameBitmap(this.frameWidth, this.frameHeight);
-    if (e == null) throw new Error("Variable FX bar renderer could not allocate a frame bitmap.");
-    this._frame.bitmapData = e;
+    let frameBitmap = this.createFrameBitmap(this.frameWidth, this.frameHeight);
+    if (frameBitmap == null) throw new Error("Variable FX bar renderer could not allocate a frame bitmap.");
+    this._frame.bitmapData = frameBitmap;
     this._frame.nativeTexture = null;
-    this._frame.width = e.width;
-    this._frame.height = e.height;
+    this._frame.width = frameBitmap.width;
+    this._frame.height = frameBitmap.height;
     this._lastRenderedFillColor = -1;
     this._lastRenderedPixelWidth = -1;
   }

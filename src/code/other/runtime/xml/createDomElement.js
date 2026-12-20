@@ -1,10 +1,10 @@
 function createDomElement(i, e = null, t = null) {
-  let a = (t ?? getSharedXmlDocument()).createElement(i);
+  let element = (t ?? getSharedXmlDocument()).createElement(i);
   if (e != null)
     for (let [s, o] of Object.entries(e))
       if (o != null) {
-        a.setAttribute(s, String(o));
+        element.setAttribute(s, String(o));
       }
-  return a;
+  return element;
 }
 __name(createDomElement, "createDomElement");

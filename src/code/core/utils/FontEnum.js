@@ -22,18 +22,18 @@ var FontEnum = class {
   }
   static registerFont(e) {
     FlashFont.registerFont(e);
-    let t = getQualifiedClassName(e);
+    let qualifiedClassName = getQualifiedClassName(e);
     let r = FlashFont.enumerateFonts(false);
     let a = null;
-    for (let s = r.length; s > 0; s--) {
-      let o = r[s - 1] ?? null;
-      if (o != null && getQualifiedClassName(o) === t) {
+    for (let i = r.length; i > 0; i--) {
+      let o = r[i - 1] ?? null;
+      if (o != null && getQualifiedClassName(o) === qualifiedClassName) {
         a = o;
         break;
       }
     }
     if (a == null) {
-      a = new FlashFont(t, FlashFont.EMBEDDED, FlashFont.REGULAR);
+      a = new FlashFont(qualifiedClassName, FlashFont.EMBEDDED, FlashFont.REGULAR);
     }
     this._embeddedFonts.add(a.fontName, a);
     return a;
@@ -41,8 +41,8 @@ var FontEnum = class {
   static refresh() {
     let e = FlashFont.enumerateFonts(false);
     for (let t of e) {
-      let r = this._embeddedFonts.getValue(t.fontName);
-      if (r == null || r.fontType !== t.fontType || r.fontStyle !== t.fontStyle) {
+      let value = this._embeddedFonts.getValue(t.fontName);
+      if (value == null || value.fontType !== t.fontType || value.fontStyle !== t.fontStyle) {
         this._embeddedFonts.add(t.fontName, t);
       }
     }

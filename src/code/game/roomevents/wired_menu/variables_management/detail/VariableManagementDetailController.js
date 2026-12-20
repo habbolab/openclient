@@ -8,12 +8,12 @@ var VariableManagementDetailController = class extends Component {
   _view = null;
   _data = null;
   _variablesById = Object.create(null);
-  constructor(e, t, r = 0, a = null) {
-    super(t, r, a);
-    this._roomEvents = e;
+  constructor(roomEvents, t, r = 0, assetLibraryCollection = null) {
+    super(t, r, assetLibraryCollection);
+    this._roomEvents = roomEvents;
     this._messageEvents = [
-      new WiredUserPermanentVariablesEvent((s) => this.onUserPermanentVariables(s)),
-      new WiredSetUserPermanentVariableResultEvent((s) => this.onGetResult(s)),
+      new WiredUserPermanentVariablesEvent((event) => this.onUserPermanentVariables(event)),
+      new WiredSetUserPermanentVariableResultEvent((event) => this.onGetResult(event)),
     ];
     for (let s of this._messageEvents) this.addMessageEvent(s);
   }
@@ -23,24 +23,24 @@ var VariableManagementDetailController = class extends Component {
     return super.dependencies.concat([
       new ComponentDependency(
         new IIDHabboCommunicationManager(),
-        (r) => {
-          this._communicationManager = r;
+        (communicationManager) => {
+          this._communicationManager = communicationManager;
         },
         true,
       ),
-      new ComponentDependency(new IIDSessionDataManager(), (r) => {
-        this._sessionDataManager = r;
+      new ComponentDependency(new IIDSessionDataManager(), (sessionDataManager) => {
+        this._sessionDataManager = sessionDataManager;
       }),
-      new ComponentDependency(new IIDHabboWindowManager(), (r) => {
-        this._windowManager = r;
+      new ComponentDependency(new IIDHabboWindowManager(), (windowManager) => {
+        this._windowManager = windowManager;
       }),
-      new ComponentDependency(new IIDHabboLocalizationManager(), (r) => {
-        this._localizationManager = r;
+      new ComponentDependency(new IIDHabboLocalizationManager(), (localizationManager) => {
+        this._localizationManager = localizationManager;
       }),
       new ComponentDependency(
         new IIDRoomEngine(),
-        (r) => {
-          this._roomEngine = r;
+        (roomEngine) => {
+          this._roomEngine = roomEngine;
         },
         false,
         [{ type: RoomEngineEvent.ROOM_DISPOSED, callback: e }],
@@ -68,17 +68,17 @@ var VariableManagementDetailController = class extends Component {
   get variablesById() {
     return this._variablesById;
   }
-  send(e) {
-    this._communicationManager.connection.send(e);
+  send(messageComposer) {
+    this._communicationManager.connection.send(messageComposer);
   }
-  addMessageEvent(e) {
+  addMessageEvent(messageEvent) {
     if (this._communicationManager != null) {
-      this._communicationManager.addHabboConnectionMessageEvent(e);
+      this._communicationManager.addHabboConnectionMessageEvent(messageEvent);
     }
   }
-  removeMessageEvent(e) {
+  removeMessageEvent(messageEvent) {
     if (this._communicationManager != null) {
-      this._communicationManager.removeHabboConnectionMessageEvent(e);
+      this._communicationManager.removeHabboConnectionMessageEvent(messageEvent);
     }
   }
   dispose() {
@@ -99,16 +99,16 @@ var VariableManagementDetailController = class extends Component {
       super.dispose();
     }
   }
-  onUserPermanentVariables(e) {
-    let t = ClassUtils.getParserAs(e, WiredUserPermanentVariablesMessageParser);
+  onUserPermanentVariables(event) {
+    let t = ClassUtils.getParserAs(event, WiredUserPermanentVariablesMessageParser);
     if (t == null) return;
-    let r = t.list;
-    if (r != null) {
-      this._roomEvents.variablesSynchronizer.getAllVariables((a) => this.initializeData(a, r));
+    let list = t.list;
+    if (list != null) {
+      this._roomEvents.variablesSynchronizer.getAllVariables((a) => this.initializeData(a, list));
     }
   }
-  initializeData(e, t) {
-    this._data = t;
+  initializeData(e, data) {
+    this._data = data;
     this._variablesById = Object.create(null);
     for (let r of e) this._variablesById[r.variableId] = r;
     this.dataIsReady();
@@ -122,8 +122,11 @@ var VariableManagementDetailController = class extends Component {
       this._view.show();
     }
   }
-  onGetResult(e) {
-    let t = ClassUtils.getParserAs(e, WiredSetUserPermanentVariableResultMessageParser);
+  onGetResult(wiredSetUserPermanentVariableResultEvent) {
+    let t = ClassUtils.getParserAs(
+      wiredSetUserPermanentVariableResultEvent,
+      WiredSetUserPermanentVariableResultMessageParser,
+    );
     if (t != null) {
       if (!t.success) {
         this._roomEvents.notifications.addItem(

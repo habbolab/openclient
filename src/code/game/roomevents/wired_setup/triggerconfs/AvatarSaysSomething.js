@@ -11,11 +11,11 @@ var AvatarSaysSomething = class extends DefaultTriggerConf {
   get inputMode() {
     return DefaultTriggerConf.INPUTS_TYPE_UI_BUILDER;
   }
-  buildInputs(e, t, r) {
-    this._chatInput = e.createTextInput(
+  buildInputs(presetManager, wiredStyle, wiredUIBuilder) {
+    this._chatInput = presetManager.createTextInput(
       new TextInputParam("", 1e3, null, -1, null, true, this.loc("wiredfurni.tooltip.chatinput")),
     );
-    this._chatTriggerTypeGroup = e.createRadioGroup(
+    this._chatTriggerTypeGroup = presetManager.createRadioGroup(
       [
         new RadioButtonParam(0, this.l("chatcontains")),
         new RadioButtonParam(1, this.l("exactmatch")),
@@ -23,15 +23,15 @@ var AvatarSaysSomething = class extends DefaultTriggerConf {
       ],
       this.onTriggerTypeChange,
     );
-    this._options = e.createCheckboxGroup([
+    this._options = presetManager.createCheckboxGroup([
       new CheckboxOptionParam(this.l("chat.hide"), 1),
       new CheckboxOptionParam(this.l("chat.onlyowner"), 0),
     ]);
-    r.addElements(
-      e.createUsageInfoSection("${wiredfurni.params.says_keyword.usage_info}", true),
-      e.createSection(this.l("whatissaid"), this._chatInput),
-      e.createSection(this.l("chattriggertype"), this._chatTriggerTypeGroup),
-      e.createSection(this.l("select_options"), this._options),
+    wiredUIBuilder.addElements(
+      presetManager.createUsageInfoSection("${wiredfurni.params.says_keyword.usage_info}", true),
+      presetManager.createSection(this.l("whatissaid"), this._chatInput),
+      presetManager.createSection(this.l("chattriggertype"), this._chatTriggerTypeGroup),
+      presetManager.createSection(this.l("select_options"), this._options),
     );
   }
   readIntParamsFromForm() {
@@ -44,12 +44,12 @@ var AvatarSaysSomething = class extends DefaultTriggerConf {
   readStringParamFromForm() {
     return this._chatInput.text;
   }
-  onEditStart(e) {
-    this._chatInput.text = e.stringParam;
-    let t = e.intParams;
-    this._options.get(0).selected = t[0] !== 0;
-    this._options.get(1).selected = t[2] !== 0;
-    this._chatTriggerTypeGroup.selected = t[1];
+  onEditStart(triggerable) {
+    this._chatInput.text = triggerable.stringParam;
+    let intParams = triggerable.intParams;
+    this._options.get(0).selected = intParams[0] !== 0;
+    this._options.get(1).selected = intParams[2] !== 0;
+    this._chatTriggerTypeGroup.selected = intParams[1];
     this.onTriggerTypeChange(this._chatTriggerTypeGroup.selected);
   }
   onTriggerTypeChange = __name((e) => {

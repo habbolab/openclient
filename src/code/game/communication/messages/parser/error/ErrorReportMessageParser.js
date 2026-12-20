@@ -20,10 +20,10 @@ var ErrorReportMessageParser = class {
     this._timestamp = null;
     return true;
   }
-  parse(e) {
-    this._messageId = e.readInteger();
-    this._errorCode = e.readInteger();
-    this._timestamp = e.readString();
+  parse(wrapper) {
+    this._messageId = wrapper.readInteger();
+    this._errorCode = wrapper.readInteger();
+    this._timestamp = wrapper.readString();
     return true;
   }
 };

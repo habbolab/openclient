@@ -4,8 +4,8 @@ var PlaceholderAvatarImage = class PlaceholderAvatarImage extends AvatarImage {
   }
   static _fullImageCache = new Map();
   static _fullImageTopCropYCache = new Map();
-  constructor(e, t, r, a, s) {
-    super(e, t, r, a, s, null);
+  constructor(avatarStructure, assetAliasCollection, avatarFigureContainer, a, effectAssetDownloadManager) {
+    super(avatarStructure, assetAliasCollection, avatarFigureContainer, a, effectAssetDownloadManager, null);
   }
   getFullImage(e) {
     return PlaceholderAvatarImage._fullImageCache.get(e) ?? null;
@@ -13,9 +13,9 @@ var PlaceholderAvatarImage = class PlaceholderAvatarImage extends AvatarImage {
   getFullImageTopCropY(e) {
     return PlaceholderAvatarImage._fullImageTopCropYCache.get(e) ?? -1;
   }
-  cacheFullImage(e, t, r) {
+  cacheFullImage(e, bitmapData, r) {
     PlaceholderAvatarImage._fullImageCache.get(e)?.dispose();
-    PlaceholderAvatarImage._fullImageCache.set(e, t);
+    PlaceholderAvatarImage._fullImageCache.set(e, bitmapData);
     PlaceholderAvatarImage._fullImageTopCropYCache.set(e, r | 0);
   }
   appendAction(e, ...t) {

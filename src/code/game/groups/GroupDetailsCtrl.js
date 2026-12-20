@@ -1,7 +1,7 @@
 var GroupDetailsCtrl = class {
-  constructor(e, t) {
-    this._r8a10cc4caabde2 = t;
-    this._manager = e;
+  constructor(manager, r8a10cc4caabde2) {
+    this._r8a10cc4caabde2 = r8a10cc4caabde2;
+    this._manager = manager;
   }
   static {
     __name(this, "GroupDetailsCtrl");
@@ -24,98 +24,103 @@ var GroupDetailsCtrl = class {
   get disposed() {
     return this._manager == null;
   }
-  onGroupDetails(e, t) {
-    this._selectedGroup = t;
+  onGroupDetails(e, selectedGroup) {
+    this._selectedGroup = selectedGroup;
     this.prepareWindow(e);
     if (this.attachWindow && this._manager) {
       let Ye =
-        t.isGuild &&
+        selectedGroup.isGuild &&
         this._manager.groupDeletionEnabled &&
-        (t.isOwner || (this._manager.sessionDataManager?.hasSecurity(SecurityLevelEnum.MODERATOR) ?? false));
-      this.attachWindow.update(t, Ye);
+        (selectedGroup.isOwner ||
+          (this._manager.sessionDataManager?.hasSecurity(SecurityLevelEnum.MODERATOR) ?? false));
+      this.attachWindow.update(selectedGroup, Ye);
       return;
     }
     this._r5a24c3b71c4b7f(e);
     if (this._window == null || this._manager == null) return;
-    let r = this._window.findChildByName("group_decorate_icon_region");
-    let a = this._window.findChildByName("group_name");
-    if (a != null) {
-      a.caption = t.groupName;
-      if (r != null) {
-        a.x = t.membersCanDecorate ? r.x + r.width : r.x;
+    let childByName = this._window.findChildByName("group_decorate_icon_region");
+    let childByName2 = this._window.findChildByName("group_name");
+    if (childByName2 != null) {
+      childByName2.caption = selectedGroup.groupName;
+      if (childByName != null) {
+        childByName2.x = selectedGroup.membersCanDecorate ? childByName.x + childByName.width : childByName.x;
       }
     }
-    if (r != null) {
-      r.visible = t.membersCanDecorate;
+    if (childByName != null) {
+      childByName.visible = selectedGroup.membersCanDecorate;
     }
-    let s = this._window.findChildByName("group_description");
+    let childByName3 = this._window.findChildByName("group_description");
     let o = this._window.findChildByName("group_description_scrollbar");
     let d = this._window.findChildByName("group_description_item_list");
-    if (s != null) {
-      s.caption = t.description;
-      s.height = s.textHeight + 5;
+    if (childByName3 != null) {
+      childByName3.caption = selectedGroup.description;
+      childByName3.height = childByName3.textHeight + 5;
       if (o != null && d != null) {
-        o.visible = s.height > d.height;
+        o.visible = childByName3.height > d.height;
       }
     }
     let c = this._window.findChildByName("invite_friends_link_region");
-    c.visible = t.isGuild && (t.isOwner || t.isAdmin);
+    c.visible = selectedGroup.isGuild && (selectedGroup.isOwner || selectedGroup.isAdmin);
     this._window.findChildByName("show_forum_link_region").y = c.visible ? 155 : 137;
-    let f = this._selectedGroup.hasBoard;
+    let hasBoard = this._selectedGroup.hasBoard;
     let l = this._window.findChildByName("show_forum_link_region");
     let b = this._window.findChildByName("show_forum_link");
     if (l != null) {
-      l.visible = f;
-      if (f) {
+      l.visible = hasBoard;
+      if (hasBoard) {
         this.setProc("show_forum_link_region", this.onForumLink);
       }
     }
     if (b != null) {
-      b.visible = f;
+      b.visible = hasBoard;
     }
-    this._manager.windowManager.registerLocalizationParameter("group.created", "date", `${t.creationDate}`);
-    this._manager.windowManager.registerLocalizationParameter("group.created", "owner", `${t.ownerName}`);
+    this._manager.windowManager.registerLocalizationParameter("group.created", "date", `${selectedGroup.creationDate}`);
+    this._manager.windowManager.registerLocalizationParameter("group.created", "owner", `${selectedGroup.ownerName}`);
     let _ = this._window.findChildByName("created_txt");
     if (_ != null) {
       _.caption = this._manager.localization.getLocalization("group.created");
     }
-    this._manager.windowManager.registerLocalizationParameter("group.membercount", "totalMembers", `${t.totalMembers}`);
+    this._manager.windowManager.registerLocalizationParameter(
+      "group.membercount",
+      "totalMembers",
+      `${selectedGroup.totalMembers}`,
+    );
     let u = this._window.findChildByName("members_txt");
     if (u != null) {
       u.caption = this._manager.localization.getLocalization("group.membercount");
     }
     let p = this._window.findChildByName("group_room_link_region");
     if (p != null) {
-      p.visible = t.roomId > -1;
+      p.visible = selectedGroup.roomId > -1;
     }
-    this._manager.windowManager.registerLocalizationParameter("group.linktobase", "room_name", t.roomName);
+    this._manager.windowManager.registerLocalizationParameter("group.linktobase", "room_name", selectedGroup.roomName);
     let m = this._window.findChildByName("group_room_link");
     if (m != null) {
       m.caption = this._manager.localization.getLocalization("group.linktobase");
     }
-    let v = this._window.findChildByName("group_logo")?.widget;
-    if (v != null) {
-      v.badgeId = this._selectedGroup.badgeCode;
-      v.groupId = this._selectedGroup.groupId;
+    let widget = this._window.findChildByName("group_logo")?.widget;
+    if (widget != null) {
+      widget.badgeId = this._selectedGroup.badgeCode;
+      widget.groupId = this._selectedGroup.groupId;
     }
     let w = this._window.findChildByName("join_button");
     if (w != null) {
-      w.visible = t.joiningAllowed;
+      w.visible = selectedGroup.joiningAllowed;
       w.enable();
     }
     let I = this._window.findChildByName("request_membership_button");
     if (I != null) {
-      I.visible = t.requestMembershipAllowed;
+      I.visible = selectedGroup.requestMembershipAllowed;
     }
     let C = this._window.findChildByName("leave_button");
     if (C != null) {
-      C.visible = t.leaveAllowed;
+      C.visible = selectedGroup.leaveAllowed;
     }
     let W = this._window.findChildByName("membership_pending_txt");
     if (W != null) {
-      W.visible = t.status === HabboGroupDetailsData.STATUS_PENDING;
+      W.visible = selectedGroup.status === HabboGroupDetailsData.STATUS_PENDING;
     }
-    let T = !this._selectedGroup.isGuild && t.status === HabboGroupDetailsData.STATUS_MEMBER;
+    let T = !this._selectedGroup.isGuild && selectedGroup.status === HabboGroupDetailsData.STATUS_MEMBER;
     let k = this._window.findChildByName("youaremember_txt");
     if (k != null) {
       k.visible = T;
@@ -132,19 +137,19 @@ var GroupDetailsCtrl = class {
       this._manager.windowManager.registerLocalizationParameter(
         "group.pendingmembercount",
         "amount",
-        `${t.pendingMemberCount}`,
+        `${selectedGroup.pendingMemberCount}`,
       );
-      let Ye = this._window.findChildByName("pending_members_txt");
-      if (Ye != null) {
-        Ye.caption = this._manager.localization.getLocalization("group.pendingmembercount");
+      let childByName = this._window.findChildByName("pending_members_txt");
+      if (childByName != null) {
+        childByName.caption = this._manager.localization.getLocalization("group.pendingmembercount");
       }
     }
     let z = V?.y ?? 0;
-    let X = V?.visible ?? false;
+    let visible = V?.visible ?? false;
     let Y = this._window.findChildByName("manage_guild_region");
     if (Y != null) {
       Y.visible = this._selectedGroup.isOwner && this._selectedGroup.isGuild;
-      Y.y = X ? z + 16 : z;
+      Y.y = visible ? z + 16 : z;
     }
     let te = this._window.findChildByName("delete_guild_region");
     if (te != null) {
@@ -174,9 +179,9 @@ var GroupDetailsCtrl = class {
     this.getGroupTypeRegion(0).visible = false;
     this.getGroupTypeRegion(1).visible = false;
     this.getGroupTypeRegion(2).visible = false;
-    let me = this.getGroupTypeRegion(t.type);
-    if (me != null) {
-      me.visible = true;
+    let groupTypeRegion = this.getGroupTypeRegion(selectedGroup.type);
+    if (groupTypeRegion != null) {
+      groupTypeRegion.visible = true;
     }
   }
   prepareWindow(e) {
@@ -211,11 +216,11 @@ var GroupDetailsCtrl = class {
   getGroupTypeRegion(e) {
     return this._window?.findChildByName(`grouptype_region_${e}`) ?? null;
   }
-  setProc(e, t) {
-    let r = this._window?.findChildByName(e);
-    if (r != null) {
-      r.mouseThreshold = 0;
-      r.procedure = t;
+  setProc(e, callback) {
+    let childByName = this._window?.findChildByName(e);
+    if (childByName != null) {
+      childByName.mouseThreshold = 0;
+      childByName.procedure = callback;
     }
   }
   onLeave = __name((e, t) => {

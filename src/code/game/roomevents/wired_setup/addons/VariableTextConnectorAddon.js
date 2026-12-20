@@ -6,8 +6,8 @@ var VariableTextConnectorAddon = class extends DefaultAddonType {
   get code() {
     return AddonCodes.VARIABLE_TEXT_CONVERTER;
   }
-  onEditStart(e) {
-    this._textInput.text = e.stringParam;
+  onEditStart(triggerable) {
+    this._textInput.text = triggerable.stringParam;
   }
   readStringParamFromForm() {
     return this._textInput.text;
@@ -15,11 +15,11 @@ var VariableTextConnectorAddon = class extends DefaultAddonType {
   get inputMode() {
     return DefaultAddonType.INPUTS_TYPE_UI_BUILDER;
   }
-  buildInputs(e, t, r) {
-    this._textInput = e.createTextArea(
+  buildInputs(presetManager, wiredStyle, wiredUIBuilder) {
+    this._textInput = presetManager.createTextArea(
       new TextAreaParam(100, -1, 30, -1, 1e3, "", this.l("variables.connect_text.caption")),
     );
-    let a = e.createSection(this.l("variables.connect_text.title"), this._textInput);
-    r.addElements(a);
+    let section = presetManager.createSection(this.l("variables.connect_text.title"), this._textInput);
+    wiredUIBuilder.addElements(section);
   }
 };

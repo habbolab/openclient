@@ -7,8 +7,8 @@ var CategoryBaseView = class {
   _currentTabName = "";
   _model;
   _isInitialized = false;
-  constructor(e) {
-    this._model = e;
+  constructor(model) {
+    this._model = model;
   }
   dispose() {
     this._window?.dispose();
@@ -35,11 +35,11 @@ var CategoryBaseView = class {
     this._model?.controller.view.gridView.initFromList(this._model, e);
   }
   activateTab(e) {
-    let r = this._window?.findChildByName(e)?.findChildByTag("BITMAP");
-    TabUtils.setElementImage(r, true);
+    let childByTag = this._window?.findChildByName(e)?.findChildByTag("BITMAP");
+    TabUtils.setElementImage(childByTag, true);
   }
   inactivateTab(e) {
-    let r = this._window?.findChildByName(e)?.findChildByTag("BITMAP");
-    TabUtils.setElementImage(r, false);
+    let childByTag = this._window?.findChildByName(e)?.findChildByTag("BITMAP");
+    TabUtils.setElementImage(childByTag, false);
   }
 };

@@ -1,7 +1,7 @@
 var PaidNameChangeView = class {
-  constructor(e, t) {
-    this._manager = e;
-    this._communication = t;
+  constructor(manager, communication) {
+    this._manager = manager;
+    this._communication = communication;
     this._events = [
       new PaidNameChangeOfferMessageEvent((r) => {
         if (r instanceof PaidNameChangeOfferMessageEvent) {
@@ -56,9 +56,9 @@ var PaidNameChangeView = class {
       this._window.activate();
       return;
     }
-    let e = this._manager.assets.getAssetByName("avatar_editor_paid_name_change");
-    if (!(e instanceof XmlAsset) || !(e.content instanceof xmlFactory)) return;
-    let t = this._manager.windowManager.buildFromXML(e.content);
+    let assetByName = this._manager.assets.getAssetByName("avatar_editor_paid_name_change");
+    if (!(assetByName instanceof XmlAsset) || !(assetByName.content instanceof xmlFactory)) return;
+    let t = this._manager.windowManager.buildFromXML(assetByName.content);
     if (t == null) return;
     this._window = t;
     this._manager.catalog?.events.addEventListener?.(
@@ -66,10 +66,10 @@ var PaidNameChangeView = class {
       this.onNameChangePurseUpdate,
     );
     this._input = t.findChildByName("new_name");
-    let r = t.findChildByName("reservations");
-    if (WindowTypeGuards.isWindowContainer(r)) {
+    let childByName = t.findChildByName("reservations");
+    if (WindowTypeGuards.isWindowContainer(childByName)) {
       this._reservedNamesList = new ReservedNamesListView(
-        r,
+        childByName,
         this.localize("avatareditor.name.release", "Release name"),
       );
     }
@@ -91,13 +91,13 @@ var PaidNameChangeView = class {
     );
     this.setCaption("price_label", this.localize("catalog.purchase.confirmation.dialog.cost", "Price"));
     this.setCaption("name_rules", this.localize("avatareditor.name.rules", "Name rules"));
-    let a = t.findChildByName("name_rules");
-    let s = t.findChildByName("name_field");
+    let childByName2 = t.findChildByName("name_rules");
+    let childByName3 = t.findChildByName("name_field");
     let o = t.findChildByName("name_length");
-    if (a && s && o) {
-      a.immediateClickMode = false;
-      a.x = s.right - a.width;
-      o.width = Math.max(0, a.x - o.x - 6);
+    if (childByName2 && childByName3 && o) {
+      childByName2.immediateClickMode = false;
+      childByName2.x = childByName3.right - childByName2.width;
+      o.width = Math.max(0, childByName2.x - o.x - 6);
     }
     this.setCaption("close_requirements", this.localize("generic.close", "Close"));
     this.setCaption("manage_reserved", this.localize("avatareditor.name.reserved_names", "Reserved names"));
@@ -153,10 +153,12 @@ var PaidNameChangeView = class {
     return this._manager.getInteger(`register.name.${e}_length`, t);
   }
   localize(e, t, ...r) {
-    let a = this._manager.localization;
-    if (!a?.hasLocalization(e)) return t;
-    let s = a.getLocalizationWithParams(e, t, ...r);
-    return s && s !== e && s !== `\${${e}}` ? s : t;
+    let localization = this._manager.localization;
+    if (!localization?.hasLocalization(e)) return t;
+    let localizationWithParams = localization.getLocalizationWithParams(e, t, ...r);
+    return localizationWithParams && localizationWithParams !== e && localizationWithParams !== `\${${e}}`
+      ? localizationWithParams
+      : t;
   }
   showInstructions() {
     let e = this.nameLength("min", 3);
@@ -175,18 +177,18 @@ var PaidNameChangeView = class {
             String(t),
           );
     this.setCaption("name_length", r);
-    let a = this._manager.getProperty("register.allowed.characters") || "_-=?!@:.";
+    let property = this._manager.getProperty("register.allowed.characters") || "_-=?!@:.";
     let s =
-      a === "_-=?!@:."
+      property === "_-=?!@:."
         ? this.localize(
             "profile.namechange.description02",
             "Your name can contain lowercase and uppercase letters, numbers, and the characters _-=?!@:.",
           )
         : this.localize(
             "avatareditor.name.allowed_characters",
-            `Your name can contain letters, numbers, and the characters ${a}`,
+            `Your name can contain letters, numbers, and the characters ${property}`,
             "characters",
-            a,
+            property,
           );
     let o = this.localize(
       "avatareditor.name.reservations_help",
@@ -219,14 +221,14 @@ var PaidNameChangeView = class {
       : "";
   }
   get currencyPrice() {
-    let e = this._offer;
-    if (!e || e.currency <= 0) return "";
-    let t =
-      this._manager.catalog?.getActivityPointName(e.nameChangeActivityPointType) ||
-      (e.nameChangeActivityPointType === 5
+    let offer = this._offer;
+    if (!offer || offer.currency <= 0) return "";
+    let activityPointName =
+      this._manager.catalog?.getActivityPointName(offer.nameChangeActivityPointType) ||
+      (offer.nameChangeActivityPointType === 5
         ? this.localize("achievements.activitypoint.5", "Diamonds")
         : this.localize("avatareditor.name.points", "points"));
-    return `${e.currency} ${t}`;
+    return `${offer.currency} ${activityPointName}`;
   }
   get price() {
     return (
@@ -243,10 +245,10 @@ var PaidNameChangeView = class {
     );
   }
   refresh() {
-    let e = this._window;
-    if (!e) return;
-    let t = this.requirements;
-    let r = t.blockingReason != null;
+    let window = this._window;
+    if (!window) return;
+    let requirements = this.requirements;
+    let r = requirements.blockingReason != null;
     if (r) {
       this.hideRulesTip();
       if (this._state.kind === "checked" && !this._showingReservations) {
@@ -261,9 +263,9 @@ var PaidNameChangeView = class {
     let a = this._state.kind !== "idle" && this._state.kind !== "checked";
     let s = !a && !r;
     let o = s && this._state.kind === "checked";
-    let d = e.findChildByName("available_icon");
-    if (d != null) {
-      d.visible = o;
+    let childByName = window.findChildByName("available_icon");
+    if (childByName != null) {
+      childByName.visible = o;
     }
     this.setEnabled("new_name", s);
     this.setEnabled("check_name", s && !o && this.enteredName.length >= this.nameLength("min", 3));
@@ -271,44 +273,48 @@ var PaidNameChangeView = class {
     this._reservedNamesList?.updateReservedCount(this._offer?.reservationLimit ?? 0, !a);
     this.setVisible("check_name", !o);
     this.setVisible("purchase_name", o);
-    let c = this.creditsPrice;
-    let f = this.currencyPrice;
-    this.setVisible("credit_icon", !!c);
-    this.setVisible("credits", !!c || !f);
-    this.setVisible("plus", !!c && !!f);
-    this.setVisible("currency_icon", !!f && this._offer?.nameChangeActivityPointType === 5);
-    this.setVisible("currency", !!f);
-    this.setCaption("credits", c || (f ? "" : this.price));
-    this.setCaption("currency", f);
-    let l = t.blockingReason === "loading";
+    let creditsPrice = this.creditsPrice;
+    let currencyPrice = this.currencyPrice;
+    this.setVisible("credit_icon", !!creditsPrice);
+    this.setVisible("credits", !!creditsPrice || !currencyPrice);
+    this.setVisible("plus", !!creditsPrice && !!currencyPrice);
+    this.setVisible("currency_icon", !!currencyPrice && this._offer?.nameChangeActivityPointType === 5);
+    this.setVisible("currency", !!currencyPrice);
+    this.setCaption("credits", creditsPrice || (currencyPrice ? "" : this.price));
+    this.setCaption("currency", currencyPrice);
+    let l = requirements.blockingReason === "loading";
     this.setCaption(
       "name_status",
       l
         ? this.localize("avatareditor.name.checking_requirements", "Checking requirements\u2026")
         : this._message || this.localize("avatareditor.name.cooldown", "You can change again in 30 days."),
     );
-    let b = e.findChildByName("name_form");
-    let _ = e.findChildByName("requirements");
-    let u = e.findChildByName("costs");
-    if (!(!WindowTypeGuards.isWindowContainer(b) || !WindowTypeGuards.isWindowContainer(_) || !u)) {
-      _.visible = r && !l && !this._showingReservations;
-      b.visible = !_.visible && !this._showingReservations;
+    let childByName2 = window.findChildByName("name_form");
+    let childByName3 = window.findChildByName("requirements");
+    let u = window.findChildByName("costs");
+    if (!(
+      !WindowTypeGuards.isWindowContainer(childByName2) ||
+      !WindowTypeGuards.isWindowContainer(childByName3) ||
+      !u
+    )) {
+      childByName3.visible = r && !l && !this._showingReservations;
+      childByName2.visible = !childByName3.visible && !this._showingReservations;
       this.setVisible("preview", !this._showingReservations);
       this.setVisible("reservations", this._showingReservations);
-      e.width = _.visible ? 500 : 480;
-      if (_.visible) {
-        t.render(_, u, this.price, this.localize.bind(this));
-        e.height = 46 + _.height;
+      window.width = childByName3.visible ? 500 : 480;
+      if (childByName3.visible) {
+        requirements.render(childByName3, u, this.price, this.localize.bind(this));
+        window.height = 46 + childByName3.height;
       } else {
-        if (b.visible) {
-          if (u.parent !== b) {
-            b.addChild(u);
+        if (childByName2.visible) {
+          if (u.parent !== childByName2) {
+            childByName2.addChild(u);
           }
           u.x = 184;
           u.y = 129;
           this.updateNameStatusLayout();
         } else {
-          e.height = 50 + (this._reservedNamesList?.height ?? 220);
+          window.height = 50 + (this._reservedNamesList?.height ?? 220);
         }
       }
       if (this._preview) {
@@ -318,14 +324,14 @@ var PaidNameChangeView = class {
     }
   }
   updateNameStatusLayout() {
-    let e = this._window;
-    let t = e?.findChildByName("name_status");
-    if (!e || !WindowTypeGuards.isTextWindow(t)) return;
-    let r = Math.max(0, Math.ceil(t.textHeight) + 6 - 31);
-    t.height = 31 + r;
-    let a = e.findChildByName("name_form");
-    if (a) {
-      a.height = 224 + r;
+    let window = this._window;
+    let childByName = window?.findChildByName("name_status");
+    if (!window || !WindowTypeGuards.isTextWindow(childByName)) return;
+    let r = Math.max(0, Math.ceil(childByName.textHeight) + 6 - 31);
+    childByName.height = 31 + r;
+    let childByName2 = window.findChildByName("name_form");
+    if (childByName2) {
+      childByName2.height = 224 + r;
     }
     for (let [s, o] of [
       ["footer_rule", 191],
@@ -333,45 +339,47 @@ var PaidNameChangeView = class {
       ["check_name", 197],
       ["purchase_name", 197],
     ]) {
-      let d = e.findChildByName(s);
-      if (d) {
-        d.y = o + r;
+      let childByName = window.findChildByName(s);
+      if (childByName) {
+        childByName.y = o + r;
       }
     }
-    e.height = 270 + r;
+    window.height = 270 + r;
   }
   setVisible(e, t) {
-    let r = this._window?.findChildByName(e);
-    if (r) {
-      r.visible = t;
+    let childByName = this._window?.findChildByName(e);
+    if (childByName) {
+      childByName.visible = t;
     }
   }
   toggleRulesTip(e) {
-    let t = this._rulesTip;
-    if (!t) return;
-    if (t.visible) {
+    let rulesTip = this._rulesTip;
+    if (!rulesTip) return;
+    if (rulesTip.visible) {
       this.hideRulesTip();
       return;
     }
-    let r = t.findChildByName("about_scroll");
-    let a = t.findChildByName("about_text");
-    if (!r || !a) return;
-    let s = new FlashRectangle();
-    e.getGlobalRectangle(s);
-    let o = e.desktop;
+    let childByName = rulesTip.findChildByName("about_scroll");
+    let childByName2 = rulesTip.findChildByName("about_text");
+    if (!childByName || !childByName2) return;
+    let flashRectangle = new FlashRectangle();
+    e.getGlobalRectangle(flashRectangle);
+    let desktop = e.desktop;
     let d = 5;
-    let c = o.height - s.bottom - 2 * d;
-    let f = s.top - 2 * d;
-    let l = r.y + a.height + 20;
+    let c = desktop.height - flashRectangle.bottom - 2 * d;
+    let f = flashRectangle.top - 2 * d;
+    let l = childByName.y + childByName2.height + 20;
     let b = l <= c || c >= f;
-    t.height = Math.min(l, Math.max(60, b ? c : f));
-    r.height = t.height - r.y - 20;
-    t.x = Math.max(d, Math.min(s.right - t.width, o.width - t.width - d));
-    t.y = b ? s.bottom + d : s.top - t.height - d;
-    t.direction = b ? "up" : "down";
-    t.pointerOffset = Math.round(s.x + s.width / 2 - t.x - t.width / 2 - 8);
-    o.setChildIndex(t, o.numChildren - 1);
-    t.visible = true;
+    rulesTip.height = Math.min(l, Math.max(60, b ? c : f));
+    childByName.height = rulesTip.height - childByName.y - 20;
+    rulesTip.x = Math.max(d, Math.min(flashRectangle.right - rulesTip.width, desktop.width - rulesTip.width - d));
+    rulesTip.y = b ? flashRectangle.bottom + d : flashRectangle.top - rulesTip.height - d;
+    rulesTip.direction = b ? "up" : "down";
+    rulesTip.pointerOffset = Math.round(
+      flashRectangle.x + flashRectangle.width / 2 - rulesTip.x - rulesTip.width / 2 - 8,
+    );
+    desktop.setChildIndex(rulesTip, desktop.numChildren - 1);
+    rulesTip.visible = true;
     this._manager.context.displayObjectContainer_?.stage?.addEventListener(
       FlashMouseEvent.MOUSE_DOWN,
       this.onNameChangeStageMouseDown,
@@ -379,8 +387,11 @@ var PaidNameChangeView = class {
   }
   onNameChangeStageMouseDown = __name((e) => {
     if (!(e instanceof FlashMouseEvent)) return;
-    let t = new FlashPoint(e.stageX, e.stageY);
-    if (!this._window?.findChildByName("name_rules")?.hitTestGlobalPoint(t) && !this._rulesTip?.hitTestGlobalPoint(t)) {
+    let flashPoint = new FlashPoint(e.stageX, e.stageY);
+    if (
+      !this._window?.findChildByName("name_rules")?.hitTestGlobalPoint(flashPoint) &&
+      !this._rulesTip?.hitTestGlobalPoint(flashPoint)
+    ) {
       this.hideRulesTip();
     }
   }, "onNameChangeStageMouseDown");
@@ -402,17 +413,17 @@ var PaidNameChangeView = class {
     return this._input?.text.trim() ?? "";
   }
   setCaption(e, t) {
-    let r = this._window?.findChildByName(e);
-    if (r != null) {
-      r.caption = t;
+    let childByName = this._window?.findChildByName(e);
+    if (childByName != null) {
+      childByName.caption = t;
     }
   }
   setEnabled(e, t) {
-    let r = this._window?.findChildByName(e);
+    let childByName = this._window?.findChildByName(e);
     if (t) {
-      r?.enable();
+      childByName?.enable();
     } else {
-      r?.disable();
+      childByName?.disable();
     }
   }
   onWindowEvent = __name((e, t) => {
@@ -458,15 +469,20 @@ var PaidNameChangeView = class {
   }, "onWindowEvent");
   checkName() {
     if (!["idle", "checked"].includes(this._state.kind) || this.requirements.blockingReason != null) return;
-    let e = this.enteredName;
-    if (!(e.length < this.nameLength("min", 3))) {
-      if (e === this._manager.sessionData?.userName) {
-        this._message = this.localize("hotel_merge.name_change.current", `Your current name is ${e}`, "name", e);
+    let enteredName = this.enteredName;
+    if (!(enteredName.length < this.nameLength("min", 3))) {
+      if (enteredName === this._manager.sessionData?.userName) {
+        this._message = this.localize(
+          "hotel_merge.name_change.current",
+          `Your current name is ${enteredName}`,
+          "name",
+          enteredName,
+        );
         this.refresh();
         return;
       }
-      this._state = { kind: "checking", name: e };
-      if (this._communication.connection?.send(new CheckUserNameMessageComposer(e))) {
+      this._state = { kind: "checking", name: enteredName };
+      if (this._communication.connection?.send(new CheckUserNameMessageComposer(enteredName))) {
         this._message = this.localize("help.tutorial.name.wait_while_checking", "Checking username\u2026");
       } else {
         this._state = { kind: "idle" };
@@ -478,25 +494,25 @@ var PaidNameChangeView = class {
       this.refresh();
     }
   }
-  onNameChangeCheckResult(e) {
-    let t = e.getParser();
-    if (this._state.kind !== "checking" || this._state.name.toLowerCase() !== t.name.toLowerCase()) return;
-    let r = t.name;
-    let a = this._reservations?.some((c) => c.reservedName === r);
+  onNameChangeCheckResult(event) {
+    let parser = event.getParser();
+    if (this._state.kind !== "checking" || this._state.name.toLowerCase() !== parser.name.toLowerCase()) return;
+    let name = parser.name;
+    let a = this._reservations?.some((c) => c.reservedName === name);
     let s =
-      r.toLowerCase() === this._manager.sessionData?.userName.toLowerCase() &&
-      r !== this._manager.sessionData?.userName;
+      name.toLowerCase() === this._manager.sessionData?.userName.toLowerCase() &&
+      name !== this._manager.sessionData?.userName;
     let o =
-      t.resultCode === CheckUserNameResultMessageEvent.ERROR_NAME_IN_USE ||
-      t.resultCode === CheckUserNameResultMessageEvent.ERROR_NAME_NOT_VALID;
-    let d = t.resultCode === CheckUserNameResultMessageEvent.NAME_OK || (o && (a || s));
+      parser.resultCode === CheckUserNameResultMessageEvent.ERROR_NAME_IN_USE ||
+      parser.resultCode === CheckUserNameResultMessageEvent.ERROR_NAME_NOT_VALID;
+    let d = parser.resultCode === CheckUserNameResultMessageEvent.NAME_OK || (o && (a || s));
     if (d && this._input != null) {
-      this._input.text = r;
+      this._input.text = name;
     }
-    this._state = d && this._window != null ? { kind: "checked", name: r } : { kind: "idle" };
+    this._state = d && this._window != null ? { kind: "checked", name } : { kind: "idle" };
     this._message = d
-      ? this.localize("help.tutorial.name.available", `Habbo name ${r} is free, so you can get it.`, "name", r)
-      : this.getNameCheckErrorMessage(t.resultCode);
+      ? this.localize("help.tutorial.name.available", `Habbo name ${name} is free, so you can get it.`, "name", name)
+      : this.getNameCheckErrorMessage(parser.resultCode);
     this.refresh();
   }
   getNameCheckErrorMessage(e) {
@@ -536,27 +552,27 @@ var PaidNameChangeView = class {
   }
   purchaseName() {
     if (this._state.kind !== "checked" || this.requirements.blockingReason != null) return;
-    let e = this._state.name;
-    if (this.enteredName.toLowerCase() !== e.toLowerCase()) return;
-    let t = this.price;
+    let name = this._state.name;
+    if (this.enteredName.toLowerCase() !== name.toLowerCase()) return;
+    let price = this.price;
     let r = [
       this.localize("profile.namechange.beforepurchase01", "Are you sure you want to change your name?"),
-      `${this.localize("profile.namechange.beforepurchase02", "Your new name will be:")} ${e}`,
-      `${this.localize("catalog.purchase.confirmation.dialog.cost", "Price:")} ${t}`,
+      `${this.localize("profile.namechange.beforepurchase02", "Your new name will be:")} ${name}`,
+      `${this.localize("catalog.purchase.confirmation.dialog.cost", "Price:")} ${price}`,
     ].join(`
 `);
     this.confirm(r, () => {
       if (!(
         this._state.kind !== "checked" ||
-        this._state.name !== e ||
-        this.price !== t ||
+        this._state.name !== name ||
+        this.price !== price ||
         this.requirements.blockingReason != null ||
         this._communication.connection == null
       )) {
         this._state = { kind: "purchasing" };
         this._message = this.localize("generic.processing.purchase", "Processing purchase");
         this.refresh();
-        this._communication.connection.send(new PurchaseNameChangeMessageComposer(e));
+        this._communication.connection.send(new PurchaseNameChangeMessageComposer(name));
       }
     });
   }
@@ -602,20 +618,20 @@ var PaidNameChangeView = class {
       );
     }
   }
-  onPurchaseNameChangeResult(e) {
+  onPurchaseNameChangeResult(event) {
     this._state = { kind: "idle" };
-    if (e.result === PaidNameChangeResult.SUCCESS) {
+    if (event.result === PaidNameChangeResult.SUCCESS) {
       this.close();
       this._message = "";
-      let r = this._communication.connection;
-      r?.send(new InfoRetrieveMessageComposer());
-      let a = this._manager.sessionData?.userId;
-      if (a != null) {
-        r?.send(new GetExtendedProfileMessageComposer(a, false));
+      let connection = this._communication.connection;
+      connection?.send(new InfoRetrieveMessageComposer());
+      let userId = this._manager.sessionData?.userId;
+      if (userId != null) {
+        connection?.send(new GetExtendedProfileMessageComposer(userId, false));
       }
       return;
     }
-    let t = e.result === PaidNameChangeResult.NAME_IN_USE || e.result === PaidNameChangeResult.NAME_RESERVED;
+    let t = event.result === PaidNameChangeResult.NAME_IN_USE || event.result === PaidNameChangeResult.NAME_RESERVED;
     this._message = t
       ? this.localize(
           "login.create_avatar.choose_name.name_already_in_use",

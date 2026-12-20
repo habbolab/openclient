@@ -40,14 +40,14 @@ var UserChangeMessageParser = class {
     this._badgesRank = -1;
     return true;
   }
-  parse(e) {
-    this._id = e.readInteger();
-    this._figure = e.readString();
-    this._sex = e.readString();
-    this._customInfo = e.readString();
-    this._achievementScore = e.readInteger();
-    this._wornCollectibles = parseWornCollectibles(e);
-    this._badgesRank = e.readInteger();
+  parse(wrapper) {
+    this._id = wrapper.readInteger();
+    this._figure = wrapper.readString();
+    this._sex = wrapper.readString();
+    this._customInfo = wrapper.readString();
+    this._achievementScore = wrapper.readInteger();
+    this._wornCollectibles = parseWornCollectibles(wrapper);
+    this._badgesRank = wrapper.readInteger();
     if (this._sex) {
       this._sex = this._sex.toUpperCase();
     }

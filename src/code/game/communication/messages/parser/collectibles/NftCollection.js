@@ -23,31 +23,31 @@ var NftCollection = class NftCollection {
   _collectedItemCount;
   _claimingBonusStatus = NftCollection.CLAIM_STATUS_IDLE;
   _claimingRewardStatus = NftCollection.CLAIM_STATUS_IDLE;
-  constructor(e) {
-    let t = e.readInteger();
+  constructor(wrapper) {
+    let count = wrapper.readInteger();
     this._items = [];
     this._collectedItemCount = 0;
-    for (let s = 0; s < t; s++) {
-      let o = new CollectibleItem(e);
-      this._items.push(o);
-      if (o.amount > 0) {
+    for (let i = 0; i < count; i++) {
+      let collectibleItem = new CollectibleItem(wrapper);
+      this._items.push(collectibleItem);
+      if (collectibleItem.amount > 0) {
         this._collectedItemCount += 1;
       }
     }
-    this._collectionId = e.readString();
-    this._collectionName = e.readString();
-    this._collectionScore = e.readInteger();
-    this._collectionTotalScore = e.readInteger();
-    this._collectionBoostScore = e.readInteger();
-    let r = e.readBoolean();
-    this._bonusItem = r ? new CollectibleItem(e) : null;
-    let a = e.readBoolean();
-    this._rewardItem = a ? new CollectibleItem(e) : null;
-    this._releasedTime = e.readLong();
-    this._snapshotTime = e.readLong();
-    this._status = e.readShort();
-    this._bonusItemClaim = r ? new CollectibleItemClaim(e) : null;
-    this._rewardItemClaim = a ? new CollectibleItemClaim(e) : null;
+    this._collectionId = wrapper.readString();
+    this._collectionName = wrapper.readString();
+    this._collectionScore = wrapper.readInteger();
+    this._collectionTotalScore = wrapper.readInteger();
+    this._collectionBoostScore = wrapper.readInteger();
+    let r = wrapper.readBoolean();
+    this._bonusItem = r ? new CollectibleItem(wrapper) : null;
+    let a = wrapper.readBoolean();
+    this._rewardItem = a ? new CollectibleItem(wrapper) : null;
+    this._releasedTime = wrapper.readLong();
+    this._snapshotTime = wrapper.readLong();
+    this._status = wrapper.readShort();
+    this._bonusItemClaim = r ? new CollectibleItemClaim(wrapper) : null;
+    this._rewardItemClaim = a ? new CollectibleItemClaim(wrapper) : null;
   }
   get items() {
     return this._items;

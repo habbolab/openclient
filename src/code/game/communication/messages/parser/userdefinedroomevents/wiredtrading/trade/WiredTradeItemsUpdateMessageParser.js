@@ -20,10 +20,10 @@ var WiredTradeItemsUpdateMessageParser = class {
     this._extra = 0;
     return true;
   }
-  parse(e) {
-    this._tradingItems.parse(e);
-    this._canAccept = e.readBoolean();
-    this._extra = e.readInteger();
+  parse(wrapper) {
+    this._tradingItems.parse(wrapper);
+    this._canAccept = wrapper.readBoolean();
+    this._extra = wrapper.readInteger();
     return true;
   }
 };

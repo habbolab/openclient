@@ -1,9 +1,9 @@
 var MessengerHabbiconPickerSection = class {
-  constructor(e, t, r, a) {
-    this.type = e;
-    this.key = t;
-    this.title = r;
-    this.entries = a;
+  constructor(type, key, title, entries) {
+    this.type = type;
+    this.key = key;
+    this.title = title;
+    this.entries = entries;
   }
   static {
     __name(this, "MessengerHabbiconPickerSection");

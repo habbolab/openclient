@@ -1,6 +1,6 @@
 var WiredChestWiredUpdateConfirmationView = class {
-  constructor(e) {
-    this._settings = e;
+  constructor(settings) {
+    this._settings = settings;
     this._windowManager = this._settings.chestController.windowManager;
     this._window = this._windowManager.buildFromXML(
       this._settings.chestController.assets.getAssetByName("chest_wired_upgrade_xml")?.content,
@@ -24,20 +24,25 @@ var WiredChestWiredUpdateConfirmationView = class {
     this.buyButton.disable();
     this._settings.confirmUpgrade();
   }, "onBuyClicked");
-  initialize(e, t, r, a) {
-    this._chestId = e;
-    this._chestType = t;
-    this._chestItemType = r;
-    this._isRookieChest = a;
+  initialize(chestId, chestType, chestItemType, isRookieChest) {
+    this._chestId = chestId;
+    this._chestType = chestType;
+    this._chestItemType = chestItemType;
+    this._isRookieChest = isRookieChest;
     this.updateUI();
   }
   updateUI() {
     this.buyButton.enable();
     this.cancelButton.enable();
-    let e = this._settings.chestController;
-    let t = e.roomEvents.roomEngine.getFurnitureImage(this._chestItemType, new Vector3d(90, 0, 0), 64, this);
-    if (t?.data != null) {
-      this.showChestPreview(t.data);
+    let chestController = this._settings.chestController;
+    let furnitureImage = chestController.roomEvents.roomEngine.getFurnitureImage(
+      this._chestItemType,
+      new Vector3d(90, 0, 0),
+      64,
+      this,
+    );
+    if (furnitureImage?.data != null) {
+      this.showChestPreview(furnitureImage.data);
     }
     let r = null;
     if (this._isRookieChest) {
@@ -46,16 +51,16 @@ var WiredChestWiredUpdateConfirmationView = class {
     this.errorText.visible = r != null;
     if (r != null) {
       this.buyButton.disable();
-      this.errorText.text = e.localization.getLocalizationWithParams(
+      this.errorText.text = chestController.localization.getLocalizationWithParams(
         "wiredchests.upgrade.wired.error",
         "",
         "reason",
-        e.localization.getLocalization(r),
+        chestController.localization.getLocalization(r),
       );
     }
   }
-  showChestPreview(e) {
-    this.productImage.bitmap = e;
+  showChestPreview(bitmapData) {
+    this.productImage.bitmap = bitmapData;
   }
   show() {
     if (this._window != null && this._window.parent == null) {
@@ -74,8 +79,8 @@ var WiredChestWiredUpdateConfirmationView = class {
       this.hide();
     }
   }, "onWindowClose");
-  imageReady(e, t) {
-    this.showChestPreview(t);
+  imageReady(e, bitmapData) {
+    this.showChestPreview(bitmapData);
   }
   imageFailed(e) {
     this.showChestPreview(null);

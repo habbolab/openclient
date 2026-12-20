@@ -15,9 +15,9 @@ var RoomReadyMessageParser = class {
     this._roomId = 0;
     return true;
   }
-  parse(e) {
-    this._roomType = e.readString();
-    this._roomId = e.readInteger();
+  parse(wrapper) {
+    this._roomType = wrapper.readString();
+    this._roomId = wrapper.readInteger();
     return true;
   }
 };

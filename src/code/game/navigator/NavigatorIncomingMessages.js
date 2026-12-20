@@ -1,64 +1,84 @@
 var navigatorIncomingMessagesDefineProperty = Object.defineProperty;
 var navigatorIncomingMessagesSetName = __name(
-  (i, e) => navigatorIncomingMessagesDefineProperty(i, "name", { value: e, configurable: true }),
+  (i, value) => navigatorIncomingMessagesDefineProperty(i, "name", { value, configurable: true }),
   "__name",
 );
 var NavigatorIncomingMessages = class {
   static {
     __name(this, "IncomingMessages");
   }
-  constructor(e) {
-    this._navigator = e;
-    let t = this._navigator.communication;
-    t.addHabboConnectionMessageEvent(new UserObjectEvent(this.wrap(this.onUserObject)));
-    t.addHabboConnectionMessageEvent(new UserRightsMessageEvent(this.wrap(this.onUserRights)));
-    t.addHabboConnectionMessageEvent(new OfficialRoomsEvent(this.wrap(this.onOfficialRooms)));
-    t.addHabboConnectionMessageEvent(new GuestRoomSearchResultEvent(this.wrap(this.onGuestRoomSearchResult)));
-    t.addHabboConnectionMessageEvent(new PopularRoomTagsResultEvent(this.wrap(this.onPopularRoomTagsResult)));
-    t.addHabboConnectionMessageEvent(new CategoriesWithVisitorCountEvent(this.wrap(this.onCategoriesWithVisitorCount)));
-    t.addHabboConnectionMessageEvent(new RoomEventEvent(this.wrap(this.onRoomEventEvent)));
-    t.addHabboConnectionMessageEvent(new RoomEventCancelEvent(this.wrap(this.onRoomEventCancel)));
-    t.addHabboConnectionMessageEvent(new CanCreateRoomEventEvent(this.wrap(this.onCanCreateRoomEventEvent)));
-    t.addHabboConnectionMessageEvent(new RoomEntryInfoMessageEvent(this.wrap(this.onRoomEnter)));
-    t.addHabboConnectionMessageEvent(new CloseConnectionMessageEvent(this.wrap(this.onRoomExit)));
-    t.addHabboConnectionMessageEvent(new GetGuestRoomResultEvent(this.wrap(this.onRoomInfo)));
-    t.addHabboConnectionMessageEvent(new FlatCreatedEvent(this.wrap(this.onFlatCreated)));
-    t.addHabboConnectionMessageEvent(new Game2GameStartedMessageEvent(this.wrap(this.onGameStarted)));
-    t.addHabboConnectionMessageEvent(new ScrSendUserInfoEvent(this.wrap(this.onSubscriptionInfo)));
-    t.addHabboConnectionMessageEvent(new RoomForwardMessageEvent(this.wrap(this.onRoomForward)));
-    t.addHabboConnectionMessageEvent(new NavigatorSettingsEvent(this.wrap(this.onNavigatorSettings)));
-    t.addHabboConnectionMessageEvent(new ConvertedRoomIdEvent(this.wrap(this.onConvertedRoomId)));
-    t.addHabboConnectionMessageEvent(new UserFlatCatsEvent(this.wrap(this.onUserFlatCats)));
-    t.addHabboConnectionMessageEvent(new UserEventCatsEvent(this.wrap(this.onUserEventCats)));
-    t.addHabboConnectionMessageEvent(new RoomSettingsDataEvent(this.wrap(this.onRoomSettingsData)));
-    t.addHabboConnectionMessageEvent(new RoomSettingsErrorEvent(this.wrap(this.onRoomSettingsError)));
-    t.addHabboConnectionMessageEvent(new RoomSettingsSavedEvent(this.wrap(this.onRoomSettingsSaved)));
-    t.addHabboConnectionMessageEvent(new RoomSettingsSaveErrorEvent(this.wrap(this.onRoomSettingsSaveError)));
-    t.addHabboConnectionMessageEvent(new RoomInfoUpdatedEvent(this.wrap(this.onRoomInfoUpdated)));
-    t.addHabboConnectionMessageEvent(new RoomFilterSettingsMessageEvent(this.wrap(this.onRoomFilterSettings)));
-    t.addHabboConnectionMessageEvent(new FavouritesEvent(this.wrap(this.onFavourites)));
-    t.addHabboConnectionMessageEvent(new FavouriteChangedEvent(this.wrap(this.onFavouriteChanged)));
-    t.addHabboConnectionMessageEvent(new FlatControllersEvent(this.wrap(this.onFlatControllers)));
-    t.addHabboConnectionMessageEvent(new FlatControllerAddedEvent(this.wrap(this.onFlatControllerAdded)));
-    t.addHabboConnectionMessageEvent(new FlatControllerRemovedEvent(this.wrap(this.onFlatControllerRemoved)));
-    t.addHabboConnectionMessageEvent(new BannedUsersFromRoomEvent(this.wrap(this.onBannedUsersFromRoom)));
-    t.addHabboConnectionMessageEvent(new UserUnbannedFromRoomEvent(this.wrap(this.onUserUnbannedFromRoom)));
-    t.addHabboConnectionMessageEvent(new NoSuchFlatEvent(this.wrap(this.onNoSuchFlat)));
-    t.addHabboConnectionMessageEvent(new RoomRatingEvent(this.wrap(this.onRoomRating)));
-    t.addHabboConnectionMessageEvent(new CanCreateRoomEvent(this.wrap(this.onCanCreateRoom)));
-    t.addHabboConnectionMessageEvent(
+  constructor(navigator) {
+    this._navigator = navigator;
+    let communication = this._navigator.communication;
+    communication.addHabboConnectionMessageEvent(new UserObjectEvent(this.wrap(this.onUserObject)));
+    communication.addHabboConnectionMessageEvent(new UserRightsMessageEvent(this.wrap(this.onUserRights)));
+    communication.addHabboConnectionMessageEvent(new OfficialRoomsEvent(this.wrap(this.onOfficialRooms)));
+    communication.addHabboConnectionMessageEvent(
+      new GuestRoomSearchResultEvent(this.wrap(this.onGuestRoomSearchResult)),
+    );
+    communication.addHabboConnectionMessageEvent(
+      new PopularRoomTagsResultEvent(this.wrap(this.onPopularRoomTagsResult)),
+    );
+    communication.addHabboConnectionMessageEvent(
+      new CategoriesWithVisitorCountEvent(this.wrap(this.onCategoriesWithVisitorCount)),
+    );
+    communication.addHabboConnectionMessageEvent(new RoomEventEvent(this.wrap(this.onRoomEventEvent)));
+    communication.addHabboConnectionMessageEvent(new RoomEventCancelEvent(this.wrap(this.onRoomEventCancel)));
+    communication.addHabboConnectionMessageEvent(
+      new CanCreateRoomEventEvent(this.wrap(this.onCanCreateRoomEventEvent)),
+    );
+    communication.addHabboConnectionMessageEvent(new RoomEntryInfoMessageEvent(this.wrap(this.onRoomEnter)));
+    communication.addHabboConnectionMessageEvent(new CloseConnectionMessageEvent(this.wrap(this.onRoomExit)));
+    communication.addHabboConnectionMessageEvent(new GetGuestRoomResultEvent(this.wrap(this.onRoomInfo)));
+    communication.addHabboConnectionMessageEvent(new FlatCreatedEvent(this.wrap(this.onFlatCreated)));
+    communication.addHabboConnectionMessageEvent(new Game2GameStartedMessageEvent(this.wrap(this.onGameStarted)));
+    communication.addHabboConnectionMessageEvent(new ScrSendUserInfoEvent(this.wrap(this.onSubscriptionInfo)));
+    communication.addHabboConnectionMessageEvent(new RoomForwardMessageEvent(this.wrap(this.onRoomForward)));
+    communication.addHabboConnectionMessageEvent(new NavigatorSettingsEvent(this.wrap(this.onNavigatorSettings)));
+    communication.addHabboConnectionMessageEvent(new ConvertedRoomIdEvent(this.wrap(this.onConvertedRoomId)));
+    communication.addHabboConnectionMessageEvent(new UserFlatCatsEvent(this.wrap(this.onUserFlatCats)));
+    communication.addHabboConnectionMessageEvent(new UserEventCatsEvent(this.wrap(this.onUserEventCats)));
+    communication.addHabboConnectionMessageEvent(new RoomSettingsDataEvent(this.wrap(this.onRoomSettingsData)));
+    communication.addHabboConnectionMessageEvent(new RoomSettingsErrorEvent(this.wrap(this.onRoomSettingsError)));
+    communication.addHabboConnectionMessageEvent(new RoomSettingsSavedEvent(this.wrap(this.onRoomSettingsSaved)));
+    communication.addHabboConnectionMessageEvent(
+      new RoomSettingsSaveErrorEvent(this.wrap(this.onRoomSettingsSaveError)),
+    );
+    communication.addHabboConnectionMessageEvent(new RoomInfoUpdatedEvent(this.wrap(this.onRoomInfoUpdated)));
+    communication.addHabboConnectionMessageEvent(
+      new RoomFilterSettingsMessageEvent(this.wrap(this.onRoomFilterSettings)),
+    );
+    communication.addHabboConnectionMessageEvent(new FavouritesEvent(this.wrap(this.onFavourites)));
+    communication.addHabboConnectionMessageEvent(new FavouriteChangedEvent(this.wrap(this.onFavouriteChanged)));
+    communication.addHabboConnectionMessageEvent(new FlatControllersEvent(this.wrap(this.onFlatControllers)));
+    communication.addHabboConnectionMessageEvent(new FlatControllerAddedEvent(this.wrap(this.onFlatControllerAdded)));
+    communication.addHabboConnectionMessageEvent(
+      new FlatControllerRemovedEvent(this.wrap(this.onFlatControllerRemoved)),
+    );
+    communication.addHabboConnectionMessageEvent(new BannedUsersFromRoomEvent(this.wrap(this.onBannedUsersFromRoom)));
+    communication.addHabboConnectionMessageEvent(new UserUnbannedFromRoomEvent(this.wrap(this.onUserUnbannedFromRoom)));
+    communication.addHabboConnectionMessageEvent(new NoSuchFlatEvent(this.wrap(this.onNoSuchFlat)));
+    communication.addHabboConnectionMessageEvent(new RoomRatingEvent(this.wrap(this.onRoomRating)));
+    communication.addHabboConnectionMessageEvent(new CanCreateRoomEvent(this.wrap(this.onCanCreateRoom)));
+    communication.addHabboConnectionMessageEvent(
       new ShowEnforceRoomCategoryDialogEvent(this.wrap(this.onEnforceRoomCategorySelection)),
     );
-    t.addHabboConnectionMessageEvent(new GenericErrorEvent(this.wrap(this.onError)));
-    t.addHabboConnectionMessageEvent(new DoorbellMessageEvent(this.wrap(this.onDoorbell)));
-    t.addHabboConnectionMessageEvent(new FlatAccessibleMessageEvent(this.wrap(this.onDoorOpened)));
-    t.addHabboConnectionMessageEvent(new FlatAccessDeniedMessageEvent(this.wrap(this.onFlatAccessDenied)));
-    t.addHabboConnectionMessageEvent(new CantConnectMessageEvent(this.wrap(this.onCantConnect)));
-    t.addHabboConnectionMessageEvent(new FriendListUpdateEvent(this.wrap(this.onFriendListUpdate)));
-    t.addHabboConnectionMessageEvent(new FriendListFragmentMessageEvent(this.wrap(this.onFriendsListFragment)));
-    t.addHabboConnectionMessageEvent(new CompetitionRoomsDataMessageEvent(this.wrap(this.onCompetitionData)));
-    t.addHabboConnectionMessageEvent(new NoOwnedRoomsAlertMessageEvent(this.wrap(this.onNoOwnedRoomsAlert)));
-    t.addHabboConnectionMessageEvent(new MuteAllInRoomEvent(this.wrap(this.onMuteAllEvent)));
+    communication.addHabboConnectionMessageEvent(new GenericErrorEvent(this.wrap(this.onError)));
+    communication.addHabboConnectionMessageEvent(new DoorbellMessageEvent(this.wrap(this.onDoorbell)));
+    communication.addHabboConnectionMessageEvent(new FlatAccessibleMessageEvent(this.wrap(this.onDoorOpened)));
+    communication.addHabboConnectionMessageEvent(new FlatAccessDeniedMessageEvent(this.wrap(this.onFlatAccessDenied)));
+    communication.addHabboConnectionMessageEvent(new CantConnectMessageEvent(this.wrap(this.onCantConnect)));
+    communication.addHabboConnectionMessageEvent(new FriendListUpdateEvent(this.wrap(this.onFriendListUpdate)));
+    communication.addHabboConnectionMessageEvent(
+      new FriendListFragmentMessageEvent(this.wrap(this.onFriendsListFragment)),
+    );
+    communication.addHabboConnectionMessageEvent(
+      new CompetitionRoomsDataMessageEvent(this.wrap(this.onCompetitionData)),
+    );
+    communication.addHabboConnectionMessageEvent(
+      new NoOwnedRoomsAlertMessageEvent(this.wrap(this.onNoOwnedRoomsAlert)),
+    );
+    communication.addHabboConnectionMessageEvent(new MuteAllInRoomEvent(this.wrap(this.onMuteAllEvent)));
   }
   static {
     navigatorIncomingMessagesSetName(this, "IncomingMessages");
@@ -72,10 +92,10 @@ var NavigatorIncomingMessages = class {
   onMuteAllEvent = navigatorIncomingMessagesSetName((e) => {
     let t = ClassUtils.getParserAs(e, MuteAllInRoomParser);
     if (t == null) return;
-    let r = this._navigator.data.enteredGuestRoom;
-    if (t != null && r != null) {
-      r.allInRoomMuted = t.allMuted;
-      this._navigator.roomInfoViewCtrl?.refreshButtons(r);
+    let enteredGuestRoom = this._navigator.data.enteredGuestRoom;
+    if (t != null && enteredGuestRoom != null) {
+      enteredGuestRoom.allInRoomMuted = t.allMuted;
+      this._navigator.roomInfoViewCtrl?.refreshButtons(enteredGuestRoom);
     }
   }, "onMuteAllEvent");
   onNoSuchFlat = navigatorIncomingMessagesSetName((e) => {}, "onNoSuchFlat");
@@ -111,15 +131,15 @@ var NavigatorIncomingMessages = class {
     }
   }, "onOfficialRooms");
   onGuestRoomSearchResult = navigatorIncomingMessagesSetName((e) => {
-    let r = ClassUtils.asType(e, GuestRoomSearchResultEvent)?.getParser()?.data;
-    if (r != null) {
-      this.data.guestRoomSearchResults = r;
+    let data = ClassUtils.asType(e, GuestRoomSearchResultEvent)?.getParser()?.data;
+    if (data != null) {
+      this.data.guestRoomSearchResults = data;
     }
   }, "onGuestRoomSearchResult");
   onPopularRoomTagsResult = navigatorIncomingMessagesSetName((e) => {
-    let r = ClassUtils.asType(e, PopularRoomTagsResultEvent)?.getParser()?.data;
-    if (r != null) {
-      this.data.popularTags = r;
+    let data = ClassUtils.asType(e, PopularRoomTagsResultEvent)?.getParser()?.data;
+    if (data != null) {
+      this.data.popularTags = data;
     }
   }, "onPopularRoomTagsResult");
   onRoomEventEvent = navigatorIncomingMessagesSetName((e) => {
@@ -177,9 +197,9 @@ var NavigatorIncomingMessages = class {
           this._navigator.roomEventInfoCtrl.expanded = false;
           this._navigator.roomEventInfoCtrl.refresh();
         }
-        let a = this._navigator.data.getAndResetSessionTags();
-        if (a != null) {
-          this._navigator.send(a.getMsg());
+        let andResetSessionTags = this._navigator.data.getAndResetSessionTags();
+        if (andResetSessionTags != null) {
+          this._navigator.send(andResetSessionTags.getMsg());
         }
       } else if (t.roomForward) {
         if (t.openingConnection) this._navigator.goToRoom(t.data.flatId, false, "", -1, true);
@@ -274,9 +294,9 @@ var NavigatorIncomingMessages = class {
       }
       if (a === 2) this.forwardToRoom(s);
       else if (a === -1 && !d) {
-        let c = t.roomIdToEnter;
-        if (c !== this._navigator.data.homeRoomId) {
-          this._navigator.goToRoom(c, true);
+        let roomIdToEnter = t.roomIdToEnter;
+        if (roomIdToEnter !== this._navigator.data.homeRoomId) {
+          this._navigator.goToRoom(roomIdToEnter, true);
         } else {
           if (!this._navigator.goToHomeRoom()) {
             o = true;
@@ -421,10 +441,10 @@ var NavigatorIncomingMessages = class {
         break;
       case -100003: {
         let r = "notification.room_locked";
-        let a = this._navigator.getText(r);
+        let text = this._navigator.getText(r);
         this._navigator.windowManager.alert(
           "${generic.alert.title}",
-          a === r ? "This room is open only to friends of the owner." : a,
+          text === r ? "This room is open only to friends of the owner." : text,
           0,
           null,
         );
@@ -515,11 +535,11 @@ var NavigatorIncomingMessages = class {
     this._navigator.startRoomCreation();
   }, "onNoOwnedRoomsAlert");
   closeOpenCantConnectAlerts() {
-    let t = this._navigator.windowManager.getWindowContext(2)?.getDesktopWindow() ?? null;
-    if (t == null) return;
+    let desktopWindow = this._navigator.windowManager.getWindowContext(2)?.getDesktopWindow() ?? null;
+    if (desktopWindow == null) return;
     let r = [];
-    for (let a = 0; a < t.numChildren; a++) {
-      let s = t.getChildAt(a);
+    for (let i = 0; i < desktopWindow.numChildren; i++) {
+      let s = desktopWindow.getChildAt(i);
       if (s != null && s.tags.includes("SimpleAlertView")) {
         r.push(s);
       }
@@ -557,9 +577,9 @@ var NavigatorIncomingMessages = class {
     }
     r.show();
     this._navigator.send(new QuitMessageComposer());
-    let a = new HabboToolbarEvent(HabboToolbarEvent.TOOLBAR_CLICK);
-    a.iconId = HabboToolbarIconEnum.RECEPTION;
-    this._navigator.toolbar?.events.dispatchEvent?.(a);
+    let habboToolbarEvent = new HabboToolbarEvent(HabboToolbarEvent.TOOLBAR_CLICK);
+    habboToolbarEvent.iconId = HabboToolbarIconEnum.RECEPTION;
+    this._navigator.toolbar?.events.dispatchEvent?.(habboToolbarEvent);
   }, "onCantConnect");
   onEnforceRoomCategorySelection = navigatorIncomingMessagesSetName((e) => {
     let t = ClassUtils.getParserAs(e, ShowEnforceRoomCategoryDialogParser);

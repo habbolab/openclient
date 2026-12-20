@@ -1,6 +1,6 @@
 var RoomObjectCache = class RoomObjectCache {
-  constructor(e) {
-    this._roomObjectVariableAccurateZ = e;
+  constructor(roomObjectVariableAccurateZ) {
+    this._roomObjectVariableAccurateZ = roomObjectVariableAccurateZ;
   }
   static {
     __name(this, "RoomObjectCache");
@@ -30,37 +30,40 @@ var RoomObjectCache = class RoomObjectCache {
     let e = [];
     for (let t of this._data.values())
       for (let r of t.sprites.sprites) {
-        let a = r.sprite;
-        if (a == null || a.spriteType === RoomObjectSpriteType.ROOM_PLANE || a.libraryAssetName === "") continue;
-        let s = new RoomObjectSpriteData();
-        s.objectId = t.objectId;
-        s.x = Math.round(r.x - (a.nativeTexture != null && a.flipH ? a.width : 0));
-        s.y = Math.round(r.y - (a.nativeTexture != null && a.flipV ? a.height : 0));
-        s.z = r.z;
-        s.name = StringUtil.nonNull(a.libraryAssetName);
-        s.flipH = a.flipH;
-        s.alpha = a.alpha;
-        s.color = a.color.toString();
-        s.blendMode = a.blendMode;
-        s.width = a.width;
-        s.height = a.height;
-        s.objectType = a.objectType;
-        s.posture = a.assetPosture;
-        let o = this.isSkewedSprite(a);
+        let sprite = r.sprite;
+        if (sprite == null || sprite.spriteType === RoomObjectSpriteType.ROOM_PLANE || sprite.libraryAssetName === "")
+          continue;
+        let roomObjectSpriteData = new RoomObjectSpriteData();
+        roomObjectSpriteData.objectId = t.objectId;
+        roomObjectSpriteData.x = Math.round(r.x - (sprite.nativeTexture != null && sprite.flipH ? sprite.width : 0));
+        roomObjectSpriteData.y = Math.round(r.y - (sprite.nativeTexture != null && sprite.flipV ? sprite.height : 0));
+        roomObjectSpriteData.z = r.z;
+        roomObjectSpriteData.name = StringUtil.nonNull(sprite.libraryAssetName);
+        roomObjectSpriteData.flipH = sprite.flipH;
+        roomObjectSpriteData.alpha = sprite.alpha;
+        roomObjectSpriteData.color = sprite.color.toString();
+        roomObjectSpriteData.blendMode = sprite.blendMode;
+        roomObjectSpriteData.width = sprite.width;
+        roomObjectSpriteData.height = sprite.height;
+        roomObjectSpriteData.objectType = sprite.objectType;
+        roomObjectSpriteData.posture = sprite.assetPosture;
+        let o = this.isSkewedSprite(sprite);
         if (o) {
-          s.skew = a.direction % 4 === 0 ? -0.5 : 0.5;
+          roomObjectSpriteData.skew = sprite.direction % 4 === 0 ? -0.5 : 0.5;
         }
         if (
-          (o || s.name.includes("%image.library.url%") || s.name.includes("%group.badge.url%")) &&
-          s.width <= RoomObjectCache.MAX_SIZE_FOR_AVG_COLOR &&
-          s.height <= RoomObjectCache.MAX_SIZE_FOR_AVG_COLOR
+          (o ||
+            roomObjectSpriteData.name.includes("%image.library.url%") ||
+            roomObjectSpriteData.name.includes("%group.badge.url%")) &&
+          roomObjectSpriteData.width <= RoomObjectCache.MAX_SIZE_FOR_AVG_COLOR &&
+          roomObjectSpriteData.height <= RoomObjectCache.MAX_SIZE_FOR_AVG_COLOR
         ) {
-          s.color = Canvas.averageColor(a.asset).toString();
-          if (a.objectType.startsWith("external_image_wallitem")) {
-            s.frame = true;
+          roomObjectSpriteData.color = Canvas.averageColor(sprite.asset).toString();
+          if (sprite.objectType.startsWith("external_image_wallitem")) {
+            roomObjectSpriteData.frame = true;
           }
         }
-        e.push(s);
+        e.push(roomObjectSpriteData);
       }
     return e;
   }
@@ -73,10 +76,10 @@ var RoomObjectCache = class RoomObjectCache {
         }
     return e;
   }
-  isSkewedSprite(e) {
-    return e.objectType.length === 0
+  isSkewedSprite(roomObjectSprite) {
+    return roomObjectSprite.objectType.length === 0
       ? false
-      : (e.objectType.startsWith("external_image_wallitem") && e.tag === "THUMBNAIL") ||
-          (e.objectType.startsWith("guild_forum") && e.tag === "THUMBNAIL");
+      : (roomObjectSprite.objectType.startsWith("external_image_wallitem") && roomObjectSprite.tag === "THUMBNAIL") ||
+          (roomObjectSprite.objectType.startsWith("guild_forum") && roomObjectSprite.tag === "THUMBNAIL");
   }
 };

@@ -1,27 +1,27 @@
 var HumanGameObject = class HumanGameObject extends SnowWarGameObject {
-  constructor(t, r, a, s) {
-    super(r.id, a);
-    this._gameEngine = s;
-    this._sex = r.sex;
-    this._isBot = r.isBot;
-    this._name = r.name;
-    this._mission = r.mission;
-    this._figure = r.figure;
-    this._team = r.team;
-    this._userId = r.userId;
-    this._activityState = r.activityState;
-    this._activityTimer = r.activityTimer;
-    this._currentLocation.change2DLocation(r.currentLocationX, r.currentLocationY);
-    this._bodyDirection = Direction8.getDirection8(r.bodyDirection) ?? Direction8.SE;
-    this._hitPoints = r.hitPoints;
-    this._moveTarget.change2DLocation(r.moveTargetX, r.moveTargetY);
-    this._snowballCount = r.snowBallCount;
-    this._score = r.score;
-    this._currentTile = t.getTileAt(r.currentTileX, r.currentTileY);
+  constructor(snowWarGameStage, humanGameObjectData, a, gameEngine) {
+    super(humanGameObjectData.id, a);
+    this._gameEngine = gameEngine;
+    this._sex = humanGameObjectData.sex;
+    this._isBot = humanGameObjectData.isBot;
+    this._name = humanGameObjectData.name;
+    this._mission = humanGameObjectData.mission;
+    this._figure = humanGameObjectData.figure;
+    this._team = humanGameObjectData.team;
+    this._userId = humanGameObjectData.userId;
+    this._activityState = humanGameObjectData.activityState;
+    this._activityTimer = humanGameObjectData.activityTimer;
+    this._currentLocation.change2DLocation(humanGameObjectData.currentLocationX, humanGameObjectData.currentLocationY);
+    this._bodyDirection = Direction8.getDirection8(humanGameObjectData.bodyDirection) ?? Direction8.SE;
+    this._hitPoints = humanGameObjectData.hitPoints;
+    this._moveTarget.change2DLocation(humanGameObjectData.moveTargetX, humanGameObjectData.moveTargetY);
+    this._snowballCount = humanGameObjectData.snowBallCount;
+    this._score = humanGameObjectData.score;
+    this._currentTile = snowWarGameStage.getTileAt(humanGameObjectData.currentTileX, humanGameObjectData.currentTileY);
     if (!this.isDefeatedBot) {
       this._currentTile.addGameObject(this);
     }
-    let o = t.getTileAt(r.nextTileX, r.nextTileY);
+    let o = snowWarGameStage.getTileAt(humanGameObjectData.nextTileX, humanGameObjectData.nextTileY);
     if (o !== this._currentTile && !this.isDefeatedBot) {
       this._nextTile = o;
       this._nextTile?.addGameObject(this);
@@ -74,8 +74,8 @@ var HumanGameObject = class HumanGameObject extends SnowWarGameObject {
   get visualizationMode() {
     return this._visualizationMode;
   }
-  set visualizationMode(t) {
-    this._visualizationMode = t;
+  set visualizationMode(visualizationMode) {
+    this._visualizationMode = visualizationMode;
   }
   get invincible() {
     return this._activityState === HumanGameObject.ACTIVITY_STATE_INVINCIBLE_AFTER_STUN;
@@ -148,36 +148,36 @@ var HumanGameObject = class HumanGameObject extends SnowWarGameObject {
         throw new Error(`No such variable:${String(t)}`);
     }
   }
-  reinitGhost(t) {
+  reinitGhost(humanGameObject) {
     this._pickPostureTimer = 0;
-    this._currentLocation.change2DLocation(t._currentLocation.x, t._currentLocation.y);
-    this._currentTile = t._currentTile;
-    this._bodyDirection = t._bodyDirection;
-    this._hitPoints = t._hitPoints;
-    this._snowballCount = t._snowballCount;
-    this._isBot = t._isBot;
-    this._activityTimer = t._activityTimer;
-    this._activityState = t._activityState;
-    this._nextTile = t._nextTile;
-    this._moveTarget.change2DLocation(t._moveTarget.x, t._moveTarget.y);
-    this._score = t._score;
-    this._team = t._team;
-    this._userId = t._userId;
+    this._currentLocation.change2DLocation(humanGameObject._currentLocation.x, humanGameObject._currentLocation.y);
+    this._currentTile = humanGameObject._currentTile;
+    this._bodyDirection = humanGameObject._bodyDirection;
+    this._hitPoints = humanGameObject._hitPoints;
+    this._snowballCount = humanGameObject._snowballCount;
+    this._isBot = humanGameObject._isBot;
+    this._activityTimer = humanGameObject._activityTimer;
+    this._activityState = humanGameObject._activityState;
+    this._nextTile = humanGameObject._nextTile;
+    this._moveTarget.change2DLocation(humanGameObject._moveTarget.x, humanGameObject._moveTarget.y);
+    this._score = humanGameObject._score;
+    this._team = humanGameObject._team;
+    this._userId = humanGameObject._userId;
   }
-  isInGhostDistance(t, r) {
-    let a = this._ghostLocations.getValue(t) ?? null;
-    return a != null ? a.isInDistance(r, Tile.TILE_ONEANDHALFWIDTH) : false;
+  isInGhostDistance(t, location3D) {
+    let value = this._ghostLocations.getValue(t) ?? null;
+    return value != null ? value.isInDistance(location3D, Tile.TILE_ONEANDHALFWIDTH) : false;
   }
   addGhostLocation(t) {
-    let r = new Location3D(0, 0, 0);
-    r.change2DLocation(this._currentLocation.x, this._currentLocation.y);
-    this._ghostLocations.setProperty(t, r);
+    let location3D = new Location3D(0, 0, 0);
+    location3D.change2DLocation(this._currentLocation.x, this._currentLocation.y);
+    this._ghostLocations.setProperty(t, location3D);
   }
   removeGhostLocation(t) {
     this._ghostLocations.remove(t);
   }
-  setBodyDirection(t) {
-    this._bodyDirection = t;
+  setBodyDirection(bodyDirection) {
+    this._bodyDirection = bodyDirection;
   }
   get boundingType() {
     return CollisionDetection.BOUNDING_TYPE_CIRCLE;
@@ -214,7 +214,7 @@ var HumanGameObject = class HumanGameObject extends SnowWarGameObject {
     this._activityState = HumanGameObject.ACTIVITY_STATE_NORMAL;
     this._gameEngine.stopWaitingForSnowball(this.gameObjectId);
   }
-  subturn(t) {
+  subturn(synchronizedGameStage) {
     if (this._pickPostureTimer > 0) {
       this._pickPostureTimer--;
     }
@@ -231,11 +231,11 @@ var HumanGameObject = class HumanGameObject extends SnowWarGameObject {
       if (this._nextTile != null) this.moveTowardsNextTile();
       else if (this._currentTile.locationIsInTileRange(this._moveTarget)) this._isMoving = false;
       else {
-        let r = Direction360.getAngleFromComponents(
+        let angleFromComponents = Direction360.getAngleFromComponents(
           this._moveTarget.x - this._currentTile.location.x,
           this._moveTarget.y - this._currentTile.location.y,
         );
-        let a = Direction360.direction360ValueToDirection8(r) ?? this._bodyDirection;
+        let a = Direction360.direction360ValueToDirection8(angleFromComponents) ?? this._bodyDirection;
         this._nextTile = this._currentTile.getTileInDirection(a);
         if (this._nextTile == null || !this._nextTile.canMoveTo(this)) {
           if (
@@ -319,37 +319,46 @@ var HumanGameObject = class HumanGameObject extends SnowWarGameObject {
   get currentLocation() {
     return this._currentLocation;
   }
-  playerIsHitBySnowball(t, r, a) {
-    if (!(this._isGhost || (this._team === r.team && !(t.gameArena?.getExtension()).isDeathMatch()))) {
+  playerIsHitBySnowball(snowWarGameStage, humanGameObject, a) {
+    if (!(
+      this._isGhost ||
+      (this._team === humanGameObject.team && !(snowWarGameStage.gameArena?.getExtension()).isDeathMatch())
+    )) {
       if (this._hitPoints > 0) {
         if (this._hitPoints === 1) {
           this.playerFallsDown(a);
-          r.onKnockDownHuman(t, this);
+          humanGameObject.onKnockDownHuman(snowWarGameStage, this);
           SnowWarEngine.playSound(HabboSoundTypesEnum.GAMES_SW_HIT3);
         }
         this._hitPoints--;
         if (this._isBot !== 0 && this._hitPoints === 0) {
-          t.onBotDefeated(this);
+          snowWarGameStage.onBotDefeated(this);
         }
-        if (this._isBot === 0 && r._isBot === 0) {
-          this._gameEngine.registerHit(this, r);
+        if (this._isBot === 0 && humanGameObject._isBot === 0) {
+          this._gameEngine.registerHit(this, humanGameObject);
         }
       }
     }
   }
-  onHitHuman(t, r) {
-    if (!r.isGhost && (this.team !== r.team || (t.gameArena?.getExtension()).isDeathMatch())) {
-      this.addScore(t.gameArena, HumanGameObject.SCORE_ON_HIT);
+  onHitHuman(snowWarGameStage, humanGameObject) {
+    if (
+      !humanGameObject.isGhost &&
+      (this.team !== humanGameObject.team || (snowWarGameStage.gameArena?.getExtension()).isDeathMatch())
+    ) {
+      this.addScore(snowWarGameStage.gameArena, HumanGameObject.SCORE_ON_HIT);
     }
   }
-  onKnockDownHuman(t, r) {
-    if (!r.isGhost && (this.team !== r.team || (t.gameArena?.getExtension()).isDeathMatch())) {
-      this.addScore(t.gameArena, HumanGameObject.SCORE_ON_KNOCK_DOWN);
+  onKnockDownHuman(snowWarGameStage, humanGameObject) {
+    if (
+      !humanGameObject.isGhost &&
+      (this.team !== humanGameObject.team || (snowWarGameStage.gameArena?.getExtension()).isDeathMatch())
+    ) {
+      this.addScore(snowWarGameStage.gameArena, HumanGameObject.SCORE_ON_KNOCK_DOWN);
     }
   }
-  addScore(t, r) {
+  addScore(synchronizedGameArena, r) {
     this._score += r;
-    t.addTeamScore(this.team, r);
+    synchronizedGameArena.addTeamScore(this.team, r);
   }
   playerFallsDown(t) {
     this._activityState = HumanGameObject.ACTIVITY_STATE_STUNNED;
@@ -389,8 +398,12 @@ var HumanGameObject = class HumanGameObject extends SnowWarGameObject {
   throwSnowball(t, r) {
     if (this._snowballCount < 1 || this.isDefeatedBot) return false;
     this.stopMovement();
-    let a = Direction360.getAngleFromComponents(t - this._currentLocation.x, r - this._currentLocation.y);
-    let s = Direction360.direction360ValueToDirection8(a)?.intValue() ?? this._bodyDirection.intValue();
+    let angleFromComponents = Direction360.getAngleFromComponents(
+      t - this._currentLocation.x,
+      r - this._currentLocation.y,
+    );
+    let s =
+      Direction360.direction360ValueToDirection8(angleFromComponents)?.intValue() ?? this._bodyDirection.intValue();
     this.setBodyDirection(Direction8.getDirection8(s) ?? this._bodyDirection);
     this._snowballCount--;
     return true;
@@ -502,19 +515,19 @@ var HumanGameObject = class HumanGameObject extends SnowWarGameObject {
         return 0;
     }
   }
-  testSnowBallCollision(t) {
+  testSnowBallCollision(snowBallGameObject) {
     return !!(
       !this._isGhost &&
       this._activityState !== HumanGameObject.ACTIVITY_STATE_STUNNED &&
       this._activityState !== HumanGameObject.ACTIVITY_STATE_INVINCIBLE_AFTER_STUN &&
-      t.throwingHuman !== this &&
-      super.testSnowBallCollision(t)
+      snowBallGameObject.throwingHuman !== this &&
+      super.testSnowBallCollision(snowBallGameObject)
     );
   }
-  onSnowBallHit(t, r) {
-    let a = r.throwingHuman;
-    this.playerIsHitBySnowball(t, a, r.direction360.intValue());
-    a.onHitHuman(t, this);
+  onSnowBallHit(snowWarGameStage, snowBallGameObject) {
+    let throwingHuman = snowBallGameObject.throwingHuman;
+    this.playerIsHitBySnowball(snowWarGameStage, throwingHuman, snowBallGameObject.direction360.intValue());
+    throwingHuman.onHitHuman(snowWarGameStage, this);
     SnowWarEngine.playSound(HabboSoundTypesEnum.GAMES_SW_HIT1);
   }
   get collisionHeight() {

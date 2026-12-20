@@ -23,9 +23,9 @@ var XMLVariableParser = class {
   static WIDTH = "width";
   static HEIGHT = "height";
   static COMMA = ",";
-  static parseVariableList(e, t, r = null) {
+  static parseVariableList(e, map, r = null) {
     let a = this.toVariableElements(e);
-    for (let s of a) this.parseVariableToken(s, t, r);
+    for (let s of a) this.parseVariableToken(s, map, r);
     return a.length;
   }
   static castStringToType(e, t) {
@@ -51,53 +51,53 @@ var XMLVariableParser = class {
       case this.STRING:
         return r?.textContent ?? "";
       case this.POINT: {
-        let a = new FlashPoint();
-        a.x = Number(r?.getAttribute(this.X) ?? 0);
-        a.y = Number(r?.getAttribute(this.Y) ?? 0);
-        return a;
+        let flashPoint = new FlashPoint();
+        flashPoint.x = Number(r?.getAttribute(this.X) ?? 0);
+        flashPoint.y = Number(r?.getAttribute(this.Y) ?? 0);
+        return flashPoint;
       }
       case this.RECTANGLE: {
-        let a = new FlashRectangle();
-        a.x = Number(r?.getAttribute(this.X) ?? 0);
-        a.y = Number(r?.getAttribute(this.Y) ?? 0);
-        a.width = Number(r?.getAttribute(this.WIDTH) ?? 0);
-        a.height = Number(r?.getAttribute(this.HEIGHT) ?? 0);
-        return a;
+        let flashRectangle = new FlashRectangle();
+        flashRectangle.x = Number(r?.getAttribute(this.X) ?? 0);
+        flashRectangle.y = Number(r?.getAttribute(this.Y) ?? 0);
+        flashRectangle.width = Number(r?.getAttribute(this.WIDTH) ?? 0);
+        flashRectangle.height = Number(r?.getAttribute(this.HEIGHT) ?? 0);
+        return flashRectangle;
       }
       case this.ARRAY: {
-        let a = new HabboMap();
-        this.parseVariableList(r != null ? Array.from(r.children) : [], a);
+        let habboMap = new HabboMap();
+        this.parseVariableList(r != null ? Array.from(r.children) : [], habboMap);
         let s = [];
-        for (let o of a.getKeys()) s.push(a.getValue(o));
+        for (let o of habboMap.getKeys()) s.push(habboMap.getValue(o));
         return s;
       }
       case this.MAP: {
-        let a = new HabboMap();
-        this.parseVariableList(r != null ? Array.from(r.children) : [], a);
-        return a;
+        let habboMap = new HabboMap();
+        this.parseVariableList(r != null ? Array.from(r.children) : [], habboMap);
+        return habboMap;
       }
       default:
         throw new Error(`Unable to parse data type "${t}", unknown type!`);
     }
   }
-  static parseVariableToken(e, t, r = null) {
+  static parseVariableToken(e, map, r = null) {
     let a = e.getAttribute(this.KEY) ?? "";
     let s = e.getAttribute(this.TYPE) ?? this.STRING;
-    let o = e.getAttribute(this.VALUE);
+    let attribute = e.getAttribute(this.VALUE);
     if (!a) {
       a = this.childElementText(e, this.KEY);
     }
-    if (o != null) t.setProperty(a, this.castStringToType(o, s));
+    if (attribute != null) map.setProperty(a, this.castStringToType(attribute, s));
     else {
-      let d = this.findChildElement(e, this.VALUE);
-      if (d != null) {
-        let c = d.children.item(0);
+      let childElement = this.findChildElement(e, this.VALUE);
+      if (childElement != null) {
+        let c = childElement.children.item(0);
         if (c != null) {
           s = c.tagName;
-          t.setProperty(a, this.parseValueType(c, s));
+          map.setProperty(a, this.parseValueType(c, s));
         }
       } else if (s === this.MAP || s === this.ARRAY) {
-        t.setProperty(a, this.parseValueType(e, s));
+        map.setProperty(a, this.parseValueType(e, s));
       }
     }
     r?.push(s);

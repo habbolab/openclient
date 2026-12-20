@@ -2,8 +2,8 @@ var ItemStateUpdateMessageEvent = class extends CoreMessageEvent {
   static {
     __name(this, "ItemStateUpdateMessageEvent");
   }
-  constructor(e) {
-    super(e, ItemStateUpdateMessageParser);
+  constructor(callback) {
+    super(callback, ItemStateUpdateMessageParser);
   }
   getParser() {
     return this._parser;

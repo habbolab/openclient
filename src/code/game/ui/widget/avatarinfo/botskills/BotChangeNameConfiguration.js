@@ -3,8 +3,8 @@ var BotChangeNameConfiguration = class extends BotSkillConfigurationViewBase {
     __name(this, "BotChangeNameConfiguration");
   }
   _newName = "";
-  constructor(e) {
-    super(e);
+  constructor(avatarInfoWidget) {
+    super(avatarInfoWidget);
   }
   get windowAssetName() {
     return "name_configuration_xml";
@@ -22,15 +22,15 @@ var BotChangeNameConfiguration = class extends BotSkillConfigurationViewBase {
       this._window.procedure = this.procedure;
     }
   }
-  parseConfiguration(e) {
-    this.nameInput = e;
+  parseConfiguration(nameInput) {
+    this.nameInput = nameInput;
   }
-  set nameInput(e) {
-    this._newName = e;
-    let t = this._window?.findChildByName("name_input");
-    if (t != null) {
-      t.text = this._newName;
-      t.activate();
+  set nameInput(newName) {
+    this._newName = newName;
+    let childByName = this._window?.findChildByName("name_input");
+    if (childByName != null) {
+      childByName.text = this._newName;
+      childByName.activate();
     }
   }
   deactivateInputs() {

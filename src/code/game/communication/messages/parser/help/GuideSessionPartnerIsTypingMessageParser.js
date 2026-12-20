@@ -6,8 +6,8 @@ var GuideSessionPartnerIsTypingMessageParser = class {
   flush() {
     return true;
   }
-  parse(e) {
-    this._isTyping = e.readBoolean();
+  parse(wrapper) {
+    this._isTyping = wrapper.readBoolean();
     return true;
   }
   get isTyping() {

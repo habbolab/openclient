@@ -13,8 +13,8 @@ var GridLineInterpolation = class GridLineInterpolation {
     }
     let f = 2 * d - o;
     let l = t;
-    for (let b = e; b <= r; b++) {
-      s.push({ x: b, y: l });
+    for (let i = e; i <= r; i++) {
+      s.push({ x: i, y: l });
       if (f > 0) {
         l += c;
         f += 2 * (d - o);
@@ -35,8 +35,8 @@ var GridLineInterpolation = class GridLineInterpolation {
     }
     let f = 2 * o - d;
     let l = e;
-    for (let b = t; b <= a; b++) {
-      s.push({ x: l, y: b });
+    for (let i = t; i <= a; i++) {
+      s.push({ x: l, y: i });
       if (f > 0) {
         l += c;
         f += 2 * (o - d);

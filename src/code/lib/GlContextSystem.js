@@ -10,7 +10,7 @@ var initGlContextSystem = __esm(() => {
     static {
       __name(this, "_GlContextSystem");
     }
-    constructor(e) {
+    constructor(renderer) {
       this.supports = {
         uint32Indices: true,
         uniformBufferObject: true,
@@ -20,7 +20,7 @@ var initGlContextSystem = __esm(() => {
         msaa: true,
         nonPowOf2mipmaps: true,
       };
-      this._renderer = e;
+      this._renderer = renderer;
       this.extensions = Object.create(null);
       this.handleContextLost = this.handleContextLost.bind(this);
       this.handleContextRestored = this.handleContextRestored.bind(this);
@@ -49,11 +49,11 @@ var initGlContextSystem = __esm(() => {
       if (e.context) this.initFromContext(e.context);
       else {
         let r = this._renderer.background.alpha < 1;
-        let a = e.premultipliedAlpha ?? true;
+        let premultipliedAlpha = e.premultipliedAlpha ?? true;
         let s = e.antialias && !this._renderer.backBuffer.useBackBuffer;
         this.createContext(e.preferWebGLVersion, {
           alpha: r,
-          premultipliedAlpha: a,
+          premultipliedAlpha,
           antialias: s,
           stencil: true,
           preserveDrawingBuffer: e.preserveDrawingBuffer,
@@ -80,17 +80,17 @@ var initGlContextSystem = __esm(() => {
       this.getExtensions();
       this.validateContext(e);
       this._renderer.runners.contextChange.emit(e);
-      let t = this._renderer.view.canvas;
-      t.addEventListener("webglcontextlost", this.handleContextLost, false);
-      t.addEventListener("webglcontextrestored", this.handleContextRestored, false);
+      let canvas = this._renderer.view.canvas;
+      canvas.addEventListener("webglcontextlost", this.handleContextLost, false);
+      canvas.addEventListener("webglcontextrestored", this.handleContextRestored, false);
     }
     createContext(e, t) {
       let r;
-      let a = this.canvas;
+      let canvas = this.canvas;
       if (e === 2) {
-        r = a.getContext("webgl2", t);
+        r = canvas.getContext("webgl2", t);
       }
-      if (!r && ((r = a.getContext("webgl", t)), !r))
+      if (!r && ((r = canvas.getContext("webgl", t)), !r))
         throw new Error("This browser does not support WebGL. Try using the canvas renderer");
       this.gl = r;
       this.initFromContext(this.gl);
@@ -131,14 +131,14 @@ var initGlContextSystem = __esm(() => {
         };
       else {
         this.extensions = { ...t, colorBufferFloat: e.getExtension("EXT_color_buffer_float") };
-        let r = e.getExtension("WEBGL_provoking_vertex");
-        if (r) {
-          r.provokingVertexWEBGL(r.FIRST_VERTEX_CONVENTION_WEBGL);
+        let extension = e.getExtension("WEBGL_provoking_vertex");
+        if (extension) {
+          extension.provokingVertexWEBGL(extension.FIRST_VERTEX_CONVENTION_WEBGL);
         }
       }
     }
-    handleContextLost(e) {
-      e.preventDefault();
+    handleContextLost(event) {
+      event.preventDefault();
       if (this._contextLossForced) {
         this._contextLossForced = false;
         setTimeout(() => {
@@ -153,10 +153,10 @@ var initGlContextSystem = __esm(() => {
       this._renderer.runners.contextChange.emit(this.gl);
     }
     destroy() {
-      let e = this._renderer.view.canvas;
+      let canvas = this._renderer.view.canvas;
       this._renderer = null;
-      e.removeEventListener("webglcontextlost", this.handleContextLost);
-      e.removeEventListener("webglcontextrestored", this.handleContextRestored);
+      canvas.removeEventListener("webglcontextlost", this.handleContextLost);
+      canvas.removeEventListener("webglcontextrestored", this.handleContextRestored);
       this.gl.useProgram(null);
       this.extensions.loseContext?.loseContext();
     }
@@ -165,21 +165,21 @@ var initGlContextSystem = __esm(() => {
       this._contextLossForced = true;
     }
     validateContext(e) {
-      let t = e.getContextAttributes();
-      if (t && !t.stencil) {
+      let contextAttributes = e.getContextAttributes();
+      if (contextAttributes && !contextAttributes.stencil) {
         warn("Provided WebGL context does not have a stencil buffer, masks may not render correctly");
       }
-      let r = this.supports;
+      let supports = this.supports;
       let a = this.webGLVersion === 2;
-      let s = this.extensions;
-      r.uint32Indices = a || !!s.uint32ElementIndex;
-      r.uniformBufferObject = a;
-      r.vertexArrayObject = a || !!s.vertexArrayObject;
-      r.srgbTextures = a || !!s.srgb;
-      r.nonPowOf2wrapping = a;
-      r.nonPowOf2mipmaps = a;
-      r.msaa = a;
-      if (!r.uint32Indices) {
+      let extensions = this.extensions;
+      supports.uint32Indices = a || !!extensions.uint32ElementIndex;
+      supports.uniformBufferObject = a;
+      supports.vertexArrayObject = a || !!extensions.vertexArrayObject;
+      supports.srgbTextures = a || !!extensions.srgb;
+      supports.nonPowOf2wrapping = a;
+      supports.nonPowOf2mipmaps = a;
+      supports.msaa = a;
+      if (!supports.uint32Indices) {
         warn("Provided WebGL context does not support 32 index buffer, large scenes may not render correctly");
       }
     }

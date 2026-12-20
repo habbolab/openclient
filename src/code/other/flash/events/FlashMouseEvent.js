@@ -3,30 +3,30 @@ var FlashMouseEvent = class extends FlashEvent {
     t = "",
     r = false,
     a = false,
-    s = 0,
-    o = 0,
-    d = null,
-    c = false,
-    f = false,
-    l = false,
-    b = false,
-    _ = 0,
-    u = s,
-    p = o,
-    m = 0,
+    localX = 0,
+    localY = 0,
+    relatedObject = null,
+    ctrlKey = false,
+    altKey = false,
+    shiftKey = false,
+    buttonDown = false,
+    delta = 0,
+    stageX = localX,
+    stageY = localY,
+    clickCount = 0,
   ) {
     super(t, r, a);
-    this.localX = s;
-    this.localY = o;
-    this.relatedObject = d;
-    this.ctrlKey = c;
-    this.altKey = f;
-    this.shiftKey = l;
-    this.buttonDown = b;
-    this.delta = _;
-    this.stageX = u;
-    this.stageY = p;
-    this.clickCount = m;
+    this.localX = localX;
+    this.localY = localY;
+    this.relatedObject = relatedObject;
+    this.ctrlKey = ctrlKey;
+    this.altKey = altKey;
+    this.shiftKey = shiftKey;
+    this.buttonDown = buttonDown;
+    this.delta = delta;
+    this.stageX = stageX;
+    this.stageY = stageY;
+    this.clickCount = clickCount;
   }
   static {
     __name(this, "FlashMouseEvent");

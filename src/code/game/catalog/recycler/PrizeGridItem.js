@@ -2,19 +2,19 @@ var PrizeGridItem = class extends ProductGridItem {
   static {
     __name(this, "PrizeGridItem");
   }
-  constructor(e) {
-    super(e);
+  constructor(catalog) {
+    super(catalog);
   }
-  initProductIcon(e, t, r, a = "") {
-    if (e == null) return;
+  initProductIcon(roomEngine, t, r, a = "") {
+    if (roomEngine == null) return;
     let s = null;
     let o = null;
     switch (t) {
       case ProductTypeEnum.PRODUCT_TYPE_STUFF:
-        o = e.getFurnitureIcon(r, this);
+        o = roomEngine.getFurnitureIcon(r, this);
         break;
       case ProductTypeEnum.PRODUCT_TYPE_ITEM:
-        o = e.getWallItemIcon(r, this, a);
+        o = roomEngine.getWallItemIcon(r, this, a);
         break;
       case ProductTypeEnum.PRODUCT_TYPE_CHAT_STYLE: {
         let d = this.catalog?.freeFlowChat?.chatStyleLibrary?.getStyle(r)?.selectorPreview?.clone() ?? null;
@@ -35,9 +35,9 @@ var PrizeGridItem = class extends ProductGridItem {
       this.setIconImage(s, true);
     }
   }
-  imageReady(e, t) {
+  imageReady(e, bitmapData) {
     if (!this.disposed) {
-      this.setIconImage(t, true);
+      this.setIconImage(bitmapData, true);
     }
   }
   imageFailed(e) {}

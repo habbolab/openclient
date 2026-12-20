@@ -1,7 +1,7 @@
 var RoomUserCountWidget = class {
-  constructor(e, t) {
-    this._widgetWindow = e;
-    this._windowManager = t;
+  constructor(widgetWindow, windowManager) {
+    this._widgetWindow = widgetWindow;
+    this._windowManager = windowManager;
     this._widgetRoot = this._windowManager?.buildFromXML(
       this._windowManager.assets.getAssetByName("room_usercount_xml")?.content,
     );
@@ -20,9 +20,9 @@ var RoomUserCountWidget = class {
   _disposed = false;
   _widgetRoot = null;
   set userCount(e) {
-    let t = this._widgetRoot?.findChildByName("room_usercount");
-    if (t != null) {
-      t.caption = `${Math.max(0, Math.trunc(e))}`;
+    let childByName = this._widgetRoot?.findChildByName("room_usercount");
+    if (childByName != null) {
+      childByName.caption = `${Math.max(0, Math.trunc(e))}`;
     }
   }
   get properties() {

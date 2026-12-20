@@ -1,6 +1,6 @@
 var MysteryBoxToolbarExtension = class MysteryBoxToolbarExtension {
-  constructor(e) {
-    this._handler = e;
+  constructor(handler) {
+    this._handler = handler;
   }
   static {
     __name(this, "MysteryBoxToolbarExtension");
@@ -22,21 +22,31 @@ var MysteryBoxToolbarExtension = class MysteryBoxToolbarExtension {
     return this._disposed;
   }
   createWindow() {
-    let e = this._handler?.widget;
-    let t = this._handler?.container;
-    if (e?.assets == null || t?.windowManager == null || t.toolbar?.extensionView == null || t.config == null) return;
-    let r = e.assets.getAssetByName("mystery_box_toolbar_extension")?.content;
-    if (r == null || ((this._window = t.windowManager.buildFromXML(r)), this._window == null)) return;
-    let a = this._window.findChildByName("faq_link");
-    if (a != null) {
-      a.visible = t.config.getProperty("mysterybox.faq.url") !== "";
+    let widget = this._handler?.widget;
+    let container = this._handler?.container;
+    if (
+      widget?.assets == null ||
+      container?.windowManager == null ||
+      container.toolbar?.extensionView == null ||
+      container.config == null
+    )
+      return;
+    let content = widget.assets.getAssetByName("mystery_box_toolbar_extension")?.content;
+    if (content == null || ((this._window = container.windowManager.buildFromXML(content)), this._window == null))
+      return;
+    let childByName = this._window.findChildByName("faq_link");
+    if (childByName != null) {
+      childByName.visible = container.config.getProperty("mysterybox.faq.url") !== "";
     }
     this._window.procedure = this.windowProcedure;
-    t.toolbar.extensionView.attachExtension(ToolbarDisplayExtensionIds.MYSTERY_BOX, this._window);
-    let s = t.sessionDataManager;
-    s?.events?.addEventListener?.(MysteryBoxKeysUpdateEvent.MYSTERY_BOX_KEYS_UPDATE, this.onKeysUpdated);
+    container.toolbar.extensionView.attachExtension(ToolbarDisplayExtensionIds.MYSTERY_BOX, this._window);
+    let sessionDataManager = container.sessionDataManager;
+    sessionDataManager?.events?.addEventListener?.(
+      MysteryBoxKeysUpdateEvent.MYSTERY_BOX_KEYS_UPDATE,
+      this.onKeysUpdated,
+    );
     this.setMinimised(this.minimised);
-    this.setKeyColors(s?.mysteryBoxColor ?? "", s?.mysteryKeyColor ?? "");
+    this.setKeyColors(sessionDataManager?.mysteryBoxColor ?? "", sessionDataManager?.mysteryKeyColor ?? "");
   }
   dispose() {
     if (this._disposed) return;
@@ -44,10 +54,10 @@ var MysteryBoxToolbarExtension = class MysteryBoxToolbarExtension {
       this._window.dispose();
       this._window = null;
     }
-    let e = this._handler?.container;
-    if (e != null) {
-      e.toolbar?.extensionView?.detachExtension(ToolbarDisplayExtensionIds.MYSTERY_BOX);
-      e.sessionDataManager?.events?.removeEventListener?.(
+    let container = this._handler?.container;
+    if (container != null) {
+      container.toolbar?.extensionView?.detachExtension(ToolbarDisplayExtensionIds.MYSTERY_BOX);
+      container.sessionDataManager?.events?.removeEventListener?.(
         MysteryBoxKeysUpdateEvent.MYSTERY_BOX_KEYS_UPDATE,
         this.onKeysUpdated,
       );
@@ -106,8 +116,8 @@ var MysteryBoxToolbarExtension = class MysteryBoxToolbarExtension {
     return this._handler?.container?.config?.getBoolean(MysteryBoxToolbarExtension.MINIMISED_CONFIG_KEY) ?? false;
   }
   setMinimised(e) {
-    let t = this._handler?.container;
-    if (!(t == null || this._window == null)) {
+    let container = this._handler?.container;
+    if (!(container == null || this._window == null)) {
       if (e) {
         this._window.findChildByName("minimize_region").visible = false;
         this._window.findChildByName("maximize_region").visible = true;
@@ -123,7 +133,7 @@ var MysteryBoxToolbarExtension = class MysteryBoxToolbarExtension {
         this._window.findChildByName("small_key").visible = false;
         this._window.height = 137;
       }
-      t.config?.setProperty(MysteryBoxToolbarExtension.MINIMISED_CONFIG_KEY, String(e));
+      container.config?.setProperty(MysteryBoxToolbarExtension.MINIMISED_CONFIG_KEY, String(e));
     }
   }
 };

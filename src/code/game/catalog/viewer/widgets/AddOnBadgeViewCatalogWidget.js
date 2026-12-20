@@ -20,9 +20,9 @@ var AddOnBadgeViewCatalogWidget = class extends CatalogWidget {
   }
   onSelectProduct = __name((e) => {
     if (this.disposed || !e.offer.badgeCode) return;
-    let t = this._window?.findChildByName("badge")?.widget;
-    if (t != null) {
-      t.badgeId = e.offer.badgeCode;
+    let widget = this._window?.findChildByName("badge")?.widget;
+    if (widget != null) {
+      widget.badgeId = e.offer.badgeCode;
     }
   }, "onSelectProduct");
 };

@@ -1,7 +1,7 @@
 var BuilderLoyaltyCatalogWidget = class extends CatalogWidget {
-  constructor(t, r) {
+  constructor(t, catalog) {
     super(t);
-    this._catalog = r;
+    this._catalog = catalog;
   }
   static {
     __name(this, "BuilderLoyaltyCatalogWidget");
@@ -9,24 +9,24 @@ var BuilderLoyaltyCatalogWidget = class extends CatalogWidget {
   init() {
     if (!super.init()) return false;
     this._window.procedure = this.windowProcedure;
-    let t = this._window?.findChildByName("loyalty_list");
-    let r = t?.removeListItemAt(0);
-    let a = this.page?.offers ?? [];
-    if (t == null || r == null) return true;
+    let childByName = this._window?.findChildByName("loyalty_list");
+    let r = childByName?.removeListItemAt(0);
+    let offers = this.page?.offers ?? [];
+    if (childByName == null || r == null) return true;
     let s = 0;
-    for (let o of a) {
+    for (let o of offers) {
       let d = r.clone();
       if (d.findChildByName("item_header")) {
         d.findChildByName("item_header").caption = o.localizationName;
       }
-      let c = d.findChildByName("item_cost_box");
-      if (c) {
-        this._catalog.utils.showPriceInContainer(c, o);
+      let childByName2 = d.findChildByName("item_cost_box");
+      if (childByName2) {
+        this._catalog.utils.showPriceInContainer(childByName2, o);
       }
       if (d.findChildByName("item_buy")) {
         d.findChildByName("item_buy").id = s;
       }
-      t.addListItem(d);
+      childByName.addListItem(d);
       s++;
     }
     return true;

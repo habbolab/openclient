@@ -1,7 +1,7 @@
 var GuildSelectorCatalogWidget = class GuildSelectorCatalogWidget extends CatalogWidget {
-  constructor(t, r) {
+  constructor(t, guildMembershipsController) {
     super(t);
-    this._guildMembershipsController = r;
+    this._guildMembershipsController = guildMembershipsController;
   }
   static {
     __name(this, "GuildSelectorCatalogWidget");
@@ -66,13 +66,13 @@ var GuildSelectorCatalogWidget = class GuildSelectorCatalogWidget extends Catalo
     if (this._membersOnlyInfo != null) {
       this._membersOnlyInfo.visible = !a;
     }
-    let s = this._guildDropMenu?.numMenuItems ?? 0;
-    for (let o = 0; o < s; o++) this._guildDropMenu?.removeMenuItemAt(0);
-    for (let o = 0; o < this._groupMemberships.length; o++) {
-      let d = this._groupMemberships[o];
+    let numMenuItems = this._guildDropMenu?.numMenuItems ?? 0;
+    for (let i = 0; i < numMenuItems; i++) this._guildDropMenu?.removeMenuItemAt(0);
+    for (let i = 0; i < this._groupMemberships.length; i++) {
+      let d = this._groupMemberships[i];
       this._guildDropMenu?.addMenuItem(this.createDropmenuItemWindow(d));
       if (d.favourite) {
-        r = o;
+        r = i;
       }
     }
     if (this._guildDropMenu != null) {
@@ -97,16 +97,26 @@ var GuildSelectorCatalogWidget = class GuildSelectorCatalogWidget extends Catalo
   filterGroupMemberships(t) {
     return t;
   }
-  selectGroup(t) {
+  selectGroup(groupEntryData) {
     this.page?.dispatchWidgetEvent?.(
-      new CatalogWidgetGuildSelectedEvent(t.groupId, t.primaryColor, t.secondaryColor, t.badgeCode),
+      new CatalogWidgetGuildSelectedEvent(
+        groupEntryData.groupId,
+        groupEntryData.primaryColor,
+        groupEntryData.secondaryColor,
+        groupEntryData.badgeCode,
+      ),
     );
     this.page?.dispatchWidgetEvent?.(
       new SetRoomPreviewerStuffDataEvent(
-        this.getPreviewerStuffData(t.groupId, t.primaryColor, t.secondaryColor, t.badgeCode),
+        this.getPreviewerStuffData(
+          groupEntryData.groupId,
+          groupEntryData.primaryColor,
+          groupEntryData.secondaryColor,
+          groupEntryData.badgeCode,
+        ),
       ),
     );
-    this.events?.dispatchEvent?.(new SetExtraPurchaseParameterEvent(t.groupId.toString()));
+    this.events?.dispatchEvent?.(new SetExtraPurchaseParameterEvent(groupEntryData.groupId.toString()));
   }
   onWidgetsInitialized = __name((t) => {
     this._guildMembershipsController?.registerGuildSelectorWidget(this);
@@ -127,40 +137,44 @@ var GuildSelectorCatalogWidget = class GuildSelectorCatalogWidget extends Catalo
     }
   }
   createGuildColorsBitmap(t, r) {
-    let a = new BitmapData(
+    let bitmapData = new BitmapData(
       GuildSelectorCatalogWidget.GUILD_COLORS_BMP_WIDTH,
       GuildSelectorCatalogWidget.GUILD_COLORS_BMP_HEIGHT,
       false,
       GuildSelectorCatalogWidget.GUILD_COLORS_BMP_BORDER_COLOR,
     );
-    let s = Math.floor(a.width / 2) + 1;
-    let o = new FlashRectangle();
-    o.left = GuildSelectorCatalogWidget.GUILD_COLORS_BMP_BORDER_WIDTH;
-    o.top = GuildSelectorCatalogWidget.GUILD_COLORS_BMP_BORDER_WIDTH;
-    o.right = s;
-    o.bottom = a.height - GuildSelectorCatalogWidget.GUILD_COLORS_BMP_BORDER_WIDTH;
-    let d = new FlashRectangle();
-    d.left = s;
-    d.top = GuildSelectorCatalogWidget.GUILD_COLORS_BMP_BORDER_WIDTH;
-    d.right = a.width - GuildSelectorCatalogWidget.GUILD_COLORS_BMP_BORDER_WIDTH;
-    d.bottom = a.height - GuildSelectorCatalogWidget.GUILD_COLORS_BMP_BORDER_WIDTH;
-    a.fillRect(o, t);
-    a.fillRect(d, r);
-    return a;
+    let s = Math.floor(bitmapData.width / 2) + 1;
+    let flashRectangle = new FlashRectangle();
+    flashRectangle.left = GuildSelectorCatalogWidget.GUILD_COLORS_BMP_BORDER_WIDTH;
+    flashRectangle.top = GuildSelectorCatalogWidget.GUILD_COLORS_BMP_BORDER_WIDTH;
+    flashRectangle.right = s;
+    flashRectangle.bottom = bitmapData.height - GuildSelectorCatalogWidget.GUILD_COLORS_BMP_BORDER_WIDTH;
+    let flashRectangle2 = new FlashRectangle();
+    flashRectangle2.left = s;
+    flashRectangle2.top = GuildSelectorCatalogWidget.GUILD_COLORS_BMP_BORDER_WIDTH;
+    flashRectangle2.right = bitmapData.width - GuildSelectorCatalogWidget.GUILD_COLORS_BMP_BORDER_WIDTH;
+    flashRectangle2.bottom = bitmapData.height - GuildSelectorCatalogWidget.GUILD_COLORS_BMP_BORDER_WIDTH;
+    bitmapData.fillRect(flashRectangle, t);
+    bitmapData.fillRect(flashRectangle2, r);
+    return bitmapData;
   }
-  createDropmenuItemWindow(t) {
-    let r = this.page?.viewer.catalog;
-    let a = this.createGuildColorsBitmap(parseInt(t.primaryColor, 16), parseInt(t.secondaryColor, 16));
-    let o = r?.assets.getAssetByName(GuildSelectorCatalogWidget.GUILD_SELECTOR_WIDGET_ITEM)?.content ?? null;
-    let d = o != null ? r?.windowManager.buildFromXML(o) : null;
+  createDropmenuItemWindow(groupEntryData) {
+    let catalog = this.page?.viewer.catalog;
+    let guildColorsBitmap = this.createGuildColorsBitmap(
+      parseInt(groupEntryData.primaryColor, 16),
+      parseInt(groupEntryData.secondaryColor, 16),
+    );
+    let content =
+      catalog?.assets.getAssetByName(GuildSelectorCatalogWidget.GUILD_SELECTOR_WIDGET_ITEM)?.content ?? null;
+    let d = content != null ? catalog?.windowManager.buildFromXML(content) : null;
     if (d == null) throw new Error("Guild selector item template is missing.");
-    let c = d.findChildByName("guild_colors");
-    let f = d.findChildByName("guild_name");
-    if (c != null) {
-      c.bitmap = a;
+    let childByName = d.findChildByName("guild_colors");
+    let childByName2 = d.findChildByName("guild_name");
+    if (childByName != null) {
+      childByName.bitmap = guildColorsBitmap;
     }
-    if (f != null) {
-      f.caption = t.groupName;
+    if (childByName2 != null) {
+      childByName2.caption = groupEntryData.groupName;
     }
     return d;
   }
@@ -169,8 +183,8 @@ var GuildSelectorCatalogWidget = class GuildSelectorCatalogWidget extends Catalo
   }, "onFindGroups");
   getPreviewerStuffData(t, r, a, s) {
     let o = ["0", t.toString(), s, r, a];
-    let d = new StringArrayStuffData();
-    d.setArray(o);
-    return d;
+    let stringArrayStuffData = new StringArrayStuffData();
+    stringArrayStuffData.setArray(o);
+    return stringArrayStuffData;
   }
 };

@@ -9,8 +9,8 @@ var RoomVisitsMessageParser = class {
   flush() {
     return true;
   }
-  parse(e) {
-    this._data = new RoomVisitsData(e);
+  parse(wrapper) {
+    this._data = new RoomVisitsData(wrapper);
     return true;
   }
 };

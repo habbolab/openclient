@@ -7,35 +7,35 @@ var BitmapWrapperController = class extends BitmapDataController {
   get bitmap() {
     return this._bitmapData;
   }
-  set bitmap(e) {
-    if (this._disposesBitmap && this._bitmapData && e !== this._bitmapData) {
+  set bitmap(bitmapData) {
+    if (this._disposesBitmap && this._bitmapData && bitmapData !== this._bitmapData) {
       this._bitmapData.dispose();
     }
-    this._bitmapData = e;
+    this._bitmapData = bitmapData;
     this.fitSize();
     this._context.invalidate(this, null, WindowRedrawFlag.REDRAW);
   }
   get bitmapData() {
     return this.bitmap;
   }
-  set bitmapData(e) {
-    this.bitmap = e;
+  set bitmapData(bitmap) {
+    this.bitmap = bitmap;
   }
   get bitmapAssetName() {
     return this._bitmapAssetName;
   }
-  set bitmapAssetName(e) {
-    this._bitmapAssetName = e;
+  set bitmapAssetName(bitmapAssetName) {
+    this._bitmapAssetName = bitmapAssetName;
   }
   get disposesBitmap() {
     return this._disposesBitmap;
   }
-  set disposesBitmap(e) {
-    this._disposesBitmap = e;
+  set disposesBitmap(disposesBitmap) {
+    this._disposesBitmap = disposesBitmap;
   }
   constructWindow(e, t, r, a, s, o, d, c = null, f = null, l = null, b = 0, _ = "") {
-    let u = s.getWindowFactory().getThemeManager().getPropertyDefaults(r);
-    this._disposesBitmap = !!u.get(PropertyKeys.HANDLE_BITMAP_DISPOSING).value;
+    let propertyDefaults = s.getWindowFactory().getThemeManager().getPropertyDefaults(r);
+    this._disposesBitmap = !!propertyDefaults.get(PropertyKeys.HANDLE_BITMAP_DISPOSING).value;
     super.constructWindow(e, t, r, a, s, o, d, c, f, l, b, _);
   }
   clone() {

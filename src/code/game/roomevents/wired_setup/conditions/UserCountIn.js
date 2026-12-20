@@ -13,8 +13,8 @@ var UserCountIn = class extends DefaultConditionType {
   get inputMode() {
     return DefaultConditionType.INPUTS_TYPE_UI_BUILDER;
   }
-  buildInputs(e, t, r) {
-    this._userCountMinSlider = e.createSliderSection(
+  buildInputs(presetManager, wiredStyle, wiredUIBuilder) {
+    this._userCountMinSlider = presetManager.createSliderSection(
       "wiredfurni.params.usercountmin",
       "value",
       new SliderValueInteger(),
@@ -23,7 +23,7 @@ var UserCountIn = class extends DefaultConditionType {
       1,
       false,
     );
-    this._userCountMaxSlider = e.createSliderSection(
+    this._userCountMaxSlider = presetManager.createSliderSection(
       "wiredfurni.params.usercountmax",
       "value",
       new SliderValueInteger(),
@@ -32,11 +32,11 @@ var UserCountIn = class extends DefaultConditionType {
       1,
       false,
     );
-    r.addElements(this._userCountMinSlider, this._userCountMaxSlider);
+    wiredUIBuilder.addElements(this._userCountMinSlider, this._userCountMaxSlider);
   }
-  onEditStart(e) {
-    this._userCountMinSlider.value = e.intParams[0];
-    this._userCountMaxSlider.value = e.intParams[1];
+  onEditStart(triggerable) {
+    this._userCountMinSlider.value = triggerable.intParams[0];
+    this._userCountMaxSlider.value = triggerable.intParams[1];
   }
   readIntParamsFromForm() {
     return [this._userCountMinSlider.value, this._userCountMaxSlider.value];

@@ -10,9 +10,9 @@ var CutToWidth = class {
       ? false
       : ((this._text.text = `${this._value.substring(0, e)}...`), this._text.textWidth > this._maxWidth);
   }
-  beforeSearch(e, t, r) {
-    this._value = e;
-    this._text = t;
-    this._maxWidth = r;
+  beforeSearch(value, text, maxWidth) {
+    this._value = value;
+    this._text = text;
+    this._maxWidth = maxWidth;
   }
 };

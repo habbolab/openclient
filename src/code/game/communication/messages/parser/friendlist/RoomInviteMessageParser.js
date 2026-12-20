@@ -13,9 +13,9 @@ var RoomInviteMessageParser = class {
   flush() {
     return true;
   }
-  parse(e) {
-    this._senderId = e.readInteger();
-    this._messageText = e.readString();
+  parse(wrapper) {
+    this._senderId = wrapper.readInteger();
+    this._messageText = wrapper.readString();
     return true;
   }
 };

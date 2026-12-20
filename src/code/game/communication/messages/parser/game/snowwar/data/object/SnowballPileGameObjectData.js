@@ -6,8 +6,8 @@ var SnowballPileGameObjectData = class SnowballPileGameObjectData extends SnowWa
   constructor(e, t) {
     super(e, t);
   }
-  parse(e) {
-    this.parseVariables(e, SnowballPileGameObjectData.NUMBER_OF_VARIABLES);
+  parse(wrapper) {
+    this.parseVariables(wrapper, SnowballPileGameObjectData.NUMBER_OF_VARIABLES);
   }
   get locationX3D() {
     return this.getVariable(2);

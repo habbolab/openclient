@@ -1,7 +1,7 @@
 var LogLevel = class LogLevel {
-  constructor(e, t) {
-    this._key = e;
-    this._value = t;
+  constructor(key, value) {
+    this._key = key;
+    this._value = value;
     if (LogLevel._initialized) {
       Core.error("LogLevel is a Core-level Class only!", true);
     }

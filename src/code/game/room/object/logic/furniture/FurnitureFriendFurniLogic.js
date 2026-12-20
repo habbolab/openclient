@@ -23,9 +23,9 @@ var FurnitureFriendFurniLogic = class FurnitureFriendFurniLogic extends Furnitur
       ?.getModelController()
       ?.setNumber(RoomObjectVariableEnum.FURNITURE_FRIENDFURNI_ENGRAVING_TYPE, this.engravingDialogType);
   }
-  processUpdateMessage(e) {
-    super.processUpdateMessage(e);
-    let t = e instanceof RoomObjectDataUpdateMessage ? e : null;
+  processUpdateMessage(roomObjectUpdateMessage) {
+    super.processUpdateMessage(roomObjectUpdateMessage);
+    let t = roomObjectUpdateMessage instanceof RoomObjectDataUpdateMessage ? roomObjectUpdateMessage : null;
     if (t != null) {
       let r = t.data instanceof StringArrayStuffData ? t.data : null;
       this.state = r != null ? r.state : t.state;

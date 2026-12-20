@@ -14,28 +14,28 @@ var PixiText = class extends AbstractText {
     this.autoGenerateMipmaps = t.autoGenerateMipmaps ?? TextureSourceRef.defaultOptions.autoGenerateMipmaps;
   }
   updateBounds() {
-    let e = this._bounds;
-    let t = this._anchor;
+    let bounds = this._bounds;
+    let anchor = this._anchor;
     let r = 0;
     let a = 0;
     if (this._style.trim) {
-      let { frame: s, canvasAndContext: o } = canvasTextGenerator.getCanvasAndContext({
+      let { frame: canvasAndContext, canvasAndContext: canvasAndContext2 } = canvasTextGenerator.getCanvasAndContext({
         text: this.text,
         style: this._style,
         resolution: 1,
       });
-      canvasTextGenerator.returnCanvasAndContext(o);
-      r = s.width;
-      a = s.height;
+      canvasTextGenerator.returnCanvasAndContext(canvasAndContext2);
+      r = canvasAndContext.width;
+      a = canvasAndContext.height;
     } else {
       let s = CanvasTextMetricsExport.measureText(this._text, this._style);
       r = s.width;
       a = s.height;
     }
-    e.minX = -t._x * r;
-    e.maxX = e.minX + r;
-    e.minY = -t._y * a;
-    e.maxY = e.minY + a;
+    bounds.minX = -anchor._x * r;
+    bounds.maxX = bounds.minX + r;
+    bounds.minY = -anchor._y * a;
+    bounds.maxY = bounds.minY + a;
   }
 };
 initColor();

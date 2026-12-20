@@ -13,14 +13,14 @@ var WiredFurniTransparencyMessageParser = class {
     this._easingMode = 0;
     return true;
   }
-  parse(e) {
-    let t = e.readInteger();
+  parse(wrapper) {
+    let t = wrapper.readInteger();
     if (t < 0) return false;
     this._furniIds = [];
-    for (let r = 0; r < t; r++) this._furniIds.push(e.readInteger());
-    this._transparency = e.readInteger();
-    this._allowClickThrough = e.readBoolean();
-    this._easingMode = e.readInteger();
+    for (let i = 0; i < t; i++) this._furniIds.push(wrapper.readInteger());
+    this._transparency = wrapper.readInteger();
+    this._allowClickThrough = wrapper.readBoolean();
+    this._easingMode = wrapper.readInteger();
     return true;
   }
   get furniIds() {

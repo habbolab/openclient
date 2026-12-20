@@ -13,20 +13,20 @@ var initCanvasTextureSystem = __esm(() => {
     init() {}
     initSource(e) {}
     generateCanvas(e) {
-      let t = DOMAdapter.get().createCanvas();
-      let r = t.getContext("2d");
-      let a = canvasUtils.getCanvasSource(e);
-      if (!a) return t;
-      let s = e.frame;
-      let o = e.source._resolution ?? e.source.resolution ?? 1;
-      let d = s.x * o;
-      let c = s.y * o;
-      let f = s.width * o;
-      let l = s.height * o;
-      t.width = Math.ceil(f);
-      t.height = Math.ceil(l);
-      r.drawImage(a, d, c, f, l, 0, 0, f, l);
-      return t;
+      let canvas = DOMAdapter.get().createCanvas();
+      let context = canvas.getContext("2d");
+      let canvasSource = canvasUtils.getCanvasSource(e);
+      if (!canvasSource) return canvas;
+      let frame = e.frame;
+      let resolution = e.source._resolution ?? e.source.resolution ?? 1;
+      let d = frame.x * resolution;
+      let c = frame.y * resolution;
+      let f = frame.width * resolution;
+      let l = frame.height * resolution;
+      canvas.width = Math.ceil(f);
+      canvas.height = Math.ceil(l);
+      context.drawImage(canvasSource, d, c, f, l, 0, 0, f, l);
+      return canvas;
     }
     getPixels(e) {
       let t = this.generateCanvas(e);

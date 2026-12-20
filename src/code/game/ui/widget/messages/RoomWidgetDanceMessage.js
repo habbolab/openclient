@@ -6,9 +6,9 @@ var RoomWidgetDanceMessage = class RoomWidgetDanceMessage extends RoomWidgetMess
   static WIDGET_MESSAGE_DANCE = "RWCM_MESSAGE_DANCE";
   static CLUB_STYLE = [2, 3, 4];
   _style;
-  constructor(e) {
+  constructor(style) {
     super(RoomWidgetDanceMessage.WIDGET_MESSAGE_DANCE);
-    this._style = e;
+    this._style = style;
   }
   get style() {
     return this._style;

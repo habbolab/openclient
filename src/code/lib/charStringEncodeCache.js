@@ -4,7 +4,7 @@ opentypeEncode.CHARSTRING = function (i) {
     var e = charStringEncodeCache.get(i);
     if (e !== void 0) return e;
   }
-  for (var t = [], r = i.length, a = 0; a < r; a += 1) {
+  for (var t = [], length = i.length, a = 0; a < length; a += 1) {
     var s = i[a];
     t = t.concat(opentypeEncode[s.type](s.value));
   }
@@ -27,7 +27,7 @@ opentypeSizeOf.OBJECT = function (i) {
   return e(i.value);
 };
 opentypeEncode.TABLE = function (i) {
-  for (var e = [], t = i.fields.length, r = [], a = [], s = 0; s < t; s += 1) {
+  for (var e = [], length = i.fields.length, r = [], a = [], s = 0; s < length; s += 1) {
     var o = i.fields[s];
     var d = opentypeEncode[o.type];
     check.argument(d !== void 0, "No encoding function for field type " + o.type + " (" + o.name + ")");
@@ -55,7 +55,7 @@ opentypeEncode.TABLE = function (i) {
   return e;
 };
 opentypeSizeOf.TABLE = function (i) {
-  for (var e = 0, t = i.fields.length, r = 0; r < t; r += 1) {
+  for (var e = 0, length = i.fields.length, r = 0; r < length; r += 1) {
     var a = i.fields[r];
     var s = opentypeSizeOf[a.type];
     check.argument(s !== void 0, "No sizeOf function for field type " + a.type + " (" + a.name + ")");
@@ -78,14 +78,14 @@ opentypeEncode.LITERAL = function (i) {
 opentypeSizeOf.LITERAL = function (i) {
   return i.length;
 };
-function Table(i, e, t) {
-  if (e.length && (e[0].name !== "coverageFormat" || e[0].value === 1))
-    for (var r = 0; r < e.length; r += 1) {
-      var a = e[r];
+function Table(tableName, fields, t) {
+  if (fields.length && (fields[0].name !== "coverageFormat" || fields[0].value === 1))
+    for (var i = 0; i < fields.length; i += 1) {
+      var a = fields[i];
       this[a.name] = a.value;
     }
-  this.tableName = i;
-  this.fields = e;
+  this.tableName = tableName;
+  this.fields = fields;
   if (t)
     for (var s = Object.keys(t), o = 0; o < s.length; o += 1) {
       var d = s[o];
@@ -113,18 +113,18 @@ function ushortList(i, e, t) {
 }
 __name(ushortList, "ushortList");
 function tableList(i, e, t) {
-  var r = e.length;
-  var a = new Array(r + 1);
-  a[0] = { name: i + "Count", type: "USHORT", value: r };
-  for (var s = 0; s < r; s++) a[s + 1] = { name: i + s, type: "TABLE", value: t(e[s], s) };
+  var length = e.length;
+  var a = new Array(length + 1);
+  a[0] = { name: i + "Count", type: "USHORT", value: length };
+  for (var s = 0; s < length; s++) a[s + 1] = { name: i + s, type: "TABLE", value: t(e[s], s) };
   return a;
 }
 __name(tableList, "tableList");
 function recordList(i, e, t) {
-  var r = e.length;
+  var length = e.length;
   var a = [];
-  a[0] = { name: i + "Count", type: "USHORT", value: r };
-  for (var s = 0; s < r; s++) a = a.concat(t(e[s], s));
+  a[0] = { name: i + "Count", type: "USHORT", value: length };
+  for (var s = 0; s < length; s++) a = a.concat(t(e[s], s));
   return a;
 }
 __name(recordList, "recordList");
@@ -163,9 +163,9 @@ function ScriptList(i) {
     this,
     "scriptListTable",
     recordList("scriptRecord", i, function (e, t) {
-      var r = e.script;
-      var a = r.defaultLangSys;
-      check.assert(!!a, "Unable to write GSUB: script " + e.tag + " has no default language system.");
+      var script = e.script;
+      var defaultLangSys = script.defaultLangSys;
+      check.assert(!!defaultLangSys, "Unable to write GSUB: script " + e.tag + " has no default language system.");
       return [
         { name: "scriptTag" + t, type: "TAG", value: e.tag },
         {
@@ -181,13 +181,13 @@ function ScriptList(i) {
                   "defaultLangSys",
                   [
                     { name: "lookupOrder", type: "USHORT", value: 0 },
-                    { name: "reqFeatureIndex", type: "USHORT", value: a.reqFeatureIndex },
-                  ].concat(ushortList("featureIndex", a.featureIndexes)),
+                    { name: "reqFeatureIndex", type: "USHORT", value: defaultLangSys.reqFeatureIndex },
+                  ].concat(ushortList("featureIndex", defaultLangSys.featureIndexes)),
                 ),
               },
             ].concat(
-              recordList("langSys", r.langSysRecords, function (s, o) {
-                var d = s.langSys;
+              recordList("langSys", script.langSysRecords, function (s, o) {
+                var langSys = s.langSys;
                 return [
                   { name: "langSysTag" + o, type: "TAG", value: s.tag },
                   {
@@ -197,8 +197,8 @@ function ScriptList(i) {
                       "langSys",
                       [
                         { name: "lookupOrder", type: "USHORT", value: 0 },
-                        { name: "reqFeatureIndex", type: "USHORT", value: d.reqFeatureIndex },
-                      ].concat(ushortList("featureIndex", d.featureIndexes)),
+                        { name: "reqFeatureIndex", type: "USHORT", value: langSys.reqFeatureIndex },
+                      ].concat(ushortList("featureIndex", langSys.featureIndexes)),
                     ),
                   },
                 ];
@@ -218,7 +218,7 @@ function FeatureList(i) {
     this,
     "featureListTable",
     recordList("featureRecord", i, function (e, t) {
-      var r = e.feature;
+      var feature = e.feature;
       return [
         { name: "featureTag" + t, type: "TAG", value: e.tag },
         {
@@ -226,8 +226,8 @@ function FeatureList(i) {
           type: "TABLE",
           value: new Table(
             "featureTable",
-            [{ name: "featureParams", type: "USHORT", value: r.featureParams }].concat(
-              ushortList("lookupListIndex", r.lookupListIndexes),
+            [{ name: "featureParams", type: "USHORT", value: feature.featureParams }].concat(
+              ushortList("lookupListIndex", feature.lookupListIndexes),
             ),
           ),
         },

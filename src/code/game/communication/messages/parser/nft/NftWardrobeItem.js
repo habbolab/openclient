@@ -7,12 +7,12 @@ var NftWardrobeItem = class {
   _figureString;
   _tokenId;
   _contractKey;
-  constructor(e) {
-    this._id = e.readString();
-    this._figureString = e.readString();
-    this._gender = e.readString();
-    this._tokenId = e.readString();
-    this._contractKey = e.readString();
+  constructor(wrapper) {
+    this._id = wrapper.readString();
+    this._figureString = wrapper.readString();
+    this._gender = wrapper.readString();
+    this._tokenId = wrapper.readString();
+    this._contractKey = wrapper.readString();
   }
   get id() {
     return this._id;

@@ -7,7 +7,7 @@ var GeometryItem = class extends Node3D {
   _normal;
   _isDoubleSided = false;
   _isDynamic = false;
-  constructor(e, t = false) {
+  constructor(e, isDynamic = false) {
     super(getXmlFloatAttribute(e, "x"), getXmlFloatAttribute(e, "y"), getXmlFloatAttribute(e, "z"));
     this._id = getXmlAttribute(e, "id");
     this._radius = getXmlFloatAttribute(e, "radius");
@@ -17,11 +17,11 @@ var GeometryItem = class extends Node3D {
       getXmlFloatAttribute(e, "nz"),
     );
     this._isDoubleSided = getXmlBooleanAttribute(e, "double");
-    this._isDynamic = t;
+    this._isDynamic = isDynamic;
   }
-  getDistance(e) {
-    let t = Math.abs(e.z - this.transformedLocation.z - this._radius);
-    let r = Math.abs(e.z - this.transformedLocation.z + this._radius);
+  getDistance(vector3D) {
+    let t = Math.abs(vector3D.z - this.transformedLocation.z - this._radius);
+    let r = Math.abs(vector3D.z - this.transformedLocation.z + this._radius);
     return Math.min(t, r);
   }
   get id() {

@@ -2,8 +2,8 @@ var UnseenItemsEvent = class extends CoreMessageEvent {
   static {
     __name(this, "UnseenItemsEvent");
   }
-  constructor(e) {
-    super(e, UnseenItemsParser);
+  constructor(callback) {
+    super(callback, UnseenItemsParser);
   }
   getParser() {
     return this._parser;

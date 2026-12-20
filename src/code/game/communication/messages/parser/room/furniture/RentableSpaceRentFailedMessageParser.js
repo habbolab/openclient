@@ -9,8 +9,8 @@ var RentableSpaceRentFailedMessageParser = class {
   flush() {
     return true;
   }
-  parse(e) {
-    this._reason = e.readInteger();
+  parse(wrapper) {
+    this._reason = wrapper.readInteger();
     return true;
   }
 };

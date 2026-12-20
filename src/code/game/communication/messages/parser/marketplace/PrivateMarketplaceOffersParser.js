@@ -11,9 +11,9 @@ var PrivateMarketplaceOffersParser = class {
     return true;
   }
   parse(e) {
-    let t = e.readInteger();
+    let count = e.readInteger();
     let r = [];
-    for (let a = 0; a < t; a++) {
+    for (let i = 0; i < count; i++) {
       let s = e.readInteger();
       let o = e.readInteger();
       let d = e.readInteger();
@@ -80,9 +80,9 @@ var PrivateMarketplaceBuyOfferResultParser = class {
     this._offerId = 0;
     return true;
   }
-  parse(e) {
-    this._result = e.readInteger();
-    this._offerId = e.readInteger();
+  parse(wrapper) {
+    this._result = wrapper.readInteger();
+    this._offerId = wrapper.readInteger();
     return true;
   }
 };
@@ -103,11 +103,11 @@ var PrivateMarketplaceCancelOffersResultParser = class {
     this._success = false;
     return true;
   }
-  parse(e) {
-    let t = e.readInteger();
+  parse(wrapper) {
+    let count = wrapper.readInteger();
     this._offerIds = [];
-    for (let r = 0; r < t; r++) this._offerIds.push(e.readInteger());
-    this._success = e.readBoolean();
+    for (let i = 0; i < count; i++) this._offerIds.push(wrapper.readInteger());
+    this._success = wrapper.readBoolean();
     return true;
   }
 };

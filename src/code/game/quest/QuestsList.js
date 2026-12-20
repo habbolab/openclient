@@ -1,6 +1,6 @@
 var QuestsList = class QuestsList {
-  constructor(e) {
-    this._questEngine = e;
+  constructor(questEngine) {
+    this._questEngine = questEngine;
     this._questEngine?.events.addEventListener?.(QuestsListEvent.QUESTS, this.onQuestsEvent);
   }
   static {
@@ -10,7 +10,7 @@ var QuestsList = class QuestsList {
   static QUEST_LIST_SPACING = 10;
   static CANCEL_LINK_OFFSET_FROM_RIGHT = 10;
   static COMPLETION_TEXT_OFFSET_FROM_BOTTOM = 30;
-  onQuestsEvent = __name((e) => this.handleQuestsEvent(e), "onQuestsEvent");
+  onQuestsEvent = __name((event) => this.handleQuestsEvent(event), "onQuestsEvent");
   _getHcBtn = null;
   _hasAcceptedQuest = false;
   _hcInfoText = null;
@@ -73,141 +73,141 @@ var QuestsList = class QuestsList {
   }
   createListEntry(e, t) {
     if (this._questEngine == null) throw new Error("Quest engine host is unavailable.");
-    let r = this._questEngine.getXmlWindow("QuestEntry");
-    let a = this._questEngine.getXmlWindow("Campaign");
-    let s = this._questEngine.getXmlWindow("Quest");
+    let xmlWindow = this._questEngine.getXmlWindow("QuestEntry");
+    let xmlWindow2 = this._questEngine.getXmlWindow("Campaign");
+    let xmlWindow3 = this._questEngine.getXmlWindow("Quest");
     let o = this._questEngine.getXmlWindow("EntryArrows");
     let d = this._questEngine.getXmlWindow("CampaignCompleted");
-    if (r == null || a == null || s == null || o == null || d == null)
+    if (xmlWindow == null || xmlWindow2 == null || xmlWindow3 == null || o == null || d == null)
       throw new Error("Failed to build quest entry windows.");
-    r.addChild(a);
-    r.addChild(s);
-    r.addChild(d);
-    r.addChild(o);
-    let c = s.findChildByName("accept_button");
-    let f = s.findChildByName("cancel_region");
-    if (c != null) {
-      c.procedure = e;
+    xmlWindow.addChild(xmlWindow2);
+    xmlWindow.addChild(xmlWindow3);
+    xmlWindow.addChild(d);
+    xmlWindow.addChild(o);
+    let childByName = xmlWindow3.findChildByName("accept_button");
+    let childByName2 = xmlWindow3.findChildByName("cancel_region");
+    if (childByName != null) {
+      childByName.procedure = e;
     }
-    if (f != null) {
-      f.procedure = t;
+    if (childByName2 != null) {
+      childByName2.procedure = t;
     }
-    let l = r.findChildByName("hint_txt");
-    let b = r.findChildByName("link_region");
-    if (l != null) {
-      l.visible = false;
+    let childByName3 = xmlWindow.findChildByName("hint_txt");
+    let b = xmlWindow.findChildByName("link_region");
+    if (childByName3 != null) {
+      childByName3.visible = false;
     }
     if (b != null) {
       b.visible = false;
     }
-    let _ = r.findChildByName("cancel_txt");
-    if (f != null && _ != null) {
-      f.width = _.width;
-      f.x = s.width - f.width - QuestsList.CANCEL_LINK_OFFSET_FROM_RIGHT;
+    let _ = xmlWindow.findChildByName("cancel_txt");
+    if (childByName2 != null && _ != null) {
+      childByName2.width = _.width;
+      childByName2.x = xmlWindow3.width - childByName2.width - QuestsList.CANCEL_LINK_OFFSET_FROM_RIGHT;
     }
-    s.x = a.x + a.width + QuestsList.COL_SPACING;
-    r.width = s.x + s.width;
-    d.x = s.x;
-    this.setEntryHeight(r);
-    return r;
+    xmlWindow3.x = xmlWindow2.x + xmlWindow2.width + QuestsList.COL_SPACING;
+    xmlWindow.width = xmlWindow3.x + xmlWindow3.width;
+    d.x = xmlWindow3.x;
+    this.setEntryHeight(xmlWindow);
+    return xmlWindow;
   }
   setEntryHeight(e) {
-    let t = e.findChildByName("campaign_container");
-    let r = e.findChildByName("quest_container");
-    let a = e.findChildByName("entry_arrows_cont");
-    if (t == null || r == null || a == null) return;
-    t.height = r.height;
-    e.height = r.height;
-    a.x = t.x + t.width - 2;
-    a.y = Math.floor((t.height - a.height) / 2) + 1;
-    let s = t.findChildByName("completion_txt");
+    let childByName = e.findChildByName("campaign_container");
+    let childByName2 = e.findChildByName("quest_container");
+    let childByName3 = e.findChildByName("entry_arrows_cont");
+    if (childByName == null || childByName2 == null || childByName3 == null) return;
+    childByName.height = childByName2.height;
+    e.height = childByName2.height;
+    childByName3.x = childByName.x + childByName.width - 2;
+    childByName3.y = Math.floor((childByName.height - childByName3.height) / 2) + 1;
+    let s = childByName.findChildByName("completion_txt");
     if (s != null) {
-      s.y = t.height - QuestsList.COMPLETION_TEXT_OFFSET_FROM_BOTTOM;
+      s.y = childByName.height - QuestsList.COMPLETION_TEXT_OFFSET_FROM_BOTTOM;
     }
-    let o = t.findChildByName("bg_bottom");
+    let o = childByName.findChildByName("bg_bottom");
     if (o != null) {
-      o.height = Math.floor((t.height - 4) / 2);
+      o.height = Math.floor((childByName.height - 4) / 2);
       o.y = 2 + o.height;
     }
   }
-  refreshEntryDetails(e, t) {
+  refreshEntryDetails(e, questMessageData) {
     if (this._questEngine == null) return;
-    let r = e.findChildByName("campaign_header_txt");
-    if (r != null) {
-      r.caption = this._questEngine.getCampaignName(t);
-      r.y = r.height <= 17 ? 12 : 2;
+    let childByName = e.findChildByName("campaign_header_txt");
+    if (childByName != null) {
+      childByName.caption = this._questEngine.getCampaignName(questMessageData);
+      childByName.y = childByName.height <= 17 ? 12 : 2;
     }
-    let a = e.findChildByName("completion_txt");
-    if (a != null) {
-      a.caption = `${t.completedQuestsInCampaign}/${t.questCountInCampaign}`;
+    let childByName2 = e.findChildByName("completion_txt");
+    if (childByName2 != null) {
+      childByName2.caption = `${questMessageData.completedQuestsInCampaign}/${questMessageData.questCountInCampaign}`;
     }
-    this._questEngine.setupCampaignImage(e, t, true);
-    this.setColor(e, "bg", t.accepted, 4290944315, 4284769380);
-    this.setColor(e, "bg_top", t.accepted, 4294956936, 4290427578);
-    this.setColor(e, "bg_bottom", t.accepted, 4294952792, 4289440683);
-    let s = e.findChildByName("completion_bg_red_bitmap");
+    this._questEngine.setupCampaignImage(e, questMessageData, true);
+    this.setColor(e, "bg", questMessageData.accepted, 4290944315, 4284769380);
+    this.setColor(e, "bg_top", questMessageData.accepted, 4294956936, 4290427578);
+    this.setColor(e, "bg_bottom", questMessageData.accepted, 4294952792, 4289440683);
+    let childByName3 = e.findChildByName("completion_bg_red_bitmap");
     let o = e.findChildByName("completion_bg_blue_bitmap");
     let d = e.findChildByName("completion_bg_green_bitmap");
     let c = e.findChildByName("arrow_0");
     let f = e.findChildByName("arrow_1");
     let l = e.findChildByName("quest_container");
     let b = e.findChildByName("campaign_completed_container");
-    if (s != null) {
-      s.visible = !t.completedCampaign && t.completedQuestsInCampaign < 1;
+    if (childByName3 != null) {
+      childByName3.visible = !questMessageData.completedCampaign && questMessageData.completedQuestsInCampaign < 1;
     }
     if (o != null) {
-      o.visible = !t.completedCampaign && t.completedQuestsInCampaign > 0;
+      o.visible = !questMessageData.completedCampaign && questMessageData.completedQuestsInCampaign > 0;
     }
     if (d != null) {
-      d.visible = t.completedCampaign;
+      d.visible = questMessageData.completedCampaign;
     }
     if (c != null) {
-      c.visible = !t.accepted;
+      c.visible = !questMessageData.accepted;
     }
     if (f != null) {
-      f.visible = t.accepted;
+      f.visible = questMessageData.accepted;
     }
     if (l != null) {
-      l.visible = !t.completedCampaign;
+      l.visible = !questMessageData.completedCampaign;
     }
     if (b != null) {
-      b.visible = t.completedCampaign;
+      b.visible = questMessageData.completedCampaign;
     }
-    if (!t.completedCampaign && l instanceof Object) {
-      this.refreshEntryQuestDetails(l, t);
-      this.refreshDelay(e, t);
+    if (!questMessageData.completedCampaign && l instanceof Object) {
+      this.refreshEntryQuestDetails(l, questMessageData);
+      this.refreshDelay(e, questMessageData);
     }
   }
-  refreshDelay(e, t) {
-    let r = e.findChildByName("delay_desc_txt");
-    let a = e.findChildByName("delay_txt");
-    if (r?.visible) {
-      let s = t.waitPeriodSeconds;
-      if (s > 0) {
-        if (a != null && this._questEngine != null) {
-          a.caption = FriendlyTime.getFriendlyTime(this._questEngine.localization, s);
+  refreshDelay(e, questMessageData) {
+    let childByName = e.findChildByName("delay_desc_txt");
+    let childByName2 = e.findChildByName("delay_txt");
+    if (childByName?.visible) {
+      let waitPeriodSeconds = questMessageData.waitPeriodSeconds;
+      if (waitPeriodSeconds > 0) {
+        if (childByName2 != null && this._questEngine != null) {
+          childByName2.caption = FriendlyTime.getFriendlyTime(this._questEngine.localization, waitPeriodSeconds);
         }
       } else {
-        this.refreshEntryQuestDetails(e, t);
+        this.refreshEntryQuestDetails(e, questMessageData);
         return true;
       }
     }
     return false;
   }
-  refreshTimeLeft(e, t) {
-    let r = e.findChildByName("timeleft_txt");
-    if (r?.visible) {
-      let a = t.secondsLeft;
-      if (a < 0) return false;
+  refreshTimeLeft(e, questMessageData) {
+    let childByName = e.findChildByName("timeleft_txt");
+    if (childByName?.visible) {
+      let secondsLeft = questMessageData.secondsLeft;
+      if (secondsLeft < 0) return false;
       if (this._questEngine != null) {
-        r.caption = FriendlyTime.getFriendlyTime(this._questEngine.localization, a, ".short", 3);
+        childByName.caption = FriendlyTime.getFriendlyTime(this._questEngine.localization, secondsLeft, ".short", 3);
       }
     }
     return true;
   }
-  onAlert(e, t) {
-    if (t.type === WindowEvent.WINDOW_EVENT_OK || t.type === WindowEvent.WINDOW_EVENT_CANCEL) {
-      e.dispose();
+  onAlert(unknownICoreWindowUtils1, windowEvent) {
+    if (windowEvent.type === WindowEvent.WINDOW_EVENT_OK || windowEvent.type === WindowEvent.WINDOW_EVENT_CANCEL) {
+      unknownICoreWindowUtils1.dispose();
     }
   }
   update(e) {
@@ -217,10 +217,10 @@ var QuestsList = class QuestsList {
         ((this._msecsToRefresh = NextQuestTimer.REFRESH_PERIOD_IN_MSECS), this.refresh(true));
     }
   }
-  handleQuestsEvent(e) {
-    let t = this._openOnQuestsEvent;
+  handleQuestsEvent(event) {
+    let openOnQuestsEvent = this._openOnQuestsEvent;
     this._openOnQuestsEvent = false;
-    this.onQuests(e.quests, t);
+    this.onQuests(event.quests, openOnQuestsEvent);
   }
   onQuests(e, t) {
     this._quests = [];
@@ -254,9 +254,9 @@ var QuestsList = class QuestsList {
       ((this._window = this._questEngine.getXmlWindow("Quests")), this._window == null)
     )
       return;
-    let e = this._window.findChildByTag("close");
-    if (e != null) {
-      e.procedure = (...t) => this.onWindowClose(t[0], t[1]);
+    let childByTag = this._window.findChildByTag("close");
+    if (childByTag != null) {
+      childByTag.procedure = (...t) => this.onWindowClose(t[0], t[1]);
     }
     this._list = this._window.findChildByName("quest_list");
     this._scrollV = this._window.findChildByName("scroller");
@@ -270,8 +270,8 @@ var QuestsList = class QuestsList {
   }
   setupHcDoubleDucketsInfo() {
     if (this._questEngine == null || this._hcInfoText == null || this._getHcBtn == null) return;
-    let e = this._questEngine.sessionDataManager.hasClub;
-    this._hcInfoText.text = e
+    let hasClub = this._questEngine.sessionDataManager.hasClub;
+    this._hcInfoText.text = hasClub
       ? this._questEngine.localization.getLocalization(
           "hc.has.double_duckets.info",
           "You get double duckets as you are an HC member!",
@@ -280,10 +280,10 @@ var QuestsList = class QuestsList {
           "hc.get.double_duckets.info",
           "Get HC membership to gain double duckets!",
         );
-    this._getHcBtn.visible = !e;
+    this._getHcBtn.visible = !hasClub;
     this._getHcBtn.addEventListener(WindowMouseEvent.CLICK, (...t) => this.onClickGetHc(t[0]));
   }
-  refreshEntry(e, t, r, a) {
+  refreshEntry(e, t, questMessageData, a) {
     if (this._list == null) return true;
     let s = this._list.getListItemAt(t);
     if (s == null) {
@@ -294,96 +294,106 @@ var QuestsList = class QuestsList {
       );
       this._list.addListItem(s);
     }
-    if (!e || r == null) {
+    if (!e || questMessageData == null) {
       s.visible = false;
       return false;
     }
     if (a) {
-      this.refreshDelay(s, r);
+      this.refreshDelay(s, questMessageData);
     } else {
-      this.refreshEntryDetails(s, r);
+      this.refreshEntryDetails(s, questMessageData);
     }
-    if (r.isSeasonal) {
-      let o = this.refreshTimeLeft(s, r);
-      if (!o && r.accepted) {
-        this._questEngine?.send(new RejectQuestMessageComposer(r.id));
+    if (questMessageData.isSeasonal) {
+      let o = this.refreshTimeLeft(s, questMessageData);
+      if (!o && questMessageData.accepted) {
+        this._questEngine?.send(new RejectQuestMessageComposer(questMessageData.id));
       }
       s.visible = o;
     } else s.visible = true;
     return false;
   }
-  refreshEntryQuestDetails(e, t) {
+  refreshEntryQuestDetails(e, questMessageData) {
     if (this._questEngine == null) return;
-    let r = e.findChildByName("quest_header_txt");
-    let a = e.findChildByName("desc_txt");
-    let s = e.findChildByName("timeleft_txt");
+    let childByName = e.findChildByName("quest_header_txt");
+    let childByName2 = e.findChildByName("desc_txt");
+    let childByName3 = e.findChildByName("timeleft_txt");
     let o = e.findChildByName("hourglass_icon");
     let d = e.findChildByName("cancel_txt");
     let c = e.findChildByName("cancel_region");
     let f = e.findChildByName("accept_button");
-    if (r != null) {
-      r.caption = this._questEngine.getQuestRowTitle(t);
+    if (childByName != null) {
+      childByName.caption = this._questEngine.getQuestRowTitle(questMessageData);
     }
-    if (a != null) {
-      a.caption = this._questEngine.getQuestDesc(t);
+    if (childByName2 != null) {
+      childByName2.caption = this._questEngine.getQuestDesc(questMessageData);
     }
-    if (s != null) {
-      s.visible = t.isSeasonal;
-      if (t.isSeasonal) {
-        s.caption = FriendlyTime.getFriendlyTime(this._questEngine.localization, t.secondsLeft, ".short", 3);
+    if (childByName3 != null) {
+      childByName3.visible = questMessageData.isSeasonal;
+      if (questMessageData.isSeasonal) {
+        childByName3.caption = FriendlyTime.getFriendlyTime(
+          this._questEngine.localization,
+          questMessageData.secondsLeft,
+          ".short",
+          3,
+        );
       }
     }
     if (o != null) {
-      o.visible = t.isSeasonal;
-      if (t.isSeasonal) {
+      o.visible = questMessageData.isSeasonal;
+      if (questMessageData.isSeasonal) {
         this.initHourglassIcon(e);
       }
     }
     if (d != null) {
-      d.visible = t.accepted;
+      d.visible = questMessageData.accepted;
     }
     if (c != null) {
-      c.visible = t.accepted;
-      c.id = t.id;
+      c.visible = questMessageData.accepted;
+      c.id = questMessageData.id;
     }
     if (f != null) {
-      f.visible = !t.accepted;
-      f.id = t.id;
+      f.visible = !questMessageData.accepted;
+      f.id = questMessageData.id;
     }
-    this.setColor(e, null, t.accepted, 15982264, 13158600);
-    this.setColor(e, "quest_header", t.accepted, 15577658, 9276813);
-    if (r != null) {
-      r.textColor = t.accepted ? 4294967295 : 4281808695;
+    this.setColor(e, null, questMessageData.accepted, 15982264, 13158600);
+    this.setColor(e, "quest_header", questMessageData.accepted, 15577658, 9276813);
+    if (childByName != null) {
+      childByName.textColor = questMessageData.accepted ? 4294967295 : 4281808695;
     }
-    if (s != null) {
-      s.textColor = t.accepted ? 4294967295 : 4281808695;
+    if (childByName3 != null) {
+      childByName3.textColor = questMessageData.accepted ? 4294967295 : 4281808695;
     }
-    this._questEngine.setupQuestImage(e, t);
-    this._questEngine.refreshReward(t.waitPeriodSeconds < 1, e, t.activityPointType, t.rewardCurrencyAmount);
+    this._questEngine.setupQuestImage(e, questMessageData);
+    this._questEngine.refreshReward(
+      questMessageData.waitPeriodSeconds < 1,
+      e,
+      questMessageData.activityPointType,
+      questMessageData.rewardCurrencyAmount,
+    );
     let l = e.findChildByName("delay_desc_txt");
     let b = e.findChildByName("delay_txt");
     if (l != null) {
-      l.visible = t.waitPeriodSeconds > 0;
+      l.visible = questMessageData.waitPeriodSeconds > 0;
     }
     if (b != null) {
-      b.visible = t.waitPeriodSeconds > 0;
+      b.visible = questMessageData.waitPeriodSeconds > 0;
     }
-    if (a != null) {
-      a.visible = t.waitPeriodSeconds < 1;
+    if (childByName2 != null) {
+      childByName2.visible = questMessageData.waitPeriodSeconds < 1;
     }
   }
   initHourglassIcon(e) {
-    let t = e.findChildByName("hourglass_icon");
-    if (t == null || t.bitmap != null || this._questEngine == null) return;
-    let a = this._questEngine.assets.getAssetByName("icon_hourglass_png")?.content;
-    if (a != null) {
-      t.bitmap = a.clone();
-      t.width = t.bitmap.width;
-      t.height = t.bitmap.height;
+    let childByName = e.findChildByName("hourglass_icon");
+    if (childByName == null || childByName.bitmap != null || this._questEngine == null) return;
+    let content = this._questEngine.assets.getAssetByName("icon_hourglass_png")?.content;
+    if (content != null) {
+      childByName.bitmap = content.clone();
+      childByName.width = childByName.bitmap.width;
+      childByName.height = childByName.bitmap.height;
     }
   }
-  onWindowClose(e, t) {
-    if (e.type !== WindowMouseEvent.CLICK || this._questEngine == null) return;
+  onWindowClose(windowEvent, windowModel) {
+    if (windowEvent.type !== WindowMouseEvent.CLICK || this._questEngine == null) return;
     this.close();
     if (
       this._questEngine.getInteger("new.identity", 0) > 0 &&
@@ -398,17 +408,17 @@ var QuestsList = class QuestsList {
       );
     }
   }
-  onAcceptQuest(e, t) {
-    if (!(e.type !== WindowMouseEvent.CLICK || this._questEngine == null)) {
-      this._questEngine.send(new AcceptQuestMessageComposer(t.id));
+  onAcceptQuest(windowEvent, windowModel) {
+    if (!(windowEvent.type !== WindowMouseEvent.CLICK || this._questEngine == null)) {
+      this._questEngine.send(new AcceptQuestMessageComposer(windowModel.id));
     }
   }
-  onCancelQuest(e, t) {
-    if (!(e.type !== WindowMouseEvent.CLICK || this._questEngine == null)) {
-      this._questEngine.send(new RejectQuestMessageComposer(t.id));
+  onCancelQuest(windowEvent, windowModel) {
+    if (!(windowEvent.type !== WindowMouseEvent.CLICK || this._questEngine == null)) {
+      this._questEngine.send(new RejectQuestMessageComposer(windowModel.id));
     }
   }
-  onClickGetHc(e) {
+  onClickGetHc(windowMouseEvent) {
     this._questEngine?.catalog?.openCatalogPage(CatalogPageName.CATALOG_PAGE_CLUB, CatalogType.NORMAL);
   }
   setColor(e, t, r, a, s) {

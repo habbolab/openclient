@@ -106,27 +106,27 @@ var initState = __esm(() => {
     get blendMode() {
       return this._blendMode;
     }
-    set blendMode(e) {
-      this.blend = e !== "none";
-      this._blendMode = e;
-      this._blendModeId = blendModeIds[e] || 0;
+    set blendMode(blendMode) {
+      this.blend = blendMode !== "none";
+      this._blendMode = blendMode;
+      this._blendModeId = blendModeIds[blendMode] || 0;
     }
     get polygonOffset() {
       return this._polygonOffset;
     }
-    set polygonOffset(e) {
-      this.offsets = !!e;
-      this._polygonOffset = e;
+    set polygonOffset(polygonOffset) {
+      this.offsets = !!polygonOffset;
+      this._polygonOffset = polygonOffset;
     }
     toString() {
       return `[pixi.js/core:State blendMode=${this.blendMode} clockwiseFrontFace=${this.clockwiseFrontFace} culling=${this.culling} depthMask=${this.depthMask} polygonOffset=${this.polygonOffset}]`;
     }
     static for2d() {
-      let e = new State();
-      e.depthTest = false;
-      e.depthMask = false;
-      e.blend = true;
-      return e;
+      let state = new State();
+      state.depthTest = false;
+      state.depthMask = false;
+      state.blend = true;
+      return state;
     }
   };
   State.default2d = State.for2d();

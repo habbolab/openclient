@@ -10,8 +10,8 @@ var EventDispatcherWrapper = class EventDispatcherWrapper {
   static EVENT_RESULT_DEFAULT = 0;
   static EVENT_RESULT_PREVENTED = 1;
   static EVENT_RESULT_ERROR = 2;
-  constructor(e = null) {
-    this._eventDispatcher = new EventDispatcher(e ?? this);
+  constructor(eventDispatcher = null) {
+    this._eventDispatcher = new EventDispatcher(eventDispatcher ?? this);
   }
   get disposed() {
     return this._disposed;
@@ -19,30 +19,30 @@ var EventDispatcherWrapper = class EventDispatcherWrapper {
   get error() {
     return this._error;
   }
-  addEventListener(e, t, r = false, a = 0, s = false) {
+  addEventListener(e, callback, r = false, a = 0, s = false) {
     let o = this._eventListenerTable.get(e);
-    let d = new EventListenerStruct(t, r, a, s);
+    let eventListenerStruct = new EventListenerStruct(callback, r, a, s);
     if (!o) {
-      this._eventListenerTable.set(e, [d]);
+      this._eventListenerTable.set(e, [eventListenerStruct]);
       this._eventDispatcher.addEventListener(e, this.eventProcessor);
       return;
     }
     for (let c of o) {
-      if (c.callback === t && c.useCapture === r) return;
+      if (c.callback === callback && c.useCapture === r) return;
       if (a > c.priority) {
-        o.splice(o.indexOf(c), 0, d);
+        o.splice(o.indexOf(c), 0, eventListenerStruct);
         return;
       }
     }
-    o.push(d);
+    o.push(eventListenerStruct);
   }
-  removeEventListener(e, t, r = false) {
+  removeEventListener(e, callback, r = false) {
     if (this._disposed) return;
     let a = this._eventListenerTable.get(e);
     if (!a) return;
     let s = 0;
     for (let o of a) {
-      if (o.callback === t && o.useCapture === r) {
+      if (o.callback === callback && o.useCapture === r) {
         a.splice(s, 1);
         o.callback = null;
         if (a.length === 0) {
@@ -54,11 +54,11 @@ var EventDispatcherWrapper = class EventDispatcherWrapper {
       s++;
     }
   }
-  dispatchEvent(e) {
+  dispatchEvent(event) {
     return this._disposed
       ? false
       : ((this._result = EventDispatcherWrapper.EVENT_RESULT_DEFAULT),
-        this._eventDispatcher.dispatchEvent(e),
+        this._eventDispatcher.dispatchEvent(event),
         this._result === EventDispatcherWrapper.EVENT_RESULT_DEFAULT);
   }
   hasEventListener(e) {
@@ -88,9 +88,9 @@ var EventDispatcherWrapper = class EventDispatcherWrapper {
       for (; r.length > 0;)
         try {
           r.shift()(e);
-        } catch (a) {
+        } catch (error) {
           this._result = EventDispatcherWrapper.EVENT_RESULT_ERROR;
-          this._error = a instanceof Error ? a : new Error(String(a));
+          this._error = error instanceof Error ? error : new Error(String(error));
           return;
         }
     }

@@ -12,7 +12,7 @@ var initUniformGroup = __esm(() => {
     static {
       __name(this, "_UniformGroup");
     }
-    constructor(e, t) {
+    constructor(uniformStructures, t) {
       super();
       this.uid = uid("uniform");
       this._resourceType = "uniformGroup";
@@ -21,10 +21,10 @@ var initUniformGroup = __esm(() => {
       this._dirtyId = 0;
       this.destroyed = false;
       t = { ...UniformGroup.defaultOptions, ...t };
-      this.uniformStructures = e;
+      this.uniformStructures = uniformStructures;
       let r = {};
-      for (let a in e) {
-        let s = e[a];
+      for (let a in uniformStructures) {
+        let s = uniformStructures[a];
         s.name = a;
         s.size = s.size ?? 1;
         if (!UNIFORM_TYPES_MAP[s.type]) {
@@ -46,7 +46,7 @@ var initUniformGroup = __esm(() => {
       this.isStatic = t.isStatic;
       this._signature = createIdFromString(
         Object.keys(r)
-          .map((a) => `${a}-${e[a].type}`)
+          .map((a) => `${a}-${uniformStructures[a].type}`)
           .join("-"),
         "uniform-group",
       );
@@ -54,11 +54,11 @@ var initUniformGroup = __esm(() => {
     get buffer() {
       return this._buffer;
     }
-    set buffer(e) {
-      if (this._buffer !== e) {
+    set buffer(buffer) {
+      if (this._buffer !== buffer) {
         this._buffer?.off("change", this.onBufferChange, this);
-        this._buffer = e;
-        e?.on("change", this.onBufferChange, this);
+        this._buffer = buffer;
+        buffer?.on("change", this.onBufferChange, this);
       }
     }
     get _gcLastUsed() {

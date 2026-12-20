@@ -3,12 +3,12 @@ var XMLPropertyArrayParser = class extends XMLVariableParser {
     __name(this, "XMLPropertyArrayParser");
   }
   static parse(e) {
-    let t = new HabboMap();
+    let habboMap = new HabboMap();
     let r = [];
     let a = [];
-    let s = XMLVariableParser.parseVariableList(e, t, r);
-    for (let o = 0; o < s; o++)
-      a.push(new PropertyStruct(String(t.getKey(o) ?? ""), t.getWithIndex(o), String(r[o] ?? ""), true));
+    let s = XMLVariableParser.parseVariableList(e, habboMap, r);
+    for (let i = 0; i < s; i++)
+      a.push(new PropertyStruct(String(habboMap.getKey(i) ?? ""), habboMap.getWithIndex(i), String(r[i] ?? ""), true));
     return a;
   }
 };

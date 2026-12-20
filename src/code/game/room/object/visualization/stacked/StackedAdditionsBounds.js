@@ -13,22 +13,22 @@ var StackedAdditionsBounds = class {
   get height() {
     return this.maxY - this.minY;
   }
-  add(e, t, r, a) {
-    e |= 0;
-    t |= 0;
+  add(minX, minY, r, a) {
+    minX |= 0;
+    minY |= 0;
     r |= 0;
     a |= 0;
     if (!this._initialized) {
-      this.minX = e;
-      this.minY = t;
-      this.maxX = e + r;
-      this.maxY = t + a;
+      this.minX = minX;
+      this.minY = minY;
+      this.maxX = minX + r;
+      this.maxY = minY + a;
       this._initialized = true;
       return;
     }
-    this.minX = Math.min(this.minX, e);
-    this.minY = Math.min(this.minY, t);
-    this.maxX = Math.max(this.maxX, e + r);
-    this.maxY = Math.max(this.maxY, t + a);
+    this.minX = Math.min(this.minX, minX);
+    this.minY = Math.min(this.minY, minY);
+    this.maxX = Math.max(this.maxX, minX + r);
+    this.maxY = Math.max(this.maxY, minY + a);
   }
 };

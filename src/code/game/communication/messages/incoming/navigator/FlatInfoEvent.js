@@ -2,8 +2,8 @@ var FlatInfoEvent = class extends CoreMessageEvent {
   static {
     __name(this, "FlatInfoEvent");
   }
-  constructor(e) {
-    super(e, FlatInfoMessageParser);
+  constructor(callback) {
+    super(callback, FlatInfoMessageParser);
   }
   getParser() {
     return this._parser;

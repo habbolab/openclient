@@ -1,11 +1,11 @@
 var RoomWidgetRoomObjectNameEvent = class RoomWidgetRoomObjectNameEvent extends RoomWidgetUpdateEvent {
-  constructor(t, r, a, s, o) {
+  constructor(userId, category, userName, userType, roomIndex) {
     super(RoomWidgetRoomObjectNameEvent.OBJECT_NAME, false, false);
-    this.userId = t;
-    this.category = r;
-    this.userName = a;
-    this.userType = s;
-    this.roomIndex = o;
+    this.userId = userId;
+    this.category = category;
+    this.userName = userName;
+    this.userType = userType;
+    this.roomIndex = roomIndex;
   }
   static {
     __name(this, "RoomWidgetRoomObjectNameEvent");

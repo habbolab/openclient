@@ -1,6 +1,6 @@
 var MallOfferExternalInterfaceHelper = class MallOfferExternalInterfaceHelper {
-  constructor(e) {
-    this._controller = e;
+  constructor(controller) {
+    this._controller = controller;
     if (ExternalInterface.available) {
       ExternalInterface.addCallback(
         MallOfferExternalInterfaceHelper.GET_SHOP_OFFER_RESULT_CALLBACK,
@@ -28,8 +28,8 @@ var MallOfferExternalInterfaceHelper = class MallOfferExternalInterfaceHelper {
   }
   onShopOfferResult = __name((e) => {
     if (e == null) return;
-    let t = new HabboMallOffer(e);
-    this._controller?.onHabboMallOffer(t);
+    let habboMallOffer = new HabboMallOffer(e);
+    this._controller?.onHabboMallOffer(habboMallOffer);
   }, "onShopOfferResult");
   onShopOfferFailed = __name(() => {}, "onShopOfferFailed");
 };

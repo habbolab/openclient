@@ -4,10 +4,10 @@ var Integer = class extends BigInteger {
   }
   _type;
   _len;
-  constructor(e, t, r) {
+  constructor(type, len, r) {
     super(r);
-    this._type = e;
-    this._len = t;
+    this._type = type;
+    this._len = len;
   }
   getLength() {
     return this._len;

@@ -1,7 +1,7 @@
 var RoomSessionUserBadgesEvent = class RoomSessionUserBadgesEvent extends RoomSessionEvent {
-  constructor(t, r, a = null, s = false, o = false) {
-    super(RoomSessionUserBadgesEvent.USER_BADGES, t, s, o);
-    this._userId = r;
+  constructor(roomSession, userId, a = null, s = false, o = false) {
+    super(RoomSessionUserBadgesEvent.USER_BADGES, roomSession, s, o);
+    this._userId = userId;
     this._selectedBadges = (a ?? []).map((d, c) => (typeof d == "string" ? new SelectedBadgeData(c + 1, d, 0, 0) : d));
   }
   static {

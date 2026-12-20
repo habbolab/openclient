@@ -26,17 +26,17 @@ var InventoryFilterTypeHelper = class InventoryFilterTypeHelper {
     ["not_clothes", "Not clothing"],
   ];
   static getAttributeValue(e, t) {
-    let r = e.furniData;
-    if (r == null || e.isWallItem) return "";
+    let furniData = e.furniData;
+    if (furniData == null || e.isWallItem) return "";
     switch (t) {
       case InventoryFilterTypeHelper.MAIN_FURNI_TYPE:
-        return InventoryFilterTypeHelper.isClothes(e) ? "" : r.furniDataCategory;
+        return InventoryFilterTypeHelper.isClothes(e) ? "" : furniData.furniDataCategory;
       case InventoryFilterTypeHelper.MAIN_CLOTHING_TYPE:
-        return InventoryFilterTypeHelper.isClothes(e) ? r.furniDataCategory : "";
+        return InventoryFilterTypeHelper.isClothes(e) ? furniData.furniDataCategory : "";
       case InventoryFilterTypeHelper.MAIN_DESIGN:
-        return r.furniLine;
+        return furniData.furniLine;
       case InventoryFilterTypeHelper.MAIN_ENVIRONMENT:
-        return r.environment ?? "";
+        return furniData.environment ?? "";
       default:
         return "";
     }
@@ -90,103 +90,121 @@ var InventoryFilterTypeHelper = class InventoryFilterTypeHelper {
   static TYPE_FLOORS = "floors";
   static TYPE_WALLPAPERS = "wallpapers";
   static TYPE_LANDSCAPE = "landscape";
-  static isRoomLayout(e) {
+  static isRoomLayout(groupItem) {
     return InventoryFilterTypeHelper.hasCategory(
-      e,
+      groupItem,
       FurniCategory.WALL_PAPER,
       FurniCategory.FLOOR,
       FurniCategory.LANDSCAPE,
     );
   }
-  static isWallpaper(e) {
-    return InventoryFilterTypeHelper.hasCategory(e, FurniCategory.WALL_PAPER);
+  static isWallpaper(groupItem) {
+    return InventoryFilterTypeHelper.hasCategory(groupItem, FurniCategory.WALL_PAPER);
   }
-  static isFloor(e) {
-    return InventoryFilterTypeHelper.hasCategory(e, FurniCategory.FLOOR);
+  static isFloor(groupItem) {
+    return InventoryFilterTypeHelper.hasCategory(groupItem, FurniCategory.FLOOR);
   }
-  static isLandscape(e) {
-    return InventoryFilterTypeHelper.hasCategory(e, FurniCategory.LANDSCAPE);
+  static isLandscape(groupItem) {
+    return InventoryFilterTypeHelper.hasCategory(groupItem, FurniCategory.LANDSCAPE);
   }
-  static isSittable(e) {
-    let t = InventoryFilterTypeHelper.getFurnitureData(e);
-    return t != null && t.canSitOn;
+  static isSittable(groupItem) {
+    let furnitureData = InventoryFilterTypeHelper.getFurnitureData(groupItem);
+    return furnitureData != null && furnitureData.canSitOn;
   }
-  static isLayable(e) {
-    let t = InventoryFilterTypeHelper.getFurnitureData(e);
-    return t != null && t.canLayOn;
+  static isLayable(groupItem) {
+    let furnitureData = InventoryFilterTypeHelper.getFurnitureData(groupItem);
+    return furnitureData != null && furnitureData.canLayOn;
   }
-  static isTilesOrRugs(e) {
-    let t = InventoryFilterTypeHelper.getFurnitureData(e);
-    return t == null || t.className.startsWith("tile_walkmagic") || t.className === "hole" || !t.canPutStuffOn
+  static isTilesOrRugs(groupItem) {
+    let furnitureData = InventoryFilterTypeHelper.getFurnitureData(groupItem);
+    return furnitureData == null ||
+      furnitureData.className.startsWith("tile_walkmagic") ||
+      furnitureData.className === "hole" ||
+      !furnitureData.canPutStuffOn
       ? false
-      : t.furniDataCategory === "rug" || t.furniDataCategory === "floor" || t.className.startsWith("carpet")
+      : furnitureData.furniDataCategory === "rug" ||
+          furnitureData.furniDataCategory === "floor" ||
+          furnitureData.className.startsWith("carpet")
         ? true
-        : !(t.height > 0.2 || !t.canStandOn || t.tileSizeX <= 1 || t.tileSizeY <= 1);
+        : !(
+            furnitureData.height > 0.2 ||
+            !furnitureData.canStandOn ||
+            furnitureData.tileSizeX <= 1 ||
+            furnitureData.tileSizeY <= 1
+          );
   }
-  static isLtd(e) {
-    let t = InventoryFilterTypeHelper.getFurnitureItem(e);
-    return t != null && t.stuffData?.uniqueSerialNumber > 0;
+  static isLtd(groupItem) {
+    let furnitureItem = InventoryFilterTypeHelper.getFurnitureItem(groupItem);
+    return furnitureItem != null && furnitureItem.stuffData?.uniqueSerialNumber > 0;
   }
-  static isWired(e) {
-    let t = InventoryFilterTypeHelper.getFurnitureData(e);
-    return t == null ? false : t.className.startsWith("wf_") || t.furniDataCategory.startsWith("wired_");
+  static isWired(groupItem) {
+    let furnitureData = InventoryFilterTypeHelper.getFurnitureData(groupItem);
+    return furnitureData == null
+      ? false
+      : furnitureData.className.startsWith("wf_") || furnitureData.furniDataCategory.startsWith("wired_");
   }
-  static isCreditFurni(e) {
+  static isCreditFurni(groupItem) {
     return (
-      InventoryFilterTypeHelper.hasCategory(e, FurniCategory.CREDIT_FURNI) ||
-      InventoryFilterTypeHelper.getClassName(e).startsWith("CF_")
+      InventoryFilterTypeHelper.hasCategory(groupItem, FurniCategory.CREDIT_FURNI) ||
+      InventoryFilterTypeHelper.getClassName(groupItem).startsWith("CF_")
     );
   }
-  static isClothes(e) {
-    return InventoryFilterTypeHelper.hasCategory(e, FurniCategory.FIGURE_PURCHASABLE_SET);
+  static isClothes(groupItem) {
+    return InventoryFilterTypeHelper.hasCategory(groupItem, FurniCategory.FIGURE_PURCHASABLE_SET);
   }
-  static isPetFood(e) {
-    let t = InventoryFilterTypeHelper.getFurnitureData(e);
-    return t == null ? false : t.className.startsWith("petfood") || t.furniLine === "pet_food";
-  }
-  static isCollectible(e) {
-    return e != null && e.isNft();
-  }
-  static isTradable(e) {
-    let t = InventoryFilterTypeHelper.getFurnitureData(e);
-    return t != null && t.tradeable;
-  }
-  static isNonTradable(e) {
-    let t = InventoryFilterTypeHelper.getFurnitureData(e);
-    return t != null && !t.tradeable;
-  }
-  static isRecyclable(e) {
-    let t = InventoryFilterTypeHelper.getFurnitureItem(e);
-    return t != null && t.recyclable;
-  }
-  static isWindow(e) {
-    let t = InventoryFilterTypeHelper.getFurnitureData(e);
-    return t == null
+  static isPetFood(groupItem) {
+    let furnitureData = InventoryFilterTypeHelper.getFurnitureData(groupItem);
+    return furnitureData == null
       ? false
-      : t.className.startsWith("window_") || t.furniLine === "windows" || t.furniDataCategory === "window";
+      : furnitureData.className.startsWith("petfood") || furnitureData.furniLine === "pet_food";
   }
-  static isDimmer(e) {
-    let t = InventoryFilterTypeHelper.getFurnitureData(e);
-    return t == null
+  static isCollectible(groupItem) {
+    return groupItem != null && groupItem.isNft();
+  }
+  static isTradable(groupItem) {
+    let furnitureData = InventoryFilterTypeHelper.getFurnitureData(groupItem);
+    return furnitureData != null && furnitureData.tradeable;
+  }
+  static isNonTradable(groupItem) {
+    let furnitureData = InventoryFilterTypeHelper.getFurnitureData(groupItem);
+    return furnitureData != null && !furnitureData.tradeable;
+  }
+  static isRecyclable(groupItem) {
+    let furnitureItem = InventoryFilterTypeHelper.getFurnitureItem(groupItem);
+    return furnitureItem != null && furnitureItem.recyclable;
+  }
+  static isWindow(groupItem) {
+    let furnitureData = InventoryFilterTypeHelper.getFurnitureData(groupItem);
+    return furnitureData == null
       ? false
-      : t.className.startsWith("dimmer_") || t.furniDataCategory === "dimmer" || t.furniLine === "dimmers";
+      : furnitureData.className.startsWith("window_") ||
+          furnitureData.furniLine === "windows" ||
+          furnitureData.furniDataCategory === "window";
   }
-  static isStickie(e) {
-    return InventoryFilterTypeHelper.hasCategory(e, FurniCategory.POST_IT);
+  static isDimmer(groupItem) {
+    let furnitureData = InventoryFilterTypeHelper.getFurnitureData(groupItem);
+    return furnitureData == null
+      ? false
+      : furnitureData.className.startsWith("dimmer_") ||
+          furnitureData.furniDataCategory === "dimmer" ||
+          furnitureData.furniLine === "dimmers";
   }
-  static isPainting(e) {
-    return InventoryFilterTypeHelper.getClassName(e).startsWith("diamond_painting");
+  static isStickie(groupItem) {
+    return InventoryFilterTypeHelper.hasCategory(groupItem, FurniCategory.POST_IT);
   }
-  static getFurnitureData(e) {
-    return e?.furniData ?? null;
+  static isPainting(groupItem) {
+    return InventoryFilterTypeHelper.getClassName(groupItem).startsWith("diamond_painting");
   }
-  static getClassName(e) {
-    return e?.className ?? "";
+  static getFurnitureData(groupItem) {
+    return groupItem?.furniData ?? null;
   }
-  static getFurnitureItem(e) {
-    return e?.peek() ?? null;
+  static getClassName(groupItem) {
+    return groupItem?.className ?? "";
   }
-  static hasCategory(e, ...t) {
-    return e == null ? false : t.includes(e.category);
+  static getFurnitureItem(groupItem) {
+    return groupItem?.peek() ?? null;
+  }
+  static hasCategory(groupItem, ...t) {
+    return groupItem == null ? false : t.includes(groupItem.category);
   }
 };

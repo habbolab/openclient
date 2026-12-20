@@ -9,20 +9,20 @@ function rasterizeAir32NormalImp1(
   let l = transformLineCommands(i, a, s, f);
   if (l.length === 0) return e;
   let { firstX: b, lastX: _, firstY: u, lastY: p } = rasterBounds(l, t, r);
-  for (let m = u; m < p; m++)
-    for (let v = b; v < _; v++) {
+  for (let i = u; i < p; i++)
+    for (let j = b; j < _; j++) {
       let w = 0;
       let I = 1;
       for (let C of ___ar) {
-        let W = m + C;
+        let W = i + C;
         for (let T of ___ar) {
-          if (hasNonZeroWinding(l, v + T, W)) {
+          if (hasNonZeroWinding(l, j + T, W)) {
             w |= I;
           }
           I <<= 1;
         }
       }
-      e[m * t + v] |= w;
+      e[i * t + j] |= w;
     }
   return e;
 }
@@ -37,11 +37,11 @@ function rasterizeAirLowNormalImp1(
   let l = transformLineCommands(i, a, s, f);
   if (l.length === 0) return e;
   let { firstX: b, lastX: _, firstY: u, lastY: p } = rasterBounds(l, t, r);
-  for (let m = u; m < p; m++) {
-    let v = m + 0.5;
-    for (let w = b; w < _; w++)
-      if (hasNonZeroWinding(l, w + 0.5, v)) {
-        e[m * t + w] = 255;
+  for (let i = u; i < p; i++) {
+    let v = i + 0.5;
+    for (let j = b; j < _; j++)
+      if (hasNonZeroWinding(l, j + 0.5, v)) {
+        e[i * t + j] = 255;
       }
   }
   return e;
@@ -205,13 +205,13 @@ function compositeAir32RetainedToOpaque(i, e) {
   if (!(i instanceof Uint8Array || i instanceof Uint8ClampedArray) || i.length % 4 !== 0)
     throw new TypeError("retained must contain premultiplied RGBA bytes");
   let t = normalizeOpaqueBackground(e);
-  let r = new Uint8ClampedArray(i.length);
+  let uint8ClampedArray = new Uint8ClampedArray(i.length);
   for (let a = 0; a < i.length; a += 4) {
     let o = 256 - i[a + 3];
-    for (let d = 0; d < 3; d++) r[a + d] = Math.min(255, i[a + d] + ((t[d] * o) >> 8));
-    r[a + 3] = 255;
+    for (let j = 0; j < 3; j++) uint8ClampedArray[a + j] = Math.min(255, i[a + j] + ((t[j] * o) >> 8));
+    uint8ClampedArray[a + 3] = 255;
   }
-  return r;
+  return uint8ClampedArray;
 }
 __name(compositeAir32RetainedToOpaque, "compositeAir32RetainedToOpaque");
 function normalizeOpaqueForeground(i) {

@@ -32,10 +32,10 @@ function generateUniformsSync(i, e) {
     }
     let a = i.uniformStructures[r];
     let s = false;
-    for (let o = 0; o < uniformParsers.length; o++) {
-      let d = uniformParsers[o];
+    for (let i = 0; i < uniformParsers.length; i++) {
+      let d = uniformParsers[i];
       if (a.type === d.type && d.test(a)) {
-        t.push(`name = "${r}";`, uniformParsers[o].uniform);
+        t.push(`name = "${r}";`, uniformParsers[i].uniform);
         s = true;
         break;
       }

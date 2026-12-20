@@ -62,12 +62,12 @@ var initGeometry = __esm(() => {
     get vertexCount() {
       if (!this._vertexCountDirty) return this._vertexCount;
       this._vertexCountDirty = false;
-      let e = this.attributes;
-      for (let t in e) {
-        let r = e[t];
+      let attributes = this.attributes;
+      for (let t in attributes) {
+        let r = attributes[t];
         if (r.instance) continue;
-        let a = r.buffer;
-        this._vertexCount = a.data.length / (r.stride / 4 || r.size);
+        let buffer = r.buffer;
+        this._vertexCount = buffer.data.length / (r.stride / 4 || r.size);
         return this._vertexCount;
       }
       this._vertexCount = 0;

@@ -12,11 +12,11 @@ var AvatarEffectAddedMessageParser = class {
     this._duration = 0;
     return true;
   }
-  parse(e) {
-    this._type = e.readInteger();
-    this._subType = e.readInteger();
-    this._duration = e.readInteger();
-    this._permanent = e.readBoolean();
+  parse(wrapper) {
+    this._type = wrapper.readInteger();
+    this._subType = wrapper.readInteger();
+    this._duration = wrapper.readInteger();
+    this._permanent = wrapper.readBoolean();
     return true;
   }
   get type() {

@@ -1,7 +1,7 @@
 var TabButtonView = class TabButtonView {
-  constructor(e, t, r) {
-    this._parent = e;
-    this._tabConfig = t;
+  constructor(parent, tabConfig, r) {
+    this._parent = parent;
+    this._tabConfig = tabConfig;
     this._window = this._parent.tabButtonTemplate.clone();
     this._window.width = r;
     this._window.toolTipCaption = this._parent.roomEvents.localization.getLocalization(this._tabConfig.tooltipCaption);
@@ -24,8 +24,8 @@ var TabButtonView = class TabButtonView {
   _disposed = false;
   _active = false;
   _hovered = false;
-  set active(e) {
-    this._active = e;
+  set active(active) {
+    this._active = active;
     this.updateColoring();
   }
   get tabConfig() {

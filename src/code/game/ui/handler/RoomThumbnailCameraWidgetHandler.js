@@ -1,6 +1,6 @@
 var RoomThumbnailCameraWidgetHandler = class {
-  constructor(e) {
-    this._roomDesktop = e;
+  constructor(roomDesktop) {
+    this._roomDesktop = roomDesktop;
   }
   static {
     __name(this, "RoomThumbnailCameraWidgetHandler");
@@ -15,20 +15,20 @@ var RoomThumbnailCameraWidgetHandler = class {
   get roomDesktop() {
     return this._roomDesktop;
   }
-  set roomDesktop(e) {
-    this._roomDesktop = e;
+  set roomDesktop(roomDesktop) {
+    this._roomDesktop = roomDesktop;
   }
   get disposed() {
     return this._disposed;
   }
-  set widget(e) {
-    this._widget = e;
+  set widget(widget) {
+    this._widget = widget;
   }
-  set container(e) {
+  set container(container) {
     if (this._container?.connection != null && this._thumbnailStatusEvent != null) {
       this._container.connection.removeMessageEvent(this._thumbnailStatusEvent);
     }
-    this._container = e;
+    this._container = container;
     this._thumbnailStatusEvent = new ThumbnailStatusMessageEvent(this.onThumbnailStatus);
     this._container?.connection?.addMessageEvent(this._thumbnailStatusEvent);
   }
@@ -41,10 +41,10 @@ var RoomThumbnailCameraWidgetHandler = class {
   getWidgetMessages() {
     return [];
   }
-  processWidgetMessage(e) {
+  processWidgetMessage(roomWidgetMessage) {
     return null;
   }
-  processEvent(e) {}
+  processEvent(event) {}
   update() {}
   dispose() {
     if (!this._disposed) {
@@ -61,13 +61,13 @@ var RoomThumbnailCameraWidgetHandler = class {
   collectPhotoData(e) {
     return this._roomDesktop?.roomEngine?.getRenderRoomMessage(e, this._roomDesktop.roomBackgroundColor, true);
   }
-  sendPhotoData(e) {
-    this._container?.connection?.send(e);
+  sendPhotoData(renderRoomThumbnailMessageComposer) {
+    this._container?.connection?.send(renderRoomThumbnailMessageComposer);
   }
   onThumbnailStatus = __name((e) => {
-    let t = e.getParser();
+    let parser = e.getParser();
     this._widget?.destroy();
-    if (t.isOk()) {
+    if (parser.isOk()) {
       // patch 046-room-thumbnail-refresh
       if (this._container?.roomSession != null) {
         this._container.windowManager?.resourceManager?.removeAsset(
@@ -82,7 +82,7 @@ var RoomThumbnailCameraWidgetHandler = class {
         null,
       );
     } else {
-      if (t.isRenderLimitHit()) {
+      if (parser.isRenderLimitHit()) {
         this._container?.windowManager?.alert(
           "${generic.alert.title}",
           "${camera.render.count.info}",

@@ -1,15 +1,15 @@
 function installBrowserDesktopHost(i = {}) {
-  let e = createBrowserDesktopHost(i);
-  installAirDesktopHost(e);
-  return e;
+  let browserDesktopHost = createBrowserDesktopHost(i);
+  installAirDesktopHost(browserDesktopHost);
+  return browserDesktopHost;
 }
 __name(installBrowserDesktopHost, "installBrowserDesktopHost");
 function createBrowserDesktopHost(i = {}) {
-  let e = new BrowserFileBridge(i);
-  let t = new BrowserApplicationBridge(i.reloadOnRestart !== false);
+  let browserFileBridge = new BrowserFileBridge(i);
+  let browserApplicationBridge = new BrowserApplicationBridge(i.reloadOnRestart !== false);
   return {
-    fileProxy: e,
-    applicationBridge: t,
+    fileProxy: browserFileBridge,
+    applicationBridge: browserApplicationBridge,
     application: { versionNumber: i.versionNumber ?? null },
     requestBridge: {
       postJsonRequest: __name((r) => {

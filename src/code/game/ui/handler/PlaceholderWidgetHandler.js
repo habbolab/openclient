@@ -12,14 +12,14 @@ var PlaceholderWidgetHandler = class {
   get type() {
     return RoomWidgetEnum.FURNI_PLACEHOLDER_WIDGET;
   }
-  set container(e) {
-    this._container = e;
+  set container(container) {
+    this._container = container;
   }
   getWidgetMessages() {
     return [RoomWidgetFurniToWidgetMessage.WIDGET_MESSAGE_REQUEST_PLACEHOLDER_WIDGET];
   }
-  processWidgetMessage(e) {
-    switch (e.type) {
+  processWidgetMessage(roomWidgetMessage) {
+    switch (roomWidgetMessage.type) {
       default:
         this._container?.events?.dispatchEvent?.(
           new RoomWidgetShowPlaceholderEvent(RoomWidgetShowPlaceholderEvent.SHOW_PLACEHOLDER),
@@ -31,6 +31,6 @@ var PlaceholderWidgetHandler = class {
   getProcessedEvents() {
     return [];
   }
-  processEvent(e) {}
+  processEvent(event) {}
   update() {}
 };

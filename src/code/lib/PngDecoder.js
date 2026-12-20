@@ -71,7 +71,7 @@ var PngDecoder = class extends IOBuffer {
     return this._apng;
   }
   decodeChunk(e, t) {
-    let r = this.offset;
+    let offset = this.offset;
     switch (t) {
       case "IHDR":
         this.decodeIHDR();
@@ -101,7 +101,7 @@ var PngDecoder = class extends IOBuffer {
         this.skip(e);
         break;
     }
-    if (this.offset - r !== e) throw new Error(`Length mismatch while decoding chunk ${t}`);
+    if (this.offset - offset !== e) throw new Error(`Length mismatch while decoding chunk ${t}`);
     if (this._checkCrc) {
       checkCrc(this, e + 4, t);
     } else {
@@ -109,7 +109,7 @@ var PngDecoder = class extends IOBuffer {
     }
   }
   decodeApngChunk(e, t) {
-    let r = this.offset;
+    let offset = this.offset;
     switch ((t !== "fdAT" && t !== "IDAT" && this._writingDataChunks && this.pushDataToFrame(), t)) {
       case "acTL":
         this.decodeACTL();
@@ -122,10 +122,10 @@ var PngDecoder = class extends IOBuffer {
         break;
       default:
         this.decodeChunk(e, t);
-        this.offset = r + e;
+        this.offset = offset + e;
         break;
     }
-    if (this.offset - r !== e) throw new Error(`Length mismatch while decoding chunk ${t}`);
+    if (this.offset - offset !== e) throw new Error(`Length mismatch while decoding chunk ${t}`);
     if (this._checkCrc) {
       checkCrc(this, e + 4, t);
     } else {
@@ -133,10 +133,10 @@ var PngDecoder = class extends IOBuffer {
     }
   }
   decodeIHDR() {
-    let e = this._png;
-    e.width = this.readUint32();
-    e.height = this.readUint32();
-    e.depth = checkBitDepth(this.readUint8());
+    let png = this._png;
+    png.width = this.readUint32();
+    png.height = this.readUint32();
+    png.depth = checkBitDepth(this.readUint8());
     let t = this.readUint8();
     this._colorType = t;
     let r;
@@ -193,7 +193,7 @@ var PngDecoder = class extends IOBuffer {
     this._hasPalette = true;
     let r = [];
     this._palette = r;
-    for (let a = 0; a < t; a++) r.push([this.readUint8(), this.readUint8(), this.readUint8()]);
+    for (let i = 0; i < t; i++) r.push([this.readUint8(), this.readUint8(), this.readUint8()]);
   }
   decodeIDAT(e) {
     this._writingDataChunks = true;
@@ -224,7 +224,7 @@ var PngDecoder = class extends IOBuffer {
           );
         this._hasTransparency = true;
         this._transparency = new Uint16Array(e / 2);
-        for (let t = 0; t < e / 2; t++) this._transparency[t] = this.readUint16();
+        for (let i = 0; i < e / 2; i++) this._transparency[i] = this.readUint16();
         break;
       }
       case ColorType.INDEXED_COLOUR: {
@@ -269,17 +269,17 @@ var PngDecoder = class extends IOBuffer {
     this._apng.numberOfPlays = this._numberOfPlays;
     this._apng.text = this._png.text;
     this._apng.resolution = this._png.resolution;
-    for (let e = 0; e < this._numberOfFrames; e++) {
+    for (let i = 0; i < this._numberOfFrames; i++) {
       let t = {
-        sequenceNumber: this._frames[e].sequenceNumber,
-        delayNumber: this._frames[e].delayNumber,
-        delayDenominator: this._frames[e].delayDenominator,
+        sequenceNumber: this._frames[i].sequenceNumber,
+        delayNumber: this._frames[i].delayNumber,
+        delayDenominator: this._frames[i].delayDenominator,
         data:
           this._apng.depth === 8
             ? new Uint8Array(this._apng.width * this._apng.height * this._apng.channels)
             : new Uint16Array(this._apng.width * this._apng.height * this._apng.channels),
       };
-      let r = this._frames.at(e);
+      let r = this._frames.at(i);
       if (r) {
         r.data = decodeInterlaceNull({
           data: r.data,
@@ -295,12 +295,12 @@ var PngDecoder = class extends IOBuffer {
           this._apng.transparency = this._transparency;
         }
         if (
-          e === 0 ||
+          i === 0 ||
           (r.xOffset === 0 && r.yOffset === 0 && r.width === this._png.width && r.height === this._png.height)
         )
           t.data = r.data;
         else {
-          let a = this._apng.frames.at(e - 1);
+          let a = this._apng.frames.at(i - 1);
           this.disposeFrame(r, a, t);
           this.addFrameDataToCanvas(t, r);
         }
@@ -314,10 +314,10 @@ var PngDecoder = class extends IOBuffer {
       case DisposeOpType.NONE:
         break;
       case DisposeOpType.BACKGROUND:
-        for (let a = 0; a < this._png.height; a++)
-          for (let s = 0; s < this._png.width; s++) {
-            let o = (a * e.width + s) * this._png.channels;
-            for (let d = 0; d < this._png.channels; d++) r.data[o + d] = 0;
+        for (let i = 0; i < this._png.height; i++)
+          for (let j = 0; j < this._png.width; j++) {
+            let o = (i * e.width + j) * this._png.channels;
+            for (let k = 0; k < this._png.channels; k++) r.data[o + k] = 0;
           }
         break;
       case DisposeOpType.PREVIOUS:
@@ -336,21 +336,21 @@ var PngDecoder = class extends IOBuffer {
     }, "calculatePixelIndices");
     switch (t.blendOp) {
       case BlendOpType.SOURCE:
-        for (let s = 0; s < t.height; s++)
-          for (let o = 0; o < t.width; o++) {
-            let { index: d, frameIndex: c } = a(s, o);
-            for (let f = 0; f < this._png.channels; f++) e.data[d + f] = t.data[c + f];
+        for (let i = 0; i < t.height; i++)
+          for (let j = 0; j < t.width; j++) {
+            let { index: d, frameIndex: c } = a(i, j);
+            for (let k = 0; k < this._png.channels; k++) e.data[d + k] = t.data[c + k];
           }
         break;
       case BlendOpType.OVER:
-        for (let s = 0; s < t.height; s++)
-          for (let o = 0; o < t.width; o++) {
-            let { index: d, frameIndex: c } = a(s, o);
-            for (let f = 0; f < this._png.channels; f++) {
+        for (let i = 0; i < t.height; i++)
+          for (let j = 0; j < t.width; j++) {
+            let { index: d, frameIndex: c } = a(i, j);
+            for (let k = 0; k < this._png.channels; k++) {
               let l = t.data[c + this._png.channels - 1] / r;
-              let b = f % (this._png.channels - 1) === 0 ? 1 : t.data[c + f];
-              let _ = Math.floor(l * b + (1 - l) * e.data[d + f]);
-              e.data[d + f] += _;
+              let b = k % (this._png.channels - 1) === 0 ? 1 : t.data[c + k];
+              let _ = Math.floor(l * b + (1 - l) * e.data[d + k]);
+              e.data[d + k] += _;
             }
           }
         break;
@@ -388,10 +388,10 @@ var PngDecoder = class extends IOBuffer {
     }
   }
   pushDataToFrame() {
-    let e = this._inflator.result;
+    let result = this._inflator.result;
     let t = this._frames.at(-1);
     if (t) {
-      t.data = e;
+      t.data = result;
     } else {
       this._frames.push({
         sequenceNumber: 0,
@@ -403,7 +403,7 @@ var PngDecoder = class extends IOBuffer {
         delayDenominator: 0,
         disposeOp: DisposeOpType.NONE,
         blendOp: BlendOpType.SOURCE,
-        data: e,
+        data: result,
       });
     }
     this._inflator = new PngPakoInflate();

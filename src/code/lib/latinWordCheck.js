@@ -9,16 +9,16 @@ __name(getTokenContextParams, "getContextParams$1");
 function latinLigature(i) {
   var e = this;
   var t = "latn";
-  var r = this.tokenizer.getRangeTokens(i);
-  var a = getTokenContextParams(r);
+  var rangeTokens = this.tokenizer.getRangeTokens(i);
+  var a = getTokenContextParams(rangeTokens);
   a.context.forEach(function (s, o) {
     a.setCurrentIndex(o);
     var d = e.query.lookupFeature({ tag: "liga", script: t, contextParams: a });
     if (d.length) {
       d.forEach(function (c) {
-        return applySubstitution(c, r, o);
+        return applySubstitution(c, rangeTokens, o);
       });
-      a = getTokenContextParams(r);
+      a = getTokenContextParams(rangeTokens);
     }
   });
 }
@@ -29,8 +29,8 @@ function Bidi(i) {
   this.featuresTags = {};
 }
 __name(Bidi, "Bidi");
-Bidi.prototype.setText = function (i) {
-  this.text = i;
+Bidi.prototype.setText = function (text) {
+  this.text = text;
 };
 Bidi.prototype.contextChecks = {
   latinWordCheck: latinWordCheck,
@@ -51,17 +51,17 @@ function tokenizeText() {
 __name(tokenizeText, "tokenizeText");
 function reverseArabicSentences() {
   var i = this;
-  var e = this.tokenizer.getContextRanges("arabicSentence");
-  e.forEach(function (t) {
-    var r = i.tokenizer.getRangeTokens(t);
-    i.tokenizer.replaceRange(t.startIndex, t.endOffset, r.reverse());
+  var contextRanges = this.tokenizer.getContextRanges("arabicSentence");
+  contextRanges.forEach(function (t) {
+    var rangeTokens = i.tokenizer.getRangeTokens(t);
+    i.tokenizer.replaceRange(t.startIndex, t.endOffset, rangeTokens.reverse());
   });
 }
 __name(reverseArabicSentences, "reverseArabicSentences");
 Bidi.prototype.registerFeatures = function (i, e) {
   var t = this;
-  var r = e.filter(function (a) {
-    return t.query.supports({ script: i, tag: a });
+  var r = e.filter(function (tag) {
+    return t.query.supports({ script: i, tag });
   });
   if (this.featuresTags.hasOwnProperty(i)) {
     this.featuresTags[i] = this.featuresTags[i].concat(r);
@@ -94,8 +94,8 @@ function applyArabicPresentationForms() {
   var e = "arab";
   if (this.featuresTags.hasOwnProperty(e)) {
     checkGlyphIndexStatus.call(this);
-    var t = this.tokenizer.getContextRanges("arabicWord");
-    t.forEach(function (r) {
+    var contextRanges = this.tokenizer.getContextRanges("arabicWord");
+    contextRanges.forEach(function (r) {
       arabicPresentationForms.call(i, r);
     });
   }
@@ -108,8 +108,8 @@ function applyArabicRequireLigatures() {
     var t = this.featuresTags[e];
     if (t.indexOf("rlig") !== -1) {
       checkGlyphIndexStatus.call(this);
-      var r = this.tokenizer.getContextRanges("arabicWord");
-      r.forEach(function (a) {
+      var contextRanges = this.tokenizer.getContextRanges("arabicWord");
+      contextRanges.forEach(function (a) {
         arabicRequiredLigatures.call(i, a);
       });
     }
@@ -123,8 +123,8 @@ function applyLatinLigatures() {
     var t = this.featuresTags[e];
     if (t.indexOf("liga") !== -1) {
       checkGlyphIndexStatus.call(this);
-      var r = this.tokenizer.getContextRanges("latinWord");
-      r.forEach(function (a) {
+      var contextRanges = this.tokenizer.getContextRanges("latinWord");
+      contextRanges.forEach(function (a) {
         latinLigature.call(i, a);
       });
     }
@@ -252,15 +252,23 @@ Font.prototype.updateFeatures = function (i) {
 };
 Font.prototype.stringToGlyphs = function (i, e) {
   var t = this;
-  var r = new Bidi();
+  var bidi = new Bidi();
   var a = __name(function (b) {
     return t.charToGlyphIndex(b.char);
   }, "charToGlyphIndexMod");
-  r.registerModifier("glyphIndex", null, a);
+  bidi.registerModifier("glyphIndex", null, a);
   var s = e ? this.updateFeatures(e.features) : this.defaultRenderOptions.features;
-  r.applyFeatures(this, s);
-  for (var o = r.getTextGlyphs(i), d = o.length, c = new Array(d), f = this.glyphs.get(0), l = 0; l < d; l += 1)
-    c[l] = this.glyphs.get(o[l]) || f;
+  bidi.applyFeatures(this, s);
+  for (
+    var textGlyphs = bidi.getTextGlyphs(i),
+      length = textGlyphs.length,
+      c = new Array(length),
+      f = this.glyphs.get(0),
+      l = 0;
+    l < length;
+    l += 1
+  )
+    c[l] = this.glyphs.get(textGlyphs[l]) || f;
   return c;
 };
 Font.prototype.nameToGlyphIndex = function (i) {
@@ -280,8 +288,10 @@ Font.prototype.glyphIndexToName = function (i) {
 Font.prototype.getKerningValue = function (i, e) {
   i = i.index || i;
   e = e.index || e;
-  var t = this.position.defaultKerningTables;
-  return t ? this.position.getKerningValue(t, i, e) : this.kerningPairs[i + "," + e] || 0;
+  var defaultKerningTables = this.position.defaultKerningTables;
+  return defaultKerningTables
+    ? this.position.getKerningValue(defaultKerningTables, i, e)
+    : this.kerningPairs[i + "," + e] || 0;
 };
 Font.prototype.defaultRenderOptions = {
   kerning: true,
@@ -299,8 +309,8 @@ Font.prototype.forEachGlyph = function (i, e, t, r, a, s) {
   var d = this.stringToGlyphs(i, a);
   var c;
   if (a.kerning) {
-    var f = a.script || this.position.getDefaultScriptName();
-    c = this.position.getKerningTables(f, a.language);
+    var script = a.script || this.position.getDefaultScriptName();
+    c = this.position.getKerningTables(script, a.language);
   }
   for (var l = 0; l < d.length; l += 1) {
     var b = d[l];
@@ -323,18 +333,18 @@ Font.prototype.forEachGlyph = function (i, e, t, r, a, s) {
   return e;
 };
 Font.prototype.getPath = function (i, e, t, r, a) {
-  var s = new Path();
+  var path = new Path();
   this.forEachGlyph(i, e, t, r, a, function (o, d, c, f) {
-    var l = o.getPath(d, c, f, a, this);
-    s.extend(l);
+    var path2 = o.getPath(d, c, f, a, this);
+    path.extend(path2);
   });
-  return s;
+  return path;
 };
 Font.prototype.getPaths = function (i, e, t, r, a) {
   var s = [];
   this.forEachGlyph(i, e, t, r, a, function (o, d, c, f) {
-    var l = o.getPath(d, c, f, a, this);
-    s.push(l);
+    var path = o.getPath(d, c, f, a, this);
+    s.push(path);
   });
   return s;
 };
@@ -363,9 +373,9 @@ Font.prototype.validate = function () {
   function e(r, a) {}
   __name(e, "assert");
   function t(r) {
-    var a = i.getEnglishName(r);
-    if (a) {
-      a.trim().length > 0;
+    var englishName = i.getEnglishName(r);
+    if (englishName) {
+      englishName.trim().length > 0;
     }
   }
   __name(t, "assertNamePresent");
@@ -385,28 +395,32 @@ Font.prototype.toBuffer = function () {
 };
 Font.prototype.toArrayBuffer = function () {
   for (
-    var i = this.toTables(), e = i.encode(), t = new ArrayBuffer(e.length), r = new Uint8Array(t), a = 0;
+    var i = this.toTables(),
+      e = i.encode(),
+      arrayBuffer = new ArrayBuffer(e.length),
+      uint8Array = new Uint8Array(arrayBuffer),
+      a = 0;
     a < e.length;
     a++
   )
-    r[a] = e[a];
-  return t;
+    uint8Array[a] = e[a];
+  return arrayBuffer;
 };
 Font.prototype.download = function (i) {
-  var e = this.getEnglishName("fontFamily");
-  var t = this.getEnglishName("fontSubfamily");
-  i = i || e.replace(/\s/g, "") + "-" + t + ".otf";
+  var englishName = this.getEnglishName("fontFamily");
+  var englishName2 = this.getEnglishName("fontSubfamily");
+  i = i || englishName.replace(/\s/g, "") + "-" + englishName2 + ".otf";
   var r = this.toArrayBuffer();
   if (isBrowser()) {
     if (((window.URL = window.URL || window.webkitURL), window.URL)) {
-      var a = new DataView(r);
-      var s = new Blob([a], { type: "font/opentype" });
-      var o = document.createElement("a");
-      o.href = window.URL.createObjectURL(s);
-      o.download = i;
-      var d = document.createEvent("MouseEvents");
-      d.initEvent("click", true, false);
-      o.dispatchEvent(d);
+      var dataView = new DataView(r);
+      var blob = new Blob([dataView], { type: "font/opentype" });
+      var element = document.createElement("a");
+      element.href = window.URL.createObjectURL(blob);
+      element.download = i;
+      var event = document.createEvent("MouseEvents");
+      event.initEvent("click", true, false);
+      element.dispatchEvent(event);
     } else console.warn("Font file could not be downloaded. Try using a different browser.");
   } else {
     var c = requireFs();

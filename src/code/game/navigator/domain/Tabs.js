@@ -3,8 +3,8 @@ var searchMsgTextSearch = 2;
 var searchMsgOfficialRooms = 4;
 var searchMsgCategories = 5;
 var Tabs = class Tabs {
-  constructor(e) {
-    this._navigator = e;
+  constructor(navigator) {
+    this._navigator = navigator;
     this._tabs.push(
       new NavigatorTab(
         this._navigator,
@@ -109,10 +109,10 @@ var Tabs = class Tabs {
     return this._tabs;
   }
   setSelectedTab(e) {
-    let t = this.getTab(e);
-    if (t != null) {
+    let tab = this.getTab(e);
+    if (tab != null) {
       this.clearSelected();
-      t.selected = true;
+      tab.selected = true;
     }
   }
   getSelected() {

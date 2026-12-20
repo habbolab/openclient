@@ -2,8 +2,8 @@ var UnfavoriteHabbiconMessageComposer = class {
   static {
     __name(this, "UnfavoriteHabbiconMessageComposer");
   }
-  constructor(e) {
-    this._habbiconId = e;
+  constructor(habbiconId) {
+    this._habbiconId = habbiconId;
   }
   getMessageArray() {
     return [this._habbiconId];

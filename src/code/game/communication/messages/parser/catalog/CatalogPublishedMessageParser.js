@@ -7,10 +7,10 @@ var CatalogPublishedMessageParser = class {
   flush() {
     return true;
   }
-  parse(e) {
-    this.instantlyRefreshCatalogue = e.readBoolean();
-    if (e.bytesAvailable) {
-      this.newFurniDataHash = e.readString();
+  parse(wrapper) {
+    this.instantlyRefreshCatalogue = wrapper.readBoolean();
+    if (wrapper.bytesAvailable) {
+      this.newFurniDataHash = wrapper.readString();
     }
     return true;
   }

@@ -2,8 +2,8 @@ var RequestABadgeComposer = class {
   static {
     __name(this, "RequestABadgeComposer");
   }
-  constructor(e) {
-    this._requestCode = e;
+  constructor(requestCode) {
+    this._requestCode = requestCode;
   }
   getMessageArray() {
     return [this._requestCode];

@@ -2,30 +2,30 @@ var RoomPermissionsHandler = class extends BaseHandler {
   static {
     __name(this, "RoomPermissionsHandler");
   }
-  constructor(e, t) {
-    super(e, t);
-    e.addMessageEvent(new YouAreControllerMessageEvent((r) => this.onYouAreController(r)));
-    e.addMessageEvent(new YouAreNotControllerMessageEvent((r) => this.onYouAreNotController(r)));
-    e.addMessageEvent(new YouAreOwnerMessageEvent((r) => this.onYouAreOwner(r)));
+  constructor(connection, roomHandlerListener) {
+    super(connection, roomHandlerListener);
+    connection.addMessageEvent(new YouAreControllerMessageEvent((event) => this.onYouAreController(event)));
+    connection.addMessageEvent(new YouAreNotControllerMessageEvent((event) => this.onYouAreNotController(event)));
+    connection.addMessageEvent(new YouAreOwnerMessageEvent((event) => this.onYouAreOwner(event)));
   }
-  onYouAreController(e) {
-    let t = e.getParser();
-    let r = t == null ? null : this.listener?.getSession(t.flatId);
+  onYouAreController(messageEvent) {
+    let parser = messageEvent.getParser();
+    let r = parser == null ? null : this.listener?.getSession(parser.flatId);
     if (r != null) {
-      r.roomControllerLevel = t.roomControllerLevel;
+      r.roomControllerLevel = parser.roomControllerLevel;
     }
   }
-  onYouAreNotController(e) {
-    let t = e.getParser();
-    let r = t == null ? null : this.listener?.getSession(t.flatId);
+  onYouAreNotController(messageEvent) {
+    let parser = messageEvent.getParser();
+    let r = parser == null ? null : this.listener?.getSession(parser.flatId);
     if (r != null) {
       r.roomControllerLevel = RoomControllerLevelEnum.NOT_CONTROLLER;
     }
   }
-  onYouAreOwner(e) {
-    let t = this.listener?.getSession(this._sessionRoomId);
-    if (t != null) {
-      t.isRoomOwner = true;
+  onYouAreOwner(messageEvent) {
+    let session = this.listener?.getSession(this._sessionRoomId);
+    if (session != null) {
+      session.isRoomOwner = true;
     }
   }
 };

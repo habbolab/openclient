@@ -18,9 +18,13 @@ var LegsView = class extends CategoryBaseView {
       this._model.switchCategory(AvatarFigurePartType.LEGS);
     }
   }
-  switchCategory(e) {
+  switchCategory(currentCategoryId) {
     if (!(this._window == null || this._window.disposed)) {
-      switch (((e = e === "" ? this._currentCategoryId : e), this.inactivateTab(this._currentTabName), e)) {
+      switch (
+        ((currentCategoryId = currentCategoryId === "" ? this._currentCategoryId : currentCategoryId),
+        this.inactivateTab(this._currentTabName),
+        currentCategoryId)
+      ) {
         case AvatarFigurePartType.LEGS:
           this._currentTabName = "tab_pants";
           break;
@@ -31,9 +35,9 @@ var LegsView = class extends CategoryBaseView {
           this._currentTabName = "tab_belts";
           break;
         default:
-          throw new Error(`[LegsView] Unknown item category: "${e}"`);
+          throw new Error(`[LegsView] Unknown item category: "${currentCategoryId}"`);
       }
-      this._currentCategoryId = e;
+      this._currentCategoryId = currentCategoryId;
       this.activateTab(this._currentTabName);
       if (!this._isInitialized) {
         this.init();

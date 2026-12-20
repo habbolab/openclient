@@ -1,6 +1,6 @@
 var FurnitureParticleSystem = class {
-  constructor(e) {
-    this._visualization = e;
+  constructor(visualization) {
+    this._visualization = visualization;
     this._blackOverlayAlphaTransform.alphaMultiplier = 1;
   }
   static {
@@ -58,9 +58,9 @@ var FurnitureParticleSystem = class {
       (this._canvas != null && (this.applyCanvasToSprite(), this._roomSprite.asset?.width),
       this._hasIgnited && this._currentEmitter.roomObjectSpriteId >= 0)
     ) {
-      let e = this._visualization.getSprite(this._currentEmitter.roomObjectSpriteId);
-      if (e != null) {
-        e.visible = false;
+      let sprite = this._visualization.getSprite(this._currentEmitter.roomObjectSpriteId);
+      if (sprite != null) {
+        sprite.visible = false;
       }
     }
   }
@@ -71,8 +71,8 @@ var FurnitureParticleSystem = class {
     let t = this._offsetY * this._scaleMultiplier;
     if ((this._currentEmitter.update(), !!this._hasIgnited)) {
       if (this._currentEmitter.roomObjectSpriteId >= 0) {
-        let r = this._visualization.getSprite(this._currentEmitter.roomObjectSpriteId);
-        r != null && (r.visible = !1);
+        let sprite = this._visualization.getSprite(this._currentEmitter.roomObjectSpriteId);
+        sprite != null && (sprite.visible = !1);
       }
       if ((this._canvas == null && this.updateCanvas(), this._canvas != null)) {
         (this._canvas.lock(),
@@ -91,16 +91,16 @@ var FurnitureParticleSystem = class {
           let a = r.y,
             s = this._centerX + (((r.x - r.z) * e) / 10) * this._scaleMultiplier,
             o = this._centerY - t + (((a + (r.x + r.z) / 2) * e) / 10) * this._scaleMultiplier,
-            d = r.getAsset();
-          if (d != null) {
-            let c = d.asset?.content;
-            if (c == null) continue;
+            asset = r.getAsset();
+          if (asset != null) {
+            let content = asset.asset?.content;
+            if (content == null) continue;
             if (r.fade && r.alphaMultiplier < 1)
               (this._translationMatrix.identity(),
-                this._translationMatrix.translate(s + d.offsetX, o + d.offsetY),
+                this._translationMatrix.translate(s + asset.offsetX, o + asset.offsetY),
                 (this._particleColorTransform.alphaMultiplier = r.alphaMultiplier),
                 this._canvas.draw(
-                  c,
+                  content,
                   this._translationMatrix,
                   this._particleColorTransform,
                   BlendMode.NORMAL,
@@ -108,12 +108,12 @@ var FurnitureParticleSystem = class {
                   !1,
                 ));
             else {
-              let f = new FlashPoint(s + d.offsetX, o + d.offsetY);
-              this._canvas.copyPixels(c, c.rect, f, null, null, !0);
+              let flashPoint = new FlashPoint(s + asset.offsetX, o + asset.offsetY);
+              this._canvas.copyPixels(content, content.rect, flashPoint, null, null, !0);
             }
           } else {
-            let c = new FlashRectangle(s - 1, o - 1, 2, 2);
-            this._canvas.fillRect(c, 4294967295);
+            let flashRectangle = new FlashRectangle(s - 1, o - 1, 2, 2);
+            this._canvas.fillRect(flashRectangle, 4294967295);
           }
         }
         this._canvas.unlock();
@@ -137,8 +137,8 @@ var FurnitureParticleSystem = class {
       let s = Number.parseInt(String(a.attribute("id")), 10);
       let o = String(a.attribute("name"));
       let d = Number.parseInt(String(a.attribute("sprite_id")), 10);
-      let c = new FurnitureParticleSystemEmitter(o, d);
-      this._emitters.add(s, c);
+      let furnitureParticleSystemEmitter = new FurnitureParticleSystemEmitter(o, d);
+      this._emitters.add(s, furnitureParticleSystemEmitter);
       let f = Number.parseInt(String(a.attribute("max_num_particles")), 10);
       let l = Number.parseInt(String(a.attribute("particles_per_frame")), 10);
       let b =
@@ -161,22 +161,25 @@ var FurnitureParticleSystem = class {
           let Y = X;
           z.push(this._visualization.assetCollection?.getAsset(String(Y.attribute("name"))) ?? null);
         }
-        c.addParticleConfiguration(k, S, z, V);
+        furnitureParticleSystemEmitter.addParticleConfiguration(k, S, z, V);
       }
-      c.setup(f, l, p, new Vector3d(0, m, 0), v, w, I, C, _, b);
+      furnitureParticleSystemEmitter.setup(f, l, p, new Vector3d(0, m, 0), v, w, I, C, _, b);
     }
   }
-  copyStateFrom(e) {
+  copyStateFrom(furnitureParticleSystem) {
     let t = 0;
-    if (e?._currentEmitter != null) {
-      let a = e._emitters.getValues().indexOf(e._currentEmitter);
-      if (a >= 0) {
-        t = e._emitters.getKey(a) ?? 0;
+    if (furnitureParticleSystem?._currentEmitter != null) {
+      let index = furnitureParticleSystem._emitters.getValues().indexOf(furnitureParticleSystem._currentEmitter);
+      if (index >= 0) {
+        t = furnitureParticleSystem._emitters.getKey(index) ?? 0;
       }
     }
     this.setAnimation(t);
-    if (this._currentEmitter != null && e?._currentEmitter != null) {
-      this._currentEmitter.copyStateFrom(e._currentEmitter, e._size / this._size);
+    if (this._currentEmitter != null && furnitureParticleSystem?._currentEmitter != null) {
+      this._currentEmitter.copyStateFrom(
+        furnitureParticleSystem._currentEmitter,
+        furnitureParticleSystem._size / this._size,
+      );
     }
     this.disposeCanvas();
     this._roomSprite = null;
@@ -188,14 +191,14 @@ var FurnitureParticleSystem = class {
       ((this._roomSprite = this._visualization.getSprite(this._canvasId)), this._roomSprite == null)
     )
       return;
-    let e = this._roomSprite.asset?.width ?? this._roomSprite.width;
-    let t = this._roomSprite.asset?.height ?? this._roomSprite.height;
-    if (!(e <= 1 || t <= 1)) {
-      if (this._canvas != null && (this._canvas.width !== e || this._canvas.height !== t)) {
+    let width = this._roomSprite.asset?.width ?? this._roomSprite.width;
+    let height = this._roomSprite.asset?.height ?? this._roomSprite.height;
+    if (!(width <= 1 || height <= 1)) {
+      if (this._canvas != null && (this._canvas.width !== width || this._canvas.height !== height)) {
         this.disposeCanvas();
       }
       if (this._canvas == null) {
-        this._canvas = new BitmapData(e, t, true, this._bgColor);
+        this._canvas = new BitmapData(width, height, true, this._bgColor);
         if (this._blackOverlayAlphaTransform.alphaMultiplier !== 1) {
           this._blackOverlay = new BitmapData(this._canvas.width, this._canvas.height, true, this._bgColor);
         }

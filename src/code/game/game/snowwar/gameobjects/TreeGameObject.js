@@ -11,18 +11,21 @@ var TreeGameObject = class TreeGameObject extends SnowWarGameObject {
   _height;
   _maxHits;
   _hits;
-  constructor(e, t) {
-    super(e.id, false);
+  constructor(treeGameObjectData, snowWarGameStage) {
+    super(treeGameObjectData.id, false);
     this.isActive = true;
-    this._tile = t.getTileAt(Tile.convertToTileX(e.locationX3D), Tile.convertToTileY(e.locationY3D));
-    this._direction8 = Direction8.getDirection8(e.direction);
+    this._tile = snowWarGameStage.getTileAt(
+      Tile.convertToTileX(treeGameObjectData.locationX3D),
+      Tile.convertToTileY(treeGameObjectData.locationY3D),
+    );
+    this._direction8 = Direction8.getDirection8(treeGameObjectData.direction);
     this._direction360 = new Direction360(Direction360.direction8ToDirection360Value(this._direction8));
-    this._fuseObjectId = e.fuseObjectId;
-    this._height = e.height;
-    this._hits = e.hits;
-    this._maxHits = e.maxHits;
+    this._fuseObjectId = treeGameObjectData.fuseObjectId;
+    this._height = treeGameObjectData.height;
+    this._hits = treeGameObjectData.hits;
+    this._maxHits = treeGameObjectData.maxHits;
     if (this._hits < this._maxHits) {
-      t.addGameObjectToTile(this);
+      snowWarGameStage.addGameObjectToTile(this);
     }
     this._tile.addToHeight(-this._height);
     this._tile.blocked = true;
@@ -57,7 +60,7 @@ var TreeGameObject = class TreeGameObject extends SnowWarGameObject {
   get boundingType() {
     return CollisionDetection.BOUNDING_TYPE_CIRCLE;
   }
-  subturn(e) {}
+  subturn(synchronizedGameStage) {}
   get boundingData() {
     return this._hits < this._maxHits ? TreeGameObject.BOUNDING_DATA : TreeGameObject.NO_BOUNDING_DATA;
   }
@@ -67,7 +70,7 @@ var TreeGameObject = class TreeGameObject extends SnowWarGameObject {
   get direction360() {
     return this._direction360;
   }
-  onSnowBallHit(e, t) {
+  onSnowBallHit(snowWarGameStage, snowBallGameObject) {
     if (this._hits < this._maxHits) {
       this._hits++;
     }

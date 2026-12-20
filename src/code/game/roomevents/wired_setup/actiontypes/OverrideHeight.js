@@ -10,15 +10,15 @@ var OverrideHeight = class extends DefaultActionType {
   get inputMode() {
     return DefaultActionType.INPUTS_TYPE_UI_BUILDER;
   }
-  buildInputs(e, t, r) {
-    this._type = e.createRadioGroup(
+  buildInputs(presetManager, wiredStyle, wiredUIBuilder) {
+    this._type = presetManager.createRadioGroup(
       [
         new RadioButtonParam(0, "${wiredfurni.params.override_height.type.0}"),
         new RadioButtonParam(1, "${wiredfurni.params.override_height.type.1}"),
       ],
       this.onChangeType,
     );
-    this._height = e.createSliderSection(
+    this._height = presetManager.createSliderSection(
       "wiredfurni.params.override_height.height",
       "",
       SliderSection.CONVERTER_ECHO,
@@ -26,11 +26,14 @@ var OverrideHeight = class extends DefaultActionType {
       8e3,
       1,
     );
-    r.addElements(e.createSection("${wiredfurni.params.override_height.type}", this._type), this._height);
+    wiredUIBuilder.addElements(
+      presetManager.createSection("${wiredfurni.params.override_height.type}", this._type),
+      this._height,
+    );
   }
-  onEditStart(e) {
-    this._height.value = e.getInt(0);
-    this._type.selected = e.getBoolean(1) ? 1 : 0;
+  onEditStart(triggerable) {
+    this._height.value = triggerable.getInt(0);
+    this._type.selected = triggerable.getBoolean(1) ? 1 : 0;
     this.onChangeType(this._type.selected);
   }
   readIntParamsFromForm() {

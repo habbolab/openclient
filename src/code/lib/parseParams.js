@@ -14,11 +14,11 @@ function parseParams(i) {
 }
 __name(parseParams, "parseParams");
 function parseAttributes(i) {
-  let e = new Map();
+  let map = new Map();
   let t = /(\w+)=(?:"([^"]*)"|'([^']*)')/g;
   let r;
-  for (; (r = t.exec(i)) != null;) e.set(r[1], r[2] ?? r[3] ?? "");
-  return e;
+  for (; (r = t.exec(i)) != null;) map.set(r[1], r[2] ?? r[3] ?? "");
+  return map;
 }
 __name(parseAttributes, "parseAttributes");
 function stripFileExtension(i) {

@@ -86,7 +86,7 @@ var TradingNameScamDetector = class TradingNameScamDetector {
     return l;
   }
   static isAllowedName(e) {
-    for (let t = 0; t < e.length; t++) if (!TradingNameScamDetector.isAllowedCharacter(e.charAt(t))) return false;
+    for (let i = 0; i < e.length; i++) if (!TradingNameScamDetector.isAllowedCharacter(e.charAt(i))) return false;
     return true;
   }
   static isAllowedCharacter(e) {
@@ -112,16 +112,16 @@ var TradingNameScamDetector = class TradingNameScamDetector {
   }
   static areConfusable(e, t) {
     if (e == null || t == null || e === t) return false;
-    let r = TradingNameScamDetector.getConfusableGroupByCharacter();
-    let a = r.get(e);
-    let s = r.get(t);
+    let confusableGroupByCharacter = TradingNameScamDetector.getConfusableGroupByCharacter();
+    let a = confusableGroupByCharacter.get(e);
+    let s = confusableGroupByCharacter.get(t);
     return a != null && a === s;
   }
   static getConfusableGroupByCharacter() {
     if (TradingNameScamDetector._confusableGroupByCharacter == null) {
       TradingNameScamDetector._confusableGroupByCharacter = new Map();
       for (let e of TradingNameScamDetector.CONFUSABLE_GROUPS)
-        for (let t = 0; t < e.length; t++) TradingNameScamDetector._confusableGroupByCharacter.set(e.charAt(t), e);
+        for (let i = 0; i < e.length; i++) TradingNameScamDetector._confusableGroupByCharacter.set(e.charAt(i), e);
     }
     return TradingNameScamDetector._confusableGroupByCharacter;
   }

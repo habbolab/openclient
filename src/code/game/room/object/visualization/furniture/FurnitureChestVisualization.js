@@ -14,8 +14,8 @@ var FurnitureChestVisualization = class FurnitureChestVisualization extends Anim
     return t;
   }
   getSpriteAlpha(e, t, r) {
-    let a = this.getSpriteTag(e, t, r);
-    return !this._chestIsWiredEnabled && a === FurnitureChestVisualization.WIRED_EMBLEM_SPRITE_TAG
+    let spriteTag = this.getSpriteTag(e, t, r);
+    return !this._chestIsWiredEnabled && spriteTag === FurnitureChestVisualization.WIRED_EMBLEM_SPRITE_TAG
       ? 0
       : super.getSpriteAlpha(e, t, r);
   }

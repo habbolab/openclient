@@ -1,6 +1,6 @@
 var MintTokenPurchaseOffer = class MintTokenPurchaseOffer {
-  constructor(e) {
-    this._mintTokenOffer = e;
+  constructor(mintTokenOffer) {
+    this._mintTokenOffer = mintTokenOffer;
   }
   static {
     __name(this, "MintTokenPurchaseOffer");
@@ -30,7 +30,7 @@ var MintTokenPurchaseOffer = class MintTokenPurchaseOffer {
   get page() {
     return null;
   }
-  set page(e) {}
+  set page(catalogPage) {}
   get priceType() {
     return Offer.PRICE_TYPE_SILVER;
   }

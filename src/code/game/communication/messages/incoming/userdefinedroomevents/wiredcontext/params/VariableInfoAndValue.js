@@ -4,9 +4,9 @@ var VariableInfoAndValue = class {
   }
   _value;
   _variable;
-  constructor(e) {
-    this._variable = new WiredVariable(e);
-    this._value = e.readInteger();
+  constructor(wrapper) {
+    this._variable = new WiredVariable(wrapper);
+    this._value = wrapper.readInteger();
   }
   get variable() {
     return this._variable;

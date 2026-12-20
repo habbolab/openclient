@@ -13,31 +13,35 @@ var FloatingHeart = class FloatingHeart extends ExpressionAddition {
   _offsetY = 0;
   _scale = 64;
   _state = FloatingHeart.STATE_DELAY;
-  constructor(e, t, r) {
-    super(e, t, r);
+  constructor(e, t, avatarVisualization) {
+    super(e, t, avatarVisualization);
   }
   dispose() {
     super.dispose();
     this._asset = null;
   }
-  animate(e) {
-    if (e == null) return false;
-    let t = this._asset?.nativeTexture ?? null;
-    if (t != null) {
-      e.asset = null;
-      e.nativeTexture = t;
+  animate(roomObjectSprite) {
+    if (roomObjectSprite == null) return false;
+    let nativeTexture = this._asset?.nativeTexture ?? null;
+    if (nativeTexture != null) {
+      roomObjectSprite.asset = null;
+      roomObjectSprite.nativeTexture = nativeTexture;
     }
     if (this._state === FloatingHeart.STATE_DELAY)
       return getTimer() - this._startTime < FloatingHeart.DELAY_BEFORE_ANIMATION
         ? false
-        : ((this._state = FloatingHeart.STATE_FADE_IN), (e.alpha = 0), (e.visible = true), (this._delta = 0), true);
+        : ((this._state = FloatingHeart.STATE_FADE_IN),
+          (roomObjectSprite.alpha = 0),
+          (roomObjectSprite.visible = true),
+          (this._delta = 0),
+          true);
     if (this._state === FloatingHeart.STATE_FADE_IN) {
       this._delta += 0.1;
-      e.offsetY = this._offsetY;
-      e.alpha = Math.pow(this._delta, 0.9) * 255;
+      roomObjectSprite.offsetY = this._offsetY;
+      roomObjectSprite.alpha = Math.pow(this._delta, 0.9) * 255;
       if (this._delta >= 1) {
         this._delta = 0;
-        e.alpha = 255;
+        roomObjectSprite.alpha = 255;
         this._state = FloatingHeart.STATE_FLOAT;
       }
       return true;
@@ -46,22 +50,22 @@ var FloatingHeart = class FloatingHeart extends ExpressionAddition {
       let r = Math.pow(this._delta, 0.9);
       this._delta += 0.05;
       let a = this._scale < 48 ? -30 : -40;
-      e.offsetY = this._offsetY + (this._delta < 1 ? r : 1) * a;
-      e.alpha = (1 - r) * 255;
-      if (e.alpha <= 0) {
-        e.visible = false;
+      roomObjectSprite.offsetY = this._offsetY + (this._delta < 1 ? r : 1) * a;
+      roomObjectSprite.alpha = (1 - r) * 255;
+      if (roomObjectSprite.alpha <= 0) {
+        roomObjectSprite.visible = false;
         this._state = FloatingHeart.STATE_COMPLETE;
       }
       return true;
     }
     return false;
   }
-  update(e, t) {
-    if (e == null || this.avatar == null) return;
-    this._scale = t;
+  update(roomObjectSprite, scale) {
+    if (roomObjectSprite == null || this.avatar == null) return;
+    this._scale = scale;
     let r = 0;
     let a = 64;
-    if (t < 48) {
+    if (scale < 48) {
       this._asset = this.avatar.getAvatarRendererAsset("user_blowkiss_small_png");
       if (this.avatar.angle === 90 || this.avatar.angle === 270) {
         r = 0;
@@ -94,19 +98,19 @@ var FloatingHeart = class FloatingHeart extends ExpressionAddition {
         this._offsetY += a;
       }
     }
-    let s = this._asset?.nativeTexture ?? null;
-    if (s == null) {
-      e.visible = false;
+    let nativeTexture = this._asset?.nativeTexture ?? null;
+    if (nativeTexture == null) {
+      roomObjectSprite.visible = false;
       return;
     }
-    e.asset = null;
-    e.nativeTexture = s;
-    e.offsetX = r;
-    e.offsetY = this._offsetY;
-    e.relativeDepth = -0.02;
-    e.alpha = 0;
-    let o = this._delta;
-    this.animate(e);
-    this._delta = o;
+    roomObjectSprite.asset = null;
+    roomObjectSprite.nativeTexture = nativeTexture;
+    roomObjectSprite.offsetX = r;
+    roomObjectSprite.offsetY = this._offsetY;
+    roomObjectSprite.relativeDepth = -0.02;
+    roomObjectSprite.alpha = 0;
+    let delta = this._delta;
+    this.animate(roomObjectSprite);
+    this._delta = delta;
   }
 };

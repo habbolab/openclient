@@ -11,11 +11,11 @@ var AvailabilityStatusMessageParser = class {
     this.isAuthenticHabbo = false;
     return true;
   }
-  parse(e) {
-    this.isOpen = e.readBoolean();
-    this.onShutDown = e.readBoolean();
-    if (e.bytesAvailable) {
-      this.isAuthenticHabbo = e.readBoolean();
+  parse(wrapper) {
+    this.isOpen = wrapper.readBoolean();
+    this.onShutDown = wrapper.readBoolean();
+    if (wrapper.bytesAvailable) {
+      this.isAuthenticHabbo = wrapper.readBoolean();
     }
     return true;
   }

@@ -6,12 +6,12 @@ var JSONDecoder = class {
   _tokenizer;
   _token = null;
   _value;
-  constructor(e, t) {
-    this._strict = t;
-    this._tokenizer = new JSONTokenizer(e, t);
+  constructor(e, strict) {
+    this._strict = strict;
+    this._tokenizer = new JSONTokenizer(e, strict);
     this.nextToken();
     this._value = this.parseValue();
-    if (t && this.nextToken() != null) {
+    if (strict && this.nextToken() != null) {
       this._tokenizer.parseError("Unexpected characters left in input stream");
     }
   }
@@ -71,8 +71,8 @@ var JSONDecoder = class {
       if (t !== JSONTokenType.STRING) {
         this._tokenizer.parseError(`Expecting string but found ${this._token?.value}`);
       }
-      let r = this._token;
-      let a = String(r?.value);
+      let token = this._token;
+      let a = String(token?.value);
       this.nextValidToken();
       t = this._token?.type;
       if (t !== JSONTokenType.COLON) {

@@ -56,13 +56,13 @@ var RoomVisualizationData = class {
     }
     return true;
   }
-  initializeAssetCollection(e) {
-    if (!(this._initialized || e == null)) {
-      this._wallRasterizer?.initializeAssetCollection(e);
-      this._floorRasterizer?.initializeAssetCollection(e);
-      this._wallAdRasterizr?.initializeAssetCollection(e);
-      this._landscapeRasterizer?.initializeAssetCollection(e);
-      this._maskManager?.initializeAssetCollection(e);
+  initializeAssetCollection(graphicAssetCollection) {
+    if (!(this._initialized || graphicAssetCollection == null)) {
+      this._wallRasterizer?.initializeAssetCollection(graphicAssetCollection);
+      this._floorRasterizer?.initializeAssetCollection(graphicAssetCollection);
+      this._wallAdRasterizr?.initializeAssetCollection(graphicAssetCollection);
+      this._landscapeRasterizer?.initializeAssetCollection(graphicAssetCollection);
+      this._maskManager?.initializeAssetCollection(graphicAssetCollection);
       this._initialized = true;
     }
   }

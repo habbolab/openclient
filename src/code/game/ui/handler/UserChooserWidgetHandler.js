@@ -4,17 +4,17 @@ var UserChooserWidgetHandler = class {
   }
   _container = null;
   _previewerDisposed = false;
-  _messageEvents = [new ConfigurationItemStatesMessageEvent((e) => this.onConfigurationItemStates(e))];
+  _messageEvents = [new ConfigurationItemStatesMessageEvent((event) => this.onConfigurationItemStates(event))];
   get disposed() {
     return this._previewerDisposed;
   }
   get type() {
     return RoomWidgetEnum.USER_CHOOSER;
   }
-  set container(e) {
+  set container(container) {
     if (this._container?.connection != null)
       for (let t of this._messageEvents) this._container.connection.removeMessageEvent(t);
-    this._container = e;
+    this._container = container;
     if (this._container?.connection != null)
       for (let t of this._messageEvents) this._container.connection.addMessageEvent(t);
   }
@@ -38,35 +38,41 @@ var UserChooserWidgetHandler = class {
     );
   }
   isUserBlocked(e) {
-    let t = this._container?.roomSession?.userDataManager.getUserDataByIndex(e);
+    let userDataByIndex = this._container?.roomSession?.userDataManager.getUserDataByIndex(e);
     return (
-      t?.type === RoomObjectTypeEnum.OBJECT_TYPE_USER &&
-      this._container?.sessionDataManager?.isBlocked(t.webID) === true
+      userDataByIndex?.type === RoomObjectTypeEnum.OBJECT_TYPE_USER &&
+      this._container?.sessionDataManager?.isBlocked(userDataByIndex.webID) === true
     );
   }
   createChooserItem(e) {
-    let t = this._container?.roomSession?.userDataManager.getUserDataByIndex(e);
-    return t == null
+    let userDataByIndex = this._container?.roomSession?.userDataManager.getUserDataByIndex(e);
+    return userDataByIndex == null
       ? null
-      : new ChooserItem(t.roomObjectId, RoomObjectCategoryEnum.OBJECT_CATEGORY_USER, t.name, null, t.type);
+      : new ChooserItem(
+          userDataByIndex.roomObjectId,
+          RoomObjectCategoryEnum.OBJECT_CATEGORY_USER,
+          userDataByIndex.name,
+          null,
+          userDataByIndex.type,
+        );
   }
-  onConfigurationItemStates(e) {
+  onConfigurationItemStates(event) {
     if (
-      e.getParser().chooserDisabled &&
+      event.getParser().chooserDisabled &&
       this._container.roomSession.roomControllerLevel < RoomControllerLevelEnum.ROOM_CONTROLLER
     ) {
       this._container.events.dispatchEvent(new HideRoomWidgetEvent(RoomWidgetEnum.USER_CHOOSER));
     }
   }
-  processWidgetMessage(e) {
-    if (e == null || this._container == null) return null;
-    switch (e.type) {
+  processWidgetMessage(roomWidgetMessage) {
+    if (roomWidgetMessage == null || this._container == null) return null;
+    switch (roomWidgetMessage.type) {
       case RoomWidgetRequestWidgetMessage.REQUEST_USER_CHOOSER:
         this.handleUserChooserRequest();
         break;
       case RoomWidgetRoomObjectMessage.SELECT_OBJECT: {
-        if (!(e instanceof RoomWidgetRoomObjectMessage)) break;
-        let t = e;
+        if (!(roomWidgetMessage instanceof RoomWidgetRoomObjectMessage)) break;
+        let t = roomWidgetMessage;
         if (t.category === RoomObjectCategoryEnum.OBJECT_CATEGORY_USER) {
           this._container.roomEngine?.selectRoomObject(this._container.roomSession?.roomId ?? 0, t.id, t.category);
         }
@@ -90,15 +96,22 @@ var UserChooserWidgetHandler = class {
       this.isChooserDisabled()
     )
       return;
-    let e = this._container.roomSession.roomId;
+    let roomId = this._container.roomSession.roomId;
     let t = [];
-    let r = this._container.roomEngine.getRoomObjectCount(e, RoomObjectCategoryEnum.OBJECT_CATEGORY_USER);
-    for (let a = 0; a < r; a += 1) {
-      let s = this._container.roomEngine.getRoomObjectWithIndex(e, a, RoomObjectCategoryEnum.OBJECT_CATEGORY_USER);
-      if (s == null) continue;
-      let o = this.createChooserItem(s.getId());
-      if (o != null) {
-        t.push(o);
+    let roomObjectCount = this._container.roomEngine.getRoomObjectCount(
+      roomId,
+      RoomObjectCategoryEnum.OBJECT_CATEGORY_USER,
+    );
+    for (let i = 0; i < roomObjectCount; i += 1) {
+      let roomObjectWithIndex = this._container.roomEngine.getRoomObjectWithIndex(
+        roomId,
+        i,
+        RoomObjectCategoryEnum.OBJECT_CATEGORY_USER,
+      );
+      if (roomObjectWithIndex == null) continue;
+      let chooserItem = this.createChooserItem(roomObjectWithIndex.getId());
+      if (chooserItem != null) {
+        t.push(chooserItem);
       }
     }
     t.sort((a, s) => this.compareItems(a, s));
@@ -109,6 +122,6 @@ var UserChooserWidgetHandler = class {
   getProcessedEvents() {
     return [];
   }
-  processEvent(e) {}
+  processEvent(event) {}
   update() {}
 };

@@ -30,10 +30,10 @@ var FigureDataContainer = class FigureDataContainer {
   _gender = FigureDataContainer.MALE;
   _disposed = false;
   _avatarEffectType = -1;
-  loadAvatarData(e, t) {
+  loadAvatarData(e, gender) {
     this._data = new Map();
     this._colors = new Map();
-    this._gender = t;
+    this._gender = gender;
     this._disposed = false;
     this._avatarEffectType = -1;
     this.parseFigureString(e);
@@ -76,14 +76,14 @@ var FigureDataContainer = class FigureDataContainer {
     }
   }
   getFigureStringWithFace(e) {
-    let t = AvatarFigurePartType.HEAD;
-    let r = this._colors.get(t);
+    let HEAD = AvatarFigurePartType.HEAD;
+    let r = this._colors.get(HEAD);
     if (r == null) return "";
-    let a = this._data.get(t) ?? -1;
-    if (t === AvatarFigurePartType.HEAD) {
+    let a = this._data.get(HEAD) ?? -1;
+    if (HEAD === AvatarFigurePartType.HEAD) {
       a = e;
     }
-    let s = `${t}-${a}`;
+    let s = `${HEAD}-${a}`;
     if (a >= 0) for (let o of r) s += `-${o}`;
     return s;
   }
@@ -98,8 +98,8 @@ var FigureDataContainer = class FigureDataContainer {
         let a = String(r[0] ?? "");
         let s = Number.parseInt(r[1] ?? "-1", 10);
         let o = [];
-        for (let d = 2; d < r.length; d++) {
-          let c = Number.parseInt(r[d] ?? "0", 10);
+        for (let i = 2; i < r.length; i++) {
+          let c = Number.parseInt(r[i] ?? "0", 10);
           if (!Number.isNaN(c)) {
             o.push(c);
           }

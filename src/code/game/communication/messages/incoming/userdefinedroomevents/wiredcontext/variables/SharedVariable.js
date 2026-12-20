@@ -5,10 +5,10 @@ var SharedVariable = class {
   _roomId;
   _roomName;
   _wiredVariable;
-  constructor(e) {
-    this._roomId = e.readInteger();
-    this._roomName = e.readString();
-    this._wiredVariable = new WiredVariable(e);
+  constructor(wrapper) {
+    this._roomId = wrapper.readInteger();
+    this._roomName = wrapper.readString();
+    this._wiredVariable = new WiredVariable(wrapper);
   }
   get wiredVariable() {
     return this._wiredVariable;

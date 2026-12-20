@@ -1,6 +1,6 @@
 var RadioButtonGroup = class {
-  constructor(e) {
-    this._selectedAction = e;
+  constructor(selectedAction) {
+    this._selectedAction = selectedAction;
   }
   static {
     __name(this, "RadioButtonGroup");

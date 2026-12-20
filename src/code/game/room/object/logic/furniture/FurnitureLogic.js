@@ -47,13 +47,15 @@ var FurnitureLogic = class FurnitureLogic extends MovingObjectLogic {
     this._directions = [];
     this._roomData = null;
   }
-  transferStateFrom(e) {
-    super.transferStateFrom(e);
-    !(!(e instanceof FurnitureLogic) || e === this) &&
-      (this._wiredEffectState?.dispose(), (this._wiredEffectState = e._wiredEffectState), (e._wiredEffectState = null));
+  transferStateFrom(roomObjectEventHandler) {
+    super.transferStateFrom(roomObjectEventHandler);
+    !(!(roomObjectEventHandler instanceof FurnitureLogic) || roomObjectEventHandler === this) &&
+      (this._wiredEffectState?.dispose(),
+      (this._wiredEffectState = roomObjectEventHandler._wiredEffectState),
+      (roomObjectEventHandler._wiredEffectState = null));
   }
-  set roomData(e) {
-    this._roomData = e;
+  set roomData(roomData) {
+    this._roomData = roomData;
   }
   get roomData() {
     return this._roomData;
@@ -61,9 +63,13 @@ var FurnitureLogic = class FurnitureLogic extends MovingObjectLogic {
   get variableFxLogicManager() {
     return this._roomData == null ? null : this._roomData.variableFxLogicManager;
   }
-  set object(e) {
-    super.object = e;
-    if (e != null && e.getLocation() != null && e.getLocation().length > 0) {
+  set object(roomObjectController) {
+    super.object = roomObjectController;
+    if (
+      roomObjectController != null &&
+      roomObjectController.getLocation() != null &&
+      roomObjectController.getLocation().length > 0
+    ) {
       this._locationInitialized = true;
     }
   }
@@ -97,28 +103,28 @@ var FurnitureLogic = class FurnitureLogic extends MovingObjectLogic {
         }
       }
     this._directions.sort((b, _) => b - _);
-    let c = this.object?.getModelController();
-    if (this.object == null || c == null) return;
+    let modelController = this.object?.getModelController();
+    if (this.object == null || modelController == null) return;
     let f = e.child("customvars").child("variable");
     let l = [];
     for (let b of f.toArray())
       if (b instanceof Object && "attribute" in b) {
         l.push(String(b.attribute("name")));
       }
-    c.setStringArray(RoomObjectVariableEnum.FURNITURE_CUSTOM_VARIABLES, l, true);
-    c.setNumber(RoomObjectVariableEnum.FURNITURE_SIZE_X, this._sizeX, true);
-    c.setNumber(RoomObjectVariableEnum.FURNITURE_SIZE_Y, this._sizeY, true);
-    if (!c.hasNumber(RoomObjectVariableEnum.FURNITURE_SIZE_Z)) {
-      c.setNumber(RoomObjectVariableEnum.FURNITURE_SIZE_Z, this._sizeZ);
+    modelController.setStringArray(RoomObjectVariableEnum.FURNITURE_CUSTOM_VARIABLES, l, true);
+    modelController.setNumber(RoomObjectVariableEnum.FURNITURE_SIZE_X, this._sizeX, true);
+    modelController.setNumber(RoomObjectVariableEnum.FURNITURE_SIZE_Y, this._sizeY, true);
+    if (!modelController.hasNumber(RoomObjectVariableEnum.FURNITURE_SIZE_Z)) {
+      modelController.setNumber(RoomObjectVariableEnum.FURNITURE_SIZE_Z, this._sizeZ);
     }
-    c.setNumber(RoomObjectVariableEnum.FURNITURE_CENTER_X, this._centerX, true);
-    c.setNumber(RoomObjectVariableEnum.FURNITURE_CENTER_Y, this._centerY, true);
-    c.setNumber(RoomObjectVariableEnum.FURNITURE_CENTER_Z, this._centerZ, true);
-    c.setNumberArray(RoomObjectVariableEnum.FURNITURE_ALLOWED_DIRECTIONS, this._directions, true);
-    c.setNumber(RoomObjectVariableEnum.FURNITURE_ALPHA_MULTIPLIER, 1);
+    modelController.setNumber(RoomObjectVariableEnum.FURNITURE_CENTER_X, this._centerX, true);
+    modelController.setNumber(RoomObjectVariableEnum.FURNITURE_CENTER_Y, this._centerY, true);
+    modelController.setNumber(RoomObjectVariableEnum.FURNITURE_CENTER_Z, this._centerZ, true);
+    modelController.setNumberArray(RoomObjectVariableEnum.FURNITURE_ALLOWED_DIRECTIONS, this._directions, true);
+    modelController.setNumber(RoomObjectVariableEnum.FURNITURE_ALPHA_MULTIPLIER, 1);
   }
-  getAdClickUrl(e) {
-    return e.getString(RoomObjectVariableEnum.FURNITURE_AD_URL);
+  getAdClickUrl(roomObjectModelController) {
+    return roomObjectModelController.getString(RoomObjectVariableEnum.FURNITURE_AD_URL);
   }
   handleAdClick(e, t, r) {
     if (this.eventDispatcher != null && this.object != null) {
@@ -127,35 +133,35 @@ var FurnitureLogic = class FurnitureLogic extends MovingObjectLogic {
       );
     }
   }
-  mouseEvent(e, t) {
-    if (e == null || t == null || this.object == null) return;
-    let r = this.object.getModel();
-    if (r == null) return;
-    let a = this.getAdClickUrl(r);
+  mouseEvent(roomSpriteMouseEvent, roomGeometry) {
+    if (roomSpriteMouseEvent == null || roomGeometry == null || this.object == null) return;
+    let model = this.object.getModel();
+    if (model == null) return;
+    let adClickUrl = this.getAdClickUrl(model);
     let s = null;
-    switch (e.type) {
+    switch (roomSpriteMouseEvent.type) {
       case FlashMouseEvent.MOUSE_MOVE:
         if (this.eventDispatcher != null) {
           s = new RoomObjectMouseEvent(
             RoomObjectMouseEvent.ROOM_OBJECT_MOUSE_MOVE,
             this.object,
-            e.eventId,
-            e.altKey,
-            e.ctrlKey,
-            e.shiftKey,
-            e.buttonDown,
+            roomSpriteMouseEvent.eventId,
+            roomSpriteMouseEvent.altKey,
+            roomSpriteMouseEvent.ctrlKey,
+            roomSpriteMouseEvent.shiftKey,
+            roomSpriteMouseEvent.buttonDown,
           );
-          s.localX = e.localX;
-          s.localY = e.localY;
-          s.spriteOffsetX = e.spriteOffsetX;
-          s.spriteOffsetY = e.spriteOffsetY;
+          s.localX = roomSpriteMouseEvent.localX;
+          s.localY = roomSpriteMouseEvent.localY;
+          s.spriteOffsetX = roomSpriteMouseEvent.spriteOffsetX;
+          s.spriteOffsetY = roomSpriteMouseEvent.spriteOffsetY;
           this.eventDispatcher?.dispatchEvent?.(s);
         }
         break;
       case FlashMouseEvent.ROLL_OVER:
         this.setVariableFxHolderHovered(true);
         if (!this._mouseOver) {
-          if (this.eventDispatcher != null && a != null && a.indexOf("http") === 0) {
+          if (this.eventDispatcher != null && adClickUrl != null && adClickUrl.indexOf("http") === 0) {
             this.eventDispatcher?.dispatchEvent?.(
               new RoomObjectRoomAdEvent(RoomObjectRoomAdEvent.ROOM_AD_TOOLTIP_SHOW, this.object),
             );
@@ -164,16 +170,16 @@ var FurnitureLogic = class FurnitureLogic extends MovingObjectLogic {
             s = new RoomObjectMouseEvent(
               RoomObjectMouseEvent.ROOM_OBJECT_MOUSE_ENTER,
               this.object,
-              e.eventId,
-              e.altKey,
-              e.ctrlKey,
-              e.shiftKey,
-              e.buttonDown,
+              roomSpriteMouseEvent.eventId,
+              roomSpriteMouseEvent.altKey,
+              roomSpriteMouseEvent.ctrlKey,
+              roomSpriteMouseEvent.shiftKey,
+              roomSpriteMouseEvent.buttonDown,
             );
-            s.localX = e.localX;
-            s.localY = e.localY;
-            s.spriteOffsetX = e.spriteOffsetX;
-            s.spriteOffsetY = e.spriteOffsetY;
+            s.localX = roomSpriteMouseEvent.localX;
+            s.localY = roomSpriteMouseEvent.localY;
+            s.spriteOffsetX = roomSpriteMouseEvent.spriteOffsetX;
+            s.spriteOffsetY = roomSpriteMouseEvent.spriteOffsetY;
             this.eventDispatcher?.dispatchEvent?.(s);
           }
           this._mouseOver = true;
@@ -182,7 +188,7 @@ var FurnitureLogic = class FurnitureLogic extends MovingObjectLogic {
       case FlashMouseEvent.ROLL_OUT:
         this.setVariableFxHolderHovered(false);
         if (this._mouseOver) {
-          if (this.eventDispatcher != null && a != null && a.indexOf("http") === 0) {
+          if (this.eventDispatcher != null && adClickUrl != null && adClickUrl.indexOf("http") === 0) {
             this.eventDispatcher?.dispatchEvent?.(
               new RoomObjectRoomAdEvent(RoomObjectRoomAdEvent.ROOM_AD_TOOLTIP_HIDE, this.object),
             );
@@ -191,16 +197,16 @@ var FurnitureLogic = class FurnitureLogic extends MovingObjectLogic {
             s = new RoomObjectMouseEvent(
               RoomObjectMouseEvent.ROOM_OBJECT_MOUSE_LEAVE,
               this.object,
-              e.eventId,
-              e.altKey,
-              e.ctrlKey,
-              e.shiftKey,
-              e.buttonDown,
+              roomSpriteMouseEvent.eventId,
+              roomSpriteMouseEvent.altKey,
+              roomSpriteMouseEvent.ctrlKey,
+              roomSpriteMouseEvent.shiftKey,
+              roomSpriteMouseEvent.buttonDown,
             );
-            s.localX = e.localX;
-            s.localY = e.localY;
-            s.spriteOffsetX = e.spriteOffsetX;
-            s.spriteOffsetY = e.spriteOffsetY;
+            s.localX = roomSpriteMouseEvent.localX;
+            s.localY = roomSpriteMouseEvent.localY;
+            s.spriteOffsetX = roomSpriteMouseEvent.spriteOffsetX;
+            s.spriteOffsetY = roomSpriteMouseEvent.spriteOffsetY;
             this.eventDispatcher?.dispatchEvent?.(s);
           }
           this._mouseOver = false;
@@ -214,25 +220,25 @@ var FurnitureLogic = class FurnitureLogic extends MovingObjectLogic {
           s = new RoomObjectMouseEvent(
             RoomObjectMouseEvent.ROOM_OBJECT_MOUSE_CLICK,
             this.object,
-            e.eventId,
-            e.altKey,
-            e.ctrlKey,
-            e.shiftKey,
-            e.buttonDown,
+            roomSpriteMouseEvent.eventId,
+            roomSpriteMouseEvent.altKey,
+            roomSpriteMouseEvent.ctrlKey,
+            roomSpriteMouseEvent.shiftKey,
+            roomSpriteMouseEvent.buttonDown,
           );
-          s.localX = e.localX;
-          s.localY = e.localY;
-          s.spriteOffsetX = e.spriteOffsetX;
-          s.spriteOffsetY = e.spriteOffsetY;
+          s.localX = roomSpriteMouseEvent.localX;
+          s.localY = roomSpriteMouseEvent.localY;
+          s.spriteOffsetX = roomSpriteMouseEvent.spriteOffsetX;
+          s.spriteOffsetY = roomSpriteMouseEvent.spriteOffsetY;
           this.eventDispatcher?.dispatchEvent?.(s);
         }
-        if (this.eventDispatcher != null && a != null && a.indexOf("http") === 0) {
+        if (this.eventDispatcher != null && adClickUrl != null && adClickUrl.indexOf("http") === 0) {
           this.eventDispatcher?.dispatchEvent?.(
             new RoomObjectRoomAdEvent(RoomObjectRoomAdEvent.ROOM_AD_TOOLTIP_HIDE, this.object),
           );
         }
-        if (this.eventDispatcher != null && a != null) {
-          this.handleAdClick(this.object.getId(), this.object.getType(), a);
+        if (this.eventDispatcher != null && adClickUrl != null) {
+          this.handleAdClick(this.object.getId(), this.object.getType(), adClickUrl);
         }
         if (this.eventDispatcher != null && this.contextMenu != null) {
           this.eventDispatcher?.dispatchEvent?.(
@@ -246,11 +252,11 @@ var FurnitureLogic = class FurnitureLogic extends MovingObjectLogic {
             new RoomObjectMouseEvent(
               RoomObjectMouseEvent.ROOM_OBJECT_MOUSE_DOWN,
               this.object,
-              e.eventId,
-              e.altKey,
-              e.ctrlKey,
-              e.shiftKey,
-              e.buttonDown,
+              roomSpriteMouseEvent.eventId,
+              roomSpriteMouseEvent.altKey,
+              roomSpriteMouseEvent.ctrlKey,
+              roomSpriteMouseEvent.shiftKey,
+              roomSpriteMouseEvent.buttonDown,
             ),
           );
         }
@@ -259,12 +265,12 @@ var FurnitureLogic = class FurnitureLogic extends MovingObjectLogic {
   }
   useObject() {
     if (this.object == null) return;
-    let e = this.object.getModel();
-    if (e != null) {
-      let t = this.getAdClickUrl(e);
-      if (this.eventDispatcher != null && t != null && t.length > 0) {
+    let model = this.object.getModel();
+    if (model != null) {
+      let adClickUrl = this.getAdClickUrl(model);
+      if (this.eventDispatcher != null && adClickUrl != null && adClickUrl.length > 0) {
         this.eventDispatcher?.dispatchEvent?.(
-          new RoomObjectRoomAdEvent(RoomObjectRoomAdEvent.ROOM_AD_FURNI_DOUBLE_CLICK, this.object, void 0, t),
+          new RoomObjectRoomAdEvent(RoomObjectRoomAdEvent.ROOM_AD_FURNI_DOUBLE_CLICK, this.object, void 0, adClickUrl),
         );
       }
     }
@@ -279,79 +285,82 @@ var FurnitureLogic = class FurnitureLogic extends MovingObjectLogic {
       );
     }
   }
-  processUpdateMessage(e) {
-    if (e instanceof RoomObjectFurnitureTransparencyUpdateMessage) {
+  processUpdateMessage(roomObjectUpdateMessage) {
+    if (roomObjectUpdateMessage instanceof RoomObjectFurnitureTransparencyUpdateMessage) {
       this.getWiredEffectState().setTransparency(
-        e.transparency,
-        e.allowClickThrough,
-        e.easingMode,
-        e.initialize,
+        roomObjectUpdateMessage.transparency,
+        roomObjectUpdateMessage.allowClickThrough,
+        roomObjectUpdateMessage.easingMode,
+        roomObjectUpdateMessage.initialize,
         this.getWiredEffectUpdateTime(),
         this.object.getModelController(),
       );
       return;
     }
-    if (e instanceof RoomObjectFurnitureHighlightUpdateMessage) {
+    if (roomObjectUpdateMessage instanceof RoomObjectFurnitureHighlightUpdateMessage) {
       this.getWiredEffectState().setHighlight(
-        e.highlightType,
-        e.strength,
-        e.color,
-        e.animationMode,
-        e.easingMode,
-        e.initialize,
+        roomObjectUpdateMessage.highlightType,
+        roomObjectUpdateMessage.strength,
+        roomObjectUpdateMessage.color,
+        roomObjectUpdateMessage.animationMode,
+        roomObjectUpdateMessage.easingMode,
+        roomObjectUpdateMessage.initialize,
         this.getWiredEffectUpdateTime(),
         this.object.getModelController(),
       );
       return;
     }
-    if (this.processVariableFxStatusMessage(e)) return;
-    let t = e instanceof RoomObjectDataUpdateMessage ? e : null;
+    if (this.processVariableFxStatusMessage(roomObjectUpdateMessage)) return;
+    let t = roomObjectUpdateMessage instanceof RoomObjectDataUpdateMessage ? roomObjectUpdateMessage : null;
     if (t != null) {
       this.applyDataUpdateMessage(t);
       return;
     }
-    let r = e instanceof RoomObjectHeightUpdateMessage ? e : null;
+    let r = roomObjectUpdateMessage instanceof RoomObjectHeightUpdateMessage ? roomObjectUpdateMessage : null;
     if (r != null) {
       this.handleHeightUpdateMessage(r);
       return;
     }
-    let a = e instanceof RoomObjectItemDataUpdateMessage ? e : null;
+    let a = roomObjectUpdateMessage instanceof RoomObjectItemDataUpdateMessage ? roomObjectUpdateMessage : null;
     if (a != null) {
       this.handleItemDataUpdateMessage(a);
       return;
     }
-    if (e?.dir != null && e.loc != null && this.object != null) {
-      if (e instanceof RoomObjectMoveUpdateMessage) {
-        if (e.dir != null) {
-          this.object.setDirection(e.dir);
+    if (roomObjectUpdateMessage?.dir != null && roomObjectUpdateMessage.loc != null && this.object != null) {
+      if (roomObjectUpdateMessage instanceof RoomObjectMoveUpdateMessage) {
+        if (roomObjectUpdateMessage.dir != null) {
+          this.object.setDirection(roomObjectUpdateMessage.dir);
         }
       } else {
-        let o = this.object.getDirection();
-        let d = this.object.getLocation();
+        let direction = this.object.getDirection();
+        let location = this.object.getLocation();
         if (
-          o != null &&
-          d != null &&
-          o.x !== e.dir.x &&
+          direction != null &&
+          location != null &&
+          direction.x !== roomObjectUpdateMessage.dir.x &&
           this._locationInitialized &&
-          d.x === e.loc.x &&
-          d.y === e.loc.y &&
-          d.z === e.loc.z
+          location.x === roomObjectUpdateMessage.loc.x &&
+          location.y === roomObjectUpdateMessage.loc.y &&
+          location.z === roomObjectUpdateMessage.loc.z
         ) {
           this._bounceStep = 1;
-          this._storedRotateMessage = new RoomObjectUpdateMessage(e.loc, e.dir);
-          e = null;
+          this._storedRotateMessage = new RoomObjectUpdateMessage(
+            roomObjectUpdateMessage.loc,
+            roomObjectUpdateMessage.dir,
+          );
+          roomObjectUpdateMessage = null;
         }
       }
       this._locationInitialized = true;
     }
-    let s = e instanceof RoomObjectSelectedMessage ? e : null;
+    let s = roomObjectUpdateMessage instanceof RoomObjectSelectedMessage ? roomObjectUpdateMessage : null;
     if (this.contextMenu != null && s != null && this.eventDispatcher != null && this.object != null) {
       let o = s.selected
         ? RoomObjectWidgetRequestEvent.OPEN_FURNI_CONTEXT_MENU
         : RoomObjectWidgetRequestEvent.CLOSE_FURNI_CONTEXT_MENU;
       this.eventDispatcher?.dispatchEvent?.(new RoomObjectWidgetRequestEvent(o, this.object));
     }
-    super.processUpdateMessage(e);
+    super.processUpdateMessage(roomObjectUpdateMessage);
   }
   getLocationOffset() {
     return this._bounceStep > 0
@@ -400,22 +409,26 @@ var FurnitureLogic = class FurnitureLogic extends MovingObjectLogic {
     return this.lastUpdateTime > 0 ? this.lastUpdateTime : getTimer();
   }
   applyDataUpdateMessage(e) {
-    let t = this.object;
-    let r = t?.getModelController();
-    t?.setState(e.state, 0);
-    if (r != null) {
-      e.data?.writeRoomObjectModel(r);
+    let object = this.object;
+    let modelController = object?.getModelController();
+    object?.setState(e.state, 0);
+    if (modelController != null) {
+      e.data?.writeRoomObjectModel(modelController);
       if (!Number.isNaN(e.extra)) {
-        r.setString(RoomObjectVariableEnum.FURNITURE_EXTRAS, String(e.extra));
-        r.setNumber(RoomObjectVariableEnum.FURNITURE_EXTRA, e.extra);
+        modelController.setString(RoomObjectVariableEnum.FURNITURE_EXTRAS, String(e.extra));
+        modelController.setNumber(RoomObjectVariableEnum.FURNITURE_EXTRA, e.extra);
       }
-      r.setNumber(RoomObjectVariableEnum.FURNITURE_STATE_UPDATE_TIME, this.lastUpdateTime);
+      modelController.setNumber(RoomObjectVariableEnum.FURNITURE_STATE_UPDATE_TIME, this.lastUpdateTime);
     }
   }
-  handleHeightUpdateMessage(e) {
-    this.object?.getModelController()?.setNumber(RoomObjectVariableEnum.FURNITURE_SIZE_Z, e.height);
+  handleHeightUpdateMessage(roomObjectHeightUpdateMessage) {
+    this.object
+      ?.getModelController()
+      ?.setNumber(RoomObjectVariableEnum.FURNITURE_SIZE_Z, roomObjectHeightUpdateMessage.height);
   }
-  handleItemDataUpdateMessage(e) {
-    this.object?.getModelController()?.setString(RoomObjectVariableEnum.FURNITURE_ITEMDATA, e.itemData);
+  handleItemDataUpdateMessage(roomObjectItemDataUpdateMessage) {
+    this.object
+      ?.getModelController()
+      ?.setString(RoomObjectVariableEnum.FURNITURE_ITEMDATA, roomObjectItemDataUpdateMessage.itemData);
   }
 };

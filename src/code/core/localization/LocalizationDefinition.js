@@ -1,7 +1,7 @@
 var LocalizationDefinition = class {
-  constructor(e, t, r) {
-    this._name = t;
-    this._url = r;
+  constructor(e, name, url) {
+    this._name = name;
+    this._url = url;
     let [a = "", s = ""] = e.split("_");
     let [o = "", d = ""] = s.split(".");
     this._languageCode = a;

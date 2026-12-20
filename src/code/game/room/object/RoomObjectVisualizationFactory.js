@@ -8,8 +8,8 @@ var RoomObjectVisualizationFactory = class extends Component {
   _variableFxAssetProvider;
   _variableFxRendererRegistry;
   _cacheVisualizationDatas;
-  constructor(e, t = 0, r = null) {
-    super(e, t, r);
+  constructor(e, t = 0, assetLibraryCollection = null) {
+    super(e, t, assetLibraryCollection);
     this._cacheVisualizationDatas = t === 0;
     this._visualizationDatas = new HabboMap();
     this._variableFxAssetProvider = new AssetLibraryVariableFxAssetProvider(this.assets);
@@ -19,8 +19,8 @@ var RoomObjectVisualizationFactory = class extends Component {
     return super.dependencies.concat([
       new ComponentDependency(
         new IIDAvatarRenderManager(),
-        (e) => {
-          this._avatarRenderer = e;
+        (avatarRenderer) => {
+          this._avatarRenderer = avatarRenderer;
         },
         false,
       ),
@@ -28,7 +28,7 @@ var RoomObjectVisualizationFactory = class extends Component {
   }
   dispose() {
     if (!this.disposed) {
-      for (let e = 0; e < this._visualizationDatas.length; e++) this._visualizationDatas.getWithIndex(e)?.dispose();
+      for (let i = 0; i < this._visualizationDatas.length; i++) this._visualizationDatas.getWithIndex(i)?.dispose();
       this._visualizationDatas.dispose();
       if (this._avatarVisualizationRoomDatas != null) {
         for (let e of this._avatarVisualizationRoomDatas.getValues()) e.dispose();
@@ -47,9 +47,9 @@ var RoomObjectVisualizationFactory = class extends Component {
     }
   }
   createRoomObjectVisualizationInstance(e, t = null) {
-    let r = this.createRoomObjectVisualization(e);
-    if (r == null) return null;
-    let a = new r();
+    let roomObjectVisualization = this.createRoomObjectVisualization(e);
+    if (roomObjectVisualization == null) return null;
+    let a = new roomObjectVisualization();
     if (t != null) {
       if (a instanceof AvatarVisualization || a instanceof AnimatedPetVisualization) {
         a.roomData = this.getAvatarVisualizationRoomData(t);
@@ -62,11 +62,11 @@ var RoomObjectVisualizationFactory = class extends Component {
     return a ?? null;
   }
   getRoomObjectVisualizationDataInstance(e, t, r) {
-    let a = this._visualizationDatas.getValue(e) ?? null;
-    if (a != null) return a;
-    let s = this.getRoomObjectVisualizationData(t);
-    if (s == null) return null;
-    let o = new s();
+    let value = this._visualizationDatas.getValue(e) ?? null;
+    if (value != null) return value;
+    let roomObjectVisualizationData = this.getRoomObjectVisualizationData(t);
+    if (roomObjectVisualizationData == null) return null;
+    let o = new roomObjectVisualizationData();
     return o.initialize(r)
       ? (this.injectVisualizationDataDependencies(o),
         this._cacheVisualizationDatas && this._visualizationDatas.add(e, o),
@@ -101,12 +101,15 @@ var RoomObjectVisualizationFactory = class extends Component {
       let a = r.isUserFx
         ? this.getAvatarVisualizationRoomData(e).variableFxVisualizationManager
         : this.getFurnitureVisualizationRoomData(e).variableFxVisualizationManager;
-      let s = VariableFxPreviewStyleDefinitions.getByCategoryAndStyleId(r.categoryId, r.variableFxStyleId);
+      let byCategoryAndStyleId = VariableFxPreviewStyleDefinitions.getByCategoryAndStyleId(
+        r.categoryId,
+        r.variableFxStyleId,
+      );
       a.upsertConfig(
         r.configId,
         new VariableFxConfigData(
           VariableFxIdResolver.resolveCategoryById(r.categoryId),
-          s.serverStyle,
+          byCategoryAndStyleId.serverStyle,
           VariableFxIdResolver.resolveRendererById(r.rendererId),
           VariableFxIdResolver.resolveWidthById(r.widthId),
           VariableFxIdResolver.resolveColorById(r.colorId),
@@ -121,11 +124,11 @@ var RoomObjectVisualizationFactory = class extends Component {
     }
   }
   removeVariableFxConfigs(e, t) {
-    let r = this.getAvatarVisualizationRoomData(e);
-    let a = this.getFurnitureVisualizationRoomData(e);
+    let avatarVisualizationRoomData = this.getAvatarVisualizationRoomData(e);
+    let furnitureVisualizationRoomData = this.getFurnitureVisualizationRoomData(e);
     for (let s of t) {
-      r.variableFxVisualizationManager.removeConfig(s | 0);
-      a.variableFxVisualizationManager.removeConfig(s | 0);
+      avatarVisualizationRoomData.variableFxVisualizationManager.removeConfig(s | 0);
+      furnitureVisualizationRoomData.variableFxVisualizationManager.removeConfig(s | 0);
     }
   }
   injectVisualizationDataDependencies(e) {

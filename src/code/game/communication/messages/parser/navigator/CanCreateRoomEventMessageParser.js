@@ -7,9 +7,9 @@ var CanCreateRoomEventMessageParser = class {
   flush() {
     return true;
   }
-  parse(e) {
-    this._canCreateEvent = e.readBoolean();
-    this._errorCode = e.readInteger();
+  parse(wrapper) {
+    this._canCreateEvent = wrapper.readBoolean();
+    this._errorCode = wrapper.readInteger();
     return true;
   }
   get canCreateEvent() {

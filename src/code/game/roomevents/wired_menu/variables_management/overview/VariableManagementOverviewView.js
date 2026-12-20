@@ -1,7 +1,11 @@
 var VariableManagementOverviewView = class VariableManagementOverviewView extends PagedTableView {
-  constructor(t, r) {
-    super(t.assets.getAssetByName("variables_management_overview_xml"), r, t.localizationManager);
-    this._controller = t;
+  constructor(controller, windowManagerComponent) {
+    super(
+      controller.assets.getAssetByName("variables_management_overview_xml"),
+      windowManagerComponent,
+      controller.localizationManager,
+    );
+    this._controller = controller;
     this.userTypeMenu.addEventListener(WindowEvent.WINDOW_EVENT_SELECT, this.onSelectFilter);
     this.sortTypeMenu.addEventListener(WindowEvent.WINDOW_EVENT_SELECT, this.onSelectFilter);
     this.userTypeMenu.addEventListener(WindowEvent.WINDOW_EVENT_SELECTED, this.onSelectedFilter);
@@ -21,16 +25,17 @@ var VariableManagementOverviewView = class VariableManagementOverviewView extend
   _ignoreDropmenuEvents = false;
   displayNewPage() {
     if (this._controller.page == null) return;
-    let t = this._controller.page;
-    let r = t.variableId;
-    let a = this._controller.roomEvents.variablesSynchronizer.getCachedVariableById(r);
-    if (a == null) return;
-    this.variableNameValue.text = a == null ? r : a.variableName;
-    this.userTypeOption = t.userTypeFilter;
-    this.sortTypeOption = t.sortTypFilter;
+    let page = this._controller.page;
+    let variableId = page.variableId;
+    let cachedVariableById = this._controller.roomEvents.variablesSynchronizer.getCachedVariableById(variableId);
+    if (cachedVariableById == null) return;
+    this.variableNameValue.text = cachedVariableById == null ? variableId : cachedVariableById.variableName;
+    this.userTypeOption = page.userTypeFilter;
+    this.sortTypeOption = page.sortTypFilter;
     this.onPageLoaded();
     let s = [];
-    for (let o of t.elements) s.push(new VariableManagementOverviewTableObject(this._controller, o, a));
+    for (let o of page.elements)
+      s.push(new VariableManagementOverviewTableObject(this._controller, o, cachedVariableById));
     this._tableView.setObjects(s);
     this._tableView.scrollToTop();
     this._window.activate();
@@ -107,13 +112,13 @@ var VariableManagementOverviewView = class VariableManagementOverviewView extend
   }
   requestPageWithFilters(t, r, a) {
     if (!super.requestPage(t)) return false;
-    let s = this._controller.page;
-    return s == null
+    let page = this._controller.page;
+    return page == null
       ? false
-      : (r === VariableManagementOverviewView.INT_MAX_VALUE && (r = s.sortTypFilter),
-        a === VariableManagementOverviewView.INT_MAX_VALUE && (a = s.userTypeFilter),
+      : (r === VariableManagementOverviewView.INT_MAX_VALUE && (r = page.sortTypFilter),
+        a === VariableManagementOverviewView.INT_MAX_VALUE && (a = page.userTypeFilter),
         this._controller.send(
-          new WiredGetVariableOwnersPageComposer(s.variableId, t, VariableManagementConfig.PAGE_SIZE, r, a),
+          new WiredGetVariableOwnersPageComposer(page.variableId, t, VariableManagementConfig.PAGE_SIZE, r, a),
         ),
         this.onPageLoaded(),
         true);
@@ -152,8 +157,8 @@ var VariableManagementOverviewView = class VariableManagementOverviewView extend
     this._ignoreDropmenuEvents = false;
   }
   get userTypeOption() {
-    let t = this.userTypeMenu.selection;
-    return t === 3 ? 4 : t === 1 || t === 2 ? t : -1;
+    let selection = this.userTypeMenu.selection;
+    return selection === 3 ? 4 : selection === 1 || selection === 2 ? selection : -1;
   }
   get variableNameValue() {
     return this._window.findChildByName("variable_name_value");

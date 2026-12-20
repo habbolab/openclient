@@ -6,26 +6,26 @@ var AdManager = class AdManager extends Component {
   _adWarningLeftBitmap = null;
   _adWarningRightBitmap = null;
   _billboardImageLoaders = new Map();
-  constructor(e, t = 0, r = null) {
-    super(e, t, r);
+  constructor(e, t = 0, assetLibraryCollection = null) {
+    super(e, t, assetLibraryCollection);
   }
   get dependencies() {
     return super.dependencies.concat([
-      new ComponentDependency(new IIDHabboCommunicationManager(), (e) => {
-        this._communicationManager = e;
+      new ComponentDependency(new IIDHabboCommunicationManager(), (communicationManager) => {
+        this._communicationManager = communicationManager;
       }),
       new ComponentDependency(new IIDHabboConfigurationManager(), null),
       new ComponentDependency(
         new IIDSessionDataManager(),
-        (e) => {
-          this._sessionDataManager = e;
+        (sessionDataManager) => {
+          this._sessionDataManager = sessionDataManager;
         },
         false,
       ),
       new ComponentDependency(
         new IIDHabboCatalog(),
-        (e) => {
-          this._catalog = e;
+        (catalog) => {
+          this._catalog = catalog;
         },
         false,
       ),
@@ -38,16 +38,16 @@ var AdManager = class AdManager extends Component {
         this.onInterstitial(s);
       }),
     );
-    let e = this.getProperty("ads.domain");
-    if (e !== "") {
-      Security.loadPolicyFile(`http://${e}/crossdomain.xml`);
+    let property = this.getProperty("ads.domain");
+    if (property !== "") {
+      Security.loadPolicyFile(`http://${property}/crossdomain.xml`);
     }
-    let t = this.getProperty("billboard.adwarning.left.url");
-    let r = this.getProperty("billboard.adwarning.right.url");
+    let property2 = this.getProperty("billboard.adwarning.left.url");
+    let property3 = this.getProperty("billboard.adwarning.right.url");
     let a = this.getProperty("image.library.url");
-    if (t !== "" && r !== "") {
-      this.loadImageAsset("adWarningL", `${a}${t}`, this.adWarningLeftReady.bind(this));
-      this.loadImageAsset("adWarningRight", `${a}${r}`, this.adWarningRightReady.bind(this));
+    if (property2 !== "" && property3 !== "") {
+      this.loadImageAsset("adWarningL", `${a}${property2}`, this.adWarningLeftReady.bind(this));
+      this.loadImageAsset("adWarningRight", `${a}${property3}`, this.adWarningRightReady.bind(this));
     }
     if (ExternalInterface.available) {
       ExternalInterface.addCallback(AdManager.INTERSTITIAL_COMPLETE_CALLBACK, (...s) => {
@@ -89,9 +89,9 @@ var AdManager = class AdManager extends Component {
   loadRoomAdImage(e, t, r, a, s) {
     if (a == null || a.length === 0) return;
     if (this.assets.hasAsset(a)) {
-      let l = this.assets.getAssetByName(a)?.content;
-      if (l instanceof BitmapData) {
-        this.dispatchImageAsset(l.clone(), e, t, r, a, s);
+      let content = this.assets.getAssetByName(a)?.content;
+      if (content instanceof BitmapData) {
+        this.dispatchImageAsset(content.clone(), e, t, r, a, s);
       }
       return;
     }
@@ -102,26 +102,26 @@ var AdManager = class AdManager extends Component {
     }
     if (o.some((f) => f.roomId === e && f.objectId === t && f.objectCategory === r)) return;
     o.push(new AdImageRequest(e, a, s, t, r));
-    let d = new URLRequest(a);
-    let c = this.assets.loadAssetFromFile(a, d, "image/png");
-    c.addEventListener(AssetLoaderEvent.ASSET_LOADER_EVENT_COMPLETE, (f) => {
+    let urlRequest = new URLRequest(a);
+    let assetFromFile = this.assets.loadAssetFromFile(a, urlRequest, "image/png");
+    assetFromFile.addEventListener(AssetLoaderEvent.ASSET_LOADER_EVENT_COMPLETE, (f) => {
       this.onBillboardImageReady(f);
     });
-    c.addEventListener(AssetLoaderEvent.ASSET_LOADER_EVENT_ERROR, (f) => {
+    assetFromFile.addEventListener(AssetLoaderEvent.ASSET_LOADER_EVENT_ERROR, (f) => {
       this.onBillboardImageLoadError(f);
     });
   }
   loadImageAsset(e, t, r) {
-    let a = new URLRequest(t);
+    let urlRequest = new URLRequest(t);
     this.assets
-      .loadAssetFromFile(e, a, "image/png")
+      .loadAssetFromFile(e, urlRequest, "image/png")
       .addEventListener(AssetLoaderEvent.ASSET_LOADER_EVENT_COMPLETE, (o) => {
         r(o);
       });
   }
-  onInterstitial(e) {
-    let t = e.getParser();
-    if (t != null && t.canShowInterstitial) {
+  onInterstitial(interstitialMessageEvent) {
+    let parser = interstitialMessageEvent.getParser();
+    if (parser != null && parser.canShowInterstitial) {
       if (ExternalInterface.available) {
         ExternalInterface.call("FlashExternalInterface.showInterstitial");
         this.events.dispatchEvent?.(new InterstitialEvent(InterstitialEvent.INTERSTITIAL_SHOW));
@@ -135,59 +135,59 @@ var AdManager = class AdManager extends Component {
   noInterstitialAvailable() {
     this.events.dispatchEvent?.(new InterstitialEvent(InterstitialEvent.INTERSTITIAL_NOT_SHOWN));
   }
-  adWarningLeftReady(e) {
-    let t = e.target;
-    let r = this.extractBitmapData(t?.assetLoader.content ?? null);
+  adWarningLeftReady(assetLoaderEvent) {
+    let target = assetLoaderEvent.target;
+    let r = this.extractBitmapData(target?.assetLoader.content ?? null);
     if (r != null) {
       this._adWarningLeftBitmap = this.emulateBackgroundTransparency(r);
     }
   }
-  adWarningRightReady(e) {
-    let t = e.target;
-    let r = this.extractBitmapData(t?.assetLoader.content ?? null);
+  adWarningRightReady(assetLoaderEvent) {
+    let target = assetLoaderEvent.target;
+    let r = this.extractBitmapData(target?.assetLoader.content ?? null);
     if (r != null) {
       this._adWarningRightBitmap = this.emulateBackgroundTransparency(r);
     }
   }
-  emulateBackgroundTransparency(e) {
-    if (e == null) return null;
-    let t = new BitmapData(e.width, e.height, true, 0);
-    for (let r = 0; r < t.height; r++)
-      for (let a = 0; a < t.width; a++) {
-        let s = e.getPixel32(a, r);
-        if (s !== 4294967295) {
-          t.setPixel32(a, r, s);
+  emulateBackgroundTransparency(bitmapData) {
+    if (bitmapData == null) return null;
+    let bitmapData2 = new BitmapData(bitmapData.width, bitmapData.height, true, 0);
+    for (let i = 0; i < bitmapData2.height; i++)
+      for (let j = 0; j < bitmapData2.width; j++) {
+        let pixel32 = bitmapData.getPixel32(j, i);
+        if (pixel32 !== 4294967295) {
+          bitmapData2.setPixel32(j, i, pixel32);
         }
       }
-    return t;
+    return bitmapData2;
   }
-  isValidAdImage(e) {
-    return e != null && (e.width > 1 || e.height > 1);
+  isValidAdImage(bitmap) {
+    return bitmap != null && (bitmap.width > 1 || bitmap.height > 1);
   }
-  onBillboardImageReady(e) {
-    let t = e.target;
-    if (t == null) return;
-    let r = this._billboardImageLoaders.get(t.assetName) ?? [];
-    this._billboardImageLoaders.delete(t.assetName);
+  onBillboardImageReady(assetLoaderEvent) {
+    let target = assetLoaderEvent.target;
+    if (target == null) return;
+    let r = this._billboardImageLoaders.get(target.assetName) ?? [];
+    this._billboardImageLoaders.delete(target.assetName);
     if (r.length === 0) return;
-    let a = this.extractBitmapData(t.assetLoader.content);
+    let a = this.extractBitmapData(target.assetLoader.content);
     if (this.isValidAdImage(a))
       for (let s of r)
         this.dispatchImageAsset(a.clone(), s.roomId, s.objectId, s.objectCategory, s.imageURL, s.clickURL);
   }
-  onBillboardImageLoadError(e) {
-    let t = e.target;
-    if (t == null) return;
-    let r = this._billboardImageLoaders.get(t.assetName) ?? [];
-    this._billboardImageLoaders.delete(t.assetName);
+  onBillboardImageLoadError(assetLoaderEvent) {
+    let target = assetLoaderEvent.target;
+    if (target == null) return;
+    let r = this._billboardImageLoaders.get(target.assetName) ?? [];
+    this._billboardImageLoaders.delete(target.assetName);
     for (let a of r) this.dispatchImageAsset(null, a.roomId, a.objectId, a.objectCategory, a.imageURL, a.clickURL);
   }
-  dispatchImageAsset(e, t, r, a, s, o) {
+  dispatchImageAsset(bitmapData, t, r, a, s, o) {
     this.events.dispatchEvent?.(
       new AdEvent(
         AdEvent.ROOM_AD_IMAGE_LOADED,
         t,
-        e,
+        bitmapData,
         s,
         o,
         this._adWarningLeftBitmap,

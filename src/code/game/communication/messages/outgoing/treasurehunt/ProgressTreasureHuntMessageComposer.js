@@ -2,9 +2,9 @@ var ProgressTreasureHuntMessageComposer = class {
   static {
     __name(this, "ProgressTreasureHuntMessageComposer");
   }
-  constructor(e, t) {
-    this._huntId = e;
-    this._progressCode = t;
+  constructor(huntId, progressCode) {
+    this._huntId = huntId;
+    this._progressCode = progressCode;
   }
   dispose() {}
   getMessageArray() {

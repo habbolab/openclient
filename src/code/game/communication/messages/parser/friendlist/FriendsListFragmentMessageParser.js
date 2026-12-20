@@ -14,12 +14,12 @@ var FriendsListFragmentMessageParser = class {
   get friendFragment() {
     return this._friendFragment;
   }
-  parse(e) {
-    this._totalFragments = e.readInteger();
-    this._fragmentNo = e.readInteger();
+  parse(wrapper) {
+    this._totalFragments = wrapper.readInteger();
+    this._fragmentNo = wrapper.readInteger();
     this._friendFragment = [];
-    let t = e.readInteger();
-    for (let r = 0; r < t; r++) this._friendFragment.push(new FriendData(e));
+    let count = wrapper.readInteger();
+    for (let i = 0; i < count; i++) this._friendFragment.push(new FriendData(wrapper));
     return true;
   }
   flush() {

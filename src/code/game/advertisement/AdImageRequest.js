@@ -1,10 +1,10 @@
 var AdImageRequest = class {
-  constructor(e, t = null, r = null, a = -1, s = -1) {
-    this._roomId = e;
-    this._imageURL = t;
-    this._clickURL = r;
-    this._objectId = a;
-    this._objectCategory = s;
+  constructor(roomId, imageURL = null, clickURL = null, objectId = -1, objectCategory = -1) {
+    this._roomId = roomId;
+    this._imageURL = imageURL;
+    this._clickURL = clickURL;
+    this._objectId = objectId;
+    this._objectCategory = objectCategory;
   }
   static {
     __name(this, "AdImageRequest");

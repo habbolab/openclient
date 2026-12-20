@@ -26,10 +26,10 @@ var RedeemNftLootBoxStateMessageEventParser = class {
     this._reward = null;
     return true;
   }
-  parse(e) {
-    this._state = e.readShort();
-    this._openerAvatarId = e.readInteger();
-    this._reward = new CollectibleBaseItem(e);
+  parse(wrapper) {
+    this._state = wrapper.readShort();
+    this._openerAvatarId = wrapper.readInteger();
+    this._reward = new CollectibleBaseItem(wrapper);
     return true;
   }
 };

@@ -4,10 +4,10 @@ var Sequence = class Sequence extends Array {
   }
   typeValue;
   lengthValue;
-  constructor(e = 48, t = 0) {
+  constructor(typeValue = 48, lengthValue = 0) {
     super();
-    this.typeValue = e;
-    this.lengthValue = t;
+    this.typeValue = typeValue;
+    this.lengthValue = lengthValue;
   }
   getLength() {
     return this.lengthValue;
@@ -16,30 +16,30 @@ var Sequence = class Sequence extends Array {
     return this.typeValue;
   }
   toDER() {
-    let e = new ByteArray();
-    for (let t = 0; t < this.length; t++) {
-      let r = this[t];
+    let byteArray = new ByteArray();
+    for (let i = 0; i < this.length; i++) {
+      let r = this[i];
       if (r == null) {
-        e.writeByte(5);
-        e.writeByte(0);
+        byteArray.writeByte(5);
+        byteArray.writeByte(0);
         continue;
       }
       let a = r.toDER();
       if (a == null) throw new Error("DER encoding not implemented for a child value.");
-      e.writeBytes(a);
+      byteArray.writeBytes(a);
     }
-    return DER.wrapDER(this.typeValue, e);
+    return DER.wrapDER(this.typeValue, byteArray);
   }
   toString() {
-    let e = DER.indent;
+    let indent = DER.indent;
     let t = [];
     DER.indent += "    ";
-    for (let r = 0; r < this.length; r++) {
-      let a = this[r];
+    for (let i = 0; i < this.length; i++) {
+      let a = this[i];
       if (a == null) continue;
       let s = false;
       for (let o of Object.keys(this))
-        if (o !== String(r) && this[o] === a) {
+        if (o !== String(i) && this[o] === a) {
           t.push(`${o}: ${a}`);
           s = true;
           break;
@@ -48,11 +48,11 @@ var Sequence = class Sequence extends Array {
         t.push(String(a));
       }
     }
-    DER.indent = e;
+    DER.indent = indent;
     return `${DER.indent}Sequence[${this.typeValue}][${this.lengthValue}][
 ${t.join(`
 `)}
-${e}]`;
+${indent}]`;
   }
   findAttributeValue(e) {
     for (let t of this) {

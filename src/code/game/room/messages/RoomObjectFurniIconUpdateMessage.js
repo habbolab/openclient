@@ -1,10 +1,10 @@
 var RoomObjectFurniIconUpdateMessage = class extends RoomObjectUpdateMessage {
-  constructor(t, r, a, s) {
+  constructor(assetName, wallItem, typeId, extra) {
     super(null, null);
-    this._assetName = t;
-    this._wallItem = r;
-    this._typeId = a;
-    this._extra = s;
+    this._assetName = assetName;
+    this._wallItem = wallItem;
+    this._typeId = typeId;
+    this._extra = extra;
   }
   static {
     __name(this, "RoomObjectFurniIconUpdateMessage");

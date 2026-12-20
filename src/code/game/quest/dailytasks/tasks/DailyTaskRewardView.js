@@ -1,9 +1,9 @@
 var DailyTaskRewardView = class {
-  constructor(e, t) {
-    this._reward = e;
-    this._controller = t;
-    let r = this._controller.view?.rewardTemplate;
-    this._window = r?.clone();
+  constructor(reward, controller) {
+    this._reward = reward;
+    this._controller = controller;
+    let rewardTemplate = this._controller.view?.rewardTemplate;
+    this._window = rewardTemplate?.clone();
     this.initializeUI();
   }
   static {
@@ -30,18 +30,19 @@ var DailyTaskRewardView = class {
     return this._disposed;
   }
   initializeUI() {
-    let e = this.rewardAmountBorder;
-    let t = this.rewardAmountText;
-    let r = this.rewardDisplayWidget;
-    if (e == null || t == null || r == null) return;
-    e.visible = this._reward.amount > 1;
-    t.caption = `x${this._reward.amount}`;
-    let a = r.widget;
-    if (a != null) {
-      a.productInfo = new RewardDisplayWrapper(this._reward);
+    let rewardAmountBorder = this.rewardAmountBorder;
+    let rewardAmountText = this.rewardAmountText;
+    let rewardDisplayWidget = this.rewardDisplayWidget;
+    if (rewardAmountBorder == null || rewardAmountText == null || rewardDisplayWidget == null) return;
+    rewardAmountBorder.visible = this._reward.amount > 1;
+    rewardAmountText.caption = `x${this._reward.amount}`;
+    let widget = rewardDisplayWidget.widget;
+    if (widget != null) {
+      widget.productInfo = new RewardDisplayWrapper(this._reward);
     }
-    if (!e.visible) {
-      r.y = (r.parent?.height ?? r.height) / 2 - r.height / 2;
+    if (!rewardAmountBorder.visible) {
+      rewardDisplayWidget.y =
+        (rewardDisplayWidget.parent?.height ?? rewardDisplayWidget.height) / 2 - rewardDisplayWidget.height / 2;
     }
   }
   get rewardDisplayWidget() {

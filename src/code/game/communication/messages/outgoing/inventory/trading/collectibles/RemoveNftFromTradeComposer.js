@@ -2,8 +2,8 @@ var RemoveNftFromTradeComposer = class {
   static {
     __name(this, "RemoveNftFromTradeComposer");
   }
-  constructor(e) {
-    this._tradeNftId = e;
+  constructor(tradeNftId) {
+    this._tradeNftId = tradeNftId;
   }
   getMessageArray() {
     return [this._tradeNftId];

@@ -19,11 +19,11 @@ var SetType = class {
   }
   cleanUp(e) {
     for (let t of getXmlChildren(e, "set")) {
-      let r = getXmlAttribute(t, "id");
-      let a = this._partSets.getValue(r);
-      if (a != null) {
-        a.dispose();
-        this._partSets.remove(r);
+      let xmlAttribute = getXmlAttribute(t, "id");
+      let value = this._partSets.getValue(xmlAttribute);
+      if (value != null) {
+        value.dispose();
+        this._partSets.remove(xmlAttribute);
       }
     }
   }
@@ -32,10 +32,10 @@ var SetType = class {
       this._partSets.add(getXmlAttribute(t, "id"), new FigurePartSet(t, this._type));
   }
   getDefaultPartSet(e) {
-    let t = this._partSets.getKeys();
-    for (let r = t.length - 1; r >= 0; r--) {
-      let a = this._partSets.getValue(t[r]);
-      if (a != null && a.clubLevel === 0 && (a.gender === e || a.gender === "U")) return a;
+    let keys = this._partSets.getKeys();
+    for (let i = keys.length - 1; i >= 0; i--) {
+      let value = this._partSets.getValue(keys[i]);
+      if (value != null && value.clubLevel === 0 && (value.gender === e || value.gender === "U")) return value;
     }
     return null;
   }

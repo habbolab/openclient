@@ -10,25 +10,25 @@ var FriendListTab = class {
   _newMessageArrived = false;
   _selected = false;
   _view = null;
-  constructor(e, t, r, a, s, o) {
+  constructor(friendList, t, tabView, name, footerName, headerPicName) {
     this._id = t;
-    this._name = a;
-    this._tabView = r;
-    this._footerName = s;
-    this._headerPicName = o;
-    this._tabView.init(e);
+    this._name = name;
+    this._tabView = tabView;
+    this._footerName = footerName;
+    this._headerPicName = headerPicName;
+    this._tabView.init(friendList);
   }
-  setSelected(e) {
-    if (e) {
+  setSelected(selected) {
+    if (selected) {
       this._newMessageArrived = false;
     }
-    this._selected = e;
+    this._selected = selected;
   }
-  setNewMessageArrived(e) {
+  setNewMessageArrived(newMessageArrived) {
     if (this.selected) {
       this._newMessageArrived = false;
     } else {
-      this._newMessageArrived = e;
+      this._newMessageArrived = newMessageArrived;
     }
   }
   get newMessageArrived() {
@@ -55,7 +55,7 @@ var FriendListTab = class {
   get view() {
     return this._view;
   }
-  set view(e) {
-    this._view = e;
+  set view(view) {
+    this._view = view;
   }
 };

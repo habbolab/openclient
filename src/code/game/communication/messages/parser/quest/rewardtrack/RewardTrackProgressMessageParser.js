@@ -13,11 +13,11 @@ var RewardTrackProgressMessageParser = class {
     this._points = 0;
     return true;
   }
-  parse(e) {
-    this._trackId = e.readString();
-    this._taskId = e.readString();
-    this._progressCount = e.readInteger();
-    this._points = e.readInteger();
+  parse(wrapper) {
+    this._trackId = wrapper.readString();
+    this._taskId = wrapper.readString();
+    this._progressCount = wrapper.readInteger();
+    this._points = wrapper.readInteger();
     return true;
   }
   get trackId() {

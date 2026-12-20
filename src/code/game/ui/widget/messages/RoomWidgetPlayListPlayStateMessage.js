@@ -1,8 +1,8 @@
 var RoomWidgetPlayListPlayStateMessage = class extends RoomWidgetMessage {
-  constructor(t, r, a = -1) {
+  constructor(t, furniId, position = -1) {
     super(t);
-    this.furniId = r;
-    this.position = a;
+    this.furniId = furniId;
+    this.position = position;
   }
   static {
     __name(this, "RoomWidgetPlayListPlayStateMessage");

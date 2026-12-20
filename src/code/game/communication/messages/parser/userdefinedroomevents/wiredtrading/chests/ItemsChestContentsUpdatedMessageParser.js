@@ -11,14 +11,14 @@ var ItemsChestContentsUpdatedMessageParser = class {
     this._addedStorage = null;
     return true;
   }
-  parse(e) {
-    this._chestId = e.readInteger();
+  parse(wrapper) {
+    this._chestId = wrapper.readInteger();
     this._removedIds = [];
     this._addedStorage = [];
-    let t = e.readInteger();
-    for (let a = 0; a < t; a++) this._removedIds.push(e.readInteger());
-    let r = e.readInteger();
-    for (let a = 0; a < r; a++) this._addedStorage.push(new ChestStorage(e));
+    let count = wrapper.readInteger();
+    for (let i = 0; i < count; i++) this._removedIds.push(wrapper.readInteger());
+    let count2 = wrapper.readInteger();
+    for (let i = 0; i < count2; i++) this._addedStorage.push(new ChestStorage(wrapper));
     return true;
   }
   get removedIds() {

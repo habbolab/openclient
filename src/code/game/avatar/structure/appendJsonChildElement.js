@@ -1,12 +1,12 @@
 function appendJsonChildElement(i, e, t) {
-  let r = i.ownerDocument.createElement(e);
+  let element = i.ownerDocument.createElement(e);
   if (t != null && typeof t == "object" && !Array.isArray(t)) {
-    appendJsonObjectToXmlElement(r, t);
+    appendJsonObjectToXmlElement(element, t);
   } else {
     if (t != null) {
-      r.textContent = String(t);
+      element.textContent = String(t);
     }
   }
-  i.appendChild(r);
+  i.appendChild(element);
 }
 __name(appendJsonChildElement, "appendJsonChildElement");

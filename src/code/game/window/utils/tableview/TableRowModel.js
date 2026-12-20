@@ -9,40 +9,40 @@ var TableRowModel = class {
   _hovered = false;
   _hasFocus = false;
   _view = null;
-  constructor(e, t) {
-    this._object = e;
+  constructor(object, t) {
+    this._object = object;
     this._i_ = t;
   }
   set index(e) {
     this._i_ = e;
     this._view?.indexUpdated();
   }
-  update(e) {
+  update(object) {
     if (this._object == null) {
-      this._object = e;
+      this._object = object;
       return;
     }
-    if (!e.isUpdated(this._object)) {
-      this._object = e;
+    if (!object.isUpdated(this._object)) {
+      this._object = object;
       return;
     }
-    let t = this._object;
-    this._object = e;
-    this._view?.objectUpdated(t, e);
+    let object2 = this._object;
+    this._object = object;
+    this._view?.objectUpdated(object2, object);
   }
-  set hasFocus(e) {
-    this._hasFocus = e;
+  set hasFocus(hasFocus) {
+    this._hasFocus = hasFocus;
   }
-  set selected(e) {
-    this._selected = e;
+  set selected(selected) {
+    this._selected = selected;
     this._view?.selectedUpdated();
   }
-  set hovered(e) {
-    this._hovered = e;
+  set hovered(hovered) {
+    this._hovered = hovered;
     this._view?.hovereddUpdated();
   }
-  set view(e) {
-    this._view = e;
+  set view(view) {
+    this._view = view;
   }
   get object() {
     return this._object;

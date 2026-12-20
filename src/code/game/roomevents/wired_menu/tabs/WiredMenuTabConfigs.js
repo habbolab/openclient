@@ -9,7 +9,7 @@ var WiredMenuTabConfigs = class WiredMenuTabConfigs {
   static TAB_SETTINGS_ID = "settings";
   static TAB_INFO_ID = "info";
   _menuTabs;
-  constructor(e) {
+  constructor(wiredMenuController) {
     this._menuTabs = [
       new WiredMenuTabConfig(WiredMenuTabConfigs.TAB_MONITOR_ID, WiredMenuMonitorTab),
       new WiredMenuTabConfig(WiredMenuTabConfigs.TAB_OVERVIEW_ID, WiredMenuOverviewTab),

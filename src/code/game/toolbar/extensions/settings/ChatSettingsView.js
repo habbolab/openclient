@@ -8,8 +8,8 @@ var ChatSettingsView = class {
   _chatBubbleWidthDropMenu = null;
   _chatScrollSpeedDropMenu = null;
   _populatingControls = false;
-  constructor(e) {
-    this._toolbar = e;
+  constructor(toolbar) {
+    this._toolbar = toolbar;
     this.createWindow();
   }
   get window() {
@@ -38,8 +38,8 @@ var ChatSettingsView = class {
   }
   createWindow() {
     if (this._toolbar == null) return;
-    let e = this._toolbar.assets.getAssetByName("toolbar_chat_settings_xml");
-    this._window = this._toolbar.windowManager.buildFromXML(e?.content);
+    let assetByName = this._toolbar.assets.getAssetByName("toolbar_chat_settings_xml");
+    this._window = this._toolbar.windowManager.buildFromXML(assetByName?.content);
     if (this._window == null) throw new Error("Failed to construct chat settings window from XML.");
     this._window.procedure = this.onWindowEvent;
     this._chatModeDropMenu = this._window.findChildByName("chat_mode");
@@ -87,28 +87,28 @@ var ChatSettingsView = class {
     ]);
   }
   updateSelections() {
-    let e = this._toolbar?.freeFlowChat ?? null;
-    if (e != null) {
+    let freeFlowChat = this._toolbar?.freeFlowChat ?? null;
+    if (freeFlowChat != null) {
       if (this._chatModeDropMenu != null) {
-        this._chatModeDropMenu.selection = e.chatMode;
+        this._chatModeDropMenu.selection = freeFlowChat.chatMode;
       }
       if (this._chatBubbleWidthDropMenu != null) {
-        this._chatBubbleWidthDropMenu.selection = e.chatBubbleWidth;
+        this._chatBubbleWidthDropMenu.selection = freeFlowChat.chatBubbleWidth;
       }
       if (this._chatScrollSpeedDropMenu != null) {
-        this._chatScrollSpeedDropMenu.selection = e.chatScrollSpeed;
+        this._chatScrollSpeedDropMenu.selection = freeFlowChat.chatScrollSpeed;
       }
     }
   }
   saveSettings() {
-    let e = this._toolbar?.freeFlowChat ?? null;
+    let freeFlowChat = this._toolbar?.freeFlowChat ?? null;
     if (!(
-      e == null ||
+      freeFlowChat == null ||
       this._chatModeDropMenu == null ||
       this._chatBubbleWidthDropMenu == null ||
       this._chatScrollSpeedDropMenu == null
     )) {
-      e.updateChatPreferences(
+      freeFlowChat.updateChatPreferences(
         this.clampSelection(this._chatModeDropMenu.selection, RoomChatSettings.CHAT_MODE_FREE_FLOW),
         this.clampSelection(this._chatBubbleWidthDropMenu.selection, RoomChatSettings.CHAT_BUBBLE_WIDTH_NORMAL),
         this.clampSelection(this._chatScrollSpeedDropMenu.selection, RoomChatSettings.CHAT_SCROLL_SPEED_NORMAL),
@@ -129,9 +129,9 @@ var ChatSettingsView = class {
     }
   }, "onWindowEvent");
   getTextWindow(e) {
-    let t = this._window?.findChildByName(e);
-    if (t == null) throw new Error(`Missing chat settings text window: ${e}`);
-    return t;
+    let childByName = this._window?.findChildByName(e);
+    if (childByName == null) throw new Error(`Missing chat settings text window: ${e}`);
+    return childByName;
   }
   localize(e, t) {
     return this._toolbar?.localization?.getLocalization(e, t) ?? t;

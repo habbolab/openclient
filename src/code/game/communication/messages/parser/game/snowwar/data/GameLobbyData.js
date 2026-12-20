@@ -12,27 +12,29 @@ var GameLobbyData = class {
   _levelEntryId;
   _players = [];
   _mode;
-  constructor(e) {
-    this._gameId = e.readInteger();
-    this._levelName = e.readString();
-    this._gameType = e.readInteger();
-    this._fieldType = e.readInteger();
-    this._numberOfTeams = e.readInteger();
-    this._maximumPlayers = e.readInteger();
-    this._owningPlayerName = e.readString();
-    this._levelEntryId = e.readInteger();
-    let t = e.readInteger();
-    for (let r = 0; r < t; r++) this._players.push(new GameLobbyPlayerData(e));
-    if (e.bytesAvailable > 0) {
-      let r = e.readInteger();
-      for (let a = 0; a < r; a++) {
-        e.readInteger();
-        e.readInteger();
+  constructor(wrapper) {
+    this._gameId = wrapper.readInteger();
+    this._levelName = wrapper.readString();
+    this._gameType = wrapper.readInteger();
+    this._fieldType = wrapper.readInteger();
+    this._numberOfTeams = wrapper.readInteger();
+    this._maximumPlayers = wrapper.readInteger();
+    this._owningPlayerName = wrapper.readString();
+    this._levelEntryId = wrapper.readInteger();
+    let count = wrapper.readInteger();
+    for (let i = 0; i < count; i++) this._players.push(new GameLobbyPlayerData(wrapper));
+    if (wrapper.bytesAvailable > 0) {
+      let count = wrapper.readInteger();
+      for (let i = 0; i < count; i++) {
+        wrapper.readInteger();
+        wrapper.readInteger();
       }
-      e.readInteger();
+      wrapper.readInteger();
     }
     this._mode =
-      e.bytesAvailable > 0 ? parseSnowStormMode(e.readInteger()) : snowStormModeFromTeamCount(this._numberOfTeams);
+      wrapper.bytesAvailable > 0
+        ? parseSnowStormMode(wrapper.readInteger())
+        : snowStormModeFromTeamCount(this._numberOfTeams);
   }
   get gameId() {
     return this._gameId;

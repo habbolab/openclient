@@ -20,33 +20,33 @@ var RoomDimmerPresetsMessageData = class {
   get type() {
     return this._type;
   }
-  set type(e) {
+  set type(type) {
     if (!this._readOnly) {
-      this._type = e;
+      this._type = type;
     }
   }
   get color() {
     return this._color;
   }
-  set color(e) {
+  set color(color) {
     if (!this._readOnly) {
-      this._color = e;
+      this._color = color;
     }
   }
   get dimmerLighting() {
     return this._lighting;
   }
-  set dimmerLighting(e) {
+  set dimmerLighting(lighting) {
     if (!this._readOnly) {
-      this._lighting = e;
+      this._lighting = lighting;
     }
   }
   get light() {
     return this._light;
   }
-  set light(e) {
+  set light(light) {
     if (!this._readOnly) {
-      this._light = e;
+      this._light = light;
     }
   }
 };

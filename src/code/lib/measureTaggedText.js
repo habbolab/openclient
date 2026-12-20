@@ -1,16 +1,16 @@
 function measureTaggedText(i, e, t, r, a, s, o, d, c) {
   let f = parseTaggedText(i, e);
   if (collapseNewlines(e.whiteSpace))
-    for (let ce = 0; ce < f.length; ce++) {
-      let Ue = f[ce];
-      f[ce] = { text: Ue.text.replace(lineBreakRegex, " "), style: Ue.style };
+    for (let i = 0; i < f.length; i++) {
+      let Ue = f[i];
+      f[i] = { text: Ue.text.replace(lineBreakRegex, " "), style: Ue.style };
     }
   let b = [];
   let _ = [];
   for (let ce of f) {
     let Ue = ce.text.split(newlineSplitRegex);
-    for (let me = 0; me < Ue.length; me++) {
-      let Ye = Ue[me];
+    for (let i = 0; i < Ue.length; i++) {
+      let Ye = Ue[i];
       if (
         Ye ===
           `\r
@@ -39,8 +39,8 @@ function measureTaggedText(i, e, t, r, a, s, o, d, c) {
   let w = [];
   let I = [];
   let C = 0;
-  let W = e._fontString;
-  let T = o(W);
+  let fontString = e._fontString;
+  let T = o(fontString);
   if (T.fontSize === 0) {
     T.fontSize = e.fontSize;
     T.ascent = e.fontSize;
@@ -54,20 +54,20 @@ function measureTaggedText(i, e, t, r, a, s, o, d, c) {
     let Ye = T.descent;
     let Ct = "";
     for (let pe of ce) {
-      let De = pe.style._fontString;
-      let Oe = o(De);
-      if (De !== k) {
-        r.font = De;
-        k = De;
+      let fontString = pe.style._fontString;
+      let Oe = o(fontString);
+      if (fontString !== k) {
+        r.font = fontString;
+        k = fontString;
       }
       let Ae = a(pe.text, pe.style.letterSpacing, r);
       Ue += Ae;
       me = Math.max(me, Oe.ascent);
       Ye = Math.max(Ye, Oe.descent);
       Ct += pe.text;
-      let wr = pe.style._stroke?.width || 0;
-      if (wr > V) {
-        V = wr;
+      let width = pe.style._stroke?.width || 0;
+      if (width > V) {
+        V = width;
       }
       if (!S && pe.style.dropShadow) {
         S = true;
@@ -81,23 +81,23 @@ function measureTaggedText(i, e, t, r, a, s, o, d, c) {
     m.push(me);
     v.push(Ye);
     I.push(Ct);
-    let q = e.lineHeight || me + Ye;
-    w.push(q + e.leading);
+    let lineHeight = e.lineHeight || me + Ye;
+    w.push(lineHeight + e.leading);
     C = Math.max(C, Ue);
   }
   let z = V;
   let X = C + z + (e.dropShadow ? e.dropShadow.distance : 0);
   let Y = 0;
-  for (let ce = 0; ce < w.length; ce++) Y += w[ce];
+  for (let i = 0; i < w.length; i++) Y += w[i];
   Y = Math.max(Y, w[0] + z);
   let te = Y + (e.dropShadow ? e.dropShadow.distance : 0);
-  let J = e.lineHeight || T.fontSize;
+  let lineHeight = e.lineHeight || T.fontSize;
   return {
     width: X,
     height: te,
     lines: I,
     lineWidths: p,
-    lineHeight: J + e.leading,
+    lineHeight: lineHeight + e.leading,
     maxLineWidth: C,
     fontProperties: T,
     runsByLine: u,
@@ -117,10 +117,10 @@ function wordWrapTaggedLines(i, e, t, r, a, s) {
     let I = `${v}|${w.styleKey}`;
     let C = _[I];
     if (C === void 0) {
-      let W = w._fontString;
-      if (W !== u) {
-        t.font = W;
-        u = W;
+      let fontString = w._fontString;
+      if (fontString !== u) {
+        t.font = fontString;
+        u = fontString;
       }
       C = r(v, w.letterSpacing, t) + w.letterSpacing;
       _[I] = C;
@@ -130,7 +130,7 @@ function wordWrapTaggedLines(i, e, t, r, a, s) {
   let m = [];
   for (let v of i) {
     let w = tokenizeTaggedRuns(v);
-    let I = m.length;
+    let length = m.length;
     let C = __name((Y) => {
       let te = 0;
       let J = Y;
@@ -188,18 +188,18 @@ function wordWrapTaggedLines(i, e, t, r, a, s) {
       if (Ye > b && me) {
         if ((k > 0 && X(), f)) {
           let Ct = W(Y);
-          for (let q = 0; q < Ct.length; q++) {
-            let pe = Ct[q].token;
-            let De = Ct[q].style;
-            let Oe = getCharacterGroups(pe, f, s, a);
-            for (let Ae of Oe) {
-              let wr = p(Ae, De);
+          for (let j = 0; j < Ct.length; j++) {
+            let token = Ct[j].token;
+            let style = Ct[j].style;
+            let characterGroups = getCharacterGroups(token, f, s, a);
+            for (let Ae of characterGroups) {
+              let wr = p(Ae, style);
               if (wr + k > b) {
                 X();
               }
-              if (!V || V.style !== De) {
+              if (!V || V.style !== style) {
                 z();
-                V = { text: Ae, style: De };
+                V = { text: Ae, style };
               } else {
                 V.text += Ae;
               }
@@ -250,7 +250,7 @@ function wordWrapTaggedLines(i, e, t, r, a, s) {
         T.pop();
       }
     }
-    if (T.length > 0 || m.length === I) {
+    if (T.length > 0 || m.length === length) {
       m.push(T);
     }
   }

@@ -3,8 +3,8 @@ var instructionTable;
 var exec;
 var execGlyph;
 var execComponent;
-function Hinting(i) {
-  this.font = i;
+function Hinting(font) {
+  this.font = font;
   this.getCommands = function (e) {
     return glyf.getPath(e).commands;
   };

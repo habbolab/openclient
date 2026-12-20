@@ -2,8 +2,8 @@ var QuizDataMessageEvent = class extends CoreMessageEvent {
   static {
     __name(this, "QuizDataMessageEvent");
   }
-  constructor(e) {
-    super(e, QuizDataMessageParser);
+  constructor(callback) {
+    super(callback, QuizDataMessageParser);
   }
   getParser() {
     return this._parser;

@@ -15,9 +15,9 @@ var FriendCategory = class FriendCategory {
   _view = null;
   _pageIndex = 0;
   _filter = "";
-  constructor(e, t) {
+  constructor(e, name) {
     this._id = e;
-    this._name = t;
+    this._name = name;
     this._open = this._id !== FriendCategory.CATID_OFFLINE;
   }
   dispose() {
@@ -26,18 +26,18 @@ var FriendCategory = class FriendCategory {
       this._view = null;
     }
   }
-  addFriend(e) {
-    this.removeFriend(e.id);
-    this._friends.add(e.id, e);
-    if (this._filteredFriends != null && this.acceptFilter(e)) {
-      this._filteredFriends.add(e.id, e);
+  addFriend(friend) {
+    this.removeFriend(friend.id);
+    this._friends.add(friend.id, friend);
+    if (this._filteredFriends != null && this.acceptFilter(friend)) {
+      this._filteredFriends.add(friend.id, friend);
     }
   }
   sort() {
-    let e = this._friends.getValues();
-    e.sort((t, r) => t.name.localeCompare(r.name, void 0, { sensitivity: "accent" }));
+    let values = this._friends.getValues();
+    values.sort((t, r) => t.name.localeCompare(r.name, void 0, { sensitivity: "accent" }));
     this._friends = new HabboMap();
-    for (let t of e) this._friends.add(t.id, t);
+    for (let t of values) this._friends.add(t.id, t);
     this.updateFilteredFriends();
   }
   getSelectedFriends(e) {
@@ -77,9 +77,9 @@ var FriendCategory = class FriendCategory {
     this.checkPageIndex();
     return Math.min((this._pageIndex + 1) * FriendCategory.PAGE_SIZE, this.filteredFriends.length);
   }
-  setOpen(e) {
-    this._open = e;
-    if (!e) for (let t of this._friends.getValues()) t.selected = false;
+  setOpen(open) {
+    this._open = open;
+    if (!open) for (let t of this._friends.getValues()) t.selected = false;
   }
   get disposed() {
     return this._disposed;
@@ -87,8 +87,8 @@ var FriendCategory = class FriendCategory {
   get received() {
     return this._received;
   }
-  set received(e) {
-    this._received = e;
+  set received(received) {
+    this._received = received;
   }
   get id() {
     return this._id;
@@ -99,8 +99,8 @@ var FriendCategory = class FriendCategory {
   get name() {
     return this._name;
   }
-  set name(e) {
-    this._name = e;
+  set name(name) {
+    this._name = name;
   }
   get friends() {
     return this._friends.getValues();
@@ -108,8 +108,8 @@ var FriendCategory = class FriendCategory {
   get view() {
     return this._view;
   }
-  set view(e) {
-    this._view = e;
+  set view(view) {
+    this._view = view;
   }
   get open() {
     return this._open;
@@ -117,20 +117,20 @@ var FriendCategory = class FriendCategory {
   get pageIndex() {
     return this._pageIndex;
   }
-  set pageIndex(e) {
-    this._pageIndex = e;
+  set pageIndex(pageIndex) {
+    this._pageIndex = pageIndex;
   }
   get filter() {
     return this._filter;
   }
-  set filter(e) {
-    if (e !== this._filter) {
-      this._filter = e;
+  set filter(filter) {
+    if (filter !== this._filter) {
+      this._filter = filter;
       this.updateFilteredFriends();
     }
   }
-  acceptFilter(e) {
-    return this._filter.length === 0 || e.name.toLowerCase().indexOf(this._filter) !== -1;
+  acceptFilter(friend) {
+    return this._filter.length === 0 || friend.name.toLowerCase().indexOf(this._filter) !== -1;
   }
   updateFilteredFriends() {
     if (this._filter.length === 0) {

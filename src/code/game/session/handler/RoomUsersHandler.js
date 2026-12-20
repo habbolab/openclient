@@ -2,296 +2,328 @@ var RoomUsersHandler = class extends BaseHandler {
   static {
     __name(this, "RoomUsersHandler");
   }
-  constructor(e, t) {
-    super(e, t);
-    e.addMessageEvent(new UsersMessageEvent((r) => this.onUsers(r)));
-    e.addMessageEvent(new UserUpdateMessageEvent((r) => this.onUserUpdate(r)));
-    e.addMessageEvent(new UserRemoveMessageEvent((r) => this.onUserRemove(r)));
-    e.addMessageEvent(new HabboUserBadgesMessageEvent((r) => this.onUserBadges(r)));
-    e.addMessageEvent(new DoorbellMessageEvent((r) => this.onDoorbell(r)));
-    e.addMessageEvent(new UserChangeMessageEvent((r) => this.onUserChange(r)));
-    e.addMessageEvent(new UserNameChangedMessageEvent((r) => this.onUserNameChange(r)));
-    e.addMessageEvent(new UserObjectEvent((r) => this.onUserObject(r)));
-    e.addMessageEvent(new PetInfoMessageEvent((r) => this.onPetInfo(r)));
-    e.addMessageEvent(new PetCommandsMessageEvent((r) => this.handlePetPlacingError(r)));
-    e.addMessageEvent(new PetPlacingErrorEvent((r) => this._r7c0e070eb7f25e(r)));
-    e.addMessageEvent(new PetFigureUpdateEvent((r) => this.onPetFigureUpdate(r)));
-    e.addMessageEvent(new PetBreedingResultEvent((r) => this.onPetBreedingResult(r)));
-    e.addMessageEvent(new PetBreedingEvent((r) => this.onPetBreedingEvent(r)));
-    e.addMessageEvent(new PetStatusUpdateEvent((r) => this.onPetStatusUpdate(r)));
-    e.addMessageEvent(new PetLevelUpdateEvent((r) => this.onPetLevelUpdate(r)));
-    e.addMessageEvent(new ConfirmBreedingRequestEvent((r) => this.onNestBreedingSuccess(r)));
-    e.addMessageEvent(new ConfirmBreedingResultEvent((r) => this.onBotError(r)));
-    e.addMessageEvent(new NestBreedingSuccessEvent((r) => this.onFriendRequest(r)));
-    e.addMessageEvent(new BotErrorEvent((r) => this.onRoomUserNewFriendRequest(r)));
-    e.addMessageEvent(new NewFriendRequestEvent((r) => this._r641883411516b0(r)));
-    e.addMessageEvent(new DanceMessageEvent((r) => this.onDance(r)));
-    e.addMessageEvent(new FavoriteMembershipUpdateMessageEvent((r) => this.onFavoriteMembershipUpdate(r)));
-    e.addMessageEvent(new BlockUserUpdateMessageEvent((r) => this.onBlockUserUpdate(r)));
+  constructor(connection, roomHandlerListener) {
+    super(connection, roomHandlerListener);
+    connection.addMessageEvent(new UsersMessageEvent((event) => this.onUsers(event)));
+    connection.addMessageEvent(new UserUpdateMessageEvent((event) => this.onUserUpdate(event)));
+    connection.addMessageEvent(new UserRemoveMessageEvent((event) => this.onUserRemove(event)));
+    connection.addMessageEvent(new HabboUserBadgesMessageEvent((event) => this.onUserBadges(event)));
+    connection.addMessageEvent(new DoorbellMessageEvent((event) => this.onDoorbell(event)));
+    connection.addMessageEvent(new UserChangeMessageEvent((event) => this.onUserChange(event)));
+    connection.addMessageEvent(new UserNameChangedMessageEvent((event) => this.onUserNameChange(event)));
+    connection.addMessageEvent(new UserObjectEvent((event) => this.onUserObject(event)));
+    connection.addMessageEvent(new PetInfoMessageEvent((event) => this.onPetInfo(event)));
+    connection.addMessageEvent(new PetCommandsMessageEvent((event) => this.handlePetPlacingError(event)));
+    connection.addMessageEvent(new PetPlacingErrorEvent((r) => this._r7c0e070eb7f25e(r)));
+    connection.addMessageEvent(new PetFigureUpdateEvent((event) => this.onPetFigureUpdate(event)));
+    connection.addMessageEvent(new PetBreedingResultEvent((event) => this.onPetBreedingResult(event)));
+    connection.addMessageEvent(new PetBreedingEvent((event) => this.onPetBreedingEvent(event)));
+    connection.addMessageEvent(new PetStatusUpdateEvent((event) => this.onPetStatusUpdate(event)));
+    connection.addMessageEvent(new PetLevelUpdateEvent((event) => this.onPetLevelUpdate(event)));
+    connection.addMessageEvent(new ConfirmBreedingRequestEvent((event) => this.onNestBreedingSuccess(event)));
+    connection.addMessageEvent(new ConfirmBreedingResultEvent((event) => this.onBotError(event)));
+    connection.addMessageEvent(new NestBreedingSuccessEvent((event) => this.onFriendRequest(event)));
+    connection.addMessageEvent(new BotErrorEvent((event) => this.onRoomUserNewFriendRequest(event)));
+    connection.addMessageEvent(new NewFriendRequestEvent((r) => this._r641883411516b0(r)));
+    connection.addMessageEvent(new DanceMessageEvent((event) => this.onDance(event)));
+    connection.addMessageEvent(
+      new FavoriteMembershipUpdateMessageEvent((event) => this.onFavoriteMembershipUpdate(event)),
+    );
+    connection.addMessageEvent(new BlockUserUpdateMessageEvent((event) => this.onBlockUserUpdate(event)));
   }
   getSession() {
     return this.listener?.getSession(this._sessionRoomId) ?? null;
   }
-  onFavoriteMembershipUpdate(e) {
-    let t = e.getParser();
-    let r = this.getSession();
-    if (t == null || r == null) return;
-    let a = r.userDataManager.getUserDataByIndex(t.roomIndex);
-    if (a != null) {
-      a.groupID = `${t.habboGroupId}`;
-      a.groupName = t.habboGroupName;
+  onFavoriteMembershipUpdate(messageEvent) {
+    let parser = messageEvent.getParser();
+    let session = this.getSession();
+    if (parser == null || session == null) return;
+    let userDataByIndex = session.userDataManager.getUserDataByIndex(parser.roomIndex);
+    if (userDataByIndex != null) {
+      userDataByIndex.groupID = `${parser.habboGroupId}`;
+      userDataByIndex.groupName = parser.habboGroupName;
       this.dispatch(
-        new RoomSessionFavouriteGroupUpdateEvent(r, t.roomIndex, t.habboGroupId, t.status, t.habboGroupName),
+        new RoomSessionFavouriteGroupUpdateEvent(
+          session,
+          parser.roomIndex,
+          parser.habboGroupId,
+          parser.status,
+          parser.habboGroupName,
+        ),
       );
     }
   }
-  onUserUpdate(e) {
-    let t = this.getSession();
-    let r = e.getParser();
-    if (!(!t || !r))
-      for (let a = 0; a < r.userUpdateCount; a++) {
-        let s = r.getUserUpdateData(a);
-        if (!s) continue;
-        let o = t.userDataManager.getUserDataByIndex(s.id);
-        if (o) {
-          o._r4bf070f206f77c = s._r4bf070f206f77c;
+  onUserUpdate(event) {
+    let session = this.getSession();
+    let parser = event.getParser();
+    if (!(!session || !parser))
+      for (let i = 0; i < parser.userUpdateCount; i++) {
+        let userUpdateData = parser.getUserUpdateData(i);
+        if (!userUpdateData) continue;
+        let userDataByIndex = session.userDataManager.getUserDataByIndex(userUpdateData.id);
+        if (userDataByIndex) {
+          userDataByIndex._r4bf070f206f77c = userUpdateData._r4bf070f206f77c;
         }
       }
   }
-  onUsers(e) {
-    let t = e.getParser();
-    let r = this.getSession();
-    if (t == null || r == null) return;
+  onUsers(messageEvent) {
+    let parser = messageEvent.getParser();
+    let session = this.getSession();
+    if (parser == null || session == null) return;
     let a = false;
     let s = [];
-    for (let o = 0; o < t.getUserCount(); o++) {
-      let d = t.getUser(o);
-      if (d == null) continue;
-      let c = new UserData(d.roomIndex);
-      c.name = d.name;
-      c.custom = d.custom;
-      c.achievementScore = d.achievementScore;
-      c.badgesRank = d.badgesRank;
-      c.collectibles = d.collectibles;
-      c.figure = d.figure;
-      c.type = d.userType;
-      c.webID = d.webID;
-      c.groupID = d.groupID;
-      c.groupName = d.groupName;
-      c.groupStatus = d.groupStatus;
-      c._r4bf070f206f77c = d._r4bf070f206f77c;
-      c.sex = d.sex;
-      c.ownerId = d.ownerId;
-      c.ownerName = d.ownerName;
-      c.rarityLevel = d.rarityLevel;
-      c.hasSaddle = d.hasSaddle;
-      c.isRiding = d.isRiding;
-      c.canBreed = d.canBreed;
-      c.canHarvest = d.canHarvest;
-      c.canRevive = d.canRevive;
-      c.hasBreedingPermission = d.hasBreedingPermission;
-      c.petLevel = d.petLevel;
-      c.botSkills = d.botSkills ?? [];
-      c.isModerator = d.isModerator;
-      if (d.userType === 4 && d.ownerId === -1 && d.name === "Macklebee") {
+    for (let i = 0; i < parser.getUserCount(); i++) {
+      let user = parser.getUser(i);
+      if (user == null) continue;
+      let userData = new UserData(user.roomIndex);
+      userData.name = user.name;
+      userData.custom = user.custom;
+      userData.achievementScore = user.achievementScore;
+      userData.badgesRank = user.badgesRank;
+      userData.collectibles = user.collectibles;
+      userData.figure = user.figure;
+      userData.type = user.userType;
+      userData.webID = user.webID;
+      userData.groupID = user.groupID;
+      userData.groupName = user.groupName;
+      userData.groupStatus = user.groupStatus;
+      userData._r4bf070f206f77c = user._r4bf070f206f77c;
+      userData.sex = user.sex;
+      userData.ownerId = user.ownerId;
+      userData.ownerName = user.ownerName;
+      userData.rarityLevel = user.rarityLevel;
+      userData.hasSaddle = user.hasSaddle;
+      userData.isRiding = user.isRiding;
+      userData.canBreed = user.canBreed;
+      userData.canHarvest = user.canHarvest;
+      userData.canRevive = user.canRevive;
+      userData.hasBreedingPermission = user.hasBreedingPermission;
+      userData.petLevel = user.petLevel;
+      userData.botSkills = user.botSkills ?? [];
+      userData.isModerator = user.isModerator;
+      if (user.userType === 4 && user.ownerId === -1 && user.name === "Macklebee") {
         a = true;
       }
-      if (r.userDataManager.getUserData(d.roomIndex) == null) {
-        s.push(c);
+      if (session.userDataManager.getUserData(user.roomIndex) == null) {
+        s.push(userData);
       }
-      r.userDataManager.setUserData(c);
+      session.userDataManager.setUserData(userData);
     }
     if (a) {
       RoomShakingEffect.init(250, 5e3);
       RoomShakingEffect.turnVisualizationOn();
     }
-    this.dispatch(new RoomSessionUserDataUpdateEvent(r, s));
+    this.dispatch(new RoomSessionUserDataUpdateEvent(session, s));
   }
-  onBlockUserUpdate(e) {
-    let t = this.getSession();
-    if (t == null) return;
-    let r = t.userDataManager.getUserData(e.userId);
-    if (r != null) {
-      t.userDataManager.markAsBlocked(r.roomObjectId, e.result === BlockUserUpdateMessageEvent.BLOCKED);
+  onBlockUserUpdate(blockUserUpdateMessageEvent) {
+    let session = this.getSession();
+    if (session == null) return;
+    let userData = session.userDataManager.getUserData(blockUserUpdateMessageEvent.userId);
+    if (userData != null) {
+      session.userDataManager.markAsBlocked(
+        userData.roomObjectId,
+        blockUserUpdateMessageEvent.result === BlockUserUpdateMessageEvent.BLOCKED,
+      );
     }
   }
-  onUserRemove(e) {
-    let t = e.getParser();
-    let r = this.getSession();
-    if (t != null && r != null) {
-      r.userDataManager.removeUserDataByRoomIndex(t.id);
+  onUserRemove(messageEvent) {
+    let parser = messageEvent.getParser();
+    let session = this.getSession();
+    if (parser != null && session != null) {
+      session.userDataManager.removeUserDataByRoomIndex(parser.id);
     }
   }
-  onUserBadges(e) {
-    let t = this.getSession();
-    if (t != null) {
-      t.userDataManager.setUserSelectedBadges(e.userId, e.selectedBadges);
-      this.dispatch(new RoomSessionUserBadgesEvent(t, e.userId, e.selectedBadges));
+  onUserBadges(messageEvent) {
+    let session = this.getSession();
+    if (session != null) {
+      session.userDataManager.setUserSelectedBadges(messageEvent.userId, messageEvent.selectedBadges);
+      this.dispatch(new RoomSessionUserBadgesEvent(session, messageEvent.userId, messageEvent.selectedBadges));
     }
   }
-  onDoorbell(e) {
-    if (e.userName == null || e.userName === "") return;
-    let t = this.getSession();
-    if (t != null) {
-      this.dispatch(new RoomSessionDoorbellEvent(RoomSessionDoorbellEvent.DOORBELL, t, e.userName));
+  onDoorbell(messageEvent) {
+    if (messageEvent.userName == null || messageEvent.userName === "") return;
+    let session = this.getSession();
+    if (session != null) {
+      this.dispatch(new RoomSessionDoorbellEvent(RoomSessionDoorbellEvent.DOORBELL, session, messageEvent.userName));
     }
   }
-  onUserChange(e) {
-    let t = this.getSession();
-    if (t == null || e.id < 0) return;
-    t.userDataManager.updateFigure(e.id, e.figure, e.sex, false, false);
-    t.userDataManager.updateCustom(e.id, e.customInfo);
-    t.userDataManager.updateAchievementScore(e.id, e.achievementScore);
-    t.userDataManager.updateBadgesRank(e.id, e.badgesRank);
-    let r = t.userDataManager.getUserDataByIndex(e.id);
-    if (r != null) {
-      r.collectibles = e.collectibles;
+  onUserChange(messageEvent) {
+    let session = this.getSession();
+    if (session == null || messageEvent.id < 0) return;
+    session.userDataManager.updateFigure(messageEvent.id, messageEvent.figure, messageEvent.sex, false, false);
+    session.userDataManager.updateCustom(messageEvent.id, messageEvent.customInfo);
+    session.userDataManager.updateAchievementScore(messageEvent.id, messageEvent.achievementScore);
+    session.userDataManager.updateBadgesRank(messageEvent.id, messageEvent.badgesRank);
+    let userDataByIndex = session.userDataManager.getUserDataByIndex(messageEvent.id);
+    if (userDataByIndex != null) {
+      userDataByIndex.collectibles = messageEvent.collectibles;
     }
     this.dispatch(
       new RoomSessionUserFigureUpdateEvent(
-        t,
-        e.id,
-        e.figure,
-        e.sex,
-        e.customInfo ?? "",
-        e.achievementScore,
-        e.badgesRank,
+        session,
+        messageEvent.id,
+        messageEvent.figure,
+        messageEvent.sex,
+        messageEvent.customInfo ?? "",
+        messageEvent.achievementScore,
+        messageEvent.badgesRank,
       ),
     );
   }
-  onUserNameChange(e) {
-    let t = e.getParser();
-    let r = this.getSession();
-    if (t != null && r != null) {
-      r.userDataManager.updateNameByIndex(t.id, t.newName);
+  onUserNameChange(messageEvent) {
+    let parser = messageEvent.getParser();
+    let session = this.getSession();
+    if (parser != null && session != null) {
+      session.userDataManager.updateNameByIndex(parser.id, parser.newName);
     }
   }
-  onUserObject(e) {
-    let t = e.getParser();
-    let r = this.getSession();
-    if (t == null || t.name === "" || r == null) return;
-    let a = r.userDataManager.getUserData(t.id);
-    if (a != null && a.name !== t.name) {
-      r.userDataManager.updateNameByIndex(a.roomObjectId, t.name);
+  onUserObject(event) {
+    let parser = event.getParser();
+    let session = this.getSession();
+    if (parser == null || parser.name === "" || session == null) return;
+    let userData = session.userDataManager.getUserData(parser.id);
+    if (userData != null && userData.name !== parser.name) {
+      session.userDataManager.updateNameByIndex(userData.roomObjectId, parser.name);
     }
   }
-  onPetInfo(e) {
-    let t = e.getParser();
-    let r = this.getSession();
-    if (t == null || r == null) return;
-    let a = new PetInfo();
-    a.petId = t.petId;
-    a.level = t.level;
-    a.levelMax = t.maxLevel;
-    a.experience = t.experience;
-    a.experienceMax = t.experienceRequiredToLevel;
-    a.energy = t.energy;
-    a.energyMax = t.maxEnergy;
-    a.nutrition = t.nutrition;
-    a.nutritionMax = t.maxNutrition;
-    a.ownerId = t.ownerId;
-    a.ownerName = t.ownerName;
-    a.respect = t.respect;
-    a.age = t.age;
-    a.breedId = t.breedId;
-    a.hasFreeSaddle = t.hasFreeSaddle;
-    a.isRiding = t.isRiding;
-    a.canBreed = t.canBreed;
-    a.canHarvest = t.canHarvest;
-    a.rarityLevel = t.rarityLevel;
-    a.canRevive = t.canRevive;
-    a.skillTresholds = t.skillTresholds;
-    a.accessRights = t.accessRights;
-    a.maxWellBeingSeconds = t.maxWellBeingSeconds;
-    a.remainingWellBeingSeconds = t.remainingWellBeingSeconds;
-    a.remainingGrowingSeconds = t.remainingGrowingSeconds;
-    a.hasBreedingPermission = t.hasBreedingPermission;
-    this.dispatch(new RoomSessionPetInfoUpdateEvent(r, a));
+  onPetInfo(messageEvent) {
+    let parser = messageEvent.getParser();
+    let session = this.getSession();
+    if (parser == null || session == null) return;
+    let petInfo = new PetInfo();
+    petInfo.petId = parser.petId;
+    petInfo.level = parser.level;
+    petInfo.levelMax = parser.maxLevel;
+    petInfo.experience = parser.experience;
+    petInfo.experienceMax = parser.experienceRequiredToLevel;
+    petInfo.energy = parser.energy;
+    petInfo.energyMax = parser.maxEnergy;
+    petInfo.nutrition = parser.nutrition;
+    petInfo.nutritionMax = parser.maxNutrition;
+    petInfo.ownerId = parser.ownerId;
+    petInfo.ownerName = parser.ownerName;
+    petInfo.respect = parser.respect;
+    petInfo.age = parser.age;
+    petInfo.breedId = parser.breedId;
+    petInfo.hasFreeSaddle = parser.hasFreeSaddle;
+    petInfo.isRiding = parser.isRiding;
+    petInfo.canBreed = parser.canBreed;
+    petInfo.canHarvest = parser.canHarvest;
+    petInfo.rarityLevel = parser.rarityLevel;
+    petInfo.canRevive = parser.canRevive;
+    petInfo.skillTresholds = parser.skillTresholds;
+    petInfo.accessRights = parser.accessRights;
+    petInfo.maxWellBeingSeconds = parser.maxWellBeingSeconds;
+    petInfo.remainingWellBeingSeconds = parser.remainingWellBeingSeconds;
+    petInfo.remainingGrowingSeconds = parser.remainingGrowingSeconds;
+    petInfo.hasBreedingPermission = parser.hasBreedingPermission;
+    this.dispatch(new RoomSessionPetInfoUpdateEvent(session, petInfo));
   }
-  onPetFigureUpdate(e) {
-    let t = e.getParser();
-    let r = this.getSession();
-    if (t == null || r == null) return;
-    let a = t.figureData;
-    if (a == null) return;
-    let s = a.figureString;
-    r.userDataManager.updateFigure(t.roomIndex, s, "", t.hasSaddle, t.isRiding);
-    this.dispatch(new RoomSessionPetFigureUpdateEvent(r, t.petId, s));
+  onPetFigureUpdate(messageEvent) {
+    let parser = messageEvent.getParser();
+    let session = this.getSession();
+    if (parser == null || session == null) return;
+    let figureData = parser.figureData;
+    if (figureData == null) return;
+    let figureString = figureData.figureString;
+    session.userDataManager.updateFigure(parser.roomIndex, figureString, "", parser.hasSaddle, parser.isRiding);
+    this.dispatch(new RoomSessionPetFigureUpdateEvent(session, parser.petId, figureString));
   }
-  onPetBreedingResult(e) {
-    let t = e.getParser();
-    let r = this.getSession();
-    if (t != null && r != null && t.resultData != null && t.otherResultData != null) {
-      this.dispatch(new RoomSessionPetBreedingResultEvent(r, t.resultData, t.otherResultData));
+  onPetBreedingResult(messageEvent) {
+    let parser = messageEvent.getParser();
+    let session = this.getSession();
+    if (parser != null && session != null && parser.resultData != null && parser.otherResultData != null) {
+      this.dispatch(new RoomSessionPetBreedingResultEvent(session, parser.resultData, parser.otherResultData));
     }
   }
-  onNestBreedingSuccess(e) {
-    let t = e.getParser();
-    let r = this.getSession();
-    if (t != null && r != null && t.pet1 != null && t.pet2 != null) {
+  onNestBreedingSuccess(nestBreedingSuccessEvent) {
+    let parser = nestBreedingSuccessEvent.getParser();
+    let session = this.getSession();
+    if (parser != null && session != null && parser.pet1 != null && parser.pet2 != null) {
       this.dispatch(
-        new RoomSessionConfirmPetBreedingEvent(r, t.nestId, t.pet1, t.pet2, t.rarityCategories, t.resultPetType),
+        new RoomSessionConfirmPetBreedingEvent(
+          session,
+          parser.nestId,
+          parser.pet1,
+          parser.pet2,
+          parser.rarityCategories,
+          parser.resultPetType,
+        ),
       );
     }
   }
-  onBotError(e) {
-    let t = e.getParser();
-    let r = this.getSession();
-    if (t != null && r != null) {
-      this.dispatch(new RoomSessionConfirmPetBreedingResultEvent(r, t.breedingNestStuffId, t.result));
+  onBotError(botErrorEvent) {
+    let parser = botErrorEvent.getParser();
+    let session = this.getSession();
+    if (parser != null && session != null) {
+      this.dispatch(new RoomSessionConfirmPetBreedingResultEvent(session, parser.breedingNestStuffId, parser.result));
     }
   }
-  onFriendRequest(e) {
-    let t = e.getParser();
-    let r = this.getSession();
-    if (t != null && r != null) {
-      this.dispatch(new RoomSessionNestBreedingSuccessEvent(r, t.petId, t.rarityCategory));
+  onFriendRequest(newFriendRequestEvent) {
+    let parser = newFriendRequestEvent.getParser();
+    let session = this.getSession();
+    if (parser != null && session != null) {
+      this.dispatch(new RoomSessionNestBreedingSuccessEvent(session, parser.petId, parser.rarityCategory));
     }
   }
-  onPetBreedingEvent(e) {
-    let t = e.getParser();
-    let r = this.getSession();
-    if (t != null && r != null) {
-      this.dispatch(new RoomSessionPetBreedingEvent(r, t.state, t.ownPetId, t.otherPetId));
+  onPetBreedingEvent(messageEvent) {
+    let parser = messageEvent.getParser();
+    let session = this.getSession();
+    if (parser != null && session != null) {
+      this.dispatch(new RoomSessionPetBreedingEvent(session, parser.state, parser.ownPetId, parser.otherPetId));
     }
   }
-  onPetStatusUpdate(e) {
-    let t = e.getParser();
-    let r = this.getSession();
-    if (!(t == null || r == null)) {
-      r.userDataManager.updatePetBreedingStatus(
-        t.roomIndex,
-        t.canBreed,
-        t.canHarvest,
-        t.canRevive,
-        t.hasBreedingPermission,
+  onPetStatusUpdate(messageEvent) {
+    let parser = messageEvent.getParser();
+    let session = this.getSession();
+    if (!(parser == null || session == null)) {
+      session.userDataManager.updatePetBreedingStatus(
+        parser.roomIndex,
+        parser.canBreed,
+        parser.canHarvest,
+        parser.canRevive,
+        parser.hasBreedingPermission,
       );
       this.dispatch(
-        new RoomSessionPetStatusUpdateEvent(r, t.petId, t.canBreed, t.canHarvest, t.canRevive, t.hasBreedingPermission),
+        new RoomSessionPetStatusUpdateEvent(
+          session,
+          parser.petId,
+          parser.canBreed,
+          parser.canHarvest,
+          parser.canRevive,
+          parser.hasBreedingPermission,
+        ),
       );
     }
   }
-  onPetLevelUpdate(e) {
-    let t = e.getParser();
-    let r = this.getSession();
-    if (!(t == null || r == null)) {
-      r.userDataManager.updatePetLevel(t.roomIndex, t.level);
-      this.dispatch(new RoomSessionPetLevelUpdateEvent(r, t.petId, t.level));
+  onPetLevelUpdate(messageEvent) {
+    let parser = messageEvent.getParser();
+    let session = this.getSession();
+    if (!(parser == null || session == null)) {
+      session.userDataManager.updatePetLevel(parser.roomIndex, parser.level);
+      this.dispatch(new RoomSessionPetLevelUpdateEvent(session, parser.petId, parser.level));
     }
   }
-  handlePetPlacingError(e) {
-    let t = e.getParser();
-    let r = this.getSession();
-    if (t != null && r != null) {
-      this.dispatch(new RoomSessionPetCommandsUpdateEvent(r, t.petId, t.allCommands ?? [], t.enabledCommands ?? []));
+  handlePetPlacingError(event) {
+    let parser = event.getParser();
+    let session = this.getSession();
+    if (parser != null && session != null) {
+      this.dispatch(
+        new RoomSessionPetCommandsUpdateEvent(
+          session,
+          parser.petId,
+          parser.allCommands ?? [],
+          parser.enabledCommands ?? [],
+        ),
+      );
     }
   }
   _r7c0e070eb7f25e(e) {
-    let t = e.getParser();
-    let r = this.getSession();
-    if (t == null || r == null) return;
+    let parser = e.getParser();
+    let session = this.getSession();
+    if (parser == null || session == null) return;
     let a = null;
-    switch (t.errorCode) {
+    switch (parser.errorCode) {
       case 0:
         a = RoomSessionErrorMessageEvent.PETS_FORBIDDEN_IN_HOTEL;
         break;
@@ -312,15 +344,15 @@ var RoomUsersHandler = class extends BaseHandler {
         break;
     }
     if (a != null) {
-      this.dispatch(new RoomSessionErrorMessageEvent(a, r));
+      this.dispatch(new RoomSessionErrorMessageEvent(a, session));
     }
   }
-  onRoomUserNewFriendRequest(e) {
-    let t = e.getParser();
-    let r = this.getSession();
-    if (t == null || r == null) return;
+  onRoomUserNewFriendRequest(event) {
+    let parser = event.getParser();
+    let session = this.getSession();
+    if (parser == null || session == null) return;
     let a = null;
-    switch (t.errorCode) {
+    switch (parser.errorCode) {
       case 0:
         a = RoomSessionErrorMessageEvent.BOTS_FORBIDDEN_IN_HOTEL;
         break;
@@ -338,22 +370,22 @@ var RoomUsersHandler = class extends BaseHandler {
         break;
     }
     if (a != null) {
-      this.dispatch(new RoomSessionErrorMessageEvent(a, r));
+      this.dispatch(new RoomSessionErrorMessageEvent(a, session));
     }
   }
   _r641883411516b0(e) {
-    let t = e.getParser();
-    let r = this.getSession();
-    let a = t?.req;
-    if (r != null && a != null) {
-      this.dispatch(new RoomSessionFriendRequestEvent(r, a.requestId, a.requestId, a.requesterName));
+    let parser = e.getParser();
+    let session = this.getSession();
+    let req = parser?.req;
+    if (session != null && req != null) {
+      this.dispatch(new RoomSessionFriendRequestEvent(session, req.requestId, req.requestId, req.requesterName));
     }
   }
-  onDance(e) {
-    let t = e.getParser();
-    let r = this.getSession();
-    if (t != null && r != null) {
-      this.dispatch(new RoomSessionDanceEvent(r, t.userId, t.danceStyle));
+  onDance(danceMessageEvent) {
+    let parser = danceMessageEvent.getParser();
+    let session = this.getSession();
+    if (parser != null && session != null) {
+      this.dispatch(new RoomSessionDanceEvent(session, parser.userId, parser.danceStyle));
     }
   }
 };

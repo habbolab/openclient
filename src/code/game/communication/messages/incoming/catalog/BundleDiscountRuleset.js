@@ -7,13 +7,13 @@ var BundleDiscountRuleset = class {
   bundleDiscountSize;
   bonusThreshold;
   additionalBonusDiscountThresholdQuantities;
-  constructor(e) {
-    this.maxPurchaseSize = e.readInteger();
-    this.bundleSize = e.readInteger();
-    this.bundleDiscountSize = e.readInteger();
-    this.bonusThreshold = e.readInteger();
+  constructor(wrapper) {
+    this.maxPurchaseSize = wrapper.readInteger();
+    this.bundleSize = wrapper.readInteger();
+    this.bundleDiscountSize = wrapper.readInteger();
+    this.bonusThreshold = wrapper.readInteger();
     this.additionalBonusDiscountThresholdQuantities = [];
-    let t = e.readInteger();
-    for (let r = 0; r < t; r++) this.additionalBonusDiscountThresholdQuantities.push(e.readInteger());
+    let count = wrapper.readInteger();
+    for (let i = 0; i < count; i++) this.additionalBonusDiscountThresholdQuantities.push(wrapper.readInteger());
   }
 };

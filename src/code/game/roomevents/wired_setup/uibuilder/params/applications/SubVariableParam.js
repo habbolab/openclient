@@ -1,8 +1,8 @@
 var SubVariableParam = class {
-  constructor(e, t, r = false) {
+  constructor(e, name, hasExtraText = false) {
     this._id = e;
-    this._name = t;
-    this._hasExtraText = r;
+    this._name = name;
+    this._hasExtraText = hasExtraText;
   }
   static {
     __name(this, "SubVariableParam");

@@ -10,11 +10,11 @@ var TradeRequirement = class TradeRequirement {
   _rules;
   _type;
   _youGetText;
-  constructor(e) {
-    this._type = e.readInteger();
-    this._youGetText = e.readString();
-    this._layoutType = e.readString();
-    this._rules = this._type === TradeRequirement.TYPE_RULES ? new TradeRequirementRules(e) : null;
+  constructor(wrapper) {
+    this._type = wrapper.readInteger();
+    this._youGetText = wrapper.readString();
+    this._layoutType = wrapper.readString();
+    this._rules = this._type === TradeRequirement.TYPE_RULES ? new TradeRequirementRules(wrapper) : null;
   }
   get type() {
     return this._type;

@@ -9,8 +9,8 @@ var initHelloSystem = __esm(() => {
     static {
       __name(this, "HelloSystem");
     }
-    constructor(e) {
-      this._renderer = e;
+    constructor(renderer) {
+      this._renderer = renderer;
     }
     init(e) {
       if (e.hello) {

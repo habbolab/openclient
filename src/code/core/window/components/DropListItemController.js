@@ -13,14 +13,14 @@ var DropListItemController = class extends ContainerButtonController {
   get value() {
     return this.getChildAt(0);
   }
-  set value(e) {
+  set value(windowModel) {
     let t = this.getChildAt(0);
-    if (t !== e) {
+    if (t !== windowModel) {
       if (t !== null) {
         this.removeChildAt(0);
       }
-      if (e !== null) {
-        this.addChild(e);
+      if (windowModel !== null) {
+        this.addChild(windowModel);
       }
     }
   }

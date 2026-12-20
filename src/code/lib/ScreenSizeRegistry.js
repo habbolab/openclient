@@ -29,15 +29,15 @@ var initScreenSizeRegistry = __esm(() => {
     getFittingHeight(e) {
       return this._getFittingAxis(e, this._heights);
     }
-    hasWidth(e) {
-      return this._widths.includes(e);
+    hasWidth(width) {
+      return this._widths.includes(width);
     }
-    hasHeight(e) {
-      return this._heights.includes(e);
+    hasHeight(height) {
+      return this._heights.includes(height);
     }
     _getFittingAxis(e, t) {
-      for (let r = 0; r < t.length; r++) {
-        let a = t[r];
+      for (let i = 0; i < t.length; i++) {
+        let a = t[i];
         if (a >= e) return a;
       }
     }

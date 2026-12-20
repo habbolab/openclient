@@ -1,6 +1,6 @@
 var WrappedSourceTypeListener = class {
-  constructor(e, t) {
-    this._element = e;
+  constructor(element, t) {
+    this._element = element;
     this._id = t;
   }
   static {

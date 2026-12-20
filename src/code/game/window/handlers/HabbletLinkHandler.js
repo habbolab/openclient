@@ -1,6 +1,6 @@
 var HabbletLinkHandler = class {
-  constructor(e) {
-    this._windowManager = e;
+  constructor(windowManager) {
+    this._windowManager = windowManager;
   }
   static {
     __name(this, "HabbletLinkHandler");

@@ -17,10 +17,10 @@ var PetLevelUpdateMessageParser = class {
   flush() {
     return true;
   }
-  parse(e) {
-    this._roomIndex = e.readInteger();
-    this._petId = e.readInteger();
-    this._level = e.readInteger();
+  parse(wrapper) {
+    this._roomIndex = wrapper.readInteger();
+    this._petId = wrapper.readInteger();
+    this._level = wrapper.readInteger();
     return true;
   }
 };

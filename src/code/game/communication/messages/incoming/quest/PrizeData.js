@@ -8,12 +8,12 @@ var PrizeData = class {
   rewardCode;
   badge;
   localizedName;
-  constructor(e) {
-    this.communityGoalId = e.readInteger();
-    this.communityGoalCode = e.readString();
-    this.userRank = e.readInteger();
-    this.rewardCode = e.readString();
-    this.badge = e.readBoolean();
-    this.localizedName = e.readString();
+  constructor(wrapper) {
+    this.communityGoalId = wrapper.readInteger();
+    this.communityGoalCode = wrapper.readString();
+    this.userRank = wrapper.readInteger();
+    this.rewardCode = wrapper.readString();
+    this.badge = wrapper.readBoolean();
+    this.localizedName = wrapper.readString();
   }
 };

@@ -15,7 +15,7 @@ var FurnitureLabelData = class FurnitureLabelData {
   _alwaysOpen;
   constructor(
     e,
-    t,
+    text,
     r = FurnitureLabelData.TYPE_LABEL,
     a = FurnitureLabelData.DEFAULT_COLOR,
     s = FurnitureLabelData.VISIBILITY_WIRED_INSPECTORS,
@@ -23,7 +23,7 @@ var FurnitureLabelData = class FurnitureLabelData {
   ) {
     this._type = r | 0;
     this._furnitureId = e | 0;
-    this._text = t;
+    this._text = text;
     this._bubbleColor = a | 0;
     this._visibility = s | 0;
     this._alwaysOpen = !!o;
@@ -46,15 +46,15 @@ var FurnitureLabelData = class FurnitureLabelData {
   get alwaysOpen() {
     return this._alwaysOpen;
   }
-  equals(e) {
+  equals(furnitureLabelData) {
     return (
-      e != null &&
-      e.type === this._type &&
-      e.furnitureId === this._furnitureId &&
-      e.text === this._text &&
-      e.bubbleColor === this._bubbleColor &&
-      e.visibility === this._visibility &&
-      e.alwaysOpen === this._alwaysOpen
+      furnitureLabelData != null &&
+      furnitureLabelData.type === this._type &&
+      furnitureLabelData.furnitureId === this._furnitureId &&
+      furnitureLabelData.text === this._text &&
+      furnitureLabelData.bubbleColor === this._bubbleColor &&
+      furnitureLabelData.visibility === this._visibility &&
+      furnitureLabelData.alwaysOpen === this._alwaysOpen
     );
   }
 };

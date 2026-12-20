@@ -7,9 +7,9 @@ var UsageWarningSection = class extends AbstractSectionPreset {
     super(e, t, r);
   }
   setupPreset(e) {
-    let t = new TextParam(TextParam.MODE_MULTILINE);
-    t.textColor = this._presetWiredStyle.redTextColor;
-    this._warningTextPreset = this._presetManager.createText(e, t);
+    let textParam = new TextParam(TextParam.MODE_MULTILINE);
+    textParam.textColor = this._presetWiredStyle.redTextColor;
+    this._warningTextPreset = this._presetManager.createText(e, textParam);
     this.initializeSection(this.l("general_box_warning"), this._warningTextPreset, SectionParam.EXPANDED);
   }
   dispose() {

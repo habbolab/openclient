@@ -1,10 +1,10 @@
 var ChatRegistryItem = class {
-  constructor(e, t, r, a, s, o) {
-    this.roomId = t;
-    this.roomName = r;
-    this.userId = a;
-    this.userName = s;
-    this.text = o;
+  constructor(e, roomId, roomName, userId, userName, text) {
+    this.roomId = roomId;
+    this.roomName = roomName;
+    this.userId = userId;
+    this.userName = userName;
+    this.text = text;
     this._index = e >>> 0;
     this._chatTime = new Date();
   }

@@ -10,8 +10,8 @@ var SetFurniAltitude = class extends DefaultActionType {
   get inputMode() {
     return DefaultActionType.INPUTS_TYPE_UI_BUILDER;
   }
-  buildInputs(e, t, r) {
-    this._altitudeSlider = e.createSliderSection(
+  buildInputs(presetManager, wiredStyle, wiredUIBuilder) {
+    this._altitudeSlider = presetManager.createSliderSection(
       "wiredfurni.params.setaltitude",
       "altitude",
       new SliderValueHundredth(),
@@ -20,16 +20,19 @@ var SetFurniAltitude = class extends DefaultActionType {
       1,
     );
     this._altitudeSlider.value = 0;
-    this._operatorGroup = e.createRadioGroup([
+    this._operatorGroup = presetManager.createRadioGroup([
       new RadioButtonParam(0, this.l("operator.0")),
       new RadioButtonParam(1, this.l("operator.1")),
       new RadioButtonParam(2, this.l("operator.2")),
     ]);
-    r.addElements(e.createSection(this.l("choose_type"), this._operatorGroup), this._altitudeSlider);
+    wiredUIBuilder.addElements(
+      presetManager.createSection(this.l("choose_type"), this._operatorGroup),
+      this._altitudeSlider,
+    );
   }
-  onEditStart(e) {
-    this._altitudeSlider.value = e.intParams[0] ?? 0;
-    this._operatorGroup.selected = e.intParams[1] ?? 0;
+  onEditStart(triggerable) {
+    this._altitudeSlider.value = triggerable.intParams[0] ?? 0;
+    this._operatorGroup.selected = triggerable.intParams[1] ?? 0;
   }
   readIntParamsFromForm() {
     return [this._altitudeSlider.value, this._operatorGroup.selected];

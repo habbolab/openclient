@@ -3,18 +3,18 @@ var SimpleAlertView = class extends AlertView {
     __name(this, "SimpleAlertView");
   }
   _text;
-  constructor(e, t, r) {
+  constructor(e, t, text) {
     super(e, "simple_alert", t);
-    this._text = r;
+    this._text = text;
   }
   setupContent(e) {
-    let t = e.findChildByName("body_text");
-    let r = e.findChildByName("ok");
-    if (t != null) {
-      t.text = this._text;
+    let childByName = e.findChildByName("body_text");
+    let childByName2 = e.findChildByName("ok");
+    if (childByName != null) {
+      childByName.text = this._text;
     }
-    if (r != null) {
-      r.procedure = this.onOk.bind(this);
+    if (childByName2 != null) {
+      childByName2.procedure = this.onOk.bind(this);
     }
   }
   onOk(e, t) {

@@ -7,38 +7,38 @@ var RewardContract = class extends AbstractContract {
   _earningsCategorySection;
   _rewardText;
   _showByDefault;
-  constructor(e, t) {
-    super(e, t);
-    this._rewardRuleEditor = t.createRuleEditorPreset(
+  constructor(wiredContractController, presetManager) {
+    super(wiredContractController, presetManager);
+    this._rewardRuleEditor = presetManager.createRuleEditorPreset(
       "${wiredcontracts.reward_rule}",
-      e.addEditContractElement.onEdit,
-      e.addEditContractElement.onAdd,
+      wiredContractController.addEditContractElement.onEdit,
+      wiredContractController.addEditContractElement.onAdd,
       null,
       this.onRulesChange,
     );
-    let r = t.createSection("${wiredcontracts.reward_requirements}", this._rewardRuleEditor);
-    this._rewardText = t.createTextArea(
+    let section = presetManager.createSection("${wiredcontracts.reward_requirements}", this._rewardRuleEditor);
+    this._rewardText = presetManager.createTextArea(
       new TextAreaParam(52, -1, 3, -1, 200, "", "${wiredcontracts.reward_contract.reward_popup.text.tooltip}"),
     );
-    this._showByDefault = t.createCheckboxGroup([
+    this._showByDefault = presetManager.createCheckboxGroup([
       new CheckboxOptionParam("${wiredcontracts.reward_contract.reward_popup.show_by_default}"),
     ]);
-    let a = t.createSimpleListView(true, [this._rewardText, this._showByDefault]);
-    let s = t.createSection("${wiredcontracts.reward_contract.reward_popup}", a);
+    let simpleListView = presetManager.createSimpleListView(true, [this._rewardText, this._showByDefault]);
+    let section2 = presetManager.createSection("${wiredcontracts.reward_contract.reward_popup}", simpleListView);
     let o = [
       new ExpandableDropdownOption(11, "${wiredfurni.params.earnings_category.11}"),
       new ExpandableDropdownOption(13, "${wiredfurni.params.earnings_category.13}"),
     ];
-    this._earningsCategoryDropdown = t.createDropdown(
+    this._earningsCategoryDropdown = presetManager.createDropdown(
       new DropdownParam("${wiredcontracts.reward_contract.earnings_category}", o),
     );
-    this._earningsCategorySection = t.createSection(
+    this._earningsCategorySection = presetManager.createSection(
       "${wiredcontracts.reward_contract.earnings_category}",
       this._earningsCategoryDropdown,
       SectionParam.COLLAPSED,
     );
-    this.framePreset = t.createFramePreset(
-      [r, s, this._earningsCategorySection, this.footerPreset],
+    this.framePreset = presetManager.createFramePreset(
+      [section, section2, this._earningsCategorySection, this.footerPreset],
       this.onCloseClicked,
     );
     this.framePreset.resizeToWidth(262);
@@ -55,13 +55,16 @@ var RewardContract = class extends AbstractContract {
   createNewDefinitionFromUI() {
     return new TradeRequirementRulesDefinition(null, this._rewardRuleEditor.finalizeRule());
   }
-  show(e) {
-    if (!(e.contractType !== this.contractType() || e.definition?.youGetRule == null)) {
-      super.show(e);
-      this._rewardRuleEditor.rule = e.definition.youGetRule;
-      this._showByDefault.get(0).selected = e.showDialog;
-      this._earningsCategoryDropdown.selectedId = e.rewardCategory;
-      this._rewardText.text = e.rewardText ?? "";
+  show(wiredContractContentsMessageParser) {
+    if (!(
+      wiredContractContentsMessageParser.contractType !== this.contractType() ||
+      wiredContractContentsMessageParser.definition?.youGetRule == null
+    )) {
+      super.show(wiredContractContentsMessageParser);
+      this._rewardRuleEditor.rule = wiredContractContentsMessageParser.definition.youGetRule;
+      this._showByDefault.get(0).selected = wiredContractContentsMessageParser.showDialog;
+      this._earningsCategoryDropdown.selectedId = wiredContractContentsMessageParser.rewardCategory;
+      this._rewardText.text = wiredContractContentsMessageParser.rewardText ?? "";
       this.showFrame();
     }
   }

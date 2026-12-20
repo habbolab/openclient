@@ -10,10 +10,10 @@ var UserNftWardrobeSelectionMessageParser = class {
     this._fallbackFigureGender = "";
     return true;
   }
-  parse(e) {
-    this._currentTokenId = e.readString();
-    this._fallbackFigureString = e.readString();
-    this._fallbackFigureGender = e.readString();
+  parse(wrapper) {
+    this._currentTokenId = wrapper.readString();
+    this._fallbackFigureString = wrapper.readString();
+    this._fallbackFigureGender = wrapper.readString();
     return true;
   }
   get currentTokenId() {

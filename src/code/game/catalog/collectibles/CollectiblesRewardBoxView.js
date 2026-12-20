@@ -1,9 +1,9 @@
 var CollectiblesRewardBoxView = class CollectiblesRewardBoxView {
-  constructor(e, t) {
-    this._controller = e;
-    this._windowManager = t;
-    let r = this._controller?.assets.getAssetByName("collectible_reward_xml")?.content;
-    this._window = r != null ? this._windowManager?.buildFromXML(r, 2) : null;
+  constructor(controller, windowManager) {
+    this._controller = controller;
+    this._windowManager = windowManager;
+    let content = this._controller?.assets.getAssetByName("collectible_reward_xml")?.content;
+    this._window = content != null ? this._windowManager?.buildFromXML(content, 2) : null;
     this._rotatingStar = this.rotatingStar;
     this._controller?.registerUpdateReceiver(this, 1);
     this.closeButton?.addEventListener(WindowMouseEvent.CLICK, this.onWindowCloseRequested);
@@ -32,9 +32,9 @@ var CollectiblesRewardBoxView = class CollectiblesRewardBoxView {
       this._windowManager = null;
     }
   }
-  showReward(e, t) {
-    if (e.baseItem != null) {
-      this._rewardQueue.push(e);
+  showReward(baseItemWrapper, t) {
+    if (baseItemWrapper.baseItem != null) {
+      this._rewardQueue.push(baseItemWrapper);
       if (this._windowManager != null && this._window != null && this._window.parent == null) {
         this._windowManager.getDesktop(2)?.addChild(this._window);
         this.showNextRewardOrClose();
@@ -69,26 +69,26 @@ var CollectiblesRewardBoxView = class CollectiblesRewardBoxView {
     if (this._windowManager == null || this._window == null || this._window.parent == null) return;
     this._windowManager.getDesktop(2)?.removeChild(this._window);
   }
-  populateRewardItem(e) {
-    let t = this.productImage;
-    if (t != null) {
-      t.productInfo = e;
+  populateRewardItem(baseItemWrapper) {
+    let productImage = this.productImage;
+    if (productImage != null) {
+      productImage.productInfo = baseItemWrapper;
     }
-    this.setWindowColors(e.baseItem.rarity);
+    this.setWindowColors(baseItemWrapper.baseItem.rarity);
     if (this.productNameText != null) {
-      this.productNameText.caption = this._controller?.getProductName(e) ?? "unknown";
+      this.productNameText.caption = this._controller?.getProductName(baseItemWrapper) ?? "unknown";
     }
     if (this.rarityText != null) {
-      this.rarityText.text = e.baseItem.rarity.toUpperCase();
+      this.rarityText.text = baseItemWrapper.baseItem.rarity.toUpperCase();
     }
   }
   setWindowColors(e) {
-    let t = CollectibleRarity.getRarityColor(e);
+    let rarityColor = CollectibleRarity.getRarityColor(e);
     if (this._window != null) {
-      this._window.color = t;
+      this._window.color = rarityColor;
     }
     if (this.background != null) {
-      this.background.color = t;
+      this.background.color = rarityColor;
     }
   }
   get background() {

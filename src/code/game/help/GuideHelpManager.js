@@ -1,6 +1,6 @@
 var GuideHelpManager = class {
-  constructor(e) {
-    this._habboHelp = e;
+  constructor(habboHelp) {
+    this._habboHelp = habboHelp;
     this._helpController = new HelpController(this);
     this._guideSessionController = new GuideSessionController(this);
     this._chatReviewReporterFeedbackCtrl = new ChatReviewReporterFeedbackCtrl(this._habboHelp);
@@ -41,8 +41,8 @@ var GuideHelpManager = class {
   showGuideTool() {
     this._guideSessionController?.showGuideTool();
   }
-  showPendingTicket(e) {
-    this._helpController?.showPendingTicket(e);
+  showPendingTicket(pendingGuideTicket) {
+    this._helpController?.showPendingTicket(pendingGuideTicket);
   }
   createHelpRequest(e) {
     this._guideSessionController?.createHelpRequest(e);
@@ -57,9 +57,9 @@ var GuideHelpManager = class {
     this._helpController?.openTourPopup();
     this._tourPopupOpened = true;
   }
-  onHabboToolbarEvent(e) {
-    if (e.type === HabboToolbarEvent.TOOLBAR_CLICK)
-      switch (e.iconId) {
+  onHabboToolbarEvent(toolbarEvent) {
+    if (toolbarEvent.type === HabboToolbarEvent.TOOLBAR_CLICK)
+      switch (toolbarEvent.iconId) {
         case HabboToolbarIconEnum.HELP:
           this._habboHelp.toggleNewHelpWindow();
           break;
@@ -76,15 +76,15 @@ var GuideHelpManager = class {
       this._habboHelp.sessionDataManager?.isRealNoob
     )
       return;
-    let e = this.getTourPopupDelay();
+    let tourPopupDelay = this.getTourPopupDelay();
     this._popupDelayTimer = setTimeout(() => {
       if (!this._disposed) {
-        this._habboHelp.tracking?.trackEventLog("Help", "", "tour.new_user.show", "", e);
+        this._habboHelp.tracking?.trackEventLog("Help", "", "tour.new_user.show", "", tourPopupDelay);
         this._habboHelp.trackGoogle("newbieTourWindow", "timer_popupShown");
         this.openTourPopup();
       }
-    }, e);
-    this._habboHelp.tracking?.trackEventLog("Help", "", "tour.new_user.create", "", e);
+    }, tourPopupDelay);
+    this._habboHelp.tracking?.trackEventLog("Help", "", "tour.new_user.create", "", tourPopupDelay);
     this._habboHelp.trackGoogle("newbieTourWindow", "timer_popupCreated");
   }, "onRoomEnter");
   getTourPopupDelay() {

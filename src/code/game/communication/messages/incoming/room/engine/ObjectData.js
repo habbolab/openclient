@@ -5,10 +5,10 @@ var ObjectData = class {
   _id;
   _state;
   _data;
-  constructor(e, t, r) {
+  constructor(e, state, data) {
     this._id = e;
-    this._state = t;
-    this._data = r;
+    this._state = state;
+    this._data = data;
   }
   get id() {
     return this._id;

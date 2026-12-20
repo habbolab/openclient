@@ -14,32 +14,38 @@ var VariablesWebApiAddon = class VariablesWebApiAddon extends DefaultAddonType {
   get inputMode() {
     return DefaultAddonType.INPUTS_TYPE_UI_BUILDER;
   }
-  onInit(e) {
-    super.onInit(e);
-    e.communication.addHabboConnectionMessageEvent(new WiredWebApiKeyResultEvent(this.onWiredApiKeyResultEvent));
+  onInit(userDefinedRoomEvents) {
+    super.onInit(userDefinedRoomEvents);
+    userDefinedRoomEvents.communication.addHabboConnectionMessageEvent(
+      new WiredWebApiKeyResultEvent(this.onWiredApiKeyResultEvent),
+    );
   }
-  buildInputs(e, r, t) {
-    this._usageWarningSection = e.createUsageWarningSection("${wiredfurni.params.web_api.usage_info}");
-    this._readKeySection = e.createApiKeySection(false, this.onClickGeneratedReadKey);
-    this._writeKeySection = e.createApiKeySection(true, this.onClickGeneratedWriteKey, this.onWriteKeyChange);
-    let i = new TextParam(TextParam.MODE_MULTILINE);
-    i.textColor = r.softTextColor;
-    let s = e.createText("${wiredfurni.params.web_api.permissions.bulk_delete.info}", i);
-    let o = new CheckboxOptionParam(
+  buildInputs(presetManager, wiredStyle, wiredUIBuilder) {
+    this._usageWarningSection = presetManager.createUsageWarningSection("${wiredfurni.params.web_api.usage_info}");
+    this._readKeySection = presetManager.createApiKeySection(false, this.onClickGeneratedReadKey);
+    this._writeKeySection = presetManager.createApiKeySection(
+      true,
+      this.onClickGeneratedWriteKey,
+      this.onWriteKeyChange,
+    );
+    let textParam = new TextParam(TextParam.MODE_MULTILINE);
+    textParam.textColor = wiredStyle.softTextColor;
+    let text = presetManager.createText("${wiredfurni.params.web_api.permissions.bulk_delete.info}", textParam);
+    let checkboxOptionParam = new CheckboxOptionParam(
       "${wiredfurni.params.web_api.permissions.bulk_delete}",
       VariablesWebApiAddon.MASS_DELETION_CHECKBOX_ID,
       null,
-      s,
+      text,
     );
-    this._permissions = e.createCheckboxGroup([o], this.onChangeCheckbox);
-    let d = e.createSection("${wiredfurni.params.web_api.permissions}", this._permissions);
-    t.addElements(this._usageWarningSection, this._readKeySection, this._writeKeySection, d);
+    this._permissions = presetManager.createCheckboxGroup([checkboxOptionParam], this.onChangeCheckbox);
+    let section = presetManager.createSection("${wiredfurni.params.web_api.permissions}", this._permissions);
+    wiredUIBuilder.addElements(this._usageWarningSection, this._readKeySection, this._writeKeySection, section);
   }
-  onEditStart(e) {
-    this._readKeySection.key = e.getString(0);
-    this._writeKeySection.key = e.getString(1);
+  onEditStart(triggerable) {
+    this._readKeySection.key = triggerable.getString(0);
+    this._writeKeySection.key = triggerable.getString(1);
     this._ignoreCheckboxEvents = true;
-    this._permissions.get(VariablesWebApiAddon.MASS_DELETION_CHECKBOX_ID).selected = e.getBoolean(
+    this._permissions.get(VariablesWebApiAddon.MASS_DELETION_CHECKBOX_ID).selected = triggerable.getBoolean(
       VariablesWebApiAddon.MASS_DELETION_CHECKBOX_ID,
     );
     this._ignoreCheckboxEvents = false;
@@ -94,12 +100,12 @@ var VariablesWebApiAddon = class VariablesWebApiAddon extends DefaultAddonType {
     this.roomEvents.send(new WiredGenerateWebApiKeyMessageComposer(this.currentWiredId, false));
   }, "onClickGeneratedWriteKey");
   onWiredApiKeyResultEvent = __name((e) => {
-    let r = e.getParser();
-    if (r.wiredId === this.currentWiredId) {
-      if (r.isReadKey) {
-        this._readKeySection.key = r.key;
+    let parser = e.getParser();
+    if (parser.wiredId === this.currentWiredId) {
+      if (parser.isReadKey) {
+        this._readKeySection.key = parser.key;
       } else {
-        this._writeKeySection.key = r.key;
+        this._writeKeySection.key = parser.key;
       }
     }
   }, "onWiredApiKeyResultEvent");

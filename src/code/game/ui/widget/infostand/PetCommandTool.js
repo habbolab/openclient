@@ -20,8 +20,8 @@ var PetCommandTool = class PetCommandTool {
   _currentPetId = 0;
   _currentPetName = "";
   _buttonDisableTimer;
-  constructor(e) {
-    this._widget = e;
+  constructor(widget) {
+    this._widget = widget;
     this._buttonDisableTimer = new Timer(PetCommandTool.BUTTON_DISABLE_TIMEOUT_MS);
     this._buttonDisableTimer.addEventListener(TimerEvent.TIMER, this.onButtonDisableTimeout);
   }
@@ -40,7 +40,7 @@ var PetCommandTool = class PetCommandTool {
   isVisible() {
     return this._commandToolWindow?.visible ?? false;
   }
-  showCommandToolForPet(e, t, r, a, s, o, d, c) {
+  showCommandToolForPet(currentPetId, currentPetName, bitmapData, a, s, o, d, c) {
     if (
       this._commandToolWindow == null ||
       (this.updateStateElement(
@@ -51,41 +51,44 @@ var PetCommandTool = class PetCommandTool {
         PetCommandTool.STATUS_BAR_SKILL_HIGHLIGHT_COLOR,
         a,
       ),
-      this._currentPetId === e)
+      this._currentPetId === currentPetId)
     )
       return;
-    this._currentPetId = e;
-    this._currentPetName = t;
-    let f = this._commandToolWindow.findChildByName("pet_name");
-    if (f != null) {
-      f.text = t;
+    this._currentPetId = currentPetId;
+    this._currentPetName = currentPetName;
+    let childByName = this._commandToolWindow.findChildByName("pet_name");
+    if (childByName != null) {
+      childByName.text = currentPetName;
     }
-    this.updatePetImage(r);
-    let l = this._enabledCommands.getValue(e) ?? null;
-    if (l == null) {
+    this.updatePetImage(bitmapData);
+    let value = this._enabledCommands.getValue(currentPetId) ?? null;
+    if (value == null) {
       this.disableAllButtons();
       this.requestEnabledCommands(this._currentPetId);
     } else {
-      this.updateCommandButtonsViewState(l);
+      this.updateCommandButtonsViewState(value);
     }
   }
-  updatePetImage(e) {
-    let t = this._commandToolWindow?.findChildByName("avatar_image");
-    if (t != null) {
-      if (e != null) {
-        let r = new BitmapData(t.width, t.height, true, 0);
-        let a = new FlashPoint(Math.round((t.width - e.width) / 2), Math.round((t.height - e.height) / 2));
-        r.copyPixels(e, e.rect, a);
-        t.bitmap = r;
-      } else t.bitmap = null;
-      t.invalidate();
+  updatePetImage(bitmapData) {
+    let childByName = this._commandToolWindow?.findChildByName("avatar_image");
+    if (childByName != null) {
+      if (bitmapData != null) {
+        let bitmapData2 = new BitmapData(childByName.width, childByName.height, true, 0);
+        let flashPoint = new FlashPoint(
+          Math.round((childByName.width - bitmapData.width) / 2),
+          Math.round((childByName.height - bitmapData.height) / 2),
+        );
+        bitmapData2.copyPixels(bitmapData, bitmapData.rect, flashPoint);
+        childByName.bitmap = bitmapData2;
+      } else childByName.bitmap = null;
+      childByName.invalidate();
     }
   }
-  setEnabledCommands(e, t) {
+  setEnabledCommands(e, commandConfiguration) {
     this._enabledCommands.remove(e);
-    this._enabledCommands.add(e, t);
+    this._enabledCommands.add(e, commandConfiguration);
     if (e === this._currentPetId) {
-      this.updateCommandButtonsViewState(t);
+      this.updateCommandButtonsViewState(commandConfiguration);
       this._buttonDisableTimer?.stop();
     }
   }
@@ -105,60 +108,63 @@ var PetCommandTool = class PetCommandTool {
     this._buttonDisableTimer?.stop();
   }
   requestEnabledCommands(e) {
-    let t = new RoomWidgetPetCommandMessage(RoomWidgetPetCommandMessage.REQUEST_COMMANDS, e);
-    this._widget?.messageListener?.processWidgetMessage(t);
+    let roomWidgetPetCommandMessage = new RoomWidgetPetCommandMessage(RoomWidgetPetCommandMessage.REQUEST_COMMANDS, e);
+    this._widget?.messageListener?.processWidgetMessage(roomWidgetPetCommandMessage);
   }
   createCommandWindow() {
-    let e = this._widget?.assets?.getAssetByName("pet_commands");
-    this._commandToolWindow = this._widget?.windowManager?.buildFromXML(e?.content);
+    let assetByName = this._widget?.assets?.getAssetByName("pet_commands");
+    this._commandToolWindow = this._widget?.windowManager?.buildFromXML(assetByName?.content);
     if (this._commandToolWindow == null) throw new Error("Failed to construct command window from XML!");
-    let t = this._commandToolWindow;
-    (t.context?.getDesktopWindow() ?? null)?.addEventListener(
+    let commandToolWindow = this._commandToolWindow;
+    (commandToolWindow.context?.getDesktopWindow() ?? null)?.addEventListener(
       WindowEvent.WINDOW_EVENT_RESIZED,
       this.onWindowDesktopResized,
     );
-    let a = t.findChildByName("commands_container");
-    this._commandButtonTemplate = a?.removeChildAt(0) ?? null;
-    t.findChildByName("header_button_close")?.addEventListener(WindowMouseEvent.CLICK, this.onCommandWindowClose);
-    t.findChildByName("description_link")?.addEventListener(
-      WindowMouseEvent.CLICK,
-      this.onCommandWindowDescriptionLink,
-    );
-    t.findChildByName("avatar_image")?.addEventListener(WindowMouseEvent.CLICK, this.onCommandWindowAvatarImageClick);
-    let c = t.findChildByName("status_skill_icon");
-    let l = this._widget?.assets?.getAssetByName("icon_pet_skill")?.content;
-    if (c != null && l != null) {
-      c.bitmap = l.clone();
+    let childByName = commandToolWindow.findChildByName("commands_container");
+    this._commandButtonTemplate = childByName?.removeChildAt(0) ?? null;
+    commandToolWindow
+      .findChildByName("header_button_close")
+      ?.addEventListener(WindowMouseEvent.CLICK, this.onCommandWindowClose);
+    commandToolWindow
+      .findChildByName("description_link")
+      ?.addEventListener(WindowMouseEvent.CLICK, this.onCommandWindowDescriptionLink);
+    commandToolWindow
+      .findChildByName("avatar_image")
+      ?.addEventListener(WindowMouseEvent.CLICK, this.onCommandWindowAvatarImageClick);
+    let childByName2 = commandToolWindow.findChildByName("status_skill_icon");
+    let content = this._widget?.assets?.getAssetByName("icon_pet_skill")?.content;
+    if (childByName2 != null && content != null) {
+      childByName2.bitmap = content.clone();
     }
-    t.position = PetCommandTool.DEFAULT_LOCATION;
+    commandToolWindow.position = PetCommandTool.DEFAULT_LOCATION;
   }
-  updateCommandButtonsViewState(e) {
-    let t = this._commandToolWindow?.findChildByName("commands_container");
-    if (t == null) return;
-    PetCommandTool.hideChildren(t);
-    let r = e.allCommandIds;
+  updateCommandButtonsViewState(commandConfiguration) {
+    let childByName = this._commandToolWindow?.findChildByName("commands_container");
+    if (childByName == null) return;
+    PetCommandTool.hideChildren(childByName);
+    let allCommandIds = commandConfiguration.allCommandIds;
     let a = 0;
-    for (let d = 0; d < r.length; d++) {
-      let c = t.getChildAt(d);
+    for (let i = 0; i < allCommandIds.length; i++) {
+      let c = childByName.getChildAt(i);
       if (c == null) {
         c = this._commandButtonTemplate?.clone();
         c?.addEventListener(WindowMouseEvent.CLICK, this.onTrainButtonMouseClick);
         if (c) {
-          t.addChild(c);
+          childByName.addChild(c);
         }
       }
       if (c == null) continue;
       c.visible = true;
-      let f = r[d];
+      let f = allCommandIds[i];
       c.id = f;
       c.caption = this._widget?.localizations?.getLocalization(`pet.command.${f}`) ?? "";
-      if (e.isEnabled(f)) {
+      if (commandConfiguration.isEnabled(f)) {
         c.enable();
       } else {
         c.disable();
       }
       c.y = a;
-      if (d % 2 === 1) {
+      if (i % 2 === 1) {
         a += 25;
         c.x = 86;
       } else {
@@ -166,19 +172,19 @@ var PetCommandTool = class PetCommandTool {
       }
     }
     let o = (this._widget?.config?.getBoolean("pet.enhancements.enabled") ?? false) ? 180 : 160;
-    t.height = PetCommandTool.getLowestPoint(t);
+    childByName.height = PetCommandTool.getLowestPoint(childByName);
     if (this._commandToolWindow != null) {
-      this._commandToolWindow.height = t.height + o;
+      this._commandToolWindow.height = childByName.height + o;
     }
     this._buttonDisableTimer?.stop();
   }
   disableAllButtons() {
-    let e = this._commandToolWindow?.findChildByName("commands_container");
-    if (e != null) for (let t = 0; t < e.numChildren; t++) e.getChildAt(t)?.disable();
+    let childByName = this._commandToolWindow?.findChildByName("commands_container");
+    if (childByName != null) for (let i = 0; i < childByName.numChildren; i++) childByName.getChildAt(i)?.disable();
   }
   static hideChildren(e) {
-    for (let t = 0; t < e.numChildren; t++) {
-      let r = e.getChildAt(t);
+    for (let i = 0; i < e.numChildren; i++) {
+      let r = e.getChildAt(i);
       if (r != null) {
         r.visible = false;
       }
@@ -186,8 +192,8 @@ var PetCommandTool = class PetCommandTool {
   }
   static getLowestPoint(e) {
     let t = 0;
-    for (let r = 0; r < e.numChildren; r++) {
-      let a = e.getChildAt(r);
+    for (let i = 0; i < e.numChildren; i++) {
+      let a = e.getChildAt(i);
       if (a?.visible) {
         t = Math.max(t, a.y + a.height);
       }
@@ -195,9 +201,9 @@ var PetCommandTool = class PetCommandTool {
     return t;
   }
   onButtonDisableTimeout = __name((e) => {
-    let t = this._enabledCommands.getValue(this._currentPetId) ?? null;
-    if (t != null) {
-      this.updateCommandButtonsViewState(t);
+    let value = this._enabledCommands.getValue(this._currentPetId) ?? null;
+    if (value != null) {
+      this.updateCommandButtonsViewState(value);
     }
     this._buttonDisableTimer?.stop();
   }, "onButtonDisableTimeout");
@@ -215,62 +221,62 @@ var PetCommandTool = class PetCommandTool {
     );
   }, "onCommandWindowAvatarImageClick");
   onTrainButtonMouseClick = __name((e) => {
-    let t = e.target;
-    if (t == null) return;
-    let a = `pet.command.${t.id}`;
-    let s = this._widget?.localizations?.getLocalization(a) ?? "";
-    let o = new RoomWidgetPetCommandMessage(
+    let target = e.target;
+    if (target == null) return;
+    let a = `pet.command.${target.id}`;
+    let localization = this._widget?.localizations?.getLocalization(a) ?? "";
+    let roomWidgetPetCommandMessage = new RoomWidgetPetCommandMessage(
       RoomWidgetPetCommandMessage.PET_COMMAND,
       this._currentPetId,
-      `${this._currentPetName} ${s}`.trim(),
+      `${this._currentPetName} ${localization}`.trim(),
     );
-    this._widget?.messageListener?.processWidgetMessage(o);
+    this._widget?.messageListener?.processWidgetMessage(roomWidgetPetCommandMessage);
     this.disableAllButtons();
     this._buttonDisableTimer?.reset();
     this._buttonDisableTimer?.start();
   }, "onTrainButtonMouseClick");
   onWindowDesktopResized = __name((e) => {
     if (this._commandToolWindow == null || this._commandToolWindow.disposed) return;
-    let t = e.window;
-    if (t == null) return;
-    let r = new FlashRectangle();
-    this._commandToolWindow.getGlobalRectangle(r);
-    if (r.x > t.width) {
-      this._commandToolWindow.x = t.width - this._commandToolWindow.width;
-      this._commandToolWindow.getGlobalRectangle(r);
+    let window = e.window;
+    if (window == null) return;
+    let flashRectangle = new FlashRectangle();
+    this._commandToolWindow.getGlobalRectangle(flashRectangle);
+    if (flashRectangle.x > window.width) {
+      this._commandToolWindow.x = window.width - this._commandToolWindow.width;
+      this._commandToolWindow.getGlobalRectangle(flashRectangle);
     }
-    if (r.x + r.width <= 0) {
+    if (flashRectangle.x + flashRectangle.width <= 0) {
       this._commandToolWindow.x = 0;
-      this._commandToolWindow.getGlobalRectangle(r);
+      this._commandToolWindow.getGlobalRectangle(flashRectangle);
     }
-    if (r.y > t.height) {
+    if (flashRectangle.y > window.height) {
       this._commandToolWindow.y = 0;
-      this._commandToolWindow.getGlobalRectangle(r);
+      this._commandToolWindow.getGlobalRectangle(flashRectangle);
     }
-    if (r.y + r.height <= 0) {
+    if (flashRectangle.y + flashRectangle.height <= 0) {
       this._commandToolWindow.y = 0;
-      this._commandToolWindow.getGlobalRectangle(r);
+      this._commandToolWindow.getGlobalRectangle(flashRectangle);
     }
   }, "onWindowDesktopResized");
   updateStateElement(e, t, r, a, s, o) {
-    let d = this._commandToolWindow?.findChildByName(`status_${e}_container`);
-    if (d == null) return;
-    d.visible =
+    let childByName = this._commandToolWindow?.findChildByName(`status_${e}_container`);
+    if (childByName == null) return;
+    childByName.visible =
       (this._widget?.config?.getBoolean("pet.enhancements.enabled") ?? false) && o === PetCommandTool.PET_TYPE_HORSE;
-    let c = d.findChildByName(`status_${e}_value_text`);
-    if (c != null) {
-      c.text = `${t}/${r}`;
+    let childByName2 = childByName.findChildByName(`status_${e}_value_text`);
+    if (childByName2 != null) {
+      childByName2.text = `${t}/${r}`;
     }
-    let f = d.findChildByName(`status_${e}_text`);
-    if (f != null) {
-      f.caption = `\${infostand.pet.text.skill.next.${o}}`;
+    let childByName3 = childByName.findChildByName(`status_${e}_text`);
+    if (childByName3 != null) {
+      childByName3.caption = `\${infostand.pet.text.skill.next.${o}}`;
     }
-    let l = d.findChildByName(`status_${e}_bitmap`);
+    let l = childByName.findChildByName(`status_${e}_bitmap`);
     if (l != null) {
-      let b = PetCommandTool.createPercentageBar(t, r, a, s);
-      l.bitmap = b;
-      l.width = b.width;
-      l.height = b.height;
+      let percentageBar = PetCommandTool.createPercentageBar(t, r, a, s);
+      l.bitmap = percentageBar;
+      l.width = percentageBar.width;
+      l.height = percentageBar.height;
       l.invalidate();
     }
   }
@@ -282,21 +288,29 @@ var PetCommandTool = class PetCommandTool {
     }
     let s = e / t;
     let o = 1;
-    let d = new BitmapData(PetCommandTool.STATUS_BAR_WIDTH, PetCommandTool.STATUS_BAR_HEIGHT, false);
-    d.fillRect(new FlashRectangle(0, 0, d.width, d.height), PetCommandTool.STATUS_BAR_BORDER_COLOR);
-    let c = new FlashRectangle(o, o, d.width - o * 2, d.height - o * 2);
-    d.fillRect(c, PetCommandTool.STATUS_BAR_BG_COLOR);
-    let f = new FlashRectangle(
+    let bitmapData = new BitmapData(PetCommandTool.STATUS_BAR_WIDTH, PetCommandTool.STATUS_BAR_HEIGHT, false);
+    bitmapData.fillRect(
+      new FlashRectangle(0, 0, bitmapData.width, bitmapData.height),
+      PetCommandTool.STATUS_BAR_BORDER_COLOR,
+    );
+    let flashRectangle = new FlashRectangle(o, o, bitmapData.width - o * 2, bitmapData.height - o * 2);
+    bitmapData.fillRect(flashRectangle, PetCommandTool.STATUS_BAR_BG_COLOR);
+    let flashRectangle2 = new FlashRectangle(
       o,
       o + PetCommandTool.STATUS_BAR_HIGHLIGHT_HEIGHT,
-      d.width - o * 2,
-      d.height - o * 2 - PetCommandTool.STATUS_BAR_HIGHLIGHT_HEIGHT,
+      bitmapData.width - o * 2,
+      bitmapData.height - o * 2 - PetCommandTool.STATUS_BAR_HIGHLIGHT_HEIGHT,
     );
-    f.width = s * f.width;
-    d.fillRect(f, r);
-    let l = new FlashRectangle(o, o, d.width - o * 2, PetCommandTool.STATUS_BAR_HIGHLIGHT_HEIGHT);
-    l.width = s * l.width;
-    d.fillRect(l, a);
-    return d;
+    flashRectangle2.width = s * flashRectangle2.width;
+    bitmapData.fillRect(flashRectangle2, r);
+    let flashRectangle3 = new FlashRectangle(
+      o,
+      o,
+      bitmapData.width - o * 2,
+      PetCommandTool.STATUS_BAR_HIGHLIGHT_HEIGHT,
+    );
+    flashRectangle3.width = s * flashRectangle3.width;
+    bitmapData.fillRect(flashRectangle3, a);
+    return bitmapData;
   }
 };

@@ -1,10 +1,10 @@
 var CreateSnowballEvent = class extends SnowWarGameEvent {
-  constructor(t, r, a, s, o) {
+  constructor(t, human, targetX, targetY, trajectory) {
     super();
-    this._human = r;
-    this._targetX = a;
-    this._targetY = s;
-    this._trajectory = o;
+    this._human = human;
+    this._targetX = targetX;
+    this._targetY = targetY;
+    this._trajectory = trajectory;
     this._snowBallGameObject = new SnowBallGameObject(t);
   }
   static {
@@ -16,16 +16,16 @@ var CreateSnowballEvent = class extends SnowWarGameEvent {
     this._snowBallGameObject = null;
     this._human = null;
   }
-  set snowBallGameObject(t) {
-    this._snowBallGameObject = t;
+  set snowBallGameObject(snowBallGameObject) {
+    this._snowBallGameObject = snowBallGameObject;
   }
-  apply(t) {
+  apply(synchronizedGameStage) {
     if (!(
       this._snowBallGameObject == null ||
       this._human == null ||
       (this._human.isBot && (!this._human.isActive || this._human.isDefeatedBot))
     )) {
-      t.addGameObject(this._snowBallGameObject.gameObjectId, this._snowBallGameObject);
+      synchronizedGameStage.addGameObject(this._snowBallGameObject.gameObjectId, this._snowBallGameObject);
       this._snowBallGameObject.isActive = true;
       this._snowBallGameObject.initialize(
         this._human.currentLocation.x,

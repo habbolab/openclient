@@ -4,8 +4,8 @@ var WiredCategoryOption = class {
   }
   code;
   name;
-  constructor(e) {
-    this.code = e.readInteger();
-    this.name = e.readString();
+  constructor(wrapper) {
+    this.code = wrapper.readInteger();
+    this.name = wrapper.readString();
   }
 };

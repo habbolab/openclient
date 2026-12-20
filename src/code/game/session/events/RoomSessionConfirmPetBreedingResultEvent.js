@@ -1,8 +1,8 @@
 var RoomSessionConfirmPetBreedingResultEvent = class RoomSessionConfirmPetBreedingResultEvent extends RoomSessionEvent {
-  constructor(t, r, a, s = false, o = false) {
-    super(RoomSessionConfirmPetBreedingResultEvent.CONFIRM_PET_BREEDING_RESULT, t, s, o);
-    this._breedingNestStuffId = r;
-    this._result = a;
+  constructor(roomSession, breedingNestStuffId, result, s = false, o = false) {
+    super(RoomSessionConfirmPetBreedingResultEvent.CONFIRM_PET_BREEDING_RESULT, roomSession, s, o);
+    this._breedingNestStuffId = breedingNestStuffId;
+    this._result = result;
   }
   static {
     __name(this, "RoomSessionConfirmPetBreedingResultEvent");

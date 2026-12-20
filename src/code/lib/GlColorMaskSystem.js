@@ -7,14 +7,19 @@ var initGlColorMaskSystem = __esm(() => {
     static {
       __name(this, "GlColorMaskSystem");
     }
-    constructor(e) {
+    constructor(renderer) {
       this._colorMaskCache = 15;
-      this._renderer = e;
+      this._renderer = renderer;
     }
-    setMask(e) {
-      if (this._colorMaskCache !== e) {
-        this._colorMaskCache = e;
-        this._renderer.gl.colorMask(!!(e & 8), !!(e & 4), !!(e & 2), !!(e & 1));
+    setMask(colorMaskCache) {
+      if (this._colorMaskCache !== colorMaskCache) {
+        this._colorMaskCache = colorMaskCache;
+        this._renderer.gl.colorMask(
+          !!(colorMaskCache & 8),
+          !!(colorMaskCache & 4),
+          !!(colorMaskCache & 2),
+          !!(colorMaskCache & 1),
+        );
       }
     }
   };

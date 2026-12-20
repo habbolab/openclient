@@ -13,10 +13,10 @@ var FurnitureExternalImageVisualization = class extends ExternalIsometricImageFu
     super();
     this.hasOutline = true;
   }
-  setExternalBaseUrls(e, t, r) {
-    this._baseUrl = e;
-    this._extraDataUrl = t;
-    this._useExtraDataService = r;
+  setExternalBaseUrls(baseUrl, extraDataUrl, useExtraDataService) {
+    this._baseUrl = baseUrl;
+    this._extraDataUrl = extraDataUrl;
+    this._useExtraDataService = useExtraDataService;
   }
   dispose() {
     ExtraDataManager.furnitureDisposed(this);
@@ -28,8 +28,8 @@ var FurnitureExternalImageVisualization = class extends ExternalIsometricImageFu
     if (this.assetCollection.getAsset(r) == null && this.object != null) {
       r = `${this.object.getType()}_icon_a`;
     }
-    let s = this.assetCollection.getAsset(r)?.asset?.content;
-    return s != null ? s.clone() : new BitmapData(1, 1, true, 0);
+    let content = this.assetCollection.getAsset(r)?.asset?.content;
+    return content != null ? content.clone() : new BitmapData(1, 1, true, 0);
   }
   getExternalImageUUID() {
     return this._externalImageUUID ?? "";
@@ -37,40 +37,40 @@ var FurnitureExternalImageVisualization = class extends ExternalIsometricImageFu
   getExtraDataUrl() {
     return this._extraDataUrl;
   }
-  onUrlFromExtraDataService(e) {
-    this._url = this.buildThumbnailUrl(e, this._thumbnailPathPrefix);
+  onUrlFromExtraDataService(event) {
+    this._url = this.buildThumbnailUrl(event, this._thumbnailPathPrefix);
   }
   getThumbnailURL() {
     if (this.object == null || this._baseUrl === "disabled" || this._url === ExtraDataManager.STATUS_REJECTED)
       return null;
     if (this._url != null) return this._url;
-    let e = this.object.getModel()?.getString(RoomObjectVariableEnum.FURNITURE_DATA) ?? "";
-    if (e.length === 0) return null;
+    let string = this.object.getModel()?.getString(RoomObjectVariableEnum.FURNITURE_DATA) ?? "";
+    if (string.length === 0) return null;
     try {
       this._thumbnailPathPrefix = this.object.getType().includes("external_image_wallitem_poster")
         ? ""
         : "postcards/selfie/";
-      let t = this.getJsonValue(e, "id", null);
-      if (t != null && t.length > 0) {
+      let jsonValue = this.getJsonValue(string, "id", null);
+      if (jsonValue != null && jsonValue.length > 0) {
         if (!this._extraDataRequested) {
-          this._externalImageUUID = t;
+          this._externalImageUUID = jsonValue;
           this._extraDataRequested = true;
           if (this._useExtraDataService) {
             ExtraDataManager.requestExtraDataUrl(this);
           } else {
-            this.loadExtraData(t);
+            this.loadExtraData(jsonValue);
           }
         }
         return null;
       }
-      let r = this.getJsonValue(e, "w", "url");
-      this._url = this.buildThumbnailUrl(r, this._thumbnailPathPrefix);
+      let jsonValue2 = this.getJsonValue(string, "w", "url");
+      this._url = this.buildThumbnailUrl(jsonValue2, this._thumbnailPathPrefix);
       return this._url;
     } catch {
       return null;
     }
   }
-  getLibraryAssetNameForSprite(e, t) {
+  getLibraryAssetNameForSprite(graphicAsset, roomObjectSprite) {
     return this._url ?? "";
   }
   buildThumbnailUrl(e, t) {
@@ -99,7 +99,7 @@ var FurnitureExternalImageVisualization = class extends ExternalIsometricImageFu
     if (!t.ok) return;
     let r = await t.text();
     if (r.length === 0) return;
-    let a = this.getJsonValue(r, "w", "url");
-    this._url = this.buildThumbnailUrl(a, this._thumbnailPathPrefix);
+    let jsonValue = this.getJsonValue(r, "w", "url");
+    this._url = this.buildThumbnailUrl(jsonValue, this._thumbnailPathPrefix);
   }
 };

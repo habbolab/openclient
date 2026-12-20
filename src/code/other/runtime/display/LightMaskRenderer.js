@@ -1,9 +1,9 @@
 var LightMaskRenderer = class {
-  constructor(e, t) {
-    this.width = e;
-    this.height = t;
-    this._mask = createRenderTexture(e, t);
-    this.output = createRenderTexture(e, t);
+  constructor(width, height) {
+    this.width = width;
+    this.height = height;
+    this._mask = createRenderTexture(width, height);
+    this.output = createRenderTexture(width, height);
     this._rf7a6f568d4a9e9 = createLightMaskFilter(this._mask);
   }
   static {
@@ -41,17 +41,22 @@ var LightMaskRenderer = class {
     }
   }
   render(e) {
-    let t = getApplicationRenderer();
-    let r = e.getPixiContainer();
-    let a = r.filters;
+    let applicationRenderer = getApplicationRenderer();
+    let pixiContainer = e.getPixiContainer();
+    let filters = pixiContainer.filters;
     try {
-      t.render({ container: this._layers, target: this._mask, clear: true, clearColor: [0, 0, 0, 1] });
-      r.filters = [this._rf7a6f568d4a9e9];
-      t.render({ container: r, target: this.output, clear: true });
+      applicationRenderer.render({
+        container: this._layers,
+        target: this._mask,
+        clear: true,
+        clearColor: [0, 0, 0, 1],
+      });
+      pixiContainer.filters = [this._rf7a6f568d4a9e9];
+      applicationRenderer.render({ container: pixiContainer, target: this.output, clear: true });
     } finally {
-      r.filters = a?.slice() ?? null;
-      for (let s = 0; s < this._count; s++) {
-        let o = this._layers.children[s];
+      pixiContainer.filters = filters?.slice() ?? null;
+      for (let i = 0; i < this._count; i++) {
+        let o = this._layers.children[i];
         o.texture = Texture.EMPTY;
         o.visible = false;
       }

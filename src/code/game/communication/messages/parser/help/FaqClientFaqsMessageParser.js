@@ -15,19 +15,19 @@ var FaqClientFaqsMessageParser = class {
     this._normalData = null;
     return true;
   }
-  parse(e) {
+  parse(wrapper) {
     this._urgentData = new HabboMap();
     this._normalData = new HabboMap();
-    let t = e.readInteger();
-    for (let r = 0; r < t; r++) {
-      let a = e.readInteger();
-      let s = e.readString();
+    let count = wrapper.readInteger();
+    for (let i = 0; i < count; i++) {
+      let a = wrapper.readInteger();
+      let s = wrapper.readString();
       this._urgentData.add(a, s);
     }
-    t = e.readInteger();
-    for (let r = 0; r < t; r++) {
-      let a = e.readInteger();
-      let s = e.readString();
+    count = wrapper.readInteger();
+    for (let i = 0; i < count; i++) {
+      let a = wrapper.readInteger();
+      let s = wrapper.readString();
       this._normalData.add(a, s);
     }
     return true;

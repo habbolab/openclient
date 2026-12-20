@@ -1,7 +1,7 @@
 var ScaledWindowRegion = class extends RegionController {
-  constructor(t, r, a) {
+  constructor(t, r, hitTestFunction) {
     super();
-    this._hitTestFunction = a;
+    this._hitTestFunction = hitTestFunction;
     if (!(t.context instanceof WindowContext)) throw new TypeError("Scaled content requires a WindowContext");
     this.constructWindow(
       `${t.name}_scaled`,

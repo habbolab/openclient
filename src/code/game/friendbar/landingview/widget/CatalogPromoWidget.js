@@ -1,6 +1,6 @@
 var CatalogPromoWidget = class {
-  constructor(e) {
-    this._landingView = e;
+  constructor(landingView) {
+    this._landingView = landingView;
   }
   static {
     __name(this, "CatalogPromoWidget");
@@ -15,14 +15,14 @@ var CatalogPromoWidget = class {
     this._container = this._landingView?.getXmlWindow(this.xmlAssetName);
     if (this._container == null || this._landingView == null) return;
     this._targetCatalogPageName = this._landingView.getProperty("landing.view.catalog.promo.target");
-    let e = this._container.findChildByName("picture");
-    if (e != null) {
-      e.assetUri = this._landingView.getProperty("landing.view.catalog.promo.image.uri");
+    let childByName = this._container.findChildByName("picture");
+    if (childByName != null) {
+      childByName.assetUri = this._landingView.getProperty("landing.view.catalog.promo.image.uri");
     }
     this._container
       .findChildByName("open_page_button")
       ?.addEventListener(WindowMouseEvent.CLICK, this.onOpenPageButtonClicked);
-    this._container.visible = !(this._targetCatalogPageName === "" && (e?.assetUri ?? "") === "");
+    this._container.visible = !(this._targetCatalogPageName === "" && (childByName?.assetUri ?? "") === "");
     this.setCustomLocalization(
       "catalog_promo_caption",
       "landing.view.catalog.promo.caption",
@@ -52,8 +52,8 @@ var CatalogPromoWidget = class {
   get disposed() {
     return this._disposed;
   }
-  set settings(e) {
-    WidgetContainerLayout.applyCommonWidgetSettings(this._container, e);
+  set settings(commonWidgetSettings) {
+    WidgetContainerLayout.applyCommonWidgetSettings(this._container, commonWidgetSettings);
   }
   onOpenPageButtonClicked = __name(() => {
     if (this._targetCatalogPageName.length > 0) {
@@ -61,10 +61,10 @@ var CatalogPromoWidget = class {
     }
   }, "onOpenPageButtonClicked");
   setCustomLocalization(e, t, r) {
-    let a = this._landingView?.localizationManager?.getLocalizationRaw?.(`${t}.${r}`) ?? null;
-    let s = this._container?.findChildByName(e);
-    if (a != null && s != null) {
-      s.caption = `\${${t}.${r}}`;
+    let localizationRaw = this._landingView?.localizationManager?.getLocalizationRaw?.(`${t}.${r}`) ?? null;
+    let childByName = this._container?.findChildByName(e);
+    if (localizationRaw != null && childByName != null) {
+      childByName.caption = `\${${t}.${r}}`;
     }
   }
 };

@@ -15,7 +15,7 @@ var DiceValueMessageParser = class {
     this._value = 0;
     return true;
   }
-  parse(e) {
-    return e ? ((this._id = e.readInteger()), (this._value = e.readInteger()), true) : false;
+  parse(wrapper) {
+    return wrapper ? ((this._id = wrapper.readInteger()), (this._value = wrapper.readInteger()), true) : false;
   }
 };

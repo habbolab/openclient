@@ -1,11 +1,11 @@
 var CatalogNavigator = class CatalogNavigator {
-  constructor(e, t, r) {
-    this._catalog = e;
-    this._container = t;
-    this._catalogType = r;
-    let a = this._container?.findChildByName("navigationList");
-    if (a == null) throw new Error("CatalogNavigator requires navigationList.");
-    this._list = a;
+  constructor(catalog, container, catalogType) {
+    this._catalog = catalog;
+    this._container = container;
+    this._catalogType = catalogType;
+    let childByName = this._container?.findChildByName("navigationList");
+    if (childByName == null) throw new Error("CatalogNavigator requires navigationList.");
+    this._list = childByName;
     this._topItemTemplate = this._list.removeListItem(
       this._list.getListItemByName(`${this._catalogType.toLowerCase()}_topitem_template`),
     );
@@ -63,11 +63,11 @@ var CatalogNavigator = class CatalogNavigator {
     this._listTemplate = null;
     this._topViewSelector = null;
   }
-  buildCatalogIndex(e) {
+  buildCatalogIndex(nodeData) {
     this._index?.dispose();
     this._offersToNodes.clear();
-    let t = this._catalogType === CatalogType.NORMAL ? CatalogNavigator.findMarketplaceParent(e) : null;
-    this._index = this.buildIndexNode(e, 0, null, t);
+    let t = this._catalogType === CatalogType.NORMAL ? CatalogNavigator.findMarketplaceParent(nodeData) : null;
+    this._index = this.buildIndexNode(nodeData, 0, null, t);
   }
   showIndex() {
     if (this._index != null) {
@@ -85,70 +85,70 @@ var CatalogNavigator = class CatalogNavigator {
       this._topViewSelector?.selectTabByIndex(0);
     }
   }
-  showNodeContent(e) {
-    if (this._index != null && (this._list.removeListItems(), !(e == null || !e.visible)))
-      if (e.children.length > 0) {
-        for (let r of e.children)
+  showNodeContent(catalogNode) {
+    if (this._index != null && (this._list.removeListItems(), !(catalogNode == null || !catalogNode.visible)))
+      if (catalogNode.children.length > 0) {
+        for (let r of catalogNode.children)
           if (r.visible && r instanceof CatalogNodeRenderable) {
             r.addToList(this._list);
           }
-        let t = this.getPathToNodeWithLayout(e);
-        if (t.length > 0)
-          for (let r = 0; r < t.length; r++) {
-            let a = t[r];
-            if (r === t.length - 1 || this._currentNodes.indexOf(a) === -1) {
+        let pathToNodeWithLayout = this.getPathToNodeWithLayout(catalogNode);
+        if (pathToNodeWithLayout.length > 0)
+          for (let i = 0; i < pathToNodeWithLayout.length; i++) {
+            let a = pathToNodeWithLayout[i];
+            if (i === pathToNodeWithLayout.length - 1 || this._currentNodes.indexOf(a) === -1) {
               this.activateNode(a);
             }
           }
-        else this.openCatalogPage(e);
-      } else this.openCatalogPage(e);
+        else this.openCatalogPage(catalogNode);
+      } else this.openCatalogPage(catalogNode);
   }
-  activateNode(e) {
-    let t = this._currentNodes.indexOf(e) >= 0;
-    let r = e.isOpen;
+  activateNode(catalogNode) {
+    let t = this._currentNodes.indexOf(catalogNode) >= 0;
+    let isOpen = catalogNode.isOpen;
     let a = [];
     for (let s of this._currentNodes) {
       s.deactivate();
-      if (s.depth < e.depth) {
+      if (s.depth < catalogNode.depth) {
         a.push(s);
       } else {
         s.close();
       }
     }
     this._currentNodes = a;
-    e.activate();
-    if (t && r) {
-      e.close();
+    catalogNode.activate();
+    if (t && isOpen) {
+      catalogNode.close();
     } else {
-      e.open();
+      catalogNode.open();
     }
-    if (this._currentNodes.indexOf(e) < 0) {
-      this._currentNodes.push(e);
+    if (this._currentNodes.indexOf(catalogNode) < 0) {
+      this._currentNodes.push(catalogNode);
     }
-    if (e.isBranch) {
-      (e.parent instanceof CatalogNodeRenderable ? e.parent : null)?.updateChildListHeight();
+    if (catalogNode.isBranch) {
+      (catalogNode.parent instanceof CatalogNodeRenderable ? catalogNode.parent : null)?.updateChildListHeight();
       let o = 0;
       let d = 0;
-      for (let c = 0; c < this._list.numListItems; c++)
-        if (this._list.getListItemAt(c)?.visible) {
-          d += this._list.getListItemAt(c)?.height ?? 0;
+      for (let i = 0; i < this._list.numListItems; i++)
+        if (this._list.getListItemAt(i)?.visible) {
+          d += this._list.getListItemAt(i)?.height ?? 0;
         }
       for (let c of this._currentNodes) o += c.offsetV;
       if (o - this._list.height > 0 && d > 0) {
         this._list.scrollV = o / d;
       }
     }
-    if (e.pageId >= 0 || getPrivateMarketplacePage(e.pageId) != null) {
-      this.openCatalogPage(e);
+    if (catalogNode.pageId >= 0 || getPrivateMarketplacePage(catalogNode.pageId) != null) {
+      this.openCatalogPage(catalogNode);
     }
   }
   openPage(e) {
-    let t = this.getNodeByName(e);
-    if (t != null && t.visible) {
-      this._catalog?.loadCatalogPage(t.pageId, -1, this._catalogType);
-      this.openNavigatorAtNode(t);
+    let nodeByName = this.getNodeByName(e);
+    if (nodeByName != null && nodeByName.visible) {
+      this._catalog?.loadCatalogPage(nodeByName.pageId, -1, this._catalogType);
+      this.openNavigatorAtNode(nodeByName);
     } else {
-      if (t != null && !t.visible) {
+      if (nodeByName != null && !nodeByName.visible) {
         this._catalog?.events.dispatchEvent?.(new CatalogEvent(CatalogEvent.CATALOG_INVISIBLE_PAGE_VISITED));
       }
       this.loadFrontPage();
@@ -190,17 +190,17 @@ var CatalogNavigator = class CatalogNavigator {
   }
   filter(e, t, r = null) {
     if (this._index == null) return;
-    let a = new Map();
-    CatalogNavigator.markSearchNodes(e, t, r, this._index, a);
+    let map = new Map();
+    CatalogNavigator.markSearchNodes(e, t, r, this._index, map);
     this.deactivateCurrentNode();
     this._list.removeListItems();
-    this.addSearchNodesToList(this._index, a, 1);
+    this.addSearchNodesToList(this._index, map, 1);
   }
   loadFrontPage() {
     if (this._index == null) return;
-    let e = this.getFirstNavigable(this._index);
-    if (e != null) {
-      this.showNodeContent(e);
+    let firstNavigable = this.getFirstNavigable(this._index);
+    if (firstNavigable != null) {
+      this.showNodeContent(firstNavigable);
     }
   }
   getNodesByOfferId(e, t = false) {
@@ -216,13 +216,13 @@ var CatalogNavigator = class CatalogNavigator {
   getOptionalNodeByName(e) {
     return this._index != null ? this.getFirstNodeByName(e, this._index) : null;
   }
-  getNodeById(e, t = null) {
-    let r = t ?? this._index;
+  getNodeById(e, catalogNode = null) {
+    let r = catalogNode ?? this._index;
     if (r == null) return null;
     if (r.pageId === e && r !== this._index) return r;
     for (let a of r.children) {
-      let s = this.getNodeById(e, a);
-      if (s != null) return s;
+      let nodeById = this.getNodeById(e, a);
+      if (nodeById != null) return nodeById;
     }
     return null;
   }
@@ -235,49 +235,49 @@ var CatalogNavigator = class CatalogNavigator {
         ? this._topItemTemplate
         : this._subItemTemplate;
   }
-  getPathToNodeWithLayout(e) {
-    for (let t of e.children)
+  getPathToNodeWithLayout(catalogNode) {
+    for (let t of catalogNode.children)
       if (t.visible) {
         if (t.pageId >= 0 || getPrivateMarketplacePage(t.pageId) != null) return [t];
         if (t.isBranch) {
-          let r = this.getPathToNodeWithLayout(t);
-          if (r.length > 0) {
-            r.unshift(t);
-            return r;
+          let pathToNodeWithLayout = this.getPathToNodeWithLayout(t);
+          if (pathToNodeWithLayout.length > 0) {
+            pathToNodeWithLayout.unshift(t);
+            return pathToNodeWithLayout;
           }
         }
       }
     return [];
   }
-  openCategoryForNode(e) {
-    let t = e.parent;
+  openCategoryForNode(catalogNode) {
+    let t = catalogNode.parent;
     for (; t != null && t.parent != null && t.parent.pageName !== "root";) t = t.parent;
     if (this._topViewSelector != null && t?.parent != null) {
-      let r = t.parent.children.indexOf(t);
-      this._topViewSelector.selectTabByIndex(r);
+      let index = t.parent.children.indexOf(t);
+      this._topViewSelector.selectTabByIndex(index);
     }
     this.showNodeContent(t);
-    return t ?? e;
+    return t ?? catalogNode;
   }
-  openCatalogPage(e) {
-    this._catalog?.loadCatalogPage(e.pageId, -1, this._catalogType);
-    this._catalog?.events.dispatchEvent?.(new CatalogPageOpenedEvent(e.pageId, e.localization));
+  openCatalogPage(catalogNode) {
+    this._catalog?.loadCatalogPage(catalogNode.pageId, -1, this._catalogType);
+    this._catalog?.events.dispatchEvent?.(new CatalogPageOpenedEvent(catalogNode.pageId, catalogNode.localization));
   }
-  openNavigatorAtNode(e) {
+  openNavigatorAtNode(catalogNode) {
     this.deactivateCurrentNode();
-    let t = e.parent;
+    let t = catalogNode.parent;
     for (; t != null && t.parent != null;) {
       t.open();
       t = t.parent;
     }
-    this.openCategoryForNode(e);
-    this.activateNode(e);
+    this.openCategoryForNode(catalogNode);
+    this.activateNode(catalogNode);
   }
-  getFirstNavigable(e) {
-    if (e.visible && e !== this._index) return e;
-    for (let t of e.children) {
-      let r = this.getFirstNavigable(t);
-      if (r != null) return r;
+  getFirstNavigable(catalogNode) {
+    if (catalogNode.visible && catalogNode !== this._index) return catalogNode;
+    for (let t of catalogNode.children) {
+      let firstNavigable = this.getFirstNavigable(t);
+      if (firstNavigable != null) return firstNavigable;
     }
     return null;
   }
@@ -296,8 +296,8 @@ var CatalogNavigator = class CatalogNavigator {
     if (e.visible && e.children.some((t) => t.visible && t.pageName === "marketplace_offers")) return e;
     for (let t of e.children) {
       if (!t.visible) continue;
-      let r = CatalogNavigator.findMarketplaceParent(t);
-      if (r != null) return r;
+      let marketplaceParent = CatalogNavigator.findMarketplaceParent(t);
+      if (marketplaceParent != null) return marketplaceParent;
     }
     return null;
   }
@@ -316,21 +316,21 @@ var CatalogNavigator = class CatalogNavigator {
       offerIds: [],
       children: [],
     }));
-    let o = e.children.findIndex((c) => c === t || c === r);
+    let index = e.children.findIndex((c) => c === t || c === r);
     let d = e.children.filter((c) => c !== t && c !== r);
-    d.splice(o, 0, t, a, ...(r == null ? [] : [r]), s);
+    d.splice(index, 0, t, a, ...(r == null ? [] : [r]), s);
     return d;
   }
-  getFirstNodeByName(e, t) {
-    if (t.pageName === e && t !== this._index) return t;
-    for (let r of t.children) {
-      let a = this.getFirstNodeByName(e, r);
-      if (a != null) return a;
+  getFirstNodeByName(e, catalogNode) {
+    if (catalogNode.pageName === e && catalogNode !== this._index) return catalogNode;
+    for (let r of catalogNode.children) {
+      let firstNodeByName = this.getFirstNodeByName(e, r);
+      if (firstNodeByName != null) return firstNodeByName;
     }
     return null;
   }
-  addSearchNodesToList(e, t, r) {
-    for (let a of e.children)
+  addSearchNodesToList(catalogNode, t, r) {
+    for (let a of catalogNode.children)
       if (a.visible && t.get(a) === true && a instanceof CatalogNodeRenderable) {
         a.addSearchResultToList(this._list, r + 1);
         this.addSearchNodesToList(a, t, r + 1);
@@ -338,33 +338,33 @@ var CatalogNavigator = class CatalogNavigator {
         this.addSearchNodesToList(a, t, r);
       }
   }
-  static markSearchNodes(e, t, r, a, s) {
-    if (CatalogNavigator.isNavigableNode(a) && CatalogNavigator.isSearchMatch(e, t, r, a)) {
-      CatalogNavigator.includeVisibleSubtree(a, s);
+  static markSearchNodes(e, t, r, catalogNode, s) {
+    if (CatalogNavigator.isNavigableNode(catalogNode) && CatalogNavigator.isSearchMatch(e, t, r, catalogNode)) {
+      CatalogNavigator.includeVisibleSubtree(catalogNode, s);
       return true;
     }
     let o = false;
-    for (let d of a.children)
+    for (let d of catalogNode.children)
       if (CatalogNavigator.markSearchNodes(e, t, r, d, s)) {
         o = true;
       }
-    if (o && CatalogNavigator.isNavigableNode(a)) {
-      s.set(a, true);
+    if (o && CatalogNavigator.isNavigableNode(catalogNode)) {
+      s.set(catalogNode, true);
     }
     return o;
   }
-  static includeVisibleSubtree(e, t) {
-    if (CatalogNavigator.isNavigableNode(e)) {
-      t.set(e, true);
+  static includeVisibleSubtree(catalogNode, t) {
+    if (CatalogNavigator.isNavigableNode(catalogNode)) {
+      t.set(catalogNode, true);
     }
-    for (let r of e.children) CatalogNavigator.includeVisibleSubtree(r, t);
+    for (let r of catalogNode.children) CatalogNavigator.includeVisibleSubtree(r, t);
   }
   static isNavigableNode(e) {
     return e.visible && (e.pageId > 0 || getPrivateMarketplacePage(e.pageId) != null);
   }
-  static isSearchMatch(e, t, r, a) {
-    if (r?.get(a.pageId) === true) return true;
-    let s = [a.pageName, a.localization]
+  static isSearchMatch(e, t, r, catalogNode) {
+    if (r?.get(catalogNode.pageId) === true) return true;
+    let s = [catalogNode.pageName, catalogNode.localization]
       .join(" ")
       .toLowerCase()
       .replace(/[\s_-]+/gi, "");

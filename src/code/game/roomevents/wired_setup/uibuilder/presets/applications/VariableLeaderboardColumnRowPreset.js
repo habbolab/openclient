@@ -12,12 +12,12 @@ var VariableLeaderboardColumnRowPreset = class VariableLeaderboardColumnRowPrese
   constructor(e, t, r) {
     super(e, t, r);
   }
-  setupPreset(e, t) {
+  setupPreset(e, onChange) {
     this._index = e | 0;
-    this._onChange = t;
-    let r = this._presetManager;
-    this._typePicker = r.createDropdown(new DropdownParam("", [], (a) => this.onTypeChanged(a)));
-    this._labelInput = r.createTextInput(
+    this._onChange = onChange;
+    let presetManager = this._presetManager;
+    this._typePicker = presetManager.createDropdown(new DropdownParam("", [], (event) => this.onTypeChanged(event)));
+    this._labelInput = presetManager.createTextInput(
       new TextInputParam(
         "",
         VariableLeaderboardConfigCodec.MAX_COLUMN_LABEL_LENGTH,
@@ -29,18 +29,31 @@ var VariableLeaderboardColumnRowPreset = class VariableLeaderboardColumnRowPrese
         false,
       ),
     );
-    this._labelInput.addListener((a) => this.onLabelChanged(a));
-    this._columnWidthDropdown = r.createDropdown(
-      new DropdownParam("", VariableLeaderboardColumnRowPreset.widthOptions(), (a) => this.onWidthChanged(a), "", 82),
+    this._labelInput.addListener((event) => this.onLabelChanged(event));
+    this._columnWidthDropdown = presetManager.createDropdown(
+      new DropdownParam(
+        "",
+        VariableLeaderboardColumnRowPreset.widthOptions(),
+        (event) => this.onWidthChanged(event),
+        "",
+        82,
+      ),
     );
-    this._row = r.createSimpleListView(false, [this._typePicker, this._labelInput, this._columnWidthDropdown], true);
+    this._row = presetManager.createSimpleListView(
+      false,
+      [this._typePicker, this._labelInput, this._columnWidthDropdown],
+      true,
+    );
   }
-  initialize(e, t, r) {
+  initialize(variableLeaderboardColumnData, t, r) {
     this._refreshing = true;
-    this._typePicker.reinit(t, e.type);
+    this._typePicker.reinit(t, variableLeaderboardColumnData.type);
     this._typePicker.disabled = !!r;
-    this._labelInput.text = e.label;
-    this._columnWidthDropdown.reinit(VariableLeaderboardColumnRowPreset.widthOptions(), e.width);
+    this._labelInput.text = variableLeaderboardColumnData.label;
+    this._columnWidthDropdown.reinit(
+      VariableLeaderboardColumnRowPreset.widthOptions(),
+      variableLeaderboardColumnData.width,
+    );
     this._refreshing = false;
   }
   refreshTypeOptions(e, t) {
@@ -74,18 +87,18 @@ var VariableLeaderboardColumnRowPreset = class VariableLeaderboardColumnRowPrese
     this._columnWidthDropdown.selectedId = e | 0;
     this._refreshing = false;
   }
-  onTypeChanged(e) {
-    if (!this._refreshing && e != null) {
+  onTypeChanged(expandableDropdownOption) {
+    if (!this._refreshing && expandableDropdownOption != null) {
       this._onChange?.(this, true);
     }
   }
-  onLabelChanged(e) {
+  onLabelChanged(event) {
     if (!this._refreshing) {
       this._onChange?.(this, false);
     }
   }
-  onWidthChanged(e) {
-    if (!this._refreshing && e != null) {
+  onWidthChanged(expandableDropdownOption) {
+    if (!this._refreshing && expandableDropdownOption != null) {
       this._onChange?.(this, false);
     }
   }

@@ -4,9 +4,9 @@ var SearchContext = class {
   }
   _searchCode;
   _filtering;
-  constructor(e, t) {
-    this._searchCode = e;
-    this._filtering = t;
+  constructor(searchCode, filtering) {
+    this._searchCode = searchCode;
+    this._filtering = filtering;
   }
   get searchCode() {
     return this._searchCode;

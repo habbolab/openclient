@@ -22,34 +22,34 @@ var GroupForumController = class GroupForumController extends Component {
   _goToMessageIndex = 0;
   _lastPostTime = -ComposeMessageView.POST_COOLDOWN_MS;
   _unreadForumsCount = 0;
-  constructor(e, t = 0, r = null) {
-    super(e, t, r);
+  constructor(e, t = 0, assetLibraryCollection = null) {
+    super(e, t, assetLibraryCollection);
   }
   get dependencies() {
     return super.dependencies.concat([
-      new ComponentDependency(new IIDHabboConfigurationManager(), (e) => {
-        this._configurationManager = e;
+      new ComponentDependency(new IIDHabboConfigurationManager(), (configurationManager) => {
+        this._configurationManager = configurationManager;
       }),
-      new ComponentDependency(new IIDHabboCommunicationManager(), (e) => {
-        this._communicationManager = e;
+      new ComponentDependency(new IIDHabboCommunicationManager(), (communicationManager) => {
+        this._communicationManager = communicationManager;
       }),
-      new ComponentDependency(new IIDHabboLocalizationManager(), (e) => {
-        this._localizationManager = e;
+      new ComponentDependency(new IIDHabboLocalizationManager(), (localizationManager) => {
+        this._localizationManager = localizationManager;
       }),
-      new ComponentDependency(new IIDHabboHelp(), (e) => {
-        this._help = e;
+      new ComponentDependency(new IIDHabboHelp(), (help) => {
+        this._help = help;
       }),
-      new ComponentDependency(new IIDHabboNotifications(), (e) => {
-        this._notifications = e;
+      new ComponentDependency(new IIDHabboNotifications(), (notifications) => {
+        this._notifications = notifications;
       }),
-      new ComponentDependency(new IIDHabboWindowManager(), (e) => {
-        this._windowManager = e;
+      new ComponentDependency(new IIDHabboWindowManager(), (windowManager) => {
+        this._windowManager = windowManager;
       }),
-      new ComponentDependency(new IIDHabboSoundManager(), (e) => {
-        this._soundManager = e;
+      new ComponentDependency(new IIDHabboSoundManager(), (soundManager) => {
+        this._soundManager = soundManager;
       }),
-      new ComponentDependency(new IIDHabboTracking(), (e) => {
-        this._tracking = e;
+      new ComponentDependency(new IIDHabboTracking(), (tracking) => {
+        this._tracking = tracking;
       }),
       new ComponentDependency(new IIDHabboToolbar(), null, false),
     ]);
@@ -57,14 +57,14 @@ var GroupForumController = class GroupForumController extends Component {
   get composeMessageView() {
     return this._composeMessageView;
   }
-  set composeMessageView(e) {
-    this._composeMessageView = e;
+  set composeMessageView(composeMessageView) {
+    this._composeMessageView = composeMessageView;
   }
   get forumSettingsView() {
     return this._forumSettingsView;
   }
-  set forumSettingsView(e) {
-    this._forumSettingsView = e;
+  set forumSettingsView(forumSettingsView) {
+    this._forumSettingsView = forumSettingsView;
   }
   get notifications() {
     return this._notifications;
@@ -88,15 +88,15 @@ var GroupForumController = class GroupForumController extends Component {
     return "groupforum/";
   }
   initComponent() {
-    let e = __name((l) => this.onForumsList(l), "onForumsListCallback");
-    let t = __name((l) => this.onThreadList(l), "onThreadListCallback");
-    let r = __name((l) => this.onUpdateThread(l), "onUpdateThreadCallback");
-    let a = __name((l) => this.onUpdateMessage(l), "onUpdateMessageCallback");
-    let s = __name((l) => this.onThreadMessageList(l), "onThreadMessageListCallback");
-    let o = __name((l) => this.onForumData(l), "onForumDataCallback");
-    let d = __name((l) => this.onPostMessageMessage(l), "onPostMessageMessageCallback");
-    let c = __name((l) => this.onPostThreadMessage(l), "onPostThreadMessageCallback");
-    let f = __name((l) => this.onUnreadForumsCountMessage(l), "onUnreadForumsCountMessageCallback");
+    let e = __name((event) => this.onForumsList(event), "onForumsListCallback");
+    let t = __name((event) => this.onThreadList(event), "onThreadListCallback");
+    let r = __name((event) => this.onUpdateThread(event), "onUpdateThreadCallback");
+    let a = __name((event) => this.onUpdateMessage(event), "onUpdateMessageCallback");
+    let s = __name((event) => this.onThreadMessageList(event), "onThreadMessageListCallback");
+    let o = __name((event) => this.onForumData(event), "onForumDataCallback");
+    let d = __name((event) => this.onPostMessageMessage(event), "onPostMessageMessageCallback");
+    let c = __name((event) => this.onPostThreadMessage(event), "onPostThreadMessageCallback");
+    let f = __name((event) => this.onUnreadForumsCountMessage(event), "onUnreadForumsCountMessageCallback");
     this._communicationManager?.addHabboConnectionMessageEvent(new ForumsListMessageEvent(e));
     this._communicationManager?.addHabboConnectionMessageEvent(new ForumThreadsMessageEvent(t));
     this._communicationManager?.addHabboConnectionMessageEvent(new UpdateThreadMessageEvent(r));
@@ -161,11 +161,13 @@ var GroupForumController = class GroupForumController extends Component {
       this.requestThreadList(e, 0);
     }
   }
-  openForumsList(e, t = 0) {
+  openForumsList(requestedForumsListCode, t = 0) {
     this.markForumAsRead();
-    this._requestedForumsListCode = e;
+    this._requestedForumsListCode = requestedForumsListCode;
     this._requestedGroupId = GroupForumController.NO_ID;
-    this._communicationManager?.connection.send(new GetForumsListMessageComposer(e, t, ThreadsListData.PAGE_SIZE));
+    this._communicationManager?.connection.send(
+      new GetForumsListMessageComposer(requestedForumsListCode, t, ThreadsListData.PAGE_SIZE),
+    );
   }
   requestThreadList(e, t) {
     this._communicationManager?.connection.send(new GetThreadsMessageComposer(e, t, ThreadsListData.PAGE_SIZE));
@@ -188,54 +190,54 @@ var GroupForumController = class GroupForumController extends Component {
       this._lastPostTime = getTimer();
     }
   }
-  deleteThread(e, t) {
+  deleteThread(extendedForumData, t) {
     if (this._communicationManager == null) return;
     let r = null;
-    if (e.canModerate) {
+    if (extendedForumData.canModerate) {
       r = ForumMessageStateEnum.HIDDEN_BY_ADMIN;
     }
-    if (e.isStaff) {
+    if (extendedForumData.isStaff) {
       r = ForumMessageStateEnum.PERMANENTLY_HIDDEN_BY_MOD;
     }
     if (r != null) {
-      this._communicationManager.connection.send(new ModerateThreadMessageComposer(e.groupId, t, r));
+      this._communicationManager.connection.send(new ModerateThreadMessageComposer(extendedForumData.groupId, t, r));
     }
   }
-  unDeleteThread(e, t) {
+  unDeleteThread(forumData, t) {
     this._communicationManager?.connection.send(
-      new ModerateThreadMessageComposer(e.groupId, t, ForumMessageStateEnum.RESTORED_BY_ADMIN),
+      new ModerateThreadMessageComposer(forumData.groupId, t, ForumMessageStateEnum.RESTORED_BY_ADMIN),
     );
   }
-  stickThread(e, t, r, a) {
-    this._communicationManager?.connection.send(new UpdateThreadMessageComposer(e.groupId, t, r, a));
+  stickThread(forumData, t, r, a) {
+    this._communicationManager?.connection.send(new UpdateThreadMessageComposer(forumData.groupId, t, r, a));
   }
-  lockThread(e, t, r, a) {
-    this._communicationManager?.connection.send(new UpdateThreadMessageComposer(e.groupId, t, r, a));
+  lockThread(forumData, t, r, a) {
+    this._communicationManager?.connection.send(new UpdateThreadMessageComposer(forumData.groupId, t, r, a));
   }
-  reportThread(e, t) {
-    this._help?.reportThread(e.groupId, t);
+  reportThread(forumData, t) {
+    this._help?.reportThread(forumData.groupId, t);
   }
-  deleteMessage(e, t, r) {
+  deleteMessage(extendedForumData, t, r) {
     if (this._communicationManager == null) return;
     let a = ForumMessageStateEnum.HIDDEN_BY_ADMIN;
-    if (e.isStaff) {
+    if (extendedForumData.isStaff) {
       a = ForumMessageStateEnum.PERMANENTLY_HIDDEN_BY_MOD;
     }
     this._communicationManager.connection.send(new ModerateMessageMessageComposer(this._forumData.groupId, t, r, a));
   }
-  unDeleteMessage(e, t, r) {
+  unDeleteMessage(forumData, t, r) {
     this._communicationManager?.connection.send(
-      new ModerateMessageMessageComposer(e.groupId, t, r, ForumMessageStateEnum.RESTORED_BY_ADMIN),
+      new ModerateMessageMessageComposer(forumData.groupId, t, r, ForumMessageStateEnum.RESTORED_BY_ADMIN),
     );
   }
-  reportMessage(e, t, r) {
-    this._help?.reportMessage(e.groupId, t, r);
+  reportMessage(forumData, t, r) {
+    this._help?.reportMessage(forumData.groupId, t, r);
   }
-  goToMessageIndex(e, t, r) {
-    this._goToThreadId = t;
+  goToMessageIndex(e, goToThreadId, r) {
+    this._goToThreadId = goToThreadId;
     let a = Math.floor(r / ThreadsListData.PAGE_SIZE);
     this._goToMessageIndex = r % ThreadsListData.PAGE_SIZE;
-    this.requestThreadMessageList(e, t, a * ThreadsListData.PAGE_SIZE);
+    this.requestThreadMessageList(e, goToThreadId, a * ThreadsListData.PAGE_SIZE);
   }
   getUserInfo(e) {
     this._communicationManager?.connection.send(new GetExtendedProfileMessageComposer(e));
@@ -253,44 +255,44 @@ var GroupForumController = class GroupForumController extends Component {
       this._forumData != null &&
       (e || this._latestReadMessageId > this._forumData.lastReadMessageId)
     ) {
-      let t = new UpdateForumReadMarkerMessageComposer();
+      let updateForumReadMarkerMessageComposer = new UpdateForumReadMarkerMessageComposer();
       if (e) {
-        t.add(
+        updateForumReadMarkerMessageComposer.add(
           this._forumData.groupId,
           Math.max(this._forumData.totalMessages, this._latestReadMessageId),
           this._latestReadMessageId === 0,
         );
       } else {
-        t.add(this._forumData.groupId, this._latestReadMessageId, false);
+        updateForumReadMarkerMessageComposer.add(this._forumData.groupId, this._latestReadMessageId, false);
       }
-      this._communicationManager.connection.send(t);
+      this._communicationManager.connection.send(updateForumReadMarkerMessageComposer);
     }
     this._latestReadMessageId = 0;
     this._lastReadMessageIndexByThread = new HabboMap();
   }
   markForumsAsRead() {
     if (this._communicationManager == null || this._forumsListData == null) return;
-    let e = new UpdateForumReadMarkerMessageComposer();
+    let updateForumReadMarkerMessageComposer = new UpdateForumReadMarkerMessageComposer();
     for (let t of this._forumsListData.forums)
       if (t.unreadMessages > 0) {
-        e.add(t.groupId, t.totalMessages, true);
+        updateForumReadMarkerMessageComposer.add(t.groupId, t.totalMessages, true);
       }
-    if (e.size > 0) {
-      this._communicationManager.connection.send(e);
+    if (updateForumReadMarkerMessageComposer.size > 0) {
+      this._communicationManager.connection.send(updateForumReadMarkerMessageComposer);
       this.updateUnreadForumsCount(0);
     }
   }
   getThreadLastReadMessageIndex(e) {
-    let t = this._lastReadMessageIndexByThread.getValue(e);
-    if (t != null) return Number(t);
-    let r = this._threadsListData?.threadsById.getValue(e) ?? null;
-    return r != null ? r.nMessages - r.nUnreadMessages - 1 : -1;
+    let value = this._lastReadMessageIndexByThread.getValue(e);
+    if (value != null) return Number(value);
+    let value2 = this._threadsListData?.threadsById.getValue(e) ?? null;
+    return value2 != null ? value2.nMessages - value2.nUnreadMessages - 1 : -1;
   }
-  updateUnreadMessageCounts(e, t, r) {
-    if (e > this._latestReadMessageId) {
-      this._latestReadMessageId = e;
+  updateUnreadMessageCounts(latestReadMessageId, t, r) {
+    if (latestReadMessageId > this._latestReadMessageId) {
+      this._latestReadMessageId = latestReadMessageId;
       if (this._forumsListData != null && this._forumData != null) {
-        this._forumsListData.updateUnreadMessages(this._forumData, e);
+        this._forumsListData.updateUnreadMessages(this._forumData, latestReadMessageId);
         if (this._forumsListData.listCode === GroupForumController.FORUMS_LIST_CODE_MY_FORUMS) {
           this.updateUnreadForumsCount(this._forumsListData.unreadForumsCount);
         }
@@ -308,39 +310,41 @@ var GroupForumController = class GroupForumController extends Component {
     this._goToThreadId = -1;
     this._goToMessageIndex = -1;
   }
-  updateUnreadForumsCount(e) {
-    if (this._unreadForumsCount !== e) {
-      this._unreadForumsCount = e;
-      this.events.dispatchEvent?.(new UnseenForumsCountUpdatedEvent(UnseenForumsCountUpdatedEvent.TYPE, e));
-      this._mainView?.updateUnreadForumsCount(e);
+  updateUnreadForumsCount(unreadForumsCount) {
+    if (this._unreadForumsCount !== unreadForumsCount) {
+      this._unreadForumsCount = unreadForumsCount;
+      this.events.dispatchEvent?.(
+        new UnseenForumsCountUpdatedEvent(UnseenForumsCountUpdatedEvent.TYPE, unreadForumsCount),
+      );
+      this._mainView?.updateUnreadForumsCount(unreadForumsCount);
     }
   }
   startPollingForUnreadForumsCount() {
-    let e = this._configurationManager.getInteger("groupforum.poll.period", 300);
-    this._unreadForumsCountUpdateTimer = new Timer(e * 1e3, 0);
+    let integer = this._configurationManager.getInteger("groupforum.poll.period", 300);
+    this._unreadForumsCountUpdateTimer = new Timer(integer * 1e3, 0);
     this._unreadForumsCountUpdateListener = () => this.onUnreadForumsCountUpdateTimerEvent();
     this._unreadForumsCountUpdateTimer.addEventListener(TimerEvent.TIMER, this._unreadForumsCountUpdateListener);
     this._unreadForumsCountUpdateTimer.start();
     this.onUnreadForumsCountUpdateTimerEvent();
   }
-  initForum(e) {
+  initForum(requestedGroupId) {
     this.markForumAsRead();
     this._requestedForumsListCode = GroupForumController.NO_ID;
-    this._requestedGroupId = e;
+    this._requestedGroupId = requestedGroupId;
     this._latestReadMessageId = 0;
-    this._communicationManager?.connection.send(new GetForumStatsMessageComposer(e));
+    this._communicationManager?.connection.send(new GetForumStatsMessageComposer(requestedGroupId));
   }
   onForumsList = __name((e) => {
-    let t = e.getParser();
-    let r = new ForumsListData(t);
+    let parser = e.getParser();
+    let forumsListData = new ForumsListData(parser);
     if (this._forumData != null && this._latestReadMessageId > 0) {
-      r.updateUnreadMessages(this._forumData, this._latestReadMessageId);
+      forumsListData.updateUnreadMessages(this._forumData, this._latestReadMessageId);
     }
-    if (r.listCode === GroupForumController.FORUMS_LIST_CODE_MY_FORUMS) {
-      this.updateUnreadForumsCount(r.unreadForumsCount);
+    if (forumsListData.listCode === GroupForumController.FORUMS_LIST_CODE_MY_FORUMS) {
+      this.updateUnreadForumsCount(forumsListData.unreadForumsCount);
     }
-    if (this._requestedForumsListCode === r.listCode) {
-      this._forumsListData = r;
+    if (this._requestedForumsListCode === forumsListData.listCode) {
+      this._forumsListData = forumsListData;
       if (this._mainView == null) {
         this._mainView = new GroupForumView(this);
       }
@@ -348,34 +352,34 @@ var GroupForumController = class GroupForumController extends Component {
     }
   }, "onForumsList");
   onForumData = __name((e) => {
-    let t = e.getParser().forumData;
-    if (!(t == null || this._requestedGroupId !== t.groupId)) {
-      if (!t.canRead) {
+    let forumData = e.getParser().forumData;
+    if (!(forumData == null || this._requestedGroupId !== forumData.groupId)) {
+      if (!forumData.canRead) {
         this._mainView?.dispose();
         this._forumData = null;
         this._requestedGroupId = 0;
-        let r = new HabboMap();
-        let a = this.localizationManager.getLocalization("groupforum.view.error.operation_read");
-        r.add(
+        let habboMap = new HabboMap();
+        let localization = this.localizationManager.getLocalization("groupforum.view.error.operation_read");
+        habboMap.add(
           "message",
           this.localizationManager.getLocalizationWithParams(
-            `groupforum.view.error.${t.readPermissionError}`,
+            `groupforum.view.error.${forumData.readPermissionError}`,
             "",
             "operation",
-            a,
+            localization,
           ),
         );
-        this._notifications?.showNotification("forums.error.access_denied", r);
+        this._notifications?.showNotification("forums.error.access_denied", habboMap);
         return;
       }
-      this._forumData = t;
-      this._latestReadMessageId = t.lastReadMessageId;
+      this._forumData = forumData;
+      this._latestReadMessageId = forumData.lastReadMessageId;
     }
   }, "onForumData");
   onThreadList = __name((e) => {
-    let t = e.getParser();
-    if (!(this._forumData == null || this._forumData.groupId !== t.groupId)) {
-      this._threadsListData = new ThreadsListData(this._forumData.totalThreads, t.startIndex, t.threads);
+    let parser = e.getParser();
+    if (!(this._forumData == null || this._forumData.groupId !== parser.groupId)) {
+      this._threadsListData = new ThreadsListData(this._forumData.totalThreads, parser.startIndex, parser.threads);
       if (this._mainView == null) {
         this._mainView = new GroupForumView(this);
       }
@@ -383,13 +387,18 @@ var GroupForumController = class GroupForumController extends Component {
     }
   }, "onThreadList");
   onThreadMessageList = __name((e) => {
-    let t = e.getParser();
-    if (this._forumData == null || this._forumData.groupId !== t.groupId || this._threadsListData == null) return;
-    this._currentThreadId = t.threadId;
-    let r = this._threadsListData.threadsById.getValue(this._currentThreadId) ?? null;
+    let parser = e.getParser();
+    if (this._forumData == null || this._forumData.groupId !== parser.groupId || this._threadsListData == null) return;
+    this._currentThreadId = parser.threadId;
+    let value = this._threadsListData.threadsById.getValue(this._currentThreadId) ?? null;
     if (
-      r != null &&
-      ((this._messagesListData = new MessagesListData(this._currentThreadId, r.nMessages, t.startIndex, t.messages)),
+      value != null &&
+      ((this._messagesListData = new MessagesListData(
+        this._currentThreadId,
+        value.nMessages,
+        parser.startIndex,
+        parser.messages,
+      )),
       this._mainView == null && (this._mainView = new GroupForumView(this)),
       this._mainView.openMessagesList(
         this._forumsListData,
@@ -397,69 +406,69 @@ var GroupForumController = class GroupForumController extends Component {
         this._threadsListData,
         this._messagesListData,
       ),
-      t.messages.length > 0)
+      parser.messages.length > 0)
     ) {
-      let a = t.messages[t.messages.length - 1];
+      let a = parser.messages[parser.messages.length - 1];
       if (a != null) {
         this.updateUnreadMessageCounts(a.messageId, a.threadId, a.messageIndex);
       }
     }
   }, "onThreadMessageList");
   onPostThreadMessage = __name((e) => {
-    let t = e.getParser();
-    let r = t.thread;
+    let parser = e.getParser();
+    let thread = parser.thread;
     this._composeMessageView?.dispose();
-    if (r != null && this._forumData != null && this._forumData.groupId === t.groupId) {
-      this.updateUnreadMessageCounts(r.lastMessageId, r.threadId, r.nMessages - 1);
+    if (thread != null && this._forumData != null && this._forumData.groupId === parser.groupId) {
+      this.updateUnreadMessageCounts(thread.lastMessageId, thread.threadId, thread.nMessages - 1);
     }
-    if (r != null && this._forumsListData != null) {
-      this._forumsListData.getForumData(t.groupId)?.addNewThread(r);
+    if (thread != null && this._forumsListData != null) {
+      this._forumsListData.getForumData(parser.groupId)?.addNewThread(thread);
     }
-    !(this._mainView == null || this._forumData == null || t.groupId !== this._forumData.groupId) &&
+    !(this._mainView == null || this._forumData == null || parser.groupId !== this._forumData.groupId) &&
       this.requestThreadList(this._forumData.groupId, 0);
   }, "onPostThreadMessage");
   onPostMessageMessage = __name((e) => {
     this._composeMessageView?.dispose();
     if (this._mainView == null) return;
-    let t = e.getParser();
-    let r = t.message;
+    let parser = e.getParser();
+    let message = parser.message;
     if (
-      r == null ||
+      message == null ||
       this._forumData == null ||
-      t.groupId !== this._forumData.groupId ||
-      t.threadId !== this._currentThreadId
+      parser.groupId !== this._forumData.groupId ||
+      parser.threadId !== this._currentThreadId
     )
       return;
-    let a = r.messageIndex - (r.messageIndex % ThreadsListData.PAGE_SIZE);
+    let a = message.messageIndex - (message.messageIndex % ThreadsListData.PAGE_SIZE);
     this.requestThreadMessageList(this._forumData.groupId, this._currentThreadId, a);
   }, "onPostMessageMessage");
   onUpdateThread = __name((e) => {
-    let t = e.getParser();
-    let r = t.thread;
-    if (!(r == null || this._forumData == null || this._forumData.groupId !== t.groupId)) {
-      if (this._threadsListData != null && this._mainView != null && this._threadsListData.updateThread(r)) {
-        this._mainView.updateThread(r);
+    let parser = e.getParser();
+    let thread = parser.thread;
+    if (!(thread == null || this._forumData == null || this._forumData.groupId !== parser.groupId)) {
+      if (this._threadsListData != null && this._mainView != null && this._threadsListData.updateThread(thread)) {
+        this._mainView.updateThread(thread);
         return;
       }
-      this._threadsListData = new ThreadsListData(1, 0, [r]);
+      this._threadsListData = new ThreadsListData(1, 0, [thread]);
     }
   }, "onUpdateThread");
   onUpdateMessage = __name((e) => {
-    let t = e.getParser();
-    let r = t.message;
+    let parser = e.getParser();
+    let message = parser.message;
     if (
-      r == null ||
+      message == null ||
       this._forumData == null ||
-      this._forumData.groupId !== t.groupId ||
-      this._currentThreadId !== t.threadId ||
+      this._forumData.groupId !== parser.groupId ||
+      this._currentThreadId !== parser.threadId ||
       this._messagesListData == null
     )
       return;
-    let a = this._messagesListData.messages;
-    for (let s = 0; s < a.length; s++)
-      if (a[s].messageId === r.messageId) {
-        a[s] = r;
-        this._mainView?.updateMessage(r);
+    let messages = this._messagesListData.messages;
+    for (let i = 0; i < messages.length; i++)
+      if (messages[i].messageId === message.messageId) {
+        messages[i] = message;
+        this._mainView?.updateMessage(message);
         return;
       }
   }, "onUpdateMessage");

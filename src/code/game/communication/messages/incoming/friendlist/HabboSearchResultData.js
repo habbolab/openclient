@@ -11,15 +11,15 @@ var HabboSearchResultData = class {
   avatarFigure;
   lastOnlineData = "";
   realName;
-  constructor(e) {
-    this.avatarId = e.readInteger();
-    this.avatarName = e.readString();
-    this.avatarMotto = e.readString();
-    this.isAvatarOnline = e.readBoolean();
-    this.canFollow = e.readBoolean();
-    e.readString();
-    this.avatarGender = e.readInteger();
-    this.avatarFigure = e.readString();
-    this.realName = e.readString();
+  constructor(wrapper) {
+    this.avatarId = wrapper.readInteger();
+    this.avatarName = wrapper.readString();
+    this.avatarMotto = wrapper.readString();
+    this.isAvatarOnline = wrapper.readBoolean();
+    this.canFollow = wrapper.readBoolean();
+    wrapper.readString();
+    this.avatarGender = wrapper.readInteger();
+    this.avatarFigure = wrapper.readString();
+    this.realName = wrapper.readString();
   }
 };

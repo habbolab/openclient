@@ -1,6 +1,6 @@
 var RentConfirmationWindow = class RentConfirmationWindow {
-  constructor(e) {
-    this._catalog = e;
+  constructor(catalog) {
+    this._catalog = catalog;
     this._offerMessageEvent = new FurniRentOrBuyoutOfferMessageEvent(this.onFurniRentOrBuyoutOffer);
     this._catalog.connection?.addMessageEvent(this._offerMessageEvent);
   }
@@ -32,48 +32,48 @@ var RentConfirmationWindow = class RentConfirmationWindow {
   get disposed() {
     return this._disposed;
   }
-  show(e, t, r = -1, a = -1, s = false) {
+  show(furniData, t, rentRoomObjectId = -1, stripId = -1, s = false) {
     this.close();
-    this._furniData = e;
-    this._rentRoomObjectId = r;
-    this._stripId = a;
+    this._furniData = furniData;
+    this._rentRoomObjectId = rentRoomObjectId;
+    this._stripId = stripId;
     if (s) {
       this._mode = RentConfirmationWindow.MODE_CATALOGUE;
     } else {
       this._mode =
         this._rentRoomObjectId > -1 ? RentConfirmationWindow.MODE_INFOSTAND : RentConfirmationWindow.MODE_INVENTORY;
     }
-    let o = e.type === ProductTypeEnum.PRODUCT_TYPE_ITEM;
-    this._catalog.connection?.send(new GetRentOrBuyoutOfferMessageComposer(o, e.fullName, t));
+    let o = furniData.type === ProductTypeEnum.PRODUCT_TYPE_ITEM;
+    this._catalog.connection?.send(new GetRentOrBuyoutOfferMessageComposer(o, furniData.fullName, t));
   }
-  imageReady(e, t) {
+  imageReady(e, bitmapData) {
     if (this._window != null && e === this._id) {
-      this._window.findChildByName("image").bitmap = t;
+      this._window.findChildByName("image").bitmap = bitmapData;
     }
   }
   imageFailed(e) {}
   onFurniRentOrBuyoutOffer = __name((e) => {
     if (this._furniData == null) return;
-    let t = e.getParser();
-    if (this._furniData.fullName !== t.furniTypeName) return;
-    this._isBuyout = t.buyout;
-    if (this._catalog.getPurse().credits < t.priceInCredits) {
+    let parser = e.getParser();
+    if (this._furniData.fullName !== parser.furniTypeName) return;
+    this._isBuyout = parser.buyout;
+    if (this._catalog.getPurse().credits < parser.priceInCredits) {
       this._catalog.showNotEnoughCreditsAlert();
       return;
     }
-    if (this._catalog.getPurse().getActivityPointsForType(t.activityPointType) < t.priceInActivityPoints) {
-      this._catalog.showNotEnoughActivityPointsAlert(t.activityPointType);
+    if (this._catalog.getPurse().getActivityPointsForType(parser.activityPointType) < parser.priceInActivityPoints) {
+      this._catalog.showNotEnoughActivityPointsAlert(parser.activityPointType);
       return;
     }
     this._window = this._catalog.windowManager.buildFromXML(
       this._catalog.assets.getAssetByName("rent_confirmation")?.content,
     );
     if (this._window == null) return;
-    if (t.priceInCredits > 0) {
-      this._window.findChildByName("price_amount").caption = t.priceInCredits.toString();
+    if (parser.priceInCredits > 0) {
+      this._window.findChildByName("price_amount").caption = parser.priceInCredits.toString();
       this._window.findChildByName("price_type").assetUri = "toolbar_credit_icon_0";
     } else {
-      this._window.findChildByName("price_amount").caption = t.priceInActivityPoints.toString();
+      this._window.findChildByName("price_amount").caption = parser.priceInActivityPoints.toString();
     }
     if (this._isBuyout) {
       this._window.caption = "${rent.confirmation.title.buyout}";

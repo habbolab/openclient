@@ -1,8 +1,8 @@
 var ClubBuyConfirmationDialog = class {
-  constructor(e, t, r) {
-    this._controller = e;
-    this._offer = t;
-    this._pageId = r;
+  constructor(controller, offer, pageId) {
+    this._controller = controller;
+    this._offer = offer;
+    this._pageId = pageId;
     this.showConfirmation();
   }
   static {
@@ -30,32 +30,32 @@ var ClubBuyConfirmationDialog = class {
       this._view.findChildByName("disclaimer")?.dispose();
       this.setDisclaimerAccepted(true);
     }
-    let e = this._controller.localization;
-    let t = this._controller.getPurse();
-    let r = (t?.hasClubLeft ?? false) && t?.isVIP ? "extension." : "subscription.";
+    let localization = this._controller.localization;
+    let purse = this._controller.getPurse();
+    let r = (purse?.hasClubLeft ?? false) && purse?.isVIP ? "extension." : "subscription.";
     let a = this._offer.months === 0 ? "days" : "months";
     let s = `catalog.vip.buy.confirm.${r}${a}`;
     let o = this._offer.months === 0 ? this._offer.extraDays : this._offer.months;
-    e?.registerParameter(s, `num_${a}`, String(o));
-    let d = this._view.findChildByName("subscription_name");
-    if (d != null) {
-      d.caption = e?.getLocalization(s) ?? "";
+    localization?.registerParameter(s, `num_${a}`, String(o));
+    let childByName = this._view.findChildByName("subscription_name");
+    if (childByName != null) {
+      childByName.caption = localization?.getLocalization(s) ?? "";
     }
-    e?.registerParameter("catalog.vip.buy.confirm.end_date", "day", String(this._offer.day));
-    e?.registerParameter("catalog.vip.buy.confirm.end_date", "month", String(this._offer.month));
-    e?.registerParameter("catalog.vip.buy.confirm.end_date", "year", String(this._offer.year));
-    let c = this._view.findChildByName("purchase_cost_box");
-    if (c != null) {
-      this._controller.catalog.utils.showPriceInContainer(c, this._offer);
+    localization?.registerParameter("catalog.vip.buy.confirm.end_date", "day", String(this._offer.day));
+    localization?.registerParameter("catalog.vip.buy.confirm.end_date", "month", String(this._offer.month));
+    localization?.registerParameter("catalog.vip.buy.confirm.end_date", "year", String(this._offer.year));
+    let childByName2 = this._view.findChildByName("purchase_cost_box");
+    if (childByName2 != null) {
+      this._controller.catalog.utils.showPriceInContainer(childByName2, this._offer);
     }
   }
   setDisclaimerAccepted(e) {
-    let t = this._view?.findChildByName("select_button");
-    if (t != null) {
+    let childByName = this._view?.findChildByName("select_button");
+    if (childByName != null) {
       if (e) {
-        t.enable();
+        childByName.enable();
       } else {
-        t.disable();
+        childByName.disable();
       }
     }
   }

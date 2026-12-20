@@ -1,7 +1,7 @@
 var GraphicAssetPalette = class GraphicAssetPalette {
-  constructor(e, t, r) {
-    this.primaryColor = t;
-    this.secondaryColor = r;
+  constructor(e, primaryColor, secondaryColor) {
+    this.primaryColor = primaryColor;
+    this.secondaryColor = secondaryColor;
     for (e.position = 0; e.bytesAvailable >= 3;) {
       let a = e.readUnsignedByte();
       let s = e.readUnsignedByte();
@@ -19,18 +19,18 @@ var GraphicAssetPalette = class GraphicAssetPalette {
   dispose() {
     this._palette = [];
   }
-  colorizeBitmap(e) {
-    let t = e.clone();
-    e.paletteMap(
-      e,
-      e.rect,
+  colorizeBitmap(bitmapData) {
+    let t = bitmapData.clone();
+    bitmapData.paletteMap(
+      bitmapData,
+      bitmapData.rect,
       new FlashPoint(0, 0),
       GraphicAssetPalette.BLANK,
       this._palette,
       GraphicAssetPalette.BLANK,
       GraphicAssetPalette.BLANK,
     );
-    e.copyChannel(t, e.rect, new FlashPoint(0, 0), BitmapDataChannel.ALPHA, BitmapDataChannel.ALPHA);
+    bitmapData.copyChannel(t, bitmapData.rect, new FlashPoint(0, 0), BitmapDataChannel.ALPHA, BitmapDataChannel.ALPHA);
     t.dispose();
   }
 };

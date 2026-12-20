@@ -2,14 +2,14 @@ var VariableFxConfigRendererPrebake = class {
   static {
     __name(this, "VariableFxConfigRendererPrebake");
   }
-  static getOrCreate(e, t) {
-    e.rendererPrebake != null || (e.rendererPrebake = t());
-    return e.rendererPrebake;
+  static getOrCreate(variableFxConfigData, callback) {
+    variableFxConfigData.rendererPrebake != null || (variableFxConfigData.rendererPrebake = callback());
+    return variableFxConfigData.rendererPrebake;
   }
-  static disposeConfigPrebake(e) {
-    if (e.rendererPrebake != null) {
-      e.rendererPrebake.dispose();
-      e.rendererPrebake = null;
+  static disposeConfigPrebake(variableFxConfigData) {
+    if (variableFxConfigData.rendererPrebake != null) {
+      variableFxConfigData.rendererPrebake.dispose();
+      variableFxConfigData.rendererPrebake = null;
     }
   }
 };

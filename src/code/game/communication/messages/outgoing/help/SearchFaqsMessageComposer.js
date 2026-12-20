@@ -3,8 +3,8 @@ var SearchFaqsMessageComposer = class {
     __name(this, "SearchFaqsMessageComposer");
   }
   _searchString;
-  constructor(e) {
-    this._searchString = e;
+  constructor(searchString) {
+    this._searchString = searchString;
   }
   getMessageArray() {
     return [this._searchString];

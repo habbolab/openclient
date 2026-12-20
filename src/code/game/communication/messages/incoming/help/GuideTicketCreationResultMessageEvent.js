@@ -2,8 +2,8 @@ var GuideTicketCreationResultMessageEvent = class extends CoreMessageEvent {
   static {
     __name(this, "GuideTicketCreationResultMessageEvent");
   }
-  constructor(e) {
-    super(e, GuideTicketCreationResultMessageParser);
+  constructor(callback) {
+    super(callback, GuideTicketCreationResultMessageParser);
   }
   getParser() {
     return this._parser;

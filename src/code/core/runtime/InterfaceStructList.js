@@ -13,8 +13,8 @@ var InterfaceStructList = class {
     for (; this._list.length > 0;) this._list.pop()?.dispose();
     this._list = null;
   }
-  insert(e) {
-    this._list.push(e);
+  insert(interfaceStruct) {
+    this._list.push(interfaceStruct);
     return this._list.length;
   }
   remove(e) {
@@ -28,27 +28,27 @@ var InterfaceStructList = class {
     return this.getStructByInterface(e)?.unknown ?? null;
   }
   getStructByInterface(e) {
-    let t = getQualifiedClassName(e);
-    return this._list.find((r) => r.iis === t) ?? null;
+    let qualifiedClassName = getQualifiedClassName(e);
+    return this._list.find((r) => r.iis === qualifiedClassName) ?? null;
   }
   getIndexByInterface(e) {
-    let t = getQualifiedClassName(e);
-    return this._list.findIndex((r) => r.iis === t);
+    let qualifiedClassName = getQualifiedClassName(e);
+    return this._list.findIndex((r) => r.iis === qualifiedClassName);
   }
   mapStructsByInterface(e, t) {
-    let r = getQualifiedClassName(e);
-    let a = this._list.filter((s) => s.iis === r);
+    let qualifiedClassName = getQualifiedClassName(e);
+    let a = this._list.filter((s) => s.iis === qualifiedClassName);
     t.push(...a);
     return a.length;
   }
-  getStructByImplementor(e) {
-    return this._list.find((t) => t.unknown === e) ?? null;
+  getStructByImplementor(unknown) {
+    return this._list.find((t) => t.unknown === unknown) ?? null;
   }
-  getIndexByImplementor(e) {
-    return this._list.findIndex((t) => t.unknown === e);
+  getIndexByImplementor(unknown) {
+    return this._list.findIndex((t) => t.unknown === unknown);
   }
-  mapStructsByImplementor(e, t) {
-    let r = this._list.filter((a) => a.unknown === e);
+  mapStructsByImplementor(unknown, t) {
+    let r = this._list.filter((a) => a.unknown === unknown);
     t.push(...r);
     return r.length;
   }

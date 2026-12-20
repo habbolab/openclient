@@ -10,8 +10,8 @@ var DiscordPreferencesParser = class {
     this._preferences = null;
     return true;
   }
-  parse(e) {
-    this._preferences = DiscordPreferences.readFromData(e);
+  parse(wrapper) {
+    this._preferences = DiscordPreferences.readFromData(wrapper);
     return true;
   }
 };

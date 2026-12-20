@@ -7,12 +7,12 @@ var VariableLeaderboardChoice = class {
   _persistent;
   _hasValue;
   _applicableLevelUpCount;
-  constructor(e) {
-    this._variableId = e.readString();
-    this._technicalName = e.readString();
-    this._persistent = e.readBoolean();
-    this._hasValue = e.readBoolean();
-    this._applicableLevelUpCount = e.readInteger();
+  constructor(wrapper) {
+    this._variableId = wrapper.readString();
+    this._technicalName = wrapper.readString();
+    this._persistent = wrapper.readBoolean();
+    this._hasValue = wrapper.readBoolean();
+    this._applicableLevelUpCount = wrapper.readInteger();
   }
   get variableId() {
     return this._variableId;

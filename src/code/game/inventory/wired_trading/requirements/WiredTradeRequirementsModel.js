@@ -1,6 +1,6 @@
 var WiredTradeRequirementsModel = class {
-  constructor(e) {
-    this._tradingModel = e;
+  constructor(tradingModel) {
+    this._tradingModel = tradingModel;
     this._view = new WiredTradeRequirementsView(this);
   }
   static {
@@ -22,9 +22,9 @@ var WiredTradeRequirementsModel = class {
   get view() {
     return this._view;
   }
-  setRequirements(e, t) {
-    this._requirementWrapper = new TradeRequirementWrapper(e);
-    this._view?.requirementsUpdated(e, t);
+  setRequirements(tradeRequirement, t) {
+    this._requirementWrapper = new TradeRequirementWrapper(tradeRequirement);
+    this._view?.requirementsUpdated(tradeRequirement, t);
   }
   requirementsStateUpdated() {
     this._view?.requirementsStateUpdated();
@@ -32,21 +32,21 @@ var WiredTradeRequirementsModel = class {
   highlightRefresh() {
     this._view?.highlightRefresh();
   }
-  canOfferFurni(e) {
+  canOfferFurni(groupItem) {
     return this._requirementWrapper == null
       ? true
-      : e.getTradeableCount(false) === 0
+      : groupItem.getTradeableCount(false) === 0
         ? false
         : this._requirementWrapper.type === TradeRequirement.TYPE_ANY
           ? true
           : this._requirementWrapper.type === TradeRequirement.TYPE_NON_CREDIT_FURNI
-            ? e.className.indexOf("CF_") !== 0
+            ? groupItem.className.indexOf("CF_") !== 0
             : this._requirementWrapper.type === TradeRequirement.TYPE_CREDIT_FURNI_ONLY
-              ? e.className.indexOf("CF_") === 0
+              ? groupItem.className.indexOf("CF_") === 0
               : this._requirementWrapper.type === TradeRequirement.TYPE_RULES
-                ? e.className.indexOf("CF_") === 0
+                ? groupItem.className.indexOf("CF_") === 0
                   ? this._requirementWrapper.canOfferCreditFurni()
-                  : this._requirementWrapper.canOfferNormalFurni(e)
+                  : this._requirementWrapper.canOfferNormalFurni(groupItem)
                 : true;
   }
   dispose() {

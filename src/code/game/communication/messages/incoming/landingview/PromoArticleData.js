@@ -12,14 +12,14 @@ var PromoArticleData = class {
   _linkType;
   _linkContent;
   _imageUrl;
-  constructor(e) {
-    this._id = e.readInteger();
-    this._title = e.readString();
-    this._bodyText = e.readString();
-    this._buttonText = e.readString();
-    this._linkType = e.readInteger();
-    this._linkContent = e.readString();
-    this._imageUrl = e.readString();
+  constructor(wrapper) {
+    this._id = wrapper.readInteger();
+    this._title = wrapper.readString();
+    this._bodyText = wrapper.readString();
+    this._buttonText = wrapper.readString();
+    this._linkType = wrapper.readInteger();
+    this._linkContent = wrapper.readString();
+    this._imageUrl = wrapper.readString();
   }
   get id() {
     return this._id;

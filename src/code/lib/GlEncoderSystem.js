@@ -7,23 +7,23 @@ var initGlEncoderSystem = __esm(() => {
     static {
       __name(this, "GlEncoderSystem");
     }
-    constructor(e) {
+    constructor(renderer) {
       this.commandFinished = Promise.resolve();
-      this._renderer = e;
+      this._renderer = renderer;
     }
     setGeometry(e, t) {
       this._renderer.geometry.bind(e, t.glProgram);
     }
     finishRenderPass() {}
     draw(e) {
-      let t = this._renderer;
+      let renderer = this._renderer;
       let { geometry: r, shader: a, state: s, skipSync: o, topology: d, size: c, start: f, instanceCount: l } = e;
-      t.shader.bind(a, o);
-      t.geometry.bind(r, t.shader._activeProgram);
+      renderer.shader.bind(a, o);
+      renderer.geometry.bind(r, renderer.shader._activeProgram);
       if (s) {
-        t.state.set(s);
+        renderer.state.set(s);
       }
-      t.geometry.draw(d, c, f, l ?? r.instanceCount);
+      renderer.geometry.draw(d, c, f, l ?? r.instanceCount);
     }
     destroy() {
       this._renderer = null;

@@ -1,14 +1,14 @@
 var air32ComponentMaskInverse = buildAir32ComponentMaskInverse();
 function buildAir32ComponentMaskInverse() {
-  let i = new Uint8Array(256);
-  i[0] = 255;
-  for (let e = 0; e <= 255; e++) {
-    let t = e === 0 ? 255 : 255 - Math.ceil((254 * e) / 256);
-    if (i[t] === 0 && t !== 255) {
-      i[t] = e;
+  let uint8Array = new Uint8Array(256);
+  uint8Array[0] = 255;
+  for (let i = 0; i <= 255; i++) {
+    let t = i === 0 ? 255 : 255 - Math.ceil((254 * i) / 256);
+    if (uint8Array[t] === 0 && t !== 255) {
+      uint8Array[t] = i;
     }
   }
-  return i;
+  return uint8Array;
 }
 __name(buildAir32ComponentMaskInverse, "buildAir32ComponentMaskInverse");
 function clampToByteRange(i) {

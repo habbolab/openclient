@@ -2,8 +2,8 @@ var CraftingRecipeItemRenderer = class extends FurniThumbnailRendererBase {
   static {
     __name(this, "CraftingRecipeItemRenderer");
   }
-  constructor(e, t, r) {
-    super(e, t, r);
+  constructor(craftingFurnitureItem, t, craftingWidget) {
+    super(craftingFurnitureItem, t, craftingWidget);
     this.hideItemCount();
   }
   onTriggered() {

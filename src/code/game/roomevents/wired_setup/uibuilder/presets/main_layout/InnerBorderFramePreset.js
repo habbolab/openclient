@@ -9,30 +9,37 @@ var InnerBorderFramePreset = class extends FramePreset {
     super.setupPreset(e, t, r, a, s);
   }
   createListView(e) {
-    let t = this._presetWiredStyle.createInnerBorder();
-    let r = this._presetWiredStyle.sectionSpacing;
+    let innerBorder = this._presetWiredStyle.createInnerBorder();
+    let sectionSpacing = this._presetWiredStyle.sectionSpacing;
     let a = [];
     let s = [];
     let o = false;
     let d = false;
-    for (let c = 0; c < e.length; c += 1) {
-      let f = e[c];
+    for (let i = 0; i < e.length; i += 1) {
+      let f = e[i];
       if (f instanceof FooterPreset) {
         f.splitterVisible = false;
         d = true;
-        let l = this._presetManager.createSimpleListView(true, s);
-        l.spacing = 0;
-        l.backgroundColor = this._presetWiredStyle.backgroundColor;
-        let b = this._presetManager.createPaddedContainerPreset(l, 9, 8, 9, 8, t);
-        a.push(b);
+        let simpleListView = this._presetManager.createSimpleListView(true, s);
+        simpleListView.spacing = 0;
+        simpleListView.backgroundColor = this._presetWiredStyle.backgroundColor;
+        let paddedContainerPreset = this._presetManager.createPaddedContainerPreset(
+          simpleListView,
+          9,
+          8,
+          9,
+          8,
+          innerBorder,
+        );
+        a.push(paddedContainerPreset);
       }
       if (!o || d) a.push(f);
       else {
         s.push(f);
         if (s.length > 1) {
-          let l = this._presetManager.createSpacer(r);
-          f.blendSpacer = l;
-          s.push(l);
+          let spacer = this._presetManager.createSpacer(sectionSpacing);
+          f.blendSpacer = spacer;
+          s.push(spacer);
         }
         if (s.length === 1 && (f instanceof SectionPreset || f instanceof AbstractSectionPreset)) {
           f.splitterVisible = false;

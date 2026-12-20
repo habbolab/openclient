@@ -1,7 +1,7 @@
 var ReportStatusTableObject = class {
-  constructor(e, t) {
-    this._myReportStatus = e;
-    this._message = t;
+  constructor(myReportStatus, message) {
+    this._myReportStatus = myReportStatus;
+    this._message = message;
     this._reportedUserDisplay = this.getReportedUserDeleted(this._message.reportedAccountName);
   }
   static {
@@ -39,11 +39,11 @@ var ReportStatusTableObject = class {
           this._myReportStatus.localize(`help.cfh.topic.${this._message.userCategory}`),
         );
       case MyReportStatus.COLUMN_APPEAL_STATUS: {
-        let t = new TableCell(TableCell.TYPE_TEXT, this.statusText);
+        let tableCell = new TableCell(TableCell.TYPE_TEXT, this.statusText);
         if (!this._reportedUserDisplay.deleted) {
-          t.setExtraBtn("icons_info_grey", this.onExtraClick);
+          tableCell.setExtraBtn("icons_info_grey", this.onExtraClick);
         }
-        return t;
+        return tableCell;
       }
       default:
         return new TableCell(TableCell.TYPE_TEXT, "");

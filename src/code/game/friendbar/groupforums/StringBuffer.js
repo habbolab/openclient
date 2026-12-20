@@ -6,8 +6,8 @@ var StringBuffer = class StringBuffer {
   static CHAR_CODE_LESS_THAN = 60;
   _buffer = [];
   addEscaped(e) {
-    for (let t = 0; t < e.length; t++) {
-      let r = e.charCodeAt(t);
+    for (let i = 0; i < e.length; i++) {
+      let r = e.charCodeAt(i);
       switch (r) {
         case StringBuffer.CHAR_CODE_LESS_THAN:
           this.add("&lt;");
@@ -23,7 +23,7 @@ var StringBuffer = class StringBuffer {
     return this;
   }
   add(e) {
-    for (let t = 0; t < e.length; t++) this._buffer.push(e.charCodeAt(t));
+    for (let i = 0; i < e.length; i++) this._buffer.push(e.charCodeAt(i));
     return this;
   }
   toString() {

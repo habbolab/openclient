@@ -1,23 +1,23 @@
 function getMaxMiterRatio(i, e) {
   let t = 1;
-  let r = i.shapePath.shapePrimitives;
-  for (let a = 0; a < r.length; a++) {
-    let s = r[a].shape;
-    if (s.type !== "polygon") continue;
-    let o = s.points;
-    let d = o.length;
-    if (d < 6) continue;
-    let c = s.closePath;
-    for (let f = 0; f < d; f += 2) {
-      if (!c && (f === 0 || f === d - 2)) continue;
-      let l = (f - 2 + d) % d;
-      let b = (f + 2) % d;
-      let _ = o[l];
-      let u = o[l + 1];
-      let p = o[f];
-      let m = o[f + 1];
-      let v = o[b];
-      let w = o[b + 1];
+  let shapePrimitives = i.shapePath.shapePrimitives;
+  for (let i = 0; i < shapePrimitives.length; i++) {
+    let shape = shapePrimitives[i].shape;
+    if (shape.type !== "polygon") continue;
+    let points = shape.points;
+    let length = points.length;
+    if (length < 6) continue;
+    let closePath = shape.closePath;
+    for (let j = 0; j < length; j += 2) {
+      if (!closePath && (j === 0 || j === length - 2)) continue;
+      let l = (j - 2 + length) % length;
+      let b = (j + 2) % length;
+      let _ = points[l];
+      let u = points[l + 1];
+      let p = points[j];
+      let m = points[j + 1];
+      let v = points[b];
+      let w = points[b + 1];
       let I = _ - p;
       let C = u - m;
       let W = v - p;

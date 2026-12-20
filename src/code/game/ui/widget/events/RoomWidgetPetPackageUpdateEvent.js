@@ -1,11 +1,11 @@
 var RoomWidgetPetPackageUpdateEvent = class extends RoomWidgetUpdateEvent {
-  constructor(t, r, a, s, o, d, c = false, f = false) {
+  constructor(t, objectId, image, nameValidationStatus, nameValidationInfo, typeId, c = false, f = false) {
     super(t, c, f);
-    this._objectId = r;
-    this._image = a;
-    this._nameValidationStatus = s;
-    this._nameValidationInfo = o;
-    this._typeId = d;
+    this._objectId = objectId;
+    this._image = image;
+    this._nameValidationStatus = nameValidationStatus;
+    this._nameValidationInfo = nameValidationInfo;
+    this._typeId = typeId;
   }
   static {
     __name(this, "RoomWidgetPetPackageUpdateEvent");

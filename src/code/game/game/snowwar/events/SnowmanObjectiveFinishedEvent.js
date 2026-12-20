@@ -1,8 +1,8 @@
 var SnowmanObjectiveFinishedEvent = class extends SnowWarGameEvent {
-  constructor(t, r) {
+  constructor(snowmanObjective, outcome) {
     super();
-    this._snowmanObjective = t;
-    this._outcome = r;
+    this._snowmanObjective = snowmanObjective;
+    this._outcome = outcome;
   }
   static {
     __name(this, "SnowmanObjectiveFinishedEvent");

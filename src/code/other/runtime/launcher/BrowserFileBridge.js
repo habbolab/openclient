@@ -17,16 +17,16 @@ var BrowserFileBridge = class {
     // end patch 059-release-layout
   }
   clearCache() {
-    let e = getLocalStorage();
-    if (e != null) {
+    let localStorage = getLocalStorage();
+    if (localStorage != null) {
       let r = [];
-      for (let t = 0; t < e.length; t++) {
-        let i = e.key(t);
+      for (let t = 0; t < localStorage.length; t++) {
+        let i = localStorage.key(t);
         if (i != null && i.startsWith(this._cacheKeyPrefix)) {
           r.push(i);
         }
       }
-      for (let t of r) e.removeItem(t);
+      for (let t of r) localStorage.removeItem(t);
     }
     this._memoryCacheEntries.clear();
   }
@@ -52,10 +52,10 @@ var BrowserFileBridge = class {
   writeCache(e, r) {
     let t = this.cacheKeyForPath(e);
     let i = bytesToBase64(r);
-    let s = getLocalStorage();
-    if (s != null)
+    let localStorage = getLocalStorage();
+    if (localStorage != null)
       try {
-        s.setItem(t, i);
+        localStorage.setItem(t, i);
         return;
       } catch {}
     this._memoryCacheEntries.set(t, i);
@@ -65,16 +65,16 @@ var BrowserFileBridge = class {
   }
   deleteCacheDirectory(e) {
     let r = this.cacheKeyForPath(e);
-    let t = getLocalStorage();
-    if (t != null) {
+    let localStorage = getLocalStorage();
+    if (localStorage != null) {
       let i = [];
-      for (let s = 0; s < t.length; s++) {
-        let o = t.key(s);
+      for (let s = 0; s < localStorage.length; s++) {
+        let o = localStorage.key(s);
         if (o != null && o.startsWith(r)) {
           i.push(o);
         }
       }
-      for (let s of i) t.removeItem(s);
+      for (let s of i) localStorage.removeItem(s);
     }
     for (let i of Array.from(this._memoryCacheEntries.keys()))
       if (i.startsWith(r)) {
@@ -96,10 +96,10 @@ var BrowserFileBridge = class {
   }
   readCacheEntry(e) {
     let r = this.cacheKeyForPath(e);
-    let t = getLocalStorage();
-    if (t != null) {
-      let i = t.getItem(r);
-      if (i != null) return i;
+    let localStorage = getLocalStorage();
+    if (localStorage != null) {
+      let item = localStorage.getItem(r);
+      if (item != null) return item;
     }
     return this._memoryCacheEntries.get(r) ?? null;
   }
@@ -111,8 +111,8 @@ var BrowserApplicationBridge = class {
   _reloadOnRestart;
   _listeners = new Map();
   _backgroundExecutionAllowed = false;
-  constructor(e) {
-    this._reloadOnRestart = e;
+  constructor(reloadOnRestart) {
+    this._reloadOnRestart = reloadOnRestart;
     if (typeof window < "u") {
       window.addEventListener("pagehide", this.onWindowPageHide);
     }
@@ -132,8 +132,8 @@ var BrowserApplicationBridge = class {
       }
     }
   }
-  setBackgroundExecutionAllowed(e) {
-    this._backgroundExecutionAllowed = e;
+  setBackgroundExecutionAllowed(backgroundExecutionAllowed) {
+    this._backgroundExecutionAllowed = backgroundExecutionAllowed;
   }
   exit(e = 0) {
     this.emit("exit");

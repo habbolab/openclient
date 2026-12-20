@@ -71,16 +71,16 @@ function earcutLinked(i, e, t, r, a, s, o) {
   }
   let d = i;
   for (; i.prev !== i.next;) {
-    let c = i.prev;
-    let f = i.next;
+    let prev = i.prev;
+    let next = i.next;
     if (s ? isEarHashed(i, r, a, s) : isEar(i)) {
-      e.push(c.i, i.i, f.i);
+      e.push(prev.i, i.i, next.i);
       removeNode(i);
-      i = f.next;
-      d = f.next;
+      i = next.next;
+      d = next.next;
       continue;
     }
-    i = f;
+    i = next;
     if (i === d) {
       if (o) {
         if (o === 1) {
@@ -99,22 +99,22 @@ function earcutLinked(i, e, t, r, a, s, o) {
   }
 }
 function isEar(i) {
-  let e = i.prev;
+  let prev = i.prev;
   let t = i;
-  let r = i.next;
-  if (area(e, t, r) >= 0) return false;
-  let a = e.x;
+  let next = i.next;
+  if (area(prev, t, next) >= 0) return false;
+  let a = prev.x;
   let s = t.x;
-  let o = r.x;
-  let d = e.y;
+  let o = next.x;
+  let d = prev.y;
   let c = t.y;
-  let f = r.y;
+  let f = next.y;
   let l = Math.min(a, s, o);
   let b = Math.min(d, c, f);
   let _ = Math.max(a, s, o);
   let u = Math.max(d, c, f);
-  let p = r.next;
-  for (; p !== e;) {
+  let p = next.next;
+  for (; p !== prev;) {
     if (
       p.x >= l &&
       p.x <= _ &&
@@ -129,16 +129,16 @@ function isEar(i) {
   return true;
 }
 function isEarHashed(i, e, t, r) {
-  let a = i.prev;
+  let prev = i.prev;
   let s = i;
-  let o = i.next;
-  if (area(a, s, o) >= 0) return false;
-  let d = a.x;
+  let next = i.next;
+  if (area(prev, s, next) >= 0) return false;
+  let d = prev.x;
   let c = s.x;
-  let f = o.x;
-  let l = a.y;
+  let f = next.x;
+  let l = prev.y;
   let b = s.y;
-  let _ = o.y;
+  let _ = next.y;
   let u = Math.min(d, c, f);
   let p = Math.min(l, b, _);
   let m = Math.max(d, c, f);
@@ -153,8 +153,8 @@ function isEarHashed(i, e, t, r) {
         C.x <= m &&
         C.y >= p &&
         C.y <= v &&
-        C !== a &&
-        C !== o &&
+        C !== prev &&
+        C !== next &&
         pointInTriangleExceptFirst(d, l, c, b, f, _, C.x, C.y) &&
         area(C.prev, C, C.next) >= 0) ||
       ((C = C.prevZ),
@@ -162,8 +162,8 @@ function isEarHashed(i, e, t, r) {
         W.x <= m &&
         W.y >= p &&
         W.y <= v &&
-        W !== a &&
-        W !== o &&
+        W !== prev &&
+        W !== next &&
         pointInTriangleExceptFirst(d, l, c, b, f, _, W.x, W.y) &&
         area(W.prev, W, W.next) >= 0)
     )
@@ -176,8 +176,8 @@ function isEarHashed(i, e, t, r) {
       C.x <= m &&
       C.y >= p &&
       C.y <= v &&
-      C !== a &&
-      C !== o &&
+      C !== prev &&
+      C !== next &&
       pointInTriangleExceptFirst(d, l, c, b, f, _, C.x, C.y) &&
       area(C.prev, C, C.next) >= 0
     )
@@ -190,8 +190,8 @@ function isEarHashed(i, e, t, r) {
       W.x <= m &&
       W.y >= p &&
       W.y <= v &&
-      W !== a &&
-      W !== o &&
+      W !== prev &&
+      W !== next &&
       pointInTriangleExceptFirst(d, l, c, b, f, _, W.x, W.y) &&
       area(W.prev, W, W.next) >= 0
     )
@@ -203,13 +203,18 @@ function isEarHashed(i, e, t, r) {
 function cureLocalIntersections(i, e) {
   let t = i;
   do {
-    let r = t.prev;
-    let a = t.next.next;
-    if (!equals(r, a) && intersects(r, t, t.next, a) && locallyInside(r, a) && locallyInside(a, r)) {
-      e.push(r.i, t.i, a.i);
+    let prev = t.prev;
+    let next = t.next.next;
+    if (
+      !equals(prev, next) &&
+      intersects(prev, t, t.next, next) &&
+      locallyInside(prev, next) &&
+      locallyInside(next, prev)
+    ) {
+      e.push(prev.i, t.i, next.i);
       removeNode(t);
       removeNode(t.next);
-      t = i = a;
+      t = i = next;
     }
     t = t.next;
   } while (t !== i);
@@ -235,9 +240,9 @@ function splitEarcut(i, e, t, r, a, s) {
 }
 function eliminateHoles(i, e, t, r) {
   let a = [];
-  for (let s = 0, o = e.length; s < o; s++) {
+  for (let s = 0, length = e.length; s < length; s++) {
     let d = e[s] * r;
-    let c = s < o - 1 ? e[s + 1] * r : i.length;
+    let c = s < length - 1 ? e[s + 1] * r : i.length;
     let f = linkedList(i, d, c, r, false);
     if (f === f.next) {
       f.steiner = true;
@@ -245,7 +250,7 @@ function eliminateHoles(i, e, t, r) {
     a.push(getLeftmost(f));
   }
   a.sort(compareXYSlope);
-  for (let s = 0; s < a.length; s++) t = eliminateHole(a[s], t);
+  for (let i = 0; i < a.length; i++) t = eliminateHole(a[i], t);
   return t;
 }
 function compareXYSlope(i, e) {
@@ -258,11 +263,11 @@ function compareXYSlope(i, e) {
   return t;
 }
 function eliminateHole(i, e) {
-  let t = findHoleBridge(i, e);
-  if (!t) return e;
-  let r = splitPolygon(t, i);
+  let holeBridge = findHoleBridge(i, e);
+  if (!holeBridge) return e;
+  let r = splitPolygon(holeBridge, i);
   filterPoints(r, r.next);
-  return filterPoints(t, t.next);
+  return filterPoints(holeBridge, holeBridge.next);
 }
 function findHoleBridge(i, e) {
   let t = e;
@@ -453,32 +458,32 @@ function middleInside(i, e) {
   return r;
 }
 function splitPolygon(i, e) {
-  let t = createNode(i.i, i.x, i.y);
-  let r = createNode(e.i, e.x, e.y);
-  let a = i.next;
-  let s = e.prev;
+  let node = createNode(i.i, i.x, i.y);
+  let node2 = createNode(e.i, e.x, e.y);
+  let next = i.next;
+  let prev = e.prev;
   i.next = e;
   e.prev = i;
-  t.next = a;
-  a.prev = t;
-  r.next = t;
-  t.prev = r;
-  s.next = r;
-  r.prev = s;
-  return r;
+  node.next = next;
+  next.prev = node;
+  node2.next = node;
+  node.prev = node2;
+  prev.next = node2;
+  node2.prev = prev;
+  return node2;
 }
 function insertNode(i, e, t, r) {
-  let a = createNode(i, e, t);
+  let node = createNode(i, e, t);
   if (r) {
-    a.next = r.next;
-    a.prev = r;
-    r.next.prev = a;
-    r.next = a;
+    node.next = r.next;
+    node.prev = r;
+    r.next.prev = node;
+    r.next = node;
   } else {
-    a.prev = a;
-    a.next = a;
+    node.prev = node;
+    node.next = node;
   }
-  return a;
+  return node;
 }
 function removeNode(i) {
   i.next.prev = i.prev;

@@ -2,8 +2,8 @@ var NavigatorSearchResultBlocksEvent = class extends CoreMessageEvent {
   static {
     __name(this, "NavigatorSearchResultBlocksEvent");
   }
-  constructor(e) {
-    super(e, NavigatorSearchResultBlocksParser);
+  constructor(callback) {
+    super(callback, NavigatorSearchResultBlocksParser);
   }
   getParser() {
     return this._parser;

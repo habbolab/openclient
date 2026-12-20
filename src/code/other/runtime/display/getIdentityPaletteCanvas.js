@@ -1,13 +1,13 @@
 function getIdentityPaletteCanvas(i) {
   let e = identityPaletteCanvases.get(i);
   if (e !== void 0) return e;
-  let t = createCanvasSurface(256, 1);
-  let r = getCanvasContext2d(t);
-  if (t == null || r == null) {
+  let canvasSurface = createCanvasSurface(256, 1);
+  let canvasContext2d = getCanvasContext2d(canvasSurface);
+  if (canvasSurface == null || canvasContext2d == null) {
     identityPaletteCanvases.set(i, null);
     return null;
   }
-  let a = r.createImageData(256, 1);
+  let imageData = canvasContext2d.createImageData(256, 1);
   for (let s = 0; s < 256; s++) {
     let o = 0;
     switch (i) {
@@ -24,10 +24,10 @@ function getIdentityPaletteCanvas(i) {
         o = s << 24;
         break;
     }
-    writeArgbPixel(a.data, s * 4, o >>> 0);
+    writeArgbPixel(imageData.data, s * 4, o >>> 0);
   }
-  r.putImageData(a, 0, 0);
-  identityPaletteCanvases.set(i, t);
-  return t;
+  canvasContext2d.putImageData(imageData, 0, 0);
+  identityPaletteCanvases.set(i, canvasSurface);
+  return canvasSurface;
 }
 __name(getIdentityPaletteCanvas, "getIdentityPaletteCanvas");

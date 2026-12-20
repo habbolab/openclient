@@ -11,8 +11,8 @@ var AdjustClock = class extends DefaultActionType {
   get inputMode() {
     return DefaultActionType.INPUTS_TYPE_UI_BUILDER;
   }
-  buildInputs(e, t, r) {
-    this._secondsSlider = e.createSliderSection(
+  buildInputs(presetManager, wiredStyle, wiredUIBuilder) {
+    this._secondsSlider = presetManager.createSliderSection(
       "wiredfurni.params.clock_seconds",
       "seconds",
       new SliderValuePulses(),
@@ -21,7 +21,7 @@ var AdjustClock = class extends DefaultActionType {
       1,
       false,
     );
-    this._minutesSlider = e.createSliderSection(
+    this._minutesSlider = presetManager.createSliderSection(
       "wiredfurni.params.clock_minutes",
       "minutes",
       SliderSection.CONVERTER_ECHO,
@@ -30,29 +30,29 @@ var AdjustClock = class extends DefaultActionType {
       1,
       false,
     );
-    this._operatorGroup = e.createRadioGroup([
+    this._operatorGroup = presetManager.createRadioGroup([
       new RadioButtonParam(0, this.l("operator.0")),
       new RadioButtonParam(1, this.l("operator.1")),
       new RadioButtonParam(2, this.l("operator.2")),
     ]);
-    r.addElements(
-      e.createSection(this.l("choose_type"), this._operatorGroup),
+    wiredUIBuilder.addElements(
+      presetManager.createSection(this.l("choose_type"), this._operatorGroup),
       this._minutesSlider,
       this._secondsSlider,
     );
   }
-  onEditStart(e) {
-    let t = e.intParams[0] ?? 0;
-    let r = e.intParams[1] ?? 0;
-    let a = e.intParams[2] ?? 0;
+  onEditStart(triggerable) {
+    let t = triggerable.intParams[0] ?? 0;
+    let r = triggerable.intParams[1] ?? 0;
+    let a = triggerable.intParams[2] ?? 0;
     this._secondsSlider.value = t * 2 + a;
     this._minutesSlider.value = r;
-    this._operatorGroup.selected = e.intParams[3] ?? 0;
+    this._operatorGroup.selected = triggerable.intParams[3] ?? 0;
   }
   readIntParamsFromForm() {
-    let e = this._secondsSlider.value;
-    let t = Math.floor(e / 2);
-    let r = e % 2;
+    let value = this._secondsSlider.value;
+    let t = Math.floor(value / 2);
+    let r = value % 2;
     return [t, this._minutesSlider.value, r, this._operatorGroup.selected];
   }
 };

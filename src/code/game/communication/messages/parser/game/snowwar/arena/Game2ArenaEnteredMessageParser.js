@@ -10,9 +10,9 @@ var Game2ArenaEnteredMessageParser = class {
     }
     return true;
   }
-  parse(e) {
+  parse(wrapper) {
     this._player = new Game2PlayerData();
-    this._player.parse(e);
+    this._player.parse(wrapper);
     return true;
   }
   get player() {

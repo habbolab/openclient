@@ -13,9 +13,9 @@ var ModeratorActionResultMessageParser = class {
   flush() {
     return true;
   }
-  parse(e) {
-    this._userId = e.readInteger();
-    this._success = e.readBoolean();
+  parse(wrapper) {
+    this._userId = wrapper.readInteger();
+    this._success = wrapper.readBoolean();
     return true;
   }
 };

@@ -5,7 +5,7 @@ function layoutNativeText(i, e, t, r = true, a = 0, s = "left") {
   if (s !== "left") return layoutNominalNativeText(i, e, t, r, a);
   if (i.swfFont.alignmentZones != null) return layoutZonedNativeText(i, e, t, r, a);
   if (a !== 0) throw new RangeError("native letterSpacing requires compiler-zoned fonts");
-  let { emSquare: o } = i.swfFont;
+  let { emSquare: swfFont } = i.swfFont;
   let d = 0;
   let c = null;
   let f = [];
@@ -19,16 +19,16 @@ function layoutNativeText(i, e, t, r = true, a = 0, s = "left") {
     }
     let v = d * t;
     assertSafeRun(v);
-    let w = Math.floor(v / o);
-    let I = v - w * o;
-    let C = roundRationalTiesEven(I * 8, o);
+    let w = Math.floor(v / swfFont);
+    let I = v - w * swfFont;
+    let C = roundRationalTiesEven(I * 8, swfFont);
     let W = C & 7;
     let T = w + (C >= 4 ? 1 : 0);
     f.push({
       codepoint: p,
       stringIndex: u,
       penUnits: d,
-      penX: v / o,
+      penX: v / swfFont,
       phaseIndex: W,
       roundedPhase: C,
       anchorX: T,
@@ -40,8 +40,8 @@ function layoutNativeText(i, e, t, r = true, a = 0, s = "left") {
   }
   let l = d * t;
   assertSafeRun(l);
-  let b = l / o;
-  let _ = Math.floor((l * 20) / o) / 20;
+  let b = l / swfFont;
+  let _ = Math.floor((l * 20) / swfFont) / 20;
   return { placements: f, rawTextWidth: b, textWidth: _, fieldWidth: _ + 4 };
 }
 __name(layoutNativeText, "layoutNativeText");

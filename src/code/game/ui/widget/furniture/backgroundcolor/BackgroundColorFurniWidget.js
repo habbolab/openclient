@@ -12,8 +12,8 @@ var BackgroundColorFurniWidget = class BackgroundColorFurniWidget extends RoomWi
   _hue = 0;
   _saturation = 0;
   _lightness = 0;
-  constructor(e, t, r = null, a = null) {
-    super(e, t, r, a);
+  constructor(roomWidgetHandler, windowManagerComponent, assetLibraryCollection = null, localizationManager = null) {
+    super(roomWidgetHandler, windowManagerComponent, assetLibraryCollection, localizationManager);
     this.handler.widget = this;
   }
   get handler() {
@@ -23,8 +23,8 @@ var BackgroundColorFurniWidget = class BackgroundColorFurniWidget extends RoomWi
     this.destroyWindow();
     super.dispose();
   }
-  open(e, t, r, a) {
-    this._furniId = e;
+  open(furniId, t, r, a) {
+    this._furniId = furniId;
     this._hue = Math.max(t, 0);
     this._saturation = Math.max(r, 0);
     this._lightness = Math.max(a, 0);
@@ -50,8 +50,8 @@ var BackgroundColorFurniWidget = class BackgroundColorFurniWidget extends RoomWi
   }
   createWindow() {
     if (this._window != null) return;
-    let t = this.assets?.getAssetByName("background_color_ui_xml")?.content;
-    if (t == null || ((this._window = this.windowManager?.buildFromXML(t)), this._window == null)) return;
+    let content = this.assets?.getAssetByName("background_color_ui_xml")?.content;
+    if (content == null || ((this._window = this.windowManager?.buildFromXML(content)), this._window == null)) return;
     this._window.procedure = this.windowProcedure;
     this._window.center();
     this._hexColorInput = this._window.findChildByName("hex_color");
@@ -59,9 +59,9 @@ var BackgroundColorFurniWidget = class BackgroundColorFurniWidget extends RoomWi
       this._hexColorInput.maxChars = 7;
       this._hexColorInput.procedure = this.onHexColorChange;
     }
-    let r = this._window.findChildByName("hex_color_label");
-    if (r != null) {
-      r.caption = this.localizations?.getLocalization("widget.color.hex", "Hex color") ?? "Hex color";
+    let childByName = this._window.findChildByName("hex_color_label");
+    if (childByName != null) {
+      childByName.caption = this.localizations?.getLocalization("widget.color.hex", "Hex color") ?? "Hex color";
     }
     this._sliders.push(
       new BackgroundColorWidgetSlider(
@@ -100,14 +100,14 @@ var BackgroundColorFurniWidget = class BackgroundColorFurniWidget extends RoomWi
   }
   updateColorPreviewBitmap() {
     if (this._window == null) return;
-    let e = this._window.findChildByName("color_preview_bitmap");
-    if (e == null) return;
-    let t = e.bitmap ?? new BitmapData(e.width, e.height, false);
-    t.fillRect(t.rect, 4278190080 | this.color);
-    if (e.bitmap == null) {
-      e.bitmap = t;
+    let childByName = this._window.findChildByName("color_preview_bitmap");
+    if (childByName == null) return;
+    let bitmap = childByName.bitmap ?? new BitmapData(childByName.width, childByName.height, false);
+    bitmap.fillRect(bitmap.rect, 4278190080 | this.color);
+    if (childByName.bitmap == null) {
+      childByName.bitmap = bitmap;
     } else {
-      e.invalidate();
+      childByName.invalidate();
     }
   }
   get color() {
@@ -130,9 +130,9 @@ var BackgroundColorFurniWidget = class BackgroundColorFurniWidget extends RoomWi
     if (!(e instanceof WindowEvent) || e.type !== WindowEvent.WINDOW_EVENT_CHANGE || this._hexColorInput == null)
       return;
     let t = parseHexColor(this._hexColorInput.text);
-    let r = this._window?.findChildByName("apply_button");
+    let childByName = this._window?.findChildByName("apply_button");
     if (t == null) {
-      r?.disable();
+      childByName?.disable();
       return;
     }
     let a = ColorConverter.rgbToHSL(t);
@@ -141,7 +141,7 @@ var BackgroundColorFurniWidget = class BackgroundColorFurniWidget extends RoomWi
     this._lightness = a & 255;
     this.updateSliders();
     this.updateColorPreviewBitmap();
-    r?.enable();
+    childByName?.enable();
   }, "onHexColorChange");
   windowProcedure = __name((e, t) => {
     if (!(t == null || e.type !== WindowMouseEvent.CLICK))

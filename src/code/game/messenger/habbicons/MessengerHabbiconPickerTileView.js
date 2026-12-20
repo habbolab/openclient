@@ -1,8 +1,8 @@
 var MessengerHabbiconPickerTileView = class MessengerHabbiconPickerTileView {
-  constructor(e, t, r, a, s, o) {
-    this._entry = t;
-    this._selectCallback = r;
-    this._wheelHandler = o;
+  constructor(e, entry, selectCallback, windowManagerComponent, s, wheelHandler) {
+    this._entry = entry;
+    this._selectCallback = selectCallback;
+    this._wheelHandler = wheelHandler;
     this._window = e.clone();
     this.addWheelListener(this._window);
     this.addWheelListener(this.background);
@@ -24,7 +24,7 @@ var MessengerHabbiconPickerTileView = class MessengerHabbiconPickerTileView {
       this._window.addEventListener(WindowMouseEvent.OUT, this.onWindowOut);
     }
     this.refreshBitmap();
-    this.addUnseenCounter(a, s);
+    this.addUnseenCounter(windowManagerComponent, s);
   }
   static {
     __name(this, "MessengerHabbiconPickerTileView");
@@ -76,8 +76,8 @@ var MessengerHabbiconPickerTileView = class MessengerHabbiconPickerTileView {
   }
   refreshBitmap() {
     this.clearBitmap();
-    let e = HabbiconAssetManager.getPreviewBitmap(this._entry.habbiconId, false);
-    if (e == null) {
+    let previewBitmap = HabbiconAssetManager.getPreviewBitmap(this._entry.habbiconId, false);
+    if (previewBitmap == null) {
       this.bitmap.bitmap = new BitmapData(40, 40, true, 0);
       this.bitmap.visible = true;
       this.bitmap.invalidate();
@@ -87,16 +87,16 @@ var MessengerHabbiconPickerTileView = class MessengerHabbiconPickerTileView {
       }
       return;
     }
-    this.bitmap.bitmap = e.clone();
+    this.bitmap.bitmap = previewBitmap.clone();
     this.bitmap.visible = true;
     this.bitmap.invalidate();
   }
-  addUnseenCounter(e, t) {
-    if (e == null || t == null || !t(this._entry.habbiconId)) return;
-    this._unseenCounter = e.createUnseenItemCounter();
-    let r = this._unseenCounter.findChildByName(CounterElementEnum.VALUE_ELEMENT_NAME);
-    if (r != null) {
-      r.caption = "1";
+  addUnseenCounter(windowManagerComponent, callback) {
+    if (windowManagerComponent == null || callback == null || !callback(this._entry.habbiconId)) return;
+    this._unseenCounter = windowManagerComponent.createUnseenItemCounter();
+    let childByName = this._unseenCounter.findChildByName(CounterElementEnum.VALUE_ELEMENT_NAME);
+    if (childByName != null) {
+      childByName.caption = "1";
     }
     this._unseenCounter.x = this._window.width - this._unseenCounter.width - 1;
     this._unseenCounter.y = 1;
@@ -127,16 +127,16 @@ var MessengerHabbiconPickerTileView = class MessengerHabbiconPickerTileView {
   onWindowOut = __name((e) => {
     this.background.color = MessengerHabbiconPickerTileView.SLOT_FILLED_COLOR;
   }, "onWindowOut");
-  addWheelListener(e) {
-    if (!(e == null || this._wheelHandler == null)) {
-      e.addEventListener(WindowMouseEvent.WHEEL, this._wheelHandler);
-      e.addEventListener(WindowMouseEvent.WHEEL_HORIZONTAL, this._wheelHandler);
+  addWheelListener(windowModel) {
+    if (!(windowModel == null || this._wheelHandler == null)) {
+      windowModel.addEventListener(WindowMouseEvent.WHEEL, this._wheelHandler);
+      windowModel.addEventListener(WindowMouseEvent.WHEEL_HORIZONTAL, this._wheelHandler);
     }
   }
-  removeWheelListener(e) {
-    if (!(e == null || this._wheelHandler == null)) {
-      e.removeEventListener(WindowMouseEvent.WHEEL, this._wheelHandler);
-      e.removeEventListener(WindowMouseEvent.WHEEL_HORIZONTAL, this._wheelHandler);
+  removeWheelListener(windowModel) {
+    if (!(windowModel == null || this._wheelHandler == null)) {
+      windowModel.removeEventListener(WindowMouseEvent.WHEEL, this._wheelHandler);
+      windowModel.removeEventListener(WindowMouseEvent.WHEEL_HORIZONTAL, this._wheelHandler);
     }
   }
   clearBitmap() {

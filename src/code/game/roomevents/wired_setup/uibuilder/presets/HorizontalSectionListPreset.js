@@ -8,18 +8,18 @@ var HorizontalSectionListPreset = class extends WiredUIPreset {
   constructor(e, t, r) {
     super(e, t, r);
   }
-  setupPreset(e) {
+  setupPreset(childPresets) {
     this._list = this._presetManager.createLayout("horizontal_list_view");
     this._list.spacing = 0;
     this._splitters = [];
-    this._childPresets = e;
-    for (let t = 0; t < e.length; t += 1) {
-      let r = e[t];
-      if (t > 0) {
-        let a = this._presetWiredStyle.createSplitterVerticalView();
-        a.setParamFlag(HabboWindowParam.USE_PARENT_GRAPHIC_CONTEXT, false);
-        this._splitters.push(a);
-        this._list.addListItem(a);
+    this._childPresets = childPresets;
+    for (let i = 0; i < childPresets.length; i += 1) {
+      let r = childPresets[i];
+      if (i > 0) {
+        let splitterVerticalView = this._presetWiredStyle.createSplitterVerticalView();
+        splitterVerticalView.setParamFlag(HabboWindowParam.USE_PARENT_GRAPHIC_CONTEXT, false);
+        this._splitters.push(splitterVerticalView);
+        this._list.addListItem(splitterVerticalView);
       }
       this._list.addListItem(r.window);
     }

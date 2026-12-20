@@ -1,7 +1,7 @@
 var RoomObjectAvatarSleepUpdateMessage = class extends RoomObjectUpdateStateMessage {
-  constructor(t = false) {
+  constructor(isSleeping = false) {
     super();
-    this._isSleeping = t;
+    this._isSleeping = isSleeping;
   }
   static {
     __name(this, "RoomObjectAvatarSleepUpdateMessage");

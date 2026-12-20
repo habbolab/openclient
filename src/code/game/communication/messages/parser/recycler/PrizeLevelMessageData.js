@@ -5,12 +5,12 @@ var PrizeLevelMessageData = class {
   _prizeLevelId;
   _probabilityDenominator;
   _prizes;
-  constructor(e) {
-    this._prizeLevelId = e.readInteger();
-    this._probabilityDenominator = e.readInteger();
+  constructor(wrapper) {
+    this._prizeLevelId = wrapper.readInteger();
+    this._probabilityDenominator = wrapper.readInteger();
     this._prizes = [];
-    let t = e.readInteger();
-    for (let r = 0; r < t; r++) this._prizes.push(new PrizeMessageData(e));
+    let count = wrapper.readInteger();
+    for (let i = 0; i < count; i++) this._prizes.push(new PrizeMessageData(wrapper));
     this._prizes.sort((r, a) => r.productCode.localeCompare(a.productCode, void 0, { sensitivity: "accent" }));
   }
   get prizeLevelId() {

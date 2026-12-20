@@ -1,6 +1,6 @@
 var FlashTransform = class {
-  constructor(e) {
-    this._owner = e;
+  constructor(owner) {
+    this._owner = owner;
   }
   static {
     __name(this, "Transform");
@@ -12,12 +12,12 @@ var FlashTransform = class {
   }
   set colorTransform(e) {
     this._colorTransform = e ?? new ColorTransform();
-    let t = this._owner.getPixiContainer();
-    let r = "tint" in t;
+    let pixiContainer = this._owner.getPixiContainer();
+    let r = "tint" in pixiContainer;
     let a = Math.max(0, Math.min(1, this._colorTransform.alphaMultiplier + this._colorTransform.alphaOffset / 255));
     this._owner.alpha = a;
     if (r) {
-      t.tint =
+      pixiContainer.tint =
         ((clampColorChannel(255 * this._colorTransform.redMultiplier) << 16) |
           (clampColorChannel(255 * this._colorTransform.greenMultiplier) << 8) |
           clampColorChannel(255 * this._colorTransform.blueMultiplier)) >>>
@@ -27,8 +27,8 @@ var FlashTransform = class {
       this._owner.setColorTransformFilter(null);
       return;
     }
-    let o = this._colorMatrixFilter ?? (this._colorMatrixFilter = new ColorMatrixFilter());
-    let d = o.matrix.slice();
+    let colorMatrixFilter = this._colorMatrixFilter ?? (this._colorMatrixFilter = new ColorMatrixFilter());
+    let d = colorMatrixFilter.matrix.slice();
     d[0] = r ? 1 : this._colorTransform.redMultiplier;
     d[1] = 0;
     d[2] = 0;
@@ -49,9 +49,9 @@ var FlashTransform = class {
     d[17] = 0;
     d[18] = 1;
     d[19] = 0;
-    o.matrix = d;
-    o.alpha = 1;
-    this._owner.setColorTransformFilter(o);
+    colorMatrixFilter.matrix = d;
+    colorMatrixFilter.alpha = 1;
+    this._owner.setColorTransformFilter(colorMatrixFilter);
   }
   hasColorOffsets() {
     return (

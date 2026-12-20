@@ -24,7 +24,7 @@ var SnowWarGameEventData = class SnowWarGameEventData {
   set id(e) {
     this._id = e;
   }
-  parse(e) {}
+  parse(wrapper) {}
   static register(e, t) {
     SnowWarGameEventData._registeredClasses.set(e, t);
   }

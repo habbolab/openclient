@@ -19,10 +19,10 @@ var RoomSettingsSaveErrorMessageParser = class {
   _roomId = 0;
   _errorCode = 0;
   _info = "";
-  parse(e) {
-    this._roomId = e.readInteger();
-    this._errorCode = e.readInteger();
-    this._info = e.readString();
+  parse(wrapper) {
+    this._roomId = wrapper.readInteger();
+    this._errorCode = wrapper.readInteger();
+    this._info = wrapper.readString();
     return true;
   }
   flush() {

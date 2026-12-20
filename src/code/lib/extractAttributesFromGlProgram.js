@@ -1,11 +1,11 @@
 function extractAttributesFromGlProgram(i, e, t = false) {
   let r = {};
-  let a = e.getProgramParameter(i, e.ACTIVE_ATTRIBUTES);
-  for (let o = 0; o < a; o++) {
-    let d = e.getActiveAttrib(i, o);
-    if (d.name.startsWith("gl_")) continue;
-    let c = mapGlToVertexFormat(e, d.type);
-    r[d.name] = {
+  let programParameter = e.getProgramParameter(i, e.ACTIVE_ATTRIBUTES);
+  for (let o = 0; o < programParameter; o++) {
+    let activeAttrib = e.getActiveAttrib(i, o);
+    if (activeAttrib.name.startsWith("gl_")) continue;
+    let c = mapGlToVertexFormat(e, activeAttrib.type);
+    r[activeAttrib.name] = {
       location: 0,
       format: c,
       stride: getAttributeInfoFromFormat(c).stride,

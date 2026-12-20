@@ -8,8 +8,8 @@ var ChooseVariableSection = class extends AbstractSectionPreset {
   constructor(e, t, r) {
     super(e, t, r);
   }
-  setupPreset(e, t, r, a, s = null) {
-    this._claimedSourceId = e;
+  setupPreset(claimedSourceId, t, r, a, s = null) {
+    this._claimedSourceId = claimedSourceId;
     let o = null;
     if (t != null) {
       o = new SectionParam(new SourceTypeSelectorParam(t, this));
@@ -17,16 +17,20 @@ var ChooseVariableSection = class extends AbstractSectionPreset {
     this._picker = this._presetManager.createVariablePicker(r, a);
     this.initializeSection(s ?? this.l("variables.variable_selection"), this._picker, o);
   }
-  init(e, t, r) {
-    this._picker.init(e, t, r);
-    this._variableTarget = r;
+  init(unknownHabboCommunicationMessagesIncomingUserdefinedroomeventsWiredcontextParams1, t, variableTarget) {
+    this._picker.init(
+      unknownHabboCommunicationMessagesIncomingUserdefinedroomeventsWiredcontextParams1,
+      t,
+      variableTarget,
+    );
+    this._variableTarget = variableTarget;
   }
   onEditInitialized() {
-    let e = this._section.getSourceTypeSelector();
-    e?.select(this._variableTarget);
+    let sourceTypeSelector = this._section.getSourceTypeSelector();
+    sourceTypeSelector?.select(this._variableTarget);
   }
-  set target(e) {
-    this._variableTarget = e;
+  set target(variableTarget) {
+    this._variableTarget = variableTarget;
     this._picker.variableTarget = this._variableTarget;
   }
   get target() {
@@ -38,11 +42,11 @@ var ChooseVariableSection = class extends AbstractSectionPreset {
   get selected() {
     return this._picker.selected;
   }
-  set sourceType(e) {
+  set sourceType(target) {
     if (this._claimedSourceId !== -1) {
-      this._roomEvents.wiredCtrl.setMergedSourceType(this._claimedSourceId, e);
+      this._roomEvents.wiredCtrl.setMergedSourceType(this._claimedSourceId, target);
     } else {
-      this.target = e;
+      this.target = target;
     }
   }
   dispose() {

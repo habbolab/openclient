@@ -7,10 +7,10 @@ var SnowWarGameTokensMessageParser = class {
     this.offers = [];
     return true;
   }
-  parse(e) {
+  parse(wrapper) {
     this.offers = [];
-    let t = e.readInteger();
-    for (let r = 0; r < t; r++) this.offers.push(new SnowWarGameTokenOffer(e));
+    let count = wrapper.readInteger();
+    for (let i = 0; i < count; i++) this.offers.push(new SnowWarGameTokenOffer(wrapper));
     return true;
   }
 };

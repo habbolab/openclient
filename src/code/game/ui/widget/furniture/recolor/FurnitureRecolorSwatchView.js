@@ -5,12 +5,12 @@ var FurnitureRecolorSwatchView = class {
   _window;
   _color = 0;
   _onColorSelected = null;
-  constructor(e) {
-    this._window = e.clone();
+  constructor(regionWindow) {
+    this._window = regionWindow.clone();
   }
-  initialize(e, t) {
+  initialize(e, onColorSelected) {
     this._color = e >>> 0;
-    this._onColorSelected = t;
+    this._onColorSelected = onColorSelected;
     this.swatch.color = (4278190080 | this._color) >>> 0;
     this.selected = false;
     this._window.addEventListener(WindowMouseEvent.CLICK, this.onClick);

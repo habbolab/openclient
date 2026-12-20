@@ -1,7 +1,7 @@
 var RoomEngineFurnitureLabelEvent = class extends RoomEngineEvent {
-  constructor(t, r, a, s = false, o = false) {
+  constructor(t, r, furnitureId, s = false, o = false) {
     super(t, r, s, o);
-    this._furnitureId = a;
+    this._furnitureId = furnitureId;
     this._furnitureId |= 0;
   }
   static {

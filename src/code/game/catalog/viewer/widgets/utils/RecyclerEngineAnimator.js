@@ -1,8 +1,8 @@
 var RecyclerEngineAnimator = class RecyclerEngineAnimator {
-  constructor(e, t, r) {
-    this._arrow = e;
-    this._shakeTarget = t;
-    this._onFinish = r;
+  constructor(arrow, shakeTarget, onFinish) {
+    this._arrow = arrow;
+    this._shakeTarget = shakeTarget;
+    this._onFinish = onFinish;
     this._shakeBaseX = this._shakeTarget?.x ?? 0;
     this._shakeBaseY = this._shakeTarget?.y ?? 0;
     this.setRotation(0);
@@ -46,10 +46,10 @@ var RecyclerEngineAnimator = class RecyclerEngineAnimator {
   get disposed() {
     return this._disposed;
   }
-  start(e = false) {
+  start(easterEggMode = false) {
     this.stopTimer();
     this._resetting = false;
-    this._easterEggMode = e;
+    this._easterEggMode = easterEggMode;
     this._startTime = Date.now();
     this.setRotation(0);
     this.setShake(0, 0);

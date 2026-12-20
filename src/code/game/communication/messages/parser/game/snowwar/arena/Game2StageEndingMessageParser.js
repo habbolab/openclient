@@ -7,8 +7,8 @@ var Game2StageEndingMessageParser = class {
     this._timeToNextState = -1;
     return true;
   }
-  parse(e) {
-    this._timeToNextState = e.readInteger();
+  parse(wrapper) {
+    this._timeToNextState = wrapper.readInteger();
     return true;
   }
   get timeToNextState() {

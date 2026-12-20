@@ -1,7 +1,7 @@
 var ExtraInfoViewManager = class ExtraInfoViewManager {
-  constructor(e, t) {
-    this._widget = e;
-    this._catalog = t;
+  constructor(widget, catalog) {
+    this._widget = widget;
+    this._catalog = catalog;
     this._catalog.registerUpdateReceiver(this, 10);
   }
   static {
@@ -30,44 +30,44 @@ var ExtraInfoViewManager = class ExtraInfoViewManager {
     this._items.clear();
     this.render();
   }
-  addItem(e) {
+  addItem(extraInfoItemData) {
     let t = this._nextItemId++;
     let r = null;
-    switch (e.type) {
+    switch (extraInfoItemData.type) {
       case ExtraInfoItemData.TYPE_PROMO:
-        r = new ExtraInfoPromoItem(this._widget, t, e, this._catalog);
+        r = new ExtraInfoPromoItem(this._widget, t, extraInfoItemData, this._catalog);
         break;
       case ExtraInfoItemData.TYPE_BUNDLES_INFO_SCREEN:
-        r = new ExtraInfoBundlesInfoItem(this._widget, t, e, this._catalog);
+        r = new ExtraInfoBundlesInfoItem(this._widget, t, extraInfoItemData, this._catalog);
         break;
       case ExtraInfoItemData.TYPE_DISCOUNT_VALUE:
-        r = new ExtraInfoDiscountValueItem(t, e, this._catalog);
+        r = new ExtraInfoDiscountValueItem(t, extraInfoItemData, this._catalog);
         break;
       case ExtraInfoItemData.TYPE_BONUS_BADGE:
-        r = new ExtraInfoBonusBadgeItem(t, e, this._catalog);
+        r = new ExtraInfoBonusBadgeItem(t, extraInfoItemData, this._catalog);
         break;
       case ExtraInfoItemData.TYPE_BONUS_ACHIEVEMENT:
-        r = new ExtraInfoBonusAchievementItem(t, e, this._catalog);
+        r = new ExtraInfoBonusAchievementItem(t, extraInfoItemData, this._catalog);
         break;
     }
     if (r == null) return -1;
     r.creationSeconds = this._elapsedSeconds;
     this._items.set(t, r);
-    let a = r.getRenderedWindow();
-    if (a != null && this._widget.window != null) {
-      a.width = this._widget.window.width;
-      this._widget.window.addChild(a);
+    let renderedWindow = r.getRenderedWindow();
+    if (renderedWindow != null && this._widget.window != null) {
+      renderedWindow.width = this._widget.window.width;
+      this._widget.window.addChild(renderedWindow);
       this.sortWindows();
     }
     this.render();
     return r.id;
   }
   removeItem(e) {
-    let t = this.getItem(e);
-    if (t != null) {
-      t.removalSeconds = this._elapsedSeconds;
-      if (t.alignment === ExtraInfoListItem.ALIGN_OVERLAY) {
-        this.reallyRemoveItem(t.id);
+    let item = this.getItem(e);
+    if (item != null) {
+      item.removalSeconds = this._elapsedSeconds;
+      if (item.alignment === ExtraInfoListItem.ALIGN_OVERLAY) {
+        this.reallyRemoveItem(item.id);
       }
       this.render();
     }
@@ -80,9 +80,9 @@ var ExtraInfoViewManager = class ExtraInfoViewManager {
     this.render();
   }
   reallyRemoveItem(e) {
-    let r = this.getItem(e)?.getRenderedWindow();
-    if (r != null) {
-      this._widget.window?.removeChild(r);
+    let renderedWindow = this.getItem(e)?.getRenderedWindow();
+    if (renderedWindow != null) {
+      this._widget.window?.removeChild(renderedWindow);
     }
     this._items.delete(e);
   }
@@ -99,8 +99,8 @@ var ExtraInfoViewManager = class ExtraInfoViewManager {
     let e = 0;
     let t = this._widget.window?.height ?? 0;
     for (let r of this._items.values()) {
-      let a = r.getRenderedWindow();
-      if (a == null) continue;
+      let renderedWindow = r.getRenderedWindow();
+      if (renderedWindow == null) continue;
       let s = 0;
       if (this._elapsedSeconds - ExtraInfoViewManager.SLIDE_ANIMATION_LENGTH <= r.creationSeconds) {
         s = this.calculateBounce(r.creationSeconds);
@@ -114,17 +114,17 @@ var ExtraInfoViewManager = class ExtraInfoViewManager {
         break;
       }
       if (r.alignment === ExtraInfoListItem.ALIGN_TOP) {
-        a.y = e;
-        a.y -= s * Math.min(a.height, ExtraInfoViewManager.MAX_ANIM_Y_OFFSET);
-        e += a.height;
+        renderedWindow.y = e;
+        renderedWindow.y -= s * Math.min(renderedWindow.height, ExtraInfoViewManager.MAX_ANIM_Y_OFFSET);
+        e += renderedWindow.height;
       } else {
         if (r.alignment === ExtraInfoListItem.ALIGN_BOTTOM) {
-          a.y = t - a.height;
-          a.y += s * Math.min(a.height, ExtraInfoViewManager.MAX_ANIM_Y_OFFSET);
-          t -= a.height;
+          renderedWindow.y = t - renderedWindow.height;
+          renderedWindow.y += s * Math.min(renderedWindow.height, ExtraInfoViewManager.MAX_ANIM_Y_OFFSET);
+          t -= renderedWindow.height;
         } else {
           if (r.alignment === ExtraInfoListItem.ALIGN_OVERLAY) {
-            a.y = 0;
+            renderedWindow.y = 0;
           }
         }
       }
@@ -134,9 +134,9 @@ var ExtraInfoViewManager = class ExtraInfoViewManager {
     let e = (this._widget.window?.numChildren ?? 1) - 1;
     for (let t of this._items.values())
       if (t.alwaysOnTop) {
-        let r = t.getRenderedWindow();
-        if (r != null) {
-          this._widget.window?.setChildIndex(r, e);
+        let renderedWindow = t.getRenderedWindow();
+        if (renderedWindow != null) {
+          this._widget.window?.setChildIndex(renderedWindow, e);
         }
       }
   }

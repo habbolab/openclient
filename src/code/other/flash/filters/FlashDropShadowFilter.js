@@ -1,16 +1,28 @@
 var FlashDropShadowFilter = class FlashDropShadowFilter {
-  constructor(e = 4, t = 45, r = 0, a = 1, s = 4, o = 4, d = 1, c = 1, f = false, l = false, b = false) {
-    this.distance = e;
-    this.angle = t;
-    this.color = r;
-    this.alpha = a;
-    this.blurX = s;
-    this.blurY = o;
-    this.strength = d;
-    this.quality = c;
-    this.inner = f;
-    this.knockout = l;
-    this.hideObject = b;
+  constructor(
+    distance = 4,
+    angle = 45,
+    color = 0,
+    alpha = 1,
+    blurX = 4,
+    blurY = 4,
+    strength = 1,
+    quality = 1,
+    inner = false,
+    knockout = false,
+    hideObject = false,
+  ) {
+    this.distance = distance;
+    this.angle = angle;
+    this.color = color;
+    this.alpha = alpha;
+    this.blurX = blurX;
+    this.blurY = blurY;
+    this.strength = strength;
+    this.quality = quality;
+    this.inner = inner;
+    this.knockout = knockout;
+    this.hideObject = hideObject;
   }
   static {
     __name(this, "DropShadowFilter");

@@ -25,15 +25,15 @@ var Dimmer = class extends FlashSprite {
     this.onStageResize(null);
   }, "onAddedToStage");
   onStageResize = __name((e) => {
-    let t = this.stage;
-    if (t == null) return;
-    let r = new BitmapData(t.stageWidth, t.stageHeight, true, 0);
-    for (let a = 0; a < t.stageHeight; a++)
-      for (let s = 0; s < t.stageWidth; s++)
-        r.setPixel32(s, a, this._fill.getPixel32(s % this._fill.width, a % this._fill.height));
-    this._bitmap_.bitmapData = r;
-    this.width = t.stageWidth;
-    this.height = t.stageHeight;
+    let stage = this.stage;
+    if (stage == null) return;
+    let bitmapData = new BitmapData(stage.stageWidth, stage.stageHeight, true, 0);
+    for (let i = 0; i < stage.stageHeight; i++)
+      for (let j = 0; j < stage.stageWidth; j++)
+        bitmapData.setPixel32(j, i, this._fill.getPixel32(j % this._fill.width, i % this._fill.height));
+    this._bitmap_.bitmapData = bitmapData;
+    this.width = stage.stageWidth;
+    this.height = stage.stageHeight;
     this.x = -Math.trunc(this.width / 2);
     this.y = -Math.trunc(this.height / 2);
   }, "onStageResize");

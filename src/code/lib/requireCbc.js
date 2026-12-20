@@ -29,19 +29,19 @@ var requireCbc = __commonJS((wbt) => {
   __name(Dyt, "instantiate");
   wbt.instantiate = Dyt;
   ale._cbcInit = __name(function () {
-    var e = new Lyt(this.options.iv);
-    this._cbcState = e;
+    var lyt = new Lyt(this.options.iv);
+    this._cbcState = lyt;
   }, "_cbcInit");
   ale._update = __name(function (e, t, r, a) {
-    var s = this._cbcState;
-    var o = this.constructor.super_.prototype;
-    var d = s.iv;
+    var cbcState = this._cbcState;
+    var prototype = this.constructor.super_.prototype;
+    var d = cbcState.iv;
     if (this.type === "encrypt") {
       for (var c = 0; c < this.blockSize; c++) d[c] ^= e[t + c];
-      o._update.call(this, d, 0, r, a);
+      prototype._update.call(this, d, 0, r, a);
       for (var c = 0; c < this.blockSize; c++) d[c] = r[a + c];
     } else {
-      o._update.call(this, e, t, r, a);
+      prototype._update.call(this, e, t, r, a);
       for (var c = 0; c < this.blockSize; c++) r[a + c] ^= d[c];
       for (var c = 0; c < this.blockSize; c++) d[c] = e[t + c];
     }

@@ -12,8 +12,8 @@ var ActorIsInTeam = class extends DefaultConditionType {
   get inputMode() {
     return DefaultConditionType.INPUTS_TYPE_UI_BUILDER;
   }
-  buildInputs(e, t, r) {
-    this._teamSelection = e.createRadioGroup(
+  buildInputs(presetManager, wiredStyle, wiredUIBuilder) {
+    this._teamSelection = presetManager.createRadioGroup(
       [
         new RadioButtonParam(0, this.l("team.any"), null, null, true),
         new RadioButtonParam(1, this.l("team.1")),
@@ -24,10 +24,10 @@ var ActorIsInTeam = class extends DefaultConditionType {
       null,
       2,
     );
-    r.addElements(e.createSection(this.l("team"), this._teamSelection));
+    wiredUIBuilder.addElements(presetManager.createSection(this.l("team"), this._teamSelection));
   }
-  onEditStart(e) {
-    this._teamSelection.selected = e.intParams[0];
+  onEditStart(triggerable) {
+    this._teamSelection.selected = triggerable.intParams[0];
   }
   readIntParamsFromForm() {
     return [this._teamSelection.selected];

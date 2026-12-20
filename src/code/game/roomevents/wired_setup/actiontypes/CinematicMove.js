@@ -26,12 +26,15 @@ var CinematicMove = class extends CinematicFollow {
       ),
     );
   }
-  onEditStart(e) {
-    this._duration.value = Math.max(100, Math.min(2e4, e.getInt(0)));
-    let t = e.getInt(1);
+  onEditStart(event) {
+    this._duration.value = Math.max(100, Math.min(2e4, event.getInt(0)));
+    let int = event.getInt(1);
     this._rc20edaceefa568.selectedId =
-      t === FurniTransparencyEasingMode.INSTANT ? FurniTransparencyEasingMode.LINEAR : t;
-    this.setMergedType(0, e.getBoolean(2) ? WiredInputSourcePicker.USER_SOURCE : WiredInputSourcePicker.FURNI_SOURCE);
+      int === FurniTransparencyEasingMode.INSTANT ? FurniTransparencyEasingMode.LINEAR : int;
+    this.setMergedType(
+      0,
+      event.getBoolean(2) ? WiredInputSourcePicker.USER_SOURCE : WiredInputSourcePicker.FURNI_SOURCE,
+    );
   }
   readIntParamsFromForm() {
     return [

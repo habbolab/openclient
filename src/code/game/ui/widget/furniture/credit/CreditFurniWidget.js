@@ -8,21 +8,21 @@ var CreditFurniWidget = class CreditFurniWidget extends RoomWidgetBase {
   _shownObjectId = -1;
   _activeObjectValue = 0;
   _isNftCredit = false;
-  constructor(e, t, r, a) {
-    super(e, t, r, a);
+  constructor(roomWidgetHandler, windowManagerComponent, assetLibraryCollection, localizationManager) {
+    super(roomWidgetHandler, windowManagerComponent, assetLibraryCollection, localizationManager);
   }
   dispose() {
     this.hideInterface();
     super.dispose();
   }
-  registerUpdateEvents(e) {
-    if (e != null) {
-      e.addEventListener?.(RoomWidgetCreditFurniUpdateEvent.UPDATE_CREDIT_FURNI, this.onObjectUpdate);
-      super.registerUpdateEvents(e);
+  registerUpdateEvents(eventDispatcher) {
+    if (eventDispatcher != null) {
+      eventDispatcher.addEventListener?.(RoomWidgetCreditFurniUpdateEvent.UPDATE_CREDIT_FURNI, this.onObjectUpdate);
+      super.registerUpdateEvents(eventDispatcher);
     }
   }
-  unregisterUpdateEvents(e) {
-    e?.removeEventListener?.(RoomWidgetCreditFurniUpdateEvent.UPDATE_CREDIT_FURNI, this.onObjectUpdate);
+  unregisterUpdateEvents(eventDispatcher) {
+    eventDispatcher?.removeEventListener?.(RoomWidgetCreditFurniUpdateEvent.UPDATE_CREDIT_FURNI, this.onObjectUpdate);
   }
   onObjectUpdate = __name((e) => {
     this.hideInterface();
@@ -38,11 +38,12 @@ var CreditFurniWidget = class CreditFurniWidget extends RoomWidgetBase {
       this._window = null;
     }
     let e = this._isNftCredit ? "nft.creditfurni.redeem.description" : "widgets.furniture.credit.redeem.value";
-    let t = this.localizations?.getLocalizationWithParams(e, "", "value", String(this._activeObjectValue)) ?? "";
-    let r = this.localizations?.getLocalization("nft.creditfurni.redeem.prompt") ?? "";
-    let a = this.assets?.getAssetByName("credit_redeem");
+    let localizationWithParams =
+      this.localizations?.getLocalizationWithParams(e, "", "value", String(this._activeObjectValue)) ?? "";
+    let localization = this.localizations?.getLocalization("nft.creditfurni.redeem.prompt") ?? "";
+    let assetByName = this.assets?.getAssetByName("credit_redeem");
     if (
-      a == null ||
+      assetByName == null ||
       ((this._window = this.windowManager?.createWindow(
         "creditfurniui_container",
         "",
@@ -56,12 +57,12 @@ var CreditFurniWidget = class CreditFurniWidget extends RoomWidgetBase {
       this._window == null)
     )
       return;
-    this._window.buildFromXML(a.content);
+    this._window.buildFromXML(assetByName.content);
     this._window.background = true;
     this._window.color = 33554431;
-    let s = this._window.findChildByName("exchange_text");
-    if (s != null) {
-      s.caption = this._isNftCredit ? `${t} ${r}` : t;
+    let childByName = this._window.findChildByName("exchange_text");
+    if (childByName != null) {
+      childByName.caption = this._isNftCredit ? `${localizationWithParams} ${localization}` : localizationWithParams;
     }
     let o = this._window.findChildByName("cancel");
     o?.addEventListener(WindowMouseEvent.CLICK, this.onMouseEvent);
@@ -88,17 +89,20 @@ var CreditFurniWidget = class CreditFurniWidget extends RoomWidgetBase {
   }
   sendRedeemMessage() {
     if (this._shownObjectId !== -1 && this.messageListener != null) {
-      let e = new RoomWidgetCreditFurniRedeemMessage(RoomWidgetCreditFurniRedeemMessage.REDEEM, this._shownObjectId);
-      this.messageListener.processWidgetMessage(e);
+      let roomWidgetCreditFurniRedeemMessage = new RoomWidgetCreditFurniRedeemMessage(
+        RoomWidgetCreditFurniRedeemMessage.REDEEM,
+        this._shownObjectId,
+      );
+      this.messageListener.processWidgetMessage(roomWidgetCreditFurniRedeemMessage);
       this.hideInterface();
     }
   }
   onMouseEvent = __name((e) => {
     switch (e.target?.name ?? "") {
       case "link": {
-        let a = this.localizations?.getLocalization("widget.furni.info.url") ?? "";
-        if (a.startsWith("http")) {
-          HabboWebTools.navigateToURL(a, "habboMain");
+        let localization = this.localizations?.getLocalization("widget.furni.info.url") ?? "";
+        if (localization.startsWith("http")) {
+          HabboWebTools.navigateToURL(localization, "habboMain");
         }
         break;
       }

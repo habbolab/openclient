@@ -17,7 +17,7 @@ var initPolygon = __esm(() => {
       let t = Array.isArray(e[0]) ? e[0] : e;
       if (typeof t[0] != "number") {
         let r = [];
-        for (let a = 0, s = t.length; a < s; a++) r.push(t[a].x, t[a].y);
+        for (let i = 0, length = t.length; i < length; i++) r.push(t[i].x, t[i].y);
         t = r;
       }
       this.points = t;
@@ -25,34 +25,34 @@ var initPolygon = __esm(() => {
     }
     isClockwise() {
       let e = 0;
-      let t = this.points;
-      let r = t.length;
-      for (let a = 0; a < r; a += 2) {
-        let s = t[a];
-        let o = t[a + 1];
-        let d = t[(a + 2) % r];
-        let c = t[(a + 3) % r];
+      let points = this.points;
+      let length = points.length;
+      for (let i = 0; i < length; i += 2) {
+        let s = points[i];
+        let o = points[i + 1];
+        let d = points[(i + 2) % length];
+        let c = points[(i + 3) % length];
         e += (d - s) * (c + o);
       }
       return e < 0;
     }
     containsPolygon(e) {
-      let t = this.getBounds(polygonTempRect);
-      let r = e.getBounds(polygonTempRect2);
-      if (!t.containsRect(r)) return false;
-      let a = e.points;
-      for (let s = 0; s < a.length; s += 2) {
-        let o = a[s];
-        let d = a[s + 1];
+      let bounds = this.getBounds(polygonTempRect);
+      let bounds2 = e.getBounds(polygonTempRect2);
+      if (!bounds.containsRect(bounds2)) return false;
+      let points = e.points;
+      for (let i = 0; i < points.length; i += 2) {
+        let o = points[i];
+        let d = points[i + 1];
         if (!this.contains(o, d)) return false;
       }
       return true;
     }
     clone() {
       let e = this.points.slice();
-      let t = new Polygon(e);
-      t.closePath = this.closePath;
-      return t;
+      let polygon = new Polygon(e);
+      polygon.closePath = this.closePath;
+      return polygon;
     }
     contains(e, t) {
       let r = false;
@@ -76,11 +76,11 @@ var initPolygon = __esm(() => {
       let f = d * d;
       let l = c * c;
       let b = s.length - (this.closePath ? 0 : 2);
-      for (let _ = 0; _ < b; _ += 2) {
-        let u = s[_];
-        let p = s[_ + 1];
-        let m = s[(_ + 2) % s.length];
-        let v = s[(_ + 3) % s.length];
+      for (let i = 0; i < b; i += 2) {
+        let u = s[i];
+        let p = s[i + 1];
+        let m = s[(i + 2) % s.length];
+        let v = s[(i + 3) % s.length];
         let w = squaredDistanceToLineSegment(e, t, u, p, m, v);
         let I = Math.sign((m - u) * (t - p) - (v - p) * (e - u));
         if (w <= (I < 0 ? f : l)) return true;
@@ -91,14 +91,14 @@ var initPolygon = __esm(() => {
       if (!e) {
         e = new Rectangle();
       }
-      let t = this.points;
+      let points = this.points;
       let r = 1 / 0;
       let a = -1 / 0;
       let s = 1 / 0;
       let o = -1 / 0;
-      for (let d = 0, c = t.length; d < c; d += 2) {
-        let f = t[d];
-        let l = t[d + 1];
+      for (let i = 0, length = points.length; i < length; i += 2) {
+        let f = points[i];
+        let l = points[i + 1];
         r = f < r ? f : r;
         a = f > a ? f : a;
         s = l < s ? l : s;

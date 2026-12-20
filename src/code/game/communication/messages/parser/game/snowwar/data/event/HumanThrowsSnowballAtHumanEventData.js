@@ -17,10 +17,10 @@ var HumanThrowsSnowballAtHumanEventData = class extends SnowWarGameEventData {
   constructor(e) {
     super(e);
   }
-  parse(e) {
-    this._humanGameObjectId = e.readInteger();
-    this._targetHumanGameObjectId = e.readInteger();
-    this._trajectory = e.readInteger();
+  parse(wrapper) {
+    this._humanGameObjectId = wrapper.readInteger();
+    this._targetHumanGameObjectId = wrapper.readInteger();
+    this._trajectory = wrapper.readInteger();
   }
 };
 SnowWarGameEventData.register(SnowWarGameEventData.THROW_SNOWBALL_AT_HUMAN, HumanThrowsSnowballAtHumanEventData);

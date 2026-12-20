@@ -1,6 +1,6 @@
 var TradeRequirementWrapper = class {
-  constructor(e) {
-    this._requirements = e;
+  constructor(requirements) {
+    this._requirements = requirements;
     if (this._requirements.rules?.youGiveRule != null) {
       this._wallItemTypeIds = new Set();
       this._floorItemTypeIds = new Set();
@@ -39,9 +39,9 @@ var TradeRequirementWrapper = class {
   canOfferCreditFurni() {
     return this._canOfferCreditFurni;
   }
-  canOfferNormalFurni(e) {
+  canOfferNormalFurni(groupItem) {
     if (this._wallItemTypeIds == null || this._floorItemTypeIds == null || this._legacyPosterIds == null) return false;
-    let t = e.peek();
+    let t = groupItem.peek();
     return t == null
       ? false
       : t.isWallItem

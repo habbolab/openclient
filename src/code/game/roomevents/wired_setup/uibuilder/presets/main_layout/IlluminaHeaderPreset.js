@@ -11,22 +11,22 @@ var IlluminaHeaderPreset = class extends HeaderPreset {
     super.setupPreset(e, t, r, a, s, o, d, c);
   }
   createTopHeaderElement_(e, t) {
-    let r = this.getNameParts(e);
+    let nameParts = this.getNameParts(e);
     let a = new TextParam(TextParam.MODE_MULTILINE, true);
     a.fontSize = 11;
-    this._name1Preset = this._presetManager.createText(r[0], a);
+    this._name1Preset = this._presetManager.createText(nameParts[0], a);
     a = new TextParam(TextParam.MODE_MULTILINE, true);
     a.fontSize = this._presetWiredStyle.headerNameFontSize;
     a.textColor = 4802889;
-    this._name2Preset = this._presetManager.createText(r[1], a);
-    let s = this._presetManager.createSimpleListView(true, [
+    this._name2Preset = this._presetManager.createText(nameParts[1], a);
+    let simpleListView = this._presetManager.createSimpleListView(true, [
       this._presetManager.createSpacing(true, 3),
       this._name1Preset,
       this._name2Preset,
     ]);
-    s.spacing = -2;
-    s.window.x = 3;
-    return s;
+    simpleListView.spacing = -2;
+    simpleListView.window.x = 3;
+    return simpleListView;
   }
   getNameParts(e) {
     let t = e.split(":", 2);
@@ -36,9 +36,9 @@ var IlluminaHeaderPreset = class extends HeaderPreset {
     return t;
   }
   updateName(e) {
-    let t = this.getNameParts(e);
-    this._name1Preset.text = t[0];
-    this._name2Preset.text = t[1];
+    let nameParts = this.getNameParts(e);
+    this._name1Preset.text = nameParts[0];
+    this._name2Preset.text = nameParts[1];
     this.resizeToWidth(this._width);
   }
   dispose() {

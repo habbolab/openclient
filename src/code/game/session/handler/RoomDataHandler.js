@@ -2,24 +2,24 @@ var RoomDataHandler = class extends BaseHandler {
   static {
     __name(this, "RoomDataHandler");
   }
-  constructor(e, t) {
-    super(e, t);
-    e.addMessageEvent(new GetGuestRoomResultEvent((r) => this.onRoomResult(r)));
+  constructor(connection, roomHandlerListener) {
+    super(connection, roomHandlerListener);
+    connection.addMessageEvent(new GetGuestRoomResultEvent((event) => this.onRoomResult(event)));
   }
-  onRoomResult(e) {
-    let t = e.getParser();
-    if (t == null || t.roomForward) return;
-    let r = this.listener?.getSession(this._sessionRoomId);
-    if (r == null) return;
-    let a = t.data;
-    if (a != null) {
-      r.tradeMode = a.tradeMode;
-      r.isGuildRoom = a.habboGroupId !== 0;
-      r.doorMode = a.doorMode;
-      r.arePetsAllowed = a.allowPets;
-      r.roomModerationSettings = t.roomModerationSettings;
-      this.dispatch(new RoomSessionPropertyUpdateEvent(RoomSessionPropertyUpdateEvent.ALLOW_PETS, r));
-      this.dispatch(new RoomSessionEvent(RoomSessionEvent.SESSION_ROOM_DATA, r));
+  onRoomResult(messageEvent) {
+    let parser = messageEvent.getParser();
+    if (parser == null || parser.roomForward) return;
+    let session = this.listener?.getSession(this._sessionRoomId);
+    if (session == null) return;
+    let data = parser.data;
+    if (data != null) {
+      session.tradeMode = data.tradeMode;
+      session.isGuildRoom = data.habboGroupId !== 0;
+      session.doorMode = data.doorMode;
+      session.arePetsAllowed = data.allowPets;
+      session.roomModerationSettings = parser.roomModerationSettings;
+      this.dispatch(new RoomSessionPropertyUpdateEvent(RoomSessionPropertyUpdateEvent.ALLOW_PETS, session));
+      this.dispatch(new RoomSessionEvent(RoomSessionEvent.SESSION_ROOM_DATA, session));
     }
   }
 };

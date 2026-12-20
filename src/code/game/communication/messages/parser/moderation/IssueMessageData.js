@@ -23,23 +23,40 @@ var IssueMessageData = class {
   _patterns;
   _previewerDisposed = false;
   _creationTimeInMilliseconds;
-  constructor(e, t, r, a, s, o, d, c, f, l, b, _, u, p, m, v) {
-    this._issueId = e;
-    this._state = t;
-    this._categoryId = r;
-    this._reportedCategoryId = a;
-    this._issueAgeInMilliseconds = s;
-    this._priority = o;
-    this._groupingId = d;
-    this._reporterUserId = c;
-    this._reporterUserName = f;
-    this._reportedUserId = l;
-    this._reportedUserName = b;
-    this._pickerUserId = _;
-    this._pickerUserName = u;
-    this._message = p;
-    this._chatRecordId = m;
-    this._patterns = v;
+  constructor(
+    issueId,
+    state,
+    categoryId,
+    reportedCategoryId,
+    issueAgeInMilliseconds,
+    priority,
+    groupingId,
+    reporterUserId,
+    reporterUserName,
+    reportedUserId,
+    reportedUserName,
+    pickerUserId,
+    pickerUserName,
+    message,
+    chatRecordId,
+    patterns,
+  ) {
+    this._issueId = issueId;
+    this._state = state;
+    this._categoryId = categoryId;
+    this._reportedCategoryId = reportedCategoryId;
+    this._issueAgeInMilliseconds = issueAgeInMilliseconds;
+    this._priority = priority;
+    this._groupingId = groupingId;
+    this._reporterUserId = reporterUserId;
+    this._reporterUserName = reporterUserName;
+    this._reportedUserId = reportedUserId;
+    this._reportedUserName = reportedUserName;
+    this._pickerUserId = pickerUserId;
+    this._pickerUserName = pickerUserName;
+    this._message = message;
+    this._chatRecordId = chatRecordId;
+    this._patterns = patterns;
     this._creationTimeInMilliseconds = getTimer();
   }
   get issueId() {

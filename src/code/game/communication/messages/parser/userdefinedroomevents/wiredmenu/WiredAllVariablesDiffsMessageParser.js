@@ -13,18 +13,18 @@ var WiredAllVariablesDiffsMessageParser = class {
     this._addedOrUpdated = null;
     return true;
   }
-  parse(e) {
-    this._allVariablesHash = e.readInteger();
-    this._isLastChunk = e.readBoolean();
-    let t = e.readInteger();
+  parse(wrapper) {
+    this._allVariablesHash = wrapper.readInteger();
+    this._isLastChunk = wrapper.readBoolean();
+    let count = wrapper.readInteger();
     this._removedVariables = [];
-    for (let a = 0; a < t; a++) this._removedVariables.push(e.readString());
-    let r = e.readInteger();
+    for (let i = 0; i < count; i++) this._removedVariables.push(wrapper.readString());
+    let count2 = wrapper.readInteger();
     this._addedOrUpdated = new Map();
-    for (let a = 0; a < r; a++) {
-      let s = e.readInteger();
-      let o = new WiredVariable(e);
-      this._addedOrUpdated.set(o, s);
+    for (let i = 0; i < count2; i++) {
+      let s = wrapper.readInteger();
+      let wiredVariable = new WiredVariable(wrapper);
+      this._addedOrUpdated.set(wiredVariable, s);
     }
     return true;
   }

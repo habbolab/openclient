@@ -1,6 +1,6 @@
 var NavigatorData = class {
-  constructor(e) {
-    this._navigator = e;
+  constructor(navigator) {
+    this._navigator = navigator;
   }
   static {
     __name(this, "NavigatorData");
@@ -44,11 +44,11 @@ var NavigatorData = class {
       (this._currentRoomOwner || this._navigator.sessionData.hasSecurity(SecurityLevelEnum.MODERATOR))
     );
   }
-  onRoomEnter(e) {
+  onRoomEnter(roomEntryInfoMessageParser) {
     this._enteredGuestRoom = null;
     this._currentRoomOwner = false;
-    this._currentRoomOwner = e.owner;
-    this._currentRoomId = e.guestRoomId;
+    this._currentRoomOwner = roomEntryInfoMessageParser.owner;
+    this._currentRoomId = roomEntryInfoMessageParser.guestRoomId;
   }
   onRoomExit() {
     this._roomEventData?.dispose();
@@ -57,13 +57,13 @@ var NavigatorData = class {
     this._enteredGuestRoom = null;
     this._currentRoomOwner = false;
   }
-  set enteredRoom(e) {
+  set enteredRoom(enteredGuestRoom) {
     this._enteredGuestRoom?.dispose();
-    this._enteredGuestRoom = e;
+    this._enteredGuestRoom = enteredGuestRoom;
   }
-  set roomEventData(e) {
+  set roomEventData(roomEventData) {
     this._roomEventData?.dispose();
-    this._roomEventData = e;
+    this._roomEventData = roomEventData;
   }
   get popularTagsArrived() {
     return this.popularTags != null;
@@ -77,34 +77,34 @@ var NavigatorData = class {
   get categoriesWithVisitorCountArrived() {
     return this.categoriesWithVisitorData != null;
   }
-  set guestRoomSearchResults(e) {
-    this.disposeCurrentMsg(e);
-    this._adRoom = e.ad;
+  set guestRoomSearchResults(guestRoomSearchResultData) {
+    this.disposeCurrentMsg(guestRoomSearchResultData);
+    this._adRoom = guestRoomSearchResultData.ad;
     this._loading = false;
   }
-  set popularTags(e) {
-    this.disposeCurrentMsg(e);
+  set popularTags(popularRoomTagsData) {
+    this.disposeCurrentMsg(popularRoomTagsData);
     this._loading = false;
   }
-  set officialRooms(e) {
-    this.disposeCurrentMsg(e);
+  set officialRooms(officialRoomsData) {
+    this.disposeCurrentMsg(officialRoomsData);
     this._loading = false;
   }
-  set categoriesWithVisitorData(e) {
-    this.disposeCurrentMsg(e);
+  set categoriesWithVisitorData(categoriesWithVisitorCountData) {
+    this.disposeCurrentMsg(categoriesWithVisitorCountData);
     this._loading = false;
   }
-  disposeCurrentMsg(e) {
-    if (this._lastMsg !== e) {
+  disposeCurrentMsg(lastMsg) {
+    if (this._lastMsg !== lastMsg) {
       this._lastMsg?.dispose();
-      this._lastMsg = e;
+      this._lastMsg = lastMsg;
     }
   }
-  set adRoom(e) {
-    this._adRoom = e;
+  set adRoom(adRoom) {
+    this._adRoom = adRoom;
   }
-  set promotedRooms(e) {
-    this._promotedRooms = e;
+  set promotedRooms(promotedRooms) {
+    this._promotedRooms = promotedRooms;
   }
   get adRoom() {
     return this._adRoom;
@@ -172,44 +172,44 @@ var NavigatorData = class {
   get currentRoomId() {
     return this._currentRoomId;
   }
-  set avatarId(e) {
-    this._avatarId = e;
+  set avatarId(avatarId) {
+    this._avatarId = avatarId;
   }
-  set createdFlatId(e) {
-    this._createdFlatId = e;
+  set createdFlatId(createdFlatId) {
+    this._createdFlatId = createdFlatId;
   }
-  set hcMember(e) {
-    this._hcMember = e;
+  set hcMember(hcMember) {
+    this._hcMember = hcMember;
   }
-  set eventMod(e) {
-    this._eventMod = e;
+  set eventMod(eventMod) {
+    this._eventMod = eventMod;
   }
-  set roomPicker(e) {
-    this._roomPicker = e;
+  set roomPicker(roomPicker) {
+    this._roomPicker = roomPicker;
   }
-  set hotRoomPopupOpen(e) {
-    this._hotRoomPopupOpen = e;
+  set hotRoomPopupOpen(hotRoomPopupOpen) {
+    this._hotRoomPopupOpen = hotRoomPopupOpen;
   }
-  set homeRoomId(e) {
-    this._homeRoomId = e;
+  set homeRoomId(homeRoomId) {
+    this._homeRoomId = homeRoomId;
   }
-  set currentRoomRating(e) {
-    this._currentRoomRating = e;
+  set currentRoomRating(currentRoomRating) {
+    this._currentRoomRating = currentRoomRating;
   }
-  set canRate(e) {
-    this._canRate = e;
+  set canRate(canRate) {
+    this._canRate = canRate;
   }
-  set settingsReceived(e) {
-    this._settingsReceived = e;
+  set settingsReceived(settingsReceived) {
+    this._settingsReceived = settingsReceived;
   }
-  set adIndex(e) {
-    this._adIndex = e;
+  set adIndex(adIndex) {
+    this._adIndex = adIndex;
   }
-  set currentRoomIsStaffPick(e) {
-    this._currentRoomIsStaffPick = e;
+  set currentRoomIsStaffPick(currentRoomIsStaffPick) {
+    this._currentRoomIsStaffPick = currentRoomIsStaffPick;
   }
-  set categories(e) {
-    this._allCategories = e;
+  set categories(allCategories) {
+    this._allCategories = allCategories;
     this._visibleCategories = [];
     for (let t of this._allCategories)
       if (t.visible) {
@@ -226,8 +226,8 @@ var NavigatorData = class {
     for (let t of this._allCategories) if (t.nodeId === e) return t;
     return null;
   }
-  set eventCategories(e) {
-    this._allEventCategories = e;
+  set eventCategories(allEventCategories) {
+    this._allEventCategories = allEventCategories;
     this._visibleEventCategories = [];
     for (let t of this._allEventCategories)
       if (t.visible) {
@@ -244,19 +244,19 @@ var NavigatorData = class {
     for (let t of this._allEventCategories) if (t.categoryId === e) return t;
     return null;
   }
-  onFavourites(e) {
-    this._favouriteLimit = e.limit;
-    this._favouriteCount = e.favouriteRoomIds.length;
+  onFavourites(favouritesMessageParser) {
+    this._favouriteLimit = favouritesMessageParser.limit;
+    this._favouriteCount = favouritesMessageParser.favouriteRoomIds.length;
     this._favouritesByRoomId = new Map();
-    for (let t of e.favouriteRoomIds) this._favouritesByRoomId.set(t, "yes");
+    for (let t of favouritesMessageParser.favouriteRoomIds) this._favouritesByRoomId.set(t, "yes");
   }
   favouriteChanged(e, t) {
     this._favouritesByRoomId.set(e, t ? "yes" : null);
     this._favouriteCount += t ? 1 : -1;
   }
   isCurrentRoomFavourite() {
-    let e = this._enteredGuestRoom?.flatId ?? -1;
-    return this._favouritesByRoomId.get(e) != null;
+    let flatId = this._enteredGuestRoom?.flatId ?? -1;
+    return this._favouritesByRoomId.get(flatId) != null;
   }
   isCurrentRoomHome() {
     return this._enteredGuestRoom == null ? false : this._homeRoomId === this._enteredGuestRoom.flatId;
@@ -280,17 +280,17 @@ var NavigatorData = class {
     return this._friendList;
   }
   getAndResetSessionTags() {
-    let e = this._roomSessionTags;
+    let roomSessionTags = this._roomSessionTags;
     this._roomSessionTags = null;
-    return e;
+    return roomSessionTags;
   }
-  set roomSessionTags(e) {
-    this._roomSessionTags = e;
+  set roomSessionTags(roomSessionTags) {
+    this._roomSessionTags = roomSessionTags;
   }
   get competitionRoomsData() {
     return this._competitionRoomsData;
   }
-  set competitionRoomsData(e) {
-    this._competitionRoomsData = e;
+  set competitionRoomsData(competitionRoomsData) {
+    this._competitionRoomsData = competitionRoomsData;
   }
 };

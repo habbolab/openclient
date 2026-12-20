@@ -1,16 +1,16 @@
 var PropertyTableObject = class {
-  constructor(e, t, r, a = false) {
-    this._identifier = e;
-    this._localization = r;
-    this._valueInspectable = a;
-    if (typeof t == "string") {
-      this._value = t;
+  constructor(identifier, value, localization, valueInspectable = false) {
+    this._identifier = identifier;
+    this._localization = localization;
+    this._valueInspectable = valueInspectable;
+    if (typeof value == "string") {
+      this._value = value;
     } else {
-      if (typeof t == "boolean") {
-        this._value = this._localization.getLocalization(`wiredmenu.bool.${t ? "yes" : "no"}`);
+      if (typeof value == "boolean") {
+        this._value = this._localization.getLocalization(`wiredmenu.bool.${value ? "yes" : "no"}`);
       } else {
-        if (typeof t == "number" && Number.isInteger(t)) {
-          this._value = String(t);
+        if (typeof value == "number" && Number.isInteger(value)) {
+          this._value = String(value);
         } else {
           this._value = "";
         }

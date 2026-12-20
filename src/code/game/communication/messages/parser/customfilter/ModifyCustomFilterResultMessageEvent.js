@@ -5,8 +5,8 @@ var ModifyCustomFilterResultMessageEvent = class extends CoreMessageEvent {
   static RESULT_ERROR = 0;
   static RESULT_WORD_ADDED = 1;
   static RESULT_WORD_REMOVED = 3;
-  constructor(e) {
-    super(e, ModifyCustomFilterResultMessageEventParser);
+  constructor(callback) {
+    super(callback, ModifyCustomFilterResultMessageEventParser);
   }
   getParser() {
     return this._parser;

@@ -6,10 +6,10 @@ var initObservablePoint = __esm(() => {
     static {
       __name(this, "ObservablePoint");
     }
-    constructor(e, t, r) {
+    constructor(observer, t, r) {
       this._x = t || 0;
       this._y = r || 0;
-      this._observer = e;
+      this._observer = observer;
     }
     clone(e) {
       return new ObservablePoint(e ?? this._observer, this._x, this._y);

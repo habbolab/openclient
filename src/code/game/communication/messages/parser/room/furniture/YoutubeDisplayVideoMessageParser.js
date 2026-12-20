@@ -25,12 +25,12 @@ var YoutubeDisplayVideoMessageParser = class {
   flush() {
     return true;
   }
-  parse(e) {
-    this._furniId = e.readInteger();
-    this._videoId = e.readString();
-    this._startAtSeconds = e.readInteger();
-    this._endAtSeconds = e.readInteger();
-    this._state = e.readInteger();
+  parse(wrapper) {
+    this._furniId = wrapper.readInteger();
+    this._videoId = wrapper.readString();
+    this._startAtSeconds = wrapper.readInteger();
+    this._endAtSeconds = wrapper.readInteger();
+    this._state = wrapper.readInteger();
     return true;
   }
 };

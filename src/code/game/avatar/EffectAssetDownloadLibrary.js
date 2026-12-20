@@ -11,16 +11,16 @@ var EffectAssetDownloadLibrary = class EffectAssetDownloadLibrary extends EventD
   _downloadUrl;
   _assets;
   _animation = null;
-  constructor(e, t, r, a, s) {
+  constructor(e, t, r, assets, s) {
     super();
     this._state = EffectAssetDownloadLibrary.STATE_IDLE;
-    this._assets = a;
+    this._assets = assets;
     this._name = String(e);
     this._revision = String(t);
     let o = `${this._name}.swf`;
-    let d = getCoreFileProxy();
-    this._downloadUrl = d?.localFileExists(o)
-      ? d.localFilePath(o)
+    let coreFileProxy = getCoreFileProxy();
+    this._downloadUrl = coreFileProxy?.localFileExists(o)
+      ? coreFileProxy.localFilePath(o)
       : `${r}${s}`.replace("%libname%", this._name).replace("%revision%", this._revision);
     if (this._assets.getAssetLibraryByUrl(`${this._name}.swf`) != null) {
       this._state = EffectAssetDownloadLibrary.STATE_READY;
@@ -31,12 +31,12 @@ var EffectAssetDownloadLibrary = class EffectAssetDownloadLibrary extends EventD
   }
   startDownloading() {
     this._state = EffectAssetDownloadLibrary.STATE_DOWNLOADING;
-    let e = new URLRequest(this._downloadUrl);
-    let t = new LibraryLoader();
-    this._assets.loadFromFile(t, true);
-    t.addEventListener(LibraryLoaderEvent.LIBRARY_LOADER_EVENT_COMPLETE, this.onLoaderComplete);
-    t.addEventListener(LibraryLoaderEvent.LIBRARY_LOADER_EVENT_ERROR, this.onLoaderError);
-    t.load(e);
+    let urlRequest = new URLRequest(this._downloadUrl);
+    let libraryLoader = new LibraryLoader();
+    this._assets.loadFromFile(libraryLoader, true);
+    libraryLoader.addEventListener(LibraryLoaderEvent.LIBRARY_LOADER_EVENT_COMPLETE, this.onLoaderComplete);
+    libraryLoader.addEventListener(LibraryLoaderEvent.LIBRARY_LOADER_EVENT_ERROR, this.onLoaderError);
+    libraryLoader.load(urlRequest);
   }
   onLoaderError = __name((e) => {
     let t = e;
@@ -47,17 +47,17 @@ var EffectAssetDownloadLibrary = class EffectAssetDownloadLibrary extends EventD
     );
   }, "onLoaderError");
   onLoaderComplete = __name((e) => {
-    let t = e.target;
-    t?.removeEventListener(LibraryLoaderEvent.LIBRARY_LOADER_EVENT_COMPLETE, this.onLoaderComplete);
-    t?.removeEventListener(LibraryLoaderEvent.LIBRARY_LOADER_EVENT_ERROR, this.onLoaderError);
-    let r = t?.resource?.animation;
-    if (r instanceof Element) this._animation = xmlFactory(r);
-    else if (typeof r == "string") this._animation = xmlFactory(r);
-    else if (typeof r == "function") {
-      let a = new r();
+    let target = e.target;
+    target?.removeEventListener(LibraryLoaderEvent.LIBRARY_LOADER_EVENT_COMPLETE, this.onLoaderComplete);
+    target?.removeEventListener(LibraryLoaderEvent.LIBRARY_LOADER_EVENT_ERROR, this.onLoaderError);
+    let animation = target?.resource?.animation;
+    if (animation instanceof Element) this._animation = xmlFactory(animation);
+    else if (typeof animation == "string") this._animation = xmlFactory(animation);
+    else if (typeof animation == "function") {
+      let a = new animation();
       this._animation = xmlFactory(a.readUTFBytes(a.length));
-    } else if (r instanceof ByteArray) {
-      this._animation = xmlFactory(r.readUTFBytes(r.length));
+    } else if (animation instanceof ByteArray) {
+      this._animation = xmlFactory(animation.readUTFBytes(animation.length));
     }
     this._state = EffectAssetDownloadLibrary.STATE_READY;
     this.dispatchEvent(new FlashEvent(FlashEvent.COMPLETE));

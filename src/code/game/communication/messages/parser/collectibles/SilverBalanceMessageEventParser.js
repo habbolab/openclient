@@ -10,8 +10,8 @@ var SilverBalanceMessageEventParser = class {
     this._silverBalance = 0;
     return true;
   }
-  parse(e) {
-    this._silverBalance = e.readInteger();
+  parse(wrapper) {
+    this._silverBalance = wrapper.readInteger();
     return true;
   }
 };

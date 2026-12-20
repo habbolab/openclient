@@ -14,15 +14,15 @@ var VariableTimeUtilAddon = class VariableTimeUtilAddon extends DefaultAddonType
   get inputMode() {
     return DefaultAddonType.INPUTS_TYPE_UI_BUILDER;
   }
-  buildInputs(e, t, r) {
-    this._modeDropdown = e.createDropdown(
+  buildInputs(presetManager, wiredStyle, wiredUIBuilder) {
+    this._modeDropdown = presetManager.createDropdown(
       new DropdownParam(this.l("choose_type"), [
         new ExpandableDropdownOption(VariableTimeUtilAddon.TYPE_VALUE, this.l("time_util.mode.0")),
         new ExpandableDropdownOption(VariableTimeUtilAddon.TYPE_CREATION_TIME, this.l("time_util.mode.1")),
         new ExpandableDropdownOption(VariableTimeUtilAddon.TYPE_LAST_UPDATE_TIME, this.l("time_util.mode.2")),
       ]),
     );
-    let a = e.createSection(this.l("choose_type"), this._modeDropdown);
+    let section = presetManager.createSection(this.l("choose_type"), this._modeDropdown);
     let s = [
       new SubVariableParam(1, "milliseconds_of_seconds"),
       new SubVariableParam(2, "seconds_of_minute"),
@@ -35,8 +35,8 @@ var VariableTimeUtilAddon = class VariableTimeUtilAddon extends DefaultAddonType
       new SubVariableParam(9, "month_of_year"),
       new SubVariableParam(10, "year"),
     ];
-    this._subVariableCreator = e.createSubVariableCreator("wiredfurni.params.time_util.subvariable.", s);
-    let o = e.createSection(
+    this._subVariableCreator = presetManager.createSubVariableCreator("wiredfurni.params.time_util.subvariable.", s);
+    let section2 = presetManager.createSection(
       this.loc("wiredfurni.params.create_subvariables"),
       this._subVariableCreator,
       SectionParam.EXPANDED,
@@ -50,31 +50,37 @@ var VariableTimeUtilAddon = class VariableTimeUtilAddon extends DefaultAddonType
       new SubVariableParam(25, "week"),
       new SubVariableParam(26, "month"),
     ];
-    this._advancedSubVariableCreator = e.createSubVariableCreator("wiredfurni.params.time_util.subvariable.", d);
-    let c = e.createSection(
+    this._advancedSubVariableCreator = presetManager.createSubVariableCreator(
+      "wiredfurni.params.time_util.subvariable.",
+      d,
+    );
+    let section3 = presetManager.createSection(
       this.l("create_subvariables.advanced"),
-      e.createSimpleListView(true, [e.createText(this.l("time_util.advanced_info")), this._advancedSubVariableCreator]),
+      presetManager.createSimpleListView(true, [
+        presetManager.createText(this.l("time_util.advanced_info")),
+        this._advancedSubVariableCreator,
+      ]),
       SectionParam.COLLAPSED,
     );
-    r.addElements(a, o, c);
+    wiredUIBuilder.addElements(section, section2, section3);
   }
-  onEditStart(e) {
-    let t = e.getInt(0);
-    let r = e.getInt(1);
-    this._subVariableCreator.mask = t & 65535;
-    this._advancedSubVariableCreator.mask = t & 4294901760;
-    let s = e.wiredContext.rulesetVariables?.variables ?? [];
+  onEditStart(triggerable) {
+    let int = triggerable.getInt(0);
+    let int2 = triggerable.getInt(1);
+    this._subVariableCreator.mask = int & 65535;
+    this._advancedSubVariableCreator.mask = int & 4294901760;
+    let variables = triggerable.wiredContext.rulesetVariables?.variables ?? [];
     let o = [];
-    if (this.showValue(s, r)) {
+    if (this.showValue(variables, int2)) {
       o.push(new ExpandableDropdownOption(VariableTimeUtilAddon.TYPE_VALUE, this.l("time_util.mode.0")));
     }
-    if (this.showCreationTime(s, r)) {
+    if (this.showCreationTime(variables, int2)) {
       o.push(new ExpandableDropdownOption(VariableTimeUtilAddon.TYPE_CREATION_TIME, this.l("time_util.mode.1")));
     }
-    if (this.showLastUpdateTime(s, r)) {
+    if (this.showLastUpdateTime(variables, int2)) {
       o.push(new ExpandableDropdownOption(VariableTimeUtilAddon.TYPE_LAST_UPDATE_TIME, this.l("time_util.mode.2")));
     }
-    this._modeDropdown.reinit(o, r);
+    this._modeDropdown.reinit(o, int2);
   }
   readIntParamsFromForm() {
     return [this._subVariableCreator.mask | this._advancedSubVariableCreator.mask, this._modeDropdown.selectedId];

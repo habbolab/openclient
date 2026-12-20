@@ -13,9 +13,9 @@ var QuestCancelledMessageParser = class {
   flush() {
     return true;
   }
-  parse(e) {
-    this._expired = e.readBoolean();
-    this._quest = new QuestMessageData(e);
+  parse(wrapper) {
+    this._expired = wrapper.readBoolean();
+    this._quest = new QuestMessageData(wrapper);
     return true;
   }
 };

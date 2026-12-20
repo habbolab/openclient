@@ -2,9 +2,9 @@ var CommunityGoalTimerElementHandler = class extends AbstractTimerElementHandler
   static {
     __name(this, "CommunityGoalTimerElementHandler");
   }
-  initialize(e, t, r, a) {
-    super.initialize(e, t, r, a);
-    e.communicationManager?.addHabboConnectionMessageEvent(
+  initialize(landingView, windowModel, r, genericWidget) {
+    super.initialize(landingView, windowModel, r, genericWidget);
+    landingView.communicationManager?.addHabboConnectionMessageEvent(
       new CommunityGoalProgressMessageEvent((s) => {
         this.onCommunityGoalProgress(s);
       }),
@@ -13,8 +13,8 @@ var CommunityGoalTimerElementHandler = class extends AbstractTimerElementHandler
   refresh() {
     this.landingView.send(new GetCommunityGoalProgressMessageComposer());
   }
-  onCommunityGoalProgress(e) {
-    let t = e.getParser()?.data;
-    this.setTimer(t?.hasGoalExpired ? 0 : (t?.timeRemainingInSeconds ?? 0));
+  onCommunityGoalProgress(communityGoalProgressMessageEvent) {
+    let data = communityGoalProgressMessageEvent.getParser()?.data;
+    this.setTimer(data?.hasGoalExpired ? 0 : (data?.timeRemainingInSeconds ?? 0));
   }
 };
