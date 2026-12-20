@@ -13,15 +13,15 @@ var HabboUserBadgesMessageParser = class {
     this.userId = wrapper.readInteger();
     let count = wrapper.readInteger();
     for (let i = 0; i < count; i++) {
-      let a = wrapper.readInteger();
-      let s = wrapper.readString();
-      let o = wrapper.readInteger();
-      let d = wrapper.readInteger();
-      this.selectedBadges.push(new SelectedBadgeData(a, s, o, d));
+      let badgeIndex = wrapper.readInteger();
+      let badgeCode = wrapper.readString();
+      let ownerCount = wrapper.readInteger();
+      let badgeRarityId = wrapper.readInteger();
+      this.selectedBadges.push(new SelectedBadgeData(badgeIndex, badgeCode, ownerCount, badgeRarityId));
     }
     return true;
   }
   get badges() {
-    return this.selectedBadges.map((e) => e.badgeCode);
+    return this.selectedBadges.map((badge) => badge.badgeCode);
   }
 };

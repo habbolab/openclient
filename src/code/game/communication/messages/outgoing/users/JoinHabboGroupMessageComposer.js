@@ -3,8 +3,8 @@ var JoinHabboGroupMessageComposer = class {
     __name(this, "JoinHabboGroupMessageComposer");
   }
   _data = [];
-  constructor(e) {
-    this._data.push(e);
+  constructor(groupId) {
+    this._data.push(groupId);
   }
   getMessageArray() {
     return this._data ?? [];

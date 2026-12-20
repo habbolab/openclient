@@ -3,8 +3,8 @@ var UpdateGuildColorsMessageComposer = class {
     __name(this, "UpdateGuildColorsMessageComposer");
   }
   _data = [];
-  constructor(e, t, r) {
-    this._data.push(e);
+  constructor(groupId, t, r) {
+    this._data.push(groupId);
     this._data.push(t);
     this._data.push(r);
   }

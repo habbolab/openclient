@@ -66,13 +66,13 @@ var webApiRequests = {
 var HabboWebApiSession = class {
   constructor(apiBaseUrl) {
     this._apiBaseUrl = apiBaseUrl;
-    let t =
+    let machineId =
       CommunicationUtils.readSOLString(
         CommunicationUtils.SOL_PROPERTY_MACHINE_ID,
         CommunicationUtils.generateRandomHexString(32),
       ) ?? CommunicationUtils.generateRandomHexString(32);
-    CommunicationUtils.writeSOLProperty(CommunicationUtils.SOL_PROPERTY_MACHINE_ID, t);
-    this._deviceId = this.createDeviceId(t);
+    CommunicationUtils.writeSOLProperty(CommunicationUtils.SOL_PROPERTY_MACHINE_ID, machineId);
+    this._deviceId = this.createDeviceId(machineId);
   }
   static {
     __name(this, "HabboWebApiSession");
@@ -107,47 +107,47 @@ var HabboWebApiSession = class {
       this._listeners.splice(index, 1);
     }
   }
-  dispatchApiResponse(e, t) {
-    for (let r of this._listeners)
-      if (!r.disposed) {
-        r.habboWebApiResponse(e, t);
+  dispatchApiResponse(uri, response) {
+    for (let listener of this._listeners)
+      if (!listener.disposed) {
+        listener.habboWebApiResponse(uri, response);
       }
   }
-  dispatchApiRawResponse(e, t) {
-    for (let r of this._listeners)
-      if (!r.disposed) {
-        r.webApiRawResponse(e, t);
+  dispatchApiRawResponse(uri, rawResponse) {
+    for (let listener of this._listeners)
+      if (!listener.disposed) {
+        listener.webApiRawResponse(uri, rawResponse);
       }
   }
-  apiError(captchaRequiredUri, t, r, a, s = false) {
-    let o = null;
-    let d = a;
+  apiError(captchaRequiredUri, status, error, errorData, captcha = false) {
+    let errors = null;
+    let data = errorData;
     this._captchaRequiredUri = null;
-    if (typeof d == "string") {
-      d = { error: d };
+    if (typeof data == "string") {
+      data = { error: data };
     }
-    let c = t.toString();
-    if (typeof d == "object" && d != null) {
-      let f = d;
+    let errorMessage = status.toString();
+    if (typeof data == "object" && data != null) {
+      let f = data;
       if (f.error == null) {
-        o = Array.isArray(f.errors) ? f.errors.map(String) : null;
-        c = o != null && o.length > 0 ? o[0] : String(f.message ?? "");
+        errors = Array.isArray(f.errors) ? f.errors.map(String) : null;
+        errorMessage = errors != null && errors.length > 0 ? errors[0] : String(f.message ?? "");
       } else {
-        c = String(f.error);
+        errorMessage = String(f.error);
       }
     }
-    switch (c) {
+    switch (errorMessage) {
       case HabboWebApiError.INVALID_CAPTCHA:
       case HabboWebApiError.REGISTRATION_CAPTCHA_EMPTY:
       case HabboWebApiError.REGISTRATION_CAPTCHA_INVALID:
-        if (o == null || o.length === 1) {
+        if (errors == null || errors.length === 1) {
           this._captchaRequiredUri = captchaRequiredUri;
         }
         break;
     }
     for (let f of this._listeners)
       if (!f.disposed) {
-        f.habboWebApiError(captchaRequiredUri, t, r, d, s);
+        f.habboWebApiError(captchaRequiredUri, status, error, data, captcha);
       }
   }
   dispose() {
@@ -177,8 +177,8 @@ var HabboWebApiSession = class {
   achievements() {
     this.executeRequest("achievements");
   }
-  achievementsForId(e) {
-    this.executeRequest("achievementsForId", null, ["id", e]);
+  achievementsForId(achievementId) {
+    this.executeRequest("achievementsForId", null, ["id", achievementId]);
   }
   time() {
     this.executeRequest("time");
@@ -207,21 +207,21 @@ var HabboWebApiSession = class {
   changePassword(token, password, answer1, answer2) {
     this.executeRequestWithParams("changePassword", { token, password, answer1, answer2 });
   }
-  groups(e) {
-    this.executeRequest("groups", null, ["id", e]);
+  groups(groupId) {
+    this.executeRequest("groups", null, ["id", groupId]);
   }
-  members(e) {
-    this.executeRequest("members", null, ["id", e]);
+  members(groupId) {
+    this.executeRequest("members", null, ["id", groupId]);
   }
   hello() {
     this.executeRequest("hello");
   }
-  register(email, t, day, month, year, termsOfServiceAccepted, captchaToken) {
+  register(email, password, day, month, year, termsOfServiceAccepted, captchaToken) {
     this._captchaToken = captchaToken;
     this.executeRequestWithParams("register", {
       email,
-      password: t,
-      passwordRepeated: t,
+      password,
+      passwordRepeated: password,
       birthdate: { day, month, year },
       termsOfServiceAccepted,
     });
@@ -229,8 +229,8 @@ var HabboWebApiSession = class {
   popularRooms() {
     this.executeRequest("popularRooms");
   }
-  room(e) {
-    this.executeRequest("room", null, ["roomId", e]);
+  room(roomId) {
+    this.executeRequest("room", null, ["roomId", roomId]);
   }
   hotlooks() {
     this.executeRequest("hotlooks");
@@ -274,8 +274,8 @@ var HabboWebApiSession = class {
   safetyLockUnlock(answer1, answer2, trustDevice) {
     this.executeRequestWithParams("safetyLockUnlock", { answer1, answer2, trustDevice });
   }
-  commonFriends(e) {
-    this.executeRequest("commonFriends", null, ["id", e]);
+  commonFriends(id) {
+    this.executeRequest("commonFriends", null, ["id", id]);
   }
   preferences() {
     this.executeRequest("preferences");
@@ -353,44 +353,44 @@ var HabboWebApiSession = class {
   getDeviceToken() {
     return this._deviceToken;
   }
-  executeRequestWithParams(e, t) {
+  executeRequestWithParams(method, params) {
     let urlVariables = new URLVariables();
-    Object.assign(urlVariables, t);
-    this.executeRequest(e, urlVariables);
+    Object.assign(urlVariables, params);
+    this.executeRequest(method, urlVariables);
   }
-  createDeviceId(e) {
+  createDeviceId(machineId) {
     let sha1 = new SHA1();
-    let r = Hex.fromString(`${deviceIdSalt}${e}`);
-    let a = sha1.hash(ByteArray.fromBytesCopy(Hex.toArray(r).toUint8Array()));
-    return `${e}:${Hex.fromArray(a)}`;
+    let hex = Hex.fromString(`${deviceIdSalt}${machineId}`);
+    let hash = sha1.hash(ByteArray.fromBytesCopy(Hex.toArray(hex).toUint8Array()));
+    return `${machineId}:${Hex.fromArray(hash)}`;
   }
   getMethodForRequest(webApiRequest) {
-    for (let [t, r] of Object.entries(this._requests)) if (r.uri === webApiRequest.uri) return t;
+    for (let [method, request] of Object.entries(this._requests)) if (request.uri === webApiRequest.uri) return method;
     return null;
   }
-  buildRequestUrl(e, t) {
-    let r = e;
-    for (let a = 0; t != null && a < t.length; a += 2) {
-      let s = String(t[a]);
-      let o = String(t[a + 1] ?? "");
-      r = r.replace(`:${s}`, o);
+  buildRequestUrl(path, replacementProperties) {
+    let url = path;
+    for (let i = 0; replacementProperties != null && i < replacementProperties.length; i += 2) {
+      let key = String(replacementProperties[i]);
+      let value = String(replacementProperties[i + 1] ?? "");
+      url = url.replace(`:${key}`, value);
     }
-    return `${this._apiBaseUrl}${r}`;
+    return `${this._apiBaseUrl}${url}`;
   }
-  executeRequest(e, lastVariables = null, lastReplacementProperties = null) {
-    let a = this._requests[e];
-    this._lastRequest = a;
+  executeRequest(method, lastVariables = null, lastReplacementProperties = null) {
+    let request = this._requests[method];
+    this._lastRequest = request;
     this._lastVariables = lastVariables;
     this._lastReplacementProperties = lastReplacementProperties;
-    if (a == null) return;
+    if (request == null) return;
     if (this._captchaToken != null) {
       lastVariables ??= new URLVariables();
       lastVariables.captchaToken = this._captchaToken;
       this._captchaToken = null;
     }
-    let urlRequest = new URLRequest(this.buildRequestUrl(a.uri, lastReplacementProperties));
+    let urlRequest = new URLRequest(this.buildRequestUrl(request.uri, lastReplacementProperties));
     urlRequest.manageCookies = true;
-    if (a.requestMethod.toUpperCase() === URLRequestMethod.GET) {
+    if (request.requestMethod.toUpperCase() === URLRequestMethod.GET) {
       if (lastVariables != null && lastVariables.toString().length > 0) {
         urlRequest.data = lastVariables;
       }
@@ -400,7 +400,7 @@ var HabboWebApiSession = class {
       urlRequest.requestHeaders.push(new URLRequestHeader("Content-type", "application/json"));
     }
     this.addHeaders(urlRequest);
-    a.makeRequest(this, urlRequest);
+    request.makeRequest(this, urlRequest);
   }
   addHeaders(urlRequest) {
     urlRequest.requestHeaders.push(new URLRequestHeader("X-Habbo-Device-ID", this._deviceId));

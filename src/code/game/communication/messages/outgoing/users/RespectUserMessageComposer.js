@@ -3,8 +3,8 @@ var RespectUserMessageComposer = class {
     __name(this, "RespectUserMessageComposer");
   }
   _data = [];
-  constructor(e) {
-    this._data.push(e);
+  constructor(userId) {
+    this._data.push(userId);
   }
   get disposed() {
     return this._data === null;

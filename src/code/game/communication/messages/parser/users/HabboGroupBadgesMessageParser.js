@@ -14,9 +14,9 @@ var HabboGroupBadgesMessageParser = class {
     let count = wrapper.readInteger();
     this._badges = new HabboMap();
     for (let i = 0; i < count; i++) {
-      let a = wrapper.readInteger();
-      let s = wrapper.readString();
-      this._badges.add(a, s);
+      let groupId = wrapper.readInteger();
+      let badgeCode = wrapper.readString();
+      this._badges.add(groupId, badgeCode);
     }
     return true;
   }

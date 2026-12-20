@@ -47,25 +47,25 @@ var GuildMemberData = class GuildMemberData {
       }
     this.entries.push(memberData);
   }
-  remove(e) {
-    GuildMemberData.removeFromArray(e, this.entries);
-    this._entriesByUserId.delete(e);
+  remove(userId) {
+    GuildMemberData.removeFromArray(userId, this.entries);
+    this._entriesByUserId.delete(userId);
   }
   _rde1a57a0731286(e) {
-    let t = this.entries.find((r) => r.invited && r._reaf86645649809 === e);
-    return t == null
+    let member = this.entries.find((r) => r.invited && r._reaf86645649809 === e);
+    return member == null
       ? false
-      : (this.remove(t.userId), (this._totalEntries = Math.max(0, this._totalEntries - 1)), true);
+      : (this.remove(member.userId), (this._totalEntries = Math.max(0, this._totalEntries - 1)), true);
   }
-  getUser(e) {
-    return this._entriesByUserId.get(e) ?? null;
+  getUser(userId) {
+    return this._entriesByUserId.get(userId) ?? null;
   }
-  static removeFromArray(e, t) {
-    for (let r = 0; r < t.length;)
-      if (t[r].userId === e) {
-        t.splice(r, 1);
+  static removeFromArray(userId, entries) {
+    for (let i = 0; i < entries.length;)
+      if (entries[i].userId === userId) {
+        entries.splice(i, 1);
       } else {
-        r++;
+        i++;
       }
   }
 };

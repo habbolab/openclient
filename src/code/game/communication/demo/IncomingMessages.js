@@ -1,6 +1,6 @@
 var demoIncomingMessagesDefineProperty = Object.defineProperty;
 var demoIncomingMessagesSetName = __name(
-  (a, value) => demoIncomingMessagesDefineProperty(a, "name", { value, configurable: true }),
+  (target, value) => demoIncomingMessagesDefineProperty(target, "name", { value, configurable: true }),
   "__name",
 );
 var IncomingMessages = class {
@@ -42,7 +42,8 @@ var IncomingMessages = class {
       let connection = this._communication.connection;
       connection?.removeEventListener?.(FlashEvent.CONNECT, this.onConnectionEstablished);
       connection?.removeEventListener?.(FlashEvent.CLOSE, this.onConnectionDisconnected);
-      for (let r of this._messageEvents) this._communication.removeHabboConnectionMessageEvent?.(r);
+      for (let messageEvent of this._messageEvents)
+        this._communication.removeHabboConnectionMessageEvent?.(messageEvent);
     }
     this._component?.context.events.removeEventListener?.("unload", this.unloading);
     this._messageEvents = [];
@@ -56,18 +57,18 @@ var IncomingMessages = class {
     this._communication?.addHabboConnectionMessageEvent(messageEvent);
     this._messageEvents.push(messageEvent);
   }
-  unloading = demoIncomingMessagesSetName((e) => {
+  unloading = demoIncomingMessagesSetName((event) => {
     this._logoutInProgress = true;
   }, "unloading");
-  onInitDiffieHandshake = demoIncomingMessagesSetName((e) => {
-    let connection = e.connection;
+  onInitDiffieHandshake = demoIncomingMessagesSetName((event) => {
+    let connection = event.connection;
     if (connection == null) return;
-    let byteArray = new ByteArray();
-    let byteArray2 = new ByteArray();
-    byteArray.writeBytes(CryptoTools.hexStringToByteArray(e.encryptedPrime));
-    byteArray2.writeBytes(CryptoTools.hexStringToByteArray(e.encryptedGenerator));
-    let byteArray3 = new ByteArray();
-    let o = new ByteArray();
+    let encryptedPrime = new ByteArray();
+    let encryptedGenerator = new ByteArray();
+    encryptedPrime.writeBytes(CryptoTools.hexStringToByteArray(event.encryptedPrime));
+    encryptedGenerator.writeBytes(CryptoTools.hexStringToByteArray(event.encryptedGenerator));
+    let decryptedPrime = new ByteArray();
+    let decryptedGenerator = new ByteArray();
     // patch 001-optional-key-exchange
     this._rsa = RSAKey.parsePublicKey(
       globalThis.__ocKey ??
@@ -75,95 +76,97 @@ var IncomingMessages = class {
       "10001",
     );
     // end patch 001-optional-key-exchange
-    this._rsa.verify(byteArray, byteArray3, byteArray.length);
-    this._rsa.verify(byteArray2, o, byteArray2.length);
-    let bigInteger = new BigInteger(byteArray3.toString(), 10);
-    let bigInteger2 = new BigInteger(o.toString(), 10);
-    let f = BigInteger.nbv(2);
-    if (bigInteger.compareTo(f) <= 0 || bigInteger2.compareTo(bigInteger) >= 0 || bigInteger.equals(bigInteger2)) {
+    this._rsa.verify(encryptedPrime, decryptedPrime, encryptedPrime.length);
+    this._rsa.verify(encryptedGenerator, decryptedGenerator, encryptedGenerator.length);
+    let bigInteger = new BigInteger(decryptedPrime.toString(), 10);
+    let bigInteger2 = new BigInteger(decryptedGenerator.toString(), 10);
+    let two = BigInteger.nbv(2);
+    if (bigInteger.compareTo(two) <= 0 || bigInteger2.compareTo(bigInteger) >= 0 || bigInteger.equals(bigInteger2)) {
       Core.crash("Invalid DH prime and generator", Core.ERROR_CATEGORY_COMMMUNICATION_INIT);
       return;
     }
     this._keyExchange = this._communication?.initializeKeyExchange(bigInteger, bigInteger2) ?? null;
-    let l = null;
-    let b = 10;
-    let _ = null;
-    for (; b > 0 && this._keyExchange != null;) {
-      _ = this.generateRandomHexString(30);
-      this._keyExchange.init(_);
+    let bestPublicKey = null;
+    let attemptsLeft = 10;
+    let privateKey = null;
+    for (; attemptsLeft > 0 && this._keyExchange != null;) {
+      privateKey = this.generateRandomHexString(30);
+      this._keyExchange.init(privateKey);
       let publicKey = this._keyExchange.getPublicKey(10);
       if (publicKey.length < 64) {
-        if (l == null || publicKey.length > l.length) {
-          l = publicKey;
-          this._privateKey = _;
+        if (bestPublicKey == null || publicKey.length > bestPublicKey.length) {
+          bestPublicKey = publicKey;
+          this._privateKey = privateKey;
         }
       } else {
-        l = publicKey;
-        this._privateKey = _;
+        bestPublicKey = publicKey;
+        this._privateKey = privateKey;
         break;
       }
-      b--;
+      attemptsLeft--;
     }
-    if (_ !== this._privateKey) {
+    if (privateKey !== this._privateKey) {
       this._keyExchange?.init(this._privateKey);
     }
-    if (l == null || this._rsa == null) return;
-    let u = new ByteArray();
-    let p = new ByteArray();
-    u.writeMultiByte(l, "iso-8859-1");
-    this._rsa.encrypt(u, p, u.length);
-    connection.sendUnencrypted(new CompleteDiffieHandshakeMessageComposer(CryptoTools.byteArrayToHexString(p)));
+    if (bestPublicKey == null || this._rsa == null) return;
+    let publicKeyBytes = new ByteArray();
+    let encryptedBytes = new ByteArray();
+    publicKeyBytes.writeMultiByte(bestPublicKey, "iso-8859-1");
+    this._rsa.encrypt(publicKeyBytes, encryptedBytes, publicKeyBytes.length);
+    connection.sendUnencrypted(
+      new CompleteDiffieHandshakeMessageComposer(CryptoTools.byteArrayToHexString(encryptedBytes)),
+    );
   }, "onInitDiffieHandshake");
-  onCompleteDiffieHandshake = demoIncomingMessagesSetName((e) => {
-    let connection = e.connection;
+  onCompleteDiffieHandshake = demoIncomingMessagesSetName((event) => {
+    let connection = event.connection;
     if (connection == null) return;
-    let byteArray = new ByteArray();
-    let byteArray2 = new ByteArray();
-    byteArray.writeBytes(CryptoTools.hexStringToByteArray(e.encryptedPublicKey));
-    this._rsa?.verify(byteArray, byteArray2, byteArray.length);
+    let encryptedKey = new ByteArray();
+    let decryptedKey = new ByteArray();
+    encryptedKey.writeBytes(CryptoTools.hexStringToByteArray(event.encryptedPublicKey));
+    this._rsa?.verify(encryptedKey, decryptedKey, encryptedKey.length);
     this._rsa?.dispose();
     this._rsa = null;
-    this._keyExchange?.generateSharedKey(byteArray2.toString(), 10);
+    this._keyExchange?.generateSharedKey(decryptedKey.toString(), 10);
     if (this._keyExchange != null && !this._keyExchange.isSharedKeyValid()) return;
-    let s = this._keyExchange?.getSharedKey(16).toUpperCase() ?? "";
-    let o = CryptoTools.hexStringToByteArray(s);
-    let d = null;
-    let c = this._communication?.initializeEncryption() ?? null;
-    o.position = 0;
-    c?.init(o);
-    if (e.serverClientEncryption) {
-      d = this._communication?.initializeEncryption() ?? null;
-      d?.init(o);
+    let sharedKey = this._keyExchange?.getSharedKey(16).toUpperCase() ?? "";
+    let sharedKeyBytes = CryptoTools.hexStringToByteArray(sharedKey);
+    let serverEncryption = null;
+    let encryption = this._communication?.initializeEncryption() ?? null;
+    sharedKeyBytes.position = 0;
+    encryption?.init(sharedKeyBytes);
+    if (event.serverClientEncryption) {
+      serverEncryption = this._communication?.initializeEncryption() ?? null;
+      serverEncryption?.init(sharedKeyBytes);
     }
-    if (c != null) {
-      connection.setEncryption(c, d);
+    if (encryption != null) {
+      connection.setEncryption(encryption, serverEncryption);
     }
     this._handshakeInProgress = false;
     this._component?.dispatchLoginStepEvent(HabboCommunicationEvent.HANDSHAKED);
     this._component?.sendConnectionParameters(connection);
   }, "onCompleteDiffieHandshake");
-  onAuthenticationOK = demoIncomingMessagesSetName((e) => {
-    let connection = e.connection;
+  onAuthenticationOK = demoIncomingMessagesSetName((event) => {
+    let connection = event.connection;
     if (connection != null) {
       this._component?.dispatchLoginStepEvent(HabboCommunicationEvent.AUTHENTICATED);
       connection.send(new InfoRetrieveMessageComposer());
       connection.send(new EventLogMessageComposer("Login", "socket", "client.auth_ok"));
       connection.send(new GetFurnitureAliasesMessageComposer());
       if (this._communication != null) {
-        this._communication.suggestedLoginActions = e.suggestedLoginActions;
+        this._communication.suggestedLoginActions = event.suggestedLoginActions;
       }
       this._component?.loginOk();
       this._authenticated = true;
     }
   }, "onAuthenticationOK");
-  onLoginFailedHotelClosed = demoIncomingMessagesSetName((e) => {
-    let r = ClassUtils.getParserAs(e, LoginFailedHotelClosedMessageParser);
-    if (r != null) {
-      this._component?.handleLoginFailedHotelClosedMessage(r.openHour, r.openMinute);
+  onLoginFailedHotelClosed = demoIncomingMessagesSetName((event) => {
+    let parser = ClassUtils.getParserAs(event, LoginFailedHotelClosedMessageParser);
+    if (parser != null) {
+      this._component?.handleLoginFailedHotelClosedMessage(parser.openHour, parser.openMinute);
     }
   }, "onLoginFailedHotelClosed");
-  onGenericError = demoIncomingMessagesSetName((e) => {
-    switch (e.parser.errorCode) {
+  onGenericError = demoIncomingMessagesSetName((event) => {
+    switch (event.parser.errorCode) {
       case -3:
         this._component?.alert("${connection.error.id.title}", "${connection.login.error.-3.desc}");
         break;
@@ -172,30 +175,30 @@ var IncomingMessages = class {
         break;
     }
   }, "onGenericError");
-  onPing = demoIncomingMessagesSetName((e) => {
-    e.connection?.send(new PongMessageComposer());
+  onPing = demoIncomingMessagesSetName((event) => {
+    event.connection?.send(new PongMessageComposer());
   }, "onPing");
-  onUniqueMachineId = demoIncomingMessagesSetName((e) => {
-    CommunicationUtils.writeSOLProperty(CommunicationUtils.SOL_PROPERTY_MACHINE_ID, e.machineID);
+  onUniqueMachineId = demoIncomingMessagesSetName((event) => {
+    CommunicationUtils.writeSOLProperty(CommunicationUtils.SOL_PROPERTY_MACHINE_ID, event.machineID);
   }, "onUniqueMachineId");
-  onIdentityAccounts = demoIncomingMessagesSetName((e) => {
-    let r = [];
-    let accounts = e.getParser().accounts ?? new Map();
-    for (let [i, s] of accounts.entries()) {
+  onIdentityAccounts = demoIncomingMessagesSetName((event) => {
+    let avatars = [];
+    let accounts = event.getParser().accounts ?? new Map();
+    for (let [accountId, accountName] of accounts.entries()) {
       let avatarData = new AvatarData(null);
-      avatarData.id = i;
-      avatarData.name = s;
-      r.push(avatarData);
+      avatarData.id = accountId;
+      avatarData.name = accountName;
+      avatars.push(avatarData);
     }
-    this._component?.onUserList(r);
+    this._component?.onUserList(avatars);
   }, "onIdentityAccounts");
-  onErrorReport = demoIncomingMessagesSetName((e) => {
-    let r = ClassUtils.getParserAs(e, ErrorReportMessageParser);
-    if (r != null) {
-      this._component?.handleErrorMessage(r.errorCode, r.messageId);
+  onErrorReport = demoIncomingMessagesSetName((event) => {
+    let parser = ClassUtils.getParserAs(event, ErrorReportMessageParser);
+    if (parser != null) {
+      this._component?.handleErrorMessage(parser.errorCode, parser.messageId);
     }
   }, "onErrorReport");
-  onConnectionEstablished = demoIncomingMessagesSetName((e = null) => {
+  onConnectionEstablished = demoIncomingMessagesSetName((event = null) => {
     let connection = this._communication?.connection ?? null;
     if (connection != null) {
       this._component?.dispatchLoginStepEvent(HabboCommunicationEvent.ESTABLISHED);
@@ -214,47 +217,47 @@ var IncomingMessages = class {
       // end patch 001-optional-key-exchange
     }
   }, "onConnectionEstablished");
-  onMaintenance = demoIncomingMessagesSetName((e) => {
-    let t = e.parser.minutesUntilMaintenance.toString();
-    this._component?.localization.registerParameter("disconnected.maintenance_status", "%minutes%", t);
+  onMaintenance = demoIncomingMessagesSetName((event) => {
+    let minutes = event.parser.minutesUntilMaintenance.toString();
+    this._component?.localization.registerParameter("disconnected.maintenance_status", "%minutes%", minutes);
     let localization = this._component?.localization.getLocalization("disconnected.maintenance_status") ?? "";
     this._component?.disconnected(DisconnectReasonEvent.MAINTENANCE_BREAK, localization);
   }, "onMaintenance");
-  onDisconnectReason = demoIncomingMessagesSetName((e) => {
+  onDisconnectReason = demoIncomingMessagesSetName((event) => {
     if (this._handshakeInProgress) {
       this._component?.dispatchLoginStepEvent(HabboCommunicationEvent.HANDSHAKE_FAIL);
     }
-    this._component?.disconnected(e.reason, e.getReasonName() ?? "");
+    this._component?.disconnected(event.reason, event.getReasonName() ?? "");
     this._handshakeInProgress = false;
     this._logoutInProgress = true;
     true;
   }, "onDisconnectReason");
   handleWebLogout(disconnectReasonEvent) {
-    let r = this._component?.getProperty(HabboProperty.LOGOUT_URL) ?? "";
-    if (r.length !== 0) {
-      r = replaceReasonPlaceholder(r, disconnectReasonEvent.reasonString);
-      r = this.setOriginProperty(r);
-      r += `&id=${disconnectReasonEvent.reason}`;
+    let logoutUrl = this._component?.getProperty(HabboProperty.LOGOUT_URL) ?? "";
+    if (logoutUrl.length !== 0) {
+      logoutUrl = replaceReasonPlaceholder(logoutUrl, disconnectReasonEvent.reasonString);
+      logoutUrl = this.setOriginProperty(logoutUrl);
+      logoutUrl += `&id=${disconnectReasonEvent.reason}`;
       if ((this._component?.context.configuration?.getInteger("spaweb", 0) ?? 0) === 1) {
         HabboWebTools.sendDisconnectToWeb(disconnectReasonEvent.reason, disconnectReasonEvent.reasonString);
       } else {
-        HabboWebTools.openWebPage(r, "_self");
+        HabboWebTools.openWebPage(logoutUrl, "_self");
       }
     }
   }
-  setOriginProperty(e) {
-    return e.includes("%origin%")
-      ? e.replace("%origin%", this._component?.getProperty(HabboProperty.CLIENT_ORIGIN) ?? "")
-      : e;
+  setOriginProperty(url) {
+    return url.includes("%origin%")
+      ? url.replace("%origin%", this._component?.getProperty(HabboProperty.CLIENT_ORIGIN) ?? "")
+      : url;
   }
-  onConnectionDisconnected = demoIncomingMessagesSetName((e) => {
+  onConnectionDisconnected = demoIncomingMessagesSetName((event) => {
     if (this._component?.isRoomViewerMode) return;
     if (this._handshakeInProgress) {
       this._component?.dispatchLoginStepEvent(HabboCommunicationEvent.HANDSHAKE_FAIL);
     }
-    let t = e.type === FlashEvent.CLOSE && !this._logoutInProgress;
-    let r =
-      t &&
+    let unexpectedClose = event.type === FlashEvent.CLOSE && !this._logoutInProgress;
+    let shouldReconnect =
+      unexpectedClose &&
       this._authenticated &&
       !true &&
       ExternalInterface.available &&
@@ -263,21 +266,21 @@ var IncomingMessages = class {
     if (
       ExternalInterface.available &&
       (ExternalInterface.call("FlashExternalInterface.logDisconnection", "Communication failure, client disconnected."),
-      t && !true)
+      unexpectedClose && !true)
     ) {
-      let r = this._component?.getProperty(HabboProperty.LOGOUT_DISCONNECT_URL) ?? "";
-      r = this.setOriginProperty(r);
+      let disconnectUrl = this._component?.getProperty(HabboProperty.LOGOUT_DISCONNECT_URL) ?? "";
+      disconnectUrl = this.setOriginProperty(disconnectUrl);
       if ((this._component?.context.configuration?.getInteger("spaweb", 0) ?? 0) === 1) {
         HabboWebTools.sendDisconnectToWeb(-1, HabboCommunicationEvent.HANDSHAKE_FAIL);
       } else {
-        HabboWebTools.openWebPage(r, "_self");
+        HabboWebTools.openWebPage(disconnectUrl, "_self");
       }
     }
-    if (t) {
+    if (unexpectedClose) {
       this._component?.disconnected(
         DisconnectReasonEvent.DISCONNECTED,
         "",
-        r
+        shouldReconnect
           ? () => {
               if (this._component != null && !this._logoutInProgress && !this._authenticated) {
                 ExternalInterface.call("FlashExternalInterface.reconnectAfterDisconnect");
@@ -287,12 +290,12 @@ var IncomingMessages = class {
       );
     }
   }, "onConnectionDisconnected");
-  generateRandomHexString(e = 16) {
-    let r = "";
-    for (let i = 0; i < e; i++)
-      r += Math.floor(Math.random() * 255)
+  generateRandomHexString(length = 16) {
+    let result = "";
+    for (let i = 0; i < length; i++)
+      result += Math.floor(Math.random() * 255)
         .toString(16)
         .padStart(2, "0");
-    return r;
+    return result;
   }
 };

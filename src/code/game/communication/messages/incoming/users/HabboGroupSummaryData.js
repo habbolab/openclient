@@ -13,15 +13,15 @@ var HabboGroupSummaryData = class {
   _r752b05f5bffb75 = 0;
   _re057951240c6b4 = 0;
   homeRoomId = 0;
-  constructor(e = null) {
-    if (e != null) {
-      this.groupId = e.readInteger();
-      this.name = e.readString();
-      this.description = e.readString();
-      this.badgeCode = e.readString();
-      this._r752b05f5bffb75 = e.readInteger();
-      this._re057951240c6b4 = e.readInteger();
-      this.homeRoomId = e.readInteger();
+  constructor(wrapper = null) {
+    if (wrapper != null) {
+      this.groupId = wrapper.readInteger();
+      this.name = wrapper.readString();
+      this.description = wrapper.readString();
+      this.badgeCode = wrapper.readString();
+      this._r752b05f5bffb75 = wrapper.readInteger();
+      this._re057951240c6b4 = wrapper.readInteger();
+      this.homeRoomId = wrapper.readInteger();
     }
   }
 };

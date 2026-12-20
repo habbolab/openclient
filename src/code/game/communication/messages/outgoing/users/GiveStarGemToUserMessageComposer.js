@@ -3,8 +3,8 @@ var GiveStarGemToUserMessageComposer = class {
     __name(this, "GiveStarGemToUserMessageComposer");
   }
   _data = [];
-  constructor(e) {
-    this._data.push(e);
+  constructor(userId) {
+    this._data.push(userId);
     this._data.push(1);
   }
   get disposed() {

@@ -13,32 +13,32 @@ var HabboGroupBrowserEntryData = class HabboGroupBrowserEntryData extends HabboG
   _r1a3bb10bc46251 = "";
   _rfc224fd4cc7081 = 0;
   creationDate = "";
-  constructor(e = null, t = HabboGroupBrowserEntryData.ALL) {
-    super(e);
-    if (e != null)
+  constructor(wrapper = null, t = HabboGroupBrowserEntryData.ALL) {
+    super(wrapper);
+    if (wrapper != null)
       switch (t) {
         case HabboGroupBrowserEntryData._r5d98e69577a1e4:
-          this._reaf86645649809 = e.readInteger();
-          this._rb2032b854dff7d = e.readInteger();
-          this._r1a3bb10bc46251 = e.readString();
+          this._reaf86645649809 = wrapper.readInteger();
+          this._rb2032b854dff7d = wrapper.readInteger();
+          this._r1a3bb10bc46251 = wrapper.readString();
           break;
         case HabboGroupBrowserEntryData._r3e251f92f49029:
-          this._rfc224fd4cc7081 = e.readInteger();
+          this._rfc224fd4cc7081 = wrapper.readInteger();
           break;
         case HabboGroupBrowserEntryData._r5d9a6ee26c643d:
-          this.creationDate = e.readString();
+          this.creationDate = wrapper.readString();
           break;
       }
   }
-  static _rd98e549eaadd1c(e, t, r = 0, a = "") {
+  static _rd98e549eaadd1c(summary, t, r = 0, a = "") {
     let habboGroupBrowserEntryData = new HabboGroupBrowserEntryData();
-    habboGroupBrowserEntryData.groupId = e.groupId;
-    habboGroupBrowserEntryData.name = e.name;
-    habboGroupBrowserEntryData.description = e.description;
-    habboGroupBrowserEntryData.badgeCode = e.badgeCode;
-    habboGroupBrowserEntryData._r752b05f5bffb75 = e._r752b05f5bffb75;
-    habboGroupBrowserEntryData._re057951240c6b4 = e._re057951240c6b4;
-    habboGroupBrowserEntryData.homeRoomId = e.homeRoomId;
+    habboGroupBrowserEntryData.groupId = summary.groupId;
+    habboGroupBrowserEntryData.name = summary.name;
+    habboGroupBrowserEntryData.description = summary.description;
+    habboGroupBrowserEntryData.badgeCode = summary.badgeCode;
+    habboGroupBrowserEntryData._r752b05f5bffb75 = summary._r752b05f5bffb75;
+    habboGroupBrowserEntryData._re057951240c6b4 = summary._re057951240c6b4;
+    habboGroupBrowserEntryData.homeRoomId = summary.homeRoomId;
     habboGroupBrowserEntryData._reaf86645649809 = t;
     habboGroupBrowserEntryData._rb2032b854dff7d = r;
     habboGroupBrowserEntryData._r1a3bb10bc46251 = a;

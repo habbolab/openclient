@@ -24,31 +24,35 @@ var GuildEditorData = class {
     count = wrapper.readInteger();
     for (let i = 0; i < count; i++) this.guildSecondaryColors.push(new GuildColorData(wrapper));
   }
-  findMatchingPrimaryColorId(e) {
-    return e < 0 || this.badgeColors.length <= 0 || e >= this.badgeColors.length || this.guildPrimaryColors.length <= 0
-      ? 0
-      : this.findClosestColor(this.badgeColors[e], this.guildPrimaryColors);
-  }
-  findMatchingSecondaryColorId(e) {
-    return e < 0 ||
+  findMatchingPrimaryColorId(colorId) {
+    return colorId < 0 ||
       this.badgeColors.length <= 0 ||
-      e >= this.badgeColors.length ||
+      colorId >= this.badgeColors.length ||
+      this.guildPrimaryColors.length <= 0
+      ? 0
+      : this.findClosestColor(this.badgeColors[colorId], this.guildPrimaryColors);
+  }
+  findMatchingSecondaryColorId(colorId) {
+    return colorId < 0 ||
+      this.badgeColors.length <= 0 ||
+      colorId >= this.badgeColors.length ||
       this.guildSecondaryColors.length <= 0
       ? 0
-      : this.findClosestColor(this.badgeColors[e], this.guildSecondaryColors);
+      : this.findClosestColor(this.badgeColors[colorId], this.guildSecondaryColors);
   }
-  findClosestColor(guildColorData, t) {
-    let r = ColorConverter.rgb2CieLab(guildColorData.color);
-    let a = 0;
-    let s = Number.MAX_VALUE;
-    for (let i = 0; i < t.length; i++) {
-      let d = ColorConverter.rgb2CieLab(t[i].color);
-      let c = Math.pow(r.x - d.x, 2) + Math.pow(r.y - d.y, 2) + Math.pow(r.z - d.z, 2);
-      if (c < s) {
-        s = c;
-        a = i;
+  findClosestColor(guildColorData, colors) {
+    let lab = ColorConverter.rgb2CieLab(guildColorData.color);
+    let closestIndex = 0;
+    let minDistance = Number.MAX_VALUE;
+    for (let i = 0; i < colors.length; i++) {
+      let candidateLab = ColorConverter.rgb2CieLab(colors[i].color);
+      let distance =
+        Math.pow(lab.x - candidateLab.x, 2) + Math.pow(lab.y - candidateLab.y, 2) + Math.pow(lab.z - candidateLab.z, 2);
+      if (distance < minDistance) {
+        minDistance = distance;
+        closestIndex = i;
       }
     }
-    return t[a].id;
+    return colors[closestIndex].id;
   }
 };

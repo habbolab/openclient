@@ -32,129 +32,131 @@ var LoginEnvironmentsController = class LoginEnvironmentsController extends Even
     this._assetProvider = null;
     super.dispose();
   }
-  getEnvironmentName(t) {
-    let r = `connection.info.name.${t}`;
-    return this._configurationComponent?.propertyExists(r) ? this._configurationComponent.getProperty(r) : t;
+  getEnvironmentName(environment) {
+    let propertyKey = `connection.info.name.${environment}`;
+    return this._configurationComponent?.propertyExists(propertyKey)
+      ? this._configurationComponent.getProperty(propertyKey)
+      : environment;
   }
   getAvailableEnvironments() {
     let property = this._configurationComponent?.getProperty("live.environment.list") ?? "";
-    let r = property !== "" ? property.split("/") : [];
+    let environments = property !== "" ? property.split("/") : [];
     let property2 = this._configurationComponent?.getProperty("dev.environment.list") ?? "";
     if (property2 !== "") {
-      r = r.concat(property2.split("/"));
+      environments = environments.concat(property2.split("/"));
     }
-    return r;
+    return environments;
   }
-  createListItem(t) {
-    let content = findEnvironmentXmlAsset(this._assetProvider, t)?.content;
+  createListItem(assetName) {
+    let content = findEnvironmentXmlAsset(this._assetProvider, assetName)?.content;
     return content == null ? null : (this._windowManager?.buildFromXML(content) ?? null);
   }
   init() {
     this._environmentListItemTemplate = this.createListItem("login_environment_list_item");
     if (this._environmentListItemTemplate == null || this._environmentDropMenu == null) return;
     let availableEnvironments = this.getAvailableEnvironments();
-    let r = CommunicationUtils.readSOLString(CommunicationUtils.SOL_PROPERTY_ENVIRONMENT) || "d63";
+    let storedEnvironment = CommunicationUtils.readSOLString(CommunicationUtils.SOL_PROPERTY_ENVIRONMENT) || "d63";
     let environmentNames = this.getEnvironmentNames(availableEnvironments);
-    for (this._selectedEnvironment = r; this._environmentDropMenu.numMenuItems > 0;)
+    for (this._selectedEnvironment = storedEnvironment; this._environmentDropMenu.numMenuItems > 0;)
       this._environmentDropMenu.removeMenuItemAt(0);
-    for (let s of environmentNames) {
-      let o = this._environmentListItemTemplate.clone();
-      if (o?.findChildByName("title")) {
-        o.findChildByName("title").caption = s;
+    for (let environmentName of environmentNames) {
+      let listItem = this._environmentListItemTemplate.clone();
+      if (listItem?.findChildByName("title")) {
+        listItem.findChildByName("title").caption = environmentName;
       }
-      if (o != null) {
-        this._environmentDropMenu.addMenuItem(o);
+      if (listItem != null) {
+        this._environmentDropMenu.addMenuItem(listItem);
       }
     }
-    this._environmentDropMenu.selection = Math.max(0, availableEnvironments.indexOf(r));
+    this._environmentDropMenu.selection = Math.max(0, availableEnvironments.indexOf(storedEnvironment));
     this._environmentDropMenu.procedure = this.dropMenuEventHandler;
     this._testedEnvironmentIndex = -1;
     this.testEnvironmentAvailable(false);
   }
-  testEnvironmentAvailable(t) {
+  testEnvironmentAvailable(available) {
     if (this._disposed || this._environmentDropMenu == null || this._environmentDropMenu.disposed) return;
     let availableEnvironments = this.getAvailableEnvironments();
     if (this._testedEnvironmentIndex > -1 && this._testedEnvironmentIndex < this._environmentDropMenu.numMenuItems) {
       let childByName = this._environmentDropMenu.getMenuItemAt(this._testedEnvironmentIndex)?.findChildByName("icon");
       if (childByName != null) {
-        childByName.assetUri = t ? "help_accept_icon" : "help_decline_icon";
+        childByName.assetUri = available ? "help_accept_icon" : "help_decline_icon";
       }
     }
     this._testedEnvironmentIndex++;
     if (this._testedEnvironmentIndex >= availableEnvironments.length) return;
-    let a = availableEnvironments[this._testedEnvironmentIndex] ?? "";
-    let property = this._configurationComponent?.getProperty(`connection.info.host.${a}`) ?? "";
-    let o = (this._configurationComponent?.getProperty(`connection.info.port.${a}`) ?? "").split(",");
-    let d = Number.parseInt(String(o[0] ?? "0"), 10) || 0;
+    let environment = availableEnvironments[this._testedEnvironmentIndex] ?? "";
+    let property = this._configurationComponent?.getProperty(`connection.info.host.${environment}`) ?? "";
+    let ports = (this._configurationComponent?.getProperty(`connection.info.port.${environment}`) ?? "").split(",");
+    let port = Number.parseInt(String(ports[0] ?? "0"), 10) || 0;
     let socket = new Socket();
-    let f = false;
+    let finished = false;
     this.closeTestSocket();
     this._testSocket = socket;
-    let l = __name(() => {
-      socket.removeEventListener?.(FlashEvent.CONNECT, _);
-      socket.removeEventListener?.(FlashEvent.COMPLETE, u);
-      socket.removeEventListener?.(FlashEvent.CLOSE, p);
-      socket.removeEventListener?.(FlashProgressEvent.SOCKET_DATA, m);
-      socket.removeEventListener?.(SecurityErrorEvent.SECURITY_ERROR, v);
-      socket.removeEventListener?.(IOErrorEvent.IO_ERROR, w);
-      if (this._testSocketCleanup === l) {
+    let cleanup = __name(() => {
+      socket.removeEventListener?.(FlashEvent.CONNECT, onAvailable);
+      socket.removeEventListener?.(FlashEvent.COMPLETE, onComplete);
+      socket.removeEventListener?.(FlashEvent.CLOSE, onClose);
+      socket.removeEventListener?.(FlashProgressEvent.SOCKET_DATA, onSocketData);
+      socket.removeEventListener?.(SecurityErrorEvent.SECURITY_ERROR, onSecurityError);
+      socket.removeEventListener?.(IOErrorEvent.IO_ERROR, onIoError);
+      if (this._testSocketCleanup === cleanup) {
         this._testSocketCleanup = null;
       }
       if (this._testSocket === socket) {
         this._testSocket = null;
       }
     }, "cleanup");
-    let b = __name((I, C) => {
-      if (!f) {
-        f = true;
-        l();
+    let finish = __name((available, continueTesting) => {
+      if (!finished) {
+        finished = true;
+        cleanup();
         if (socket.connected) {
           socket.close();
         }
-        if (C) {
-          this.testEnvironmentAvailable(I);
+        if (continueTesting) {
+          this.testEnvironmentAvailable(available);
         }
       }
     }, "finish");
-    let _ = __name((I) => {
-      b(true, true);
+    let onAvailable = __name((event) => {
+      finish(true, true);
     }, "onAvailable");
-    let u = __name((I) => {
-      b(false, false);
+    let onComplete = __name((event) => {
+      finish(false, false);
     }, "onComplete");
-    let p = __name((I) => {
-      b(false, false);
+    let onClose = __name((event) => {
+      finish(false, false);
     }, "onUnavailable");
-    let m = __name((I) => {
-      b(false, false);
+    let onSocketData = __name((event) => {
+      finish(false, false);
     }, "onUnavailable2");
-    let v = __name((I) => {
-      b(false, true);
+    let onSecurityError = __name((event) => {
+      finish(false, true);
     }, "onUnavailableAnswered");
-    let w = __name((I) => {
-      b(false, true);
+    let onIoError = __name((event) => {
+      finish(false, true);
     }, "onUnavailableAnswered2");
-    socket.addEventListener(FlashEvent.CONNECT, _);
-    socket.addEventListener(FlashEvent.COMPLETE, u);
-    socket.addEventListener(FlashEvent.CLOSE, p);
-    socket.addEventListener(FlashProgressEvent.SOCKET_DATA, m);
-    socket.addEventListener(SecurityErrorEvent.SECURITY_ERROR, v);
-    socket.addEventListener(IOErrorEvent.IO_ERROR, w);
-    this._testSocketCleanup = l;
-    socket.connect(property, d);
+    socket.addEventListener(FlashEvent.CONNECT, onAvailable);
+    socket.addEventListener(FlashEvent.COMPLETE, onComplete);
+    socket.addEventListener(FlashEvent.CLOSE, onClose);
+    socket.addEventListener(FlashProgressEvent.SOCKET_DATA, onSocketData);
+    socket.addEventListener(SecurityErrorEvent.SECURITY_ERROR, onSecurityError);
+    socket.addEventListener(IOErrorEvent.IO_ERROR, onIoError);
+    this._testSocketCleanup = cleanup;
+    socket.connect(property, port);
   }
-  getEnvironmentNames(t) {
-    return t.map((r) => this.getEnvironmentName(r));
+  getEnvironmentNames(environments) {
+    return environments.map((environment) => this.getEnvironmentName(environment));
   }
-  dropMenuEventHandler = __name((t, r) => {
-    if (t.type !== WindowEvent.WINDOW_EVENT_SELECTED || this._environmentDropMenu == null) return;
+  dropMenuEventHandler = __name((event, r) => {
+    if (event.type !== WindowEvent.WINDOW_EVENT_SELECTED || this._environmentDropMenu == null) return;
     let availableEnvironments = this.getAvailableEnvironments();
     let selection = this._environmentDropMenu.selection;
-    let o = availableEnvironments[selection] ?? "";
-    this._selectedEnvironment = o;
+    let environment = availableEnvironments[selection] ?? "";
+    this._selectedEnvironment = environment;
     this.dispatchEvent(new FlashEvent(LoginEnvironmentsController.ENVIRONMENT_SELECTED_EVENT));
-    t.stopPropagation();
-    t.stopImmediatePropagation();
+    event.stopPropagation();
+    event.stopImmediatePropagation();
   }, "dropMenuEventHandler");
   closeTestSocket() {
     let testSocket = this._testSocket;

@@ -1,6 +1,6 @@
 var messageTableDefineProperty = Object.defineProperty;
 var messageTableSetFunctionName = __name(
-  (i, value) => messageTableDefineProperty(i, "name", { value, configurable: true }),
+  (target, value) => messageTableDefineProperty(target, "name", { value, configurable: true }),
   "__name",
 );
 var HabboMessages = class {
@@ -1304,15 +1304,15 @@ var HabboMessages = class {
     this.composers[3695] = ClientFocusGainedMessageComposer;
     // patch 065-protocol-file
     let ocProtocol = globalThis.__ocProtocol;
-    for (let k of ["events", "composers"]) {
-      if (ocProtocol?.[k] == null || typeof ocProtocol[k] != "object") continue;
-      let byName = new Map(Object.values(this[k]).map((c) => [c.name, c]));
+    for (let tableName of ["events", "composers"]) {
+      if (ocProtocol?.[tableName] == null || typeof ocProtocol[tableName] != "object") continue;
+      let byName = new Map(Object.values(this[tableName]).map((messageClass) => [messageClass.name, messageClass]));
       let table = {};
-      for (let [n, i] of Object.entries(ocProtocol[k])) {
-        let c = byName.get(n);
-        if (c != null && Number.isInteger(i)) table[i] = c;
+      for (let [name, id] of Object.entries(ocProtocol[tableName])) {
+        let messageClass = byName.get(name);
+        if (messageClass != null && Number.isInteger(id)) table[id] = messageClass;
       }
-      this[k] = table;
+      this[tableName] = table;
     }
     // end patch 065-protocol-file
     Object.freeze(this.events);

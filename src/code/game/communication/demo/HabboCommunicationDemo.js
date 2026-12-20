@@ -140,20 +140,20 @@ var HabboCommunicationDemo = class extends Component {
       this.initGameSocket();
     }
   }
-  sendTryLoginDevelopmentOnly(e, t, r = 0) {
-    let a = this._communication?.connection ?? null;
-    if (a == null) {
+  sendTryLoginDevelopmentOnly(loginName, password, avatarId = 0) {
+    let connection = this._communication?.connection ?? null;
+    if (connection == null) {
       this._communication?.initConnection(HabboConnectionType.HABBO_MAIN);
-      a = this._communication?.connection ?? null;
+      connection = this._communication?.connection ?? null;
     }
-    a?.send(new TryLoginMessageComposer(e, t, r));
+    connection?.send(new TryLoginMessageComposer(loginName, password, avatarId));
   }
   sendConnectionParameters(connection) {
     connection.send(new VersionCheckMessageComposer(401, this._flashClientUrl, this._externalVariablesUrl));
-    let t = CommunicationUtils.readSOLString(CommunicationUtils.SOL_PROPERTY_MACHINE_ID) ?? "";
-    let r = CommunicationUtils.generateFingerprint();
-    let a = Capabilities.version.split(" ");
-    connection.send(new UniqueIDMessageComposer(t, r, a.join("/")));
+    let machineId = CommunicationUtils.readSOLString(CommunicationUtils.SOL_PROPERTY_MACHINE_ID) ?? "";
+    let fingerprint = CommunicationUtils.generateFingerprint();
+    let versionParts = Capabilities.version.split(" ");
+    connection.send(new UniqueIDMessageComposer(machineId, fingerprint, versionParts.join("/")));
     if (this._ssoTicket.length > 0) {
       connection.send(new SSOTicketMessageComposer(this._ssoTicket));
       return;
@@ -168,16 +168,16 @@ var HabboCommunicationDemo = class extends Component {
     }
     this._reconnecting = false;
   }
-  alert(e, t, r) {
-    this._windowManager?.alert(e, t, 0, (a, s) => {
-      a.dispose();
-      if (r != null && s.type === WindowEvent.WINDOW_EVENT_OK) {
-        r();
+  alert(title, message, callback) {
+    this._windowManager?.alert(title, message, 0, (dialog, event) => {
+      dialog.dispose();
+      if (callback != null && event.type === WindowEvent.WINDOW_EVENT_OK) {
+        callback();
       }
     });
   }
-  dispatchLoginStepEvent(e) {
-    this.context.events.dispatchEvent?.(new FlashEvent(e));
+  dispatchLoginStepEvent(step) {
+    this.context.events.dispatchEvent?.(new FlashEvent(step));
   }
   onUserList(event) {
     this._loginView?.populateCharacterList(event);
@@ -191,36 +191,36 @@ var HabboCommunicationDemo = class extends Component {
       return;
     }
     if (this._autoLogin) {
-      let t = CommunicationUtils.readSOLString(CommunicationUtils.SOL_PROPERTY_CHARACTER_UNIQUE_ID);
-      if (this.userExists(event, t)) {
+      let characterUniqueId = CommunicationUtils.readSOLString(CommunicationUtils.SOL_PROPERTY_CHARACTER_UNIQUE_ID);
+      if (this.userExists(event, characterUniqueId)) {
         let timer = new Timer(500, 1);
         timer.addEventListener(TimerEvent.TIMER_COMPLETE, this.getBoundCallback("onAutoSendLogin"));
         timer.start();
       }
     }
   }
-  disconnected(e, t, r) {
+  disconnected(reason, message, callback) {
     this._disconnected = true;
     if (this._loginView == null) {
-      let a = t;
-      if (a == null || a.length < 6) {
-        a = this._localization?.getLocalization(DisconnectReasonEvent.resolveDisconnectedReasonLocalizationKey(e)) ?? a;
+      let reasonName = message;
+      if (reasonName == null || reasonName.length < 6) {
+        reasonName = this._localization?.getLocalization(DisconnectReasonEvent.resolveDisconnectedReasonLocalizationKey(reason)) ?? reasonName;
       }
-      this._localization?.registerParameter("connection.login.logged_out", "reason", e.toString());
-      this._localization?.registerParameter("connection.login.logged_out", "reasonName", a);
+      this._localization?.registerParameter("connection.login.logged_out", "reason", reason.toString());
+      this._localization?.registerParameter("connection.login.logged_out", "reasonName", reasonName);
       this.alert(
-        DisconnectReasonEvent.resolveDisconnectedReasonLocalizationKey(e),
+        DisconnectReasonEvent.resolveDisconnectedReasonLocalizationKey(reason),
         "${connection.login.logged_out}",
-        r,
+        callback,
       );
       return;
     }
-    this.onBufferedDisconnected(e, t);
+    this.onBufferedDisconnected(reason, message);
   }
-  handleErrorMessage(e, t) {
-    switch (e) {
+  handleErrorMessage(errorCode, t) {
+    switch (errorCode) {
       case 0:
-        this.localization.registerParameter("connection.server.error.desc", "errorCode", String(e));
+        this.localization.registerParameter("connection.server.error.desc", "errorCode", String(errorCode));
         this.alert("${connection.server.error.title}", "${connection.server.error.desc}");
         break;
       case 1001:
@@ -248,7 +248,7 @@ var HabboCommunicationDemo = class extends Component {
         this.alert("${connection.room.maintenance.title}", "${connection.room.maintenance.desc}");
         break;
       default:
-        this.localization.registerParameter("connection.server.error.desc", "errorCode", String(e));
+        this.localization.registerParameter("connection.server.error.desc", "errorCode", String(errorCode));
         this.alert("${connection.server.error.title}", "${connection.server.error.desc}");
         break;
     }
@@ -260,22 +260,22 @@ var HabboCommunicationDemo = class extends Component {
     this._localization?.loadDefaultEmbedLocalizations("en");
     this._loginName = CommunicationUtils.readSOLString(CommunicationUtils.SOL_PROPERTY_LOGIN_NAME) ?? "";
     this._password = CommunicationUtils.restorePassword() ?? "";
-    let e = CommunicationUtils.readSOLString(CommunicationUtils.SOL_PROPERTY_ENVIRONMENT) ?? "";
+    let environment = CommunicationUtils.readSOLString(CommunicationUtils.SOL_PROPERTY_ENVIRONMENT) ?? "";
     this._autoLogin =
       CommunicationUtils.readSOLBoolean(CommunicationUtils.SOL_PROPERTY_REMEMBER_LOGIN) ||
       CommunicationUtils.forcedAutoLoginEnabled;
     CommunicationUtils.forcedAutoLoginEnabled = false;
-    let t = (this.getProperty(HabboProperty.LIVE_ENVIRONMENTS) || "").split("/").filter((a) => a !== "");
+    let environments = (this.getProperty(HabboProperty.LIVE_ENVIRONMENTS) || "").split("/").filter((environmentName) => environmentName !== "");
     let property = this.getProperty("dev.environment.list");
     if (property !== "") {
-      t = t.concat(property.split("/").filter((a) => a !== ""));
+      environments = environments.concat(property.split("/").filter((environmentName) => environmentName !== ""));
     }
-    if (e !== "" && !t.includes(e)) {
-      e = "";
+    if (environment !== "" && !environments.includes(environment)) {
+      environment = "";
       CommunicationUtils.writeSOLProperty(CommunicationUtils.SOL_PROPERTY_ENVIRONMENT, null);
     }
-    if (e !== "") {
-      this.initEnvironment(e);
+    if (environment !== "") {
+      this.initEnvironment(environment);
     }
     this._ssoTicket = this.getProperty(HabboProperty.SSO_TOKEN);
     this._flashClientUrl = this.getProperty(HabboProperty.CLIENT_URL);
@@ -330,13 +330,13 @@ var HabboCommunicationDemo = class extends Component {
   onEnvironmentSelected(event) {
     this.initEnvironment(this._loginView?.selectedEnvironment ?? "");
   }
-  initEnvironment(e) {
-    this.setProperty(HabboProperty.ENVIRONMENT_ID, e);
-    CommunicationUtils.writeSOLProperty(CommunicationUtils.SOL_PROPERTY_ENVIRONMENT, e);
-    this.updateEnvironmentVariables(e);
+  initEnvironment(environment) {
+    this.setProperty(HabboProperty.ENVIRONMENT_ID, environment);
+    CommunicationUtils.writeSOLProperty(CommunicationUtils.SOL_PROPERTY_ENVIRONMENT, environment);
+    this.updateEnvironmentVariables(environment);
     this._communication?.updateHostParameters();
     this._communication?.resetHabboWebApiSession();
-    this._localization?.loadDefaultEmbedLocalizations(e);
+    this._localization?.loadDefaultEmbedLocalizations(environment);
     if (this._loginView != null) {
       if (this._loginView.useWebApi) {
         this._loginProvider?.init(this._communication);
@@ -351,25 +351,25 @@ var HabboCommunicationDemo = class extends Component {
     this._logoutInProgress = true;
   }
   onAutoSendLogin(timerEvent) {
-    let t = CommunicationUtils.readSOLInteger(CommunicationUtils.SOL_PROPERTY_CHARACTER_ID);
-    this.sendTryLoginDevelopmentOnly(this._loginName, this._password, Number.isNaN(t) ? 0 : t);
+    let characterId = CommunicationUtils.readSOLInteger(CommunicationUtils.SOL_PROPERTY_CHARACTER_ID);
+    this.sendTryLoginDevelopmentOnly(this._loginName, this._password, Number.isNaN(characterId) ? 0 : characterId);
   }
-  userExists(e, t) {
-    return e.some((r) => r.uniqueId === t);
+  userExists(accounts, uniqueId) {
+    return accounts.some((account) => account.uniqueId === uniqueId);
   }
-  onBufferedDisconnected(e, t) {
-    if (e === DisconnectReasonEvent.INCORRECT_PASSWORD) {
+  onBufferedDisconnected(reason, message) {
+    if (reason === DisconnectReasonEvent.INCORRECT_PASSWORD) {
       this._loginView?.showInvalidLoginError(null);
       return;
     }
-    let r = this._loginName.length > 0 && this._password.length > 0;
-    let s =
+    let hasCredentials = this._loginName.length > 0 && this._password.length > 0;
+    let isFacebookLogin =
       CommunicationUtils.readSOLString(
         CommunicationUtils.SOL_PROPERTY_LOGIN_METHOD,
         CommunicationUtils.LOGIN_METHOD_HABBO,
       ) === CommunicationUtils.LOGIN_METHOD_FACEBOOK;
-    if (e !== DisconnectReasonEvent.DISCONNECTED || (!r && !s) || !autoReconnectEnabled) {
-      this._loginView?.showDisconnected(e, t);
+    if (reason !== DisconnectReasonEvent.DISCONNECTED || (!hasCredentials && !isFacebookLogin) || !autoReconnectEnabled) {
+      this._loginView?.showDisconnected(reason, message);
       this._communication?.disconnect();
     } else {
       this._reconnecting = true;
@@ -419,19 +419,19 @@ var HabboCommunicationDemo = class extends Component {
       );
     }
   }
-  isExcludeFromWarnings(e) {
-    return this.isExcludedFromListProperty(e, HabboProperty.EXCLUDE_WARNINGS_FOR_CATEGORIES);
+  isExcludeFromWarnings(category) {
+    return this.isExcludedFromListProperty(category, HabboProperty.EXCLUDE_WARNINGS_FOR_CATEGORIES);
   }
-  isExcludeFromCrashing(e) {
-    return this.isExcludedFromListProperty(e, HabboProperty.EXCLUDE_CRASHING_FOR_CATEGORIES);
+  isExcludeFromCrashing(category) {
+    return this.isExcludedFromListProperty(category, HabboProperty.EXCLUDE_CRASHING_FOR_CATEGORIES);
   }
-  isExcludedFromListProperty(e, t) {
-    let property = this.getProperty(t);
-    return property !== "" && property.split(",").includes(e.toString());
+  isExcludedFromListProperty(category, propertyName) {
+    let property = this.getProperty(propertyName);
+    return property !== "" && property.split(",").includes(category.toString());
   }
-  updateEnvironmentVariables(e) {
+  updateEnvironmentVariables(environment) {
     if (!true) return;
-    let t = [
+    let propertyKeys = [
       HabboProperty.CONNECTION_INFO_HOST,
       HabboProperty.CONNECTION_INFO_PORT,
       HabboProperty.URL_PREFIX,
@@ -445,13 +445,13 @@ var HabboCommunicationDemo = class extends Component {
       HabboProperty.FACEBOOK_APPLICATION_ID,
       HabboProperty.WEB_TERMS_OF_SERVICE_LINK,
     ];
-    for (let r of t) {
-      let property = this.getProperty(r);
-      let s = `${r}.${e}`;
-      if (this.propertyExists(s)) {
-        this.setProperty(r, this.getProperty(s));
+    for (let propertyKey of propertyKeys) {
+      let property = this.getProperty(propertyKey);
+      let environmentKey = `${propertyKey}.${environment}`;
+      if (this.propertyExists(environmentKey)) {
+        this.setProperty(propertyKey, this.getProperty(environmentKey));
       } else {
-        this.setProperty(r, property);
+        this.setProperty(propertyKey, property);
       }
     }
   }
@@ -469,14 +469,14 @@ var HabboCommunicationDemo = class extends Component {
     !(!this.debugAutoHotelLoginEnabled || this._debugAutoHotelLoginStarted || this._loginView == null) &&
       ((this._debugAutoHotelLoginStarted = true), this._loginView.submitLogin());
   }
-  getBoundCallback(e) {
-    let t = this;
-    t._boundCallbacks ??= new globalThis.Map();
-    let r = t._boundCallbacks.get(e);
-    if (r == null) {
-      r = this[e].bind(this);
-      t._boundCallbacks.set(e, r);
+  getBoundCallback(methodName) {
+    let self = this;
+    self._boundCallbacks ??= new globalThis.Map();
+    let boundCallback = self._boundCallbacks.get(methodName);
+    if (boundCallback == null) {
+      boundCallback = this[methodName].bind(this);
+      self._boundCallbacks.set(methodName, boundCallback);
     }
-    return r;
+    return boundCallback;
   }
 };

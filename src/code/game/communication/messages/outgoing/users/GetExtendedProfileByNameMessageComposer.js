@@ -3,8 +3,8 @@ var GetExtendedProfileByNameMessageComposer = class {
     __name(this, "GetExtendedProfileByNameMessageComposer");
   }
   _data = [];
-  constructor(e) {
-    this._data.push(e);
+  constructor(userName) {
+    this._data.push(userName);
   }
   getMessageArray() {
     return this._data ?? [];

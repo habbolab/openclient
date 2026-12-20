@@ -39,21 +39,21 @@ var ErrorPopupCtrl = class extends Component {
       super.dispose();
     }
   }
-  onError(errorEvent, t) {
+  onError(errorEvent, showStackTrace) {
     false;
     if (this._doNotShowAgain || (this.createWindow(), this._window == null)) return;
-    let r = t && errorEvent.error != null;
+    let showErrorInfo = showStackTrace && errorEvent.error != null;
     if (this.errorInfoBorder) {
-      this.errorInfoBorder.visible = r;
+      this.errorInfoBorder.visible = showErrorInfo;
     }
     if (this.closeButton) {
-      this.closeButton.visible = r;
+      this.closeButton.visible = showErrorInfo;
     }
     if (this.messageText) {
       this.messageText.text = errorEvent.error == null ? errorEvent.message : errorEvent.error.message;
     }
     this._window.caption = `Error #${errorEvent.category}`;
-    if (r && this.errorInfoContents) {
+    if (showErrorInfo && this.errorInfoContents) {
       this.errorInfoContents.text = encodeUtf8Base64(this.createErrorText(errorEvent));
     }
     this._window.height = this.contentList.height + 56;
@@ -108,13 +108,13 @@ Hotel: ${this.getProperty(HabboProperty.ENVIRONMENT_ID)}
     this._window?.activate();
     this._window?.center();
   }
-  onCopyClicked = __name(async (e) => {
+  onCopyClicked = __name(async (event) => {
     let text = this.errorInfoContents?.text ?? "";
     if (typeof navigator < "u" && navigator.clipboard?.writeText != null) {
       await navigator.clipboard.writeText(text);
     }
   }, "onCopyClicked");
-  onWindowCloseClicked = __name((e) => {
+  onWindowCloseClicked = __name((event) => {
     this._doNotShowAgain = this.doNotShowCheckbox?.isSelected ?? false;
     this.destroyWindow();
   }, "onWindowCloseClicked");

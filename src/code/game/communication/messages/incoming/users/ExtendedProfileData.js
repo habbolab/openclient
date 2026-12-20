@@ -59,8 +59,8 @@ var ExtendedProfileData = class ExtendedProfileData {
   get isOnline() {
     return this.onlineStatus === ExtendedProfileData.ONLINE_STATUS_ONLINE;
   }
-  getBadgeCountByRarityId(e) {
-    for (let t of this._badgeRarityCounts) if (t.rarityId === e) return t.count;
+  getBadgeCountByRarityId(rarityId) {
+    for (let rarityCount of this._badgeRarityCounts) if (rarityCount.rarityId === rarityId) return rarityCount.count;
     return 0;
   }
 };
